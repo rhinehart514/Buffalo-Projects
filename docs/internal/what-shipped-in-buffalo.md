@@ -1,17 +1,19 @@
-# What Shipped In Buffalo
+# What Shipped in Buffalo — Candidate Proof/Intelligence Campaign
+
+This is a campaign artifact, not a feed, product center, or guaranteed
+weekly obligation. It runs only when real permissioned work exists and the
+artifact creates a current action into Project Drop, a cohort, a clinic, or
+another named motion.
 
 ## Purpose
 
 "What Shipped in Buffalo" is a recurring public artifact showing real
 work from Buffalo builders.
 
-It should reinforce the core product promise:
+It should demonstrate that WNY builders are changing real work and make a
+useful next action available.
 
-```text
-Show your work velocity.
-```
-
-## Format
+## Possible format
 
 Potential formats:
 
@@ -58,15 +60,14 @@ A shipped item should have at least one of:
 - collaborator/mentor vouch
 - credible written update
 
-## Loop
+## Campaign loop
 
 ```text
-builder ships
--> Buffalo Projects captures work
--> weekly artifact includes it
--> builder shares artifact
--> more builders submit work
--> ecosystem sees momentum
+builder opts in with real changed work
+-> Buffalo Projects publishes a source-backed artifact
+-> reader takes a named product action
+-> another useful participant or project enters
+-> attributable outcome returns
 ```
 
 ## Privacy

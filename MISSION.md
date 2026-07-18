@@ -9,10 +9,10 @@ the founder wins; flag the conflict in one line.
 Committed 2026-06-11. Re-centered 2026-06-15 (seen + belonging).
 **Re-committed 2026-06-19 (founder, locked): cohort-first.** The center
 moves from the self-filling *record* to the *build-together cohort*. The
-record is demoted to the proof you leave with. Events are the door, the
-cohort is the engine, the speaker is the draw, the record is the
-substrate. Not-for-profit. Headline: **"Where Buffalo builders learn and
-build together."**
+record is demoted to the proof you leave with. Reconciled 2026-07-15:
+builder-aligned and openly competitive where another product or
+institution serves the same job. Not-for-profit. Headline: **"Where
+Buffalo builders learn and build together."**
 
 ---
 
@@ -56,10 +56,10 @@ portfolio, a record. The bet is the opposite: the thing worth having is
 **people building alongside you and people who've done it in the room** —
 and the record is just what you leave with.
 
-**On the object:** the unit is a *cohort* — 4–6 builders matched on what
-you're stuck on and what you want to learn next, meeting on a rhythm,
-with a weekly speaker who's done it. A profile you maintain dies; a group
-you build in compounds.
+**On the object:** the unit is a *working room* — a small group matched
+around real projects, reciprocal help, and what must change next, meeting
+on a rhythm with people who have done the relevant work. A profile you
+maintain dies; a group you build in compounds.
 
 **On what makes it matter:** the pull is *being seen and belonging* — but
 belonging is manufactured by **building together**, not by a card. You
@@ -85,28 +85,33 @@ Buffalo Projects becomes the ground-up layer that keeps Buffalo's
 builders building here — the connective tissue of the scene, where the
 city's builders find each other, learn together, and the scene can
 finally *see itself*. Talent that learns to build in Buffalo stays in
-Buffalo. Not-for-profit; infrastructure for the ecosystem, not another
-community org and not a competitor to the ones that exist.
+Buffalo. Not-for-profit; infrastructure built from builder pull rather
+than institutional permission.
 
-## The posture — additive, not a competitor
+## The posture — builder-aligned, selectively competitive
 
-We do not replace the orgs, events, and communities that already exist —
-we point builders *to* them, and partner where someone already does a
-piece well: matched-group facilitation (GoodGrowth.ai), events
-(BootSector and the hackathons), speakers (43North alumni and operators
-who built here). More is better. We own the room and the connective
-layer; we route trust outward and never claim to be the only door. This
-is a hard constraint: nothing we build should step on a partner's toes.
+Buffalo Projects competes wherever another product or institution serves
+the same builder job. GoodGrowth is a direct competitor for work-grounded
+rooms, follow-through, portable proof, and institutional outcomes. UB
+CoLab competes where a builder asks what to do next.
+
+Competition does not require hostile copy or refusing useful routes. An
+organization may be a competitor, channel, customer, sponsor, input, or
+partner in different exchanges. Route a builder to the best real event,
+person, program, or opportunity while preserving builder custody,
+project continuity, and the outcome loop. We do not avoid building a
+better ground-up product merely because an institution offers part of
+the experience through staff and programs.
 
 ## How it wins
 
-Through the **room and the interface**, not the feature list. The cohort
-has to be *undeniable* — a recent grad feels, in the first session, that
-they're learning faster and building with people — and the product has to
-look like 2026, not generic AI output. Multi-engine: events (door),
-cohort (engine), speaker (draw), record (proof), the dataset (the scene's
-memory). Light one engine first; the rest accrete. Real value upfront and
-free — not a thin wedge, not a clever novelty.
+Through the **room, the product, and the release system**, not a feature
+list. A recent grad receives useful value before selection; the room must
+then produce materially more changed work than they could create alone.
+Buffalo Projects compounds cohort, Project Drop, intelligence,
+institutional, event-aftercare, proof/referral, flagship, and
+builder-tool motions through coherent releases and attributable outcomes.
+Real value stays upfront and free for builders.
 
 ## Homework (unverified — only real builders settle these)
 
@@ -116,9 +121,9 @@ free — not a thin wedge, not a clever novelty.
 - **Founder-dependence risk.** The warm network (Krzan's class, Panasci)
   fills the first cohort easily — which can fool you. Watch whether it
   works past the founder's own pull.
-- **Partner-vs-build.** GoodGrowth could own the matched-group +
-  facilitation seam (thin, additive) or not (native build, ~3× scope).
-  Validate before building the room.
+- **Competitor equivalence.** If GoodGrowth, UB CoLab, ordinary direct
+  messages, or a copied Project Drop produces the same changed work with
+  comparable effort, the visible workflow is not yet defensible.
 - **The record's new job.** Demoted to the proof you leave with + a
   shareable asset (every published record advertises the cohort). Confirm
   it still pulls when it's not the center.

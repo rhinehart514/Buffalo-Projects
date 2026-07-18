@@ -1,313 +1,317 @@
-# GTM-ENGINE.md
+# GTM-ENGINE.md — product-market operating doctrine
 
-## Buffalo Projects GTM Engine
+Status: founder decision, 2026-07-15. This document owns the durable
+product/GTM release doctrine. `gtm-context.md` owns current audiences,
+channels, offers, and proof. `STRATEGY.md` owns Buffalo Projects' current
+product choices. `FORWARD.md` owns order.
 
-Re-aligned 2026-06-19 to the locked cohort-first MISSION.md. The center is
-the **build-together cohort**, not the record. Events are the door, the
-cohort is the engine, the speaker is the draw, the published record is the
-**substrate** — the proof a builder leaves with, which doubles as a
-shareable distribution asset. Buffalo Projects is a **not-for-profit** and
-an **additive** layer: we route builders to the orgs and events that
-already exist and partner where someone does a piece well. When this
-conflicts with founder live direction, the founder wins; flagged in one
-line.
+## Operating thesis
 
-## Purpose
-
-This document defines how Buffalo Projects should grow in 2026.
-
-Buffalo Projects should not rely on one large launch. It grows by filling
-cohorts and earning the scene's trust — week over week, not in one push.
-
-The GTM engine is not separate from the product. It is one of the ways the
-product learns what Buffalo's builders actually need.
-
-## Core GTM Thesis
-
-Buffalo Projects wins by filling cohorts of builders who learn and ship
-together — and by making the **events** that already happen the door into
-them, the **founder's own story** the reason people walk through it, and
-the **published record** of what a cohort built the asset that advertises
-the next one.
-
-The operating loop:
+Buffalo Projects does not build a product and then market it. Product and
+go-to-market are one learning system:
 
 ```text
-show up at an existing event (the door)
--> meet builders stuck on something / wanting to learn next
--> match 4-6 into a cohort (the engine)
--> weekly speaker who's done it (the draw)
--> work gets seen; cohort ships together
--> publish the record (the substrate -> a shareable asset)
--> the record advertises the next cohort
--> fill the next cohort
+conviction
+-> grounded bet
+-> product and market work
+-> release
+-> attributable outcome
+-> better conviction
 ```
 
-Two things power this loop from the outside:
+Moving fast means shortening this complete loop. More code, agent activity,
+content, or announcements without a release and returned evidence is not
+speed.
 
-- **Founder-led content** — the founder telling their real story (why this
-  exists, what a Buffalo builder actually faces, what a cohort did this
-  week). This is a marketing engine, not a vanity feed: every post points
-  at a real cohort, a real speaker, or a real piece of shipped work.
-- **The published record as distribution** — every record a cohort leaves
-  behind is a public artifact someone can share, and each one is an ad for
-  the cohort that made it. The record's job is no longer to be the center;
-  it's to pull the next builder toward the room.
+The desired market effect is sustained, coherent pressure: builders,
+institutions, and competitors repeatedly encounter useful capabilities,
+artifacts, outcomes, and flagship work that reinforce one another. Volume
+without coherence is theater.
 
-## The earned vision (not the present pitch)
-
-The original GTM thesis here was a **continuous-shipping execution layer**:
-spot an ecosystem gap, ship a public artifact, capture work, route
-momentum, ship again — Buffalo Projects as an always-on producer of
-ecosystem infrastructure (maps, indexes, bounties, dashboards).
-
-That is the **earned vision**, not the present pitch. It is what the
-multi-engine scene memory becomes *after* cohorts are filling and the
-dataset has real depth — the connective tissue that lets the scene see
-itself. We do not lead with it, and we do not build it ahead of need. The
-present job is narrower and concrete: **fill a cohort, make it undeniable,
-publish what it built, fill the next one.** Everything below serves that.
-The artifact-machine ideas are kept as the direction we grow into, marked
-as such, not as this quarter's plan.
-
-## Additive posture — route first, build last
-
-Hard constraint from MISSION.md: we are not a competitor. Before shipping
-anything, the question is **"who already does this, and can we point at
-them or partner instead?"**
-
-- **Events are someone else's** — BootSector, the hackathons, campus orgs.
-  We do not run a competing event calendar; we show up at theirs, and the
-  door into our cohort is *their* event.
-- **Speakers come from the scene** — 43North alumni and operators who built
-  here. We invite; we don't manufacture a parallel speaker circuit.
-- **Facilitation may be a partner's** — GoodGrowth.ai may own the
-  matched-group + facilitation seam. Validate partner-vs-build before
-  building the room (see MISSION.md homework).
-
-Nothing we ship should step on a partner's toes. More is better; we route
-trust outward and never claim to be the only door.
-
-## Weekly Rhythm
-
-The default rhythm now serves the cohort, not a daily artifact quota:
+## Operating hierarchy
 
 ```text
-Monday:    show up where builders already are (an existing event/org/Discord)
-Tuesday:   talk to builders -> who's stuck on what, who wants to learn next
-Wednesday: match + confirm the next cohort; lock the weekly speaker
-Thursday:  cohort meets; work gets seen
-Friday:    publish the record of what the cohort built (the shareable asset)
-Weekend:   founder tells the real story (content) pointing at the cohort
+Buffalo Projects
+├── Product architecture
+│   └── how builders receive and compound value
+└── GTM architecture
+    ├── systems  <->  motions
+    └── campaigns
+        └── bets
+            └── releases
+                └── outcomes
 ```
 
-Any daily-public-shipping discipline that survives the re-center stays —
-but it is in service of the cohort. A daily push is valid only if it fills
-a cohort, draws a builder, books a speaker, or turns shipped cohort work
-into a shareable record. Shipping for its own sake is not GTM here.
+These levels are not interchangeable:
 
-## Valid Push Categories
+- **Product architecture** describes how the product creates value: actors,
+  offerings, capabilities, surfaces, loops, and intended outcomes.
+- **GTM architecture** describes how that value reaches people and compounds.
+- **System** is persistent reusable capacity that can power multiple motions.
+- **Motion** is a repeatable path through which a named actor reaches value.
+  Motions compose systems; systems may power several motions.
+- **Campaign** is a bounded activation of a motion for an audience, objective,
+  and period. A campaign names one primary motion even when it assists others.
+- **Bet** is the uncertain claim the campaign is trying to settle. It is not a
+  task, deliverable, or generated recommendation.
+- **Release** is a consequential act that changes the product or crosses into
+  the world.
+- **Outcome** is returned reality joined to the release and bet only when the
+  evidence supports the join.
 
-Re-aimed at the cohort. Each category now asks: does this fill, draw,
-prove, or distribute a cohort?
+The hierarchy is a reasoning model, not permission to create a stored object
+for every noun. `DOMAIN.md` remains authoritative for durable entities. New
+storage must be earned by observed repeated behavior.
 
-### 1. Cohort Pull (the door)
+## Buffalo Projects' product center
 
-Pushes that bring builders toward a cohort — usually *through* an event or
-org that already exists.
+The matched working room remains the product center. The record remains the
+proof and continuity left behind; a work entry remains the record's atomic
+unit.
 
-Examples:
+The first combined engine is:
 
-- A cohort call-to-action attached to an existing event (BootSector, a
-  hackathon, MOS, ACM Hack Night)
-- "Stuck on something / want to learn X next?" intake that feeds matching
-- Recent-grad starter path (the wedge audience)
-- Founder DM to ~10 deployed UB Hacking teams inviting them to a cohort
-- A "join the next cohort" surface on every published record
+```text
+cohort promise
+-> Project Drop
+-> immediate private value
+-> one accepted move
+-> cohort when repeated human work is warranted
+-> changed work
+-> outcome receipt
+-> referral, next cohort, or another motion
+```
 
-### 2. The Draw (speakers)
+The cohort leads demand. Project Drop leads the product experience. An
+accepted move connects them. Every builder receives value before selection,
+and cohort admission is never required for the first useful result.
 
-Pushes that book and surface the weekly speaker — the reason a builder
-shows up.
+Project Drop is a feature and universal front door, not a separate product.
+The room is a higher-cost intervention for projects that need repeated human
+participation, complementary judgment, or a sequence of experiments. One
+introduction, answer, clinic, opportunity, or collaborator action should not
+be inflated into cohort participation.
 
-Examples:
+Working launch test: recruit 10–20 builders, then operate two smaller rooms
+whose members have credible reciprocal help edges. The exact room size is a
+test variable, not a mission-level constant.
 
-- 43North-alumni speaker invites and a public "who's speaking" page
-- Operator-who-built-here office hours tied to a cohort
-- Speaker recap as a shareable artifact (advertises the next cohort)
+## Shared product substrate
 
-### 3. The Record as Distribution (substrate, not center)
+Every motion should reuse the same substrate instead of creating another
+onboarding funnel:
 
-Pushes that turn what a cohort built into a public, shareable asset. The
-record proves the cohort happened and pulls the next one — it is no longer
-the product's center.
+- **Project:** inspectable work with builder custody.
+- **Live edge:** the blocker, decision, change, or transition that matters now.
+- **Move:** a proposed action with a real target and explicit acceptance.
+- **Participant:** the builder, teammate, helper, room, program, institution,
+  or opportunity involved.
+- **Outcome:** what changed, including an honest no-change or stop.
+- **Record:** permissioned continuity and proof, not the acquisition headline.
 
-Examples:
+`Move` and `Live edge` are product concepts, not current schema claims.
+Generated summaries, plans, pages, scores, and recommendations are supporting
+work. They are not moves or outcomes by themselves.
 
-- Published cohort record: who was in it, what they built, what they
-  learned, who spoke
-- "What this cohort shipped" recap, sized to share
-- A builder's leave-with record (their proof), linked back to the cohort
-- Event-to-cohort proof links (this event fed this cohort, which built this)
+## GTM systems
 
-### 4. Founder-Led Content (the marketing engine)
+The initial architecture may use these reusable systems:
 
-Pushes where the founder tells the real story. Marketing, not theater —
-each one points at a real cohort, speaker, or shipped artifact.
+1. **Project Drop system** — artifact-agnostic intake, grounding, live-edge
+   capture, one proposed move, and private value before account or selection.
+2. **Cohort operating system** — reciprocal room composition, work pre-reads,
+   accepted moves, changed artifacts, speakers selected from real needs, and
+   outcome capture.
+3. **Intelligence system** — useful, source-backed artifacts about WNY builder
+   work, gaps, projects, and opportunities that create action rather than a
+   passive newsletter.
+4. **Institutional system** — source-tagged distribution and permissioned
+   outcomes for clubs, schools, employers, sponsors, and programs without
+   transferring builder custody or creating a white-label fork.
+5. **Event-aftercare system** — continue real work after hackathons, classes,
+   demo days, and build events; never become a passive event calendar.
+6. **Proof and referral system** — opt-in outcome receipts, contribution
+   credit, helper follow-through, alumni referrals, and the builder-owned
+   record.
+7. **Flagship system** — concentrate product, relationship, and distribution
+   support behind a small number of undeniable builder projects whose outcomes
+   prove the larger system.
+8. **Builder-tool system** — MCP, CLI, project files, and agent-readable work
+   that create value inside a builder's existing workflow.
 
-Examples:
+These names describe current strategic capacity. They are not a closed
+taxonomy. A new system earns a place only when it is reused across motions or
+repeated campaigns.
 
-- The founder's "why this exists" story (recent grads leaving, scene with
-  no memory)
-- "What a cohort did this week" — building in public, honestly
-- LinkedIn / X posts that route to a cohort intake or a published record
-- Partner shout-outs (additive posture made visible)
+## Motion portfolio
 
-### 5. Partner Routing (additive)
+Run several motions concurrently, but keep their causal contracts distinct:
 
-Pushes that point builders *to* existing orgs and make partners want to
-send builders *to* us.
+1. **Cohort-led motion** — cohort promise -> Project Drop -> qualified room ->
+   changed work -> proof -> next cohort.
+2. **Self-serve Project Drop motion** — project -> private useful result ->
+   accepted move -> outcome, with or without a cohort.
+3. **Intelligence-release motion** — useful evidence artifact -> builder or
+   institution action -> Project Drop, conversation, or campaign.
+4. **Institutional motion** — institution encounters proof -> distributes or
+   supports a motion -> builders retain the same product and record ->
+   permissioned outcomes return.
+5. **Event-to-participation motion** — event work -> aftercare -> accepted move
+   -> working room, clinic, collaborator, or opportunity.
+6. **Proof-and-referral motion** — changed work -> opt-in receipt -> helper,
+   collaborator, alumni, or builder referral -> another live project.
+7. **Flagship motion** — high-potential project -> concentrated intervention ->
+   undeniable outcome -> intelligence, institutional, and builder pull.
+8. **Builder-tool motion** — tool or agent encounter -> in-flow product action
+   -> project continuity -> human or opportunity route.
 
-Examples:
+No motion receives roadmap space without immediate value for one builder, a
+named first-ten path, a traveling output, accumulating residue, a seven-day
+test, and a kill condition.
 
-- "Where to build in Buffalo" routing page (BootSector, hackathons, MOS,
-  ACM, 43North alumni network)
-- Partner pages co-built with GoodGrowth / BootSector
-- Post-event routing: send event builders into the next cohort
-- Opportunity routing: connect a cohort builder to a real city opportunity
+## Release portfolio
 
-### 6. Scene Memory (the earned-vision substrate)
+GTM is expressed through eight coordinated release vectors:
 
-The dataset of cohorts, builders, speakers, and shipped work — the scene's
-memory. **This is the earned vision, built up as a byproduct of running
-cohorts, not a product we ship ahead of demand.** The maps, indexes, and
-ecosystem-intelligence ideas from the prior version live here as the
-direction we grow into.
+1. **Intelligence** — new evidence or understanding the market can use.
+2. **Capability** — a newly possible user outcome.
+3. **Workflow** — a faster path through an existing job.
+4. **Product surface** — a place where the capability becomes usable.
+5. **Distribution** — a new path by which the right actor encounters value.
+6. **Ecosystem** — a relationship or participation mechanism that improves
+   the product loop.
+7. **Proof** — a credible receipt that a claim survived reality.
+8. **Flagship** — a concentrated release that demonstrates the system at its
+   highest ambition.
 
-Examples (direction, not this-quarter plan):
+A release may span several vectors. A coherent release packet states:
 
-- Cohort + builder + speaker dataset, accreting over time
-- "What Buffalo built" memory across cohorts
-- Agent-readable ecosystem index once there's real depth to read
+- the actor and trigger;
+- the product change or world-facing act;
+- the motion and campaign it advances;
+- the governing bet;
+- the exact action available now;
+- the distribution path;
+- the outcome evidence expected;
+- the follow-up if reality is positive, negative, or silent.
 
-## Good Push Examples
+Release frequency is not itself success. A release should create immediate
+value, open distribution, prove a claim, strengthen another motion, generate
+evidence, or make an alternative materially less attractive.
 
-### Existing-event cohort intake
+## Campaign contract
 
-Show up at a BootSector event or a hackathon and run a simple "what are you
-stuck on / what do you want to learn next" intake that feeds cohort
-matching.
+Every campaign must name:
 
-Why it works:
+- one primary motion;
+- a specific audience and trigger;
+- the governing bet;
+- the product value delivered before extraction;
+- the releases it coordinates;
+- the founder or external relationship dependency;
+- the evidence that would support, weaken, or kill it;
+- the next fork for positive, negative, and zero results.
 
-- the door is an event that already draws builders (additive, no new event)
-- it fills a cohort directly
-- it produces real matching data, not a directory
+Campaigns do not become fixed lifecycle boards. Their state is read from real
+events: work prepared, held, released, returned, changed, or ended.
 
-### Published cohort record
+## Operating tempo
 
-A public page for each cohort: who was in it, what they built together,
-what they learned, who spoke.
+Use two simultaneous tempos:
 
-Why it works:
+- **Immediate:** a builder receives useful private value and one possible move
+  from Project Drop.
+- **Rhythmic:** cohorts, intelligence releases, institutional campaigns,
+  event aftercare, and flagship support compound over time.
 
-- it's the proof the cohort happened (substrate, not the center)
-- it's shareable — every record advertises the next cohort
-- it gives a builder something real to leave with
+Weekly operating review:
 
-### Founder story, pointed at a cohort
+1. What crossed into the world?
+2. Who took a consequential action?
+3. What work changed?
+4. What evidence returned, including silence?
+5. Which motion became stronger or weaker?
+6. What should fork, stop, or receive more pressure?
+7. What is blocked only by founder judgment or a relationship?
 
-The founder posts the real story — why recent grads leave, what a cohort
-did this week — with a route into the next cohort.
+## Pressure, not activity
 
-Why it works:
+The operating view should expose:
 
-- it's the marketing engine: founder voice draws builders to the room
-- it points at something real (a cohort, a speaker, shipped work)
-- it compounds the founder's existing Buffalo + LinkedIn reach
+- a product goal with no active motion;
+- a motion with no campaign;
+- a campaign with no upcoming release;
+- a release with no distribution or evidence path;
+- an outcome that did not change a decision;
+- a system duplicated across campaigns instead of reused;
+- a product claim contradicted by current releases;
+- too many campaigns depending on the same founder action;
+- a successful artifact that can reinforce several motions.
 
-### Speaker invite (43North alumni)
+Do not use a universal health score. Show the exact missing link, decision,
+evidence, or consequence.
 
-Book an operator who built here as the weekly draw.
+## Competitive posture
 
-Why it works:
+Buffalo Projects competes directly with GoodGrowth where the job is a
+work-grounded room, follow-through, portable proof, or institutional outcome.
+It competes with UB CoLab where a builder asks what to do next. Institutions
+may also distribute, sponsor, or use Buffalo Projects.
 
-- the speaker is the reason a builder shows up
-- it partners with the existing scene instead of competing with it
-- the recap becomes a shareable asset for the next cohort
+Competing does not require hostile copy or refusing useful routes. Treat each
+organization according to the actual exchange. Route a builder elsewhere
+when it is the best move while preserving builder custody, project continuity,
+and the outcome loop.
 
-## Bad Pushes
+The intended advantages are:
 
-Do not ship:
+- useful value before application, appointment, or selection;
+- free access for the recent-grad wedge;
+- artifact-first and artifact-agnostic intake;
+- accepted action rather than a recommendation dashboard;
+- productized follow-through rather than staff-dependent bureaucracy;
+- continuity across events, programs, and graduation;
+- builder-owned proof;
+- faster coherent releases;
+- evidence of whether an intervention changed the work.
 
-- a competing event calendar (route to existing events instead)
-- a record or directory positioned as the center (it's substrate now)
-- generic blog posts or vague community announcements
-- founder quotes with no route into a cohort
-- engagement bait, vanity metrics, passive listings
-- ecosystem maps/indexes shipped ahead of cohort demand (earned vision,
-  not this quarter)
-- anything that steps on a partner's toes
+Free and fast are acquisition advantages, not durable differentiation. If a
+shorter institutional intake, ordinary direct messages, or a copied Project
+Drop produces the same action with comparable effort, the bet has failed until
+cross-boundary history and attributable outcomes create a real advantage.
 
-A push that doesn't fill, draw, prove, or distribute a cohort is not core.
+## First proof
 
-## Metrics
+The first proof is not a waitlist or a polished cohort experience. It is:
 
-The cohort is the score. Primary GTM metrics:
+> A builder drops real work, receives useful private value, accepts a move,
+> another actor or real opportunity becomes involved, and the work changes.
 
-- cohorts filled (4-6 matched builders)
-- builders who showed up and shipped
-- recent grads activated (the wedge)
-- speakers booked (the draw)
-- cohort records published (the shareable proof)
-- builders who say it helped them learn and build (the only real proof)
-- partners routed to / partnering with us
-- city opportunities a cohort builder reached
+The cohort proof is stronger:
 
-Honest-discipline guardrail (from MISSION.md): belonging is earned by
-**shipped work and showing up**, never by engagement. No followers, likes,
-or vanity metrics as a success signal. Every number traces to a real
-builder or a real artifact, or it doesn't count.
+> Builders in the room produce materially more changed work and useful
+> outward participation than comparable drop-only builders, without founder
+> routing becoming heroic.
 
-Secondary / leading indicators (watch, don't optimize):
+The architecture remains unvalidated until real builders complete those
+loops.
 
-- cohort-intake submissions
-- founder-content reach that routes to intake
-- record shares
-- inbound from partners and opportunity-holders
+## Refusals
 
-Do not optimize for traffic without cohort motion.
+- No open feed, follower graph, generic directory, passive event calendar, or
+  templated school/city product.
+- No institution-owned base record, white-label fork, or program bureaucracy
+  before builder pull.
+- No public work without explicit builder choice.
+- No generic accountability room, mentor marketplace, meeting-summary
+  product, or recommendation dashboard.
+- No campaign whose only output is content, attention, or internal activity.
+- No claim that a join caused an outcome when the evidence only supports
+  association.
+- No separate product for every motion.
 
-## Founder-dependence watch
+## Final rule
 
-From MISSION.md homework: the warm network (Krzan's class, Panasci) fills
-the first cohort easily — which can fool you. Track whether cohorts fill
-**past the founder's own pull**. A cohort that only fills because the
-founder personally recruited everyone is not yet a working engine.
-
-## Reality check (no fabricated traction)
-
-Demand is unproven. Zero public builders; **no cohort has run.** None of
-this GTM is validated until a real Buffalo cohort meets and a builder says
-it helped them learn and build. Keep every external claim as a capability
-or an intention, never as traction. (Carried from MISSION.md and
-gtm-context.md; consistent with the repo's honest-discipline convention.)
-
-## Constraint
-
-Cohort-first must not become random shipping. Every push should strengthen
-one of:
-
-- cohort fill (the door + matching)
-- the draw (speakers)
-- the proof (published cohort records)
-- distribution (founder content + shareable records)
-- partner leverage (additive routing)
-- the scene-memory substrate (earned vision, as a byproduct)
-
-## Final Rule
-
-Buffalo Projects fills cohorts like an operator, tells its story like a
-founder building in public, partners like a not-for-profit that wants the
-whole scene to win — and lets the record it leaves behind do the
-advertising.
+Architect the product-market system, activate multiple motions, ship coherent
+releases, attribute what returns, and let the evidence reshape both product
+and GTM.

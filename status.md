@@ -1,12 +1,9 @@
 # status.md — Buffalo Projects
 
-Home base export. Reads structure.md. Refreshed 2026-06-14, **binding lines
-patched 2026-06-24 to cohort-first** — the rest of this file (build-side %s,
-"shipped since", drift flags 2–5) predates the 2026-06-19 cohort-first lock and
-the Cohort Loop 0–3 commits. **Run `/status` for a full regen** — note the
-build-side "feature ~85%" below conflicts with the 2026-06-16 stochastic pass's
-~39% (`build-state-current` memory); the ~39% surface-readiness number is the
-current one.
+Historical generated export, retained as a dated implementation receipt.
+It is superseded for current decisions and order by `FORWARD.md` (reconciled
+2026-07-15). The percentages, blocker, cohort-front-door claim, and roadmap
+below are stale; do not use them as product or GTM authority.
 
 **Stage:** deployed · **pre-cohort** · pre-revenue
 **Path:** idea → built → **cohort #1 runs** → outreach → retention → MRR

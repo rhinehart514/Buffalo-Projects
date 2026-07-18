@@ -1,4 +1,9 @@
-# Event Output Pages
+# Event Aftercare — Candidate Campaign
+
+This is a campaign pattern under the event-aftercare system, not a
+standing product surface or route commitment. It earns work only when it
+routes builders from an event into Project Drop, a clinic, a working room,
+or another accepted move and returns an outcome.
 
 ## Purpose
 
@@ -29,18 +34,17 @@ The output is the product surface.
 ## Event Output Loop
 
 ```text
-event happens
--> builders participate
--> projects/work emerge
--> Buffalo Projects captures output
--> participants get public/semi-public artifact
--> mentors/orgs see next steps
--> projects continue
+event work becomes legible
+-> builder opts into aftercare
+-> Project Drop or operator identifies the live edge
+-> builder accepts a move
+-> project continues or stops honestly
+-> permissioned outcome returns
 ```
 
 ## Valid Event Output Page
 
-An event output page may include:
+An event outcome artifact may include:
 
 - event name
 - date/location
@@ -51,7 +55,7 @@ An event output page may include:
 - demos
 - source links
 - project needs
-- mentor asks
+- specific live edges or accepted moves
 - follow-up opportunities
 - validation from organizer
 - next events or programs
@@ -108,17 +112,11 @@ Event output pages are valid when they feed:
 
 They are invalid when they are only event marketing pages.
 
-## Example Routes
+## Surface rule
 
-Potential future routes:
-
-```text
-/events/[eventSlug]/output
-/e/[eventSlug]
-/pushes/[pushSlug]
-```
-
-Do not add routes without reviewing route strategy.
+Start with a bounded campaign and existing routes. Do not add a route
+family or durable event entity without the required strategy decision and
+evidence that repeated aftercare needs it.
 
 ## Copy
 

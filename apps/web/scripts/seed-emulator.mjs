@@ -391,13 +391,17 @@ async function seedProductRecord(db) {
 // builder is the facilitator; a few fixture builders fill the room.
 const COHORT_ID = "cohort-dev-1";
 async function seedCohort(db, devUid, roommateUids) {
+  const oneWeekMs = 7 * 24 * 60 * 60 * 1000;
+  const cohortStartedAt = new Date(Date.now() - oneWeekMs);
+  const nextSessionAt = new Date(Date.now() + oneWeekMs);
+
   await setDoc(doc(db, "cohorts", COHORT_ID), {
     name: "Buffalo · Summer 2026",
     status: "active",
     cadence: "weekly",
     theme: "Ship something real, together",
     targetSize: 6,
-    startsAt: new Date("2026-06-26T22:00:00Z"),
+    startsAt: cohortStartedAt,
     createdAt: new Date("2026-06-19T15:00:00Z"),
     createdBy: devUid,
   });
@@ -463,7 +467,7 @@ async function seedCohort(db, devUid, roommateUids) {
   await setDoc(doc(db, "cohorts", COHORT_ID, "sessions", "s1"), {
     cohortId: COHORT_ID,
     index: 1,
-    scheduledAt: new Date("2026-06-26T22:00:00Z"),
+    scheduledAt: nextSessionAt,
     speaker: {
       id: "spk-1",
       name: "Dana Whitcomb",

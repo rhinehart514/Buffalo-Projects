@@ -1,145 +1,155 @@
-# FORWARD.md — what we push forward with
+# Forward
 
-Exported 2026-07-07 from a full orchestrated review (product state, strategy,
-"seen" audit, value-prop ideation — nine agents, findings verified in code).
-This is the decision record and the ordered next-move list. When an item
-ships or a decision lands, update this file; when it drifts from reality,
-regenerate it rather than patch around it.
+Current decisions, implementation drift, and next-route queue for
+Buffalo Projects. Update this file when evidence changes or Jacob chooses
+a route. Do not turn unchosen options into a blended roadmap.
 
----
+Reconciled 2026-07-15 after the product/GTM foundation pass.
 
-## 1. Where the product actually stands (corrects status.md)
+## Current product truth
 
-The cohort front door is **merged to `main` and code-complete** — status.md's
-"no UI front door yet" line is stale. On main today: cohort-intent-first
-`/join`, member room + applicant band on `/app`, operator console with
-matcher-proposed groups (deterministic, proposes only — a human confirms),
-the full API loop (`/api/cohort-apply`, `/api/cohort/me`,
-`/api/admin/cohort/*`), and a live cohort waitlist on the landing page.
+The cohort front door is merged and code-complete: cohort-intent-first
+`/join`, applicant and member state in `/app`, an operator console,
+matcher proposals, and cohort APIs exist. Production still needs a
+deploy-and-render verification pass.
 
-What stands between this codebase and the first cohort is **not code**:
-real applicants (distribution has not started), and one
-deploy-and-render-verify pass to confirm the merged front door actually
-works in production.
+The record substrate is substantial: project workspaces, explicit public
+records, source-backed work, GitHub-optional intake, vouches, MCP, and CLI
+surfaces exist. Privacy defaults and public presentation are not fully
+coherent across creation paths.
 
-The binding gate is unchanged: **the first cohort runs** — a real Buffalo
-cohort of 4–6 meets weekly with a speaker, and a builder says it helped.
+Project Drop as the low-friction project-to-live-edge-to-move experience
+is product direction, not a shipped end-to-end capability. `Live Edge`
+and `Move` are not yet canonical stored entities.
 
-## 2. The "seen" audit — the one-paragraph conclusion
+There is no product-market-fit evidence yet. No real Buffalo Projects
+cohort has produced a verified builder outcome, and distribution has not
+generated the launch cohort.
 
-The product's visibility problem is not missing features. The plumbing for
-being seen is largely built and then **defaulted off, never rendered, or
-thrown away**: projects and work entries are born private with no publish
-prompt anywhere (the builder page itself is public — so day one is a live,
-indexed, *empty* page); a public-builders endpoint and a recruiter search
-exist in code but are unrendered/paused; vouchers — real named humans who
-just engaged — are captured as free-text and given nothing back (and the
-done-screen falsely tells them their vouch is visible when the project is
-private); the cohort room shows roommates as name chips and drops their
-work; photos uploaded as proof are read for text and discarded; the sparse
-record's only monument is a GitHub commit wall, which breaks the
-artifact-agnostic promise for every non-code builder.
+## Foundation now locked
 
-## 3. The offer and the voice (decided 2026-07-07)
+- The matched working room is the product center.
+- The record is durable proof and substrate, not the headline.
+- Recent grads are the wedge; UB/campus is the first distribution door,
+  not the product ceiling.
+- The working launch test recruits 10–20 people and forms two smaller
+  rooms. Exact room size remains an experiment; current product copy
+  still assumes one room of roughly 4–6.
+- Cohort-led and self-serve Project Drop should live in one product loop:
+  Project Drop creates immediate individual value and the cohort
+  concentrates reciprocal help and follow-through.
+- GTM is a portfolio of reusable systems and repeatable motions expressed
+  through bounded campaigns, bets, consequential releases, and
+  attributable outcomes.
+- Releases can create pressure through intelligence, capability,
+  workflow, product surface, distribution, ecosystem, proof, and
+  flagship vectors.
+- GoodGrowth and UB CoLab are direct competitors when they claim the same
+  builder job. Partnership, routing, and competition are
+  exchange-specific.
+- Free builder access is an acquisition and access choice, not the whole
+  business model.
+- Fast means shortening the complete release-to-outcome learning loop,
+  not maximizing output or announcements.
+- No open feed, social graph, generic directory, passive event calendar,
+  white-label program shell, or templated city/school product.
 
-**Offer architecture:** the cohort leads every pitch; the true-today record
-capabilities (self-filling via MCP, paste-to-page synthesis, per-source
-provenance labels, agent-readable twin) are the **evidence under the lead**
-— they make an unrun cohort credible. They are never the headline.
+## Known implementation drift
 
-**Flagship sentence (locked):**
+These are facts to resolve deliberately, not reasons to rewrite the
+strategy around the current code:
 
-> Buffalo Projects puts you in a small cohort of Buffalo builders — matched
-> so someone in the room just solved what you're stuck on — with someone
-> who's already built it showing up every week. Everything you ship lands
-> on a record that fills itself from your tools. Free. Apply.
+1. Current cohort copy uses 4–6 while the launch campaign intends to
+   recruit 10–20 and form two rooms.
+2. Builder/project creation paths disagree on privacy defaults and the
+   product lacks a coherent publish moment.
+3. The cohort room does not yet make members' relevant work sufficiently
+   useful to each other.
+4. Artifact presentation still favors GitHub-backed work despite the
+   artifact-agnostic promise.
+5. Project Drop, explicit live edges, accepted moves, and outcome return
+   are not one instrumented flow.
+6. Source attribution exists in places, but campaign-to-product-outcome
+   attribution is not an operating system yet.
 
-**Voice rules:** YC form, Buffalo voice. Verbs first, short declaratives,
-concrete numbers (4–6, weekly), anti-credentialism ("paste what you built"
-is the application), "apply" as the selection word. **Never say
-"nonprofit" in product or pitch copy** — "free" carries the value; the tax
-status lives on the about page and in funder conversations. Never "the YC
-of Buffalo," never Valley vocabulary. Selective about **commitment, not
-credentials**. The SF counter-position line ("the room people move to San
-Francisco to find — in Buffalo, because the point is that you stay") is a
-targeted outreach opener for the leave-or-stay grad, never the site
-identity.
+## Next-route decision
 
-**Per-receiver leads:** builder = the flagship sentence. Witness/mentor =
-"matter to a Buffalo builder in one afternoon — one thing you saw, attested
-in minutes, no account, no recurring call." Civic funder = "as 43North
-winds down, fund the ground-up room that catches builders before they
-leave." Event/club partner = "your event is credited on everything a
-builder ships next" (true today via `/join?ref=`).
+Choose one primary market-learning route. Small safety and truth fixes
+may accompany it, but another route should not silently become a second
+priority.
 
-## 4. The ordered push-forward list
+### Route A — prove the combined loop
 
-### Now — before any outreach (small, and safe precisely because there are zero users)
-1. **Deploy + render-verify the cohort front door.** Run `/app` as a
-   matched member and as the operator against production; founder-gated
-   deploy. Everything else assumes this.
-2. **The publish moment at claim.** A prompted publish step (not an
-   auto-public default — the join flow promises "going public is always
-   your call") so what the BECOME reveal just showed is live the second the
-   builder claims. Includes flipping the work-entry visibility default or
-   prompting for it. This is the floor for "seen."
-3. **Voucher copy honesty.** `VouchDoneState` must stop claiming "your
-   vouch is on their page" when it isn't. Minutes of work; do it regardless
-   of everything else.
-4. **Non-code parity.** Sparse-state focal beyond the GitHub wall; join-flow
-   photos kept as covers (route through the existing `parseImageArtifact`
-   shape); substantive descriptions count as evidence. This is what makes
-   "ground-up" true.
-5. **Cohort room shows work.** Roommate chips link to records; each
-   member's latest public work appears in the room; speaker gets a one-time
-   pre-read. Needed for cohort #1 regardless of messaging.
-6. **The voice pass.** Apply the locked voice to the five surfaces:
-   landing hero (cohort-first order, composer as the application), waitlist
-   band, `/join` intent step framed as the application, BECOME→claim ending
-   on the offer, applicant band specificity. Strings drafted on request;
-   lands together with item 2.
+Build the minimum Project Drop vertical slice, recruit 10–20 recent grads
+or UB-adjacent builders, form two manually operated rooms, and measure
+accepted moves, changed work, and continuation.
 
-### This week — founder-only, no build dependency
-7. **DM the ~10 deployed UB Hacking Devpost teams** (personal, throttled —
-   the honest stranger-test of cohort pull past the warm network).
-8. **One email to the UB faculty advisors** (Hertz, Hunt, Miller — one yes
-   reaches 400+ named ICP students).
-9. **Open the organizer-partnership conversation** (UB Hacking / BootSector:
-   Buffalo Projects as the persistence layer after their events) so Fall
-   compounds.
+This tests the strongest version of the thesis. It requires disciplined
+scope: software should expose and track the exchange while the founder
+manually supplies matching and room judgment.
 
-### Gated on cohort #1 / first public records (do NOT build early — they read as a ghost town at n≈0)
-- The "Buffalo is building" public page (endpoint `/api/builders/public`
-  already built; rendering it is a founder judgment call — it brushes the
-  no-directory ban; chronological presence, never a ranked roster).
-- Voucher next-step loop ("you saw their work — leave your own record") and
-  the witness judgment-track-record view ("I was early, dated to prove it")
-  — the one genuinely new product concept from this cycle.
-- A public cohort artifact (member-public facts only, once a real cohort
-  has met).
-- Cohort pointers on public records/JSON twin (the strategy line "every
-  published record advertises the cohort" is currently false in code).
+### Route B — reach the market with the current cohort
 
-### Open decisions (founder queue)
-- **Firewall vs robots.txt contradiction:** robots.txt invites AI crawlers
-  to a sitemap of all public builders; infra memory says the firewall 403s
-  those crawlers. One is wrong; agent-readability is the only working
-  discovery path today. Check the Vercel dashboard.
-- Whether the per-receiver leads above become the outreach scripts for
-  items 7–8.
-- Reactivating discovery search in any form (AGENTS.md treats this as a
-  strategy change, not an implementation detail).
+Deploy and render-verify the existing cohort front door, fix only the
+truth/privacy issues that would harm users, and begin direct recruitment
+while simulating Project Drop manually.
 
-### Doc reconciliation (housekeeping)
-- Regenerate `status.md` (`/status`) — its "one move" section and
-  drift-flag on the cohort front door are stale.
-- Fold the voice rules and flagship sentence into `gtm-context.md` /
-  `POSITIONING.md` when the voice pass ships, so pitch and product copy
-  come from one source.
-- Context-file hygiene (flagged by the standing hook): `AGENTS.md` is 408
-  lines against a ~150 cap for always-loaded files, and the repo carries
-  both a real `CLAUDE.md` and a real `AGENTS.md`. The fix the hook wants:
-  make `AGENTS.md` canonical and lean, collapse `CLAUDE.md` to an
-  `@AGENTS.md` pointer, and move derivable detail into the topic docs.
-  A real restructure of the repo contract — schedule it deliberately, not
-  as a side effect of another task.
+This creates the fastest real contact. It risks measuring the pull of
+the older application experience rather than the intended immediate
+value proposition.
+
+### Route C — earn attention through intelligence
+
+Release one unusually useful, current WNY builder-intelligence artifact
+with a Project Drop or cohort action attached, then measure whether the
+artifact produces qualified projects and room participants.
+
+This can establish release cadence and a distribution system. It fails
+if the artifact becomes content with no product action or if the core
+room remains untested.
+
+### Route D — run a source-attributed institutional pilot
+
+Use one UB club, department, event, or aligned institution to source a
+bounded group while Buffalo Projects owns the builder experience,
+privacy, room, and outcome loop.
+
+This can accelerate density and test institutional willingness to
+support access. It risks mistaking institutional distribution for
+builder pull or accepting bespoke program requirements.
+
+## Parallel enabling track
+
+Drover can become the clean operating canvas for the hierarchy:
+
+```text
+portfolio
+-> product + GTM architectures
+-> systems and motions
+-> campaigns and bets
+-> releases
+-> outcomes
+```
+
+That work should make the live portfolio legible and improve decisions.
+It must not delay market contact or become Buffalo Projects' product
+schema.
+
+## Gates shared by every route
+
+Before starting a campaign, name:
+
+- the target actor and live problem;
+- the one-user value;
+- the path to the first ten participants;
+- the primary motion and systems used;
+- the consequential release or activation;
+- the behavior and outcome that count;
+- the attribution method;
+- the durable residue expected;
+- the seven-day test;
+- the kill, revise, and scale conditions.
+
+The first meaningful gate is not a polished launch. It is a builder who
+can show that Buffalo Projects caused useful work to change and made them
+want to continue.

@@ -122,8 +122,16 @@ export function JoinCohortIntentStep({
           />
         </div>
 
-        <fieldset className="flex flex-col gap-2" disabled={saving}>
-          <legend className="text-sm font-medium text-foreground">
+        <fieldset
+          className="flex flex-col gap-2"
+          role="radiogroup"
+          aria-labelledby="cohort-skill-level-label"
+          disabled={saving}
+        >
+          <legend
+            id="cohort-skill-level-label"
+            className="text-sm font-medium text-foreground"
+          >
             Where are you with this build?
           </legend>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

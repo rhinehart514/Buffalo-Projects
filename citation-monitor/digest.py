@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """
 Citation-share digest. Reads log.jsonl, reports citation share = mentions / total queries,
-per LLM, with the week-over-week delta. Track the DELTA, not the absolute — it moves slowly.
-
-Citation share is the KPI GA4 cannot give you: Claude emits no numbered citations and much
-AI-referral traffic arrives direct-shaped, so the only way to see it is firing the queries.
+per LLM, with the week-over-week delta. Treat it as supporting intelligence, not demand or
+product proof. Track the delta rather than over-reading one absolute sample.
 
 Optional: set SLACK_WEBHOOK_URL to post the digest to Slack.
 """

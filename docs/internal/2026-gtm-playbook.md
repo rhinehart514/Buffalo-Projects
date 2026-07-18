@@ -1,158 +1,239 @@
 # 2026 GTM Playbook
 
-## Purpose
+Status: operational playbook, reconciled 2026-07-15. `GTM-ENGINE.md` owns
+the doctrine; `gtm-context.md` owns live market facts; `FORWARD.md` owns the
+current decision queue.
 
-This playbook turns the company thesis into execution.
+## 2026 thesis
 
-Buffalo Projects should grow by shipping useful public artifacts that
-pull builders, projects, events, and opportunities into the system.
+Buffalo Projects should create continuous, coherent market pressure through
+useful releases. It should not wait for institutional endorsement, a perfect
+program season, or a completed platform.
 
-## 2026 Thesis
-
-In 2026, GTM velocity matters.
-
-Buffalo Projects should not wait for perfect institutional partnerships.
-
-It should ship, learn, and create public momentum.
-
-## Operating Model
+Velocity means shortening:
 
 ```text
-daily/weekly public push
--> participation
--> captured data/work/projects
--> public proof
--> partner leverage
--> next push
+direction -> grounded bet -> release -> attributable outcome -> next bet
 ```
 
-## First 10 Pushes
+It does not mean producing more content, announcements, code, or agent work.
 
-### 1. What Shipped in Buffalo This Week
+## Current product/GTM foundation
 
-A weekly artifact of real builder/project activity.
+```text
+cohort promise
+-> Project Drop
+-> immediate private value
+-> accepted move
+-> smallest useful intervention
+-> changed work
+-> outcome receipt
+-> referral, next cohort, or another motion
+```
 
-### 2. Buffalo Problem Bounties
+The cohort leads demand. Project Drop leads the product experience. The
+record preserves proof and continuity. This is the first combined engine in a
+larger motion portfolio.
 
-A small board of buildable local problems.
+Every motion reuses Project, Live Edge, Move, Participant, Outcome, and the
+permissioned Record. Do not create separate products or onboarding funnels.
 
-### 3. UB Builder Intake
+## Release vectors
 
-A simple route for UB builders to submit one project.
+Maintain a release portfolio across:
 
-### 4. Event Output Pilot
+1. intelligence;
+2. capability;
+3. workflow;
+4. product surface;
+5. distribution;
+6. ecosystem;
+7. proof;
+8. flagship.
 
-Pick one startup/build event and create the post-event project/work page.
+A release packet states the actor, trigger, immediate value, motion, campaign,
+governing bet, exact act, distribution path, expected evidence, and next fork
+for positive, negative, and zero results.
 
-### 5. Developer/Agent Docs
+Each release should create value, open distribution, prove a claim,
+strengthen another motion, return evidence, or demonstrate the system at
+flagship depth. If it does none of those, do not ship it as GTM.
 
-Ship direct docs for MCP, JSON, CLI, `project.md`, and agent-readable
-work.
+## Motion portfolio
 
-### 6. Mentor Ask Board
+### Cohort-led
 
-Let builders submit specific project-linked asks.
+Recruit a season, give every applicant value, compose reciprocal rooms, change
+real work, and let proof and referrals fill the next campaign.
 
-### 7. Buffalo AI Builders List
+Current test shape: recruit 10–20 builders and operate two smaller rooms. See
+`cohort-led-gtm-system.md`.
 
-A focused artifact for AI-related projects and builders.
+### Self-serve Project Drop
 
-### 8. Open Roles On Local Projects
+Give any builder useful private value and one possible move without requiring
+a cohort seat, GitHub connection, or account before value.
 
-A lightweight board for projects needing contributors.
+### Intelligence releases
 
-### 9. Buffalo Startup Map v0
+Publish source-backed artifacts that help builders or institutions act. Avoid
+generic market reports and passive newsletters. An intelligence artifact must
+lead to Project Drop, a campaign, a relationship, or a decision.
 
-A simple map/list of local startup activity, not a broad directory.
+### Institutional adoption
 
-### 10. Project-To-Event Routing
+Let a club, school, employer, sponsor, or program distribute and support the
+same builder-owned product. Give the institution permissioned outcomes, not
+custody of underlying records or a white-label fork.
 
-A small artifact that tells builders where to take active projects next.
+### Event aftercare
 
-## Push Format
+Turn hackathon, class, demo-day, and event work into a live project and next
+move. The organizer promise is permissioned evidence of which projects
+continued and what changed.
 
-Every push should include:
+### Proof and referral
 
-- title
-- who it is for
-- why it matters
-- action someone can take
-- how it connects to Buffalo Projects
-- how it feeds work/projects/opportunity
-- what ships next
+Use opt-in outcome receipts, contribution credit, helper follow-through, and
+alumni referrals to create the next participant. Never create an open feed.
 
-## Distribution Channels
+### Flagship projects
 
-Potential channels:
+Concentrate product, relationship, and distribution support behind a small
+number of projects capable of producing undeniable proof. A flagship must
+feed multiple motions rather than become a bespoke service island.
 
-- founder/operator DMs
-- student group chats
-- LinkedIn
-- X
-- email
-- campus orgs
-- startup events
-- local newsletters
-- partner orgs
-- GitHub/dev communities
-- direct outreach to builders
+### Builder tools
 
-Do not wait for one channel to work.
+Use MCP, CLI, project files, and agent-readable work to create an in-flow
+product action. Documentation traffic alone is not success.
 
-Ship artifacts that create reasons to message specific people.
+## Candidate campaign queue
 
-## Founder-Led GTM
+These are routes to decompose and test, not a committed build order:
 
-Early GTM should be founder-led.
+1. UB/recent-grad founding season.
+2. Self-serve Project Drop outside cohort recruitment.
+3. One event or hackathon aftercare campaign.
+4. A verified opportunity-deadline activation.
+5. One bounded project clinic.
+6. One source-tagged institutional or club distribution campaign.
+7. One founder-led outcome receipt sequence.
+8. One intelligence release tied to an action.
+9. One flagship project support campaign.
+10. Builder-tool distribution through a real in-flow action.
 
-The founder should:
+Local problem bounties remain held until demand, ownership, legal boundaries,
+and fulfillment can be proven without becoming a passive board.
 
-- identify local gaps
-- ship public artifacts
-- DM specific builders/operators
-- ask for project submissions
-- recruit validators
-- attend events
-- turn conversations into product pushes
-- publish what changed
+## Campaign brief
 
-## Weekly Review
+Every campaign records:
 
-Every week, review:
+- audience and trigger;
+- primary motion;
+- systems used;
+- governing bet;
+- immediate product value;
+- coordinated releases;
+- named first-ten path;
+- founder or relationship dependency;
+- distribution output that travels;
+- residue accumulated;
+- evidence and attribution method;
+- seven-day behavior test;
+- positive, negative, and silent next fork;
+- kill condition.
 
-- what shipped
-- who participated
-- what data was captured
-- what builders/projects were created
-- what opportunities emerged
-- what partners responded
-- what should be killed
-- what should be repeated
+One campaign may reinforce several motions but names one primary motion for
+attribution.
 
-## Kill Criteria
+## Distribution
 
-Kill a push type when:
+Use channels in combination:
 
-- nobody takes action
-- it does not create builders/projects/work
-- it creates too much manual ops
-- it turns into passive content
-- it attracts the wrong audience
-- it does not compound
+- founder/operator direct outreach;
+- student and recent-grad group chats;
+- UB Hacking teams and faculty;
+- MakeOpenSource and UB ACM;
+- LinkedIn, X, and email;
+- events, hackathons, classes, and demo days;
+- local newsletters and operator networks;
+- institutions, employers, sponsors, and clubs;
+- GitHub, MCP, CLI, and developer communities;
+- builder, helper, collaborator, and alumni referrals.
 
-## Scale Criteria
+Artifacts should create a reason to contact a specific person. Do not wait for
+one channel to become the whole strategy.
 
-Scale a push type when:
+## Founder-led responsibilities
 
-- builders submit work
-- partners ask to participate
-- projects continue after the push
-- the artifact gets shared
-- it creates useful data
-- it routes opportunity
-- it can repeat with lower effort
+Until the loops prove they can operate with less intervention, the founder:
 
-## 2026 GTM Principle
+- chooses the governing bets;
+- makes high-context relationship asks;
+- reviews project and campaign grounding;
+- protects public claims and privacy;
+- releases consequential work;
+- joins returned evidence honestly;
+- kills or backs campaigns;
+- notices when manual routing is becoming the product.
+
+Founder work should concentrate on conviction, relationships, and release—not
+repetitive coordination the product can truthfully absorb.
+
+## Weekly operating review
+
+Review the portfolio by consequence:
+
+1. What crossed into the world?
+2. Who acted?
+3. Which work changed?
+4. What returned, including silence?
+5. Which motion strengthened or weakened?
+6. Which system was reused or duplicated?
+7. What is blocked only by founder judgment?
+8. What should stop, fork, or receive more pressure?
+
+Expose missing links directly:
+
+- motion without campaign;
+- campaign without release;
+- release without distribution;
+- outcome without a decision change;
+- duplicated system;
+- product promise contradicted by current activity;
+- too many campaigns depending on one founder action.
+
+Do not collapse these into a universal score.
+
+## Kill criteria
+
+Kill or rework a campaign when:
+
+- nobody takes the intended action;
+- generated output is consumed but no work changes;
+- it creates content without participation;
+- it creates another funnel or product island;
+- it requires unsustainable founder routing;
+- attribution cannot be defended;
+- it attracts an audience outside the mission;
+- a competitor or ordinary workaround creates equivalent action.
+
+## Scale criteria
+
+Scale when:
+
+- builders act and return with changed work;
+- the output travels through builders, helpers, events, or institutions;
+- the campaign creates the next participant or campaign;
+- outcome history improves the next intervention;
+- multiple motions reuse the same systems;
+- operating cost per changed project declines;
+- institutional interest follows attributable builder value.
+
+## Final principle
 
 Buffalo Projects should be visibly useful before it is institutionally
-endorsed.
+endorsed, and increasingly difficult to ignore because each release compounds
+the product, the distribution, and the proof.

@@ -1,100 +1,81 @@
 # Copy Principles
 
-## Core Line
+`POSITIONING.md` owns the standing market claim. This file is a compact
+writing aid, not a second positioning document.
 
-Show your work velocity.
+## Product line
 
-## Company Line
+Bring the project you're trying to move. Build with people who can help.
 
-Buffalo Projects is building the execution layer for Buffalo's startup
-ecosystem.
+## Supporting line
 
-## Builder Line
+Buffalo Projects puts real WNY projects into useful working rooms, helps
+builders make a concrete next move, and preserves the proof of what
+changed.
 
-Start with one project. Build a record of what you keep shipping.
+## Copy order
 
-## Ecosystem Line
+1. The builder's live project and problem.
+2. The useful room or immediate next move.
+3. What changes in the work.
+4. The proof the builder controls afterward.
+5. The wider Buffalo mission when the context warrants it.
 
-Events create moments. Buffalo Projects turns them into momentum.
+## Preferred words
 
-## Product Promise
-
-When someone asks what you've been building, Buffalo Projects gives you
-the answer.
-
-## Preferred Words
-
-Use:
-
-- work
-- work velocity
 - project
 - builder
-- shipped
+- working room
+- stuck on
+- help with
+- next move
 - changed
+- shipped
 - source
-- validation
 - vouch
-- event output
-- opportunity
-- momentum
-- Buffalo startup ecosystem
-- public push
-- start with one project
+- outcome
+- Buffalo / WNY
+- free
+- apply or drop a project, according to the actual surface
 
 ## Avoid
 
-Avoid:
-
+- work-velocity record as public language
+- execution layer as the opening pitch
 - proof page
-- portfolio
-- profile as the main noun
-- public work page as the main promise
-- marketplace
-- social network
-- feed
+- portfolio or profile as the product center
 - community platform
-- event calendar
-- free forever
-- generic "ecosystem" fluff without concrete action
-- recruiter-first copy
-- "get discovered" as the main pitch
+- networking
+- open feed, directory, marketplace, or event calendar
+- generic “ecosystem” language without a useful action
+- recruiter-first or institution-first framing
+- “additive, never a competitor”
+- “AI-powered” without naming the changed outcome
+- “free forever”
+- invented cohort, user, outcome, or velocity claims
 
 ## Voice
 
-The voice should be:
+Concrete, direct, builder-first, Buffalo-native, useful, fast without
+hype, and specific about what a person can do now. Use **Buffalo Projects**
+in product copy, never “Buffalo” as the product name.
 
-- concrete
-- direct
-- builder-first
-- Buffalo-native
-- useful
-- shipping-forward
-- not institutional
-- not hype-heavy
-- not generic SaaS
+## Good patterns
 
-## Good Lines
+- Bring the project you're stuck on.
+- Drop a real project. Leave with a useful next move.
+- Build in a room organized around what the work needs.
+- Someone here just solved what is blocking you.
+- Your work stays yours. Publishing is your call.
+- Free for builders. Selective on commitment, not credentials.
+
+## Bad patterns
 
 - Show your work velocity.
-- For college builders shipping in Buffalo.
-- Start with one project.
-- Turn projects into access.
-- Build a record of what you keep shipping.
-- Events create moments. Buffalo Projects turns them into momentum.
-- What got built after the event?
-- What shipped in Buffalo this week?
-- Bring real work to the next conversation.
-- Your work, sources, and validation in one record.
-
-## Bad Lines
-
-- Create your proof page.
-- Build your portfolio.
-- Get discovered by recruiters.
 - Join the Buffalo startup community.
+- Get discovered by recruiters.
+- Browse Buffalo builders.
 - Network with founders.
-- The LinkedIn for students.
-- The event calendar for Buffalo startups.
-- Free forever.
-- The official home of Buffalo startups.
+- The LinkedIn or YC of Buffalo.
+- We ship every week.
+- An AI ecosystem platform.

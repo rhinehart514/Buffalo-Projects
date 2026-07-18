@@ -3,7 +3,7 @@ import { test, expect, type Page } from "@playwright/test";
 /**
  * Cohort arc — the product's central loop, end to end.
  *
- *   apply (the /join "find your room" intake)  →  matched into a cohort  →
+ *   apply (the /join cohort intake)  →  matched into a cohort  →
  *   the builder's member room (session + speaker + the room).
  *
  * The apply-entry tests are public and run anywhere. The matched member-room
@@ -17,65 +17,82 @@ const EMULATOR_READY =
   (process.env.NEXT_PUBLIC_FIREBASE_EMULATOR || "").toString() === "1";
 
 async function signInAsDevBuilder(page: Page): Promise<void> {
+  // The form is server-rendered before React attaches its submit handler.
+  // Waiting for network idle prevents a native GET /signin? submission on a
+  // cold dev-server compile, which would bypass Firebase authentication.
   await page.goto("/signin", { waitUntil: "networkidle" });
-  await page.getByLabel("Email").pressSequentially("dev@buffaloprojects.test");
-  await page.getByLabel("Password").pressSequentially("BuffaloDev1");
+  await page.getByLabel("Email").fill("dev@buffaloprojects.test");
+  await page.getByLabel("Password").fill("BuffaloDev1");
   const signInButton = page.getByRole("button", { name: /sign in/i });
   await expect(signInButton).toBeEnabled();
   await signInButton.click();
-  await expect(page).toHaveURL(/\/app/, { timeout: 20_000 });
+  await expect(page).toHaveURL(/\/app/, { timeout: 90_000 });
 }
 
 // Dev-server routes JIT-compile on first hit; give the cohort surfaces room.
-test.setTimeout(90_000);
+test.setTimeout(180_000);
 
 // ─── 1. Apply entry: the cohort front door (public, no seed) ───────────
 test.describe("Cohort arc — apply entry (/join)", () => {
-  test("renders the 'Find your room' intake with the match-signal fields", async ({
+  test("renders the cohort intake with the match-signal fields", async ({
     page,
   }) => {
     await page.goto("/join", { waitUntil: "domcontentloaded" });
 
-    await expect(page.getByText(/find your room/i).first()).toBeVisible({
-      timeout: 30_000,
-    });
     await expect(
-      page.getByPlaceholder(/an app, a hardware project/i),
+      page.getByRole("heading", {
+        name: /tell us what would make the room useful/i,
+      }),
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(
+      page.getByPlaceholder(/a product, research project/i),
     ).toBeVisible();
     await expect(
-      page.getByPlaceholder(/where you'd want people building/i),
+      page.getByPlaceholder(/specific decision, skill, or next step/i),
     ).toBeVisible();
-    // Skill level is a real radiogroup, not a select.
     await expect(
-      page.getByRole("radiogroup", { name: /skill level/i }),
+      page.getByRole("radiogroup", {
+        name: /where are you with this build/i,
+      }),
     ).toBeVisible();
     await expect(
       page.getByRole("radio", { name: "Some experience" }),
     ).toBeVisible();
-    // The honest escape hatch stays present.
-    await expect(page.getByText(/just build my record/i)).toBeVisible();
+    await expect(page.getByLabel(/when can you reliably meet/i)).toBeVisible();
   });
 
-  test("Continue is gated until the two load-bearing signals are filled", async ({
+  test("Continue is gated until the five matching signals are filled", async ({
     page,
   }) => {
     await page.goto("/join", { waitUntil: "domcontentloaded" });
-    await expect(page.getByText(/find your room/i).first()).toBeVisible({
-      timeout: 30_000,
-    });
+    await expect(
+      page.getByRole("heading", {
+        name: /tell us what would make the room useful/i,
+      }),
+    ).toBeVisible({ timeout: 30_000 });
 
-    const cont = page.getByRole("button", { name: /^continue$/i });
+    const cont = page.getByRole("button", { name: /continue to contact/i });
     await expect(cont).toBeDisabled();
 
     await page
-      .getByPlaceholder(/an app, a hardware project/i)
+      .getByPlaceholder(/a product, research project/i)
       .fill("A real-time rink-iPad heatmap app");
-    // Only "building" filled — still gated on "stuck on".
     await expect(cont).toBeDisabled();
 
     await page
-      .getByPlaceholder(/where you'd want people building/i)
+      .getByPlaceholder(/specific decision, skill, or next step/i)
       .fill("Keeping the live listeners cheap");
+    await page
+      .getByPlaceholder(/skill or direction you want to reach/i)
+      .fill("Reliable realtime data modeling");
+    await page
+      .getByPlaceholder(/skill, experience, or perspective/i)
+      .fill("Mobile interface prototyping");
+    await expect(cont).toBeDisabled();
+
+    await page
+      .getByLabel(/when can you reliably meet/i)
+      .fill("Weeknights after 6");
     await expect(cont).toBeEnabled();
   });
 });

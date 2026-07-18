@@ -1,107 +1,99 @@
 # Competitive Posture
 
-## Purpose
-
-This document defines how Buffalo Projects should think about existing
-Buffalo ecosystem organizations.
+Status: current competitive doctrine, 2026-07-15. `POSITIONING.md` owns public
+positioning; `GTM-ENGINE.md` owns the operating model.
 
 ## Position
 
-Buffalo Projects can compete without positioning itself as a hostile
-replacement.
+Buffalo Projects competes directly wherever another product or institution
+serves the same builder job.
 
-The strategic opportunity is to compete on execution, continuity, data,
-and momentum.
+- GoodGrowth is a direct competitor for work-grounded rooms, follow-through,
+  portable proof, and institutional outcomes.
+- UB CoLab competes where a builder asks what to do next.
+- Other programs, clubs, events, and institutions may compete for attention,
+  distribution, outcomes, or ownership in a particular exchange.
 
-## Institution vs Operating Layer
+Competition is compatible with useful routing and partnership. Roles depend
+on the exchange, not the organization’s identity.
 
-Existing ecosystem organizations may own:
+## Structural contrast
 
-- events
-- programs
-- partnerships
-- community authority
-- founder support
-- sponsorships
-- civic relationships
+Buffalo Projects intends to win through:
 
-Buffalo Projects can own:
+- useful value before application, appointment, or selection;
+- artifact-first, GitHub-optional intake;
+- one accepted move instead of a recommendation dashboard;
+- builder-owned continuity across events, programs, and graduation;
+- productized follow-through rather than staff-dependent bureaucracy;
+- permissioned evidence of changed work;
+- continuous product/GTM releases;
+- free builder access with institutional leverage later.
 
-- builder records
-- project records
-- work velocity
-- event output
-- validation trails
-- opportunity routing
-- local startup data
-- daily public shipping
-- ecosystem memory
+Free, polished, and fast are not durable advantages alone. The advantage must
+come from repeated cross-boundary use, project continuity, founder and builder
+trust, and attributable intervention-outcome history.
 
-The operating layer can become more valuable than any one program
-because it remembers what happens across programs.
+## Institution boundary
 
-## Competitive Line
+Institutions may distribute, sponsor, support, or use Buffalo Projects. They
+may receive permissioned aggregate outcomes. They do not own the builder’s
+base record, underlying private work, or a white-label product fork.
 
-```text
-Events create moments.
-Buffalo Projects turns them into momentum.
-```
+Buffalo Projects may route a builder to an institution, event, person,
+program, or opportunity while retaining the builder-owned project and outcome
+loop. Routing elsewhere is a product success when it is the best move.
 
-## What Not To Say
+## Public posture
 
-Avoid:
+Do not say:
 
-- "We are replacing [organization]."
-- "We are the only startup ecosystem."
-- "The home of Buffalo startups."
-- "The official Buffalo startup network."
-- "The new Tech Buffalo."
+- “We replace every existing organization.”
+- “We are the official Buffalo startup network.”
+- “We are the only door.”
+- “GoodGrowth or CoLab is useless.”
+- “Institutions cannot participate.”
 
-These create unnecessary political cost.
+Prefer claims about the builder outcome:
 
-## What To Say
+- Bring real work and receive useful value before selection.
+- Enter a room only when repeated human participation should change the work.
+- Keep your project continuity and proof across programs.
+- Let institutions support builders without owning their records.
+- See what changed, not merely who attended.
 
-Prefer:
+## Partner, compete, or route
 
-- "Buffalo Projects helps builders turn startup energy into real
-  projects and next steps."
-- "The work layer for Buffalo builders."
-- "Event-to-project continuity for the local startup ecosystem."
-- "A record of what Buffalo builders are shipping."
-- "The execution layer for Buffalo's startup ecosystem."
+For every exchange, ask:
 
-## How To Win
+1. Who owns the builder relationship and underlying work?
+2. Who creates the immediate value?
+3. Who performs the follow-through?
+4. Who receives the outcome evidence?
+5. Can the builder carry continuity elsewhere?
+6. Does partnership strengthen Buffalo Projects’ product loop or outsource its
+   center?
 
-Buffalo Projects should win by:
+Partner when the exchange increases builder value without surrendering the
+product center. Compete when the same job is served less effectively. Route
+when another actor is the best next move.
 
-- shipping faster
-- capturing more builder activity
-- making projects more visible
-- turning events into output
-- routing opportunity better
-- creating useful public artifacts
-- becoming the place people check to see who is building
+## Commodity test
 
-## Partner Or Compete
+Assume GoodGrowth or CoLab copies the visible workflow in 30 days and frontier
+AI makes generation free. Buffalo Projects must still retain value through:
 
-Any organization can be:
+- longitudinal project and intervention history;
+- permissioned outcome evidence;
+- builder custody and portability;
+- accumulated local relationships;
+- repeated cross-program continuity;
+- a point of view expressed through product and cohort operation.
 
-- partner
-- customer
-- input
-- validator
-- sponsor
-- competitor
-
-The posture should depend on behavior, not identity.
-
-If an organization creates useful activity, Buffalo Projects can capture
-and amplify the output.
-
-If an organization blocks momentum, Buffalo Projects can route around it.
+If the same changed work can be produced with ordinary direct messages or a
+shorter intake, the current wedge has failed.
 
 ## Principle
 
-Do not pick institutional fights before owning builder momentum.
-
-Own the builders, projects, and work first.
+Avoid political theater, not competition. Own builder value and continuity
+first; let institutional roles follow the evidence.

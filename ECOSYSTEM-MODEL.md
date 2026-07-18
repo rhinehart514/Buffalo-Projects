@@ -1,380 +1,225 @@
-# ECOSYSTEM-MODEL.md
+# Buffalo Projects Ecosystem Model
 
-## Buffalo Projects Ecosystem Model
+This document maps the actors and exchanges around Buffalo Projects. It
+does not create a second product strategy or GTM doctrine. `STRATEGY.md`
+owns current choices, `structure.md` owns the product model, and
+`GTM-ENGINE.md` owns how systems, motions, campaigns, bets, releases, and
+outcomes fit together.
 
-## Purpose
+## The ecosystem problem
 
-This document defines the ecosystem model behind Buffalo Projects: how a
-builder moves through the scene, and where Buffalo Projects sits inside
-it. It derives from MISSION.md (locked cohort-first, 2026-06-19) — when
-the two conflict, MISSION.md wins; flag the conflict in one line.
+WNY has builders, projects, events, programs, institutions, mentors, and
+opportunities. The failure is often between them:
 
-The present product is a small cohort (4–6 builders) matched on what
-you're stuck on and what you want to learn next, with a weekly speaker
-who's done it, your work seen, and a line into the city's real
-opportunities. The record — the proof you leave with — is substrate
-underneath that, not the center.
+- work is hard to discover while it is still possible to help;
+- requests for help are vague or arrive too late;
+- events create moments without continuity;
+- programs select people but do not cover the whole market;
+- recommendations stop before a builder accepts a next move;
+- proof and relationships disappear after the interaction;
+- each organization sees only its own slice of the scene.
 
-The earned vision (not today's pitch) is to be the connective layer
-between Buffalo's builder activity and actual builder progress — a layer
-that **routes builders to the orgs, events, and people that already
-exist**, never a competitor to them.
+Buffalo Projects exists to cause useful movement across those gaps.
 
-Not-for-profit. Infrastructure for the ecosystem, not another community
-org.
-
-## The Core Loop
-
-Buffalo Projects strengthens this loop:
+## The central exchange
 
 ```text
-events (the door)
--> cohort (build together)
--> record (the proof you leave with)
--> opportunity
--> talent stays in Buffalo
--> stronger scene
--> stronger events
+builder + project
+-> live edge
+-> matched help
+-> accepted move
+-> changed work
+-> outcome + record
+-> stronger next match
 ```
 
-The dataset is the scene's memory underneath all of it — what got built,
-who showed up, what continued — so the scene can finally see itself
-instead of resetting after every event.
+The matched cohort is where this exchange is concentrated. Project Drop
+is the intended self-serve door. The record preserves proof and gives the
+ecosystem memory without becoming the headline.
 
-And this reverse loop:
+Events, institutions, intelligence, referrals, and builder tools can all
+feed the exchange. None should create a detached product center.
 
-```text
-cohort
--> work
--> visibility
--> opportunities
--> ecosystem activity
--> stronger events
--> stronger scene
-```
-
-The product should help people move through both directions. The cohort
-is the engine in each: events get a builder in the door, the cohort is
-where they actually build with others, the record is what they carry out,
-and opportunity is the next real step.
-
-## System Primitives
-
-### Cohort
-
-The engine. 4–6 builders matched on what each one is stuck on and what
-they want to learn next, meeting on a rhythm, with a weekly speaker who's
-done it.
-
-A profile you maintain dies; a group you build in compounds. The cohort
-is where belonging is manufactured — by building together, not by a card.
-
-A cohort needs:
-
-- matching (stuck-on + want-to-learn-next)
-- a rhythm (a reason to show up again)
-- a speaker who's done it (the draw)
-- work that gets seen
-- a line into the city's real opportunities
-
-Matching and facilitation are a seam a partner may already own —
-GoodGrowth.ai does matched-group facilitation. Route to or partner with
-them before building the room native (see Homework).
+## Actors
 
 ### Builder
 
-A person learning new skills and actually building.
+A person doing real work and trying to make progress. Recent grads are
+the first wedge; WNY builders broadly are the ceiling.
 
-Usually a student, **recent grad (the wedge — they feel it hardest)**,
-early founder, technical builder, designer, researcher, operator, or
-community builder. Not only CS. Recent grads are the wedge; builders
-broadly are the ceiling.
+The builder owns their identity, project, privacy choices, and portable
+proof. GitHub and public sharing remain optional.
 
-Builders need:
+### Participant
 
-- people building alongside them
-- people who've done it in the room
-- a place to start
-- visibility for what they're doing
-- next steps
-- a reason to stay in Buffalo
+A builder, peer, operator, mentor, speaker, collaborator, organizer, or
+institutional representative acting in a specific exchange. Participant
+is a role in context, not a permanent status hierarchy.
 
-### Speaker
+### Cohort operator
 
-The draw. Someone who's done it, brought into the cohort on a weekly
-rhythm — a 43North alumnus, a Buffalo operator who built here.
+The person accountable for room quality: selecting or matching members,
+making live edges legible, ensuring reciprocity, protecting trust,
+following through on moves, and recording outcomes.
 
-The speaker is why a recent grad shows up the first time and a reason the
-room feels like it's moving. Speakers are a place to partner outward
-rather than build a roster from scratch.
+Software may reduce coordination load. It does not replace judgment
+before the workflow is understood.
+
+### Institution or community
+
+A university, club, event, company, nonprofit, funder, or program that
+can source builders, contribute help, sponsor access, or use accountable
+outcomes.
+
+An institution does not automatically own the builder relationship,
+builder data, or product direction because it supplied distribution or
+funding.
+
+### Opportunity holder
+
+A person or organization holding a useful next step: collaboration,
+customer access, mentorship, employment, funding, a demo slot, a program,
+or another concrete resource.
+
+## Product primitives in the ecosystem
 
 ### Project
 
-A concrete unit of activity — what the cohort builds toward.
+The durable object around which help and progress organize. A project
+may be code, research, hardware, design, an operation, a civic effort, a
+startup, or another artifact-backed attempt.
 
-A project may come from:
+### Live Edge
 
-- a cohort build
-- a class
-- a hackathon
-- a startup attempt
-- a civic problem
-- a local business need
-- a research tool
-- a personal build
-- an event
-- a bounty
-- an opportunity
+The presently consequential uncertainty, blockage, decision, or missing
+resource. It is more specific and actionable than a generic request for
+help.
 
-Projects matter because they make ambition inspectable — and because they
-give a cohort something concrete to build together.
+### Move
 
-### Record (substrate)
+A concrete next action proposed and accepted: make an introduction, run
+a test, review an artifact, join a room, contact a customer, change the
+work, or decline with a reason.
 
-The proof you leave with — substrate, not the center.
+### Work Entry and Record
 
-The record answers:
+A Work Entry is the atomic account of what changed. The Record is the
+durable, permissioned proof assembled from those entries, sources,
+participants, and outcomes.
 
-- what changed?
-- what shipped?
-- what did the builder do?
-- when did it happen?
-- where did it come from?
-- who can validate it?
+### Outcome
 
-It's a durable, shareable asset: every published record advertises the
-cohort. But the felt thing is the room, not the record. The record's job
-is to carry proof out of the cohort and pull the next builder in — not to
-be the thing a builder maintains.
+Returned reality after a move or campaign. Outcomes include progress,
+learning, a useful relationship, an accepted opportunity, continued
+work, or a falsified assumption. An outcome must preserve enough context
+to support honest attribution.
 
-(Open question — Homework: confirm the record still pulls when it isn't
-the center.)
+`Live Edge` and `Move` are strategic concepts today, not promises that a
+dedicated stored entity or public surface already exists.
 
-### Event
+## How the motions use the ecosystem
 
-An event is the door — an entry point, not the ecosystem.
+| Motion | Door | Product value | Returned evidence |
+| --- | --- | --- | --- |
+| Cohort-led | Direct recruitment, referral, campus | Working room changes live work | Moves, changed work, continuation |
+| Self-serve Project Drop | Builder drops a project | Edge and useful next move become legible | Acceptance, response, conversion to room |
+| Intelligence | Useful current WNY finding | Builder sees or contributes relevant context | Use, correction, project or room entry |
+| Institutional | Club, university, company, funder | Builders get access and accountable support | Source-attributed participation and outcomes |
+| Event-to-participation | Hackathon, meetup, class, demo | Moment converts into continued work | Follow-through after the event |
+| Proof/referral | Builder-owned outcome artifact | Work travels with trust | Qualified new builder or useful connection |
+| Flagship | Concentrated public release or room | Market sees the full thesis working | Attention converted to product action |
+| Builder tools | CLI, MCP, structured project artifact | Work enters or leaves with less friction | Repeated tool use and richer product context |
 
-Events create energy, attention, relationships, and urgency. Buffalo
-Projects' job is to convert that energy into a cohort and durable output:
+This table is a map, not a mandate to run every motion at once. A live
+campaign must name one primary motion, a target actor, a useful action,
+an attributable outcome, and a kill condition.
 
-- a cohort that forms out of the room
-- projects
-- work logs
-- builder records
-- vouches
-- recaps
-- asks
-- opportunities
-- follow-up pathways
+## Events
 
-We don't need to own the event. We point builders to the events that
-already exist (BootSector, the hackathons) and turn the door into a room.
+Events are one door, not the default GTM architecture. A valuable event
+surface must create participation and route a builder into a useful
+room, project action, or follow-through loop. A passive calendar or recap
+is outside the model.
 
-### Validation
+Buffalo Projects can own an event, partner on it, or operate only the
+aftercare. The decision depends on which arrangement best changes the
+builder's work and preserves continuity.
 
-Validation is trust evidence.
+## Institutions and competitors
 
-It can come from:
+Relationships are exchange-specific:
 
-- vouches
-- cohort peers and the speaker
-- project owners
-- event organizers
-- mentors
-- collaborators
-- GitHub/source data
-- shipped links
-- outcomes
-- demos
-- accepted contributions
+- partner when combined assets create a better builder outcome;
+- route outward when another party owns the best next step;
+- compete when another offering claims the same builder job and Buffalo
+  Projects can serve it better;
+- decline when the exchange requires builder lock-in, bespoke machinery,
+  weak privacy, or outcome theater.
 
-Guardrail (from MISSION.md): belonging and validation are earned by
-shipped work and showing up — never by engagement, followers, likes, or
-vanity metrics. Every signal traces to a real artifact or a real person,
-or it doesn't exist. Validation supports work; it never replaces it.
+GoodGrowth, UB CoLab, accelerators, and community platforms may occupy
+all four relationships in different contexts. “Existing organization”
+is not a reason to avoid a valuable product. “Competitor” is not a reason
+to recreate something that already works.
 
-### Opportunity
+Institutional support must preserve:
 
-Opportunity is the next useful step — the line into the city that keeps
-talent here.
+- free or radically accessible builder entry;
+- builder-controlled visibility;
+- artifact-agnostic intake;
+- source and outcome attribution;
+- a coherent core product rather than tenant-specific forks.
 
-Examples:
+## What Buffalo Projects should own
 
-- mentor conversation
-- customer intro
-- event invitation
-- program application
-- project collaborator
-- internship
-- grant
-- sponsor challenge
-- startup role
-- demo slot
-- investor conversation
+Buffalo Projects should earn ownership of:
 
-Buffalo Projects should route builders toward opportunity based on real
-activity coming out of the cohort — and route them outward, to the orgs
-and people who hold those opportunities, not capture them.
+- the quality and continuity of its working rooms;
+- the Project Drop-to-move experience;
+- the language and history of live edges, moves, and outcomes;
+- builder-controlled records and proof;
+- reusable cohort, follow-through, intelligence, and attribution systems;
+- the relationship between campaigns and attributable product outcomes;
+- trusted local context that makes matching and routing better.
 
-## The Dataset — the scene's memory
+It does not need to own every event, mentor, program, job, funding source,
+or community. It needs to make those resources more actionable when they
+matter to a builder's project.
 
-The scene has no memory of itself: an event happens, the energy peaks,
-then it dies, and what got built disappears with it. The dataset is the
-fix — the accumulating record of cohorts, builders, projects, and work,
-so the scene can see itself and so each cohort starts from what came
-before instead of from zero.
+## Scene memory
 
-This is the "own continuity, not the moment" bet. Owning the memory of
-the scene may be more valuable than owning any single event.
+The dataset is not a public directory. It is permissioned operational
+memory: what people attempted, what help was useful, what work changed,
+which paths continued, and what outcomes followed.
 
-## Event-To-Cohort Continuity
+Public serialization is explicit. Aggregated intelligence must not
+silently expose private builder activity. The value of scene memory is
+better action and learning, not surveillance or ecosystem theater.
 
-Events should not end when the room clears. The point of the door is to
-turn it into a cohort.
+## Boundaries
 
-For every major ecosystem event, Buffalo Projects should ask:
+Do not turn this model into:
 
-- Who showed up, and who wants to keep building?
-- Can a cohort form out of this room?
-- What got built?
-- What projects came out of it?
-- What does each builder want to learn next?
-- Who can validate the work?
-- What opportunity should come next?
+- an open feed or social graph;
+- a generic builder, startup, mentor, or program directory;
+- a passive event calendar;
+- a marketplace of unqualified asks;
+- a recommendation dashboard with no accepted move;
+- a white-label program operating system;
+- public-by-default builder work;
+- a city or university template detached from WNY depth;
+- multiple products that do not compound the cohort center.
 
-The output should be a cohort where one can form, and a public or
-semi-public artifact (the record) when appropriate.
+## Evidence that the ecosystem model works
 
-Example artifact:
+The model is earning expansion when Buffalo Projects can show, by source
+and motion:
 
-```text
-/startup-weekend-2026-cohort
-/buffalo-ai-build-night-cohort
-/ub-hackathon-followup
-/pitch-night-next-steps
-```
-
-## Cohort-To-Ecosystem Routing
-
-The reverse direction matters too. A builder in an active cohort should be
-able to discover — and be routed to — the rest of the scene:
-
-- which event matters
-- which mentor matters
-- which program matters
-- which bounty matters
-- which startup opportunity matters
-- which person could help
-
-This is the additive posture in practice: the product routes builders
-**out** to the ecosystem surfaces that already exist, rather than trying
-to be all of them.
-
-Example:
-
-```text
-builder joins a cohort, working on an AI scheduling tool
--> cohort speaker connects them to a Buffalo operator
--> Buffalo Projects suggests the AI build night
--> builder attends
--> project gets mentor feedback
--> record updates
--> mentor vouches
--> builder gets routed to a customer-discovery opportunity
-```
-
-## What Buffalo Projects Owns
-
-Buffalo Projects should aim to own:
-
-- the cohort (the room and the interface)
-- the matching (stuck-on + want-to-learn-next) — or the partnership that
-  provides it
-- the dataset / scene memory
-- builder records (substrate)
-- project records
-- work velocity
-- source-backed activity
-- validation trails
-- event-to-cohort continuity
-- opportunity routing (outward)
-- local startup intelligence
-
-It does not need to own every event, program, speaker, or institution —
-and the additive posture says it shouldn't try. Owning the room and the
-continuity is more valuable than owning the moment.
-
-## Ecosystem Company Surface Area
-
-Multi-engine: events (door), cohort (engine), speaker (draw), record
-(substrate), dataset (scene memory). Light one engine first; the rest
-accrete. Potential surfaces:
-
-- cohort matching + facilitation (or partner integration)
-- speaker scheduling
-- builder records (substrate)
-- project pages
-- event-to-cohort output pages
-- local bounties
-- mentor ask boards
-- startup maps
-- weekly shipped-work reports
-- student/recent-grad founder pipelines
-- local startup jobs/projects
-- program/fellowship routing
-- sponsor challenges
-- ecosystem intelligence reports
-- public data artifacts
-
-## The Posture — additive, not a competitor
-
-This is a hard constraint, carried from MISSION.md. Buffalo Projects does
-not replace the orgs, events, and communities that already exist — it
-points builders **to** them and partners where someone already does a
-piece well:
-
-- matched-group facilitation — GoodGrowth.ai
-- events — BootSector and the hackathons
-- speakers — 43North alumni and operators who built here
-
-More is better. We own the room and the connective layer; we route trust
-outward and never claim to be the only door. Nothing we build should step
-on a partner's toes.
-
-## Avoid
-
-Do not reduce this to:
-
-- a record/portfolio product with no room behind it
-- an event calendar
-- a generic directory
-- a social network
-- an institutional homepage
-- a startup hype newsletter
-- a passive community map
-- a competitor to an org that already does a piece well
-
-The product must create movement — and the movement is builders learning
-and building **together**.
-
-## Principle
-
-Buffalo Projects should make it easier for a Buffalo builder — especially
-a recent grad — to move from curiosity to a cohort, from a cohort to
-shipped work, from work to validation, and from validation to opportunity
-— so they keep building, and keep building *here*.
-
-## Homework (unverified — only real cohorts settle these)
-
-Carried from MISSION.md; nothing below is true until a real Buffalo cohort
-meets.
-
-- **Demand is unproven.** Zero public builders; no cohort has run.
-- **Partner-vs-build.** GoodGrowth could own the matched-group +
-  facilitation seam (thin, additive) or not (native build, ~3× scope).
-  Validate before building the room.
-- **The record's new job.** Demoted to substrate — the proof you leave
-  with and a shareable asset. Confirm it still pulls when it's not the
-  center.
-- **Founder-dependence risk.** The warm network fills the first cohort
-  easily — watch whether it works past the founder's own pull.
+- projects entered with enough context to help;
+- live edges converted into accepted moves;
+- reciprocal help inside rooms;
+- material changes in work;
+- builder continuation after a cohort, event, or program;
+- useful opportunities reached;
+- proof traveling to another useful person;
+- repeat demand from builders and institutions;
+- lower coordination cost without lower room quality.

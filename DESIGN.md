@@ -1,6 +1,6 @@
 ---
 name: Buffalo Projects
-description: Cohort-first — Buffalo / WNY builders learn and build together; the work-velocity record is the proof they leave with.
+description: Cohort-first — Buffalo / WNY builders bring real projects into a useful working room; the record preserves the proof.
 colors:
   brand-blue: "#2F73F0"
   canvas: "#070809"
@@ -34,13 +34,11 @@ visual judgment. Implementation still comes from `@/components/ui-next`,
 
 ## North Star
 
-Buffalo Projects is **cohort-first**: builders learn and build together in a
-matched room, and the **inspectable work-velocity record is the proof they leave
-with** — not a social profile and not a SaaS landing template. The record
-interface should make shipped work, progression, sources, and validation easy to
-scan, trust, and send onward. The cohort surfaces (member-home, intake, the
-weekly-speaker view) carry the same craft bar — the room should feel as
-considered as the record.
+Buffalo Projects is **cohort-first**: builders bring real projects into a
+matched working room, make useful next moves, and leave with inspectable proof
+of what changed. It is not a social profile or SaaS landing template. The room,
+Project Drop, project workspace, and record should feel like one continuous
+product rather than separate funnels.
 
 The product should feel like a quiet evidence workspace:
 
@@ -72,7 +70,7 @@ Design should support:
 - work becoming inspectable and source-backed
 - validation supporting real progress
 - opportunity routing from actual activity
-- daily public shipping artifacts
+- permissioned release and outcome artifacts
 
 The product should feel Buffalo-native, software-fast, and
 ecosystem-aware.
@@ -88,14 +86,16 @@ inspectable, and in motion.
 
 ## Current Direction
 
-The launch surface pulls Buffalo Projects energy forward: builders will
-show work velocity, connect sources, and help choose the next public
-push. Marketing copy should feel future-tense and continuously shipping:
-Buffalo Projects will keep launching small public GTM pushes, and the
-landing should make that cadence visible.
-Recruiter/search language is deferred. Hiring-agent and
-machine-readable capability still exists, but it is not the primary
-landing pitch.
+The landing and intake should make the joined thesis legible: the cohort
+creates concentrated human value, Project Drop should create immediate
+private value before selection, and the record preserves builder-owned
+proof. Do not lead with record maintenance, work velocity, recruiter
+discovery, a release countdown, or the abstract promise of continuous
+shipping. Machine-readable capability remains real but supporting.
+
+Product speed should appear as consequential new capability, clearer
+workflow, credible proof, and visible changed work—not as decorative launch
+activity.
 
 The primary accent is **neutral ink**, not blue. Blue is the single
 **rationed** chromatic accent — the brand constant is `#2F73F0`
@@ -110,37 +110,30 @@ compatibility — do not choose them for new product direction.
 
 ### Landing `/`
 
-> **Pending rewrite (2026-06-14):** the landing is being cut to **one
-> screen** — the interactive record-starter hero + one line of proof,
-> deleting the marketing-scroll sections. The countdown/next-push rules
-> below describe the prior multi-section direction and are stale until this
-> section is rewritten alongside that cut.
-
-- The first viewport must show product truth, not a generic marketing
-  promise.
-- Use the live work demo to show velocity: project, source, change over
-  time, and validation.
-- If a countdown appears, make it a next-push chooser with selectable
-  options, not a fixed teaser.
-- The countdown should communicate shipping cadence: what ships next,
-  when the next public push lands, and how the visitor can influence it.
-- The landing should communicate both the product wedge and the company
-  ambition: work velocity now, ecosystem execution layer long term.
-- Public-push surfaces should feel participatory. A visitor should be
-  able to choose, submit, nominate, claim, validate, or route something.
-- Do not make the next-push countdown a fake artifact teaser. It should
-  be a real choice surface or a real shipped artifact.
+- The first viewport must show the current offer and product truth, not a
+  generic community promise or an unshipped Project Drop result.
+- Lead with the useful working room and the builder's real project. The
+  record is supporting proof.
+- The primary action must enter a real value path: current cohort/project
+  intake today, and Project Drop when that vertical slice exists.
+- If proof appears, show a real project, move, changed artifact, room, or
+  outcome. Never fabricate activity to make the scene look dense.
+- A release artifact belongs on the landing only when it creates a current
+  product action and strengthens a named campaign.
+- Do not add a countdown or community roadmap vote as ambient momentum.
 - Avoid recruiter-first framing.
-- Avoid making "public work page" the hero promise.
+- Avoid making “public work page,” “work velocity,” or machine readability
+  the hero promise.
 - Avoid oversized card grids and abstract feature blocks.
 - No hero badge/pill chips that restate the subhead (e.g. a "GitHub
   optional" pill). If it is true and important, the copy or the demo
   carries it.
 - No numbered 1-2-3 step lists in the hero. The live work demo shows the
   flow; a step list reads as generic SaaS filler.
-- The landing explains the CLI/MCP concept and routes to `/developers`.
-  It must not try to be the command reference.
-- Do not lead with "free."
+- CLI/MCP may route to `/developers`; the landing must not become the
+  command reference.
+- Free can reduce access friction, but the experience—not the price—is the
+  value proposition.
 
 ### Join `/join`
 

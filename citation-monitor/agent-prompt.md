@@ -18,8 +18,8 @@ Your job, once per day:
 
 Rules:
 - Report the **delta**, not the absolute. Citation share moves slowly; a flat week is normal.
-- Do not inflate. If every query returns "not mentioned," that is the honest result and the most
-  important signal (especially while the firewall P0 is unfixed — you will read 0% until AI
-  crawlers get a 200, see `geo/PATCHES.md`).
+- Do not inflate. If every query returns “not mentioned,” that is the honest
+  result. Citation share is a supporting intelligence signal, not proof of
+  product demand or a substitute for builders completing the product loop.
 - This is a high-conversion *minority* channel. Do not frame results as traffic volume.
 - The implementation lives in `run.py` (fire + log) and `digest.py` (delta). You orchestrate them.

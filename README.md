@@ -1,36 +1,35 @@
 # Buffalo Projects
 
-Buffalo Projects is building the execution layer for Buffalo's startup
-ecosystem.
+Buffalo Projects helps Buffalo / WNY builders learn and ship together.
+The matched working room is the product center; the record is the proof
+left behind, and work entries are the record's atomic unit.
 
-The first product is a work-velocity record for Buffalo / WNY builders
-shipping anything — code, hardware, research, design, civic/operator
-work: what they built, what changed, where it came from, and who can
-validate it. Builders can start with one project, then connect GitHub,
-links, resumes/docs, MCP/CLI, and vouches over time.
-
-The broader company vision is larger than software alone. Buffalo
-Projects starts with work records and daily public shipping, then
-expands toward the infrastructure that helps Buffalo builders move
-through events, projects, validation, opportunity, and ecosystem
-momentum.
+The current application includes cohort intake and operations, project
+workspaces, permissioned builder records, GitHub-optional ingestion,
+vouches, MCP, and CLI surfaces. The next product direction is a
+low-friction Project Drop that makes a builder's live edge legible and
+routes the project toward a useful next move. `STRATEGY.md` distinguishes
+what is live from what is still a product bet.
 
 Hosted at [buffaloprojects.com](https://buffaloprojects.com).
 
-## The day-one session
+## Current day-one session
 
-1. Land on `/`. Understand the work velocity promise above the fold.
-2. Start at `/join`. No GitHub required.
-3. Paste one project, create the account, then land in `/app` with the
-   first work object ready to finish.
+1. Land on `/` and enter the cohort application through `/join`.
+2. Describe what you are building, where you are stuck, and what you can
+   help with. GitHub is optional.
+3. Create the account and land in `/app` with the first project ready to
+   continue.
 4. Optional: `/app/settings` → connect GitHub. Commits and releases feed
    the work log automatically.
-5. Hit **Publish** on `/app/[projectId]`. `/b/[handle]/[project]` can go
-   live.
+5. Choose whether to publish from `/app/[projectId]`.
+   `/b/[handle]/[project]` can go live; public visibility is never
+   implied by creating the project.
 6. Send the Buffalo Projects link. A past collaborator vouches via
    `/vouch/[token]`.
 
-If those six steps don't work, nothing else matters.
+This describes current routes, not proof that the cohort or Project Drop
+loop has worked with real builders.
 
 ## Sitemap
 
@@ -125,15 +124,13 @@ React components live in `apps/web/src/components/`.
 
 ## Working in this repo
 
-- `COMPANY-THESIS.md` - company-level ambition: software is the first
-  wedge, not the whole company.
-- `PROJECT_DOCS.md` - documentation map and ownership table.
-- `STRATEGY.md` - current product strategy and launch focus.
-- `WORK-SPEC.md` - work velocity vocabulary and IA contract.
-- `CLAUDE.md` - agent + contributor working note: what to ship, what
-  to refuse, conventions.
-- `DOMAIN.md` - entity ERD, invariants with `file:line` citations,
-  lifecycles, named constants.
+- `MISSION.md` and `POSITIONING.md` — product head and market claim.
+- `STRATEGY.md` and `structure.md` — current choices and operating model.
+- `GTM-ENGINE.md` and `gtm-context.md` — durable doctrine and live GTM.
+- `FORWARD.md` — current decisions and next-choice queue.
+- `PROJECT_DOCS.md` — full documentation ownership map.
+- `DOMAIN.md` and `WORK-SPEC.md` — data/privacy rules and record
+  vocabulary.
 
 ## License
 

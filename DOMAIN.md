@@ -27,7 +27,7 @@ things that get a store, an ID, and a place in the entity map.
 | Object | Store / anchor | One-line role |
 | --- | --- | --- |
 | `Builder` | `builders/{uid}` | The person/account. **The home object.** |
-| `Cohort` | `cohorts/{id}` | **The product engine (cohort-first, 2026-06-19).** One matched room of 4–6 builders. Flat by design — one cohort = one room, no pods. |
+| `Cohort` | `cohorts/{id}` | **The current stored room.** Product copy assumes roughly 4–6 builders. One cohort = one room, no nested pods; the 10–20-person launch campaign spans two rooms rather than changing this entity. |
 | `Membership` | `memberships/{builderId}` | A builder's application and place in a cohort. Doc id = builderId (**idempotent — one per builder at a time**); `cohortId` null until matched. Carries per-cohort match signals. |
 | `CohortSession` | `cohorts/{id}/sessions/{sid}` | The weekly meeting; embeds an optional Speaker. Operator-written. |
 | `Project` | `builderId`-owned | The unit of meaning; container that clusters work + framing + evidence. |
@@ -147,7 +147,7 @@ shared mutable.
 | **Identity** | `Builder` | The person/account, handle, auth. |
 | **Work Record** | `Project`, `WorkEntry`, `RawWorkEvent` (+ source ingestion: GitHub/Linear/RSS/Calendar) | Capture, store, and render shipped work. The `Record`/`JSON twin` are its views. |
 | **Trust** | `Vouch`, `VouchToken` | Named-witness attestations. |
-| **Cohort** | `Cohort`, `Membership`, `CohortSession`, `Speaker`, `MatchSignals` | The matched room of 4–6, its weekly sessions, and intake. |
+| **Cohort** | `Cohort`, `Membership`, `CohortSession`, `Speaker`, `MatchSignals` | One matched room, its sessions, and intake. Current product copy assumes roughly 4–6; launch size remains a strategy experiment. |
 | **Routing** | `Opportunity` (corpus) + match proposals | Route a builder to fitting Buffalo opportunities. |
 | **Operator** | (cuts across) | The admin console: cohort ops, vouch moderation, opportunity proposals. |
 
@@ -185,13 +185,13 @@ contexts themselves — which is why their verbs must agree.
 
 ## Company Context
 
-Buffalo Projects is, **right now (cohort-first, locked 2026-06-19)**, a
-not-for-profit that drops Buffalo builders into a matched cohort of 4–6 to
-learn and build together, with a weekly speaker and a line into the city's
-opportunities. Becoming the **execution / connective layer for Buffalo's
-startup ecosystem** is the *earned vision*, not the present pitch — it's what
-the product grows into once cohorts run and compound. Lead with the room; the
-layer is the destination. (See `MISSION.md` / `COMPANY-THESIS.md`.)
+Buffalo Projects is cohort-first: it helps WNY builders bring real projects
+into a useful matched room, make consequential next moves, and preserve the
+proof. Current implementation copy assumes a room of roughly 4–6. The working
+launch campaign recruits 10–20 and forms two rooms; that is a strategic test,
+not a schema change. The ground-up execution/connective layer is an earned
+company destination, not a claim that the full system exists today. See
+`MISSION.md`, `STRATEGY.md`, and `COMPANY-THESIS.md`.
 
 The launch-critical entities are Builder, Project, WorkEntry (a "milestone"
 is a WorkEntry with a narrative), Vouch, and source ingestion — these form the

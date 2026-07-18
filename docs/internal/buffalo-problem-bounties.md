@@ -1,4 +1,8 @@
-# Buffalo Problem Bounties
+# Buffalo Problem Bounties — Candidate Ecosystem Campaign
+
+This is a bounded campaign pattern, not a marketplace, standing product
+line, or authorized entity family. It must enter through the same Project
+Drop, live-edge, move, outcome, and record loop as builder-originated work.
 
 ## Purpose
 
@@ -25,12 +29,12 @@ marketplace.
 
 ```text
 problem submitted
--> Buffalo Projects formats it as a buildable bounty
--> builder claims or starts
--> builder logs work
--> project becomes visible
--> submitter/mentor validates progress
--> opportunity emerges
+-> Buffalo Projects tests whether it is ethical and buildable
+-> builder opts in through Project Drop
+-> live edge and validation path become explicit
+-> builder accepts a move
+-> work changes
+-> submitter returns an outcome
 ```
 
 ## Valid Bounty

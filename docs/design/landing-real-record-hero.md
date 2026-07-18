@@ -1,5 +1,10 @@
 # Landing — the real record IS the hero
 
+> **Status — superseded 2026-07-15.** Historical implementation and design
+> receipt. The record is no longer the product or landing center;
+> `POSITIONING.md`, `STRATEGY.md`, and `DESIGN.md` own the current
+> cohort/Project Drop direction.
+
 Decided 2026-06-17 (founder picked via `/design`). Refinement of the public
 landing hero (`apps/web/app/(public)/_components/`).
 

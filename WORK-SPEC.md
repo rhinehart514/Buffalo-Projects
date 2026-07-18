@@ -20,8 +20,8 @@ work because work is concrete, inspectable, source-backed, and durable
 after events end.
 
 Use `COMPANY-THESIS.md` for long-term company direction, `GTM-ENGINE.md`
-for daily public shipping, and `ECOSYSTEM-MODEL.md` for the
-event-builder-project-opportunity loop.
+for durable product-market doctrine, and `ECOSYSTEM-MODEL.md` for the
+actors and exchanges around the product center.
 
 The redesign contract. Read before implementing the "Work" reframe.
 
@@ -208,43 +208,24 @@ trap.
 
 ## 4. Surface map
 
-### 4.0 Landing next-push chooser
+### 4.0 Product/GTM boundary
 
-The landing timer is a choice surface. It should count down to a
-decision point and let people pick which next push Buffalo Projects
-should ship, instead of presenting one predetermined artifact.
+This record-substrate spec does not own the landing campaign or release
+queue. A countdown, community vote, or “next push” chooser is not part of
+the record IA and has no standing authorization.
 
-The surrounding marketing narrative should be future-tense and
-continuous: Buffalo Projects will keep shipping public GTM pushes, and
-the community can help choose what ships next. Do not make the timer feel
-like a one-off launch countdown.
-
-Approved option set:
-
-1. **Link projects to past Buffalo events** - builders attach projects
-   to hackathons, showcases, classes, pitch nights, and competitions.
-2. **Event organizers validate outcomes** - organizers can confirm
-   winners, finalists, demos, prizes, or participation.
-3. **Developer and agent docs** - a direct docs page for MCP, GitHub,
-   links, resumes/docs, JSON, `project.md`, and agent consumption.
-
-Rules:
-
-- Explain "push" in plain language before using it as a noun.
-- Use explicit shipping language: "what should Buffalo Projects ship
-  next?", "next public push", and "shipping continuously."
-- If votes/selections are not persisted yet, do not fake persistence.
-- The chooser must not create a peer feed, popularity leaderboard, or
-  generic browse surface.
-- The winner becomes the next GTM artifact only after founder approval
-  and implementation scope review.
+The record can support the current product/GTM system by preserving a
+builder-chosen outcome receipt, making changed work inspectable, and
+letting proof travel after Project Drop, a cohort, a clinic, or another
+motion. `STRATEGY.md`, `GTM-ENGINE.md`, `gtm-context.md`, and `FORWARD.md`
+own which product action the landing should create now.
 
 ### 4.1 Nav (`AdaptiveNav.tsx`)
 
-- **Logged out:** brand "Buffalo Projects" · "For mentors" · "For
-  developers" · "Sign in" · **[Show your work]** (`/join`). Landing may
-  use a campaign-specific CTA such as "Get on the map" when the active
-  GTM push supports it.
+- **Logged out:** brand “Buffalo Projects” · “For mentors” · “For
+  developers” · “Sign in” · a campaign-specific primary action that enters
+  the current product loop. Do not use directory language such as “Get on
+  the map.”
 - **Authenticated:** **Work** (`/app`) · avatar ▾ (Settings · "Your
   public page" → `/b/[handle]` · Sign out)
 - **Editor pill:** "← Your work page"

@@ -109,6 +109,13 @@ apps/web/scripts/census-accounts.ts
 apps/web/scripts/wipe-all-accounts.ts
 apps/web/scripts/wiped-emails-snapshot.json
 
+# Local venture state (agent skills staged locally — not product code)
+.agents/
+skill-staging/
+
+# One-off internal report HTMLs (research/deep-dive exports, not source)
+docs/internal/*.html
+
 # Planning artifacts
 .planning/
 .superpowers/

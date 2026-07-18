@@ -1,6 +1,6 @@
 {
   "name": "buffalo-projects-citation-monitor",
-  "description": "Daily AI citation-share check for Buffalo Projects across ChatGPT, Claude, and Perplexity. Measures the KPI GA4 cannot see.",
+  "description": "Daily supporting intelligence check for whether answer engines surface Buffalo Projects for current builder problems.",
   "schedule": {
     "cron": "0 13 * * *",
     "timezone": "America/New_York",
@@ -12,6 +12,5 @@
   "env_optional": ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "PERPLEXITY_API_KEY", "SLACK_WEBHOOK_URL"],
   "agent_prompt": "citation-monitor/agent-prompt.md",
   "outputs": ["citation-monitor/log.jsonl"],
-  "digest": "citation-monitor/digest.py",
-  "blocked_by": "geo/PATCHES.md P0 — until AI crawlers get HTTP 200 (not 403), expect 0% citation share"
+  "digest": "citation-monitor/digest.py"
 }
