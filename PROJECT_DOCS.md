@@ -4,17 +4,16 @@ Keep each decision in the smallest authoritative document. Do not create
 a second strategy in a feature brief or copy the full doctrine into
 agent context.
 
-## Always read
+Do not preload every document. Start with the task and current implementation,
+then read only the authority needed to resolve consequential ambiguity.
 
-- `AGENTS.md`: repository rules, invariants, and authority order.
+## Read by task
+
 - `MISSION.md` and `POSITIONING.md`: product head and market claim.
 - `STRATEGY.md`: current product choices, offerings, gates, and
   non-goals.
 - `structure.md`: product and GTM model, including current-schema drift.
 - `FORWARD.md`: current decisions, evidence, and next-choice queue.
-
-## Read by task
-
 - `GTM-ENGINE.md`: durable product-market doctrine and the relationship
   between systems, motions, campaigns, bets, releases, and outcomes.
 - `gtm-context.md`: live Buffalo Projects GTM configuration, audiences,
