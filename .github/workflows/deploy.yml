@@ -106,8 +106,7 @@ jobs:
         with:
           urls: |
             https://buffaloprojects.com
-            https://buffaloprojects.com/join
-            https://buffaloprojects.com/example
-            https://buffaloprojects.com/how-it-works
+            https://buffaloprojects.com/events
+            https://buffaloprojects.com/privacy
           uploadArtifacts: true
           temporaryPublicStorage: true
