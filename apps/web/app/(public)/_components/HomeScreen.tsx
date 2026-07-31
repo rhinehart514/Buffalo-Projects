@@ -1,84 +1,139 @@
-"use client";
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 
-import { ArrowRight } from "lucide-react";
-import { Link } from "next-view-transitions";
+import { CohortInterestForm } from "./CohortInterestForm";
 
-import { Reveal, RevealItem } from "@/components/motion";
-import { Button, Display, StatusGlyph } from "@/components/ui-next";
-
-const WEEKLY_RHYTHM = [
-  { label: "Bring", detail: "One thing you are building." },
-  { label: "Unblock", detail: "Name what is slowing you down." },
-  { label: "Commit", detail: "Leave with help and one next move." },
+const PLANNED_FORMAT = [
+  ["Cost", "Free"],
+  ["Place", "469 Franklin Makerspace"],
+  ["Room", "12 participants"],
+  ["Time", "5 to 8 PM"],
+  ["Rhythm", "Eventually, twice monthly"],
 ] as const;
 
-/** The public promise, reduced to the first cohort and the work it enables. */
+/** Public launch surface for Open Cohorts. Dates remain explicitly unset. */
 export function HomeScreen() {
   return (
-    <div className="dark -mt-14 min-h-[100svh] bg-background text-foreground">
-      <section className="mx-auto grid min-h-[100svh] w-full max-w-[1180px] items-center gap-14 px-6 pb-16 pt-28 md:px-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-24 lg:pt-20">
-        <Reveal className="max-w-[760px]">
-          <RevealItem>
-            <p className="inline-flex items-center gap-2 text-sm font-medium text-foreground-secondary">
-              <StatusGlyph status="live" size="sm" aria-hidden />
-              The first Buffalo cohort is forming
-            </p>
-          </RevealItem>
-
-          <RevealItem className="mt-6">
-            <Display as="h1" size="xl" className="max-w-[12ch] text-balance">
-              Build here, with people who help.
-            </Display>
-          </RevealItem>
-
-          <RevealItem>
-            <p className="mt-7 max-w-[52ch] text-[17px] leading-relaxed text-foreground-secondary">
-              A room of 4–6 Buffalo builders who meet weekly to share work,
-              unblock each other, and keep shipping. Your work record is what
-              you leave with.
-            </p>
-          </RevealItem>
-
-          <RevealItem className="mt-9">
-            <Button
-              asChild
-              size="lg"
-              rightIcon={<ArrowRight strokeWidth={2} aria-hidden />}
-            >
-              <Link href="/join">Apply to the first cohort</Link>
-            </Button>
-          </RevealItem>
-
-          <RevealItem>
-            <p className="mt-4 text-sm text-foreground-tertiary">
-              Recent grads are the first group. GitHub is optional.
-            </p>
-          </RevealItem>
-        </Reveal>
-
-        <div
-          id="how-it-works"
-          className="scroll-mt-24 border-t border-border lg:border-l lg:border-t-0 lg:pl-10"
+    <div className="-mt-14 min-h-screen bg-black text-white">
+      <section className="mx-auto w-full max-w-[1180px] px-6 pb-16 pt-32 md:px-10 md:pb-24 md:pt-40">
+        <p className="text-sm font-semibold tracking-tight text-white">
+          Buffalo Projects Open Cohorts
+        </p>
+        <h1 className="mt-7 max-w-[900px] text-balance text-[clamp(3.25rem,9vw,7.75rem)] font-semibold leading-[0.9] tracking-[-0.06em] text-white">
+          Learn and build with AI, together.
+        </h1>
+        <p className="mt-8 max-w-[640px] text-[17px] leading-relaxed text-white/70 md:text-lg">
+          Free, in-person working sessions in Buffalo. Bring something you want
+          to learn or build. Beginners are welcome. We share the trial and error
+          instead of pretending anyone has it figured out.
+        </p>
+        <a
+          href="#interest"
+          className="mt-8 inline-flex border-b border-white pb-1 text-sm font-semibold text-white transition-colors hover:border-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
-          <p className="py-5 text-sm font-semibold text-foreground">
-            Every week
-          </p>
-          <ol className="border-t border-border">
-            {WEEKLY_RHYTHM.map((step) => (
-              <li
-                key={step.label}
-                className="grid grid-cols-[5rem_1fr] gap-3 border-b border-border py-5 text-[15px] leading-relaxed"
+          Tell us you’re interested
+        </a>
+      </section>
+
+      <section
+        id="format"
+        aria-labelledby="format-heading"
+        className="border-t border-white/20"
+      >
+        <div className="mx-auto grid w-full max-w-[1180px] gap-10 px-6 py-16 md:grid-cols-[1fr_1.35fr] md:px-10 md:py-20">
+          <div>
+            <h2 id="format-heading" className="text-xl font-semibold">
+              The planned format
+            </h2>
+            <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-white/60">
+              Interest intake is open. Dates are not set yet. We’ll email when
+              there is a concrete first session to share.
+            </p>
+          </div>
+          <dl className="border-t border-white/20">
+            {PLANNED_FORMAT.map(([label, value]) => (
+              <div
+                key={label}
+                className="grid grid-cols-[7rem_1fr] gap-4 border-b border-white/20 py-4 text-sm md:grid-cols-[10rem_1fr] md:text-base"
               >
-                <span className="font-medium text-foreground">
-                  {step.label}
-                </span>
-                <span className="text-foreground-secondary">{step.detail}</span>
-              </li>
+                <dt className="text-white/50">{label}</dt>
+                <dd className="font-medium text-white">{value}</dd>
+              </div>
             ))}
-          </ol>
-          <p className="pt-5 text-sm leading-relaxed text-foreground-tertiary">
-            The first room will be matched by the Buffalo Projects team using
-            what you are building, where you are stuck, and what you can offer.
+          </dl>
+        </div>
+      </section>
+
+      <section id="how-it-works" className="border-t border-white/20">
+        <div className="mx-auto grid w-full max-w-[1180px] gap-10 px-6 py-16 md:grid-cols-[1fr_1.35fr] md:px-10 md:py-20">
+          <h2 className="text-xl font-semibold">What happens in the room</h2>
+          <div className="grid gap-8 sm:grid-cols-3">
+            <div>
+              <p className="text-sm font-semibold">Bring a real question</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/60">
+                Start with the thing you actually want to understand or make.
+              </p>
+            </div>
+            <div>
+              <p className="text-sm font-semibold">Work in the open</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/60">
+                Try tools, compare approaches, get stuck, and help each other
+                through it.
+              </p>
+            </div>
+            <div>
+              <p className="text-sm font-semibold">Leave with progress</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/60">
+                The point is useful learning and work. No pitches. No sales
+                funnel.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="interest" className="border-t border-white/20">
+        <div className="mx-auto grid w-full max-w-[1180px] gap-10 px-6 py-16 md:grid-cols-[1fr_1.35fr] md:px-10 md:py-20">
+          <div>
+            <h2 className="text-xl font-semibold">Interested?</h2>
+            <p className="mt-3 max-w-[36ch] text-sm leading-relaxed text-white/60">
+              Share your email and, optionally, what you want to explore. No
+              account and no application.
+            </p>
+          </div>
+          <CohortInterestForm />
+        </div>
+      </section>
+
+      <section id="buffalo-calendar" className="border-t border-white/20">
+        <div className="mx-auto grid w-full max-w-[1180px] gap-8 px-6 py-12 md:grid-cols-[1fr_1.35fr] md:px-10 md:py-14">
+          <div>
+            <h2 className="text-base font-semibold">Building before then?</h2>
+          </div>
+          <div>
+            <p className="max-w-[620px] text-sm leading-relaxed text-white/60">
+              Browse a sourced calendar of other builder events around Buffalo.
+              Each event is run by its listed host. Buffalo Projects is not
+              affiliated with or endorsing those events unless explicitly
+              stated.
+            </p>
+            <Link
+              href="/events"
+              className="mt-4 inline-flex items-center gap-1 border-b border-white pb-1 text-sm font-semibold text-white transition-colors hover:border-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              View the independent Buffalo calendar
+              <ArrowUpRight className="size-3.5" aria-hidden />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-white/20">
+        <div className="mx-auto grid w-full max-w-[1180px] gap-8 px-6 py-12 md:grid-cols-[1fr_1.35fr] md:px-10 md:py-14">
+          <h2 className="text-base font-semibold">Built with the community</h2>
+          <p className="max-w-[620px] text-sm leading-relaxed text-white/60">
+            The code is MIT-licensed today. If useful and reusable community
+            software grows from the sessions, we intend to keep it open source.
           </p>
         </div>
       </section>

@@ -500,16 +500,17 @@ export function DevelopersScreen() {
         <div className="mx-auto max-w-[1100px] px-6 pb-12 pt-20 md:px-10 md:pb-14 md:pt-28">
           <p className="eyebrow">Developer reference</p>
           <h1 className="mt-6 text-balance text-[44px] font-semibold leading-[1.02] tracking-normal text-foreground sm:text-[64px] md:text-[80px]">
-            Buffalo Projects, machine-readable.
+            Tools for existing accounts.
           </h1>
           <p className="mt-7 max-w-[60ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
-            One write path, two front doors. The CLI and the{" "}
+            This legacy reference documents the CLI and the{" "}
             <span className="font-mono text-foreground">
               buffalo-projects-mcp
             </span>{" "}
-            package share the same project schema and owner-authenticated APIs,
-            so anything you can do from the terminal, your agent can do too.
-            Every public page also exposes a machine-readable record at{" "}
+            package for existing Buffalo Projects accounts. These tools remain
+            available for account-owned project data and are not the public
+            entry point for Open Cohorts. Existing public builder pages expose
+            structured data at{" "}
             <span className="font-mono text-foreground">
               /b/{"{handle}"}/json
             </span>
@@ -517,7 +518,7 @@ export function DevelopersScreen() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/join">Join a cohort</Link>
+              <Link href="/#interest">Open Cohorts</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
               <Link href="#mcp-tools">For AI agents</Link>
@@ -759,18 +760,18 @@ export function DevelopersScreen() {
       <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
           <h2 className="max-w-[22ch] text-[36px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[52px]">
-            Wire your record into your own tools.
+            Looking for Buffalo Projects today?
           </h2>
           <p className="mt-5 max-w-[50ch] text-[16px] leading-[1.6] text-foreground-secondary">
-            Connect the CLI or the MCP server once, and your record stays
-            current every time you log work — no manual editing.
+            Visit Open Cohorts or browse the community-checked map of Buffalo
+            builder events.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/join">Join a cohort</Link>
+              <Link href="/#interest">Open Cohorts</Link>
             </Button>
             <Button asChild size="lg" variant="ghost">
-              <a href="/llms.txt">Read /llms.txt</a>
+              <Link href="/events">Browse events</Link>
             </Button>
           </div>
         </div>

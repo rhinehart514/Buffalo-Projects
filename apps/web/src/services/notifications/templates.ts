@@ -76,6 +76,38 @@ const emailWrapper = (content: string): string => `
 </body>
 </html>`;
 
+const cohortEmailWrapper = (content: string): string => `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buffalo Projects cohort interest</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: ${EMAIL.background}; font-family: 'Geist Sans', system-ui, -apple-system, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: ${EMAIL.background};">
+    <tr>
+      <td align="center" style="padding: 40px 20px;">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: ${EMAIL.surface}; border: 1px solid ${EMAIL.border}; border-radius: 20px;">
+          <tr>
+            <td style="padding: 32px;">
+              ${content}
+            </td>
+          </tr>
+        </table>
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="padding: 24px 0; text-align: center; color: ${EMAIL.text.tertiary}; font-size: 12px;">
+              Buffalo Projects &bull; Cohort event communications only
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
 const buttonStyle =
   "display: inline-block; padding: 12px 24px; background-color: ${EMAIL.primary}; color: ${EMAIL.text.onPrimary}; text-decoration: none; border-radius: 12px; font-weight: 500;";
 
@@ -204,6 +236,29 @@ const TEMPLATE_RENDERERS: Record<
       text: `Hi ${raw(data, "builderName")}, this week: ${raw(data, "viewCount")} views, ${raw(data, "vouchCount")} vouches. ${raw(data, "profileUrl")}`,
     };
   },
+
+  // ── Cohort interest ─────────────────────────────────────────────
+  "cohort.interestConfirmed": (data) => ({
+    subject: "We saved your Buffalo cohort interest",
+    html: cohortEmailWrapper(`
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Interest saved</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 16px;">Thanks for telling us you may want to join a future Buffalo Projects cohort.</p>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">No date has been set and no seat is reserved. We will email you only with event communications about this cohort. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
+      <a href="${get(data, "removeUrl")}" style="color: ${EMAIL.text.secondary}; text-decoration: underline;">Remove my interest</a>
+    `),
+    text: `We saved your Buffalo cohort interest. No date has been set and no seat is reserved. We will email you only with event communications about this cohort. You can remove your interest anytime. We will not use it for marketing or referrals. Remove your interest: ${raw(data, "removeUrl")}`,
+  }),
+
+  "cohort.interestResubscribed": (data) => ({
+    subject: "Your Buffalo cohort interest is active again",
+    html: cohortEmailWrapper(`
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Interest active again</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 16px;">We restored your interest in a future Buffalo Projects cohort.</p>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">No date has been set and no seat is reserved. We will email you only with event communications about this cohort. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
+      <a href="${get(data, "removeUrl")}" style="color: ${EMAIL.text.secondary}; text-decoration: underline;">Remove my interest</a>
+    `),
+    text: `Your Buffalo cohort interest is active again. No date has been set and no seat is reserved. We will email you only with event communications about this cohort. You can remove your interest anytime. We will not use it for marketing or referrals. Remove your interest: ${raw(data, "removeUrl")}`,
+  }),
 
   // ── Inbound ack ──────────────────────────────────────────────────
   "inbound.ack": (_data) => ({

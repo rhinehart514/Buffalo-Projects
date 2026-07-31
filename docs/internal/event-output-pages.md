@@ -1,5 +1,10 @@
 # Event Aftercare — Candidate Campaign
 
+Status: historical candidate, parked 2026-07-31. Buffalo's external events
+calendar remains useful context when clearly attributed, but event aftercare
+and Project Drop are not current Buffalo Projects offers. Do not implement
+this brief without a new strategy decision based on real room needs.
+
 This is a campaign pattern under the event-aftercare system, not a
 standing product surface or route commitment. It earns work only when it
 routes builders from an event into Project Drop, a clinic, a working room,

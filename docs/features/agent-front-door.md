@@ -1,5 +1,10 @@
 # Agent front door: a markdown entry point for agents on buffaloprojects.com
 
+Status: historical feature direction, superseded 2026-07-31. Agent-readable
+routes may remain available, but they are not the current public product or
+landing entry. Keep technical documentation accurate; do not position the
+record or agents as the Open Cohorts promise.
+
 Picked 2026-06-10. Founder's reason: chose this as the landing's machine
 layer — the product already treats agents as first-class readers/writers of a
 builder's record; the site itself should treat them as first-class visitors.

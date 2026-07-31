@@ -15,9 +15,7 @@ import {
 import { toast } from "sonner";
 
 import { AllActivityDrawer } from "./components/AllActivityDrawer";
-import { ApplicantStateBand } from "./components/ApplicantStateBand";
 import { FeaturedRecord } from "./components/FeaturedRecord";
-import { MemberRoomSection } from "./components/MemberRoomSection";
 import { NewProjectModal } from "./components/NewProjectModal";
 import {
   RecognitionLine,
@@ -32,7 +30,6 @@ import { RecordSources } from "./components/RecordSources";
 import { WorkspaceProjects } from "./components/WorkspaceProjects";
 import { useAgentPresence, type PresenceFlash } from "./hooks/useAgentPresence";
 import { useAppData } from "./hooks/useAppData";
-import { useCohortContext } from "./hooks/useCohortContext";
 import { buildWorkLog } from "./lib/workLog";
 
 import {
@@ -43,7 +40,6 @@ import {
   MobileActionDock,
   PageShell,
   Select,
-  Skeleton,
   Textarea,
 } from "@/components/ui-next";
 import { AmbientField } from "@/components/visual/AmbientField";
@@ -191,13 +187,6 @@ export function HomeScreen() {
     workEntries,
     fetchData,
   } = useAppData();
-
-  const {
-    context: cohortContext,
-    loading: cohortLoading,
-    error: cohortError,
-    reload: reloadCohort,
-  } = useCohortContext();
 
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [newProjectMode, setNewProjectMode] = useState<"url" | "photo">("url");
@@ -474,7 +463,9 @@ export function HomeScreen() {
               you can send. Your record grows every time you log work.
             </p>
             <Button asChild size="lg" leftIcon={<Plus size={16} />}>
-              <Link href="/join">Show your work</Link>
+              <Link href="/join?start=account&redirect=%2Fapp">
+                Finish account setup
+              </Link>
             </Button>
           </div>
         </div>
@@ -664,40 +655,6 @@ export function HomeScreen() {
             transition={ANIMATIONS.transition.micro}
             className="flex flex-col gap-16"
           >
-            {cohortLoading ? (
-              <Skeleton variant="block" className="rounded-card" />
-            ) : cohortError ? (
-              <div
-                role="alert"
-                className="rounded-card border border-destructive/30 bg-destructive/5 p-4"
-              >
-                <p className="text-sm font-medium text-foreground">
-                  Your cohort could not load.
-                </p>
-                <p className="mt-1 text-[13px] text-foreground-secondary">
-                  This is a connection problem, not an empty application.
-                </p>
-                <Button
-                  className="mt-3"
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => void reloadCohort()}
-                >
-                  Try again
-                </Button>
-              </div>
-            ) : cohortContext &&
-              (cohortContext.membership?.status === "matched" ||
-                cohortContext.membership?.status === "active") ? (
-              <MemberRoomSection
-                context={cohortContext}
-                selfBuilderId={builder.uid}
-                onChanged={() => void reloadCohort()}
-              />
-            ) : cohortContext ? (
-              <ApplicantStateBand membership={cohortContext.membership} />
-            ) : null}
-
             {recognition ? <RecognitionLine milestone={recognition} /> : null}
 
             {/* The record, project-centric. The focal owns the featured slot, so

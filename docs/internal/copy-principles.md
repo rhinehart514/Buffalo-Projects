@@ -1,81 +1,71 @@
 # Copy Principles
 
-`POSITIONING.md` owns the standing market claim. This file is a compact
-writing aid, not a second positioning document.
+`POSITIONING.md` owns the current claim. This is a compact writing aid.
 
 ## Product line
 
-Bring the project you're trying to move. Build with people who can help.
+Learn and build with AI alongside other people in Buffalo.
 
 ## Supporting line
 
-Buffalo Projects puts real WNY projects into useful working rooms, helps
-builders make a concrete next move, and preserves the proof of what
-changed.
+Register interest in a planned free, in-person Open Cohort at 469 Franklin
+Makerspace. Beginners welcome. No pitches, no funnel. Dates have not been
+announced.
 
 ## Copy order
 
-1. The builder's live project and problem.
-2. The useful room or immediate next move.
-3. What changes in the work.
-4. The proof the builder controls afterward.
-5. The wider Buffalo mission when the context warrants it.
+1. What the room is for.
+2. Who is welcome.
+3. The planned format and location.
+4. What exists now: interest intake.
+5. What is not decided: dates.
+6. The ownership and no-funnel promise.
 
 ## Preferred words
 
-- project
-- builder
-- working room
-- stuck on
-- help with
-- next move
-- changed
-- shipped
-- source
-- vouch
-- outcome
-- Buffalo / WNY
+- register interest
+- planned
 - free
-- apply or drop a project, according to the actual surface
+- in person
+- learn and build with AI
+- beginners welcome
+- shared trial and error
+- your work stays yours
+- no pitches, no funnel
 
 ## Avoid
 
-- work-velocity record as public language
-- execution layer as the opening pitch
-- proof page
-- portfolio or profile as the product center
-- community platform
-- networking
-- open feed, directory, marketplace, or event calendar
-- generic “ecosystem” language without a useful action
-- recruiter-first or institution-first framing
-- “additive, never a competitor”
-- “AI-powered” without naming the changed outcome
-- “free forever”
-- invented cohort, user, outcome, or velocity claims
+- apply, selective, admitted, matched, or member
+- join now or claim a seat
+- weekly cohort or weekly speaker
+- Project Drop
+- proof profile, work record, trajectory, or portfolio as the offer
+- outcomes, alumni, retention, or community traction
+- official Buffalo network
+- community-owned before governance exists
+- "AI-powered" when the room is simply for people working with AI
 
 ## Voice
 
-Concrete, direct, builder-first, Buffalo-native, useful, fast without
-hype, and specific about what a person can do now. Use **Buffalo Projects**
-in product copy, never “Buffalo” as the product name.
+Concrete, warm, concise, Buffalo-specific, and unembarrassed about uncertainty.
+Use Buffalo Projects as the product name. Do not manufacture urgency or
+prestige from the 12-person operating constraint.
 
 ## Good patterns
 
-- Bring the project you're stuck on.
-- Drop a real project. Leave with a useful next move.
-- Build in a room organized around what the work needs.
-- Someone here just solved what is blocking you.
-- Your work stays yours. Publishing is your call.
-- Free for builders. Selective on commitment, not credentials.
+- Register interest. Dates are still being planned.
+- Beginners are welcome.
+- Bring something you are trying, or come ready to learn.
+- Share what worked and what did not.
+- Free and in person at 469 Franklin Makerspace.
+- Your work stays yours.
+- No pitches. No funnel.
 
 ## Bad patterns
 
-- Show your work velocity.
-- Join the Buffalo startup community.
-- Get discovered by recruiters.
-- Browse Buffalo builders.
-- Network with founders.
-- The LinkedIn or YC of Buffalo.
-- We ship every week.
-- An AI ecosystem platform.
+- Apply to the founding cohort.
+- Get matched with elite builders.
+- Meet weekly with speakers who have done it.
+- Drop a project and get your next move.
+- Leave with a verified proof record.
+- Join Buffalo's official AI ecosystem.

@@ -1,81 +1,92 @@
 # Buffalo Projects Documentation Map
 
-Keep each decision in the smallest authoritative document. Do not create
-a second strategy in a feature brief or copy the full doctrine into
-agent context.
+Keep present truth separate from product history. The repository contains
+several complete but superseded product directions, so an implemented route or
+confident old brief is not automatically a current commitment.
 
-Do not preload every document. Start with the task and current implementation,
-then read only the authority needed to resolve consequential ambiguity.
+## Start here
 
-## Read by task
+- `MISSION.md`: durable promise and boundaries.
+- `POSITIONING.md`: current public claim and approved language.
+- `STRATEGY.md`: current choices, sequence, measures, and non-goals.
+- `FORWARD.md`: immediate execution order and gates.
+- `COMPANY-THESIS.md`: long-term ambition that current rooms may earn.
+- `gtm-context.md`: live offer, audience, channels, and proof state.
+- `GTM-ENGINE.md`: operating doctrine for turning interest into a useful room.
+- `README.md`: repository setup and the distinction between current offer and
+  inherited software.
 
-- `MISSION.md` and `POSITIONING.md`: product head and market claim.
-- `STRATEGY.md`: current product choices, offerings, gates, and
-  non-goals.
-- `structure.md`: product and GTM model, including current-schema drift.
-- `FORWARD.md`: current decisions, evidence, and next-choice queue.
-- `GTM-ENGINE.md`: durable product-market doctrine and the relationship
-  between systems, motions, campaigns, bets, releases, and outcomes.
-- `gtm-context.md`: live Buffalo Projects GTM configuration, audiences,
-  competitors, campaigns, and proof state.
-- `docs/internal/2026-gtm-playbook.md`: operating cadence and campaign
-  brief.
-- `docs/internal/cohort-led-gtm-system.md`: cohort-led and Project Drop
-  interaction.
-- `COMPANY-THESIS.md`: long-term company ambition and boundaries.
-- `ECOSYSTEM-MODEL.md`: actors and exchanges around the product center.
-- `WORK-SPEC.md`: record vocabulary and Work Entry contract.
-- `DOMAIN.md`: current entities, privacy, serialization, lifecycle, and
-  naming rules.
-- `DESIGN.md` and `PRIMITIVES.md`: visual and interaction direction.
-- `docs/internal/work-ingestion-contribution-attribution.md`: raw work
-  events, attribution, and contribution requests.
-- `README.md`: setup, current route inventory, and monorepo overview.
+Together these say: Open Cohorts is collecting interest only. The planned
+first format is a free, in-person 12-person group at 469 Franklin Makerspace,
+twice monthly from 5–8 PM, for people learning and building with AI. Beginners
+are welcome. There are no pitches, no funnel, no announced dates, and no
+active cohort.
 
-Research briefs and dated audits are evidence, not authority. A question
-or rejected claim in those files does not override the documents above.
+## Implementation references
 
-## Source of implementation truth
-
+- `DOMAIN.md`: current stored entities, privacy, serialization, and known
+  schema drift. It documents inherited software, not the current public offer.
+- `WORK-SPEC.md`: historical work-record redesign and implementation notes.
+  It is retained as a dated technical receipt, not current product authority.
+- `structure.md`: relationship between the current community activity and
+  inherited software.
+- `DESIGN.md` and `PRIMITIVES.md`: visual and interaction rules. Public copy
+  still yields to `POSITIONING.md`.
 - Current route tree: `apps/web/app`
 - Web services: `apps/web/src/services`
 - Domain types: `apps/web/src/types/domain.ts`
 - Shared schema: `packages/schema/src/index.ts`
-- UI primitives: `apps/web/src/components/ui-next`
-- Tokens: `apps/web/src/tokens`
-- Firebase rules: `firestore.rules`, `storage.rules`, and integration
-  tests under `apps/web/src/test/integration`
+- Firebase rules: `firestore.rules` and `storage.rules`
+
+## Historical and research documents
+
+Files under `docs/features` are generally point-in-time feature decisions.
+Files under `docs/internal` may be research, rejected directions, or old
+operating systems. Dated research is evidence of what was considered, not a
+standing request to build it.
+
+In particular, Project Drop, proof profiles, work records, opportunity
+routing, selective matching, weekly cohorts, and speaker-led programming are
+historical product ideas unless a current authority document explicitly
+revives them.
+
+Buffalo Projects' lineage is:
+
+```text
+entrepreneurial tools and project context
+-> community-owned project showcase concept
+-> proof profile and work record
+-> proposed matched cohort
+-> Open Cohorts interest intake and room-first learning
+```
+
+The durable thread is that local builders should not build invisibly or alone,
+and their work should remain theirs.
 
 ## Ownership
 
 | Question | Owner |
 | --- | --- |
-| What is the product head? | `MISSION.md`, `POSITIONING.md` |
-| What company can the first product earn? | `COMPANY-THESIS.md` |
-| What are we building and testing now? | `STRATEGY.md` |
-| How do the product and GTM concepts relate? | `structure.md` |
-| What do we do next? | `FORWARD.md` |
-| How does product development become GTM? | `GTM-ENGINE.md` |
-| What is the live Buffalo GTM configuration? | `gtm-context.md` |
-| How do ecosystem actors and exchanges fit? | `ECOSYSTEM-MODEL.md` |
-| What vocabulary describes the record? | `WORK-SPEC.md` |
-| What are the current data and privacy rules? | `DOMAIN.md` |
-| What should the UI feel like? | `DESIGN.md`, `PRIMITIVES.md` |
-| How should work in the repository proceed? | `AGENTS.md` |
+| Why does Buffalo Projects exist? | `MISSION.md` |
+| What can the public honestly do now? | `POSITIONING.md`, `gtm-context.md` |
+| What are we testing and refusing now? | `STRATEGY.md` |
+| What happens next? | `FORWARD.md` |
+| What larger organization could real rooms earn? | `COMPANY-THESIS.md` |
+| How should interest and the first room be operated? | `GTM-ENGINE.md` |
+| What does the inherited code store and render? | code, tests, then `DOMAIN.md` |
+| What should the interface feel like? | `DESIGN.md`, `PRIMITIVES.md` |
 
-## Precedence and drift
+## Precedence
 
-1. Code, tests, and rendered behavior own current implementation truth.
-2. `MISSION.md` and `POSITIONING.md` own the product head.
-3. `STRATEGY.md` and `structure.md` own current choices and model.
-4. `FORWARD.md` owns current decisions and order.
-5. `DOMAIN.md` and `WORK-SPEC.md` own data/privacy and record vocabulary.
-6. `GTM-ENGINE.md` owns durable operating doctrine; `gtm-context.md`
-   owns its live Buffalo configuration.
-7. Focused documents own only their named implementation or research
-   question.
+1. Code, tests, and rendered behavior own implementation truth.
+2. `MISSION.md` owns the durable commitment.
+3. `POSITIONING.md` owns current public claims.
+4. `STRATEGY.md` and `FORWARD.md` own current decisions and order.
+5. `gtm-context.md` owns live operating facts.
+6. Technical documents own only their named implementation question.
+7. Dated feature briefs, audits, research, and generated status exports are
+   historical unless explicitly reactivated.
 
-When code and doctrine disagree, record the disagreement before changing
-behavior. Current implementation language is evidence, not an automatic
-strategy veto. Strategy is direction, not permission to claim an
-unshipped capability as live.
+When implementation and positioning disagree, describe both honestly. Do not
+rewrite public strategy around inherited code, and do not claim that planned
+community software or governance already exists.

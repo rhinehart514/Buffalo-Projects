@@ -1,48 +1,49 @@
 # Buffalo Projects
 
-Buffalo Projects helps Buffalo / WNY builders learn and ship together.
-The matched working room is the product center; the record is the proof
-left behind, and work entries are the record's atomic unit.
+Local builders should not have to build invisibly or alone.
 
-The current application includes cohort intake and operations, project
-workspaces, permissioned builder records, GitHub-optional ingestion,
-vouches, MCP, and CLI surfaces. The next product direction is a
-low-friction Project Drop that makes a builder's live edge legible and
-routes the project toward a useful next move. `STRATEGY.md` distinguishes
-what is live from what is still a product bet.
+Buffalo Projects Open Cohorts is currently collecting interest for a planned
+free, in-person group of 12 people learning and building with AI. The intended
+format is twice monthly, 5–8 PM, at 469 Franklin Makerspace. Beginners are
+welcome. The room is for shared trial and error, with no pitches and no paid
+funnel.
+
+No dates have been announced and no cohort is active. The current public
+action is interest intake only.
+
+This repository also contains software from earlier Buffalo Projects
+directions: entrepreneurial project context, a community showcase, proof
+profiles and work records, opportunity routing, and matched cohort operations.
+Those capabilities are lineage and implementation experiments, not the current
+public promise. Software for the community will earn its scope from repeated
+needs in real rooms. The code is already MIT-licensed and open source; useful
+community infrastructure and shared governance have not been established yet.
 
 Hosted at [buffaloprojects.com](https://buffaloprojects.com).
 
-## Current day-one session
+## Current web application
 
-1. Land on `/` and enter the cohort application through `/join`.
-2. Describe what you are building, where you are stuck, and what you can
-   help with. GitHub is optional.
-3. Create the account and land in `/app` with the first project ready to
-   continue.
-4. Optional: `/app/settings` → connect GitHub. Commits and releases feed
-   the work log automatically.
-5. Choose whether to publish from `/app/[projectId]`.
-   `/b/[handle]/[project]` can go live; public visibility is never
-   implied by creating the project.
-6. Send the Buffalo Projects link. A past collaborator vouches via
-   `/vouch/[token]`.
+The routes below describe the software present in this repository. They do not
+describe an active cohort or a required path for Open Cohorts participants.
 
-This describes current routes, not proof that the cohort or Project Drop
-loop has worked with real builders.
+The landing page owns Open Cohorts interest intake. `/join` is retained for an
+existing account or invite handoff, not public cohort applications. Authenticated
+project, record, cohort-admin, MCP, and CLI routes remain inherited software
+surfaces and are not required for Open Cohorts participation.
 
 ## Sitemap
 
 ```
 Public
   /                            landing
-  /b/[handle]                  builder work velocity record
-  /b/[handle]/[project]        single-project drill-down
-  /b/[handle]/json             machine-readable export
-  /agents                      agent-facing overview
-  /developers                  developer-facing overview
-  /mentors                     mentor/recruiter-facing overview
-  /events                      temporary GTM event map with claim capture
+  /                            Open Cohorts interest intake
+  /events                      independent Buffalo builder calendar
+  /b/[handle]                  inherited public builder record
+  /b/[handle]/[project]        inherited project detail
+  /b/[handle]/json             inherited machine-readable export
+  /agents                      inherited agent-facing overview
+  /developers                  inherited developer overview
+  /mentors                     inherited mentor/recruiter overview
   /invite/[token]              project collaboration invite
   /vouch/[token]               vouch redemption
   /legal/privacy               privacy policy
@@ -57,7 +58,8 @@ Builder (authenticated)
   /app/settings                identity, GitHub, privacy, discovery
 
 Admin              /admin
-Auth               /signin /signup /join /linkedin-complete
+Auth               /signin /signup /linkedin-complete
+Account handoff    /join
 CLI device auth    /cli/login
 ```
 
@@ -124,13 +126,13 @@ React components live in `apps/web/src/components/`.
 
 ## Working in this repo
 
-- `MISSION.md` and `POSITIONING.md` — product head and market claim.
-- `STRATEGY.md` and `structure.md` — current choices and operating model.
-- `GTM-ENGINE.md` and `gtm-context.md` — durable doctrine and live GTM.
-- `FORWARD.md` — current decisions and next-choice queue.
-- `PROJECT_DOCS.md` — full documentation ownership map.
-- `DOMAIN.md` and `WORK-SPEC.md` — data/privacy rules and record
-  vocabulary.
+- `MISSION.md` and `POSITIONING.md` - durable promise and current public claim.
+- `STRATEGY.md` and `FORWARD.md` - current choices and execution order.
+- `structure.md`, `DOMAIN.md`, and `WORK-SPEC.md` - implementation and
+  historical product context; they do not override the current community
+  strategy.
+- `GTM-ENGINE.md` and `gtm-context.md` - current outreach doctrine and facts.
+- `PROJECT_DOCS.md` - full documentation ownership map.
 
 ## License
 

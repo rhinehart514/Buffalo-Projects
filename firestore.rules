@@ -634,6 +634,17 @@ service cloud.firestore {
       allow update, delete: if isAccAdmin();
     }
 
+    // Open Cohorts interest contains contact details and communication consent.
+    // It is accessible only through server routes using the Admin SDK.
+    match /cohortInterest/{interestId} {
+      allow read, write: if false;
+    }
+
+    // Historical source retained during the non-destructive migration.
+    match /cohortWaitlist/{waitlistId} {
+      allow read, write: if false;
+    }
+
     // ── Cohort (the engine) ─────────────────────────────────────
     // Cohort metadata (name, cadence, status) is readable by any signed-in
     // builder. Every write happens server-side via the operator console and the

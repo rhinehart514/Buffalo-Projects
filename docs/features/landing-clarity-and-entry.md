@@ -1,5 +1,11 @@
 # Landing: easier to understand, easier to get in
 
+Status: historical feature decision, superseded 2026-07-31. Do not implement
+the proof-record hero or paste-first product promise from this brief. The
+current landing job is to describe Open Cohorts interest intake honestly,
+including that no dates are announced and no cohort is active. See
+`POSITIONING.md` and `DESIGN.md`.
+
 Picked 2026-06-10. Founder's reason: the landing's job right now is comprehension
 and entry speed — not a new hero concept. Big hero bets (live founder record as
 hero, human/agent split-screen, root-as-ecosystem-directory) were explicitly NOT

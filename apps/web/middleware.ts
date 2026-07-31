@@ -32,16 +32,16 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
  * cannot disagree with middleware or point at retired route families.
  */
 const LEGACY_EXACT_REDIRECTS: Readonly<Record<string, string>> = {
-  "/apply": "/join",
+  "/apply": "/",
   "/employer": "/",
   "/university": "/",
   "/curriculum": "/#how-it-works",
   "/program": "/#how-it-works",
   "/builders": "/",
-  "/mentor": "/join",
+  "/mentor": "/",
   "/mentors": "/#how-it-works",
   "/how-it-works": "/#how-it-works",
-  "/agents": "/developers",
+  "/agents": "/",
   "/profile": "/app",
   "/operator": "/app",
   "/pod": "/app",
@@ -82,7 +82,26 @@ const LEGACY_EXACT_REDIRECTS: Readonly<Record<string, string>> = {
 };
 
 const LEGACY_APP_PREFIXES = ["/operator/", "/pod/"] as const;
-const PARKED_PRODUCT_PREFIXES = ["/opportunities", "/cohorts"] as const;
+const PARKED_APP_PREFIXES = ["/opportunities"] as const;
+const PARKED_PUBLIC_PREFIXES = ["/cohorts"] as const;
+
+/**
+ * `/join` is retained only for legacy collaboration and account handoffs.
+ * Public cohort interest now starts on the homepage.
+ */
+function isLegacyJoinHandoff(request: NextRequest): boolean {
+  const token = request.nextUrl.searchParams.get("token");
+  if (token) {
+    return true;
+  }
+
+  if (request.nextUrl.searchParams.get("start") === "account") {
+    return true;
+  }
+
+  const redirect = request.nextUrl.searchParams.get("redirect");
+  return Boolean(redirect?.startsWith("/") && !redirect.startsWith("//"));
+}
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -95,6 +114,12 @@ export function middleware(request: NextRequest) {
     process.env.NODE_ENV === "production" &&
     (pathname === "/design" || pathname.startsWith("/design/"))
   ) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/", request.url), 307),
+    );
+  }
+
+  if (pathname === "/join" && !isLegacyJoinHandoff(request)) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/", request.url), 307),
     );
@@ -114,12 +139,22 @@ export function middleware(request: NextRequest) {
   }
 
   if (
-    PARKED_PRODUCT_PREFIXES.some(
+    PARKED_APP_PREFIXES.some(
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
     )
   ) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/app", request.url), 307),
+    );
+  }
+
+  if (
+    PARKED_PUBLIC_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
+  ) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/", request.url), 307),
     );
   }
 

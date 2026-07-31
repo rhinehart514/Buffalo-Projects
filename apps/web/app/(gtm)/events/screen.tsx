@@ -9,11 +9,9 @@ import {
 import { ArrowUpRight, ChevronDown, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { ClaimButton } from "./_components/ClaimCapture";
 import { cadenceBucket, todayIso } from "./_components/shared";
 
 import {
-  BRAND_BLUE,
   ECOSYSTEM_GROUP_BY_ID,
   ROOMS,
   type EcosystemGroupId,
@@ -287,31 +285,14 @@ function EventRow({
                   {group.label}
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
-                  <a
-                    href={`/join?ref=${encodeURIComponent(room.id)}`}
-                    className="inline-flex h-7 items-center gap-1 rounded-button border border-border px-2.5 text-xs font-medium text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
-                  >
-                    Built here? Add it to your record
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                  <ClaimButton
-                    target={{
-                      kind: "room",
-                      eventId: room.id,
-                      eventName: room.name,
-                    }}
-                    label="I know this one"
-                    size="xs"
-                    variant="ghost"
-                  />
                   {room.sourceUrl ? (
                     <a
                       href={room.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex h-7 items-center gap-1 rounded-button border border-border px-2.5 text-xs font-medium text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
+                      className="inline-flex items-center gap-1 border-b border-foreground-secondary pb-0.5 text-xs font-medium text-foreground-secondary transition-colors hover:border-foreground hover:text-foreground"
                     >
-                      Source <ArrowUpRight className="h-3.5 w-3.5" />
+                      Original source <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   ) : null}
                 </div>
@@ -354,41 +335,35 @@ export function EventsScreen() {
   );
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main className="min-h-screen bg-black text-white">
       <section className="mx-auto flex w-full max-w-[920px] flex-col gap-8 px-5 pb-16 pt-8 md:px-8 md:pt-12">
         <header>
-          <div className="flex items-center gap-2 text-[14px] font-semibold tracking-tight text-foreground">
+          <a
+            href="/"
+            className="text-[14px] font-semibold tracking-tight text-foreground"
+          >
             Buffalo Projects
-            <span
-              aria-hidden
-              className="inline-block h-[5px] w-[5px] rounded-full"
-              style={{ backgroundColor: BRAND_BLUE }}
-            />
-          </div>
+          </a>
           <h1 className="mt-6 max-w-[760px] text-[40px] font-semibold leading-[1.0] tracking-tight text-foreground md:text-[60px]">
-            Did we get them all?
+            Independent Buffalo builder calendar
           </h1>
           <p className="mt-4 max-w-[560px] text-[14px] leading-relaxed text-foreground-secondary">
-            Every hackathon, demo day, pitch night, and recurring builder room
-            we could find across Western New York. Hosting one we missed? Did
-            your work come out of one? Tell us — we&rsquo;re getting the map
-            right before events link up to projects.{" "}
+            A sourced map of hackathons, demo days, pitch nights, and recurring
+            builder rooms across Western New York.{" "}
             <span className="text-foreground-tertiary">
               {ROOMS.length} mapped · {sourceDomains} sources.
             </span>
           </p>
-          <div className="mt-5">
-            <ClaimButton
-              target={{ kind: "suggest" }}
-              label="Add one we missed"
-              size="sm"
-            />
-          </div>
+          <p className="mt-3 max-w-[620px] text-[12px] leading-relaxed text-foreground-tertiary">
+            Each listing belongs to its named host and links to the original
+            source. Buffalo Projects is not affiliated with or endorsing these
+            events unless a listing explicitly says otherwise.
+          </p>
         </header>
 
         <section>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex gap-1.5">
+            <div className="flex border-b border-border">
               {timeTabs.map((tab) => {
                 const active = tab.id === timeTab;
                 return (
@@ -396,10 +371,10 @@ export function EventsScreen() {
                     key={tab.id}
                     type="button"
                     onClick={() => setTimeTab(tab.id)}
-                    className={`rounded-button px-3 py-1.5 text-[13px] font-medium transition-colors outline-hidden active:opacity-80 focus-visible:ring-2 focus-visible:ring-foreground/15 ${
+                    className={`border-b px-3 py-2 text-[13px] font-medium transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-foreground/30 ${
                       active
-                        ? "bg-foreground text-background"
-                        : "text-foreground-secondary hover:text-foreground"
+                        ? "border-foreground text-foreground"
+                        : "border-transparent text-foreground-secondary hover:text-foreground"
                     }`}
                   >
                     {tab.label}
@@ -413,30 +388,27 @@ export function EventsScreen() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search event, host, venue..."
-                className="h-9 w-full rounded-input border border-border bg-background pl-9 pr-3 text-[13px] text-foreground outline-hidden transition-colors placeholder:text-foreground-tertiary focus:border-border-hover focus:ring-2 focus:ring-foreground/15"
+                className="h-9 w-full border border-border bg-background pl-9 pr-3 text-[13px] text-foreground outline-hidden transition-colors placeholder:text-foreground-tertiary focus:border-foreground focus:ring-2 focus:ring-foreground/15"
               />
             </label>
           </div>
 
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-            {categoryFilters.map((filter) => {
-              const active = filter.id === category;
-              return (
-                <button
-                  key={filter.id}
-                  type="button"
-                  onClick={() => setCategory(filter.id)}
-                  className={`shrink-0 rounded-badge border px-2.5 py-1 text-[11.5px] font-medium transition-colors outline-hidden active:opacity-80 focus-visible:ring-2 focus-visible:ring-foreground/15 ${
-                    active
-                      ? "border-border-hover bg-card text-foreground"
-                      : "border-border text-foreground-tertiary hover:border-border-hover hover:text-foreground-secondary"
-                  }`}
-                >
+          <label className="mt-3 block w-full max-w-[240px]">
+            <span className="sr-only">Event kind</span>
+            <select
+              value={category}
+              onChange={(event) =>
+                setCategory(event.target.value as EcosystemGroupId | "all")
+              }
+              className="h-9 w-full border border-border bg-background px-3 text-[12px] text-foreground-secondary outline-none focus:border-foreground"
+            >
+              {categoryFilters.map((filter) => (
+                <option key={filter.id} value={filter.id}>
                   {filter.label}
-                </button>
-              );
-            })}
-          </div>
+                </option>
+              ))}
+            </select>
+          </label>
 
           <m.div
             key={`${timeTab}-${category}`}
@@ -461,44 +433,24 @@ export function EventsScreen() {
               <div className="border-t border-border py-10 text-center text-[13px] text-foreground-secondary">
                 Nothing here matches.{" "}
                 <span className="text-foreground-tertiary">
-                  If we missed one, add it — past, upcoming, or recurring.
+                  Try another time range, kind, or search.
                 </span>
               </div>
             )}
           </m.div>
         </section>
 
-        <section className="rounded-card border border-border bg-card px-5 py-7 text-center sm:px-8">
-          <h2 className="text-[19px] font-semibold tracking-tight text-foreground">
-            Did we get them all?
-          </h2>
-          <p className="mx-auto mt-2 max-w-[440px] text-[13px] leading-relaxed text-foreground-secondary">
-            That&rsquo;s the whole map as we have it — {ROOMS.length} rooms from{" "}
-            {sourceDomains} sources. If we missed one, add it. If it looks
-            complete to you, that&rsquo;s just as useful to know.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <ClaimButton
-              target={{ kind: "suggest" }}
-              label="Add one we missed"
-              size="sm"
-            />
-            <ClaimButton
-              target={{ kind: "confirm" }}
-              label="Looks complete to me"
-              size="sm"
-              variant="secondary"
-            />
-          </div>
-        </section>
-
         <footer className="border-t border-border pt-6">
           <p className="max-w-[560px] text-[12px] leading-relaxed text-foreground-tertiary">
-            A temporary Buffalo Projects map. We check every submission by hand
-            — nothing shows as verified, claimed, or connected until we confirm
-            it. We&rsquo;re finding the gaps now, before events link up to
-            projects.
+            This calendar is context, not the Open Cohorts schedule. Open Cohort
+            dates have not been set.
           </p>
+          <a
+            href="/#interest"
+            className="mt-4 inline-block border-b border-foreground pb-0.5 text-[13px] font-semibold text-foreground"
+          >
+            Interested in an Open Cohort?
+          </a>
         </footer>
       </section>
     </main>

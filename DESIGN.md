@@ -1,357 +1,122 @@
 ---
 name: Buffalo Projects
-description: Cohort-first — Buffalo / WNY builders bring real projects into a useful working room; the record preserves the proof.
+description: A ground-up, in-person room for Buffalo people learning and building with AI.
 colors:
-  brand-blue: "#2F73F0"
-  canvas: "#070809"
-  surface: "#171717"
-  surface-elevated: "#1f1f1f"
-  text-primary: "#F5F5F5"
+  canvas: "#000000"
+  text-primary: "#FFFFFF"
   text-secondary: "#A3A3A3"
-  text-tertiary: "#737373"
-  border-default: "#FFFFFF10"
-  border-hover: "#FFFFFF18"
-  status-success: "#4C86F4"
-  status-warning: "#D99126"
-  status-error: "#C76060"
+  border-default: "#FFFFFF18"
+  accent: "#4C86F4"
 ---
 
-Last aligned with product direction: 2026-06-24 (re-anchored cohort-first; the
-visual judgment below still governs the record substrate, and now also the cohort
-surfaces — member-home, intake, operator console — which join the same craft bar).
+# Buffalo Projects Design
 
-> These hexes are a human-readable mirror. The **single source of truth is
-> `apps/web/src/tokens/source/color.tokens.json`** (DTCG → `pnpm tokens:build`).
-> `#2F73F0` is the brand source constant (`blue[500]`); the *rendered* live
-> accent is `blue[400] = #4C86F4`, lifted for APCA legibility on near-black.
-> Never hand-edit generated colors — edit the DTCG source and rebuild.
+Status: current public design direction, reconciled 2026-07-31.
 
-# DESIGN.md
+Implementation tokens and rendered behavior remain the source of truth for the
+existing application. This file governs new public work. `POSITIONING.md` owns
+the words and truth claims.
 
-Design rules for Buffalo Projects. This file describes product-specific
-visual judgment. Implementation still comes from `@/components/ui-next`,
-`@/tokens`, and the current rendered app.
+## North star
 
-## North Star
+The interface should feel like the entrance to a real local room, not a SaaS
+platform pretending a community already exists.
 
-Buffalo Projects is **cohort-first**: builders bring real projects into a
-matched working room, make useful next moves, and leave with inspectable proof
-of what changed. It is not a social profile or SaaS landing template. The room,
-Project Drop, project workspace, and record should feel like one continuous
-product rather than separate funnels.
+It should be direct, dense, calm, and useful:
 
-The product should feel like a quiet evidence workspace:
+- true black (`#000`) background;
+- white primary text;
+- minimal copy;
+- no decorative cards, pill chrome, or ornamental dashboards;
+- no light-gray eyebrow subtitles above sections;
+- no continuously repainting animation, pulse, shimmer, blur, or spinner;
+- Buffalo-specific details stated plainly;
+- no fabricated people, activity, projects, or outcomes.
 
-- dark by default
-- editorial and dense
-- artifact-first
-- Buffalo-specific
-- machine-readable without looking mechanical
-- restrained enough that the builder's work carries the energy
+## Current first viewport
 
-The product noun is **work**. Do not use retired "proof page" language
-in new UI copy.
+The first viewport must communicate:
 
-## Ecosystem Direction
+1. Buffalo Projects Open Cohorts is gathering interest.
+2. The plan is a free, in-person group for people learning and building with
+   AI.
+3. Beginners are welcome.
+4. The planned location is 469 Franklin Makerspace, twice monthly from
+   5–8 PM, for 12 people.
+5. Dates are not announced and no cohort is active.
+6. The action is **Register interest**.
 
-Buffalo Projects is not only a private workspace.
+"No pitches. No funnel." should be visible without becoming decorative
+badging.
 
-The **earned vision** (not today's pitch) is to become the connective /
-execution layer for Buffalo's startup ecosystem — what the cohort grows into
-once it compounds. Today the cohort is the product; design for the room first.
+## Interest intake
 
-The interface should make ecosystem momentum visible without becoming a
-feed, event calendar, or generic community site.
+Interest intake should feel low ceremony. Ask only for information needed to
+understand interest, availability, access needs, and follow-up. Do not style it
+as an application, assessment, or competitive selection process.
 
-Design should support:
+- Do not ask for a portfolio, GitHub account, polished project, credentials,
+  or startup status unless a later, explicit decision changes the offer.
+- Explain what happens after submission.
+- Never imply a confirmed seat or date.
+- Preserve typed input and avoid duplicate entry.
+- Give accessible error and completion states without theatrical loading.
 
-- builders starting from one project
-- events turning into durable project/work output
-- work becoming inspectable and source-backed
-- validation supporting real progress
-- opportunity routing from actual activity
-- permissioned release and outcome artifacts
+## Visual hierarchy
 
-The product should feel Buffalo-native, software-fast, and
-ecosystem-aware.
+Prefer type, spacing, alignment, and thin borders over containers. Use one
+dominant action per view. Keep line lengths readable and information compact.
 
-Avoid generic startup-community aesthetics.
+Blue is a rationed interactive or focus signal, not a default surface fill.
+Status must be written in text rather than communicated by color alone.
 
-Avoid event-site aesthetics.
+Typography should read editorial and human, with monospace reserved for
+technical content. Avoid generic startup-community photography and generated
+images of imaginary members. If real session photography is used later,
+obtain clear participant permission.
 
-Avoid portfolio-template aesthetics.
+## External events
 
-The interface should make Buffalo startup activity feel concrete,
-inspectable, and in motion.
-
-## Current Direction
-
-The landing and intake should make the joined thesis legible: the cohort
-creates concentrated human value, Project Drop should create immediate
-private value before selection, and the record preserves builder-owned
-proof. Do not lead with record maintenance, work velocity, recruiter
-discovery, a release countdown, or the abstract promise of continuous
-shipping. Machine-readable capability remains real but supporting.
-
-Product speed should appear as consequential new capability, clearer
-workflow, credible proof, and visible changed work—not as decorative launch
+An external Buffalo events calendar can remain useful context. Make source and
+ownership obvious. Do not visually merge third-party events with Buffalo
+Projects sessions, and do not use calendar density as implied Buffalo Projects
 activity.
 
-The primary accent is **neutral ink**, not blue. Blue is the single
-**rationed** chromatic accent — the brand constant is `#2F73F0`
-(`blue[500]`), rendered as `blue[400] = #4C86F4` for legibility on
-near-black. Blue means only **live / connected / active / done / focus**;
-it is never a default button fill or surface. The semantic `success`
-channel maps to this rationed blue. The old sage/field-green success
-direction is retired for product UI; green primitives still exist for
-compatibility — do not choose them for new product direction.
+## Inherited software surfaces
 
-## Surfaces
+The repository contains project workspaces, public records, opportunity
+routing, cohort administration, MCP, CLI, and related interfaces from earlier
+directions. Maintain their safety and technical accuracy when touched, but do
+not let their information architecture dictate the current landing or intake.
 
-### Landing `/`
+When an inherited surface is visible:
 
-- The first viewport must show the current offer and product truth, not a
-  generic community promise or an unshipped Project Drop result.
-- Lead with the useful working room and the builder's real project. The
-  record is supporting proof.
-- The primary action must enter a real value path: current cohort/project
-  intake today, and Project Drop when that vertical slice exists.
-- If proof appears, show a real project, move, changed artifact, room, or
-  outcome. Never fabricate activity to make the scene look dense.
-- A release artifact belongs on the landing only when it creates a current
-  product action and strengthens a named campaign.
-- Do not add a countdown or community roadmap vote as ambient momentum.
-- Avoid recruiter-first framing.
-- Avoid making “public work page,” “work velocity,” or machine readability
-  the hero promise.
-- Avoid oversized card grids and abstract feature blocks.
-- No hero badge/pill chips that restate the subhead (e.g. a "GitHub
-  optional" pill). If it is true and important, the copy or the demo
-  carries it.
-- No numbered 1-2-3 step lists in the hero. The live work demo shows the
-  flow; a step list reads as generic SaaS filler.
-- CLI/MCP may route to `/developers`; the landing must not become the
-  command reference.
-- Free can reduce access friction, but the experience—not the price—is the
-  value proposition.
+- describe it as an available software capability, not the Open Cohorts offer;
+- preserve private-by-default behavior;
+- never fabricate evidence or completion state;
+- do not promote proof profiles, Project Drop, selective matching, or weekly
+  programming through current public copy;
+- avoid a broad redesign until real room needs justify the surface.
 
-### Join `/join`
+## Accessibility and performance
 
-Join is the activation surface. It must feel intelligent while the
-builder types.
+- Meet WCAG AA contrast at minimum.
+- Preserve visible keyboard focus.
+- Use semantic controls and headings.
+- Respect reduced motion and avoid nonessential motion entirely.
+- Do not use color as the only carrier of meaning.
+- Keep the interest flow usable on small screens and low-bandwidth devices.
+- Prefer static feedback to animation that repaints continuously.
 
-- Accept GitHub repos, live URLs, LinkedIn links, docs, resumes/PDFs,
-  and plain descriptions.
-- Reflect the detected source with an appropriate marker and preview
-  treatment. Text markers are preferred for passive previews.
-- Do not show fake generation activity or pulsing status dots.
-- Keep the layout calm and spacious. The account step should not feel
-  like a squeezed form inside a preview card.
-- GitHub is a source, not a gate.
+## Truth test
 
-### Work Page `/b/[handle]`
+Before shipping a public surface, ask:
 
-- Lead with the strongest inspectable artifact.
-- Identity supports the work; it does not replace the work.
-- Vouches are trust evidence, not the headline.
-- Project drill-down pages are for deeper inspection.
-- The JSON twin and agent-readable structure are product strengths, but
-  do not turn the visual page into a developer docs page. A separate
-  developer/agent docs page is the right surface for those details.
-- **Artifact-agnostic by default.** The record serves the whole ecosystem
-  (founders, operators, designers, researchers, community builders), not
-  only coders. Code is one evidence type — GitHub/languages/repos are
-  conditional blocks, never the spine. Block labels name *work*, not code
-  (`Work timeline`, `Witnessed work`, `Impact`, `Current ask`).
-- **Say each fact once.** A count/number lives in exactly one place
-  (identity "At a glance"); sections don't restate it. With ≤1 project the
-  featured packet *is* the projects section — no echoing grid. The velocity
-  graph is gated on a real cadence (≥5 active days) so a sparse page never
-  leads with empty squares.
-- **Autonomy = arrangement, never a blank canvas.** Owners reorder and
-  show/hide blocks and pick a curated theme in-place via the floating
-  `OwnerToolbar` "Customize" panel (writes `sectionOrder`/`theme`). The
-  block set is fixed and every theme is pre-designed, so the page can't be
-  made ugly. New builders get a role-aware default order (see WORK-SPEC §4.3).
-- **Curated themes only.** `midnight` (default) · `graphite` · `indigo` —
-  all dark-family, brand blue kept identical, no gradients. Applied as
-  scoped `[data-profile-theme]` CSS-variable overrides; never a color picker.
+- Does it distinguish interest from participation?
+- Does it distinguish planned details from confirmed dates?
+- Could a beginner reasonably think this is for them?
+- Is it clear the room is free and not a pitch funnel?
+- Does it protect ownership and consent?
+- Does it imply people, software, governance, or outcomes that do not exist?
 
-### App `/app`
-
-- App screens are work surfaces. Prefer dense, organized information
-  over decorative hero layouts.
-- **Hub graduates empty → alive.** For a young record (≤5 entries) the hub
-  leads with the record-as-object (`RecordHero`) and one clear next step,
-  and hides the activity heatmap until a cadence exists (≥5 active days).
-  It graduates into the full work console as work accumulates, so the
-  post-signup moment goes up, not down.
-- Repeat workflows should be fast: add work, improve project, publish,
-  request vouch, connect source.
-- Settings can expose discovery/privacy complexity, but defaults and
-  labels must stay understandable.
-
-### Developers `/developers`
-
-- This is the home for the exhaustive CLI, MCP, and JSON reference. The
-  landing and work pages route here; they must not document the command
-  surface inline.
-- Keep it complete and in sync with what ships: every CLI command, MCP
-  tool, prompt, and resource. An out-of-date reference is worse than a
-  short one — mirror `apps/cli` usage and `apps/mcp` tools/prompts.
-- Use a sticky section rail and grouped reference tables, not marketing
-  cards. Mono only for command signatures, tool names, paths, and env
-  vars — never for headings.
-- Public reads need nothing; owner writes need a token. Make that
-  boundary explicit.
-
-## Color
-
-Use semantic tokens. Do not hardcode color in route files.
-
-- Canvas: near-black workspace, not pure black.
-- Surface: one step above canvas, with hairline borders.
-- Primary text: near-white, not pure white.
-- Secondary/tertiary text: use restraint for metadata and labels.
-- Brand blue: live, connected, active, selected, success, source glow.
-- Brand blue may also appear as quiet system affordance: focus rings,
-  text selection, auth links, and subtle accent borders.
-- Warning/error: muted amber/red only for real status.
-
-Rules:
-
-- No purple/blue-purple gradient theme.
-- No neon accents.
-- Do not turn primary buttons or whole surfaces blue by default.
-- No decorative gradient blobs, bokeh, or orbs.
-- No gradient text.
-- No side-stripe colored borders as decoration.
-- Use type, spacing, and hierarchy before adding color.
-
-**The one generative carve-out — `TheField`.** Exactly one surface is
-allowed to be generative: `TheField`, the paper-shaders mesh-gradient
-behind the hub header. It is sanctioned because it is honest and contained
-— it sits behind the header only (`pointer-events-none`, `aria-hidden`),
-is edge-masked and low-opacity so content legibility always wins, its
-energy is driven by the builder's *real* recent cadence (`intensity`, not
-fake motion), and it falls back to a static CSS gradient under
-`prefers-reduced-motion` or without WebGL. This is the gradient blocklist's
-single exception, parallel to the glass-on-floating-chrome carve-out.
-Every other product surface stays flat. Do not add a second generative
-surface.
-
-## Typography
-
-Use Geist Sans for interface and content. Geist Mono is seasoning, not
-the product personality. Use it only for code-shaped data, API paths,
-file names, keyboard input, and literal machine-readable values.
-
-Rules:
-
-- Do not add new viewport-scaling font sizes for ordinary UI.
-- Do not use negative letter spacing.
-- Uppercase eyebrow labels should use existing global utilities and
-  stay small.
-- Do not use mono for headings, marketing eyebrows, badges, large
-  numerals, route-trace decoration, or whole layouts.
-- Reserve hero-scale type for true hero contexts.
-- Keep body line lengths readable, usually 65-75 characters.
-
-## Layout
-
-- Full page sections should be layouts or bands, not cards.
-- Cards are for inspectable objects: projects, work entries, vouches,
-  source rows, milestones, and modal content.
-- Do not put cards inside cards.
-- Use stable dimensions for boards, previews, icon buttons, toolbars,
-  counters, and fixed-format UI so text/icons do not shift layout.
-- Avoid crowded two-column layouts on small screens. Put the primary
-  action first, then supporting preview.
-- Keep text from overlapping controls at all viewport sizes.
-
-## Components
-
-Use `@/components/ui-next` primitives and export new primitives from
-`@/components/ui-next/index.ts`.
-
-Preferred primitives:
-
-- `Surface` for material, not `GlassCard`.
-- `Button` / `ActionButton` for commands.
-- `Input`, `Textarea`, `Select`, `Switch` for forms.
-- `Badge` and `Chip` for compact labels.
-- `Rail`, `Row`, `EmptyState`, `Skeleton`, `SendKit`, `ReadinessGate`,
-  and trust/work-page primitives when they fit.
-
-Retired patterns:
-
-- `GlassCard`
-- `Composer`
-- `ProjectComposer`
-- `Gravity`
-- `IconGrid`
-- `SpotlightCard`
-- `HexagonPattern`
-- `OperatorSurfaces`
-- `WorkspaceShell`
-
-## Icons And Motion
-
-Use Lucide icons for clear interface meaning:
-
-- source identity: GitHub, resume/PDF, link, document, LinkedIn
-- actions: copy, send, publish, connect, edit
-- navigation and settings controls
-
-Do not use icons as empty decoration, background texture, or filler.
-
-Motion should clarify state changes. It should not imply background
-intelligence that is not happening.
-
-- No pulsing status dots.
-- No pulsing source icons.
-- Avoid `animate-ping` and `animate-pulse` for affordances.
-- Use deterministic loading states for real blocking work.
-- Micro-interactions should be quiet and quick.
-
-## Copy In UI
-
-- Say "work", "work velocity", "show your work", and "log work".
-- For landing/marketing copy, use future-tense shipping language:
-  "will ship", "next push", "shipping continuously", and "choose what
-  ships next."
-- Avoid "proof page" in new UI.
-- Avoid abstract SaaS language.
-- Do not lead with "free."
-- Use ecosystem language carefully: momentum, projects, builders,
-  events, validation, opportunity.
-- Events are on-ramps. Do not describe Buffalo Projects as an event
-  calendar.
-- Use "execution layer" in strategic surfaces, not in every product UI
-  label.
-- Use "work velocity" for the builder-facing product promise.
-- Use "startup ecosystem" for company/landing/GTM framing when
-  appropriate.
-- Be concrete: repo, live link, resume, screenshot, vouch, shipped,
-  changed, built, sent.
-- Student-facing copy should sound useful, not institutional.
-
-## Do
-
-- Lead with Buffalo Projects, Buffalo identity, and real shipped work.
-- Make the first session obvious without a tutorial block.
-- Let source types change the preview intelligently.
-- Keep public pages inspectable by humans and agents.
-- Verify UI changes in the browser at desktop and mobile widths.
-- Prefer calm, useful density over decorative whitespace.
-
-## Do Not
-
-- Do not GitHub-gate onboarding.
-- Do not resurrect public browse, directory, discover, or programs UI.
-- Do not create social surfaces.
-- Do not add decorative cards, nested cards, or card-heavy sections.
-- Do not use pulsing blue dots as "intelligence."
-- Do not make mono typography the visual personality of a page.
-- Do not use generic dark portfolio aesthetics that could belong to
-  any student-building tool.
+If any answer is wrong or unclear, the surface is not ready.

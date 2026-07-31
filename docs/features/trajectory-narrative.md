@@ -1,5 +1,9 @@
 # Product narrative — the trajectory (draft, 2026-06-11)
 
+Status: historical narrative, superseded 2026-07-31. The trajectory and
+self-filling record are not the current public offer. Preserve this document
+as lineage; do not lift its copy into current surfaces.
+
 Positioning the routing-record for excitement and a 2026-frontier feeling.
 A narrative draft, not committed copy — feeds the next `/positioning`
 reconciliation. No invented traction; vision + capability only.

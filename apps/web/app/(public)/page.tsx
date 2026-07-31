@@ -4,32 +4,28 @@ import { HomeScreen } from "./_components/HomeScreen";
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
-
+const TITLE = "Buffalo Projects Open Cohorts";
 const DESCRIPTION =
-  "Buffalo Projects is a weekly room of 4–6 Buffalo builders who share work, unblock each other, and keep shipping. The record is what they leave with.";
+  "Free, in-person sessions in Buffalo for people learning and building with AI. Beginners welcome. Interest intake is open; dates are not set yet.";
 
-// Profiles the brand owns. Each verified entry helps AI answer engines resolve
-// "Buffalo Projects" to a trusted entity (the sameAs lever, ~+34% citation lift).
-// Add the LinkedIn company page, GitHub org, and Crunchbase here once verified —
-// only real URLs, never guesses (a wrong sameAs points AI at the wrong entity).
-const SAME_AS = ["https://x.com/buffaloprojects"];
-
-// Real ICP questions, answer-first bodies. Powers the FAQPage schema below so
-// answer engines can lift a direct answer about Buffalo Projects.
 const FAQ = [
   {
-    q: "What is Buffalo Projects?",
-    a: "Buffalo Projects is a weekly room of 4–6 Buffalo builders. Members bring current work and blockers, help each other move forward, and leave with a record of what they shipped.",
+    q: "What are Buffalo Projects Open Cohorts?",
+    a: "Free, in-person working sessions where people learn and build with AI together. Participants bring a real question or project and work through the trial and error as a group.",
   },
   {
-    q: "Do I need GitHub to use Buffalo Projects?",
-    a: "No. The application accepts a link, document, screenshot, or plain description. GitHub is one optional source, never an entry requirement.",
+    q: "When is the first Open Cohort?",
+    a: "Dates are not set yet. Interest intake is open, and Buffalo Projects will email interested people when there is a concrete first session to share.",
   },
   {
-    q: "Who is Buffalo Projects for?",
-    a: "The first cohort is for recent grads and early-career builders in Buffalo and Western New York who want help turning active work into a weekly shipping rhythm. Software, hardware, design, research, civic work, and operations all count.",
+    q: "Do I need AI experience?",
+    a: "No. Beginners are welcome. The sessions are for learning through hands-on work, not pitching or proving expertise.",
   },
-];
+  {
+    q: "What format is planned?",
+    a: "The current plan is a free, in-person room for 12 participants at 469 Franklin Makerspace, from 5 to 8 PM, eventually meeting twice monthly.",
+  },
+] as const;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -57,7 +53,7 @@ const jsonLd = {
         addressRegion: "NY",
         addressCountry: "US",
       },
-      sameAs: SAME_AS,
+      sameAs: ["https://x.com/buffaloprojects"],
     },
     {
       "@type": "FAQPage",
@@ -72,10 +68,10 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — Building in Buffalo, together.",
+  title: TITLE,
   description: DESCRIPTION,
   openGraph: {
-    title: "Buffalo Projects — Building in Buffalo, together.",
+    title: TITLE,
     description: DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -84,7 +80,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Building in Buffalo, together.",
+        alt: TITLE,
       },
     ],
     type: "website",
@@ -92,13 +88,11 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Building in Buffalo, together.",
+    title: TITLE,
     description: DESCRIPTION,
     images: [`${SITE_URL}/og.png`],
   },
-  alternates: {
-    canonical: SITE_URL,
-  },
+  alternates: { canonical: SITE_URL },
   robots: {
     index: true,
     follow: true,

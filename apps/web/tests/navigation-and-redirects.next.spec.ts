@@ -11,12 +11,19 @@ test.describe("Navigation", () => {
 
   test("current public nav links are present", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
+    const nav = page.getByRole("navigation", { name: "Main navigation" });
 
     await expect(
-      page.locator('header a[href="/mentors"]').first(),
+      nav.getByRole("link", { name: "Format", exact: true }),
     ).toBeVisible();
     await expect(
-      page.locator('header a[href="/developers"]').first(),
+      nav.getByRole("link", { name: "In the room", exact: true }),
+    ).toBeVisible();
+    await expect(
+      nav.getByRole("link", { name: "Buffalo calendar", exact: true }),
+    ).toBeVisible();
+    await expect(
+      nav.getByRole("link", { name: "I’m interested", exact: true }),
     ).toBeVisible();
   });
 });
@@ -46,9 +53,9 @@ test.describe("Legacy Redirects", () => {
     expect(new URL(page.url()).pathname).toBe("/");
   });
 
-  test("/mentor redirects to /join", async ({ page }) => {
+  test("/mentor redirects home", async ({ page }) => {
     await page.goto("/mentor", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/join/);
+    expect(new URL(page.url()).pathname).toBe("/");
   });
 
   test("retired information pages preserve compatible destinations", async ({
@@ -58,15 +65,33 @@ test.describe("Legacy Redirects", () => {
     await expect(page).toHaveURL(/\/#how-it-works$/);
 
     await page.goto("/agents", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/developers$/);
+    expect(new URL(page.url()).pathname).toBe("/");
   });
 
-  test("deferred B2B stubs redirect into the app", async ({ page }) => {
+  test("parks deferred authenticated and public product routes", async ({
+    page,
+  }) => {
     await page.goto("/opportunities", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/signin|\/app/);
 
     await page.goto("/cohorts", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/signin|\/app/);
+    expect(new URL(page.url()).pathname).toBe("/");
+  });
+
+  test("parks public application routes but keeps account handoffs", async ({
+    page,
+  }) => {
+    for (const path of ["/apply", "/join"]) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(new URL(page.url()).pathname).toBe("/");
+    }
+
+    await page.goto("/join?start=account&redirect=%2Fapp", {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(
+      page.getByRole("heading", { name: "Create your account" }),
+    ).toBeVisible();
   });
 
   test("/profile and /gallery end at sign in for anonymous visitors", async ({
@@ -118,48 +143,47 @@ test.describe("Auth Pages", () => {
     await expect(page.getByRole("button", { name: /sign in/i })).toBeVisible();
   });
 
-  test("/signup page has email, password, and handle fields", async ({
+  test("/signup preserves the existing-account creation handoff", async ({
     page,
   }) => {
     await page.goto("/signup", { waitUntil: "domcontentloaded" });
 
-    await expect(page.getByLabel("Email")).toBeVisible();
-    await expect(page.locator("#password")).toBeVisible();
-    await expect(page.getByLabel("Your handle")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Create your account" }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(
+      page.getByRole("textbox", { name: "Email", exact: true }),
+    ).toBeVisible();
+    await expect(page.locator("#join-password")).toBeVisible();
+    await expect(page.getByText("Choose your handle")).toBeVisible();
   });
 });
 
 test.describe("Mobile Navigation", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("hamburger menu opens and closes", async ({ page }) => {
+  test("keeps the brand and interest action visible", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
+    const nav = page.getByRole("navigation", { name: "Main navigation" });
 
-    const menuButton = page.getByRole("button", { name: /menu/i });
-    await expect(menuButton).toBeVisible();
-
-    await menuButton.click();
-
-    const mobileMenu = page.locator("#public-mobile-menu");
-    await expect(mobileMenu).toBeVisible();
     await expect(
-      mobileMenu.getByRole("link", { name: /for mentors/i }),
+      nav.getByRole("link", { name: "Buffalo Projects", exact: true }),
     ).toBeVisible();
+    await expect(
+      nav.getByRole("link", { name: "I’m interested", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
   });
 
-  test("escape closes mobile menu", async ({ page }) => {
+  test("interest action reaches the accountless form", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
 
-    const menuButton = page.getByRole("button", { name: /menu/i });
-    await menuButton.click();
-
-    const mobileMenu = page.locator("#public-mobile-menu");
+    await page
+      .getByRole("link", { name: "I’m interested", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/#interest$/);
     await expect(
-      mobileMenu.getByRole("link", { name: /sign in/i }),
+      page.getByRole("button", { name: "Share my interest" }),
     ).toBeVisible();
-    await page.keyboard.press("Escape");
-
-    await expect(mobileMenu).toBeHidden();
-    await expect(menuButton).toBeVisible();
   });
 });

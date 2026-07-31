@@ -109,6 +109,9 @@ importers:
       '@buffalo/projectmd':
         specifier: workspace:*
         version: link:../../packages/projectmd
+      '@buffalo/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
       '@octokit/rest':
         specifier: ^22.0.1
         version: 22.0.1

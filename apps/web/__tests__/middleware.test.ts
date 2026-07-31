@@ -253,7 +253,7 @@ describe("middleware — auth cookie check", () => {
 
 // =====================================================================
 // Legacy redirects (307 — temporary, so they don't hard-cache during the
-// cohort-first IA rebuild)
+// public IA transition)
 // =====================================================================
 describe("middleware — legacy redirects", () => {
   it("routes retired public surfaces only to live destinations", async () => {
@@ -262,8 +262,10 @@ describe("middleware — legacy redirects", () => {
       ["/employer", "/"],
       ["/university", "/"],
       ["/builders", "/"],
+      ["/apply", "/"],
+      ["/mentor", "/"],
       ["/how-it-works", "/#how-it-works"],
-      ["/agents", "/developers"],
+      ["/agents", "/"],
       ["/mentors", "/#how-it-works"],
       ["/discover/dashboard", "/app"],
       ["/discover/dashboard/settings", "/app/settings"],
@@ -284,20 +286,55 @@ describe("middleware — legacy redirects", () => {
     }
   });
 
-  it("keeps paused product and Programs detail URLs compatible", async () => {
+  it("parks paused product URLs at the appropriate public or app entry", async () => {
     const middleware = await getMiddleware();
 
-    for (const source of ["/opportunities/funding", "/cohorts/first-room"]) {
-      const response = middleware(
-        createMockRequest(`http://localhost:3000${source}`) as any,
-      );
-      expect(new URL(response.redirectUrl).pathname).toBe("/app");
-    }
+    const opportunity = middleware(
+      createMockRequest("http://localhost:3000/opportunities/funding") as any,
+    );
+    expect(new URL(opportunity.redirectUrl).pathname).toBe("/app");
+
+    const cohort = middleware(
+      createMockRequest("http://localhost:3000/cohorts/first-room") as any,
+    );
+    expect(new URL(cohort.redirectUrl).pathname).toBe("/");
 
     const program = middleware(
       createMockRequest("http://localhost:3000/programs/example") as any,
     );
     expect(new URL(program.redirectUrl).pathname).toBe("/programs");
+  });
+
+  it("parks bare join while preserving legacy collaboration handoffs", async () => {
+    const middleware = await getMiddleware();
+
+    for (const source of ["/join", "/join?ref=homepage"]) {
+      const response = middleware(
+        createMockRequest(`http://localhost:3000${source}`) as any,
+      );
+      expect(response.type).toBe("redirect");
+      expect(new URL(response.redirectUrl).pathname).toBe("/");
+      expect(response.status).toBe(307);
+    }
+
+    for (const source of [
+      "/join?token=invite-token",
+      "/join?start=account",
+      "/join?redirect=%2Fapp%2Fproject-1",
+    ]) {
+      const response = middleware(
+        createMockRequest(`http://localhost:3000${source}`) as any,
+      );
+      expect(response.type).toBe("next");
+    }
+
+    const unsafeRedirect = middleware(
+      createMockRequest(
+        "http://localhost:3000/join?redirect=https%3A%2F%2Fevil.example",
+      ) as any,
+    );
+    expect(unsafeRedirect.type).toBe("redirect");
+    expect(new URL(unsafeRedirect.redirectUrl).pathname).toBe("/");
   });
 
   it("hides design labs in production", async () => {
@@ -417,7 +454,7 @@ describe("middleware — retired soft-launch access gate", () => {
     const middleware = await getMiddleware();
     vi.setSystemTime(new Date("2026-05-30T12:00:00Z"));
 
-    for (const path of ["/signin", "/signup", "/join"]) {
+    for (const path of ["/signin", "/signup", "/join?start=account"]) {
       const request = createMockRequest(`http://localhost:3000${path}`);
       const response = middleware(request as any);
 

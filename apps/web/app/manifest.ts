@@ -16,8 +16,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Buffalo Projects",
     short_name: "Buffalo Projects",
     description:
-      "Claim what you shipped. The self-filling work record for builders in Buffalo and Western New York.",
-    start_url: "/app",
+      "Find Buffalo builder events and register interest in Open Cohorts.",
+    start_url: "/",
     display: "standalone",
     background_color: BUFFALO_BRAND.surface.primary,
     theme_color: BUFFALO_BRAND.surface.primary,
@@ -60,15 +60,15 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "Open App",
-        short_name: "App",
-        url: "/app",
+        name: "Buffalo Events",
+        short_name: "Events",
+        url: "/events",
         icons: [{ src: "/icons/shortcut-log.png", sizes: "96x96" }],
       },
       {
-        name: "New Project",
-        short_name: "New",
-        url: "/app/projects/new",
+        name: "Open Cohorts",
+        short_name: "Cohorts",
+        url: "/#interest",
         icons: [{ src: "/icons/shortcut-projects.png", sizes: "96x96" }],
       },
     ],

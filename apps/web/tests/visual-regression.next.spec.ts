@@ -2,7 +2,7 @@
  * Visual-regression gate (STACK.md §5).
  *
  * Pixel-diff baselines for the /design showcase plus the three key surfaces:
- * the public record (/b/[handle]), the hub (/app), and /join. Drift fails the
+ * the public record (/b/[handle]) and the hub (/app). Drift fails the
  * build. The 28 behavioural specs + axe-playwright remain the floor; this is
  * the "is it still the same picture" gate on top.
  *
@@ -85,16 +85,6 @@ test.describe("Visual regression — public surfaces", { tag: "@visual" }, () =>
       fullPage: true,
       animations: "disabled",
       maxDiffPixelRatio: 0.005,
-    });
-  });
-
-  test("/join cohort application", async ({ page }) => {
-    await page.goto("/join", { waitUntil: "networkidle" });
-    await stabilize(page);
-    await expect(page).toHaveScreenshot("join.png", {
-      fullPage: true,
-      animations: "disabled",
-      maxDiffPixelRatio: DEFAULT_DIFF_RATIO,
     });
   });
 });

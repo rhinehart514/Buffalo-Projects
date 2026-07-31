@@ -1,5 +1,10 @@
 # The offering — a self-filling record that routes builders to Buffalo opportunities
 
+Status: historical product direction, superseded 2026-07-31. Opportunity
+routing, targets, and the self-filling record are inherited capabilities and
+research, not the current Open Cohorts offer. Do not execute the phases or
+public copy below without a new decision in `STRATEGY.md` and `FORWARD.md`.
+
 Status: brainstormed 2026-06-11 via `/features` (surface altitude, frontier
 focus), after a ruthless market-research audit (same session). Constrained
 by `MISSION.md`, `POSITIONING.md`, `structure.md` — and it **moves a

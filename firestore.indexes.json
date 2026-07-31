@@ -374,6 +374,14 @@
       ]
     },
     {
+      "collectionGroup": "cohortInterest",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "profile_view_aggregations",
       "queryScope": "COLLECTION",
       "fields": [

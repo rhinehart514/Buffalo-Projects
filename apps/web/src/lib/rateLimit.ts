@@ -29,7 +29,7 @@ export type RateLimitClass =
   | "api.analytics-public-day" // 1000/day per IP
   | "api.events-claim-public-min" // 5/min per IP  (events GTM capture burst)
   | "api.events-claim-public-day" // 20/day per IP (events GTM capture daily)
-  | "api.cohort-waitlist-public" // 60/hour per IP (cohort interest capture)
+  | "api.cohort-interest-public" // 60/hour per IP (Open Cohorts interest)
   | "api.admin"; //         60/min per uid
 
 interface ClassConfig {
@@ -83,7 +83,7 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   // a hackathon cohort adding themselves from one IP shouldn't get throttled,
   // while a scripted flood still hits the ceiling. App-level dedup (email as
   // doc id) keeps repeats from polluting the list regardless.
-  "api.cohort-waitlist-public": {
+  "api.cohort-interest-public": {
     limit: 60,
     window: "3600 s",
     windowSeconds: 3600,

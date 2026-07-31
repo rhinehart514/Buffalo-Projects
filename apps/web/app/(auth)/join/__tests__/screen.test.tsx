@@ -260,4 +260,16 @@ describe("JoinScreen", () => {
     ).mock.calls.find(([url]) => url.toString().endsWith("/api/cohort-apply"));
     expect(cohortCall).toBeUndefined();
   }, 30_000);
+
+  it("treats a safe legacy redirect as an account handoff", () => {
+    navigationMocks.query = "redirect=%2Fapp%2Fproject-1";
+    render(<JoinScreen />);
+
+    expect(
+      screen.getByRole("heading", { name: "Create your account" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Tell us what would make the room useful."),
+    ).not.toBeInTheDocument();
+  });
 });

@@ -1,5 +1,9 @@
 # Buffalo Problem Bounties — Candidate Ecosystem Campaign
 
+Status: historical candidate, parked 2026-07-31. Problem bounties and Project
+Drop are not current offers. Do not implement this brief unless repeated needs
+from real Open Cohorts sessions produce a new strategy decision.
+
 This is a bounded campaign pattern, not a marketplace, standing product
 line, or authorized entity family. It must enter through the same Project
 Drop, live-edge, move, outcome, and record loop as builder-originated work.

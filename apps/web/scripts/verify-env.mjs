@@ -205,6 +205,10 @@ if (isProduction) {
       name: "OAUTH_STATE_SECRET",
       warning: "OAuth connection flows may have weaker state validation.",
     },
+    {
+      name: "COHORT_INTEREST_ID_SECRET",
+      warning: "Open Cohorts interest intake cannot create stable opaque IDs.",
+    },
   ];
 
   const OPTIONAL_INTEGRATION_VARS = [
@@ -250,6 +254,7 @@ if (isProduction) {
         "CRON_SECRET",
         "OAUTH_ENCRYPTION_KEY",
         "OAUTH_STATE_SECRET",
+        "COHORT_INTEREST_ID_SECRET",
       ].includes(name)
         ? validateSecretFormatting(name, value)
         : null;
@@ -265,6 +270,7 @@ if (isProduction) {
           "CRON_SECRET",
           "OAUTH_ENCRYPTION_KEY",
           "OAUTH_STATE_SECRET",
+          "COHORT_INTEREST_ID_SECRET",
         ].includes(name) &&
         value.length < 32
       ) {

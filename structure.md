@@ -1,243 +1,113 @@
-# structure.md — Buffalo Projects model
+# Buffalo Projects Structure
 
-Status: decided product and GTM model, reconciled 2026-07-15. This document
-defines how the durable product concepts relate. `DOMAIN.md` remains the only
-authority for stored entities, fields, and privacy. `GTM-ENGINE.md` defines the
-operating doctrine applied to this model.
+Status: current conceptual model, reconciled 2026-07-31.
 
-## Product spine
+## Three layers
 
 ```text
-MISSION
-Keep WNY builders learning, shipping, and building here.
-        |
-PRODUCT CENTER
-Matched working rooms around real projects.
-        |
-PRODUCT SUBSTRATE
-Project -> WorkEntry -> permissioned Record and Outcome
-        |
-GTM ARCHITECTURE
-Systems <-> Motions -> Campaigns -> Bets -> Releases -> Outcomes
+mission
+  local builders should not build invisibly or alone
+
+current activity
+  Open Cohorts interest -> planned room -> observed participant needs
+
+inherited software
+  project context -> showcase -> proof record -> routing -> cohort operations
 ```
 
-The matched working room is the product center. The record is the proof and
-continuity left behind. A work entry is the record's atomic unit. The project
-is the unit of meaning that lets a room, helper, opportunity, or campaign act
-on real work.
+The layers are related but not interchangeable. The mission is durable. The
+current activity is the only present public offer. The software is lineage and
+implementation inventory until a real room earns a use for it.
 
-## Product experience
+## Current social objects
 
-```text
-real project
--> Project Drop
--> grounded understanding and live edge
--> one proposed and accepted move
--> smallest useful intervention
--> changed work or an honest stop
--> outcome receipt
--> next participant, motion, or project
-```
+### Interest
 
-The cohort is one possible intervention, not the answer to every project.
-Use it when repeated human participation, complementary judgment, continued
-context, or a sequence of experiments should outperform a single action.
+A person's request to hear about a future Open Cohort. It is not an
+application, membership, acceptance, or confirmed seat.
 
-The first combined engine uses the cohort promise to create demand and Project
-Drop to create immediate value. A working launch test recruits 10–20 builders
-and forms two smaller rooms around credible reciprocal help. Exact room size
-and cadence remain test variables.
+### Planned room
 
-## Product concepts
+The intended first format: 12 people learning and building with AI, in person
+at 469 Franklin Makerspace, twice monthly from 5–8 PM. It remains planned
+until dates are announced.
 
-These concepts rank product meaning. They do not independently authorize new
-stores.
+### Session
 
-### Cohort / working room
-
-The product center: a bounded group operating on real projects. Members are
-composed around reciprocal help, availability, commitment, and inspectable
-work—not credentials, superficial similarity, or engagement.
-
-The room begins with changed work and live blockers. It ends each intervention
-with an accepted move, changed artifact, decision, introduction, test,
-opportunity route, collaborator commitment, or honest stop. Conversation and
-meeting summaries alone are insufficient.
-
-### Project
-
-The unit of meaning. It holds the builder's framing, work, evidence, assets,
-collaboration, and continuity. Intake remains artifact-agnostic and GitHub is
-optional.
-
-### Live edge
-
-The change, blocker, decision, or transition that matters now. It is a
-product-level interpretation grounded in the project; it is not currently a
-stored entity.
-
-### Move
-
-A proposed action with a real target and explicit acceptance. A move counts
-only when another actor, opportunity, artifact, or external state becomes
-involved. It is not currently a stored entity; the first manual runs must earn
-its durable shape.
-
-### Work entry
-
-The record's atomic stored unit: one shipped thing with actor, source,
-provenance, time, and optional project context. `DOMAIN.md` and `WORK-SPEC.md`
-own its exact vocabulary and lifecycle.
-
-### Record
-
-A permissioned view of a builder, projects, public work, and vouches. It is the
-proof and continuity left behind, not the headline or a stored object. Public
-work exists only by builder choice.
+One gathering after a date is confirmed. It should prioritize learning,
+making, and candid trial and error. No pitches and no paid funnel.
 
 ### Participant
 
-Any real actor involved in a move or outcome: builder, teammate, helper,
-speaker, collaborator, room, event, club, employer, institution, program, or
-opportunity-holder. Participant is a relationship role, not a universal new
-entity.
+Someone who attends. "Beginner" and "experienced" describe context, not a
+status hierarchy. Participants retain ownership of their work and choose what
+to share.
 
-### Outcome
+### Stewardship
 
-What reality returned: changed work, an accepted or declined action, a real
-opportunity, contribution, continuation, no change, or stop. Outcomes retain
-evidence and attribution honesty. A joined outcome is not automatically a
-caused outcome.
+The work of hosting, facilitating, and shaping future sessions. Over time this
+should become shared and governed rather than remain an undefined claim of
+community ownership.
 
-## Stored model
-
-`DOMAIN.md` owns the canonical split:
-
-- `Builder`, `Cohort`, `Membership`, `CohortSession`, `Project`, `WorkEntry`,
-  `Vouch`, and their private substrate are stored entities.
-- Record, JSON twin, velocity, match packet, Live Edge, and Move are views or
-  product concepts unless a later observed workflow earns storage.
-- Actor, source, visibility, match signals, and speaker remain attributes on
-  their owning entities.
-
-The current `Cohort` entity represents one working room. A larger recruiting
-season can operate several cohort records without introducing pods or a new
-hierarchy. The current product copy and implementation still use a 4–6 room
-assumption; the 2026-07 launch test proposes a 10–20 recruiting season with
-two smaller rooms. `FORWARD.md` owns the decision to change public copy or
-enforced limits after the first composition test.
-
-## Product architecture and GTM architecture
-
-The two architectures are coupled but not identical.
-
-**Product architecture** describes how value is created:
-
-- actor and trigger;
-- project and current live edge;
-- useful intervention;
-- changed work;
-- permissioned proof and continuity;
-- next useful participant or opportunity.
-
-**GTM architecture** describes how actors encounter and re-enter that value:
-
-- reusable systems;
-- repeatable motions;
-- bounded campaigns;
-- uncertain bets;
-- consequential releases;
-- returned outcomes.
-
-A product change may be a GTM release. A GTM outcome may expose a missing
-product capability. Do not create separate roadmaps that synchronize only at
-launch.
-
-## GTM relationships
+## Current loop
 
 ```text
-system --powers--> motion
-campaign --activates--> motion
-bet --explains--> campaign
-release --tests--> bet
-outcome --updates--> bet, campaign, motion, system, or product decision
+accurate invitation
+-> interest
+-> confirmed logistics and dates
+-> attendance
+-> useful shared work
+-> voluntary return
+-> participant influence over what comes next
 ```
 
-This is a reasoning grammar, not a required edge store. Systems and motions
-are many-to-many. A reusable intelligence system may power builder
-acquisition, institutional adoption, and flagship distribution. A cohort-led
-motion may use Project Drop, cohort operations, proof, referral, and
-institutional systems.
+This loop has not completed yet. Interest intake is the current state.
 
-Campaigns have one primary motion and governing bet even when they reinforce
-other motions. This preserves attribution. Their state is derived from real
-work and consequences, not a fixed stage taxonomy.
+## Inherited implementation model
 
-## Current system and motion portfolio
+The repository stores or renders builders, projects, work entries, records,
+vouches, opportunities, cohort applications, memberships, and sessions. It
+also contains MCP, CLI, ingestion, public profile, and operator surfaces.
 
-Initial reusable systems:
+`DOMAIN.md` documents those technical objects. `WORK-SPEC.md` records the
+historical work-record redesign. Neither makes those objects the current
+community product.
 
-- Project Drop;
-- cohort operations;
-- intelligence production;
-- institutional distribution and outcomes;
-- event aftercare;
-- proof and referral;
-- flagship project support;
-- builder-tool and agent distribution.
+Project Drop, Live Edge, Move, selective matching, weekly speakers, proof
+records, and institutional outcomes are previous product concepts. They may be
+useful references if a real need returns, but are not current objects in the
+social contract or public promise.
 
-Initial motions:
+## How software earns promotion
 
-- cohort-led acquisition and continuation;
-- self-serve Project Drop;
-- intelligence releases;
-- institutional adoption;
-- event-to-participation aftercare;
-- proof and referral;
-- flagship projects;
-- builder-tool distribution.
+A piece of inherited or new software moves into the current activity only
+when:
 
-The complete contracts and refusal set live in `GTM-ENGINE.md`.
+1. the same need appears in real sessions;
+2. participants understand the proposed use;
+3. the tool reduces work or improves access;
+4. participation does not depend on publishing or surrendering ownership;
+5. the smallest test can be removed safely;
+6. governance and maintenance are considered before dependence grows.
 
-## Competitive boundary
+The repository is already MIT-licensed and open source. Durable tools should
+also gain real governance. Source availability does not mean the present
+repository or organization is already community-owned.
 
-Buffalo Projects competes wherever another product or institution serves the
-same builder job. GoodGrowth is a direct competitor for work-grounded rooms,
-follow-through, portable proof, and institutional outcomes. UB CoLab competes
-at the point where a builder asks what to do next.
+## Context around the room
 
-Partnership and competition are exchange-specific. Buffalo Projects can route
-to an event, program, person, or opportunity without surrendering the
-builder-owned project and outcome loop. It should not avoid a useful product
-because an institution offers a staff-mediated approximation of it.
+External Buffalo events, institutions, maker spaces, clubs, and informal
+groups can provide context, neighbors, and distribution. They remain distinct
+actors. The external events calendar is useful precisely because Buffalo
+Projects does not need to recreate or claim the city's activity.
 
-## Product invariants
+## Refusals
 
-- Lead with the cohort; preserve immediate value outside it.
-- Keep builder custody and private-by-default work.
-- Match on reciprocal usefulness, not prestige or superficial similarity.
-- Make every event surface create participation and aftercare.
-- Keep one project/move/outcome substrate across GTM motions.
-- Distinguish observed fact, evidence-supported join, inference, and
-  unattributed signal.
-- Route to the smallest useful intervention.
-- Keep GitHub optional and support non-code artifacts.
-- Do not create social, directory, calendar, or generic program machinery.
-- Do not store a new noun before repeated behavior earns its lifecycle.
-- Do not claim product-market proof before real builders complete the loop.
-
-## Experience consequence
-
-The product should eventually let the founder and operator see this model
-without first seeing implementation machinery:
-
-- how the product creates value;
-- which systems power which motions;
-- which campaigns and bets are active;
-- what is approaching release;
-- what evidence returned;
-- where a missing link or founder decision creates pressure.
-
-That operating canvas belongs to Drover as the general venture workbench.
-Buffalo Projects supplies the first demanding configuration; Buffalo-specific
-nouns must not become Drover's universal schema.
+- No public claim of an active cohort before a cohort meets.
+- No selection or matching language for a simple capacity-bound room.
+- No weekly cadence or speaker promise.
+- No requirement to bring or publish a project.
+- No record-first or platform-first experience.
+- No participant data used as sponsor or institutional inventory.
+- No "community-owned" claim without defined governance.
+- No software roadmap that outranks observed needs in the room.

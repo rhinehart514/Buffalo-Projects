@@ -1,25 +1,14 @@
-import { test, expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Cohort arc — the product's central loop, end to end.
- *
- *   apply (the /join cohort intake)  →  matched into a cohort  →
- *   the builder's member room (session + speaker + the room).
- *
- * The apply-entry tests are public and run anywhere. The matched member-room
- * test needs the emulator + `pnpm seed:emulator`, which now seeds an active
- * cohort with the dev builder as facilitator (see scripts/seed-emulator.mjs →
- * seedCohort), so the matched state is deterministic. Skipped on a bare
- * checkout so the suite still runs green without the emulator.
+ * Compatibility coverage for the parked cohort product. Public application
+ * entry is gone, while explicit invite/account handoffs remain available.
  */
 
 const EMULATOR_READY =
   (process.env.NEXT_PUBLIC_FIREBASE_EMULATOR || "").toString() === "1";
 
 async function signInAsDevBuilder(page: Page): Promise<void> {
-  // The form is server-rendered before React attaches its submit handler.
-  // Waiting for network idle prevents a native GET /signin? submission on a
-  // cold dev-server compile, which would bypass Firebase authentication.
   await page.goto("/signin", { waitUntil: "networkidle" });
   await page.getByLabel("Email").fill("dev@buffaloprojects.test");
   await page.getByLabel("Password").fill("BuffaloDev1");
@@ -29,96 +18,51 @@ async function signInAsDevBuilder(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/app/, { timeout: 90_000 });
 }
 
-// Dev-server routes JIT-compile on first hit; give the cohort surfaces room.
 test.setTimeout(180_000);
 
-// ─── 1. Apply entry: the cohort front door (public, no seed) ───────────
-test.describe("Cohort arc — apply entry (/join)", () => {
-  test("renders the cohort intake with the match-signal fields", async ({
+test.describe("Parked cohort entry", () => {
+  test("bare join and apply routes return to the public homepage", async ({
     page,
   }) => {
-    await page.goto("/join", { waitUntil: "domcontentloaded" });
-
-    await expect(
-      page.getByRole("heading", {
-        name: /tell us what would make the room useful/i,
-      }),
-    ).toBeVisible({ timeout: 30_000 });
-    await expect(
-      page.getByPlaceholder(/a product, research project/i),
-    ).toBeVisible();
-    await expect(
-      page.getByPlaceholder(/specific decision, skill, or next step/i),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("radiogroup", {
-        name: /where are you with this build/i,
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("radio", { name: "Some experience" }),
-    ).toBeVisible();
-    await expect(page.getByLabel(/when can you reliably meet/i)).toBeVisible();
+    for (const path of ["/join", "/apply"]) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(new URL(page.url()).pathname).toBe("/");
+      await expect(page.locator("#interest")).toBeVisible();
+    }
   });
 
-  test("Continue is gated until the five matching signals are filled", async ({
+  test("explicit account handoffs still open account creation", async ({
     page,
   }) => {
-    await page.goto("/join", { waitUntil: "domcontentloaded" });
+    await page.goto("/join?start=account&redirect=%2Fapp", {
+      waitUntil: "domcontentloaded",
+    });
+
     await expect(
-      page.getByRole("heading", {
-        name: /tell us what would make the room useful/i,
-      }),
-    ).toBeVisible({ timeout: 30_000 });
-
-    const cont = page.getByRole("button", { name: /continue to contact/i });
-    await expect(cont).toBeDisabled();
-
-    await page
-      .getByPlaceholder(/a product, research project/i)
-      .fill("A real-time rink-iPad heatmap app");
-    await expect(cont).toBeDisabled();
-
-    await page
-      .getByPlaceholder(/specific decision, skill, or next step/i)
-      .fill("Keeping the live listeners cheap");
-    await page
-      .getByPlaceholder(/skill or direction you want to reach/i)
-      .fill("Reliable realtime data modeling");
-    await page
-      .getByPlaceholder(/skill, experience, or perspective/i)
-      .fill("Mobile interface prototyping");
-    await expect(cont).toBeDisabled();
-
-    await page
-      .getByLabel(/when can you reliably meet/i)
-      .fill("Weeknights after 6");
-    await expect(cont).toBeEnabled();
+      page.getByRole("heading", { name: "Create your account" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/tell us what would make the room useful/i),
+    ).toHaveCount(0);
   });
 });
 
-// ─── 2. Member room: the matched state (emulator + seeded cohort) ──────
-test.describe("Cohort arc — member room (matched)", () => {
+test.describe("Parked authenticated cohort bands", () => {
   test.skip(
     !EMULATOR_READY,
-    "Run with NEXT_PUBLIC_FIREBASE_EMULATOR=1 + pnpm seed:emulator (seeds the dev cohort)",
+    "Run with NEXT_PUBLIC_FIREBASE_EMULATOR=1 + pnpm seed:emulator",
   );
 
-  test("the matched builder sees their room — cohort, next session, speaker, roommates", async ({
+  test("legacy cohort data is not rendered in the app home", async ({
     page,
   }) => {
     await signInAsDevBuilder(page);
     await page.goto("/app", { waitUntil: "domcontentloaded" });
 
-    // The cohort room loads client-side (useCohortContext), below the record.
-    await expect(page.getByText("Buffalo · Summer 2026")).toBeVisible({
+    await expect(page.getByText("Where your work is at")).toBeVisible({
       timeout: 40_000,
     });
-    await expect(page.getByText(/next session/i)).toBeVisible();
-    // The weekly speaker who's done it — a real, named person.
-    await expect(page.getByText("Dana Whitcomb")).toBeVisible();
-    // The room, including the builder themselves.
-    await expect(page.getByText(/the room/i).first()).toBeVisible();
-    await expect(page.getByText(/\(You\)/)).toBeVisible();
+    await expect(page.getByLabel("Your cohort")).toHaveCount(0);
+    await expect(page.getByText("Buffalo · Summer 2026")).toHaveCount(0);
   });
 });

@@ -10,13 +10,13 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "A temporary, community-checked map of Buffalo builder events — hackathons, demo days, pitch nights, and recurring rooms. Did we get them all? Tell us what we missed.";
+  "An independent, sourced calendar of Buffalo builder events. Listings belong to their named hosts and are not Buffalo Projects events unless explicitly stated.";
 
 export const metadata: Metadata = {
-  title: "Buffalo Builder Events — did we get them all?",
+  title: "Independent Buffalo Builder Calendar",
   description: DESCRIPTION,
   openGraph: {
-    title: "Buffalo Builder Events — did we get them all? — Buffalo Projects",
+    title: "Independent Buffalo Builder Calendar | Buffalo Projects",
     description: DESCRIPTION,
     url: `${SITE_URL}/events`,
     siteName: SITE_NAME,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Builder Events — did we get them all? — Buffalo Projects",
+    title: "Independent Buffalo Builder Calendar | Buffalo Projects",
     description: DESCRIPTION,
   },
   alternates: {
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 const ITEM_LIST_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Buffalo builder rooms",
+  name: "Independent Buffalo builder calendar",
   description: DESCRIPTION,
   numberOfItems: ROOMS.length,
   itemListElement: ROOMS.slice(0, 50).map((room, index) => ({
@@ -53,7 +53,7 @@ const ITEM_LIST_JSON_LD = {
 
 export default function EventsPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-black text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ITEM_LIST_JSON_LD) }}

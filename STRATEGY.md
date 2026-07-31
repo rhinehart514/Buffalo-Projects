@@ -1,257 +1,113 @@
-# STRATEGY.md — Buffalo Projects
+# Buffalo Projects Strategy
 
-Status: current product strategy, reconciled 2026-07-15.
+Status: current strategy, reconciled 2026-07-31.
 
-## Authority
+## Current objective
 
-`MISSION.md` and `POSITIONING.md` own the product head. This file owns the
-current product choices, product/GTM coupling, and scope. `structure.md` owns
-the model. `GTM-ENGINE.md` owns durable product-market operating doctrine.
-`gtm-context.md` owns the live offer, audience, channels, and proof.
-`FORWARD.md` owns execution order. `DOMAIN.md` owns stored entities and privacy.
+Learn whether people in Buffalo want a recurring, in-person place to learn
+and build with AI together, then make the first room genuinely useful.
 
-## Position
-
-Buffalo Projects helps Buffalo and WNY builders—especially recent grads—learn
-and ship together so they keep building here.
-
-The matched working room is the product center. The record is the proof and
-continuity a builder leaves with. A work entry is the record's atomic unit.
-Project Drop is the always-available product door that should create useful
-private value before cohort selection or account ceremony.
-
-Recent grads are the product wedge. UB and campus builders are the first
-distribution door, not the product ceiling. Intake remains artifact-agnostic;
-GitHub is optional.
+The current product is the invitation and, if interest supports it, the room.
+It is not a software platform, matching system, application program, or
+portfolio product.
 
 ## Current truth
 
-- The record substrate, source ingestion, public/JSON views, vouches, MCP,
-  CLI, and GitHub paths exist in code.
-- The cohort application, member room, operator cohort console, matcher
-  proposals, and cohort APIs exist in code. They still require a current
-  deploy/render verification before outreach depends on them.
-- No real Buffalo cohort has run. There is no product-market proof.
-- No outside builder has completed the proposed Project Drop -> accepted move
-  -> changed work loop. Project Drop, Live Edge, and Move remain product
-  direction, not current schema or a shipped claim.
-- The binding constraint is real use and distribution, not another broad
-  platform build.
+- Buffalo Projects Open Cohorts has an interest intake.
+- No dates have been announced.
+- No Buffalo Projects cohort is active and no outcomes are proven.
+- The planned format is a free group of 12 at 469 Franklin Makerspace,
+  meeting twice each month from 5–8 PM.
+- The first theme is learning and building with AI. Beginners are welcome.
+- The social contract is shared trial and error, with no pitches and no paid
+  funnel.
+- The repository contains substantial software from earlier product
+  directions. Its existence is not evidence that the current community
+  product has been used or validated.
 
-## Product architecture
+## Sequence
 
-The intended product loop is:
+1. Keep the interest page accurate and low ceremony.
+2. Learn who is interested, what they hope to try, and when they can attend.
+3. Confirm operating details before announcing dates.
+4. Invite a first room without presenting capacity as prestige or merit
+   selection.
+5. Run the sessions, observe what participants actually need, and ask whether
+   they want to return.
+6. Repeat only what makes the room more useful and more locally owned.
+7. Build software only when a repeated need is clear enough to earn it.
 
-```text
-real project
--> artifact-agnostic Project Drop
--> grounded understanding and live edge
--> one proposed and accepted move
--> smallest useful intervention
--> changed work or an honest stop
--> permissioned outcome receipt
--> next participant, motion, or project
-```
+If more than 12 people want to join, handle capacity transparently through
+additional dates, rotation, or a simple wait based on logistics. Do not turn
+scarcity into status.
 
-The smallest useful intervention wins:
+## First-room principles
 
-- one answer when an answer is sufficient;
-- one introduction when an introduction is sufficient;
-- one project clinic for an acute blocker;
-- one real opportunity route when timing creates the move;
-- a cohort room when repeated human work and reciprocal help are warranted.
+- Make it safe to be new and unfinished.
+- Spend the time building, showing attempts, and exchanging practical help.
+- Let participants bring a project or simply come ready to learn.
+- Do not require public shipping, a GitHub account, a startup, or a polished
+  artifact.
+- Do not manufacture networking, mentorship, or outcomes.
+- Ask before sharing someone else's work, name, image, or story.
+- Keep sales pitches and product funnels out of the room.
 
-The cohort must not become a generic community bucket or accountability
-program. It operates on inspectable projects, reciprocal help edges, accepted
-moves, changed artifacts, and people selected from the room's real needs.
+## Distribution
 
-## First combined engine
+Use plain invitations through people and communities already connected to
+local builders. The invitation should state the format, location, audience,
+and current uncertainty. Interest count is a planning signal, not traction.
 
-```text
-cohort promise
--> Project Drop
--> immediate private value
--> one accepted move
--> room qualification when repeated human work is warranted
--> changed work
--> outcome receipt
--> referral, next cohort, or another GTM motion
-```
+Buffalo's external events calendar can remain a useful map of other things
+happening in the city. It should be clearly attributed and should not imply
+that Buffalo Projects operates those events.
 
-The cohort leads demand. Project Drop leads the product experience. The record
-preserves proof and continuity.
+## Software posture
 
-Working launch test: recruit 10–20 builders, then operate two smaller rooms
-whose members have credible reciprocal help edges. Give every applicant the
-Project Drop result before selection. The exact room size and season cadence
-remain test variables.
+Earlier software explored project context, public showcases, proof records,
+agent-readable profiles, opportunity routing, and matched cohort operations.
+Keep that work available as lineage and possible infrastructure, but do not
+let it dictate the current experience.
 
-## Offering architecture
+New software must answer a repeated need from real sessions. Prefer the
+smallest tool that reduces participant or organizer work. The repository is
+already MIT-licensed. If the tools become durable, create governance with real
+rights and responsibilities around their stewardship. That governance is not
+a current-state claim.
 
-The offers are intensities of the same product, not separate funnels:
+## Measures
 
-1. **Project Drop** — always available, private by default, self-serve, free.
-   Returns grounded understanding and one possible move.
-2. **Buffalo Build Cohort** — time-bounded, selective on commitment and
-   reciprocity rather than credentials. Produces repeated intervention and
-   changed work.
-3. **Project Clinic** — one bounded working session for an acute blocker.
-4. **Partner Cohort** — source-tagged distribution through a club, event,
-   employer, or institution. Builders use and own the same product; the
-   partner receives permissioned aggregate outcomes.
-5. **Institutional access** — later paid or sponsored leverage around
-   distribution, cohorts, intelligence, and outcomes. It must not create an
-   institution-first fork.
+Before the first session:
 
-Builders and recent grads receive real value free. Free is an access and
-acquisition decision, not the full sustainability model.
+- relevant local people register interest;
+- enough of them can attend a practical shared time;
+- the invitation attracts beginners as well as experienced builders;
+- people understand that this is free and not a pitch funnel.
 
-## Product and GTM are one system
+After sessions begin:
 
-Product changes and market actions share one loop. A cohort, new capability,
-intelligence artifact, institutional proposal, onboarding change, proof
-receipt, or flagship project can all be releases when they create a real
-consequence.
+- invited people actually attend;
+- participants spend meaningful time learning or making;
+- people share useful trial and error;
+- participants choose to return or help shape the next session;
+- the room can operate without claiming ownership of participant work.
 
-Buffalo Projects runs a portfolio of reinforcing motions rather than one
-seasonal launch:
+Do not use waitlist size, software accounts, profile completion, or generated
+content as evidence that the room works.
 
-- cohort-led;
-- self-serve Project Drop;
-- intelligence releases;
-- institutional distribution and adoption;
-- event-to-participation aftercare;
-- proof and referral;
-- flagship projects;
-- builder-tool and agent distribution.
+## What is out of scope now
 
-The systems, motion contracts, campaign rules, release vectors, pressure
-tests, and refusal set live in `GTM-ENGINE.md`.
+- Project Drop or a universal project intake
+- selective or algorithmically matched cohorts
+- weekly programming or speaker commitments
+- proof profiles, work records, or public shipping requirements
+- a Buffalo builder directory or social feed
+- institutional reporting or a paid partner funnel
+- claims of active membership, community outcomes, or ecosystem authority
+- broad software work before the first room teaches us what is needed
 
-## Competitive posture
+## Decision rule
 
-Buffalo Projects competes directly with GoodGrowth where the job is a
-work-grounded room, follow-through, portable proof, or institutional outcome.
-It competes with UB CoLab where a builder asks what to do next.
-
-Competing does not mean hostile copy or refusing useful routes. An
-organization may be a competitor, channel, customer, sponsor, input, or
-partner in different exchanges. Buffalo Projects routes builders to the best
-real opportunity while retaining builder custody, project continuity, and the
-outcome loop.
-
-The intended advantage is the joined system:
-
-- value before application or selection;
-- artifact-first, GitHub-optional intake;
-- accepted action rather than recommendations;
-- builder-owned continuity across programs and graduation;
-- real follow-through and outcome capture;
-- continuous product/GTM releases;
-- free builder access with institutional leverage later.
-
-Free, polished, or fast alone is not defensible. If ordinary direct messages,
-a shorter institutional intake, or a copied Project Drop creates equivalent
-action with comparable effort, the visible workflow has no durable advantage.
-
-## Current product surfaces
-
-- `/join` — current cohort/project intake. It must remain artifact-agnostic and
-  should evolve toward useful value before account or selection.
-- `/app` — private builder and cohort surface.
-- `/app/[projectId]` — project workspace and work continuity.
-- `/b/[handle]` and `/b/[handle]/[project]` — builder-chosen public record and
-  project proof.
-- `/b/[handle]/json`, MCP, CLI, and `project.md` — machine-readable and
-  builder-tool distribution.
-- `/vouch/[token]` — named human validation.
-- `/events` — an event participation door only when it creates aftercare and
-  routes builders into real work; never a passive calendar.
-- operator cohort surfaces — human confirmation and cohort operation.
-
-Existing settings, APIs, indexing, discovery substrate, and deferred program
-code do not authorize restoring broad discovery or program UI.
-
-## What earns roadmap space
-
-A wedge or motion must state:
-
-- one named user's trigger and current workaround;
-- immediate value at one user or the stated minimum room;
-- the first-ten distribution path;
-- the product output that travels;
-- the residue that compounds;
-- what survives free frontier AI and a 30-day competitor copy;
-- the smallest seven-day behavioral test;
-- a kill condition;
-- how it strengthens the cohort-centered mission.
-
-Features remain subordinate to the experience. Summarization, generation,
-matching, chat, dashboards, and one-click actions are capabilities—not product
-wedges by themselves.
-
-## What we are not building
-
-- open feed, follower graph, engagement mechanics, or vanity rankings;
-- generic builder, startup, mentor, job, school, or city directory;
-- passive event calendar;
-- generic portfolio or resume generator;
-- generic accountability cohort, mentor marketplace, or meeting-summary
-  product;
-- institution-owned builder records, white-label product forks, or bespoke
-  program administration before builder pull;
-- broad discovery UI before a strategy change and credible density;
-- multi-city templating;
-- separate onboarding funnels and products for each GTM motion;
-- new integrations without the required decision.
-
-## Measurement
-
-The primary atomic proof is:
-
-> A project was dropped, another actor or real opportunity became involved,
-> and the work changed.
-
-Track behavior rather than praise:
-
-- completed drops and time to first useful result;
-- proposed, accepted, declined, acted-on, and completed moves;
-- changed artifacts and honest stops;
-- manual routing and follow-up cost;
-- reciprocal help edges and room participation;
-- cohort lift over drop-only builders;
-- outside participants and opportunities brought into projects;
-- outcome capture without founder chasing;
-- referrals, second drops, and returning collaborators;
-- institutional inbound caused by attributable proof.
-
-Do not infer success from waitlist size, profile completion, attendance,
-messages, generated output, content volume, or praise.
-
-## Kill and scale rules
-
-Rework or kill when:
-
-- builders consume the generated output but do not act;
-- Project Drop and cohort become separate funnels;
-- cohort participation does not create materially more changed work;
-- rooms become generic advice or accountability theater;
-- matching creates similarity without reciprocal usefulness;
-- outcomes require repeated founder chasing;
-- routing requires founder heroics at 20 projects;
-- a competitor or ordinary workaround produces equivalent action.
-
-Scale when:
-
-- builders act and return with changed work;
-- a motion produces its next participant or campaign;
-- outputs travel through builders, helpers, events, or institutions;
-- outcome history improves the next intervention;
-- the operating cost per changed project declines without weakening trust;
-- several motions reuse the same product substrate and systems.
-
-## Strategic state
-
-The product is built ahead of its evidence. The next strategic decision is not
-whether to add more general surface area. It is which product/GTM motion to
-activate first as the proof path. `FORWARD.md` records that decision queue.
+Real rooms outrank inherited product machinery. When an old feature, metric,
+or document conflicts with what participants need, preserve it as history and
+follow the room.

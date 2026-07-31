@@ -236,6 +236,40 @@ describe("Firestore launch privacy rules", () => {
     ).resolves.toBeDefined();
   });
 
+  it("keeps cohort interest and legacy waitlist data Admin-SDK-only", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "cohortInterest/ci_opaque"), {
+        email: "private@example.com",
+        status: "active",
+      });
+      await setDoc(doc(ctx.firestore(), "cohortWaitlist/legacy"), {
+        email: "legacy@example.com",
+      });
+    });
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const adminDb = testEnv
+      .authenticatedContext("admin-1", { admin: true })
+      .firestore();
+
+    await expect(
+      assertFails(getDoc(doc(anonDb, "cohortInterest/ci_opaque"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(getDoc(doc(adminDb, "cohortInterest/ci_opaque"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(getDoc(doc(adminDb, "cohortWaitlist/legacy"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(doc(adminDb, "cohortInterest/ci_client"), {
+          email: "should-not-write@example.com",
+        }),
+      ),
+    ).resolves.toBeDefined();
+  });
+
   it("exposes cohort metadata to signed-in builders but not anon, and blocks client writes", async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), "cohorts/cohort-1"), {

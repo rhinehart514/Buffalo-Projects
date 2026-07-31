@@ -1,9 +1,27 @@
 # WORK-SPEC.md
 
-Company context:
+Status: **historical implementation specification, superseded 2026-07-31.**
 
-`WORK-SPEC.md` owns the work-velocity product IA. It does not own the
-full company ambition.
+This file records the proof-profile and work-record phase of Buffalo Projects.
+It no longer owns product information architecture, landing copy, roadmap, or
+the current offer. Do not execute its "next implementation" sections without
+a new decision in `STRATEGY.md` and `FORWARD.md`.
+
+The current public action is Open Cohorts interest intake for a planned free,
+in-person 12-person room at 469 Franklin Makerspace, twice monthly from
+5–8 PM, for people learning and building with AI. Beginners are welcome. No
+dates are announced, no cohort is active, and there are no pitches or paid
+funnel. `MISSION.md`, `POSITIONING.md`, and `STRATEGY.md` own that direction.
+
+The object, privacy, and route observations below can still be useful when
+maintaining inherited software. `DOMAIN.md` owns current implementation rules
+where code and this historical spec need interpretation.
+
+## Historical company context
+
+The remainder of this document is intentionally preserved as a decision and
+implementation ledger. Its present-tense language is scoped to the dated
+work-record phase, not July 2026 public positioning.
 
 **Re-aligned 2026-06-19 (cohort-first, per `MISSION.md`).** The product
 center is the **build-together cohort**, not the record. This spec owns the

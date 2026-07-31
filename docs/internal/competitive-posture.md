@@ -1,99 +1,70 @@
 # Competitive Posture
 
-Status: current competitive doctrine, 2026-07-15. `POSITIONING.md` owns public
-positioning; `GTM-ENGINE.md` owns the operating model.
+Status: current posture, reconciled 2026-07-31.
 
 ## Position
 
-Buffalo Projects competes directly wherever another product or institution
-serves the same builder job.
+Buffalo Projects is testing a small, free, ground-up room for local people
+learning and building with AI. It does not need to declare ownership of a
+category or manufacture an institutional rivalry before that room exists.
 
-- GoodGrowth is a direct competitor for work-grounded rooms, follow-through,
-  portable proof, and institutional outcomes.
-- UB CoLab competes where a builder asks what to do next.
-- Other programs, clubs, events, and institutions may compete for attention,
-  distribution, outcomes, or ownership in a particular exchange.
+Other meetups, clubs, maker spaces, classes, programs, and informal groups can
+serve overlapping people. That overlap is useful context. The practical
+question is whether Open Cohorts offers a room people want to attend and help
+shape.
 
-Competition is compatible with useful routing and partnership. Roles depend
-on the exchange, not the organization’s identity.
+## Current contrast
 
-## Structural contrast
+Buffalo Projects intends to be:
 
-Buffalo Projects intends to win through:
+- free;
+- in person and locally grounded;
+- welcoming to beginners;
+- centered on shared trial and error;
+- free of pitches and paid-program funnels;
+- respectful of participant ownership and consent;
+- honest that dates and an active cohort do not exist yet.
 
-- useful value before application, appointment, or selection;
-- artifact-first, GitHub-optional intake;
-- one accepted move instead of a recommendation dashboard;
-- builder-owned continuity across events, programs, and graduation;
-- productized follow-through rather than staff-dependent bureaucracy;
-- permissioned evidence of changed work;
-- continuous product/GTM releases;
-- free builder access with institutional leverage later.
+These are operating commitments, not claims that other organizations fail
+them.
 
-Free, polished, and fast are not durable advantages alone. The advantage must
-come from repeated cross-boundary use, project continuity, founder and builder
-trust, and attributable intervention-outcome history.
+## Institutions and neighbors
 
-## Institution boundary
+An institution or community may share the invitation, offer context, provide
+space, or later support access. That does not automatically grant ownership of
+participant data, programming, or direction.
 
-Institutions may distribute, sponsor, support, or use Buffalo Projects. They
-may receive permissioned aggregate outcomes. They do not own the builder’s
-base record, underlying private work, or a white-label product fork.
-
-Buffalo Projects may route a builder to an institution, event, person,
-program, or opportunity while retaining the builder-owned project and outcome
-loop. Routing elsewhere is a product success when it is the best move.
+Buffalo's external events calendar remains useful. Link and attribute it
+without claiming unrelated events as Buffalo Projects activity.
 
 ## Public posture
 
 Do not say:
 
-- “We replace every existing organization.”
-- “We are the official Buffalo startup network.”
-- “We are the only door.”
-- “GoodGrowth or CoLab is useless.”
-- “Institutions cannot participate.”
+- Buffalo Projects is the official Buffalo builder or AI network.
+- Existing programs are obsolete.
+- Twelve participants are an elite or selected class.
+- Open Cohorts replaces another organization.
+- Buffalo Projects already has members, outcomes, or community governance.
 
-Prefer claims about the builder outcome:
+Prefer:
 
-- Bring real work and receive useful value before selection.
-- Enter a room only when repeated human participation should change the work.
-- Keep your project continuity and proof across programs.
-- Let institutions support builders without owning their records.
-- See what changed, not merely who attended.
+- a plain description of the planned room;
+- who is welcome;
+- what someone can do now;
+- what has not yet been scheduled or proven;
+- the free, no-pitch, participant-owned boundaries.
 
-## Partner, compete, or route
+## Software boundary
 
-For every exchange, ask:
-
-1. Who owns the builder relationship and underlying work?
-2. Who creates the immediate value?
-3. Who performs the follow-through?
-4. Who receives the outcome evidence?
-5. Can the builder carry continuity elsewhere?
-6. Does partnership strengthen Buffalo Projects’ product loop or outsource its
-   center?
-
-Partner when the exchange increases builder value without surrendering the
-product center. Compete when the same job is served less effectively. Route
-when another actor is the best next move.
-
-## Commodity test
-
-Assume GoodGrowth or CoLab copies the visible workflow in 30 days and frontier
-AI makes generation free. Buffalo Projects must still retain value through:
-
-- longitudinal project and intervention history;
-- permissioned outcome evidence;
-- builder custody and portability;
-- accumulated local relationships;
-- repeated cross-program continuity;
-- a point of view expressed through product and cohort operation.
-
-If the same changed work can be produced with ordinary direct messages or a
-shorter intake, the current wedge has failed.
+Open source availability is real: the repository uses the MIT License.
+Proven community infrastructure and shared stewardship are not. Earlier
+competitive claims around Project Drop, proof records, routing, institutional
+outcomes, and software release speed are historical product strategy, not the
+current basis of competition.
 
 ## Principle
 
-Avoid political theater, not competition. Own builder value and continuity
-first; let institutional roles follow the evidence.
+Earn distinctiveness by running a useful room with integrity. Let real
+participants, not positioning machinery, reveal whether a stronger competitive
+claim is ever necessary.

@@ -146,6 +146,8 @@ describe("App HomeScreen project-centric record", () => {
         .getAllByRole("link", { name: /Public page/i })
         .some((link) => link.getAttribute("href") === "/b/jordan"),
     ).toBe(true);
+    expect(screen.queryByLabelText("Your cohort")).not.toBeInTheDocument();
+    expect(screen.queryByText(/application/i)).not.toBeInTheDocument();
   });
 
   it("expands a project in place into its detail panel", async () => {

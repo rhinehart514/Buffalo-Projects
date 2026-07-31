@@ -66,13 +66,14 @@ export function JoinScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
-  const accountOnly = searchParams.get("start") === "account";
   const ref = searchParams.get("ref");
   const redirectParam = searchParams.get("redirect");
   const safeRedirect =
     redirectParam?.startsWith("/") && !redirectParam.startsWith("//")
       ? redirectParam
       : null;
+  const accountOnly =
+    searchParams.get("start") === "account" || safeRedirect !== null;
 
   const { user, loading: authLoading, initialized } = useAuthStore();
   const [phase, setPhase] = useState<"application" | "account">(

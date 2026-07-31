@@ -1,5 +1,10 @@
 # What Shipped in Buffalo — Candidate Proof/Intelligence Campaign
 
+Status: historical candidate, parked 2026-07-31. This is not a current
+campaign, recurring obligation, or route into Project Drop. Reconsider only
+after real Open Cohorts sessions show that participants want a permissioned
+public artifact. Current public activity is interest intake only.
+
 This is a campaign artifact, not a feed, product center, or guaranteed
 weekly obligation. It runs only when real permissioned work exists and the
 artifact creates a current action into Project Drop, a cohort, a clinic, or

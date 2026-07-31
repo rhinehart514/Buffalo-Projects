@@ -1,5 +1,10 @@
 # MCP + CLI Roadmap — the self-filling, agent-readable record
 
+Status: historical roadmap, superseded 2026-07-31. MCP and CLI remain
+implemented code surfaces, but the self-filling record is not the current
+public offer or a current roadmap priority. Do not execute the roadmap below
+without a new decision based on needs observed in real Open Cohorts sessions.
+
 Status: proposed 2026-06-11 via `/features` (brainstorm → roadmap mode).
 Owner decisions captured inline. Constrained by `MISSION.md`,
 `POSITIONING.md`, `structure.md`. This document is written to be read by a

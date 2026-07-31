@@ -4,7 +4,7 @@ const HYDRATION_PATTERN =
   /hydration|hydrating|did not match|text content does not match|server rendered html/i;
 
 test.describe("Public Pages — Home", () => {
-  test("loads without errors and leads with the work-velocity headline", async ({
+  test("loads without errors and leads with the Open Cohorts promise", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -14,7 +14,7 @@ test.describe("Public Pages — Home", () => {
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toContainText("Show what you ship.");
+    await expect(h1).toContainText("Learn and build with AI, together.");
     expect(errors).toEqual([]);
   });
 
@@ -53,37 +53,36 @@ test.describe("Public Pages — Home", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("h1").first()).toContainText(
-      "Show what you ship.",
+      "Learn and build with AI, together.",
     );
     expect(hydrationMessages).toEqual([]);
   });
 });
 
 test.describe("Public Pages — Developers", () => {
-  test("renders the machine-readable developer reference", async ({ page }) => {
+  test("labels tooling as an existing-account reference", async ({ page }) => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1")).toContainText("machine-readable");
+    await expect(page.locator("h1")).toContainText("existing accounts");
     await expect(page.getByText("On this page")).toBeVisible();
     await expect(page.locator("#mcp-tools")).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /noindex/,
+    );
   });
 });
 
 test.describe("Public Pages — Join", () => {
-  test("loads the two-step account creation path", async ({ page }) => {
+  test("parks the bare route at the homepage interest intake", async ({
+    page,
+  }) => {
     await page.goto("/join", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1").first()).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe("/");
+    await expect(page.locator("#interest")).toBeVisible();
     await expect(
-      page.getByRole("heading", {
-        name: "What did you build?",
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByPlaceholder(
-        "Paste a repo, live URL, doc, or describe the project...",
-      ),
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+      page.getByText(/tell us what would make the room useful/i),
+    ).toHaveCount(0);
   });
 });

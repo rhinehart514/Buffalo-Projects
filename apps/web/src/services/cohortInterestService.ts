@@ -1,0 +1,211 @@
+import { createHmac } from "node:crypto";
+
+import {
+  cohortInterestSchema,
+  cohortInterestSubmissionSchema,
+  type CohortInterest,
+  type CohortInterestSource,
+  type CohortInterestSubmission,
+  type CohortInterestStatus,
+} from "@buffalo/schema";
+import {
+  FieldValue,
+  Timestamp,
+  type DocumentData,
+  type QueryDocumentSnapshot,
+} from "firebase-admin/firestore";
+
+import { adminDb } from "@/services/firebaseAdmin";
+
+const COLLECTION = "cohortInterest";
+const DEFAULT_PAGE_SIZE = 50;
+const MAX_PAGE_SIZE = 100;
+
+export type SubmitCohortInterestResult =
+  | {
+      ok: true;
+      id: string;
+      email: string;
+      isNew: boolean;
+      resubscribed: boolean;
+    }
+  | { ok: false; reason: "invalid_submission" };
+
+export interface ListCohortInterestsOptions {
+  limit?: number;
+  status?: CohortInterestStatus;
+  afterCreatedAt?: Date;
+}
+
+export interface ListCohortInterestsResult {
+  interests: CohortInterest[];
+  nextCreatedAt: Date | null;
+}
+
+function idSecret(): string {
+  const secret = process.env["COHORT_INTEREST_ID_SECRET"];
+  if (secret) {
+    return secret;
+  }
+  if (
+    process.env["NODE_ENV"] === "test" ||
+    process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] === "1" ||
+    process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"]?.toLowerCase() === "true"
+  ) {
+    return "buffalo-open-cohorts-test-emulator-key-only";
+  }
+  throw new Error("COHORT_INTEREST_ID_SECRET env var is required");
+}
+
+/** Opaque, deterministic ID. Email never appears in a Firestore document path. */
+export function cohortInterestId(email: string): string {
+  const normalized = email.trim().toLowerCase();
+  return `ci_${createHmac("sha256", idSecret())
+    .update(normalized)
+    .digest("hex")}`;
+}
+
+export async function submitCohortInterest(
+  input: CohortInterestSubmission,
+  source: CohortInterestSource = "open_cohorts_landing",
+): Promise<SubmitCohortInterestResult> {
+  const parsed = cohortInterestSubmissionSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, reason: "invalid_submission" };
+  }
+
+  const { email, communicationConsent, exploration } = parsed.data;
+  const id = cohortInterestId(email);
+  const ref = adminDb.collection(COLLECTION).doc(id);
+
+  const state = await adminDb.runTransaction(async (transaction) => {
+    const existing = await transaction.get(ref);
+    const isNew = !existing.exists;
+    const resubscribed =
+      existing.exists && existing.data()?.["status"] === "unsubscribed";
+    const now = FieldValue.serverTimestamp();
+
+    transaction.set(
+      ref,
+      {
+        email,
+        ...(exploration ? { exploration } : {}),
+        source,
+        status: "active",
+        communicationConsent,
+        communicationConsentAt: now,
+        updatedAt: now,
+        unsubscribedAt: null,
+        ...(isNew ? { createdAt: now } : {}),
+      },
+      { merge: true },
+    );
+
+    return { isNew, resubscribed };
+  });
+
+  return { ok: true, id, email, ...state };
+}
+
+/**
+ * Consent-safe removal used by signed email management links. The row remains
+ * as a suppression record so a duplicate import cannot re-enable messaging.
+ */
+export async function unsubscribeCohortInterest(id: string): Promise<boolean> {
+  const ref = adminDb.collection(COLLECTION).doc(id);
+  return adminDb.runTransaction(async (transaction) => {
+    const existing = await transaction.get(ref);
+    if (!existing.exists) {
+      return false;
+    }
+    const now = FieldValue.serverTimestamp();
+    transaction.update(ref, {
+      status: "unsubscribed",
+      email: FieldValue.delete(),
+      exploration: FieldValue.delete(),
+      communicationConsent: FieldValue.delete(),
+      communicationConsentAt: FieldValue.delete(),
+      unsubscribedAt: now,
+      updatedAt: now,
+    });
+    return true;
+  });
+}
+
+/** Alias matching admin/manage-email language; removal is always reversible. */
+export const removeCohortInterest = unsubscribeCohortInterest;
+
+export async function resubscribeCohortInterest(
+  input: CohortInterestSubmission,
+  source: CohortInterestSource = "open_cohorts_landing",
+): Promise<SubmitCohortInterestResult> {
+  return submitCohortInterest(input, source);
+}
+
+function asDate(value: unknown): Date {
+  if (value instanceof Date) {
+    return value;
+  }
+  if (value instanceof Timestamp) {
+    return value.toDate();
+  }
+  if (value && typeof value === "object" && "toDate" in value) {
+    return (value as { toDate: () => Date }).toDate();
+  }
+  throw new Error("Cohort interest timestamp is missing or invalid");
+}
+
+function parseInterest(
+  snapshot: QueryDocumentSnapshot<DocumentData>,
+): CohortInterest {
+  const data = snapshot.data();
+  const normalized: Record<string, unknown> = {
+    ...data,
+    id: snapshot.id,
+    createdAt: asDate(data["createdAt"]),
+    updatedAt: asDate(data["updatedAt"]),
+    ...(data["migratedAt"] ? { migratedAt: asDate(data["migratedAt"]) } : {}),
+  };
+  if (data["communicationConsentAt"] !== undefined) {
+    normalized["communicationConsentAt"] = asDate(
+      data["communicationConsentAt"],
+    );
+  }
+  normalized["unsubscribedAt"] =
+    data["unsubscribedAt"] === null ? null : asDate(data["unsubscribedAt"]);
+  return cohortInterestSchema.parse(normalized);
+}
+
+export async function listCohortInterests(
+  options: ListCohortInterestsOptions = {},
+): Promise<ListCohortInterestsResult> {
+  const pageSize = Math.min(
+    MAX_PAGE_SIZE,
+    Math.max(1, Math.floor(options.limit ?? DEFAULT_PAGE_SIZE)),
+  );
+  let query = adminDb
+    .collection(COLLECTION)
+    .orderBy("createdAt", "desc")
+    .limit(pageSize);
+
+  if (options.status) {
+    query = adminDb
+      .collection(COLLECTION)
+      .where("status", "==", options.status)
+      .orderBy("createdAt", "desc")
+      .limit(pageSize);
+  }
+  if (options.afterCreatedAt) {
+    query = query.startAfter(options.afterCreatedAt);
+  }
+
+  const snapshot = await query.get();
+  const interests = snapshot.docs.map(parseInterest);
+  return {
+    interests,
+    nextCreatedAt:
+      interests.length === pageSize
+        ? (interests.at(-1)?.createdAt ?? null)
+        : null,
+  };
+}

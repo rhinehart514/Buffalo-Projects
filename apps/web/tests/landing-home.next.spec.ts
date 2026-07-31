@@ -1,33 +1,32 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("cohort-first landing", () => {
+test.describe("Open Cohorts interest landing", () => {
   test.setTimeout(60_000);
 
   test.beforeEach(async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded", timeout: 45_000 });
   });
 
-  test("states the room promise and offers one application path", async ({
+  test("states the planned room and offers one interest path", async ({
     page,
   }) => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Build here, with people who help.",
+        name: "Learn and build with AI, together.",
       }),
     ).toBeVisible();
+    await expect(page.getByText("469 Franklin Makerspace")).toBeVisible();
+    await expect(page.getByText("12 participants")).toBeVisible();
+    await expect(page.getByText("Eventually, twice monthly")).toBeVisible();
+    await expect(page.locator("#interest")).toBeVisible();
     await expect(
-      page.getByText("The first Buffalo cohort is forming"),
+      page.getByRole("textbox", { name: "Email", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Apply to the first cohort" }),
-    ).toHaveAttribute("href", "/join");
-    await expect(
-      page.getByText("Bring one thing you are building."),
+      page.getByRole("button", { name: "Share my interest" }),
     ).toBeVisible();
-    await expect(
-      page.getByText("Name the blocker slowing you down."),
-    ).toBeVisible();
+    await expect(page.getByRole("link", { name: /apply/i })).toHaveCount(0);
   });
 
   test("does not restore record-first acquisition", async ({ page }) => {
@@ -53,22 +52,23 @@ test.describe("cohort-first landing", () => {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("heading", { name: "Build here, with people who help." }),
+      page.getByRole("heading", { name: "Learn and build with AI, together." }),
     ).toBeVisible();
     expect(errors).toEqual([]);
   });
 });
 
-test.describe("cohort-first landing on mobile", () => {
+test.describe("Open Cohorts interest landing on mobile", () => {
   test.setTimeout(60_000);
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("keeps the application action visible without overflow", async ({
+  test("keeps the interest action visible without overflow", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+    await expect(page.locator("#interest")).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Apply to the first cohort" }),
+      page.getByRole("button", { name: "Share my interest" }),
     ).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

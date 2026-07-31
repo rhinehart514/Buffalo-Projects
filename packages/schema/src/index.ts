@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export * from "./cohortInterest";
+
 export const projectCategorySchema = z.enum([
   "software",
   "startup",

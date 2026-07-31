@@ -15,6 +15,8 @@ export type TemplateKey =
   | "view.notification"
   | "coach.draftsPending"
   | "digest.weeklyBuilder"
+  | "cohort.interestConfirmed"
+  | "cohort.interestResubscribed"
   | "inbound.ack";
 
 export type TriggerKind =
