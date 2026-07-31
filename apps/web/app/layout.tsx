@@ -27,23 +27,24 @@ import { Providers } from "./providers";
 import "@/styles/tokens.generated.css";
 import "@/styles/globals.css";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import { IN_PERSON_COHORT } from "@/constants/inPersonCohort";
 import { BUFFALO_BRAND } from "@/tokens";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
   title: {
-    default: "Buffalo Projects — Claim what you shipped.",
+    default: "Buffalo Projects",
     template: "%s | Buffalo Projects",
   },
   description:
-    "Claim what you shipped — the work record for builders in Buffalo and Western New York. Real commits, real links, on-the-record vouches. Works for software, hardware, design, civic, and operations builders.",
+    "Helping Buffalo builders find each other and do real work together.",
   keywords: [
     "Buffalo builders",
     "Buffalo NY",
-    "work record portfolio",
+    IN_PERSON_COHORT.place,
     "Western New York",
-    "agent-readable profile",
-    "MCP profile",
+    "Buffalo events",
+    "builder meetups",
     "Buffalo projects",
   ],
   authors: [{ name: "Buffalo Projects" }],
@@ -64,23 +65,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://buffaloprojects.com",
     siteName: "Buffalo Projects",
-    title: "Buffalo Projects — Claim what you shipped.",
+    title: "Buffalo Projects",
     description:
-      "Claim what you shipped — the work record for builders in Buffalo and Western New York. Auto-populated from your terminal, GitHub, and AI tools.",
+      "Helping Buffalo builders find each other and do real work together.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Claim what you shipped.",
+        alt: "Buffalo Projects",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Claim what you shipped.",
+    title: "Buffalo Projects",
     description:
-      "Claim what you shipped — the work record for builders in Buffalo and Western New York. Auto-populated from your terminal, GitHub, and AI tools.",
+      "Helping Buffalo builders find each other and do real work together.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },
@@ -120,7 +121,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         auto-generated tags.
       */}
       <body
-        className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}
+        className={`${GeistSans.variable} ${GeistMono.variable} font-[family-name:var(--font-geist-sans)] antialiased`}
       >
         <ErrorBoundary>
           {/* ONE app-wide view-transition provider (the journey spine). It

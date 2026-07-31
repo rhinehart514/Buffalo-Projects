@@ -207,7 +207,7 @@ if (isProduction) {
     },
     {
       name: "COHORT_INTEREST_ID_SECRET",
-      warning: "Open Cohorts interest intake cannot create stable opaque IDs.",
+      warning: "Cohort interest intake cannot create stable opaque IDs.",
     },
   ];
 

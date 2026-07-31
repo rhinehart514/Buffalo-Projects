@@ -9,11 +9,11 @@ const SITE_URL = "https://buffaloprojects.com";
 
 const AGENTS_MD = `# Buffalo Projects
 
-Buffalo Projects runs small-group builder cohorts and maintains a community-checked map of builder events in Buffalo, New York.
+Buffalo Projects helps Buffalo builders find each other and do real work together. It runs small-group cohorts and maintains a calendar of builder events in Buffalo, New York.
 
 ## Public discovery
 
-- Open Cohorts and interest form: ${SITE_URL}/#interest
+- Cohorts and availability form: ${SITE_URL}/#interest
 - Buffalo builder events: ${SITE_URL}/events
 - Homepage: ${SITE_URL}/
 

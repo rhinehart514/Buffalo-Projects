@@ -8,15 +8,15 @@ export const metadata: Metadata = {
 const SECTIONS: { heading: string; body: string }[] = [
   {
     heading: "What we collect",
-    body: "For Open Cohorts interest, we collect your email address, your optional note about what you want to explore, and the consent you give us to contact you. Existing account holders may also have a name, GitHub username, and content they previously created. We do not sell your data.",
+    body: "When you help choose an in-person cohort date, we collect your email address, your optional note about what you want to explore, and the consent you give us to contact you. Existing account holders may also have a name, GitHub username, and content they previously created. We do not sell your data.",
   },
   {
     heading: "How we use it",
-    body: "We use Open Cohorts interest information only to understand interest and send concrete session updates. Sharing interest does not create an account, reserve a date, or reserve a seat. Existing account data continues to support the account features its owner chose to use.",
+    body: "We use your cohort form answers only to plan sessions and send session updates. Sharing your availability does not create an account, reserve a date, or reserve a seat. Existing account data continues to support the account features its owner chose to use.",
   },
   {
     heading: "What is public",
-    body: "Open Cohorts interest submissions are not public. For existing accounts, profile and project visibility continues to follow the setting previously selected by the account owner.",
+    body: "Cohort form submissions are not public. For existing accounts, profile and project visibility continues to follow the setting previously selected by the account owner.",
   },
   {
     heading: "Third parties",
@@ -24,7 +24,7 @@ const SECTIONS: { heading: string; body: string }[] = [
   },
   {
     heading: "Unsubscribing and deletion",
-    body: "Every Open Cohorts email includes a removal link. Removing your interest deletes the email address, optional note, and consent fields from the interest record. We keep only an opaque suppression record so the same address is not accidentally contacted again. Existing account holders can delete their account and its data from Settings > Danger Zone.",
+    body: "Every cohort email includes a removal link. Removing your interest deletes the email address, optional note, and consent fields from the interest record. We keep only an opaque suppression record so the same address is not accidentally contacted again. Existing account holders can delete their account and its data from Settings > Danger Zone.",
   },
   {
     heading: "Contact",

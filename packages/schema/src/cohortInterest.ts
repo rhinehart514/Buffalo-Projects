@@ -2,18 +2,59 @@ import { z } from "zod";
 
 export const cohortInterestSourceSchema = z.enum([
   "open_cohorts_landing",
+  "events_calendar",
   "legacy_waitlist_endpoint",
   "legacy_waitlist_migration",
 ]);
 
 export const cohortInterestStatusSchema = z.enum(["active", "unsubscribed"]);
 
-/** Public intake contract. Consent must be an affirmative boolean, not truthy. */
+export const cohortExperienceSchema = z.enum([
+  "new",
+  "experimenting",
+  "building",
+]);
+
+export const cohortParticipationSchema = z.enum([
+  "in_person",
+  "virtual",
+  "either",
+]);
+
+export const cohortAvailabilitySchema = z.enum([
+  "tuesday_evening",
+  "wednesday_evening",
+  "thursday_evening",
+  "weekday_morning",
+  "weekday_afternoon",
+  "weekday_evening",
+  "weekend",
+  "flexible",
+  "other",
+]);
+
+/**
+ * Compatibility contract used by migrated and cached clients. New intake
+ * surfaces use the stricter `cohortIntakeSubmissionSchema` below.
+ */
 export const cohortInterestSubmissionSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
   communicationConsent: z.literal(true),
   exploration: z.string().trim().min(1).max(280).optional(),
+  name: z.string().trim().min(1).max(100).optional(),
+  experience: cohortExperienceSchema.optional(),
+  participation: cohortParticipationSchema.optional(),
+  availability: z.array(cohortAvailabilitySchema).min(1).max(5).optional(),
 });
+
+/** The complete intake required by the current in-person cohort surfaces. */
+export const cohortIntakeSubmissionSchema =
+  cohortInterestSubmissionSchema.required({
+    name: true,
+    exploration: true,
+    participation: true,
+    availability: true,
+  });
 
 const cohortInterestBaseSchema = z.object({
   id: z.string().min(1),
@@ -32,6 +73,10 @@ export const cohortInterestSchema = z.discriminatedUnion("status", [
     status: z.literal("active"),
     email: z.string().email().max(254),
     exploration: z.string().max(280).optional(),
+    name: z.string().max(100).optional(),
+    experience: cohortExperienceSchema.optional(),
+    participation: cohortParticipationSchema.optional(),
+    availability: z.array(cohortAvailabilitySchema).max(5).optional(),
     communicationConsent: z.literal(true),
     communicationConsentAt: z.coerce.date(),
     unsubscribedAt: z.null(),
@@ -44,7 +89,13 @@ export const cohortInterestSchema = z.discriminatedUnion("status", [
 
 export type CohortInterestSource = z.infer<typeof cohortInterestSourceSchema>;
 export type CohortInterestStatus = z.infer<typeof cohortInterestStatusSchema>;
+export type CohortExperience = z.infer<typeof cohortExperienceSchema>;
+export type CohortParticipation = z.infer<typeof cohortParticipationSchema>;
+export type CohortAvailability = z.infer<typeof cohortAvailabilitySchema>;
 export type CohortInterestSubmission = z.infer<
   typeof cohortInterestSubmissionSchema
+>;
+export type CohortIntakeSubmission = z.infer<
+  typeof cohortIntakeSubmissionSchema
 >;
 export type CohortInterest = z.infer<typeof cohortInterestSchema>;

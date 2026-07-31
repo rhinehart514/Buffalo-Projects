@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /**
  * Standalone public utilities own their full viewport without inheriting the
- * Open Cohorts landing-page shell. They still share root providers and link
+ * Public cohort landing-page shell. They still share root providers and link
  * back to the current Buffalo Projects experience where useful.
  */
 export default function GtmLayout({ children }: { children: ReactNode }) {

@@ -23,33 +23,49 @@ describe("CohortInterestForm", () => {
 
     render(<CohortInterestForm />);
 
+    expect(
+      screen.getByRole("group", {
+        name: "When could you usually meet?",
+      }),
+    ).toBeVisible();
+    await user.type(screen.getByLabelText("Name"), "Jacob Rhinehart");
     await user.type(screen.getByLabelText("Email"), "jacob@example.com");
     await user.type(
-      screen.getByLabelText(/What do you want to explore/),
-      "Build a useful AI workflow",
+      screen.getByLabelText(/What would you want help moving forward/),
+      "A launch decision I am stuck on",
+    );
+    await user.click(screen.getByRole("radio", { name: /Either/i }));
+    await user.click(
+      screen.getByRole("checkbox", { name: "Weekday evenings" }),
     );
     await user.click(
       screen.getByRole("checkbox", {
-        name: /I agree to receive email about Buffalo Projects Open Cohorts/,
+        name: /I agree to receive email about Buffalo Projects cohorts/,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Share my interest" }));
+    await user.click(
+      screen.getByRole("button", { name: "Share my availability" }),
+    );
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith("/api/cohort-interest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          name: "Jacob Rhinehart",
           email: "jacob@example.com",
+          participation: "either",
+          availability: ["weekday_evening"],
+          exploration: "A launch decision I am stuck on",
           communicationConsent: true,
-          exploration: "Build a useful AI workflow",
           company: "",
         }),
       });
     });
-    expect(await screen.findByText("Interest received.")).toBeInTheDocument();
-    expect(screen.getByText(/does not reserve a date or seat/i)).toBeVisible();
-    expect(screen.getByText(/email is not an RSVP/i)).toBeVisible();
+    expect(
+      await screen.findByText("Thanks. We have your availability."),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/format, time, and next steps/i)).toBeVisible();
   });
 
   it("matches the backend exploration limit and keeps failures generic", async () => {
@@ -61,19 +77,28 @@ describe("CohortInterestForm", () => {
     render(<CohortInterestForm />);
 
     expect(
-      screen.getByLabelText(/What do you want to explore/),
+      screen.getByLabelText(/What would you want help moving forward/),
     ).toHaveAttribute("maxlength", "280");
 
+    await user.type(screen.getByLabelText("Name"), "Jacob Rhinehart");
     await user.type(screen.getByLabelText("Email"), "jacob@example.com");
+    await user.type(
+      screen.getByLabelText(/What would you want help moving forward/),
+      "A launch decision I am stuck on",
+    );
+    await user.click(screen.getByRole("radio", { name: /^Virtual/i }));
+    await user.click(screen.getByRole("checkbox", { name: "Weekends" }));
     await user.click(
       screen.getByRole("checkbox", {
-        name: /I agree to receive email about Buffalo Projects Open Cohorts/,
+        name: /I agree to receive email about Buffalo Projects cohorts/,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Share my interest" }));
+    await user.click(
+      screen.getByRole("button", { name: "Share my availability" }),
+    );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "We couldn’t save your interest. Please try again.",
+      "We couldn’t save your answers. Please try again.",
     );
   });
 });

@@ -1,10 +1,10 @@
 # Buffalo Projects
 
-> Small-group builder cohorts and a community-checked map of builder events in Buffalo, New York.
+> Buffalo Projects helps Buffalo builders find each other and do real work together through visible local work, small-group cohorts, and a builder calendar.
 
 ## Public entry points
 
-- Open Cohorts and interest form: `https://buffaloprojects.com/#interest`
+- Cohorts and availability form: `https://buffaloprojects.com/#interest`
 - Buffalo builder events: `https://buffaloprojects.com/events`
 - Homepage: `https://buffaloprojects.com/`
 

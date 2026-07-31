@@ -26,13 +26,13 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
-  test("how-it-works section is readable on mobile", async ({ page }) => {
-    await page.goto("/#how-it-works");
+  test("cohorts section is readable on mobile", async ({ page }) => {
+    await page.goto("/#cohorts");
     await page.waitForLoadState("networkidle");
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible();
-    const explanation = page.locator("#how-it-works");
+    const explanation = page.locator("#cohorts");
     await expect(explanation).toBeVisible();
     const box = await explanation.boundingBox();
     expect(box?.x).toBeGreaterThanOrEqual(0);

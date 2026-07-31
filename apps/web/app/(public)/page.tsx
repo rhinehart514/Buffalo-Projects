@@ -2,28 +2,34 @@ import type { Metadata } from "next";
 
 import { HomeScreen } from "./_components/HomeScreen";
 
+import { IN_PERSON_COHORT } from "@/constants/inPersonCohort";
+
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
-const TITLE = "Buffalo Projects Open Cohorts";
+const TITLE = "Buffalo Projects";
 const DESCRIPTION =
-  "Free, in-person sessions in Buffalo for people learning and building with AI. Beginners welcome. Interest intake is open; dates are not set yet.";
+  "Buffalo Projects helps Buffalo builders find each other and do real work together. Cohort planning is open with in-person and virtual options.";
 
 const FAQ = [
   {
-    q: "What are Buffalo Projects Open Cohorts?",
-    a: "Free, in-person working sessions where people learn and build with AI together. Participants bring a real question or project and work through the trial and error as a group.",
+    q: "What is Buffalo Projects?",
+    a: "Buffalo Projects makes local work visible and creates ways for builders to meet, learn, and build together.",
   },
   {
-    q: "When is the first Open Cohort?",
-    a: "Dates are not set yet. Interest intake is open, and Buffalo Projects will email interested people when there is a concrete first session to share.",
+    q: "Are Buffalo Projects cohorts meeting in person?",
+    a: `Yes. The next sessions are planned at ${IN_PERSON_COHORT.place}.`,
   },
   {
-    q: "Do I need AI experience?",
-    a: "No. Beginners are welcome. The sessions are for learning through hands-on work, not pitching or proving expertise.",
+    q: "When will the next cohorts begin?",
+    a: "Dates are not set yet. We’ll shape the schedule around the people who want to take part, then email the details.",
+  },
+  {
+    q: "Do I need a finished project?",
+    a: "No. Bring a bottleneck, decision, project, or problem you want help moving forward.",
   },
   {
     q: "What format is planned?",
-    a: "The current plan is a free, in-person room for 12 participants at 469 Franklin Makerspace, from 5 to 8 PM, eventually meeting twice monthly.",
+    a: `${IN_PERSON_COHORT.cost} small-group sessions at ${IN_PERSON_COHORT.place}. Dates and times will be shaped around the group. Virtual participation will remain available.`,
   },
 ] as const;
 
@@ -68,7 +74,7 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   openGraph: {
     title: TITLE,

@@ -4,7 +4,7 @@ const HYDRATION_PATTERN =
   /hydration|hydrating|did not match|text content does not match|server rendered html/i;
 
 test.describe("Public Pages — Home", () => {
-  test("loads without errors and leads with the Open Cohorts promise", async ({
+  test("loads without errors and leads with the Buffalo Projects mission", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -14,7 +14,7 @@ test.describe("Public Pages — Home", () => {
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toContainText("Learn and build with AI, together.");
+    await expect(h1).toContainText("Build in Buffalo. Find your people.");
     expect(errors).toEqual([]);
   });
 
@@ -53,7 +53,7 @@ test.describe("Public Pages — Home", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("h1").first()).toContainText(
-      "Learn and build with AI, together.",
+      "Build in Buffalo. Find your people.",
     );
     expect(hydrationMessages).toEqual([]);
   });

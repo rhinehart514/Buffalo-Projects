@@ -56,7 +56,10 @@ describe("POST /api/cohort-interest", () => {
   it("saves valid explicitly consented interest and sends confirmation", async () => {
     const response = await POST(
       request({
+        name: "  Jacob Rhinehart  ",
         email: " Builder@Example.com ",
+        participation: "either",
+        availability: ["weekday_evening", "weekend"],
         communicationConsent: true,
         exploration: "  Multi-agent evaluation  ",
         company: "",
@@ -67,7 +70,10 @@ describe("POST /api/cohort-interest", () => {
     await expect(response.json()).resolves.toEqual({ success: true });
     expect(submitSpy).toHaveBeenCalledWith(
       {
+        name: "Jacob Rhinehart",
         email: "builder@example.com",
+        participation: "either",
+        availability: ["weekday_evening", "weekend"],
         communicationConsent: true,
         exploration: "Multi-agent evaluation",
       },
@@ -82,7 +88,14 @@ describe("POST /api/cohort-interest", () => {
 
   it("requires explicit communication consent", async () => {
     const response = await POST(
-      request({ email: "builder@example.com", communicationConsent: false }),
+      request({
+        name: "Jacob Rhinehart",
+        email: "builder@example.com",
+        participation: "virtual",
+        availability: ["weekday_afternoon"],
+        exploration: "Work through a product bottleneck",
+        communicationConsent: false,
+      }),
     );
 
     expect(response.status).toBe(400);
@@ -127,7 +140,14 @@ describe("POST /api/cohort-interest", () => {
     });
 
     const response = await POST(
-      request({ email: "builder@example.com", communicationConsent: true }),
+      request({
+        name: "Jacob Rhinehart",
+        email: "builder@example.com",
+        participation: "in_person",
+        availability: ["weekday_morning"],
+        exploration: "Work through a product bottleneck",
+        communicationConsent: true,
+      }),
     );
 
     expect(response.status).toBe(200);

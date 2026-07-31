@@ -10,13 +10,13 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "An independent, sourced calendar of Buffalo builder events. Listings belong to their named hosts and are not Buffalo Projects events unless explicitly stated.";
+  "See upcoming meetups, talks, and build events around Western New York, then help shape the next Buffalo Projects cohorts.";
 
 export const metadata: Metadata = {
-  title: "Independent Buffalo Builder Calendar",
+  title: "Buffalo Builder Calendar",
   description: DESCRIPTION,
   openGraph: {
-    title: "Independent Buffalo Builder Calendar | Buffalo Projects",
+    title: "Buffalo Builder Calendar | Buffalo Projects",
     description: DESCRIPTION,
     url: `${SITE_URL}/events`,
     siteName: SITE_NAME,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Independent Buffalo Builder Calendar | Buffalo Projects",
+    title: "Buffalo Builder Calendar | Buffalo Projects",
     description: DESCRIPTION,
   },
   alternates: {
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 const ITEM_LIST_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Independent Buffalo builder calendar",
+  name: "Buffalo builder calendar",
   description: DESCRIPTION,
   numberOfItems: ROOMS.length,
   itemListElement: ROOMS.slice(0, 50).map((room, index) => ({

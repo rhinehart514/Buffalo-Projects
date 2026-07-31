@@ -74,7 +74,15 @@ export async function submitCohortInterest(
     return { ok: false, reason: "invalid_submission" };
   }
 
-  const { email, communicationConsent, exploration } = parsed.data;
+  const {
+    email,
+    communicationConsent,
+    exploration,
+    name,
+    experience,
+    participation,
+    availability,
+  } = parsed.data;
   const id = cohortInterestId(email);
   const ref = adminDb.collection(COLLECTION).doc(id);
 
@@ -90,6 +98,10 @@ export async function submitCohortInterest(
       {
         email,
         ...(exploration ? { exploration } : {}),
+        ...(name ? { name } : {}),
+        ...(experience ? { experience } : {}),
+        ...(participation ? { participation } : {}),
+        ...(availability ? { availability } : {}),
         source,
         status: "active",
         communicationConsent,
@@ -123,6 +135,10 @@ export async function unsubscribeCohortInterest(id: string): Promise<boolean> {
       status: "unsubscribed",
       email: FieldValue.delete(),
       exploration: FieldValue.delete(),
+      name: FieldValue.delete(),
+      experience: FieldValue.delete(),
+      participation: FieldValue.delete(),
+      availability: FieldValue.delete(),
       communicationConsent: FieldValue.delete(),
       communicationConsentAt: FieldValue.delete(),
       unsubscribedAt: now,

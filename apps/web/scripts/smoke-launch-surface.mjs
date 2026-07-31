@@ -12,10 +12,10 @@ const checks = [
     path: "/",
     status: 200,
     includes: [
-      "Buffalo Projects Open Cohorts",
-      "Learn and build with AI, together.",
-      "Interest intake is open. Dates are not set yet.",
-      "No account and no application.",
+      "Build in Buffalo. Find your people.",
+      "The next cohorts add an in-person option.",
+      "makerspaces in Allentown",
+      "Share your interest",
     ],
   },
   {
@@ -26,12 +26,12 @@ const checks = [
     includes: ["/"],
   },
   {
-    name: "independent Buffalo calendar",
+    name: "Buffalo calendar",
     path: "/events",
     status: 200,
     includes: [
-      "Independent Buffalo builder calendar",
-      "not affiliated with or endorsing these events",
+      "See what’s happening. Help choose what comes next.",
+      "Next cohorts",
     ],
   },
   {
@@ -72,7 +72,7 @@ const checks = [
     path: "/program",
     init: { redirect: "manual" },
     status: 307,
-    includes: ["/#how-it-works"],
+    includes: ["/#cohorts"],
   },
   {
     name: "legacy builders redirect",

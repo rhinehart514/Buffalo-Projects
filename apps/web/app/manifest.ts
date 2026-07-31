@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Buffalo Projects",
     short_name: "Buffalo Projects",
     description:
-      "Find Buffalo builder events and register interest in Open Cohorts.",
+      "See what Buffalo is building and help shape the next cohorts.",
     start_url: "/",
     display: "standalone",
     background_color: BUFFALO_BRAND.surface.primary,
@@ -66,7 +66,7 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/icons/shortcut-log.png", sizes: "96x96" }],
       },
       {
-        name: "Open Cohorts",
+        name: "Buffalo Projects cohorts",
         short_name: "Cohorts",
         url: "/#interest",
         icons: [{ src: "/icons/shortcut-projects.png", sizes: "96x96" }],

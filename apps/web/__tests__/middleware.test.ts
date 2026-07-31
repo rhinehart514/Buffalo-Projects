@@ -264,9 +264,9 @@ describe("middleware — legacy redirects", () => {
       ["/builders", "/"],
       ["/apply", "/"],
       ["/mentor", "/"],
-      ["/how-it-works", "/#how-it-works"],
+      ["/how-it-works", "/#cohorts"],
       ["/agents", "/"],
-      ["/mentors", "/#how-it-works"],
+      ["/mentors", "/#cohorts"],
       ["/discover/dashboard", "/app"],
       ["/discover/dashboard/settings", "/app/settings"],
     ] as const;

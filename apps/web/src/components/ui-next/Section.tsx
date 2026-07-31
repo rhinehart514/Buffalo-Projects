@@ -6,11 +6,14 @@
  * a stack of Rows. No borders, no surface — bands separate by whitespace.
  */
 
-import { type ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-interface SectionProps {
+interface SectionProps extends Omit<
+  ComponentPropsWithoutRef<"section">,
+  "children"
+> {
   children: ReactNode;
   className?: string;
   maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl";
@@ -37,6 +40,7 @@ export function Section({
   className,
   maxWidth = "2xl",
   padding = "md",
+  ...props
 }: SectionProps) {
   return (
     <section
@@ -46,6 +50,7 @@ export function Section({
         paddingMap[padding],
         className,
       )}
+      {...props}
     >
       {children}
     </section>

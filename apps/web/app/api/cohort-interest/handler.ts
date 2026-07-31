@@ -1,4 +1,5 @@
 import {
+  cohortIntakeSubmissionSchema,
   cohortInterestSubmissionSchema,
   type CohortInterestSource,
 } from "@buffalo/schema";
@@ -79,11 +80,25 @@ export async function handleCohortInterestPost(
     typeof rawExploration === "string" && rawExploration.trim()
       ? rawExploration
       : undefined;
-  const parsed = cohortInterestSubmissionSchema.safeParse({
+  const submission = {
     email: fields["email"],
     communicationConsent: fields["communicationConsent"],
     ...(exploration ? { exploration } : {}),
-  });
+    ...(typeof fields["name"] === "string" ? { name: fields["name"] } : {}),
+    ...(typeof fields["experience"] === "string"
+      ? { experience: fields["experience"] }
+      : {}),
+    ...(typeof fields["participation"] === "string"
+      ? { participation: fields["participation"] }
+      : {}),
+    ...(Array.isArray(fields["availability"])
+      ? { availability: fields["availability"] }
+      : {}),
+  };
+  const schema = options.acceptLegacyBuilding
+    ? cohortInterestSubmissionSchema
+    : cohortIntakeSubmissionSchema;
+  const parsed = schema.safeParse(submission);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid submission" }, { status: 400 });
   }
@@ -106,7 +121,7 @@ export async function handleCohortInterestPost(
       );
     }
   } catch (error) {
-    logger.error("Failed to save Open Cohorts interest", error);
+    logger.error("Failed to save cohort interest", error);
     return NextResponse.json(
       { error: "Could not save right now" },
       { status: 500 },
@@ -123,7 +138,7 @@ export async function handleCohortInterestPost(
     } catch (error) {
       // Persistence succeeded. A notification transport issue must not invite
       // repeat submissions or misrepresent the saved consent state.
-      logger.warn("Open Cohorts interest saved without confirmation", error);
+      logger.warn("Cohort interest saved without confirmation", error);
     }
   }
 

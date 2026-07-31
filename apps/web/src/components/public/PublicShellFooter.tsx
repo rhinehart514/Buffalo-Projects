@@ -1,34 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground";
-const linkClass = `text-[13px] text-foreground/60 transition-colors hover:text-foreground ${focusRing}`;
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+const linkClass = `text-[13px] text-white/60 transition-colors hover:text-white ${focusRing}`;
 
 const LINKS = [
-  { href: "/#format", label: "Open Cohorts" },
-  { href: "/events", label: "Buffalo calendar" },
+  { href: "/#mission", label: "Mission" },
+  { href: "/#cohorts", label: "Cohorts" },
+  { href: "/events", label: "Calendar" },
   { href: "/legal/privacy", label: "Privacy" },
   { href: "/legal/terms", label: "Terms" },
 ] as const;
 
 export function PublicShellFooter() {
-  const landing = usePathname() === "/";
-
   return (
-    <footer
-      className={
-        landing
-          ? "border-t border-white/20 bg-black text-white"
-          : "border-t border-border bg-background text-foreground"
-      }
-    >
+    <footer className="border-t border-white/20 bg-black text-white">
       <div className="mx-auto flex max-w-[1180px] flex-col gap-5 px-6 py-8 md:flex-row md:items-center md:justify-between md:px-10">
         <Link
           href="/"
-          className={`text-[13px] font-semibold tracking-tight text-foreground ${focusRing}`}
+          className={`text-[13px] font-semibold tracking-tight text-white ${focusRing}`}
         >
           Buffalo Projects
         </Link>

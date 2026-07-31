@@ -1,0 +1,456 @@
+{
+  "version": 1,
+  "product": "Marshall Rhinehart Books | Agentic GTM Selling Workflow",
+  "updatedAt": "2026-07-31T17:05:00.000Z",
+  "nodes": [
+    {
+      "id": "decision-33682932a9b039c7993c4a864a7b9bb9",
+      "kind": "intent",
+      "status": "current",
+      "title": "New decision",
+      "body": "",
+      "updatedAt": "2026-07-30T19:47:57.607Z"
+    },
+    {
+      "id": "gtm-north-star",
+      "kind": "intent",
+      "status": "provisional",
+      "domain": "shared",
+      "origin": "agent",
+      "title": "Sell books for maximum expected net value",
+      "body": "Use eBay, AbeBooks, Biblio, dealers, auctions, and institutional placement. Optimize likely net proceeds and strategic buyer value per human minute, not catalog size or nominal asking price.",
+      "updatedAt": "2026-07-31T17:05:00.000Z",
+      "references": [
+        { "kind": "file", "path": "docs/internal/agentic-book-selling-gtm-workflow.md" }
+      ]
+    },
+    {
+      "id": "gtm-no-new-product",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "shared",
+      "origin": "agent",
+      "title": "This is a GTM workflow, not a new software product",
+      "body": "Do not build a storefront or modify the existing site. Agents operate through marketplace accounts, approved tools, browser sessions, research sources, and a lightweight sales packet.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "gtm-fulfillment-boundary",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "shared",
+      "origin": "agent",
+      "title": "Keep the existing packing and shipping process",
+      "body": "The agentic workflow ends with a complete sold-order handoff. It does not redesign how books physically leave the door.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "product-sales-packet",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "product",
+      "origin": "agent",
+      "title": "One portable sales packet per physical item",
+      "body": "A durable SKU connects original photographs, bibliographic facts, condition, claims, comparables, approved price bands, channel listings, demand signals, offers, and sale state.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "product-marketplace-stack",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "product",
+      "origin": "agent",
+      "title": "Use channels for distinct jobs",
+      "body": "eBay supplies broad demand, offers, auctions, and observable signals. AbeBooks supplies professional long-tail book discovery. Biblio adds specialist reach. Dealers, auctions, and institutions handle singular material.",
+      "updatedAt": "2026-07-31T17:05:00.000Z",
+      "references": [
+        { "kind": "url", "url": "https://developer.ebay.com/develop/api/sell/inventory_api" },
+        { "kind": "url", "url": "https://www.abebooks.com/books/sell/" }
+      ]
+    },
+    {
+      "id": "product-selling-lanes",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "product",
+      "origin": "agent",
+      "title": "Route standard, niche, and singular inventory differently",
+      "body": "Standard books enter a fast listing loop. Scarce local material gets collector-aware positioning and themed launches. Manuscripts and high-uncertainty items move to evidence research and specialist routing first.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "product-human-authority",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "product",
+      "origin": "agent",
+      "title": "Jacob owns accounts, price authority, and exceptions",
+      "body": "Agents draft and act only inside approved envelopes. New-channel publication, unusual claims, first outreach, specialist agreements, out-of-band offers, refunds, disputes, and policy changes require Jacob.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "product-photo-truth",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "product",
+      "origin": "agent",
+      "title": "Original photographs are sales evidence",
+      "body": "Preserve originals and never generatively alter condition or identifying details. The intake agent asks for a precise missing view only when it changes identification, trust, or price.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "gtm-standard-buyer",
+      "kind": "intent",
+      "status": "provisional",
+      "domain": "gtm",
+      "origin": "agent",
+      "title": "Marketplace buyers searching for a known book",
+      "body": "Win standard inventory through correct identification, strong first photographs, channel-native search terms, competitive expected-net pricing, offers, and reliable availability.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "gtm-local-buyer",
+      "kind": "intent",
+      "status": "provisional",
+      "domain": "gtm",
+      "origin": "agent",
+      "title": "Buffalo and Western New York collectors",
+      "body": "Reach collectors, alumni, researchers, historical societies, and institutions around real inventory clusters such as Amherst, schools, industry, clubs, civic history, and regional authors.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "gtm-singular-buyer",
+      "kind": "intent",
+      "status": "provisional",
+      "domain": "gtm",
+      "origin": "agent",
+      "title": "Specialist manuscript and institutional buyers",
+      "body": "Use evidence-led placement for literary manuscript collectors, research libraries, author specialists, reputable dealers, and auction houses rather than ordinary mass listing.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "gtm-marketplace-native-claim",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "gtm",
+      "origin": "agent",
+      "title": "Same truth, channel-native presentation",
+      "body": "eBay and AbeBooks listings share one evidence packet but use different titles, metadata density, image order, pricing format, and buyer language appropriate to each marketplace.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "gtm-evidence-claim",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "gtm",
+      "origin": "agent",
+      "title": "Accuracy and inspectable evidence create conversion",
+      "body": "The differentiator is not AI-written prose. It is fast, specific condition, correct edition details, honest uncertainty, and provenance claims supported by photographs or authoritative sources.",
+      "updatedAt": "2026-07-31T17:05:00.000Z",
+      "references": [
+        { "kind": "url", "url": "https://www.abaa.org/general-content-pages/evaluating-books" }
+      ]
+    },
+    {
+      "id": "gtm-demand-signal",
+      "kind": "evidence",
+      "status": "provisional",
+      "domain": "gtm",
+      "origin": "external",
+      "title": "Every listing produces interpretable demand signals",
+      "body": "Impressions, views, watchers, questions, offers, sale speed, returns, and repeated buyer subjects reveal discovery, trust, price, venue, evidence, and timing problems.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "gtm-caldwell-signal",
+      "kind": "evidence",
+      "status": "provisional",
+      "domain": "gtm",
+      "origin": "external",
+      "title": "The Caldwell manuscript is a specialist-routing test",
+      "body": "The listing describes a signed 1,024-page typescript. The University of Florida describes Balance Wheel typescripts of 620 and 1,024 leaves. The correspondence is a research lead, not proof of value or identity.",
+      "updatedAt": "2026-07-31T17:05:00.000Z",
+      "references": [
+        { "kind": "url", "url": "https://marshallrhinehart.com/books/book.php?slug=taylor-caldwell-the-balance-wheel-signed-3-volume-typed-manuscript-typescript-1024-pages" },
+        { "kind": "url", "url": "https://www.uflib.ufl.edu/spec/manuscript/guides/CWA-H.htm" }
+      ]
+    },
+    {
+      "id": "gtm-standard-sprint",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "gtm",
+      "origin": "agent",
+      "title": "Run a ten-book marketplace sprint",
+      "body": "Take ten straightforward books through fast capture, comparable research, venue routing, eBay and AbeBooks listing twins, approved publication, demand monitoring, and sold-lock proof.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "gtm-buffalo-drop",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "gtm",
+      "origin": "agent",
+      "title": "Create a five-book Buffalo demand moment",
+      "body": "Coordinate related local-history listings as a themed launch. Compare their discovery, watcher, inquiry, and offer performance with isolated listings.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "gtm-caldwell-route",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "gtm",
+      "origin": "agent",
+      "title": "Route Caldwell before listing it",
+      "body": "Build the evidence packet, obtain two specialist opinions, search auction history, and compare dealer, institutional, auction, and high-price marketplace routes before publication.",
+      "updatedAt": "2026-07-31T17:05:00.000Z",
+      "references": [
+        { "kind": "url", "url": "https://elk.rarebookhub.com/" }
+      ]
+    },
+    {
+      "id": "gtm-unsold-experiment",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "gtm",
+      "origin": "agent",
+      "title": "Turn unsold inventory into diagnosed experiments",
+      "body": "At defined ages, classify each listing as undiscovered, unclicked, untrusted, overpriced, patient, wrong venue, wrong format, or incomplete. Apply one intervention and measure it.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "gtm-buyer-memory",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "gtm",
+      "origin": "agent",
+      "title": "Compound consented buyer interest",
+      "body": "Remember demonstrated authors, subjects, places, formats, and price bands from legitimate sales and consented inquiries. Propose relevant future follow-up within marketplace and anti-spam rules.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-photo-to-cash",
+      "kind": "intent",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Photos to cash with minimal human ceremony",
+      "body": "Move each selected book from fast photographs to a trusted sales packet, venue decision, approved listing, live demand response, confirmed sale, and existing fulfillment handoff.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-attention-allocator",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Marginal-minute allocator",
+      "body": "Rank what to work on next by expected value per human minute. Recommend list now, research first, bundle, specialist route, hold, or low-priority backlog before expensive cataloging begins.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-intake-agent",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Minimum viable capture agent",
+      "body": "Use front, back, spine, title page, publication page, interior, defects, and special evidence. Vision and OCR draft the record and request only a value-relevant reshoot.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-comparable-swarm",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Comparable swarm with an adversarial skeptic",
+      "body": "Independent scouts find sold comps, active competition, edition evidence, scarcity, and demand. A skeptic attacks the strongest value claim. Preserve disagreements and confidence instead of producing fake precision.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-evidence-arbitrage",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Evidence-arbitrage agent",
+      "body": "Rank unresolved questions by potential price or venue impact divided by research effort. Stop research when the likely answer cannot materially change the selling decision.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-venue-router",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Venue and format router",
+      "body": "Choose eBay fixed price, eBay auction, AbeBooks, Biblio, bundle, dealer, auction consignment, or institutional placement using buyer fit, fees, price confidence, time, and risk.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-listing-factory",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Channel-native listing twin factory",
+      "body": "Generate channel-length titles, categories, item specifics, image order, condition, description, keywords, price, offer floor, and format from one approved truth packet.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-launch-agent",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Launch choreographer",
+      "body": "Choose timing, auction duration, offer strategy, related-item coordination, themed drops, and the listing that deserves limited human attention today.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-demand-interpreter",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Live demand interpreter",
+      "body": "Translate impressions, views, watchers, questions, offers, sale speed, and returns into one diagnosed problem and one proposed intervention at a time.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-offer-desk",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Offer desk with approved negotiation envelopes",
+      "body": "Each item has an asking price, instant-accept threshold, counter range, hard floor, expiration rules, and escalation conditions. Agents cannot exceed the approved envelope.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-unsold-autopsy",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Unsold autopsy loop",
+      "body": "Diagnose discovery, click, trust, price, patience, venue, format, evidence, or demand. Test a title, category, first photo, condition, offer, price, bundle, channel move, specialist route, or deliberate hold.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-account-gate",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Marketplace account and policy gate",
+      "body": "Jacob completes identity, payout, tax, shipping, return, and seller terms. Agent access is channel-specific and least-privilege. Policy changes and new-channel publication require approval.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-evidence-gate",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Listing evidence gate",
+      "body": "Every material public claim is supported. Unseen condition is not assumed. Active asking prices are not sold comps. Uncertainty is visible or the claim is omitted.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-price-gate",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Price and negotiation authority gate",
+      "body": "Show expected net, range, confidence, fees, venue, floor, and escalation rules before publishing. Singular items and out-of-band offers always return to Jacob.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-policy-guard",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Platform, authenticity, and outreach guard",
+      "body": "No fake bids, watchers, scarcity, reviews, provenance, or photos. No discriminatory pricing, spam, private-data scraping, or marketplace-policy evasion.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-inventory-lock",
+      "kind": "decision",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "First confirmed sale locks the physical book",
+      "body": "One durable SKU exists across channels. The first confirmed sale locks it, withdraws every other listing, verifies each withdrawal, and blocks a second commitment.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-fulfillment-result",
+      "kind": "evidence",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Confirmed sale becomes the current fulfillment handoff",
+      "body": "Deliver item, buyer, payment, channel, shipping choice, deadline, and special handling notes into the existing packing and shipping routine.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    },
+    {
+      "id": "workflow-first-sprint",
+      "kind": "work",
+      "status": "provisional",
+      "domain": "workflow",
+      "origin": "agent",
+      "title": "Prove three GTM routes with sixteen books",
+      "body": "Run ten standard books through eBay and AbeBooks, five Buffalo or Amherst books through a themed demand moment, and the Caldwell manuscript through specialist routing.",
+      "updatedAt": "2026-07-31T17:05:00.000Z"
+    }
+  ],
+  "edges": [
+    { "from": "gtm-north-star", "to": "gtm-no-new-product", "relation": "implemented as" },
+    { "from": "gtm-north-star", "to": "gtm-fulfillment-boundary", "relation": "bounded by" },
+    { "from": "gtm-no-new-product", "to": "product-marketplace-stack", "relation": "selects" },
+    { "from": "product-sales-packet", "to": "product-marketplace-stack", "relation": "travels across" },
+    { "from": "product-sales-packet", "to": "product-selling-lanes", "relation": "is routed by" },
+    { "from": "product-photo-truth", "to": "product-sales-packet", "relation": "supplies evidence to" },
+    { "from": "product-human-authority", "to": "workflow-account-gate", "relation": "governs" },
+    { "from": "product-human-authority", "to": "workflow-price-gate", "relation": "governs" },
+    { "from": "gtm-standard-buyer", "to": "gtm-standard-sprint", "relation": "reached by" },
+    { "from": "gtm-local-buyer", "to": "gtm-buffalo-drop", "relation": "reached by" },
+    { "from": "gtm-singular-buyer", "to": "gtm-caldwell-route", "relation": "reached by" },
+    { "from": "gtm-marketplace-native-claim", "to": "workflow-listing-factory", "relation": "shapes" },
+    { "from": "gtm-evidence-claim", "to": "workflow-evidence-gate", "relation": "requires" },
+    { "from": "gtm-demand-signal", "to": "workflow-demand-interpreter", "relation": "feeds" },
+    { "from": "gtm-demand-signal", "to": "workflow-unsold-autopsy", "relation": "feeds" },
+    { "from": "gtm-caldwell-signal", "to": "gtm-caldwell-route", "relation": "triggers" },
+    { "from": "gtm-standard-sprint", "to": "workflow-first-sprint", "relation": "part of" },
+    { "from": "gtm-buffalo-drop", "to": "workflow-first-sprint", "relation": "part of" },
+    { "from": "gtm-caldwell-route", "to": "workflow-first-sprint", "relation": "part of" },
+    { "from": "gtm-unsold-experiment", "to": "workflow-unsold-autopsy", "relation": "operated by" },
+    { "from": "workflow-photo-to-cash", "to": "workflow-attention-allocator", "relation": "begins with" },
+    { "from": "workflow-attention-allocator", "to": "workflow-intake-agent", "relation": "prioritizes" },
+    { "from": "workflow-intake-agent", "to": "workflow-comparable-swarm", "relation": "hands packet to" },
+    { "from": "workflow-comparable-swarm", "to": "workflow-evidence-arbitrage", "relation": "reveals questions for" },
+    { "from": "workflow-evidence-arbitrage", "to": "workflow-evidence-gate", "relation": "must clear" },
+    { "from": "workflow-evidence-gate", "to": "workflow-venue-router", "relation": "unlocks" },
+    { "from": "product-selling-lanes", "to": "workflow-venue-router", "relation": "guides" },
+    { "from": "workflow-venue-router", "to": "workflow-price-gate", "relation": "submits route to" },
+    { "from": "workflow-price-gate", "to": "workflow-listing-factory", "relation": "authorizes" },
+    { "from": "workflow-account-gate", "to": "workflow-listing-factory", "relation": "permits channel access for" },
+    { "from": "workflow-listing-factory", "to": "workflow-launch-agent", "relation": "hands listings to" },
+    { "from": "workflow-launch-agent", "to": "workflow-demand-interpreter", "relation": "creates signals for" },
+    { "from": "workflow-demand-interpreter", "to": "workflow-offer-desk", "relation": "routes offers to" },
+    { "from": "workflow-demand-interpreter", "to": "workflow-unsold-autopsy", "relation": "routes aging listings to" },
+    { "from": "workflow-offer-desk", "to": "workflow-price-gate", "relation": "escalates outside envelope to" },
+    { "from": "workflow-unsold-autopsy", "to": "workflow-venue-router", "relation": "may reroute through" },
+    { "from": "workflow-policy-guard", "to": "workflow-launch-agent", "relation": "constrains" },
+    { "from": "workflow-policy-guard", "to": "gtm-buyer-memory", "relation": "constrains" },
+    { "from": "workflow-offer-desk", "to": "workflow-inventory-lock", "relation": "hands confirmed sale to" },
+    { "from": "workflow-inventory-lock", "to": "workflow-fulfillment-result", "relation": "produces" },
+    { "from": "gtm-fulfillment-boundary", "to": "workflow-fulfillment-result", "relation": "defines" },
+    { "from": "workflow-first-sprint", "to": "workflow-photo-to-cash", "relation": "proves" }
+  ]
+}

@@ -20,7 +20,8 @@ const STATE_LABEL: Record<CohortInterestWire["status"], string> = {
 };
 
 const SOURCE_LABEL: Record<CohortInterestWire["source"], string> = {
-  open_cohorts_landing: "Open cohorts",
+  open_cohorts_landing: "Website",
+  events_calendar: "Calendar",
   legacy_waitlist_endpoint: "Legacy endpoint",
   legacy_waitlist_migration: "Legacy migration",
 };
@@ -73,8 +74,11 @@ export function InterestsSection({
               <table className="w-full min-w-[1040px] text-left text-sm">
                 <thead>
                   <tr className="text-[11px] font-bold uppercase tracking-[1px] text-foreground-secondary">
+                    <th className="py-2 pr-4">Name</th>
                     <th className="py-2 pr-4">Email</th>
                     <th className="py-2 pr-4">Note</th>
+                    <th className="py-2 pr-4">Mode</th>
+                    <th className="py-2 pr-4">Availability</th>
                     <th className="py-2 pr-4">Source</th>
                     <th className="py-2 pr-4">State</th>
                     <th className="py-2 pr-4 text-right">Created</th>
@@ -86,12 +90,27 @@ export function InterestsSection({
                     <tr key={interest.id} className="border-t border-border/60">
                       <td className="py-3 pr-4 text-[13px] font-medium text-foreground">
                         {interest.status === "active"
+                          ? interest.name || "—"
+                          : "Removed"}
+                      </td>
+                      <td className="py-3 pr-4 text-[13px] font-medium text-foreground">
+                        {interest.status === "active"
                           ? interest.email
                           : "Removed"}
                       </td>
                       <td className="max-w-md py-3 pr-4 text-[13px] text-foreground-secondary">
                         {interest.status === "active"
                           ? interest.exploration || "—"
+                          : "—"}
+                      </td>
+                      <td className="py-3 pr-4 text-[12px] text-foreground-secondary">
+                        {interest.status === "active"
+                          ? interest.participation?.replace("_", " ") || "—"
+                          : "—"}
+                      </td>
+                      <td className="max-w-xs py-3 pr-4 text-[12px] text-foreground-secondary">
+                        {interest.status === "active"
+                          ? interest.availability?.join(", ") || "—"
                           : "—"}
                       </td>
                       <td className="py-3 pr-4 text-[12px] text-foreground-secondary">

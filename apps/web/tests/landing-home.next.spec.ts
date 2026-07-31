@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Open Cohorts interest landing", () => {
+test.describe("In-person cohort landing", () => {
   test.setTimeout(60_000);
 
   test.beforeEach(async ({ page }) => {
@@ -13,18 +13,22 @@ test.describe("Open Cohorts interest landing", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Learn and build with AI, together.",
+        name: "Build in Buffalo. Find your people.",
       }),
     ).toBeVisible();
-    await expect(page.getByText("469 Franklin Makerspace")).toBeVisible();
-    await expect(page.getByText("12 participants")).toBeVisible();
-    await expect(page.getByText("Eventually, twice monthly")).toBeVisible();
+    await expect(
+      page.getByText("makerspaces in Allentown", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Shaped around the group", { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText(/5–8 PM/)).toHaveCount(0);
     await expect(page.locator("#interest")).toBeVisible();
     await expect(
       page.getByRole("textbox", { name: "Email", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Share my interest" }),
+      page.getByRole("button", { name: "Share my availability" }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: /apply/i })).toHaveCount(0);
   });
@@ -52,13 +56,15 @@ test.describe("Open Cohorts interest landing", () => {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("heading", { name: "Learn and build with AI, together." }),
+      page.getByRole("heading", {
+        name: "Build in Buffalo. Find your people.",
+      }),
     ).toBeVisible();
     expect(errors).toEqual([]);
   });
 });
 
-test.describe("Open Cohorts interest landing on mobile", () => {
+test.describe("In-person cohort landing on mobile", () => {
   test.setTimeout(60_000);
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -68,7 +74,7 @@ test.describe("Open Cohorts interest landing on mobile", () => {
     await page.goto("/", { waitUntil: "domcontentloaded", timeout: 45_000 });
     await expect(page.locator("#interest")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Share my interest" }),
+      page.getByRole("button", { name: "Share my availability" }),
     ).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

@@ -509,7 +509,7 @@ export function DevelopersScreen() {
             </span>{" "}
             package for existing Buffalo Projects accounts. These tools remain
             available for account-owned project data and are not the public
-            entry point for Open Cohorts. Existing public builder pages expose
+            entry point for cohorts. Existing public builder pages expose
             structured data at{" "}
             <span className="font-mono text-foreground">
               /b/{"{handle}"}/json
@@ -518,7 +518,7 @@ export function DevelopersScreen() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/#interest">Open Cohorts</Link>
+              <Link href="/#interest">Cohorts</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
               <Link href="#mcp-tools">For AI agents</Link>
@@ -763,12 +763,11 @@ export function DevelopersScreen() {
             Looking for Buffalo Projects today?
           </h2>
           <p className="mt-5 max-w-[50ch] text-[16px] leading-[1.6] text-foreground-secondary">
-            Visit Open Cohorts or browse the community-checked map of Buffalo
-            builder events.
+            See the in-person cohorts or browse the Buffalo builder calendar.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/#interest">Open Cohorts</Link>
+              <Link href="/#interest">Cohorts</Link>
             </Button>
             <Button asChild size="lg" variant="ghost">
               <Link href="/events">Browse events</Link>

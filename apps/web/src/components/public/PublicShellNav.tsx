@@ -1,33 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
 const LINKS = [
-  { href: "/#format", label: "Format" },
-  { href: "/#how-it-works", label: "In the room" },
-  { href: "/events", label: "Buffalo calendar" },
+  { href: "/#mission", label: "Mission" },
+  { href: "/#cohorts", label: "Cohorts" },
+  { href: "/events", label: "Calendar" },
 ] as const;
 
-/** Minimal public navigation for Open Cohorts and published project pages. */
+/** Minimal public navigation for Buffalo Projects and its cohorts. */
 export function PublicShellNav() {
-  const pathname = usePathname();
-  const landing = pathname === "/";
-
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 h-14 border-b ${
-        landing
-          ? "border-white/20 bg-black text-white"
-          : "border-border bg-background text-foreground"
-      }`}
-    >
+    <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-white/20 bg-black text-white">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-foreground focus:px-3 focus:py-2 focus:text-background"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:text-black"
       >
         Skip to content
       </a>
@@ -46,7 +36,7 @@ export function PublicShellNav() {
             <Link
               key={link.href}
               href={link.href}
-              className={`hidden shrink-0 text-[13px] text-current opacity-65 transition-opacity hover:opacity-100 sm:inline ${focusRing}`}
+              className={`hidden shrink-0 text-[13px] text-white/60 transition-colors hover:text-white sm:inline ${focusRing}`}
             >
               {link.label}
             </Link>
@@ -55,7 +45,7 @@ export function PublicShellNav() {
             href="/#interest"
             className={`shrink-0 border-b border-current pb-0.5 text-xs font-semibold sm:text-[13px] ${focusRing}`}
           >
-            I’m interested
+            Share your interest
           </Link>
         </div>
       </nav>

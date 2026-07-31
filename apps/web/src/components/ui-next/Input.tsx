@@ -305,6 +305,8 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(
       required,
       name,
       placeholder,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
       // Remaining native-<select> props are intentionally dropped: the
       // wrapper now renders a <div> + Base UI Select, not a <select>.
       ...rest
@@ -348,6 +350,8 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(
         >
           <SelectPrimitive.Trigger
             id={selectId}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
             aria-invalid={hasError || undefined}
             aria-describedby={hasMessage ? descriptionId : undefined}
             className={cn(

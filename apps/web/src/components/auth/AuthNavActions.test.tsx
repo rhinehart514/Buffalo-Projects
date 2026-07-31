@@ -25,7 +25,9 @@ describe("AuthNavActions", () => {
   it("sends signed-out visitors to the homepage interest form", async () => {
     render(<AuthNavActions />);
 
-    const link = await screen.findByRole("link", { name: "Open Cohorts" });
+    const link = await screen.findByRole("link", {
+      name: "Cohorts",
+    });
     expect(link).toHaveAttribute("href", "/#interest");
     expect(screen.queryByText(/apply/i)).not.toBeInTheDocument();
   });

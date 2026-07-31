@@ -29,7 +29,7 @@ export type RateLimitClass =
   | "api.analytics-public-day" // 1000/day per IP
   | "api.events-claim-public-min" // 5/min per IP  (events GTM capture burst)
   | "api.events-claim-public-day" // 20/day per IP (events GTM capture daily)
-  | "api.cohort-interest-public" // 60/hour per IP (Open Cohorts interest)
+  | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
   | "api.admin"; //         60/min per uid
 
 interface ClassConfig {
