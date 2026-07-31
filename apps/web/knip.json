@@ -12,7 +12,8 @@
   "ignoreDependencies": [
     "@buffalo/core",
     "@buffalo/density",
-    "@buffalo/projectmd"
+    "@buffalo/projectmd",
+    "@buffalo/schema"
   ],
   "rules": {
     "duplicates": "off"

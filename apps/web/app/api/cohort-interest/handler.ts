@@ -30,7 +30,7 @@ function requestOrigin(request: Request): string {
   return `${protocol}://${host}`;
 }
 
-export function isSameOriginCohortInterestRequest(request: Request): boolean {
+function isSameOriginCohortInterestRequest(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) {
     return false;
