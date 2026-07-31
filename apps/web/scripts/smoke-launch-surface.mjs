@@ -11,21 +11,27 @@ const checks = [
     name: "home",
     path: "/",
     status: 200,
-    includes: ["Show your work.", "free forever"],
+    includes: [
+      "Buffalo Projects Open Cohorts",
+      "Learn and build with AI, together.",
+      "Interest intake is open. Dates are not set yet.",
+      "No account and no application.",
+    ],
   },
   {
-    name: "join",
+    name: "retired join redirect",
     path: "/join",
-    status: 200,
-    includes: ["What did you build?", "free-forever project page"],
+    init: { redirect: "manual" },
+    status: 307,
+    includes: ["/"],
   },
   {
-    name: "programs paused page",
-    path: "/programs",
+    name: "independent Buffalo calendar",
+    path: "/events",
     status: 200,
     includes: [
-      "Programs are paused.",
-      'name="robots" content="noindex, follow"',
+      "Independent Buffalo builder calendar",
+      "not affiliated with or endorsing these events",
     ],
   },
   {
@@ -80,13 +86,15 @@ const checks = [
     path: "/mentor",
     init: { redirect: "manual" },
     status: 307,
-    includes: ["/join"],
+    includes: ["/"],
   },
 ];
 
 const sitemapExclusions = [
   "/programs",
   "/programs/example",
+  "/join",
+  "/apply",
   "/signup",
   "/signin",
 ];
