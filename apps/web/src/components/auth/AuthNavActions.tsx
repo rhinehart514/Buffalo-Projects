@@ -42,7 +42,7 @@ export function AuthNavActions() {
       </Link>
       {!isJoin ? (
         <Button asChild size="sm" className="buffalo-nav-action">
-          <Link href="/#interest">Cohorts</Link>
+          <Link href="/#interest">Register interest</Link>
         </Button>
       ) : null}
     </>

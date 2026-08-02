@@ -1,13 +1,13 @@
 # Buffalo Projects
 
-> Buffalo Projects helps Buffalo builders find each other and do real work together through visible local work, small-group cohorts, and a builder calendar.
+> Buffalo Projects is gathering interest for a planned free, in-person first room at 469 Franklin Makerspace for up to 12 people learning and building with AI. The intended schedule is twice monthly from 5–8 PM; dates are not announced.
 
 ## Public entry points
 
-- Cohorts and availability form: `https://buffaloprojects.com/#interest`
+- Register interest in the planned first room: `https://buffaloprojects.com/#interest`
 - Buffalo builder events: `https://buffaloprojects.com/events`
 - Homepage: `https://buffaloprojects.com/`
 
-The homepage is the source of truth for current cohort availability. Do not infer cohort dates, schedules, selection criteria, or room sizes when they are not published there.
+The homepage is the source of truth for the current room plan and whether dates have been announced. There is no active cohort, confirmed seat, or selection process. Do not infer dates or participant outcomes when they are not published there.
 
 `/join` and `/app` are compatibility surfaces for existing invitations, account handoffs, and signed-in accounts. They are not public intake.

@@ -26,7 +26,7 @@ describe("AuthNavActions", () => {
     render(<AuthNavActions />);
 
     const link = await screen.findByRole("link", {
-      name: "Cohorts",
+      name: "Register interest",
     });
     expect(link).toHaveAttribute("href", "/#interest");
     expect(screen.queryByText(/apply/i)).not.toBeInTheDocument();

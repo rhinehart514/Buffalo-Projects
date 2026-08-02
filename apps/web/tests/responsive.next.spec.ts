@@ -13,7 +13,9 @@ test.describe("Responsive — Mobile Viewport", () => {
 
     // Primary CTA accessible
     await expect(
-      page.getByRole("link", { name: /Create your page/i }).first(),
+      page
+        .getByRole("link", { name: "Register interest", exact: true })
+        .first(),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -26,7 +28,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
-  test("cohorts section is readable on mobile", async ({ page }) => {
+  test("first-room section is readable on mobile", async ({ page }) => {
     await page.goto("/#cohorts");
     await page.waitForLoadState("networkidle");
 
@@ -39,42 +41,24 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(box?.x).toBeLessThan(390);
   });
 
-  test("navigation: hamburger menu appears and works on mobile", async ({
+  test("navigation keeps registration available on mobile", async ({
     page,
   }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    // Hamburger button visible
-    const menuButton = page.getByRole("button", { name: /menu/i });
-    await expect(menuButton).toBeVisible();
-
-    // Open menu
-    await menuButton.click();
-
-    // Mobile menu links visible
     await expect(
-      page.getByRole("link", { name: /create page/i }).first(),
+      page.getByRole("link", { name: "Register interest", exact: true }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /for orgs/i }).first(),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /for mentors/i }).first(),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /sign in/i }).first(),
-    ).toBeVisible();
-
-    // Close menu
-    await menuButton.click();
+    await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
   });
 
-  test("join page stays usable on mobile", async ({ page }) => {
+  test("join compatibility route stays usable on mobile", async ({ page }) => {
     await page.goto("/join");
     await page.waitForLoadState("networkidle");
+    await expect(page.locator("#interest")).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "What did you build?" }),
+      page.getByRole("button", { name: "Register interest" }),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -102,7 +86,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     }
 
     const primaryCta = page
-      .getByRole("link", { name: /Create your page/i })
+      .getByRole("link", { name: "Register interest", exact: true })
       .first();
     const ctaBox = await primaryCta.boundingBox();
     expect(ctaBox?.height).toBeGreaterThanOrEqual(40);

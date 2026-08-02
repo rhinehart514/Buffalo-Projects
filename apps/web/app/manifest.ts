@@ -15,8 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Buffalo Projects",
     short_name: "Buffalo Projects",
-    description:
-      "See what Buffalo is building and help shape the next cohorts.",
+    description: "Register interest in Buffalo Projects' first in-person room.",
     start_url: "/",
     display: "standalone",
     background_color: BUFFALO_BRAND.surface.primary,
@@ -66,8 +65,8 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/icons/shortcut-log.png", sizes: "96x96" }],
       },
       {
-        name: "Buffalo Projects cohorts",
-        short_name: "Cohorts",
+        name: "Buffalo Projects first room",
+        short_name: "First room",
         url: "/#interest",
         icons: [{ src: "/icons/shortcut-projects.png", sizes: "96x96" }],
       },

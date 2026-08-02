@@ -8,28 +8,28 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 const TITLE = "Buffalo Projects";
 const DESCRIPTION =
-  "Buffalo Projects helps Buffalo builders find each other and do real work together. Cohort planning is open with in-person and virtual options.";
+  "Buffalo Projects is preparing a free in-person first room at " +
+  IN_PERSON_COHORT.place +
+  " for " +
+  IN_PERSON_COHORT.capacity.toLowerCase() +
+  " learning and building with AI. Register interest for updates.";
 
 const FAQ = [
   {
     q: "What is Buffalo Projects?",
-    a: "Buffalo Projects makes local work visible and creates ways for builders to meet, learn, and build together.",
+    a: "Buffalo Projects is preparing a free in-person first room where people in Buffalo can learn and build with AI together.",
   },
   {
-    q: "Are Buffalo Projects cohorts meeting in person?",
-    a: `Yes. The next sessions are planned at ${IN_PERSON_COHORT.place}.`,
-  },
-  {
-    q: "When will the next cohorts begin?",
-    a: "Dates are not set yet. We’ll shape the schedule around the people who want to take part, then email the details.",
+    q: "When will the first room meet?",
+    a: `The intended schedule is ${IN_PERSON_COHORT.schedule.toLowerCase()}. Dates are not announced yet.`,
   },
   {
     q: "Do I need a finished project?",
-    a: "No. Bring a bottleneck, decision, project, or problem you want help moving forward.",
+    a: "No. Beginners are welcome. Bring a question, bottleneck, decision, project, or problem you want to move forward.",
   },
   {
-    q: "What format is planned?",
-    a: `${IN_PERSON_COHORT.cost} small-group sessions at ${IN_PERSON_COHORT.place}. Dates and times will be shaped around the group. Virtual participation will remain available.`,
+    q: "What is planned for the first room?",
+    a: `${IN_PERSON_COHORT.cost} ${IN_PERSON_COHORT.format.toLowerCase()} at ${IN_PERSON_COHORT.place} for ${IN_PERSON_COHORT.capacity.toLowerCase()}, focused on ${IN_PERSON_COHORT.focus}. There are no pitches and no paid funnel.`,
   },
 ] as const;
 

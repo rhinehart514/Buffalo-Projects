@@ -184,12 +184,12 @@ export function EventsScreen() {
       >
         <p className="eyebrow">Buffalo Projects</p>
         <Display as="h1" size="xl" className="mt-6 max-w-[800px]">
-          See what’s happening. Help choose what comes next.
+          See what’s happening in Buffalo. Register interest for the first room.
         </Display>
         <p className="mt-6 max-w-[620px] text-[16px] leading-relaxed text-foreground-secondary">
           See upcoming meetups, talks, and build events around Western New York.
-          Then help shape the next Buffalo Projects cohorts, in person in{" "}
-          {IN_PERSON_COHORT.area} or virtually.
+          Then register interest in the planned first room at{" "}
+          {IN_PERSON_COHORT.place}. Dates are not announced yet.
         </p>
       </Section>
 
@@ -375,15 +375,15 @@ export function EventsScreen() {
       >
         <div className="grid gap-10 border-t border-border pt-12 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
           <div>
-            <p className="eyebrow">Next cohorts</p>
+            <p className="eyebrow">First room</p>
             <Display as="h2" size="md" className="mt-5 max-w-[15ch]">
-              Choose how you’d take part.
+              Register interest for the first room.
             </Display>
             <p className="mt-5 max-w-[38ch] text-sm leading-relaxed text-foreground-secondary">
-              We’re adding sessions at {IN_PERSON_COHORT.place} and keeping a
-              virtual option. Tell us what you want to move forward and when you
-              could usually meet. We’ll shape the dates and times around the
-              group.
+              The first room is planned at {IN_PERSON_COHORT.place}, twice
+              monthly from 5–8 PM, for people learning and building with AI.
+              Tell us what you want to learn or build and which evenings may
+              work. This does not reserve a seat.
             </p>
           </div>
           <div className="border-t border-border pt-7 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">

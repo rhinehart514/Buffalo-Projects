@@ -7,11 +7,11 @@ const focusRing =
 
 const LINKS = [
   { href: "/#mission", label: "Mission" },
-  { href: "/#cohorts", label: "Cohorts" },
+  { href: "/#cohorts", label: "First room" },
   { href: "/events", label: "Calendar" },
 ] as const;
 
-/** Minimal public navigation for Buffalo Projects and its cohorts. */
+/** Minimal public navigation for Buffalo Projects and its first room. */
 export function PublicShellNav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-white/20 bg-black text-white">
@@ -45,7 +45,7 @@ export function PublicShellNav() {
             href="/#interest"
             className={`shrink-0 border-b border-current pb-0.5 text-xs font-semibold sm:text-[13px] ${focusRing}`}
           >
-            Share your interest
+            Register interest
           </Link>
         </div>
       </nav>

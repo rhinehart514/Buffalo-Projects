@@ -32,6 +32,7 @@ describe("public discovery metadata", () => {
 
     expect(body).toContain("https://buffaloprojects.com/events");
     expect(body).toContain("https://buffaloprojects.com/#interest");
-    expect(body).not.toMatch(/buffalo-projects-mcp|4.?6|weekly room/i);
+    expect(body).toContain("469 Franklin Makerspace");
+    expect(body).not.toMatch(/buffalo-projects-mcp|4.?6 builders|weekly room/i);
   });
 });

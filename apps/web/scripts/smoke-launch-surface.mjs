@@ -13,9 +13,9 @@ const checks = [
     status: 200,
     includes: [
       "Build in Buffalo. Find your people.",
-      "The next cohorts add an in-person option.",
-      "makerspaces in Allentown",
-      "Share your interest",
+      "469 Franklin Makerspace",
+      "Register interest",
+      "Dates are not announced yet",
     ],
   },
   {
@@ -30,8 +30,8 @@ const checks = [
     path: "/events",
     status: 200,
     includes: [
-      "See what’s happening. Help choose what comes next.",
-      "Next cohorts",
+      "See what’s happening in Buffalo. Register interest for the first room.",
+      "First room",
     ],
   },
   {

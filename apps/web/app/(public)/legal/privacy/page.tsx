@@ -8,15 +8,15 @@ export const metadata: Metadata = {
 const SECTIONS: { heading: string; body: string }[] = [
   {
     heading: "What we collect",
-    body: "When you help choose an in-person cohort date, we collect your email address, your optional note about what you want to explore, and the consent you give us to contact you. Existing account holders may also have a name, GitHub username, and content they previously created. We do not sell your data.",
+    body: "When you register interest in the first room, we collect your name, email address, note about what you want to learn or build with AI, the evenings that may work, and the consent you give us to contact you. Existing account holders may also have a GitHub username and content they previously created. We do not sell your data.",
   },
   {
     heading: "How we use it",
-    body: "We use your cohort form answers only to plan sessions and send session updates. Sharing your availability does not create an account, reserve a date, or reserve a seat. Existing account data continues to support the account features its owner chose to use.",
+    body: "We use your first-room interest form answers only to prepare the room and send first-room updates. Registering interest does not create an account, announce a date, or reserve a seat. Existing account data continues to support the account features its owner chose to use.",
   },
   {
     heading: "What is public",
-    body: "Cohort form submissions are not public. For existing accounts, profile and project visibility continues to follow the setting previously selected by the account owner.",
+    body: "First-room interest submissions are not public. For existing accounts, profile and project visibility continues to follow the setting previously selected by the account owner.",
   },
   {
     heading: "Third parties",
@@ -24,7 +24,7 @@ const SECTIONS: { heading: string; body: string }[] = [
   },
   {
     heading: "Unsubscribing and deletion",
-    body: "Every cohort email includes a removal link. Removing your interest deletes the email address, optional note, and consent fields from the interest record. We keep only an opaque suppression record so the same address is not accidentally contacted again. Existing account holders can delete their account and its data from Settings > Danger Zone.",
+    body: "Every first-room email includes a removal link. Removing your interest deletes the email address, optional note, availability, and consent fields from the interest record. We keep only an opaque suppression record so the same address is not accidentally contacted again. Existing account holders can delete their account and its data from Settings > Danger Zone.",
   },
   {
     heading: "Contact",
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         Privacy Policy
       </h1>
       <p className="mt-3 text-xs text-foreground-tertiary">
-        Last updated July 31, 2026
+        Last updated August 2, 2026
       </p>
       <div className="mt-8 border-t border-border" />
       <div className="mt-8 flex flex-col gap-8">

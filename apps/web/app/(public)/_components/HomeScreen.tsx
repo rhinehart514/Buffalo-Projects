@@ -11,20 +11,20 @@ import {
 
 const ROOM_STEPS = [
   {
-    title: "Bring what you’re trying to move forward.",
-    body: "A bottleneck, decision, project, or problem you’re working through.",
+    title: "Bring what you’re learning or building with AI.",
+    body: "A question, bottleneck, decision, project, or problem. You do not need a finished project.",
   },
   {
     title: "Work through it together.",
-    body: "Compare notes, ask for help, and offer what you know.",
+    body: "Compare notes, try things, ask for help, and offer what you know.",
   },
   {
     title: "Leave with a clearer next step.",
-    body: "The point is useful progress, not a preset curriculum.",
+    body: "The point is useful progress, not a preset curriculum or a pitch.",
   },
 ] as const;
 
-/** Buffalo Projects' public entry point and in-person cohort planning form. */
+/** Buffalo Projects' public entry point and first-room interest form. */
 export function HomeScreen() {
   return (
     <div className="-mt-14 min-h-screen bg-black text-foreground">
@@ -36,23 +36,28 @@ export function HomeScreen() {
               Build in Buffalo. Find your people.
             </Display>
             <p className="mt-7 max-w-[650px] text-[17px] leading-relaxed text-foreground-secondary md:text-lg">
-              Buffalo Projects helps local builders find each other, make their
-              work visible, and do real work together.
+              Buffalo Projects is preparing a{" "}
+              {IN_PERSON_COHORT.cost.toLowerCase()}{" "}
+              {IN_PERSON_COHORT.format.toLowerCase()} at{" "}
+              {IN_PERSON_COHORT.place} for{" "}
+              {IN_PERSON_COHORT.capacity.toLowerCase()} learning and building
+              with AI.
             </p>
             <div className="mt-8">
               <Button asChild size="lg" rightIcon={<ArrowRight />}>
-                <a href="#interest">Share your interest</a>
+                <a href="#interest">Register interest</a>
               </Button>
             </div>
           </div>
 
           <div>
             <p className="mb-4 text-sm font-semibold text-foreground">
-              The next cohorts add an in-person option.
+              A planned first room.
             </p>
             <p className="mb-5 text-sm leading-relaxed text-foreground-secondary">
-              The next sessions will meet at {IN_PERSON_COHORT.place}. Virtual
-              cohorts will continue too.
+              We intend to meet twice monthly from 5–8 PM. Dates are not
+              announced yet. Beginners are welcome. There are no pitches and no
+              paid funnel.
             </p>
             <dl className="border-y border-border py-2">
               {IN_PERSON_COHORT_FACTS.map(([label, value]) => (
@@ -89,13 +94,13 @@ export function HomeScreen() {
       <Section id="cohorts" maxWidth="2xl" padding="md">
         <div className="grid gap-8 border-t border-border pt-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12">
           <div>
-            <p className="eyebrow">Cohorts</p>
+            <p className="eyebrow">The first room</p>
             <h2 className="mt-4 max-w-[14ch] text-xl font-semibold leading-snug text-foreground">
               A working room, not a class.
             </h2>
             <p className="mt-3 max-w-[32ch] text-sm leading-relaxed text-foreground-secondary">
-              Bring a bottleneck or project. The room takes shape around the
-              people in it.
+              Bring a question, project, or problem. The room is for learning
+              and building together.
             </p>
           </div>
           <ol className="border-t border-border">
@@ -122,14 +127,14 @@ export function HomeScreen() {
       <Section id="interest" maxWidth="2xl" padding="md">
         <div className="grid gap-8 border-t border-border pt-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12">
           <div>
-            <p className="eyebrow">Join a cohort</p>
+            <p className="eyebrow">Register interest</p>
             <Display as="h2" size="md" className="mt-5 max-w-[13ch]">
-              Help shape what comes next.
+              Join the list for the first room.
             </Display>
             <p className="mt-5 max-w-[38ch] text-sm leading-relaxed text-foreground-secondary">
-              Tell us what you want to move forward, how you would take part,
-              and when you could usually meet. We’ll shape the sessions around
-              the group.
+              Tell us what you’re learning or building with AI and which
+              evenings may work. We’ll email you when a date is ready. This is
+              not an application and does not reserve a seat.
             </p>
           </div>
           <div className="border-t border-border pt-7 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
@@ -146,7 +151,7 @@ export function HomeScreen() {
           <div>
             <p className="max-w-[620px] text-sm leading-relaxed text-foreground-secondary">
               See upcoming meetups, talks, and build events around Western New
-              York while we shape the next Buffalo Projects cohorts.
+              York while we prepare the first Buffalo Projects room.
             </p>
             <Link
               href="/events"

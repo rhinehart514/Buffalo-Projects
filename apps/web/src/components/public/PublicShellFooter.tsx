@@ -8,7 +8,7 @@ const linkClass = `text-[13px] text-white/60 transition-colors hover:text-white 
 
 const LINKS = [
   { href: "/#mission", label: "Mission" },
-  { href: "/#cohorts", label: "Cohorts" },
+  { href: "/#cohorts", label: "First room" },
   { href: "/events", label: "Calendar" },
   { href: "/legal/privacy", label: "Privacy" },
   { href: "/legal/terms", label: "Terms" },

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("In-person cohort landing", () => {
+test.describe("First-room landing", () => {
   test.setTimeout(60_000);
 
   test.beforeEach(async ({ page }) => {
@@ -17,18 +17,21 @@ test.describe("In-person cohort landing", () => {
       }),
     ).toBeVisible();
     await expect(
-      page.getByText("makerspaces in Allentown", { exact: true }),
+      page.getByText(/469 Franklin Makerspace/i).first(),
     ).toBeVisible();
+    await expect(page.getByText(/in-person/i).first()).toBeVisible();
     await expect(
-      page.getByText("Shaped around the group", { exact: true }),
+      page.getByText("Weekday evenings", { exact: true }),
     ).toBeVisible();
-    await expect(page.getByText(/5–8 PM/)).toHaveCount(0);
+    await expect(page.getByText(/active cohort/i)).toHaveCount(0);
+    await expect(page.getByText(/selected/i)).toHaveCount(0);
+    await expect(page.getByText(/virtual/i)).toHaveCount(0);
     await expect(page.locator("#interest")).toBeVisible();
     await expect(
       page.getByRole("textbox", { name: "Email", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Share my availability" }),
+      page.getByRole("button", { name: "Register interest" }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: /apply/i })).toHaveCount(0);
   });
@@ -64,7 +67,7 @@ test.describe("In-person cohort landing", () => {
   });
 });
 
-test.describe("In-person cohort landing on mobile", () => {
+test.describe("First-room landing on mobile", () => {
   test.setTimeout(60_000);
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -74,7 +77,7 @@ test.describe("In-person cohort landing on mobile", () => {
     await page.goto("/", { waitUntil: "domcontentloaded", timeout: 45_000 });
     await expect(page.locator("#interest")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Share my availability" }),
+      page.getByRole("button", { name: "Register interest" }),
     ).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

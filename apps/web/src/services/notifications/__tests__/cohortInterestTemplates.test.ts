@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { renderTemplate } from "../templates";
 
 const requiredPromise = [
-  "No date has been set",
+  "Dates are not announced yet",
   "no seat is reserved",
   "only with event communications",
   "remove your interest anytime",
@@ -14,15 +14,13 @@ describe("cohort interest email templates", () => {
   it.each([
     {
       template: "cohort.interestConfirmed",
-      subject: "We have your cohort availability",
-      availability:
-        "Thanks. We have your availability for a Buffalo Projects cohort.",
+      subject: "Your Buffalo Projects first-room interest",
+      availability: "Thanks. Your interest is registered.",
     },
     {
       template: "cohort.interestResubscribed",
-      subject: "We have your cohort availability again",
-      availability:
-        "We have your availability for a Buffalo Projects cohort again.",
+      subject: "Your Buffalo Projects first-room interest is active again",
+      availability: "Your first-room interest is registered again.",
     },
   ] as const)(
     "states the in-person planning and consent boundaries in $template",
@@ -33,9 +31,8 @@ describe("cohort interest email templates", () => {
 
       expect(rendered.subject).toBe(subject);
       expect(rendered.text).toContain(availability);
-      expect(rendered.text).toContain(
-        "Once we find a time that works for enough people, we’ll email you the details.",
-      );
+      expect(rendered.text).toContain("469 Franklin Makerspace");
+      expect(rendered.text).toContain("Twice monthly, 5–8 PM");
       for (const text of requiredPromise) {
         expect(rendered.text).toContain(text);
       }

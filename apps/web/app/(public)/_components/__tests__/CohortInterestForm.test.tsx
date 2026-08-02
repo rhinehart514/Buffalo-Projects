@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe("CohortInterestForm", () => {
-  it("submits accountless interest with explicit communication consent", async () => {
+  it("submits accountless interest for the in-person first room", async () => {
     const user = userEvent.setup();
     const fetchMock = vi
       .fn()
@@ -25,27 +25,25 @@ describe("CohortInterestForm", () => {
 
     expect(
       screen.getByRole("group", {
-        name: "When could you usually meet?",
+        name: "Which evenings could work?",
       }),
     ).toBeVisible();
+    expect(screen.getByDisplayValue("in_person")).toBeInTheDocument();
     await user.type(screen.getByLabelText("Name"), "Jacob Rhinehart");
     await user.type(screen.getByLabelText("Email"), "jacob@example.com");
     await user.type(
-      screen.getByLabelText(/What would you want help moving forward/),
+      screen.getByLabelText(/What would you want to learn or build with AI/),
       "A launch decision I am stuck on",
     );
-    await user.click(screen.getByRole("radio", { name: /Either/i }));
     await user.click(
       screen.getByRole("checkbox", { name: "Weekday evenings" }),
     );
     await user.click(
       screen.getByRole("checkbox", {
-        name: /I agree to receive email about Buffalo Projects cohorts/,
+        name: /I agree to receive email about the Buffalo Projects/i,
       }),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Share my availability" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Register interest" }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith("/api/cohort-interest", {
@@ -54,7 +52,7 @@ describe("CohortInterestForm", () => {
         body: JSON.stringify({
           name: "Jacob Rhinehart",
           email: "jacob@example.com",
-          participation: "either",
+          participation: "in_person",
           availability: ["weekday_evening"],
           exploration: "A launch decision I am stuck on",
           communicationConsent: true,
@@ -63,9 +61,9 @@ describe("CohortInterestForm", () => {
       });
     });
     expect(
-      await screen.findByText("Thanks. We have your availability."),
+      await screen.findByText("Thanks. Your interest is registered."),
     ).toBeInTheDocument();
-    expect(screen.getByText(/format, time, and next steps/i)).toBeVisible();
+    expect(screen.getByText(/date is ready/i)).toBeVisible();
   });
 
   it("matches the backend exploration limit and keeps failures generic", async () => {
@@ -77,25 +75,24 @@ describe("CohortInterestForm", () => {
     render(<CohortInterestForm />);
 
     expect(
-      screen.getByLabelText(/What would you want help moving forward/),
+      screen.getByLabelText(/What would you want to learn or build with AI/),
     ).toHaveAttribute("maxlength", "280");
 
     await user.type(screen.getByLabelText("Name"), "Jacob Rhinehart");
     await user.type(screen.getByLabelText("Email"), "jacob@example.com");
     await user.type(
-      screen.getByLabelText(/What would you want help moving forward/),
+      screen.getByLabelText(/What would you want to learn or build with AI/),
       "A launch decision I am stuck on",
     );
-    await user.click(screen.getByRole("radio", { name: /^Virtual/i }));
-    await user.click(screen.getByRole("checkbox", { name: "Weekends" }));
+    await user.click(
+      screen.getByRole("checkbox", { name: "Weekday evenings" }),
+    );
     await user.click(
       screen.getByRole("checkbox", {
-        name: /I agree to receive email about Buffalo Projects cohorts/,
+        name: /I agree to receive email about the Buffalo Projects/i,
       }),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Share my availability" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Register interest" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "We couldn’t save your answers. Please try again.",

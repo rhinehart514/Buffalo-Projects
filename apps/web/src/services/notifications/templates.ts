@@ -5,6 +5,7 @@
 
 import type { Channel, TemplateKey } from "./types";
 
+import { IN_PERSON_COHORT } from "@/constants/inPersonCohort";
 import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 
 // ── Rendered template shape ────────────────────────────────────────
@@ -34,6 +35,11 @@ const stringifyTemplateValue = (value: unknown): string => {
   }
   return "";
 };
+
+const FIRST_ROOM_DETAILS = `We’re preparing a free ${IN_PERSON_COHORT.format.toLowerCase()} at ${IN_PERSON_COHORT.place} for ${IN_PERSON_COHORT.capacity.toLowerCase()}, focused on ${IN_PERSON_COHORT.focus}. The intended schedule is ${IN_PERSON_COHORT.schedule}.`;
+
+const FIRST_ROOM_BOUNDARY =
+  "Dates are not announced yet and no seat is reserved. We’ll email you when a date is ready with the location, time, and next steps. We will email you only with event communications about the Buffalo Projects first room. You can remove your interest anytime. We will not use it for marketing or referrals.";
 
 const escapeHtml = (value: unknown): string =>
   stringifyTemplateValue(value)
@@ -239,25 +245,25 @@ const TEMPLATE_RENDERERS: Record<
 
   // ── Cohort interest ─────────────────────────────────────────────
   "cohort.interestConfirmed": (data) => ({
-    subject: "We have your cohort availability",
+    subject: "Your Buffalo Projects first-room interest",
     html: cohortEmailWrapper(`
-      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Thanks. We have your availability.</h1>
-      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 16px;">Once a group comes together, we’ll email you with the format, time, and next steps.</p>
-      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">No date has been set and no seat is reserved. We will email you only with event communications about Buffalo Projects cohorts. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Thanks. Your interest is registered.</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 16px;">${FIRST_ROOM_DETAILS}</p>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${FIRST_ROOM_BOUNDARY}</p>
       <a href="${get(data, "removeUrl")}" style="color: ${EMAIL.text.secondary}; text-decoration: underline;">Remove my interest</a>
     `),
-    text: `Thanks. We have your availability for a Buffalo Projects cohort. Once we find a time that works for enough people, we’ll email you the details. No date has been set and no seat is reserved. We will email you only with event communications about Buffalo Projects cohorts. You can remove your interest anytime. We will not use it for marketing or referrals. Remove your interest: ${raw(data, "removeUrl")}`,
+    text: `Thanks. Your interest is registered. ${FIRST_ROOM_DETAILS} ${FIRST_ROOM_BOUNDARY} Remove your interest: ${raw(data, "removeUrl")}`,
   }),
 
   "cohort.interestResubscribed": (data) => ({
-    subject: "We have your cohort availability again",
+    subject: "Your Buffalo Projects first-room interest is active again",
     html: cohortEmailWrapper(`
-      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">We have your availability again.</h1>
-      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 16px;">Once a group comes together, we’ll email you with the format, time, and next steps.</p>
-      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">No date has been set and no seat is reserved. We will email you only with event communications about Buffalo Projects cohorts. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Your first-room interest is registered again.</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 16px;">${FIRST_ROOM_DETAILS}</p>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${FIRST_ROOM_BOUNDARY}</p>
       <a href="${get(data, "removeUrl")}" style="color: ${EMAIL.text.secondary}; text-decoration: underline;">Remove my interest</a>
     `),
-    text: `We have your availability for a Buffalo Projects cohort again. Once we find a time that works for enough people, we’ll email you the details. No date has been set and no seat is reserved. We will email you only with event communications about Buffalo Projects cohorts. You can remove your interest anytime. We will not use it for marketing or referrals. Remove your interest: ${raw(data, "removeUrl")}`,
+    text: `Your first-room interest is registered again. ${FIRST_ROOM_DETAILS} ${FIRST_ROOM_BOUNDARY} Remove your interest: ${raw(data, "removeUrl")}`,
   }),
 
   // ── Inbound ack ──────────────────────────────────────────────────

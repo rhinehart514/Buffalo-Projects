@@ -17,13 +17,13 @@ test.describe("Navigation", () => {
       nav.getByRole("link", { name: "Mission", exact: true }),
     ).toBeVisible();
     await expect(
-      nav.getByRole("link", { name: "Cohorts", exact: true }),
+      nav.getByRole("link", { name: "First room", exact: true }),
     ).toBeVisible();
     await expect(
       nav.getByRole("link", { name: "Calendar", exact: true }),
     ).toBeVisible();
     await expect(
-      nav.getByRole("link", { name: "Share your interest", exact: true }),
+      nav.getByRole("link", { name: "Register interest", exact: true }),
     ).toBeVisible();
   });
 });
@@ -170,7 +170,7 @@ test.describe("Mobile Navigation", () => {
       nav.getByRole("link", { name: "Buffalo Projects", exact: true }),
     ).toBeVisible();
     await expect(
-      nav.getByRole("link", { name: "Share your interest", exact: true }),
+      nav.getByRole("link", { name: "Register interest", exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
   });
@@ -179,11 +179,11 @@ test.describe("Mobile Navigation", () => {
     await page.goto("/", { waitUntil: "networkidle" });
 
     await page
-      .getByRole("link", { name: "Share your interest", exact: true })
+      .getByRole("link", { name: "Register interest", exact: true })
       .click();
     await expect(page).toHaveURL(/\/#interest$/);
     await expect(
-      page.getByRole("button", { name: "Share my availability" }),
+      page.getByRole("button", { name: "Register interest" }),
     ).toBeVisible();
   });
 });

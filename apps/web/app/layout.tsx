@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     template: "%s | Buffalo Projects",
   },
   description:
-    "Helping Buffalo builders find each other and do real work together.",
+    "Buffalo Projects is gathering interest for a planned free, in-person group for people learning and building with AI.",
   keywords: [
     "Buffalo builders",
     "Buffalo NY",
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     siteName: "Buffalo Projects",
     title: "Buffalo Projects",
     description:
-      "Helping Buffalo builders find each other and do real work together.",
+      "Buffalo Projects is gathering interest for a planned free, in-person group for people learning and building with AI.",
     images: [
       {
         url: "/og-image.png",
@@ -81,7 +81,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Buffalo Projects",
     description:
-      "Helping Buffalo builders find each other and do real work together.",
+      "Buffalo Projects is gathering interest for a planned free, in-person group for people learning and building with AI.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },

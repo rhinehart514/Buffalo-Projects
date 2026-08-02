@@ -15,6 +15,17 @@ test.describe("Public Pages — Home", () => {
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
     await expect(h1).toContainText("Build in Buffalo. Find your people.");
+    await expect(
+      page.getByText(/469 Franklin Makerspace/i).first(),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("link", { name: "Register interest", exact: true })
+        .first(),
+    ).toBeVisible();
+    await expect(page.getByText(/active cohort/i)).toHaveCount(0);
+    await expect(page.getByText(/selected/i)).toHaveCount(0);
+    await expect(page.getByText(/virtual/i)).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -81,6 +92,9 @@ test.describe("Public Pages — Join", () => {
 
     expect(new URL(page.url()).pathname).toBe("/");
     await expect(page.locator("#interest")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Register interest" }),
+    ).toBeVisible();
     await expect(
       page.getByText(/tell us what would make the room useful/i),
     ).toHaveCount(0);

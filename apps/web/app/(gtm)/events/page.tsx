@@ -10,7 +10,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "See upcoming meetups, talks, and build events around Western New York, then help shape the next Buffalo Projects cohorts.";
+  "See upcoming meetups, talks, and build events around Western New York, then register interest in the planned Buffalo Projects first room.";
 
 export const metadata: Metadata = {
   title: "Buffalo Builder Calendar",

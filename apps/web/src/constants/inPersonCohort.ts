@@ -1,15 +1,22 @@
-/** Public details that may change as the in-person cohort format takes shape. */
+/**
+ * The current public contract for the first room. Dates stay unpublished until
+ * the venue and operating details are confirmed.
+ */
 export const IN_PERSON_COHORT = {
-  area: "Allentown",
-  place: "makerspaces in Allentown",
-  format: "Small working groups",
+  area: "Buffalo",
+  place: "469 Franklin Makerspace",
+  capacity: "Up to 12 people",
+  format: "In-person room",
+  focus: "Learning and building with AI",
   cost: "Free",
-  schedule: "Shaped around the group",
+  schedule: "Twice monthly, 5–8 PM",
 } as const;
 
 export const IN_PERSON_COHORT_FACTS = [
   ["Place", IN_PERSON_COHORT.place],
+  ["Capacity", IN_PERSON_COHORT.capacity],
   ["Format", IN_PERSON_COHORT.format],
+  ["Focus", IN_PERSON_COHORT.focus],
   ["Cost", IN_PERSON_COHORT.cost],
   ["Schedule", IN_PERSON_COHORT.schedule],
 ] as const;
