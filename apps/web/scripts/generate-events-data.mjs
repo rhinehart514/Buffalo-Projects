@@ -13,11 +13,11 @@
  * for files outside the app). This generator is the only CSV reader.
  *
  * Internal-only columns (evidence_count, directory_value, directory_role,
- * next_harvest) are DROPPED here and must not reach the page. event_family is
- * kept so the UI can collapse instances into branded families.
+ * next_harvest) are DROPPED here and must not reach the page. Event family and
+ * image provenance remain available to the UI and future audits.
  */
 
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -103,8 +103,20 @@ function deriveStartDate(dateOrCadence) {
   return match ? `${match[1]}-${match[2]}-${match[3]}` : null;
 }
 
-function deriveIsRecurring(status) {
-  return /recurring|active|rolling|weekly|monthly/i.test(status ?? "");
+function deriveIsRecurring(status, dateOrCadence) {
+  if (/\b(past|stale|inactive|closed)\b/i.test(status ?? "")) {
+    return false;
+  }
+
+  // An active directory, organization, or feed is not automatically an event.
+  // Require public cadence evidence and reject unresolved placeholders.
+  if (/\btbd\b/i.test(dateOrCadence ?? "")) {
+    return false;
+  }
+
+  return /\b(recurring|weekly|monthly|rolling|annual|quarterly|bi-weekly|every other|each semester|semesters?|tuesdays?|wednesdays?|regular meetings|ongoing)\b/i.test(
+    `${status ?? ""} ${dateOrCadence ?? ""}`,
+  );
 }
 
 // --- read + parse -----------------------------------------------------------
@@ -138,6 +150,9 @@ const IDX = {
   audience: col("audience"),
   priority: col("priority"),
   sourceUrl: col("source_url"),
+  imagePath: col("image_path"),
+  imageAlt: col("image_alt"),
+  imageSourceUrl: col("image_source_url"),
 };
 
 const VALID_GROUPS = new Set([
@@ -154,40 +169,65 @@ const VALID_GROUPS = new Set([
 
 const VALID_PRIORITIES = new Set(["P0", "P1", "P2", "P3"]);
 
-// Event families intentionally excluded from the published /events map.
-// (Kept in the source CSV for research; just not surfaced on the asset.)
-const EXCLUDED_FAMILIES = new Set(["UB CoLab", "Z80 Labs"]);
+const rooms = dataRows.map((cells) => {
+  const get = (idx) => (cells[idx] ?? "").trim();
+  const ecosystemGroup = get(IDX.ecosystemGroup);
+  if (!VALID_GROUPS.has(ecosystemGroup)) {
+    throw new Error(
+      `Row ${get(IDX.id)} has unknown ecosystem_group: "${ecosystemGroup}"`,
+    );
+  }
+  const priorityRaw = get(IDX.priority);
+  const priority = VALID_PRIORITIES.has(priorityRaw) ? priorityRaw : "P3";
+  const dateOrCadence = get(IDX.dateOrCadence);
+  const imagePath = get(IDX.imagePath) || null;
+  const imageAlt = get(IDX.imageAlt) || null;
+  const imageSourceUrl = get(IDX.imageSourceUrl) || null;
+  if (Boolean(imagePath) !== Boolean(imageAlt)) {
+    throw new Error(
+      `Row ${get(IDX.id)} must provide both image_path and image_alt`,
+    );
+  }
+  if (
+    imagePath &&
+    (!imagePath.startsWith("/events/") ||
+      !existsSync(join(appRoot, "public", imagePath.slice(1))))
+  ) {
+    throw new Error(
+      `Row ${get(IDX.id)} references a missing local event image: ${imagePath}`,
+    );
+  }
+  if (imagePath && !imageSourceUrl?.startsWith("https://")) {
+    throw new Error(`Row ${get(IDX.id)} must retain an https image_source_url`);
+  }
+  return {
+    id: get(IDX.id),
+    name: get(IDX.name),
+    eventFamily: get(IDX.eventFamily) || get(IDX.name),
+    type: get(IDX.type),
+    ecosystemGroup,
+    status: get(IDX.status),
+    dateOrCadence,
+    host: get(IDX.host),
+    venue: get(IDX.venue),
+    audience: get(IDX.audience),
+    priority,
+    sourceUrl: get(IDX.sourceUrl),
+    imagePath,
+    imageAlt,
+    imageSourceUrl,
+    startDate: deriveStartDate(dateOrCadence),
+    isRecurring: deriveIsRecurring(get(IDX.status), dateOrCadence),
+  };
+});
 
-const rooms = dataRows
-  .map((cells) => {
-    const get = (idx) => (cells[idx] ?? "").trim();
-    const ecosystemGroup = get(IDX.ecosystemGroup);
-    if (!VALID_GROUPS.has(ecosystemGroup)) {
-      throw new Error(
-        `Row ${get(IDX.id)} has unknown ecosystem_group: "${ecosystemGroup}"`,
-      );
-    }
-    const priorityRaw = get(IDX.priority);
-    const priority = VALID_PRIORITIES.has(priorityRaw) ? priorityRaw : "P3";
-    const dateOrCadence = get(IDX.dateOrCadence);
-    return {
-      id: get(IDX.id),
-      name: get(IDX.name),
-      eventFamily: get(IDX.eventFamily) || get(IDX.name),
-      type: get(IDX.type),
-      ecosystemGroup,
-      status: get(IDX.status),
-      dateOrCadence,
-      host: get(IDX.host),
-      venue: get(IDX.venue),
-      audience: get(IDX.audience),
-      priority,
-      sourceUrl: get(IDX.sourceUrl),
-      startDate: deriveStartDate(dateOrCadence),
-      isRecurring: deriveIsRecurring(get(IDX.status)),
-    };
-  })
-  .filter((r) => !EXCLUDED_FAMILIES.has(r.eventFamily));
+const seenIds = new Set();
+for (const room of rooms) {
+  if (seenIds.has(room.id)) {
+    throw new Error(`Duplicate event id: ${room.id}`);
+  }
+  seenIds.add(room.id);
+}
 
 // --- emit -------------------------------------------------------------------
 
@@ -208,6 +248,9 @@ const roomLines = rooms
     audience: ${lit(r.audience)},
     priority: ${lit(r.priority)},
     sourceUrl: ${lit(r.sourceUrl)},
+    imagePath: ${r.imagePath === null ? "null" : lit(r.imagePath)},
+    imageAlt: ${r.imageAlt === null ? "null" : lit(r.imageAlt)},
+    imageSourceUrl: ${r.imageSourceUrl === null ? "null" : lit(r.imageSourceUrl)},
     startDate: ${r.startDate === null ? "null" : lit(r.startDate)},
     isRecurring: ${r.isRecurring ? "true" : "false"},
   },`;
@@ -255,6 +298,12 @@ export interface Room {
   audience: string;
   priority: Priority;
   sourceUrl: string;
+  /** Same-origin event artwork downloaded from the linked host page. */
+  imagePath: string | null;
+  /** Useful alternative text for event artwork; null when no image is shown. */
+  imageAlt: string | null;
+  /** Original host-published asset URL retained for provenance and audits. */
+  imageSourceUrl: string | null;
   /**
    * First leading ISO date found in dateOrCadence ('YYYY-MM-DD') or null.
    * For sorting/bucketing ONLY — never displayed in place of dateOrCadence.

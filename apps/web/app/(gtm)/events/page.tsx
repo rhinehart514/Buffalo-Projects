@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { todayIso } from "./_components/shared";
 import { EventsScreen } from "./screen";
 
 import { ROOMS } from "@/data/buffalo-events";
@@ -11,6 +12,25 @@ const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
   "See upcoming meetups, talks, and build events around Western New York, then help shape the next Buffalo Projects cohorts.";
+
+const today = todayIso();
+const publishedRooms = ROOMS.filter(
+  (room) =>
+    room.isRecurring || Boolean(room.startDate && room.startDate >= today),
+).sort((a, b) => {
+  const aDate = a.startDate && a.startDate >= today ? a.startDate : null;
+  const bDate = b.startDate && b.startDate >= today ? b.startDate : null;
+  if (!aDate && !bDate) {
+    return 0;
+  }
+  if (!aDate) {
+    return 1;
+  }
+  if (!bDate) {
+    return -1;
+  }
+  return aDate.localeCompare(bDate);
+});
 
 export const metadata: Metadata = {
   title: "Buffalo Builder Calendar",
@@ -42,8 +62,8 @@ const ITEM_LIST_JSON_LD = {
   "@type": "ItemList",
   name: "Buffalo builder calendar",
   description: DESCRIPTION,
-  numberOfItems: ROOMS.length,
-  itemListElement: ROOMS.slice(0, 50).map((room, index) => ({
+  numberOfItems: publishedRooms.length,
+  itemListElement: publishedRooms.slice(0, 50).map((room, index) => ({
     "@type": "ListItem",
     position: index + 1,
     name: room.name,
