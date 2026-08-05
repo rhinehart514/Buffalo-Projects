@@ -223,30 +223,6 @@ function formatRole(role: string | null): string | null {
 }
 
 /**
- * Get today's view count for a builder (for display purposes).
- */
-export async function getTodayViewCount(builderId: string): Promise<number> {
-  try {
-    const today = new Date().toISOString().split("T")[0]!;
-    const aggregationId = `${builderId}_${today}`;
-    const snap = await adminDb
-      .collection(VIEW_AGGREGATION_COLLECTION)
-      .doc(aggregationId)
-      .get();
-
-    if (!snap.exists) {
-      return 0;
-    }
-
-    const data = snap.data() as ViewAggregation;
-    return data.viewCount;
-  } catch (error) {
-    logger.error("Failed to get today's view count", error);
-    return 0;
-  }
-}
-
-/**
  * Get recent view aggregations for a builder (last 7 days).
  */
 export async function getRecentViewAggregations(

@@ -1,12 +1,12 @@
 "use client";
 
-import { Layers, Settings } from "lucide-react";
+import { FolderOpen, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 const navItems = [
-  { href: "/app", label: "Room", icon: Layers },
+  { href: "/app", label: "Projects", icon: FolderOpen },
   { href: "/app/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -21,9 +21,6 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           href="/app"
           className="focus-blue inline-flex min-h-11 items-center gap-2 rounded-control text-sm font-semibold"
         >
-          <span className="grid size-7 place-items-center rounded-control bg-success/10 text-success">
-            <Layers size={15} strokeWidth={2} aria-hidden />
-          </span>
           Buffalo Projects
         </Link>
 

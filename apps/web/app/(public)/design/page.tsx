@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { BentoDemos } from "./components/BentoDemos";
-import { CatchButtonDemos } from "./components/CatchButtonDemos";
 import { CommandDemos } from "./components/CommandDemos";
 import { GestureDemos } from "./components/GestureDemos";
 import { InputDemos } from "./components/InputDemos";
@@ -35,13 +34,25 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "The Buffalo Projects design system, rendered from its own token source: color roles, typography, radii, motion doctrine, curated profile themes, and the anti-generic blocklist.";
+  "The Buffalo Projects design kit, rendered from the tokens and components that ship the product.";
+
+const KIT_SECTIONS = [
+  ["pov", "Point of view"],
+  ["color", "Color"],
+  ["typography", "Type"],
+  ["states", "States"],
+  ["inputs", "Inputs"],
+  ["record-card", "Record"],
+  ["utility", "Feedback"],
+  ["surfaces-shell", "Surfaces"],
+  ["components", "Inventory"],
+] as const;
 
 export const metadata: Metadata = {
-  title: "Design — Buffalo Projects",
+  title: "Design kit — Buffalo Projects",
   description: DESCRIPTION,
   openGraph: {
-    title: "Design — Buffalo Projects",
+    title: "Design kit — Buffalo Projects",
     description: DESCRIPTION,
     url: `${SITE_URL}/design`,
     siteName: SITE_NAME,
@@ -50,7 +61,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Design — Buffalo Projects",
+    title: "Design kit — Buffalo Projects",
     description: DESCRIPTION,
   },
   alternates: {
@@ -66,16 +77,29 @@ export default function DesignPage() {
   return (
     <div className="mx-auto w-full max-w-[1080px] px-4 pb-20 pt-14 sm:px-6">
       <header className="pb-12">
-        <p className="eyebrow">Design</p>
+        <p className="eyebrow">Design kit</p>
         <h1 className="mt-3 max-w-[24ch] text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
-          The Buffalo Projects design system
+          The Buffalo Projects interface, from source
         </h1>
         <p className="mt-4 max-w-[62ch] text-sm leading-relaxed text-foreground-secondary">
-          How Buffalo Projects looks and moves, documented from the source.
-          Every color, scale, and curve on this page is imported from the token
-          files that ship the product, so this page cannot say one thing while
-          the interface does another.
+          The tokens, primitives, product objects, and states that ship the
+          product. This page renders the kit directly, so documentation cannot
+          drift into a second design system.
         </p>
+        <nav
+          aria-label="Design kit sections"
+          className="mt-8 flex flex-wrap gap-x-5 gap-y-3 border-t border-border pt-4"
+        >
+          {KIT_SECTIONS.map(([id, label]) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              className="focus-blue rounded-sm text-xs font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
       </header>
 
       <PovSection />
@@ -156,13 +180,6 @@ export default function DesignPage() {
       </DocSection>
       <DocSection id="inputs" eyebrow="Inputs" title="Controls on one h-9 line">
         <InputDemos />
-      </DocSection>
-      <DocSection
-        id="catch"
-        eyebrow="The send"
-        title="CatchButton — the single canonical send control"
-      >
-        <CatchButtonDemos />
       </DocSection>
       <DocSection
         id="utility"

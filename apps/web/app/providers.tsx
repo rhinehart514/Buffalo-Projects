@@ -10,7 +10,7 @@ import ConsentBanner from "@/components/common/ConsentBanner";
 import { LenisProvider } from "@/components/LenisProvider";
 import { LazyMotionProvider, MotionProvider } from "@/components/motion";
 import { ServiceWorkerRegistration } from "@/components/pwa";
-import { Toaster } from "@/components/ui-next";
+import { Toaster } from "@/components/ui";
 import { useAuthStore } from "@/stores/authStore";
 
 interface ProvidersProps {

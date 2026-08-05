@@ -9,8 +9,7 @@
  *   Surface   — flat base panel; elevation is a hairline border, not a shadow.
  *   Card      — a Surface preset for one inspectable object, with its parts.
  *   MetricTile / PageHeader / PageShell — composed on Surface.
- *   Material / MobileActionDock / SourceStatusDock — the ONLY glass, reserved
- *               for floating chrome, never on content.
+ *   Material / MobileActionDock / SourceStatusDock — solid floating chrome.
  *
  * Each block renders its real component so what this section *does* is the
  * spec. No static swatches pretending to be surfaces.
@@ -38,7 +37,7 @@ import {
   RailItem,
   SourceStatusDock,
   Surface,
-} from "@/components/ui-next";
+} from "@/components/ui";
 
 function DemoLabel({ children }: { children: ReactNode }) {
   return <p className="eyebrow-strong">{children}</p>;
@@ -71,9 +70,8 @@ export function ShellDemos() {
           </Surface>
         </div>
         <p className="max-w-[60ch] text-[13px] leading-relaxed text-foreground-secondary">
-          Surfaces separate by hairline, never by box-shadow, and never by
-          glass. Elevation is a border step. Glass is reserved for floating
-          chrome (below).
+          Surfaces separate by hairline, never by box-shadow or translucency.
+          Elevation is a border or opaque neutral step.
         </p>
       </div>
 
@@ -214,9 +212,9 @@ export function ShellDemos() {
         </p>
       </div>
 
-      {/* ── Material — the ONE place glass is allowed ─────────────────── */}
+      {/* ── Material — solid floating chrome ─────────────────────────── */}
       <div className="space-y-3">
-        <DemoLabel>Material · floating chrome (the only glass)</DemoLabel>
+        <DemoLabel>Material · solid floating chrome</DemoLabel>
         <div className="grid gap-3 sm:grid-cols-2">
           <MaterialLayer
             tone="quiet"
@@ -236,9 +234,8 @@ export function ShellDemos() {
           </MaterialLayer>
         </div>
         <p className="max-w-[60ch] text-[13px] leading-relaxed text-foreground-secondary">
-          Glass — backdrop-blur on a translucent fill — lives only here, on
-          chrome that floats over content (the owner toolbar, the auth nav pill,
-          the docks below). Never on a Card or a record surface.
+          Floating chrome uses an opaque surface step and stronger border so it
+          stays legible over content without blur or decorative shadow.
         </p>
       </div>
 

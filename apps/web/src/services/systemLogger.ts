@@ -23,7 +23,7 @@ interface SystemLogEntry {
  * Write a log entry to the systemLogs collection.
  * Fire-and-forget; errors are caught and logged locally.
  */
-export async function writeSystemLog(entry: SystemLogEntry): Promise<void> {
+async function writeSystemLog(entry: SystemLogEntry): Promise<void> {
   try {
     await adminDb.collection("systemLogs").add({
       ...entry,

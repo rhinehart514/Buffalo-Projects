@@ -22,7 +22,7 @@ import { logger } from "@/utils/logger";
 // ── Queue shape ─────────────────────────────────────────────────────────────
 
 /** Firestore collection for the human-confirm review queue. */
-export const PROPOSAL_COLLECTION = "opportunityProposals";
+const PROPOSAL_COLLECTION = "opportunityProposals";
 
 export type ProposalStatus = "pending" | "confirmed" | "rejected";
 

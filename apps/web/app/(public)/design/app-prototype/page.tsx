@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { Badge, Button, Surface } from "@/components/ui-next";
+import { Badge, Button, Surface } from "@/components/ui";
 
 // ── GREENFIELD: the authenticated inside, rebuilt clean around the research
 // floor (one record-object · edit-in-place · one vocabulary for people and
@@ -20,7 +20,7 @@ import { Badge, Button, Surface } from "@/components/ui-next";
 // WORK IS AT. Two modes of ONE object: TEND (you edit it) and PREVIEW (how a
 // stranger sees it) — proving "what you tend is what you send." A project opens
 // IN PLACE. Sources are first-class (the mechanism of "fills itself"). Honest
-// sample data, real ui-next primitives + tokens, blue rationed to live/next/
+// sample data, real ui primitives + tokens, blue rationed to live/next/
 // focus. Noindexed prototype route — does not touch the live app.
 
 const EASE = [0.22, 1, 0.36, 1] as const;

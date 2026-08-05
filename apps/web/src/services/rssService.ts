@@ -150,7 +150,7 @@ export interface FeedPost {
 }
 
 /** Fetch a feed's raw XML. Returns null on any non-OK / network / timeout. */
-export async function fetchFeed(feedUrl: string): Promise<string | null> {
+async function fetchFeed(feedUrl: string): Promise<string | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {

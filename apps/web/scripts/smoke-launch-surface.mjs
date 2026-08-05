@@ -12,10 +12,10 @@ const checks = [
     path: "/",
     status: 200,
     includes: [
-      "Build in Buffalo. Find your people.",
-      "The next cohorts add an in-person option.",
-      "makerspaces in Allentown",
-      "Share your interest",
+      "Learn and build with AI, in Buffalo.",
+      "469 Franklin Makerspace",
+      "Dates have not been announced",
+      "Register interest",
     ],
   },
   {
@@ -73,7 +73,7 @@ const checks = [
     path: "/program",
     init: { redirect: "manual" },
     status: 307,
-    includes: ["/#cohorts"],
+    includes: ["/#room"],
   },
   {
     name: "legacy builders redirect",

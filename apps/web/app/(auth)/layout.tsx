@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             stay flat. Edge highlight reads as material, not decoration. */}
         <nav
           aria-label="Authentication navigation"
-          className="buffalo-public-nav-shell mx-auto flex h-12 max-w-[1180px] items-center justify-between border border-border bg-background/60 px-3.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-xl md:px-4"
+          className="buffalo-public-nav-shell mx-auto flex h-12 max-w-[1180px] items-center justify-between border border-border bg-background px-3.5 md:px-4"
         >
           <Link
             href="/"

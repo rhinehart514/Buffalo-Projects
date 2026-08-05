@@ -31,7 +31,7 @@ import { describeActor, type LogActorKind } from "../lib/workLog";
 
 import { PixelDuskCover } from "./PixelDuskCover";
 
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/ui";
 import { getIdToken } from "@/lib/getIdToken";
 import { emitProjectsChanged } from "@/lib/projectEvents";
 import type { Project, WorkEntry } from "@/types/domain";
@@ -311,7 +311,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   ) {
     return (
       <div className="flex h-full items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground" />
+        <div className="size-2 rounded-full bg-foreground-secondary" />
       </div>
     );
   }
@@ -364,7 +364,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       {/* ── Center detail ── */}
       <section className="flex min-w-0 flex-1 flex-col overflow-y-auto">
         {/* breadcrumb bar */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-background/80 px-6 py-2.5 backdrop-blur">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-background px-6 py-2.5">
           <div className="flex items-center gap-1.5 text-[12px] text-foreground-tertiary">
             <Link href="/app" className="hover:text-foreground-secondary">
               Projects

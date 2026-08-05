@@ -6,30 +6,30 @@ import { IN_PERSON_COHORT } from "@/constants/inPersonCohort";
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
-const TITLE = "Buffalo Projects";
+const TITLE = "Buffalo Projects Open Cohorts";
 const DESCRIPTION =
-  "Buffalo Projects helps Buffalo builders find each other and do real work together. Cohort planning is open with in-person and virtual options.";
+  "Register interest in a planned free, in-person working room for people moving real projects forward at 469 Franklin Makerspace. Beginners and unfinished ideas are welcome.";
 
 const FAQ = [
   {
     q: "What is Buffalo Projects?",
-    a: "Buffalo Projects makes local work visible and creates ways for builders to meet, learn, and build together.",
+    a: "Buffalo Projects Open Cohorts is gathering interest for a planned free, in-person room where Buffalo people move real projects forward together.",
   },
   {
-    q: "Are Buffalo Projects cohorts meeting in person?",
-    a: `Yes. The next sessions are planned at ${IN_PERSON_COHORT.place}.`,
-  },
-  {
-    q: "When will the next cohorts begin?",
-    a: "Dates are not set yet. We’ll shape the schedule around the people who want to take part, then email the details.",
-  },
-  {
-    q: "Do I need a finished project?",
-    a: "No. Bring a bottleneck, decision, project, or problem you want help moving forward.",
+    q: "Is a Buffalo Projects cohort active now?",
+    a: "We’re planning the first dates now. Register interest and we’ll email you when the schedule is ready.",
   },
   {
     q: "What format is planned?",
-    a: `${IN_PERSON_COHORT.cost} small-group sessions at ${IN_PERSON_COHORT.place}. Dates and times will be shaped around the group. Virtual participation will remain available.`,
+    a: `A free, in-person group of 12 at ${IN_PERSON_COHORT.place}, meeting twice monthly from ${IN_PERSON_COHORT.time}.`,
+  },
+  {
+    q: "What kind of project can I bring?",
+    a: "Software, hardware, AI, automation, research, and practical local projects all belong. Beginners and unfinished ideas are welcome.",
+  },
+  {
+    q: "Is there a fee or sales pitch?",
+    a: "No. The planned room is free, with no pitches and no paid funnel.",
   },
 ] as const;
 

@@ -99,7 +99,7 @@ export function JoinTokenInvite({ token }: { token: string }) {
     return (
       <FocusShell>
         <div className="flex items-center justify-center gap-2 py-8">
-          <Loader2 className="size-5 animate-spin text-foreground-secondary" />
+          <Loader2 className="size-5 text-foreground-secondary" />
           <p className="text-[13px] text-foreground-secondary">
             Validating invite…
           </p>

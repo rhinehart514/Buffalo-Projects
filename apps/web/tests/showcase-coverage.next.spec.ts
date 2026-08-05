@@ -2,7 +2,7 @@
  * Showcase coverage gate (STACK.md §5, PRIMITIVES.md §4).
  *
  * "A primitive can't ship undocumented." This parses the named *value*
- * exports from src/components/ui-next/index.ts (the barrel) and asserts each
+ * exports from src/components/ui/index.ts (the barrel) and asserts each
  * one appears in the /design showcase. The showcase is the contract's
  * rendered proof — if a primitive is exported but never shown, this fails
  * with the explicit list of what's missing.
@@ -25,10 +25,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BARREL_PATH = path.resolve(
-  __dirname,
-  "../src/components/ui-next/index.ts",
-);
+const BARREL_PATH = path.resolve(__dirname, "../src/components/ui/index.ts");
 
 /**
  * Value exports we deliberately do NOT require to appear on the showcase by
@@ -50,6 +47,8 @@ const NON_RENDERABLE_EXPORTS = new Set<string>([
   // (1) CVA recipe factories
   "cardVariants",
   "badgeVariants",
+  "bentoTileVariants",
+  "displayVariants",
   "railVariants",
   // (2) DropdownMenu compound sub-parts — documented under `DropdownMenu`,
   // which the showcase inventory lists.
@@ -94,7 +93,7 @@ function parseBarrelValueExports(source: string): string[] {
 }
 
 test.describe("Showcase coverage — every primitive is documented", () => {
-  test("every ui-next value export appears on /design", async ({ page }) => {
+  test("every ui value export appears on /design", async ({ page }) => {
     const source = readFileSync(BARREL_PATH, "utf8");
     const exports = parseBarrelValueExports(source);
 
@@ -120,7 +119,7 @@ test.describe("Showcase coverage — every primitive is documented", () => {
       missing,
       missing.length === 0
         ? ""
-        : `Primitives exported from ui-next/index.ts but missing from the /design showcase:\n` +
+        : `Primitives exported from ui/index.ts but missing from the /design showcase:\n` +
             missing.map((m) => `  - ${m}`).join("\n") +
             `\n\nAdd each to the showcase (its ComponentInventorySection / a live demo), ` +
             `or — if it is a non-renderable helper — add it to NON_RENDERABLE_EXPORTS in this spec with a justification.`,

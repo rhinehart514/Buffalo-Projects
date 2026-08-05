@@ -29,25 +29,12 @@ export interface DiscoveryOrgIdentity {
   org: DiscoveryOrg;
 }
 
-const ORG_TYPES = [
-  "recruiter",
-  "accelerator",
-  "investor",
-  "grant",
-  "mentor",
-  "other",
-] as const;
-
 function hashApiKey(apiKey: string): string {
   return createHash("sha256").update(apiKey).digest("hex");
 }
 
 function generateApiKey(): string {
   return `bd_live_${randomBytes(24).toString("hex")}`;
-}
-
-function getDomain(email: string): string {
-  return email.split("@")[1]?.toLowerCase() ?? "";
 }
 
 function toDiscoveryOrg(
@@ -73,41 +60,6 @@ function toDiscoveryOrg(
       name: primaryContact?.name ?? "",
     },
   };
-}
-
-export async function createDiscoveryOrg(input: {
-  name: string;
-  type: string;
-  contactName: string;
-  email: string;
-}): Promise<{ org: DiscoveryOrg; apiKey: string }> {
-  const email = input.email.trim().toLowerCase();
-  const apiKey = generateApiKey();
-  const ref = adminDb.collection("orgs").doc();
-  const type = ORG_TYPES.includes(input.type as DiscoveryOrg["type"])
-    ? (input.type as DiscoveryOrg["type"])
-    : "other";
-
-  const payload = {
-    name: input.name.trim(),
-    type,
-    domain: getDomain(email),
-    verified: false,
-    apiKeyHash: hashApiKey(apiKey),
-    apiKeyPrefix: apiKey.slice(0, 12),
-    mcpEnabled: false,
-    plan: "free",
-    queryCount: 0,
-    queryLimit: 100,
-    primaryContact: {
-      email,
-      name: input.contactName.trim(),
-    },
-    createdAt: FieldValue.serverTimestamp(),
-  };
-
-  await ref.set(payload);
-  return { org: toDiscoveryOrg(ref.id, payload), apiKey };
 }
 
 export async function verifyDiscoveryOrgRequest(

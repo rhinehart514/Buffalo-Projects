@@ -245,7 +245,7 @@ export function parseDiscoveryQueryHeuristic(
   return filters;
 }
 
-export async function parseDiscoveryQuery(
+async function parseDiscoveryQuery(
   query: string,
 ): Promise<DiscoveryParsedFilters> {
   const trimmed = query.trim();
@@ -486,7 +486,7 @@ export function buildBuilderSearchIndexDoc(
   };
 }
 
-export async function reindexBuilderForDiscovery(
+async function reindexBuilderForDiscovery(
   builderId: string,
 ): Promise<BuilderSearchIndexDoc | null> {
   const builder = await getBuilder(builderId);

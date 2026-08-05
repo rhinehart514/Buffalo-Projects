@@ -16,14 +16,14 @@ import {
   CardMeta,
   CardTitle,
   Input,
-} from "@/components/ui-next";
-import { Surface } from "@/components/ui-next/Surface";
+} from "@/components/ui";
+import { Surface } from "@/components/ui/Surface";
 import { ANIMATIONS } from "@/lib/animations";
 import { vtStyle } from "@/lib/continuity";
 import { cn } from "@/lib/utils";
 
 /**
- * FocusShell — single-purpose centered glass card on void.
+ * FocusShell — single-purpose centered solid card on void.
  *
  * centered logo above card, fine print below.
  */
@@ -110,7 +110,7 @@ export function AuthDivider({ label = "or" }: { label?: string }) {
   );
 }
 
-export function AuthEyebrow({
+function AuthEyebrow({
   children,
   className,
   ...props
@@ -181,21 +181,6 @@ export function AuthInlineButton({
         "h-auto px-0 py-0 text-[12px] font-medium hover:bg-transparent hover:text-success hover:underline",
         className,
       )}
-      {...props}
-    />
-  );
-}
-
-export function AuthIconButton({
-  className,
-  ...props
-}: ComponentPropsWithoutRef<"button">) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-sm"
-      className={cn("size-6 rounded-button p-0 hover:bg-muted", className)}
       {...props}
     />
   );

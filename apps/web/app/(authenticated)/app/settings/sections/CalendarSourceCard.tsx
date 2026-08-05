@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { SettingsRow } from "../components/SettingsAtoms";
 
-import { Badge, Button } from "@/components/ui-next";
+import { Badge, Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 async function authedFetch(input: string, init?: RequestInit) {

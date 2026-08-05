@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import { Badge, Button, MaterialLayer } from "@/components/ui-next";
+import { Badge, Button, MaterialLayer } from "@/components/ui";
 
 interface Props {
   builderUid: string;

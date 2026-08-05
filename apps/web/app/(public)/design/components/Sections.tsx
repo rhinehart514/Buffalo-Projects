@@ -12,8 +12,8 @@
 
 import type { ReactNode } from "react";
 
-import type * as UiNext from "@/components/ui-next";
-import { Display } from "@/components/ui-next";
+import type * as Ui from "@/components/ui";
+import { Display } from "@/components/ui";
 import {
   PROFILE_THEMES,
   PROFILE_THEME_LABELS,
@@ -100,23 +100,21 @@ export function PovSection() {
     >
       <p className="max-w-[65ch] text-sm leading-relaxed text-foreground-secondary">
         Buffalo Projects is an inspectable work record, so the interface reads
-        like telemetry from a healthy open-source ecosystem: dark by default,
-        flat, editorial, and dense, with the builder&apos;s work carrying the
-        energy. The dark canvas is cool paper — hue 220 at 2% saturation, never
-        pure black. Brand blue{" "}
-        <MonoValue>{COLOR_PRIMITIVES.blue[500]}</MonoValue> is the single
-        chromatic accent and it is reserved: live, connected, active, selected,
-        and done. Translucent &quot;glass&quot; material is allowed on floating
-        chrome only — the auth nav pill and the owner toolbar — never on record
-        or content surfaces. Motion communicates state change; it never implies
-        background intelligence that is not happening. And missing builder
-        content renders as nothing — never as system filler copy.
+        like telemetry from a healthy open-source ecosystem: true black,
+        editorial, and dense, with the builder&apos;s work carrying the energy.
+        Brand blue <MonoValue>{COLOR_PRIMITIVES.blue[500]}</MonoValue> is the
+        single chromatic accent and it is reserved: live, connected, active,
+        selected, and done. Floating chrome uses opaque neutral surfaces and
+        borders, never translucent material. Motion communicates state change;
+        it never implies background intelligence that is not happening. And
+        missing builder content renders as nothing — never as system filler
+        copy.
       </p>
       <RuleList
         items={[
-          "Dark default. Canvas is cool paper (hsl 220 2%), surfaces step up by hairline borders, not shadows.",
+          "True-black canvas. Surfaces step up through cool neutrals and hairline borders, not decorative shadows.",
           `Brand blue ${COLOR_PRIMITIVES.blue[500]} carries live / active / done. It is information, not decoration.`,
-          "Flat surfaces. Glass is a carve-out for floating chrome (auth nav pill, OwnerToolbar) only.",
+          "Opaque surfaces throughout. Floating chrome steps up by neutral fill and border, never blur or glow.",
           "Motion = state change. Ease-out entrances, no bounce by default, no looping affordances.",
           "Type, spacing, and hierarchy do the work before color is allowed to.",
           "No filler: when a builder has not shipped something, the page shows nothing in that spot.",
@@ -162,7 +160,7 @@ function Swatch({
 const NEUTRAL_ROLES = [
   {
     name: "Canvas",
-    role: "App background — near-black, never pure black",
+    role: "App background — true black",
     value: BACKGROUND.canvas,
   },
   {
@@ -236,19 +234,19 @@ export function ColorSection() {
           <Swatch
             name="Border / default"
             role="Default hairline on surfaces and cards"
-            value={COLOR_PRIMITIVES.glass.border}
+            value={COLOR_PRIMITIVES.neutral[200]}
             border
           />
           <Swatch
             name="Border / hover"
             role="Interactive hover state"
-            value={COLOR_PRIMITIVES.glass.borderHover}
+            value={COLOR_PRIMITIVES.neutral[300]}
             border
           />
           <Swatch
             name="Border / strong"
             role="Emphasized edges"
-            value={COLOR_PRIMITIVES.glass.borderStrong}
+            value={COLOR_PRIMITIVES.neutral[400]}
             border
           />
         </div>
@@ -585,20 +583,20 @@ export function ThemesSection() {
 // ─────────────────────────────────────────────────────────────────────
 
 // Typed against the real barrel: if an export listed here is removed or
-// renamed in ui-next/index.ts, `pnpm typecheck` fails and this page must
+// renamed in ui/index.ts, `pnpm typecheck` fails and this page must
 // be updated before it ships stale.
-type UiNextExport = keyof typeof UiNext;
+type UiExport = keyof typeof Ui;
 
 const COMPONENT_INVENTORY: ReadonlyArray<{
   group: string;
-  exports: ReadonlyArray<UiNextExport>;
+  exports: ReadonlyArray<UiExport>;
 }> = [
   {
     group: "Buttons + inputs",
     exports: [
-      "ActionButton",
+      "Alert",
       "Button",
-      "CatchButton",
+      "Checkbox",
       "DropField",
       "Input",
       "Select",
@@ -626,6 +624,10 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
       "CardContent",
       "CardFooter",
       "CardMeta",
+      "CardChip",
+      "ProofCard",
+      "StatCard",
+      "ProofLedgerCard",
       "ChoiceCard",
       "MaterialLayer",
       "MobileActionDock",
@@ -637,7 +639,7 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
   },
   {
     group: "The record object",
-    exports: ["RecordCard", "RecordHero"],
+    exports: ["RecordCard", "RecordHero", "AddNextSlot"],
   },
   {
     group: "Status + chips + rows",
@@ -650,6 +652,7 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
       "Filter",
       "FilterGroup",
       "StatusDot",
+      "StatusGlyph",
       "StatBadge",
       "StatusTag",
       "Row",
@@ -663,6 +666,7 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
       "SourceHealthRow",
       "SignalNextAction",
       "VelocityGraph",
+      "Icon",
     ],
   },
   {
@@ -707,10 +711,8 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
 // Source: DESIGN.md "Retired patterns" — keep in sync with the doctrine file.
 //
 // `Composer` / `ProjectComposer` stay retired (2026-06-16): the monolithic
-// composer was split, not resurrected. The universal INPUT is `DropField`; the
-// single canonical SEND control is `CatchButton`. Neither resurrects a
-// `Composer` export, so the inventory and the doctrine agree — one vocabulary,
-// no contradiction (UXandIA Part 1.7).
+// composer was split, not resurrected. `DropField` composes the ordinary
+// Button instead of maintaining a second send-control language.
 const RETIRED_PATTERNS = [
   "GlassCard",
   "Composer",
@@ -728,14 +730,14 @@ export function ComponentInventorySection() {
     <DocSection
       id="components"
       eyebrow="Components"
-      title="ui-next is the only component system"
+      title="ui is the only component system"
     >
       <p className="max-w-[65ch] text-sm leading-relaxed text-foreground-secondary">
         Interface work composes the primitives exported from{" "}
-        <MonoValue>src/components/ui-next/index.ts</MonoValue>. New primitives
-        are exported from the same barrel. The names below are type-checked
-        against the real exports, so the inventory cannot list a component that
-        no longer exists.
+        <MonoValue>src/components/ui/index.ts</MonoValue>. New primitives are
+        exported from the same barrel. The names below are type-checked against
+        the real exports, so the inventory cannot list a component that no
+        longer exists.
       </p>
       <div className="space-y-6">
         {COMPONENT_INVENTORY.map(({ group, exports: names }) => (
@@ -815,7 +817,7 @@ const SOURCES = [
     role: "Curated public-record themes",
   },
   {
-    path: "apps/web/src/components/ui-next/index.ts",
+    path: "apps/web/src/components/ui/index.ts",
     role: "Component inventory",
   },
   {

@@ -59,7 +59,7 @@ const CATEGORY_ALIASES: Partial<Record<string, ProjectTemplateId>> = {
   startup: "business",
 };
 
-export const PROJECT_TEMPLATES: ProjectTemplate[] = [
+const PROJECT_TEMPLATES: ProjectTemplate[] = [
   {
     id: "software",
     category: "software",
@@ -379,23 +379,14 @@ const TEMPLATE_BY_ID = new Map(
   PROJECT_TEMPLATES.map((template) => [template.id, template]),
 );
 
-export function getProjectTemplate(id?: string | null): ProjectTemplate {
-  return (
-    TEMPLATE_BY_ID.get(normalizeTemplateId(id) ?? "software") ??
-    PROJECT_TEMPLATES[0]!
-  );
-}
-
-export function getProjectTemplateByCategory(
+function getProjectTemplateByCategory(
   category?: string | null,
 ): ProjectTemplate | null {
   const id = normalizeTemplateId(category);
   return id ? (TEMPLATE_BY_ID.get(id) ?? null) : null;
 }
 
-export function normalizeTemplateId(
-  value?: string | null,
-): ProjectTemplateId | null {
+function normalizeTemplateId(value?: string | null): ProjectTemplateId | null {
   if (!value) {
     return null;
   }

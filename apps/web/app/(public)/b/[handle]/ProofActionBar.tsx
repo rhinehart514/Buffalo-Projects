@@ -25,7 +25,7 @@ import {
   DropdownMenuTrigger,
   MaterialLayer,
   Surface,
-} from "@/components/ui-next";
+} from "@/components/ui";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
 import { trackClick } from "@/lib/trackClick";
 

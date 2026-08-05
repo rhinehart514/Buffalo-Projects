@@ -9,7 +9,7 @@
  * at the live interface, not at syntax.
  */
 
-import { JsonTwin } from "@/components/ui-next";
+import { JsonTwin } from "@/components/ui";
 
 // Illustrative sample (a demo builder), NOT real product data — enough to show
 // nesting and the one endpoint-path accent.

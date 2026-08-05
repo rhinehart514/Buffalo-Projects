@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
-import { Button, Chip, Filter } from "@/components/ui-next";
+import { Button, Chip, Filter } from "@/components/ui";
 import { getIdToken } from "@/lib/getIdToken";
 import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";

@@ -7,7 +7,7 @@ import { ProjectFooter } from "./components/ProjectFooter";
 import { toEntryDate } from "./components/workEntryHelpers";
 
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
-import type { PublicProofVisibility } from "@/components/ui-next";
+import type { PublicProofVisibility } from "@/components/ui";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import type {
   Builder,

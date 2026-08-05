@@ -3,25 +3,6 @@ import crypto from "node:crypto";
 const SECRET_KEY =
   process.env["UNSUBSCRIBE_SECRET"] || process.env["SESSION_SECRET"] || "";
 
-/**
- * Generate an HMAC-signed unsubscribe token.
- * Token format: base64(builderId:templateKey:issuedAt:signature)
- * Valid for 1 year.
- */
-export function generateUnsubscribeToken(
-  builderId: string,
-  templateKey: string,
-): string {
-  const issuedAt = Math.floor(Date.now() / 1000);
-  const payload = `${builderId}:${templateKey}:${issuedAt}`;
-  const signature = crypto
-    .createHmac("sha256", SECRET_KEY)
-    .update(payload)
-    .digest("hex")
-    .slice(0, 16); // Truncate for shorter URLs
-  return Buffer.from(`${payload}:${signature}`).toString("base64url");
-}
-
 export interface UnsubscribeTokenData {
   builderId: string;
   templateKey: string;

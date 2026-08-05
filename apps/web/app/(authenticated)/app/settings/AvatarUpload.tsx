@@ -5,7 +5,7 @@ import { Camera } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/ui";
 import { storage } from "@/services/firebase";
 import { logger } from "@/utils/logger";
 

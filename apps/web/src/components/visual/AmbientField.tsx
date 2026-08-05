@@ -8,7 +8,7 @@
  * It is ambient brand texture — content legibility always wins, so opacity is
  * low, motion is subtle, and the field is masked to fade out at the edges so it
  * never competes with copy. It is the gradient-blocklist's single exception,
- * parallel to the glass-on-floating-chrome carve-out.
+ * reserved for explicitly ambient visual surfaces.
  *
  * Honesty: the field's energy scales with the real `intensity` passed in by the
  * integrator. Behind the hub header that is the builder's recent cadence;

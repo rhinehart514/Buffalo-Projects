@@ -1,4 +1,4 @@
-import { Card, Skeleton } from "@/components/ui-next";
+import { Card, Skeleton } from "@/components/ui";
 
 export default function ProjectsLoading() {
   return (

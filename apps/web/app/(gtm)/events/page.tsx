@@ -8,10 +8,10 @@ import { ROOMS } from "@/data/buffalo-events";
 export const revalidate = 3600;
 
 const SITE_URL = "https://buffaloprojects.com";
-const SITE_NAME = "Buffalo Projects";
+const TITLE = "Events in Buffalo";
 
 const DESCRIPTION =
-  "See upcoming meetups, talks, and build events around Western New York, then help shape the next Buffalo Projects cohorts.";
+  "Meetups, talks, workshops, and other things happening around Western New York.";
 
 const today = todayIso();
 const publishedRooms = ROOMS.filter(
@@ -33,19 +33,19 @@ const publishedRooms = ROOMS.filter(
 });
 
 export const metadata: Metadata = {
-  title: "Buffalo Builder Calendar",
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   openGraph: {
-    title: "Buffalo Builder Calendar | Buffalo Projects",
+    title: TITLE,
     description: DESCRIPTION,
     url: `${SITE_URL}/events`,
-    siteName: SITE_NAME,
+    siteName: TITLE,
     type: "website",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Builder Calendar | Buffalo Projects",
+    title: TITLE,
     description: DESCRIPTION,
   },
   alternates: {
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
 const ITEM_LIST_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Buffalo builder calendar",
+  name: TITLE,
   description: DESCRIPTION,
   numberOfItems: publishedRooms.length,
   itemListElement: publishedRooms.slice(0, 50).map((room, index) => ({

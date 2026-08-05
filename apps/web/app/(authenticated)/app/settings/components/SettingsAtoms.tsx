@@ -10,7 +10,7 @@ import {
   Input,
   Surface,
   Switch as ToggleSwitch,
-} from "@/components/ui-next";
+} from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 // ─── SectionCard ─────────────────────────────────────────────────────

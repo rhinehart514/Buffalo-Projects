@@ -15,7 +15,7 @@ import {
 } from "../components/AdminAtoms";
 import type { BuilderItem } from "../types";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui-next";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 
 interface UsersTabProps {
   builders: BuilderItem[];

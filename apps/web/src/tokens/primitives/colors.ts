@@ -12,8 +12,8 @@
  * authored in OKLCH so its lightness steps are perceptually even and carry the
  * 220 cool-paper tint; never hand-edit ramp hex here — edit the JSON source.
  *
- * The translucent material / divider / glow groups below are derived overlays
- * (alpha over neutral or blue) and remain hand-authored.
+ * The divider and semantic muted groups below are derived overlays and remain
+ * hand-authored.
  *
  * @see ../source/color.tokens.json for the ramp source of truth
  * @see ../generated/colors.ts for the compiled ramps
@@ -51,30 +51,6 @@ export const COLOR_PRIMITIVES = {
 
   // Warning — muted repair amber. Real status only.
   amber: GENERATED_RAMPS.amber,
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // TRANSLUCENT MATERIAL TOKENS (hand-authored overlays)
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  glass: {
-    fill: "rgba(255, 255, 255, 0.024)", // #FFFFFF06 — default card surface
-    fillElevated: "rgba(255, 255, 255, 0.04)", // #FFFFFF0A — elevated cards
-    fillStrong: "rgba(255, 255, 255, 0.05)", // #FFFFFF0C — stat cards
-    border: "rgba(255, 255, 255, 0.063)", // #FFFFFF10 — default glass border
-    borderHover: "rgba(255, 255, 255, 0.075)", // #FFFFFF14 — hover state
-    borderStrong: "rgba(255, 255, 255, 0.094)", // #FFFFFF18 — emphasized
-    accentBorder: "rgba(255, 255, 255, 0.12)",
-    accentGlow: "rgba(255, 255, 255, 0.1)",
-    backdrop: "56px", // blur radius for glass surfaces
-  },
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // MATERIAL — opaque-relocated translucents. Floating chrome ONLY
-  // (owner toolbar, auth pill); never on content surfaces. Holds the
-  // former neutral[150] translucent value freed when 150 became opaque.
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  material: {
-    elevated: "rgba(31, 31, 31, 0.4)", // #1f1f1f66 — translucent elevated (chrome only)
-  },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // SEMANTIC MUTED/GLOW TOKENS

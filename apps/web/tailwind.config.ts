@@ -34,15 +34,6 @@ const config = {
           elevated: "hsl(var(--surface-elevated))",
           hover: "hsl(var(--surface-hover))",
         },
-        glass: {
-          fill: "hsl(var(--glass-fill))",
-          "fill-elevated": "hsl(var(--glass-fill-elevated))",
-          "fill-strong": "hsl(var(--glass-fill-strong))",
-          border: "hsl(var(--glass-border))",
-          "border-hover": "hsl(var(--glass-border-hover))",
-          "border-strong": "hsl(var(--glass-border-strong))",
-          "accent-border": "hsl(var(--glass-accent-border))",
-        },
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -114,9 +105,6 @@ const config = {
           "surface-elevated": "var(--pen-surface-elevated)",
           "surface-hover": "var(--pen-surface-hover)",
           "card-surface": "var(--pen-card-surface)",
-          "glass-fill": "var(--pen-glass-fill)",
-          "glass-border": "var(--pen-glass-border)",
-          "glass-hover": "var(--pen-glass-hover)",
           "text-primary": "var(--pen-text-primary)",
           "text-secondary": "var(--pen-text-secondary)",
           "text-tertiary": "var(--pen-text-tertiary)",
@@ -184,9 +172,6 @@ const config = {
         panel: "var(--radius-panel)",
         overlay: "var(--radius-overlay)",
         shell: "var(--radius-shell)",
-      },
-      backdropBlur: {
-        surface: "var(--blur)",
       },
       // Semantic opacity roles — `opacity-disabled` / `opacity-secondary` / …
       // single-source the state-dimming weights so disabled/secondary stop

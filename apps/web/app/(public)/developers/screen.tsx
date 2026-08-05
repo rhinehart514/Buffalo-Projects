@@ -3,7 +3,7 @@
 import { Link } from "next-view-transitions";
 import { type ReactNode, useEffect, useState } from "react";
 
-import { Button, Surface } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui";
 
 const CLI_INSTALL = `# Install the CLI
 npm i -g buffalo-projects
@@ -76,7 +76,7 @@ const CLI_COMMANDS: Group[] = [
       },
       {
         name: "buffalo add evidence <file-or-url> [--caption] [--milestone]",
-        desc: "Attach an inspectable source — repo, link, doc, or screenshot.",
+        desc: "Attach an inspectable source: repo, link, doc, or screenshot.",
       },
       {
         name: "buffalo capture [--days <n>] [--accept <id,id|all>]",
@@ -126,7 +126,7 @@ const CLI_COMMANDS: Group[] = [
       },
       {
         name: "buffalo ci [--push]",
-        desc: "Lint, then optionally push — built for CI pipelines.",
+        desc: "Lint and optionally push from a CI pipeline.",
       },
     ],
   },
@@ -206,7 +206,7 @@ const MCP_TOOLS: Group[] = [
       },
       {
         name: "buffalo.update_project",
-        desc: "Add detail to a project — description, skills, current ask, proof, evidence, repo.",
+        desc: "Add project detail: description, skills, current ask, proof, evidence, repo.",
       },
     ],
   },
@@ -261,7 +261,7 @@ const MCP_TOOLS: Group[] = [
     items: [
       {
         name: "buffalo.match_opportunities",
-        desc: "Match a builder's record against the aggregated public Buffalo opportunity corpus (events, grants, programs) — the one opportunity-listing verb. Public supply only — no seeded marketplace or placement guarantees. (buffalo.match_targets is a deprecated alias.)",
+        desc: "Match a builder's record against the public Buffalo opportunity corpus (events, grants, programs). This is the only opportunity-listing tool; it uses public listings and does not guarantee placement. (buffalo.match_targets is a deprecated alias.)",
       },
     ],
   },
@@ -503,14 +503,13 @@ export function DevelopersScreen() {
             Tools for existing accounts.
           </h1>
           <p className="mt-7 max-w-[60ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
-            This legacy reference documents the CLI and the{" "}
+            This legacy page covers the CLI and{" "}
             <span className="font-mono text-foreground">
               buffalo-projects-mcp
             </span>{" "}
-            package for existing Buffalo Projects accounts. These tools remain
-            available for account-owned project data and are not the public
-            entry point for cohorts. Existing public builder pages expose
-            structured data at{" "}
+            package for existing Buffalo Projects accounts. Use them for
+            account-owned project data; cohorts start on the main site. Public
+            builder pages expose JSON at{" "}
             <span className="font-mono text-foreground">
               /b/{"{handle}"}/json
             </span>
@@ -562,10 +561,13 @@ export function DevelopersScreen() {
           <div className="flex min-w-0 flex-col gap-20">
             {/* Install */}
             <section id="install" className="scroll-mt-24">
-              <SectionHead eyebrow="Install" title="Two ways in, one record.">
-                Use the CLI for the terminal and CI. Use the MCP package to let
-                Claude, Cursor, or any MCP-compatible host write into the same
-                record. Both authenticate the same way.
+              <SectionHead
+                eyebrow="Install"
+                title="Install the CLI or MCP package."
+              >
+                Use the CLI from a terminal or CI. Use MCP to let Claude,
+                Cursor, or another compatible host write to the same record.
+                Both use the same token.
               </SectionHead>
               <div className="mt-8 grid gap-4 lg:grid-cols-2">
                 <div>
@@ -594,8 +596,8 @@ export function DevelopersScreen() {
                 </div>
               </div>
               <p className="mt-5 text-[13.5px] leading-[1.55] text-foreground-secondary">
-                Both packages are open source — read the source before you
-                install at{" "}
+                Both packages are open source. Inspect the source before
+                installing at{" "}
                 <a
                   href="https://github.com/rhinehart514/buffalo-projects-tools"
                   target="_blank"
@@ -612,9 +614,9 @@ export function DevelopersScreen() {
             <section id="auth" className="scroll-mt-24">
               <SectionHead
                 eyebrow="Authentication"
-                title="One token, every surface."
+                title="Authenticate with one token."
               >
-                Public reads need nothing. Owner writes need a builder API key.
+                Public reads need no token. Writes require a builder API key.
                 Run{" "}
                 <span className="font-mono text-foreground">buffalo login</span>{" "}
                 for interactive use, or set{" "}
@@ -623,8 +625,8 @@ export function DevelopersScreen() {
                 <span className="font-mono text-foreground">
                   BUFFALO_BASE_URL
                 </span>
-                ) for CI and MCP. The same token authorizes both the CLI and the
-                MCP server.
+                ) for CI and MCP. One token authorizes both the CLI and the MCP
+                server.
               </SectionHead>
             </section>
 
@@ -632,21 +634,20 @@ export function DevelopersScreen() {
             <section id="boundary" className="scroll-mt-24">
               <SectionHead
                 eyebrow="Read & write"
-                title="Reads are open. Writes are the builder’s."
+                title="Public reads. Builder-authorized writes."
               >
-                The boundary is the same everywhere — the JSON twin, the CLI,
-                and the MCP server. Anyone can read a public record without a
-                token. Anything that changes a record needs the builder’s own
-                key, and nothing publishes without explicit approval.
+                The rule applies to the JSON twin, CLI, and MCP server. Anyone
+                can read a public record without a token. Changes require the
+                builder’s key, and publishing always needs explicit approval.
               </SectionHead>
               <div className="mt-8 grid gap-3 md:grid-cols-2">
                 <Surface variant="panel" radius="lg" padding="xl">
                   <p className="eyebrow-mono">Read · no auth</p>
                   <h3 className="mt-3 text-[18px] font-semibold leading-[1.2] text-foreground">
-                    Anyone, straight away
+                    Fetch the JSON twin
                   </h3>
                   <p className="mt-3 text-[14px] leading-[1.6] text-foreground-secondary">
-                    Fetch any public page’s JSON twin at{" "}
+                    Fetch a public page’s JSON twin at{" "}
                     <code className="font-mono text-[0.92em] text-foreground">
                       /b/&#123;handle&#125;/json
                     </code>
@@ -654,15 +655,14 @@ export function DevelopersScreen() {
                     <code className="font-mono text-[0.92em] text-foreground">
                       /llms.txt
                     </code>
-                    . No token, no scrape, no login. A page that returns 404
-                    without a token is intentionally private — treat it as
-                    not-public.
+                    . No token or scraping is needed. A 404 without a token
+                    means the page is private.
                   </p>
                 </Surface>
                 <Surface variant="panel" radius="lg" padding="xl">
                   <p className="eyebrow-mono">Write · builder token</p>
                   <h3 className="mt-3 text-[18px] font-semibold leading-[1.2] text-foreground">
-                    The builder’s own tools
+                    Write with the builder’s token
                   </h3>
                   <p className="mt-3 text-[14px] leading-[1.6] text-foreground-secondary">
                     The CLI and the{" "}
@@ -673,9 +673,8 @@ export function DevelopersScreen() {
                     <code className="font-mono text-[0.92em] text-foreground">
                       BUFFALO_TOKEN
                     </code>{" "}
-                    to scan, draft, and write work back. Scan and discovery
-                    never publish on their own — the builder approves specific
-                    candidates before anything is created.
+                    to scan, draft, and write work back. Scans never publish
+                    automatically; the builder approves candidates first.
                   </p>
                 </Surface>
               </div>
@@ -685,7 +684,7 @@ export function DevelopersScreen() {
             <section id="cli" className="scroll-mt-24">
               <SectionHead
                 eyebrow="CLI reference"
-                title="Drive your record from the terminal."
+                title="Run Buffalo from the terminal."
               >
                 Run <span className="font-mono text-foreground">buffalo</span>{" "}
                 with no arguments for inline help. Add{" "}
@@ -699,23 +698,20 @@ export function DevelopersScreen() {
             <section id="mcp-tools" className="scroll-mt-24">
               <SectionHead
                 eyebrow="MCP tools"
-                title="What your agent can call."
+                title="Tools your agent can call."
               >
-                Read-only tools work from local context. Writes require a token.
-                Scan and discovery tools never publish on their own — the
-                builder approves specific candidates before anything is created.
+                Read-only tools use local context; writes require a token. Scans
+                never publish automatically; the builder approves candidates
+                first.
               </SectionHead>
               <RefTable groups={MCP_TOOLS} />
             </section>
 
             {/* MCP prompts */}
             <section id="mcp-prompts" className="scroll-mt-24">
-              <SectionHead
-                eyebrow="MCP prompts"
-                title="Guided flows the server ships."
-              >
-                Prompts orchestrate the tools above into a complete task, from
-                first-run inventory to a weekly update.
+              <SectionHead eyebrow="MCP prompts" title="Prompted workflows.">
+                Prompts combine the tools above for tasks from first inventory
+                to weekly updates.
               </SectionHead>
               <FlatTable items={MCP_PROMPTS} />
             </section>
@@ -724,7 +720,7 @@ export function DevelopersScreen() {
             <section id="resources" className="scroll-mt-24">
               <SectionHead
                 eyebrow="MCP resources"
-                title="What the server exposes."
+                title="Read-only MCP resources."
               >
                 Resources are read-only context the host can load directly.
               </SectionHead>
@@ -735,12 +731,11 @@ export function DevelopersScreen() {
             <section id="json" className="scroll-mt-24">
               <SectionHead
                 eyebrow="JSON twin"
-                title="Every page has a structured twin."
+                title="Structured JSON for every public page."
               >
-                Each public page links an alternate JSON document agents can
-                consume directly — agent brief, trust graph, project evidence,
-                public work log, and the interfaces available for deeper
-                authenticated writes.
+                Each public page links an alternate JSON document for agents:
+                agent brief, trust graph, project evidence, public work log, and
+                interfaces for authenticated writes.
               </SectionHead>
               <Surface
                 as="pre"

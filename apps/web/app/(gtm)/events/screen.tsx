@@ -4,22 +4,13 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { ChangeEvent } from "react";
 
-import { CohortInterestForm } from "../../(public)/_components/CohortInterestForm";
-
 import { cadenceBucket, todayIso } from "./_components/shared";
 
-import { Button, Display, Input, Section, Select } from "@/components/ui-next";
+import { Button, Display, Input, Section, Select } from "@/components/ui";
 import { ROOMS, type EcosystemGroupId, type Room } from "@/data/buffalo-events";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const EVENTS_LAST_CHECKED = "August 5, 2026";
-const HOSTED_EVENT_PLAN = {
-  place: "469 Franklin Makerspace",
-  format: "12 people",
-  cost: "Free",
-  cadence: "Twice monthly",
-  time: "5–8 PM",
-} as const;
 type CategoryFilter = EcosystemGroupId | "all";
 
 const categoryFilters: ReadonlyArray<{
@@ -292,73 +283,21 @@ export function EventsScreen() {
 
   return (
     <main className="min-h-screen bg-black text-foreground">
-      <Section
-        maxWidth="2xl"
-        padding="lg"
-        className="pb-10 pt-20 md:pb-14 md:pt-24"
-      >
-        <p className="eyebrow">Buffalo Projects</p>
-        <Display as="h1" size="xl" className="mt-6 max-w-[800px]">
-          Build at Franklin. See what’s happening around Buffalo.
+      <Section maxWidth="2xl" padding="md" className="pb-0 pt-10 md:pt-14">
+        <Display as="h1" size="lg">
+          Events in Buffalo
         </Display>
-        <p className="mt-6 max-w-[620px] text-[16px] leading-relaxed text-foreground-secondary">
-          Buffalo Projects plans free, twice-monthly project work nights at{" "}
-          {HOSTED_EVENT_PLAN.place}. This calendar also lists independent events
-          across Western New York, labeled by their actual host.
+        <p className="mt-4 max-w-[620px] text-sm leading-relaxed text-foreground-secondary">
+          Meetups, talks, workshops, and other things happening around Western
+          New York.
         </p>
       </Section>
 
-      <Section maxWidth="2xl" padding="md" className="pt-0">
-        <div className="border-y border-border py-9">
-          <h2 className="text-xl font-semibold text-foreground">
-            At 469 Franklin
-          </h2>
-          <div className="mt-7 grid gap-8 md:grid-cols-2 md:gap-0">
-            <div className="md:pr-10">
-              <h3 className="text-sm font-semibold text-foreground">
-                Buffalo Projects work nights
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-foreground-tertiary">
-                Planning now · {HOSTED_EVENT_PLAN.cost} ·{" "}
-                {HOSTED_EVENT_PLAN.format} · {HOSTED_EVENT_PLAN.cadence} ·{" "}
-                {HOSTED_EVENT_PLAN.time}
-              </p>
-              <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-foreground-secondary">
-                Bring a project, an unfinished idea, or something blocking you.
-                Most of the session is hands-on work: build, compare notes, and
-                help one another move one real project forward.
-              </p>
-              <Button asChild variant="outline" size="sm" className="mt-5">
-                <a href="#interest">Register interest</a>
-              </Button>
-            </div>
-
-            <div className="border-t border-border pt-8 md:border-l md:border-t-0 md:pl-10 md:pt-0">
-              <h3 className="text-sm font-semibold text-foreground">
-                Other people can host here, too
-              </h3>
-              <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-foreground-secondary">
-                If you have a practical workshop, project night, or small
-                gathering that benefits from the room, tell us what you want to
-                run. Confirmed events will name their actual host instead of
-                being presented as Buffalo Projects programming.
-              </p>
-              <Button asChild variant="outline" size="sm" className="mt-5">
-                <a href="mailto:rhinehart514@gmail.com?subject=Hosting%20an%20event%20at%20469%20Franklin">
-                  Ask about hosting an event
-                </a>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      <Section maxWidth="2xl" padding="md" className="pt-4 md:pt-6">
+      <Section maxWidth="2xl" padding="md" className="pt-8 md:pt-10">
         <div className="flex items-end justify-between gap-6 border-t border-border pt-8">
           <div>
-            <p className="eyebrow">Around Buffalo</p>
             <h2
-              className="mt-3 text-2xl font-semibold text-foreground"
+              className="text-2xl font-semibold text-foreground"
               aria-live="polite"
               aria-atomic="true"
             >
@@ -375,7 +314,7 @@ export function EventsScreen() {
                 </a>
               </Button>
               <Button asChild variant="ghost" size="sm">
-                <a href="/events/calendar.ics" download="buffalo-projects.ics">
+                <a href="/events/calendar.ics" download="buffalo-events.ics">
                   Download .ics
                 </a>
               </Button>
@@ -515,9 +454,8 @@ export function EventsScreen() {
         </div>
         <div className="mt-14 grid gap-8 border-t border-border pt-10 lg:grid-cols-[0.38fr_0.62fr]">
           <div>
-            <p className="eyebrow">Meet regularly</p>
-            <h2 className="mt-4 text-xl font-semibold text-foreground">
-              Rooms you can return to
+            <h2 className="text-xl font-semibold text-foreground">
+              Recurring events
             </h2>
           </div>
           <div className="grid gap-x-8 sm:grid-cols-2">
@@ -553,32 +491,6 @@ export function EventsScreen() {
                 No recurring rooms match these filters.
               </p>
             )}
-          </div>
-        </div>
-      </Section>
-
-      <Section
-        id="interest"
-        maxWidth="2xl"
-        padding="lg"
-        className="pt-8 md:pt-12"
-      >
-        <div className="grid gap-10 border-t border-border pt-12 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
-          <div>
-            <p className="text-sm font-semibold text-foreground">
-              Buffalo Projects Open Cohorts
-            </p>
-            <Display as="h2" size="md" className="mt-5 max-w-[15ch]">
-              Register interest.
-            </Display>
-            <p className="mt-5 max-w-[38ch] text-sm leading-relaxed text-foreground-secondary">
-              The planned room is free and in person, for 12 people moving real
-              projects forward. Register interest and we’ll email you when the
-              schedule is ready.
-            </p>
-          </div>
-          <div className="border-t border-border pt-7 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-            <CohortInterestForm source="calendar" />
           </div>
         </div>
       </Section>

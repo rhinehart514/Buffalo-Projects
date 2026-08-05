@@ -12,7 +12,7 @@ import { RssSourceCard } from "./RssSourceCard";
 import { WebhookSourceCard } from "./WebhookSourceCard";
 
 import { CatchList, CatchItem } from "@/components/motion";
-import { Badge, Button } from "@/components/ui-next";
+import { Badge, Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 // Canonical connection snippets — mirror /developers so the in-app setup and

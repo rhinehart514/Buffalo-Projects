@@ -3,9 +3,9 @@
  * Used by both signup and join flows.
  */
 
-export const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
+const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
 
-export const RESERVED_HANDLES = new Set([
+const RESERVED_HANDLES = new Set([
   "admin",
   "api",
   "about",

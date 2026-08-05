@@ -10,7 +10,7 @@ import {
   CardDescription,
   CardFooter,
   CardTitle,
-} from "@/components/ui-next";
+} from "@/components/ui";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getInviteByToken } from "@/services/projectInviteService";
 import type { ProjectInvite, Project, Builder } from "@/types/domain";

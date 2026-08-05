@@ -46,8 +46,8 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           .global-error-button {
             height: 40px;
             border-radius: 12px;
-            border: 1px solid ${BACKGROUND.glass.borderStrong};
-            background: ${BACKGROUND.glass.fill};
+            border: 1px solid ${BORDER.strong};
+            background: ${BACKGROUND.surface.secondary};
             color: ${TEXT.primary};
             font-size: 14px;
             font-weight: 500;
@@ -60,12 +60,12 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               opacity 150ms ease;
           }
           .global-error-button:hover {
-            background: ${BACKGROUND.glass.fillElevated};
-            border-color: ${BACKGROUND.glass.borderHover};
+            background: ${BACKGROUND.surface.elevated};
+            border-color: ${BORDER.interactive.hover};
           }
           .global-error-button:focus-visible,
           .global-error-link:focus-visible {
-            outline: 2px solid ${BACKGROUND.glass.borderHover};
+            outline: 2px solid ${BORDER.interactive.focus};
             outline-offset: 2px;
           }
           .global-error-link {

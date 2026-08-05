@@ -84,7 +84,7 @@ function repoNameFromFullName(fullName: string): string {
  * match a webhook's `repository.full_name` against a Project's stored
  * `githubRepoUrl` (a full URL) OR `evidenceBindings.githubRepo` ("owner/repo").
  */
-export function normalizeRepoKey(ref: string): string {
+function normalizeRepoKey(ref: string): string {
   return ref
     .trim()
     .replace(/^https?:\/\//, "")

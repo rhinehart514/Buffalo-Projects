@@ -20,7 +20,7 @@ import { NotificationsSection } from "./sections/NotificationsSection";
 import { PrivacySection } from "./sections/PrivacySection";
 import { SourcesSection } from "./sections/SourcesSection";
 
-import { Button, PageHeader, PageShell } from "@/components/ui-next";
+import { Button, PageHeader, PageShell } from "@/components/ui";
 import { ANIMATIONS } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder, NotificationPreference } from "@/types/domain";
@@ -586,7 +586,7 @@ export default function SettingsPage() {
         <div
           role="status"
           aria-label="Loading settings"
-          className="size-6 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground"
+          className="size-2 rounded-full bg-foreground-secondary"
         />
       </div>
     );

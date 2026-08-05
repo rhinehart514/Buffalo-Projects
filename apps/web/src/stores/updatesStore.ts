@@ -101,22 +101,3 @@ export const useUpdatesStore = create<UpdatesState>()(
     },
   ),
 );
-
-/**
- * Helper hook to get unread count
- */
-export function useUnreadUpdatesCount(allUpdateIds: string[]): number {
-  const { seenUpdates, dismissedUpdates } = useUpdatesStore();
-
-  return allUpdateIds.filter(
-    (id) => !seenUpdates.has(id) && !dismissedUpdates.has(id),
-  ).length;
-}
-
-/**
- * Helper hook to check if an update is new/unread
- */
-export function useIsUpdateUnread(updateId: string): boolean {
-  const { seenUpdates, dismissedUpdates } = useUpdatesStore();
-  return !seenUpdates.has(updateId) && !dismissedUpdates.has(updateId);
-}

@@ -167,7 +167,7 @@ export function HandleClaimer({
           )}
         >
           {status === "checking" && (
-            <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+            <Loader2 className="size-3" aria-hidden="true" />
           )}
           {available && (
             <Check className="size-3" strokeWidth={2.4} aria-hidden="true" />

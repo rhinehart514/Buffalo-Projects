@@ -38,7 +38,7 @@ import {
   StatusTag,
   Surface,
   TagChip,
-} from "@/components/ui-next";
+} from "@/components/ui";
 
 function DemoLabel({ children }: { children: ReactNode }) {
   return <p className="eyebrow-strong">{children}</p>;

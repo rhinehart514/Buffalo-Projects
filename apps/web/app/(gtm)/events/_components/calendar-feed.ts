@@ -146,10 +146,10 @@ export function buildCalendarFeed(
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Buffalo Projects//Buffalo Builder Calendar//EN",
+    "PRODID:-//Events in Buffalo//Calendar//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:Buffalo Builder Calendar",
+    "X-WR-CALNAME:Events in Buffalo",
     `X-WR-TIMEZONE:${CALENDAR_TIME_ZONE}`,
     "BEGIN:VTIMEZONE",
     `TZID:${CALENDAR_TIME_ZONE}`,

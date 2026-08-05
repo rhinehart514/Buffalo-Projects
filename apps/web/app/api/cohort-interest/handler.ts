@@ -1,5 +1,4 @@
 import {
-  cohortIntakeSubmissionSchema,
   cohortInterestSubmissionSchema,
   type CohortInterestSource,
 } from "@buffalo/schema";
@@ -84,6 +83,10 @@ export async function handleCohortInterestPost(
     email: fields["email"],
     communicationConsent: fields["communicationConsent"],
     ...(exploration ? { exploration } : {}),
+    ...(typeof fields["accessNeeds"] === "string" &&
+    fields["accessNeeds"].trim()
+      ? { accessNeeds: fields["accessNeeds"] }
+      : {}),
     ...(typeof fields["name"] === "string" ? { name: fields["name"] } : {}),
     ...(typeof fields["experience"] === "string"
       ? { experience: fields["experience"] }
@@ -95,10 +98,7 @@ export async function handleCohortInterestPost(
       ? { availability: fields["availability"] }
       : {}),
   };
-  const schema = options.acceptLegacyBuilding
-    ? cohortInterestSubmissionSchema
-    : cohortIntakeSubmissionSchema;
-  const parsed = schema.safeParse(submission);
+  const parsed = cohortInterestSubmissionSchema.safeParse(submission);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid submission" }, { status: 400 });
   }

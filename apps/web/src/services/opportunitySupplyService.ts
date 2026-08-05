@@ -86,7 +86,7 @@ function mergeById(
 
 /** Read the human-confirmed overrides map (opportunityId → patch). {} on any
  *  failure. */
-export async function readConfirmedOverrides(): Promise<
+async function readConfirmedOverrides(): Promise<
   Record<string, OpportunityOverride>
 > {
   try {

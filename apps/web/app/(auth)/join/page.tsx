@@ -26,7 +26,7 @@ export default function JoinPage() {
         >
           <span
             aria-hidden
-            className="size-5 animate-spin rounded-full border-2 border-border border-t-foreground-secondary"
+            className="size-2 rounded-full bg-foreground-secondary"
           />
           <p className="text-[14px] text-foreground-secondary">
             Preparing your account…

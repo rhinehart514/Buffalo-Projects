@@ -5,12 +5,6 @@ import Link from "next/link";
 const focusRing =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
-const LINKS = [
-  { href: "/#mission", label: "Mission" },
-  { href: "/#cohorts", label: "Cohorts" },
-  { href: "/events", label: "Calendar" },
-] as const;
-
 /** Minimal public navigation for Buffalo Projects and its cohorts. */
 export function PublicShellNav() {
   return (
@@ -27,25 +21,22 @@ export function PublicShellNav() {
       >
         <Link
           href="/"
-          className={`shrink-0 text-[15px] font-semibold tracking-tight ${focusRing}`}
+          className={`inline-flex min-h-11 shrink-0 items-center text-[15px] font-semibold tracking-tight ${focusRing}`}
         >
           Buffalo Projects
         </Link>
-        <div className="flex min-w-0 items-center gap-4 sm:gap-6">
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`hidden shrink-0 text-[13px] text-white/60 transition-colors hover:text-white sm:inline ${focusRing}`}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+          <Link
+            href="/events"
+            className={`hidden min-h-11 shrink-0 items-center text-[13px] text-white/60 transition-colors hover:text-white sm:inline-flex ${focusRing}`}
+          >
+            Buffalo calendar
+          </Link>
           <Link
             href="/#interest"
-            className={`shrink-0 border-b border-current pb-0.5 text-xs font-semibold sm:text-[13px] ${focusRing}`}
+            className={`inline-flex min-h-11 shrink-0 items-center border-b border-current text-xs font-semibold sm:text-[13px] ${focusRing}`}
           >
-            Share your interest
+            Register interest
           </Link>
         </div>
       </nav>

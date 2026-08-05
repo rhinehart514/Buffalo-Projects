@@ -9,7 +9,7 @@ import { VouchExpiredState } from "./states/VouchExpiredState";
 import { VouchLoadingState } from "./states/VouchLoadingState";
 import { Card, Shell } from "./VouchShell";
 
-import { Button, Input, Select, Textarea } from "@/components/ui-next";
+import { Button, Input, Select, Textarea } from "@/components/ui";
 import { logger } from "@/utils/logger";
 
 type Status =
@@ -161,7 +161,7 @@ export default function VouchPage() {
           setStatus("already_submitted");
           return;
         }
-        setFieldError(data.error ?? "Something went wrong. Try again.");
+        setFieldError(data.error ?? "Couldn’t submit the vouch. Try again.");
         setStatus("ready");
         return;
       }
@@ -241,7 +241,7 @@ export default function VouchPage() {
         <p className="mt-1 font-sans text-[13px] font-medium text-foreground-secondary">
           {projectName
             ? `vouching for ${projectName}`
-            : "vouched by you on Buffalo Projects"}
+            : "vouching for them on Buffalo Projects"}
         </p>
       </div>
 
@@ -265,10 +265,7 @@ export default function VouchPage() {
               {projectName ? (
                 `This vouch will be attached to ${projectName}.`
               ) : (
-                <>
-                  One real vouch is worth more than ten recommendations from
-                  people who didn&apos;t watch you build.
-                </>
+                <>Describe what you saw them build; specific evidence helps.</>
               )}
             </p>
           </div>
@@ -276,7 +273,7 @@ export default function VouchPage() {
           {witnessNote && (
             <div className="flex flex-col gap-2 border-l border-border pl-4">
               <p className="eyebrow-strong text-foreground-tertiary">
-                Requested work signal
+                Builder&apos;s note
               </p>
               <p className="text-[14px] leading-relaxed text-foreground">
                 {witnessNote}
@@ -316,7 +313,7 @@ export default function VouchPage() {
                   setContribution(v.slice(0, CONTRIBUTION_MAX));
                 }
               }}
-              placeholder="Describe the work you actually saw — a project, a decision, a thing they shipped or figured out."
+              placeholder="Describe the work you actually saw: a project, decision, thing they shipped, or problem they solved."
               rows={4}
               required
               aria-describedby={contribCounterId}
@@ -354,7 +351,7 @@ export default function VouchPage() {
               placeholder={
                 witnessNote
                   ? "What changed because of the work named above?"
-                  : "What changed because of their work? What would have been different without them?"
+                  : "What changed because of their work?"
               }
               rows={5}
               required

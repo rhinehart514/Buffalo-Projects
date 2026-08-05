@@ -4,7 +4,7 @@ import { Link2Off } from "lucide-react";
 
 import { Card, Shell } from "../VouchShell";
 
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/ui";
 
 export function VouchExpiredState() {
   return (
@@ -27,7 +27,7 @@ export function VouchExpiredState() {
             </p>
           </div>
           <Button asChild variant="secondary">
-            <a href="mailto:?subject=Your%20vouch%20link%20expired&body=Hey%20%E2%80%94%20the%20vouch%20link%20you%20sent%20me%20expired.%20Could%20you%20send%20a%20new%20one%3F">
+            <a href="mailto:?subject=Your%20vouch%20link%20expired&body=Hey%2C%20the%20vouch%20link%20you%20sent%20me%20expired.%20Could%20you%20send%20a%20new%20one%3F">
               Tell them it expired
             </a>
           </Button>

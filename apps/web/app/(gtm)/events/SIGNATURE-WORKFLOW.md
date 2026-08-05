@@ -15,7 +15,7 @@ It references the canonical docs; it does not duplicate them.
 - **Brand register.** Design IS the product here; this is a public campaign
   surface, the first impression before the fall launch.
 - **Temporary & severed.** Build only in `(gtm)/events/_components/`. Do NOT
-  extract into `@/components/ui-next` — it is throwaway. Match effort to lifespan:
+  extract into `@/components/ui` — it is throwaway. Match effort to lifespan:
   signature where it is the public impression, not gold-plating every utility.
 - **Identity-preserving.** Geist, dark canvas, brand blue `#2F73F0` as status
   accent are committed identity (`DESIGN.md`, `brand.md` §identity-preservation).
@@ -57,7 +57,7 @@ Each phase is gated by a doc. Do not skip the gate.
 2. **ONE MOVE** — the single signature idea, bound to real `Room` data (cadence,
    instance count, recency, ecosystem group). Information/interaction over visual
    skin (`DESIGN-REFERENCES.md` Signature Component Brief). One move, not ten.
-3. **BUILD** — scoped to `_components/`. Reuse `@/components/ui-next`, `@/data/
+3. **BUILD** — scoped to `_components/`. Reuse `@/components/ui`, `@/data/
 buffalo-events` types, tokens, `framer-motion` + `lib/animations` `EASE`. No new
    permanent primitives. No hardcoded color (tokens / `BRAND_BLUE`).
 4. **STATES** — empty, sparse (1-3), dense, loading (deterministic, no spinner),

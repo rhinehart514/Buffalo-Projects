@@ -34,36 +34,6 @@ export function resolvePrivacy(
 }
 
 /**
- * Whether the privacy state allows public indexing.
- */
-export function isPubliclyVisible(privacy: ProjectPrivacy): boolean {
-  return privacy === "public";
-}
-
-/**
- * Whether the privacy state allows link-based access.
- */
-export function isLinkAccessible(privacy: ProjectPrivacy): boolean {
-  return privacy === "link" || privacy === "public";
-}
-
-/**
- * Privacy label for UI display.
- */
-export function privacyLabel(privacy: ProjectPrivacy): string {
-  switch (privacy) {
-    case "private":
-      return "Private";
-    case "link":
-      return "Share by link";
-    case "public":
-      return "Public";
-    case "encrypted":
-      return "Encrypted";
-  }
-}
-
-/**
  * Privacy description for UI.
  */
 export function privacyDescription(privacy: ProjectPrivacy): string {

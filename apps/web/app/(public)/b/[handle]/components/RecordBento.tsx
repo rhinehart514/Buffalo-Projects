@@ -55,12 +55,12 @@ import {
   StatCard,
   StatusGlyph,
   type ProofLedgerGroup,
-} from "@/components/ui-next";
+} from "@/components/ui";
 import {
   RecordCard,
   type RecordCardStatus,
   type RecordEvidenceEntry,
-} from "@/components/ui-next/RecordCard";
+} from "@/components/ui/RecordCard";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import type { GitHubStats } from "@/types/domain";
@@ -378,7 +378,7 @@ function GithubShipFocal({
   const username = builder.githubUsername;
   const profileHref = username ? `https://github.com/${username}` : undefined;
   // Active weeks is a genuine RATIO (weeks shipped / window), so it reads as the
-  // meter layout — the rest are counts on the default glass-panel split.
+  // meter layout — the rest are counts on the default solid-panel split.
   const windowWeeks = cadence.weeks.length || 52;
   const activeRatio = windowWeeks > 0 ? cadence.activeWeeks / windowWeeks : 0;
   return (
@@ -403,7 +403,7 @@ function GithubShipFocal({
       />
 
       {/* The proof numbers as the canonical card=layout×material StatCard: the
-          counts are the glass-panel default (split × glass); active weeks is a
+          counts are the solid-panel default (split × solid); active weeks is a
           ratio, so it reads as the meter layout — the showcase of the new card
           system, fed by real ship-signal. */}
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">

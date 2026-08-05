@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/ui";
 import { useAuthStore } from "@/stores/authStore";
 
 const focusRing =
@@ -26,7 +26,7 @@ export function AuthNavActions() {
 
   if (isAuthenticated) {
     return (
-      <Button asChild size="sm" className="buffalo-nav-action">
+      <Button asChild size="sm">
         <Link href="/app">Open workspace</Link>
       </Button>
     );
@@ -41,7 +41,7 @@ export function AuthNavActions() {
         Sign in
       </Link>
       {!isJoin ? (
-        <Button asChild size="sm" className="buffalo-nav-action">
+        <Button asChild size="sm">
           <Link href="/#interest">Cohorts</Link>
         </Button>
       ) : null}

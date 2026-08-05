@@ -31,7 +31,7 @@ const CATEGORIES: readonly ProjectCategory[] = [
 ];
 
 /** MIME types Gemini can read inline for extraction. */
-export const EXTRACTABLE_MIME_TYPES = [
+const EXTRACTABLE_MIME_TYPES = [
   "application/pdf",
   "image/png",
   "image/jpeg",
@@ -165,7 +165,9 @@ Rules:
 const MAX_CANDIDATES = 12;
 
 function looksLikeGitHub(url: string | undefined): boolean {
-  return Boolean(url && /^https?:\/\/(www\.)?github\.com\/[^/\s]+\/[^/\s]+/i.test(url));
+  return Boolean(
+    url && /^https?:\/\/(www\.)?github\.com\/[^/\s]+\/[^/\s]+/i.test(url),
+  );
 }
 
 function toParsedArtifact(out: GeminiArtifact): ParsedArtifact | null {
@@ -174,8 +176,12 @@ function toParsedArtifact(out: GeminiArtifact): ParsedArtifact | null {
     return null;
   }
   const description = (out.description ?? "").trim().slice(0, 400);
-  const evidenceLinks = (Array.isArray(out.evidenceLinks) ? out.evidenceLinks : [])
-    .filter((u): u is string => typeof u === "string" && /^https?:\/\//i.test(u))
+  const evidenceLinks = (
+    Array.isArray(out.evidenceLinks) ? out.evidenceLinks : []
+  )
+    .filter(
+      (u): u is string => typeof u === "string" && /^https?:\/\//i.test(u),
+    )
     .slice(0, 6);
   const skills = (Array.isArray(out.skills) ? out.skills : [])
     .filter((s): s is string => typeof s === "string" && s.trim().length > 0)

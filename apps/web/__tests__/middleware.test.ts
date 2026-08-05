@@ -264,9 +264,9 @@ describe("middleware — legacy redirects", () => {
       ["/builders", "/"],
       ["/apply", "/"],
       ["/mentor", "/"],
-      ["/how-it-works", "/#cohorts"],
+      ["/how-it-works", "/#room"],
       ["/agents", "/"],
-      ["/mentors", "/#cohorts"],
+      ["/mentors", "/#room"],
       ["/discover/dashboard", "/app"],
       ["/discover/dashboard/settings", "/app/settings"],
     ] as const;
@@ -341,7 +341,7 @@ describe("middleware — legacy redirects", () => {
     process.env["NODE_ENV"] = "production";
     const middleware = await getMiddleware();
     const response = middleware(
-      createMockRequest("http://localhost:3000/design/system") as any,
+      createMockRequest("http://localhost:3000/design") as any,
     );
 
     expect(response.type).toBe("redirect");

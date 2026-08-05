@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Surface } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 export const SETTINGS_SECTIONS = [

@@ -3,7 +3,7 @@
 import { X } from "lucide-react";
 
 import { SmartProjectInput } from "@/components/SmartProjectInput";
-import { Button, Surface } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui";
 
 interface NewProjectModalProps {
   open: boolean;
@@ -30,7 +30,7 @@ export function NewProjectModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) {
           onClose();

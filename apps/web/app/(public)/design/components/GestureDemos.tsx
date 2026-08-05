@@ -9,7 +9,7 @@
  * driven through the shared exports so this page can't drift from what ships.
  */
 
-import { MotionConfig, m, useReducedMotion } from "framer-motion";
+import { MotionConfig, useReducedMotion } from "framer-motion";
 import { type ReactNode, useId, useState } from "react";
 
 import {
@@ -22,10 +22,9 @@ import {
   ThroughLine,
   TrustMarker,
 } from "@/components/motion";
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/ui";
 import { AmbientField } from "@/components/visual/AmbientField";
-import { Check, FileText, Github, Link2, Loader2 } from "@/icons";
-import { spin } from "@/lib/animations";
+import { Check, FileText, Github, Link2 } from "@/icons";
 import { vtProject } from "@/lib/continuity";
 
 // ─── CATCH ─────────────────────────────────────────────────────────────────
@@ -297,30 +296,6 @@ function RevealPartsDemo() {
   );
 }
 
-// ─── Sanctioned spin (genuine blocking work only) ────────────────────────────
-
-function SanctionedSpinDemo() {
-  const reduce = useReducedMotion() ?? false;
-  return (
-    <DemoCard
-      title="Spin · sanctioned loop"
-      caption="One of the three loops the doctrine allows: a spinner for GENUINE, deterministic blocking work only. Reduced motion holds it still. (The other two — the skeleton single-sweep and AmbientField/landing ambient — are shown elsewhere on this page.)"
-      action={null}
-    >
-      <div className="flex items-center justify-center gap-2 py-3 text-xs text-foreground-secondary">
-        <m.span
-          variants={spin}
-          animate={reduce ? undefined : "animate"}
-          className="inline-flex text-foreground-tertiary"
-        >
-          <Loader2 className="size-4" aria-hidden />
-        </m.span>
-        Reading your repository…
-      </div>
-    </DemoCard>
-  );
-}
-
 // ─── Shared demo frame ───────────────────────────────────────────────────────
 
 function DemoCard({
@@ -394,7 +369,6 @@ export function GestureDemos() {
           <ContinuityDemo />
           <PresenceDemo />
           <RevealPartsDemo />
-          <SanctionedSpinDemo />
         </div>
       </MotionConfig>
     </div>

@@ -6,7 +6,7 @@ import { formatTimestamp } from "../components/AdminAtoms";
 
 import type { CohortInterestWire } from "./cohortTypes";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui-next";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 
 interface InterestsSectionProps {
   interests: CohortInterestWire[];
@@ -46,9 +46,10 @@ export function InterestsSection({
         </CardHeader>
         <CardContent className="gap-3">
           <p className="max-w-3xl text-sm text-foreground-secondary">
-            Interest only. No date or seat is reserved. We may email these
-            people only about this event. They can remove themselves anytime. Do
-            not use this list for marketing or referrals.
+            These records capture interest and availability. Dates and
+            invitations are confirmed separately. We may email these people only
+            about this event. They can remove themselves anytime. Do not use
+            this list for marketing or referrals.
           </p>
 
           {loading ? (
@@ -71,12 +72,13 @@ export function InterestsSection({
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1040px] text-left text-sm">
+              <table className="w-full min-w-[1180px] text-left text-sm">
                 <thead>
                   <tr className="text-[11px] font-bold uppercase tracking-[1px] text-foreground-secondary">
                     <th className="py-2 pr-4">Name</th>
                     <th className="py-2 pr-4">Email</th>
                     <th className="py-2 pr-4">Note</th>
+                    <th className="py-2 pr-4">Access</th>
                     <th className="py-2 pr-4">Mode</th>
                     <th className="py-2 pr-4">Availability</th>
                     <th className="py-2 pr-4">Source</th>
@@ -101,6 +103,11 @@ export function InterestsSection({
                       <td className="max-w-md py-3 pr-4 text-[13px] text-foreground-secondary">
                         {interest.status === "active"
                           ? interest.exploration || "—"
+                          : "—"}
+                      </td>
+                      <td className="max-w-md py-3 pr-4 text-[13px] text-foreground-secondary">
+                        {interest.status === "active"
+                          ? interest.accessNeeds || "—"
                           : "—"}
                       </td>
                       <td className="py-3 pr-4 text-[12px] text-foreground-secondary">

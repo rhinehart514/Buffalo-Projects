@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
  * renders here with honest sample data.
  */
 
-import { Button, RecordHero, type RecordHeroStat } from "@/components/ui-next";
+import { Button, RecordHero, type RecordHeroStat } from "@/components/ui";
 
 function DemoLabel({ children }: { children: ReactNode }) {
   return <p className="eyebrow-strong">{children}</p>;

@@ -3,8 +3,7 @@ import { describe, expect, it } from "vitest";
 import { renderTemplate } from "../templates";
 
 const requiredPromise = [
-  "No date has been set",
-  "no seat is reserved",
+  "When the schedule is ready",
   "only with event communications",
   "remove your interest anytime",
   "not use it for marketing or referrals",
@@ -34,7 +33,7 @@ describe("cohort interest email templates", () => {
       expect(rendered.subject).toBe(subject);
       expect(rendered.text).toContain(availability);
       expect(rendered.text).toContain(
-        "Once we find a time that works for enough people, we’ll email you the details.",
+        "When the schedule is ready, we’ll email you the details and next steps.",
       );
       for (const text of requiredPromise) {
         expect(rendered.text).toContain(text);

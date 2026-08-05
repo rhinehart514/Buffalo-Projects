@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
  * mounted here, not described.
  */
 
-import { Bento, BentoTile } from "@/components/ui-next";
+import { Bento, BentoTile } from "@/components/ui";
 
 function DemoLabel({ children }: { children: ReactNode }) {
   return <p className="eyebrow-strong">{children}</p>;

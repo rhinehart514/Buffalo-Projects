@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 
-import { Button, Input, Skeleton, Surface } from "@/components/ui-next";
+import { Button, Input, Skeleton, Surface } from "@/components/ui";
 import { enter } from "@/lib/animations";
 
 // The real builder we probe on mount. If their record has real content it
@@ -123,22 +123,20 @@ function hasRealContent(data: {
 const LEGEND: { key: string; meaning: string }[] = [
   {
     key: "profile",
-    meaning: "Who they are — handle, track, links. The stable identity.",
+    meaning: "Identity: handle, track, and links.",
   },
   {
     key: "agentBrief",
     meaning:
-      "The part your model reads first: strongest work, recent velocity, what to ask next.",
+      "Summary for your model: strongest work, recent activity, next questions.",
   },
   {
     key: "trustGraph",
-    meaning:
-      "Where each claim came from — GitHub, MCP, CLI, vouches. Counted, not asserted.",
+    meaning: "Claim sources and counts: GitHub, MCP, CLI, and vouches.",
   },
   {
     key: "interfaces",
-    meaning:
-      "How to go deeper: the builder-authorized MCP write path and docs.",
+    meaning: "Links for deeper reads and builder-authorized MCP writes.",
   },
 ];
 
@@ -364,8 +362,7 @@ export function LiveTwin() {
                 <>
                   No public record at{" "}
                   <code className="font-mono text-foreground">{path}</code>. A
-                  private or unregistered handle returns 404 — that&rsquo;s the
-                  gate working, not an error.
+                  private or unregistered handle returns 404.
                 </>
               ) : (
                 <>Couldn&rsquo;t reach the record right now. Try again.</>
@@ -392,8 +389,7 @@ export function LiveTwin() {
 
       {state.status === "example" ? (
         <p className="text-[12.5px] leading-[1.55] text-foreground-tertiary">
-          Example record — the exact shape your agent receives. Fetch a real
-          handle above to see a live response.
+          Example record. Fetch a handle above to see a live response.
         </p>
       ) : null}
 

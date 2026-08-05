@@ -95,13 +95,6 @@
     --border-light: 0 0% 94%;
     --skeleton-base: 0 0% 93%;
     --skeleton-sheen: 0 0% 99%;
-    --glass-fill: 0 0% 100% / 0.72;
-    --glass-fill-elevated: 0 0% 100% / 0.88;
-    --glass-fill-strong: 0 0% 100% / 0.96;
-    --glass-border: 0 0% 0% / 0.08;
-    --glass-border-hover: 0 0% 0% / 0.14;
-    --glass-border-strong: 0 0% 0% / 0.12;
-    --glass-accent-border: 219 87% 56% / 0.18;
     --primary-subtle: 219 87% 56% / 0.07;
     --success-muted: 219 87% 56% / 0.1;
     --skeleton: 0 0% 0% / 0.06;
@@ -110,8 +103,6 @@
     --glow-neutral: 0 0% 0% / 0.04;
     --glow-muted: 0 0% 0% / 0.04;
     --glow-accent: 219 87% 56% / 0.08;
-
-    --blur: 12px;
 
     /* Bubbly register (2026-06-16): radii softened toward an Apple-like
        feel — cards/panels/shells carry the big bump; form controls and
@@ -175,9 +166,8 @@
        Neutrals carry a 220° / 2% cool-paper tint to avoid the flat-gray
        reflex — same restrained register, with subtle directional warmth. */
 
-    /* Surfaces — repointed to the generated --neutral-* single source
-       (src/styles/tokens.generated.css). Canvas is doctrine #070809
-       (neutral-0); cards/surfaces step up for real depth. */
+    /* Canvas and surfaces come from the generated neutral source. The canvas
+       is true black; cards step up through cool-tinted neutral surfaces. */
     --background: var(--neutral-0);
     --foreground: var(--neutral-900);
     --card: var(--neutral-100);
@@ -220,16 +210,6 @@
     --input: var(--neutral-150);
     --ring: var(--blue-400);
 
-    /* Translucent material surfaces — kept at hue 0 so overlays inherit
-       tint from the surfaces beneath; tinting them again would double-up. */
-    --glass-fill: 0 0% 100% / 0.024;
-    --glass-fill-elevated: 0 0% 100% / 0.04;
-    --glass-fill-strong: 0 0% 100% / 0.05;
-    --glass-border: 0 0% 100% / 0.063;
-    --glass-border-hover: 0 0% 100% / 0.075;
-    --glass-border-strong: 0 0% 100% / 0.094;
-    --glass-accent-border: var(--blue-400) / 0.16;
-
     /* Semantic colors — repointed to the generated brand/status ramps.
        Live/active/done = brand blue (blue-400, lifted for near-black).
        warning = amber-500, destructive = red-500. */
@@ -262,12 +242,6 @@
     --glow-muted: 0 0% 100% / 0.05;
     --glow-accent: var(--blue-400) / 0.12;
 
-    /* Flat material: blur only legibilizes floating docks over scrolling
-       content. Heavy frost (56px) read as a 2021 glass slab on static
-       panels; the open-source-ecosystem register gets depth from a
-       hairline border + one fill step, not frost. */
-    --blur: 10px;
-
     /* Radius — bubbly register (2026-06-16); mirrors the base block. */
     --radius-button: 0.75rem;
     --radius-card: 1.125rem;
@@ -278,7 +252,7 @@
     --radius-overlay: 1rem;
     --radius-shell: 1.25rem;
 
-    /* Sidebar / dock (glass) */
+    /* Sidebar / dock */
     --sidebar-background: 0 0% 100% / 0.04;
     --sidebar-foreground: var(--neutral-900);
     --sidebar-primary: var(--neutral-900);
@@ -459,81 +433,34 @@
     @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 
-  /* ── THE ONE FOCUS LAW (glass-soft) ──────────────────────────────
+  /* ── THE ONE FOCUS LAW ───────────────────────────────────────────
      Every focusable primitive routes through a SINGLE rationed-blue
      token: `--ring`. (`--ring` and `--success` both resolve to
      `--blue-400`, but the law names ONE token so no surface diverges
      onto the success channel for focus.) Three tiers, one token:
 
-       .focus-blue        — the SOFT glass focus for controls (Button,
-                            Chip, Filter, Switch trigger, the RecordCard
-                            disclosure + evidence links). No hard offset
-                            ring; a hairline blue-leaning inset + a soft
-                            outer blue glow. Same recipe as `.glass-focus`.
+       .focus-blue        — the visible ring for compact controls (Chip,
+                            Filter, Switch trigger, the RecordCard disclosure
+                            and evidence links).
        .focus-ring        — `--ring/45`, the softer focus-visible ring
                             for larger lift objects (anchors, tiles).
        .focus-ring-within — `--ring/35` focus-WITHIN, for container /
                             field objects whose real focus target is a
                             child (Card, DropField, ChoiceCard, Input).
 
-     Founder call (2026-06-25): the hard 2px ring + ring-offset read as
-     "the ugly blue outline." Focus is now a SOFT glass focus — a
-     hairline border brighten toward blue plus a low-opacity outer blue
-     glow, no detached offset box. The TOKEN is still the law: always
-     `--ring`, never `--success`, for focus. forced-colors falls back to
-     a real system outline below. */
-  .focus-blue:focus-visible,
-  .glass-focus:focus-visible {
+     Focus always uses `--ring`, never a status channel. forced-colors falls
+     back to a real system outline below. */
+  .focus-blue:focus-visible {
     outline: none;
-    border-color: hsl(var(--ring) / 0.55);
     box-shadow:
-      inset 0 0 0 1px hsl(var(--ring) / 0.45),
-      0 0 0 3px hsl(var(--ring) / 0.18),
-      0 0 16px hsl(var(--ring) / 0.22);
-    transition:
-      box-shadow 160ms cubic-bezier(0.25, 1, 0.5, 1),
-      border-color 160ms cubic-bezier(0.25, 1, 0.5, 1);
+      0 0 0 2px hsl(var(--background)),
+      0 0 0 4px hsl(var(--ring));
   }
 
   /* Focus-within for container/field objects (the inner control holds
      real focus). One token (`--ring`), one offset, one opacity tier. */
   .focus-ring-within {
     @apply focus-within:outline-hidden focus-within:ring-2 focus-within:ring-ring/35 focus-within:ring-offset-2 focus-within:ring-offset-background;
-  }
-
-  /* ── THE ONE GLASS REGISTER ───────────────────────────────────────
-     The single frosted-glass surface every primitive consumes (Card,
-     Material chrome, Chip, Input field shell, popovers). Tuned for the
-     near-black cool canvas: a real backdrop-blur, a faint white fill,
-     a hairline white border, the neumorphic inset top-highlight (the
-     sheen), and a soft outer float-shadow. Built ON the existing
-     `--glass-fill` / `--glass-border` tokens (which re-resolve to opaque
-     surface steps in the high-contrast + e-ink scopes), so a primitive
-     opts into glass once and inherits every scope's override for free.
-
-     Founder POV (LOCKED 2026-06-25): glass now goes on everything (with
-     judgment), overriding Card.tsx's old "glass only on Material chrome"
-     rule. Consume this class; do not re-roll raw one-offs. */
-  .glass-surface {
-    background-color: hsl(var(--glass-fill));
-    border: 1px solid hsl(var(--glass-border));
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.08),
-      0 12px 32px hsl(var(--background) / 0.45);
-  }
-
-  /* The shared SOFT glass focus, named for opt-in by field objects whose
-     own chrome carries focus (Input). Same recipe as `.focus-blue` —
-     the active rule lives next to the focus law above so both stay in
-     sync; this selector exists so primitives can name the intent
-     directly. Hairline blue-leaning inset + a low-opacity outer blue
-     glow, no hard offset ring. */
-  .glass-focus {
-    transition:
-      box-shadow 160ms cubic-bezier(0.25, 1, 0.5, 1),
-      border-color 160ms cubic-bezier(0.25, 1, 0.5, 1);
   }
 
   /* Section eyebrow — small caps label above marketing/work sections.
@@ -817,54 +744,6 @@
   @apply rounded-card border border-border bg-card font-sans text-sm text-foreground;
 }
 
-/* NOTE: the old `.animate-shimmer` (an infinite `background-position` loop) was
-   removed — it had no consumers and contradicted the Settle rule "single sweep,
-   never loop". The framer `shimmer` variant in lib/animations.ts (one sweep,
-   then rest) is the canonical loading sheen. */
-
-/* Skeleton loading placeholder — sheen sweep, content-shaped.
-   SANCTIONED LOOP: like `spin`, the skeleton sweep loops only while genuine
-   blocking work is in flight, and stops the instant content replaces it. This
-   is the one loading affordance allowed to repeat (see the carve-out list in
-   lib/animations.ts). Reduced motion holds it static (below). */
-@keyframes skeleton-sweep {
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  background-color: hsl(var(--skeleton-base));
-}
-
-.skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background-image: linear-gradient(
-    90deg,
-    transparent,
-    hsl(var(--skeleton-sheen) / 0.85),
-    transparent
-  );
-  animation: skeleton-sweep 1.6s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* Reduced motion: hold the skeleton static (no looping pulse) — "settle,
-     never loop". The base fill alone reads as a placeholder. */
-  .skeleton {
-    animation: none;
-  }
-
-  .skeleton::after {
-    display: none;
-  }
-}
-
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -900,394 +779,6 @@
   border-right: 1px solid hsl(var(--foreground) / 0.16);
   border-top-right-radius: 1.5rem;
   opacity: 0.68;
-}
-
-.buffalo-nav-action {
-  border-radius: 1rem 1rem 0.25rem 1rem;
-}
-
-.buffalo-nav-action:active {
-  transform: scale(0.98);
-}
-
-/* SANCTIONED AMBIENT CARVE-OUT (landing only).
-   The drifting field grid, the source "current" sweeps, and the composer's
-   blinking caret below are continuous loops — a deliberate exception to the
-   Settle "never loop" rule, in the same spirit as <TheField/>'s living shader.
-   They are decorative, behind text, pointer-events:none, and fully neutralized
-   under prefers-reduced-motion by the global guard. Kept on the landing as
-   ambient texture; never used on the record/workspace surfaces. The perf cost
-   of animating background-position here is accepted for a single masked layer
-   behind the hero. See the carve-out list in lib/animations.ts. */
-.buffalo-landing-field {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.62;
-  background-image:
-    linear-gradient(90deg, hsl(var(--foreground) / 0.024) 1px, transparent 1px),
-    linear-gradient(0deg, hsl(var(--foreground) / 0.018) 1px, transparent 1px);
-  background-size:
-    72px 72px,
-    72px 72px;
-  -webkit-mask-image: radial-gradient(
-    circle at 36% 44%,
-    black 0 42%,
-    transparent 76%
-  );
-  mask-image: radial-gradient(circle at 36% 44%, black 0 42%, transparent 76%);
-  animation: buffalo-field-drift 12s cubic-bezier(0.25, 1, 0.5, 1) infinite
-    alternate;
-}
-
-.buffalo-source-current {
-  position: absolute;
-  inset: 5.5rem 4vw 7vh 4vw;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  border-radius: var(--radius-shell);
-  opacity: 0.7;
-}
-
-.buffalo-source-current::before,
-.buffalo-source-current::after {
-  content: "";
-  position: absolute;
-  height: 1px;
-  width: 38%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    hsl(var(--foreground) / 0.18),
-    transparent
-  );
-  transform: translateX(-115%);
-  animation: buffalo-current 4.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-.buffalo-source-current::before {
-  top: 36%;
-  left: 4%;
-}
-
-.buffalo-source-current::after {
-  right: 6%;
-  bottom: 31%;
-  animation-delay: 1.1s;
-}
-
-.buffalo-reveal {
-  opacity: 0;
-  transform: translateY(10px);
-  animation: buffalo-reveal 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  animation-delay: var(--delay, 0ms);
-}
-
-.buffalo-composer-shell {
-  position: relative;
-  overflow: hidden;
-  border-radius: 1.375rem 1.375rem 0.625rem 1.375rem;
-  background:
-    linear-gradient(
-      180deg,
-      hsl(var(--surface-elevated) / 0.9),
-      hsl(var(--surface) / 0.82)
-    ),
-    hsl(var(--surface-elevated));
-  box-shadow:
-    0 30px 90px hsl(var(--background) / 0.44),
-    inset 0 1px 0 hsl(var(--foreground) / 0.03);
-}
-
-.buffalo-composer-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 0 42%,
-    hsl(var(--foreground) / 0.08) 49%,
-    transparent 56% 100%
-  );
-  transform: translateX(-55%);
-  transition: opacity 180ms cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.buffalo-composer-shell::after {
-  content: "";
-  position: absolute;
-  right: -1px;
-  top: -1px;
-  width: 3.25rem;
-  height: 3.25rem;
-  pointer-events: none;
-  border-top: 1px solid hsl(var(--foreground) / 0.18);
-  border-right: 1px solid hsl(var(--foreground) / 0.18);
-  border-top-right-radius: 1.375rem;
-  opacity: 0.85;
-}
-
-.buffalo-composer-bar,
-.buffalo-composer-footer {
-  position: relative;
-  z-index: 1;
-  border-color: hsl(var(--glass-border));
-}
-
-.buffalo-composer-bar {
-  border-bottom: 1px solid hsl(var(--glass-border));
-}
-
-.buffalo-composer-footer {
-  border-top: 1px solid hsl(var(--glass-border));
-}
-
-.buffalo-composer-mark,
-.buffalo-attach-button {
-  border: 1px solid hsl(var(--glass-border));
-  border-radius: 0.875rem 0.875rem 0.25rem 0.875rem;
-  background: hsl(var(--background) / 0.8);
-}
-
-.buffalo-composer-input {
-  position: relative;
-  z-index: 1;
-}
-
-.buffalo-composer-shell:focus-within {
-  transform: translateY(-2px);
-  box-shadow:
-    0 20px 56px hsl(var(--foreground) / 0.08),
-    0 12px 40px hsl(var(--background) / 0.5),
-    inset 0 1px 0 hsl(var(--foreground) / 0.04);
-}
-
-.buffalo-composer-shell:focus-within::before {
-  opacity: 1;
-  animation: buffalo-composer-sweep 1.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.buffalo-type-cursor {
-  position: absolute;
-  left: 1rem;
-  top: 4.15rem;
-  width: 1px;
-  height: 1.35rem;
-  background: hsl(var(--foreground) / 0.72);
-  animation: buffalo-caret 1.15s steps(2, end) infinite;
-}
-
-.buffalo-primary-action:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.buffalo-primary-action:active:not(:disabled) {
-  transform: translateY(0) scale(0.98);
-}
-
-.buffalo-command-chip {
-  opacity: 0;
-  transform: translateY(8px);
-  position: relative;
-  overflow: hidden;
-  min-width: 0;
-  border: 1px solid hsl(var(--glass-border));
-  border-radius: 0.875rem 0.875rem 0.25rem 0.875rem;
-  background:
-    linear-gradient(
-      180deg,
-      hsl(var(--glass-fill-elevated)),
-      hsl(var(--glass-fill))
-    ),
-    hsl(var(--surface-elevated));
-  animation: buffalo-reveal 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  animation-delay: var(--delay, 0ms);
-}
-
-.buffalo-command-chip::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-top: 1px solid hsl(var(--foreground) / 0);
-  transition: border-color 180ms cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.buffalo-command-chip:hover {
-  transform: translateY(-2px);
-  border-color: hsl(var(--glass-border-hover));
-  box-shadow: 0 12px 30px hsl(var(--background) / 0.28);
-}
-
-.buffalo-command-chip:hover::after {
-  border-color: hsl(var(--foreground) / 0.18);
-}
-
-.buffalo-command-chip:active {
-  transform: translateY(0) scale(0.98);
-}
-
-.buffalo-command-index {
-  font-size: 0.625rem;
-  line-height: 1;
-  color: hsl(var(--foreground-tertiary));
-  letter-spacing: 0.08em;
-}
-
-@keyframes buffalo-reveal {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes buffalo-field-drift {
-  to {
-    background-position:
-      18px 12px,
-      -12px 18px;
-  }
-}
-
-@keyframes buffalo-current {
-  0%,
-  18% {
-    opacity: 0;
-    transform: translateX(-115%);
-  }
-  38% {
-    opacity: 1;
-  }
-  72%,
-  100% {
-    opacity: 0;
-    transform: translateX(185%);
-  }
-}
-
-@keyframes buffalo-composer-sweep {
-  from {
-    transform: translateX(-55%);
-  }
-  to {
-    transform: translateX(55%);
-  }
-}
-
-@keyframes buffalo-caret {
-  0%,
-  48% {
-    opacity: 1;
-  }
-  49%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@media (max-width: 640px) {
-  .buffalo-source-current {
-    inset: 4.5rem 1.25rem 6vh;
-  }
-
-  .buffalo-type-cursor {
-    top: 4rem;
-  }
-}
-
-/* ─── Orbit (Magic UI OrbitingCircles — cohort-orbit spike) ──────────────
-   The `animate-orbit` utility Magic UI's OrbitingCircles expects, supplied
-   directly (we don't pull Magic UI's @theme block). Decorative, landing/spike
-   only — the same sanctioned ambient-loop carve-out as the buffalo field
-   (lib/animations.ts §3). Paused entirely under reduced motion. */
-@keyframes orbit {
-  0% {
-    transform: rotate(calc(var(--angle) * 1deg))
-      translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
-  }
-  100% {
-    transform: rotate(calc(var(--angle) * 1deg + 360deg))
-      translateY(calc(var(--radius) * 1px))
-      rotate(calc(var(--angle) * -1deg - 360deg));
-  }
-}
-.animate-orbit {
-  animation: orbit calc(var(--duration) * 1s) linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .animate-orbit {
-    animation: none;
-  }
-}
-
-/* ─── Underglow sweep (the "blue as light" signature, refined) ───────────
-   A soft blue light that drifts left↔right BENEATH a glass surface — replaces
-   the static, generic glow. Subtle, slow, behind content. Reduced motion →
-   static and centred. Pairs with the neumorphic-glass surfaces in /design. */
-.bp-underglow {
-  background: radial-gradient(
-    50% 70% at 50% 50%,
-    hsl(var(--success) / 0.5),
-    transparent 72%
-  );
-  filter: blur(34px);
-  opacity: 0.5;
-  animation: bp-underglow-sweep 9s ease-in-out infinite alternate;
-}
-@keyframes bp-underglow-sweep {
-  from {
-    transform: translate3d(-20%, 0, 0);
-  }
-  to {
-    transform: translate3d(20%, 0, 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bp-underglow {
-    animation: none;
-    transform: none;
-  }
-}
-
-/* ─── Magic UI ShimmerButton keyframes ──────────────────────────────────
-   Supplied directly (we don't pull Magic UI's @theme block). The traveling
-   conic spark = our "moving light" motif on a button. Reduced-motion: still. */
-@keyframes shimmer-slide {
-  to {
-    transform: translate(calc(100cqw - 100%), 0);
-  }
-}
-@keyframes spin-around {
-  0% {
-    transform: translateZ(0) rotate(0);
-  }
-  15%,
-  35% {
-    transform: translateZ(0) rotate(90deg);
-  }
-  65%,
-  85% {
-    transform: translateZ(0) rotate(270deg);
-  }
-  100% {
-    transform: translateZ(0) rotate(360deg);
-  }
-}
-.animate-shimmer-slide {
-  animation: shimmer-slide var(--speed) ease-in-out infinite alternate;
-}
-.animate-spin-around {
-  animation: spin-around calc(var(--speed) * 2) infinite linear;
-}
-@media (prefers-reduced-motion: reduce) {
-  .animate-shimmer-slide,
-  .animate-spin-around {
-    animation: none;
-  }
 }
 
 /* ─── Vouch page (/vouch/[token]) ──────────────────────────────────── */
@@ -1367,50 +858,6 @@
   --border: 219 60% 80% / 0.1;
 }
 
-/* ── Accessibility: reduced transparency ────────────────────────────────
-   When the OS requests reduced transparency (macOS "Reduce transparency",
-   iOS, some Linux), the frosted-material chrome (owner toolbar + auth nav
-   pill — the only glass surfaces in the POV) must drop to opaque. We repoint
-   the translucent glass-fill tokens to the nearest opaque surface step and
-   kill every backdrop-filter, so nothing relies on see-through layering for
-   legibility. Tokens are channel-only HSL, so we re-wrap them as full colors. */
-@media (prefers-reduced-transparency: reduce) {
-  .dark {
-    --glass-fill: var(--surface);
-    --glass-fill-elevated: var(--surface-elevated);
-    --glass-fill-strong: var(--surface-elevated);
-  }
-
-  /* Neutralize blur globally — opaque fills carry the surface now, and a
-     backdrop-filter over an opaque fill is wasted GPU work. Covers the
-     `backdrop-blur-*` utilities and any hand-authored backdrop-filter. */
-  *,
-  *::before,
-  *::after {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-}
-
-/* ── No backdrop-filter support: solid-color glass fallback ──────────────
-   The dark glass-fill tokens are near-transparent (0.024–0.05) because the
-   floating chrome (auth nav pill + owner toolbar) leans on backdrop-blur to
-   stay legible over scrolling content. Where backdrop-filter is unsupported
-   (older Firefox, some embedded WebViews), that blur never lands, so a
-   near-transparent fill would leave the chrome unreadable. Repoint the
-   glass-fill tokens to the nearest opaque surface step — same move as the
-   reduced-transparency block above — so structure survives without the
-   filter. Tokens are channel-only HSL, re-wrapped as full colors. */
-@supports not (
-  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
-) {
-  .dark {
-    --glass-fill: var(--surface);
-    --glass-fill-elevated: var(--surface-elevated);
-    --glass-fill-strong: var(--surface-elevated);
-  }
-}
-
 /* ── Accessibility: forced colors (Windows High Contrast) ───────────────
    In forced-colors mode the OS replaces our palette with its own. Our
    surfaces lean on translucent hairlines and ring-based focus, both of which
@@ -1449,28 +896,15 @@
   [data-highlighted],
   [data-selected="true"],
   .focus-ring:focus-visible,
-  .focus-blue:focus-visible,
-  .glass-focus:focus-visible {
+  .focus-blue:focus-visible {
     outline: 2px solid Highlight !important;
     outline-offset: 2px !important;
   }
 
-  /* Translucent hairlines flatten to nothing — re-draw card/material/input
-     edges with the system border color so structure survives. */
+  /* Re-draw card/material/input edges with the system border color. */
   .buffalo-public-nav-shell,
-  .buffalo-composer-shell,
-  .buffalo-command-chip,
-  [class*="border-glass-border"],
   [class*="border-border"] {
     border-color: CanvasText;
-  }
-
-  /* Keep blur off — high-contrast surfaces should be flat and opaque. */
-  *,
-  *::before,
-  *::after {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
   }
 }
 

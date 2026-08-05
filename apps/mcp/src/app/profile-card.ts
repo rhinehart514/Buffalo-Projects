@@ -260,7 +260,7 @@ function handleHostContextChanged(ctx: McpUiHostContext): void {
   }
 }
 
-const app = new App({ name: "Buffalo Projects profile card", version: "1.0.0" });
+const app = new App({ name: "Buffalo Projects profile card", version: "0.1.0" });
 
 app.ontoolresult = (result) => {
   const data = extractVelocity(result as CallToolResult);

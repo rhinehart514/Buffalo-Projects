@@ -9,7 +9,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui-next";
+} from "@/components/ui";
 import { cn } from "@/lib/utils";
 import AnalyticsService from "@/services/analyticsService";
 

@@ -5,7 +5,6 @@
  * USE THESE in components, not the primitives.
  *
  * Product identity: evidence workspace with restrained neutral ink.
- * Glass tokens are supporting materials, not the default surface strategy.
  *
  * @see primitives/colors.ts for raw color values
  */
@@ -29,21 +28,9 @@ export const BACKGROUND = {
 
   // Interactive backgrounds
   interactive: {
-    default: "rgba(255, 255, 255, 0.024)", // glass-fill level
+    default: COLOR_PRIMITIVES.neutral[100],
     hover: "rgba(255, 255, 255, 0.04)",
     active: "rgba(255, 255, 255, 0.05)",
-  },
-
-  // Glass surfaces are legacy-compatible supporting treatments.
-  glass: {
-    fill: COLOR_PRIMITIVES.glass.fill,
-    fillElevated: COLOR_PRIMITIVES.glass.fillElevated,
-    fillStrong: COLOR_PRIMITIVES.glass.fillStrong,
-    border: COLOR_PRIMITIVES.glass.border,
-    borderHover: COLOR_PRIMITIVES.glass.borderHover,
-    borderStrong: COLOR_PRIMITIVES.glass.borderStrong,
-    accentBorder: COLOR_PRIMITIVES.glass.accentBorder,
-    accentGlow: COLOR_PRIMITIVES.glass.accentGlow,
   },
 
   // Semantic backgrounds.
@@ -136,16 +123,10 @@ export const BORDER = {
   subtle: "rgba(255, 255, 255, 0.08)",
   strong: COLOR_PRIMITIVES.neutral[300],
 
-  // Glass borders.
-  glass: {
-    default: COLOR_PRIMITIVES.glass.border,
-    hover: COLOR_PRIMITIVES.glass.borderHover,
-  },
-
   // Interactive borders
   interactive: {
-    default: "rgba(255, 255, 255, 0.063)", // glass border
-    hover: "rgba(255, 255, 255, 0.075)", // glass border hover
+    default: COLOR_PRIMITIVES.neutral[200],
+    hover: COLOR_PRIMITIVES.neutral[300],
     focus: COLOR_PRIMITIVES.neutral[900],
     active: COLOR_PRIMITIVES.neutral[800],
   },

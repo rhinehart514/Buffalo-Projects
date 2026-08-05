@@ -18,7 +18,7 @@ import {
   PageHeader,
   PageShell,
   Surface,
-} from "@/components/ui-next";
+} from "@/components/ui";
 import { enter } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";

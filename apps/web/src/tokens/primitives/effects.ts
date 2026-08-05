@@ -4,10 +4,9 @@
  * Shadows, border radius, opacity, and other visual effects.
  * DO NOT use directly - reference through semantic tokens.
  *
- * BORDER_RADIUS / BORDER_WIDTH / BLUR are GENERATED from
+ * BORDER_RADIUS / BORDER_WIDTH are GENERATED from
  * src/tokens/source/scale.tokens.json (`pnpm tokens:build`). BOX_SHADOW,
- * OPACITY, Z_INDEX, BACKDROP_BLUR stay hand-authored (composite / not yet
- * single-sourced).
+ * OPACITY, and Z_INDEX stay hand-authored.
  *
  * @see ../source/scale.tokens.json for the scale source of truth
  * @see semantic/surfaces.ts for component-specific effect mappings
@@ -81,12 +80,6 @@ export const OPACITY_ROLE = {
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BLUR
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export const BLUR = GENERATED_SCALES.blur;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BORDER WIDTH
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -118,21 +111,6 @@ export const Z_INDEX = {
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BACKDROP BLUR (for glass effects)
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export const BACKDROP_BLUR = {
-  none: "blur(0)",
-  sm: "blur(4px)",
-  DEFAULT: "blur(8px)",
-  md: "blur(12px)",
-  lg: "blur(16px)",
-  xl: "blur(24px)",
-  "2xl": "blur(40px)",
-  "3xl": "blur(64px)",
-} as const;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPE EXPORTS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -140,7 +118,5 @@ export type BorderRadius = keyof typeof BORDER_RADIUS;
 export type BoxShadow = keyof typeof BOX_SHADOW;
 export type Opacity = keyof typeof OPACITY;
 export type OpacityRole = keyof typeof OPACITY_ROLE;
-export type Blur = keyof typeof BLUR;
 export type BorderWidth = keyof typeof BORDER_WIDTH;
 export type ZIndex = keyof typeof Z_INDEX;
-export type BackdropBlur = keyof typeof BACKDROP_BLUR;

@@ -1,18 +1,10 @@
 import {
-  escapeHTML as baseEscapeHTML,
-  sanitizeHTMLContent as baseSanitizeHTMLContent,
   sanitizeInput as baseSanitizeInput,
-  sanitizeSearchQuery as baseSanitizeSearchQuery,
-  sanitizeURL as baseSanitizeURL,
   sanitizeURLInput as baseSanitizeURLInput,
 } from "@/utils/sanitize";
 
-export const sanitizeInput = baseSanitizeInput;
-export const sanitizeHTMLContent = baseSanitizeHTMLContent;
-export const sanitizeURLInput = baseSanitizeURLInput;
-export const sanitizeURL = baseSanitizeURL;
-export const escapeHTML = baseEscapeHTML;
-export const sanitizeSearchQuery = baseSanitizeSearchQuery;
+const sanitizeInput = baseSanitizeInput;
+const sanitizeURLInput = baseSanitizeURLInput;
 
 export const validateProjectCode = (code: string): boolean => {
   // Remove any non-alphanumeric characters except hyphen

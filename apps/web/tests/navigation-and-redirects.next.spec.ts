@@ -14,16 +14,10 @@ test.describe("Navigation", () => {
     const nav = page.getByRole("navigation", { name: "Main navigation" });
 
     await expect(
-      nav.getByRole("link", { name: "Mission", exact: true }),
+      nav.getByRole("link", { name: "Buffalo calendar", exact: true }),
     ).toBeVisible();
     await expect(
-      nav.getByRole("link", { name: "Cohorts", exact: true }),
-    ).toBeVisible();
-    await expect(
-      nav.getByRole("link", { name: "Calendar", exact: true }),
-    ).toBeVisible();
-    await expect(
-      nav.getByRole("link", { name: "Share your interest", exact: true }),
+      nav.getByRole("link", { name: "Register interest", exact: true }),
     ).toBeVisible();
   });
 });
@@ -40,12 +34,12 @@ test.describe("Legacy Redirects", () => {
 
   test("/curriculum redirects to the landing explanation", async ({ page }) => {
     await page.goto("/curriculum", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/#cohorts$/);
+    await expect(page).toHaveURL(/\/#room$/);
   });
 
   test("/program redirects to the landing explanation", async ({ page }) => {
     await page.goto("/program", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/#cohorts$/);
+    await expect(page).toHaveURL(/\/#room$/);
   });
 
   test("/builders redirects home", async ({ page }) => {
@@ -62,7 +56,7 @@ test.describe("Legacy Redirects", () => {
     page,
   }) => {
     await page.goto("/how-it-works", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/#cohorts$/);
+    await expect(page).toHaveURL(/\/#room$/);
 
     await page.goto("/agents", { waitUntil: "domcontentloaded" });
     expect(new URL(page.url()).pathname).toBe("/");
@@ -170,20 +164,21 @@ test.describe("Mobile Navigation", () => {
       nav.getByRole("link", { name: "Buffalo Projects", exact: true }),
     ).toBeVisible();
     await expect(
-      nav.getByRole("link", { name: "Share your interest", exact: true }),
+      nav.getByRole("link", { name: "Register interest", exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
   });
 
   test("interest action reaches the accountless form", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
+    const nav = page.getByRole("navigation", { name: "Main navigation" });
 
-    await page
-      .getByRole("link", { name: "Share your interest", exact: true })
+    await nav
+      .getByRole("link", { name: "Register interest", exact: true })
       .click();
     await expect(page).toHaveURL(/\/#interest$/);
     await expect(
-      page.getByRole("button", { name: "Share my availability" }),
+      page.getByRole("button", { name: "Register interest" }),
     ).toBeVisible();
   });
 });

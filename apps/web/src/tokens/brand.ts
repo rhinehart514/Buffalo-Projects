@@ -65,18 +65,6 @@ export const BUFFALO_BRAND = {
   },
 
   /**
-   * Translucent surfaces. Use only when material depth supports inspection.
-   */
-  glass: {
-    fill: "rgba(255, 255, 255, 0.024)", // #FFFFFF06
-    fillElevated: "rgba(255, 255, 255, 0.04)", // #FFFFFF0A
-    fillStrong: "rgba(255, 255, 255, 0.05)", // #FFFFFF0C
-    border: "rgba(255, 255, 255, 0.063)", // #FFFFFF10
-    borderHover: "rgba(255, 255, 255, 0.075)", // #FFFFFF14
-    backdrop: "blur(56px)",
-  },
-
-  /**
    * Semantic Colors
    * Semantic status colors.
    */
@@ -97,7 +85,7 @@ export const BUFFALO_BRAND = {
  *
  * SURFACES:
  * - Prefer semantic surface tokens for project objects, rails, and panels.
- * - Use translucent material only when it clarifies layering or inspection.
+ * - Use opaque semantic surface steps for layering and inspection.
  * - Keep corner radius consistent across shells, panels, rows, and controls.
  *
  * NEUTRAL ACCENT — TECHNICAL, NOT LOUD:

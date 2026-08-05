@@ -34,27 +34,19 @@ export const cohortAvailabilitySchema = z.enum([
 ]);
 
 /**
- * Compatibility contract used by migrated and cached clients. New intake
- * surfaces use the stricter `cohortIntakeSubmissionSchema` below.
+ * Low-ceremony interest contract. Email and consent register interest;
+ * planning details can be added after that first useful result.
  */
 export const cohortInterestSubmissionSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
   communicationConsent: z.literal(true),
   exploration: z.string().trim().min(1).max(280).optional(),
+  accessNeeds: z.string().trim().min(1).max(280).optional(),
   name: z.string().trim().min(1).max(100).optional(),
   experience: cohortExperienceSchema.optional(),
   participation: cohortParticipationSchema.optional(),
   availability: z.array(cohortAvailabilitySchema).min(1).max(5).optional(),
 });
-
-/** The complete intake required by the current in-person cohort surfaces. */
-export const cohortIntakeSubmissionSchema =
-  cohortInterestSubmissionSchema.required({
-    name: true,
-    exploration: true,
-    participation: true,
-    availability: true,
-  });
 
 const cohortInterestBaseSchema = z.object({
   id: z.string().min(1),
@@ -73,6 +65,7 @@ export const cohortInterestSchema = z.discriminatedUnion("status", [
     status: z.literal("active"),
     email: z.string().email().max(254),
     exploration: z.string().max(280).optional(),
+    accessNeeds: z.string().max(280).optional(),
     name: z.string().max(100).optional(),
     experience: cohortExperienceSchema.optional(),
     participation: cohortParticipationSchema.optional(),
@@ -94,8 +87,5 @@ export type CohortParticipation = z.infer<typeof cohortParticipationSchema>;
 export type CohortAvailability = z.infer<typeof cohortAvailabilitySchema>;
 export type CohortInterestSubmission = z.infer<
   typeof cohortInterestSubmissionSchema
->;
-export type CohortIntakeSubmission = z.infer<
-  typeof cohortIntakeSubmissionSchema
 >;
 export type CohortInterest = z.infer<typeof cohortInterestSchema>;

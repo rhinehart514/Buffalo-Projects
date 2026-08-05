@@ -3,7 +3,7 @@
 import { AlertCircle } from "lucide-react";
 import { useEffect } from "react";
 
-import { Button, Surface } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui";
 import { logger } from "@/utils/logger";
 
 interface RootErrorProps {

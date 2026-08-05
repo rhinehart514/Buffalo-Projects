@@ -9,6 +9,7 @@ describe("buildCalendarFeed", () => {
 
   it("publishes every verified dated event and excludes undated rooms", () => {
     expect(feed.match(/BEGIN:VEVENT/g)).toHaveLength(110);
+    expect(feed).toContain("X-WR-CALNAME:Events in Buffalo");
     expect(feed).toContain("SUMMARY:KAV Factory Tour");
     expect(feed).not.toContain("SUMMARY:TechBuffalo WNY Tech Communities");
   });

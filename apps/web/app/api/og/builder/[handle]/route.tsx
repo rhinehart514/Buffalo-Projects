@@ -129,7 +129,7 @@ export async function GET(
               display: "inline-flex",
               padding: "10px 20px",
               borderRadius: "999px",
-              backgroundColor: OG_THEME.surface.glassStrong,
+              backgroundColor: OG_THEME.surface.strong,
               border: `1px solid ${OG_THEME.surface.borderStrong}`,
               fontSize: 20,
               letterSpacing: "0.2em",
@@ -250,7 +250,7 @@ export async function GET(
                   style={{
                     padding: "6px 14px",
                     borderRadius: "999px",
-                    backgroundColor: OG_THEME.surface.glassStrong,
+                    backgroundColor: OG_THEME.surface.strong,
                     fontSize: 18,
                     color: OG_THEME.text.secondary,
                   }}
@@ -306,7 +306,7 @@ export async function GET(
               flexDirection: "column",
               padding: "20px 24px",
               borderRadius: "16px",
-              backgroundColor: OG_THEME.surface.glassElevated,
+              backgroundColor: OG_THEME.surface.elevated,
               border: `1px solid ${OG_THEME.card.border}`,
             }}
           >

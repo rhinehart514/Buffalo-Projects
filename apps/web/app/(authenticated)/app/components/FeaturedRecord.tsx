@@ -37,8 +37,8 @@ import {
   Display,
   StatusGlyph,
   type RecordCardStatus,
-} from "@/components/ui-next";
-import type { TelemetryTone } from "@/components/ui-next";
+} from "@/components/ui";
+import type { TelemetryTone } from "@/components/ui";
 import { vtProject, vtStyle } from "@/lib/continuity";
 import type { Builder, Project } from "@/types/domain";
 

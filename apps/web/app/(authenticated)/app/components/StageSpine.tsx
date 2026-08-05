@@ -14,9 +14,9 @@
  * position without reading seven empty list items. The label echoes the stage
  * in words for sighted users.
  *
- * Lives in /app (not ui-next) because ui-next is owned elsewhere; it is a thin
+ * Lives in /app (not ui) because ui is owned elsewhere; it is a thin
  * presentational primitive bound to the shared `ProjectStage` enum, so a future
- * lift into ui-next is mechanical.
+ * lift into ui is mechanical.
  */
 
 import { cn } from "@/lib/utils";

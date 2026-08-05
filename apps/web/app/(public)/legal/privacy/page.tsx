@@ -12,7 +12,7 @@ const SECTIONS: { heading: string; body: string }[] = [
   },
   {
     heading: "How we use it",
-    body: "We use your cohort form answers only to plan sessions and send session updates. Sharing your availability does not create an account, reserve a date, or reserve a seat. Existing account data continues to support the account features its owner chose to use.",
+    body: "We use your cohort form answers only to plan sessions and send session updates. Sharing your availability records your interest; dates and invitations are confirmed separately when the schedule is ready. Existing account data continues to support the account features its owner chose to use.",
   },
   {
     heading: "What is public",

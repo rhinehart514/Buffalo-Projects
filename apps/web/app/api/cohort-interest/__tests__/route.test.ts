@@ -53,15 +53,11 @@ describe("POST /api/cohort-interest", () => {
     });
   });
 
-  it("saves valid explicitly consented interest and sends confirmation", async () => {
+  it("registers explicitly consented interest without planning details", async () => {
     const response = await POST(
       request({
-        name: "  Jacob Rhinehart  ",
         email: " Builder@Example.com ",
-        participation: "either",
-        availability: ["weekday_evening", "weekend"],
         communicationConsent: true,
-        exploration: "  Multi-agent evaluation  ",
         company: "",
       }),
     );
@@ -70,12 +66,8 @@ describe("POST /api/cohort-interest", () => {
     await expect(response.json()).resolves.toEqual({ success: true });
     expect(submitSpy).toHaveBeenCalledWith(
       {
-        name: "Jacob Rhinehart",
         email: "builder@example.com",
-        participation: "either",
-        availability: ["weekday_evening", "weekend"],
         communicationConsent: true,
-        exploration: "Multi-agent evaluation",
       },
       "open_cohorts_landing",
     );
@@ -84,6 +76,34 @@ describe("POST /api/cohort-interest", () => {
       email: "builder@example.com",
       resubscribed: false,
     });
+  });
+
+  it("saves optional in-person planning details after registration", async () => {
+    const response = await POST(
+      request({
+        name: "  Jacob Rhinehart  ",
+        email: " Builder@Example.com ",
+        participation: "in_person",
+        availability: ["tuesday_evening", "thursday_evening"],
+        communicationConsent: true,
+        exploration: "  A local research tool  ",
+        accessNeeds: "  Clear arrival instructions  ",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(submitSpy).toHaveBeenCalledWith(
+      {
+        name: "Jacob Rhinehart",
+        email: "builder@example.com",
+        participation: "in_person",
+        availability: ["tuesday_evening", "thursday_evening"],
+        communicationConsent: true,
+        exploration: "A local research tool",
+        accessNeeds: "Clear arrival instructions",
+      },
+      "open_cohorts_landing",
+    );
   });
 
   it("requires explicit communication consent", async () => {

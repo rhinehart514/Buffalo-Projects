@@ -10,7 +10,7 @@ import {
   Button,
   CardMeta,
   Surface,
-} from "@/components/ui-next";
+} from "@/components/ui";
 import { VT_RECORD, vtStyle } from "@/lib/continuity";
 import type { Builder, GitHubStats } from "@/types/domain";
 

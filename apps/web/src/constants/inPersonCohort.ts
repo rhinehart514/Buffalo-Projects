@@ -1,15 +1,11 @@
-/** Public details that may change as the in-person cohort format takes shape. */
+/** Planned public details. These remain plans until dates are announced. */
 export const IN_PERSON_COHORT = {
-  area: "Allentown",
-  place: "makerspaces in Allentown",
-  format: "Small working groups",
+  name: "Buffalo Projects Open Cohorts",
+  area: "Buffalo",
+  place: "469 Franklin Makerspace",
+  format: "12 people",
   cost: "Free",
-  schedule: "Shaped around the group",
+  cadence: "Twice monthly",
+  time: "5–8 PM",
+  status: "First dates in planning",
 } as const;
-
-export const IN_PERSON_COHORT_FACTS = [
-  ["Place", IN_PERSON_COHORT.place],
-  ["Format", IN_PERSON_COHORT.format],
-  ["Cost", IN_PERSON_COHORT.cost],
-  ["Schedule", IN_PERSON_COHORT.schedule],
-] as const;

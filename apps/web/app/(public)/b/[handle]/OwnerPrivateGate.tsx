@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Button, Surface } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui";
 import { Lock } from "@/icons";
 import { logger } from "@/utils/logger";
 
@@ -121,9 +121,9 @@ export function OwnerPrivateGate({ children }: { children: ReactNode }) {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
-      {/* A ghosted preview of the record waiting behind the gate — blurred,
-          non-interactive, so publishing reads as uncovering the work, not
-          flipping a setting. A single restrained light, not a generic orb. */}
+      {/* An abstract, non-interactive preview of the record waiting behind the
+          gate, so publishing reads as uncovering the work, not flipping a
+          setting. It never renders real private content. */}
       <GhostedRecordPreview />
 
       <Surface
@@ -169,7 +169,7 @@ export function OwnerPrivateGate({ children }: { children: ReactNode }) {
 }
 
 /**
- * A blurred, decorative ghost of the record's shape — the monumental focal and
+ * An abstract preview of the record's shape — the monumental focal and
  * the quiet wall — sitting behind the publish panel so the owner sees what
  * publishing uncovers. Pure atmosphere: aria-hidden and non-interactive.
  */
@@ -177,11 +177,9 @@ function GhostedRecordPreview() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 flex items-start justify-center overflow-hidden opacity-60 blur-md [mask-image:radial-gradient(80%_60%_at_50%_30%,black,transparent)]"
+      className="pointer-events-none absolute inset-0 flex items-start justify-center overflow-hidden opacity-25 [mask-image:radial-gradient(80%_60%_at_50%_30%,black,transparent)]"
     >
       <div className="mx-auto mt-20 flex w-full max-w-[1100px] flex-col gap-8 px-6 md:px-8">
-        {/* atmosphere light */}
-        <div className="pointer-events-none absolute -top-10 left-1/4 h-72 w-1/2 rounded-full bg-[radial-gradient(closest-side,hsl(var(--success)/0.10),transparent)]" />
         <div className="flex items-center gap-4">
           <div className="size-16 shrink-0 rounded-full bg-card" />
           <div className="flex flex-col gap-2">

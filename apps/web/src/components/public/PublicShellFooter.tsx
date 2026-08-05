@@ -7,9 +7,7 @@ const focusRing =
 const linkClass = `text-[13px] text-white/60 transition-colors hover:text-white ${focusRing}`;
 
 const LINKS = [
-  { href: "/#mission", label: "Mission" },
-  { href: "/#cohorts", label: "Cohorts" },
-  { href: "/events", label: "Calendar" },
+  { href: "/events", label: "Buffalo calendar" },
   { href: "/legal/privacy", label: "Privacy" },
   { href: "/legal/terms", label: "Terms" },
 ] as const;

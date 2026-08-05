@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { Button, Surface } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui";
 import { Loader2 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
@@ -196,7 +196,7 @@ export function CliLoginScreen() {
             padding="lg"
             className="flex items-center gap-2.5 text-sm text-foreground-secondary"
           >
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <Loader2 className="size-4" aria-hidden="true" />
             Checking your browser session...
           </Surface>
         ) : !user ? (
@@ -249,7 +249,7 @@ export function CliLoginScreen() {
             padding="lg"
             className="flex items-center gap-2.5 text-sm text-foreground-secondary"
           >
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <Loader2 className="size-4" aria-hidden="true" />
             Creating your CLI token...
           </Surface>
         )}

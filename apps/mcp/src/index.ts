@@ -2047,7 +2047,7 @@ export function createBuffaloMcpServer(): McpServer {
   const server = new McpServer(
     {
       name: "buffalo-projects-mcp",
-      version: "0.1.2",
+      version: "0.1.0",
     },
     { instructions: SERVER_INSTRUCTIONS },
   );

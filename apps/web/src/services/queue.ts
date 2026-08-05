@@ -86,27 +86,6 @@ export async function enqueue<P>(
   return ref.id;
 }
 
-/** Enqueue directly into a failed state with error context (DLQ). */
-export async function enqueueDLQ<P>(
-  topic: QueueTopic,
-  payload: P,
-  error: Error,
-): Promise<string> {
-  const ref = await jobsRef().add({
-    topic,
-    payload,
-    status: "failed" satisfies JobStatus,
-    attempts: 0,
-    maxAttempts: 0,
-    availableAt: new Date(),
-    lastError: error.message,
-    dlq: true,
-    createdAt: FieldValue.serverTimestamp(),
-    updatedAt: FieldValue.serverTimestamp(),
-  });
-  return ref.id;
-}
-
 export interface DrainResult {
   claimed: number;
   completed: number;

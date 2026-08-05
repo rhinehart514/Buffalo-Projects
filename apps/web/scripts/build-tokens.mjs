@@ -88,7 +88,6 @@ const TW_NS = {
   lineHeight: "leading",
   letterSpacing: "tracking",
   easing: "ease",
-  blur: "blur",
   spacing: "spacing",
 };
 
@@ -150,7 +149,7 @@ StyleDictionary.registerFormat({
       `   ADDITIVE: not yet imported; the app is on Tailwind v3 until the v4\n` +
       `   migration consumes this (see STACK.md §1–2). Colors keep their\n` +
       `   authored OKLCH/hex; scales map to v4 namespaces (--color-*, --radius-*,\n` +
-      `   --text-*, --leading-*, --tracking-*, --ease-*, --blur-*, --font-*).\n` +
+      `   --text-*, --leading-*, --tracking-*, --ease-*, --font-*).\n` +
       `   Non-utility scales (durations, delays, border widths) live in :root. */\n` +
       `@theme {\n${themeLines.join("\n")}\n}\n\n` +
       `:root {\n${rootLines.join("\n")}\n}\n`

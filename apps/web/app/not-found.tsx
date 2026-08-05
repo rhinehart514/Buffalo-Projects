@@ -2,7 +2,7 @@ import { ArrowRight, FileQuestion, GitBranch, Home } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Button, Surface } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 

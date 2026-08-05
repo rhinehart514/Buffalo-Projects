@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 
 import { Card, Shell } from "../VouchShell";
 
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/ui";
 import { ANIMATIONS } from "@/lib/animations";
 
 interface Props {
@@ -66,15 +66,13 @@ export function VouchDoneState({
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
                 <p className="eyebrow-strong text-foreground-tertiary">
-                  Turn your work into a sendable page people can inspect and act
-                  on — with vouches attached
+                  Build a public work page with vouches
                 </p>
                 <p className="font-sans text-[16px] font-semibold text-foreground">
-                  Build your own record. Make the work credible.
+                  Show what you shipped.
                 </p>
                 <p className="text-[13px] leading-relaxed text-foreground-secondary">
-                  Log what you shipped, collect vouches from people who saw it,
-                  and send a page that shows the evidence.
+                  Log shipped work, collect vouches, and share the page.
                 </p>
               </div>
               <Button asChild block size="md">
@@ -89,7 +87,7 @@ export function VouchDoneState({
       </m.div>
 
       <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
-        Buffalo Projects · Vouches are visible on their sendable project page
+        Buffalo Projects · Vouches appear on their public page
       </p>
     </Shell>
   );

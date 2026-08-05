@@ -1,6 +1,6 @@
 ---
 name: Buffalo Projects
-description: A ground-up, in-person room for Buffalo people learning and building with AI.
+description: A ground-up, in-person room for Buffalo people moving real projects forward.
 colors:
   canvas: "#000000"
   text-primary: "#FFFFFF"
@@ -22,6 +22,11 @@ the words and truth claims.
 The interface should feel like the entrance to a real local room, not a SaaS
 platform pretending a community already exists.
 
+The public landing composition is the **workshop door notice**: one direct
+invitation, an exact planned-room fact list, and the registration action. It
+does not use organization-story sections or feature-tour structure to explain
+the offer.
+
 It should be direct, dense, calm, and useful:
 
 - true black (`#000`) background;
@@ -30,6 +35,8 @@ It should be direct, dense, calm, and useful:
 - no decorative cards, pill chrome, or ornamental dashboards;
 - no light-gray eyebrow subtitles above sections;
 - no continuously repainting animation, pulse, shimmer, blur, or spinner;
+- no translucent glass or decorative glow on controls, fields, cards, docks,
+  or overlays; use opaque surfaces and semantic borders;
 - Buffalo-specific details stated plainly;
 - no fabricated people, activity, projects, or outcomes.
 
@@ -38,8 +45,9 @@ It should be direct, dense, calm, and useful:
 The first viewport must communicate:
 
 1. Buffalo Projects Open Cohorts is gathering interest.
-2. The plan is a free, in-person group for people learning and building with
-   AI.
+2. The plan is a free, in-person working room for people moving real projects
+   forward. Software, hardware, AI, automation, research, and practical local
+   work all belong.
 3. Beginners are welcome.
 4. The planned location is 469 Franklin Makerspace, twice monthly from
    5–8 PM, for 12 people.
@@ -55,10 +63,16 @@ Interest intake should feel low ceremony. Ask only for information needed to
 understand interest, availability, access needs, and follow-up. Do not style it
 as an application, assessment, or competitive selection process.
 
+Registering interest is the first useful result. It requires only an email and
+explicit communication consent; name is optional. Save that result before
+offering optional questions about what the person hopes to try, which planned
+weekday evenings may work, or what would make the room easier to attend.
+
 - Do not ask for a portfolio, GitHub account, polished project, credentials,
   or startup status unless a later, explicit decision changes the offer.
 - Explain what happens after submission.
-- Never imply a confirmed seat or date.
+- Describe registration as interest and explain that dates and invitations are
+  confirmed separately when the schedule is ready.
 - Preserve typed input and avoid duplicate entry.
 - Give accessible error and completion states without theatrical loading.
 

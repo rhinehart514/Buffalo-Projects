@@ -6,7 +6,7 @@ import type {
   RecordCardStatus,
   RecordEvidenceEntry,
   RecordEvidenceKind,
-} from "@/components/ui-next";
+} from "@/components/ui";
 import type { Project, ProjectStage } from "@/types/domain";
 
 // ─── Project → RecordCard mapping ────────────────────────────────────

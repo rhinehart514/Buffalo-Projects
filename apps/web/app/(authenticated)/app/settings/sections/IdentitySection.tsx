@@ -9,13 +9,7 @@ import {
   SettingsRow,
 } from "../components/SettingsAtoms";
 
-import {
-  Button,
-  ChoiceCard,
-  Input,
-  Select,
-  TagChip,
-} from "@/components/ui-next";
+import { Button, ChoiceCard, Input, Select, TagChip } from "@/components/ui";
 
 type IdentityTrack = "builder" | "impact";
 type EvidenceTrack = "code" | "product" | "content" | "service" | "impact";

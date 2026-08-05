@@ -9,7 +9,7 @@ import {
   AuthInput,
   AuthSubmitButton,
 } from "@/components/auth/FocusShell";
-import { Textarea } from "@/components/ui-next";
+import { Textarea } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import type { SkillLevel } from "@/types/domain";
 

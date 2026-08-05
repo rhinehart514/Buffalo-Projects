@@ -114,5 +114,3 @@ export function TrustMarker({ children, className }: TrustMarkerProps) {
     </m.span>
   );
 }
-
-export { AnimatePresence };

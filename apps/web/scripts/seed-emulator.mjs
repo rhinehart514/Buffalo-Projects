@@ -310,9 +310,8 @@ async function seedDevBuilder(db, uid) {
 
 /**
  * Local fixture copy of the product's own record (/b/buffalo-projects): the
- * builder + project + published push milestones the landing's VelocityStrip
- * reads. Production gets the real record via scripts/backfill-product-record.ts;
- * this keeps the strip verifiable against the emulator.
+ * builder + project + published push work entry used by record-page fixtures.
+ * This keeps the record surface verifiable against the emulator.
  */
 async function seedProductRecord(db) {
   const uid = "buffalo-projects-product";

@@ -322,7 +322,7 @@ export function JoinScreen() {
           role="status"
         >
           <Loader2
-            className="size-5 animate-spin text-foreground-secondary"
+            className="size-5 text-foreground-secondary"
             aria-hidden="true"
           />
           <p className="text-[13px] text-foreground-secondary">

@@ -9,7 +9,7 @@ import {
   Row,
   type IconName,
   type IconWeight,
-} from "@/components/ui-next";
+} from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Icon system — Phosphor + custom marks",
@@ -19,12 +19,11 @@ export const metadata: Metadata = {
 /**
  * /design/icons — the taste gate for the icon de-slop (Phosphor + custom marks,
  * chosen 2026-07). Renders the real `Icon` primitive over the painterly
- * DarkFilmBackdrop so the glass reads as glass (the glass-law fix), NOT flat
- * black. Judge the glyphs here before the 87-file Lucide migration.
+ * DarkFilmBackdrop with opaque panels. Judge the glyphs here before the
+ * 87-file Lucide migration.
  */
 
-const GLASS =
-  "rounded-2xl border border-white/[0.08] bg-white/[0.035] backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.07),0_22px_60px_-28px_rgba(0,0,0,0.92)]";
+const PANEL = "rounded-2xl border border-white/[0.08] bg-[#0a0a0a]";
 
 // The real product vocabulary — the icons actually in use, by concept.
 const UTILITY: { name: IconName; label: string }[] = [
@@ -271,11 +270,11 @@ const MARKS: {
 
 export default function IconSystemPage() {
   return (
-    <div className="dark relative min-h-screen overflow-hidden bg-[#070809] text-white">
+    <div className="dark relative min-h-screen overflow-hidden bg-black text-white">
       <DarkFilmBackdrop />
 
       <div className="relative z-10 mx-auto max-w-[1080px] px-6 py-24 md:px-10">
-        <header className={`${GLASS} p-8 md:p-10`}>
+        <header className={`${PANEL} p-8 md:p-10`}>
           <Eyebrow>Design system · icon de-slop</Eyebrow>
           <h1 className="text-balance text-[clamp(2.2rem,5vw,3.4rem)] font-semibold leading-[0.98] tracking-[-0.03em]">
             Phosphor, plus a set of our own.
@@ -285,18 +284,18 @@ export default function IconSystemPage() {
             and a small branded set for the moments that carry the
             product&apos;s meaning. Blue enters as light — a lit node, a duotone
             pass, an underline — never as fill. Rendered over the real painterly
-            backdrop, so the glass reads as glass. This is the gate: judge the
+            backdrop, inside an opaque panel. This is the gate: judge the
             glyphs, then we migrate.
           </p>
         </header>
 
-        {/* 01 — utility set, in glass */}
+        {/* 01 — utility set */}
         <Section
           n="01"
           title="The utility set"
           caption="The real product vocabulary, in Phosphor regular. Calmer and rounder than Lucide's default line — and one family end to end, so nothing reads as borrowed."
         >
-          <div className={`${GLASS} p-6`}>
+          <div className={`${PANEL} p-6`}>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
               {UTILITY.map(({ name, label }) => (
                 <div
@@ -317,7 +316,7 @@ export default function IconSystemPage() {
           title="The weight ladder"
           caption="Phosphor is weight-based, not stroke-based — so we pick a utility default and reserve the heavier and duotone weights for emphasis. My default: regular. Duotone is the accent weight (far right)."
         >
-          <div className={`${GLASS} flex flex-wrap items-end gap-6 p-6`}>
+          <div className={`${PANEL} flex flex-wrap items-end gap-6 p-6`}>
             {WEIGHTS.map((w) => (
               <div key={w} className="flex flex-col items-center gap-2">
                 <Icon
@@ -344,7 +343,7 @@ export default function IconSystemPage() {
           caption="The distinctive move: the duotone weight renders a faded second pass in the same color, so a live/seen state can glow from within the icon itself. Regular (neutral) on the left, duotone-blue (lit) on the right — same glyphs."
         >
           <div className="grid gap-4 md:grid-cols-2">
-            <div className={`${GLASS} p-6`}>
+            <div className={`${PANEL} p-6`}>
               <p className="mb-4 text-[0.72rem] uppercase tracking-[0.14em] text-white/40">
                 Neutral · regular
               </p>
@@ -361,7 +360,7 @@ export default function IconSystemPage() {
                 ))}
               </div>
             </div>
-            <div className={`${GLASS} relative overflow-hidden p-6`}>
+            <div className={`${PANEL} relative overflow-hidden p-6`}>
               <div
                 className="pointer-events-none absolute -inset-8 opacity-70"
                 style={{
@@ -394,7 +393,7 @@ export default function IconSystemPage() {
           title="In context — a real sources row"
           caption="Not a grid — the glyphs doing their job inside the Row primitive, the way the landing's sources band uses them. Source marks stay as logos (Badge); Phosphor carries the utility."
         >
-          <div className={`${GLASS} space-y-2 p-5`}>
+          <div className={`${PANEL} space-y-2 p-5`}>
             <Row
               register="dense"
               leading={
@@ -470,7 +469,7 @@ export default function IconSystemPage() {
             {MARKS.map(({ mark: Mark, label, use }) => (
               <div
                 key={label}
-                className={`${GLASS} flex flex-col items-center gap-3 p-6 text-center`}
+                className={`${PANEL} flex flex-col items-center gap-3 p-6 text-center`}
               >
                 <span className="text-white/85">
                   <Mark className="size-10" />

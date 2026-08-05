@@ -9,7 +9,7 @@ export function GET() {
   return new Response(buildCalendarFeed(ROOMS, todayIso()), {
     headers: {
       "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
-      "Content-Disposition": 'inline; filename="buffalo-projects.ics"',
+      "Content-Disposition": 'inline; filename="buffalo-events.ics"',
       "Content-Type": "text/calendar; charset=utf-8",
     },
   });

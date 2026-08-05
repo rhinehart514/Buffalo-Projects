@@ -14,7 +14,7 @@ test.describe("Public Pages — Home", () => {
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toContainText("Build in Buffalo. Find your people.");
+    await expect(h1).toContainText("Move a real project forward, in Buffalo.");
     expect(errors).toEqual([]);
   });
 
@@ -53,7 +53,7 @@ test.describe("Public Pages — Home", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("h1").first()).toContainText(
-      "Build in Buffalo. Find your people.",
+      "Move a real project forward, in Buffalo.",
     );
     expect(hydrationMessages).toEqual([]);
   });
@@ -70,6 +70,47 @@ test.describe("Public Pages — Developers", () => {
       "content",
       /noindex/,
     );
+  });
+});
+
+test.describe("Public Pages — Events", () => {
+  test("keeps the calendar independent from Buffalo Projects promotion", async ({
+    page,
+  }) => {
+    await page.goto("/events", { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("h1")).toHaveText("Events in Buffalo");
+    await expect(
+      page.getByText("Buffalo Projects", { exact: true }),
+    ).toHaveCount(0);
+    await expect(page.getByText("Open Cohorts", { exact: false })).toHaveCount(
+      0,
+    );
+    await expect(
+      page.getByRole("link", { name: "Subscribe to calendar" }),
+    ).toHaveAttribute(
+      "href",
+      "webcal://buffaloprojects.com/events/calendar.ics",
+    );
+    await expect(
+      page.getByRole("link", { name: "Download .ics" }),
+    ).toHaveAttribute("href", "/events/calendar.ics");
+    await expect(page.getByText("KAV Factory Tour").first()).toBeVisible();
+    await expect(
+      page
+        .getByAltText("KAV bike helmets and Factory Tour event artwork")
+        .first(),
+    ).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    await expect(page.locator("h1")).toBeVisible();
   });
 });
 

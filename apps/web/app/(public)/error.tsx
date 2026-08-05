@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Surface } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui";
 
 interface PublicErrorProps {
   error: Error & { digest?: string };
@@ -18,10 +18,10 @@ export default function PublicError({
           Error
         </p>
         <h1 className="mt-4 text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-          Something went wrong.
+          We couldn&rsquo;t load this page.
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-foreground-secondary">
-          We couldn&rsquo;t load this page. Please refresh or try again later.
+          Try again, or refresh later.
         </p>
         <Button
           type="button"

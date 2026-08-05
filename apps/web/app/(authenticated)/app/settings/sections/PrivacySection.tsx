@@ -8,7 +8,7 @@ import {
   ToggleRow,
 } from "../components/SettingsAtoms";
 
-import { Badge, ChoiceCard } from "@/components/ui-next";
+import { Badge, ChoiceCard } from "@/components/ui";
 
 type Visibility = "private" | "link" | "public";
 type VouchPolicy = "anyone" | "approved";

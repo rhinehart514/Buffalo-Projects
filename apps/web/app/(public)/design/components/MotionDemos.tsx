@@ -19,7 +19,7 @@ import {
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/ui";
 import { ArrowUpDown, Sparkles } from "@/icons";
 import {
   EASE,
@@ -148,7 +148,7 @@ const INTENT_ROWS: {
   name: IntentName;
   role: string;
 }[] = [
-  { name: "enter", role: "Content arrives — blur-in, decelerate, rest." },
+  { name: "enter", role: "Content arrives — short travel, decelerate, rest." },
   { name: "exit", role: "Content leaves — faster, accelerate away." },
   { name: "move", role: "Reposition / reflow on a value change." },
   { name: "settle", role: "A value lands straight to its true place." },

@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type DragEvent } from "react";
 import { toast } from "sonner";
 
-import { Button, Textarea } from "@/components/ui-next";
+import { Button, Textarea } from "@/components/ui";
 import { Upload } from "@/icons";
 import { detectSource } from "@/lib/sourceDetection";
 import { cn } from "@/lib/utils";

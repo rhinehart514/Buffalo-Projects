@@ -1,5 +1,5 @@
 /**
- * Read dropped/selected files (or whole folders) into a single text blob the
+ * Read selected files (or whole folders) into a single text blob the
  * artifact parser can accept. Honest about its limits: the parser takes text
  * (`/api/artifacts/parse`, ≤4096 chars), so binary files (PDF, images, archives)
  * are skipped and reported — never silently dropped or faked into a parse.
@@ -10,10 +10,7 @@ const MAX_FILES = 40; // cap on files actually READ (after ranking)
 const MAX_WALK = 400; // cap on entries collected before ranking
 
 // Dependency/build/VCS directories: never part of "what you shipped". Skipped
-// during the walk (so node_modules doesn't eat the walk cap) and again at
-// assembly (for picker-selected folders that arrive pre-flattened).
-const JUNK_DIR =
-  /^(node_modules|\.git|\.next|\.turbo|\.cache|dist|build|out|coverage|vendor|__pycache__|\.venv|venv|target)$/i;
+// at assembly (for picker-selected folders that arrive pre-flattened).
 const JUNK_PATH =
   /(^|\/)(node_modules|\.git|\.next|\.turbo|\.cache|dist|build|out|coverage|vendor|__pycache__|\.venv|venv|target)(\/|$)/i;
 
@@ -65,76 +62,6 @@ export interface DroppedTextResult {
 interface NamedFile {
   file: File;
   path: string;
-}
-
-/** Walk a webkit FileSystemEntry tree into a flat, capped list of files. */
-async function walkEntry(
-  entry: FileSystemEntry,
-  out: NamedFile[],
-): Promise<void> {
-  if (out.length >= MAX_WALK) {
-    return;
-  }
-  if (entry.isDirectory && JUNK_DIR.test(entry.name)) {
-    return;
-  }
-  if (entry.isFile) {
-    await new Promise<void>((resolve) => {
-      (entry as FileSystemFileEntry).file(
-        (f) => {
-          out.push({ file: f, path: entry.fullPath.replace(/^\//, "") });
-          resolve();
-        },
-        () => resolve(),
-      );
-    });
-    return;
-  }
-  if (entry.isDirectory) {
-    const reader = (entry as FileSystemDirectoryEntry).createReader();
-    await new Promise<void>((resolve) => {
-      reader.readEntries(
-        (entries) => {
-          void (async () => {
-            for (const child of entries) {
-              await walkEntry(child, out);
-            }
-            resolve();
-          })();
-        },
-        () => resolve(),
-      );
-    });
-  }
-}
-
-async function filesFromDataTransfer(dt: DataTransfer): Promise<NamedFile[]> {
-  const items = dt.items;
-  const canWalk =
-    items &&
-    items.length > 0 &&
-    typeof items[0]?.webkitGetAsEntry === "function";
-
-  if (canWalk) {
-    const entries: FileSystemEntry[] = [];
-    for (let i = 0; i < items.length; i += 1) {
-      const entry = items[i]?.webkitGetAsEntry?.();
-      if (entry) {
-        entries.push(entry);
-      }
-    }
-    if (entries.length > 0) {
-      const out: NamedFile[] = [];
-      for (const entry of entries) {
-        await walkEntry(entry, out);
-      }
-      return out;
-    }
-  }
-  return Array.from(dt.files).map((file) => ({
-    file,
-    path: file.webkitRelativePath || file.name,
-  }));
 }
 
 /** Order so README / top-level manifests lead; shallower paths first. */
@@ -208,38 +135,13 @@ export interface NamedDroppedFile {
 }
 
 /** Name files chosen via a file/folder `<input>` (keeps relative paths). */
-export function namedFromFileList(list: FileList): NamedDroppedFile[] {
+function namedFromFileList(list: FileList): NamedDroppedFile[] {
   return Array.from(list)
     .slice(0, MAX_WALK)
     .map((file) => ({ file, path: file.webkitRelativePath || file.name }));
 }
 
-/**
- * Flatten a drop's files AND folders into named files (walks directory
- * entries; capped). Must be called synchronously from the drop handler —
- * DataTransfer entries go stale once the handler yields, and the entry grab
- * here runs before the first await.
- */
-export function namedFromDrop(dt: DataTransfer): Promise<NamedDroppedFile[]> {
-  return filesFromDataTransfer(dt);
-}
-
-/** Assemble named files into one parse-ready text blob (ranked, capped). */
-export function assembleNamed(
-  named: NamedDroppedFile[],
-): Promise<DroppedTextResult> {
-  return assemble(named);
-}
-
 /** Read files chosen via a file/folder `<input>`. */
 export function readFileList(list: FileList): Promise<DroppedTextResult> {
   return assemble(namedFromFileList(list));
-}
-
-/** Read files/folders from a drop event's DataTransfer. */
-export async function readDataTransfer(
-  dt: DataTransfer,
-): Promise<DroppedTextResult> {
-  const named = await filesFromDataTransfer(dt);
-  return assemble(named);
 }

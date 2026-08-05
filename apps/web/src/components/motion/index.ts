@@ -5,7 +5,6 @@
 
 export { LazyMotionProvider } from "./LazyMotionProvider";
 export { MotionProvider } from "./MotionProvider";
-export { ProgressRing, ProgressRingMini } from "./ProgressRing";
 
 // The four sanctioned gestures, as reusable surfaces. CONTINUITY is a
 // view-transition naming convention (lib/continuity.ts), not a component.

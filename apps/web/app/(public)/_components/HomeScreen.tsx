@@ -1,135 +1,83 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import { CohortInterestForm } from "./CohortInterestForm";
 
-import { Button, Display, Section } from "@/components/ui-next";
-import {
-  IN_PERSON_COHORT,
-  IN_PERSON_COHORT_FACTS,
-} from "@/constants/inPersonCohort";
+import { Button, Display, Section } from "@/components/ui";
+import { IN_PERSON_COHORT } from "@/constants/inPersonCohort";
 
-const ROOM_STEPS = [
-  {
-    title: "Bring what you’re trying to move forward.",
-    body: "A bottleneck, decision, project, or problem you’re working through.",
-  },
-  {
-    title: "Work through it together.",
-    body: "Compare notes, ask for help, and offer what you know.",
-  },
-  {
-    title: "Leave with a clearer next step.",
-    body: "The point is useful progress, not a preset curriculum.",
-  },
-] as const;
-
-/** Buffalo Projects' public entry point and in-person cohort planning form. */
+/** Buffalo Projects' public front door and Open Cohorts interest intake. */
 export function HomeScreen() {
   return (
-    <div className="-mt-14 min-h-screen bg-black text-foreground">
-      <section>
-        <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 pb-16 pt-32 md:px-8 md:pb-20 md:pt-40 lg:grid-cols-[1.42fr_0.58fr] lg:items-end">
-          <div>
-            <p className="eyebrow">Buffalo Projects</p>
-            <Display as="h1" size="xl" className="mt-6 max-w-[860px]">
-              Build in Buffalo. Find your people.
-            </Display>
-            <p className="mt-7 max-w-[650px] text-[17px] leading-relaxed text-foreground-secondary md:text-lg">
-              Buffalo Projects helps local builders find each other, make their
-              work visible, and do real work together.
+    <div className="min-h-screen bg-black text-foreground">
+      <Section
+        maxWidth="2xl"
+        padding="none"
+        className="grid min-h-[calc(100svh-3.5rem)] content-center py-10 sm:py-16 lg:py-20"
+      >
+        <div className="max-w-[900px]">
+          <p className="text-sm font-semibold text-foreground">
+            Open Cohorts · Planning now
+          </p>
+          <Display as="h1" size="xl" className="mt-4 max-w-[780px] sm:mt-6">
+            Move a real project forward, in Buffalo.
+          </Display>
+          <p className="mt-5 max-w-[650px] text-[17px] leading-relaxed text-foreground-secondary sm:mt-7 md:text-lg">
+            A free, in-person working room for people making things with
+            software, hardware, AI, or whatever the project needs. Beginners and
+            unfinished ideas are welcome.
+          </p>
+          <div className="mt-8 sm:mt-10">
+            <p className="text-lg font-semibold text-foreground">
+              {IN_PERSON_COHORT.place}
             </p>
-            <div className="mt-8">
-              <Button asChild size="lg" rightIcon={<ArrowRight />}>
-                <a href="#interest">Share your interest</a>
-              </Button>
-            </div>
+            <p className="mt-2 text-sm leading-relaxed text-foreground-secondary">
+              {IN_PERSON_COHORT.cost} · {IN_PERSON_COHORT.format} ·{" "}
+              {IN_PERSON_COHORT.cadence} · {IN_PERSON_COHORT.time}
+            </p>
+            <p className="mt-2 text-sm text-foreground-tertiary">
+              {IN_PERSON_COHORT.status}.
+            </p>
           </div>
-
-          <div>
-            <p className="mb-4 text-sm font-semibold text-foreground">
-              The next cohorts add an in-person option.
-            </p>
-            <p className="mb-5 text-sm leading-relaxed text-foreground-secondary">
-              The next sessions will meet at {IN_PERSON_COHORT.place}. Virtual
-              cohorts will continue too.
-            </p>
-            <dl className="border-y border-border py-2">
-              {IN_PERSON_COHORT_FACTS.map(([label, value]) => (
-                <div
-                  key={label}
-                  className="grid grid-cols-[6rem_1fr] gap-4 border-b border-border py-4 last:border-b-0"
-                >
-                  <dt className="text-xs text-foreground-tertiary">{label}</dt>
-                  <dd className="text-sm font-medium leading-relaxed text-foreground">
-                    {value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+          <div className="mt-7 sm:mt-8">
+            <Button asChild size="lg" className="min-h-11">
+              <a href="#interest">Register interest</a>
+            </Button>
           </div>
+          <p className="mt-4 max-w-[560px] text-sm leading-relaxed text-foreground-secondary sm:mt-5">
+            No pitches. No paid funnel. Your work stays yours.
+          </p>
         </div>
-      </section>
+      </Section>
 
-      <Section id="mission" maxWidth="2xl" padding="md">
+      <Section id="room" maxWidth="2xl" padding="md">
         <div className="grid gap-8 border-t border-border pt-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12">
-          <p className="eyebrow">Why Buffalo Projects</p>
-          <div>
-            <Display as="h2" size="lg" className="max-w-[800px]">
-              Help Buffalo builders find each other and move real work forward.
-            </Display>
-            <p className="mt-7 max-w-[680px] text-sm leading-relaxed text-foreground-secondary">
-              Buffalo Projects makes the work visible, brings people together,
-              and creates more chances to build alongside one another.
+          <h2 className="max-w-[14ch] text-xl font-semibold leading-snug text-foreground">
+            A room for people who make things.
+          </h2>
+          <div className="max-w-[720px] space-y-5 text-[15px] leading-relaxed text-foreground-secondary">
+            <p>
+              Bring a project, a question, or simply something you want to
+              learn. Most of the session is for trying things, comparing notes,
+              and asking for help when it is useful.
+            </p>
+            <p>
+              The shared expectation is progress: show what changed, ask for
+              help, and return with a new problem to solve. Software, hardware,
+              automation, research, and local business tools all belong.
             </p>
           </div>
         </div>
       </Section>
 
-      <Section id="cohorts" maxWidth="2xl" padding="md">
-        <div className="grid gap-8 border-t border-border pt-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12">
+      <Section id="interest" maxWidth="2xl" padding="lg">
+        <div className="grid gap-10 border-t border-border pt-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12">
           <div>
-            <p className="eyebrow">Cohorts</p>
-            <h2 className="mt-4 max-w-[14ch] text-xl font-semibold leading-snug text-foreground">
-              A working room, not a class.
-            </h2>
-            <p className="mt-3 max-w-[32ch] text-sm leading-relaxed text-foreground-secondary">
-              Bring a bottleneck or project. The room takes shape around the
-              people in it.
-            </p>
-          </div>
-          <ol className="border-t border-border">
-            {ROOM_STEPS.map((step, index) => (
-              <li
-                key={step.title}
-                className="grid gap-2 border-b border-border py-5 sm:grid-cols-[2rem_1fr_1.1fr] sm:gap-6"
-              >
-                <span className="text-xs tabular-nums text-foreground-tertiary">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className="text-base font-semibold text-foreground">
-                  {step.title}
-                </h3>
-                <p className="max-w-[48ch] text-sm leading-relaxed text-foreground-secondary">
-                  {step.body}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </Section>
-
-      <Section id="interest" maxWidth="2xl" padding="md">
-        <div className="grid gap-8 border-t border-border pt-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12">
-          <div>
-            <p className="eyebrow">Join a cohort</p>
-            <Display as="h2" size="md" className="mt-5 max-w-[13ch]">
-              Help shape what comes next.
+            <Display as="h2" size="md" className="max-w-[12ch]">
+              Register interest.
             </Display>
             <p className="mt-5 max-w-[38ch] text-sm leading-relaxed text-foreground-secondary">
-              Tell us what you want to move forward, how you would take part,
-              and when you could usually meet. We’ll shape the sessions around
-              the group.
+              Register with your email first. We’ll ask optional planning
+              questions only after your interest is saved.
             </p>
           </div>
           <div className="border-t border-border pt-7 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
@@ -141,19 +89,19 @@ export function HomeScreen() {
       <Section id="buffalo-calendar" maxWidth="2xl" padding="sm">
         <div className="grid gap-5 border-t border-border pt-8 md:grid-cols-[0.72fr_1.28fr] md:gap-12">
           <h2 className="text-base font-semibold text-foreground">
-            Looking for something sooner?
+            Other things happening in Buffalo
           </h2>
           <div>
-            <p className="max-w-[620px] text-sm leading-relaxed text-foreground-secondary">
-              See upcoming meetups, talks, and build events around Western New
-              York while we shape the next Buffalo Projects cohorts.
+            <p className="max-w-[660px] text-sm leading-relaxed text-foreground-secondary">
+              The Buffalo calendar lists meetups, talks, and build events run by
+              organizations around Western New York. Buffalo Projects does not
+              operate those events.
             </p>
             <Link
               href="/events"
-              className="focus-blue mt-4 inline-flex items-center gap-1 border-b border-foreground-secondary pb-1 text-sm font-semibold text-foreground transition-colors hover:border-foreground"
+              className="focus-blue mt-4 inline-flex min-h-11 items-center border-b border-foreground-secondary text-sm font-semibold text-foreground transition-colors hover:border-foreground"
             >
               See the Buffalo calendar
-              <ArrowUpRight className="size-3.5" aria-hidden />
             </Link>
           </div>
         </div>

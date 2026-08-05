@@ -25,7 +25,7 @@ import {
   TrustGapCard,
   VelocityGraph,
   type VelocityDay,
-} from "@/components/ui-next";
+} from "@/components/ui";
 
 function DemoLabel({ children }: { children: ReactNode }) {
   return <p className="eyebrow-strong">{children}</p>;

@@ -4,10 +4,10 @@
    ADDITIVE: not yet imported; the app is on Tailwind v3 until the v4
    migration consumes this (see STACK.md §1–2). Colors keep their
    authored OKLCH/hex; scales map to v4 namespaces (--color-*, --radius-*,
-   --text-*, --leading-*, --tracking-*, --ease-*, --blur-*, --font-*).
+   --text-*, --leading-*, --tracking-*, --ease-*, --font-*).
    Non-utility scales (durations, delays, border widths) live in :root. */
 @theme {
-  --color-neutral-0: oklch(0.134 0.003 220);
+  --color-neutral-0: #000000;
   --color-neutral-50: oklch(0.178 0.004 220);
   --color-neutral-100: oklch(0.205 0.004 220);
   --color-neutral-150: oklch(0.235 0.005 220);
@@ -177,14 +177,6 @@
   --radius-2xl: 1rem;
   --radius-3xl: 1.5rem;
   --radius-full: 9999px;
-  --blur-none: 0;
-  --blur-sm: 4px;
-  --blur: 8px;
-  --blur-md: 12px;
-  --blur-lg: 16px;
-  --blur-xl: 24px;
-  --blur-2xl: 40px;
-  --blur-3xl: 64px;
 }
 
 :root {

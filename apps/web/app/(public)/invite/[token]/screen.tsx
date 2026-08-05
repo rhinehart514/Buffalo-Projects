@@ -15,7 +15,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui-next";
+} from "@/components/ui";
 import { auth } from "@/services/firebase";
 import type { ProjectInvite, Project, Builder } from "@/types/domain";
 
@@ -91,7 +91,7 @@ export function InviteScreen({
           router.push("/app");
         }
       } catch {
-        toast.error("Something went wrong");
+        toast.error("Couldn’t process the invite. Try again.");
       } finally {
         setResponding(false);
       }
@@ -165,7 +165,7 @@ export function InviteScreen({
 
             {isLoggedIn === null ? (
               <div className="flex items-center justify-center gap-2 py-3 text-sm text-foreground-secondary">
-                <Loader2 size={18} strokeWidth={1.5} className="animate-spin" />
+                <Loader2 size={18} strokeWidth={1.5} />
                 Checking invite
               </div>
             ) : null}

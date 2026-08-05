@@ -67,9 +67,7 @@ function resolveModel(model?: string): string {
 }
 
 /** Raw text generation. Returns the model's concatenated text output. */
-export async function geminiGenerate(
-  opts: GeminiGenerateOptions,
-): Promise<string> {
+async function geminiGenerate(opts: GeminiGenerateOptions): Promise<string> {
   const key = getApiKey();
   const model = resolveModel(opts.model);
 

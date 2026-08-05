@@ -11,7 +11,7 @@ import {
 } from "../components/AdminAtoms";
 import type { BuilderItem } from "../types";
 
-import { Chip } from "@/components/ui-next";
+import { Chip } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 interface AccessBoundariesTabProps {

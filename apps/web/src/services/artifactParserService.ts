@@ -50,12 +50,6 @@ export interface ParsedArtifact {
   enriched?: boolean;
 }
 
-export interface ImageArtifactInput {
-  imageUrl: string;
-  caption: string;
-  category?: ProjectCategory;
-}
-
 // ─── Type Detection ──────────────────────────────────────────────────
 
 function isValidUrl(input: string): URL | null {
@@ -887,27 +881,4 @@ export function siteBodyToArtifact(read: SiteBodyRead): ParsedArtifact | null {
     sourceUrl: read.url,
     enriched: true,
   };
-}
-
-// ─── Image Artifact ──────────────────────────────────────────────────
-// Pure pass-through: caption + category + uploaded image URL → ParsedArtifact.
-// No LLM calls. LLM enrichment (caption polish, category auto-suggest from
-// vision) can slot in later without changing call sites.
-
-export async function parseImageArtifact(
-  input: ImageArtifactInput,
-): Promise<ParsedArtifact> {
-  const caption = input.caption.trim();
-  const title = caption.slice(0, 80).trim();
-
-  return Promise.resolve({
-    type: "image",
-    title,
-    description: "",
-    category: input.category,
-    coverImageUrl: input.imageUrl,
-    imageUrl: input.imageUrl,
-    sourceUrl: input.imageUrl,
-    evidenceLinks: [input.imageUrl],
-  });
 }

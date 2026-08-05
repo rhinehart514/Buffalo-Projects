@@ -14,12 +14,14 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 
 import {
+  Alert,
+  Checkbox,
   DropField,
   Input,
   Select,
   Switch,
   Textarea,
-} from "@/components/ui-next";
+} from "@/components/ui";
 
 /** A shared no-op for demo controls whose changes we intentionally ignore. */
 const noop = () => undefined;
@@ -68,6 +70,7 @@ export function InputDemos() {
   const [visibility, setVisibility] = useState("private");
   const [switchRest, setSwitchRest] = useState(false);
   const [switchOn, setSwitchOn] = useState(true);
+  const [checkboxOn, setCheckboxOn] = useState(true);
 
   // DropField is the join DROP front door — a live one so the source marker and
   // the rest→primary submit transition can be judged by typing.
@@ -249,6 +252,29 @@ export function InputDemos() {
               label="Row example"
             />
           </div>
+        </Field>
+      </StateColumn>
+
+      <StateColumn title="Checkbox and feedback">
+        <Field caption="Unchecked">
+          <Checkbox
+            checked={!checkboxOn}
+            onCheckedChange={(checked) => setCheckboxOn(!checked)}
+            label="Tuesday evenings"
+          />
+        </Field>
+        <Field caption="Checked + description">
+          <Checkbox
+            checked={checkboxOn}
+            onCheckedChange={setCheckboxOn}
+            label="Email me about cohorts"
+            description="You can unsubscribe at any time."
+          />
+        </Field>
+        <Field caption="Error feedback">
+          <Alert role="alert" variant="destructive" title="Could not save">
+            Your answers are still here. Try again.
+          </Alert>
         </Field>
       </StateColumn>
 

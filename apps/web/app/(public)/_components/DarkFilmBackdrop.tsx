@@ -38,8 +38,8 @@ export function DarkFilmBackdrop({ className }: { className?: string }) {
       style={{ backgroundColor: FILM_BASE }}
     >
       {/* (2) rationed-blue light — the ONE light source, blooming directly
-          behind the composer (center-right) so the glass reads as a lit lens,
-          not a dark card (THE GLASS LAW). Mirrors RecordBento's atmospheric
+          behind the composer (center-right) so the focal object stays legible,
+          not a dark card. Mirrors RecordBento's atmospheric
           light: `hsl(var(--success))`, the brand blue. */}
       <div className="absolute inset-0 bg-[radial-gradient(50%_54%_at_75%_44%,hsl(var(--success)/0.26),transparent_72%)]" />
       {/* a soft high bloom keeps the sky above the light from going flat-black */}

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { SettingsRow } from "../components/SettingsAtoms";
 
-import { Badge, Button, Input } from "@/components/ui-next";
+import { Badge, Button, Input } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 interface Feed {

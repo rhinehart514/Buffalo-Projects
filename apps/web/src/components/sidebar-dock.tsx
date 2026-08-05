@@ -16,7 +16,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/ui";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { PROJECTS_CHANGED_EVENT } from "@/lib/projectEvents";
@@ -372,8 +372,7 @@ export function SidebarDock() {
       aria-label="Product navigation"
       className={cn(
         // Flat Surface-family chrome: persistent full-height left rail, depth
-        // from the hairline right border only — no glass, no elevation shadow
-        // on the desktop rail (glass is reserved for the floating mobile dock).
+        // from the hairline right border only, with no elevation shadow.
         "fixed inset-y-0 left-0 z-40 hidden w-72 flex-col md:flex",
         "border-r border-border bg-background",
       )}

@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui-next";
+import { Skeleton } from "@/components/ui";
 
 /**
  * Loading skeleton for the public record. Mirrors the real bento topology

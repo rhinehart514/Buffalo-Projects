@@ -18,6 +18,7 @@ export type CohortInterestWire =
       email: string;
       name?: string;
       exploration?: string;
+      accessNeeds?: string;
       experience?: "new" | "experimenting" | "building";
       participation?: "in_person" | "virtual" | "either";
       availability?: Array<

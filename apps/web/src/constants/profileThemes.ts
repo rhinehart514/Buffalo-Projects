@@ -26,10 +26,3 @@ export const PROFILE_THEME_SWATCH: Record<ProfileTheme, string> = {
   graphite: GENERATED_RAMPS.graphite[100],
   indigo: GENERATED_RAMPS.indigo[100],
 };
-
-export function isProfileTheme(value: unknown): value is ProfileTheme {
-  return (
-    typeof value === "string" &&
-    (PROFILE_THEMES as readonly string[]).includes(value)
-  );
-}

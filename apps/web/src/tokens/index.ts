@@ -138,10 +138,8 @@ export {
   BOX_SHADOW,
   OPACITY,
   OPACITY_ROLE,
-  BLUR,
   BORDER_WIDTH,
   Z_INDEX,
-  BACKDROP_BLUR,
 } from "./primitives";
 
 // Motion is NOT exported from the token layer. The authored "Settle" motion

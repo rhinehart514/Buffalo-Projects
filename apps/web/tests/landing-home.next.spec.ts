@@ -13,22 +13,26 @@ test.describe("In-person cohort landing", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Build in Buffalo. Find your people.",
+        name: "Move a real project forward, in Buffalo.",
       }),
     ).toBeVisible();
     await expect(
-      page.getByText("makerspaces in Allentown", { exact: true }),
+      page.getByText("469 Franklin Makerspace", { exact: true }).first(),
     ).toBeVisible();
+    await expect(page.getByText("First dates in planning.")).toBeVisible();
     await expect(
-      page.getByText("Shaped around the group", { exact: true }),
+      page.getByText("Beginners and unfinished ideas are welcome.", {
+        exact: false,
+      }),
     ).toBeVisible();
-    await expect(page.getByText(/5–8 PM/)).toHaveCount(0);
+    await expect(page.getByText(/5–8 PM/).first()).toBeVisible();
+    await expect(page.getByText(/No pitches\. No paid funnel/)).toBeVisible();
     await expect(page.locator("#interest")).toBeVisible();
     await expect(
       page.getByRole("textbox", { name: "Email", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Share my availability" }),
+      page.getByRole("button", { name: "Register interest" }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: /apply/i })).toHaveCount(0);
   });
@@ -57,7 +61,7 @@ test.describe("In-person cohort landing", () => {
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", {
-        name: "Build in Buffalo. Find your people.",
+        name: "Move a real project forward, in Buffalo.",
       }),
     ).toBeVisible();
     expect(errors).toEqual([]);
@@ -74,8 +78,13 @@ test.describe("In-person cohort landing on mobile", () => {
     await page.goto("/", { waitUntil: "domcontentloaded", timeout: 45_000 });
     await expect(page.locator("#interest")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Share my availability" }),
+      page.getByRole("button", { name: "Register interest" }),
     ).toBeVisible();
+    const primaryAction = page
+      .getByRole("link", { name: "Register interest" })
+      .first();
+    const actionBox = await primaryAction.boundingBox();
+    expect(actionBox?.y).toBeLessThan(844);
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,

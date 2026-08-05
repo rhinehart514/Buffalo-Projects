@@ -22,12 +22,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
-import {
-  Button,
-  CardDescription,
-  CardMeta,
-  Surface,
-} from "@/components/ui-next";
+import { Button, CardDescription, CardMeta, Surface } from "@/components/ui";
 import { Braces, Code2, Copy, X } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { trackClick } from "@/lib/trackClick";

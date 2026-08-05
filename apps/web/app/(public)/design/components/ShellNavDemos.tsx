@@ -9,14 +9,14 @@
  * model. The two stories below prove the shared decisions:
  *
  *   Desktop rail — a FLAT `Surface`-family panel (hairline `border-border`,
- *     content background, elevation by border step, NO glass). Items are real
+ *     content background, elevation by border step). Items are real
  *     links sitting on the control-height line; active state is neutral-ink +
  *     rationed blue (the `success` token, #2F73F0 → blue[400]) as a STATE
  *     signal, never success-green and never a filled tab. Focus is the one
  *     blue ring. Motion is calm — 150ms color/border/background only.
  *
- *   Mobile dock — the live `MobileActionDock`, the ONLY glass here: floating
- *     chrome (`MaterialLayer tone="strong"`), `md:hidden`, thumb-zone, ≥44px
+ *   Mobile dock — the live `MobileActionDock`, solid floating chrome
+ *     (`MaterialLayer tone="strong"`), `md:hidden`, thumb-zone, ≥44px
  *     targets, stacked at `bottom-20` so it floats 12px ABOVE the `z-50`
  *     command bar instead of colliding behind it.
  *
@@ -29,7 +29,7 @@
 import { FolderOpen, Home, Send, Settings, Terminal } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { MaterialLayer, Surface } from "@/components/ui-next";
+import { MaterialLayer, Surface } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 function DemoLabel({ children }: { children: ReactNode }) {
@@ -128,8 +128,8 @@ export function ShellNavDemos() {
         </Surface>
         <p className="max-w-[60ch] text-[13px] leading-relaxed text-foreground-secondary">
           The persistent left rail is a flat <code>Surface</code> — a hairline{" "}
-          <code>border-border</code> on the content background, never glass and
-          never a shadow. Each item is a real <code>Link</code> with{" "}
+          <code>border-border</code> on the content background, never a shadow.
+          Each item is a real <code>Link</code> with{" "}
           <code>aria-current=&quot;page&quot;</code> on the active route. Active
           reads as neutral ink plus a single blue mark (the <code>success</code>{" "}
           token), not a green readiness ring and not a filled tab. Focus is the
@@ -138,15 +138,14 @@ export function ShellNavDemos() {
         </p>
       </div>
 
-      {/* ── Mobile dock — the live floating glass, stacked above the bar ── */}
+      {/* ── Mobile dock — solid chrome, stacked above the bar ─────────── */}
       <div className="space-y-3">
         <DemoLabel>
-          Mobile dock · floating glass Material, md:hidden, thumb zone,
-          bottom-20
+          Mobile dock · solid Material, md:hidden, thumb zone, bottom-20
         </DemoLabel>
         <p className="max-w-[60ch] text-[13px] leading-relaxed text-foreground-secondary">
-          The per-screen action dock is the only glass in the shell:{" "}
-          <code>MaterialLayer tone=&quot;strong&quot;</code>, floating chrome,{" "}
+          The per-screen action dock uses opaque floating chrome:{" "}
+          <code>MaterialLayer tone=&quot;strong&quot;</code>,{" "}
           <code>md:hidden</code>, ≥44px targets in the thumb zone. The real dock
           is <code>fixed</code> at <code>bottom-20</code> (5rem) so it floats
           12px ABOVE the <code>z-50</code> command bar instead of colliding

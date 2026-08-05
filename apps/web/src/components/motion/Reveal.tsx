@@ -20,7 +20,7 @@
  * Drive timing only through the motion tokens — no literals here.
  */
 
-import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import type { ElementType, ReactNode } from "react";
 
 import { DURATION, EASE, GESTURES } from "@/lib/animations";
@@ -208,7 +208,3 @@ export function ThroughLine({
     </Comp>
   );
 }
-
-// Re-export AnimatePresence so a surface that wraps Reveal in mount/unmount
-// can pull it from the same module without a second framer import.
-export { AnimatePresence };

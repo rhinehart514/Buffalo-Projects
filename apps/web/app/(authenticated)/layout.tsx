@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { MobileCommandBar, SidebarDock } from "@/components/sidebar-dock";
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/ui";
 import { useAuthStore } from "@/stores/authStore";
 
 export default function AuthenticatedLayout({
@@ -74,11 +74,9 @@ export default function AuthenticatedLayout({
             </Button>
           </div>
         ) : (
-          <div
-            role="status"
-            aria-label="Loading"
-            className="size-6 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground"
-          />
+          <p role="status" className="text-sm text-foreground-secondary">
+            Loading workspace…
+          </p>
         )}
       </main>
     );
@@ -87,11 +85,9 @@ export default function AuthenticatedLayout({
   if (!user) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background">
-        <div
-          role="status"
-          aria-label="Redirecting to sign in"
-          className="size-6 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground"
-        />
+        <p role="status" className="text-sm text-foreground-secondary">
+          Opening sign in…
+        </p>
       </div>
     );
   }

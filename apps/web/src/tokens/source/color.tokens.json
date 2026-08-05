@@ -1,11 +1,11 @@
 {
-  "$description": "Buffalo Projects color SOURCE OF TRUTH (W3C DTCG format). Authored here, compiled by scripts/build-tokens.mjs into TS (src/tokens/generated/colors.ts) and CSS HSL-channel vars (src/styles/tokens.generated.css). Do NOT hand-edit the generated files. The neutral ramp is authored in OKLCH so lightness steps are perceptually even and carry the 220 cool-paper tint; brand/status ramps are fixed constants and stay as hex.",
+  "$description": "Buffalo Projects color source of truth (W3C DTCG format). Authored here and compiled by scripts/build-tokens.mjs into TS and CSS. The canvas is true black; raised neutrals carry a restrained cool tint. Brand and status ramps are fixed constants.",
   "neutral": {
     "$type": "color",
-    "$description": "Cool-paper neutral ramp. OKLCH hue 220, low chroma. Even L steps; bimodal dark(0-300)/light(400-1000) split is intentional for a dark UI.",
+    "$description": "True-black canvas with a cool-tinted neutral ramp for raised surfaces and ink.",
     "0": {
-      "$value": "oklch(0.134 0.003 220)",
-      "$description": "Canvas — app background (was #080808)"
+      "$value": "#000000",
+      "$description": "Canvas"
     },
     "50": {
       "$value": "oklch(0.178 0.004 220)",

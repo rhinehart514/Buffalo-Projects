@@ -78,6 +78,7 @@ export async function submitCohortInterest(
     email,
     communicationConsent,
     exploration,
+    accessNeeds,
     name,
     experience,
     participation,
@@ -98,6 +99,7 @@ export async function submitCohortInterest(
       {
         email,
         ...(exploration ? { exploration } : {}),
+        ...(accessNeeds ? { accessNeeds } : {}),
         ...(name ? { name } : {}),
         ...(experience ? { experience } : {}),
         ...(participation ? { participation } : {}),
@@ -135,6 +137,7 @@ export async function unsubscribeCohortInterest(id: string): Promise<boolean> {
       status: "unsubscribed",
       email: FieldValue.delete(),
       exploration: FieldValue.delete(),
+      accessNeeds: FieldValue.delete(),
       name: FieldValue.delete(),
       experience: FieldValue.delete(),
       participation: FieldValue.delete(),

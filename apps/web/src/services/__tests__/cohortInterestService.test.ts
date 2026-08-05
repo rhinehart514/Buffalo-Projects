@@ -76,6 +76,7 @@ describe("cohortInterestService", () => {
       email: " Builder@Example.com ",
       communicationConsent: true,
       exploration: "  Building an agent debugger  ",
+      accessNeeds: "  Step-free arrival instructions  ",
     });
 
     expect(result).toMatchObject({
@@ -90,6 +91,7 @@ describe("cohortInterestService", () => {
       {
         email: "builder@example.com",
         exploration: "Building an agent debugger",
+        accessNeeds: "Step-free arrival instructions",
         source: "open_cohorts_landing",
         status: "active",
         communicationConsent: true,
@@ -142,6 +144,7 @@ describe("cohortInterestService", () => {
       status: "unsubscribed",
       email: "DELETE_FIELD",
       exploration: "DELETE_FIELD",
+      accessNeeds: "DELETE_FIELD",
       name: "DELETE_FIELD",
       experience: "DELETE_FIELD",
       participation: "DELETE_FIELD",

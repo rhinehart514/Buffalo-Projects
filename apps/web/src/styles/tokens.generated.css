@@ -2,7 +2,7 @@
 /* Primitive color ramps as HSL channels. Use via hsl(var(--neutral-50)).
    Source: src/tokens/source/color.tokens.json — run `pnpm tokens:build`. */
 :root {
-  --neutral-0: 196 11.8% 3.1%;
+  --neutral-0: 220 0% 0%;
   --neutral-50: 195 9.1% 6.6%;
   --neutral-100: 195 6.9% 8.9%;
   --neutral-150: 195 6.9% 11.6%;
@@ -72,18 +72,18 @@
   --green-900: 136 30.3% 17.5%;
   --green-950: 131 34.4% 12%;
   --graphite-0: 340 0% 3.1%;
-  --graphite-50: 300 0% 6.7%;
+  --graphite-50: 220 0% 6.7%;
   --graphite-100: 330 0% 9.1%;
   --graphite-150: 300 0% 11.8%;
-  --graphite-200: 300 0% 14.9%;
+  --graphite-200: 320 0% 14.9%;
   --graphite-300: 0 0% 20%;
-  --graphite-400: 330 0% 32.3%;
+  --graphite-400: 300 0% 32.3%;
   --graphite-500: 220 0% 50.2%;
   --graphite-600: 300 0% 64.5%;
   --graphite-700: 340 0% 83.1%;
   --graphite-800: 330 0% 89.8%;
   --graphite-900: 300 0% 96.1%;
-  --graphite-950: 220 0% 98%;
+  --graphite-950: 300 0% 98%;
   --graphite-1000: 300 50% 100%;
   --indigo-0: 224 54.4% 4.1%;
   --indigo-50: 220 34.7% 7.6%;

@@ -41,7 +41,7 @@ import {
   PageShell,
   Select,
   Textarea,
-} from "@/components/ui-next";
+} from "@/components/ui";
 import { AmbientField } from "@/components/visual/AmbientField";
 import { ANIMATIONS } from "@/lib/animations";
 import { VT_RECORD, vtStyle } from "@/lib/continuity";

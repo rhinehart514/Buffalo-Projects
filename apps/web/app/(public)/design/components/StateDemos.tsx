@@ -11,13 +11,7 @@
 
 import { useState } from "react";
 
-import {
-  AnchoredPopover,
-  Badge,
-  Button,
-  Input,
-  Switch,
-} from "@/components/ui-next";
+import { AnchoredPopover, Badge, Button, Input, Switch } from "@/components/ui";
 
 export function InteractionStateDemos() {
   const [switchOn, setSwitchOn] = useState(false);

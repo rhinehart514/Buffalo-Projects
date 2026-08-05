@@ -8,7 +8,7 @@ import {
   type HandleStatus,
 } from "./useHandleAvailability";
 
-import { Input } from "@/components/ui-next";
+import { Input } from "@/components/ui";
 import { CheckCircle, Loader2, XCircle } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { sanitizeHandle } from "@/lib/handle";
@@ -60,7 +60,7 @@ export function HandleInput({
   const statusIcon =
     status === "checking" ? (
       <Loader2
-        className="size-3.5 animate-spin text-foreground-secondary"
+        className="size-3.5 text-foreground-secondary"
         aria-hidden="true"
       />
     ) : status === "available" && value.length > 0 ? (

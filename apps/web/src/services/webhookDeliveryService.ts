@@ -11,7 +11,7 @@ import type { WebhookProcessedStatus, WebhookProvider } from "@/types/domain";
 
 const INLINE_BODY_LIMIT_BYTES = 900_000; // leave headroom under Firestore 1MB doc limit
 
-export function deliveryId(
+function deliveryId(
   provider: WebhookProvider,
   providerEventId: string,
 ): string {

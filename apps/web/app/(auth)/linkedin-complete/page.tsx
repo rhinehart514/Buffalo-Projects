@@ -191,7 +191,7 @@ function LinkedInCompleteInner() {
     return (
       <FocusShell>
         <div className="flex flex-col items-center justify-center gap-4 py-8">
-          <Loader2 className="size-5 animate-spin text-foreground-secondary" />
+          <Loader2 className="size-5 text-foreground-secondary" />
           <p className="text-[13px] text-foreground-secondary">
             Completing sign-in…
           </p>
@@ -236,7 +236,7 @@ export default function LinkedInCompletePage() {
       fallback={
         <FocusShell>
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="size-5 animate-spin text-foreground-secondary" />
+            <Loader2 className="size-5 text-foreground-secondary" />
           </div>
         </FocusShell>
       }

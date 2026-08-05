@@ -26,7 +26,7 @@ import {
   CommandMenu,
   Kbd,
   type CommandMenuGroup,
-} from "@/components/ui-next";
+} from "@/components/ui";
 
 // A small preset — illustrative jump/act rows, NOT real product routes.
 // A host would pass its own groups and an onJump that calls the router.
