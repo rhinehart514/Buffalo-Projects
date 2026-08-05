@@ -30,8 +30,9 @@ const checks = [
     path: "/events",
     status: 200,
     includes: [
-      "See what’s happening. Help choose what comes next.",
-      "Next cohorts",
+      "Build at Franklin. See what’s happening around Buffalo.",
+      "Buffalo Projects work nights",
+      "Subscribe to calendar",
     ],
   },
   {
