@@ -111,5 +111,7 @@ jobs:
             https://buffaloprojects.com
             https://buffaloprojects.com/events
             https://buffaloprojects.com/legal/privacy
-          uploadArtifacts: true
+          # The v9 artifact uploader uses GitHub's retired artifact API. Keep
+          # temporary Lighthouse storage enabled without failing the release.
+          uploadArtifacts: false
           temporaryPublicStorage: true
