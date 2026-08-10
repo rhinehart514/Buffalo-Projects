@@ -1,0 +1,312 @@
+import type { RawJobPosting } from "../types";
+
+import {
+  arrayValue,
+  boundedInteger,
+  buildSource,
+  canonicalUrl,
+  collectorFailure,
+  collectorJobsWithEvidence,
+  collectorResult,
+  employmentTypeFromText,
+  fetchJson,
+  fetchJsonWithStatus,
+  hostPolicyForUrl,
+  locationInput,
+  recordValue,
+  safeImageReference,
+  stringField,
+  stringValue,
+  workModeFromText,
+} from "./http";
+import {
+  DEFAULT_MAX_PAGES,
+  type CollectorFailure,
+  type CollectorJobArray,
+  type CollectorFetchOptions,
+  type CollectorResult,
+  type WorkdayCollectorConfig,
+} from "./types";
+
+function trimEndSlash(value: string): string {
+  return value.replace(/\/+$/, "");
+}
+
+function workdaySearchUrl(config: WorkdayCollectorConfig): string {
+  return `${trimEndSlash(config.host)}/wday/cxs/${encodeURIComponent(
+    config.tenant,
+  )}/${encodeURIComponent(config.board)}/jobs`;
+}
+
+function workdayDetailEndpoint(
+  config: WorkdayCollectorConfig,
+  externalPath: string,
+): string {
+  return `${trimEndSlash(config.host)}/wday/cxs/${encodeURIComponent(
+    config.tenant,
+  )}/${encodeURIComponent(config.board)}${externalPath}`;
+}
+
+function workdayPublicUrl(
+  config: WorkdayCollectorConfig,
+  externalPath: string | null,
+  externalUrl: string | null,
+): string | null {
+  const fromDetail = canonicalUrl(externalUrl);
+  if (fromDetail) {
+    return fromDetail;
+  }
+  if (!externalPath) {
+    return null;
+  }
+
+  const locale = stringValue(config.locale) ?? "en-US";
+  return canonicalUrl(
+    `${trimEndSlash(config.host)}/${locale}/${config.board}${externalPath}`,
+  );
+}
+
+function workdayExternalId(
+  row: Record<string, unknown>,
+  externalPath: string | null,
+): string | null {
+  const bulletFields = arrayValue(row["bulletFields"]);
+  for (const field of bulletFields) {
+    const text =
+      typeof field === "string"
+        ? stringValue(field)
+        : stringField(recordValue(field), "value", "text", "label");
+    const requisition = text?.match(/\b(?:R|JR|J)-?\d{3,}\b/i)?.[0];
+    if (requisition) {
+      return requisition;
+    }
+  }
+
+  const firstBullet = bulletFields
+    .map((field) =>
+      typeof field === "string"
+        ? stringValue(field)
+        : stringField(recordValue(field), "value", "text", "label"),
+    )
+    .find((field): field is string => field !== null);
+  return firstBullet ?? externalPath?.split("/").filter(Boolean).at(-1) ?? null;
+}
+
+function workdayLocation(
+  value: unknown,
+): string | ReturnType<typeof locationInput> {
+  const direct = locationInput(value);
+  return direct;
+}
+
+function workdayPayloadInfo(payload: unknown): Record<string, unknown> | null {
+  const record = recordValue(payload);
+  return recordValue(record?.["jobPostingInfo"]) ?? record;
+}
+
+function workdayRawPosting(
+  config: WorkdayCollectorConfig,
+  source: ReturnType<typeof buildSource>,
+  row: Record<string, unknown>,
+  detail: Record<string, unknown> | null,
+): RawJobPosting {
+  const externalPath = stringField(row, "externalPath");
+  const detailPath = externalPath ?? stringField(detail, "externalPath");
+  const detailUrl = stringField(detail, "externalUrl", "externalURL");
+  const url = workdayPublicUrl(config, detailPath, detailUrl);
+  const title =
+    stringField(detail, "title", "jobTitle") ?? stringField(row, "title");
+  const detailLocation =
+    workdayLocation(detail?.["location"]) ??
+    workdayLocation(detail?.["locations"]) ??
+    workdayLocation(row["locationsText"]) ??
+    workdayLocation(row["location"]);
+  const typeText =
+    stringField(detail, "timeType", "jobType", "employmentType") ??
+    stringField(row, "timeType", "jobType");
+  const explicitWorkMode =
+    workModeFromText(detail?.["remoteType"]) ??
+    workModeFromText(detailLocation);
+  const externalId = workdayExternalId(row, detailPath);
+  const image = safeImageReference(
+    detail?.["image"] ??
+      detail?.["imageUrl"] ??
+      row["image"] ??
+      row["imageUrl"],
+    url ?? source.sourceUrl ?? undefined,
+    source.sourceUrl,
+  );
+
+  return {
+    source,
+    externalId,
+    title,
+    employer: source.organization ?? null,
+    url,
+    applicationUrl: url,
+    image,
+    description: stringField(detail, "jobDescription", "description"),
+    location: detailLocation,
+    pay: stringField(detail, "salary", "salaryRange", "compensation", "pay"),
+    opportunityKind: config.opportunityKind ?? "job",
+    sector: source.sector,
+    sourceTier: source.sourceTier,
+    workMode: explicitWorkMode,
+    employmentType: employmentTypeFromText(typeText),
+    postedAt:
+      stringField(detail, "postedOn", "postedDate", "datePosted") ??
+      stringField(row, "postedOn", "postedDate"),
+    deadline: stringField(detail, "closingDate", "closeDate", "validThrough"),
+  };
+}
+
+async function fetchWorkdayDetail(
+  config: WorkdayCollectorConfig,
+  externalPath: string,
+  options: CollectorFetchOptions,
+): Promise<Record<string, unknown> | null> {
+  const payload = await fetchJson<unknown>(
+    workdayDetailEndpoint(config, externalPath),
+    {
+      ...options,
+      ...hostPolicyForUrl(workdayDetailEndpoint(config, externalPath)),
+      headers: {
+        Accept: "application/json",
+        ...options.headers,
+      },
+    },
+  );
+  return workdayPayloadInfo(payload);
+}
+
+export async function collectWorkdayJobsResult(
+  config: WorkdayCollectorConfig,
+  options: CollectorFetchOptions = {},
+): Promise<CollectorResult> {
+  const sourceUrl =
+    stringValue(config.source?.sourceUrl) ??
+    stringValue(config.sourceUrl) ??
+    workdaySearchUrl(config);
+  const source = buildSource(
+    config,
+    `workday:${config.tenant}:${config.board}`,
+    sourceUrl,
+    "Workday CXS",
+  );
+  const pageSize = boundedInteger(config.pageSize, 20, 100);
+  const maxPages = boundedInteger(config.maxPages, DEFAULT_MAX_PAGES, 25);
+  const maxJobs = boundedInteger(config.maxJobs, pageSize * maxPages, 1000);
+  const includeDetails = config.includeDetails ?? true;
+  const jobs: RawJobPosting[] = [];
+  const seenIds = new Set<string>();
+  const detailFailures: CollectorFailure[] = [];
+  const failures: CollectorFailure[] = [];
+  let pagesFetched = 0;
+  let httpStatus: number | null = null;
+  let offset = 0;
+
+  for (let page = 0; page < maxPages && jobs.length < maxJobs; page += 1) {
+    let payload: unknown;
+    try {
+      const response = await fetchJsonWithStatus<unknown>(
+        workdaySearchUrl(config),
+        {
+          ...options,
+          ...hostPolicyForUrl(workdaySearchUrl(config)),
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            ...options.headers,
+          },
+          body: JSON.stringify({
+            appliedFacets: config.appliedFacets ?? {},
+            limit: pageSize,
+            offset,
+            searchText: config.searchText ?? "",
+          }),
+        },
+      );
+      payload = response.data;
+      httpStatus = response.status;
+      pagesFetched += 1;
+    } catch (error) {
+      failures.push(
+        collectorFailure(
+          error,
+          "listing",
+          canonicalUrl(workdaySearchUrl(config)),
+        ),
+      );
+      break;
+    }
+    const response = recordValue(payload);
+    const rows = arrayValue(response?.["jobPostings"])
+      .map(recordValue)
+      .filter((row): row is Record<string, unknown> => row !== null);
+    if (rows.length === 0) {
+      break;
+    }
+
+    for (const row of rows) {
+      if (jobs.length >= maxJobs) {
+        break;
+      }
+      const rowPath = stringField(row, "externalPath");
+      const rowId = workdayExternalId(row, rowPath);
+      const dedupeKey = rowId ?? rowPath;
+      if (!dedupeKey || seenIds.has(dedupeKey)) {
+        continue;
+      }
+      seenIds.add(dedupeKey);
+
+      let detail: Record<string, unknown> | null = null;
+      if (includeDetails && rowPath) {
+        try {
+          detail = await fetchWorkdayDetail(config, rowPath, options);
+        } catch (error) {
+          const failure = collectorFailure(
+            error,
+            "detail",
+            canonicalUrl(workdayDetailEndpoint(config, rowPath)),
+            rowId,
+          );
+          detailFailures.push({ ...failure, kind: "detail" });
+          detail = null;
+        }
+      }
+      jobs.push(workdayRawPosting(config, source, row, detail));
+    }
+
+    const total =
+      response && typeof response["total"] === "number"
+        ? response["total"]
+        : null;
+    offset += pageSize;
+    if (rows.length < pageSize || (total !== null && offset >= total)) {
+      break;
+    }
+  }
+
+  return collectorResult(
+    jobs,
+    pagesFetched,
+    httpStatus,
+    detailFailures,
+    failures,
+  );
+}
+
+export async function collectWorkdayJobs(
+  config: WorkdayCollectorConfig,
+  options: CollectorFetchOptions = {},
+): Promise<CollectorJobArray> {
+  return collectorJobsWithEvidence(
+    await collectWorkdayJobsResult(config, options),
+  );
+}
+
+export const collectWorkday = collectWorkdayJobs;
+export const collectWorkdayResult = collectWorkdayJobsResult;
+export const workdaySearchEndpoint = workdaySearchUrl;
+export const workdayDetailEndpointUrl = workdayDetailEndpoint;

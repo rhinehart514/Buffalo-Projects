@@ -1,0 +1,1280 @@
+{
+  "schemaVersion": 1,
+  "audit": "wave2-education-extractor-audit",
+  "sourceFile": "gtm/jobs-research/wave1-education-nonprofit.json",
+  "verifiedAt": "2026-08-10",
+  "purpose": "Read-only collection audit for the 25 wave-1 education/nonprofit sources. Endpoints are collection candidates, not permission to bypass robots.txt, rate limits, authentication, or application controls.",
+  "sourceAudits": [
+    {
+      "organization": "University at Buffalo",
+      "sourceUrl": "https://www.ubjobs.buffalo.edu/postings/search",
+      "wave1ObservedActiveCount": 267,
+      "endpointFamily": "Custom public ATS / server-rendered HTML",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://www.ubjobs.buffalo.edu/postings/search",
+          "format": "HTML",
+          "request": "No body; preserve query parameters and response links."
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://www.ubjobs.buffalo.edu/postings/{numericPostingId}",
+          "format": "HTML"
+        },
+        "pagination": "Query parameter page=2, page=3, etc.; page 1 exposed pages through 9 and 30 detail links. No public JSON endpoint was identified.",
+        "tenantId": null
+      },
+      "stableIdentifiers": {
+        "primary": "Numeric URL posting ID, for example 63812",
+        "secondary": "Posting Number in detail HTML, for example R260118",
+        "dedupe": "Use numeric posting ID; retain posting number as an institution key."
+      },
+      "fieldMapping": {
+        "title": "Position Title",
+        "department": "Department",
+        "pay": "Salary Range and Additional Salary Information",
+        "location": "Campus",
+        "deadline": "Deadline for applicants",
+        "posted": "Posted"
+      },
+      "postingClasses": {
+        "jobs": "General staff, research, clinical, and administrative postings are mixed in the same search.",
+        "facultySearches": "Faculty and academic-scholar postings are mixed into the same search; no separate faculty API observed.",
+        "civilServiceExams": "Not an exam feed; no civil-service exam endpoint observed.",
+        "substitutePools": "Not separately identified in the tested pages."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "GET index returned HTTP 200; GET page=2 returned HTTP 200; GET /postings/63812 returned HTTP 200; 30 detail links parsed from page 1."
+      },
+      "fallback": "Use https://www.buffalo.edu/home/careers-at-ub.html as a source-of-truth link when the ATS is unavailable; retain only page-level evidence and set count null.",
+      "imageCandidate": {
+        "url": "https://www.buffalo.edu/etc/designs/ubcms/clientlibs-main/images/ub-social.png.img.512.auto.png/1615975612658.png",
+        "method": "Use same-origin careers-page og:image or logo asset; store the image URL with the careers page as provenance.",
+        "provenanceUncertainty": "The asset is official UB branding, not evidence that a posting remains active; re-read og:image if the CMS changes."
+      }
+    },
+    {
+      "organization": "Buffalo State University",
+      "sourceUrl": "https://jobs.buffalostate.edu/postings/search",
+      "wave1ObservedActiveCount": 65,
+      "endpointFamily": "Custom public ATS / server-rendered HTML",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://jobs.buffalostate.edu/postings/search",
+          "format": "HTML",
+          "request": "No body; preserve sort and page query parameters."
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://jobs.buffalostate.edu/postings/{numericPostingId}",
+          "format": "HTML"
+        },
+        "pagination": "Query parameter page=2 and page=3 were linked; page 1 exposed 30 detail links. No public JSON endpoint identified.",
+        "tenantId": null
+      },
+      "stableIdentifiers": {
+        "primary": "Numeric URL posting ID, for example 8408",
+        "secondary": "Budget Title plus department and date posted",
+        "dedupe": "Use numeric posting ID; do not use the title because graduate-assistant pool postings repeat."
+      },
+      "fieldMapping": {
+        "title": "Budget Title and Local Title",
+        "department": "Department",
+        "pay": "Salary Range",
+        "location": "Campus/location in detail body",
+        "deadline": "Application Deadline Date",
+        "posted": "Date Posted"
+      },
+      "postingClasses": {
+        "jobs": "Administrative, professional, technical, and student-support jobs share the board.",
+        "facultySearches": "Faculty and lecturer postings share the board; no separate faculty search observed.",
+        "civilServiceExams": "No exam schedule endpoint observed.",
+        "substitutePools": "Not separately identified in the tested pages."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "GET index returned HTTP 200; GET page=2 returned HTTP 200; GET /postings/8408 returned HTTP 200; 30 detail links parsed from page 1."
+      },
+      "fallback": "Use https://hr.buffalostate.edu/employment and the institution-linked ATS URL; if the ATS is unavailable, preserve the official HR page without inventing a count.",
+      "imageCandidate": {
+        "url": "https://suny.buffalostate.edu/sites/default/files/social/logo-sm.png",
+        "method": "Use the official HR page og:image/logo link and retain the page URL as provenance.",
+        "provenanceUncertainty": "This is institutional branding rather than a posting image; it may be replaced during a site redesign."
+      }
+    },
+    {
+      "organization": "D’Youville University",
+      "sourceUrl": "https://dyouville-university.prismhr-hire.com/",
+      "wave1ObservedActiveCount": null,
+      "endpointFamily": "PrismHR Hire link currently stale or unavailable",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://dyouville-university.prismhr-hire.com/",
+          "format": "HTML when available",
+          "request": "No body; current read-only request returned 404."
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://dyouville-university.prismhr-hire.com/job/{numericJobId}/{slug}",
+          "format": "HTML when available"
+        },
+        "pagination": "Unknown because the institution-linked board returned 404; no replacement API was found.",
+        "tenantId": "dyouville-university"
+      },
+      "stableIdentifiers": {
+        "primary": "Numeric PrismHR job ID in a historical path, for example 955051",
+        "secondary": "Slug is descriptive and may change",
+        "dedupe": "Use numeric job ID only when the board is restored."
+      },
+      "fieldMapping": {
+        "title": "Job title in PrismHR HTML",
+        "department": "Department when exposed",
+        "pay": "Salary/compensation block when exposed",
+        "location": "Location block when exposed",
+        "deadline": "Closing date when exposed; otherwise null"
+      },
+      "postingClasses": {
+        "jobs": "Historical board mixed staff, operations, and administrative jobs.",
+        "facultySearches": "Historical links included osteopathic-medicine faculty and adjunct roles; no separate faculty endpoint confirmed.",
+        "civilServiceExams": "Not observed.",
+        "substitutePools": "Not observed."
+      },
+      "readOnlyTest": {
+        "status": "blocked-by-source",
+        "observed": "GET ATS root returned HTTP 404; GET historical detail /job/955051/operations-facilities-engineer also returned HTTP 404 on 2026-08-10."
+      },
+      "fallback": "Follow the official https://www.dyu.edu Careers link, which currently points to the same stale ATS; use a browser/manual check or direct HR confirmation before resuming collection. Do not substitute third-party boards.",
+      "imageCandidate": {
+        "url": "https://www.dyu.edu/modules/custom/newcity_customizations/images/default-social.jpg",
+        "method": "Use the official dyu.edu homepage og:image while the ATS is unavailable.",
+        "provenanceUncertainty": "The image proves institution branding only; it cannot prove that the stale PrismHR tenant or any listing is current."
+      }
+    },
+    {
+      "organization": "SUNY Erie Community College",
+      "sourceUrl": "https://ecc.wd5.myworkdayjobs.com/CareerOpportunities",
+      "wave1ObservedActiveCount": 8,
+      "endpointFamily": "Workday public CXS API",
+      "collection": {
+        "index": {
+          "method": "POST",
+          "url": "https://ecc.wd5.myworkdayjobs.com/wday/cxs/ecc/CareerOpportunities/jobs",
+          "format": "JSON",
+          "tenantId": "ecc",
+          "boardId": "CareerOpportunities",
+          "request": "{\"appliedFacets\":{},\"limit\":20,\"offset\":0,\"searchText\":\"\"}"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://ecc.wd5.myworkdayjobs.com/wday/cxs/ecc/CareerOpportunities{externalPath}",
+          "format": "JSON"
+        },
+        "pagination": "Use limit and offset; externalPath is returned by the search response. A separate adjunct board uses the same host and endpoint pattern with boardId AdjunctFacultyExternal.",
+        "adjunctBoard": "https://ecc.wd5.myworkdayjobs.com/wday/cxs/ecc/AdjunctFacultyExternal/jobs"
+      },
+      "stableIdentifiers": {
+        "primary": "Workday requisition ID embedded in externalPath, for example J0002960-1",
+        "secondary": "externalPath and externalUrl",
+        "dedupe": "Use requisition ID plus board ID; general and adjunct boards are separate datasets."
+      },
+      "fieldMapping": {
+        "title": "jobPostings[].title / jobPostingInfo.title",
+        "pay": "jobPostingInfo salary text",
+        "location": "locationsText and jobPostingInfo.location",
+        "deadline": "jobPostingInfo.postingCloseDate or endDate",
+        "posted": "postedOn",
+        "type": "timeType"
+      },
+      "postingClasses": {
+        "jobs": "General career board includes staff, public-safety, facilities, and instructional jobs.",
+        "facultySearches": "Adjunct faculty is a separate board, not a filter on CareerOpportunities.",
+        "civilServiceExams": "No civil-service exam feed observed.",
+        "substitutePools": "No separate substitute board observed."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "POST general endpoint returned HTTP 200 and total 8; POST AdjunctFacultyExternal returned HTTP 200 and total 5; Chief of Staff detail returned salary, locations, and 2026-08-16 closing date."
+      },
+      "fallback": "Use the official ECC careers page and rendered Workday board if CXS calls fail; keep board ID and requisition ID in the record.",
+      "imageCandidate": {
+        "url": "https://www.ecc.edu/_resources/images/misc/favicon-32x32.png",
+        "method": "Use the official ECC careers page favicon/logo; optionally use the Workday employer logo only as a secondary branding asset.",
+        "provenanceUncertainty": "A favicon is branding, not a campus/facility photograph; verify the URL after ECC CMS changes."
+      }
+    },
+    {
+      "organization": "Canisius University",
+      "sourceUrl": "https://canisiusuniversity-puzzlehr.icims.com/",
+      "wave1ObservedActiveCount": 6,
+      "endpointFamily": "iCIMS public portal / server-rendered HTML",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://canisiusuniversity-puzzlehr.icims.com/?in_iframe=1",
+          "canonicalUrl": "https://canisiusuniversity-puzzlehr.icims.com/jobs/search?searchRelation=keyword_all",
+          "format": "HTML",
+          "tenantId": "puzzlehr",
+          "portalId": "62617",
+          "request": "No body; preserve ss=1, in_iframe=1, searchRelation, and pr offset parameters."
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://canisiusuniversity-puzzlehr.icims.com/jobs/{numericJobId}/{slug}/job?in_iframe=1",
+          "format": "HTML with JSON-LD on detail pages"
+        },
+        "pagination": "iCIMS uses pr=0-style page offsets when multiple pages exist; current six-list snapshot had no paginator. Sort links use schemaId and o parameters.",
+        "tenantId": "puzzlehr"
+      },
+      "stableIdentifiers": {
+        "primary": "Numeric iCIMS job ID, for example 11932",
+        "secondary": "Canonical detail URL",
+        "dedupe": "Use numeric ID; slug is for display only."
+      },
+      "fieldMapping": {
+        "title": "Job card h3 / JSON-LD title",
+        "location": "Job card location and JSON-LD jobLocation",
+        "pay": "Posted Salary Range / JSON-LD baseSalary",
+        "deadline": "JSON-LD validThrough when present",
+        "category": "Job header category",
+        "type": "Position Type"
+      },
+      "postingClasses": {
+        "jobs": "Administrative and staff requisitions are in the same board.",
+        "facultySearches": "Academic/faculty postings, if published, share the same iCIMS board; no faculty-specific endpoint observed.",
+        "civilServiceExams": "Not observed.",
+        "substitutePools": "Not observed."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "GET iframe/search returned HTTP 200 and six job cards; GET /jobs/11932/... returned HTTP 200 with title, salary, location, and validThrough fields."
+      },
+      "fallback": "Use https://www.canisius.edu/about/employment-canisius as the official link-out and manual fallback; do not scrape iCIMS login or application endpoints.",
+      "imageCandidate": {
+        "url": "https://www.canisius.edu/themes/custom/de_theme/dist/img/favicons/apple-touch-icon.png",
+        "method": "Use same-origin Canisius careers-page favicon/logo; preserve the official careers page as image provenance.",
+        "provenanceUncertainty": "Brand asset is not tied to a specific job or campus facility."
+      }
+    },
+    {
+      "organization": "Roswell Park Comprehensive Cancer Center",
+      "sourceUrl": "https://www.roswellpark.org/careers",
+      "wave1ObservedActiveCount": null,
+      "endpointFamily": "Workday public CXS API plus official static postdoctoral pages",
+      "collection": {
+        "index": {
+          "method": "POST",
+          "url": "https://roswellpark.wd5.myworkdayjobs.com/wday/cxs/roswellpark/ExternalCareers/jobs",
+          "format": "JSON",
+          "tenantId": "roswellpark",
+          "boardId": "ExternalCareers",
+          "request": "{\"appliedFacets\":{},\"limit\":20,\"offset\":0,\"searchText\":\"\"}"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://roswellpark.wd5.myworkdayjobs.com/wday/cxs/roswellpark/ExternalCareers{externalPath}",
+          "format": "JSON"
+        },
+        "pagination": "Use limit and offset; API response includes total, externalPath, postedOn, timeType, and bulletFields."
+      },
+      "stableIdentifiers": {
+        "primary": "Workday externalPath/requisition ID, for example R-21243-2",
+        "secondary": "jobPostingInfo.jobPostingId and externalUrl",
+        "dedupe": "Use requisition ID plus board ID."
+      },
+      "fieldMapping": {
+        "title": "jobPostings[].title / jobPostingInfo.title",
+        "location": "locationsText / jobPostingInfo.location",
+        "pay": "jobDescription compensation text; not consistently structured",
+        "deadline": "Not consistently exposed; use null unless detail provides it",
+        "posted": "postedOn",
+        "type": "timeType"
+      },
+      "postingClasses": {
+        "jobs": "Workday board mixes clinical, nursing, administrative, and research jobs.",
+        "facultySearches": "Academic/research roles share the board; postdoctoral roles also have official static pages.",
+        "civilServiceExams": "No exam feed observed.",
+        "substitutePools": "Not observed."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "POST endpoint returned HTTP 200 and total 127; first detail GET returned HTTP 200 with jobPostingInfo title, location, jobReqId, and externalUrl."
+      },
+      "fallback": "Use the official careers page, its static specialty pages, and the official postdoctoral URL when Workday is unavailable; do not infer a total from specialty pages.",
+      "imageCandidate": {
+        "url": "https://www.roswellpark.org/sites/default/files/2024-01/ead23-072523-244.jpg",
+        "method": "Use official careers-page og:image or Workday employer branding as a secondary asset.",
+        "provenanceUncertainty": "The hero image represents Roswell Park branding/facility context, not a particular requisition."
+      }
+    },
+    {
+      "organization": "Buffalo Public Schools",
+      "sourceUrl": "https://buffaloschools.applicantstack.com/x/openings",
+      "wave1ObservedActiveCount": null,
+      "endpointFamily": "ApplicantStack public HTML table",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://buffaloschools.applicantstack.com/x/openings",
+          "format": "HTML",
+          "request": "Optional filter query fields include jobtitle, js_3459 (department), js_3460 (location), js_4038, and js_484358."
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://buffaloschools.applicantstack.com/x/detail/{hashedOpeningKey}",
+          "format": "HTML; detail pages may expose schema.org fields"
+        },
+        "pagination": "Current index rendered Showing 1 - 54 of 54; no page link was needed. Re-check if the table grows and follow ApplicantStack pagination/filter links.",
+        "tenantId": "buffaloschools"
+      },
+      "stableIdentifiers": {
+        "primary": "Hashed ApplicantStack opening key, for example a2gaqkzcakf5",
+        "secondary": "District RB/job number in title, for example RB#25-558",
+        "dedupe": "Use hashed opening key; RB numbers can recur across title revisions."
+      },
+      "fieldMapping": {
+        "title": "Opening table anchor / detail title",
+        "department": "Department filter/table column",
+        "location": "Location filter/table column and detail schema",
+        "pay": "Salary text in detail body/schema",
+        "deadline": "Closing date when present; often absent",
+        "posted": "datePosted when schema is present"
+      },
+      "postingClasses": {
+        "jobs": "Support, leadership, operations, and instructional rows share one table.",
+        "facultySearches": "Teacher/instructional rows are job openings, not a separate faculty-search feed.",
+        "civilServiceExams": "Exempt/contract labels occur in rows; no civil-service exam schedule endpoint observed.",
+        "substitutePools": "Filter by title/category for substitute roles; no separate pool endpoint observed."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "GET index returned HTTP 200 and rendered 54 openings; hashed detail links were parsed, including General Counsel a2gaqkzcakf5."
+      },
+      "fallback": "Use https://www.buffaloschools.org/o/dept-human-resources/page/careers as the district source-of-truth and ApplicantStack only for public rows/details; do not automate My Account or application forms.",
+      "imageCandidate": {
+        "url": "https://cmsv2-assets.apptegy.net/uploads/21757/logo/24571/Buffalo_logo.png",
+        "secondaryUrl": "https://buffaloschools.applicantstack.com/userdata/buffaloschools/jobboard_Buffalo_Public_Schools_Logo.png",
+        "method": "Prefer the official district Apptegy logo; retain ApplicantStack employer logo only as a same-employer fallback.",
+        "provenanceUncertainty": "Logo assets establish employer identity, not school/campus location for a given opening."
+      }
+    },
+    {
+      "organization": "Erie 1 BOCES",
+      "sourceUrl": "https://e1boces.recruitfront.com/JobOpportunities",
+      "wave1ObservedActiveCount": 28,
+      "endpointFamily": "RecruitFront / ASP.NET WebForms server-rendered HTML",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://e1boces.recruitfront.com/JobOpportunities",
+          "format": "HTML"
+        },
+        "category": {
+          "method": "GET",
+          "urlTemplate": "https://e1boces.recruitfront.com/JobPostingCategory.aspx?CID={categoryId}",
+          "format": "HTML"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://e1boces.recruitfront.com/JobPosting.aspx?JID={numericJobId}",
+          "format": "HTML with JSON-LD where available"
+        },
+        "pagination": "No JSON/API or pagination was observed; enumerate category links from the index and all server-rendered rows.",
+        "tenantId": "e1boces"
+      },
+      "stableIdentifiers": {
+        "primary": "Numeric JID, for example 86805",
+        "secondary": "Employer job number, for example 0726-0028",
+        "dedupe": "Use JID plus employer job number when both are present."
+      },
+      "fieldMapping": {
+        "title": "Category table/detail title",
+        "pay": "Pay Scale",
+        "location": "Location/education center",
+        "deadline": "Closing/application date when displayed",
+        "posted": "Posting date when displayed",
+        "vacancies": "Count in title/description, such as five vacancies"
+      },
+      "postingClasses": {
+        "jobs": "Clerical, custodial, instructional support, nursing, teacher, and workforce-development categories.",
+        "facultySearches": "Teacher roles are job postings, not a separate faculty-search endpoint.",
+        "civilServiceExams": "No civil-service exam schedule endpoint observed.",
+        "substitutePools": "Substitute is a distinct index category and should be retained as a pool, not merged with regular jobs."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "GET index, category CID=15215, and detail JID=86805 each returned HTTP 200; category HTML exposed JID, employer job number, title, and $17.50/hr pay scale."
+      },
+      "fallback": "Use https://www.e1b.org/about-us/employment to recover RecruitFront category links; if a category fails, do not infer missing postings from the district page.",
+      "imageCandidate": {
+        "url": "https://resources.finalsite.net/images/v1736173378/e1borg/lv3bhys6pbbwkur0254o/favicon.ico",
+        "method": "Use official E1B employment-page favicon/brand asset; a RecruitFront employer logo may be a secondary candidate.",
+        "provenanceUncertainty": "Favicon is an employer mark, not a facility image; category location must come from the posting itself."
+      }
+    },
+    {
+      "organization": "Erie 2-Chautauqua-Cattaraugus BOCES",
+      "sourceUrl": "https://e2ccb.recruitfront.com/JobOpportunities",
+      "wave1ObservedActiveCount": 43,
+      "endpointFamily": "RecruitFront / ASP.NET WebForms server-rendered HTML",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://e2ccb.recruitfront.com/JobOpportunities",
+          "format": "HTML"
+        },
+        "category": {
+          "method": "GET",
+          "urlTemplate": "https://e2ccb.recruitfront.com/JobPostingCategory.aspx?CID={categoryId}",
+          "format": "HTML"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://e2ccb.recruitfront.com/JobPosting.aspx?JID={numericJobId}",
+          "format": "HTML with JSON-LD where available"
+        },
+        "pagination": "No JSON/API or pagination observed; enumerate category links and rows.",
+        "tenantId": "e2ccb"
+      },
+      "stableIdentifiers": {
+        "primary": "Numeric JID, for example 88184",
+        "secondary": "Employer job code when shown",
+        "dedupe": "Use JID; title/position counts can repeat."
+      },
+      "fieldMapping": {
+        "title": "Category row/detail title",
+        "pay": "Pay Scale",
+        "location": "Site/location",
+        "deadline": "Application review date or closing date; preserve whether it is review-only",
+        "posted": "Posting date",
+        "start": "Anticipated start date"
+      },
+      "postingClasses": {
+        "jobs": "Administrative, certified instructional, and classified staff categories.",
+        "facultySearches": "Certified instructional roles are jobs, not a separate faculty-search feed.",
+        "civilServiceExams": "No exam schedule endpoint observed.",
+        "substitutePools": "No separate substitute category was visible in the audited index; re-check categories each run."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "GET index, category CID=27518, and detail JID=88184 returned HTTP 200; category exposed title, Fredonia location, $20.49/hr pay, and applications-reviewed date."
+      },
+      "fallback": "Use https://www.e2ccb.org/services/administrative/human-resources/employment-opportunities/ to recover the RecruitFront link and preserve the BOCES page as provenance.",
+      "imageCandidate": {
+        "url": "https://www.e2ccb.org/wp-content/uploads/2024/09/cropped-E2CCB-Flat-Social-Logo-192x192.png",
+        "method": "Use E2CCB official social/logo asset from the HR page; do not use a generic RecruitFront logo.",
+        "provenanceUncertainty": "Branding does not distinguish one education center; use posting location fields for facility identity."
+      }
+    },
+    {
+      "organization": "Orleans/Niagara BOCES",
+      "sourceUrl": "https://www.applitrack.com/onboces/onlineapp/jobpostings/Output.asp",
+      "wave1ObservedActiveCount": 63,
+      "endpointFamily": "Frontline AppliTrack generated HTML/JavaScript",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://www.applitrack.com/onboces/onlineapp/jobpostings/Output.asp",
+          "format": "HTML plus document.write-generated posting blocks",
+          "request": "Optional location filter observed as AppliTrackPostingSearch=location:%22All+locations%22."
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://www.applitrack.com/onboces/onlineapp/JobPostings/view.asp?AppliTrackJobId={numericJobId}&AppliTrackLayoutMode=detail&AppliTrackViewPosting=1",
+          "format": "HTML"
+        },
+        "pagination": "No API or page cursor observed; use AppliTrack search/filter query links and parse each JobID block.",
+        "tenantId": "onboces"
+      },
+      "stableIdentifiers": {
+        "primary": "AppliTrackJobId numeric value, for example 1850",
+        "secondary": "Position type/category and title",
+        "dedupe": "Use AppliTrackJobId; titles such as substitute roles recur."
+      },
+      "fieldMapping": {
+        "title": "Posting block title",
+        "pay": "Salary/pay text when present",
+        "location": "Location field",
+        "deadline": "Closing Date field",
+        "posted": "Openings as of date and posting date",
+        "available": "Date Available"
+      },
+      "postingClasses": {
+        "jobs": "Adult education, CTE, maintenance, secretarial, support staff, and teacher categories.",
+        "facultySearches": "Certified teacher postings are job rows, not a separate faculty search.",
+        "civilServiceExams": "The board has a Substitute Positions - Civil Service category; it is a posting category, not a civil-service exam-registration feed.",
+        "substitutePools": "Substitute Certified Teacher and civil-service substitute categories must be kept separate from regular jobs."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "GET Output.asp returned HTTP 200 and stated Openings as of 8/10/2026; filtered page exposed JobIDs 1850 and 1728; both detail URLs returned HTTP 200."
+      },
+      "fallback": "Use https://www.onboces.org/page/human-resources-office to recover the AppliTrack link; if generated JavaScript cannot be rendered, use the detail URL template and manual browser verification.",
+      "imageCandidate": {
+        "url": "https://cmsv2-assets.apptegy.net/uploads/18546/logo/19762/Orleans_Niagara_BOCES_Logo.png",
+        "method": "Use the official ON BOCES Apptegy logo from the HR page; optionally retain AppliTrack branding only as platform metadata.",
+        "provenanceUncertainty": "Logo cannot identify the facility for a multi-site posting; preserve location and category separately."
+      }
+    },
+    {
+      "organization": "Williamsville Central School District",
+      "sourceUrl": "https://www.williamsvillek12.org/departments/human-resources/career-opportunities/current-openings",
+      "wave1ObservedActiveCount": null,
+      "endpointFamily": "Official static Finalsite page linking to SchoolSpring",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://www.williamsvillek12.org/departments/human-resources/career-opportunities/current-openings",
+          "format": "HTML",
+          "request": "No body; parse section headings and outbound SchoolSpring links."
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://williamsville.schoolspring.com/?jobid={numericSchoolSpringJobId}",
+          "format": "SchoolSpring HTML/JS"
+        },
+        "pagination": "No district-page pagination; each visible role has a SchoolSpring jobid query. SchoolSpring may require browser JavaScript and anti-bot handling.",
+        "tenantId": "williamsville"
+      },
+      "stableIdentifiers": {
+        "primary": "SchoolSpring jobid, for example 5695663",
+        "secondary": "District posting number, for example #6584",
+        "dedupe": "Use SchoolSpring jobid plus district number; substitute pool links have their own job IDs."
+      },
+      "fieldMapping": {
+        "title": "District page link text / SchoolSpring detail",
+        "location": "Link text and detail page",
+        "pay": "SchoolSpring detail when exposed",
+        "deadline": "SchoolSpring detail when exposed",
+        "class": "District section heading, such as Instructional or Substitute/Temporary"
+      },
+      "postingClasses": {
+        "jobs": "Administrative, instructional, classified, non-instructional, coaching, and translator sections.",
+        "facultySearches": "Instructional teacher roles are jobs; no faculty-search endpoint.",
+        "civilServiceExams": "No civil-service exam feed observed.",
+        "substitutePools": "Substitute/Temporary section explicitly lists certified/non-certified teacher, aide/monitor/clerical, nurse, cleaner, and food-service pools."
+      },
+      "readOnlyTest": {
+        "status": "partial",
+        "observed": "Official page returned HTTP 200 and exposed SchoolSpring job IDs; a direct SchoolSpring job URL returned HTTP 200 but only a 3.6 KB JavaScript/anti-bot shell to this client."
+      },
+      "fallback": "Treat the official district page as the authoritative index; use SchoolSpring detail pages in a normal browser session or manual review when the shell cannot be rendered.",
+      "imageCandidate": {
+        "url": "https://resources.finalsite.net/images/v1707316657/williamsvillek12org/ljurj7yappfoy1u1sysi/Favicon-WLogoHorizontalCOLOR.ico",
+        "method": "Use the official district favicon/logo from the Finalsite page; do not use a SchoolSpring platform logo as employer identity.",
+        "provenanceUncertainty": "The district page can contain roles at multiple schools; logo does not identify a campus."
+      }
+    },
+    {
+      "organization": "Amherst Central School District",
+      "sourceUrl": "https://amherstschools.recruitfront.com/JobOpportunities",
+      "wave1ObservedActiveCount": null,
+      "endpointFamily": "RecruitFront / server-rendered HTML",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://amherstschools.recruitfront.com/JobOpportunities",
+          "format": "HTML"
+        },
+        "category": {
+          "method": "GET",
+          "urlTemplate": "https://amherstschools.recruitfront.com/JobPostingCategory.aspx?CID={categoryId}",
+          "format": "HTML when category links are exposed"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://amherstschools.recruitfront.com/JobPosting.aspx?JID={numericJobId}",
+          "format": "HTML with JSON-LD where available"
+        },
+        "pagination": "No public API or cursor observed; enumerate categories and rows.",
+        "tenantId": "amherstschools"
+      },
+      "stableIdentifiers": {
+        "primary": "RecruitFront JID when a role is posted",
+        "secondary": "Title plus category",
+        "dedupe": "Use JID; substitute-rate policy is not itself a posting ID."
+      },
+      "fieldMapping": {
+        "title": "RecruitFront detail title",
+        "pay": "Job detail pay, or HR page substitute-rate policy",
+        "location": "RecruitFront detail location",
+        "deadline": "RecruitFront closing date when present",
+        "policy": "HR page rates for uncertified, certified, and long-term substitutes"
+      },
+      "postingClasses": {
+        "jobs": "Regular district jobs use RecruitFront categories.",
+        "facultySearches": "Teacher roles are regular postings, not a separate faculty search.",
+        "civilServiceExams": "No civil-service exam feed observed.",
+        "substitutePools": "Substitute teacher rates are stated on the HR page; maintain as a pool/policy record separate from a specific JID."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "RecruitFront index returned HTTP 200; no stable total was exposed in the tested snapshot."
+      },
+      "fallback": "Use https://www.amherstschools.org/departments/human-resources to recover the current RecruitFront link and substitute-rate policy; do not infer openings from rates alone.",
+      "imageCandidate": {
+        "url": "https://resources.finalsite.net/images/v1707403367/amherstschoolsorg/kv7oxp3ukvpumt9j6dwj/favicon.ico",
+        "method": "Use official Amherst HR-page/favicon branding; use individual RecruitFront location fields for campus identity.",
+        "provenanceUncertainty": "A district favicon cannot distinguish buildings or assignment locations."
+      }
+    },
+    {
+      "organization": "Kenmore-Town of Tonawanda Union Free School District",
+      "sourceUrl": "https://ktufsd.recruitfront.com/JobOpportunities",
+      "wave1ObservedActiveCount": 14,
+      "endpointFamily": "RecruitFront / server-rendered HTML",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://ktufsd.recruitfront.com/JobOpportunities",
+          "format": "HTML"
+        },
+        "category": {
+          "method": "GET",
+          "url": "https://ktufsd.recruitfront.com/JobPostingCategory.aspx?CID=19193",
+          "format": "HTML"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://ktufsd.recruitfront.com/JobPosting.aspx?JID={numericJobId}",
+          "format": "HTML/JSON-LD"
+        },
+        "pagination": "No API or cursor observed; enumerate six category links and rows.",
+        "tenantId": "ktufsd"
+      },
+      "stableIdentifiers": {
+        "primary": "RecruitFront JID, for example 88195",
+        "secondary": "Category and title",
+        "dedupe": "Use JID."
+      },
+      "fieldMapping": {
+        "title": "Category/detail title",
+        "pay": "Displayed hourly range",
+        "location": "School or multiple locations",
+        "deadline": "Detail closing date when present",
+        "category": "RecruitFront category"
+      },
+      "postingClasses": {
+        "jobs": "Buildings/grounds, clerical, nursing, support, teacher, and transportation jobs.",
+        "facultySearches": "Teacher roles are jobs; no faculty-search endpoint.",
+        "civilServiceExams": "No civil-service exam feed observed.",
+        "substitutePools": "No separate substitute category observed in the audited six-category index."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "GET index, category CID=19193, and detail JID=88195 returned HTTP 200; category exposed School Monitor and Teacher Aide rows with pay ranges."
+      },
+      "fallback": "Use https://www.ktufsd.org/human-resources/job-opportunities to recover the RecruitFront link; preserve category totals as point-in-time only.",
+      "imageCandidate": {
+        "url": "https://resources.finalsite.net/images/v1741253403/ktufsdorg/l0httgnfgz9j94wwtjyz/Kenmore-TownofTonawandaUFSDPrimaryThumbnailImage.png",
+        "method": "Use official district thumbnail/branding from the HR page; do not use generic RecruitFront imagery.",
+        "provenanceUncertainty": "District branding does not identify a specific school assignment."
+      }
+    },
+    {
+      "organization": "Sweet Home Central School District",
+      "sourceUrl": "https://www.sweethomeschools.org/jobs/employment-opportunities",
+      "wave1ObservedActiveCount": 13,
+      "endpointFamily": "RecruitFront / official district page",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://sweethomeschools.recruitfront.com/JobOpportunities",
+          "linkedFrom": "https://www.sweethomeschools.org/jobs/employment-opportunities",
+          "format": "HTML"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://sweethomeschools.recruitfront.com/JobPosting?JID={numericJobId}",
+          "format": "HTML with JSON-LD"
+        },
+        "pagination": "No API/cursor observed; enumerate JID links from the official page and RecruitFront index.",
+        "tenantId": "sweethomeschools"
+      },
+      "stableIdentifiers": {
+        "primary": "RecruitFront JID, for example 87483",
+        "secondary": "JSON-LD validThrough and title",
+        "dedupe": "Use JID."
+      },
+      "fieldMapping": {
+        "title": "JSON-LD title/detail title",
+        "pay": "Job description/pay text",
+        "location": "JSON-LD PostalAddress/detail location",
+        "deadline": "JSON-LD validThrough",
+        "posted": "District page posted date when shown"
+      },
+      "postingClasses": {
+        "jobs": "Regular district operations, nursing, food service, and instructional postings.",
+        "facultySearches": "Elementary/teacher roles are regular jobs, not a separate faculty search.",
+        "civilServiceExams": "No civil-service exam feed observed.",
+        "substitutePools": "Substitute Teacher and Non-Instructional Substitutes have distinct JIDs and should remain pool records."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "RecruitFront details returned HTTP 200 with JSON-LD; JID 87483 was Groundskeeper with validThrough 2026-08-11, and JID 88152 was School Nurse with validThrough 2026-08-21."
+      },
+      "fallback": "Use the district employment page if RecruitFront changes; retain the district page's posted/due text when detail JSON-LD is absent.",
+      "imageCandidate": {
+        "url": "https://resources.finalsite.net/images/v1715947767/sweethomeschoolsorg/e3a0ixul2qerry7glg7u/favicon.png",
+        "method": "Use the official district favicon/logo; use RecruitFront detail location for school/facility identity.",
+        "provenanceUncertainty": "Favicon is not assignment-specific."
+      }
+    },
+    {
+      "organization": "West Seneca Central School District",
+      "sourceUrl": "https://wscschools.recruitfront.com/JobOpportunities",
+      "wave1ObservedActiveCount": 21,
+      "endpointFamily": "RecruitFront / server-rendered HTML",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://wscschools.recruitfront.com/JobOpportunities",
+          "format": "HTML"
+        },
+        "category": {
+          "method": "GET",
+          "url": "https://wscschools.recruitfront.com/JobPostingCategory.aspx?CID=18747",
+          "format": "HTML"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://wscschools.recruitfront.com/JobPosting.aspx?JID={numericJobId}",
+          "format": "HTML/JSON-LD"
+        },
+        "pagination": "No API or cursor observed; enumerate categories and JID rows.",
+        "tenantId": "wscschools"
+      },
+      "stableIdentifiers": {
+        "primary": "RecruitFront JID, for example 87183",
+        "secondary": "Category and title",
+        "dedupe": "Use JID."
+      },
+      "fieldMapping": {
+        "title": "Category/detail title",
+        "pay": "Displayed hourly range",
+        "location": "District/school location",
+        "deadline": "Detail closing date when present",
+        "category": "RecruitFront category"
+      },
+      "postingClasses": {
+        "jobs": "Clerical, custodial, food service, lifeguard, nurse, teacher, aide, and transportation jobs.",
+        "facultySearches": "Teacher roles are jobs; no faculty-search endpoint.",
+        "civilServiceExams": "No civil-service exam feed observed.",
+        "substitutePools": "Substitute Support and Substitute Teacher categories are distinct and should be retained as pools."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "GET index, category CID=18747, and detail JID=87183 returned HTTP 200; detail exposed Senior Clerk Typist pay range $18.57-$21.32/hr."
+      },
+      "fallback": "Use https://www.wscschools.org/staff-resources/human-resources to recover the current RecruitFront link and category set.",
+      "imageCandidate": {
+        "url": "https://resources.finalsite.net/images/v1757019312/wscschoolsorg/kqkgbynvt82yejh8svla/favicon.ico",
+        "method": "Use official West Seneca HR-page/favicon branding; use RecruitFront school location for facility identity.",
+        "provenanceUncertainty": "Brand asset is district-wide and not location-specific."
+      }
+    },
+    {
+      "organization": "Buffalo Museum of Science",
+      "sourceUrl": "https://www.buffalomuseumofscience.org/job-opportunites/",
+      "wave1ObservedActiveCount": 4,
+      "endpointFamily": "Static museum page / email or linked document application",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://www.buffalomuseumofscience.org/job-opportunites/",
+          "format": "HTML when accessible"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "Official page-linked job-description document or mailto application; no stable detail URL observed",
+          "format": "HTML/PDF/email"
+        },
+        "pagination": "None; parse the current page and linked documents, then manually expire stale PDFs.",
+        "tenantId": null
+      },
+      "stableIdentifiers": {
+        "primary": "None exposed",
+        "secondary": "Role title plus source-page snapshot date",
+        "dedupe": "Use a content hash/title/date only after manual confirmation."
+      },
+      "fieldMapping": {
+        "title": "Visible role heading",
+        "pay": "Linked description text when present",
+        "location": "Museum page/description",
+        "deadline": "Linked description or email instructions",
+        "status": "Current page presence plus manual confirmation"
+      },
+      "postingClasses": {
+        "jobs": "Guest experience, communications, security, and discovery-camp roles are static job cards.",
+        "facultySearches": "Not applicable.",
+        "civilServiceExams": "Not applicable.",
+        "substitutePools": "Not applicable."
+      },
+      "readOnlyTest": {
+        "status": "blocked-by-source",
+        "observed": "Automated GET of the jobs page returned HTTP 403 during the audit; wave-1 titles were previously visible in official-page content."
+      },
+      "fallback": "Use a normal browser/manual review of the official page, then follow only museum-hosted job documents or the stated email application. Do not scrape third-party boards.",
+      "imageCandidate": {
+        "url": null,
+        "method": "Attempt same-origin og:image/logo extraction from the official jobs page; if 403 persists, require a manually supplied official asset before publishing.",
+        "provenanceUncertainty": "No image asset was asserted because the official page was access-restricted to the audit client."
+      }
+    },
+    {
+      "organization": "Buffalo AKG Art Museum",
+      "sourceUrl": "https://buffaloakg.org/join-our-team/jobs",
+      "wave1ObservedActiveCount": 2,
+      "endpointFamily": "Official static page with Paycom ATS detail links",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://buffaloakg.org/join-our-team/jobs",
+          "format": "HTML with outbound Paycom links"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://www.paycomonline.net/v4/ats/web.php/portal/{clientKey}/jobs/{numericJobId}",
+          "format": "Paycom JavaScript app shell with og:title and job ID"
+        },
+        "pagination": "Official page is the index; Paycom details are direct numeric job IDs. No Paycom list API was identified in the read-only shell.",
+        "tenantIds": ["D948998A44E948DF547A776B098496A2", "60C92DEFB204F713CC4C9BCBB5574B14"]
+      },
+      "stableIdentifiers": {
+        "primary": "Paycom numeric job ID, for example 30034",
+        "secondary": "Paycom clientKey/portal ID",
+        "dedupe": "Use clientKey plus numeric job ID."
+      },
+      "fieldMapping": {
+        "title": "Official page heading or Paycom og:title",
+        "pay": "Paycom rendered detail when JavaScript loads",
+        "location": "Paycom rendered detail",
+        "deadline": "Paycom rendered detail when present",
+        "url": "Outbound Paycom detail anchor"
+      },
+      "postingClasses": {
+        "jobs": "Museum roles such as Preservation and Safety Officer and Cleaner.",
+        "facultySearches": "Not applicable.",
+        "civilServiceExams": "Not applicable.",
+        "substitutePools": "Not applicable."
+      },
+      "readOnlyTest": {
+        "status": "partial",
+        "observed": "Official page returned HTTP 200 and exposed Paycom links including job IDs 30034, 46127, 50320, 51875, and 52118; direct Paycom details returned HTTP 200 but JavaScript shell content."
+      },
+      "fallback": "Use the official AKG jobs page as the index and open Paycom details in a normal browser; do not infer missing pay/location from the shell.",
+      "imageCandidate": {
+        "url": "https://buffaloakg.org/themes/custom/albrightknox/favicons/apple-touch-icon.png",
+        "secondaryUrl": "https://www.paycomonline.net/v4/ats/web.php/application/style/logo/D948998A44E948DF547A776B098496A2?clientkey=D948998A44E948DF547A776B098496A2",
+        "method": "Prefer official AKG careers-page branding; use Paycom employer logo only as a linked-ATS fallback.",
+        "provenanceUncertainty": "Paycom client keys differ across role links; preserve clientKey with each job image/provenance record."
+      }
+    },
+    {
+      "organization": "Burchfield Penney Art Center",
+      "sourceUrl": "https://burchfieldpenney.org/about/jobs-and-internships/",
+      "wave1ObservedActiveCount": 1,
+      "endpointFamily": "Static HTML page / direct email application",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://burchfieldpenney.org/about/jobs-and-internships/",
+          "format": "HTML"
+        },
+        "detail": {
+          "method": "GET",
+          "url": "https://burchfieldpenney.org/about/jobs-and-internships/#job-2",
+          "format": "HTML anchor block"
+        },
+        "pagination": "None; parse current job/internship sections and manually review email-based status.",
+        "tenantId": null
+      },
+      "stableIdentifiers": {
+        "primary": "None; #job-2 anchor is page-local",
+        "secondary": "Role title plus page snapshot date",
+        "dedupe": "Use normalized title/content hash and do not treat the anchor as a durable ID."
+      },
+      "fieldMapping": {
+        "title": "Job section heading",
+        "pay": "Visible pay sentence",
+        "location": "Department/page text",
+        "deadline": "Email/application text when present",
+        "hours": "Visible schedule/hours"
+      },
+      "postingClasses": {
+        "jobs": "Security and facilities role is a direct job block.",
+        "facultySearches": "Not applicable.",
+        "civilServiceExams": "Not applicable.",
+        "substitutePools": "Not applicable."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "GET page returned HTTP 200 and exposed the Security and Facilities Attendant block, pay, part-time schedule, and application email."
+      },
+      "fallback": "Use the page and its stated email manually; no ATS or candidate form should be inferred.",
+      "imageCandidate": {
+        "url": "https://burchfieldpenney.org/assets/icons/apple-touch-icon.png",
+        "method": "Use the official page's same-origin apple-touch-icon/logo.",
+        "provenanceUncertainty": "Brand icon is not a facility photograph and does not prove a role is current."
+      }
+    },
+    {
+      "organization": "Frank Lloyd Wright's Martin House",
+      "sourceUrl": "https://martinhouse.org/about/careers/",
+      "wave1ObservedActiveCount": 0,
+      "endpointFamily": "Static museum careers page",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://martinhouse.org/about/careers/",
+          "format": "HTML when accessible"
+        },
+        "detail": {
+          "url": null,
+          "format": "No current detail endpoint; page states no openings"
+        },
+        "pagination": "None.",
+        "tenantId": null
+      },
+      "stableIdentifiers": {
+        "primary": "None while page states no openings",
+        "secondary": "Page snapshot date",
+        "dedupe": "Persist a zero-state observation until the page changes."
+      },
+      "fieldMapping": {
+        "status": "Explicit no-openings statement",
+        "title": "Not applicable",
+        "pay": "Not applicable",
+        "location": "Buffalo museum site",
+        "deadline": "Not applicable"
+      },
+      "postingClasses": {
+        "jobs": "No current jobs stated.",
+        "facultySearches": "Not applicable.",
+        "civilServiceExams": "Not applicable.",
+        "substitutePools": "Not applicable."
+      },
+      "readOnlyTest": {
+        "status": "blocked-by-source",
+        "observed": "Automated GET returned HTTP 403 during this audit; the prior official-page observation explicitly stated no current openings."
+      },
+      "fallback": "Use a browser/manual check of the official careers page before changing the persisted zero state.",
+      "imageCandidate": {
+        "url": null,
+        "method": "Attempt same-origin og:image/logo extraction from the careers page; require manual provenance if the site continues returning 403.",
+        "provenanceUncertainty": "No image asset asserted because the official source was access-restricted."
+      }
+    },
+    {
+      "organization": "The Buffalo History Museum",
+      "sourceUrl": "https://buffalohistory.org/job-openings/",
+      "wave1ObservedActiveCount": null,
+      "endpointFamily": "Official page linked to iSolved Hire applicant-tracking site",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://buffalohistory.isolvedhire.com/jobs/",
+          "format": "HTML/Vue bootstrap data",
+          "request": "Public page includes organizationId 6766, domainId 9083, and getParams."
+        },
+        "ajaxIndex": {
+          "method": "GET",
+          "url": "https://buffalohistory.isolvedhire.com/jobs/view.php?n=jobListings&f=getListings",
+          "format": "HTML fragment",
+          "request": "Optional keyword/filter query; current empty request returned a no-openings fragment."
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://buffalohistory.isolvedhire.com/jobs/{slug-or-id}",
+          "format": "iSolved Hire HTML when a job exists"
+        },
+        "pagination": "The public AJAX fragment has no visible cursor in the current zero-state; inspect returned links if jobs reappear.",
+        "tenantId": "buffalohistory / domainId 9083 / organizationId 6766"
+      },
+      "stableIdentifiers": {
+        "primary": "iSolved job ID when an active link is returned",
+        "secondary": "Role slug and content hash",
+        "dedupe": "Use numeric ID when exposed; otherwise title plus source snapshot."
+      },
+      "fieldMapping": {
+        "title": "JobListings HTML fragment",
+        "pay": "Listing/detail HTML when present",
+        "location": "Listing/detail HTML",
+        "deadline": "Closing Date if configured; getParams currently showDate=0",
+        "status": "No-openings fragment versus returned job rows"
+      },
+      "postingClasses": {
+        "jobs": "iSolved can host regular museum jobs.",
+        "facultySearches": "Not applicable.",
+        "civilServiceExams": "Not applicable.",
+        "substitutePools": "Not applicable."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "GET iSolved index and GET view.php endpoint returned HTTP 200; current AJAX fragment stated Sorry, we have no current job openings."
+      },
+      "fallback": "Use the official museum jobs page as provenance and the iSolved fragment for current status; exclude old PDFs unless the current page re-links them.",
+      "imageCandidate": {
+        "url": "https://buffalohistory.isolvedhire.com/images/32/9083/20250107135727-TheBuffaloHistoryMuseum_FBLogoJan25.png",
+        "method": "Use iSolved og:image, which is employer-provided and tied to domainId 9083; retain official museum page as provenance.",
+        "provenanceUncertainty": "The image is a historical-society logo and not a job/facility photograph."
+      }
+    },
+    {
+      "organization": "Shea's Performing Arts Center",
+      "sourceUrl": "https://www.sheas.org/join-the-sheas-team/",
+      "wave1ObservedActiveCount": 1,
+      "endpointFamily": "Static WordPress venue page with direct job detail pages",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://www.sheas.org/join-the-sheas-team/",
+          "format": "HTML with role links"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplates": [
+            "https://www.sheas.org/jobs/ticketing-representative/",
+            "https://www.sheas.org/jobs/audience-services-coordinator/"
+          ],
+          "format": "HTML with JSON-LD"
+        },
+        "pagination": "None; enumerate /jobs/ links from the join-team page.",
+        "tenantId": null
+      },
+      "stableIdentifiers": {
+        "primary": "WordPress job slug",
+        "secondary": "JSON-LD title and page URL",
+        "dedupe": "Use canonical job URL/slug."
+      },
+      "fieldMapping": {
+        "title": "Page title/JSON-LD",
+        "pay": "Detail page when displayed",
+        "location": "Detail page or venue text",
+        "deadline": "Page status, often ongoing",
+        "type": "Part-time/full-time text"
+      },
+      "postingClasses": {
+        "jobs": "Audience-services and ticketing roles are direct venue jobs.",
+        "facultySearches": "Not applicable.",
+        "civilServiceExams": "Not applicable.",
+        "substitutePools": "Not applicable."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "Join-team page returned HTTP 200 and linked both role slugs; both detail pages returned HTTP 200 with JSON-LD script blocks."
+      },
+      "fallback": "Poll the join-team page and follow same-domain /jobs/ links; manually expire roles when pages disappear or change status.",
+      "imageCandidate": {
+        "url": "https://media.sheas.org/wp-content/uploads/2018/12/20160935/sheas-buffalo-meta.jpg",
+        "method": "Use official Shea's page og:image/venue image; retain job page URL separately.",
+        "provenanceUncertainty": "The meta image is venue branding/context, not an opening-specific image."
+      }
+    },
+    {
+      "organization": "Chautauqua Institution",
+      "sourceUrl": "https://www.chq.org/employment/",
+      "wave1ObservedActiveCount": null,
+      "endpointFamily": "UKG/UltiPro public JobBoardView JSON endpoint",
+      "collection": {
+        "index": {
+          "method": "POST",
+          "url": "https://recruiting.ultipro.com/CHA1002CHAUT/JobBoard/cd5faba0-05bd-417a-a0ab-c8b2a479b7b0/JobBoardView/LoadSearchResults",
+          "format": "JSON",
+          "tenantId": "CHA1002CHAUT",
+          "jobBoardGuid": "cd5faba0-05bd-417a-a0ab-c8b2a479b7b0",
+          "request": "{\"opportunitySearch\":{\"QueryString\":\"\",\"Filters\":[],\"Top\":50,\"Skip\":0}}"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://recruiting.ultipro.com/CHA1002CHAUT/JobBoard/cd5faba0-05bd-417a-a0ab-c8b2a479b7b0/OpportunityDetail?opportunityId={uuid}",
+          "format": "HTML"
+        },
+        "pagination": "Use opportunitySearch.Top and Skip; page shell sets pageSize 50. JSON returns totalCount, UUID Id, RequisitionNumber, title, locations, and PostedDate."
+      },
+      "stableIdentifiers": {
+        "primary": "UUID Id",
+        "secondary": "RequisitionNumber, for example GOLFC004870",
+        "dedupe": "Use UUID plus requisition number; seasonal titles recur across years."
+      },
+      "fieldMapping": {
+        "title": "opportunities[].Title",
+        "location": "opportunities[].Locations[].Address and LocalizedDescription",
+        "pay": "BriefDescription/detail text; not a stable structured field",
+        "deadline": "Detail text when present",
+        "posted": "PostedDate",
+        "type": "FullTime and JobCategoryName"
+      },
+      "postingClasses": {
+        "jobs": "Seasonal and year-round hospitality, grounds, patron-service, and administrative jobs.",
+        "facultySearches": "No faculty-search board observed.",
+        "civilServiceExams": "Not applicable/no exam feed observed.",
+        "substitutePools": "Not applicable; seasonal roles are not substitute pools."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "JobBoardView POST returned HTTP 200, totalCount 33, and 33 opportunities at Top=50/Skip=0; Skip=50 returned zero rows."
+      },
+      "fallback": "Use https://www.chq.org/employment/ and its new-candidate link if the UKG endpoint changes; keep seasonal and year-round classifications separate.",
+      "imageCandidate": {
+        "url": "https://www.chq.org/wp-content/uploads/2024/11/Web-Banners_Employment_112024-scaled.jpg",
+        "method": "Use the official employment-page og:image; UKG header-logo endpoints are secondary branding candidates.",
+        "provenanceUncertainty": "Employment banner is a cultural-program image, not a job-specific or facility-specific proof."
+      }
+    },
+    {
+      "organization": "Buffalo Philharmonic Orchestra",
+      "sourceUrl": "https://bpo.org/employment-and-auditions/",
+      "wave1ObservedActiveCount": 1,
+      "endpointFamily": "Static WordPress employment/auditions page with external Indeed link",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://bpo.org/employment-and-auditions/",
+          "format": "HTML"
+        },
+        "detail": {
+          "method": "GET",
+          "url": "https://www.indeed.com/job/patron-services-representative-ceeb83034493b95e",
+          "format": "Third-party HTML; use only because BPO page links it"
+        },
+        "pagination": "None on BPO page; no orchestra ATS endpoint identified.",
+        "tenantId": null
+      },
+      "stableIdentifiers": {
+        "primary": "Indeed external job ID when the BPO link remains unchanged",
+        "secondary": "BPO page role title",
+        "dedupe": "Use the BPO source URL plus external Indeed ID; do not discover new roles from Indeed search."
+      },
+      "fieldMapping": {
+        "title": "BPO page heading/link text",
+        "pay": "External detail only if BPO link exposes it",
+        "location": "BPO page/detail text",
+        "deadline": "External detail when present",
+        "class": "Employment versus auditions section"
+      },
+      "postingClasses": {
+        "jobs": "Patron-services is a venue job.",
+        "facultySearches": "Auditions are a separate musician-selection workflow, not a faculty search or ordinary job list.",
+        "civilServiceExams": "Not applicable.",
+        "substitutePools": "Not applicable."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "BPO page returned HTTP 200 and linked the Patron Services Representative Indeed URL; no BPO-hosted ATS or structured feed was found."
+      },
+      "fallback": "Use only the BPO employment/auditions page as discovery; if the external link fails, report the BPO role as unverified rather than searching Indeed independently.",
+      "imageCandidate": {
+        "url": "https://bpo.org/wp-content/smush-webp/2019/02/cropped-Untitled-design-192x192.png.webp",
+        "method": "Use official BPO page og:image/logo; do not use an Indeed employer image as the primary brand asset.",
+        "provenanceUncertainty": "Logo/image represents the orchestra, not Kleinhans Music Hall or a specific role."
+      }
+    },
+    {
+      "organization": "People Inc.",
+      "sourceUrl": "https://www.people-inc.org/careers/",
+      "wave1ObservedActiveCount": null,
+      "endpointFamily": "UKG/UltiPro public JobBoardView JSON endpoint",
+      "collection": {
+        "index": {
+          "method": "POST",
+          "url": "https://recruiting.ultipro.com/PEO1000PEOP/JobBoard/7d743a67-21fb-49fb-a863-fce2b9a51f38/JobBoardView/LoadSearchResults",
+          "format": "JSON",
+          "tenantId": "PEO1000PEOP",
+          "jobBoardGuid": "7d743a67-21fb-49fb-a863-fce2b9a51f38",
+          "request": "{\"opportunitySearch\":{\"QueryString\":\"\",\"Filters\":[],\"Top\":50,\"Skip\":0}}"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://recruiting.ultipro.com/PEO1000PEOP/JobBoard/7d743a67-21fb-49fb-a863-fce2b9a51f38/OpportunityDetail?opportunityId={uuid}",
+          "format": "HTML"
+        },
+        "pagination": "Use Top and Skip; page shell sets pageSize 50. JSON returns totalCount, UUID Id, RequisitionNumber, title, locations, PostedDate, and BriefDescription."
+      },
+      "stableIdentifiers": {
+        "primary": "UUID Id",
+        "secondary": "RequisitionNumber, for example SENIO029970",
+        "dedupe": "Use UUID plus requisition number."
+      },
+      "fieldMapping": {
+        "title": "opportunities[].Title",
+        "location": "opportunities[].Locations[].Address/LocalizedDescription",
+        "pay": "Detail/BriefDescription text; not consistently structured",
+        "deadline": "Detail text when present",
+        "posted": "PostedDate",
+        "type": "FullTime and JobCategoryName"
+      },
+      "postingClasses": {
+        "jobs": "Human-services management, residential, direct-care, and administrative jobs.",
+        "facultySearches": "Not applicable.",
+        "civilServiceExams": "Not applicable.",
+        "substitutePools": "Not applicable."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "JobBoardView POST returned HTTP 200 and totalCount 86; Skip=0 returned 50 and Skip=50 returned 36."
+      },
+      "fallback": "Use https://www.people-inc.org/careers/ and the official UKG link; retain the board GUID and requisition IDs for deduplication.",
+      "imageCandidate": {
+        "url": "https://www.people-inc.org/careers/og-image.png",
+        "method": "Use official People Inc. careers-page og:image; UKG employer branding is secondary.",
+        "provenanceUncertainty": "The careers image is organization-wide and not program/facility-specific."
+      }
+    },
+    {
+      "organization": "FeedMore WNY",
+      "sourceUrl": "https://www.feedmorewny.org/careers/",
+      "wave1ObservedActiveCount": null,
+      "endpointFamily": "Paylocity public jobs page with embedded pageData JSON",
+      "collection": {
+        "index": {
+          "method": "GET",
+          "url": "https://recruiting.paylocity.com/recruiting/jobs/All/c6eace34-5d56-4348-b2e6-7e9b0911ea69/FeedMore-Western-New-York-Inc",
+          "format": "HTML with pageData JSON",
+          "clientGuid": "c6eace34-5d56-4348-b2e6-7e9b0911ea69",
+          "moduleId": "10742"
+        },
+        "detail": {
+          "method": "GET",
+          "urlTemplate": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/{numericJobId}",
+          "format": "Paylocity HTML when link is rendered"
+        },
+        "pagination": "Current GET embeds all 10 Jobs in pageData; no cursor was exposed. If the page starts truncating, inspect Paylocity's public list bundle before attempting any undocumented endpoint.",
+        "embeddedData": "pageData.Jobs[] includes JobId, JobTitle, LocationName, PublishedDate, Description, IsInternal, IsRemote, and JobLocation."
+      },
+      "stableIdentifiers": {
+        "primary": "Numeric pageData JobId, for example 4047175",
+        "secondary": "JobTitle plus PublishedDate",
+        "dedupe": "Use JobId; titles can repeat across locations."
+      },
+      "fieldMapping": {
+        "title": "pageData.Jobs[].JobTitle",
+        "location": "LocationName and JobLocation",
+        "pay": "Description text; no stable PayRate field was present in the tested object",
+        "deadline": "Not present in tested pageData; detail/manual only",
+        "posted": "PublishedDate",
+        "remote": "IsRemote"
+      },
+      "postingClasses": {
+        "jobs": "Food-security, site-management, and nonprofit operations jobs.",
+        "facultySearches": "Not applicable.",
+        "civilServiceExams": "Not applicable.",
+        "substitutePools": "Not applicable."
+      },
+      "readOnlyTest": {
+        "status": "pass",
+        "observed": "Paylocity GET returned HTTP 200; embedded pageData parsed successfully with 10 jobs, including JobId 4047175 Site Manager at LSC and PublishedDate 2026-08-10."
+      },
+      "fallback": "Use https://www.feedmorewny.org/careers/ to recover the Paylocity iframe URL; if pageData disappears, use the public list page in a browser and do not guess detail paths.",
+      "imageCandidate": {
+        "url": "https://www.feedmorewny.org/wp-content/uploads/2020/09/website-link-preview-1-scaled.jpg",
+        "secondaryUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/GetLogoFileById?logoFileStoreId=14803851&moduleId=10742",
+        "method": "Prefer FeedMore's official careers-page og:image; Paylocity employer logo is a same-employer fallback.",
+        "provenanceUncertainty": "The website preview is organization branding and may not identify a specific food-site location."
+      }
+    }
+  ]
+}

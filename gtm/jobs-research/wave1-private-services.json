@@ -1,0 +1,811 @@
+{
+  "schemaVersion": "wave1-private-services-2026-08-10",
+  "verifiedAt": "2026-08-10",
+  "scope": "Private-sector employers and employment intermediaries with Buffalo/WNY openings, plus remote roles whose official listing explicitly accepts New York. Public-sector, nonprofit-only, and generic aggregator sources are excluded unless clearly labeled as a board or staffing intermediary.",
+  "sourceCount": 30,
+  "globalRobotsTermsNote": "Listings are public career pages or public job-search pages. A future collector must check each host's robots.txt, terms, rate limits, and ATS policy before crawling; use low-frequency metadata-only requests, preserve canonical URLs, and never submit an application or create an account automatically. Counts, pay, and deadlines are volatile; null means the public source did not expose the field at verification time.",
+  "sources": [
+    {
+      "organization": "M&T Bank",
+      "category": "bank",
+      "sourceUrl": "https://www.mtb.com/careers",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY headquarters; Northeastern U.S.",
+      "platform": "Workday (mtb.wd5.myworkdayjobs.com); Eightfold matching layer",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official landing page exposes Search Current Openings but no public count.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Digital Product Analyst",
+          "url": "https://mtb.wd5.myworkdayjobs.com/en-US/MTB/job/Buffalo-NY/Digital-Product-Analyst_R88038",
+          "pay": null,
+          "location": "Buffalo, NY (hybrid)",
+          "deadline": null
+        },
+        {
+          "title": "Business Systems Analyst",
+          "url": "https://mtb.wd5.myworkdayjobs.com/en-US/MTB/job/Buffalo-NY/Business-Systems-Analyst_R84770-1",
+          "pay": null,
+          "location": "Buffalo, NY (hybrid)",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://www.mtb.com/content/dam/mtb-web/images/mtb_logo_white.svg",
+      "imageSourceUrl": "https://www.mtb.com/careers",
+      "automationApproach": "Poll the public Workday search and parse JSON-LD/card data; retain requisition URLs and use the employer page as the source of truth.",
+      "robotsTermsUncertainty": "M&T states that Workday hosts the career site and Eightfold supports HR matching. Pay and close dates are often omitted; confirm robots.txt and ATS terms before polling."
+    },
+    {
+      "organization": "KeyBank",
+      "category": "bank",
+      "sourceUrl": "https://www.key.com/about/careers.html",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY and KeyBank footprint",
+      "platform": "Workday (keybank.wd5.myworkdayjobs.com)",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official career page links to search; count is not exposed on the landing page.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Teller",
+          "url": "https://keybank.wd5.myworkdayjobs.com/en-US/External_Career_Site/job/Buffalo-NY/Teller_R-40972?source=Keydotcom",
+          "pay": "$18.00-$23.08/hour",
+          "location": "2157 Seneca Street, Buffalo, NY",
+          "deadline": "2026-10-12"
+        },
+        {
+          "title": "Senior Field Client Relationship Officer",
+          "url": "https://keybank.wd5.myworkdayjobs.com/External_Career_Site/job/Senior-Field-Client-Relationship-Officer_R-40288",
+          "pay": null,
+          "location": "Buffalo, NY; also remote U.S. or Albany, NY listed",
+          "deadline": "2026-08-12"
+        }
+      ],
+      "imageUrl": "https://www.key.com/favicon.ico",
+      "imageSourceUrl": "https://www.key.com/about/careers.html",
+      "automationApproach": "Poll the public Workday search or requisition pages and parse location, pay, and expiration fields; do not follow the Apply action.",
+      "robotsTermsUncertainty": "The Buffalo roles are official Workday postings, but expiration dates and location-policy text can change without notice. Verify the page before display and check key.com/robots.txt."
+    },
+    {
+      "organization": "Bank of America (Greater Buffalo Area)",
+      "category": "bank",
+      "sourceUrl": "https://careers.bankofamerica.com/en-us/job-search/united-states/c-buffalo-s-new-york",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo and Getzville, NY",
+      "platform": "Bank of America proprietary career search",
+      "activeListingCount": 5,
+      "activeListingCountEvidence": "The official Buffalo search page rendered five Buffalo/Getzville results, including roles dated March-May 2026.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Relationship Banker - Greater Buffalo Area",
+          "url": "https://careers.bankofamerica.com/en-us/job-search/united-states/c-buffalo-s-new-york",
+          "pay": null,
+          "location": "Buffalo, NY",
+          "deadline": null
+        },
+        {
+          "title": "Credit Officer II-Dealer Financial Svs",
+          "url": "https://careers.bankofamerica.com/en-us/job-search/united-states/c-buffalo-s-new-york",
+          "pay": null,
+          "location": "Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://careers.bankofamerica.com/favicon.ico",
+      "imageSourceUrl": "https://careers.bankofamerica.com/en-us/job-search/united-states/c-buffalo-s-new-york",
+      "automationApproach": "Use the official location-filtered search page and parse its result cards; refresh before showing dates because the page is a live filter rather than a static feed.",
+      "robotsTermsUncertainty": "The filtered page is official but individual canonical job URLs were not exposed in the text response. Confirm result availability and robots/terms before automated retrieval."
+    },
+    {
+      "organization": "ACV Auctions",
+      "category": "technology/startup",
+      "sourceUrl": "https://www.acvauctions.com/careers/jobs-at-acv",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY headquarters; U.S., Canada, Europe, and India",
+      "platform": "Custom Webflow career directory (ATS not exposed)",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official Jobs at ACV page renders role cards and filters but no total count.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Sr Sales Executive",
+          "url": "https://www.acvauctions.com/careers/jobs-at-acv",
+          "pay": null,
+          "location": "Buffalo, NY (virtual)",
+          "deadline": null
+        },
+        {
+          "title": "Vehicle Condition Inspector",
+          "url": "https://www.acvauctions.com/careers/jobs-at-acv",
+          "pay": null,
+          "location": "Nationwide openings; local location varies",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://cdn.prod.website-files.com/622762ff70941ce65ae7d712/622762ff70941c4a77e7d745_favicon.png",
+      "imageSourceUrl": "https://www.acvauctions.com/careers/overview",
+      "automationApproach": "Fetch the public Webflow directory at low frequency and parse visible title/location cards; preserve the directory URL when individual job links are not present.",
+      "robotsTermsUncertainty": "The public page does not expose pay, close dates, or a total count. Check acvauctions.com robots.txt and terms; do not treat the nationwide inspector card as a Buffalo-specific vacancy."
+    },
+    {
+      "organization": "Moog Inc.",
+      "category": "major-local-employer",
+      "sourceUrl": "https://www.moog.com/content/sites/global/en/careers.html",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo-Niagara region and global Moog locations",
+      "platform": "Workday (moog.wd5.myworkdayjobs.com)",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official page links to all opportunities but does not expose a count.",
+      "representativeActiveOpenings": [
+        {
+          "title": "AI Systems Analyst",
+          "url": "https://moog.wd5.myworkdayjobs.com/en-US/MOOG_External_Career_Site/job/Buffalo-NY/AI-Systems-Analyst_R-26-18765",
+          "pay": "$85,000-$110,000/year",
+          "location": "Buffalo, NY (hybrid)",
+          "deadline": null
+        },
+        {
+          "title": "Lathe Machinist II - 3rd Shift",
+          "url": "https://moog.wd5.myworkdayjobs.com/en-US/MOOG_External_Career_Site/job/Lathe-Machinist-II---3rd-Shift_R-26-18446",
+          "pay": "$28.00-$32.00/hour plus 10% shift differential",
+          "location": "Buffalo, NY (onsite)",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://www.moog.com/etc.clientlibs/moog/clientlibs/moog.all-components/resources/images/favicon.ico",
+      "imageSourceUrl": "https://www.moog.com/content/sites/global/en/careers.html",
+      "automationApproach": "Poll public Workday requisition pages and parse location, work mode, pay-transparency, and posted fields; never submit an application.",
+      "robotsTermsUncertainty": "Moog requests no unsolicited agency submissions and its Workday pages may close without a posted date. Check moog.com robots.txt/terms and treat security/export-control requirements as role-specific."
+    },
+    {
+      "organization": "Rich Products Corporation",
+      "category": "major-local-employer",
+      "sourceUrl": "https://careers.rich.com/",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY headquarters; global food-manufacturing footprint",
+      "platform": "SAP SuccessFactors",
+      "activeListingCount": 10,
+      "activeListingCountEvidence": "The official category page showed 10 jobs in the selected Information Technology & Systems view; this is not a companywide total.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Fulfillment Planner",
+          "url": "https://careers.rich.com/job/Buffalo-Fulfillment-Planner-NY-14213/1405252500/",
+          "pay": null,
+          "location": "Buffalo, NY (hybrid)",
+          "deadline": null
+        },
+        {
+          "title": "Supply Network Planner",
+          "url": "https://careers.rich.com/job/Buffalo-Supply-Network-Planner-NY-14213/1407409100/",
+          "pay": null,
+          "location": "Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://rmkcdn.successfactors.com/277b956c/af916e2b-b139-47b8-8a43-9.jpg",
+      "imageSourceUrl": "https://careers.rich.com/",
+      "automationApproach": "Use SuccessFactors public search and canonical job pages; parse requisition ID, city/state, and any pay disclosure while preserving the official link.",
+      "robotsTermsUncertainty": "SuccessFactors category counts are filtered and duplicate cards can occur in text extraction. Check careers.rich.com robots/terms and recheck status before presenting an old requisition."
+    },
+    {
+      "organization": "CannonDesign",
+      "category": "professional-services",
+      "sourceUrl": "https://www.cannondesign.com/careers",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY headquarters and multi-city design practice",
+      "platform": "Custom career page (ATS not exposed)",
+      "activeListingCount": 1,
+      "activeListingCountEvidence": "The official careers page's current intern filter rendered one Buffalo listing.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Legal Student Intern",
+          "url": "https://www.cannondesign.com/careers?experience_level%5Bintern%5D=1",
+          "pay": null,
+          "location": "Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://www.cannondesign.com/images/favicons/favicon.svg",
+      "imageSourceUrl": "https://www.cannondesign.com/careers",
+      "automationApproach": "Fetch the public filtered career page and parse visible title/location links; use manual review if cards are rendered only after JavaScript.",
+      "robotsTermsUncertainty": "The page does not provide a public total or pay for every role. Check cannondesign.com robots.txt and the page's recruiter/placement-service notice."
+    },
+    {
+      "organization": "The Bonadio Group",
+      "category": "professional-services",
+      "sourceUrl": "https://www.bonadio.com/careers/",
+      "sourceType": "direct-employer",
+      "geography": "Upstate New York, including Buffalo and East Aurora",
+      "platform": "Workday (bonadio.wd503.myworkdayjobs.com)",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official page links to Explore Open Positions but does not expose a count.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Senior Consultant",
+          "url": "https://bonadio.wd503.myworkdayjobs.com/en-US/Bonadio_Careers/job/Senior-Consultant_20260090",
+          "pay": null,
+          "location": "Buffalo, East Aurora, Albany, Rochester, or Syracuse, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://www.bonadio.com/wp-content/uploads/cropped-tbg_ampersand-1-270x270.png",
+      "imageSourceUrl": "https://www.bonadio.com/careers/",
+      "automationApproach": "Poll the public Workday job board and parse requisition cards/details; retain all listed New York locations and work mode.",
+      "robotsTermsUncertainty": "The role was visible as posted 30+ days ago and may have changed since; no public pay/deadline appeared. Check bonadio.com and Workday robots/terms."
+    },
+    {
+      "organization": "Phillips Lytle LLP",
+      "category": "professional-services",
+      "sourceUrl": "https://phillipslytle.com/careers/",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo headquarters; New York and Chicago offices",
+      "platform": "Paycom-linked opportunities (external ATS)",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official careers page exposes opportunity links but no count in the public page text.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Legal Administrative Assistant",
+          "url": "https://phillipslytle.com/careers/",
+          "pay": "$22-$30/hour (employer-attributed public listing; recheck on firm ATS)",
+          "location": "Buffalo, NY",
+          "deadline": null
+        },
+        {
+          "title": "Banking and Financial Services Attorney (4-6 yrs)",
+          "url": "https://phillipslytle.com/careers/",
+          "pay": "$137,000-$153,000/year (employer-attributed public listing; recheck on firm ATS)",
+          "location": "Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://phillipslytle.com/wp-content/uploads/2023/02/phillips-lytle-logo.png",
+      "imageSourceUrl": "https://phillipslytle.com/careers/",
+      "automationApproach": "Fetch the official careers page, follow its opportunity links, and manually verify external Paycom role cards before indexing; do not treat syndicated job-board copies as canonical.",
+      "robotsTermsUncertainty": "Public text did not reveal current ATS role URLs, and pay above was cross-checked from an employer-attributed listing rather than the firm page. Check phillipslytle.com/robots.txt, Paycom terms, and role status."
+    },
+    {
+      "organization": "Hodgson Russ LLP",
+      "category": "professional-services",
+      "sourceUrl": "https://www.hodgsonruss.com/careers/attorneys",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, Rochester, Albany, and New York City, NY",
+      "platform": "Custom employer careers page",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The attorney careers page provides a role detail and application path but no total count.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Immigration Attorney",
+          "url": "https://www.hodgsonruss.com/careers/attorneys",
+          "pay": "$175,000-$450,000/year for Buffalo/Rochester/Albany/New York City placements",
+          "location": "Buffalo, Rochester, Albany, or New York City, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://www.hodgsonruss.com/favicon.ico",
+      "imageSourceUrl": "https://www.hodgsonruss.com/careers/attorneys",
+      "automationApproach": "Fetch public attorney and professional-career pages and extract visible role/pay text; require manual review because the site is not a structured job feed.",
+      "robotsTermsUncertainty": "The page does not expose a count or deadline and the compensation range is location-dependent. Check Hodgson Russ robots/terms and confirm the practice-area page remains accepting applications."
+    },
+    {
+      "organization": "Mattel / Fisher-Price",
+      "category": "major-local-employer",
+      "sourceUrl": "https://jobs.mattel.com/en/search_jobs/East%20Aurora",
+      "sourceType": "direct-employer",
+      "geography": "East Aurora, NY (Fisher-Price headquarters near Buffalo)",
+      "platform": "TalentBrew",
+      "activeListingCount": 10,
+      "activeListingCountEvidence": "The official East Aurora search page rendered 10 results, all in New York.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Consumer Services Coordinator",
+          "url": "https://jobs.mattel.com/en/search_jobs/East%20Aurora",
+          "pay": null,
+          "location": "East Aurora, NY",
+          "deadline": null
+        },
+        {
+          "title": "Sr QA Training Coordinator",
+          "url": "https://jobs.mattel.com/en/search_jobs/East%20Aurora",
+          "pay": null,
+          "location": "East Aurora, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://tbcdn.talentbrew.com/company/2015/v1_0/img/logo-mattel.png",
+      "imageSourceUrl": "https://jobs.mattel.com/en/search_jobs/East%20Aurora",
+      "automationApproach": "Use the TalentBrew location search and parse result cards/date text; preserve the search URL when the accessible page does not expose individual job links.",
+      "robotsTermsUncertainty": "Result dates are posting dates, not necessarily closing dates. Check jobs.mattel.com robots/terms and re-fetch before claiming an opening remains active."
+    },
+    {
+      "organization": "Tops Friendly Markets",
+      "category": "retail",
+      "sourceUrl": "https://www.topsmarkets.com/hiring",
+      "sourceType": "direct-employer",
+      "geography": "Western New York and Tops' NY/PA/VT footprint",
+      "platform": "SAP SuccessFactors (careers.northeastgrocery.com/Tops)",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official SuccessFactors portal exposed store, warehouse/driver, and corporate/pharmacy categories but reported technical difficulties accepting applications; no count was reliable.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Store Positions",
+          "url": "https://careers.northeastgrocery.com/Tops",
+          "pay": null,
+          "location": "Western New York stores",
+          "deadline": null
+        },
+        {
+          "title": "Warehouse & Driver Positions",
+          "url": "https://careers.northeastgrocery.com/Tops",
+          "pay": null,
+          "location": "Western New York distribution operations",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://tops-graphics-origin.s3-us-west-2.amazonaws.com/G_Headings/Tops_logo_hires.png",
+      "imageSourceUrl": "https://www.topsmarkets.com/hiring",
+      "automationApproach": "Fetch the employer page and SuccessFactors category pages weekly; capture only rendered cards after the application-availability banner is clear.",
+      "robotsTermsUncertainty": "The live portal explicitly reported technical difficulties accepting applications on verification day. Treat categories as an employer hiring front door, not proof of an individual open requisition; check robots/terms and recheck manually."
+    },
+    {
+      "organization": "Wegmans Food Markets",
+      "category": "retail",
+      "sourceUrl": "https://jobs.wegmans.com/en/buffalo-jobs",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, Amherst, Blasdell, and other WNY stores",
+      "platform": "TalentBrew",
+      "activeListingCount": 1,
+      "activeListingCountEvidence": "The official Buffalo filter rendered one result at verification time.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Asset Protection Officer",
+          "url": "https://jobs.wegmans.com/en/buffalo-jobs",
+          "pay": null,
+          "location": "Buffalo, NY (Amherst St store)",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://tbcdn.talentbrew.com/company/1839/gst_v1_0/wegmans-careers-logo-new.png",
+      "imageSourceUrl": "https://jobs.wegmans.com/en/buffalo-jobs",
+      "automationApproach": "Use the TalentBrew Buffalo location filter, parse visible cards, and preserve the filter URL plus any canonical detail link.",
+      "robotsTermsUncertainty": "The page displayed a posting date but no close date and may include only one store filter result. Check jobs.wegmans.com robots/terms and verify store location before surfacing."
+    },
+    {
+      "organization": "Independent Health",
+      "category": "major-local-employer",
+      "sourceUrl": "https://www.independenthealth.com/about/careers",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY and Western New York",
+      "platform": "Workday (ih.wd1.myworkdayjobs.com)",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official careers page links to opportunities but does not expose a total.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Actuarial Analyst-Associate",
+          "url": "https://ih.wd1.myworkdayjobs.com/en-US/IHA_Careers/job/Actuarial-Analyst-Associate_R0012373",
+          "pay": null,
+          "location": "Buffalo, NY (hybrid)",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://www.independenthealth.com/favicon.ico",
+      "imageSourceUrl": "https://www.independenthealth.com/about/careers",
+      "automationApproach": "Poll public Workday role pages linked from the employer careers page; parse location/work mode and any employer-provided pay fields.",
+      "robotsTermsUncertainty": "The role showed Posted 30+ Days Ago and may close without a deadline. Check independenthealth.com and Workday robots/terms before indexing."
+    },
+    {
+      "organization": "Delaware North / Patina Group",
+      "category": "hospitality",
+      "sourceUrl": "https://careers.delawarenorth.com/buffalo-jobs/",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY and Delaware North's global hospitality venues",
+      "platform": "Findly career site",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official Buffalo landing page links to current opportunities but no count was exposed.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Host, Patina 250",
+          "url": "https://careers.delawarenorth.com/en-gb/job-uk/23464217/host-patina-250-buffalo-ny/",
+          "pay": "$17.00-$19.00/hour",
+          "location": "Buffalo, NY (Patina 250 at The Westin Buffalo)",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://cdn-static.findly.com/wp-content/uploads/sites/3400/2024/08/30110413/shareDN.png",
+      "imageSourceUrl": "https://careers.delawarenorth.com/buffalo-jobs/",
+      "automationApproach": "Poll the public Findly Buffalo jobs page and canonical job details; parse pay, job type, venue, and city while ignoring application form actions.",
+      "robotsTermsUncertainty": "The role page is on an en-gb path despite Buffalo location and can be removed as the venue hires. Check careers.delawarenorth.com robots/terms; tipped-role pay notes need to remain attached."
+    },
+    {
+      "organization": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "category": "hospitality",
+      "sourceUrl": "https://thebest8hours.com/were-serving-up-opportunities/",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY; Seneca casino properties across WNY",
+      "platform": "Workday (senecacasinos.wd12.myworkdayjobs.com)",
+      "activeListingCount": 8,
+      "activeListingCountEvidence": "The official opportunity page listed eight Food & Beverage roles at Buffalo Creek; count is a visible category count, not all casino jobs.",
+      "representativeActiveOpenings": [
+        {
+          "title": "The Creek, Restaurant Room Manager",
+          "url": "https://senecacasinos.wd12.myworkdayjobs.com/en-US/SGC/job/Buffalo-NY/The-Creek--Restaurant-Room-Manager_JR103142",
+          "pay": null,
+          "location": "Buffalo, NY",
+          "deadline": null
+        },
+        {
+          "title": "Food & Beverage Team (bartender, server, cook, busser, and related roles)",
+          "url": "https://thebest8hours.com/were-serving-up-opportunities/",
+          "pay": null,
+          "location": "Seneca Buffalo Creek Casino, Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://thebest8hours.com/media/vkomdghb/src-h2-casino-lights.png?width=470&height=235&v=1d793a0eaa6cf50",
+      "imageSourceUrl": "https://thebest8hours.com/were-serving-up-opportunities/",
+      "automationApproach": "Use the public Workday requisition pages and employer opportunity page; parse title/location/posted date and retain the Workday requisition ID.",
+      "robotsTermsUncertainty": "The page notes background/drug screening and roles may be casino-specific. Check thebest8hours.com and Workday robots/terms; do not infer pay from 'competitive salaries'."
+    },
+    {
+      "organization": "Buffalo RiverWorks",
+      "category": "hospitality",
+      "sourceUrl": "https://buffaloriverworks.com/about/employment/",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY waterfront venue",
+      "platform": "Custom WordPress employment form",
+      "activeListingCount": 9,
+      "activeListingCountEvidence": "The employer page explicitly listed nine current/seasonal position categories.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Host(ess) / Food Runner / Concessions",
+          "url": "https://buffaloriverworks.com/about/employment/",
+          "pay": "Compensation based on experience",
+          "location": "Buffalo, NY",
+          "deadline": null
+        },
+        {
+          "title": "Kitchen Manager",
+          "url": "https://buffaloriverworks.com/about/employment/",
+          "pay": "Compensation based on experience",
+          "location": "Buffalo, NY",
+          "deadline": null
+        },
+        {
+          "title": "Line Cook / Prep Cook / Banquet Cook",
+          "url": "https://buffaloriverworks.com/about/employment/",
+          "pay": "Compensation based on experience",
+          "location": "Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://buffaloriverworks.com/wp-content/uploads/2022/07/RiverWorks-Logo.png",
+      "imageSourceUrl": "https://buffaloriverworks.com/about/employment/",
+      "automationApproach": "Fetch the static employment page weekly and parse the role list; route applicants to the employer form manually and never automate form submission.",
+      "robotsTermsUncertainty": "The page says seasonal and year-round roles are available but does not publish deadlines or numeric pay. Check site robots/terms and confirm that the form remains open."
+    },
+    {
+      "organization": "lloyd Taco Trucks, Taco Factory, and Catering",
+      "category": "restaurant",
+      "sourceUrl": "https://whereslloyd.com/careers/",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY and Williamsville, NY",
+      "platform": "Custom WordPress careers/application page",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official page exposes Apply Now and locations but no public count or role cards.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Restaurant team application",
+          "url": "https://whereslloyd.com/careers/",
+          "pay": null,
+          "location": "North Buffalo, Elmwood, and Williamsville, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://whereslloyd.com/wp-content/uploads/cropped-lloyd-burrito_favicon-192x192.png",
+      "imageSourceUrl": "https://whereslloyd.com/careers/",
+      "automationApproach": "Fetch the static careers page and capture the application link/location list; require manual review because individual roles are not exposed.",
+      "robotsTermsUncertainty": "The page describes benefits and an open Apply Now path but no title/pay/deadline. Check whereslloyd.com robots/terms and do not present the generic application as a guaranteed vacancy."
+    },
+    {
+      "organization": "Buffalo Marriott at LECOM HARBORCENTER (Shaner Hotel Group)",
+      "category": "hospitality",
+      "sourceUrl": "https://www.hcareers.com/marriott-harborcenter/flyer",
+      "sourceType": "employer-approved-board",
+      "geography": "Buffalo, NY",
+      "platform": "Hcareers/Talentronic employer listing board",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The current Hcareers flyer identifies the hotel and links to its jobs page, but no public role count was exposed.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Hotel operations positions (Hcareers listing; title not exposed)",
+          "url": "https://www.hcareers.com/marriott-harborcenter/jobs",
+          "pay": null,
+          "location": "95 Main Street, Buffalo, NY 14203",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://assets.talentronic.com/brands/logos/000/007/274/default/marrriott.png?1696290755",
+      "imageSourceUrl": "https://www.hcareers.com/marriott-harborcenter/flyer",
+      "automationApproach": "Treat Hcareers as an employer-approved board: fetch the hotel page and jobs link, preserve the hotel/operator attribution, and manually verify role cards.",
+      "robotsTermsUncertainty": "This is an approved board rather than the hotel's own ATS; the flyer says the property is managed by Shaner Hotel Group. Check Hcareers robots/terms and do not attribute another Marriott property’s role to Buffalo."
+    },
+    {
+      "organization": "Audacy Buffalo / WBEN 930",
+      "category": "media",
+      "sourceUrl": "https://audacyinc.com/careers",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY radio station; Audacy national network",
+      "platform": "iCIMS (careers-audacy.icims.com)",
+      "activeListingCount": 1,
+      "activeListingCountEvidence": "The official iCIMS role page showed one rolling Buffalo Fall Internship posting.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Fall Internship (Audacy Buffalo)",
+          "url": "https://careers-audacy.icims.com/jobs/8233/fall-internship/job?in_iframe=1",
+          "pay": "$16.00/hour anticipated New York-based starting range",
+          "location": "Buffalo, NY (onsite; WBEN 930)",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://assets.rbl.ms/65577220/origin.jpg",
+      "imageSourceUrl": "https://www.audacy.com/wben",
+      "automationApproach": "Poll the official iCIMS role page and parse job ID, location, schedule, and pay; preserve the station attribution.",
+      "robotsTermsUncertainty": "The posting is rolling for the 2026 school year and gives program dates rather than an application deadline. Audacy warns about recruiting scams; check iCIMS/Audacy robots and use only audacy.com or icims.com links."
+    },
+    {
+      "organization": "WGRZ-TV / TEGNA",
+      "category": "media",
+      "sourceUrl": "https://job-boards.greenhouse.io/tegnainc/jobs/4761903007",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY",
+      "platform": "Greenhouse",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official TEGNA Greenhouse role page did not expose a total; the individual role is the observable unit.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Executive Producer",
+          "url": "https://job-boards.greenhouse.io/tegnainc/jobs/4761903007",
+          "pay": null,
+          "location": "WGRZ-TV, Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://www.tegna.com/wp-content/uploads/2021/08/cropped-T_favicon_512x512-32x32-1.png",
+      "imageSourceUrl": "https://job-boards.greenhouse.io/tegnainc/jobs/4761903007",
+      "automationApproach": "Fetch the public Greenhouse job page and parse title/location/description; retain the Greenhouse job ID as the canonical key.",
+      "robotsTermsUncertainty": "The role has appeared in recent WGRZ recruiting notices but may close without a deadline. Check TEGNA/Greenhouse robots and do not infer pay."
+    },
+    {
+      "organization": "WKBW-TV / Scripps",
+      "category": "media",
+      "sourceUrl": "https://www.wkbw.com/yourmove",
+      "sourceType": "direct-employer",
+      "geography": "Buffalo, NY",
+      "platform": "Scripps careers portal (ATS not exposed on station page)",
+      "activeListingCount": 9,
+      "activeListingCountEvidence": "The official WKBW Your Move page listed nine opportunities: Meteorologist, Real Time Editor, Associate Account Executive, Account Executive, Creative Services Tech IV, Weekend Anchor/MMJ, Director HR Business Partner, News Photographer, and Maintenance Engineer.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Meteorologist",
+          "url": "https://www.wkbw.com/yourmove",
+          "pay": null,
+          "location": "Buffalo, NY",
+          "deadline": null
+        },
+        {
+          "title": "Account Executive",
+          "url": "https://www.wkbw.com/yourmove",
+          "pay": null,
+          "location": "Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://ewscripps.brightspotcdn.com/dims4/default/858160b/2147483647/strip/true/crop/1280x672+0+24/resize/1200x630!/quality/90/?url=http%3A%2F%2Fewscripps-brightspot.s3.amazonaws.com%2F82%2Fe0%2Fc4c6d3f04d94ab56368972e362f5%2Fdefault.png",
+      "imageSourceUrl": "https://www.wkbw.com/yourmove",
+      "automationApproach": "Fetch the station hiring page and parse visible role cards; follow only official Scripps links when a canonical detail URL is exposed.",
+      "robotsTermsUncertainty": "The station page is a hiring front door, not a structured ATS feed; no pay/deadlines are shown. Check WKBW/Scripps robots/terms and re-count cards each refresh."
+    },
+    {
+      "organization": "The Buffalo News jobs board",
+      "category": "media/job-board",
+      "sourceUrl": "https://jobs.buffalonews.com/",
+      "sourceType": "local-job-board",
+      "geography": "Buffalo and Western New York; location filter also supports Remote",
+      "platform": "Recruitology",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The board exposes search and category navigation but no total without a query.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Local job search listings (employer varies)",
+          "url": "https://jobs.buffalonews.com/search?location=Buffalo+%2C+NY&radius_mi=25&sort=location",
+          "pay": null,
+          "location": "Buffalo/WNY; employer varies",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://cdn.recruitology.com/job_board/header_logo/20220701185618-222263786036395784683082477394781201453.png",
+      "imageSourceUrl": "https://jobs.buffalonews.com/",
+      "automationApproach": "Treat this as a board, not as a Buffalo News employer feed: query location/category pages, preserve employer attribution and posted date, and link to the board/employer apply path.",
+      "robotsTermsUncertainty": "Listings are third-party employer ads and can disappear; do not label them Buffalo News jobs. Check Recruitology and Buffalo News robots/terms and disclose board status in UI."
+    },
+    {
+      "organization": "Robert Half (Buffalo office)",
+      "category": "staffing-agency",
+      "sourceUrl": "https://www.roberthalf.com/us/en/jobs/buffalo-ny/all",
+      "sourceType": "staffing-agency",
+      "geography": "Buffalo, Tonawanda, and WNY; on-site, hybrid, and remote placements",
+      "platform": "Robert Half proprietary job board and recruiter matching",
+      "activeListingCount": 49,
+      "activeListingCountEvidence": "The official Buffalo search page showed 49 results.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Payroll Specialist",
+          "url": "https://www.roberthalf.com/us/en/jobs/buffalo-ny/all",
+          "pay": "$60,000-$65,000/year",
+          "location": "Tonawanda, NY (onsite; hybrid after training)",
+          "deadline": null
+        },
+        {
+          "title": "Financial Planning & Analysis Manager",
+          "url": "https://www.roberthalf.com/us/en/jobs/buffalo-ny/all",
+          "pay": null,
+          "location": "Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://www.roberthalf.com/content/dam/roberthalf/rh_logo.png",
+      "imageSourceUrl": "https://www.roberthalf.com/us/en/locations/ny-buffalo/726-exchange-st",
+      "automationApproach": "Poll the public Buffalo search, parse result cards and placement type, and label Robert Half as intermediary; do not imply the worker will be employed by Robert Half unless the posting says so.",
+      "robotsTermsUncertainty": "Staffing postings represent client-company work and may be permanent, contract, or temporary. Check Robert Half robots/terms, preserve recruiter/agency attribution, and recheck 49-result count before display."
+    },
+    {
+      "organization": "Express Employment Professionals (Buffalo)",
+      "category": "staffing-agency",
+      "sourceUrl": "https://www.expresspros.com/us-new-york-buffalo/search-jobs",
+      "sourceType": "staffing-agency",
+      "geography": "Buffalo, Amherst, Tonawanda, Cheektowaga, and wider WNY",
+      "platform": "Express public job board",
+      "activeListingCount": 21,
+      "activeListingCountEvidence": "The public Buffalo search rendered 21 visible job cards at verification time; the page can change by franchise and day.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Part-time Administrative Assistant",
+          "url": "https://www.expresspros.com/us-new-york-buffalo/search-jobs",
+          "pay": "$18.00/hour",
+          "location": "Buffalo, NY (client in Cheektowaga)",
+          "deadline": null
+        },
+        {
+          "title": "Accounts Payable Specialist",
+          "url": "https://www.expresspros.com/us-new-york-buffalo/search-jobs",
+          "pay": "Up to $24.00/hour starting",
+          "location": "Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://express.cloud.prod.iapps.com/Image%20Library/content-images/Favicons/favicon-eep.png",
+      "imageSourceUrl": "https://www.expresspros.com/us-new-york-buffalo",
+      "automationApproach": "Poll the local Express job-search page, parse title/date/location/pay snippets, and mark every result as an agency placement for a client employer.",
+      "robotsTermsUncertainty": "Express postings are client-company roles and may be temp-to-hire; count is a manually observed page count. Check Express robots/terms and never collapse Buffalo and Buffalo South franchise pages."
+    },
+    {
+      "organization": "Remedy Intelligent Staffing (Cheektowaga/Buffalo)",
+      "category": "staffing-agency",
+      "sourceUrl": "https://www.remedystaffing.com/locations/cheektowaga-ny/",
+      "sourceType": "staffing-agency",
+      "geography": "Cheektowaga, Buffalo, and WNY",
+      "platform": "Remedy WordPress/public job search",
+      "activeListingCount": 6,
+      "activeListingCountEvidence": "The official Cheektowaga branch page showed six jobs for branch 81512.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Production Associate",
+          "url": "https://www.remedystaffing.com/jobs/?City=buffalo&State=New+York&Title=",
+          "pay": null,
+          "location": "Buffalo/Cheektowaga, NY",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://www.remedystaffing.com/wp-content/uploads/2023/04/remedy-logo-full-color-jpg.jpg",
+      "imageSourceUrl": "https://www.remedystaffing.com/locations/cheektowaga-ny/",
+      "automationApproach": "Fetch the branch page and public job query, parse visible client-placement cards, and preserve Remedy as the intermediary.",
+      "robotsTermsUncertainty": "The public page exposes a branch count but not stable role-specific pay/deadlines. Check Remedy robots/terms, label temp/direct-hire distinctions, and recheck branch ID."
+    },
+    {
+      "organization": "Ro",
+      "category": "remote-ny/technology",
+      "sourceUrl": "https://jobs.lever.co/ro?workplaceType=remote",
+      "sourceType": "direct-employer",
+      "geography": "Remote roles explicitly listed as New York, NY or Remote",
+      "platform": "Lever",
+      "activeListingCount": 4,
+      "activeListingCountEvidence": "The official Lever remote filter showed four role cards accepting New York, NY or Remote applicants.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Senior Technical Recruiter (Contract)",
+          "url": "https://jobs.lever.co/ro?workplaceType=remote",
+          "pay": null,
+          "location": "New York, NY or Remote",
+          "deadline": null
+        },
+        {
+          "title": "Sr. GRC Engineer",
+          "url": "https://jobs.lever.co/ro?workplaceType=remote",
+          "pay": null,
+          "location": "New York, NY or Remote",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://lever-client-logos.s3.us-west-2.amazonaws.com/c21f8b71-baa3-41a1-b7ee-12ab1ff7ae05-1628017144689.png",
+      "imageSourceUrl": "https://jobs.lever.co/ro?workplaceType=remote",
+      "automationApproach": "Use Lever's public workplaceType=remote filter, parse location labels that explicitly include New York, and retain Lever role URLs when exposed.",
+      "robotsTermsUncertainty": "Ro states that AI tools may assist recruiting but final decisions are human. Remote eligibility is role-specific; check Lever/Ro robots and terms and do not broaden 'New York or Remote' to every U.S. resident."
+    },
+    {
+      "organization": "The Walt Disney Company",
+      "category": "remote-ny/technology/media",
+      "sourceUrl": "https://jobs.disneycareers.com/job/new-york/lead-content-distribution-engineer/391/96843750096",
+      "sourceType": "direct-employer",
+      "geography": "New York, NY; listing explicitly says remote",
+      "platform": "TalentBrew",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official job detail is the observable unit; no filtered New York count was exposed.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Lead Content Distribution Engineer",
+          "url": "https://jobs.disneycareers.com/job/new-york/lead-content-distribution-engineer/391/96843750096",
+          "pay": null,
+          "location": "New York, NY (remote; no assigned company workspace)",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://tbcdn.talentbrew.com/company/391/v3_0/img/og-image-technology_new.jpg",
+      "imageSourceUrl": "https://jobs.disneycareers.com/job/new-york/lead-content-distribution-engineer/391/96843750096",
+      "automationApproach": "Fetch the public TalentBrew detail page and parse remote wording, New York location, posted date, and job ID; do not submit the Disney application.",
+      "robotsTermsUncertainty": "The page was posted June 23, 2026 and may close without a deadline. Check Disney Careers/TalentBrew robots/terms and preserve the explicit remote qualification."
+    },
+    {
+      "organization": "CBRE",
+      "category": "remote-ny/professional-services",
+      "sourceUrl": "https://careers.cbre.com/en_US/careers/JobDetail/Executive-Assistant-Remote/267320",
+      "sourceType": "direct-employer",
+      "geography": "New York, NY / New York City; role title explicitly says Remote",
+      "platform": "CBRE careers site (ATS not exposed)",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The official detail page does not expose a total; location/search pages are paginated and volatile.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Executive Assistant (Remote)",
+          "url": "https://careers.cbre.com/en_US/careers/JobDetail/Executive-Assistant-Remote/267320",
+          "pay": null,
+          "location": "New York, NY / New York City (remote role label)",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://www.cbre.com/favicon.ico",
+      "imageSourceUrl": "https://careers.cbre.com/en_US/careers/JobDetail/Executive-Assistant-Remote/267320",
+      "automationApproach": "Fetch CBRE's public detail/search pages and parse job ID, role type, New York location, and explicit remote wording; retain the detail URL.",
+      "robotsTermsUncertainty": "The role was posted April 6, 2026 and the site may remove older detail pages. Verify status immediately before display, check CBRE robots/terms, and do not equate New York location with remote eligibility unless the role says so."
+    },
+    {
+      "organization": "BlueCat Networks",
+      "category": "remote-ny/technology",
+      "sourceUrl": "https://jobs.lever.co/bluecatnetworks/46a7b55a-2888-4626-b5f4-5b1050b93252",
+      "sourceType": "direct-employer",
+      "geography": "New York City, NY (remote listing)",
+      "platform": "Lever",
+      "activeListingCount": null,
+      "activeListingCountEvidence": "The individual Lever role is observable; no companywide total was exposed.",
+      "representativeActiveOpenings": [
+        {
+          "title": "Account Executive - Northeast",
+          "url": "https://jobs.lever.co/bluecatnetworks/46a7b55a-2888-4626-b5f4-5b1050b93252",
+          "pay": null,
+          "location": "New York City, NY (remote)",
+          "deadline": null
+        }
+      ],
+      "imageUrl": "https://lever-client-logos.s3.us-west-2.amazonaws.com/c33c8a1d-247f-41a0-b412-a21557ec0606-1711126837750.png",
+      "imageSourceUrl": "https://jobs.lever.co/bluecatnetworks/46a7b55a-2888-4626-b5f4-5b1050b93252",
+      "automationApproach": "Fetch the public Lever detail page and parse location/workplace wording, pay if disclosed, and requisition UUID.",
+      "robotsTermsUncertainty": "Remote wording is role-specific and the page may close without a deadline. Check BlueCat/Lever robots and terms; do not assume the Northeast territory means every New York address."
+    }
+  ]
+}

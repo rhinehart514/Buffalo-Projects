@@ -1,0 +1,672 @@
+{
+  "schemaVersion": "wave11-43north-2026-08-10",
+  "verifiedAt": "2026-08-10",
+  "organization": "43North",
+  "sourceUrl": "https://jobs.43north.org/jobs",
+  "officialHomeUrl": "https://jobs.43north.org/",
+  "canonicalEmployerDomain": "https://www.43north.org",
+  "sourceType": "43North-managed portfolio job board / cross-employer aggregator",
+  "geography": "43North portfolio-company openings, with a strong Buffalo/WNY presence plus U.S. and explicitly New York-eligible locations as exposed by each listing",
+  "platform": "Consider (Mendel Boards) public careers-board application",
+  "platformEvidence": [
+    "The official board footer says Powered by Consider and links to https://product.consider.com/ctc/talent-circle.",
+    "The official HTML loads a Mendel Boards bundle and that bundle calls /api-boards/search-jobs, /api-boards/search-companies, and /api-boards/autocomplete/.",
+    "The page server data identifies fixedBoard=forge-buffalo, canonicalCname=jobs.43north.org, and program 43North."
+  ],
+  "activeListingCount": 278,
+  "activeListingCountKind": "platform-reported-observed-snapshot",
+  "activeListingCountEvidence": "Observed snapshot: a read-only POST to the official search endpoint with an empty query reported total=278 and returned six pages (50, 50, 50, 50, 50, 28). All 278 jobs had applicationWindow.status=accepting. This is the board's reported total, not a freshness-certified count: old records with timeStamp values from 2022 remain in the same accepting response.",
+  "observedCounts": {
+    "htmlParentNumJobs": 278,
+    "htmlParentNumCompanies": 153,
+    "apiUniqueEmployerNames": 41,
+    "apiUniqueEmployerDomains": 41,
+    "apiApplicationWindowAccepting": 278,
+    "apiJobsWithBuffaloOrNiagaraLocation": 141,
+    "apiJobsWithNewYorkLocationText": 150,
+    "apiJobsWithTimestampOnOrAfter2026-08-01": 75,
+    "apiJobsWithTimestampOnOrAfter2026-07-01": 123,
+    "apiJobsWithTimestampOnOrAfter2026-06-01": 138,
+    "apiJobsWithNoSalaryObject": 56
+  },
+  "portfolioEmployerAttribution": {
+    "attributionFields": [
+      "jobs[].companyName",
+      "jobs[].companySlug",
+      "jobs[].companyDomain",
+      "jobs[].companyId",
+      "clientConfig.programs[0].label=43North",
+      "parentSlug=forge-buffalo"
+    ],
+    "interpretation": "Each record is attributed by the official 43North board to the companyName/companySlug/companyDomain carried in the API response. The board does not expose an investment cohort, ownership proof, or a separate employer verification field; retain this as board attribution and do not infer current portfolio status beyond it.",
+    "employerCountCaveat": "The HTML parent directory reports numCompanies=153 while the unfiltered jobs response contained 41 distinct companyName/companyDomain values. These are different platform metrics and should not be combined."
+  },
+  "jobsEndpoint": {
+    "platform": "Consider/Mendel Boards custom public JSON API",
+    "url": "https://jobs.43north.org/api-boards/search-jobs",
+    "method": "POST",
+    "authentication": "No account, API key, or CSRF token was required in the read-only request; the page does set a session cookie, but a direct fetch without that cookie also returned HTTP 200.",
+    "requiredParameters": [
+      "meta.size",
+      "board.id",
+      "board.isParent",
+      "query",
+      "grouped",
+      "parentSlug"
+    ],
+    "exampleRequest": {
+      "meta": {
+        "size": 50
+      },
+      "board": {
+        "id": "forge-buffalo",
+        "isParent": true
+      },
+      "query": {},
+      "grouped": false,
+      "parentSlug": "forge-buffalo"
+    },
+    "requiredHeadersObserved": [
+      "Accept: application/json",
+      "Content-Type: application/json"
+    ],
+    "responseFields": [
+      "total",
+      "meta.size",
+      "meta.sequence",
+      "jobs[].applicationWindow.status",
+      "jobs[].applyUrl",
+      "jobs[].companyDomain",
+      "jobs[].companyLogos.manual.src",
+      "jobs[].companyLogos.linkedin.src",
+      "jobs[].companyId",
+      "jobs[].companySlug",
+      "jobs[].companyName",
+      "jobs[].departments",
+      "jobs[].jobTypes",
+      "jobs[].jobFunctions",
+      "jobs[].locations",
+      "jobs[].normalizedLocations",
+      "jobs[].salary",
+      "jobs[].timeStamp",
+      "jobs[].title",
+      "jobs[].url",
+      "jobs[].jobId",
+      "jobs[].remote",
+      "jobs[].hybrid",
+      "jobs[].isFeatured"
+    ],
+    "observedStatus": "HTTP 200; empty-query response total=278, jobs length=50, errors=[], debug=[]; repeated cursor requests returned the complete 278 records."
+  },
+  "pagination": {
+    "type": "cursor-sequence",
+    "firstPageSize": 50,
+    "maxObservedPageSize": 50,
+    "requestRule": "Send the response meta object (size plus sequence) unchanged as the next request meta. The frontend's next-jobs action caps size at 50.",
+    "terminalRule": "Stop when response.meta.sequence is absent or jobs is empty; guard against a repeated sequence.",
+    "observedPages": [
+      {
+        "page": 1,
+        "httpStatus": 200,
+        "jobCount": 50,
+        "nextSequence": true
+      },
+      {
+        "page": 2,
+        "httpStatus": 200,
+        "jobCount": 50,
+        "nextSequence": true
+      },
+      {
+        "page": 3,
+        "httpStatus": 200,
+        "jobCount": 50,
+        "nextSequence": true
+      },
+      {
+        "page": 4,
+        "httpStatus": 200,
+        "jobCount": 50,
+        "nextSequence": true
+      },
+      {
+        "page": 5,
+        "httpStatus": 200,
+        "jobCount": 50,
+        "nextSequence": true
+      },
+      {
+        "page": 6,
+        "httpStatus": 200,
+        "jobCount": 28,
+        "nextSequence": false
+      }
+    ]
+  },
+  "stableExternalJobIdField": "jobs[].jobId",
+  "stableExternalJobIdNotes": "IDs are strings and vary by originating ATS (numeric Dayforce/Greenhouse/Oracle-style IDs, UUIDs from Ashby/Lever, and opaque IDs from other sources). Preserve jobId exactly and use companySlug plus canonical URL as a collision-safe fallback if a future response omits it.",
+  "detailUrlTemplate": "jobs[].url (the API supplies an external canonical detail/application URL; there is no single 43North detail-path template)",
+  "canonicalApplicationUrlField": "jobs[].applyUrl",
+  "canonicalUrlNotes": "Prefer jobs[].url as the clean canonical URL; preserve jobs[].applyUrl for the exact application link. The latter sometimes adds attribution query parameters such as utm_source=jobs.43north.org or lever-source[]=jobs.43north.org. Do not submit an application or follow an Apply form during collection.",
+  "fieldsObserved": [
+    "applicationWindow.status",
+    "applyUrl",
+    "companyDomain",
+    "companyLogos",
+    "companyId",
+    "companySlug",
+    "companyName",
+    "companyStaffCount",
+    "considerHosted",
+    "departments",
+    "jobTypes",
+    "jobFunctions",
+    "locations",
+    "normalizedLocations",
+    "salary",
+    "skills",
+    "requiredSkills",
+    "preferredSkills",
+    "manager",
+    "consultant",
+    "contractor",
+    "regions",
+    "stages",
+    "fundingLV",
+    "markets",
+    "timeStamp",
+    "title",
+    "url",
+    "jobId",
+    "remote",
+    "hybrid",
+    "isFeatured"
+  ],
+  "imageLogoCandidates": [
+    {
+      "kind": "43North-board-logo",
+      "imageUrl": "https://jobs.43north.org/static/images/boards/forge-buffalo/logo.svg",
+      "imageSourceUrl": "https://jobs.43north.org/jobs",
+      "provenance": "The official board HTML contains this asset in an img element with alt=43north in the site header. It is a direct 43North publisher asset, not an inferred or stock image.",
+      "observedHttpStatus": 200,
+      "contentType": "image/svg+xml",
+      "contentLengthBytes": 2883
+    },
+    {
+      "kind": "43North-board-masthead",
+      "imageUrl": "https://jobs.43north.org/static/images/boards/forge-buffalo/logo-masthead.png",
+      "imageSourceUrl": "https://jobs.43north.org/jobs",
+      "provenance": "The official board HTML uses this PNG in the careers masthead beside the 43North careers copy.",
+      "observedHttpStatus": 200,
+      "contentType": "image/png",
+      "contentLengthBytes": 44876
+    }
+  ],
+  "employerLogoExtraction": {
+    "apiFields": [
+      "jobs[].companyLogos.manual.src",
+      "jobs[].companyLogos.linkedin.src"
+    ],
+    "imageSourceUrl": "https://jobs.43north.org/api-boards/search-jobs",
+    "provenance": "The official API emits employer logo candidates from the Consider CDN (dzh2zima160vx.cloudfront.net) and a separate profile/LinkedIn candidate. These are board-provided CDN derivatives; direct employer-hosted provenance was not established. Re-probe signed URLs before display because they expire and can change.",
+    "recommendation": "Use the direct 43North SVG above for board branding. Treat companyLogos.manual.src as a per-company candidate only after status/content-type checks; do not replace employer attribution with the CDN host."
+  },
+  "representativeCurrentOpenings": [
+    {
+      "jobId": "37872",
+      "title": "Account Support Representative 11:30a-8p",
+      "portfolioEmployer": "ACV Auctions",
+      "companySlug": "acv-auctions",
+      "companyDomain": "acvauctions.com",
+      "location": "Buffalo, NY, USA",
+      "locationsFromApi": [
+        "Buffalo, NY, USA"
+      ],
+      "pay": "$21/hour",
+      "payEvidence": "Canonical Dayforce jobPostingAttributes expose PayType=Hourly and HiringRate=21. The 43North API separately reported $80,000-$160,000/year; retain that discrepancy rather than treating the board normalization as authoritative.",
+      "payFrom43NorthApi": {
+        "minValue": 80000,
+        "maxValue": 160000,
+        "currency": "USD",
+        "period": "year",
+        "isOriginal": false
+      },
+      "postedAt": "2026-08-10",
+      "deadline": null,
+      "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/37872",
+      "canonicalApplicationUrl": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/37872",
+      "originalApplyUrl": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/37872",
+      "apiTimestamp": "2026-08-10T04:00:00Z",
+      "sourceEvidence": {
+        "official43NorthApiHttpStatus": 200,
+        "canonicalHttpStatus": 200,
+        "canonicalContentType": "text/html; charset=utf-8",
+        "canonicalEvidence": "Dayforce embedded job data exposes the exact title, postingStartTimestampUTC=2026-08-10T04:00:00+00:00, postingExpiryTimestampUTC=null, Buffalo posting location, and hourly hiring-rate attribute.",
+        "activeEvidence": "The 43North record has applicationWindow.status=accepting; the canonical Dayforce page rendered the title, Buffalo location, and pay with no closed/expired marker observed."
+      }
+    },
+    {
+      "jobId": "37762",
+      "title": "Sr Sales Executive",
+      "portfolioEmployer": "ACV Auctions",
+      "companySlug": "acv-auctions",
+      "companyDomain": "acvauctions.com",
+      "location": "Buffalo, NY, USA",
+      "locationsFromApi": [
+        "Buffalo, NY, USA"
+      ],
+      "pay": "$70,000-$95,000/year",
+      "payEvidence": "Canonical Dayforce jobPostingAttributes expose PayType=Salary, HiringMinRate=70000, and HiringMaxRate=95000. The 43North API reported $95,000-$185,000/year, so the board value is a source mismatch and should not override the canonical detail.",
+      "payFrom43NorthApi": {
+        "minValue": 95000,
+        "maxValue": 185000,
+        "currency": "USD",
+        "period": "year",
+        "isOriginal": false
+      },
+      "postedAt": "2026-08-07",
+      "deadline": null,
+      "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/37762",
+      "canonicalApplicationUrl": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/37762",
+      "originalApplyUrl": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/37762",
+      "apiTimestamp": "2026-08-07T07:00:00Z",
+      "sourceEvidence": {
+        "official43NorthApiHttpStatus": 200,
+        "canonicalHttpStatus": 200,
+        "canonicalContentType": "text/html; charset=utf-8",
+        "canonicalEvidence": "Dayforce embedded job data exposes the exact title, postingStartTimestampUTC=2026-08-07T07:00:00+00:00, postingExpiryTimestampUTC=null, Buffalo posting location, and salary attributes.",
+        "activeEvidence": "The 43North record has applicationWindow.status=accepting; the canonical Dayforce page rendered the title, Buffalo location, and salary with no closed/expired marker observed."
+      }
+    },
+    {
+      "jobId": "8682970002",
+      "title": "Staff Embedded Engineer, Android OS",
+      "portfolioEmployer": "Motive",
+      "companySlug": "motive",
+      "companyDomain": "gomotive.com",
+      "location": "Hybrid - Buffalo, New York (also Austin, San Francisco, and Seattle)",
+      "locationsFromApi": [
+        "Hybrid - Austin, Texas",
+        "Hybrid - Buffalo, New York",
+        "Hybrid - San Francisco, California",
+        "Hybrid - Seattle"
+      ],
+      "pay": "$185,000-$273,000/year",
+      "payEvidence": "Canonical Greenhouse pay_ranges lists the United States range min=$185,000 and max=$273,000; the 43North API agrees.",
+      "payFrom43NorthApi": {
+        "minValue": 185000,
+        "maxValue": 273000,
+        "currency": "USD",
+        "period": "year",
+        "isOriginal": true
+      },
+      "postedAt": "2026-08-05",
+      "deadline": null,
+      "url": "https://job-boards.greenhouse.io/gomotive/jobs/8682970002",
+      "canonicalApplicationUrl": "https://job-boards.greenhouse.io/gomotive/jobs/8682970002",
+      "originalApplyUrl": "https://job-boards.greenhouse.io/gomotive/jobs/8682970002",
+      "apiTimestamp": "2026-08-05T10:50:20Z",
+      "sourceEvidence": {
+        "official43NorthApiHttpStatus": 200,
+        "canonicalHttpStatus": 200,
+        "canonicalContentType": "text/html; charset=utf-8",
+        "canonicalEvidence": "Greenhouse rendered the exact title, Buffalo hybrid location, and pay-transparency range; no closed/expired marker was observed.",
+        "activeEvidence": "The 43North record has applicationWindow.status=accepting and a recent 2026-08-05 timeStamp; canonical Greenhouse detail returned HTTP 200 with the role content."
+      }
+    },
+    {
+      "jobId": "8604339002",
+      "title": "Field Engineer",
+      "portfolioEmployer": "Motive",
+      "companySlug": "motive",
+      "companyDomain": "gomotive.com",
+      "location": "Hybrid - Buffalo, New York; United States - Remote",
+      "locationsFromApi": [
+        "Hybrid - Buffalo, New York",
+        "United States - Buffalo, New York",
+        "United States - Remote"
+      ],
+      "pay": "$73,000-$87,000/year",
+      "payEvidence": "Canonical Greenhouse pay_ranges lists $73,000-$87,000 for each U.S. zone shown; the 43North API agrees.",
+      "payFrom43NorthApi": {
+        "minValue": 73000,
+        "maxValue": 87000,
+        "currency": "USD",
+        "period": "year",
+        "isOriginal": true
+      },
+      "postedAt": "2026-07-08",
+      "deadline": null,
+      "url": "https://job-boards.greenhouse.io/gomotive/jobs/8604339002",
+      "canonicalApplicationUrl": "https://job-boards.greenhouse.io/gomotive/jobs/8604339002",
+      "originalApplyUrl": "https://job-boards.greenhouse.io/gomotive/jobs/8604339002",
+      "apiTimestamp": "2026-07-08T23:56:02Z",
+      "sourceEvidence": {
+        "official43NorthApiHttpStatus": 200,
+        "canonicalHttpStatus": 200,
+        "canonicalContentType": "text/html; charset=utf-8",
+        "canonicalEvidence": "Greenhouse rendered the exact title, Buffalo hybrid/remote locations, and pay-transparency ranges; no closed/expired marker was observed.",
+        "activeEvidence": "The 43North record has applicationWindow.status=accepting and a 2026-07-08 timeStamp; canonical Greenhouse detail returned HTTP 200 with the role content."
+      }
+    },
+    {
+      "jobId": "4396864",
+      "title": "1st Shift Production Supervisor",
+      "portfolioEmployer": "Tapecon",
+      "companySlug": "tapecon",
+      "companyDomain": "tapecon.com",
+      "location": "701 Seneca St, Buffalo, NY 14210",
+      "locationsFromApi": [
+        "Tapecon 701 Seneca St Ste 255 Buffalo NY 14210 USA"
+      ],
+      "pay": "$65,000-$77,000/year",
+      "payEvidence": "Canonical Paylocity page and JSON-LD JobPosting both expose the $65,000-$77,000 annual range; the 43North API agrees.",
+      "payFrom43NorthApi": {
+        "minValue": 65000,
+        "maxValue": 77000,
+        "currency": "USD",
+        "period": "year",
+        "isOriginal": true
+      },
+      "postedAt": "2026-08-06",
+      "deadline": null,
+      "url": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4396864",
+      "canonicalApplicationUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4396864",
+      "originalApplyUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4396864",
+      "apiTimestamp": "2026-08-06T13:48:05Z",
+      "sourceEvidence": {
+        "official43NorthApiHttpStatus": 200,
+        "canonicalHttpStatus": 200,
+        "canonicalContentType": "text/html; charset=utf-8",
+        "canonicalEvidence": "Paylocity returned HTTP 200 with the exact title, Buffalo address, visible compensation range, and JSON-LD JobPosting datePosted=2026-08-06T18:47:34-05:00.",
+        "activeEvidence": "The 43North record has applicationWindow.status=accepting; the canonical Paylocity detail rendered the role and did not show a closed/expired marker."
+      }
+    },
+    {
+      "jobId": "1415621500",
+      "title": "Logistics Coordinator-ROAR",
+      "portfolioEmployer": "Rich Products Corporation",
+      "companySlug": "rich-products-corporation",
+      "companyDomain": "richs.com",
+      "location": "Buffalo, NY, US, 14202",
+      "locationsFromApi": [
+        "Buffalo, NY, US"
+      ],
+      "pay": "$42,755-$57,845/year",
+      "payEvidence": "Canonical Rich page exposes Annual Range/Hourly Rate of $42,755.00-$57,845.00; the 43North API numbers agree but labels the period as Hour, which is a source normalization mismatch.",
+      "payFrom43NorthApi": {
+        "minValue": 42755,
+        "maxValue": 57845,
+        "currency": "USD",
+        "period": "hour",
+        "isOriginal": true
+      },
+      "postedAt": "2026-08-04",
+      "deadline": null,
+      "url": "https://careers.rich.com/job/Buffalo-Logistics-Coordinator-ROAR-NY-14202/1415621500/",
+      "canonicalApplicationUrl": "https://careers.rich.com/job/Buffalo-Logistics-Coordinator-ROAR-NY-14202/1415621500/",
+      "originalApplyUrl": "https://careers.rich.com/job/Buffalo-Logistics-Coordinator-ROAR-NY-14202/1415621500/",
+      "apiTimestamp": "2026-08-04T00:00:00Z",
+      "sourceEvidence": {
+        "official43NorthApiHttpStatus": 200,
+        "canonicalHttpStatus": 200,
+        "canonicalContentType": "text/html;charset=UTF-8",
+        "canonicalEvidence": "Rich's career detail returned HTTP 200 with title, datePosted=Tue Aug 04 00:00:00 UTC 2026, Buffalo postal location, and the displayed compensation range.",
+        "activeEvidence": "The 43North record has applicationWindow.status=accepting; the canonical Rich detail rendered the role and did not show a closed/expired marker."
+      }
+    },
+    {
+      "jobId": "51c71dab-7133-488a-b496-62f0aa2ff09d",
+      "title": "Licensed Insurance Sales Agent (Remote)",
+      "portfolioEmployer": "Jerry",
+      "companySlug": "jerry",
+      "companyDomain": "getjerry.com",
+      "location": "Buffalo, New York, United States (remote; other listed markets also apply)",
+      "locationsFromApi": [
+        "Buffalo, New York, United States",
+        "Buffalo, New York",
+        "Richmond, Virginia",
+        "Jacksonville, Florida",
+        "Dallas, Texas",
+        "Tucson, Arizona",
+        "Columbus, Georgia",
+        "Bristol, Tennessee"
+      ],
+      "pay": "$19-$21/hour",
+      "payEvidence": "Canonical Ashby page JSON-LD JobPosting exposes $19-$21/hour; the 43North API agrees.",
+      "payFrom43NorthApi": {
+        "minValue": 19,
+        "maxValue": 21,
+        "currency": "USD",
+        "period": "hour",
+        "isOriginal": true
+      },
+      "postedAt": "2026-08-10",
+      "deadline": null,
+      "url": "https://jobs.ashbyhq.com/Jerry.ai/51c71dab-7133-488a-b496-62f0aa2ff09d",
+      "canonicalApplicationUrl": "https://jobs.ashbyhq.com/Jerry.ai/51c71dab-7133-488a-b496-62f0aa2ff09d",
+      "originalApplyUrl": "https://jobs.ashbyhq.com/Jerry.ai/51c71dab-7133-488a-b496-62f0aa2ff09d?utm_source=jobs.43north.org",
+      "apiTimestamp": "2026-08-10T00:00:00Z",
+      "sourceEvidence": {
+        "official43NorthApiHttpStatus": 200,
+        "canonicalHttpStatus": 200,
+        "canonicalContentType": "text/html; charset=utf-8",
+        "canonicalEvidence": "Ashby returned HTTP 200 with JSON-LD title, Buffalo location, datePosted=2026-08-10, and $19-$21 hourly base salary.",
+        "activeEvidence": "The 43North record has applicationWindow.status=accepting; the canonical Ashby detail rendered the role and did not show a closed/expired marker."
+      }
+    },
+    {
+      "jobId": "14b73740-91b9-40e3-a48e-97da40a4fa47",
+      "title": "Enterprise Business Development Representative",
+      "portfolioEmployer": "FitzMark",
+      "companySlug": "fitzmark",
+      "companyDomain": "fitzmark.com",
+      "location": "Amherst, NY (in-office; the 43North card says Buffalo, New York)",
+      "locationsFromApi": [
+        "Buffalo, New York"
+      ],
+      "pay": "$70,000-$80,000/year plus uncapped commission",
+      "payEvidence": "Canonical Lever page JSON-LD and visible job text expose $70,000-$80,000 base salary plus uncapped commission; the 43North API agrees on the range.",
+      "payFrom43NorthApi": {
+        "minValue": 70000,
+        "maxValue": 80000,
+        "currency": "USD",
+        "period": "year",
+        "isOriginal": true
+      },
+      "postedAt": "2026-07-30",
+      "deadline": null,
+      "url": "https://jobs.lever.co/fitzmark/14b73740-91b9-40e3-a48e-97da40a4fa47",
+      "canonicalApplicationUrl": "https://jobs.lever.co/fitzmark/14b73740-91b9-40e3-a48e-97da40a4fa47",
+      "originalApplyUrl": "https://jobs.lever.co/fitzmark/14b73740-91b9-40e3-a48e-97da40a4fa47?lever-source%5B%5D=jobs.43north.org",
+      "apiTimestamp": "2026-07-30T13:42:10.364000Z",
+      "sourceEvidence": {
+        "official43NorthApiHttpStatus": 200,
+        "canonicalHttpStatus": 200,
+        "canonicalContentType": "text/html; charset=utf-8",
+        "canonicalEvidence": "Lever returned HTTP 200 with JSON-LD datePosted=2026-07-30, $70,000-$80,000 base salary plus uncapped commission, and visible in-office Amherst, NY location.",
+        "activeEvidence": "The 43North record has applicationWindow.status=accepting; the canonical Lever detail rendered the role and did not show a closed/expired marker.",
+        "mismatch": "The board location is Buffalo, New York while the canonical detail says Amherst, NY; preserve both and prefer the canonical detail for display."
+      }
+    },
+    {
+      "jobId": "54d1ef8e-a379-497e-a5fe-ef4fde0724a3",
+      "title": "Claims Process Documentation & Training Specialist",
+      "portfolioEmployer": "Centivo",
+      "companySlug": "centivo",
+      "companyDomain": "centivo.com",
+      "location": "Buffalo, NY; remote option",
+      "locationsFromApi": [
+        "Buffalo, New York, United States",
+        "Remote"
+      ],
+      "pay": "$75,000-$80,000/year",
+      "payEvidence": "Canonical Ashby JSON-LD exposes $75,000-$80,000/year; the 43North API agrees. The description says Buffalo Office with ability to work from home.",
+      "payFrom43NorthApi": {
+        "minValue": 75000,
+        "maxValue": 80000,
+        "currency": "USD",
+        "period": "year",
+        "isOriginal": true
+      },
+      "postedAt": "2026-07-24",
+      "deadline": null,
+      "url": "https://jobs.ashbyhq.com/centivo/54d1ef8e-a379-497e-a5fe-ef4fde0724a3",
+      "canonicalApplicationUrl": "https://jobs.ashbyhq.com/centivo/54d1ef8e-a379-497e-a5fe-ef4fde0724a3",
+      "originalApplyUrl": "https://jobs.ashbyhq.com/centivo/54d1ef8e-a379-497e-a5fe-ef4fde0724a3?utm_source=jobs.43north.org",
+      "apiTimestamp": "2026-07-24T00:00:00Z",
+      "sourceEvidence": {
+        "official43NorthApiHttpStatus": 200,
+        "canonicalHttpStatus": 200,
+        "canonicalContentType": "text/html; charset=utf-8",
+        "canonicalEvidence": "Ashby returned HTTP 200 with JSON-LD title, Buffalo/New York location, datePosted=2026-07-24, $75,000-$80,000 annual base salary, and Buffalo Office with ability to work from home in the description.",
+        "activeEvidence": "The 43North record has applicationWindow.status=accepting; the canonical Ashby detail rendered the role and did not show a closed/expired marker."
+      }
+    },
+    {
+      "jobId": "1995",
+      "title": "Line Cook - Buffalo, NY",
+      "portfolioEmployer": "Odoo",
+      "companySlug": "odoo",
+      "companyDomain": "odoo.com",
+      "location": "40 Fountain Plaza, Suite 1200, Buffalo, NY 14202, United States",
+      "locationsFromApi": [
+        "40 Fountain Plaza, Suite 1200, Buffalo, NY 14202, United States"
+      ],
+      "pay": "$20-$22/hour",
+      "payEvidence": "Canonical Odoo page visibly exposes an estimated hourly compensation range of $20-$22; the 43North API agrees.",
+      "payFrom43NorthApi": {
+        "minValue": 20,
+        "maxValue": 22,
+        "currency": "USD",
+        "period": "hour",
+        "isOriginal": true
+      },
+      "postedAt": "2026-06-03",
+      "deadline": null,
+      "url": "https://www.odoo.com/jobs/line-cook-buffalo-ny-1995",
+      "canonicalApplicationUrl": "https://www.odoo.com/jobs/line-cook-buffalo-ny-1995",
+      "originalApplyUrl": "https://www.odoo.com/jobs/line-cook-buffalo-ny-1995",
+      "apiTimestamp": "2026-06-03T23:56:51Z",
+      "sourceEvidence": {
+        "official43NorthApiHttpStatus": 200,
+        "canonicalHttpStatus": 200,
+        "canonicalContentType": "text/html; charset=utf-8",
+        "canonicalEvidence": "Odoo returned HTTP 200 with title, Buffalo address, visible $20-$22 hourly range, and datePosted meta content beginning 2026-06-03.",
+        "activeEvidence": "The 43North record has applicationWindow.status=accepting; the canonical Odoo detail rendered the role and did not show a closed/expired marker."
+      }
+    }
+  ],
+  "collectorConfig": {
+    "adapter": "bounded-new-adapter",
+    "adapterRationale": "This is a Consider/Mendel cross-employer API, not a Greenhouse or Lever board. Existing single-employer Greenhouse/Lever/JSON-LD collectors cannot enumerate the 43North portfolio feed. A bounded adapter should call only the documented-by-observation public endpoint below and may optionally validate selected external canonical detail URLs.",
+    "sourceHost": "jobs.43north.org",
+    "listUrl": "https://jobs.43north.org/jobs",
+    "endpoint": "https://jobs.43north.org/api-boards/search-jobs",
+    "method": "POST",
+    "request": {
+      "meta": {
+        "size": 50
+      },
+      "board": {
+        "id": "forge-buffalo",
+        "isParent": true
+      },
+      "query": {},
+      "grouped": false,
+      "parentSlug": "forge-buffalo"
+    },
+    "pagination": {
+      "mode": "cursor-sequence",
+      "carryResponseMeta": true,
+      "pageSizeCap": 50,
+      "stopWhen": [
+        "response.meta.sequence is absent",
+        "response.jobs is empty",
+        "cursor repeats",
+        "response shape fails validation"
+      ]
+    },
+    "stableIdField": "jobs[].jobId",
+    "titleField": "jobs[].title",
+    "employerFields": [
+      "jobs[].companyName",
+      "jobs[].companySlug",
+      "jobs[].companyDomain"
+    ],
+    "locationFields": [
+      "jobs[].locations",
+      "jobs[].normalizedLocations"
+    ],
+    "payFields": [
+      "jobs[].salary.period",
+      "jobs[].salary.minValue",
+      "jobs[].salary.maxValue",
+      "jobs[].salary.currency"
+    ],
+    "postedOrUpdatedField": "jobs[].timeStamp",
+    "canonicalUrlFields": [
+      "jobs[].url",
+      "jobs[].applyUrl"
+    ],
+    "activeEvidenceGate": "Require list-level total/jobs/meta shape, applicationWindow.status=accepting, a usable timeStamp, and canonical detail validation for publication. Do not treat applicationWindow.status alone as fresh: this source returned accepting records with timestamps as old as 2022. A missing or stale canonical detail must be quarantined rather than deleting a healthy prior cache.",
+    "salaryGate": "Use canonical detail salary when it is available; the 43North API mis-normalized at least ACV and Rich records (and may expose source ranges that differ from detail pages). Preserve both values and mismatch evidence.",
+    "allowedHosts": [
+      "jobs.43north.org",
+      "jobs.dayforcehcm.com",
+      "job-boards.greenhouse.io",
+      "recruiting.paylocity.com",
+      "careers.rich.com",
+      "jobs.ashbyhq.com",
+      "jobs.lever.co",
+      "www.odoo.com"
+    ],
+    "externalHostPolicy": "Only follow a canonical URL when its host is an explicit allowlist entry and the URL was supplied by the 43North response. Do not discover or fetch arbitrary links from a job description. Keep source board attribution separate from external employer/ATS status.",
+    "rateLimitPlan": "Low-frequency, sequential page requests with a small bounded page count, response-shape validation, and cache preservation on timeout/empty/partial/changed scans. Do not use browser automation, talent-network login, or Apply actions."
+  },
+  "automationApproach": "Use a deterministic Consider/Mendel JSON adapter: fetch the official /api-boards/search-jobs endpoint with board forge-buffalo and an empty query, carry meta.sequence until terminal, normalize each jobId/title/companyName/locations/salary/timeStamp/url/applyUrl, preserve the raw source timestamp and applicationWindow status, and optionally perform one bounded canonical-detail GET on allowlisted employer/ATS hosts for active evidence and pay correction. No Greenhouse/Lever API or JSON-LD adapter is needed for the list itself; JSON-LD is useful only on some external detail pages.",
+  "robotsTermsUncertainty": {
+    "robotsUrl": "https://jobs.43north.org/robots.txt",
+    "robotsHttpStatus": 200,
+    "robotsObserved": "User-agent: LinkedInBot is disallowed; User-agent: * is allowed. No /api-boards disallow was present.",
+    "termsUrl": "https://consider.com/legal/terms",
+    "privacyUrl": "https://consider.com/legal/privacy",
+    "termsObserved": "Consider terms and privacy pages returned HTTP 200. The search POST contract is not documented in the page, so it may change without notice.",
+    "uncertainty": "Honor the source robots file, Consider terms, low-frequency limits, and any ATS-specific policies before production polling. The board emits session cookies and external ATS links; no login or application submission is needed. Do not infer permission from robots alone, and re-check terms/policies before deploying a collector."
+  },
+  "uncertaintyNotes": [
+    "The 278 total is a platform response count. All records were marked accepting even though old 2022 records were present; a true current count is not observable from this endpoint alone.",
+    "timeStamp behaves like a board/ATS update timestamp, not a guaranteed postedAt or closing date. Canonical pages sometimes expose datePosted or postingStartTimestampUTC and frequently omit a deadline.",
+    "The API salary period/range can be wrong or differ from the canonical detail. ACV 37872, ACV 37762, and Rich 1415621500 demonstrated mismatches; display canonical values when available and retain the discrepancy.",
+    "External application URLs are canonical only for the job record's listed employer/ATS host; a HTTP 200 response alone is not proof that an employer is still accepting applications.",
+    "43North board companyName attribution is explicit in the API, but investment status, employer ownership, and portfolio cohort are not independently asserted by this record.",
+    "No deadlines were exposed for the ten selected roles at verification. Null means no public deadline was observed, not that a role has unlimited duration."
+  ],
+  "verificationEvidence": [
+    {
+      "url": "https://jobs.43north.org/jobs",
+      "httpStatus": 200,
+      "result": "Official 43North careers page; HTML server data reported 278 jobs and loaded the Consider/Mendel bundle."
+    },
+    {
+      "url": "https://jobs.43north.org/api-boards/search-jobs",
+      "httpStatus": 200,
+      "result": "Read-only POST with the example request above returned total=278, six cursor pages, errors=[], and debug=[]."
+    },
+    {
+      "url": "https://jobs.43north.org/robots.txt",
+      "httpStatus": 200,
+      "result": "Public robots response allows the general user agent and disallows LinkedInBot."
+    },
+    {
+      "url": "https://consider.com/legal/terms",
+      "httpStatus": 200,
+      "result": "Consider terms link exposed by the official board; read-only status check only."
+    },
+    {
+      "url": "https://consider.com/legal/privacy",
+      "httpStatus": 200,
+      "result": "Consider privacy link exposed by the official board; read-only status check only."
+    }
+  ]
+}

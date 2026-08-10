@@ -1,0 +1,416 @@
+{
+  "schemaVersion": "wave2-private-extractor-audit-2026-08-10",
+  "verifiedAt": "2026-08-10",
+  "sourceFileAudited": "gtm/jobs-research/wave1-private-services.json",
+  "auditScope": "The strongest 19 of the 30 Wave 1 sources were audited first for a continuous, low-frequency public collection approach. The remaining 11 are listed below and should receive a second pass before production collection.",
+  "strategyVocabulary": [
+    "named-ats-public-api",
+    "json-ld-jobposting",
+    "static-html",
+    "browser-only"
+  ],
+  "collectionGuardrails": "Use only public GET or documented public search requests, honor robots.txt, terms, rate limits, and ATS policy, cache aggressively, retain canonical URLs and observed timestamps, and never submit applications or create accounts automatically.",
+  "remainingWave1Records": [
+    "CannonDesign",
+    "Phillips Lytle LLP",
+    "Hodgson Russ LLP",
+    "Buffalo RiverWorks",
+    "lloyd Taco Trucks, Taco Factory, and Catering",
+    "Buffalo Marriott at LECOM HARBORCENTER (Shaner Hotel Group)",
+    "The Buffalo News jobs board",
+    "Robert Half (Buffalo office)",
+    "Express Employment Professionals (Buffalo)",
+    "Remedy Intelligent Staffing (Cheektowaga/Buffalo)",
+    "CBRE"
+  ],
+  "sources": [
+    {
+      "organization": "M&T Bank",
+      "canonicalEmployerDomain": "https://www.mtb.com",
+      "sourceUrl": "https://www.mtb.com/careers",
+      "fetchStrategy": "named-ats-public-api",
+      "jobsEndpoint": {
+        "platform": "Workday CXS",
+        "url": "https://mtb.wd5.myworkdayjobs.com/wday/cxs/mtb/MTB/jobs",
+        "method": "POST",
+        "requiredParameters": ["appliedFacets", "limit", "offset", "searchText"],
+        "exampleRequest": {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""},
+        "responseFields": ["total", "jobPostings[].title", "jobPostings[].externalPath", "jobPostings[].bulletFields", "jobPostings[].locationsText", "jobPostings[].postedOn"],
+        "pagination": {"type": "offset-limit", "offsetParameter": "offset", "limitParameter": "limit", "firstOffset": 0, "observedPageSize": 20},
+        "observedStatus": "HTTP 200; response reported total 848 and returned jobPostings cards."
+      },
+      "stableExternalJobIdField": "jobPostings[].bulletFields[0] (requisition ID, e.g. R88427); retain externalPath as the slug fallback.",
+      "detailUrlTemplate": "https://mtb.wd5.myworkdayjobs.com/en-US/MTB{externalPath}",
+      "imageLogoCandidate": {"url": "https://www.mtb.com/content/dam/mtb-web/images/mtb_logo_white.svg", "extraction": "Use the employer careers page logo/og:image; keep the official SVG rather than an ATS-hosted asset."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://mtb.wd5.myworkdayjobs.com/en-US/MTB/job/Buffalo-NY/Digital-Product-Analyst_R88038"},
+      "failureRateLimitTermsUncertainty": "Workday may return transient 403/429 responses or alter the CXS payload. Counts and close dates are volatile; send small POST pages with backoff and recheck the employer page and Workday terms before polling."
+    },
+    {
+      "organization": "KeyBank",
+      "canonicalEmployerDomain": "https://www.key.com",
+      "sourceUrl": "https://www.key.com/about/careers.html",
+      "fetchStrategy": "named-ats-public-api",
+      "jobsEndpoint": {
+        "platform": "Workday CXS",
+        "url": "https://keybank.wd5.myworkdayjobs.com/wday/cxs/keybank/External_Career_Site/jobs",
+        "method": "POST",
+        "requiredParameters": ["appliedFacets", "limit", "offset", "searchText"],
+        "exampleRequest": {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""},
+        "responseFields": ["total", "jobPostings[].title", "jobPostings[].externalPath", "jobPostings[].bulletFields", "jobPostings[].locationsText", "jobPostings[].postedOn"],
+        "pagination": {"type": "offset-limit", "offsetParameter": "offset", "limitParameter": "limit", "firstOffset": 0, "observedPageSize": 20},
+        "observedStatus": "HTTP 200; response reported total 570 and returned jobPostings cards."
+      },
+      "stableExternalJobIdField": "jobPostings[].bulletFields[0] (Key requisition ID, e.g. R-39258); externalPath is a deterministic fallback.",
+      "detailUrlTemplate": "https://keybank.wd5.myworkdayjobs.com/en-US/External_Career_Site{externalPath}",
+      "imageLogoCandidate": {"url": "https://www.key.com/favicon.ico", "extraction": "Use link[rel=icon] or the official careers-page logo; prefer a stable key.com asset over Workday branding."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://keybank.wd5.myworkdayjobs.com/en-US/External_Career_Site/job/Buffalo-NY/Teller_R-40972"},
+      "failureRateLimitTermsUncertainty": "The ATS accepts public POST search but dates and remote-location text can change. Honor key.com and Workday robots/terms, use low request volume, and treat a missing requisition as closed rather than retrying aggressively."
+    },
+    {
+      "organization": "Bank of America (Greater Buffalo Area)",
+      "canonicalEmployerDomain": "https://careers.bankofamerica.com",
+      "sourceUrl": "https://careers.bankofamerica.com/en-us/job-search/united-states/c-buffalo-s-new-york",
+      "fetchStrategy": "browser-only",
+      "jobsEndpoint": {
+        "platform": "Bank of America proprietary careers search",
+        "url": "https://careers.bankofamerica.com/en-us/job-search/united-states/c-buffalo-s-new-york",
+        "method": "GET",
+        "requiredParameters": ["location-filter path c-buffalo-s-new-york; optional rendered sort/filter controls"],
+        "responseFields": [".job-search-tile", ".job-search-tile__url", ".job-search-tile__title", ".job-search-tile__detail"],
+        "pagination": {"type": "browser-rendered pagination", "selector": ".mp-job-search-results-listing[data-action=\"pagination\"]", "note": "Static HTML exposed six job-search-tile cards at verification; the #span_results count was 0 before the page script hydrated."},
+        "observedStatus": "HTTP 200; static HTML exposed six Buffalo tiles and numeric detail IDs, while the rendered count is script-managed. No stable public JSON endpoint was found in the page source."
+      },
+      "stableExternalJobIdField": "Numeric ID in a.job-search-tile__url href /en-us/job-detail/{id}/{slug}.",
+      "detailUrlTemplate": "https://careers.bankofamerica.com/en-us/job-detail/{id}/{slug}",
+      "imageLogoCandidate": {"url": "https://careers.bankofamerica.com/content/dam/site_business/bofa-logo-transparent.svg", "extraction": "Read meta[property=\"og:image\"] or the Organization JSON-LD logo on the filtered page."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://careers.bankofamerica.com/en-us/job-detail/26021651/relationship-banker-greater-buffalo-area-multiple-locations"},
+      "failureRateLimitTermsUncertainty": "The listing count and cards are sensitive to JavaScript hydration, geolocation, and filters. A browser session or equivalent page execution is required; do not invent an API, and respect careers.bankofamerica.com robots/terms."
+    },
+    {
+      "organization": "ACV Auctions",
+      "canonicalEmployerDomain": "https://www.acvauctions.com",
+      "sourceUrl": "https://www.acvauctions.com/careers/jobs-at-acv",
+      "fetchStrategy": "static-html",
+      "jobsEndpoint": {
+        "platform": "Webflow CMS with Finsweet list pagination; external Dayforce links",
+        "url": "https://www.acvauctions.com/careers/jobs-at-acv",
+        "method": "GET",
+        "requiredParameters": ["optional filters Department, Region, State, Search", "9491ee61_page for pagination"],
+        "responseFields": [".careers-job-card", "h2.careers-job-title", "p[fs-list-field]", "a.careers-job-link[href]"],
+        "pagination": {"type": "static query", "pageParameter": "9491ee61_page", "example": "https://www.acvauctions.com/careers/jobs-at-acv?9491ee61_page=2", "observed": "Page 1 of 30"},
+        "observedStatus": "HTTP 200; page source exposed 30 Webflow pages, role cards, filters, and Dayforce links."
+      },
+      "stableExternalJobIdField": "Numeric Dayforce ID at the end of a.careers-job-link href /CANDIDATEPORTAL/jobs/{id}.",
+      "detailUrlTemplate": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/{id}",
+      "imageLogoCandidate": {"url": "https://cdn.prod.website-files.com/63d04d4b1b28345af4504ddc/63d04d4b1b283466e8504e27_ACV%20%7C%20logo%20color.svg", "extraction": "Use img.footer-logo or the careers logo SVG; retain the employer-domain page as provenance."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/37872"},
+      "failureRateLimitTermsUncertainty": "Webflow filters and pagination are client/list attributes, not an ATS API. Dayforce can retire IDs or require additional headers; crawl the public HTML slowly and treat duplicate cards across locations as separate only when the external ID differs."
+    },
+    {
+      "organization": "Moog Inc.",
+      "canonicalEmployerDomain": "https://www.moog.com",
+      "sourceUrl": "https://www.moog.com/content/sites/global/en/careers.html",
+      "fetchStrategy": "named-ats-public-api",
+      "jobsEndpoint": {
+        "platform": "Workday CXS",
+        "url": "https://moog.wd5.myworkdayjobs.com/wday/cxs/moog/MOOG_External_Career_Site/jobs",
+        "method": "POST",
+        "requiredParameters": ["appliedFacets", "limit", "offset", "searchText"],
+        "exampleRequest": {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""},
+        "responseFields": ["total", "jobPostings[].title", "jobPostings[].externalPath", "jobPostings[].bulletFields", "jobPostings[].locationsText", "jobPostings[].postedOn"],
+        "pagination": {"type": "offset-limit", "offsetParameter": "offset", "limitParameter": "limit", "firstOffset": 0, "observedPageSize": 20},
+        "observedStatus": "HTTP 200; response reported total 436 and included Buffalo roles."
+      },
+      "stableExternalJobIdField": "jobPostings[].bulletFields[0] (Moog requisition, e.g. R-26-18986); externalPath retains the same ID in the slug.",
+      "detailUrlTemplate": "https://moog.wd5.myworkdayjobs.com/en-US/MOOG_External_Career_Site{externalPath}",
+      "imageLogoCandidate": {"url": "https://www.moog.com/etc.clientlibs/moog/clientlibs/moog.all-components/resources/images/favicon.ico", "extraction": "Use the official careers-page favicon or logo link; do not use the Workday default logo."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://moog.wd5.myworkdayjobs.com/en-US/MOOG_External_Career_Site/job/Buffalo-NY/AI-Systems-Analyst_R-26-18765"},
+      "failureRateLimitTermsUncertainty": "The Workday site ID is case-sensitive (MOOG_External_Career_Site); an incorrect site ID returns 404. Cache tenant/site configuration, back off on 429/Cloudflare challenges, and check Moog and Workday terms before automated polling."
+    },
+    {
+      "organization": "Rich Products Corporation",
+      "canonicalEmployerDomain": "https://www.richs.com",
+      "sourceUrl": "https://careers.rich.com/",
+      "fetchStrategy": "static-html",
+      "jobsEndpoint": {
+        "platform": "SAP SuccessFactors Career Site Builder",
+        "url": "https://careers.rich.com/search/?q=&locationsearch=Buffalo",
+        "method": "GET",
+        "requiredParameters": ["q", "locationsearch", "optional startrow offset"],
+        "responseFields": ["#tile-search-results-label", "#job-tile-list li.job-tile", "li.job-tile[data-url]", ".jobTitle-link", ".section-field.customfield2"],
+        "pagination": {"type": "static HTML result pages", "pageSizeObserved": 20, "note": "Buffalo search returned Showing 1 to 20 of 20 Jobs; parse any next/offset links if the count exceeds one page."},
+        "observedStatus": "HTTP 200; Buffalo query returned 20 cards with stable numeric job-tile IDs and detail data-url paths."
+      },
+      "stableExternalJobIdField": "Numeric ID in li.job-tile.job-id-{id}, data-url, and customfield2 Req ID field.",
+      "detailUrlTemplate": "https://careers.rich.com{dataUrl}",
+      "imageLogoCandidate": {"url": "https://rmkcdn.successfactors.com/277b956c/a2291657-0cbd-466f-941c-6.png", "extraction": "Use the careers page img.logo or og:image; retain the SuccessFactors CDN image only as the employer-approved candidate."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://careers.rich.com/job/Buffalo-Demand-Planner-NY-14213/1404966400/"},
+      "failureRateLimitTermsUncertainty": "SuccessFactors can set session cookies and change locale/search markup. Use GET with a conservative interval, preserve the employer URL, and treat the visible count as a query result rather than a companywide total."
+    },
+    {
+      "organization": "The Bonadio Group",
+      "canonicalEmployerDomain": "https://www.bonadio.com",
+      "sourceUrl": "https://www.bonadio.com/careers/",
+      "fetchStrategy": "named-ats-public-api",
+      "jobsEndpoint": {
+        "platform": "Workday CXS",
+        "url": "https://bonadio.wd503.myworkdayjobs.com/wday/cxs/bonadio/Bonadio_Careers/jobs",
+        "method": "POST",
+        "requiredParameters": ["appliedFacets", "limit", "offset", "searchText"],
+        "exampleRequest": {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""},
+        "responseFields": ["total", "jobPostings[].title", "jobPostings[].externalPath", "jobPostings[].bulletFields", "jobPostings[].locationsText", "jobPostings[].postedOn"],
+        "pagination": {"type": "offset-limit", "offsetParameter": "offset", "limitParameter": "limit", "firstOffset": 0, "observedPageSize": 20},
+        "observedStatus": "HTTP 200; response reported total 48."
+      },
+      "stableExternalJobIdField": "jobPostings[].bulletFields[0] (Bonadio requisition, e.g. 20260216); externalPath is the slug fallback.",
+      "detailUrlTemplate": "https://bonadio.wd503.myworkdayjobs.com/en-US/Bonadio_Careers{externalPath}",
+      "imageLogoCandidate": {"url": "https://www.bonadio.com/wp-content/uploads/cropped-tbg_ampersand-1-270x270.png", "extraction": "Use the employer careers-page logo/favicon, not the Workday asset."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://bonadio.wd503.myworkdayjobs.com/en-US/Bonadio_Careers/job/Senior-Consultant_20260090"},
+      "failureRateLimitTermsUncertainty": "Workday CXS may require the exact site name and can be challenged by rate limits. Keep the posted requisition ID as the dedupe key and verify that a Buffalo result remains live before display."
+    },
+    {
+      "organization": "Mattel / Fisher-Price",
+      "canonicalEmployerDomain": "https://jobs.mattel.com",
+      "sourceUrl": "https://jobs.mattel.com/en/search_jobs/East%20Aurora",
+      "fetchStrategy": "json-ld-jobposting",
+      "jobsEndpoint": {
+        "platform": "TalentBrew / Radancy",
+        "url": "https://jobs.mattel.com/en/search_jobs/East%20Aurora",
+        "method": "GET",
+        "requiredParameters": ["location keyword in the path; optional TalentBrew result query"],
+        "responseFields": ["#search-results[data-total-job-results]", "a[data-job-id]", "h2", ".job-location", ".job-date-posted"],
+        "pagination": {"type": "static page metadata plus TalentBrew result endpoint", "pageParameter": "page when present", "observed": "data-total-pages=1 and 12 East Aurora result cards; /en/search-jobs/results and /en/search-jobs/resultspost are exposed but request serialization is JS-managed."},
+        "observedStatus": "HTTP 200; search HTML exposed 12 East Aurora cards. Detail HTML exposed a JobPosting JSON-LD block."
+      },
+      "stableExternalJobIdField": "JobPosting.identifier (Mattel requisition, e.g. R238028); data-job-id is a stable TalentBrew result ID.",
+      "detailUrlTemplate": "https://jobs.mattel.com{detailPath}",
+      "imageLogoCandidate": {"url": "https://tbcdn.talentbrew.com/company/2015/v1_0/img/logo-mattel.png", "extraction": "Use the TalentBrew page logo or meta image; extract JSON-LD from script[type=\"application/ld+json\"] on each detail page."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://jobs.mattel.com/en/job/east-aurora/consumer-services-coordinator/2015/97755658224"},
+      "failureRateLimitTermsUncertainty": "TalentBrew result pages can change query serialization and list totals. Treat JSON-LD as the detail source of truth, avoid the Apply URL, and honor jobs.mattel.com/Radancy robots and terms."
+    },
+    {
+      "organization": "Tops Friendly Markets",
+      "canonicalEmployerDomain": "https://www.topsmarkets.com",
+      "sourceUrl": "https://www.topsmarkets.com/hiring",
+      "fetchStrategy": "static-html",
+      "jobsEndpoint": {
+        "platform": "SAP SuccessFactors Career Site Builder",
+        "url": "https://careers.northeastgrocery.com/Tops/search/?q=&locationsearch=Buffalo&searchby=location&d=10",
+        "method": "GET",
+        "requiredParameters": ["q", "locationsearch", "searchby=location", "d radius", "optional startrow offset"],
+        "responseFields": ["tr.data-row", "a.jobTitle-link", ".jobLocation", ".jobDate", ".paginationLabel"],
+        "pagination": {"type": "static query", "offsetParameter": "startrow", "pageSizeObserved": 25, "example": "&startrow=25", "observed": "Results 1–25 of 85, Page 1 of 4."},
+        "observedStatus": "HTTP 200; Buffalo search returned 85 public rows and four pagination pages despite the employer landing page's technical-difficulty banner."
+      },
+      "stableExternalJobIdField": "Numeric ID in the final segment of a.jobTitle-link href /Tops/job/{slug}/{id}/.",
+      "detailUrlTemplate": "https://careers.northeastgrocery.com/Tops{detailPath}",
+      "imageLogoCandidate": {"url": "https://tops-graphics-origin.s3-us-west-2.amazonaws.com/G_Headings/Tops_logo_hires.png", "extraction": "Use the employer hiring page logo or the SuccessFactors page logo; source the image from the official Tops page."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://careers.northeastgrocery.com/Tops/job/Depew-Full-Time-Night-Crew-Manager-Store-214-NY-14043/1403062700/"},
+      "failureRateLimitTermsUncertainty": "The official Tops landing page warned that applications were temporarily affected, while the underlying search returned rows. Keep this as observable listings only, do not auto-apply, and check Northeast Grocery/SuccessFactors terms before polling."
+    },
+    {
+      "organization": "Wegmans Food Markets",
+      "canonicalEmployerDomain": "https://jobs.wegmans.com",
+      "sourceUrl": "https://jobs.wegmans.com/en/buffalo-jobs",
+      "fetchStrategy": "json-ld-jobposting",
+      "jobsEndpoint": {
+        "platform": "TalentBrew / Radancy",
+        "url": "https://jobs.wegmans.com/en/buffalo-jobs",
+        "method": "GET",
+        "requiredParameters": ["Buffalo location path/filter; TalentBrew may add acm, alrpm, and ascf query state"],
+        "responseFields": ["#search-results[data-total-job-results]", "a[data-job-id]", "h2", ".job-location", ".job-store-location", ".job-date-posted"],
+        "pagination": {"type": "static page metadata plus TalentBrew result endpoint", "pageParameter": "page when present", "observed": "Buffalo page showed one job result and one content page; data-total-pages=1."},
+        "observedStatus": "HTTP 200; search HTML exposed the Buffalo Security Officer card and detail HTML exposed JobPosting JSON-LD."
+      },
+      "stableExternalJobIdField": "JobPosting.identifier (employer requisition, e.g. R0290400); data-job-id is the TalentBrew card ID.",
+      "detailUrlTemplate": "https://jobs.wegmans.com{detailPath}",
+      "imageLogoCandidate": {"url": "https://tbcdn.talentbrew.com/company/1839/gst_v1_0/wegmans-careers-logo-new.png", "extraction": "Use the TalentBrew careers logo or meta image; parse JSON-LD from each detail page."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://jobs.wegmans.com/en/job/buffalo/security-officer/1839/98722105088"},
+      "failureRateLimitTermsUncertainty": "TalentBrew filters can add opaque location facet IDs and content pages. Cache the canonical filter URL, dedupe on JSON-LD identifier, and honor Wegmans/Radancy robots and terms."
+    },
+    {
+      "organization": "Independent Health",
+      "canonicalEmployerDomain": "https://www.independenthealth.com",
+      "sourceUrl": "https://www.independenthealth.com/about/careers",
+      "fetchStrategy": "named-ats-public-api",
+      "jobsEndpoint": {
+        "platform": "Workday CXS",
+        "url": "https://ih.wd1.myworkdayjobs.com/wday/cxs/ih/IHA_Careers/jobs",
+        "method": "POST",
+        "requiredParameters": ["appliedFacets", "limit", "offset", "searchText"],
+        "exampleRequest": {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""},
+        "responseFields": ["total", "jobPostings[].title", "jobPostings[].externalPath", "jobPostings[].bulletFields", "jobPostings[].locationsText", "jobPostings[].postedOn"],
+        "pagination": {"type": "offset-limit", "offsetParameter": "offset", "limitParameter": "limit", "firstOffset": 0, "observedPageSize": 20},
+        "observedStatus": "HTTP 200; response reported total 17."
+      },
+      "stableExternalJobIdField": "jobPostings[].bulletFields[0] (Independent Health requisition, e.g. R0012478); externalPath fallback.",
+      "detailUrlTemplate": "https://ih.wd1.myworkdayjobs.com/en-US/IHA_Careers{externalPath}",
+      "imageLogoCandidate": {"url": "https://www.independenthealth.com/favicon.ico", "extraction": "Use the official careers-page favicon or logo link; keep source page provenance."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://ih.wd1.myworkdayjobs.com/en-US/IHA_Careers/job/Actuarial-Analyst-Associate_R0012373"},
+      "failureRateLimitTermsUncertainty": "The public total includes roles that may be posted 30+ days ago. Revalidate each detail page, retain postedOn, and honor Independent Health and Workday robots/terms."
+    },
+    {
+      "organization": "Delaware North / Patina Group",
+      "canonicalEmployerDomain": "https://www.delawarenorth.com",
+      "sourceUrl": "https://careers.delawarenorth.com/buffalo-jobs/",
+      "fetchStrategy": "named-ats-public-api",
+      "jobsEndpoint": {
+        "platform": "Findly CWS Google Jobs API",
+        "url": "https://jobsapi-google.m-cloud.io/api/job/search",
+        "method": "GET",
+        "requiredParameters": ["pageSize", "offset", "companyName=companies/e4ff9e54-3b15-487d-b2e6-ff44ed5f54d1", "optional query or locationFilter"],
+        "exampleUrl": "https://jobsapi-google.m-cloud.io/api/job/search?pageSize=20&offset=0&companyName=companies%2Fe4ff9e54-3b15-487d-b2e6-ff44ed5f54d1&query=Buffalo",
+        "responseFields": ["totalHits", "nextPageToken", "searchResults[].job.id", "searchResults[].job.ref", "searchResults[].job.clientid", "searchResults[].job.seo_url", "searchResults[].job.url", "searchResults[].job.title"],
+        "pagination": {"type": "page-token", "pageSizeParameter": "pageSize", "offsetParameter": "offset", "nextTokenField": "nextPageToken", "observed": "Buffalo query returned totalHits 105 and a nextPageToken."},
+        "observedStatus": "HTTP 200; Buffalo query returned 105 results, including current Westin Buffalo roles."
+      },
+      "stableExternalJobIdField": "searchResults[].job.ref/clientid from iCIMS (e.g. ref 50936, clientid 2026-50936); Google job.id is a secondary key.",
+      "detailUrlTemplate": "searchResults[].job.url (Findly canonical), commonly https://careers.delawarenorth.com/job/{googleId}/{slug}/",
+      "imageLogoCandidate": {"url": "https://cdn-static.findly.com/wp-content/uploads/sites/3400/2024/08/30110413/shareDN.png", "extraction": "Use the WordPress/Findly page's og:image or logo; the API response itself is not the image source."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://careers.delawarenorth.com/job/23211708/front-desk-clerk-the-westin-buffalo-buffalo-ny/"},
+      "failureRateLimitTermsUncertainty": "This endpoint is a Findly/Google Jobs service with an opaque company identifier and token pagination; do not crawl unrelated employers returned by the broad company query. Honor Delaware North, Findly, Google Jobs, and robots/terms constraints and cache nextPageToken pages."
+    },
+    {
+      "organization": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "canonicalEmployerDomain": "https://www.senecacasinos.com",
+      "sourceUrl": "https://thebest8hours.com/were-serving-up-opportunities/",
+      "fetchStrategy": "named-ats-public-api",
+      "jobsEndpoint": {
+        "platform": "Workday CXS",
+        "url": "https://senecacasinos.wd12.myworkdayjobs.com/wday/cxs/senecacasinos/SGC/jobs",
+        "method": "POST",
+        "requiredParameters": ["appliedFacets", "limit", "offset", "searchText"],
+        "exampleRequest": {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""},
+        "responseFields": ["total", "jobPostings[].title", "jobPostings[].externalPath", "jobPostings[].bulletFields", "jobPostings[].locationsText", "jobPostings[].postedOn"],
+        "pagination": {"type": "offset-limit", "offsetParameter": "offset", "limitParameter": "limit", "firstOffset": 0, "observedPageSize": 20},
+        "observedStatus": "HTTP 200; response reported total 151 and included Buffalo, Salamanca, and Niagara Falls roles."
+      },
+      "stableExternalJobIdField": "jobPostings[].bulletFields[0] (Seneca requisition, e.g. JR103302); externalPath fallback.",
+      "detailUrlTemplate": "https://senecacasinos.wd12.myworkdayjobs.com/en-US/SGC{externalPath}",
+      "imageLogoCandidate": {"url": "https://thebest8hours.com/media/vkomdghb/src-h2-casino-lights.png?width=470&height=235&v=1d793a0eaa6cf50", "extraction": "Use the official employer careers page image/logo; confirm it remains the Seneca Gaming mark and not a decorative banner."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://senecacasinos.wd12.myworkdayjobs.com/en-US/SGC/job/Buffalo-NY/The-Creek--Restaurant-Room-Manager_JR103142"},
+      "failureRateLimitTermsUncertainty": "The public landing page is a campaign front door while Workday SGC is the source of roles. Keep venue/city from each API card, avoid merging properties, and honor Seneca and Workday robots/terms."
+    },
+    {
+      "organization": "Audacy Buffalo / WBEN 930",
+      "canonicalEmployerDomain": "https://audacyinc.com",
+      "sourceUrl": "https://audacyinc.com/careers",
+      "fetchStrategy": "json-ld-jobposting",
+      "jobsEndpoint": {
+        "platform": "iCIMS public detail page",
+        "url": "https://careers-audacy.icims.com/jobs/8233/fall-internship/job?in_iframe=1",
+        "method": "GET",
+        "requiredParameters": ["public iCIMS job ID 8233"],
+        "responseFields": ["script[type=\"application/ld+json\"] JobPosting", "title", "url", "hiringOrganization", "jobLocation", "validThrough", "description"],
+        "pagination": {"type": "manual/browser iCIMS search", "note": "The tested detail is a rolling internship; no stable public index API was established in this pass."},
+        "observedStatus": "HTTP 200; detail contains a valid JobPosting JSON-LD block with iCIMS URL, title, Buffalo location, pay text, and validThrough."
+      },
+      "stableExternalJobIdField": "iCIMS numeric path segment 8233; JSON-LD url is the canonical detail key.",
+      "detailUrlTemplate": "https://careers-audacy.icims.com/jobs/{id}/{slug}/job?in_iframe=1",
+      "imageLogoCandidate": {"url": "https://assets.rbl.ms/65577220/origin.jpg", "extraction": "Use link[rel=icon] from audacy.com/wben or the station page's og:image; do not use the iCIMS default logo."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://careers-audacy.icims.com/jobs/8233/fall-internship/job?in_iframe=1"},
+      "failureRateLimitTermsUncertainty": "The iCIMS JSON-LD date fields are internally inconsistent on this rolling posting; prefer visible validThrough/description and preserve the uncertainty. Audacy warns about recruiting scams; use only audacy.com or icims.com and check robots/terms."
+    },
+    {
+      "organization": "WGRZ-TV / TEGNA",
+      "canonicalEmployerDomain": "https://www.tegna.com",
+      "sourceUrl": "https://job-boards.greenhouse.io/tegnainc/jobs/4761903007",
+      "fetchStrategy": "named-ats-public-api",
+      "jobsEndpoint": {
+        "platform": "Greenhouse Job Board API",
+        "url": "https://boards-api.greenhouse.io/v1/boards/tegnainc/jobs?content=true",
+        "method": "GET",
+        "requiredParameters": ["board token tegnainc", "optional content=true"],
+        "responseFields": ["jobs[].id", "jobs[].title", "jobs[].location", "jobs[].absolute_url", "jobs[].updated_at", "jobs[].content"],
+        "pagination": {"type": "Greenhouse page query when needed", "pageParameter": "page", "observed": "HTTP 200 returned 306 current board jobs in one response; dedupe on jobs[].id and follow page metadata if the board later paginates."},
+        "observedStatus": "HTTP 200 for board list; the Wave 1 WGRZ detail ID 4761903007 returned HTTP 404, so that representative posting is stale even though the board feed remains live."
+      },
+      "stableExternalJobIdField": "jobs[].id (numeric Greenhouse job ID).",
+      "detailUrlTemplate": "https://boards-api.greenhouse.io/v1/boards/tegnainc/jobs/{id}?content=true; hosted detail usually jobs[].absolute_url.",
+      "imageLogoCandidate": {"url": "https://www.tegna.com/wp-content/uploads/2021/08/cropped-T_favicon_512x512-32x32-1.png", "extraction": "Use the official TEGNA careers page favicon/logo; keep WGRZ attribution in the job record."},
+      "observedStatus": {"listingHttpStatus": 200, "representativeDetailHttpStatus": 404, "testedDetailUrl": "https://boards-api.greenhouse.io/v1/boards/tegnainc/jobs/4761903007?content=true"},
+      "failureRateLimitTermsUncertainty": "Greenhouse board APIs are public but can remove closed jobs without notice. Never display the stale Wave 1 detail as active; revalidate every ID, honor Greenhouse/TEGNA terms, and use modest polling."
+    },
+    {
+      "organization": "WKBW-TV / Scripps",
+      "canonicalEmployerDomain": "https://www.wkbw.com",
+      "sourceUrl": "https://www.wkbw.com/yourmove",
+      "fetchStrategy": "named-ats-public-api",
+      "jobsEndpoint": {
+        "platform": "Workday CXS discovered from station page links (scripps.wd115)",
+        "url": "https://scripps.wd115.myworkdayjobs.com/wday/cxs/scripps/Scripps_Careers/jobs",
+        "method": "POST",
+        "requiredParameters": ["appliedFacets", "limit", "offset", "searchText"],
+        "exampleRequest": {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": "Buffalo"},
+        "responseFields": ["total", "jobPostings[].title", "jobPostings[].externalPath", "jobPostings[].bulletFields", "jobPostings[].locationsText", "jobPostings[].postedOn"],
+        "pagination": {"type": "offset-limit", "offsetParameter": "offset", "limitParameter": "limit", "firstOffset": 0, "observedPageSize": 20},
+        "observedStatus": "HTTP 200; Buffalo search returned one current Workday result in the test request, while the station page itself exposed 10 linked Scripps requisitions."
+      },
+      "stableExternalJobIdField": "jobPostings[].bulletFields[0] (Scripps requisition, e.g. JR036444); station page links expose the same suffix.",
+      "detailUrlTemplate": "https://scripps.wd115.myworkdayjobs.com/en-US/Scripps_Careers{externalPath}",
+      "imageLogoCandidate": {"url": "https://ewscripps.brightspotcdn.com/dims4/default/c2561d2/2147483647/strip/true/crop/600x133+0+0/resize/400x89!/quality/90/?url=http%3A%2F%2Fewscripps-brightspot.s3.amazonaws.com%2F4d%2Fb4%2Fed616a9f4c56aa3979b0f0c0ebf9%2Fmain-logo.png", "extraction": "Use the station page's main logo img or the Scripps careers logo; preserve WKBW as the location/brand label."},
+      "observedStatus": {"stationIndexHttpStatus": 200, "listingHttpStatus": 200, "testedDetailUrl": "https://scripps.wd115.myworkdayjobs.com/en-US/Scripps_Careers/job/Buffalo-NY---WKBW/Account-Executive--WKBW_JR036444-2"},
+      "failureRateLimitTermsUncertainty": "Scripps uses a different Workday host for the public CXS feed than the station's visible detail links can suggest; keep wd115 configuration explicit. Station card counts change quickly, so refresh both the station page and API and honor Scripps/Workday terms."
+    },
+    {
+      "organization": "Ro",
+      "canonicalEmployerDomain": "https://ro.co",
+      "sourceUrl": "https://jobs.lever.co/ro?workplaceType=remote",
+      "fetchStrategy": "named-ats-public-api",
+      "jobsEndpoint": {
+        "platform": "Lever postings API",
+        "url": "https://api.lever.co/v0/postings/ro?mode=json&limit=100&skip=0",
+        "method": "GET",
+        "requiredParameters": ["company slug ro", "mode=json", "optional limit and skip"],
+        "responseFields": ["[].id", "[].text", "[].categories", "[].hostedUrl", "[].applyUrl", "[].createdAt", "[].workplaceType"],
+        "pagination": {"type": "skip-limit", "skipParameter": "skip", "limitParameter": "limit", "observed": "HTTP 200 returned 51 postings with limit=100."},
+        "observedStatus": "HTTP 200; 51 public Lever postings returned, including New York/remote roles."
+      },
+      "stableExternalJobIdField": "Array item id (UUID).",
+      "detailUrlTemplate": "https://jobs.lever.co/ro/{id}",
+      "imageLogoCandidate": {"url": "https://lever-client-logos.s3.us-west-2.amazonaws.com/c21f8b71-baa3-41a1-b7ee-12ab1ff7ae05-1628017144689.png", "extraction": "Use meta[name=\"twitter:image\"] or the Lever client logo from the public board page."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://jobs.lever.co/ro/d2e897ae-3b4c-4219-ab0d-0403decc2115"},
+      "failureRateLimitTermsUncertainty": "Lever results can include evergreen talent-community postings and mixed workplace types. Filter on categories.location/workplaceType, preserve createdAt, avoid applyUrl, and respect Lever and Ro robots/terms."
+    },
+    {
+      "organization": "The Walt Disney Company",
+      "canonicalEmployerDomain": "https://jobs.disneycareers.com",
+      "sourceUrl": "https://jobs.disneycareers.com/job/new-york/lead-content-distribution-engineer/391/96843750096",
+      "fetchStrategy": "static-html",
+      "jobsEndpoint": {
+        "platform": "TalentBrew / Radancy Tech Microsite",
+        "url": "https://jobs.disneycareers.com/job/new-york/lead-content-distribution-engineer/391/96843750096",
+        "method": "GET",
+        "requiredParameters": ["public TalentBrew job ID 96843750096", "related-job links for discovery"],
+        "responseFields": ["section[data-selector-name=\"jobdetails\"]", "[data-job-id]", "#jobs-id-scrape", ".job-location-scrape", "[data-apply-url]", ".job-description"],
+        "pagination": {"type": "browser/search index", "note": "The detail page exposes related job links and search controls, but no stable JSON list endpoint was found in this pass; use the public TalentBrew search UI for discovery and static detail GETs for verification."},
+        "observedStatus": "HTTP 200; detail page exposed TalentBrew ID 96843750096, secondary Disney Workday requisition 10152513, title, New York location, and related-job links."
+      },
+      "stableExternalJobIdField": "TalentBrew data-job-id 96843750096; retain secondary Workday requisition 10152513 when present.",
+      "detailUrlTemplate": "https://jobs.disneycareers.com/job/{city-slug}/{title-slug}/391/{talentbrewId}",
+      "imageLogoCandidate": {"url": "https://tbcdn.talentbrew.com/company/391/v3_0/img/og-image-technology_new.jpg", "extraction": "Use the page og:image/TalentBrew technology microsite image; do not confuse the apply Workday URL with the logo source."},
+      "observedStatus": {"detailHttpStatus": 200, "testedDetailUrl": "https://jobs.disneycareers.com/job/new-york/lead-content-distribution-engineer/391/96843750096"},
+      "failureRateLimitTermsUncertainty": "Disney detail pages can remain reachable after a role is no longer intended for display, and apply links point to Workday. Revalidate the detail page and job ID, avoid application actions, and honor Disney/Radancy/Workday terms."
+    },
+    {
+      "organization": "BlueCat Networks",
+      "canonicalEmployerDomain": "https://www.bluecatnetworks.com",
+      "sourceUrl": "https://jobs.lever.co/bluecatnetworks/46a7b55a-2888-4626-b5f4-5b1050b93252",
+      "fetchStrategy": "named-ats-public-api",
+      "jobsEndpoint": {
+        "platform": "Lever postings API",
+        "url": "https://api.lever.co/v0/postings/bluecatnetworks?mode=json&limit=100&skip=0",
+        "method": "GET",
+        "requiredParameters": ["company slug bluecatnetworks", "mode=json", "optional limit and skip"],
+        "responseFields": ["[].id", "[].text", "[].categories", "[].hostedUrl", "[].applyUrl", "[].createdAt", "[].workplaceType"],
+        "pagination": {"type": "skip-limit", "skipParameter": "skip", "limitParameter": "limit", "observed": "HTTP 200 returned 13 postings with limit=100."},
+        "observedStatus": "HTTP 200; 13 public Lever postings returned, including the New York City remote Account Executive record."
+      },
+      "stableExternalJobIdField": "Array item id (UUID).",
+      "detailUrlTemplate": "https://jobs.lever.co/bluecatnetworks/{id}",
+      "imageLogoCandidate": {"url": "https://lever-client-logos.s3.us-west-2.amazonaws.com/c33c8a1d-247f-41a0-b412-a21557ec0606-1711126837750.png", "extraction": "Use the public Lever page's meta image/client logo; preserve the BlueCat employer page as provenance."},
+      "observedStatus": {"listingHttpStatus": 200, "detailHttpStatus": 200, "testedDetailUrl": "https://jobs.lever.co/bluecatnetworks/46a7b55a-2888-4626-b5f4-5b1050b93252"},
+      "failureRateLimitTermsUncertainty": "Lever posting IDs and locations are volatile; a role may be removed while the URL remains cached. Filter by categories.location/workplaceType, revalidate detail GETs, and honor Lever and BlueCat robots/terms."
+    }
+  ]
+}

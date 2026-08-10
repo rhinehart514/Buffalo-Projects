@@ -1,0 +1,2780 @@
+{
+  "metadata": {
+    "name": "Buffalo/WNY canonical job-source taxonomy",
+    "scope": "Compact user-facing taxonomy applied to every source in gtm/jobs-research/wave3-canonical-source-registry.json.",
+    "verifiedAt": "2026-08-10",
+    "taxonomyVersion": "2026-08-10-v2",
+    "registrySource": "gtm/jobs-research/wave3-canonical-source-registry.json",
+    "canonicalSourceCount": 117,
+    "notes": [
+      "A source may map to more than one sector only when its employer or pathway materially spans fields; counts are source-to-sector mappings, not unique sources.",
+      "defaultOpportunityKinds describe what a source can expose by default, not the status or eligibility of an individual opening.",
+      "automationReadiness is an extraction operating mode; it does not authorize application submission or imply that a source's terms permit unrestricted polling.",
+      "The compact sector set uses primary fields for employer boards; multi-sector-board is reserved for staffing agencies or broad intermediary boards."
+    ]
+  },
+  "opportunityKinds": [
+    {
+      "id": "job",
+      "label": "Job",
+      "description": "A direct employment opening or general vacancy."
+    },
+    {
+      "id": "internship",
+      "label": "Internship",
+      "description": "A structured internship or student placement."
+    },
+    {
+      "id": "apprenticeship",
+      "label": "Apprenticeship",
+      "description": "A registered, union, or pre-apprenticeship pathway tied to work-based learning."
+    },
+    {
+      "id": "civil-service-job",
+      "label": "Civil-service job",
+      "description": "A public-sector vacancy filled through a civil-service or public hiring process."
+    },
+    {
+      "id": "civil-service-exam",
+      "label": "Civil-service exam",
+      "description": "An examination, eligible-list, or exam announcement rather than a vacancy itself."
+    },
+    {
+      "id": "training",
+      "label": "Training",
+      "description": "A course, credential, workforce program, or other preparation pathway."
+    },
+    {
+      "id": "contract",
+      "label": "Contract",
+      "description": "A contract or contract-placement opportunity when the source explicitly identifies it."
+    },
+    {
+      "id": "temporary",
+      "label": "Temporary",
+      "description": "A temporary, substitute, seasonal, or temp-to-hire opportunity when the source indicates it."
+    }
+  ],
+  "sectors": [
+    {
+      "id": "education",
+      "label": "Education",
+      "description": "K-12 schools, BOCES, colleges, universities, and education-service employers."
+    },
+    {
+      "id": "healthcare",
+      "label": "Healthcare",
+      "description": "Hospitals, clinics, behavioral health, eldercare, health plans, and life-science care/research."
+    },
+    {
+      "id": "public-service",
+      "label": "Public service",
+      "description": "Municipal, county, state, federal, library, and public-authority employers."
+    },
+    {
+      "id": "arts-culture",
+      "label": "Arts & culture",
+      "description": "Museums, performing arts, cultural institutions, and cultural nonprofits."
+    },
+    {
+      "id": "nonprofit-community",
+      "label": "Nonprofit & community",
+      "description": "Community-serving nonprofits and human-services organizations."
+    },
+    {
+      "id": "finance-insurance",
+      "label": "Finance & insurance",
+      "description": "Banks, financial institutions, and insurance/health-plan operations."
+    },
+    {
+      "id": "professional-services",
+      "label": "Professional services",
+      "description": "Law, accounting, consulting, design, real estate, and other business services."
+    },
+    {
+      "id": "technology",
+      "label": "Technology",
+      "description": "Software, digital platforms, technology startups, and technology-enabled employers."
+    },
+    {
+      "id": "manufacturing",
+      "label": "Manufacturing",
+      "description": "Industrial, food, aerospace, medical-device, defense, and precision manufacturing."
+    },
+    {
+      "id": "construction-trades",
+      "label": "Construction & skilled trades",
+      "description": "Construction firms, building trades, and trade-union pathways."
+    },
+    {
+      "id": "energy-utilities",
+      "label": "Energy & utilities",
+      "description": "Electric, gas, water, wastewater, and utility infrastructure employers."
+    },
+    {
+      "id": "logistics-transportation",
+      "label": "Logistics & transportation",
+      "description": "Transit, parcel, delivery, postal, warehouse, and transportation employers."
+    },
+    {
+      "id": "retail-hospitality-food",
+      "label": "Retail, hospitality & food",
+      "description": "Retail, grocery, restaurants, hotels, casinos, venues, and food-service employers."
+    },
+    {
+      "id": "media",
+      "label": "Media",
+      "description": "Broadcast, news, publishing, and media employers."
+    },
+    {
+      "id": "training-apprenticeship",
+      "label": "Training & apprenticeship",
+      "description": "Workforce training, registered apprenticeship, and pre-apprenticeship pathways."
+    },
+    {
+      "id": "multi-sector-board",
+      "label": "Multi-sector boards",
+      "description": "Staffing agencies and broad local/employer-approved job boards."
+    }
+  ],
+  "sourceTrustTiers": [
+    {
+      "id": "canonical-employer",
+      "label": "Canonical employer",
+      "description": "The employer's own career source or primary hiring portal."
+    },
+    {
+      "id": "official-public",
+      "label": "Official public",
+      "description": "An official government, public-authority, public-school, or public-utility source."
+    },
+    {
+      "id": "official-program",
+      "label": "Official program",
+      "description": "An official apprenticeship, training, or workforce-program source."
+    },
+    {
+      "id": "staffing-agency",
+      "label": "Staffing agency",
+      "description": "A placement intermediary whose postings may represent client employers."
+    },
+    {
+      "id": "local-board",
+      "label": "Local board",
+      "description": "A local or employer-approved board that may aggregate or relay openings."
+    },
+    {
+      "id": "secondary",
+      "label": "Secondary",
+      "description": "A non-primary source retained only with explicit caution; no current canonical source uses this tier."
+    }
+  ],
+  "automationReadiness": [
+    {
+      "id": "automatic",
+      "label": "Automatic",
+      "description": "A stable public ATS/feed/search surface can be collected and normalized with deterministic checks."
+    },
+    {
+      "id": "assisted",
+      "label": "Assisted",
+      "description": "A public source exists but requires browser review, PDF/link handling, dynamic filters, or status checks."
+    },
+    {
+      "id": "manual",
+      "label": "Manual",
+      "description": "Human review is required because the source is sparse, contact-based, application-based, or lacks a stable extraction surface."
+    }
+  ],
+  "priorityDefinitions": [
+    {
+      "id": "P0",
+      "label": "Priority 0",
+      "description": "Highest collection priority: high-yield or official public source with material local opportunity value; refresh continuously or frequently."
+    },
+    {
+      "id": "P1",
+      "label": "Priority 1",
+      "description": "Useful source with moderate yield, narrower scope, or a less structured surface; refresh on a slower schedule."
+    },
+    {
+      "id": "P2",
+      "label": "Priority 2",
+      "description": "Sparse, manual, intermediary, remote-only, or materially uncertain source; retain for assisted/manual review."
+    }
+  ],
+  "geographyScopes": [
+    {
+      "id": "Buffalo",
+      "description": "Buffalo city or Buffalo-specific locations."
+    },
+    {
+      "id": "Erie County",
+      "description": "Erie County municipalities and campuses."
+    },
+    {
+      "id": "Niagara County",
+      "description": "Niagara County municipalities and campuses."
+    },
+    {
+      "id": "Chautauqua County",
+      "description": "Chautauqua County locations."
+    },
+    {
+      "id": "Cattaraugus County",
+      "description": "Cattaraugus County locations."
+    },
+    {
+      "id": "Orleans County",
+      "description": "Orleans County locations."
+    },
+    {
+      "id": "New York State / multi-region",
+      "description": "NYS-wide, WNY-wide, regional, national, or multi-location coverage."
+    },
+    {
+      "id": "Remote / New York eligible",
+      "description": "A source or opening explicitly supports remote/New York placement."
+    },
+    {
+      "id": "Multi-region / verify",
+      "description": "Geography could not be reduced to a more specific canonical scope."
+    }
+  ],
+  "mappings": [
+    {
+      "sourceId": "united-states-postal-service-usps-about-usps-com-careers",
+      "organization": "United States Postal Service (USPS)",
+      "sourceTier": "official-public",
+      "sectors": [
+        "logistics-transportation"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "amherst-central-school-district-amherstschools-recruitfront-com-jobopportunities",
+      "organization": "Amherst Central School District",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job",
+        "temporary"
+      ],
+      "geographyScope": [
+        "Erie County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "audacy-buffalo-wben-930-audacyinc-com-careers",
+      "organization": "Audacy Buffalo / WBEN 930",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "media"
+      ],
+      "defaultOpportunityKinds": [
+        "job",
+        "internship"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "bestself-behavioral-health-bestselfwny-e3applicants-com-careers",
+      "organization": "BestSelf Behavioral Health",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare",
+        "nonprofit-community"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "buffalo-philharmonic-orchestra-bpo-org-employment-and-auditions",
+      "organization": "Buffalo Philharmonic Orchestra",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "arts-culture"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "buffalo-akg-art-museum-buffaloakg-org-join-our-team-jobs",
+      "organization": "Buffalo AKG Art Museum",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "arts-culture"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "the-buffalo-history-museum-buffalohistory-org-job-openings",
+      "organization": "The Buffalo History Museum",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "arts-culture"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P2"
+    },
+    {
+      "sourceId": "buffalo-riverworks-buffaloriverworks-com-about-employment",
+      "organization": "Buffalo RiverWorks",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "buffalo-public-schools-buffaloschools-applicantstack-com-x-openings",
+      "organization": "Buffalo Public Schools",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "buffalo-sewer-authority-buffalosewer-org-how-we-can-help-you-career-opportunities-current-employment-opportunities",
+      "organization": "Buffalo Sewer Authority",
+      "sourceTier": "official-public",
+      "sectors": [
+        "energy-utilities"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "burchfield-penney-art-center-burchfieldpenney-org-about-jobs-and-internships",
+      "organization": "Burchfield Penney Art Center",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "arts-culture"
+      ],
+      "defaultOpportunityKinds": [
+        "job",
+        "internship"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+      "organization": "Canisius University",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "bank-of-america-greater-buffalo-area-careers-bankofamerica-com-en-us-job-search-united-states-c-buffalo-s-new-york",
+      "organization": "Bank of America (Greater Buffalo Area)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "finance-insurance"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "cbre-careers-cbre-com-en-us-careers-jobdetail-executive-assistant-remote-267320",
+      "organization": "CBRE",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "professional-services"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "New York State / multi-region",
+        "Remote / New York eligible"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P2"
+    },
+    {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "organization": "Delaware North / Patina Group",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "fedex-careers-fedex-com-career-areas-package-handler-jobs",
+      "organization": "FedEx",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "logistics-transportation"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "general-mills-careers-generalmills-com-na",
+      "organization": "General Mills",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+      "organization": "Highmark Health / Highmark Inc.",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "finance-insurance"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Remote / New York eligible"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "niagara-falls-memorial-medical-center-careers-nfmmc-org-open",
+      "organization": "Niagara Falls Memorial Medical Center",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Niagara County"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "rich-products-careers-rich-com",
+      "organization": "Rich Products",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "univera-healthcare-careers-univerahealthcare-com-us-en",
+      "organization": "Univera Healthcare",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "finance-insurance"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "carpenters-local-276-north-atlantic-states-carpenters-training-fund-carpenterslocalunion276-com-apprenticeship",
+      "organization": "Carpenters Local 276 / North Atlantic States Carpenters Training Fund",
+      "sourceTier": "official-program",
+      "sectors": [
+        "construction-trades",
+        "training-apprenticeship"
+      ],
+      "defaultOpportunityKinds": [
+        "apprenticeship",
+        "training"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "community-health-center-of-buffalo-chcb-net-careers",
+      "organization": "Community Health Center of Buffalo",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare",
+        "nonprofit-community"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Niagara County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "cummins-jamestown-engine-plant-cummins-jobs",
+      "organization": "Cummins (Jamestown Engine Plant)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Chautauqua County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "new-york-state-registered-apprenticeship-program-dol-ny-gov-apprenticeship-apprenticeship-announcements",
+      "organization": "New York State Registered Apprenticeship Program",
+      "sourceTier": "official-program",
+      "sectors": [
+        "training-apprenticeship"
+      ],
+      "defaultOpportunityKinds": [
+        "apprenticeship",
+        "training"
+      ],
+      "geographyScope": [
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "ironworkers-local-union-6-jatc-dol-ny-gov-news-iron-workers-local-union-6",
+      "organization": "Ironworkers Local Union 6 JATC",
+      "sourceTier": "official-program",
+      "sectors": [
+        "construction-trades",
+        "training-apprenticeship"
+      ],
+      "defaultOpportunityKinds": [
+        "apprenticeship",
+        "training"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "d-youville-university-dyouville-university-prismhr-hire-com",
+      "organization": "D’Youville University",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "erie-1-boces-e1boces-recruitfront-com-jobopportunities",
+      "organization": "Erie 1 BOCES",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "erie-2-chautauqua-cattaraugus-boces-e2ccb-recruitfront-com-jobopportunities",
+      "organization": "Erie 2-Chautauqua-Cattaraugus BOCES",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Cattaraugus County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities",
+      "organization": "SUNY Erie Community College",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "iuoe-local-17-training-school-iuoe-17-com",
+      "organization": "IUOE Local 17 Training School",
+      "sourceTier": "official-program",
+      "sectors": [
+        "construction-trades",
+        "training-apprenticeship"
+      ],
+      "defaultOpportunityKinds": [
+        "apprenticeship",
+        "training"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
+      "organization": "WGRZ-TV / TEGNA",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "media"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "the-buffalo-news-jobs-board-jobs-buffalonews-com",
+      "organization": "The Buffalo News jobs board",
+      "sourceTier": "local-board",
+      "sectors": [
+        "multi-sector-board"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region",
+        "Remote / New York eligible"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+      "organization": "SUNY Buffalo State University",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "the-walt-disney-company-jobs-disneycareers-com-job-new-york-lead-content-distribution-engineer-391-96843750096",
+      "organization": "The Walt Disney Company",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "technology",
+        "media"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "New York State / multi-region",
+        "Remote / New York eligible"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "bluecat-networks-jobs-lever-co-bluecatnetworks-46a7b55a-2888-4626-b5f4-5b1050b93252",
+      "organization": "BlueCat Networks",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "technology"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "New York State / multi-region",
+        "Remote / New York eligible"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "ro-jobs-lever-co-ro",
+      "organization": "Ro",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "technology"
+      ],
+      "defaultOpportunityKinds": [
+        "job",
+        "contract"
+      ],
+      "geographyScope": [
+        "New York State / multi-region",
+        "Remote / New York eligible"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "mattel-fisher-price-jobs-mattel-com-en-search-jobs-east-20aurora",
+      "organization": "Mattel / Fisher-Price",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "national-grid-jobs-nationalgrid-com-usa-jobs",
+      "organization": "National Grid",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "energy-utilities"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "niagara-frontier-transportation-authority-jobs-nfta-com-jobposts-aspx",
+      "organization": "Niagara Frontier Transportation Authority",
+      "sourceTier": "official-public",
+      "sectors": [
+        "logistics-transportation"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Niagara County"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "organization": "Wegmans Food Markets",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "jericho-road-community-health-center-jrchc-org-careers",
+      "organization": "Jericho Road Community Health Center",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare",
+        "nonprofit-community"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "kenmore-town-of-tonawanda-ufsd-ktufsd-recruitfront-com-jobopportunities",
+      "organization": "Kenmore-Town of Tonawanda UFSD",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "frank-lloyd-wright-s-martin-house-martinhouse-org-about-careers",
+      "organization": "Frank Lloyd Wright's Martin House",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "arts-culture"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "northland-workforce-training-center-news-northlandwtc-org-nwtc-15-week-cnc-certification-program",
+      "organization": "Northland Workforce Training Center",
+      "sourceTier": "official-program",
+      "sectors": [
+        "training-apprenticeship"
+      ],
+      "defaultOpportunityKinds": [
+        "training"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "neighborhood-health-center-of-wny-nhcwny-org-careers-overview",
+      "organization": "Neighborhood Health Center of WNY",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare",
+        "nonprofit-community"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "niagara-county-civil-service-niagara-portal-mycivilservice-com",
+      "organization": "Niagara County Civil Service",
+      "sourceTier": "official-public",
+      "sectors": [
+        "public-service"
+      ],
+      "defaultOpportunityKinds": [
+        "civil-service-job",
+        "civil-service-exam"
+      ],
+      "geographyScope": [
+        "Niagara County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "noco-noco-com-careers",
+      "organization": "NOCO",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "energy-utilities"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "phillips-lytle-llp-phillipslytle-com-careers",
+      "organization": "Phillips Lytle LLP",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "professional-services"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "buffalo-pumps-itt-recruiting-paylocity-com-recruiting-jobs-all-39024931-7f4c-4385-888c-69353e7de833-buffalo-pumps",
+      "organization": "Buffalo Pumps (ITT)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "planned-parenthood-of-central-and-western-new-york-recruiting-paylocity-com-recruiting-jobs-list-3291-planned-parenthood-of-central-and-western-new-york",
+      "organization": "Planned Parenthood of Central & Western New York",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare",
+        "nonprofit-community"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Niagara County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "organization": "Roswell Park Comprehensive Cancer Center",
+      "sourceTier": "official-public",
+      "sectors": [
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+      "organization": "New York State civil-service employers — Region 5",
+      "sourceTier": "official-public",
+      "sectors": [
+        "public-service"
+      ],
+      "defaultOpportunityKinds": [
+        "civil-service-job"
+      ],
+      "geographyScope": [
+        "Niagara County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "buffalo-psychiatric-center-nys-office-of-mental-health-statejobs-ny-gov-public-vacancytable-cfm",
+      "organization": "Buffalo Psychiatric Center / NYS Office of Mental Health",
+      "sourceTier": "official-public",
+      "sectors": [
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "civil-service-job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+      "organization": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "town-of-cheektowaga-tocny-org-departments-employee-relations",
+      "organization": "Town of Cheektowaga",
+      "sourceTier": "official-public",
+      "sectors": [
+        "public-service"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "u-a-plumbers-and-steamfitters-local-22-ualocal22-com",
+      "organization": "U.A. Plumbers & Steamfitters Local 22",
+      "sourceTier": "official-program",
+      "sectors": [
+        "construction-trades",
+        "training-apprenticeship"
+      ],
+      "defaultOpportunityKinds": [
+        "apprenticeship",
+        "training"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "lloyd-taco-trucks-taco-factory-and-catering-whereslloyd-com-careers",
+      "organization": "lloyd Taco Trucks, Taco Factory, and Catering",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P2"
+    },
+    {
+      "sourceId": "west-seneca-central-school-district-wscschools-recruitfront-com-jobopportunities",
+      "organization": "West Seneca Central School District",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "acv-auctions-www-acvauctions-com-careers-jobs-at-acv",
+      "organization": "ACV Auctions",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "technology"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P2"
+    },
+    {
+      "sourceId": "amazon-buffalo-area-delivery-stations-www-amazon-jobs-en-search",
+      "organization": "Amazon (Buffalo-area delivery stations)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "logistics-transportation"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "Niagara County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "town-of-amherst-www-amherst-ny-us-content-hiring-php",
+      "organization": "Town of Amherst",
+      "sourceTier": "official-public",
+      "sectors": [
+        "public-service"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "orleans-niagara-boces-www-applitrack-com-onboces-onlineapp-jobpostings-output-asp",
+      "organization": "Orleans/Niagara BOCES",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Niagara County",
+        "Orleans County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "astronics-lsi-east-aurora-operations-www-astronics-com-careers",
+      "organization": "Astronics (LSI / East Aurora operations)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P2"
+    },
+    {
+      "sourceId": "the-bonadio-group-www-bonadio-com-careers",
+      "organization": "The Bonadio Group",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "professional-services"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "brylin-hospital-www-brylin-com-openings",
+      "organization": "BryLin Hospital",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "university-at-buffalo-eoc-buffalo-build-www-buffalo-edu-eoc-programs-vocational-buffalo-build-html",
+      "organization": "University at Buffalo EOC - Buffalo Build",
+      "sourceTier": "official-program",
+      "sectors": [
+        "construction-trades",
+        "training-apprenticeship"
+      ],
+      "defaultOpportunityKinds": [
+        "apprenticeship",
+        "training"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "buffalo-construction-www-buffaloconstruction-com-careers",
+      "organization": "Buffalo Construction",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "construction-trades"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "buffalo-and-erie-county-public-library-www-buffalolib-org-employment-job-postings",
+      "organization": "Buffalo & Erie County Public Library",
+      "sourceTier": "official-public",
+      "sectors": [
+        "public-service"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "buffalo-medical-group-www-buffalomedicalgroup-com-about-bmg-careers",
+      "organization": "Buffalo Medical Group",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P2"
+    },
+    {
+      "sourceId": "buffalo-museum-of-science-www-buffalomuseumofscience-org-job-opportunites",
+      "organization": "Buffalo Museum of Science",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "arts-culture"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "city-of-buffalo-www-buffalony-gov-jobs-aspx",
+      "organization": "City of Buffalo",
+      "sourceTier": "official-public",
+      "sectors": [
+        "public-service"
+      ],
+      "defaultOpportunityKinds": [
+        "civil-service-job",
+        "civil-service-exam"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "cannondesign-www-cannondesign-com-careers",
+      "organization": "CannonDesign",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "professional-services"
+      ],
+      "defaultOpportunityKinds": [
+        "job",
+        "internship"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "chautauqua-institution-www-chq-org-employment",
+      "organization": "Chautauqua Institution",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "arts-culture",
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Chautauqua County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "catholic-health-www-chsbuffalo-org-careers",
+      "organization": "Catholic Health",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Niagara County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "ciminelli-real-estate-www-ciminelli-com-about-us-careers",
+      "organization": "Ciminelli Real Estate",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "professional-services"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "organization": "Erie County Medical Center (ECMC)",
+      "sourceTier": "official-public",
+      "sectors": [
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "erie-county-water-authority-www-ecwa-org-employment",
+      "organization": "Erie County Water Authority",
+      "sourceTier": "official-public",
+      "sectors": [
+        "energy-utilities"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "elderwood-www-elderwoodcareers-com-wny",
+      "organization": "Elderwood",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "express-employment-professionals-buffalo-www-expresspros-com-us-new-york-buffalo-search-jobs",
+      "organization": "Express Employment Professionals (Buffalo)",
+      "sourceTier": "staffing-agency",
+      "sectors": [
+        "multi-sector-board"
+      ],
+      "defaultOpportunityKinds": [
+        "job",
+        "contract",
+        "temporary"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "feedmore-wny-www-feedmorewny-org-careers",
+      "organization": "FeedMore WNY",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "nonprofit-community"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "city-of-buffalo-www-governmentjobs-com-careers-buffalony",
+      "organization": "City of Buffalo",
+      "sourceTier": "official-public",
+      "sectors": [
+        "public-service"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "city-of-niagara-falls-new-york-www-governmentjobs-com-careers-niagarafallsny",
+      "organization": "City of Niagara Falls, New York",
+      "sourceTier": "official-public",
+      "sectors": [
+        "public-service"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Niagara County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "buffalo-marriott-at-lecom-harborcenter-shaner-hotel-group-www-hcareers-com-marriott-harborcenter-flyer",
+      "organization": "Buffalo Marriott at LECOM HARBORCENTER (Shaner Hotel Group)",
+      "sourceTier": "local-board",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "hodgson-russ-llp-www-hodgsonruss-com-careers-attorneys",
+      "organization": "Hodgson Russ LLP",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "professional-services"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P2"
+    },
+    {
+      "sourceId": "horizon-health-services-www-horizonhealthservices-org-career-opportunities",
+      "organization": "Horizon Health Services",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare",
+        "nonprofit-community"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "ibew-local-41-www-ibewlocal41-com",
+      "organization": "IBEW Local 41",
+      "sourceTier": "official-program",
+      "sectors": [
+        "construction-trades",
+        "training-apprenticeship"
+      ],
+      "defaultOpportunityKinds": [
+        "apprenticeship",
+        "training"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "organization": "Independent Health",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "finance-insurance"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "organization": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "ups-www-jobs-ups-com-us-en-warehouse-workers",
+      "organization": "UPS",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "logistics-transportation"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "kaleida-health-www-kaleidahealth-org-careers",
+      "organization": "Kaleida Health",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "organization": "KeyBank",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "finance-insurance"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "lactalis-usa-buffalo-plant-www-lactalisusa-com",
+      "organization": "Lactalis USA (Buffalo plant)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "organization": "Moog",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "Niagara County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "organization": "M&T Bank",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "finance-insurance"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "national-fuel-www-nationalfuel-com-corporate-careers",
+      "organization": "National Fuel",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "energy-utilities"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+      "organization": "Northrop Grumman (Amherst)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "niagara-wheatfield-central-school-district-www-nwcsd-org-employment",
+      "organization": "Niagara Wheatfield Central School District",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Niagara County"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "new-york-power-authority-nypa-www-nypa-gov-careers",
+      "organization": "New York Power Authority (NYPA)",
+      "sourceTier": "official-public",
+      "sectors": [
+        "energy-utilities"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Niagara County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "buffalo-laborers-training-fund-liuna-local-210-www-nysliuna-org-apprenticeship-programs-buffalo-laborers-training-fund",
+      "organization": "Buffalo Laborers' Training Fund (LIUNA Local 210)",
+      "sourceTier": "official-program",
+      "sectors": [
+        "construction-trades",
+        "training-apprenticeship"
+      ],
+      "defaultOpportunityKinds": [
+        "apprenticeship",
+        "training"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "pcb-piezotronics-www-pcb-com-about",
+      "organization": "PCB Piezotronics",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "organization": "People Inc.",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare",
+        "nonprofit-community"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "remedy-intelligent-staffing-cheektowaga-buffalo-www-remedystaffing-com-locations-cheektowaga-ny",
+      "organization": "Remedy Intelligent Staffing (Cheektowaga/Buffalo)",
+      "sourceTier": "staffing-agency",
+      "sectors": [
+        "multi-sector-board"
+      ],
+      "defaultOpportunityKinds": [
+        "job",
+        "contract",
+        "temporary"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "robert-half-buffalo-office-www-roberthalf-com-us-en-jobs-buffalo-ny-all",
+      "organization": "Robert Half (Buffalo office)",
+      "sourceTier": "staffing-agency",
+      "sectors": [
+        "multi-sector-board"
+      ],
+      "defaultOpportunityKinds": [
+        "job",
+        "contract",
+        "temporary"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region",
+        "Remote / New York eligible"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "roofers-local-union-210-www-rooferslocal210-com",
+      "organization": "Roofers Local Union 210",
+      "sourceTier": "official-program",
+      "sectors": [
+        "construction-trades",
+        "training-apprenticeship"
+      ],
+      "defaultOpportunityKinds": [
+        "apprenticeship",
+        "training"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "shea-s-performing-arts-center-www-sheas-org-join-the-sheas-team",
+      "organization": "Shea's Performing Arts Center",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "arts-culture"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "smart-sheet-metal-workers-local-71-www-smartlocal71-com-apprenticeship",
+      "organization": "SMART Sheet Metal Workers Local 71",
+      "sourceTier": "official-program",
+      "sectors": [
+        "construction-trades",
+        "training-apprenticeship"
+      ],
+      "defaultOpportunityKinds": [
+        "apprenticeship",
+        "training"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Niagara County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "sweet-home-central-school-district-www-sweethomeschools-org-jobs-employment-opportunities",
+      "organization": "Sweet Home Central School District",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "tesla-gigafactory-new-york-www-tesla-com-careers-search",
+      "organization": "Tesla Gigafactory New York",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "organization": "Tops Friendly Markets",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "turner-construction-buffalo-office-www-turnerconstruction-com-careers-labor-and-skilled-trade-professionals",
+      "organization": "Turner Construction (Buffalo office)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "construction-trades"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "organization": "University at Buffalo",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "assisted",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "usajobs-western-district-of-new-york-buffalo-federal-jobs-www-usajobs-gov-search-results",
+      "organization": "USAJOBS — Western District of New York / Buffalo federal jobs",
+      "sourceTier": "official-public",
+      "sectors": [
+        "public-service"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "va-western-new-york-healthcare-system-www-va-gov-western-new-york-health-care-work-with-us-jobs-and-careers",
+      "organization": "VA Western New York Healthcare System",
+      "sourceTier": "official-public",
+      "sectors": [
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "williamsville-central-school-district-www-williamsvillek12-org-departments-human-resources-career-opportunities-current-openings",
+      "organization": "Williamsville Central School District",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "wkbw-tv-scripps-www-wkbw-com-yourmove",
+      "organization": "WKBW-TV / Scripps",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "media"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "erie-county-department-of-personnel-civil-service-www3-erie-gov-employment-job-postings",
+      "organization": "Erie County Department of Personnel / Civil Service",
+      "sourceTier": "official-public",
+      "sectors": [
+        "public-service"
+      ],
+      "defaultOpportunityKinds": [
+        "civil-service-job",
+        "civil-service-exam"
+      ],
+      "geographyScope": [
+        "Erie County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    }
+  ],
+  "coverage": {
+    "canonicalSourceCount": 117,
+    "mappedSourceCount": 117,
+    "mappingCoveragePercent": 100,
+    "unmappedSourceIds": [],
+    "uncertainItemCount": 57,
+    "uncertainItems": [
+      {
+        "sourceId": "united-states-postal-service-usps-about-usps-com-careers",
+        "organization": "United States Postal Service (USPS)",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "buffalo-philharmonic-orchestra-bpo-org-employment-and-auditions",
+        "organization": "Buffalo Philharmonic Orchestra",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "buffalo-akg-art-museum-buffaloakg-org-join-our-team-jobs",
+        "organization": "Buffalo AKG Art Museum",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "the-buffalo-history-museum-buffalohistory-org-job-openings",
+        "organization": "The Buffalo History Museum",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "buffalo-riverworks-buffaloriverworks-com-about-employment",
+        "organization": "Buffalo RiverWorks",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "buffalo-sewer-authority-buffalosewer-org-how-we-can-help-you-career-opportunities-current-employment-opportunities",
+        "organization": "Buffalo Sewer Authority",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "burchfield-penney-art-center-burchfieldpenney-org-about-jobs-and-internships",
+        "organization": "Burchfield Penney Art Center",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "bank-of-america-greater-buffalo-area-careers-bankofamerica-com-en-us-job-search-united-states-c-buffalo-s-new-york",
+        "organization": "Bank of America (Greater Buffalo Area)",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "cbre-careers-cbre-com-en-us-careers-jobdetail-executive-assistant-remote-267320",
+        "organization": "CBRE",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "general-mills-careers-generalmills-com-na",
+        "organization": "General Mills",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "niagara-falls-memorial-medical-center-careers-nfmmc-org-open",
+        "organization": "Niagara Falls Memorial Medical Center",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "carpenters-local-276-north-atlantic-states-carpenters-training-fund-carpenterslocalunion276-com-apprenticeship",
+        "organization": "Carpenters Local 276 / North Atlantic States Carpenters Training Fund",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "cummins-jamestown-engine-plant-cummins-jobs",
+        "organization": "Cummins (Jamestown Engine Plant)",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "new-york-state-registered-apprenticeship-program-dol-ny-gov-apprenticeship-apprenticeship-announcements",
+        "organization": "New York State Registered Apprenticeship Program",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "ironworkers-local-union-6-jatc-dol-ny-gov-news-iron-workers-local-union-6",
+        "organization": "Ironworkers Local Union 6 JATC",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "iuoe-local-17-training-school-iuoe-17-com",
+        "organization": "IUOE Local 17 Training School",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "the-buffalo-news-jobs-board-jobs-buffalonews-com",
+        "organization": "The Buffalo News jobs board",
+        "reasons": [
+          "intermediary or board attribution must remain explicit"
+        ]
+      },
+      {
+        "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+        "organization": "SUNY Buffalo State University",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "niagara-frontier-transportation-authority-jobs-nfta-com-jobposts-aspx",
+        "organization": "Niagara Frontier Transportation Authority",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "frank-lloyd-wright-s-martin-house-martinhouse-org-about-careers",
+        "organization": "Frank Lloyd Wright's Martin House",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "northland-workforce-training-center-news-northlandwtc-org-nwtc-15-week-cnc-certification-program",
+        "organization": "Northland Workforce Training Center",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "niagara-county-civil-service-niagara-portal-mycivilservice-com",
+        "organization": "Niagara County Civil Service",
+        "reasons": [
+          "feed mixes vacancy and examination semantics"
+        ]
+      },
+      {
+        "sourceId": "noco-noco-com-careers",
+        "organization": "NOCO",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "phillips-lytle-llp-phillipslytle-com-careers",
+        "organization": "Phillips Lytle LLP",
+        "reasons": [
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "town-of-cheektowaga-tocny-org-departments-employee-relations",
+        "organization": "Town of Cheektowaga",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "u-a-plumbers-and-steamfitters-local-22-ualocal22-com",
+        "organization": "U.A. Plumbers & Steamfitters Local 22",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "lloyd-taco-trucks-taco-factory-and-catering-whereslloyd-com-careers",
+        "organization": "lloyd Taco Trucks, Taco Factory, and Catering",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "acv-auctions-www-acvauctions-com-careers-jobs-at-acv",
+        "organization": "ACV Auctions",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "town-of-amherst-www-amherst-ny-us-content-hiring-php",
+        "organization": "Town of Amherst",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "astronics-lsi-east-aurora-operations-www-astronics-com-careers",
+        "organization": "Astronics (LSI / East Aurora operations)",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "university-at-buffalo-eoc-buffalo-build-www-buffalo-edu-eoc-programs-vocational-buffalo-build-html",
+        "organization": "University at Buffalo EOC - Buffalo Build",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "buffalo-and-erie-county-public-library-www-buffalolib-org-employment-job-postings",
+        "organization": "Buffalo & Erie County Public Library",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "buffalo-medical-group-www-buffalomedicalgroup-com-about-bmg-careers",
+        "organization": "Buffalo Medical Group",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "buffalo-museum-of-science-www-buffalomuseumofscience-org-job-opportunites",
+        "organization": "Buffalo Museum of Science",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "city-of-buffalo-www-buffalony-gov-jobs-aspx",
+        "organization": "City of Buffalo",
+        "reasons": [
+          "feed mixes vacancy and examination semantics"
+        ]
+      },
+      {
+        "sourceId": "cannondesign-www-cannondesign-com-careers",
+        "organization": "CannonDesign",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "ciminelli-real-estate-www-ciminelli-com-about-us-careers",
+        "organization": "Ciminelli Real Estate",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+        "organization": "Erie County Medical Center (ECMC)",
+        "reasons": [
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "erie-county-water-authority-www-ecwa-org-employment",
+        "organization": "Erie County Water Authority",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "express-employment-professionals-buffalo-www-expresspros-com-us-new-york-buffalo-search-jobs",
+        "organization": "Express Employment Professionals (Buffalo)",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "intermediary or board attribution must remain explicit"
+        ]
+      },
+      {
+        "sourceId": "buffalo-marriott-at-lecom-harborcenter-shaner-hotel-group-www-hcareers-com-marriott-harborcenter-flyer",
+        "organization": "Buffalo Marriott at LECOM HARBORCENTER (Shaner Hotel Group)",
+        "reasons": [
+          "intermediary or board attribution must remain explicit",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "hodgson-russ-llp-www-hodgsonruss-com-careers-attorneys",
+        "organization": "Hodgson Russ LLP",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "horizon-health-services-www-horizonhealthservices-org-career-opportunities",
+        "organization": "Horizon Health Services",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "national-fuel-www-nationalfuel-com-corporate-careers",
+        "organization": "National Fuel",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "niagara-wheatfield-central-school-district-www-nwcsd-org-employment",
+        "organization": "Niagara Wheatfield Central School District",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "buffalo-laborers-training-fund-liuna-local-210-www-nysliuna-org-apprenticeship-programs-buffalo-laborers-training-fund",
+        "organization": "Buffalo Laborers' Training Fund (LIUNA Local 210)",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "remedy-intelligent-staffing-cheektowaga-buffalo-www-remedystaffing-com-locations-cheektowaga-ny",
+        "organization": "Remedy Intelligent Staffing (Cheektowaga/Buffalo)",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "intermediary or board attribution must remain explicit"
+        ]
+      },
+      {
+        "sourceId": "robert-half-buffalo-office-www-roberthalf-com-us-en-jobs-buffalo-ny-all",
+        "organization": "Robert Half (Buffalo office)",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "intermediary or board attribution must remain explicit"
+        ]
+      },
+      {
+        "sourceId": "roofers-local-union-210-www-rooferslocal210-com",
+        "organization": "Roofers Local Union 210",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "shea-s-performing-arts-center-www-sheas-org-join-the-sheas-team",
+        "organization": "Shea's Performing Arts Center",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "smart-sheet-metal-workers-local-71-www-smartlocal71-com-apprenticeship",
+        "organization": "SMART Sheet Metal Workers Local 71",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "tesla-gigafactory-new-york-www-tesla-com-careers-search",
+        "organization": "Tesla Gigafactory New York",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+        "organization": "Tops Friendly Markets",
+        "reasons": [
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "turner-construction-buffalo-office-www-turnerconstruction-com-careers-labor-and-skilled-trade-professionals",
+        "organization": "Turner Construction (Buffalo office)",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+        "organization": "University at Buffalo",
+        "reasons": [
+          "non-automatic extraction or human status review"
+        ]
+      },
+      {
+        "sourceId": "wkbw-tv-scripps-www-wkbw-com-yourmove",
+        "organization": "WKBW-TV / Scripps",
+        "reasons": [
+          "non-automatic extraction or human status review",
+          "source notes require link/PDF/contact verification"
+        ]
+      },
+      {
+        "sourceId": "erie-county-department-of-personnel-civil-service-www3-erie-gov-employment-job-postings",
+        "organization": "Erie County Department of Personnel / Civil Service",
+        "reasons": [
+          "feed mixes vacancy and examination semantics"
+        ]
+      }
+    ],
+    "bySourceTier": {
+      "official-public": 32,
+      "canonical-employer": 69,
+      "official-program": 11,
+      "local-board": 2,
+      "staffing-agency": 3
+    },
+    "bySector": {
+      "logistics-transportation": 5,
+      "education": 16,
+      "media": 4,
+      "healthcare": 17,
+      "nonprofit-community": 8,
+      "arts-culture": 8,
+      "retail-hospitality-food": 7,
+      "energy-utilities": 6,
+      "finance-insurance": 6,
+      "professional-services": 6,
+      "manufacturing": 12,
+      "construction-trades": 11,
+      "training-apprenticeship": 11,
+      "multi-sector-board": 4,
+      "technology": 4,
+      "public-service": 10
+    },
+    "byDefaultOpportunityKind": {
+      "job": 101,
+      "temporary": 4,
+      "internship": 3,
+      "apprenticeship": 10,
+      "training": 11,
+      "contract": 4,
+      "civil-service-job": 5,
+      "civil-service-exam": 3
+    },
+    "byGeographyScope": {
+      "Buffalo": 90,
+      "New York State / multi-region": 83,
+      "Erie County": 53,
+      "Remote / New York eligible": 7,
+      "Niagara County": 14,
+      "Chautauqua County": 2,
+      "Cattaraugus County": 1,
+      "Orleans County": 1
+    },
+    "byAutomationReadiness": {
+      "assisted": 33,
+      "automatic": 68,
+      "manual": 16
+    },
+    "byPriority": {
+      "P0": 55,
+      "P1": 55,
+      "P2": 7
+    },
+    "multiSectorSourceCount": 18,
+    "sectorFallbackSourceIds": []
+  }
+}

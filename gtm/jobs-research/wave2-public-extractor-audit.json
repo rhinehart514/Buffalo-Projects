@@ -1,0 +1,647 @@
+{
+  "metadata": {
+    "name": "Wave 2 public-sector extractor audit",
+    "sourceFile": "gtm/jobs-research/wave1-public-sector.json",
+    "wave1SourceCount": 26,
+    "auditCount": 26,
+    "verifiedAt": "2026-08-10",
+    "purpose": "Make the wave 1 sources implementable as bounded read-only collectors by recording fetch method, example endpoint, pagination, stable identifiers, detail URL, deadline/status evidence, salary/location fields, normalization boundaries, and image/terms notes.",
+    "readOnlyTestSummary": "GET checks returned HTTP 200 for all source pages except USAJOBS, which returned HTTP 403 to a plain curl request while the public browser/search page remained usable. Workday CXS search POSTs returned HTTP 200 JSON (Roswell total 127; SUNY Erie total 8). Representative detail checks returned HTTP 200 except the Amherst Central RecruitFront detail, which intermittently returned curl status 000 despite being reachable in the browser; retry with normal browser headers.",
+    "normalizationRules": [
+      "Keep the employer's stable identifier and title separate from display text. Do not use a title as an ID.",
+      "Store deadline/status as separate evidence: fixed deadline, open/until-filled, continuous recruitment, internal-only, or unknown. Do not turn an expired fixed deadline into an active opening.",
+      "Store salary as a structured range/amount when exposed, while retaining the original salary text for units, grade, step, stipend, or contract language.",
+      "Normalize physical work location separately from the employer/agency geography; a Buffalo employer can have Lockport, Niagara Falls, or districtwide work locations.",
+      "Keep application openings, civil-service exams/eligible lists, and internal-only postings as distinct record types. A civil-service exam notice is not itself a job opening.",
+      "Treat a client-side empty result as unobservable, not as zero, unless the source explicitly exposes a zero count."
+    ]
+  },
+  "audits": [
+    {
+      "organization": "City of Buffalo Department of Human Resources",
+      "sourceUrl": "https://www.buffalony.gov/jobs.aspx",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET static CivicEngage HTML; optional published RSS/notification links",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://www.buffalony.gov/jobs.aspx",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "No vacancy pagination exposed. Follow the page's RSS/notification links and linked DocumentCenter notices; refresh the consolidated page.",
+      "stableJobOrExamId": "No vacancy ID in the visible consolidated row. CivicEngage page/document IDs may appear in linked URLs; preserve those when present.",
+      "detailUrl": "Use the linked examination/job notice or DocumentCenter URL; the visible row currently points to the consolidated page.",
+      "deadlineStatusEvidence": "Visible row is ‘Examination and Job Postings’ with an open-until-filled status; individual notices carry their own deadline/status.",
+      "salaryFields": ["salary/pay in linked notice; not exposed in the consolidated HTML row"],
+      "locationFields": ["location in linked notice; employer geography is Buffalo"],
+      "applicationVsCivilServiceNormalization": "Required distinction: the page mixes examination announcements and job postings. Normalize exam name/number/date/eligible-list status separately from a vacancy title, application deadline, and employer.",
+      "imageLogoCandidate": {
+        "url": "https://www.buffalony.gov/ImageRepository/Document?documentId=17194",
+        "sourceUrl": "https://www.buffalony.gov/408/Human-Resources",
+        "extraction": "Direct CivicEngage image/document URL observed from official page image link."
+      },
+      "robotsTermsUncertainty": "No per-site robots/terms test was recorded. Use public pages/RSS only, keep requests low-rate, and do not submit applications or collect applicant data."
+    },
+    {
+      "organization": "City of Buffalo Careers",
+      "sourceUrl": "https://www.governmentjobs.com/careers/buffalony/",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "Browser/client-side NEOGOV listing; plain GET HTML shell",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://www.governmentjobs.com/careers/buffalony/",
+        "tested": "HTTP 200 text/html; accessible shell reported ‘0 jobs found’ while JS rows were not populated"
+      },
+      "pagination": "NEOGOV filters/pagination are client-side and were not exposed in the captured HTML; use the rendered client or an employer-authorized public request discovered from browser network logs.",
+      "stableJobOrExamId": "NEOGOV detail URLs conventionally contain a numeric /jobs/{id}; no current City of Buffalo row was available to capture an ID.",
+      "detailUrl": "https://www.governmentjobs.com/careers/buffalony/jobs/{numericJobId}/{slug}",
+      "deadlineStatusEvidence": "No current detail row was observable. Treat the empty shell as unknown, not as zero; details normally expose closing date or continuous/open status.",
+      "salaryFields": ["NEOGOV detail salary/range text", "salary grade or hourly/annual unit when supplied"],
+      "locationFields": ["NEOGOV detail location text", "agency geography"],
+      "applicationVsCivilServiceNormalization": "Normalize NEOGOV application jobs separately from City civil-service exam notices on buffalony.gov. Do not infer exam eligibility from a NEOGOV opening.",
+      "imageLogoCandidate": {
+        "url": "https://www.governmentjobs.com/AgencyPages/buffalony/agencyImages/download/Document.png",
+        "sourceUrl": "https://www.governmentjobs.com/careers/buffalony/",
+        "extraction": "Agency image link exposed in the official NEOGOV page."
+      },
+      "robotsTermsUncertainty": "NEOGOV page includes privacy/terms links and a JS application flow. Collect only public listing/detail metadata; do not automate account creation, application submission, or candidate-data access."
+    },
+    {
+      "organization": "Erie County Department of Personnel / Civil Service",
+      "sourceUrl": "https://www3.erie.gov/employment/job-postings",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET static HTML table, refreshed by page every 60 seconds; follow GovernmentJobs links",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://www3.erie.gov/employment/job-postings",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "No visible page parameter; scrape all table rows after each refresh and deduplicate by detail URL/job ID.",
+      "stableJobOrExamId": "External GovernmentJobs rows have numeric IDs, e.g. 5442224; county-only rows may lack a visible ID, so retain title plus canonical detail/source URL.",
+      "detailUrl": "https://www.governmentjobs.com/careers/erieco/jobs/{numericJobId}/{slug}",
+      "deadlineStatusEvidence": "Table fields are Exam Type, Title, Department, Location, Salary, and Application Deadline. Values include fixed ranges, ‘-’ continuous/open rows, and stale dates; preserve the raw deadline text and filter by verification date.",
+      "salaryFields": ["Salary column", "starting annual salary", "starting hourly salary", "range/unit from GovernmentJobs detail"],
+      "locationFields": ["Location column", "department/location text in GovernmentJobs detail", "county"],
+      "applicationVsCivilServiceNormalization": "The Exam Type column is essential. Store competitive/notice-of-vacancy/continuous-recruitment rows as civil-service metadata alongside, but separate from, the application opening. Linked ECMC, ECC, ECWA, and Library rows should retain their owning source.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www3.erie.gov/employment/job-postings",
+        "extraction": "No stable logo/image URL was required for the listing table; keep null rather than guessing."
+      },
+      "robotsTermsUncertainty": "The page publishes a 60-second refresh instruction. Respect that instruction and linked GovernmentJobs terms/rate limits; do not infer legal eligibility from the exam label."
+    },
+    {
+      "organization": "Niagara County Civil Service",
+      "sourceUrl": "https://niagara-portal.mycivilservice.com/",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET static HTML vacancy table; follow MyCivilService PDF posting links",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://niagara-portal.mycivilservice.com/",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "No pagination in the 22-row current-vacancy table. Retain the separate Current Exams/Expired Exam Announcements links as separate collections.",
+      "stableJobOrExamId": "Numeric MyCivilService accountment IDs, e.g. 47516 and 47131, are stable detail keys; preserve job title/number from the PDF as a second identifier.",
+      "detailUrl": "https://niagara-portal.mycivilservice.com/default/show_accountment/{accountmentId}",
+      "deadlineStatusEvidence": "Posting PDFs expose DATE POSTED, DEADLINE, public/current-employee status, and continuous recruitment wording. The table also exposes deadline and residency-waived text.",
+      "salaryFields": ["PAY RATE in PDF", "weekly hours", "position class"],
+      "locationFields": ["WORK LOCATION in PDF", "department/division", "municipality"],
+      "applicationVsCivilServiceNormalization": "Store current vacancy records separately from Current Exams, eligible lists, and employee-only postings. Preserve residency required/waived, public vs current employee, and continuous recruitment as status/eligibility fields—not as salary or title fields.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www.niagaracounty.gov/employment/",
+        "extraction": "No stable logo URL captured from the portal; county civil-service page is the image source fallback."
+      },
+      "robotsTermsUncertainty": "The portal is county-linked but hosted by MyCivilService. Check both domains' robots/terms before polling; use only public HTML/PDF URLs and do not create accounts or submit applications."
+    },
+    {
+      "organization": "Town of Amherst",
+      "sourceUrl": "https://www.amherst.ny.us/content/hiring.php",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET static HTML list plus per-opening hiring_detail.php HTML",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://www.amherst.ny.us/content/hiring_detail.php?opp_num=fckirlyh93kbefj2rghz",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "No pagination; enumerate department headings and detail links from hiring.php.",
+      "stableJobOrExamId": "The opp_num query value is the stable opening key, e.g. fckirlyh93kbefj2rghz; title alone is not unique across departments.",
+      "detailUrl": "https://www.amherst.ny.us/content/hiring_detail.php?opp_num={opp_num}",
+      "deadlineStatusEvidence": "Detail pages expose title, department, pay, contacts, and sometimes ‘positions open all year long’; most examples do not expose a closing date. Preserve null/ongoing wording distinctly.",
+      "salaryFields": ["Rate of Pay heading", "hourly/annual amount", "pay based on experience"],
+      "locationFields": ["department", "work facility when stated", "HR mailing location"],
+      "applicationVsCivilServiceNormalization": "These are municipal application opportunities. A detail page may state a civil-service examination requirement; store that as a requirement flag, not as a separate exam record unless an exam notice is linked.",
+      "imageLogoCandidate": {
+        "url": "https://www.amherst.ny.us/graphics/hiring.png",
+        "sourceUrl": "https://www.amherst.ny.us/content/hiring.php",
+        "extraction": "Direct ‘we're hiring’ image link exposed by the official page."
+      },
+      "robotsTermsUncertainty": "No robots/terms result was recorded. Poll the small HTML list conservatively; application forms and background-check instructions are outside collection scope."
+    },
+    {
+      "organization": "Town of Cheektowaga",
+      "sourceUrl": "https://tocny.org/departments/employee-relations/",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET static WordPress HTML; follow linked DOCX/PDF notices",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://tocny.org/wp-content/uploads/2026/08/Highway-Department-Laborer-August-06-2026.docx",
+        "tested": "HTTP 200 application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      },
+      "pagination": "No pagination; enumerate full-time and part-time links plus always-accepted categories.",
+      "stableJobOrExamId": "No explicit posting ID; use canonical attachment URL and date/title filename, with a content hash if a durable dedupe key is needed.",
+      "detailUrl": "Attachment URL itself is the notice/detail; page URL is the collection source.",
+      "deadlineStatusEvidence": "The HTML list gives publication dates in labels, while pay/deadline/status live in DOCX/PDF text. Extract the attachment and preserve any amended/repost wording.",
+      "salaryFields": ["attachment salary/rate text", "hours/unit", "union or civil-service class if stated"],
+      "locationFields": ["department in attachment", "work location/address if stated", "Town of Cheektowaga"],
+      "applicationVsCivilServiceNormalization": "Normalize each notice as a municipal application opening. The page says applications are administered under NYS Civil Service Law; store civil-service class/exam requirements separately when the attachment names them.",
+      "imageLogoCandidate": {
+        "url": "https://tocny.org/wp-content/uploads/2019/07/logo.png",
+        "sourceUrl": "https://tocny.org/departments/employee-relations/",
+        "extraction": "Footer logo image URL exposed in official HTML."
+      },
+      "robotsTermsUncertainty": "DOCX/PDF attachments are public notices but their content is not represented in the HTML. Respect WordPress robots/terms and attachment rate limits; do not parse application forms for personal data."
+    },
+    {
+      "organization": "City of Niagara Falls, New York",
+      "sourceUrl": "https://www.governmentjobs.com/careers/niagarafallsny",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "Browser/client-side NEOGOV listing; plain GET HTML shell",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://www.governmentjobs.com/careers/niagarafallsny",
+        "tested": "HTTP 200 text/html; no listing rows populated in accessible shell"
+      },
+      "pagination": "NEOGOV filters/pagination are client-side and unobservable from the captured shell; use browser network inspection only if the public client exposes a stable read endpoint.",
+      "stableJobOrExamId": "Expected NEOGOV numeric job ID in /jobs/{id}, but no active row was available to capture.",
+      "detailUrl": "https://www.governmentjobs.com/careers/niagarafallsny/jobs/{numericJobId}/{slug}",
+      "deadlineStatusEvidence": "No active row/status evidence was available. Treat rendered empty results as unknown, not zero.",
+      "salaryFields": ["NEOGOV detail salary/range"],
+      "locationFields": ["NEOGOV detail location", "Niagara Falls, NY"],
+      "applicationVsCivilServiceNormalization": "If rows appear, store NEOGOV application openings separately from Niagara County/City civil-service exam notices; do not synthesize exams from job detail pages.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www.governmentjobs.com/careers/niagarafallsny",
+        "extraction": "No stable agency image was observable in the accessible page."
+      },
+      "robotsTermsUncertainty": "NEOGOV terms/privacy controls are present. Use public rows only and avoid account/application endpoints."
+    },
+    {
+      "organization": "Erie County Water Authority",
+      "sourceUrl": "https://www.ecwa.org/employment",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET static HTML with in-page position sections",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://www.ecwa.org/employment",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "No pagination or feed; enumerate Exempt and Non-Competitive headings each run.",
+      "stableJobOrExamId": "No posting ID or detail URL; use title plus posting date and normalized source URL. Content hash can detect edits.",
+      "detailUrl": "The source page is the detail URL; titles are in-page sections.",
+      "deadlineStatusEvidence": "Sections expose Posted date but no deadline. A 2023 Water Utility Worker section may be stale; preserve posted date and mark status unknown pending ECWA confirmation.",
+      "salaryFields": ["Salary Range", "Starting Salary/Step", "CBA note", "title class: Exempt or Non-Competitive"],
+      "locationFields": ["authority address", "title/department text", "Buffalo, NY"],
+      "applicationVsCivilServiceNormalization": "Store application title and authority class separately. Non-Competitive/NY HELPS labels are eligibility metadata, not exam records; no public civil-service exam feed is on this page.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www.ecwa.org/employment",
+        "extraction": "No stable image URL was observed in the employment HTML."
+      },
+      "robotsTermsUncertainty": "No robots/terms test recorded. Poll the single page at low frequency and confirm stale postings with ECWA before display."
+    },
+    {
+      "organization": "Buffalo Sewer Authority",
+      "sourceUrl": "https://buffalosewer.org/how-we-can-help-you/career-opportunities/current-employment-opportunities/",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET WordPress HTML plus linked vacancy PDFs",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://buffalosewer.org/app/uploads/2026/02/Junior-Sanitary-Engineer-1.pdf",
+        "tested": "HTTP 200 application/pdf"
+      },
+      "pagination": "No pagination; enumerate all linked vacancy PDFs from the current-opportunities page.",
+      "stableJobOrExamId": "No explicit ID; use canonical PDF URL/filename and posting date; preserve vacancy count inside the PDF when present.",
+      "detailUrl": "PDF attachment URL is the detail URL.",
+      "deadlineStatusEvidence": "PDF exposes Date Posted, number of vacancies, and an original receipt date plus rolling/open-until-filled wording. Preserve both dates and status evidence rather than replacing one with the other.",
+      "salaryFields": ["Salary Range", "annual/hourly unit", "benefits text"],
+      "locationFields": ["Location in PDF", "shift", "Buffalo Sewer Authority address"],
+      "applicationVsCivilServiceNormalization": "Normalize as a public-authority application opening, with civil-service rule/appointment language as a separate eligibility field. Do not treat the vacancy PDF as an exam announcement.",
+      "imageLogoCandidate": {
+        "url": "https://buffalosewer.org/app/uploads/2017/09/BSA-Logotype-2-Color-Light-on-Transparent.png",
+        "sourceUrl": "https://buffalosewer.org/how-we-can-help-you/career-opportunities/current-employment-opportunities/",
+        "extraction": "Direct logo URL exposed in the official page footer."
+      },
+      "robotsTermsUncertainty": "No robots/terms test recorded. Fetch only linked public PDFs, honor server limits, and do not crawl employee/application portals."
+    },
+    {
+      "organization": "Niagara Frontier Transportation Authority",
+      "sourceUrl": "https://jobs.nfta.com/jobPosts.aspx",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET static HTML list and job.aspx detail pages",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://jobs.nfta.com/job.aspx?id=799",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "All observed rows were on one jobPosts.aspx page; no page parameter exposed. Deduplicate by detail id/job number.",
+      "stableJobOrExamId": "Numeric detail id (799) plus human job number, e.g. PARATRANSIT OPERATOR or 107-26-N.",
+      "detailUrl": "https://jobs.nfta.com/job.aspx?id={numericDetailId}",
+      "deadlineStatusEvidence": "List/detail expose Date Posted and Deadline, including fixed dates and Until Filled. Exclude fixed deadlines before verification date while retaining the raw row for audit history.",
+      "salaryFields": ["Salary", "Hourly Rate", "Starting Rate", "Full Rate", "union status"],
+      "locationFields": ["Branch", "department text", "work objective/service area", "Buffalo address"],
+      "applicationVsCivilServiceNormalization": "These are authority application openings requiring an NFTA application; store union/safety-sensitive requirements separately. Do not model them as NYS civil-service exams unless NFTA links an exam notice.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www.nfta.com/careers",
+        "extraction": "No stable image URL captured from the job list."
+      },
+      "robotsTermsUncertainty": "The page says applications must be for a specific position and does not accept unsolicited applications. Collect public metadata only and do not send mail/email or submit forms."
+    },
+    {
+      "organization": "Erie County Medical Center (ECMC)",
+      "sourceUrl": "https://www.ecmc.edu/careers/",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET official HTML, then browser/external careers-search widget",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://www.ecmc.edu/careers/",
+        "tested": "HTTP 200 text/html; search widget controls present but no job rows/count in static response"
+      },
+      "pagination": "Unknown; likely controlled by external widget filters/search. Do not invent an offset/page endpoint until observed in browser network traffic.",
+      "stableJobOrExamId": "ATS-specific ID not exposed in static page; unknown until widget response is captured.",
+      "detailUrl": "Unknown; follow only public widget result links once rendered.",
+      "deadlineStatusEvidence": "ECMC page says jobs are posted daily but does not expose title/deadline/status evidence in static HTML; status remains unobservable.",
+      "salaryFields": ["Unknown until external search/detail response"],
+      "locationFields": ["search location filter", "Buffalo, NY when provided by detail"],
+      "applicationVsCivilServiceNormalization": "Normalize external ECMC application jobs separately from Erie County civil-service rows; do not infer civil-service exam status from a hospital posting.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www.ecmc.edu/careers/",
+        "extraction": "Careers page image exists but stable direct URL was not captured."
+      },
+      "robotsTermsUncertainty": "External widget/ATS terms and robots rules remain unknown. Read only public search/detail responses and avoid candidate/application data."
+    },
+    {
+      "organization": "Roswell Park Comprehensive Cancer Center",
+      "sourceUrl": "https://roswellpark.wd5.myworkdayjobs.com/ExternalCareers",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "Workday CXS JSON search POST plus public Workday HTML/detail GET",
+      "exampleEndpoint": {
+        "method": "POST",
+        "url": "https://roswellpark.wd5.myworkdayjobs.com/wday/cxs/roswellpark/ExternalCareers/jobs",
+        "body": {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""},
+        "tested": "HTTP 200 application/json; total=127; first row carried externalPath and bulletFields R-21243"
+      },
+      "pagination": "Offset/limit pagination: increment offset by limit until returned jobPostings are exhausted; preserve total and facets.",
+      "stableJobOrExamId": "Workday bulletFields contains requisition ID, e.g. R-21243; externalPath is the stable public detail route.",
+      "detailUrl": "https://roswellpark.wd5.myworkdayjobs.com/ExternalCareers{externalPath}",
+      "deadlineStatusEvidence": "Search JSON exposes postedOn text; detail JSON/HTML carries description and any closing date. Null end date should remain open/unknown, not an invented deadline.",
+      "salaryFields": ["detail description salary text", "hourly/annual unit", "timeType"],
+      "locationFields": ["locationsText in CXS row", "detail location list", "timeType"],
+      "applicationVsCivilServiceNormalization": "Normalize as Workday hospital application records. Do not mix requisition IDs with NYS civil-service exam IDs; any union/certification requirement is a detail attribute.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www.roswellpark.org/careers",
+        "extraction": "Official careers page image URL was not captured; Workday listing API does not supply a logo."
+      },
+      "robotsTermsUncertainty": "The CXS POST is a public search endpoint; honor Workday robots/terms and rate limits. Do not call application, candidate, or authenticated endpoints."
+    },
+    {
+      "organization": "SUNY Erie Community College",
+      "sourceUrl": "https://ecc.wd5.myworkdayjobs.com/CareerOpportunities",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "Workday CXS JSON search POST plus public detail GET",
+      "exampleEndpoint": {
+        "method": "POST",
+        "url": "https://ecc.wd5.myworkdayjobs.com/wday/cxs/ecc/CareerOpportunities/jobs",
+        "body": {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""},
+        "tested": "HTTP 200 application/json; total=8; first row carried externalPath and bulletFields J0002960"
+      },
+      "pagination": "Offset/limit pagination; preserve total and fetch additional offsets only when total exceeds limit.",
+      "stableJobOrExamId": "Workday bulletFields contains job number, e.g. J0002958; externalPath is the public detail key.",
+      "detailUrl": "https://ecc.wd5.myworkdayjobs.com/CareerOpportunities{externalPath}",
+      "deadlineStatusEvidence": "Detail page exposes a posting closing date for Laborer (August 16, 2026); search row exposes postedOn. Store posting closing date separately from any start date.",
+      "salaryFields": ["detail description annual salary", "timeType", "job type"],
+      "locationFields": ["locationsText", "detail campus/building", "campus names"],
+      "applicationVsCivilServiceNormalization": "Normalize as SUNY ECC application postings. Adjunct faculty are on a separate Workday career path and should not be merged into this eight-row count; civil-service status, if present, is a requirement field.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www.ecc.edu/about/work-at-suny-erie/a-great-place-to-work.html",
+        "extraction": "No direct image URL captured from the official careers page."
+      },
+      "robotsTermsUncertainty": "Public Workday CXS search/detail only; respect Workday robots/terms and do not access applicant accounts or application writes."
+    },
+    {
+      "organization": "University at Buffalo",
+      "sourceUrl": "https://www.ubjobs.buffalo.edu/postings/search",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET static/SSR HTML search page plus posting detail HTML",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://www.ubjobs.buffalo.edu/postings/63377",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "Search supports a page query (e.g. /postings/search?page=2) and sort/filter query parameters; preserve the portal's Search Postings count and page links.",
+      "stableJobOrExamId": "Numeric detail ID 63377 plus employer posting number C260066; keep both because portal numeric IDs and UB posting numbers serve different joins.",
+      "detailUrl": "https://www.ubjobs.buffalo.edu/postings/{numericDetailId}",
+      "deadlineStatusEvidence": "Search/detail expose Deadline for Applicants and Posted dates, including Open Until Filled and fixed dates; detail may distinguish internal and external deadlines.",
+      "salaryFields": ["Salary Range", "Additional Salary Information", "Salary Grade", "appointment/bargaining unit"],
+      "locationFields": ["Campus", "Department", "work/campus text in description"],
+      "applicationVsCivilServiceNormalization": "Normalize UBJobs state professional, classified, faculty, research foundation, and university-affiliate postings as application records with employer/type fields. A classified NY HELPS label is not an exam record.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www.buffalo.edu/home/careers-at-ub.html",
+        "extraction": "No direct image URL captured for the careers page."
+      },
+      "robotsTermsUncertainty": "Use the public search/detail pages only and retain the portal's eligibility/deadline language; do not access apply forms or candidate data."
+    },
+    {
+      "organization": "SUNY Buffalo State University",
+      "sourceUrl": "https://jobs.buffalostate.edu/postings/search",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET SSR/static HTML search page plus /postings/{id} detail HTML",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://jobs.buffalostate.edu/postings/8371",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "Portal exposes page/sort query parameters; enumerate pages until the portal count is covered and deduplicate by numeric posting ID.",
+      "stableJobOrExamId": "Numeric portal posting ID 8371/8402; budget title and local title are separate fields and must both be retained.",
+      "detailUrl": "https://jobs.buffalostate.edu/postings/{numericPostingId}",
+      "deadlineStatusEvidence": "Search/detail expose Date Posted and Application Deadline, plus internal-only/open-until-filled language. Fixed deadline 08/16/2026 for posting 8371 is a useful status check.",
+      "salaryFields": ["salary range", "budget title", "full/part-time", "stipend/tuition scholarship for graduate assistants"],
+      "locationFields": ["department", "campus/institution", "Buffalo, NY"],
+      "applicationVsCivilServiceNormalization": "Normalize internal-only vs external application eligibility separately. Classified state titles may have civil-service requirements, but this portal is not an exam/eligible-list source.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://jobs.buffalostate.edu/",
+        "extraction": "No stable logo URL captured from the applicant portal."
+      },
+      "robotsTermsUncertainty": "Public detail pages contain internal-only and applicant instructions. Keep those eligibility flags; do not submit applications or crawl authenticated views."
+    },
+    {
+      "organization": "Buffalo Public Schools",
+      "sourceUrl": "https://buffaloschools.applicantstack.com/x/openings?sort=2",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET ApplicantStack HTML openings table plus /x/detail/{token} pages",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://buffaloschools.applicantstack.com/x/detail/a2gaqkzh5wtx",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "ApplicantStack exposes sort and pge query parameters; preserve Showing ranges and enumerate pages where present. The captured page showed 54 rows.",
+      "stableJobOrExamId": "Opaque ApplicantStack detail token, e.g. a2gaqkzh5wtx; preserve RB posting number from title as the employer-facing secondary ID.",
+      "detailUrl": "https://buffaloschools.applicantstack.com/x/detail/{opaqueToken}",
+      "deadlineStatusEvidence": "List/detail may expose continuous posting, school year, temporary/permanent/provisional, or no deadline. Preserve type and RB number; do not infer a closing date from a school year.",
+      "salaryFields": ["detail pay/rate if exposed", "employment type", "hours/term"],
+      "locationFields": ["Location column", "school/city hall/other", "department/division"],
+      "applicationVsCivilServiceNormalization": "This source mixes instructional applications, civil-service support staff, and exempt/contract roles. Store division/type (Teacher, Support Staff, Leadership) and a civilServiceRequired flag separately; link City/Erie exam records rather than merging them.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www.buffaloschools.org/o/dept-human-resources/page/careers-support",
+        "extraction": "Official support page is image source; no stable direct logo URL captured."
+      },
+      "robotsTermsUncertainty": "ApplicantStack exposes privacy/terms links and candidate accounts. Collect public opening/detail metadata only; never access account or application payloads."
+    },
+    {
+      "organization": "Amherst Central School District",
+      "sourceUrl": "https://amherstschools.recruitfront.com/JobOpportunities",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET RecruitFront category/location HTML plus JobPosting?JID detail",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://amherstschools.recruitfront.com/JobPosting?JID=88022",
+        "tested": "Browser HTTP 200; curl intermittently returned status 000"
+      },
+      "pagination": "No offset pagination; use category/location links and enumerate JobPosting JIDs. Category counts summed to 13 on verification date.",
+      "stableJobOrExamId": "RecruitFront JID=88022 plus employer job number 08052026-WBS/LTS T.Asst.",
+      "detailUrl": "https://amherstschools.recruitfront.com/JobPosting?JID={jid}",
+      "deadlineStatusEvidence": "Detail exposes Application Deadline, Position Start Date, Salary/Pay Scale, and category/location. Example JID 88022 deadline is 8/11/2026.",
+      "salaryFields": ["Salary/Pay Scale", "hours/week", "stipend or annual range"],
+      "locationFields": ["Job Location", "school/facility", "category/location index"],
+      "applicationVsCivilServiceNormalization": "Normalize as school-district application postings. Civil-service/NY HELPS wording in a support-staff detail is an eligibility flag; it should not be merged with an exam announcement or county eligible list.",
+      "imageLogoCandidate": {
+        "url": "https://amherstschools.recruitfront.com/files/2287/2023-12-08/ae72152d81d741a08493fdb832f3c830.png",
+        "sourceUrl": "https://amherstschools.recruitfront.com/JobOpportunities",
+        "extraction": "RecruitFront logo image link exposed in official HTML."
+      },
+      "robotsTermsUncertainty": "RecruitFront supports candidate accounts and transferable applications. Read public job/category pages only; do not create accounts or submit applications."
+    },
+    {
+      "organization": "Kenmore-Town of Tonawanda UFSD",
+      "sourceUrl": "https://ktufsd.recruitfront.com/JobOpportunities",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET RecruitFront category/location HTML; follow category or JobPosting pages",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://ktufsd.recruitfront.com/JobOpportunities",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "No offset parameter exposed; enumerate category/location links and preserve category counts.",
+      "stableJobOrExamId": "RecruitFront JID when a direct posting is available; current accessible teacher example exposed category ID 21211 but not a direct JID.",
+      "detailUrl": "https://ktufsd.recruitfront.com/JobPosting?JID={jid} or https://ktufsd.recruitfront.com/JobPostingCategory?CID={categoryId}",
+      "deadlineStatusEvidence": "Category pages expose title/description/pay text but may omit closing dates and include anticipated school-year roles. Preserve anticipated/continuous wording and treat deadline as unknown when absent.",
+      "salaryFields": ["Pay Scale in detail/category", "hours/term", "competitive salary text"],
+      "locationFields": ["location category", "school/building", "districtwide"],
+      "applicationVsCivilServiceNormalization": "Store teaching, support-staff, nursing, transportation, and clerical categories separately. Support-staff civil-service requirements are not equivalent to a civil-service exam record.",
+      "imageLogoCandidate": {
+        "url": "https://ktufsd.recruitfront.com/files/2148/2020-05-28/291bcd01e3b944ed8d56fb90ee53f66e.png",
+        "sourceUrl": "https://ktufsd.recruitfront.com/JobOpportunities",
+        "extraction": "RecruitFront logo image link exposed in official HTML."
+      },
+      "robotsTermsUncertainty": "RecruitFront account/application flows are out of scope. Poll category pages conservatively and re-check anticipated postings before display."
+    },
+    {
+      "organization": "Williamsville Central School District",
+      "sourceUrl": "https://www.williamsvillek12.org/departments/human-resources/career-opportunities/current-openings",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET official district HTML; follow SchoolSpring jobid links",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://williamsville.schoolspring.com/?jobid=5868355",
+        "tested": "HTTP 200 app shell; job data is JavaScript-backed"
+      },
+      "pagination": "District page groups visible links without pagination; SchoolSpring may paginate/filter internally. Enumerate district-published jobid links and deduplicate by numeric jobid.",
+      "stableJobOrExamId": "SchoolSpring numeric jobid, e.g. 5868355; retain local title/number if shown by district.",
+      "detailUrl": "https://williamsville.schoolspring.com/?jobid={numericJobId}",
+      "deadlineStatusEvidence": "District page exposes current opening groups but generally no deadline. SchoolSpring detail is the status/deadline source; JS app shell may require browser rendering.",
+      "salaryFields": ["SchoolSpring detail salary/pay", "hours/months", "contract/term"],
+      "locationFields": ["district page title/location text", "SchoolSpring location", "building/districtwide"],
+      "applicationVsCivilServiceNormalization": "Normalize all district postings as applications, preserving classified/support-staff and instructional categories. Civil-service requirements for a classified role are separate from an exam/eligible-list object.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www.williamsvillek12.org/departments/human-resources/career-opportunities/current-openings",
+        "extraction": "No direct image URL captured from the district page."
+      },
+      "robotsTermsUncertainty": "The district directs candidates to SchoolSpring and says it no longer uses WNYRIC. Respect SchoolSpring terms and do not automate candidate/application actions."
+    },
+    {
+      "organization": "Niagara Wheatfield Central School District",
+      "sourceUrl": "https://www.nwcsd.org/employment",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET official HTML; follow WNYRIC/PowerSchool, Google Drive, Forms, and public image links",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://www.nwcsd.org/employment",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "No unified pagination/count; external WNYRIC/Forms/Drive collections have their own behavior and must be audited separately.",
+      "stableJobOrExamId": "No stable district ID in the public page. Use external form/document IDs and content hashes; preserve position text and source link.",
+      "detailUrl": "Source page for bus/support roles; external WNYRIC/Google Drive/Form URL for instructional/support-specific detail.",
+      "deadlineStatusEvidence": "Page explicitly says permanent routes are available and gives current pay rates; no closing dates. Internal-only links are labeled and should not be counted as public openings.",
+      "salaryFields": ["support staff rate bullets", "bus driver/attendant hourly rate", "benefits text"],
+      "locationFields": ["districtwide", "school/route", "Sanborn administration office"],
+      "applicationVsCivilServiceNormalization": "Separate teacher WNYRIC applications, support-staff applications, substitute pools, and internal postings. A civil-service application form is not an exam result or vacancy ID.",
+      "imageLogoCandidate": {
+        "url": "https://files.smartsites.parentsquare.com/7499/canva_28821.gif",
+        "sourceUrl": "https://www.nwcsd.org/employment",
+        "extraction": "Direct employment flyer image URL exposed in official page."
+      },
+      "robotsTermsUncertainty": "The page links third-party Google/PowerSchool resources. Respect each linked service's robots/terms and do not access internal-only forms."
+    },
+    {
+      "organization": "Erie 1 BOCES",
+      "sourceUrl": "https://e1boces.recruitfront.com/",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET RecruitFront welcome HTML; browser navigation to hidden Job Opportunities view",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://e1boces.recruitfront.com/",
+        "tested": "HTTP 200 text/html; welcome page confirms Job Opportunities navigation but no rows"
+      },
+      "pagination": "Unknown until the RecruitFront Job Opportunities view is rendered; do not assume a page/offset endpoint from the welcome shell.",
+      "stableJobOrExamId": "RecruitFront JID is expected for a rendered posting; none was exposed in the captured welcome page.",
+      "detailUrl": "Expected https://e1boces.recruitfront.com/JobPosting?JID={jid}; verify from the live navigation before implementing.",
+      "deadlineStatusEvidence": "No title/deadline/status row was accessible. Welcome page only confirms that specific postings are selectable after opening Job Opportunities.",
+      "salaryFields": ["Unknown until JobPosting detail renders"],
+      "locationFields": ["district/location in JobPosting detail", "West Seneca/Erie County employer address"],
+      "applicationVsCivilServiceNormalization": "BOCES job postings are applications. Preserve substitute/support/instructional categories and any civil-service requirement separately; do not merge with NYS exam lists.",
+      "imageLogoCandidate": {
+        "url": "https://e1boces.recruitfront.com/files/2164/2021-01-31/7da72116b5d147399548d0e7020cbb25.svg",
+        "sourceUrl": "https://e1boces.recruitfront.com/",
+        "extraction": "RecruitFront logo SVG URL exposed in official HTML."
+      },
+      "robotsTermsUncertainty": "RecruitFront account and transferable-application flows are out of scope. Verify public Job Opportunities rendering and terms before polling."
+    },
+    {
+      "organization": "New York State civil-service employers — Region 5",
+      "sourceUrl": "https://statejobs.ny.gov/employees/vacancyTable.cfm?AgID=&JurisClassID=&Keywords=&SalMin=&employmentType=&grade=&maxDate=&minDate=&region5=5&searchResults=Yes&title=",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET StateJobsNY HTML vacancy table and vacancyDetailsView pages",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://statejobs.ny.gov/employees/vacancyTable.cfm?AgID=&JurisClassID=&Keywords=&SalMin=&employmentType=&grade=&maxDate=&minDate=&region5=5&searchResults=Yes&title=",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "Filter/query parameters are documented; no stable total field was exposed. Enumerate all visible rows and follow each ID, then filter by deadline/status.",
+      "stableJobOrExamId": "Vacancy ID/item number, e.g. 220469, 220139, 217277.",
+      "detailUrl": "https://statejobs.ny.gov/employees/vacancyDetailsView.cfm?id={vacancyId}",
+      "deadlineStatusEvidence": "Table fields include Posted, Deadline, Agency, County, Grade, and Title. Preserve fixed deadline, NY HELPS, continuous, and seasonal wording from title/detail.",
+      "salaryFields": ["Grade", "detail salary schedule/range when exposed", "hourly/annual unit"],
+      "locationFields": ["County", "location in title/detail", "agency/facility"],
+      "applicationVsCivilServiceNormalization": "StateJobsNY vacancies are job applications, not exam announcements. Preserve competitive/NY HELPS/non-competitive eligibility and vacancy ID separately from any NYS civil-service exam source.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://statejobs.ny.gov/employees/vacancyTable.cfm",
+        "extraction": "No stable image URL needed/observed for the table."
+      },
+      "robotsTermsUncertainty": "Use public vacancy table/detail pages only. Deadline data is time-sensitive and the table may contain past rows; revalidate before publication."
+    },
+    {
+      "organization": "Buffalo Psychiatric Center / NYS Office of Mental Health",
+      "sourceUrl": "https://statejobs.ny.gov/public/vacancyTable.cfm?AgID=239&Keywords=Buffalo+Psychiatric+Center&searchResults=Yes",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET filtered StateJobsNY public HTML table plus vacancy detail GET",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://statejobs.ny.gov/employees/vacancyDetailsView.cfm?id=220139",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "Filtered table exposed four rows in the captured response; enumerate all rows and filter out fixed deadlines before verification date.",
+      "stableJobOrExamId": "StateJobsNY vacancy ID 220469/220139.",
+      "detailUrl": "https://statejobs.ny.gov/employees/vacancyDetailsView.cfm?id={vacancyId}",
+      "deadlineStatusEvidence": "Filtered rows expose future deadlines for Dental Hygienist (08/31/2026) and RN 1 Psychiatric (08/17/2026), while two other rows had past deadlines; preserve raw row and active-status decision.",
+      "salaryFields": ["Grade (SG12/SG18 in table)", "detail salary/range if exposed"],
+      "locationFields": ["Erie County", "Buffalo Psychiatric Center/facility in title/detail"],
+      "applicationVsCivilServiceNormalization": "Store as NYS vacancy applications with agency/facility and NY HELPS metadata. Do not treat a vacancy listing as a civil-service exam or eligible-list result.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://statejobs.ny.gov/public/vacancyTable.cfm?AgID=239&Keywords=Buffalo+Psychiatric+Center&searchResults=Yes",
+        "extraction": "No stable image URL observed."
+      },
+      "robotsTermsUncertainty": "Public StateJobsNY pages only; check deadline at fetch time and avoid applicant/application payloads."
+    },
+    {
+      "organization": "USAJOBS — Western District of New York / Buffalo federal jobs",
+      "sourceUrl": "https://www.usajobs.gov/Search/Results?l=Buffalo%2C%20New%20York",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "Browser/search HTML and public USAJOBS announcement detail; plain curl is blocked",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://www.usajobs.gov/job/877085900",
+        "tested": "Browser/search access observed; plain curl to search URL returned HTTP 403"
+      },
+      "pagination": "USAJOBS search uses client-side/server filters and pages; preserve the search query and announcement IDs rather than relying on a scraped count.",
+      "stableJobOrExamId": "Numeric announcement ID, e.g. 877085900 or 870111800.",
+      "detailUrl": "https://www.usajobs.gov/job/{announcementId}",
+      "deadlineStatusEvidence": "Announcement detail exposes apply-by date, open-to-public/status, agency, number of vacancies, and sometimes early-close language. Use detail status as authoritative.",
+      "salaryFields": ["Pay scale/range", "grade", "locality", "annual/hourly unit"],
+      "locationFields": ["location field", "agency/facility", "Buffalo, NY"],
+      "applicationVsCivilServiceNormalization": "Normalize federal announcements as applications with announcement ID and hiring-path fields. Do not merge with NYS civil-service exams or local government jobs.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www.usajobs.gov/Search/Results?l=Buffalo%2C%20New%20York",
+        "extraction": "No stable image URL captured from the search/detail page."
+      },
+      "robotsTermsUncertainty": "USAJOBS blocked plain curl in testing; use browser/official public access and comply with USAJOBS robots/terms. Do not bypass controls or submit applications."
+    },
+    {
+      "organization": "VA Western New York Healthcare System",
+      "sourceUrl": "https://www.va.gov/western-new-york-health-care/work-with-us/jobs-and-careers/",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET official VA careers HTML followed by USAJOBS announcement GET",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://www.va.gov/western-new-york-health-care/work-with-us/jobs-and-careers/",
+        "tested": "HTTP 200 text/html"
+      },
+      "pagination": "VA page is a handoff; USAJOBS owns filtering/pagination. Store the VA source relationship and enumerate announcement IDs from USAJOBS.",
+      "stableJobOrExamId": "USAJOBS numeric announcement ID, e.g. 870111800; no separate VA posting ID observed.",
+      "detailUrl": "https://www.usajobs.gov/job/{announcementId}",
+      "deadlineStatusEvidence": "VA page does not expose local deadlines/count; USAJOBS announcement detail exposes closing date and status. Keep the VA page as employer/source context, not a count source.",
+      "salaryFields": ["USAJOBS pay range", "grade/locality", "annual unit"],
+      "locationFields": ["VA facility", "Buffalo, NY", "USAJOBS location"],
+      "applicationVsCivilServiceNormalization": "Normalize as federal USAJOBS applications with VA facility/agency metadata. No NYS civil-service exam normalization applies.",
+      "imageLogoCandidate": {
+        "url": null,
+        "sourceUrl": "https://www.va.gov/western-new-york-health-care/work-with-us/jobs-and-careers/",
+        "extraction": "No stable image URL captured from the VA careers page."
+      },
+      "robotsTermsUncertainty": "The VA page links to USAJOBS; apply USAJOBS access/rate limits and do not automate applicant workflows."
+    },
+    {
+      "organization": "Buffalo & Erie County Public Library",
+      "sourceUrl": "https://www.buffalolib.org/employment/job-postings",
+      "verifiedAt": "2026-08-10",
+      "fetchMethod": "GET Drupal HTML and linked official PDF job notices",
+      "exampleEndpoint": {
+        "method": "GET",
+        "url": "https://www.buffalolib.org/sites/default/files/library-system/jobs/Page%20PT%20Kenmore%20Aug%202026.pdf",
+        "tested": "HTTP 200 application/pdf"
+      },
+      "pagination": "No pagination; enumerate Current Job Postings and Ongoing Postings headings/links each run.",
+      "stableJobOrExamId": "No explicit posting ID; use canonical PDF URL/filename and posting date. PDF content hash can detect replacement at the same URL.",
+      "detailUrl": "PDF attachment URL is the detail/notice URL.",
+      "deadlineStatusEvidence": "HTML groups notices as Current or Ongoing. PDFs may contain posting date, deadline, or ongoing recruitment language; extract the PDF rather than relying on link text.",
+      "salaryFields": ["Hourly Rate/Salary in PDF", "hours/week", "AFSCME/job group when stated"],
+      "locationFields": ["library/branch in title/PDF", "Buffalo/Erie County", "department"],
+      "applicationVsCivilServiceNormalization": "Normalize library postings as employer applications. Civil-service examination announcements, if separately linked, should be a distinct exam collection; do not turn an ongoing library notice into an exam record.",
+      "imageLogoCandidate": {
+        "url": "https://www.buffalolib.org/sites/default/files/images/2025%20Becpl%20Logo.png",
+        "sourceUrl": "https://www.buffalolib.org/employment/job-postings",
+        "extraction": "Direct logo image URL observed in official Drupal HTML."
+      },
+      "robotsTermsUncertainty": "PDF notices are public, but application/resume instructions are not collection targets. Respect Drupal robots/terms and avoid harvesting applicant contact data."
+    }
+  ]
+}

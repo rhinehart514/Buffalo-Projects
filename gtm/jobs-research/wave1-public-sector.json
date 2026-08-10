@@ -1,0 +1,714 @@
+{
+  "metadata": {
+    "name": "Buffalo/WNY public-sector employment sources — wave 1",
+    "scope": "Official public-employment pages and public job portals serving Buffalo, Erie County, Niagara County, and nearby Western New York geography.",
+    "verifiedAt": "2026-08-10",
+    "sourceCount": 26,
+    "methodology": "Research used the official employer or agency page and, where the employer linked an ATS or portal, the public listing/detail page or publicly documented listing endpoint. Active counts are counts observable in the rendered table or portal on verification date; null means the accessible page did not expose a reliable count.",
+    "uncertaintyPolicy": "Do not infer a vacancy from a stale page, an expired fixed deadline, an internal-only notice, or a client-side page that rendered no data. Pay and deadlines are null when the official listing did not expose them. Re-check before publishing or applying.",
+    "robotsTermsPolicy": "Robots/terms were not programmatically assessed for every source. Use public listing pages only, obey each site/ATS robots.txt, terms, rate limits, and application boundaries, and never submit applications or collect candidate data as part of monitoring."
+  },
+  "sources": [
+    {
+      "organization": "City of Buffalo Department of Human Resources",
+      "sourceUrl": "https://www.buffalony.gov/jobs.aspx",
+      "sourceType": "municipal_careers",
+      "geography": "Buffalo, Erie County, New York",
+      "platformOrAts": "CivicEngage/CivicPlus HTML page with RSS/notification links",
+      "activeListingCount": 1,
+      "representativeActiveOpenings": [
+        {
+          "title": "Examination and Job Postings",
+          "url": "https://www.buffalony.gov/jobs.aspx",
+          "pay": null,
+          "location": "Buffalo, NY",
+          "deadline": "Open until filled"
+        }
+      ],
+      "officialImageUrl": "https://www.buffalony.gov/ImageRepository/Document?documentId=17194",
+      "imageSourceUrl": "https://www.buffalony.gov/408/Human-Resources",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML parsing plus the page's published RSS/notification links; follow linked examination/posting documents for vacancy-level data.",
+      "robotsTermsUncertaintyNotes": "The page's one visible CivicEngage item is a consolidated examination/posting feed, not a vacancy count. Individual posting status and pay require opening the linked official notice."
+    },
+    {
+      "organization": "City of Buffalo Careers",
+      "sourceUrl": "https://www.governmentjobs.com/careers/buffalony/",
+      "sourceType": "municipal_careers",
+      "geography": "Buffalo, Erie County, New York",
+      "platformOrAts": "NEOGOV/GovernmentJobs",
+      "activeListingCount": null,
+      "representativeActiveOpenings": [],
+      "officialImageUrl": "https://www.governmentjobs.com/AgencyPages/buffalony/agencyImages/download/Document.png",
+      "imageSourceUrl": "https://www.governmentjobs.com/careers/buffalony/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "NEOGOV client-side HTML/JSON listing view; use the public career page and any employer-authorized listing endpoint, not the application workflow.",
+      "robotsTermsUncertaintyNotes": "The accessible page rendered ‘0 jobs found’ while its JavaScript listing area was not populated, so zero active jobs is not asserted. Re-check the live NEOGOV client before showing a count."
+    },
+    {
+      "organization": "Erie County Department of Personnel / Civil Service",
+      "sourceUrl": "https://www3.erie.gov/employment/job-postings",
+      "sourceType": "county_civil_service",
+      "geography": "Erie County, New York",
+      "platformOrAts": "County HTML table with GovernmentJobs links",
+      "activeListingCount": 25,
+      "representativeActiveOpenings": [
+        {
+          "title": "Engineer Assistant",
+          "url": "https://www.governmentjobs.com/careers/erieco/jobs/5442224/engineer-assistant",
+          "pay": "$43,370 annually",
+          "location": "95 Franklin Street, Buffalo, NY 14202",
+          "deadline": "August 20, 2026"
+        },
+        {
+          "title": "Legal Secretary",
+          "url": "https://www.governmentjobs.com/careers/erieco/jobs/5442280/legal-secretary",
+          "pay": "$50,860 annually",
+          "location": "95 Franklin Street, Buffalo, NY 14202",
+          "deadline": "August 19, 2026"
+        },
+        {
+          "title": "Social Welfare Examiner",
+          "url": "https://www.governmentjobs.com/careers/erieco/jobs/5442315/social-welfare-examiner",
+          "pay": "$48,027 annually",
+          "location": "43 Court Street, Buffalo, NY 14202",
+          "deadline": "August 20, 2026"
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": null,
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the county HTML table, refresh at the published 60-second interval, and follow official GovernmentJobs detail links.",
+      "robotsTermsUncertaintyNotes": "The 25 visible rows include continuous recruitment, linked partner pages, and some rows with old fixed dates; the count is a table-row count, not a deduplicated guarantee of open public vacancies."
+    },
+    {
+      "organization": "Niagara County Civil Service",
+      "sourceUrl": "https://niagara-portal.mycivilservice.com/",
+      "sourceType": "county_civil_service_portal",
+      "geography": "Niagara County, New York",
+      "platformOrAts": "MyCivilService HTML portal with linked posting PDFs",
+      "activeListingCount": 22,
+      "representativeActiveOpenings": [
+        {
+          "title": "Assistant District Attorney #30 (Residency Waived)",
+          "url": "https://niagara-portal.mycivilservice.com/default/show_accountment/47516",
+          "pay": "$84,339–$109,831; 35 hours/week",
+          "location": "175 Hawley Street, Lockport, NY 14094",
+          "deadline": "December 31, 2026"
+        },
+        {
+          "title": "Caseworker (HELP Program) — Continuous Recruitment",
+          "url": "https://niagara-portal.mycivilservice.com/default/show_accountment/47131",
+          "pay": "$31.40–$36.46/hour; 35 hours/week",
+          "location": "Lockport or Niagara Falls; must be willing to work either location",
+          "deadline": "December 31, 2026"
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": "https://www.niagaracounty.gov/employment/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the public HTML vacancy table and follow linked posting PDFs; no public JSON API was observed.",
+      "robotsTermsUncertaintyNotes": "The portal states residency rules and identifies continuous recruitment. Count is the 22 visible county vacancy rows on verification date; deadlines and eligibility can differ by posting."
+    },
+    {
+      "organization": "Town of Amherst",
+      "sourceUrl": "https://www.amherst.ny.us/content/hiring.php",
+      "sourceType": "municipal_careers",
+      "geography": "Amherst/Williamsville, Erie County, New York",
+      "platformOrAts": "Custom HTML/PHP page with per-opening detail pages",
+      "activeListingCount": 20,
+      "representativeActiveOpenings": [
+        {
+          "title": "Maintenance Worker (Full Time)",
+          "url": "https://www.amherst.ny.us/content/hiring_detail.php?opp_num=fckirlyh93kbefj2rghz",
+          "pay": "$21.04/hour",
+          "location": "Town of Amherst; Human Resources, 5583 Main St, Williamsville, NY 14221",
+          "deadline": null
+        },
+        {
+          "title": "Wastewater Treatment Plant Operator — A (Full Time)",
+          "url": "https://www.amherst.ny.us/content/hiring_detail.php?opp_num=g0y4u0ozi3ddvtvpcpsl",
+          "pay": "$25.99/hour",
+          "location": "Town of Amherst; Engineering Department",
+          "deadline": null
+        }
+      ],
+      "officialImageUrl": "https://www.amherst.ny.us/graphics/hiring.png",
+      "imageSourceUrl": "https://www.amherst.ny.us/content/hiring.php",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the HTML opportunity list and follow each published hiring_detail.php page.",
+      "robotsTermsUncertaintyNotes": "Twenty opportunity links were visible, including year-round and seasonal roles. The official page does not state a deadline for the two examples; do not infer ‘open until filled’ without confirmation."
+    },
+    {
+      "organization": "Town of Cheektowaga",
+      "sourceUrl": "https://tocny.org/departments/employee-relations/",
+      "sourceType": "municipal_careers",
+      "geography": "Cheektowaga, Erie County, New York",
+      "platformOrAts": "WordPress HTML page with DOCX/PDF attachments",
+      "activeListingCount": 13,
+      "representativeActiveOpenings": [
+        {
+          "title": "Highway Department — Laborer",
+          "url": "https://tocny.org/wp-content/uploads/2026/08/Highway-Department-Laborer-August-06-2026.docx",
+          "pay": null,
+          "location": "Town of Cheektowaga Highway Department",
+          "deadline": null
+        },
+        {
+          "title": "Payroll Clerk (amended)",
+          "url": "https://tocny.org/wp-content/uploads/2026/08/Payroll-Clerk-August-3-2026-amended.docx",
+          "pay": null,
+          "location": "Town of Cheektowaga",
+          "deadline": null
+        }
+      ],
+      "officialImageUrl": "https://tocny.org/wp-content/uploads/2019/07/logo.png",
+      "imageSourceUrl": "https://tocny.org/departments/employee-relations/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the HTML posting list and follow linked DOCX/PDF notices; attachment text extraction is required for pay and deadline fields.",
+      "robotsTermsUncertaintyNotes": "The page exposes 12 full-time notices and one part-time commission notice. The HTML page does not expose attachment pay/deadline fields; those values remain null rather than being guessed."
+    },
+    {
+      "organization": "City of Niagara Falls, New York",
+      "sourceUrl": "https://www.governmentjobs.com/careers/niagarafallsny",
+      "sourceType": "municipal_careers",
+      "geography": "Niagara Falls, Niagara County, New York",
+      "platformOrAts": "NEOGOV/GovernmentJobs",
+      "activeListingCount": null,
+      "representativeActiveOpenings": [],
+      "officialImageUrl": null,
+      "imageSourceUrl": null,
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "NEOGOV client-side listing page; use its public search/detail data if the listing client returns records.",
+      "robotsTermsUncertaintyNotes": "The accessible public page rendered zero jobs in the captured HTML and did not expose a stable count. No active opening is asserted; re-check the live client before use."
+    },
+    {
+      "organization": "Erie County Water Authority",
+      "sourceUrl": "https://www.ecwa.org/employment",
+      "sourceType": "public_authority_jobs",
+      "geography": "Buffalo, Erie County, New York",
+      "platformOrAts": "Custom HTML page with in-page position sections",
+      "activeListingCount": 4,
+      "representativeActiveOpenings": [
+        {
+          "title": "Director of Drinking Water Quality",
+          "url": "https://www.ecwa.org/employment",
+          "pay": "$142,382.24–$159,970.72",
+          "location": "Erie County Water Authority, Buffalo, NY",
+          "deadline": null
+        },
+        {
+          "title": "Comptroller",
+          "url": "https://www.ecwa.org/employment",
+          "pay": "$158,346.24–$176,824.96",
+          "location": "Erie County Water Authority, Buffalo, NY",
+          "deadline": null
+        },
+        {
+          "title": "Account Clerk (NY HELPS)",
+          "url": "https://www.ecwa.org/employment",
+          "pay": "$54,912.00 starting salary",
+          "location": "Erie County Water Authority, Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": null,
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the employment page's headings, salary text, and posting dates; in-page anchors do not provide separate detail URLs.",
+      "robotsTermsUncertaintyNotes": "Four titles were visible, but the Water Utility Worker section is dated January 2023 and may be stale. ECWA does not publish deadlines on this page; re-confirm by email before treating a title as open."
+    },
+    {
+      "organization": "Buffalo Sewer Authority",
+      "sourceUrl": "https://buffalosewer.org/how-we-can-help-you/career-opportunities/current-employment-opportunities/",
+      "sourceType": "public_authority_jobs",
+      "geography": "Buffalo, Erie County, New York",
+      "platformOrAts": "WordPress HTML page with linked vacancy PDFs",
+      "activeListingCount": 10,
+      "representativeActiveOpenings": [
+        {
+          "title": "Junior Sanitary Engineer",
+          "url": "https://buffalosewer.org/app/uploads/2026/02/Junior-Sanitary-Engineer-1.pdf",
+          "pay": "$62,006–$74,351 annually; two provisional vacancies",
+          "location": "Buffalo Sewer Authority Engineering",
+          "deadline": "Open until filled on a rolling basis (PDF also shows original March 9, 2026 receipt date)"
+        }
+      ],
+      "officialImageUrl": "https://buffalosewer.org/app/uploads/2017/09/BSA-Logotype-2-Color-Light-on-Transparent.png",
+      "imageSourceUrl": "https://buffalosewer.org/how-we-can-help-you/career-opportunities/current-employment-opportunities/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the HTML title list and follow linked vacancy PDFs; extract title/pay/location/deadline from PDF text.",
+      "robotsTermsUncertaintyNotes": "Ten titles were visible. The Junior Sanitary Engineer PDF says applications are accepted on a rolling basis and remain open until filled despite an earlier receipt date; treat the PDF wording as the source of truth."
+    },
+    {
+      "organization": "Niagara Frontier Transportation Authority",
+      "sourceUrl": "https://jobs.nfta.com/jobPosts.aspx",
+      "sourceType": "public_authority_jobs",
+      "geography": "Buffalo/Niagara metropolitan area, New York",
+      "platformOrAts": "NFTA custom HTML listing and detail pages",
+      "activeListingCount": 27,
+      "representativeActiveOpenings": [
+        {
+          "title": "Police Officer (130-26-N)",
+          "url": "https://jobs.nfta.com/job.aspx?id=800",
+          "pay": "$64,750 step 1",
+          "location": "NFTA Police; regional NFTA/METRO facilities",
+          "deadline": "August 28, 2026"
+        },
+        {
+          "title": "Paratransit Operator",
+          "url": "https://jobs.nfta.com/job.aspx?id=799",
+          "pay": "$21.3141/hour starting; $24.7859/hour full rate",
+          "location": "City and suburban NFTA/METRO service area",
+          "deadline": "Until filled"
+        },
+        {
+          "title": "Paratransit Customer Service and Systems Manager (107-26-N)",
+          "url": "https://jobs.nfta.com/job.aspx?id=797",
+          "pay": "$71,572–$107,357",
+          "location": "Surface Transportation, Buffalo, NY",
+          "deadline": "Until filled"
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": "https://www.nfta.com/careers",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the HTML jobPosts.aspx list and follow job.aspx detail pages.",
+      "robotsTermsUncertaintyNotes": "The page had 29 rows, including two fixed deadlines already passed; 27 rows without a passed fixed deadline are counted. Several older postings say until filled, so re-check detail pages before display."
+    },
+    {
+      "organization": "Erie County Medical Center (ECMC)",
+      "sourceUrl": "https://www.ecmc.edu/careers/",
+      "sourceType": "public_hospital_jobs",
+      "geography": "Buffalo, Erie County, New York",
+      "platformOrAts": "External ECMC employment search widget; ATS not exposed in accessible HTML",
+      "activeListingCount": null,
+      "representativeActiveOpenings": [],
+      "officialImageUrl": null,
+      "imageSourceUrl": "https://www.ecmc.edu/careers/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the official careers page and follow the external search widget; no public count or job rows were rendered in the captured page.",
+      "robotsTermsUncertaintyNotes": "ECMC says openings are posted daily, but the accessible page exposed only search controls rather than title/pay/deadline rows. No active opening is asserted without the widget response."
+    },
+    {
+      "organization": "Roswell Park Comprehensive Cancer Center",
+      "sourceUrl": "https://roswellpark.wd5.myworkdayjobs.com/ExternalCareers",
+      "sourceType": "public_hospital_jobs",
+      "geography": "Buffalo, Erie County, New York",
+      "platformOrAts": "Workday External Careers",
+      "activeListingCount": 127,
+      "representativeActiveOpenings": [
+        {
+          "title": "Supply Chain/Materials Handler",
+          "url": "https://roswellpark.wd5.myworkdayjobs.com/ExternalCareers/job/Hospital/Supply-Chain-Materials-Handler_R-21261-1",
+          "pay": "$19.55/hour starting",
+          "location": "Hospital, Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": "https://www.roswellpark.org/careers",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Use the public Workday CXS JSON endpoint POST /wday/cxs/roswellpark/ExternalCareers/jobs for counts/rows and public Workday detail URLs for fields.",
+      "robotsTermsUncertaintyNotes": "The Workday search response returned 127 postings on verification date. Public search/detail data can change; do not access candidate profiles or application submission endpoints."
+    },
+    {
+      "organization": "SUNY Erie Community College",
+      "sourceUrl": "https://ecc.wd5.myworkdayjobs.com/CareerOpportunities",
+      "sourceType": "public_college_jobs",
+      "geography": "Erie County campuses: Buffalo, Williamsville, and Orchard Park, New York",
+      "platformOrAts": "Workday External Careers",
+      "activeListingCount": 8,
+      "representativeActiveOpenings": [
+        {
+          "title": "Laborer",
+          "url": "https://ecc.wd5.myworkdayjobs.com/CareerOpportunities/job/North-Campus---Williamsville/Laborer_J0002958",
+          "pay": "$38,361 annually",
+          "location": "North Campus — Williamsville; North Maintenance Building",
+          "deadline": "August 16, 2026"
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": "https://www.ecc.edu/about/work-at-suny-erie/a-great-place-to-work.html",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Use the public Workday CXS JSON endpoint POST /wday/cxs/ecc/CareerOpportunities/jobs and GET detail responses.",
+      "robotsTermsUncertaintyNotes": "The public Workday search returned eight postings. Adjunct faculty use a separate Workday tenant/path and are not included in this count."
+    },
+    {
+      "organization": "University at Buffalo",
+      "sourceUrl": "https://www.ubjobs.buffalo.edu/postings/search",
+      "sourceType": "public_university_jobs",
+      "geography": "Buffalo, Erie County, New York campuses",
+      "platformOrAts": "UBJobs portal; ATS implementation not exposed",
+      "activeListingCount": 267,
+      "representativeActiveOpenings": [
+        {
+          "title": "Facility Operations Assistant 1 (Utilities)",
+          "url": "https://www.ubjobs.buffalo.edu/postings/63377",
+          "pay": "$37,460 salary range",
+          "location": "All UB campuses, Buffalo, NY",
+          "deadline": "Open until filled"
+        },
+        {
+          "title": "Director of Marketing, School of Management",
+          "url": "https://www.ubjobs.buffalo.edu/postings/63427",
+          "pay": null,
+          "location": "North Campus, Buffalo/Amherst, NY",
+          "deadline": "August 11, 2026 (external applicants)"
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": "https://www.buffalo.edu/home/careers-at-ub.html",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the UBJobs HTML search results and follow posting detail pages; preserve the portal's own posting number and deadline.",
+      "robotsTermsUncertaintyNotes": "The portal reported 267 search postings, a total that may include pools, internal notices, and multiple appointment types. Do not treat the total as unique external vacancies without filtering."
+    },
+    {
+      "organization": "SUNY Buffalo State University",
+      "sourceUrl": "https://jobs.buffalostate.edu/postings/search",
+      "sourceType": "public_university_jobs",
+      "geography": "Buffalo, Erie County, New York",
+      "platformOrAts": "Buffalo State applicant portal; implementation not exposed",
+      "activeListingCount": 68,
+      "representativeActiveOpenings": [
+        {
+          "title": "Associate Service Delivery Manager — Banner (budget title Programmer-Analyst)",
+          "url": "https://jobs.buffalostate.edu/postings/8371",
+          "pay": "$51,261–$95,289",
+          "location": "Buffalo State University, Buffalo, NY",
+          "deadline": "August 16, 2026"
+        },
+        {
+          "title": "Manager of Facilities Business Operations (budget title Senior Staff Assistant)",
+          "url": "https://jobs.buffalostate.edu/postings/8402",
+          "pay": "$57,151–$70,000",
+          "location": "Buffalo State University, Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": "https://jobs.buffalostate.edu/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the HTML search page and follow /postings/{id} detail pages.",
+      "robotsTermsUncertaintyNotes": "The portal reported 68 postings, including internal-only, pool, and near-expired notices. The count is retained as the portal-reported total; filter eligibility/deadline before use."
+    },
+    {
+      "organization": "Buffalo Public Schools",
+      "sourceUrl": "https://buffaloschools.applicantstack.com/x/openings?sort=2",
+      "sourceType": "public_school_jobs",
+      "geography": "Buffalo, Erie County, New York",
+      "platformOrAts": "ApplicantStack",
+      "activeListingCount": 54,
+      "representativeActiveOpenings": [
+        {
+          "title": "Cook Manager, Food Service Department — Continuous Posting 2026–2027",
+          "url": "https://buffaloschools.applicantstack.com/x/detail/a2gaqkzh5wtx",
+          "pay": null,
+          "location": "Buffalo Public Schools school locations",
+          "deadline": "Continuous posting"
+        },
+        {
+          "title": "Teacher Aide — District Agency RB# 26-013",
+          "url": "https://buffaloschools.applicantstack.com/x/detail/a2gaqkzwf2zi",
+          "pay": null,
+          "location": "Buffalo Public Schools school locations",
+          "deadline": null
+        },
+        {
+          "title": "Bus Aide 2026–2027 School Year RB# 25-509",
+          "url": "https://buffaloschools.applicantstack.com/x/detail/a2gaqkze0jik",
+          "pay": null,
+          "location": "Buffalo Public Schools transportation",
+          "deadline": null
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": "https://www.buffaloschools.org/o/dept-human-resources/page/careers-support",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the ApplicantStack openings table and follow public /x/detail/{token} pages.",
+      "robotsTermsUncertaintyNotes": "The portal reported 54 rows. BPS states new jobs are added on a recurring schedule and civil-service/support roles may require a separate City/Erie civil-service process; pay/deadline fields are not exposed in the list for the examples above."
+    },
+    {
+      "organization": "Amherst Central School District",
+      "sourceUrl": "https://amherstschools.recruitfront.com/JobOpportunities",
+      "sourceType": "public_school_jobs",
+      "geography": "Amherst, Erie County, New York",
+      "platformOrAts": "RecruitFront",
+      "activeListingCount": 13,
+      "representativeActiveOpenings": [
+        {
+          "title": "Long Term Substitute Teaching Assistant — Windermere Boulevard School",
+          "url": "https://amherstschools.recruitfront.com/JobPosting?JID=88022",
+          "pay": "$19.50/hour",
+          "location": "Windermere Blvd Elementary, Amherst, NY",
+          "deadline": "August 11, 2026"
+        }
+      ],
+      "officialImageUrl": "https://amherstschools.recruitfront.com/files/2287/2023-12-08/ae72152d81d741a08493fdb832f3c830.png",
+      "imageSourceUrl": "https://amherstschools.recruitfront.com/JobOpportunities",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse RecruitFront category/location counts and follow public JobPosting?JID= detail pages.",
+      "robotsTermsUncertaintyNotes": "The portal category counts sum to 13. One detail page had a near-term August 11 deadline; counts and application eligibility can change after verification."
+    },
+    {
+      "organization": "Kenmore-Town of Tonawanda UFSD",
+      "sourceUrl": "https://ktufsd.recruitfront.com/JobOpportunities",
+      "sourceType": "public_school_jobs",
+      "geography": "Kenmore/Town of Tonawanda, Erie County, New York",
+      "platformOrAts": "RecruitFront",
+      "activeListingCount": 13,
+      "representativeActiveOpenings": [
+        {
+          "title": "Business Teacher — three full-time anticipated positions",
+          "url": "https://ktufsd.recruitfront.com/JobPostingCategory?CID=21211",
+          "pay": "Competitive salary and benefits offered",
+          "location": "Franklin Middle, Kenmore East, and Kenmore West",
+          "deadline": null
+        }
+      ],
+      "officialImageUrl": "https://ktufsd.recruitfront.com/files/2148/2020-05-28/291bcd01e3b944ed8d56fb90ee53f66e.png",
+      "imageSourceUrl": "https://ktufsd.recruitfront.com/JobOpportunities",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse RecruitFront category/location counts and follow public category or JobPosting detail links.",
+      "robotsTermsUncertaintyNotes": "The current portal reported 13 category rows. The accessible teacher category page contains anticipated and school-year language but no closing date; confirm with the district before labeling a title active."
+    },
+    {
+      "organization": "Williamsville Central School District",
+      "sourceUrl": "https://www.williamsvillek12.org/departments/human-resources/career-opportunities/current-openings",
+      "sourceType": "public_school_jobs",
+      "geography": "Williamsville/East Amherst, Erie County, New York",
+      "platformOrAts": "SchoolSpring linked from official district page",
+      "activeListingCount": 28,
+      "representativeActiveOpenings": [
+        {
+          "title": "Cleaner — 25 hours / 12 months (multiple positions)",
+          "url": "https://williamsville.schoolspring.com/?jobid=5834266",
+          "pay": null,
+          "location": "Williamsville Central School District",
+          "deadline": null
+        },
+        {
+          "title": "Cook — 27.5 hours / 10 months — Transit Middle",
+          "url": "https://williamsville.schoolspring.com/?jobid=5868355",
+          "pay": null,
+          "location": "Transit Middle School, East Amherst, NY",
+          "deadline": null
+        },
+        {
+          "title": "Part Time Motor Equipment Operator — 30 hours / 10 months — Child Nutrition",
+          "url": "https://williamsville.schoolspring.com/?jobid=5875557",
+          "pay": null,
+          "location": "Williamsville Central School District Child Nutrition",
+          "deadline": null
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": "https://www.williamsvillek12.org/departments/human-resources/career-opportunities/current-openings",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the district's HTML opening groups and follow the published SchoolSpring jobid links.",
+      "robotsTermsUncertaintyNotes": "Twenty-eight visible opening links include substitutes, translators, coaches, and recurring pools. SchoolSpring details are JavaScript-backed; pay/deadline remain null when not exposed in the district page."
+    },
+    {
+      "organization": "Niagara Wheatfield Central School District",
+      "sourceUrl": "https://www.nwcsd.org/employment",
+      "sourceType": "public_school_jobs",
+      "geography": "Sanborn/Niagara County, New York",
+      "platformOrAts": "District HTML page with WNYRIC/PowerSchool, Google Drive, and Forms links",
+      "activeListingCount": null,
+      "representativeActiveOpenings": [
+        {
+          "title": "Permanent School Bus Driver",
+          "url": "https://www.nwcsd.org/employment",
+          "pay": "$22.45/hour",
+          "location": "Niagara Wheatfield CSD routes, Sanborn, NY",
+          "deadline": null
+        },
+        {
+          "title": "Permanent School Bus Attendant",
+          "url": "https://www.nwcsd.org/employment",
+          "pay": "$17.54/hour",
+          "location": "Niagara Wheatfield CSD routes, Sanborn, NY",
+          "deadline": null
+        },
+        {
+          "title": "Food Service Helper Substitute",
+          "url": "https://www.nwcsd.org/employment",
+          "pay": "$16.00/hour",
+          "location": "Niagara Wheatfield CSD districtwide",
+          "deadline": null
+        }
+      ],
+      "officialImageUrl": "https://files.smartsites.parentsquare.com/7499/canva_28821.gif",
+      "imageSourceUrl": "https://www.nwcsd.org/employment",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the official HTML employment page and follow its WNYRIC, Google Drive, and Forms links; no unified count is exposed.",
+      "robotsTermsUncertaintyNotes": "The page states permanent routes are available and supplies current rates, but it does not expose a numeric vacancy count or closing date. Internal-only forms are not treated as public openings."
+    },
+    {
+      "organization": "Erie 1 BOCES",
+      "sourceUrl": "https://e1boces.recruitfront.com/",
+      "sourceType": "public_boces_jobs",
+      "geography": "West Seneca/Erie County, New York",
+      "platformOrAts": "RecruitFront",
+      "activeListingCount": null,
+      "representativeActiveOpenings": [],
+      "officialImageUrl": "https://e1boces.recruitfront.com/files/2164/2021-01-31/7da72116b5d147399548d0e7020cbb25.svg",
+      "imageSourceUrl": "https://e1boces.recruitfront.com/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Use the public RecruitFront navigation to the Job Opportunities view; the accessible welcome page did not render the job table.",
+      "robotsTermsUncertaintyNotes": "The official page confirms specific job postings are available after selecting Erie 1 BOCES, but no public count or title row was exposed in the captured HTML. Do not assert a vacancy until the live Job Opportunities view returns one."
+    },
+    {
+      "organization": "New York State civil-service employers — Region 5",
+      "sourceUrl": "https://statejobs.ny.gov/employees/vacancyTable.cfm?AgID=&JurisClassID=&Keywords=&SalMin=&employmentType=&grade=&maxDate=&minDate=&region5=5&searchResults=Yes&title=",
+      "sourceType": "state_civil_service_jobs",
+      "geography": "NYS Region 5 / Western New York counties, including Erie and Niagara",
+      "platformOrAts": "StateJobsNY HTML vacancy table and vacancyDetailsView pages",
+      "activeListingCount": null,
+      "representativeActiveOpenings": [
+        {
+          "title": "Dental Hygienist (NY HELPS), Buffalo Psychiatric Center, P27593",
+          "url": "https://statejobs.ny.gov/employees/vacancyDetailsView.cfm?id=220469",
+          "pay": null,
+          "location": "Buffalo Psychiatric Center, Erie County, NY",
+          "deadline": "August 31, 2026"
+        },
+        {
+          "title": "Registered Nurse 1 Psychiatric (NY HELPS), Buffalo Psychiatric Center, P27540",
+          "url": "https://statejobs.ny.gov/employees/vacancyDetailsView.cfm?id=220139",
+          "pay": null,
+          "location": "Buffalo Psychiatric Center, Erie County, NY",
+          "deadline": "August 17, 2026"
+        },
+        {
+          "title": "Administrative Assistant, Western NY",
+          "url": "https://statejobs.ny.gov/employees/vacancyDetailsView.cfm?id=217277",
+          "pay": null,
+          "location": "Erie County, NY",
+          "deadline": "August 27, 2026"
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": null,
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse StateJobsNY vacancy table rows and follow vacancyDetailsView.cfm?id={id} pages; retain item ID, agency, county, grade, and deadline.",
+      "robotsTermsUncertaintyNotes": "The table does not expose a single reliable current-count field and its crawl can include past-deadline rows. The examples have future deadlines on verification date; check the detail page immediately before display."
+    },
+    {
+      "organization": "Buffalo Psychiatric Center / NYS Office of Mental Health",
+      "sourceUrl": "https://statejobs.ny.gov/public/vacancyTable.cfm?AgID=239&Keywords=Buffalo+Psychiatric+Center&searchResults=Yes",
+      "sourceType": "state_civil_service_jobs",
+      "geography": "Buffalo, Erie County, New York",
+      "platformOrAts": "StateJobsNY public vacancy table",
+      "activeListingCount": 2,
+      "representativeActiveOpenings": [
+        {
+          "title": "Dental Hygienist (NY HELPS), Buffalo Psychiatric Center, P27593",
+          "url": "https://statejobs.ny.gov/employees/vacancyDetailsView.cfm?id=220469",
+          "pay": null,
+          "location": "Buffalo Psychiatric Center, Buffalo, NY",
+          "deadline": "August 31, 2026"
+        },
+        {
+          "title": "Registered Nurse 1 Psychiatric (NY HELPS), Buffalo Psychiatric Center, P27540",
+          "url": "https://statejobs.ny.gov/employees/vacancyDetailsView.cfm?id=220139",
+          "pay": null,
+          "location": "Buffalo Psychiatric Center, Buffalo, NY",
+          "deadline": "August 17, 2026"
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": null,
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the official public StateJobsNY filtered HTML table and follow its vacancy detail URLs.",
+      "robotsTermsUncertaintyNotes": "The filtered table showed four rows, but two had deadlines before verification date; activeListingCount counts only the two future-deadline rows."
+    },
+    {
+      "organization": "USAJOBS — Western District of New York / Buffalo federal jobs",
+      "sourceUrl": "https://www.usajobs.gov/Search/Results?l=Buffalo%2C%20New%20York",
+      "sourceType": "federal_jobs",
+      "geography": "Buffalo, Erie County, New York",
+      "platformOrAts": "USAJOBS/OPM public search and announcement pages",
+      "activeListingCount": null,
+      "representativeActiveOpenings": [
+        {
+          "title": "Assistant United States Attorney — Western District of New York",
+          "url": "https://www.usajobs.gov/job/877085900",
+          "pay": "$65,563–$171,487 per year plus locality",
+          "location": "Buffalo, NY",
+          "deadline": "September 30, 2026"
+        },
+        {
+          "title": "Physician — Pulmonary/Critical Care (Pulmonologist/Intensivist), VA Western New York",
+          "url": "https://www.usajobs.gov/job/870111800",
+          "pay": "$250,000–$300,000 per year",
+          "location": "Buffalo, NY",
+          "deadline": "August 31, 2026"
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": null,
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Use the public USAJOBS search/detail HTML pages; a public API key was not assumed or used.",
+      "robotsTermsUncertaintyNotes": "The location search page did not expose a stable count in accessible HTML. Detail announcements can close early or change; use announcement status and application dates from the detail page."
+    },
+    {
+      "organization": "VA Western New York Healthcare System",
+      "sourceUrl": "https://www.va.gov/western-new-york-health-care/work-with-us/jobs-and-careers/",
+      "sourceType": "federal_healthcare_jobs",
+      "geography": "Buffalo and Western New York, New York",
+      "platformOrAts": "VA careers page linking to USAJOBS",
+      "activeListingCount": null,
+      "representativeActiveOpenings": [
+        {
+          "title": "Physician — Pulmonary/Critical Care (Pulmonologist/Intensivist)",
+          "url": "https://www.usajobs.gov/job/870111800",
+          "pay": "$250,000–$300,000 per year",
+          "location": "VA Western New York Healthcare System, Buffalo, NY",
+          "deadline": "August 31, 2026"
+        }
+      ],
+      "officialImageUrl": null,
+      "imageSourceUrl": "https://www.va.gov/western-new-york-health-care/work-with-us/jobs-and-careers/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the official VA jobs/careers page for the USAJOBS handoff and retrieve public USAJOBS announcement details.",
+      "robotsTermsUncertaintyNotes": "The VA page does not publish a local count; USAJOBS is the source of truth for announcement status and closing date. Do not infer openings from general VA hiring language."
+    },
+    {
+      "organization": "Buffalo & Erie County Public Library",
+      "sourceUrl": "https://www.buffalolib.org/employment/job-postings",
+      "sourceType": "public_library_jobs",
+      "geography": "Buffalo and Erie County, New York",
+      "platformOrAts": "Drupal HTML page with official PDF notices",
+      "activeListingCount": 6,
+      "representativeActiveOpenings": [
+        {
+          "title": "Page PT — Town of Tonawanda Public Library, Kenmore Branch",
+          "url": "https://www.buffalolib.org/sites/default/files/library-system/jobs/Page%20PT%20Kenmore%20Aug%202026.pdf",
+          "pay": "$15.50/hour",
+          "location": "Kenmore Branch, Town of Tonawanda, NY",
+          "deadline": null
+        },
+        {
+          "title": "Senior Page PT — Central Adult Services Department, Central Library",
+          "url": "https://www.buffalolib.org/sites/default/files/library-system/jobs/Senior%20Page%20PT%20Central%20Adult%20Services%20Aug%202026.pdf",
+          "pay": null,
+          "location": "Central Library, Buffalo, NY",
+          "deadline": null
+        },
+        {
+          "title": "Building Guard — Security Department, Central Library or Buffalo Branch Libraries",
+          "url": "https://www.buffalolib.org/sites/default/files/library-system/jobs/Building%20Guard%20(HELPS)%20Central%20and%20City%20July%202026.pdf",
+          "pay": null,
+          "location": "Central Library or Buffalo branch libraries",
+          "deadline": null
+        }
+      ],
+      "officialImageUrl": "https://www.buffalolib.org/sites/default/files/images/2025%20Becpl%20Logo.png",
+      "imageSourceUrl": "https://www.buffalolib.org/employment/job-postings",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse the Drupal HTML page for current/ongoing PDF links and extract each official PDF notice.",
+      "robotsTermsUncertaintyNotes": "The live page exposed five current PDFs and one ongoing Cleaner PDF on verification date. PDF notices may omit a deadline or use an ongoing recruitment convention; do not use search-engine cache as the current count."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  isPostingActiveAtRead,
+  parseActiveDeadline,
+} from "@/jobs/activeEvidence";
+
+const READ_AT = new Date("2026-08-10T12:00:00.000Z");
+
+describe("active evidence gate", () => {
+  it("requires current freshness and allows a missing or rolling deadline", () => {
+    expect(
+      isPostingActiveAtRead({ freshness: "current", deadline: null }, READ_AT),
+    ).toBe(true);
+    expect(
+      isPostingActiveAtRead(
+        { freshness: "current", deadline: "Open until filled" },
+        READ_AT,
+      ),
+    ).toBe(true);
+    expect(
+      isPostingActiveAtRead({ freshness: "unknown", deadline: null }, READ_AT),
+    ).toBe(false);
+    expect(
+      isPostingActiveAtRead({ freshness: "stale", deadline: null }, READ_AT),
+    ).toBe(false);
+  });
+
+  it("keeps an exact date active through its UTC deadline day", () => {
+    expect(
+      isPostingActiveAtRead(
+        { freshness: "current", deadline: "2026-08-10" },
+        new Date("2026-08-10T23:59:59.999Z"),
+      ),
+    ).toBe(true);
+    expect(
+      isPostingActiveAtRead(
+        { freshness: "current", deadline: "2026-08-10" },
+        new Date("2026-08-11T00:00:00.000Z"),
+      ),
+    ).toBe(false);
+    expect(parseActiveDeadline("2024-02-29")?.dateOnly).toBe(true);
+  });
+
+  it("requires strict valid ISO datetimes with an explicit timezone", () => {
+    expect(
+      isPostingActiveAtRead(
+        { freshness: "current", deadline: "2026-08-10T13:00:00Z" },
+        READ_AT,
+      ),
+    ).toBe(true);
+    expect(
+      isPostingActiveAtRead(
+        { freshness: "current", deadline: "2026-08-10T13:00:00-04:00" },
+        READ_AT,
+      ),
+    ).toBe(true);
+    expect(
+      isPostingActiveAtRead(
+        { freshness: "current", deadline: "2026-08-10T13:00:00" },
+        READ_AT,
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects normalized-impossible dates, times, offsets, and human dates", () => {
+    const invalid = [
+      "2026-02-29",
+      "2026-04-31",
+      "2026-08-10T24:00:00Z",
+      "2026-08-10T23:60:00Z",
+      "2026-08-10T23:59:60Z",
+      "2026-08-10T23:59:00+24:00",
+      "2026-08-10 23:59 ET",
+      "August 10, 2026",
+    ];
+
+    for (const deadline of invalid) {
+      expect(parseActiveDeadline(deadline), deadline).toBeNull();
+      expect(
+        isPostingActiveAtRead({ freshness: "current", deadline }, READ_AT),
+        deadline,
+      ).toBe(false);
+    }
+  });
+});

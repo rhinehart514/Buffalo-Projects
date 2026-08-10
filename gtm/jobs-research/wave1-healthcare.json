@@ -1,0 +1,357 @@
+{
+  "wave": "wave1-healthcare",
+  "verifiedAt": "2026-08-10",
+  "scope": "Official Buffalo/WNY healthcare, hospital, eldercare, insurance, life-science and major clinic career sources",
+  "sources": [
+    {
+      "organization": "Kaleida Health",
+      "sourceUrl": "https://www.kaleidahealth.org/careers/",
+      "sourceType": "hospital/health-system",
+      "geography": "Buffalo and Western New York, NY",
+      "platform": "BrassRing (partner 16018, site 5544)",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {"title": "Nursing openings", "url": "https://sjobs.brassring.com/TGnewUI/Search/home/HomeWithPreLoad?partnerid=16018&siteid=5544&PageType=searchResults&SearchType=linkquery&LinkID=4393756", "pay": null, "location": "Buffalo/WNY", "deadline": null},
+        {"title": "Clinical Support Staff openings", "url": "https://sjobs.brassring.com/TGnewUI/Search/home/HomeWithPreLoad?partnerid=16018&siteid=5544&PageType=searchResults&SearchType=linkquery&LinkID=4393755", "pay": null, "location": "Buffalo/WNY", "deadline": null}
+      ],
+      "imageUrl": "https://www.kaleidahealth.org/img/KH-logo-brassring-head.jpg",
+      "imageSourceUrl": "https://www.kaleidahealth.org/careers/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML discovery of official BrassRing category links; follow the BrassRing search/results pages and any session-backed job detail links.",
+      "robotsTermsUncertainty": "The official page exposed category searches but not a stable count in fetched HTML. Robots/terms were not independently adjudicated; honor published robots/terms, rate limits, and third-party ATS controls."
+    },
+    {
+      "organization": "Erie County Medical Center (ECMC)",
+      "sourceUrl": "https://www.ecmc.edu/careers/",
+      "sourceType": "hospital/trauma-center",
+      "geography": "Buffalo, NY / Erie County",
+      "platform": "UKG Pro Recruiting",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {"title": "Nursing Opportunities", "url": "https://www.ecmc.edu/careers/nursing-opportunities/", "pay": null, "location": "Buffalo, NY", "deadline": null},
+        {"title": "Current open positions (keyword/category search)", "url": "https://ecmc462.rec.pro.ukg.net/ERI1003ECMC/JobBoard/4d1858fb-5b2a-499b-a320-4f1f4e5bcb06/?q=&o=postedDateDesc", "pay": null, "location": "Buffalo, NY", "deadline": null}
+      ],
+      "imageUrl": "https://www.ecmc.edu/wp-content/uploads/2023/03/ECMC_Logo.svg",
+      "imageSourceUrl": "https://www.ecmc.edu/careers/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML discovery of the official UKG board and nursing page; use UKG board HTML/embedded data when available.",
+      "robotsTermsUncertainty": "The career page states that openings are searchable, while the board is client-rendered. Robots/terms were not independently adjudicated; counts and listing fields may change."
+    },
+    {
+      "organization": "Roswell Park Comprehensive Cancer Center",
+      "sourceUrl": "https://www.roswellpark.org/careers",
+      "sourceType": "cancer-center/life-science/research-hospital",
+      "geography": "Buffalo, NY / Western New York",
+      "platform": "Workday (ExternalCareers)",
+      "activeListingCount": 127,
+      "representativeOpenings": [
+        {"title": "Chief Pharmacy Officer", "url": "https://roswellpark.wd5.myworkdayjobs.com/ExternalCareers/job/Hospital/Chief-Pharmacy-Officer_R-21243-2", "pay": null, "location": "Hospital, Buffalo, NY", "deadline": null},
+        {"title": "Clinical Research Associate I", "url": "https://roswellpark.wd5.myworkdayjobs.com/ExternalCareers/job/Admin-Services-Bldg-ASB/Clinical-Research-Associate-I_R-21227", "pay": null, "location": "Buffalo, NY", "deadline": null},
+        {"title": "Laboratory Technician", "url": "https://roswellpark.wd5.myworkdayjobs.com/ExternalCareers/job/Basic-Science-Bldg-GBSB/Laboratory-Technician_R-21211", "pay": null, "location": "Buffalo, NY", "deadline": null}
+      ],
+      "imageUrl": "https://www.roswellpark.org/sites/default/files/2024-01/ead23-072523-244.jpg",
+      "imageSourceUrl": "https://www.roswellpark.org/careers",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Workday CXS JSON API POST to /wday/cxs/roswellpark/ExternalCareers/jobs with offset/limit/searchText, then resolve detail URLs.",
+      "robotsTermsUncertainty": "The Workday response exposed total=127 and current job summaries but no pay or closing dates. Robots/terms were not independently adjudicated; honor ATS controls and rate limits."
+    },
+    {
+      "organization": "Catholic Health",
+      "sourceUrl": "https://www.chsbuffalo.org/careers/",
+      "sourceType": "hospital/eldercare/home-care",
+      "geography": "Erie and Niagara counties / Western New York",
+      "platform": "Infor Lawson career portal",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {"title": "Interim Registered Nurse staffing", "url": "https://www.chsbuffalo.org/careers/ch-interim-staffing/", "pay": null, "location": "Catholic Health facilities, WNY", "deadline": null},
+        {"title": "Registered Nurse and LPN opportunities", "url": "https://www.chsbuffalo.org/careers/", "pay": null, "location": "WNY", "deadline": null}
+      ],
+      "imageUrl": "https://www.chsbuffalo.org/wp-content/uploads/2025/04/ch-meta-2.jpg",
+      "imageSourceUrl": "https://www.chsbuffalo.org/careers/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML discovery of official Infor Lawson board link; use the board's rendered HTML or any disclosed endpoint for individual postings.",
+      "robotsTermsUncertainty": "The page exposed an Infor Lawson board but not a stable count, numeric pay, or deadlines in fetched HTML. Robots/terms were not independently adjudicated; dynamic ATS availability can change."
+    },
+    {
+      "organization": "University at Buffalo",
+      "sourceUrl": "https://www.buffalo.edu/home/careers-at-ub.html",
+      "sourceType": "university-health-sciences/life-science/research",
+      "geography": "Buffalo, NY / Western New York",
+      "platform": "UB Jobs portal (official HTML job board)",
+      "activeListingCount": 267,
+      "representativeOpenings": [
+        {"title": "Research Support Specialist, Pediatrics", "url": "https://www.ubjobs.buffalo.edu/postings/63812", "pay": "$38,000-$45,000", "location": "South Campus, Buffalo, NY", "deadline": "Open Until Filled"},
+        {"title": "Teaching Hospital Sterile Supply Technician 1, Clinic Operations", "url": "https://www.ubjobs.buffalo.edu/postings/63789", "pay": null, "location": "Buffalo, NY", "deadline": null}
+      ],
+      "imageUrl": "https://www.buffalo.edu/etc/designs/ubcms/clientlibs-main/images/ub-social.png.img.512.auto.png/1615975612658.png",
+      "imageSourceUrl": "https://www.buffalo.edu/home/careers-at-ub.html",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML extraction of UB Jobs search results and posting detail pages; count read from the official search page and fields from posting HTML.",
+      "robotsTermsUncertainty": "The official search page displayed 267 postings; pay/deadline fields vary by posting. Robots/terms were not independently adjudicated; honor portal access controls and rate limits."
+    },
+    {
+      "organization": "Univera Healthcare",
+      "sourceUrl": "https://careers.univerahealthcare.com/us/en/",
+      "sourceType": "health-insurance/health-plan",
+      "geography": "Buffalo, Rochester and upstate New York",
+      "platform": "Phenom career site with Workday applications",
+      "activeListingCount": 23,
+      "representativeOpenings": [
+        {"title": "Account Sales Consultant II (WNY/Buffalo Region)", "url": "https://lthc.wd1.myworkdayjobs.com/UniveraHealthcareCareers/job/Buffalo/Account-Sales-Consultant-II--WNY-Buffalo-Region-_JR103495/apply", "pay": null, "location": "Buffalo, NY", "deadline": null},
+        {"title": "Business Systems Analyst III - IV", "url": "https://lthc.wd1.myworkdayjobs.com/UniveraHealthcareCareers/job/Buffalo/Business-Systems-Analyst-III---IV_JR103581-1/apply", "pay": null, "location": "Buffalo, NY", "deadline": null},
+        {"title": "Director Digital Delivery", "url": "https://lthc.wd1.myworkdayjobs.com/UniveraHealthcareCareers/job/Rochester/Director-Digital-Delivery_JR103625-1/apply", "pay": null, "location": "Rochester/Buffalo multi-location", "deadline": null}
+      ],
+      "imageUrl": "https://cdn.phenompeople.com/CareerConnectResources/UNHEUS/images/CareersHomeAlt-Hero-1653055939274.jpg",
+      "imageSourceUrl": "https://careers.univerahealthcare.com/us/en/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse Phenom embedded eagerLoadRefineSearch JSON for totalHits and job metadata, then retain official Workday apply URLs.",
+      "robotsTermsUncertainty": "The official search JSON exposed totalHits=23; pay and closing dates were not present in the fetched metadata. Robots/terms were not independently adjudicated; honor Phenom/Workday controls."
+    },
+    {
+      "organization": "Highmark Health / Highmark Inc.",
+      "sourceUrl": "https://careers.highmarkhealth.org/brands/highmark-inc",
+      "sourceType": "health-insurance/health-plan",
+      "geography": "Buffalo, NY, New York remote and Highmark markets",
+      "platform": "Workday (highmarkhealth) with career-site HTML",
+      "activeListingCount": 97,
+      "representativeOpenings": [
+        {"title": "Associate Underwriter", "url": "https://highmarkhealth.wd1.myworkdayjobs.com/highmark/job/Buffalo-NY-1-Seneca-St-Ste-3400/Associate-Underwriter_J283078/apply", "pay": null, "location": "Buffalo, NY", "deadline": null},
+        {"title": "Associate Client Advising Consultant", "url": "https://highmarkhealth.wd1.myworkdayjobs.com/highmark/job/NY-Working-at-Home---New-York/Associate-Client-Advising-Consultant_J283475/apply", "pay": null, "location": "New York remote", "deadline": null}
+      ],
+      "imageUrl": "https://d25zu39ynyitwy.cloudfront.net/oms/915/image/2024/12/Q86YM_hm-logo-color/hm-logo-color.jpg",
+      "imageSourceUrl": "https://careers.highmarkhealth.org/brands/highmark-inc",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML extraction of the official list (showing 1-10 of 97) and resolution of Workday apply URLs.",
+      "robotsTermsUncertainty": "The displayed 97 includes market and remote roles, not only Buffalo. Robots/terms were not independently adjudicated; listing visibility, pay, and deadlines may change."
+    },
+    {
+      "organization": "Independent Health",
+      "sourceUrl": "https://www.independenthealth.com/about/careers",
+      "sourceType": "health-insurance/health-plan/pharmacy",
+      "geography": "Buffalo and Western New York",
+      "platform": "Workday (IHA_Careers)",
+      "activeListingCount": 16,
+      "representativeOpenings": [
+        {"title": "Supervisor of Logistics and Fulfillment", "url": "https://ih.wd1.myworkdayjobs.com/IHA_Careers/job/Buffalo-NY-14221/Supervisor-of-Logistics-and-Fulfillment_R0012459", "pay": null, "location": "Buffalo, NY", "deadline": null},
+        {"title": "Delivery Driver", "url": "https://ih.wd1.myworkdayjobs.com/IHA_Careers/job/Buffalo-NY-14221/Delivery-Driver_R0012468-1", "pay": null, "location": "Buffalo, NY", "deadline": null},
+        {"title": "Pharmacy Technician", "url": "https://ih.wd1.myworkdayjobs.com/IHA_Careers/job/Buffalo-NY-14221/Pharmacy-Technician_R0012467-1", "pay": null, "location": "Buffalo, NY", "deadline": null}
+      ],
+      "imageUrl": "https://www.independenthealth.com/content/dam/independenthealth/independent-health-logo.svg",
+      "imageSourceUrl": "https://www.independenthealth.com/about/careers",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Workday CXS JSON API POST to /wday/cxs/ih/IHA_Careers/jobs with offset/limit/searchText, then resolve detail URLs.",
+      "robotsTermsUncertainty": "The Workday response exposed total=16; pay and closing dates were not in the list response. Robots/terms were not independently adjudicated; honor ATS controls and rate limits."
+    },
+    {
+      "organization": "Elderwood",
+      "sourceUrl": "https://www.elderwoodcareers.com/wny/",
+      "sourceType": "eldercare/skilled-nursing/assisted-living",
+      "geography": "Buffalo, Williamsville, Lancaster, Lockport and Western New York",
+      "platform": "iCIMS (careers-postacute-affiliates)",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {"title": "Housekeeping Aide", "url": "https://careers-postacute-affiliates.icims.com/jobs/36478/housekeeping-aide/job?in_iframe=1", "pay": "$16.10-$18.31/hour", "location": "Williamsville, NY", "deadline": "2027-08-07 (ATS validThrough)"},
+        {"title": "LPN - Resident Care Supervisor", "url": "https://careers-postacute-affiliates.icims.com/jobs/36469/lpn---resident-care-supervisor/job?in_iframe=1", "pay": "Up to $34.00/hour", "location": "Williamsville, NY", "deadline": "2027-08-06 (ATS validThrough)"},
+        {"title": "RN - Assistant Director of Nursing (ADON)", "url": "https://careers-postacute-affiliates.icims.com/jobs/36467/rn---assistant-director-of-nursing-%28adon%29/job?in_iframe=1", "pay": "Up to $120,000/year", "location": "Williamsville, NY", "deadline": "2027-08-06 (ATS validThrough)"}
+      ],
+      "imageUrl": "https://www.elderwoodcareers.com/wp-content/uploads/2020/05/COVID-Hopeful-Nurse.jpg",
+      "imageSourceUrl": "https://www.elderwoodcareers.com/wny/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "iCIMS search HTML plus schema.org JobPosting JSON-LD on each job detail page.",
+      "robotsTermsUncertainty": "The search board exposed paginated results but no reliable total. ATS validThrough is recorded as published, not treated as a guaranteed human closing date. Robots/terms were not independently adjudicated."
+    },
+    {
+      "organization": "People Inc.",
+      "sourceUrl": "https://www.people-inc.org/careers/",
+      "sourceType": "eldercare/disability-care/community-health",
+      "geography": "Buffalo and Western New York",
+      "platform": "UKG/UltiPro Recruiting",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {"title": "Direct Support Positions", "url": "https://www.people-inc.org/careers/", "pay": null, "location": "WNY", "deadline": null},
+        {"title": "RN, LPN & Clinical Positions", "url": "https://www.people-inc.org/careers/rn-lpn-and-clinical-positions/", "pay": null, "location": "WNY", "deadline": null}
+      ],
+      "imageUrl": "https://www.people-inc.org/careers/og-image.png",
+      "imageSourceUrl": "https://www.people-inc.org/careers/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML discovery of official careers categories and the UltiPro board; board jobs load client-side.",
+      "robotsTermsUncertainty": "The official page says these position families are frequently accepting applications, but the fetched client-side board did not expose a stable count or individual listing fields. Robots/terms were not independently adjudicated."
+    },
+    {
+      "organization": "BestSelf Behavioral Health",
+      "sourceUrl": "https://bestselfwny.e3applicants.com/careers/",
+      "sourceType": "behavioral-health/clinic",
+      "geography": "Buffalo and Western New York",
+      "platform": "E3 Applicants / DATIS",
+      "activeListingCount": 53,
+      "representativeOpenings": [
+        {"title": "Counselor of OnTrack", "url": "https://bestselfwny.e3applicants.com/careers/Counselor-of-OnTrack-1770", "pay": "$45,500-$57,961.99/year for licensed 35-hour counselors (posting text)", "location": "Buffalo, NY 14201", "deadline": null},
+        {"title": "Registered Nurse (Various Locations)", "url": "https://bestselfwny.e3applicants.com/careers/Registered-Nurse-Various-Locations-1484", "pay": null, "location": "Buffalo/WNY various locations", "deadline": null},
+        {"title": "Employee Benefits/Payroll Specialist", "url": "https://bestselfwny.e3applicants.com/careers/Employee-Benefits--Payroll-Specialist-1825", "pay": null, "location": "Buffalo, NY", "deadline": null}
+      ],
+      "imageUrl": "https://content.datis.com/e3/images/mastheads/bsf.png",
+      "imageSourceUrl": "https://bestselfwny.e3applicants.com/careers/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "E3 Applicants HTML job list and individual job-detail HTML.",
+      "robotsTermsUncertainty": "The E3 page displayed 53 career opportunities; role availability and pay can change. Robots/terms were not independently adjudicated; honor ATS controls and rate limits."
+    },
+    {
+      "organization": "Neighborhood Health Center of WNY",
+      "sourceUrl": "https://nhcwny.org/careers/overview/",
+      "sourceType": "FQHC/major clinic",
+      "geography": "Buffalo, NY",
+      "platform": "UKG/UltiPro Recruiting",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {"title": "Dental Assistant", "url": "https://recruiting.ultipro.com/NEI1007NBHR/JobBoard/13d0e2c6-140c-45a9-9b75-3b2ef5191e20/OpportunityDetail?opportunityId=56401bb5-8f67-48e5-a052-fed27080e07a", "pay": null, "location": "Buffalo (Riverway), NY", "deadline": null},
+        {"title": "Contact Center Representative", "url": "https://recruiting.ultipro.com/NEI1007NBHR/JobBoard/13d0e2c6-140c-45a9-9b75-3b2ef5191e20/OpportunityDetail?opportunityId=21cc030d-5735-4bde-a82a-83ea370883a6", "pay": null, "location": "Buffalo (Mattina), NY", "deadline": null},
+        {"title": "Pharmacy Technician", "url": "https://recruiting.ultipro.com/NEI1007NBHR/JobBoard/13d0e2c6-140c-45a9-9b75-3b2ef5191e20/OpportunityDetail?opportunityId=1737fb97-667a-4ec3-8fac-0f367df57b13", "pay": null, "location": "Buffalo (Mattina), NY", "deadline": null}
+      ],
+      "imageUrl": "https://nhcwny.org/assets/img/default/logo.svg",
+      "imageSourceUrl": "https://nhcwny.org/careers/overview/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse UltiPro initialFeaturedOpportunities JSON and individual OpportunityDetail HTML; retain OpportunityIsClosed=false records.",
+      "robotsTermsUncertainty": "The official board exposed featured records and OpportunityIsClosed=false but not a reliable total, pay, or deadline. Robots/terms were not independently adjudicated; dynamic board fields may change."
+    },
+    {
+      "organization": "Community Health Center of Buffalo",
+      "sourceUrl": "https://chcb.net/careers/",
+      "sourceType": "FQHC/major clinic/dental/behavioral-health",
+      "geography": "Buffalo, Niagara Falls, Lockport and Western New York",
+      "platform": "HRMDirect/ClearCompany",
+      "activeListingCount": 34,
+      "representativeOpenings": [
+        {"title": "Psychiatric Nurse Practitioner", "url": "https://chcb.hrmdirect.com/employment/job-opening.php?req=3727767&req_loc=1342522", "pay": "$115,000-$120,000", "location": "Buffalo, NY", "deadline": null},
+        {"title": "Dental Assistant", "url": "https://chcb.hrmdirect.com/employment/job-opening.php?req=3729262&req_loc=1344477", "pay": null, "location": "Buffalo, NY", "deadline": null},
+        {"title": "Family Planning Nurse Practitioner", "url": "https://chcb.hrmdirect.com/employment/job-opening.php?req=3462755&req_loc=903020", "pay": null, "location": "Buffalo, NY", "deadline": null}
+      ],
+      "imageUrl": "https://chcb.net/wp-content/uploads/2024/12/chcb_careers.jpg",
+      "imageSourceUrl": "https://chcb.net/careers/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML table extraction, official HRMDirect RSS, and job-detail HTML.",
+      "robotsTermsUncertainty": "The official board's location/category totals summed to 34 at verification; individual postings may age out. Robots/terms were not independently adjudicated; honor published RSS/board controls and rate limits."
+    },
+    {
+      "organization": "Jericho Road Community Health Center",
+      "sourceUrl": "https://jrchc.org/careers/",
+      "sourceType": "FQHC/major clinic/community health",
+      "geography": "Buffalo, NY / Western New York",
+      "platform": "ADP Workforce Now Career Center",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {"title": "Current healthcare and support positions", "url": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=ba9e7b01-06c5-40a6-b66b-2198b856b599&ccId=19000101_000001&type=JS&lang=en_US&selectedMenuKey=CareerCenter", "pay": null, "location": "Buffalo, NY", "deadline": null}
+      ],
+      "imageUrl": "https://jrchc.org/wp-content/uploads/2023/08/Eastside39-scaled.jpg",
+      "imageSourceUrl": "https://jrchc.org/careers/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML discovery of official ADP Career Center link; ADP board is client-rendered and should be queried through its browser/API flow.",
+      "robotsTermsUncertainty": "The official careers page did not expose role titles or a stable count in initial HTML, so representative title is intentionally aggregate. Robots/terms were not independently adjudicated; do not infer availability from search-engine snippets."
+    },
+    {
+      "organization": "Buffalo Medical Group",
+      "sourceUrl": "https://www.buffalomedicalgroup.com/about-bmg/careers/",
+      "sourceType": "major multi-specialty clinic",
+      "geography": "Buffalo and Western New York",
+      "platform": "Custom HTML careers page / email application",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {"title": "Registered Echo Cardio Tech", "url": "https://www.buffalomedicalgroup.com/about-bmg/careers/", "pay": null, "location": "Buffalo/WNY", "deadline": null},
+        {"title": "Medical Assistant (MA)", "url": "https://www.buffalomedicalgroup.com/about-bmg/careers/", "pay": null, "location": "Buffalo/WNY", "deadline": null}
+      ],
+      "imageUrl": "https://www.buffalomedicalgroup.com/wp-content/themes/BMG/images/logo.jpg",
+      "imageSourceUrl": "https://www.buffalomedicalgroup.com/about-bmg/careers/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML extraction of the official careers page and linked job-description labels.",
+      "robotsTermsUncertainty": "The page states 'We Are Hiring' and lists role families but does not publish numeric pay, deadlines, a count, or per-role URLs. Robots/terms were not independently adjudicated."
+    },
+    {
+      "organization": "VA Western New York Healthcare System",
+      "sourceUrl": "https://www.va.gov/western-new-york-health-care/work-with-us/jobs-and-careers/",
+      "sourceType": "federal hospital/health-system",
+      "geography": "Buffalo, Batavia and Western New York, NY",
+      "platform": "USAJOBS / VA careers",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {"title": "VA Western New York current openings", "url": "https://www.usajobs.gov/Search/Results?l=Buffalo%2C%20New%20York&a=VA&hp=public", "pay": null, "location": "Buffalo, NY / WNY", "deadline": null},
+        {"title": "Pharmacy residency positions (2026-2027 program)", "url": "https://www.va.gov/western-new-york-health-care/work-with-us/internships-and-fellowships/", "pay": null, "location": "Buffalo VA Medical Center", "deadline": "2026-06-01"}
+      ],
+      "imageUrl": "https://www.va.gov/img/design/logo/va-og-image.png",
+      "imageSourceUrl": "https://www.va.gov/western-new-york-health-care/work-with-us/jobs-and-careers/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML discovery of official VA careers page and USAJOBS location/agency search; use USAJOBS detail JSON/HTML for individual announcements.",
+      "robotsTermsUncertainty": "The VA page directs applicants to USAJOBS for current openings but does not expose a count in its HTML. The residency deadline is recorded as published even though it has passed by verification date. Robots/terms were not independently adjudicated."
+    },
+    {
+      "organization": "Niagara Falls Memorial Medical Center",
+      "sourceUrl": "https://careers.nfmmc.org/open/",
+      "sourceType": "regional hospital/long-term-care",
+      "geography": "Niagara Falls, NY / Niagara County",
+      "platform": "WordPress careers site / Workbea-powered application",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {"title": "Operating Room Technician (Full or Part Time)", "url": "https://careers.nfmmc.org/operating-room-technician-full-or-part-time/", "pay": null, "location": "Niagara Falls, NY", "deadline": null},
+        {"title": "Registered Nurse (RN), Schoellkopf Health Center", "url": "https://careers.nfmmc.org/registered-nurse-rn-schoellkopf-health-center/", "pay": null, "location": "Niagara Falls, NY", "deadline": null},
+        {"title": "Registered Nurse, Behavioral Health", "url": "https://careers.nfmmc.org/registered-nurse-behavioral-health/", "pay": null, "location": "Niagara Falls, NY", "deadline": null}
+      ],
+      "imageUrl": "https://careers.nfmmc.org/wp-content/uploads/2020/11/our-hospital-about-us.jpg",
+      "imageSourceUrl": "https://careers.nfmmc.org/open/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML extraction of the official open-postings index and individual WordPress posting pages.",
+      "robotsTermsUncertainty": "The index listed current openings but not a stable numeric count, pay, or closing dates for most roles. Robots/terms were not independently adjudicated; posting pages can be removed or updated."
+    },
+    {
+      "organization": "Horizon Health Services",
+      "sourceUrl": "https://www.horizonhealthservices.org/career-opportunities",
+      "sourceType": "behavioral-health/community-health",
+      "geography": "Buffalo and Western New York",
+      "platform": "Custom HTML careers page / application link",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {"title": "Resident Caregiver", "url": "https://www.horizonhealthservices.org/career-opportunities", "pay": null, "location": "WNY", "deadline": null},
+        {"title": "Direct Support Professional", "url": "https://www.horizonhealthservices.org/career-opportunities", "pay": null, "location": "WNY", "deadline": null},
+        {"title": "Registered Nurse", "url": "https://www.horizonhealthservices.org/career-opportunities", "pay": null, "location": "WNY", "deadline": null}
+      ],
+      "imageUrl": "https://irp.cdn-website.com/caa096a5/dms3rep/multi/opt/HH_Horizon-Health-Making-A-Difference_Logo_v1-1973e475-1920w.png",
+      "imageSourceUrl": "https://www.horizonhealthservices.org/career-opportunities",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML extraction of the official career page role families and application links.",
+      "robotsTermsUncertainty": "The page describes these role families and directs candidates to positions/application links but does not expose a stable count, pay, or deadline. Robots/terms were not independently adjudicated."
+    },
+    {
+      "organization": "Planned Parenthood of Central & Western New York",
+      "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/List/3291/Planned-Parenthood-of-Central-and-Western-New-York",
+      "sourceType": "reproductive-health/major clinic",
+      "geography": "Buffalo, Niagara Falls, Rochester, Syracuse and Central/Western New York",
+      "platform": "Paylocity Recruiting",
+      "activeListingCount": 24,
+      "representativeOpenings": [
+        {"title": "Patient Care Assistant (FT)", "url": "https://recruiting.paylocity.com/recruiting/jobs/Details/4263613", "pay": null, "location": "Buffalo, NY", "deadline": null},
+        {"title": "Patient Care Specialist (FT)", "url": "https://recruiting.paylocity.com/recruiting/jobs/Details/4379543", "pay": null, "location": "Niagara Falls/North Tonawanda, NY", "deadline": null},
+        {"title": "Manager of Outreach and Education", "url": "https://recruiting.paylocity.com/recruiting/jobs/Details/4353105", "pay": null, "location": "Buffalo, NY", "deadline": null}
+      ],
+      "imageUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/GetLogoFileById?logoFileStoreId=36059911&moduleId=3291",
+      "imageSourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/List/3291/Planned-Parenthood-of-Central-and-Western-New-York",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "Parse Paylocity pageData JSON embedded in official job-list HTML for 24 jobs, locations, IDs, and published dates; resolve Details/{JobId} pages.",
+      "robotsTermsUncertainty": "Paylocity pageData exposed 24 opportunities but not salary or closing dates. Robots/terms were not independently adjudicated; honor Paylocity controls and rate limits."
+    },
+    {
+      "organization": "BryLin Hospital",
+      "sourceUrl": "https://www.brylin.com/openings/",
+      "sourceType": "behavioral-health hospital",
+      "geography": "Buffalo, NY / Western New York",
+      "platform": "Paycom ATS linked from official careers page",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {"title": "Registered Nurse (RN)", "url": "https://www.brylin.com/openings/", "pay": null, "location": "Buffalo, NY", "deadline": null},
+        {"title": "Licensed Practical Nurse (LPN)", "url": "https://www.brylin.com/openings/", "pay": null, "location": "Buffalo, NY", "deadline": null},
+        {"title": "Mental Health Technician (MHT)", "url": "https://www.brylin.com/openings/", "pay": "$17.22/hour starting wage for many entry-level positions (official page statement)", "location": "Buffalo, NY", "deadline": null}
+      ],
+      "imageUrl": "https://www.brylin.com/wp-content/uploads/2025/06/Join-Our-Team.Paycom.jpg",
+      "imageSourceUrl": "https://www.brylin.com/openings/",
+      "verifiedAt": "2026-08-10",
+      "automationApproach": "HTML extraction of official role families, compensation statement, and linked Paycom open-positions board.",
+      "robotsTermsUncertainty": "The official page says it is hiring across clinical and non-clinical roles but does not expose a stable count, per-role URL, or closing date in fetched HTML. The wage statement applies to many entry-level positions, not necessarily every listed role. Robots/terms were not independently adjudicated."
+    }
+  ]
+}

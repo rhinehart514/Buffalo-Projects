@@ -1,0 +1,843 @@
+import type {
+  Compensation,
+  CompensationPeriod,
+  CompensationProvenance,
+  EmploymentType,
+  Freshness,
+  ImageProvenance,
+  ImageReference,
+  ImageReviewState,
+  JobPosting,
+  JobSource,
+  NormalizedLocation,
+  OpportunityKind,
+  RawCompensationInput,
+  RawJobPosting,
+  RawJobSource,
+  RawLocation,
+  Sector,
+  SourceTier,
+  WorkMode,
+} from "./types";
+
+const UNKNOWN_SOURCE_ID = "unknown";
+
+export function trimOrNull(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+/** A named alias makes the intent clear at call sites that normalize fields. */
+export const normalizeOptionalString = trimOrNull;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function readString(
+  record: Record<string, unknown> | null,
+  key: string,
+): string | null {
+  return record ? trimOrNull(record[key]) : null;
+}
+
+function normalizeIdPart(value: unknown): string | null {
+  const trimmed = trimOrNull(value);
+  if (!trimmed) {
+    return null;
+  }
+
+  return trimmed
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Create an ID that is stable across collection runs and independent of a
+ * posting's title, pay, or current URL.
+ */
+export function stableJobId(
+  sourceId: string | null | undefined,
+  externalId: string | null | undefined,
+): string | null {
+  const sourcePart = normalizeIdPart(sourceId);
+  const externalPart = normalizeIdPart(externalId);
+
+  return sourcePart && externalPart ? `${sourcePart}:${externalPart}` : null;
+}
+
+export const createStableJobId = stableJobId;
+export const stableSourceExternalId = stableJobId;
+
+const HTML_ENTITY_REPLACEMENTS: Readonly<Record<string, string>> = {
+  "&amp;": "&",
+  "&nbsp;": " ",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&apos;": "'",
+};
+
+function decodeSmallHtmlEntitySet(value: string): string {
+  return value.replace(/&(?:amp|nbsp|quot|#39|apos);/gi, (entity) => {
+    const replacement = HTML_ENTITY_REPLACEMENTS[entity.toLowerCase()];
+    return replacement ?? entity;
+  });
+}
+
+/**
+ * Canonicalize human text for comparison only. The returned value is not a
+ * display title and must not replace the source title shown to a user.
+ */
+export function canonicalizeText(value: unknown): string | null {
+  const trimmed = trimOrNull(value);
+  if (!trimmed) {
+    return null;
+  }
+
+  const withoutMarkup = decodeSmallHtmlEntitySet(
+    trimmed.replace(/<[^>]*>/g, " "),
+  );
+  const withoutDiacritics = withoutMarkup
+    .normalize("NFKD")
+    .replace(/\p{Diacritic}/gu, "");
+  const canonical = withoutDiacritics
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^\p{Letter}\p{Number}]+/gu, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+
+  return canonical.length > 0 ? canonical : null;
+}
+
+export function canonicalTitle(value: unknown): string | null {
+  return canonicalizeText(value);
+}
+
+export function canonicalEmployer(value: unknown): string | null {
+  return canonicalizeText(value);
+}
+
+export const canonicalizeTitle = canonicalTitle;
+export const canonicalizeEmployer = canonicalEmployer;
+export const titleFingerprint = canonicalTitle;
+export const employerFingerprint = canonicalEmployer;
+
+export function titleEmployerFingerprint(
+  title: unknown,
+  employer: unknown,
+): string | null {
+  const titlePart = canonicalTitle(title);
+  const employerPart = canonicalEmployer(employer);
+
+  if (!titlePart && !employerPart) {
+    return null;
+  }
+
+  return `title:${titlePart ?? "unknown"}|employer:${employerPart ?? "unknown"}`;
+}
+
+export const canonicalTitleEmployerFingerprint = titleEmployerFingerprint;
+
+function normalizeWorkMode(value: unknown): WorkMode {
+  switch (value) {
+    case "onsite":
+    case "hybrid":
+    case "remote":
+      return value;
+    default:
+      return "unknown";
+  }
+}
+
+function detectWorkMode(value: string | null): WorkMode {
+  if (!value) {
+    return "unknown";
+  }
+
+  if (/\bremote\b/i.test(value)) {
+    return "remote";
+  }
+  if (/\bhybrid\b/i.test(value)) {
+    return "hybrid";
+  }
+  if (/\bon[- ]?site\b/i.test(value)) {
+    return "onsite";
+  }
+  return "unknown";
+}
+
+function lastLocationSegmentAsCity(value: string): string | null {
+  const segments = value
+    .split(",")
+    .map((segment) => trimOrNull(segment))
+    .filter((segment): segment is string => segment !== null);
+  const candidate = segments.at(-1) ?? null;
+  if (!candidate) {
+    return null;
+  }
+
+  const hyphenSegments = candidate.split(/\s[-–—]\s/);
+  return trimOrNull(hyphenSegments.at(-1));
+}
+
+function parseLocationString(
+  value: string,
+): Pick<
+  NormalizedLocation,
+  | "display"
+  | "address"
+  | "city"
+  | "region"
+  | "postalCode"
+  | "country"
+  | "workMode"
+> {
+  const display = trimOrNull(value);
+  if (!display) {
+    return {
+      display: null,
+      address: null,
+      city: null,
+      region: null,
+      postalCode: null,
+      country: null,
+      workMode: "unknown",
+    };
+  }
+
+  const workMode = detectWorkMode(display);
+  const postalCode = display.match(/\b\d{5}(?:-\d{4})?\b/)?.[0] ?? null;
+  const withoutPostalCode = trimOrNull(
+    display.replace(/\b\d{5}(?:-\d{4})?\b/g, " "),
+  );
+  const withoutMode = trimOrNull(
+    withoutPostalCode
+      ?.replace(/\b(?:remote|hybrid|on[- ]?site)\b/gi, " ")
+      .replace(/^[\s\-–—|()]+|[\s\-–—|()]+$/g, "") ?? null,
+  );
+
+  if (!withoutMode) {
+    return {
+      display,
+      address: null,
+      city: null,
+      region: null,
+      postalCode,
+      country: null,
+      workMode,
+    };
+  }
+
+  const commaSegments = withoutMode
+    .split(",")
+    .map((segment) => trimOrNull(segment))
+    .filter((segment): segment is string => segment !== null);
+
+  let city: string | null = null;
+  let region: string | null = null;
+  let address: string | null = null;
+
+  if (commaSegments.length >= 2) {
+    region = commaSegments.at(-1) ?? null;
+    city = lastLocationSegmentAsCity(commaSegments.slice(0, -1).join(","));
+    if (commaSegments.length >= 3) {
+      address = commaSegments.slice(0, -2).join(", ") || null;
+    }
+  } else {
+    const stateShorthand = withoutMode.match(/^(.+?)\s+([A-Z]{2})$/);
+    if (stateShorthand) {
+      city = trimOrNull(stateShorthand[1]);
+      region = trimOrNull(stateShorthand[2]);
+    } else if (/^[A-Z]{2}$/.test(withoutMode)) {
+      region = withoutMode;
+    } else {
+      city = trimOrNull(withoutMode);
+    }
+  }
+
+  return {
+    display,
+    address,
+    city,
+    region,
+    postalCode,
+    country: null,
+    workMode,
+  };
+}
+
+/** Normalize location text/fields while deliberately leaving coordinates null. */
+export function normalizeLocation(
+  input: string | RawLocation | NormalizedLocation | null | undefined,
+): NormalizedLocation {
+  if (typeof input === "string") {
+    const parsed = parseLocationString(input);
+    return {
+      original: trimOrNull(input),
+      latitude: null,
+      longitude: null,
+      ...parsed,
+    };
+  }
+
+  if (!isRecord(input)) {
+    return {
+      original: null,
+      display: null,
+      address: null,
+      city: null,
+      region: null,
+      postalCode: null,
+      country: null,
+      workMode: "unknown",
+      latitude: null,
+      longitude: null,
+    };
+  }
+
+  const rawValue = readString(input, "raw");
+  const original =
+    readString(input, "original") ?? rawValue ?? readString(input, "display");
+  const display = readString(input, "display") ?? rawValue ?? original;
+  const parsed = display ? parseLocationString(display) : null;
+  const address = readString(input, "address") ?? parsed?.address ?? null;
+  const city = readString(input, "city") ?? parsed?.city ?? null;
+  const region = readString(input, "region") ?? parsed?.region ?? null;
+  const postalCode =
+    readString(input, "postalCode") ?? parsed?.postalCode ?? null;
+  const country = readString(input, "country") ?? parsed?.country ?? null;
+  const explicitWorkMode = normalizeWorkMode(input["workMode"]);
+  const workMode =
+    explicitWorkMode !== "unknown"
+      ? explicitWorkMode
+      : (parsed?.workMode ?? detectWorkMode(display));
+
+  const generatedDisplay =
+    display ??
+    ([address, city, region, postalCode, country]
+      .filter((part): part is string => part !== null)
+      .join(", ") ||
+      null);
+
+  return {
+    original,
+    display: generatedDisplay,
+    address,
+    city,
+    region,
+    postalCode,
+    country,
+    workMode,
+    latitude: null,
+    longitude: null,
+  };
+}
+
+function normalizeCompensationPeriod(value: unknown): CompensationPeriod {
+  switch (value) {
+    case "hour":
+    case "day":
+    case "week":
+    case "month":
+    case "year":
+    case "semester":
+      return value;
+    case "hourly":
+    case "per_hour":
+      return "hour";
+    case "daily":
+    case "per_day":
+      return "day";
+    case "weekly":
+    case "per_week":
+      return "week";
+    case "monthly":
+    case "per_month":
+      return "month";
+    case "annual":
+    case "annually":
+    case "per_year":
+      return "year";
+    default:
+      return "unknown";
+  }
+}
+
+function detectCompensationPeriod(value: string): CompensationPeriod {
+  if (/\bsemester\b/i.test(value)) {
+    return "semester";
+  }
+  if (/\b(?:hour|hr|hourly)\b|\/\s*h(?:r)?\b/i.test(value)) {
+    return "hour";
+  }
+  if (/\b(?:day|daily|diem)\b|\/\s*d(?:ay)?\b/i.test(value)) {
+    return "day";
+  }
+  if (/\b(?:week|weekly)\b|\/\s*w(?:k|eek)?\b/i.test(value)) {
+    return "week";
+  }
+  if (/\b(?:month|monthly)\b|\/\s*m(?:o|onth)?\b/i.test(value)) {
+    return "month";
+  }
+  if (/\b(?:year|annual|annually|salary|salaried)\b/i.test(value)) {
+    return "year";
+  }
+  return "unknown";
+}
+
+function normalizeCompensationProvenance(
+  value: unknown,
+): CompensationProvenance {
+  return value === "disclosed" || value === "estimated" ? value : "unknown";
+}
+
+function detectCompensationTextProvenance(
+  value: string,
+): CompensationProvenance {
+  if (
+    /\b(?:anticipated|anticipate|estimated|estimate|projected|projection|target|targeted|expected)\b/i.test(
+      value,
+    ) ||
+    /\bstarting\s+range\b/i.test(value)
+  ) {
+    return "estimated";
+  }
+
+  if (
+    /\b(?:guaranteed|disclosed)\b/i.test(value) ||
+    /\bemployer[-\s]+(?:disclosed|provided|reported|range)\b/i.test(value) ||
+    /\b(?:salary|pay)\s+range\s+(?:provided|published|disclosed)\b/i.test(value)
+  ) {
+    return "disclosed";
+  }
+
+  return "unknown";
+}
+
+function finiteNumber(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return null;
+  }
+  return value;
+}
+
+function parseAmountText(value: string): number[] {
+  const matches =
+    value.match(/(?<![\d.])(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![\d.])/g) ??
+    [];
+  return matches
+    .map((match) => Number(match.replace(/,/g, "")))
+    .filter((amount) => Number.isFinite(amount));
+}
+
+function detectCurrency(value: string): string | null {
+  const code = value.match(/\b([A-Z]{3})\b/i)?.[1];
+  if (code) {
+    return code.toUpperCase();
+  }
+  return value.includes("$") ? "USD" : null;
+}
+
+function compensationAnnualization(
+  period: CompensationPeriod,
+  min: number | null,
+  max: number | null,
+  provenance: CompensationProvenance,
+): Pick<Compensation, "annualMin" | "annualMax" | "annualization"> {
+  const factors: Partial<Record<CompensationPeriod, number>> = {
+    hour: 2080,
+    day: 260,
+    week: 52,
+    month: 12,
+    semester: 2,
+    year: 1,
+  };
+  const factor = factors[period];
+
+  if (factor === undefined || (min === null && max === null)) {
+    return { annualMin: null, annualMax: null, annualization: "not_available" };
+  }
+
+  return {
+    annualMin: min === null ? null : min * factor,
+    annualMax: max === null ? null : max * factor,
+    annualization:
+      period === "year"
+        ? provenance === "unknown"
+          ? "not_available"
+          : provenance
+        : "estimated",
+  };
+}
+
+/**
+ * Normalize disclosed or estimated pay. Annualized values are estimates when
+ * a standard work-year factor (2080 hours, 260 days, etc.) is applied.
+ */
+export function normalizeCompensation(
+  input: RawCompensationInput,
+): Compensation | null {
+  if (input === null || input === undefined) {
+    return null;
+  }
+
+  const record = isRecord(input) ? input : null;
+  const original = record ? readString(record, "original") : trimOrNull(input);
+  const sourceText = original ?? "";
+  const suppliedMin = record ? finiteNumber(record["min"]) : null;
+  const suppliedMax = record ? finiteNumber(record["max"]) : null;
+  const suppliedAmount = record ? finiteNumber(record["amount"]) : null;
+  const explicitPeriod = record
+    ? normalizeCompensationPeriod(record["period"])
+    : "unknown";
+  const period =
+    explicitPeriod !== "unknown"
+      ? explicitPeriod
+      : detectCompensationPeriod(sourceText);
+  const numbers = record ? [] : parseAmountText(sourceText);
+  const upTo = /\b(?:up\s+to|max(?:imum)?|no\s+more\s+than)\b/i.test(
+    sourceText,
+  );
+  const from = /\b(?:from|starting\s+at|minimum(?:\s+of)?)\b/i.test(sourceText);
+
+  let min = suppliedMin;
+  let max = suppliedMax;
+
+  if (record && min === null && max === null && suppliedAmount !== null) {
+    min = suppliedAmount;
+    max = suppliedAmount;
+  }
+
+  if (!record && numbers.length > 0) {
+    if (numbers.length >= 2) {
+      min = numbers[0] ?? null;
+      max = numbers[1] ?? null;
+    } else if (upTo) {
+      max = numbers[0] ?? null;
+    } else if (from) {
+      min = numbers[0] ?? null;
+    } else {
+      min = numbers[0] ?? null;
+      max = numbers[0] ?? null;
+    }
+  }
+
+  if (min !== null && max !== null && min > max) {
+    [min, max] = [max, min];
+  }
+
+  const explicitProvenance = record
+    ? normalizeCompensationProvenance(record["provenance"])
+    : "unknown";
+  const textProvenance = detectCompensationTextProvenance(sourceText);
+  const provenance =
+    explicitProvenance !== "unknown"
+      ? explicitProvenance
+      : min !== null || max !== null
+        ? textProvenance
+        : "unknown";
+  const currency = record
+    ? (readString(record, "currency")?.toUpperCase() ??
+      detectCurrency(sourceText))
+    : detectCurrency(sourceText);
+  const annualized = compensationAnnualization(period, min, max, provenance);
+
+  return {
+    original,
+    currency,
+    min,
+    max,
+    period,
+    provenance,
+    ...annualized,
+  };
+}
+
+function normalizeOpportunityKind(value: unknown): OpportunityKind {
+  switch (value) {
+    case "job":
+    case "internship":
+    case "apprenticeship":
+    case "civil_service_job":
+    case "civil_service_exam":
+    case "training":
+    case "contract":
+    case "temporary":
+      return value;
+    default:
+      return "unknown";
+  }
+}
+
+function normalizeSector(value: unknown): Sector {
+  switch (value) {
+    case "education":
+    case "healthcare":
+    case "public_service":
+    case "arts_culture":
+    case "nonprofit_community":
+    case "finance_insurance":
+    case "professional_services":
+    case "technology":
+    case "manufacturing":
+    case "construction_trades":
+    case "energy_utilities":
+    case "logistics_transportation":
+    case "retail_hospitality_food":
+    case "media":
+    case "training_apprenticeship":
+    case "multi_sector_board":
+      return value;
+    default:
+      return "unknown";
+  }
+}
+
+function normalizeSourceTier(value: unknown): SourceTier {
+  switch (value) {
+    case "canonical-employer":
+    case "official-public":
+    case "official-program":
+    case "staffing-agency":
+    case "local-board":
+    case "secondary":
+      return value;
+    default:
+      return "unknown";
+  }
+}
+
+function normalizeEmploymentType(value: unknown): EmploymentType {
+  switch (value) {
+    case "full_time":
+    case "part_time":
+    case "temporary":
+    case "seasonal":
+    case "contract":
+    case "internship":
+    case "fellowship":
+    case "per_diem":
+    case "civil_service":
+      return value;
+    default:
+      return "unknown";
+  }
+}
+
+function normalizeFreshness(value: unknown): Freshness {
+  switch (value) {
+    case "current":
+    case "stale":
+    case "expired":
+      return value;
+    default:
+      return "unknown";
+  }
+}
+
+function normalizeImageProvenance(value: unknown): ImageProvenance {
+  switch (value) {
+    case "employer":
+    case "official_careers_page":
+    case "official_ats":
+    case "source_page":
+    case "third_party":
+      return value;
+    default:
+      return "unknown";
+  }
+}
+
+function normalizeImageReviewState(value: unknown): ImageReviewState {
+  switch (value) {
+    case "unreviewed":
+    case "reviewed":
+    case "rejected":
+      return value;
+    default:
+      return "unknown";
+  }
+}
+
+function normalizeImageReference(
+  input: unknown,
+  directUrl?: unknown,
+  directSourceUrl?: unknown,
+  directProvenance?: unknown,
+  directReviewState?: unknown,
+): ImageReference {
+  const record = isRecord(input) ? input : null;
+  const url =
+    trimOrNull(directUrl) ??
+    (typeof input === "string" ? trimOrNull(input) : readString(record, "url"));
+  const sourceUrl =
+    trimOrNull(directSourceUrl) ?? readString(record, "sourceUrl");
+
+  return {
+    url,
+    sourceUrl,
+    provenance: normalizeImageProvenance(
+      directProvenance ?? record?.["provenance"],
+    ),
+    reviewState: normalizeImageReviewState(
+      directReviewState ?? record?.["reviewState"],
+    ),
+  };
+}
+
+function unknownSource(sourceId: string): JobSource {
+  return {
+    sourceId,
+    id: sourceId,
+    organization: null,
+    sourceUrl: null,
+    url: null,
+    sourceTier: "unknown",
+    sector: "unknown",
+    geography: null,
+    platform: null,
+    image: normalizeImageReference(null),
+    verifiedAt: null,
+  };
+}
+
+export function normalizeJobSource(
+  input: JobSource | RawJobSource | string | null | undefined,
+  fallbackSourceId?: string | null,
+): JobSource {
+  const record = isRecord(input) ? input : null;
+  const sourceId =
+    trimOrNull(record?.["sourceId"]) ??
+    trimOrNull(record?.["id"]) ??
+    trimOrNull(input) ??
+    trimOrNull(fallbackSourceId) ??
+    UNKNOWN_SOURCE_ID;
+
+  if (!record) {
+    return unknownSource(sourceId);
+  }
+
+  return {
+    sourceId,
+    id: sourceId,
+    organization:
+      readString(record, "organization") ?? readString(record, "name"),
+    sourceUrl: readString(record, "sourceUrl") ?? readString(record, "url"),
+    url: readString(record, "sourceUrl") ?? readString(record, "url"),
+    sourceTier: normalizeSourceTier(record["sourceTier"]),
+    sector: normalizeSector(record["sector"]),
+    geography: readString(record, "geography"),
+    platform: readString(record, "platform"),
+    image: normalizeImageReference(record["image"]),
+    verifiedAt: readString(record, "verifiedAt"),
+    name: readString(record, "name"),
+    sourceType: readString(record, "sourceType"),
+    careersUrl: readString(record, "careersUrl"),
+  };
+}
+
+export interface DuplicateClusteringInput {
+  title?: string | null;
+  employer?: string | null;
+  canonicalTitle?: string | null;
+  canonicalEmployer?: string | null;
+  location?: string | RawLocation | NormalizedLocation | null;
+}
+
+/**
+ * Source-independent key used to put likely copies of one opening together.
+ * It intentionally excludes source IDs and external IDs so copies from two
+ * official employers' ATS pages can still be reviewed as a cluster.
+ */
+export function duplicateClusteringKey(
+  input: DuplicateClusteringInput,
+): string {
+  const title = canonicalTitle(input.canonicalTitle ?? input.title);
+  const employer = canonicalEmployer(input.canonicalEmployer ?? input.employer);
+  const location = normalizeLocation(input.location);
+  const locationPart = canonicalizeText(
+    [location.city, location.region, location.postalCode]
+      .filter((part): part is string => part !== null)
+      .join(" "),
+  );
+
+  return [
+    employer ?? "unknown",
+    title ?? "unknown",
+    locationPart ?? "unknown",
+  ].join("|");
+}
+
+export const createDuplicateClusteringKey = duplicateClusteringKey;
+export const deterministicDuplicateClusteringKey = duplicateClusteringKey;
+
+/** Normalize a raw source record into the stable public index shape. */
+export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
+  const source = normalizeJobSource(raw.source, raw.sourceId);
+  const externalId = trimOrNull(raw.externalId) ?? trimOrNull(raw.id);
+  const title = trimOrNull(raw.title);
+  const employer =
+    trimOrNull(raw.employer) ??
+    trimOrNull(raw.organization) ??
+    source.organization;
+  const location = normalizeLocation(raw.location);
+  const explicitWorkMode = normalizeWorkMode(raw.workMode);
+  const workMode =
+    explicitWorkMode !== "unknown" ? explicitWorkMode : location.workMode;
+  const image = normalizeImageReference(
+    raw.image,
+    raw.imageUrl,
+    raw.imageSourceUrl,
+    raw.imageProvenance,
+    raw.imageReviewState,
+  );
+  const canonicalTitleValue = canonicalTitle(title);
+  const canonicalEmployerValue = canonicalEmployer(employer);
+  const titleEmployerValue = titleEmployerFingerprint(title, employer);
+
+  return {
+    id: stableJobId(source.sourceId, externalId),
+    sourceId: source.sourceId,
+    source,
+    externalId,
+    title,
+    employer,
+    canonicalTitle: canonicalTitleValue,
+    canonicalEmployer: canonicalEmployerValue,
+    titleFingerprint: canonicalTitleValue,
+    employerFingerprint: canonicalEmployerValue,
+    titleEmployerFingerprint: titleEmployerValue,
+    duplicateClusteringKey: duplicateClusteringKey({
+      canonicalTitle: canonicalTitleValue,
+      canonicalEmployer: canonicalEmployerValue,
+      location,
+    }),
+    url: trimOrNull(raw.url),
+    applicationUrl: trimOrNull(raw.applicationUrl) ?? trimOrNull(raw.url),
+    description: trimOrNull(raw.description),
+    location,
+    compensation: normalizeCompensation(raw.compensation ?? raw.pay),
+    opportunityKind: normalizeOpportunityKind(raw.opportunityKind ?? raw.kind),
+    sector: normalizeSector(raw.sector ?? source.sector),
+    sourceTier: normalizeSourceTier(raw.sourceTier ?? source.sourceTier),
+    workMode,
+    employmentType: normalizeEmploymentType(raw.employmentType),
+    freshness: normalizeFreshness(raw.freshness),
+    postedAt: trimOrNull(raw.postedAt),
+    deadline: trimOrNull(raw.deadline),
+    image,
+    imageUrl: image.url,
+    imageSourceUrl: image.sourceUrl,
+    imageProvenance: image.provenance,
+    imageReviewState: image.reviewState,
+  };
+}
+
+export const normalizePosting = normalizeJobPosting;

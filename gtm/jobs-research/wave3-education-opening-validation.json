@@ -1,0 +1,728 @@
+{
+  "schemaVersion": 1,
+  "validation": "wave3-education-opening-validation",
+  "sourceFile": "gtm/jobs-research/wave1-education-nonprofit.json",
+  "checkedAt": "2026-08-10",
+  "summary": {
+    "sourceCountInWave1": 25,
+    "representativeOpeningCount": 30,
+    "validatedCount": 30,
+    "activeAtSourceTrue": 28,
+    "activeAtSourceFalse": 0,
+    "activeAtSourceUncertain": 2,
+    "discreteOpeningCount": 28,
+    "standingPoolCount": 2,
+    "mismatchCount": 26,
+    "blockedOrAccessLimitedCount": 2,
+    "notes": "A true value means the canonical employer page or official index still presents the opening. A third-party application URL can be blocked while the official source remains active. Standing pools are not counted as a single finite vacancy."
+  },
+  "openings": [
+    {
+      "sourceId": "wave1-education-01",
+      "organization": "University at Buffalo",
+      "wave1Title": "Research Support Specialist, Pediatrics",
+      "wave1Url": "https://www.ubjobs.buffalo.edu/postings/63812",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "Canonical UB Jobs detail loaded; title, salary, campus, and open-until-filled status were visible."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Research Support Specialist, Pediatrics",
+        "pay": "$38,000-$45,000",
+        "location": "South Campus, Buffalo, NY",
+        "deadline": "Open until filled"
+      },
+      "canonicalApplicationUrl": "https://www.ubjobs.buffalo.edu/postings/63812",
+      "checkedAt": "2026-08-10",
+      "mismatches": []
+    },
+    {
+      "sourceId": "wave1-education-02",
+      "organization": "Buffalo State University",
+      "wave1Title": "Graduate Assistant 10 Months",
+      "wave1Url": "https://jobs.buffalostate.edu/postings/8408",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "Canonical Buffalo State detail loaded with salary, department, anticipated hire date, and Open Until Filled status."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Graduate Assistant 10 Months",
+        "pay": "$7,500 per semester plus tuition scholarship",
+        "location": "Buffalo State University, Buffalo, NY",
+        "deadline": "Open until filled"
+      },
+      "canonicalApplicationUrl": "https://jobs.buffalostate.edu/postings/8408",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "The loaded /postings/8408 page's Quick Link for Direct Access says /postings/8395; retain the loaded canonical URL and flag the portal inconsistency for follow-up."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-03",
+      "organization": "D’Youville University",
+      "wave1Title": "Operations Facilities Engineer",
+      "wave1Url": "https://dyouville-university.prismhr-hire.com/job/955051/operations-facilities-engineer",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "PrismHR/HiringThing detail loaded with JSON-LD JobPosting and visible Apply flow."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Operations - Facilities Engineer",
+        "pay": "$60,000-$90,000 annually",
+        "location": "Buffalo, NY",
+        "deadline": null
+      },
+      "canonicalApplicationUrl": "https://dyouville-university.prismhr-hire.com/job/955051/operations-facilities-engineer",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Canonical title adds a hyphen after Operations; wave1 omitted it.",
+        "Canonical page now exposes a $60,000-$90,000 annual range that wave1 left null.",
+        "No closing date was exposed on the canonical page."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-03",
+      "organization": "D’Youville University",
+      "wave1Title": "Marketing Communications Creative Designer",
+      "wave1Url": "https://dyouville-university.prismhr-hire.com/job/1035230/marketing-communications-creative-designer",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "PrismHR/HiringThing detail loaded with JSON-LD JobPosting and visible Apply flow."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Marketing & Communications - Creative Designer",
+        "pay": "$55,000-$65,000 annually",
+        "location": "Buffalo, NY",
+        "deadline": null
+      },
+      "canonicalApplicationUrl": "https://dyouville-university.prismhr-hire.com/job/1035230/marketing-communications-creative-designer",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Canonical title changes Marketing Communications to Marketing & Communications and adds a department separator.",
+        "Canonical page exposes a $55,000-$65,000 annual range that wave1 left null.",
+        "No closing date was exposed on the canonical page."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-04",
+      "organization": "SUNY Erie Community College",
+      "wave1Title": "Chief of Staff",
+      "wave1Url": "https://ecc.wd5.myworkdayjobs.com/CareerOpportunities/job/City-Campus---Downtown-Buffalo/Chief-of-Staff_J0002960-1",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "Workday CXS detail JSON loaded and returned title, $90,000 salary, locations, and closing date."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Chief of Staff",
+        "pay": "$90,000 annual",
+        "location": "City Campus - Downtown Buffalo; additional location North Campus - Williamsville",
+        "deadline": "2026-08-16"
+      },
+      "canonicalApplicationUrl": "https://ecc.wd5.myworkdayjobs.com/CareerOpportunities/job/City-Campus---Downtown-Buffalo/Chief-of-Staff_J0002960-1",
+      "checkedAt": "2026-08-10",
+      "mismatches": []
+    },
+    {
+      "sourceId": "wave1-education-04",
+      "organization": "SUNY Erie Community College",
+      "wave1Title": "Laborer",
+      "wave1Url": "https://ecc.wd5.myworkdayjobs.com/CareerOpportunities/job/North-Campus---Williamsville/Laborer_J0002958",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "Workday CXS detail JSON loaded and returned title, $38,361 salary, location, and closing date."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Laborer",
+        "pay": "$38,361 annual",
+        "location": "North Campus - Williamsville, NY",
+        "deadline": "2026-08-16"
+      },
+      "canonicalApplicationUrl": "https://ecc.wd5.myworkdayjobs.com/CareerOpportunities/job/North-Campus---Williamsville/Laborer_J0002958",
+      "checkedAt": "2026-08-10",
+      "mismatches": []
+    },
+    {
+      "sourceId": "wave1-education-05",
+      "organization": "Canisius University",
+      "wave1Title": "Director of the Multicultural Student Center & Urban Leadership Learning Community",
+      "wave1Url": "https://canisiusuniversity-puzzlehr.icims.com/jobs/11932/director-of-the-multicultural-student-center-%26-urban-leadership-learning-community/job",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "iCIMS detail loaded with JSON-LD, Buffalo location, visible pay range, and validThrough date."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Director of the Multicultural Student Center & Urban Leadership Learning Community",
+        "pay": "$65,000-$70,000 annual salary",
+        "location": "Center for Student Success, Buffalo, NY",
+        "deadline": "2027-08-06"
+      },
+      "canonicalApplicationUrl": "https://canisiusuniversity-puzzlehr.icims.com/jobs/11932/director-of-the-multicultural-student-center-%26-urban-leadership-learning-community/job?in_iframe=1",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Visible description says $65,000-$70,000, while JSON-LD baseSalary is represented as $70,000; retain the visible range and flag the structured-data conflict."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-05",
+      "organization": "Canisius University",
+      "wave1Title": "Director of Grants & Foundation Relations",
+      "wave1Url": "https://canisiusuniversity-puzzlehr.icims.com/jobs/11931/director-of-grants-%26-foundation-relations/job",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "iCIMS detail loaded with JSON-LD, Buffalo location, $75,000 salary, and validThrough date."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Director of Grants & Foundation Relations",
+        "pay": "$75,000 annual salary",
+        "location": "Institutional Advancement, Buffalo, NY",
+        "deadline": "2027-08-06"
+      },
+      "canonicalApplicationUrl": "https://canisiusuniversity-puzzlehr.icims.com/jobs/11931/director-of-grants-%26-foundation-relations/job?in_iframe=1",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Wave1 had no pay; the canonical description and JSON-LD now show $75,000 annual."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-06",
+      "organization": "Roswell Park Comprehensive Cancer Center",
+      "wave1Title": "Post-doctoral Associate - Bio-behavioral Health and Recovery Laboratory",
+      "wave1Url": "https://www.roswellpark.org/careers/post-doc/post-doctoral-associate-bio-behavioral-health-recovery-laboratory",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "Official Roswell Park postdoctoral page loaded; it states position available immediately and applications accepted until filled."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Post-doctoral Associate - Bio-behavioral Health and Recovery Laboratory",
+        "pay": "Commensurate with NIH Pay Scale and accumulated post-doctoral research experience",
+        "location": "Roswell Park Comprehensive Cancer Center, Buffalo, NY",
+        "deadline": "Open until filled"
+      },
+      "canonicalApplicationUrl": "mailto:Christine.Sheffer@RoswellPark.org",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "The page directs candidates to email Christine.Sheffer@RoswellPark.org; no Workday application URL was exposed for this postdoctoral page."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-07",
+      "organization": "Buffalo Public Schools",
+      "wave1Title": "General Counsel, Exempt RB #25-558",
+      "wave1Url": "https://buffaloschools.applicantstack.com/x/detail/a2gaqkzcakf5?jobtitle=&js_3459=&js_3460=&js_4038=&js_484358=1553566&apply_filters=1",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "ApplicantStack detail loaded with schema.org JobPosting, City Hall location, salary text, and Apply Now link."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "General Counsel, Exempt RB #25-558",
+        "pay": "Per contractual agreement, up to $185,000 annual",
+        "location": "City Hall, Buffalo, NY 14202",
+        "deadline": null
+      },
+      "canonicalApplicationUrl": "https://buffaloschools.applicantstack.com/x/apply/a2gaqkzcakf5",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Wave1 URL includes stale filter query parameters; canonical detail is the clean /x/detail/a2gaqkzcakf5 URL and Apply Now is /x/apply/a2gaqkzcakf5.",
+        "No closing date was exposed; the detail contains civil-service residency language but this is a job opening, not an exam feed."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-08",
+      "organization": "Erie 1 BOCES",
+      "wave1Title": "Teacher Aide, Personal (five vacancies)",
+      "wave1Url": "https://e1boces.recruitfront.com/JobPosting.aspx?JID=86805",
+      "openingKind": "discrete_opening_multi_vacancy",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "RecruitFront detail loaded with JSON-LD, five-vacancy description, pay, West Seneca location, and September 1 start date."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Teacher Aide, Personal 0726-0028",
+        "pay": "$17.50/hr plus generous benefits package",
+        "location": "Winchester Academy, West Seneca, NY",
+        "deadline": null
+      },
+      "canonicalApplicationUrl": "https://e1boces.recruitfront.com/jobposting?JID=86805",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Wave1 title included the five-vacancy count; the canonical title is Teacher Aide, Personal 0726-0028 and the description still states five vacancies.",
+        "No application deadline was displayed; Position Start Date is 2026-09-01."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-09",
+      "organization": "Erie 2-Chautauqua-Cattaraugus BOCES",
+      "wave1Title": "Teaching Assistant (LoGuidice)",
+      "wave1Url": "https://e2ccb.recruitfront.com/JobPosting.aspx?JID=88184",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "RecruitFront detail loaded with title, $20.49 rate, Fredonia/LoGuidice location, and application deadline."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Teaching Assistant (LoGuidice)",
+        "pay": "$20.49 per hour, subject to increase based on experience",
+        "location": "LoGuidice Educational Center - Fredonia, NY",
+        "deadline": "2026-08-14"
+      },
+      "canonicalApplicationUrl": "https://e2ccb.recruitfront.com/JobPosting?JID=88184",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Wave1 recorded an applications-reviewed date of 2026-08-17; the canonical detail now displays Application Deadline 2026-08-14."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-09",
+      "organization": "Erie 2-Chautauqua-Cattaraugus BOCES",
+      "wave1Title": "ACE - Case Manager/Literacy Instructor (three positions)",
+      "wave1Url": "https://e2ccb.recruitfront.com/JobPosting.aspx?JID=88191",
+      "openingKind": "discrete_opening_multi_vacancy",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "RecruitFront detail loaded with three-position description, $28.50 rate, various-sites location, and closing date."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "ACE - Case Manager/Literacy Instructor (3 Positions) (Various Sites)",
+        "pay": "$28.50 per hour",
+        "location": "Erie 2 BOCES, Various Sites",
+        "deadline": "2027-06-30"
+      },
+      "canonicalApplicationUrl": "https://e2ccb.recruitfront.com/JobPosting?JID=88191",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Canonical title adds (Various Sites) and canonical detail now shows Application Deadline 2027-06-30; wave1 omitted both."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-10",
+      "organization": "Orleans/Niagara BOCES",
+      "wave1Title": "Periodic Vacancies for Mentoring and Interim Superintendents, District Administrators, and Principals",
+      "wave1Url": "https://www.applitrack.com/onboces/onlineapp/jobpostings/Output.asp?AppliTrackPostingSearch=location:%22All+locations%22",
+      "openingKind": "standing_administrator_pool",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "AppliTrack generated listing still includes JobID 1850 with all-locations posting and closing date."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Periodic Vacancies for Mentoring and Interim Superintendents, District Administrators, and Principals",
+        "pay": null,
+        "location": "All Orleans/Niagara BOCES locations",
+        "deadline": "2027-06-30"
+      },
+      "canonicalApplicationUrl": "https://www.applitrack.com/onboces/onlineapp/JobPostings/view.asp?AppliTrackJobId=1850&AppliTrackLayoutMode=detail&AppliTrackViewPosting=1",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "This is a standing periodic vacancy/mentor-interim pool, not one finite vacancy; keep it separate from discrete jobs.",
+        "Canonical detail URL is JobID 1850; wave1 representative URL was the filtered index."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-10",
+      "organization": "Orleans/Niagara BOCES",
+      "wave1Title": "Regional Summer School Proctor/Scorer",
+      "wave1Url": "https://www.applitrack.com/onboces/onlineapp/jobpostings/Output.asp?AppliTrackPostingSearch=location:%22All+locations%22",
+      "openingKind": "discrete_seasonal_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "AppliTrack generated listing still includes JobID 1728 with 2026-08-17 closing date and $39/hour salary."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Regional Summer School Procotor/Scorer",
+        "pay": "$39 per hour",
+        "location": "All locations",
+        "deadline": "2026-08-17"
+      },
+      "canonicalApplicationUrl": "https://www.applitrack.com/onboces/onlineapp/JobPostings/view.asp?AppliTrackJobId=1728&AppliTrackLayoutMode=detail&AppliTrackViewPosting=1",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Canonical page spells the title Procotor/Scorer (source typo); wave1 normalized it to Proctor/Scorer.",
+        "Wave1 left pay null; canonical page states $39/hour and closing date 2026-08-17."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-11",
+      "organization": "Williamsville Central School District",
+      "wave1Title": "1.0 Probationary FACS Teacher - Transit Middle School (#6584)",
+      "wave1Url": "https://www.williamsvillek12.org/departments/human-resources/career-opportunities/current-openings",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "applicationHttpStatus": 200,
+        "result": "Official district page still lists #6584 and links to SchoolSpring jobid 5695663; SchoolSpring returned a JavaScript shell to this client."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "#6584 1.0 Probationary FACS Teacher - Transit Middle School",
+        "pay": null,
+        "location": "Transit Middle School, Williamsville, NY",
+        "deadline": null
+      },
+      "canonicalApplicationUrl": "https://williamsville.schoolspring.com/?jobid=5695663",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Wave1 URL was the district index; canonical application is SchoolSpring jobid 5695663.",
+        "SchoolSpring detail was an anti-bot/JavaScript shell, so pay and deadline remain unverified."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-11",
+      "organization": "Williamsville Central School District",
+      "wave1Title": "School Nurse (#6493)",
+      "wave1Url": "https://www.williamsvillek12.org/departments/human-resources/career-opportunities/current-openings",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "applicationHttpStatus": 200,
+        "result": "Official district page still lists #6493 and links to SchoolSpring jobid 5556445; SchoolSpring returned a JavaScript shell to this client."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "#6493 1.0 Probationary School Nurse - Mill Middle School",
+        "pay": null,
+        "location": "Mill Middle School, Williamsville, NY",
+        "deadline": null
+      },
+      "canonicalApplicationUrl": "https://williamsville.schoolspring.com/?jobid=5556445",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Wave1 title omitted the current 1.0/probationary/Mill Middle School text.",
+        "Wave1 URL was the district index; SchoolSpring detail pay/deadline could not be rendered by this client."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-12",
+      "organization": "Amherst Central School District",
+      "wave1Title": "Instructional Substitute Teacher",
+      "wave1Url": "https://amherstschools.recruitfront.com/JobOpportunities",
+      "openingKind": "standing_substitute_pool",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "RecruitFront index is live and currently lists three Instructional Substitutes (Teachers, TAs, etc.) plus separate non-instructional substitute categories; HR page lists current 2026 rates."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Instructional Substitutes (Teachers, TAs, etc.)",
+        "pay": "$130/day uncertified; $150/day certified; $160/day certified building-based; $170/day long-term 21-89 days; 90+ days eligible for step payment",
+        "location": "Amherst Central School District, all buildings / Amherst, NY",
+        "deadline": "Standing pool; no single closing date"
+      },
+      "canonicalApplicationUrl": "https://amherstschools.recruitfront.com/JobOpportunities",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "This is a standing substitute pool, not one discrete Instructional Substitute Teacher vacancy.",
+        "HR page states rates effective 2026-07-14; wave1 pay range was lower and is superseded. The August 5 Substitute & Jobs Expo deadline is past, but the ongoing pool remains listed."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-13",
+      "organization": "Kenmore-Town of Tonawanda Union Free School District",
+      "wave1Title": "School Monitor (part-time)",
+      "wave1Url": "https://ktufsd.recruitfront.com/JobPosting.aspx?JID=88195",
+      "openingKind": "discrete_multi_location_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "RecruitFront detail loaded with current title, multiple-school assignments, pay, and deadline."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "School Monitor PT - Multiple locations",
+        "pay": "$16.17-$23.74 per hour",
+        "location": "Holmes Elementary, Kenmore East, and Kenmore Junior/Senior",
+        "deadline": "2026-08-20"
+      },
+      "canonicalApplicationUrl": "https://ktufsd.recruitfront.com/JobPosting?JID=88195",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Canonical title adds PT and multiple-location detail; wave1 used a normalized title.",
+        "Canonical detail now displays Application Deadline 2026-08-20; wave1 had null."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-13",
+      "organization": "Kenmore-Town of Tonawanda Union Free School District",
+      "wave1Title": "Teacher Aide (RPT)",
+      "wave1Url": "https://ktufsd.recruitfront.com/JobPosting.aspx?JID=88203",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "RecruitFront detail loaded with current title, Franklin Elementary location, pay, and deadline."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Teacher Aide RPT- Franklin Elementary",
+        "pay": "$16.00-$24.93 per hour",
+        "location": "Franklin Elementary, Kenmore, NY",
+        "deadline": "2026-08-20"
+      },
+      "canonicalApplicationUrl": "https://ktufsd.recruitfront.com/JobPosting?JID=88203",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Canonical title adds Franklin Elementary and omits parentheses around RPT.",
+        "Canonical detail now displays Application Deadline 2026-08-20; wave1 had null."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-14",
+      "organization": "Sweet Home Central School District",
+      "wave1Title": "Groundskeeper",
+      "wave1Url": "https://sweethomeschools.recruitfront.com/JobPosting?JID=87483",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "RecruitFront detail loaded with JSON-LD, pay, district-wide location, start date, and application deadline."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Groundskeeper",
+        "pay": "$18.03-$21.00 per hour",
+        "location": "District Wide, Amherst, NY",
+        "deadline": "2026-08-11"
+      },
+      "canonicalApplicationUrl": "https://sweethomeschools.recruitfront.com/JobPosting?JID=87483",
+      "checkedAt": "2026-08-10",
+      "mismatches": []
+    },
+    {
+      "sourceId": "wave1-education-14",
+      "organization": "Sweet Home Central School District",
+      "wave1Title": "School Nurse - RN",
+      "wave1Url": "https://sweethomeschools.recruitfront.com/JobPosting?JID=88152",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "RecruitFront detail loaded with JSON-LD, current pay, district-wide location, start date, and application deadline."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "School Nurse - RN",
+        "pay": "$29.88-$34.00 per hour",
+        "location": "District Wide, Amherst, NY",
+        "deadline": "2026-08-21"
+      },
+      "canonicalApplicationUrl": "https://sweethomeschools.recruitfront.com/JobPosting?JID=88152",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Canonical detail exposes $29.88-$34.00/hour; wave1 left pay null."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-15",
+      "organization": "West Seneca Central School District",
+      "wave1Title": "Senior Clerk Typist (NY HELPS), 12-month Buildings & Grounds",
+      "wave1Url": "https://wscschools.recruitfront.com/JobPosting.aspx?JID=87183",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "RecruitFront detail loaded with current title, Buildings & Grounds location, pay, and application deadline."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Senior Clerk Typist (NY HELPS)",
+        "pay": "$18.57-$21.32 per hour",
+        "location": "Buildings & Grounds, West Seneca, NY",
+        "deadline": "2026-08-11"
+      },
+      "canonicalApplicationUrl": "https://wscschools.recruitfront.com/JobPosting.aspx?JID=87183",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Canonical detail now displays Application Deadline 2026-08-11; wave1 had null.",
+        "The 12-month Buildings & Grounds context appears in the description/location rather than the shorter canonical title."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-16",
+      "organization": "Buffalo Museum of Science",
+      "wave1Title": "Guest Experience Associate",
+      "wave1Url": "https://www.buffalomuseumofscience.org/job-opportunites/",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 403,
+        "result": "Official jobs page returned an access/security block during this check; no canonical detail URL could be loaded."
+      },
+      "activeAtSource": "uncertain",
+      "current": {
+        "title": null,
+        "pay": null,
+        "location": null,
+        "deadline": null
+      },
+      "canonicalApplicationUrl": "https://www.buffalomuseumofscience.org/job-opportunites/",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Wave1 title was observed in an earlier official-page snapshot but could not be revalidated because the canonical page returned HTTP 403.",
+        "Do not mark closed or active until a normal browser/manual check confirms the page."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-16",
+      "organization": "Buffalo Museum of Science",
+      "wave1Title": "Communications & Media Relations Manager",
+      "wave1Url": "https://www.buffalomuseumofscience.org/job-opportunites/",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 403,
+        "result": "Official jobs page returned an access/security block during this check; no canonical detail URL could be loaded."
+      },
+      "activeAtSource": "uncertain",
+      "current": {
+        "title": null,
+        "pay": null,
+        "location": null,
+        "deadline": null
+      },
+      "canonicalApplicationUrl": "https://www.buffalomuseumofscience.org/job-opportunites/",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Wave1 title was observed in an earlier official-page snapshot but could not be revalidated because the canonical page returned HTTP 403.",
+        "Do not mark closed or active until a normal browser/manual check confirms the page."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-17",
+      "organization": "Buffalo AKG Art Museum",
+      "wave1Title": "Preservation and Safety Officer",
+      "wave1Url": "https://buffaloakg.org/join-our-team/jobs",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "applicationHttpStatus": 200,
+        "result": "Official page still lists the role and links Paycom clientKey D948998A44E948DF547A776B098496A2 job 30034; Paycom detail returned a JavaScript shell."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Preservation and Safety Officer",
+        "pay": null,
+        "location": "Buffalo AKG Art Museum, Buffalo, NY",
+        "deadline": null
+      },
+      "canonicalApplicationUrl": "https://www.paycomonline.net/v4/ats/web.php/portal/D948998A44E948DF547A776B098496A2/jobs/30034",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Wave1 URL was the museum index; canonical application is Paycom job 30034.",
+        "Paycom shell did not expose pay or deadline to this client."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-17",
+      "organization": "Buffalo AKG Art Museum",
+      "wave1Title": "Cleaner",
+      "wave1Url": "https://buffaloakg.org/join-our-team/jobs",
+      "openingKind": "discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "applicationHttpStatus": 200,
+        "result": "Official page still lists the role and links Paycom clientKey D948998A44E948DF547A776B098496A2 job 46127; Paycom detail returned a JavaScript shell."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Cleaner",
+        "pay": null,
+        "location": "Buffalo AKG Art Museum, Buffalo, NY",
+        "deadline": null
+      },
+      "canonicalApplicationUrl": "https://www.paycomonline.net/v4/ats/web.php/portal/D948998A44E948DF547A776B098496A2/jobs/46127",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Wave1 URL was the museum index; canonical application is Paycom job 46127.",
+        "Paycom shell did not expose pay or deadline to this client."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-18",
+      "organization": "Burchfield Penney Art Center",
+      "wave1Title": "Security and Facilities Attendant (part time)",
+      "wave1Url": "https://burchfieldpenney.org/about/jobs-and-internships/",
+      "openingKind": "discrete_opening_multi_position",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "Official jobs page still contains the Security and Facilities Attendant block and email application instructions."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Security and Facilities Attendant, Part Time",
+        "pay": "$17-$19 per hour depending on experience",
+        "location": "Burchfield Penney Art Center, Buffalo, NY",
+        "deadline": null
+      },
+      "canonicalApplicationUrl": "mailto:menshonw@buffalostate.edu",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Canonical page describes part-time positions plural and requires email; no web application URL or closing date is published."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-21",
+      "organization": "Shea's Performing Arts Center",
+      "wave1Title": "Ticketing Representative (part time)",
+      "wave1Url": "https://www.sheas.org/join-the-sheas-team/",
+      "openingKind": "ongoing_discrete_opening",
+      "sourceResult": {
+        "httpStatus": 200,
+        "result": "Official join-team page still lists Ticketing Representative as Part-Time and Posted On-Going; direct detail exposes salary and Position ID 020."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Ticketing Representative",
+        "pay": "$16 per hour",
+        "location": "Box Office, Shea's Performing Arts Center, Buffalo, NY",
+        "deadline": "Ongoing"
+      },
+      "canonicalApplicationUrl": "https://www.sheas.org/jobs/ticketing-representative/",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "Wave1 URL was the join-team index; canonical application/detail is the Ticketing Representative role page.",
+        "Canonical detail now exposes $16/hour; wave1 had null pay."
+      ]
+    },
+    {
+      "sourceId": "wave1-education-23",
+      "organization": "Buffalo Philharmonic Orchestra",
+      "wave1Title": "Patron Services Representative (part time)",
+      "wave1Url": "https://www.indeed.com/job/patron-services-representative-ceeb83034493b95e",
+      "openingKind": "discrete_opening_external_application",
+      "sourceResult": {
+        "httpStatus": 200,
+        "applicationHttpStatus": 403,
+        "result": "Official BPO employment page still presents Patron Services Representative and links the Indeed application; Indeed returned HTTP 403 to this client."
+      },
+      "activeAtSource": true,
+      "current": {
+        "title": "Patron Services Representative",
+        "pay": null,
+        "location": "Kleinhans Music Hall / Buffalo, NY",
+        "deadline": null
+      },
+      "canonicalApplicationUrl": "https://www.indeed.com/job/patron-services-representative-ceeb83034493b95e",
+      "checkedAt": "2026-08-10",
+      "mismatches": [
+        "The canonical employer page remains active, but the external Indeed application is HTTP 403 and pay/deadline cannot be independently revalidated.",
+        "BPO page separately states there are no audition listings; this record is an employment opening, not an audition/faculty pool."
+      ]
+    }
+  ]
+}

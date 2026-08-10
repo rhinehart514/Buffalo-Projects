@@ -1,0 +1,718 @@
+import type {
+  RawCompensation,
+  RawCompensationPeriod,
+  RawJobPosting,
+} from "../types";
+import { normalizeSafeUrl } from "../urlSafety";
+
+import {
+  arrayValue,
+  boundedInteger,
+  buildSource,
+  canonicalUrl,
+  collectorFailure,
+  collectorJobsWithEvidence,
+  collectorResult,
+  employmentTypeFromText,
+  fetchJsonWithStatus,
+  fetchTextWithStatus,
+  locationInput,
+  recordValue,
+  safeImageReference,
+  stringField,
+  stringValue,
+  workModeFromText,
+  CollectorError,
+} from "./http";
+import {
+  DEFAULT_MAX_RESPONSE_BYTES,
+  type CollectorDetailFailure,
+  type CollectorEvidence,
+  type CollectorFailure,
+  type CollectorFetchOptions,
+  type CollectorJobArray,
+  type CollectorResult,
+  type ConsiderCollectorConfig,
+} from "./types";
+
+export const CONSIDER_JOBS_ENDPOINT =
+  "https://jobs.43north.org/api-boards/search-jobs";
+export const CONSIDER_SOURCE_URL = "https://jobs.43north.org/jobs";
+export const CONSIDER_BOARD_ID = "forge-buffalo";
+export const CONSIDER_PARENT_SLUG = "forge-buffalo";
+export const CONSIDER_DEFAULT_PAGE_SIZE = 50;
+export const CONSIDER_DEFAULT_MAX_PAGES = 6;
+export const CONSIDER_MAX_PAGES = 8;
+
+/**
+ * Hosts observed in the 43North feed on 2026-08-10. This is intentionally an
+ * exact allowlist: an application URL supplied by a portfolio job cannot
+ * widen the collector's fetch surface at runtime.
+ */
+export const CONSIDER_ALLOWED_APPLY_HOSTS = [
+  "ats.rippling.com",
+  "bechamo.com",
+  "bettermynd.breezy.hr",
+  "careers.rich.com",
+  "confirmo.recruitee.com",
+  "founderssoftware.com",
+  "helmux.com",
+  "hypercare.applytojobs.ca",
+  "indeed.com",
+  "infiuss.com",
+  "job-boards.greenhouse.io",
+  "jobs.43north.org",
+  "jobs.ashbyhq.com",
+  "jobs.dayforcehcm.com",
+  "jobs.gem.com",
+  "jobs.lever.co",
+  "peeva.co",
+  "recruiting.paylocity.com",
+  "secure.plum.io",
+  "verivend.com",
+  "wellfound.com",
+  "workforcenow.adp.com",
+  "www.airexpert.net",
+  "www.appone.com",
+  "www.arcaindustries.com",
+  "www.goveggies.com",
+  "www.heronai.com",
+  "www.linkedin.com",
+  "www.odoo.com",
+  "www.otrafy.com",
+  "www.postprocess.com",
+  "www.signos.com",
+  "www.studiolabs.com",
+  "www.tytoonline.com",
+  "yamumedia.com",
+] as const;
+
+const STALE_TIMESTAMP_MS = 90 * 24 * 60 * 60 * 1000;
+
+interface ConsiderPage {
+  total: number;
+  jobs: Record<string, unknown>[];
+  meta: {
+    size: number;
+    sequence?: string;
+  };
+}
+
+interface CanonicalDetailEvidence {
+  verified: boolean;
+  status: number;
+}
+
+function finiteNumber(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function scalarString(value: unknown): string | null {
+  if (typeof value === "string") {
+    return stringValue(value);
+  }
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return String(value);
+  }
+  return null;
+}
+
+function requiredInteger(value: unknown, field: string): number {
+  const number = finiteNumber(value);
+  if (number === null || !Number.isInteger(number) || number < 0) {
+    throw new CollectorError(
+      `Consider response field ${field} must be a non-negative integer`,
+      "invalid_response",
+    );
+  }
+  return number;
+}
+
+function considerPagePayload(payload: unknown, pageSize: number): ConsiderPage {
+  const response = recordValue(payload);
+  if (!response) {
+    throw new CollectorError(
+      "Consider response must be an object",
+      "invalid_response",
+    );
+  }
+
+  const total = requiredInteger(response["total"], "total");
+  const rowsValue = response["jobs"];
+  if (!Array.isArray(rowsValue)) {
+    throw new CollectorError(
+      "Consider response jobs must be an array",
+      "invalid_response",
+    );
+  }
+  const jobs = rowsValue
+    .map(recordValue)
+    .filter((job): job is Record<string, unknown> => job !== null);
+  if (jobs.length !== rowsValue.length) {
+    throw new CollectorError(
+      "Consider response jobs must contain only objects",
+      "invalid_response",
+    );
+  }
+
+  const meta = recordValue(response["meta"]);
+  if (!meta) {
+    throw new CollectorError(
+      "Consider response meta must be an object",
+      "invalid_response",
+    );
+  }
+  const responseSize = finiteNumber(meta["size"]);
+  if (
+    responseSize === null ||
+    !Number.isInteger(responseSize) ||
+    responseSize < 1 ||
+    responseSize > pageSize
+  ) {
+    throw new CollectorError(
+      `Consider response meta.size must be an integer between 1 and ${pageSize}`,
+      "invalid_response",
+    );
+  }
+
+  const sequenceValue = meta["sequence"];
+  let sequence: string | undefined;
+  if (sequenceValue !== undefined && sequenceValue !== null) {
+    sequence = stringValue(sequenceValue) ?? undefined;
+    if (!sequence) {
+      throw new CollectorError(
+        "Consider response meta.sequence must be a non-empty string when present",
+        "invalid_response",
+      );
+    }
+  }
+
+  return {
+    total,
+    jobs,
+    meta: sequence ? { size: responseSize, sequence } : { size: responseSize },
+  };
+}
+
+function considerPeriod(value: unknown): RawCompensationPeriod | null {
+  const period = stringValue(value)?.toLowerCase();
+  switch (period) {
+    case "hour":
+    case "hourly":
+    case "per_hour":
+      return period === "hour" ? "hour" : period;
+    case "day":
+    case "daily":
+    case "per_day":
+      return period === "day" ? "day" : period;
+    case "week":
+    case "weekly":
+    case "per_week":
+      return period === "week" ? "week" : period;
+    case "month":
+    case "monthly":
+    case "per_month":
+      return period === "month" ? "month" : period;
+    case "year":
+    case "annual":
+    case "annually":
+    case "per_year":
+      return period === "year" ? "year" : period;
+    default:
+      return null;
+  }
+}
+
+function considerSalary(value: unknown): RawCompensation | null {
+  const salary = recordValue(value);
+  if (!salary) {
+    return null;
+  }
+
+  const currency =
+    scalarString(salary["currency"]) ??
+    stringField(recordValue(salary["currency"]), "value", "label");
+  const period =
+    considerPeriod(salary["period"]) ??
+    considerPeriod(
+      stringField(recordValue(salary["period"]), "value", "label"),
+    );
+  const original = stringField(salary, "original", "display", "text");
+  return {
+    original,
+    min: finiteNumber(salary["minValue"]),
+    max: finiteNumber(salary["maxValue"]),
+    period,
+    currency,
+    // Consider supplies values, but the API can disagree with canonical ATS
+    // detail pages. Do not claim disclosed/estimated provenance here.
+    provenance: "unknown",
+  };
+}
+
+function considerLocation(value: unknown): string | null {
+  const direct = scalarString(value);
+  if (direct) {
+    return direct;
+  }
+  const parsed = locationInput(value);
+  if (typeof parsed === "string") {
+    return parsed;
+  }
+  if (!parsed) {
+    return null;
+  }
+  return (
+    parsed.display ??
+    parsed.raw ??
+    ([parsed.address, parsed.city, parsed.region, parsed.postalCode]
+      .filter((part): part is string => typeof part === "string")
+      .join(", ") ||
+      null)
+  );
+}
+
+function considerLocations(row: Record<string, unknown>): string | null {
+  const locations = arrayValue(row["locations"])
+    .map(considerLocation)
+    .filter((location): location is string => location !== null);
+  return locations.length > 0 ? locations.join("; ") : null;
+}
+
+function considerJobId(row: Record<string, unknown>): string | null {
+  return scalarString(row["jobId"]);
+}
+
+function allowedUrl(
+  value: unknown,
+  allowedHosts: readonly string[],
+): string | null {
+  // The 43North feed currently contains one source-owned Signos URL using
+  // HTTP. Upgrade transport before applying the exact-host policy rather than
+  // dropping an otherwise source-reported opening or exposing an insecure
+  // application link.
+  const rawValue = scalarString(value);
+  const secureValue = rawValue?.replace(/^http:\/\//i, "https://") ?? null;
+  const secureCanonical = canonicalUrl(secureValue);
+  return secureCanonical
+    ? normalizeSafeUrl(secureCanonical, {
+        allowedHosts,
+        allowedHostRelation: "exact",
+      })
+    : null;
+}
+
+function detailUrlForRow(
+  row: Record<string, unknown>,
+  allowedHosts: readonly string[],
+  externalId: string,
+): { url: string; applicationUrl: string } {
+  const rawUrl = stringField(row, "url");
+  const rawApplyUrl = stringField(row, "applyUrl");
+  const url = rawUrl ? allowedUrl(rawUrl, allowedHosts) : null;
+  const applicationUrl = allowedUrl(rawApplyUrl ?? rawUrl, allowedHosts);
+
+  if (rawUrl && !url) {
+    throw new CollectorError(
+      `Consider job ${externalId} has a detail URL outside the approved host policy`,
+      "unapproved_host",
+    );
+  }
+  if (!applicationUrl) {
+    throw new CollectorError(
+      `Consider job ${externalId} has no safe canonical application URL`,
+      "unapproved_host",
+    );
+  }
+
+  return {
+    url: url ?? applicationUrl,
+    applicationUrl,
+  };
+}
+
+function considerRawPosting(
+  config: ConsiderCollectorConfig,
+  source: ReturnType<typeof buildSource>,
+  row: Record<string, unknown>,
+  allowedHosts: readonly string[],
+): RawJobPosting {
+  const externalId = considerJobId(row);
+  if (!externalId) {
+    throw new CollectorError(
+      "Consider job is missing a stable jobId",
+      "invalid_response",
+    );
+  }
+
+  const employer = stringField(row, "companyName");
+  if (!employer) {
+    throw new CollectorError(
+      `Consider job ${externalId} is missing companyName portfolio attribution`,
+      "invalid_response",
+    );
+  }
+  const title = stringField(row, "title");
+  if (!title) {
+    throw new CollectorError(
+      `Consider job ${externalId} is missing title`,
+      "invalid_response",
+    );
+  }
+
+  const urls = detailUrlForRow(row, allowedHosts, externalId);
+  const location = considerLocations(row);
+  const typeText = arrayValue(row["jobTypes"])
+    .map(
+      (type) =>
+        stringField(recordValue(type), "label", "value") ?? scalarString(type),
+    )
+    .filter((type): type is string => type !== null)
+    .join(", ");
+  const logos = recordValue(row["companyLogos"]);
+  const manualLogo = stringField(recordValue(logos?.["manual"]), "src");
+  const workMode =
+    row["hybrid"] === true
+      ? "hybrid"
+      : row["remote"] === true
+        ? "remote"
+        : workModeFromText(location);
+
+  return {
+    source,
+    externalId,
+    title,
+    // The board is the source; companyName is the explicit portfolio employer.
+    employer,
+    url: urls.url,
+    applicationUrl: urls.applicationUrl,
+    image: safeImageReference(
+      manualLogo,
+      urls.url ?? source.sourceUrl ?? undefined,
+      source.sourceUrl,
+    ),
+    description: null,
+    location,
+    pay: considerSalary(row["salary"]),
+    opportunityKind: config.opportunityKind ?? "job",
+    sector: source.sector,
+    sourceTier: source.sourceTier,
+    workMode,
+    employmentType: employmentTypeFromText(typeText),
+    // applicationWindow.status=accepting is not freshness evidence by itself.
+    freshness: "unknown",
+    postedAt: stringField(row, "timeStamp"),
+    deadline: null,
+  };
+}
+
+function normalizedSearchText(value: string): string {
+  return value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&(?:amp|nbsp|quot|#39|apos);/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+async function verifyCanonicalDetail(
+  url: string,
+  title: string,
+  options: CollectorFetchOptions,
+): Promise<CanonicalDetailEvidence> {
+  const response = await fetchTextWithStatus(url, {
+    ...options,
+    allowedHosts: [new URL(url).hostname],
+    allowedHostRelation: "exact",
+    headers: {
+      Accept: "text/html, application/xhtml+xml",
+      ...options.headers,
+    },
+  });
+  const body = normalizedSearchText(response.text);
+  const titleMatch = body.includes(normalizedSearchText(title));
+  if (!titleMatch) {
+    throw new CollectorError(
+      "Canonical detail returned HTTP 200 but did not contain the source title",
+      "invalid_response",
+      response.status,
+    );
+  }
+  return { verified: true, status: response.status };
+}
+
+function staleTimestamp(value: string | null, now = Date.now()): boolean {
+  if (!value) {
+    return false;
+  }
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) && now - timestamp > STALE_TIMESTAMP_MS;
+}
+
+function evidenceWithUnknownFreshness(
+  evidence: CollectorEvidence,
+  result: CollectorResult,
+  unknownCount: number,
+): CollectorResult {
+  if (unknownCount === 0) {
+    return result;
+  }
+  const partialReasons = [
+    ...(evidence.partialReasons ?? []),
+    "Canonical detail verification is missing for one or more jobs; accepting status alone is not publishable freshness evidence.",
+  ];
+  result.evidence = { ...evidence, partialReasons };
+  result.partial = true;
+  result.status = result.jobs.length > 0 ? "partial" : "failed";
+  return result;
+}
+
+export async function collectConsiderJobsResult(
+  config: ConsiderCollectorConfig = {},
+  options: CollectorFetchOptions = {},
+): Promise<CollectorResult> {
+  const source = buildSource(
+    config,
+    "consider:43north",
+    stringValue(config.source?.sourceUrl) ??
+      stringValue(config.sourceUrl) ??
+      CONSIDER_SOURCE_URL,
+    "Consider/Mendel Boards",
+  );
+  const pageSize = boundedInteger(
+    config.pageSize,
+    CONSIDER_DEFAULT_PAGE_SIZE,
+    CONSIDER_DEFAULT_PAGE_SIZE,
+  );
+  const maxPages = boundedInteger(
+    config.maxPages,
+    CONSIDER_DEFAULT_MAX_PAGES,
+    CONSIDER_MAX_PAGES,
+  );
+  const maxJobs = boundedInteger(
+    config.maxJobs,
+    pageSize * maxPages,
+    pageSize * maxPages,
+  );
+  const allowedHosts = config.allowedApplyHosts ?? CONSIDER_ALLOWED_APPLY_HOSTS;
+  const verifyDetails = config.verifyCanonicalDetails ?? false;
+  const maxCanonicalDetails = boundedInteger(
+    config.maxCanonicalDetails,
+    20,
+    50,
+  );
+  const jobs: RawJobPosting[] = [];
+  const detailFailures: CollectorDetailFailure[] = [];
+  const failures: CollectorFailure[] = [];
+  const seenIds = new Set<string>();
+  const seenCursors = new Set<string>();
+  let pagesFetched = 0;
+  let httpStatus: number | null = null;
+  let sourceTotal: number | null = null;
+  let acceptingCount = 0;
+  let staleAcceptingCount = 0;
+  let canonicalDetailVerifiedCount = 0;
+  let nextMeta: { size: number; sequence?: string } = { size: pageSize };
+  let hasMore = false;
+  let truncated = false;
+
+  for (let page = 0; page < maxPages && jobs.length < maxJobs; page += 1) {
+    let parsed: ConsiderPage;
+    try {
+      const response = await fetchJsonWithStatus<unknown>(
+        CONSIDER_JOBS_ENDPOINT,
+        {
+          ...options,
+          allowedHosts: ["jobs.43north.org"],
+          allowedHostRelation: "exact" as const,
+          method: "POST",
+          maxResponseBytes:
+            options.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES,
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            ...options.headers,
+          },
+          body: JSON.stringify({
+            meta: nextMeta,
+            board: { id: CONSIDER_BOARD_ID, isParent: true },
+            query: {},
+            grouped: false,
+            parentSlug: CONSIDER_PARENT_SLUG,
+          }),
+        },
+      );
+      httpStatus = response.status;
+      pagesFetched += 1;
+      parsed = considerPagePayload(response.data, pageSize);
+    } catch (error) {
+      failures.push(collectorFailure(error, "listing", CONSIDER_JOBS_ENDPOINT));
+      break;
+    }
+
+    if (sourceTotal === null) {
+      sourceTotal = parsed.total;
+    } else if (sourceTotal !== parsed.total) {
+      failures.push({
+        kind: "response",
+        code: "invalid_response",
+        message: `Consider total changed from ${sourceTotal} to ${parsed.total}`,
+        httpStatus,
+        url: CONSIDER_JOBS_ENDPOINT,
+        externalId: null,
+      });
+      truncated = true;
+      break;
+    }
+
+    for (const row of parsed.jobs) {
+      if (jobs.length >= maxJobs) {
+        break;
+      }
+      const externalId = considerJobId(row);
+      if (!externalId || seenIds.has(externalId)) {
+        if (!externalId) {
+          failures.push({
+            kind: "response",
+            code: "invalid_response",
+            message: "Consider job was missing jobId and was quarantined",
+            httpStatus,
+            url: CONSIDER_JOBS_ENDPOINT,
+            externalId: null,
+          });
+        }
+        continue;
+      }
+      seenIds.add(externalId);
+      const status = stringField(
+        recordValue(row["applicationWindow"]),
+        "status",
+      );
+      if (status === "accepting") {
+        acceptingCount += 1;
+        if (staleTimestamp(stringField(row, "timeStamp"))) {
+          staleAcceptingCount += 1;
+        }
+      }
+
+      let posting: RawJobPosting;
+      try {
+        posting = considerRawPosting(config, source, row, allowedHosts);
+      } catch (error) {
+        failures.push(
+          collectorFailure(error, "detail", CONSIDER_JOBS_ENDPOINT, externalId),
+        );
+        continue;
+      }
+
+      if (
+        verifyDetails &&
+        canonicalDetailVerifiedCount < maxCanonicalDetails &&
+        posting.applicationUrl &&
+        posting.title
+      ) {
+        try {
+          await verifyCanonicalDetail(
+            posting.applicationUrl,
+            posting.title,
+            options,
+          );
+          posting.freshness = "current";
+          canonicalDetailVerifiedCount += 1;
+        } catch (error) {
+          const failure = collectorFailure(
+            error,
+            "detail",
+            posting.applicationUrl,
+            externalId,
+          );
+          detailFailures.push({ ...failure, kind: "detail" });
+        }
+      }
+      jobs.push(posting);
+    }
+
+    const sequence = parsed.meta.sequence;
+    if (!sequence || parsed.jobs.length === 0) {
+      hasMore = false;
+      break;
+    }
+    if (seenCursors.has(sequence)) {
+      failures.push({
+        kind: "response",
+        code: "truncated",
+        message: "Consider response repeated a cursor; pagination stopped",
+        httpStatus,
+        url: CONSIDER_JOBS_ENDPOINT,
+        externalId: null,
+      });
+      truncated = true;
+      hasMore = false;
+      break;
+    }
+    seenCursors.add(sequence);
+    nextMeta = parsed.meta;
+    hasMore = true;
+  }
+
+  if (hasMore && !truncated) {
+    truncated = true;
+    failures.push({
+      kind: "listing",
+      code: "truncated",
+      message: `Consider pagination reached the ${maxPages}-page safety bound`,
+      httpStatus,
+      url: CONSIDER_JOBS_ENDPOINT,
+      externalId: null,
+    });
+  }
+
+  const freshnessUnknownCount = jobs.filter(
+    (job) => job.freshness !== "current",
+  ).length;
+  const evidence: CollectorEvidence = {
+    sourceTotal,
+    acceptingCount,
+    canonicalDetailVerifiedCount,
+    freshnessUnknownCount,
+    staleAcceptingCount,
+    partialReasons: [],
+    notes: [
+      "Consider applicationWindow.status=accepting is retained as source evidence but is not sufficient to mark a posting current.",
+      "Salary values are preserved from the Consider response with provenance unknown; canonical ATS salary is not merged automatically.",
+    ],
+  };
+  if (verifyDetails && jobs.length > maxCanonicalDetails) {
+    evidence.partialReasons?.push(
+      `Canonical detail verification was bounded to ${maxCanonicalDetails} jobs.`,
+    );
+  }
+
+  let result = collectorResult(
+    jobs,
+    pagesFetched,
+    httpStatus,
+    detailFailures,
+    failures,
+    truncated,
+  );
+  result.evidence = evidence;
+  result = evidenceWithUnknownFreshness(
+    evidence,
+    result,
+    freshnessUnknownCount,
+  );
+  return result;
+}
+
+export async function collectConsiderJobs(
+  config: ConsiderCollectorConfig = {},
+  options: CollectorFetchOptions = {},
+): Promise<CollectorJobArray> {
+  return collectorJobsWithEvidence(
+    await collectConsiderJobsResult(config, options),
+  );
+}
+
+export const collectConsider = collectConsiderJobs;
+export const collectConsiderResult = collectConsiderJobsResult;

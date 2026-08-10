@@ -1,0 +1,325 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { mockReadJobSupply, mockIsPostingActiveAtRead } = vi.hoisted(() => ({
+  mockReadJobSupply: vi.fn(),
+  mockIsPostingActiveAtRead: vi.fn(),
+}));
+
+vi.mock("@/services/jobSupplyService", () => ({
+  readJobSupply: mockReadJobSupply,
+  isPostingActiveAtRead: mockIsPostingActiveAtRead,
+}));
+
+import { normalizeJobPosting } from "@/jobs/normalize";
+import type { RawJobPosting, RawJobSource } from "@/jobs/types";
+import { GET } from "./route";
+
+const READ_AT = "2026-08-10T12:00:00.000Z";
+
+const BASE_SOURCE: RawJobSource = {
+  sourceId: "test-source",
+  organization: "Test Employer",
+  sourceUrl: "https://example.com/careers",
+  sourceTier: "canonical-employer",
+  sector: "manufacturing",
+  geography: "Buffalo, NY",
+  platform: "Test ATS",
+  verifiedAt: "2026-08-10",
+};
+
+const BASE_METADATA = {
+  readAt: READ_AT,
+  cacheReadStatus: "healthy" as const,
+  cacheError: null,
+  cacheDocumentsRead: 1,
+  healthySourceCount: 1,
+  quarantinedSourceCount: 0,
+  failedSourceCount: 0,
+  staleSourceCount: 0,
+  seedPostingCount: 1,
+  cachedPostingCount: 0,
+};
+
+function makePosting(
+  overrides: Partial<RawJobPosting> & { source?: RawJobSource } = {},
+) {
+  const { source: sourceOverride, ...rest } = overrides;
+  return normalizeJobPosting({
+    source: {
+      ...BASE_SOURCE,
+      ...(sourceOverride ?? {}),
+    },
+    sourceId: "test-source",
+    externalId: "req-1",
+    title: "Production Technician",
+    employer: "Test Employer",
+    url: "https://example.com/jobs/req-1",
+    applicationUrl: "https://example.com/jobs/req-1?apply=1",
+    location: "Buffalo, NY",
+    opportunityKind: "job",
+    sector: "manufacturing",
+    sourceTier: "canonical-employer",
+    workMode: "onsite",
+    freshness: "current",
+    postedAt: "2026-08-09T12:00:00.000Z",
+    image: {
+      url: "https://example.com/logo.svg",
+      sourceUrl: "https://example.com/careers",
+      provenance: "official_careers_page",
+      reviewState: "reviewed",
+    },
+    ...rest,
+  });
+}
+
+function setSupply(postings: ReturnType<typeof makePosting>[]) {
+  mockReadJobSupply.mockResolvedValue({
+    postings,
+    metadata: {
+      ...BASE_METADATA,
+      seedPostingCount: postings.length,
+    },
+  });
+}
+
+function setActiveGate() {
+  mockIsPostingActiveAtRead.mockImplementation(
+    (posting: ReturnType<typeof makePosting>, now: Date) => {
+      if (posting.freshness === "stale" || posting.freshness === "expired") {
+        return false;
+      }
+      if (!posting.deadline) {
+        return true;
+      }
+      const deadline = new Date(posting.deadline);
+      return (
+        !Number.isNaN(deadline.getTime()) && deadline.getTime() >= now.getTime()
+      );
+    },
+  );
+}
+
+function request(query = "") {
+  return new Request(`https://buffalo.example/api/jobs${query}`);
+}
+
+async function json(response: Response) {
+  return await response.json();
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  setActiveGate();
+  setSupply([makePosting()]);
+});
+
+describe("GET /api/jobs", () => {
+  it("filters publishable active postings and preserves attribution, pay, and apply URLs", async () => {
+    const matching = makePosting({
+      title: "Buffalo Electrician",
+      externalId: "electrician-1",
+      source: {
+        sourceId: "official-trades",
+        organization: "Official Trades Employer",
+        sourceTier: "official-program",
+        sector: "construction_trades",
+        sourceUrl: "https://official.example/careers",
+        verifiedAt: "2026-08-09",
+      },
+      sourceId: "official-trades",
+      sector: "construction_trades",
+      sourceTier: "official-program",
+      workMode: "onsite",
+      location: "Buffalo, NY",
+      pay: {
+        original: "$32-$40/hour",
+        min: 32,
+        max: 40,
+        period: "hour",
+        currency: "USD",
+        provenance: "disclosed",
+      },
+      applicationUrl:
+        "https://official.example/apply/electrician-1?source=careers",
+      postedAt: "2026-08-09T10:00:00.000Z",
+      image: {
+        url: "https://official.example/approved-mark.svg",
+        sourceUrl: "https://official.example/careers",
+        provenance: "official_careers_page",
+        reviewState: "reviewed",
+      },
+    });
+    const wrongSector = makePosting({
+      title: "Buffalo Electrician Helper",
+      externalId: "electrician-2",
+      sector: "manufacturing",
+      sourceTier: "canonical-employer",
+    });
+    const unknownPay = makePosting({
+      title: "Buffalo Electrician Apprentice",
+      externalId: "electrician-3",
+      sourceTier: "official-program",
+      sector: "construction_trades",
+      pay: null,
+    });
+    setSupply([matching, wrongSector, unknownPay]);
+
+    const response = await GET(
+      request(
+        "?q=electrician&sector=construction_trades&workMode=onsite&sourceTier=official-program&minPay=30&newSince=2026-08-01&limit=10",
+      ),
+    );
+    const body = await json(response);
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe(
+      "public, max-age=30, s-maxage=60, must-revalidate",
+    );
+    expect(body.jobs).toHaveLength(1);
+    expect(body.jobs[0]).toMatchObject({
+      sourceId: "official-trades",
+      title: "Buffalo Electrician",
+      sourceTier: "official-program",
+      applicationUrl:
+        "https://official.example/apply/electrician-1?source=careers",
+      checkedAt: "2026-08-09",
+      freshness: "current",
+      compensation: {
+        min: 32,
+        max: 40,
+        provenance: "disclosed",
+      },
+      source: {
+        sourceId: "official-trades",
+        sourceUrl: "https://official.example/careers",
+        organization: "Official Trades Employer",
+      },
+      image: {
+        url: "https://official.example/approved-mark.svg",
+        reviewState: "reviewed",
+      },
+    });
+    expect(body.jobs[0].location).not.toHaveProperty("address");
+    expect(body.jobs[0].location).not.toHaveProperty("postalCode");
+    expect(body.coverage).toMatchObject({
+      checkedAt: READ_AT,
+      healthySourceCount: 1,
+      activePostingCount: 3,
+      matchingPostingCount: 1,
+      returnedPostingCount: 1,
+    });
+    expect(mockReadJobSupply).toHaveBeenCalledWith(
+      expect.objectContaining({ now: expect.any(Date) }),
+    );
+  });
+
+  it("excludes expired and stale postings even when the supply result contains them", async () => {
+    const expired = makePosting({
+      externalId: "expired",
+      title: "Expired Opening",
+      deadline: "2026-08-09",
+    });
+    const stale = makePosting({
+      externalId: "stale",
+      title: "Stale Opening",
+      freshness: "stale",
+    });
+    const current = makePosting({
+      externalId: "current",
+      title: "Current Opening",
+      deadline: "2026-08-11",
+    });
+    setSupply([expired, stale, current]);
+
+    const body = await json(await GET(request()));
+
+    expect(body.jobs.map((job: { title: string }) => job.title)).toEqual([
+      "Current Opening",
+    ]);
+  });
+
+  it("caps limits and provides a stable cursor for the next page", async () => {
+    const postings = Array.from({ length: 55 }, (_, index) =>
+      makePosting({
+        externalId: `req-${index}`,
+        title: `Opening ${index}`,
+        postedAt: new Date(
+          Date.UTC(2026, 0, 1 + index, 12, 0, 0),
+        ).toISOString(),
+      }),
+    );
+    setSupply(postings);
+
+    const firstBody = await json(await GET(request("?limit=999")));
+    expect(firstBody.jobs).toHaveLength(50);
+    expect(firstBody.pagination.limit).toBe(50);
+    expect(firstBody.pagination.hasMore).toBe(true);
+    expect(typeof firstBody.pagination.nextCursor).toBe("string");
+
+    const nextBody = await json(
+      await GET(
+        request(
+          `?limit=50&cursor=${encodeURIComponent(firstBody.pagination.nextCursor)}`,
+        ),
+      ),
+    );
+    expect(nextBody.jobs).toHaveLength(5);
+    expect(nextBody.jobs.map((job: { id: string }) => job.id)).not.toEqual(
+      expect.arrayContaining(
+        firstBody.jobs.map((job: { id: string }) => job.id),
+      ),
+    );
+    expect(nextBody.pagination.hasMore).toBe(false);
+    expect(nextBody.pagination.nextCursor).toBeNull();
+  });
+
+  it("does not expose rejected image references and keeps unknown values explicit", async () => {
+    const rejected = makePosting({
+      externalId: "rejected-image",
+      image: {
+        url: "https://example.com/rejected.svg",
+        sourceUrl: "https://example.com/careers",
+        provenance: "third_party",
+        reviewState: "rejected",
+      },
+      pay: null,
+      workMode: null,
+      location: {
+        address: "123 Main St",
+        city: "Buffalo",
+        region: "NY",
+        postalCode: "14201",
+      },
+    });
+    setSupply([rejected]);
+
+    const body = await json(await GET(request()));
+
+    expect(body.jobs).toHaveLength(1);
+    expect(body.jobs[0].image).toBeNull();
+    expect(JSON.stringify(body.jobs[0])).not.toContain("rejected.svg");
+    expect(JSON.stringify(body.jobs[0])).not.toContain("123 Main St");
+    expect(JSON.stringify(body.jobs[0])).not.toContain("14201");
+    expect(body.jobs[0].compensation).toMatchObject({
+      min: null,
+      max: null,
+      provenance: "unknown",
+      period: "unknown",
+    });
+    expect(body.jobs[0].workMode).toBe("unknown");
+  });
+
+  it("validates filters, cursors, and search bounds", async () => {
+    for (const query of [
+      "?limit=0",
+      "?minPay=-1",
+      "?sector=not-a-sector",
+      `?q=${"x".repeat(121)}`,
+      "?cursor=not-a-cursor",
+    ]) {
+      const response = await GET(request(query));
+      expect(response.status, query).toBe(400);
+    }
+    expect(mockReadJobSupply).not.toHaveBeenCalled();
+  });
+});
