@@ -18,7 +18,7 @@ export const revalidate = 0;
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Jobs across Buffalo and Western New York";
 const DESCRIPTION =
-  "Search current openings from official Buffalo and Western New York employers, public agencies, schools, and programs. See pay, deadlines, sources, and checked dates before applying at the source.";
+  "Search a growing index of openings from Buffalo and Western New York employers, 43North startups, public agencies, schools, and programs. New sources are being added toward complete regional coverage.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

@@ -11,6 +11,10 @@
 - Full current supply, visible results, source freshness, and seed/cache
   fallback state remain explicit. Missing pay or closing dates are written as
   unknown rather than inferred.
+- Coverage must never be presented as complete before the index earns that
+  claim. The current release says that more sources are being added and keeps
+  the destination—every Buffalo and WNY job in one place—distinct from today's
+  measured inventory.
 - Source imagery is a small same-origin employer or facility anchor only when
   the approved local manifest has a `localPath`; alt text and publisher
   provenance remain available without using remote image URLs.

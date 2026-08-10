@@ -251,6 +251,10 @@ function CoverageNote({ coverage }: { coverage: JobsCoverage }) {
         {coverage.seedPostingCount} checked employer and public listings ·
         snapshot {formatCheckedDate(coverage.readAt)}
       </p>
+      <p className="text-foreground">
+        First coverage release—not every WNY job yet. We are adding sources now
+        toward every job across Buffalo and Western New York in one place.
+      </p>
       <p>
         43North status is reported by its board; the linked application source
         is the final authority.
@@ -313,7 +317,8 @@ export function JobsScreen({
               </h1>
               <p className="mt-4 max-w-[650px] text-[14px] leading-6 text-foreground-secondary sm:text-[15px]">
                 Startup roles from 43North alongside major employers, public
-                agencies, schools, and programs across Buffalo and WNY.
+                agencies, schools, and programs across Buffalo and WNY. New
+                sources are being added now.
               </p>
             </div>
             <dl className="grid grid-cols-3 gap-x-4 border-t border-border pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
