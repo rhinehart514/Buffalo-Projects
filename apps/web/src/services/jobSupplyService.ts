@@ -403,14 +403,17 @@ const registrySourcesById = new Map(
 );
 
 function registrySource(sourceId: string): JobSource | null {
-  const seed = registrySourcesById.get(sourceId);
+  const registryId = sourceId.startsWith("43north-portfolio-")
+    ? "43north-jobs-43north-org-jobs"
+    : sourceId;
+  const seed = registrySourcesById.get(registryId);
   if (!seed) {
     return null;
   }
 
   return normalizeJobSource({
-    sourceId: seed.id,
-    id: seed.id,
+    sourceId,
+    id: sourceId,
     organization: boundedText(seed.organization, MAX_CACHED_EMPLOYER_LENGTH),
     sourceUrl: safeStoredUrl(seed.sourceUrl),
     sourceTier: seed.sourceTier,
