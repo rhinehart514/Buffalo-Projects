@@ -95,11 +95,13 @@ test.describe("Public Pages — Events", () => {
     await expect(
       page.getByRole("link", { name: "Download .ics" }),
     ).toHaveAttribute("href", "/events/calendar.ics");
-    await expect(page.getByText("KAV Factory Tour").first()).toBeVisible();
     await expect(
-      page
-        .getByAltText("KAV bike helmets and Factory Tour event artwork")
-        .first(),
+      page.getByText("Women in Tech Meetup | AI Guardrails").first(),
+    ).toBeVisible();
+    await expect(
+      page.getByAltText(
+        "Women in Tech Western New York event flyer showing attendees at Seneca One",
+      ),
     ).toBeVisible();
 
     await page.setViewportSize({ width: 390, height: 844 });

@@ -10,7 +10,7 @@ import { Button, Display, Input, Section, Select } from "@/components/ui";
 import { ROOMS, type EcosystemGroupId, type Room } from "@/data/buffalo-events";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const EVENTS_LAST_CHECKED = "August 5, 2026";
+const EVENTS_LAST_CHECKED = "August 10, 2026";
 type CategoryFilter = EcosystemGroupId | "all";
 
 const categoryFilters: ReadonlyArray<{
@@ -99,7 +99,7 @@ function formatShortDate(isoDate: string): string {
 
 function publicDateSpan(room: Room): string | null {
   const match = room.dateOrCadence.match(
-    /\b(\d{4}-\d{2}-\d{2})\s+to\s+(\d{4}-\d{2}-\d{2})\b/,
+    /\b(\d{4}-\d{2}-\d{2})(?:\s+\d{1,2}(?::\d{2})?\s*(?:AM|PM))?\s+to\s+(\d{4}-\d{2}-\d{2})\b/i,
   );
   if (!match) {
     return null;

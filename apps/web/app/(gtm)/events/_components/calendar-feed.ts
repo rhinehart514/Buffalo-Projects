@@ -1,7 +1,7 @@
 import type { Room } from "@/data/buffalo-events";
 
 const CALENDAR_TIME_ZONE = "America/New_York";
-const FEED_STAMP = "20260805T120000Z";
+const FEED_STAMP = "20260810T120000Z";
 
 function escapeText(value: string): string {
   return value
@@ -62,6 +62,38 @@ function calendarTiming(room: Room): string[] | null {
   const [startDate, endDateFromText] = calendarDates(room);
   if (!startDate) {
     return null;
+  }
+
+  const datedTimeRangeMatch = room.dateOrCadence.match(
+    /\b(\d{4}-\d{2}-\d{2})\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\s+to\s+(\d{4}-\d{2}-\d{2})\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b/i,
+  );
+  if (datedTimeRangeMatch) {
+    const [
+      ,
+      datedStart = startDate,
+      startHour = "0",
+      startMinute = "0",
+      startMeridiem = "AM",
+      datedEnd = endDateFromText ?? startDate,
+      endHour = "0",
+      endMinute = "0",
+      endMeridiem = "AM",
+    ] = datedTimeRangeMatch;
+    const start = timeParts(startHour, startMinute, startMeridiem);
+    const end = timeParts(endHour, endMinute, endMeridiem);
+
+    return [
+      `DTSTART;TZID=${CALENDAR_TIME_ZONE}:${localDateTime(
+        datedStart,
+        start.hour,
+        start.minute,
+      )}`,
+      `DTEND;TZID=${CALENDAR_TIME_ZONE}:${localDateTime(
+        datedEnd,
+        end.hour,
+        end.minute,
+      )}`,
+    ];
   }
 
   const timeMatch = room.dateOrCadence.match(
