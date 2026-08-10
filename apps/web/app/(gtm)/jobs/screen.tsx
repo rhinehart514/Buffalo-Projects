@@ -247,7 +247,7 @@ function CoverageNote({ coverage }: { coverage: JobsCoverage }) {
   return (
     <div className="border-y border-border py-3 text-[11px] leading-5 text-foreground-secondary">
       <p>
-        {coverage.sourceReportedPostingCount} openings listed by 43North ·{" "}
+        {coverage.sourceReportedPostingCount} unique openings from 43North ·{" "}
         {coverage.seedPostingCount} checked employer and public listings ·
         snapshot {formatCheckedDate(coverage.readAt)}
       </p>

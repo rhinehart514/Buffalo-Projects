@@ -1,0 +1,185 @@
+import { describe, expect, it } from "vitest";
+
+import { normalizeJobPosting } from "../normalize";
+import type { PublishedJob, PublishedJobsSnapshot } from "../publishedSnapshot";
+import {
+  applyCollectedPartition,
+  buildCoverage,
+  dedupePublishedJobs,
+  pruneExpiredUnattemptedJobs,
+  validatePublishedSnapshot,
+} from "../refresh";
+
+const NOW = new Date("2026-08-10T12:00:00.000Z");
+
+function job(
+  externalId: string,
+  overrides: Partial<PublishedJob> = {},
+): PublishedJob {
+  const normalized = normalizeJobPosting({
+    source: {
+      sourceId: "test-source",
+      organization: "Test Employer",
+      sourceUrl: "https://example.com/careers",
+      sourceTier: "canonical-employer",
+      sector: "manufacturing",
+      geography: "Buffalo, NY",
+      platform: "Test ATS",
+      verifiedAt: "2026-08-10",
+    },
+    sourceId: "test-source",
+    externalId,
+    title: `Technician ${externalId}`,
+    employer: "Test Employer",
+    url: `https://example.com/jobs/${externalId}`,
+    applicationUrl: `https://example.com/jobs/${externalId}?apply=1`,
+    location: "Buffalo, NY",
+    opportunityKind: "job",
+    sector: "manufacturing",
+    sourceTier: "canonical-employer",
+    freshness: "current",
+  });
+  return {
+    ...normalized,
+    checkedAt: NOW.toISOString(),
+    evidenceBasis: "checked-at-source",
+    ...overrides,
+  };
+}
+
+describe("jobs snapshot publication", () => {
+  it("replaces a source after a complete, publishable scan", () => {
+    const result = applyCollectedPartition(
+      [job("old")],
+      {
+        sourceId: "test-source",
+        organization: "Test Employer",
+        collector: "workday-cxs",
+        attemptedAt: NOW.toISOString(),
+        status: "complete",
+        jobs: [job("new")],
+        observed: 1,
+        reason: null,
+      },
+      NOW,
+    );
+
+    expect(result.jobs.map((entry) => entry.externalId)).toEqual(["new"]);
+    expect(result.run).toMatchObject({
+      status: "healthy",
+      previous: 1,
+      published: 1,
+    });
+  });
+
+  it("retains recent healthy inventory after partial or empty scans", () => {
+    const result = applyCollectedPartition(
+      [job("keep")],
+      {
+        sourceId: "test-source",
+        organization: "Test Employer",
+        collector: "jsonld",
+        attemptedAt: NOW.toISOString(),
+        status: "partial",
+        jobs: [],
+        observed: 0,
+        reason: "pagination stopped early",
+      },
+      NOW,
+    );
+
+    expect(result.jobs).toHaveLength(1);
+    expect(result.jobs[0]?.evidenceBasis).toBe("retained-after-failure");
+    expect(result.run).toMatchObject({
+      status: "retained",
+      reason: "pagination stopped early",
+    });
+  });
+
+  it("does not retain source data beyond the bounded failure window", () => {
+    const result = applyCollectedPartition(
+      [job("stale", { checkedAt: "2026-07-01T12:00:00.000Z" })],
+      {
+        sourceId: "test-source",
+        organization: "Test Employer",
+        collector: "workday-cxs",
+        attemptedAt: NOW.toISOString(),
+        status: "failed",
+        jobs: [],
+        observed: 0,
+        reason: "timeout",
+      },
+      NOW,
+    );
+
+    expect(result.jobs).toEqual([]);
+    expect(result.run.status).toBe("failed");
+  });
+
+  it("removes old manual inventory unless its source was checked", () => {
+    const stale = job("stale", {
+      checkedAt: "2026-07-01T12:00:00.000Z",
+    });
+
+    expect(pruneExpiredUnattemptedJobs([stale], new Set(), NOW)).toEqual([]);
+    expect(
+      pruneExpiredUnattemptedJobs([stale], new Set(["test-source"]), NOW),
+    ).toEqual([stale]);
+  });
+
+  it("merges tracking variants and keeps the 43North board record", () => {
+    const direct = job("same", {
+      applicationUrl: "https://example.com/jobs/same?source=employer",
+    });
+    const board = job("board", {
+      id: "43north-jobs-43north-org-jobs:board",
+      sourceId: "43north-jobs-43north-org-jobs",
+      source: {
+        ...direct.source,
+        sourceId: "43north-jobs-43north-org-jobs",
+        organization: "43North",
+        sourceTier: "local-board",
+      },
+      sourceTier: "local-board",
+      applicationUrl: "https://example.com/jobs/same?utm_source=43north",
+      evidenceBasis: "source-reported",
+    });
+
+    const result = dedupePublishedJobs([direct, board]);
+
+    expect(result).toHaveLength(1);
+    expect(result[0]?.sourceId).toBe("43north-jobs-43north-org-jobs");
+  });
+
+  it("rejects snapshots whose coverage is not derived from their jobs", () => {
+    const jobs = [job("one")];
+    const sourceRuns = [
+      {
+        sourceId: "test-source",
+        organization: "Test Employer",
+        collector: "test",
+        status: "healthy" as const,
+        attemptedAt: NOW.toISOString(),
+        lastSuccessfulAt: NOW.toISOString(),
+        observed: 1,
+        published: 1,
+        previous: 0,
+        reason: null,
+      },
+    ];
+    const snapshot: PublishedJobsSnapshot = {
+      schemaVersion: 1,
+      generatedAt: NOW.toISOString(),
+      jobs,
+      coverage: {
+        ...buildCoverage(jobs, sourceRuns),
+        activePostingCount: 99,
+      },
+      sourceRuns,
+    };
+
+    expect(validatePublishedSnapshot(snapshot)).toContain(
+      "coverage does not match jobs and source runs",
+    );
+  });
+});

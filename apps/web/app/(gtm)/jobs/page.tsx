@@ -3,13 +3,11 @@ import type { Metadata } from "next";
 import { JobsScreen } from "./screen";
 import type { JobsCoverage, JobsLedgerItem, JobsSourceImage } from "./types";
 
-import {
-  FORTY_THREE_NORTH_JOBS,
-  FORTY_THREE_NORTH_METADATA,
-  type FortyThreeNorthJob,
-} from "@/data/43north-jobs";
-import { BUFFALO_JOBS, type BuffaloJobSeed } from "@/data/buffalo-jobs";
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
+import {
+  PUBLISHED_JOBS_SNAPSHOT,
+  type PublishedJob,
+} from "@/jobs/publishedSnapshot";
 import type { Compensation } from "@/jobs/types";
 
 export const dynamic = "force-dynamic";
@@ -44,14 +42,6 @@ export const metadata: Metadata = {
     follow: true,
   },
 };
-
-function sourceName(posting: BuffaloJobSeed): string {
-  return posting.source.organization ?? posting.employer ?? "Official source";
-}
-
-function checkedAtFor(posting: BuffaloJobSeed, fallback: string): string {
-  return posting.checkedAt.trim() || fallback;
-}
 
 function imageAlt(kind: string, organization: string): string {
   if (/(?:logo|mark|wordmark|favicon|icon|badge)/i.test(kind)) {
@@ -95,18 +85,6 @@ function compareLedgerItems(
   );
 }
 
-function canonicalListingKey(value: string | null): string | null {
-  if (!value) {
-    return null;
-  }
-  try {
-    const url = new URL(value);
-    return `${url.hostname.replace(/^www\./, "")}${url.pathname.replace(/\/$/, "")}`.toLowerCase();
-  } catch {
-    return null;
-  }
-}
-
 function displayCompensation(compensation: Compensation | null): string | null {
   if (!compensation) {
     return null;
@@ -131,89 +109,45 @@ function displayCompensation(compensation: Compensation | null): string | null {
   return range ? `${range}/${compensation.period}` : null;
 }
 
-function toLedgerItem(
-  posting: BuffaloJobSeed,
-  fallbackCheckedAt: string,
-): JobsLedgerItem {
-  const organization = sourceName(posting);
+function toLedgerItem(posting: PublishedJob): JobsLedgerItem {
+  const organization =
+    posting.source.organization ?? posting.employer ?? "Official source";
   return {
     id: posting.id ?? `${posting.sourceId}:${posting.title}`,
     sourceId: posting.sourceId,
     title: posting.title ?? "Untitled opening",
     employer: posting.employer ?? organization,
-    location: posting.location,
-    pay: posting.pay,
-    deadline: posting.deadline,
-    applicationUrl: posting.applicationUrl ?? posting.url,
-    sourceUrl: posting.sourceUrl ?? posting.source.sourceUrl,
-    sourceName: organization,
-    sourceTier: posting.sourceTier,
-    sector: posting.sector,
-    opportunityKind: posting.opportunityKind,
-    checkedAt: checkedAtFor(posting, fallbackCheckedAt),
-    image: sourceImageFor(posting.sourceId, organization),
-  };
-}
-
-function toFortyThreeNorthLedgerItem(
-  posting: FortyThreeNorthJob,
-): JobsLedgerItem {
-  return {
-    id: posting.id ?? `43north:${posting.externalId}`,
-    sourceId: posting.sourceId,
-    title: posting.title ?? "Untitled opening",
-    employer: posting.employer ?? "43North company",
     location: posting.location.display ?? posting.location.original,
     pay: displayCompensation(posting.compensation),
     deadline: posting.deadline,
     applicationUrl: posting.applicationUrl ?? posting.url,
     sourceUrl: posting.source.sourceUrl,
-    sourceName: "43North",
+    sourceName: organization,
     sourceTier: posting.sourceTier,
     sector: posting.sector,
     opportunityKind: posting.opportunityKind,
     checkedAt: posting.checkedAt,
-    image: sourceImageFor(posting.sourceId, "43North"),
+    image: sourceImageFor(posting.sourceId, organization),
   };
 }
 
 export default function JobsPage() {
-  const fortyThreeNorthKeys = new Set(
-    FORTY_THREE_NORTH_JOBS.flatMap((posting) => [
-      canonicalListingKey(posting.url),
-      canonicalListingKey(posting.applicationUrl),
-    ]).filter((key): key is string => key !== null),
-  );
-  const seedPostings = BUFFALO_JOBS.filter(
-    (posting) => posting.activeAtSource === true,
-  ).filter(
-    (posting) =>
-      ![posting.url, posting.applicationUrl]
-        .map(canonicalListingKey)
-        .some((key) => key && fortyThreeNorthKeys.has(key)),
-  );
-  const fallbackCheckedAt =
-    [
-      ...seedPostings.map((posting) => checkedAtFor(posting, "2026-08-10")),
-      FORTY_THREE_NORTH_METADATA.checkedAt,
-    ]
-      .sort()
-      .at(-1) ?? "2026-08-10";
-  const jobs = [
-    ...FORTY_THREE_NORTH_JOBS.map(toFortyThreeNorthLedgerItem),
-    ...seedPostings.map((posting) => toLedgerItem(posting, fallbackCheckedAt)),
-  ].sort(compareLedgerItems);
+  const snapshot = PUBLISHED_JOBS_SNAPSHOT;
+  const jobs = snapshot.jobs.map(toLedgerItem).sort(compareLedgerItems);
   const coverage: JobsCoverage = {
     activePostingCount: jobs.length,
-    seedPostingCount: seedPostings.length,
-    sourceReportedPostingCount: FORTY_THREE_NORTH_JOBS.length,
+    seedPostingCount:
+      snapshot.coverage.checkedPostingCount +
+      snapshot.coverage.retainedPostingCount,
+    sourceReportedPostingCount: snapshot.coverage.sourceReportedPostingCount,
     cachedPostingCount: 0,
-    healthySourceCount: 0,
+    healthySourceCount: snapshot.coverage.healthySourceCount,
     staleSourceCount: 0,
-    quarantinedSourceCount: 0,
-    failedSourceCount: 0,
-    cacheReadStatus: "empty",
-    readAt: FORTY_THREE_NORTH_METADATA.checkedAt,
+    quarantinedSourceCount: snapshot.coverage.retainedSourceCount,
+    failedSourceCount: snapshot.coverage.failedSourceCount,
+    cacheReadStatus:
+      snapshot.coverage.failedSourceCount > 0 ? "failed" : "healthy",
+    readAt: snapshot.generatedAt,
   };
 
   const itemList = {

@@ -48,6 +48,7 @@ firebase-debug.*.log
 
 # Build artifacts
 tsconfig.tsbuildinfo
+apps/web/artifacts/
 
 # Generated sitemap (produced by next-sitemap on build)
 apps/web/public/sitemap.xml

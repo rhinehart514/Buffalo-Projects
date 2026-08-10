@@ -13,6 +13,7 @@ import {
   normalizeJobSource,
   trimOrNull,
 } from "@/jobs/normalize";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import type {
   JobSource,
   ImageReference,
@@ -306,11 +307,11 @@ export function canonicalApplicationUrl(
   return normalizedUrl(posting.applicationUrl ?? posting.url);
 }
 
+type ReviewedSeedImage = NonNullable<BuffaloJobSeed["image"]>;
+
 function externalIdFromSeed(seed: BuffaloJobSeed): string {
   return seed.externalId;
 }
-
-type ReviewedSeedImage = NonNullable<BuffaloJobSeed["image"]>;
 
 const auditedSeedImagesBySourceId = new Map<string, ReviewedSeedImage>();
 for (const seed of BUFFALO_JOBS) {
@@ -1170,6 +1171,38 @@ export async function readJobSupply(
       cachedPostingCount: cachedPostings.length,
     },
   };
+}
+
+/** Public snapshot reader shared by `/jobs` and `/api/jobs`. */
+export function readPublishedJobSupply(
+  options: Pick<ReadJobSupplyOptions, "now"> = {},
+): Promise<JobSupplyResult> {
+  const requestedNow =
+    options.now instanceof Date
+      ? options.now
+      : new Date(options.now ?? Date.now());
+  const now = Number.isNaN(requestedNow.getTime()) ? new Date() : requestedNow;
+  const postings = PUBLISHED_JOBS_SNAPSHOT.jobs.filter(
+    (posting) =>
+      postingHasPublishableIdentity(posting) &&
+      activeEvidenceGate(posting, now),
+  );
+  return Promise.resolve({
+    postings,
+    metadata: {
+      readAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+      cacheReadStatus: "healthy",
+      cacheError: null,
+      cacheDocumentsRead: 0,
+      healthySourceCount: PUBLISHED_JOBS_SNAPSHOT.coverage.healthySourceCount,
+      quarantinedSourceCount:
+        PUBLISHED_JOBS_SNAPSHOT.coverage.retainedSourceCount,
+      failedSourceCount: PUBLISHED_JOBS_SNAPSHOT.coverage.failedSourceCount,
+      staleSourceCount: 0,
+      seedPostingCount: postings.length,
+      cachedPostingCount: 0,
+    },
+  });
 }
 
 /** Convenience API for callers that only need normalized postings. */

@@ -1,0 +1,103 @@
+name: Refresh jobs snapshot
+
+on:
+  schedule:
+    # 7:17 AM EDT / 6:17 AM EST. Cron schedules use UTC.
+    - cron: "17 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jobs-refresh-${{ github.event.repository.default_branch }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+
+    steps:
+      - name: Checkout the current default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.4
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: corepack enable && pnpm install --frozen-lockfile
+
+      - name: Refresh candidate jobs snapshot
+        run: pnpm --filter @buffalo/web jobs:refresh
+
+      - name: Run focused jobs tests
+        run: pnpm --filter @buffalo/web exec vitest run job
+
+      - name: Typecheck web package
+        run: pnpm --filter @buffalo/web typecheck && pnpm --filter @buffalo/web typecheck:jobs
+
+      - name: Upload refresh report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jobs-refresh-report-${{ github.run_id }}
+          path: apps/web/artifacts/jobs-refresh-report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Commit validated snapshot
+        id: publish
+        shell: bash
+        run: |
+          test -f apps/web/src/data/jobs-snapshot.json
+          git add -- apps/web/src/data/jobs-snapshot.json
+
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The validated snapshot is unchanged."
+            exit 0
+          fi
+
+          staged_paths="$(git diff --cached --name-only)"
+          if [[ "$staged_paths" != "apps/web/src/data/jobs-snapshot.json" ]]; then
+            echo "Refusing to commit unexpected generated paths:"
+            echo "$staged_paths"
+            exit 1
+          fi
+
+          git config user.name "buffalo-projects-jobs-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "chore(jobs): refresh snapshot"
+          git push origin "HEAD:${DEFAULT_BRANCH}"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy updated snapshot to Vercel when configured
+        if: steps.publish.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        shell: bash
+        run: |
+          if [[ -z "$VERCEL_TOKEN" || -z "$VERCEL_ORG_ID" || -z "$VERCEL_PROJECT_ID" ]]; then
+            echo "Vercel credentials are not configured; the validated snapshot was committed without a CLI deployment."
+            exit 0
+          fi
+
+          pnpm dlx vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"

@@ -1,0 +1,312 @@
+import type {
+  JobSourceRun,
+  JobsSnapshotCoverage,
+  PublishedJob,
+  PublishedJobsSnapshot,
+} from "./publishedSnapshot";
+import { normalizeSafeUrl } from "./urlSafety";
+
+export const MAX_RETAINED_SOURCE_AGE_MS = 14 * 24 * 60 * 60 * 1_000;
+
+export interface CollectedSourcePartition {
+  sourceId: string;
+  organization: string;
+  collector: string;
+  attemptedAt: string;
+  status: "complete" | "partial" | "failed";
+  jobs: PublishedJob[];
+  observed: number;
+  reason: string | null;
+  allowLargeIncrease?: boolean;
+}
+
+function timestamp(value: string | null | undefined): number | null {
+  if (!value) {
+    return null;
+  }
+  const parsed = new Date(value).getTime();
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+export function canonicalListingKey(
+  value: string | null | undefined,
+): string | null {
+  if (!value) {
+    return null;
+  }
+  try {
+    const url = new URL(value);
+    url.hash = "";
+    url.search = "";
+    url.hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+    url.pathname = url.pathname.replace(/\/{2,}/g, "/").replace(/\/$/, "");
+    return `${url.hostname}${url.pathname}`.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function jobIdentity(job: PublishedJob): string {
+  return (
+    canonicalListingKey(job.applicationUrl) ??
+    canonicalListingKey(job.url) ??
+    job.id ??
+    `${job.sourceId}:${job.externalId ?? job.title ?? "unknown"}`
+  );
+}
+
+function evidenceWeight(job: PublishedJob): number {
+  switch (job.evidenceBasis) {
+    case "checked-at-source":
+      return 3;
+    case "source-reported":
+      return 2;
+    case "retained-after-failure":
+      return 1;
+  }
+}
+
+function preferredJob(left: PublishedJob, right: PublishedJob): PublishedJob {
+  const leftIsFortyThreeNorth =
+    left.sourceId === "43north-jobs-43north-org-jobs";
+  const rightIsFortyThreeNorth =
+    right.sourceId === "43north-jobs-43north-org-jobs";
+  if (leftIsFortyThreeNorth !== rightIsFortyThreeNorth) {
+    return leftIsFortyThreeNorth ? left : right;
+  }
+  const weightDifference = evidenceWeight(left) - evidenceWeight(right);
+  if (weightDifference !== 0) {
+    return weightDifference > 0 ? left : right;
+  }
+  const leftChecked = timestamp(left.checkedAt) ?? 0;
+  const rightChecked = timestamp(right.checkedAt) ?? 0;
+  if (leftChecked !== rightChecked) {
+    return leftChecked > rightChecked ? left : right;
+  }
+  const leftTier = left.sourceTier === "canonical-employer" ? 1 : 0;
+  const rightTier = right.sourceTier === "canonical-employer" ? 1 : 0;
+  if (leftTier !== rightTier) {
+    return leftTier > rightTier ? left : right;
+  }
+  return `${left.sourceId}:${left.id ?? ""}`.localeCompare(
+    `${right.sourceId}:${right.id ?? ""}`,
+  ) <= 0
+    ? left
+    : right;
+}
+
+export function sortPublishedJobs(
+  jobs: readonly PublishedJob[],
+): PublishedJob[] {
+  return [...jobs].sort(
+    (left, right) =>
+      (
+        left.source.organization ??
+        left.employer ??
+        left.sourceId
+      ).localeCompare(
+        right.source.organization ?? right.employer ?? right.sourceId,
+      ) ||
+      (left.title ?? "").localeCompare(right.title ?? "") ||
+      jobIdentity(left).localeCompare(jobIdentity(right)),
+  );
+}
+
+export function dedupePublishedJobs(
+  jobs: readonly PublishedJob[],
+): PublishedJob[] {
+  const byIdentity = new Map<string, PublishedJob>();
+  for (const job of jobs) {
+    const identity = jobIdentity(job);
+    const existing = byIdentity.get(identity);
+    byIdentity.set(identity, existing ? preferredJob(existing, job) : job);
+  }
+  return sortPublishedJobs([...byIdentity.values()]);
+}
+
+function publishableJob(job: PublishedJob): boolean {
+  const applicationUrl = normalizeSafeUrl(job.applicationUrl);
+  return Boolean(
+    job.id &&
+    job.sourceId.trim() &&
+    job.title?.trim() &&
+    applicationUrl &&
+    job.freshness !== "expired" &&
+    job.freshness !== "stale" &&
+    timestamp(job.checkedAt) !== null,
+  );
+}
+
+function lastCheckedAt(jobs: readonly PublishedJob[]): number | null {
+  const values = jobs
+    .map((job) => timestamp(job.checkedAt))
+    .filter((value): value is number => value !== null);
+  return values.length > 0 ? Math.max(...values) : null;
+}
+
+export function retainablePreviousJobs(
+  jobs: readonly PublishedJob[],
+  now: Date,
+): PublishedJob[] {
+  const checkedAt = lastCheckedAt(jobs);
+  if (
+    checkedAt === null ||
+    now.getTime() - checkedAt > MAX_RETAINED_SOURCE_AGE_MS
+  ) {
+    return [];
+  }
+  return jobs.map((job) => ({
+    ...job,
+    evidenceBasis: "retained-after-failure",
+  }));
+}
+
+export function pruneExpiredUnattemptedJobs(
+  jobs: readonly PublishedJob[],
+  attemptedSourceIds: ReadonlySet<string>,
+  now: Date,
+): PublishedJob[] {
+  return jobs.filter((job) => {
+    if (attemptedSourceIds.has(job.sourceId)) {
+      return true;
+    }
+    const checkedAt = timestamp(job.checkedAt);
+    return (
+      checkedAt !== null &&
+      now.getTime() - checkedAt <= MAX_RETAINED_SOURCE_AGE_MS
+    );
+  });
+}
+
+function sourceJobs(
+  jobs: readonly PublishedJob[],
+  sourceId: string,
+): PublishedJob[] {
+  return jobs.filter((job) => job.sourceId === sourceId);
+}
+
+function suspiciousIncrease(previous: number, next: number): boolean {
+  return previous > 0 && next > previous * 4 && next - previous > 100;
+}
+
+export function applyCollectedPartition(
+  previousJobs: readonly PublishedJob[],
+  partition: CollectedSourcePartition,
+  now: Date,
+): { jobs: PublishedJob[]; run: JobSourceRun } {
+  const previous = sourceJobs(previousJobs, partition.sourceId);
+  const safeJobs = dedupePublishedJobs(partition.jobs.filter(publishableJob));
+  const complete = partition.status === "complete";
+  const healthy =
+    complete &&
+    safeJobs.length > 0 &&
+    (partition.allowLargeIncrease ||
+      !suspiciousIncrease(previous.length, safeJobs.length));
+
+  if (healthy) {
+    return {
+      jobs: safeJobs,
+      run: {
+        sourceId: partition.sourceId,
+        organization: partition.organization,
+        collector: partition.collector,
+        status: "healthy",
+        attemptedAt: partition.attemptedAt,
+        lastSuccessfulAt: partition.attemptedAt,
+        observed: partition.observed,
+        published: safeJobs.length,
+        previous: previous.length,
+        reason: null,
+      },
+    };
+  }
+
+  const retained = retainablePreviousJobs(previous, now);
+  const reason =
+    partition.reason ??
+    (partition.status !== "complete"
+      ? `collector returned ${partition.status}`
+      : safeJobs.length === 0
+        ? "complete scan produced no publishable jobs"
+        : "source count increased beyond the publication gate");
+  return {
+    jobs: retained,
+    run: {
+      sourceId: partition.sourceId,
+      organization: partition.organization,
+      collector: partition.collector,
+      status: retained.length > 0 ? "retained" : "failed",
+      attemptedAt: partition.attemptedAt,
+      lastSuccessfulAt:
+        retained.length > 0
+          ? new Date(lastCheckedAt(retained) ?? now.getTime()).toISOString()
+          : null,
+      observed: partition.observed,
+      published: retained.length,
+      previous: previous.length,
+      reason,
+    },
+  };
+}
+
+export function buildCoverage(
+  jobs: readonly PublishedJob[],
+  sourceRuns: readonly JobSourceRun[],
+): JobsSnapshotCoverage {
+  const sourceIds = new Set(jobs.map((job) => job.sourceId));
+  const retainedSourceIds = new Set(
+    jobs
+      .filter((job) => job.evidenceBasis === "retained-after-failure")
+      .map((job) => job.sourceId),
+  );
+  const failedSourceIds = new Set(
+    sourceRuns
+      .filter((run) => run.status === "failed")
+      .map((run) => run.sourceId),
+  );
+  return {
+    activePostingCount: jobs.length,
+    sourceReportedPostingCount: jobs.filter(
+      (job) => job.evidenceBasis === "source-reported",
+    ).length,
+    checkedPostingCount: jobs.filter(
+      (job) => job.evidenceBasis === "checked-at-source",
+    ).length,
+    retainedPostingCount: jobs.filter(
+      (job) => job.evidenceBasis === "retained-after-failure",
+    ).length,
+    sourceCount: sourceIds.size,
+    healthySourceCount:
+      sourceIds.size - retainedSourceIds.size - failedSourceIds.size,
+    retainedSourceCount: retainedSourceIds.size,
+    failedSourceCount: failedSourceIds.size,
+  };
+}
+
+export function validatePublishedSnapshot(
+  snapshot: PublishedJobsSnapshot,
+): string[] {
+  const errors: string[] = [];
+  const schemaVersion: unknown = snapshot.schemaVersion;
+  if (schemaVersion !== 1) {
+    errors.push(`unsupported schemaVersion ${String(schemaVersion)}`);
+  }
+  if (timestamp(snapshot.generatedAt) === null) {
+    errors.push("generatedAt is not a valid timestamp");
+  }
+  const invalidJobs = snapshot.jobs.filter((job) => !publishableJob(job));
+  if (invalidJobs.length > 0) {
+    errors.push(`${invalidJobs.length} jobs are not publishable`);
+  }
+  const deduped = dedupePublishedJobs(snapshot.jobs);
+  if (deduped.length !== snapshot.jobs.length) {
+    errors.push(
+      `${snapshot.jobs.length - deduped.length} duplicate jobs remain in the snapshot`,
+    );
+  }
+  const expectedCoverage = buildCoverage(snapshot.jobs, snapshot.sourceRuns);
+  if (JSON.stringify(expectedCoverage) !== JSON.stringify(snapshot.coverage)) {
+    errors.push("coverage does not match jobs and source runs");
+  }
+  return errors;
+}

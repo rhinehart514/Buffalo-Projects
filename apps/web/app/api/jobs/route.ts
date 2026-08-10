@@ -11,7 +11,7 @@ import type {
 } from "@/jobs/types";
 import {
   isPostingActiveAtRead,
-  readJobSupply,
+  readPublishedJobSupply,
   type JobSupplyReadMetadata,
 } from "@/services/jobSupplyService";
 
@@ -537,7 +537,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const supply = await readJobSupply({ now });
+    const supply = await readPublishedJobSupply({ now });
     const activePostings = supply.postings.filter((posting) =>
       isPublishableActive(posting, now),
     );

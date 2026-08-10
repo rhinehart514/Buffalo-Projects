@@ -6,7 +6,7 @@ const { mockReadJobSupply, mockIsPostingActiveAtRead } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/services/jobSupplyService", () => ({
-  readJobSupply: mockReadJobSupply,
+  readPublishedJobSupply: mockReadJobSupply,
   isPostingActiveAtRead: mockIsPostingActiveAtRead,
 }));
 

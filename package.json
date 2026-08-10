@@ -24,6 +24,10 @@
     "check:deep": "pnpm --filter @buffalo/web check:deep && pnpm -r typecheck",
     "emulators": "pnpm --filter @buffalo/web emulators",
     "seed:emulator": "pnpm --filter @buffalo/web seed:emulator",
+    "jobs:pull": "pnpm --filter @buffalo/web jobs:pull",
+    "jobs:refresh": "pnpm --filter @buffalo/web jobs:refresh",
+    "jobs:refresh:43north": "pnpm --filter @buffalo/web jobs:refresh:43north",
+    "jobs:validate": "pnpm --filter @buffalo/web jobs:validate",
     "format": "pnpm --filter @buffalo/web format",
     "prepare": "lefthook install || true"
   },
