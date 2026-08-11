@@ -2,69 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { AnimatedJobCount } from "./AnimatedJobCount";
+import { JobsFilterBar, JobsHeroCount } from "./JobsDiscoveryControls";
+import { formatCheckedDate, JobsLedgerRow } from "./JobsLedgerRow";
 import type { JobsCoverage, JobsLedgerItem } from "./types";
 
 const INITIAL_LIMIT = 24;
 const LOAD_MORE_COUNT = 24;
-
-function titleCase(value: string): string {
-  return value
-    .replaceAll("_", " ")
-    .split(" ")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-function formatDate(value: string | null): string {
-  if (!value) {
-    return "No closing date stated";
-  }
-  const date = new Date(`${value.slice(0, 10)}T12:00:00Z`);
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
-
-function formatCheckedDate(value: string): string {
-  const date = new Date(`${value.slice(0, 10)}T12:00:00Z`);
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
-
-function formatChecked(value: string, asOf: string): string {
-  const formatted = formatCheckedDate(value);
-  return value.slice(0, 10) === asOf.slice(0, 10)
-    ? `Checked today · ${formatted}`
-    : `Checked ${formatted}`;
-}
-
-function deadlineText(value: string | null): string {
-  return value ? `Deadline ${formatDate(value)}` : "No closing date stated";
-}
-
-function sourceDomain(value: string | null): string {
-  if (!value) {
-    return "Source unavailable";
-  }
-  try {
-    return new URL(value).hostname.replace(/^www\./, "");
-  } catch {
-    return value;
-  }
-}
 
 function matchesJob(
   job: JobsLedgerItem,
@@ -97,152 +41,6 @@ function matchesJob(
     .includes(needle);
 }
 
-function OpeningLink({ job }: { job: JobsLedgerItem }) {
-  return job.applicationUrl ? (
-    <a
-      href={job.applicationUrl}
-      target="_blank"
-      rel="noreferrer"
-      className="focus-blue group block min-w-0 text-left"
-      aria-label={`Apply for ${job.title} at ${job.sourceName}. Opens in a new tab.`}
-    >
-      <span className="block truncate text-[13px] font-medium leading-5 text-foreground transition-colors group-hover:text-blue-300 sm:text-[14px]">
-        {job.title}
-      </span>
-      <span className="mt-1 block truncate text-[11px] leading-4 text-foreground-secondary">
-        {job.employer}
-        {job.location ? ` · ${job.location}` : " · Location not stated"}
-      </span>
-    </a>
-  ) : (
-    <div className="min-w-0">
-      <span className="block truncate text-[13px] font-medium leading-5 text-foreground sm:text-[14px]">
-        {job.title}
-      </span>
-      <span className="mt-1 block truncate text-[11px] leading-4 text-foreground-secondary">
-        {job.employer}
-      </span>
-    </div>
-  );
-}
-
-function SourceImage({
-  image,
-  sourceUrl,
-  sourceName,
-}: {
-  image: JobsLedgerItem["image"];
-  sourceUrl: string | null;
-  sourceName: string;
-}) {
-  if (!image || !sourceUrl) {
-    return null;
-  }
-  return (
-    <a
-      href={sourceUrl}
-      target="_blank"
-      rel="noreferrer"
-      className="focus-blue block size-10 shrink-0 overflow-hidden border border-border bg-black sm:size-11"
-      aria-label={`${sourceName} source image. ${image.provenance}. Opens in a new tab.`}
-      title={`${image.provenance} · ${image.uncertainty}`}
-    >
-      <img
-        src={image.localPath}
-        alt={image.alt}
-        loading="lazy"
-        decoding="async"
-        className="size-full object-contain p-1"
-      />
-    </a>
-  );
-}
-
-function LedgerRow({ job, asOf }: { job: JobsLedgerItem; asOf: string }) {
-  return (
-    <li className="grid gap-4 border-b border-border py-4 md:grid-cols-[minmax(0,2.15fr)_minmax(150px,0.9fr)_minmax(148px,0.82fr)_minmax(170px,0.92fr)_auto] md:items-start md:gap-5">
-      <div className="flex min-w-0 gap-3">
-        <SourceImage
-          image={job.image}
-          sourceUrl={job.sourceUrl}
-          sourceName={job.sourceName}
-        />
-        <div className="min-w-0">
-          <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary">
-            {titleCase(job.opportunityKind)} · {titleCase(job.sector)}
-          </span>
-          <OpeningLink job={job} />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-[5.2rem_minmax(0,1fr)] gap-x-3 gap-y-1 md:block">
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary md:hidden">
-          Pay
-        </span>
-        <span className="break-words font-mono text-[12px] leading-5 text-foreground-secondary">
-          {job.pay ?? "Not published"}
-        </span>
-      </div>
-
-      <div className="grid grid-cols-[5.2rem_minmax(0,1fr)] gap-x-3 gap-y-1 md:block">
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary md:hidden">
-          Deadline
-        </span>
-        <span
-          className={`text-[12px] leading-5 ${job.deadline ? "text-foreground-secondary" : "text-foreground-tertiary"}`}
-        >
-          {deadlineText(job.deadline)}
-        </span>
-      </div>
-
-      <div className="grid grid-cols-[5.2rem_minmax(0,1fr)] gap-x-3 gap-y-1 md:block">
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary md:hidden">
-          Source
-        </span>
-        <span className="min-w-0">
-          {job.sourceUrl ? (
-            <a
-              href={job.sourceUrl}
-              target="_blank"
-              rel="noreferrer"
-              title={sourceDomain(job.sourceUrl)}
-              className="focus-blue block truncate text-[12px] text-foreground-secondary underline decoration-border underline-offset-4 transition-colors hover:text-blue-300 hover:decoration-blue-300"
-            >
-              {job.sourceName}
-            </a>
-          ) : (
-            <span className="text-[12px] text-foreground-tertiary">
-              Source unavailable
-            </span>
-          )}
-          <span className="mt-1 block text-[10px] leading-4 text-foreground-tertiary">
-            {formatChecked(job.checkedAt, asOf)}
-          </span>
-        </span>
-      </div>
-
-      {job.applicationUrl ? (
-        <a
-          href={job.applicationUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="focus-blue inline-flex min-h-11 items-center justify-start text-[12px] font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-blue-300 hover:decoration-blue-300 md:min-h-0 md:justify-end"
-          aria-label={`Apply at source for ${job.title}`}
-        >
-          Apply at source{" "}
-          <span aria-hidden className="ml-1 text-[14px]">
-            ↗
-          </span>
-        </a>
-      ) : (
-        <span className="text-[11px] text-foreground-tertiary">
-          Application link unavailable
-        </span>
-      )}
-    </li>
-  );
-}
-
 function CoverageNote({ coverage }: { coverage: JobsCoverage }) {
   return (
     <div className="border-y border-border py-3 text-[11px] leading-5 text-foreground-secondary">
@@ -252,7 +50,7 @@ function CoverageNote({ coverage }: { coverage: JobsCoverage }) {
         snapshot {formatCheckedDate(coverage.readAt)}
       </p>
       <p className="text-foreground">
-        First coverage release—not every WNY job yet. We are adding sources now
+        First coverage release. Not every WNY job yet. We are adding sources now
         toward every job across Buffalo and Western New York in one place.
       </p>
       <p>
@@ -321,98 +119,29 @@ export function JobsScreen({
                 sources are being added now.
               </p>
             </div>
-            <dl className="grid grid-cols-3 gap-x-4 border-t border-border pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-              <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary">
-                  Current supply
-                </dt>
-                <dd className="mt-1 font-mono text-[24px] tabular-nums text-foreground">
-                  {coverage.activePostingCount}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary">
-                  In view
-                </dt>
-                <dd className="mt-1 font-mono text-[24px] tabular-nums text-foreground">
-                  {filteredJobs.length}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary">
-                  Checked
-                </dt>
-                <dd className="mt-1 text-[12px] leading-5 text-foreground-secondary">
-                  {formatCheckedDate(asOf)}
-                </dd>
-              </div>
-            </dl>
+            <JobsHeroCount
+              matchingCount={filteredJobs.length}
+              totalCount={jobs.length}
+              filtersActive={filtersActive}
+              asOf={asOf}
+            />
           </div>
         </div>
       </header>
 
-      <section
-        aria-label="Search and filter jobs"
-        className="mx-auto w-full max-w-[1320px] px-5 py-4 sm:px-8 sm:py-5"
-      >
-        <div className="grid gap-3 border-b border-border pb-4 md:grid-cols-[minmax(0,1fr)_220px_200px_auto] md:items-end">
-          <label className="block">
-            <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary">
-              Search openings
-            </span>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Title, employer, place, or pay"
-              className="focus-blue h-10 w-full rounded-none border border-border bg-black px-3 text-[13px] text-foreground outline-none placeholder:text-foreground-tertiary"
-            />
-          </label>
-          <label className="block">
-            <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary">
-              Sector
-            </span>
-            <select
-              value={sector}
-              onChange={(event) => setSector(event.target.value)}
-              className="focus-blue h-10 w-full rounded-none border border-border bg-black px-3 text-[13px] text-foreground outline-none"
-            >
-              <option value="all">All sectors</option>
-              {sectors.map((value) => (
-                <option key={value} value={value}>
-                  {titleCase(value)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary">
-              Opportunity
-            </span>
-            <select
-              value={kind}
-              onChange={(event) => setKind(event.target.value)}
-              className="focus-blue h-10 w-full rounded-none border border-border bg-black px-3 text-[13px] text-foreground outline-none"
-            >
-              <option value="all">All kinds</option>
-              {kinds.map((value) => (
-                <option key={value} value={value}>
-                  {titleCase(value)}
-                </option>
-              ))}
-            </select>
-          </label>
-          {filtersActive ? (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="focus-blue min-h-10 self-end text-left text-[12px] text-foreground-secondary underline decoration-border underline-offset-4 transition-colors hover:text-blue-300 hover:decoration-blue-300 md:text-right"
-            >
-              Clear filters
-            </button>
-          ) : null}
-        </div>
-      </section>
+      <JobsFilterBar
+        jobs={jobs}
+        sectors={sectors}
+        kinds={kinds}
+        query={query}
+        sector={sector}
+        kind={kind}
+        filtersActive={filtersActive}
+        onQueryChange={setQuery}
+        onSectorChange={setSector}
+        onKindChange={setKind}
+        onClear={clearFilters}
+      />
 
       <section
         className="mx-auto w-full max-w-[1320px] px-5 pb-16 sm:px-8"
@@ -428,14 +157,16 @@ export function JobsScreen({
               id="jobs-ledger-title"
               className="mt-2 text-[22px] font-medium tracking-[-0.02em] text-foreground"
             >
-              {filteredJobs.length}{" "}
-              {filteredJobs.length === 1 ? "opening" : "openings"}
-              {filtersActive ? " match" : " available"}
+              {filtersActive ? "Matching openings" : "All openings"}
             </h2>
           </div>
-          <p className="text-[11px] text-foreground-tertiary">
-            Showing {visibleJobs.length} of {filteredJobs.length} · stable
-            source order
+          <p
+            className="text-[11px] text-foreground-tertiary"
+            aria-label={`Showing ${visibleJobs.length.toLocaleString("en-US")} of ${filteredJobs.length.toLocaleString("en-US")} openings`}
+          >
+            Showing <AnimatedJobCount value={visibleJobs.length} /> of{" "}
+            <AnimatedJobCount value={filteredJobs.length} /> · stable source
+            order
           </p>
         </div>
 
@@ -449,7 +180,7 @@ export function JobsScreen({
               <span className="sr-only">Apply</span>
             </li>
             {visibleJobs.map((job) => (
-              <LedgerRow key={job.id} job={job} asOf={asOf} />
+              <JobsLedgerRow key={job.id} job={job} asOf={asOf} />
             ))}
           </ol>
         ) : (
