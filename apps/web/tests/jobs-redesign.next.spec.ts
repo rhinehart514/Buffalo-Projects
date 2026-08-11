@@ -8,6 +8,12 @@ test("jobs filters render and update the matching count", async ({ page }) => {
 
   await page.goto("/jobs");
   await expect(
+    page.getByRole("link", { name: "Calendar", exact: true }),
+  ).toHaveAttribute("href", "/events");
+  await expect(
+    page.getByRole("link", { name: "Jobs", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(
     page.getByRole("heading", { name: "Find work across Buffalo." }),
   ).toBeVisible();
   await expect(page.getByLabel("Sector")).toBeVisible();

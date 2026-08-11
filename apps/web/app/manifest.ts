@@ -66,6 +66,12 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/icons/shortcut-log.png", sizes: "96x96" }],
       },
       {
+        name: "Buffalo Jobs",
+        short_name: "Jobs",
+        url: "/jobs",
+        icons: [{ src: "/icons/shortcut-log.png", sizes: "96x96" }],
+      },
+      {
         name: "Buffalo Projects cohorts",
         short_name: "Cohorts",
         url: "/#interest",

@@ -6,8 +6,11 @@ test.describe("Public Pages — Events", () => {
 
     await expect(page.locator("h1")).toHaveText("Events in Buffalo");
     await expect(
-      page.getByText("Buffalo Projects", { exact: true }),
-    ).toHaveCount(0);
+      page.getByRole("navigation", { name: "Buffalo Projects public tools" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Jobs", exact: true }),
+    ).toHaveAttribute("href", "/jobs");
     await expect(page.getByText("Open Cohorts", { exact: false })).toHaveCount(
       0,
     );
@@ -24,9 +27,11 @@ test.describe("Public Pages — Events", () => {
       page.getByText("Women in Tech Meetup | AI Guardrails").first(),
     ).toBeVisible();
     await expect(
-      page.getByAltText(
-        "Women in Tech Western New York event flyer showing attendees at Seneca One",
-      ),
+      page
+        .getByAltText(
+          "Women in Tech Western New York event flyer showing attendees at Seneca One",
+        )
+        .first(),
     ).toBeVisible();
 
     await page.setViewportSize({ width: 390, height: 844 });

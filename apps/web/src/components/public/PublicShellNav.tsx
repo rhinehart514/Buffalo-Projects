@@ -5,7 +5,7 @@ import Link from "next/link";
 const focusRing =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
-/** Minimal public navigation for Buffalo Projects and its cohorts. */
+/** Minimal public navigation for Buffalo Projects and its public utilities. */
 export function PublicShellNav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-white/20 bg-black text-white">
@@ -25,12 +25,18 @@ export function PublicShellNav() {
         >
           Buffalo Projects
         </Link>
-        <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+        <div className="flex min-w-0 items-center gap-3 overflow-x-auto [scrollbar-width:none] sm:gap-5 [&::-webkit-scrollbar]:hidden">
           <Link
             href="/events"
-            className={`hidden min-h-11 shrink-0 items-center text-[13px] text-white/60 transition-colors hover:text-white sm:inline-flex ${focusRing}`}
+            className={`inline-flex min-h-11 shrink-0 items-center text-[12px] text-white/60 transition-colors hover:text-white sm:text-[13px] ${focusRing}`}
           >
             Buffalo calendar
+          </Link>
+          <Link
+            href="/jobs"
+            className={`inline-flex min-h-11 shrink-0 items-center text-[12px] text-white/60 transition-colors hover:text-white sm:text-[13px] ${focusRing}`}
+          >
+            Jobs
           </Link>
           <Link
             href="/#interest"

@@ -17,6 +17,9 @@ test.describe("Navigation", () => {
       nav.getByRole("link", { name: "Buffalo calendar", exact: true }),
     ).toBeVisible();
     await expect(
+      nav.getByRole("link", { name: "Jobs", exact: true }),
+    ).toBeVisible();
+    await expect(
       nav.getByRole("link", { name: "Register interest", exact: true }),
     ).toBeVisible();
   });
@@ -156,7 +159,9 @@ test.describe("Auth Pages", () => {
 test.describe("Mobile Navigation", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("keeps the brand and interest action visible", async ({ page }) => {
+  test("keeps the brand, public utilities, and interest action reachable", async ({
+    page,
+  }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     const nav = page.getByRole("navigation", { name: "Main navigation" });
 
@@ -165,6 +170,12 @@ test.describe("Mobile Navigation", () => {
     ).toBeVisible();
     await expect(
       nav.getByRole("link", { name: "Register interest", exact: true }),
+    ).toBeVisible();
+    await expect(
+      nav.getByRole("link", { name: "Buffalo calendar", exact: true }),
+    ).toBeVisible();
+    await expect(
+      nav.getByRole("link", { name: "Jobs", exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
   });
