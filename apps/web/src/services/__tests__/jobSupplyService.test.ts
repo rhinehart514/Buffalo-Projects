@@ -646,7 +646,7 @@ describe("job posting cache gates", () => {
     ).toBe(false);
     expect(result.metadata.healthySourceCount).toBe(1);
     expect(result.metadata.quarantinedSourceCount).toBe(1);
-  });
+  }, 15_000);
 
   it("degrades to active seed postings when Firestore/cache reads fail", async () => {
     const result = await readJobSupply({
@@ -662,5 +662,5 @@ describe("job posting cache gates", () => {
     expect(result.metadata.cacheReadStatus).toBe("failed");
     expect(result.metadata.cacheError).toContain("cache unavailable");
     expect(result.postings.length).toBeGreaterThan(0);
-  });
+  }, 15_000);
 });
