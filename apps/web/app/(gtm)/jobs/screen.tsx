@@ -114,9 +114,9 @@ export function JobsScreen({
                 Find work across Buffalo.
               </h1>
               <p className="mt-4 max-w-[650px] text-[14px] leading-6 text-foreground-secondary sm:text-[15px]">
-                Startup roles from 43North alongside major employers, public
-                agencies, schools, and programs across Buffalo and WNY. New
-                sources are being added now.
+                Openings from startups, major employers, public agencies,
+                schools, and programs across Buffalo and WNY. More sources are
+                being added now.
               </p>
             </div>
             <JobsHeroCount
