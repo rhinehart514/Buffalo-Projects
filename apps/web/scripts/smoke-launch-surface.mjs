@@ -12,9 +12,9 @@ const checks = [
     path: "/",
     status: 200,
     includes: [
-      "Learn and build with AI, in Buffalo.",
+      "Open Cohorts · Planning now",
+      "Move a real project forward, in Buffalo.",
       "469 Franklin Makerspace",
-      "Dates have not been announced",
       "Register interest",
     ],
   },
@@ -30,8 +30,8 @@ const checks = [
     path: "/events",
     status: 200,
     includes: [
-      "Build at Franklin. See what’s happening around Buffalo.",
-      "Buffalo Projects work nights",
+      "Events in Buffalo",
+      "Meetups, talks, workshops, and other things happening around Western New York.",
       "Subscribe to calendar",
     ],
   },
