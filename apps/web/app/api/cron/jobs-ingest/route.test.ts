@@ -238,15 +238,21 @@ describe("jobs ingest cron", () => {
   });
 
   it("keeps a date-only deadline active through its deadline date", async () => {
-    collectorMock.mockResolvedValue([
-      posting("source-one", { deadline: "2026-08-10" }),
-    ]);
+    vi.useFakeTimers();
+    vi.setSystemTime("2026-08-10T12:00:00.000Z");
+    try {
+      collectorMock.mockResolvedValue([
+        posting("source-one", { deadline: "2026-08-10" }),
+      ]);
 
-    const response = await POST(request());
-    const body = await response.json();
+      const response = await POST(request());
+      const body = await response.json();
 
-    expect(body.summary.writtenSources).toBe(1);
-    expect(writeJobPostingCacheMock).toHaveBeenCalledTimes(1);
+      expect(body.summary.writtenSources).toBe(1);
+      expect(writeJobPostingCacheMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("quarantines partial scans without explicit list-level active evidence", async () => {
