@@ -1,6 +1,6 @@
 # Buffalo Projects GTM Context
 
-Status: live market facts, updated 2026-07-31.
+Status: live market facts, updated 2026-08-11.
 
 ## Current offer
 
@@ -13,6 +13,20 @@ room is for shared trial and error, with no pitches and no paid funnel.
 
 There are no announced dates and no active cohort. Intake is not an
 application, acceptance, confirmed seat, or membership.
+
+## Public utilities and bounded beta
+
+- The free Jobs index routes people to source-owned Buffalo and Western New
+  York openings. It does not take applications or sell ranking.
+- The external events calendar remains separately attributed context.
+- `/jobs/hiring-beta` collects requests from Buffalo-area businesses with one
+  real role for a limited private hiring MCP test. A request does not create an
+  org account or grant access. No public candidate search is active.
+
+The beta hypothesis is narrow: public or explicitly shared evidence may help a
+hiring lead find local people worth a first conversation. The product does not
+claim to identify a best employee, automate hiring decisions, expose private
+builder information, or contact candidates automatically.
 
 ## Audience
 
@@ -36,6 +50,10 @@ Use **Register interest**.
 Do not use **Apply**, **Join the cohort**, **Claim a seat**, or language that
 implies selection or an active program.
 
+For the business experiment use **Request beta access**. Do not use **Find the
+best employee**, **Start hiring**, or language that implies access or results
+already exist.
+
 ## Channels
 
 Use direct outreach and relevant local communities where the intended people
@@ -55,6 +73,8 @@ Projects programming.
 - No attendance, return, learning, project, or community outcome is proven.
 - Earlier software capabilities exist in the repository, but they are not the
   current public value proposition and do not establish demand.
+- A hiring-beta request form exists. Signups prove interest in a test, not that
+  candidate sourcing works.
 
 ## Risks to watch
 
@@ -76,6 +96,10 @@ Projects programming.
 - What do beginners need to participate comfortably?
 - What equipment, access, and facilitation does the room require?
 - After the first session, do people want to return and help shape the next?
+- Will Buffalo businesses bring a real role with an outcome clear enough to
+  search against?
+- Can a consent-safe evidence search produce people the hiring lead chooses to
+  invite to a first conversation?
 
 ## Historical GTM ideas
 

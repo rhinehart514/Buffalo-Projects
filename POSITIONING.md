@@ -1,6 +1,6 @@
 # Buffalo Projects Positioning
 
-Status: current public position, reconciled 2026-07-31. `MISSION.md` owns the
+Status: current public position, updated 2026-08-11. `MISSION.md` owns the
 durable commitment. `STRATEGY.md` owns current choices and proof gates.
 
 ## Standing claim
@@ -20,6 +20,15 @@ Someone can register interest in **Buffalo Projects Open Cohorts**.
 This is interest intake only. There are no announced dates and no active
 cohort. Do not describe the intake as an application, selection process,
 membership, or confirmed seat.
+
+People can also search the free Buffalo and Western New York jobs index and
+the separately attributed external events calendar.
+
+A Buffalo-area business can request consideration for a limited, private
+**hiring MCP beta** with one real role. The request is interest intake only: it
+does not create an organization account, grant MCP access, return candidates,
+or promise a hiring outcome. Selected businesses will be contacted before any
+test access is enabled.
 
 ## Planned first format
 
@@ -65,6 +74,16 @@ external Buffalo events calendar is useful context and can help people find
 them. Buffalo Projects should link out clearly and never imply that unrelated
 events are Buffalo Projects programming.
 
+The growing Jobs index is another public utility: it links people to
+source-owned openings and does not take applications or sell ranking.
+
+The business hiring beta tests whether an AI assistant can help a hiring lead
+find local people worth a first conversation through public or explicitly
+shared work evidence. It keeps unknowns visible and leaves every hiring
+decision with the business. It does not identify a “best” employee, rank
+protected traits, expose private records or contact details, or contact anyone
+automatically.
+
 ## Language
 
 Prefer:
@@ -77,6 +96,9 @@ Prefer:
 - Free and in person
 - Your work stays yours
 - No pitches. No funnel.
+- Request the private hiring beta
+- Evidence behind each result
+- People worth a first conversation
 
 Avoid as current-tense claims:
 
@@ -87,6 +109,8 @@ Avoid as current-tense claims:
 - active cohort, cohort member, alumni, or outcomes
 - official Buffalo network or ecosystem layer
 - community-owned software before governance exists
+- best employee, top talent, guaranteed fit, placement, or referral
+- an active business MCP, open candidate access, or automatic outreach
 
 ## Historical context
 

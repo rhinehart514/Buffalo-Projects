@@ -40,6 +40,9 @@ test("jobs filters render and update the matching count", async ({ page }) => {
     "aria-label",
     initialCount ?? "",
   );
+  await expect(
+    page.getByRole("link", { name: "Request the private hiring MCP beta" }),
+  ).toHaveAttribute("href", "/jobs/hiring-beta");
 
   expect(await page.locator("[data-nextjs-dialog]").count()).toBe(0);
   expect(consoleErrors).toEqual([]);

@@ -20,7 +20,9 @@ Together these say: Open Cohorts is collecting interest only. The planned
 first format is a free, in-person 12-person group at 469 Franklin Makerspace,
 twice monthly from 5–8 PM, for people learning and building with AI. Beginners
 are welcome. There are no pitches, no funnel, no announced dates, and no
-active cohort.
+active cohort. The Jobs index and external events calendar are separate public
+utilities. A limited business hiring MCP beta collects role-based requests
+only; no request creates access or returns candidates.
 
 ## Implementation references
 

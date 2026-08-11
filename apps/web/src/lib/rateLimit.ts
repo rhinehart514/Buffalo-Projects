@@ -30,6 +30,7 @@ export type RateLimitClass =
   | "api.events-claim-public-min" // 5/min per IP  (events GTM capture burst)
   | "api.events-claim-public-day" // 20/day per IP (events GTM capture daily)
   | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
+  | "api.business-hiring-beta-public" // 20/hour per IP (business beta interest)
   | "api.admin"; //         60/min per uid
 
 interface ClassConfig {
@@ -85,6 +86,11 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   // doc id) keeps repeats from polluting the list regardless.
   "api.cohort-interest-public": {
     limit: 60,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
+  "api.business-hiring-beta-public": {
+    limit: 20,
     window: "3600 s",
     windowSeconds: 3600,
   },
