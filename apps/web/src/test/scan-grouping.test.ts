@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -131,5 +132,33 @@ describe("scanCodebase grouping", () => {
     });
 
     expect(result.candidates).toHaveLength(1);
+  });
+
+  it("honors the requested cwd when invoked from a git hook", async () => {
+    const previousGitDir = process.env.GIT_DIR;
+    process.env.GIT_DIR = execFileSync(
+      "git",
+      ["rev-parse", "--absolute-git-dir"],
+      { encoding: "utf8" },
+    ).trim();
+
+    try {
+      const result = await fixture({
+        "package.json": JSON.stringify({ name: "hook-safe" }),
+        "README.md":
+          "# Hook Safe\n\nHook Safe scans the requested project from automation.\n",
+        "index.ts": "export const safe = true;\n",
+      });
+
+      expect(result.isGitRepo).toBe(false);
+      expect(result.candidates[0]?.title).toBe("Hook Safe");
+      expect(result.candidates[0]?.githubRepoUrl).toBeUndefined();
+    } finally {
+      if (previousGitDir === undefined) {
+        delete process.env.GIT_DIR;
+      } else {
+        process.env.GIT_DIR = previousGitDir;
+      }
+    }
   });
 });
