@@ -1,15 +1,20 @@
 # Buffalo Projects Strategy
 
-Status: current strategy, reconciled 2026-07-31.
+Status: current strategy, updated 2026-08-11.
 
 ## Current objective
 
 Learn whether people in Buffalo want a recurring, in-person place to learn
 and build with AI together, then make the first room genuinely useful.
 
-The current product is the invitation and, if interest supports it, the room.
-It is not a software platform, matching system, application program, or
-portfolio product.
+The Open Cohorts product is the invitation and, if interest supports it, the
+room. It does not depend on a software platform, matching system, application
+program, or portfolio product.
+
+Separately, Buffalo Projects now operates a free regional Jobs index and is
+running a bounded demand test for a private business hiring MCP. The beta is
+interest intake only until real roles, builder consent, and manually approved
+access make a safe test possible.
 
 ## Current truth
 
@@ -24,6 +29,8 @@ portfolio product.
 - The repository contains substantial software from earlier product
   directions. Its existence is not evidence that the current community
   product has been used or validated.
+- Businesses can request the private hiring beta with one role. No request
+  creates an account, turns on MCP access, or returns candidate information.
 
 ## Sequence
 
@@ -75,6 +82,13 @@ already MIT-licensed. If the tools become durable, create governance with real
 rights and responsibilities around their stewardship. That governance is not
 a current-state claim.
 
+The hiring beta is an explicitly bounded exception, adjacent to the Jobs
+utility rather than required by Open Cohorts. It reuses dormant discovery
+infrastructure to test one question before broader development: can public or
+explicitly shared work evidence help a Buffalo business choose people worth a
+first conversation? Access stays manual and candidate contact stays
+human-controlled.
+
 ## Measures
 
 Before the first session:
@@ -95,6 +109,11 @@ After sessions begin:
 Do not use waitlist size, software accounts, profile completion, or generated
 content as evidence that the room works.
 
+For the hiring beta, signup count is only a demand signal. The behavior signal
+is that a business supplies one real role and chooses to request an
+introduction after reviewing evidence and unknowns. Do not count generated
+shortlists as a hiring outcome.
+
 ## What is out of scope now
 
 - Project Drop or a universal project intake
@@ -105,6 +124,9 @@ content as evidence that the room works.
 - institutional reporting or a paid partner funnel
 - claims of active membership, community outcomes, or ecosystem authority
 - broad software work before the first room teaches us what is needed
+- public business access to builder search, automatic candidate scoring or
+  outreach, scraped contact data, and claims that the system finds the “best”
+  employee
 
 ## Decision rule
 

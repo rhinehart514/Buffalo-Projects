@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { AnimatedJobCount } from "./AnimatedJobCount";
@@ -115,9 +116,9 @@ export function JobsScreen({
                 Find work across Buffalo.
               </h1>
               <p className="mt-4 max-w-[650px] text-[14px] leading-6 text-foreground-secondary sm:text-[15px]">
-                Startup roles from 43North alongside major employers, public
-                agencies, schools, and programs across Buffalo and WNY. New
-                sources are being added now.
+                Openings from startups, major employers, public agencies,
+                schools, and programs across Buffalo and WNY. More sources are
+                being added now.
               </p>
             </div>
             <JobsHeroCount
@@ -226,15 +227,28 @@ export function JobsScreen({
           </div>
         ) : null}
 
-        <footer className="grid gap-2 border-b border-border py-6 text-[11px] leading-5 text-foreground-secondary sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-8">
-          <p>
-            Free to use. No promoted ranking. Apply at the source. Every opening
-            credits its source.
-          </p>
-          <p className="sm:text-right">
-            Facts stay tied to the published listing: pay and closing dates may
-            be missing, and the source remains the final authority.
-          </p>
+        <footer className="border-b border-border py-6 text-[11px] leading-5 text-foreground-secondary">
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-8">
+            <p>
+              Free to use. No promoted ranking. Apply at the source. Every
+              opening credits its source.
+            </p>
+            <p className="sm:text-right">
+              Facts stay tied to the published listing: pay and closing dates
+              may be missing, and the source remains the final authority.
+            </p>
+          </div>
+          <div className="mt-5 flex flex-col gap-2 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-foreground">
+              Hiring for a Buffalo-area business?
+            </p>
+            <Link
+              href="/jobs/hiring-beta"
+              className="focus-blue inline-flex min-h-11 items-center text-foreground underline decoration-border underline-offset-4 hover:text-blue-300 hover:decoration-blue-300"
+            >
+              Request the private hiring MCP beta
+            </Link>
+          </div>
         </footer>
       </section>
     </main>

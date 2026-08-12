@@ -1,7 +1,6 @@
 # Forward
 
-Current truth and execution order for Buffalo Projects. Reconciled
-2026-07-31.
+Current truth and execution order for Buffalo Projects. Updated 2026-08-11.
 
 ## Now
 
@@ -66,6 +65,26 @@ Software work resumes when a repeated need from real sessions is concrete and
 the smallest useful intervention is clear. The repository is already
 MIT-licensed. Durable tools should move toward real shared governance, which
 is not a current-state claim.
+
+## Parallel hiring experiment
+
+The Jobs index now has a separate `/jobs/hiring-beta` intake for Buffalo-area
+businesses. Keep this experiment independent of the first Open Cohort.
+
+1. Collect one real outcome-based role per business; do not create accounts or
+   issue API keys from the public form.
+2. Select only a few businesses whose roles can support a careful manual test.
+3. Search only builder evidence that is public or explicitly shared for the
+   requesting organization type.
+4. Return evidence and unknowns, never a “best employee” score.
+5. Require a human-controlled introduction request before any contact detail
+   is shared or outreach occurs.
+6. Continue only if hiring leads request real introductions and participating
+   builders experience the process as useful and consensual.
+
+A signup proves curiosity, not sourcing value. Do not expand org access,
+candidate ranking, or outreach automation before the introduction behavior is
+observed.
 
 ## External context
 

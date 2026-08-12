@@ -11,7 +11,7 @@ colors:
 
 # Buffalo Projects Design
 
-Status: current public design direction, reconciled 2026-07-31.
+Status: current public design direction, updated 2026-08-11.
 
 Implementation tokens and rendered behavior remain the source of truth for the
 existing application. This file governs new public work. `POSITIONING.md` owns
@@ -96,12 +96,26 @@ ownership obvious. Do not visually merge third-party events with Buffalo
 Projects sessions, and do not use calendar density as implied Buffalo Projects
 activity.
 
+## Jobs and business hiring beta
+
+The Jobs index is a separate public utility that routes people to source-owned
+openings. It does not take applications or sell ranking.
+
+The business hiring beta is a bounded intake attached to Jobs. It may collect
+one real role from a Buffalo-area business, but must not create org access,
+expose candidate information, or promise a hiring result. Its route-level
+`DESIGN.md` owns the experiment's specific workflow and trust boundary.
+
 ## Inherited software surfaces
 
 The repository contains project workspaces, public records, opportunity
 routing, cohort administration, MCP, CLI, and related interfaces from earlier
 directions. Maintain their safety and technical accuracy when touched, but do
 not let their information architecture dictate the current landing or intake.
+
+The private hiring MCP beta may test a narrow, consent-safe discovery path.
+Neither it nor any other inherited capability becomes the public Open Cohorts
+story or a required participant path.
 
 When an inherited surface is visible:
 
