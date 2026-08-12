@@ -135,6 +135,15 @@
     "900": { "$value": "#1f3a26" },
     "950": { "$value": "#142918" }
   },
+  "editorial": {
+    "$type": "color",
+    "$description": "Open Cohorts public editorial register: warm snow, ink, structural gray, and one cobalt mass.",
+    "canvas": { "$value": "#f6f7fa" },
+    "ink": { "$value": "#090a0c" },
+    "muted": { "$value": "#656b76" },
+    "line": { "$value": "#cfd3dc" },
+    "accent": { "$value": "#075dff" }
+  },
   "graphite": {
     "$type": "color",
     "$description": "Profile theme 'graphite' — pure neutral gray on the SAME OKLCH L-curve as `neutral` (hue 0, chroma 0). Emits --graphite-* CSS vars consumed by [data-profile-theme=graphite] in globals.css. Identical L steps → identical APCA across all profile themes; brand blue accent stays the base token.",

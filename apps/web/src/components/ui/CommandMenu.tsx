@@ -40,7 +40,6 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandSeparator,
 } from "cmdk";
 import { Search } from "lucide-react";
 import {
@@ -267,31 +266,27 @@ export function CommandMenu({
         </CommandEmpty>
 
         {renderedGroups.map((group, gi) => (
-          <div key={group.id}>
-            {gi > 0 ? (
-              <CommandSeparator className="-mx-1 my-1.5 h-px bg-border" />
-            ) : null}
-            <CommandGroup
-              heading={group.heading}
-              className={cn(
-                "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-1.5",
-                "[&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium",
-                "[&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em]",
-                "[&_[cmdk-group-heading]]:text-foreground-tertiary",
-              )}
-            >
-              {group.items.map((item) => (
-                <CommandRow key={item.id} item={item} onRun={runItem} />
-              ))}
-            </CommandGroup>
-          </div>
+          <CommandGroup
+            key={group.id}
+            heading={group.heading}
+            className={cn(
+              gi > 0 && "mt-1.5 border-t border-border pt-1.5",
+              "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-1.5",
+              "[&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium",
+              "[&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em]",
+              "[&_[cmdk-group-heading]]:text-foreground-tertiary",
+            )}
+          >
+            {group.items.map((item) => (
+              <CommandRow key={item.id} item={item} onRun={runItem} />
+            ))}
+          </CommandGroup>
         ))}
 
         {flatItems.length > 0 ? (
-          <CommandGroup>
-            {hasGroups ? (
-              <CommandSeparator className="-mx-1 my-1.5 h-px bg-border" />
-            ) : null}
+          <CommandGroup
+            className={hasGroups ? "mt-1.5 border-t border-border pt-1.5" : ""}
+          >
             {flatItems.map((item) => (
               <CommandRow key={item.id} item={item} onRun={runItem} />
             ))}

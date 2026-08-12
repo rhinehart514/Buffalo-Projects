@@ -43,6 +43,10 @@ export const COLOR_PRIMITIVES = {
   // Alias for backwards compatibility (identical to `green`).
   emerald: GENERATED_RAMPS.green,
 
+  // Public Open Cohorts editorial register. Deliberately separate from the
+  // dark workspace palette rather than stretching one theme across both jobs.
+  editorial: GENERATED_RAMPS.editorial,
+
   // Error — desaturated brick red. Real status only.
   red: GENERATED_RAMPS.red,
 

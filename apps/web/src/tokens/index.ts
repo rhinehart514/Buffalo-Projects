@@ -92,11 +92,13 @@ export {
   BORDER,
   ICON,
   OVERLAY,
+  PUBLIC_EDITORIAL,
   type BackgroundColor,
   type TextColor,
   type BorderColor,
   type IconColor,
   type OverlayColor,
+  type PublicEditorialColor,
 
   // Typography
   FONT_FAMILY,

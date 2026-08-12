@@ -42,7 +42,7 @@ export function AuthNavActions() {
       </Link>
       {!isJoin ? (
         <Button asChild size="sm">
-          <Link href="/#interest">Cohorts</Link>
+          <Link href="/design">Design library</Link>
         </Button>
       ) : null}
     </>

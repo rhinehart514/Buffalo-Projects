@@ -1,32 +1,13 @@
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
-import { ViewTransitions } from "next-view-transitions";
 import type { ReactNode } from "react";
-
-// Display face is plumbed (Tailwind `font-display` utility) but not yet used by
-// any rendered surface. Keep it available without paying for it on the critical
-// path: `preload: false` drops the render-blocking preload link so the LCP text
-// paints on Geist (already loaded with size-adjust metrics) with zero font CLS;
-// `adjustFontFallback` derives fallback metrics so the swap-in is shift-free if
-// a surface ever adopts it.
-const clashDisplay = localFont({
-  src: "./fonts/ClashDisplay-Variable.woff2",
-  variable: "--font-display",
-  display: "swap",
-  preload: false,
-  adjustFontFallback: "Arial",
-});
-
-import { Providers } from "./providers";
 
 // Generated primitive color ramps (HSL channels). Source of truth:
 // src/tokens/source/color.tokens.json → `pnpm tokens:build`. Loaded before
 // globals.css so semantic vars can reference --neutral-*/--blue-* etc.
 import "@/styles/tokens.generated.css";
 import "@/styles/globals.css";
-import ErrorBoundary from "@/components/ErrorBoundary";
 import { IN_PERSON_COHORT } from "@/constants/inPersonCohort";
 import { BUFFALO_BRAND } from "@/tokens";
 
@@ -50,13 +31,6 @@ export const metadata: Metadata = {
   authors: [{ name: "Buffalo Projects" }],
   creator: "Buffalo Projects",
   publisher: "Buffalo Projects",
-  // PWA configuration — manifest authored at app/manifest.ts (Metadata API)
-  manifest: "/manifest.webmanifest",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Buffalo Projects",
-  },
   formatDetection: {
     telephone: false,
   },
@@ -109,34 +83,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`dark bg-background ${clashDisplay.variable}`}
+      className="dark bg-background"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      {/*
-        No manual <head>: the apple-mobile-web-app meta tags come from the
-        `appleWebApp` metadata config above, the apple-touch-icon from
-        app/apple-icon.png, and the favicon set from app/icon.png +
-        public/favicon.*. Hand-authoring them duplicated (and downgraded) the
-        auto-generated tags.
-      */}
+      {/* No manual head: Next owns metadata tags, icons, and favicons. */}
       <body
         className={`${GeistSans.variable} ${GeistMono.variable} font-[family-name:var(--font-geist-sans)] antialiased`}
       >
-        <ErrorBoundary>
-          {/* ONE app-wide view-transition provider (the journey spine). It
-              enables shared-element morphs across EVERY route group — landing →
-              /join → /b/[handle] → /app — so the record/project element persists
-              and morphs instead of hard-cutting. A single root provider is
-              required: nested providers from this library shadow each other via
-              context and would break cross-group morphs. Individual surfaces opt
-              in by importing Link/useTransitionRouter from next-view-transitions;
-              plain next/link stays a normal navigation. House timing +
-              reduced-motion guard live in globals.css. */}
-          <ViewTransitions>
-            <Providers>{children}</Providers>
-          </ViewTransitions>
-        </ErrorBoundary>
+        {children}
       </body>
     </html>
   );

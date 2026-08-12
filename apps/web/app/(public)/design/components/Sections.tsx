@@ -217,10 +217,16 @@ export function ColorSection() {
     <DocSection
       id="color"
       eyebrow="Color"
-      title="One accent, carried by neutrals"
+      title="Eggshell field, ink structure, one cobalt signal"
     >
+      <p className="max-w-[65ch] text-sm leading-relaxed text-foreground-secondary">
+        The library is intentionally staged on a warm eggshell field so the same
+        real components can be judged outside the dark workspace. Ink carries
+        hierarchy and rules; the existing Buffalo cobalt remains the only active
+        signal. This scope does not recolor the product workspace.
+      </p>
       <div>
-        <SubLabel>Workspace neutrals</SubLabel>
+        <SubLabel>Underlying workspace tokens</SubLabel>
         <div className="mt-3 divide-y divide-border/60">
           {NEUTRAL_ROLES.map((token) => (
             <Swatch key={token.name} {...token} border />
@@ -424,10 +430,16 @@ const RADIUS_TOKENS = [
 
 export function RadiusSection() {
   return (
-    <DocSection id="radius" eyebrow="Radius" title="One quiet corner language">
+    <DocSection
+      id="radius"
+      eyebrow="Radius"
+      title="Corners describe an object boundary"
+    >
       <p className="max-w-[65ch] text-sm leading-relaxed text-foreground-secondary">
-        Corner radius stays consistent across shells, panels, rows, and
-        controls. The named tokens below are CSS custom properties defined in{" "}
+        Radius is not a layer of polish applied to every region. Controls,
+        overlays, and genuinely bounded objects use named corners; rows and
+        ordinary page sections remain in the reading flow. The tokens below are
+        CSS custom properties defined in{" "}
         <MonoValue>src/styles/globals.css</MonoValue> and consumed through
         Tailwind aliases (<MonoValue>rounded-button</MonoValue>,{" "}
         <MonoValue>rounded-card</MonoValue>, …). The corners rendered here come
@@ -450,6 +462,13 @@ export function RadiusSection() {
           </div>
         ))}
       </div>
+      <RuleList
+        items={[
+          "No container without a named boundary, state, or interaction reason.",
+          "Pills are reserved for tags, filters, compact status, and circular controls.",
+          "Repeated comparable work uses rows and hairlines before cards.",
+        ]}
+      />
     </DocSection>
   );
 }

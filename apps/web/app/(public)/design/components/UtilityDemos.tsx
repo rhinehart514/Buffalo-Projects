@@ -36,7 +36,6 @@ import {
   SkillChip,
   Skeleton,
   StatusTag,
-  Surface,
   TagChip,
 } from "@/components/ui";
 
@@ -113,10 +112,8 @@ export function UtilityDemos() {
 
       {/* ── Skeleton ────────────────────────────────────────────────────── */}
       <div className="space-y-3">
-        <DemoLabel>
-          Skeleton · single sweep, static under reduced motion
-        </DemoLabel>
-        <Surface variant="solid" radius="xl" padding="md" className="max-w-md">
+        <DemoLabel>Skeleton · static content reservation</DemoLabel>
+        <div className="max-w-md border-y border-border py-4">
           <div className="flex items-center gap-4">
             <Skeleton variant="avatar" />
             <div className="flex-1 space-y-2">
@@ -124,24 +121,22 @@ export function UtilityDemos() {
               <Skeleton variant="text" />
             </div>
           </div>
-          <div className="mt-4 flex gap-2">
-            <Skeleton variant="chip" />
-            <Skeleton variant="chip" />
-            <Skeleton variant="button" />
+          <div className="mt-5 space-y-2">
+            <Skeleton variant="text" className="w-5/6" />
+            <Skeleton variant="text" className="w-2/3" />
           </div>
-        </Surface>
+        </div>
         <Caption>
-          One sheen sweep that runs once and rests — not an ambient loop. Under
-          `prefers-reduced-motion` the sweep is omitted entirely and the
-          placeholder is a flat, tinted block. Tints come from `--skeleton-base`
-          / `--skeleton-sheen`.
+          Shape and placement reserve the incoming content. The placeholder is
+          deliberately still: no sheen, pulse, gradient, or suggestion that an
+          agent is thinking in the background.
         </Caption>
       </div>
 
       {/* ── EmptyState ──────────────────────────────────────────────────── */}
       <div className="space-y-3">
         <DemoLabel>EmptyState · one honest next step / error</DemoLabel>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-8 md:grid-cols-2 md:divide-x md:divide-border">
           <EmptyState
             icon={<Inbox aria-hidden />}
             title="No projects yet"
@@ -149,6 +144,7 @@ export function UtilityDemos() {
             action={{ label: "Start a project", href: "/join" }}
           />
           <EmptyState
+            className="md:pl-8"
             variant="error"
             icon={<TriangleAlert aria-hidden />}
             title="Couldn't load opportunities"
@@ -161,10 +157,9 @@ export function UtilityDemos() {
           />
         </div>
         <Caption>
-          Owner surfaces get exactly one honest next step (a link or an action),
-          never filler prose. Public surfaces render nothing instead — the
-          no-filler rule lives at the call site. `error` re-tints the frame to
-          the destructive channel without changing the layout.
+          Empty is a local condition, not a new object. It stays left-aligned in
+          the page flow with no default card, illustration, or circular icon
+          holder. Errors add one destructive rule and a recovery action.
         </Caption>
       </div>
 

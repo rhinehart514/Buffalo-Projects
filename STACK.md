@@ -1,275 +1,180 @@
-# STACK.md — the design-engineering foundation
+# Buffalo Projects design stack
 
-How Buffalo Projects modernizes its front-end stack to do **true design
-engineering** — a custom interaction language on current, high-end rails —
-rather than maintaining a well-organized dark template.
+Status: decided 2026-08-10.
 
-This is the **engineering foundation + roadmap**. `PRIMITIVES.md` owns the
-component contract; `DESIGN.md` owns visual doctrine. This file owns *what
-the stack is built on and the order we get there*.
+`DESIGN.md` owns the accepted product and visual direction. `PRIMITIVES.md`
+owns component behavior. This file owns the implementation foundation that
+serves those decisions.
 
-> **Status — 2026-06-14:** Phase 1 (the §1 target stack + §2 steps 1–6)
-> **shipped** across Foundation Waves 1–11: Tailwind v4 `@theme`, React 19,
-> shadcn-on-Base-UI (Dialog / DropdownMenu / Switch), CVA everywhere,
-> `components.ts` deleted, and the authored **Settle** motion language. The
-> live stack now matches the §1 target — **§0 below is the pre-migration
-> baseline, kept for context.** Still open: `Select` on Base UI (decided,
-> not yet built — see TASK.md §2), CI visual-regression baselines, and
-> Phase 2 (Astro, §3), which stays deferred by design.
+## Product boundary
 
-The principle: **modernize the foundation first, then author the language
-on it.** A custom interaction language is craft, not a library — but it
-needs current rails to express it (native CSS variables, the View
-Transitions API, React 19 transitions, compositor-thread motion).
+The current public product is one invitation and one completed action: a
+Buffalo or Western New York visitor understands the planned Open Cohort,
+registers interest, and sees an honest saved result.
 
----
+The inherited workspace remains available, but it does not set the technical
+shape, payload, providers, navigation, motion, analytics, or install behavior
+of the Open Cohorts path.
 
-## 0 · Pre-migration baseline (inventoried 2026-06 — superseded by §1; see status above)
+Do not add a second web framework, CMS, community platform, design library,
+dashboard, or AI surface before repeated sessions reveal a need that earns it.
+In particular, the previously proposed Astro split is cancelled. A framework
+migration does not improve the current participant result.
 
-| Layer | Today | Note |
-|---|---|---|
-| Framework | Next 15 (App Router) + React **18.3** | route groups `(public)` `(gtm)` `(app)` |
-| Styling | Tailwind **v3.4** (`@tailwind base/components/utilities`) + `tailwind.config.ts` | one major behind v4 |
-| Tokens | **DTCG JSON + Style Dictionary** (`color.tokens.json` → `pnpm tokens:build`) | pipeline already exists; emits `colors.ts` / `tokens.generated.css` |
-| Recipes | CVA (`cardVariants`/`badgeVariants`/`railVariants`); `Button` still hand-rolled | inconsistent — see PRIMITIVES.md |
-| Behavior | **Radix** — only `dialog`, `dropdown-menu`, `slot` installed | barely committed; low switch cost |
-| Motion | Framer/**Motion v12** | used for micro-bounces, not an authored system |
-| Scroll/feel | **lenis** (smooth scroll), **vaul** (drawer) | high-end deps already present |
-| Surfaces | **@paper-design/shaders-react** (GPU shaders — "TheField") | design-engineering-grade |
-| Workshop | **@ladle/react** + Playwright + `axe-playwright` | component + visual + a11y harness exists |
-| Fonts | `geist` (Sans + Mono) | |
+## Runtime foundation
 
-**Read:** the stack is already half design-engineering-grade (shaders,
-Lenis, vaul, Style Dictionary, Ladle, a11y harness). The gaps are the
-foundation being one generation behind (Tailwind v3, React 18.3), the
-behavior layer barely chosen, and motion used as decoration instead of a
-designed system.
+| Layer            | Decision                                                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| Runtime          | Node 24 LTS, pnpm 10                                                                     |
+| Application      | Next.js App Router, React 19, TypeScript                                                 |
+| Hosting          | Vercel                                                                                   |
+| Data             | Firestore through the server-only Firebase Admin SDK                                     |
+| Contracts        | Zod schemas shared through workspace packages                                            |
+| Email            | Nodemailer through a managed transactional SMTP provider                                 |
+| Abuse protection | same-origin validation, honeypot, deterministic deduplication, optional Upstash limiting |
+| Tests            | Vitest, Firebase emulator/rules tests, and focused Playwright journeys                   |
 
-### Two binding cross-cutting rules
+The public page is static and server-first. The interest form is its only
+required client island. Authentication, analytics, service-worker
+registration, smooth scrolling, global state, query adapters, toast systems,
+and motion orchestration are route-scoped to inherited surfaces that use them.
 
-- **Touch is designed, not squished.** The record gets *sent* and opened on
-  phones, so mobile carries the same calm Settle language with touch-first
-  ergonomics: `vaul` bottom-sheets instead of dropdowns, `MobileActionDock`
-  in the thumb zone for primary actions, ≥44px targets, no hover-only
-  affordances, and swipe-to-dismiss as the **one** gesture exception
-  (`SPRING.snappy`).
-- **Themes are token data, not component code.** The public-record themes
-  (`midnight` / `graphite` / `indigo`) are generated by Style Dictionary as
-  CSS-variable override sets, swapped by a `data-theme` attribute. Brand
-  blue stays identical across all; only the dark-neutral family shifts.
-  Adding a theme = adding a token set, zero component changes.
+## Visual foundation
 
----
+Buffalo Projects deliberately has two registers.
 
-## 1 · Target stack (decided)
+### Open Cohorts public register
 
-| Layer | Target | Why |
-|---|---|---|
-| Framework | Next 15 + React **19** | Actions, `useOptimistic`, `use()`, better Suspense streaming — directly serves the synthesis-session reveal + ambient presence |
-| Styling | Tailwind **v4** (CSS-first `@theme`, OKLCH, native CSS vars, `@property`) | exposes every token as a CSS variable by default; ~70% smaller CSS; the `@theme` model *is* the "globals.css owns values" rule, native |
-| Tokens | DTCG JSON → **Style Dictionary → `@theme`** (one generated root) | single source feeds utilities + CVA recipes + JSON twin + email; no hand-sync (`tokens-studio/sd-tailwindv4` pattern) |
-| Recipes | **CVA everywhere** | convert `Button`'s hand-rolled maps; one recipe pattern |
-| Behavior | **shadcn (primitive-agnostic) on Base UI v1** | shadcn went `--base`-flag agnostic (Feb 2026); Base UI v1 stable (Dec 2025), actively shipping. You own the component code, styled with Tailwind v4; Base UI handles a11y/keyboard/focus. **Radix kept only where Base UI lacks a part.** |
-| Motion | **Motion v12 + an authored motion language** | spring/easing tokens, View-Transitions choreography, Lenis scroll-timeline, paper-shaders surfaces, `prefers-reduced-motion` paths. The differentiation is the language, not the lib |
-| Color space | **OKLCH** (Tailwind v4 default) | perceptually even neutral ramp + a single controlled blue |
+- **World:** a loud workshop-door notice leading to a calm working room.
+- **Type:** Mona Sans Variable for display, facts, labels, fields, and actions.
+- **Color:** the authored `editorial` DTCG token group: warm snow, ink,
+  structural gray, muted copy, and one cobalt mass.
+- **Composition:** CSS Modules own page-specific editorial structure and
+  responsive composition.
+- **Controls:** small owned React primitives provide accessible field and
+  action behavior; Tailwind utilities map semantic states onto those
+  primitives.
+- **Motion:** native CSS only, and only for focus, hover, or a real state
+  change. No Framer Motion, view-transition provider, smooth-scroll runtime,
+  or ambient animation ships on the intake path.
 
-### The source-of-truth graph
+### Inherited workspace register
 
+- **World:** true-black evidence environment.
+- **Type:** Geist Sans; Geist Mono only for commands, paths, IDs, and machine
+  values.
+- **Color:** the generated neutral, blue, amber, and red token families.
+- **Density:** compact workspace spacing and restrained signals.
+- **Motion:** Motion v12 and native View Transitions may orchestrate real state
+  changes. Lenis remains route-scoped. Every path respects reduced motion.
+
+The public cobalt register must not leak into workspace chrome, and the dark
+workspace runtime must not wrap the public invitation.
+
+## Source-of-truth graph
+
+```text
+src/tokens/source/*.tokens.json
+          │
+          │  pnpm tokens:build
+          ▼
+Style Dictionary
+    ├── generated TypeScript colors
+    ├── generated CSS variables
+    └── Tailwind v4 @theme values
+          │
+          ├── CSS Modules: product-specific composition
+          └── CVA + Tailwind: reusable component states
 ```
-color.tokens.json + scale.tokens.json   (DTCG, authored once)
-        │  style-dictionary build  (pnpm tokens:build)
-        ▼
-@theme + :root  CSS variables   (generated — never hand-edited)
-        ├─▶ Tailwind v4 utilities   (bg-canvas, text-foreground, …)
-        ├─▶ CVA component recipes    (variant → those utilities)
-        ├─▶ /b/[handle]/json twin    (machine-readable record)
-        └─▶ email tokens
-```
 
-One entry node. Every consumer inherits. The deleted
-`tokens/semantic/components.ts` was a *second* root that drifted — this
-collapses to one.
+Token files under `src/tokens/generated` and generated CSS files are outputs,
+never editing surfaces. Product values are authored in DTCG JSON. Semantic
+TypeScript exports give metadata and non-CSS consumers the same values.
 
----
+## Component foundation
 
-## 2 · Phase 1 — foundation (now, unified Next app)
+- Components are owned in `apps/web/src/components`.
+- [Base UI](https://base-ui.com/react/overview/quick-start) is the default
+  headless behavior layer. Use its existing package for checkbox, select,
+  combobox, dialog, drawer, dropdown menu, switch, tabs, tooltip, and related
+  accessible control behavior before evaluating another primitive suite.
+- CVA owns meaningful component variants.
+- Tailwind v4 utilities express token-backed component states.
+- CSS Modules own unique editorial layout and visual composition.
+- Radix Slot remains an implementation detail for polymorphic composition; it
+  is not a second behavior layer.
+- `cmdk` remains the specialist command-search engine. It does not become the
+  implementation for ordinary selects, menus, or comboboxes.
+- Sonner remains the one ephemeral toast system. Inline result and error copy
+  still takes precedence when feedback belongs to a specific control or row.
+- Phosphor, consumed through the semantic `Icon` primitive, is the canonical
+  product icon family. Existing Lucide imports are migration debt, not a
+  license to mix icon grammars in one surface.
+- Ladle is the isolated primitive/state workshop. `/design` remains the
+  composed judgment surface. Storybook would duplicate those roles and is not
+  part of this stack.
 
-Lands as a **sequenced strangler on one foundation branch** — each step is
-its own PR, green + `assert-launch-surface.mjs` + a `/design` screenshot
-pass before the next. The app stays shippable throughout; never a big-bang
-merge. (Optionally de-risk first with a throwaway worktree spike of the
-riskiest combo — v4 + React 19 + Base UI — before cutting the real PRs.)
+Do not import the full `@/components/ui` barrel from the public intake island.
+Import the exact primitive modules so unrelated motion, toast, dialog, and
+workspace code cannot enter its client bundle.
 
-1. **Tailwind v3 → v4.** Swap to the v4 engine + `@tailwindcss/postcss`;
-   move theme into `@theme`; migrate `tailwind.config.ts` values into CSS
-   variables. Keep `tailwindcss-animate` equivalents or fold into the
-   motion tokens.
-2. **Point Style Dictionary at `@theme`.** Extend the existing
-   `tokens:build` to emit the v4 `@theme` block + `:root` vars from the
-   DTCG source. Widen beyond color to the full scale set (spacing, radius,
-   type, duration, easing). Generated files stay generated — never
-   hand-edited.
-3. **React 18.3 → 19.** Verify peer-compat first (Motion v12, Base UI,
-   `vaul`, `lenis`, `sonner`, `@paper-design/shaders-react` all support 19
-   in 2026), run the Next 15 codemods, flip.
-4. **Behavior layer → shadcn on Base UI.** Re-install the 2 Radix
-   components (`Dialog`, `DropdownMenu`) as Base UI versions via shadcn
-   `--base base`; add `Select`/`Popover`/`Menu`/`Tooltip` as needed. Radix
-   only where Base UI lacks a part.
-5. **Primitive reconciliation (PRIMITIVES.md §2–§3).** Convert `Button` to
-   CVA; collapse the status system to one `TelemetryTone`; one `Row`
-   engine + `RowGroup`; `Surface`/`Card`/`Material` split (glass off cards);
-   add `Kbd`; delete `components.ts`, `StatusPill`, `InlineBadge`,
-   `DiscoverCard`, `VoiceInput`; keep + audit `CoreObjectFrame`.
-6. **Motion language v1.** Author spring/easing tokens in
-   `lib/animations.ts`; wire View-Transitions choreography + Lenis
-   scroll-timeline; remove decorative micro-bounce (calm doctrine). Every
-   variant gets a reduced-motion path.
+## External dependency boundary
 
----
+The design library is not a collection of hand-drawn substitutes for solved
+interaction problems, but it also does not inherit a package for every visual
+idea. External code owns difficult interaction mechanics. Buffalo-owned
+components own product language, token mapping, composition, and truthful
+states.
 
-## 3 · Phase 2 — the Astro GEO layer (foundation-enabled, not now)
+### Consolidate before adding
 
-**Decision: deferred, and that is the correct sequence.** The Phase-1
-work is exactly what makes an Astro split cheap — shared Style Dictionary
-`@theme` tokens, portable shadcn React components (run as Astro islands
-*and* Next components), common Tailwind v4 + React 19. A Next + Astro
-monorepo on one token root is a documented 2026 pattern.
+| Current overlap                                          | Decision                                                                                                                                                                                                                                   | Removal gate                                                                                                                |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Vaul drawer + Base UI dialog primitives                  | Fit-test and migrate the inherited drawer to [Base UI Drawer](https://base-ui.com/react/components/drawer), then remove Vaul. Base UI now provides gestures, snap points, and virtual-keyboard handling without a second primitive family. | The activity drawer passes keyboard, focus-return, escape, overlay, drag, snap, narrow viewport, and reduced-motion checks. |
+| Phosphor semantic icon primitive + direct Lucide imports | Migrate direct imports to the semantic Phosphor map, then remove Lucide.                                                                                                                                                                   | The required icons exist, retain recognizable meaning at 16–20 px, and no surface mixes families.                           |
+| `axe-playwright` + Playwright                            | Prototype migration to Deque's official [`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright), then replace the third-party adapter if the existing sweep remains readable and stable.      | The current public-route sweep produces equivalent violations, exclusions, and CI failure behavior.                         |
+| Motion + `next-view-transitions` + Lenis                 | Motion remains the component/state motion layer. Keep route transitions and smooth scrolling only on an inherited journey that demonstrates a visible benefit; otherwise remove them rather than making them design-library defaults.      | Desktop and narrow journey comparison shows no loss of orientation, scroll restoration, or reduced-motion behavior.         |
+| Paper shader + token/CSS surfaces                        | Keep the shader only for the existing evidence-presence behavior while that behavior remains part of the inherited workspace. Do not use it as design-library decoration or public atmosphere.                                             | The inherited presence state has an equally legible static or CSS treatment, or the product behavior is retired.            |
 
-**What Astro would render** (anonymous, content-shaped, GEO-critical):
-`/b/[handle]` for visitors + crawlers, the JSON twin, landing, the `(gtm)`
-routes (`/events`, `/agents`, `/developers`, `/mentors`), legal. Near-zero
-JS, 6–12 KB CSS.
+### Add only when a real journey earns it
 
-**What stays in Next — a hard wall:** the synthesis session, ambient
-presence, the workspace, owner editing. **Astro islands do not share React
-context**, so any cross-component interactive state must stay in the Next
-app. The one seam: `/b/[handle]` is ideal for Astro when *viewed*, but the
-*owner's* editing view needs the app runtime — so owner-mode routes through
-Next.
+| Candidate                                                                  | Earned only by                                                                                                                                      | Current decision                                                                                                            |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [`@tanstack/react-table`](https://tanstack.com/table/latest/docs/overview) | A real operator needs controlled sorting, filtering, grouping, selection, pagination, or column state across a non-trivial record set.              | Defer. Current admin lists do not justify a table engine.                                                                   |
+| [`@tanstack/react-virtual`](https://tanstack.com/virtual/latest)           | Measured DOM or rendering cost from a long list/table, with an explicit focus and screen-reader strategy.                                           | Defer. Do not bundle it pre-emptively with table work.                                                                      |
+| [`@dnd-kit/react`](https://dndkit.com/react)                               | A user must directly reorder or regroup persistent objects and keyboard interaction is specified alongside pointer interaction.                     | Defer. No current product journey requires sorting by drag.                                                                 |
+| React Hook Form or another form engine                                     | A multi-step or repeated-field form shows state, validation, and performance complexity that native React state plus Zod no longer handles clearly. | Defer. Existing forms are small.                                                                                            |
+| A charting package                                                         | People must compare multiple quantitative series with axes, legends, tooltips, and accessible tabular equivalents.                                  | Defer. The current small product-specific graph does not earn a chart framework.                                            |
+| Another primitive suite, styled kit, or Storybook                          | Base UI or Ladle fails a named behavior in a reproducible fit test.                                                                                 | Reject by default. Do not add React Aria, Ark, a Radix suite, shadcn package output, or Storybook for visual variety alone. |
 
-**Why not now:** pre-revenue, zero traffic, and the binding blocker is
-publishing builder #1 (a non-engineering action), not GEO. Reassess once
-there is a real published record and traffic worth optimizing for crawlers.
+Before adding a design dependency:
 
----
+1. name the person, trigger, interaction, state set, responsive behavior, and
+   accessibility requirement it must satisfy;
+2. check whether the installed Base UI, cmdk, Sonner, Motion, CSS, or browser
+   platform already owns that behavior;
+3. build the smallest realistic Ladle fit test, including disabled, error,
+   empty, loading, keyboard, narrow, and reduced-motion states that apply;
+4. inspect bundle and maintenance cost, license, release activity, React/Next
+   compatibility, and server/client behavior; and
+5. adopt one owner for the behavior and remove the package it supersedes.
 
-## 4 · The interaction language (authored — Phase 1 step 6)
+Mobbin and similar reference sources are evidence for interaction patterns,
+not runtime dependencies and not a source of product claims. Borrow the
+behavioral idea, verify it against Buffalo Projects' real journey, and express
+it through the local tokens and component API.
 
-The differentiation lives here, not in any dependency. The current
-`lib/animations.ts` is a borrowed "Apple-inspired" system; this replaces it
-with an authored one.
+## Proof standard
 
-### Identity: **Settle**
+For the Open Cohorts path, completion requires:
 
-Motion decelerates and arrives — zero overshoot, calm precision. Every
-movement marks a *real* state change and then comes to rest, like telemetry
-resolving into place. No bounce, no breathing, no looping. The only
-liveliness is `emphasize`, reserved for genuine success, used rarely.
+- the production build succeeds;
+- the launch assertions and focused intake tests pass;
+- the page payload excludes Firebase client auth, analytics, service-worker
+  registration, Zustand, Lenis, Motion, Sonner, Nuqs, and view transitions;
+- desktop and narrow rendered states are inspected;
+- registration success, optional planning, preserved-input error recovery,
+  keyboard focus, consent, and unsubscribe behavior are exercised.
 
-### Vocabulary: five intent tokens (not shape names)
-
-Named by *what they mean*, so meaning is enforced, not optional. The
-shape (fade/slide/blur) is an implementation detail of each.
-
-| Token | Job | Physics |
-|---|---|---|
-| `enter` | content arrives | fast-in, hard decelerate (`EASE.out`), small travel + blur-in, rest |
-| `exit` | content leaves | `EASE.in`, faster than enter, no travel back |
-| `move` | reposition / reflow | `EASE.inOut`, the view-transition + list reorder curve |
-| `settle` | a value lands | number-flip straight to the true value (never count-up), decelerate to rest |
-| `emphasize` | true success only | the one quarantined bouncy spring; rare |
-
-Each token ships a `prefers-reduced-motion` path (opacity-only or instant).
-Tokens are generated alongside the design tokens so durations/easings live
-in one place.
-
-### The signature reveal (synthesis session)
-
-The one set-piece. Through-line + 3 stats, choreographed as **staggered
-blur-settle + flip**:
-1. Facts settle in on a tight stagger (`enter`: blur-in + decelerate).
-2. The 3 stats `settle` — number-flip directly to their **true** values, no
-   count-up theatre.
-3. The through-line lands last as the resolved statement (one blue
-   underline).
-
-It must read as *"it resolved,"* not *"you watched a loader."* No fake
-generation activity.
-
-### Ambient presence
-
-Blue flashes on a **real** write (an actual source/agent event), then
-`settle`s to rest. Never loops, never pulses, never implies background work
-that isn't happening. **Owner-facing only** — presence and the `LiveTail`
-event stream live in the workspace (a signal that your record is being
-read/written); each event does a single `enter`+`settle`, no ticker loop.
-The public record stays calm — no live ticker, no "recently active" vanity
-signal.
-
-### Navigation & scroll
-
-- **View-Transitions** carry the continuous-surface feel (shared-element
-  morphs, the card→detail expand); instant-snap fallback; off under
-  reduced-motion.
-- **Lenis scroll-timeline** for settle-in reveals on the public record —
-  small travel, compositor-thread, zero JS where supported.
-- Prefer **WAAPI / CSS** for hover/press/focus so the main thread stays
-  free; reserve Motion for orchestration. (GSAP only if a set-piece hits a
-  Motion + WAAPI ceiling.)
-
-### Cleanup ledger (`lib/animations.ts`)
-
-- **Remove:** `pulse`, `scaleHover`, `liftHover`, `magneticHover`,
-  `glowHover`, `bounceIn`, and the scale on `buttonInteraction`.
-- **Fix:** `shimmer` → a single sweep (no `repeat: Infinity`).
-- **Keep:** `spin` for genuine loading only; one bouncy spring quarantined
-  for `emphasize`.
-- **Retire** the shape-named variant sprawl into the five intent tokens.
-
-### Shareable artifacts — the reveal travels
-
-The growth loop is "send your record," so the artifact that leaves the
-product *is* the distribution. The dynamic OG routes
-(`/api/og/builder/[handle]`, `/api/og/project/...`, `/api/og/synthesis`)
-render from the **same generated tokens** and **mirror the in-product
-reveal composition** (through-line + ≤3 true-value stats). What a builder
-sends is the moment they saw, frozen — one design, two render targets
-(screen + static image). The card is recognizable as *this product*.
-
-### Type treatment
-
-Geist stays the system font — the type *scale* is a token decision, out of
-this pass. The craft is in **treatment, not new fonts**: the reveal's
-through-line, the identity line, and mono reserved strictly for
-machine-readable data (commands, paths, IDs, the agent record). Geist's
-variable axes carry optical weight in those moments, nothing more.
-
----
-
-## 5 · Verification & quality engineering
-
-"The gate is screenshot critique, not lint" becomes **enforced**, not
-remembered.
-
-- **Visual regression in CI.** Playwright `toHaveScreenshot` on the
-  `/design` showcase + the key surfaces (record, hub, `/join`), run in CI.
-  Drift fails the build via a pixel diff. The 28 existing Playwright specs
-  and `axe-playwright` a11y checks continue as the floor.
-- **Showcase coverage gate.** A test asserts every exported `ui-next`
-  primitive appears on `/design` with its states — a primitive can't ship
-  undocumented. The showcase is the contract's rendered proof
-  (`PRIMITIVES.md` §4).
-- **Manual adversarial critique stays on top** — for taste, which a diff
-  can't judge. CI catches regression; the human catches "is this
-  reference-grade." `@ladle/react` remains the local component workshop.
-
----
-
-## 6 · References (frontier, verified June 2026)
-
-- Base UI v1 stable (Dec 2025) + ongoing releases — https://base-ui.com/react/overview/releases
-- shadcn primitive-agnostic / Base UI support — https://ui.shadcn.com/docs/changelog/2026-01-base-ui · https://ui.shadcn.com/docs/changelog/2026-03-cli-v4
-- Tailwind v4 (CSS-first, `@theme`, CSS variables) — https://tailwindcss.com/blog/tailwindcss-v4 · https://tailwindcss.com/docs/theme
-- Style Dictionary → Tailwind v4 `@theme` — https://github.com/tokens-studio/sd-tailwindv4
-- Astro + shadcn + Tailwind v4 (islands, shared tokens) — https://ui.shadcn.com/docs/installation/astro
+A build proves compilation and bundle boundaries. It does not replace rendered
+inspection or a real session with participants.

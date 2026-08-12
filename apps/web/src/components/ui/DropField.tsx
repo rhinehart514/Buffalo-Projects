@@ -118,7 +118,7 @@ export function DropField({
           dragging && "border-success ring-2 ring-ring/35",
           error &&
             "border-destructive/55 focus-within:border-destructive focus-within:ring-destructive/35",
-          disabled && "opacity-60",
+          disabled && "border-border bg-muted/20",
           className,
         )}
       >

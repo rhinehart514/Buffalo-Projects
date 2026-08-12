@@ -3,6 +3,8 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { Providers } from "../providers";
+
 import { MobileCommandBar, SidebarDock } from "@/components/sidebar-dock";
 import { Button } from "@/components/ui";
 import { useAuthStore } from "@/stores/authStore";
@@ -12,6 +14,14 @@ export default function AuthenticatedLayout({
 }: {
   children: ReactNode;
 }) {
+  return (
+    <Providers>
+      <AuthenticatedSurface>{children}</AuthenticatedSurface>
+    </Providers>
+  );
+}
+
+function AuthenticatedSurface({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading, initialized, setMentorMode } = useAuthStore();

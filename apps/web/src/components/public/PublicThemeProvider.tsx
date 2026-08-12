@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-/** Public acquisition is dark; a sent builder record stays light. */
+/** Route-owned public registers: editorial acquisition, dark reference, or light records. */
 export function PublicThemeProvider({
   children,
   className,
@@ -12,7 +12,12 @@ export function PublicThemeProvider({
   className?: string;
 }) {
   const pathname = usePathname();
-  const scope = pathname.startsWith("/b/") ? "landing-light" : "dark";
+  const scope =
+    pathname === "/"
+      ? "design-stack"
+      : pathname.startsWith("/b/")
+        ? "landing-light"
+        : "dark";
 
   return (
     <div className={`${scope}${className ? ` ${className}` : ""}`}>

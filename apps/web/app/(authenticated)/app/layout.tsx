@@ -1,6 +1,16 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { WorkspaceShell } from "./components/WorkspaceShell";
+
+export const metadata: Metadata = {
+  manifest: "/install.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Buffalo Projects",
+  },
+};
 
 /**
  * Layout for all /app/* routes — the interior workspace.

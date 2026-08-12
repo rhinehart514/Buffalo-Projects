@@ -354,12 +354,12 @@ for (const file of [...listFiles("app"), ...listFiles("src")]) {
   }
 }
 
-// `public/manifest.json` is no longer a static file — it's generated at build
-// time by `app/manifest.ts` (Next Metadata API, served at /manifest.webmanifest).
-// Scan the generating source instead, and guard each path so a build-generated
-// or optional entrypoint file that isn't on disk can't crash the gate (the old
-// unconditional readFileSync on the deleted manifest.json was failing CI/deploy).
-for (const file of ["app/manifest.ts", "public/service-worker.js"]) {
+// Install metadata belongs to the inherited private workspace. Scan it and the
+// optional worker without treating either as a public Open Cohorts entrypoint.
+for (const file of [
+  "app/(authenticated)/app/workspaceManifest.ts",
+  "public/service-worker.js",
+]) {
   const absolute = join(appRoot, file);
   if (!existsSync(absolute)) {
     continue;

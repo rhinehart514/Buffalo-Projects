@@ -45,6 +45,9 @@ async function scan(page: Page) {
     .catch(() => {});
   await page.evaluate(() => document.fonts.ready).catch(() => {});
   await page.waitForLoadState("networkidle").catch(() => {});
+  // Conditional top-layer surfaces use a 200ms settle transition. Axe must
+  // inspect the finished state rather than a partially transparent frame.
+  await page.waitForTimeout(250);
 
   await injectAxe(page);
   const violations = await getViolations(page, undefined, {
@@ -96,6 +99,25 @@ for (const { path, name } of publicSurfaces) {
     assertClean(path, await scan(page));
   });
 }
+
+test("a11y: design library conditional interaction states", async ({
+  page,
+}) => {
+  await page.goto("/design", { waitUntil: "networkidle" });
+
+  await page.getByRole("button", { name: /Open command menu/ }).click();
+  await expect(
+    page.getByPlaceholder("Type a command or search…"),
+  ).toBeFocused();
+  assertClean("/design (command menu)", await scan(page));
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Show popover demo" }).click();
+  await expect(
+    page.locator("#design-popover-demo").getByText("typescript"),
+  ).toBeVisible();
+  assertClean("/design (popover)", await scan(page));
+});
 
 // ─── Seeded public record — needs emulator + seed ──────────────────────
 test.describe("a11y: seeded public record", () => {

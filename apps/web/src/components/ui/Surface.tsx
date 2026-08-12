@@ -110,7 +110,7 @@ interface PageShellProps extends ComponentPropsWithoutRef<"div"> {
 
 export function PageShell({
   children,
-  ambient = "proof",
+  ambient = "none",
   className,
   contentClassName,
   nav,

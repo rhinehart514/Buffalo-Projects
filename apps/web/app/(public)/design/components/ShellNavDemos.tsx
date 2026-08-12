@@ -78,7 +78,7 @@ function RailNavCell({
           className="h-4 w-0.5 shrink-0 rounded-full bg-success"
         />
       ) : null}
-      <span className="text-[10px] uppercase tracking-[0.08em] text-foreground-secondary/70">
+      <span className="text-[10px] uppercase tracking-[0.08em] text-foreground-secondary">
         {state}
       </span>
     </div>

@@ -4,7 +4,7 @@
 
 ## Public entry points
 
-- Cohorts and availability form: `https://buffaloprojects.com/#interest`
+- Interactive Design Stack: `https://buffaloprojects.com/#directions`
 - Buffalo builder events: `https://buffaloprojects.com/events`
 - Homepage: `https://buffaloprojects.com/`
 

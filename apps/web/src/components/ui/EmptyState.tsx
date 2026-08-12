@@ -26,19 +26,19 @@ interface EmptyStateProps {
 }
 
 const sizeStyles: Record<EmptyStateSize, { wrap: string; icon: string }> = {
-  sm: { wrap: "p-6", icon: "size-9" },
-  md: { wrap: "p-10", icon: "size-11" },
+  sm: { wrap: "py-2", icon: "size-4" },
+  md: { wrap: "py-6", icon: "size-5" },
 };
 
 const variantStyles: Record<EmptyStateVariant, { wrap: string; icon: string }> =
   {
     default: {
-      wrap: "border-dashed border-border bg-muted/40",
-      icon: "border-border bg-background text-foreground-secondary",
+      wrap: "",
+      icon: "text-foreground-secondary",
     },
     error: {
-      wrap: "border-solid border-destructive/30 bg-destructive/[0.05]",
-      icon: "border-destructive/30 bg-background text-destructive",
+      wrap: "border-l-2 border-destructive/55 pl-4",
+      icon: "text-destructive",
     },
   };
 
@@ -60,36 +60,39 @@ export function EmptyState({
   return (
     <div
       data-slot="empty-state"
+      data-variant={variant}
+      role={variant === "error" ? "alert" : undefined}
       className={cn(
-        // Shares the async-state triad's entrance rhythm: a single easeOut
-        // arrival (the authored `enter` intent, expressed in CSS so the
-        // surface stays server-renderable). `animate-in` is neutralized to a
-        // static block under prefers-reduced-motion globally.
-        "flex animate-in flex-col items-center rounded-card border text-center",
+        // Empty is a local condition, not an object. It sits in the page flow
+        // without manufacturing a card around missing content.
+        "flex max-w-xl animate-in flex-col items-start text-left",
         sizeStyles[size].wrap,
         variantStyles[variant].wrap,
         className,
       )}
     >
-      {icon && (
-        <div
-          className={cn(
-            "mb-4 flex items-center justify-center rounded-full border",
-            sizeStyles[size].icon,
-            variantStyles[variant].icon,
-          )}
-        >
-          {icon}
-        </div>
-      )}
-      <p className="text-[15px] font-semibold text-foreground">{title}</p>
+      <div className="flex items-center gap-2.5">
+        {icon ? (
+          <span
+            aria-hidden
+            className={cn(
+              "flex shrink-0 items-center justify-center [&>svg]:size-full",
+              sizeStyles[size].icon,
+              variantStyles[variant].icon,
+            )}
+          >
+            {icon}
+          </span>
+        ) : null}
+        <p className="text-[15px] font-semibold text-foreground">{title}</p>
+      </div>
       {description && (
-        <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-foreground-secondary">
+        <p className="mt-1.5 max-w-[62ch] text-[13px] leading-relaxed text-foreground-secondary">
           {description}
         </p>
       )}
       {action && (
-        <div className="mt-5">
+        <div className="mt-4">
           {isLinkAction ? (
             <Button asChild size="sm">
               <Link href={(action as { href: string }).href}>

@@ -22,13 +22,13 @@ describe("AuthNavActions", () => {
     mocks.user = null;
   });
 
-  it("sends signed-out visitors to the homepage interest form", async () => {
+  it("sends signed-out visitors to the design library", async () => {
     render(<AuthNavActions />);
 
     const link = await screen.findByRole("link", {
-      name: "Cohorts",
+      name: "Design library",
     });
-    expect(link).toHaveAttribute("href", "/#interest");
+    expect(link).toHaveAttribute("href", "/design");
     expect(screen.queryByText(/apply/i)).not.toBeInTheDocument();
   });
 

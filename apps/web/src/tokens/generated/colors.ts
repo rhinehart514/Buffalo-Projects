@@ -83,6 +83,13 @@ export const GENERATED_RAMPS = {
     900: "#1f3a26",
     950: "#142918",
   },
+  editorial: {
+    canvas: "#f6f7fa",
+    ink: "#090a0c",
+    muted: "#656b76",
+    line: "#cfd3dc",
+    accent: "#075dff",
+  },
   graphite: {
     0: "#080808",
     50: "#111111",

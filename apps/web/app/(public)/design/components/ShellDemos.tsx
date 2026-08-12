@@ -8,7 +8,7 @@
  *
  *   Surface   — flat base panel; elevation is a hairline border, not a shadow.
  *   Card      — a Surface preset for one inspectable object, with its parts.
- *   MetricTile / PageHeader / PageShell — composed on Surface.
+ *   StatCard / MetricTile / PageHeader / PageShell — composed on Surface.
  *   Material / MobileActionDock / SourceStatusDock — solid floating chrome.
  *
  * Each block renders its real component so what this section *does* is the
@@ -35,7 +35,9 @@ import {
   PageShell,
   Rail,
   RailItem,
+  Row,
   SourceStatusDock,
+  StatCard,
   Surface,
 } from "@/components/ui";
 
@@ -46,101 +48,109 @@ function DemoLabel({ children }: { children: ReactNode }) {
 export function ShellDemos() {
   return (
     <div className="space-y-10">
-      {/* ── Surface — the flat base panel, every variant ──────────────── */}
+      {/* ── Surface — an earned structural boundary ──────────────────── */}
       <div className="space-y-3">
-        <DemoLabel>Surface · flat base, border-stepped elevation</DemoLabel>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Surface variant="panel" radius="lg" padding="lg">
-            <p className="text-sm font-medium text-foreground">panel</p>
-            <p className="mt-1 text-[13px] text-foreground-secondary">
-              The default hairline panel.
+        <DemoLabel>Surface · only when the region has a boundary</DemoLabel>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Surface as="aside" variant="panel" radius="sm" padding="md">
+            <p className="eyebrow-strong">Bounded context</p>
+            <p className="mt-2 text-sm font-medium text-foreground">
+              Source permissions
+            </p>
+            <p className="mt-1 text-[13px] leading-relaxed text-foreground-secondary">
+              This aside owns a separate decision, so its hairline boundary is
+              useful.
             </p>
           </Surface>
-          <Surface variant="raised" radius="lg" padding="lg">
-            <p className="text-sm font-medium text-foreground">raised</p>
-            <p className="mt-1 text-[13px] text-foreground-secondary">
-              One step up — a stronger border, no shadow.
-            </p>
-          </Surface>
-          <Surface variant="accent" radius="lg" padding="lg">
-            <p className="text-sm font-medium text-foreground">accent</p>
-            <p className="mt-1 text-[13px] text-foreground-secondary">
-              A quiet fill tint for grouping.
-            </p>
-          </Surface>
+          <div>
+            <p className="eyebrow-strong px-3 pb-2">Repeated work</p>
+            <div className="border-y border-border">
+              <Row
+                title="Published the project record"
+                description="A comparable activity item stays in the register."
+                meta="Today"
+              />
+              <Row
+                title="Connected the source"
+                description="No wrapper is needed around each row."
+                meta="Yesterday"
+              />
+            </div>
+          </div>
         </div>
         <p className="max-w-[60ch] text-[13px] leading-relaxed text-foreground-secondary">
-          Surfaces separate by hairline, never by box-shadow or translucency.
-          Elevation is a border or opaque neutral step.
+          Surface is structural, not a default wrapper. Repeated comparable work
+          remains a register of rows; a bounded aside earns one opaque panel and
+          no decorative elevation.
         </p>
       </div>
 
       {/* ── Card — a Surface preset for one inspectable object ─────────── */}
       <div className="space-y-3">
         <DemoLabel>Card · the inspectable object + its parts</DemoLabel>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Card variant="default" className="max-w-md">
-            <CardHeader>
-              <CardMeta>Project</CardMeta>
-              <CardTitle>Buffalo Projects MCP</CardTitle>
-              <CardDescription>
-                The self-filling record — agents read and write a builder&apos;s
-                shipped work over the Model Context Protocol.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="success" appearance="light" size="sm">
-                  live
-                </Badge>
-                <Badge variant="secondary" appearance="ghost" size="sm">
-                  typescript
-                </Badge>
-              </div>
-            </CardContent>
-            <CardFooter>
-              <Button size="sm" variant="secondary">
-                Open
-              </Button>
-              <Button size="sm" variant="ghost">
-                Share
-              </Button>
-            </CardFooter>
-          </Card>
-
-          <div className="space-y-3">
-            <Card variant="proof" padding="md">
-              <CardMeta>Proof</CardMeta>
-              <p className="mt-1 text-sm text-foreground">
-                Strongest hairline — the verified, vouched-for object reads as
-                the most authoritative in a list by border weight, not shadow.
-              </p>
-            </Card>
-            <Card variant="interactive" padding="md" tabIndex={0}>
-              <p className="text-sm text-foreground">
-                interactive — hover/focus darkens the background, no lift, no
-                press-scale.
-              </p>
-            </Card>
-            <Card variant="note" padding="md">
-              <p className="text-sm">note — borderless, muted, an aside.</p>
-            </Card>
-          </div>
-        </div>
+        <Card variant="default" className="max-w-md">
+          <CardHeader>
+            <CardMeta>Project</CardMeta>
+            <CardTitle>Buffalo Projects MCP</CardTitle>
+            <CardDescription>
+              The self-filling record — agents read and write a builder&apos;s
+              shipped work over the Model Context Protocol.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="success" appearance="light" size="sm">
+                live
+              </Badge>
+              <Badge variant="secondary" appearance="ghost" size="sm">
+                typescript
+              </Badge>
+            </div>
+          </CardContent>
+          <CardFooter>
+            <Button size="sm" variant="secondary">
+              Open
+            </Button>
+            <Button size="sm" variant="ghost">
+              Share
+            </Button>
+          </CardFooter>
+        </Card>
         <p className="max-w-[60ch] text-[13px] leading-relaxed text-foreground-secondary">
-          Card is a Surface preset for a single object (project, work entry,
-          vouch). No glass, no card-in-card. Motion stays calm — color, border,
-          opacity only.
+          Card is reserved for one object that must travel or be inspected as a
+          whole. It is not the default treatment for activity, settings,
+          statistics, or page sections.
         </p>
       </div>
 
-      {/* ── MetricTile — a value that lands ────────────────────────────── */}
+      {/* ── Statistics — values in the reading flow ────────────────────── */}
       <div className="space-y-3">
-        <DemoLabel>MetricTile · true-value stat, tabular</DemoLabel>
-        <div className="grid max-w-xl grid-cols-3 gap-3">
-          <MetricTile value={12} label="Projects" />
-          <MetricTile value={184} label="Work entries" />
-          <MetricTile value="3" label="Vouches" />
+        <DemoLabel>
+          StatCard · numbers do not automatically become cards
+        </DemoLabel>
+        <div className="grid max-w-2xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+          <StatCard value={12} label="Projects" />
+          <StatCard value={184} label="Work entries" delta="+14 this month" />
+          <StatCard
+            value={9}
+            suffix="/ 12"
+            label="Active weeks"
+            layout="meter"
+            progress={0.75}
+          />
+        </div>
+        <p className="max-w-[60ch] text-[13px] leading-relaxed text-foreground-secondary">
+          Flat and typographic by default. A meter appears only when the ratio
+          is meaningful; the old ornamental ring now resolves to this same
+          quieter line for compatibility.
+        </p>
+        <div className="pt-2">
+          <DemoLabel>
+            MetricTile · bounded summary when the tile is the object
+          </DemoLabel>
+          <div className="mt-3 max-w-[12rem]">
+            <MetricTile value="3" label="Vouches" />
+          </div>
         </div>
       </div>
 
@@ -192,16 +202,17 @@ export function ShellDemos() {
               />
             }
           >
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Card variant="default" padding="md">
-                <CardTitle as="h4">A project card in the slot</CardTitle>
-                <CardDescription>
-                  Routes drop content here; the shell owns the frame.
-                </CardDescription>
-              </Card>
-              <Surface variant="raised" radius="lg" padding="md">
-                <p className="text-sm text-foreground">A raised Surface.</p>
-              </Surface>
+            <div className="border-y border-border">
+              <Row
+                title="A project arrives in the workspace"
+                description="The shell provides orientation; the content keeps its own grammar."
+                meta="Now"
+              />
+              <Row
+                title="One source needs attention"
+                description="Related work remains comparable instead of becoming nested cards."
+                meta="Review"
+              />
             </div>
           </PageShell>
         </div>
@@ -285,39 +296,23 @@ export function ShellDemos() {
           home indicator.
         </p>
         <div className="max-w-sm">
-          <MaterialLayer tone="strong" className="flex gap-2 rounded-shell p-2">
-            <button
-              type="button"
-              className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-button bg-foreground px-3 py-2.5 text-[12px] font-medium text-background"
-            >
-              <Send size={14} />
-              <span className="truncate">Send</span>
-            </button>
-            <button
-              type="button"
-              className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-button bg-background/50 px-3 py-2.5 text-[12px] font-medium text-foreground-secondary"
-            >
-              <Settings size={14} />
-              <span className="truncate">Settings</span>
-            </button>
-          </MaterialLayer>
+          <MobileActionDock
+            className="!static inset-auto bottom-auto flex md:flex"
+            actions={[
+              {
+                id: "send",
+                label: "Send",
+                icon: <Send size={14} />,
+                primary: true,
+              },
+              {
+                id: "log",
+                label: "Log work",
+                icon: <Terminal size={14} />,
+              },
+            ]}
+          />
         </div>
-        {/* The real fixed dock — visible only at mobile width. */}
-        <MobileActionDock
-          actions={[
-            {
-              id: "send",
-              label: "Send",
-              icon: <Send size={14} />,
-              primary: true,
-            },
-            {
-              id: "log",
-              label: "Log work",
-              icon: <Terminal size={14} />,
-            },
-          ]}
-        />
       </div>
     </div>
   );

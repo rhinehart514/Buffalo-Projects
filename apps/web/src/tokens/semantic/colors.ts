@@ -11,6 +11,14 @@
 
 import { COLOR_PRIMITIVES } from "../primitives/colors";
 
+export const PUBLIC_EDITORIAL = {
+  canvas: COLOR_PRIMITIVES.editorial.canvas,
+  ink: COLOR_PRIMITIVES.editorial.ink,
+  muted: COLOR_PRIMITIVES.editorial.muted,
+  line: COLOR_PRIMITIVES.editorial.line,
+  accent: COLOR_PRIMITIVES.editorial.accent,
+} as const;
+
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BACKGROUND COLORS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -177,3 +185,4 @@ export type TextColor = typeof TEXT;
 export type BorderColor = typeof BORDER;
 export type IconColor = typeof ICON;
 export type OverlayColor = typeof OVERLAY;
+export type PublicEditorialColor = typeof PUBLIC_EDITORIAL;

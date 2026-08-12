@@ -638,41 +638,40 @@ test.describe
   });
 });
 
-test.describe("Buffalo primitive redesign showcase", () => {
-  test("renders the canonical primitive system and stress bench", async ({
-    page,
-  }) => {
+test.describe("Buffalo component-backed design library", () => {
+  test("renders the canonical primitive system", async ({ page }) => {
     await page.goto("/design");
 
     await expect(
       page.getByRole("heading", {
-        name: /Calm enough to trust\. Precise enough to send\./i,
+        level: 1,
+        name: "One system. Real components.",
       }),
     ).toBeVisible();
+    await expect(page.getByText("Brand blue scale")).toBeVisible();
     await expect(
-      page.getByText("Long content and narrow containers"),
-    ).toBeVisible();
-    await expect(page.getByText("Privacy review in progress")).toBeVisible();
-    await expect(
-      page.getByText("link-only-proof-packet-with-long-review-context"),
+      page.getByText("States are the real components"),
     ).toBeVisible();
 
     const requiredSlots = [
-      "workspace-shell",
-      "workspace-region",
-      "project-composer",
-      "readiness-gate",
+      "button",
+      "input",
+      "row",
+      "bento",
+      "card",
+      "checkbox",
+      "select-trigger",
+      "textarea",
+      "alert",
+      "skeleton",
+      "stat-card",
+      "match-card",
+      "rail",
+      "chip",
       "trust-gap-card",
       "send-kit",
-      "project-claim-header",
       "proof-timeline",
-      "evidence-rail",
-      "featured-project-proof",
-      "public-project-hero",
       "public-proof-timeline",
-      "vouch-block",
-      "operator-queue-table",
-      "support-action-row",
       "badge",
       "empty-state",
     ];
@@ -682,14 +681,15 @@ test.describe("Buffalo primitive redesign showcase", () => {
     }
   });
 
-  test("opens evidence inspection drawer from the workspace example", async ({
-    page,
-  }) => {
+  test("opens the real drawer primitive", async ({ page }) => {
     await page.goto("/design");
 
-    await page.getByTestId("design-system-evidence-drawer-trigger").click();
-    await expect(page.locator('[data-slot="inspection-drawer"]')).toBeVisible();
-    await expect(page.getByText("Evidence inspection")).toBeVisible();
+    await page.getByRole("button", { name: "Open drawer" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Send your record" }),
+    ).toBeVisible();
+    await expect(page.getByText("Ready to send")).toBeVisible();
   });
 
   for (const viewport of [

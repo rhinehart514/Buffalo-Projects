@@ -76,6 +76,11 @@
   --color-green-800: #2e5538;
   --color-green-900: #1f3a26;
   --color-green-950: #142918;
+  --color-editorial-canvas: #f6f7fa;
+  --color-editorial-ink: #090a0c;
+  --color-editorial-muted: #656b76;
+  --color-editorial-line: #cfd3dc;
+  --color-editorial-accent: #075dff;
   --color-graphite-0: oklch(0.134 0 0);
   --color-graphite-50: oklch(0.178 0 0);
   --color-graphite-100: oklch(0.205 0 0);

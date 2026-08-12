@@ -10,7 +10,7 @@ test.describe("Navigation", () => {
   });
 
   test("current public nav links are present", async ({ page }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/developers", { waitUntil: "domcontentloaded" });
     const nav = page.getByRole("navigation", { name: "Main navigation" });
 
     await expect(
@@ -20,7 +20,7 @@ test.describe("Navigation", () => {
       nav.getByRole("link", { name: "Jobs", exact: true }),
     ).toBeVisible();
     await expect(
-      nav.getByRole("link", { name: "Register interest", exact: true }),
+      nav.getByRole("link", { name: "Design library", exact: true }),
     ).toBeVisible();
   });
 });
@@ -37,12 +37,12 @@ test.describe("Legacy Redirects", () => {
 
   test("/curriculum redirects to the landing explanation", async ({ page }) => {
     await page.goto("/curriculum", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/#room$/);
+    await expect(page).toHaveURL(/\/#directions$/);
   });
 
   test("/program redirects to the landing explanation", async ({ page }) => {
     await page.goto("/program", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/#room$/);
+    await expect(page).toHaveURL(/\/#directions$/);
   });
 
   test("/builders redirects home", async ({ page }) => {
@@ -59,7 +59,7 @@ test.describe("Legacy Redirects", () => {
     page,
   }) => {
     await page.goto("/how-it-works", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/#room$/);
+    await expect(page).toHaveURL(/\/#directions$/);
 
     await page.goto("/agents", { waitUntil: "domcontentloaded" });
     expect(new URL(page.url()).pathname).toBe("/");
@@ -159,37 +159,31 @@ test.describe("Auth Pages", () => {
 test.describe("Mobile Navigation", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("keeps the brand, public utilities, and interest action reachable", async ({
-    page,
-  }) => {
+  test("keeps the design-library index reachable", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    const nav = page.getByRole("navigation", { name: "Main navigation" });
+    await expect(page).toHaveURL(/\/design$/);
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "One system. Real components.",
+      }),
+    ).toBeVisible();
+    const nav = page.getByRole("navigation", {
+      name: "Design library sections",
+    });
+    await expect(
+      nav.getByRole("link", { name: "Color", exact: true }),
+    ).toBeVisible();
+    await expect(
+      nav.getByRole("link", { name: "Inventory", exact: true }),
+    ).toBeVisible();
 
-    await expect(
-      nav.getByRole("link", { name: "Buffalo Projects", exact: true }),
-    ).toBeVisible();
-    await expect(
-      nav.getByRole("link", { name: "Register interest", exact: true }),
-    ).toBeVisible();
-    await expect(
-      nav.getByRole("link", { name: "Buffalo calendar", exact: true }),
-    ).toBeVisible();
-    await expect(
-      nav.getByRole("link", { name: "Jobs", exact: true }),
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
-  });
-
-  test("interest action reaches the accountless form", async ({ page }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
-    const nav = page.getByRole("navigation", { name: "Main navigation" });
-
-    await nav
-      .getByRole("link", { name: "Register interest", exact: true })
-      .click();
-    await expect(page).toHaveURL(/\/#interest$/);
-    await expect(
-      page.getByRole("button", { name: "Register interest" }),
-    ).toBeVisible();
+    const dimensions = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(
+      dimensions.clientWidth + 1,
+    );
   });
 });

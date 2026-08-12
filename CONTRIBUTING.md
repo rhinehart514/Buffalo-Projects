@@ -28,7 +28,7 @@ pnpm install
 cp apps/web/.env.example apps/web/.env.local   # web only; fill in if running it
 ```
 
-Requires Node 22.x and pnpm 10.
+Requires Node 24.x and pnpm 10.
 
 ## Common commands
 
