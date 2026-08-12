@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 import { JobsScreen } from "./screen";
-import type { JobsCoverage, JobsLedgerItem, JobsSourceImage } from "./types";
+import { sourceImageFor } from "./source-image";
+import type { JobsCoverage, JobsLedgerItem } from "./types";
 
-import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,
@@ -43,37 +43,6 @@ export const metadata: Metadata = {
   },
 };
 
-function imageAlt(kind: string, organization: string): string {
-  if (/(?:logo|mark|wordmark|favicon|icon|badge)/i.test(kind)) {
-    return `${organization} mark`;
-  }
-  if (/(?:photo|hero|social|banner|thumbnail)/i.test(kind)) {
-    return `${organization} source image`;
-  }
-  return `${organization} careers image`;
-}
-
-function sourceImageFor(
-  sourceId: string,
-  organization: string,
-): JobsSourceImage | null {
-  const candidate = JOB_SOURCE_IMAGES.find(
-    (entry) => entry.sourceId === sourceId && entry.localPath,
-  );
-  if (!candidate) {
-    return null;
-  }
-
-  return {
-    localPath: candidate.localPath,
-    alt: imageAlt(candidate.kind, organization),
-    kind: candidate.kind,
-    provenance: candidate.directPublisherRelationship,
-    sourceUrl: candidate.imageSourceUrl,
-    uncertainty: candidate.uncertainty,
-  };
-}
-
 function compareLedgerItems(
   left: JobsLedgerItem,
   right: JobsLedgerItem,
@@ -112,11 +81,12 @@ function displayCompensation(compensation: Compensation | null): string | null {
 function toLedgerItem(posting: PublishedJob): JobsLedgerItem {
   const organization =
     posting.source.organization ?? posting.employer ?? "Official source";
+  const employer = posting.employer ?? organization;
   return {
     id: posting.id ?? `${posting.sourceId}:${posting.title}`,
     sourceId: posting.sourceId,
     title: posting.title ?? "Untitled opening",
-    employer: posting.employer ?? organization,
+    employer,
     location: posting.location.display ?? posting.location.original,
     pay: displayCompensation(posting.compensation),
     deadline: posting.deadline,
@@ -127,7 +97,7 @@ function toLedgerItem(posting: PublishedJob): JobsLedgerItem {
     sector: posting.sector,
     opportunityKind: posting.opportunityKind,
     checkedAt: posting.checkedAt,
-    image: sourceImageFor(posting.sourceId, organization),
+    image: sourceImageFor(posting.sourceId, employer),
   };
 }
 

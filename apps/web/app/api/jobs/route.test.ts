@@ -214,28 +214,34 @@ describe("GET /api/jobs", () => {
   });
 
   it("excludes expired and stale postings even when the supply result contains them", async () => {
-    const expired = makePosting({
-      externalId: "expired",
-      title: "Expired Opening",
-      deadline: "2026-08-09",
-    });
-    const stale = makePosting({
-      externalId: "stale",
-      title: "Stale Opening",
-      freshness: "stale",
-    });
-    const current = makePosting({
-      externalId: "current",
-      title: "Current Opening",
-      deadline: "2026-08-11",
-    });
-    setSupply([expired, stale, current]);
+    vi.useFakeTimers();
+    vi.setSystemTime(READ_AT);
+    try {
+      const expired = makePosting({
+        externalId: "expired",
+        title: "Expired Opening",
+        deadline: "2026-08-09",
+      });
+      const stale = makePosting({
+        externalId: "stale",
+        title: "Stale Opening",
+        freshness: "stale",
+      });
+      const current = makePosting({
+        externalId: "current",
+        title: "Current Opening",
+        deadline: "2026-08-11",
+      });
+      setSupply([expired, stale, current]);
 
-    const body = await json(await GET(request()));
+      const body = await json(await GET(request()));
 
-    expect(body.jobs.map((job: { title: string }) => job.title)).toEqual([
-      "Current Opening",
-    ]);
+      expect(body.jobs.map((job: { title: string }) => job.title)).toEqual([
+        "Current Opening",
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("caps limits and provides a stable cursor for the next page", async () => {

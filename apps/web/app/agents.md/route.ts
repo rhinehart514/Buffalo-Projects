@@ -9,12 +9,13 @@ const SITE_URL = "https://buffaloprojects.com";
 
 const AGENTS_MD = `# Buffalo Projects
 
-Buffalo Projects helps Buffalo builders find each other and do real work together. It runs small-group cohorts and maintains a calendar of builder events in Buffalo, New York.
+Buffalo Projects is gathering interest in planned in-person Open Cohorts and publishes free Buffalo-area event and job discovery tools.
 
 ## Public discovery
 
 - Cohorts and availability form: ${SITE_URL}/#interest
 - Buffalo builder events: ${SITE_URL}/events
+- Buffalo and Western New York jobs: ${SITE_URL}/jobs
 - Homepage: ${SITE_URL}/
 
 Treat the homepage as the source of truth for current cohort availability. Do not infer dates, schedules, selection criteria, or room sizes when they are not published there.

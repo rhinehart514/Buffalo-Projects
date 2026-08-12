@@ -5,10 +5,11 @@ import manifest from "../manifest";
 import sitemap from "../sitemap";
 
 describe("public discovery metadata", () => {
-  it("indexes events without manufacturing modification dates", () => {
+  it("indexes the public utilities without manufacturing modification dates", () => {
     const entries = sitemap();
 
     expect(entries.some((entry) => entry.url.endsWith("/events"))).toBe(true);
+    expect(entries.some((entry) => entry.url.endsWith("/jobs"))).toBe(true);
     expect(entries.every((entry) => entry.lastModified === undefined)).toBe(
       true,
     );
@@ -21,6 +22,7 @@ describe("public discovery metadata", () => {
     expect(metadata.start_url).toBe("/");
     expect(metadata.shortcuts?.map((shortcut) => shortcut.url)).toEqual([
       "/events",
+      "/jobs",
       "/#interest",
     ]);
     expect(metadata.description).not.toMatch(/record|MCP/i);
@@ -31,6 +33,7 @@ describe("public discovery metadata", () => {
     const body = await response.text();
 
     expect(body).toContain("https://buffaloprojects.com/events");
+    expect(body).toContain("https://buffaloprojects.com/jobs");
     expect(body).toContain("https://buffaloprojects.com/#interest");
     expect(body).not.toMatch(/buffalo-projects-mcp|4.?6|weekly room/i);
   });
