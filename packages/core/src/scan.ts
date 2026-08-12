@@ -18,6 +18,29 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
+// Git exports repository-local variables while hooks are running. If the CLI
+// or MCP scans another directory from inside a hook, inheriting those values
+// makes every child `git` command read the hook's repository instead of the
+// requested cwd. Strip only the repository-selection variables; credentials,
+// config, and the user's PATH remain available.
+const GIT_REPOSITORY_ENV_VARS = [
+  "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  "GIT_COMMON_DIR",
+  "GIT_DIR",
+  "GIT_INDEX_FILE",
+  "GIT_OBJECT_DIRECTORY",
+  "GIT_PREFIX",
+  "GIT_WORK_TREE",
+] as const;
+
+function gitEnvForCwd(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  for (const name of GIT_REPOSITORY_ENV_VARS) {
+    delete env[name];
+  }
+  return env;
+}
+
 // ── Public types ───────────────────────────────────────────────────────
 
 export type ScanGroupingKind =
@@ -334,10 +357,12 @@ interface GitData {
 }
 
 async function readGit(root: string, sinceDays: number): Promise<GitData> {
+  const env = gitEnvForCwd();
   let isRepo = false;
   try {
     await execFileAsync("git", ["rev-parse", "--is-inside-work-tree"], {
       cwd: root,
+      env,
     });
     isRepo = true;
   } catch {
@@ -351,6 +376,7 @@ async function readGit(root: string, sinceDays: number): Promise<GitData> {
       ["remote", "get-url", "origin"],
       {
         cwd: root,
+        env,
       },
     );
     remoteUrl = stdout.trim() || undefined;
@@ -368,7 +394,7 @@ async function readGit(root: string, sinceDays: number): Promise<GitData> {
         "--name-only",
         "--pretty=format:\u0001%cI\u001f%s",
       ],
-      { cwd: root, maxBuffer: 20 * 1024 * 1024 },
+      { cwd: root, env, maxBuffer: 20 * 1024 * 1024 },
     );
     let current: GitCommit | null = null;
     for (const line of stdout.split(/\r?\n/)) {
