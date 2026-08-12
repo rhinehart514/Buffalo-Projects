@@ -16,6 +16,19 @@ test("jobs filters render and update the matching count", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Find work across Buffalo." }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Stop working through this board one listing at a time.",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Download Buffalo Apply" }),
+  ).toHaveAttribute(
+    "href",
+    "https://github.com/rhinehart514/buffalo-projects-tools/releases/latest/download/buffalo-apply.mcpb",
+  );
+  await page.getByRole("button", { name: "Copy command" }).first().click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   await expect(page.getByLabel("Sector")).toBeVisible();
   await expect(page.getByLabel("Type")).toBeVisible();
   await expect(page.getByLabel(/Showing \d+ of \d+ openings/)).toBeVisible();
@@ -43,4 +56,27 @@ test("jobs filters render and update the matching count", async ({ page }) => {
 
   expect(await page.locator("[data-nextjs-dialog]").count()).toBe(0);
   expect(consoleErrors).toEqual([]);
+});
+
+test.describe("Buffalo Apply install on mobile", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("keeps the download and commands usable without page overflow", async ({
+    page,
+  }) => {
+    await page.goto("/jobs#buffalo-apply");
+    await expect(
+      page.getByRole("link", { name: "Download Buffalo Apply" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Copy command" }).first(),
+    ).toBeVisible();
+    const dimensions = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(
+      dimensions.clientWidth + 1,
+    );
+  });
 });

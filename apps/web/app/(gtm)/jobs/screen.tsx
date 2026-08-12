@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { AnimatedJobCount } from "./AnimatedJobCount";
+import { BuffaloApplyInstall } from "./BuffaloApplyInstall";
 import { JobsFilterBar, JobsHeroCount } from "./JobsDiscoveryControls";
 import { formatCheckedDate, JobsLedgerRow } from "./JobsLedgerRow";
 import type { JobsCoverage, JobsLedgerItem } from "./types";
@@ -142,6 +143,8 @@ export function JobsScreen({
         onKindChange={setKind}
         onClear={clearFilters}
       />
+
+      <BuffaloApplyInstall />
 
       <section
         className="mx-auto w-full max-w-[1320px] px-5 pb-16 sm:px-8"

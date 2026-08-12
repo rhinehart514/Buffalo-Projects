@@ -21,3 +21,9 @@
 - The service is free to use, does not sell ranking, credits every source, and
   sends applications to the source. No accounts, payments, chat, maps,
   commute claims, or invented activity belong here.
+- Buffalo Apply is the optional escape hatch from manually working the ledger:
+  a visitor can download the current Claude Desktop bundle, copy the verified
+  Codex or Claude Code install command, then copy one starter prompt. The MCP
+  remains free, local, resume-private, and approval-gated. Keep ChatGPT web
+  compatibility distinct from ChatGPT desktop until a stable hosted HTTPS
+  plugin actually exists.
