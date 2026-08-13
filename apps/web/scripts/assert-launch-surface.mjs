@@ -221,6 +221,11 @@ const seedEmulatorScript = readFileSync(
   join(appRoot, "scripts/seed-emulator.mjs"),
   "utf8",
 );
+const rootLayout = readFileSync(join(appRoot, "app/layout.tsx"), "utf8");
+const workspaceProviders = readFileSync(
+  join(appRoot, "app/providers.tsx"),
+  "utf8",
+);
 
 for (const { source, destination } of requiredRedirects) {
   const entry = `${JSON.stringify(source)}: ${JSON.stringify(destination)}`;
@@ -322,6 +327,22 @@ if (
 ) {
   failures.push(
     "Seed script must stay explicitly limited to local test fixtures.",
+  );
+}
+
+if (
+  !rootLayout.includes('id="retire-legacy-service-worker"') ||
+  !rootLayout.includes('strategy="beforeInteractive"') ||
+  !rootLayout.includes("<ServiceWorkerRegistration />")
+) {
+  failures.push(
+    "Legacy service-worker cleanup must run globally before and after hydration.",
+  );
+}
+
+if (workspaceProviders.includes("<ServiceWorkerRegistration />")) {
+  failures.push(
+    "Service-worker cleanup belongs in the root layout, not workspace-only providers.",
   );
 }
 

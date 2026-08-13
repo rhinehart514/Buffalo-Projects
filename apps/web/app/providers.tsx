@@ -10,7 +10,6 @@ import AccessibilityProvider from "@/components/AccessibilityProvider";
 import ConsentBanner from "@/components/common/ConsentBanner";
 import { LenisProvider } from "@/components/LenisProvider";
 import { LazyMotionProvider, MotionProvider } from "@/components/motion";
-import { ServiceWorkerRegistration } from "@/components/pwa";
 import { Toaster } from "@/components/ui/Toaster";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -40,7 +39,6 @@ export function Providers({ children }: ProvidersProps) {
             <LazyMotionProvider>
               <MotionProvider>
                 <LenisProvider>
-                  <ServiceWorkerRegistration />
                   <ConsentBanner />
                   {children}
                   <Toaster />
