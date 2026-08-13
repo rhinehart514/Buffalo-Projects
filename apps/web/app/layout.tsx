@@ -1,6 +1,7 @@
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import type { ReactNode } from "react";
 
 // Generated primitive color ramps (HSL channels). Source of truth:
@@ -8,6 +9,7 @@ import type { ReactNode } from "react";
 // globals.css so semantic vars can reference --neutral-*/--blue-* etc.
 import "@/styles/tokens.generated.css";
 import "@/styles/globals.css";
+import { ServiceWorkerRegistration } from "@/components/pwa";
 import { IN_PERSON_COHORT } from "@/constants/inPersonCohort";
 import { BUFFALO_BRAND } from "@/tokens";
 
@@ -87,10 +89,31 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
+      {/* This runs from server-rendered HTML before Next hydrates. Returning
+          visitors may still have the retired CacheFirst worker, which can
+          serve stale chunk IDs and strand navigation on app/loading.tsx. */}
+      <Script id="retire-legacy-service-worker" strategy="beforeInteractive">
+        {`(() => {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker
+    .getRegistrations()
+    .then((registrations) =>
+      Promise.all(registrations.map((registration) => registration.unregister())),
+    )
+    .then(() => {
+      if (!("caches" in window)) return;
+      return caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((key) => caches.delete(key))));
+    })
+    .catch(() => undefined);
+})();`}
+      </Script>
       {/* No manual head: Next owns metadata tags, icons, and favicons. */}
       <body
         className={`${GeistSans.variable} ${GeistMono.variable} font-[family-name:var(--font-geist-sans)] antialiased`}
       >
+        <ServiceWorkerRegistration />
         {children}
       </body>
     </html>
