@@ -89,11 +89,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      {/* This runs from server-rendered HTML before Next hydrates. Returning
-          visitors may still have the retired CacheFirst worker, which can
-          serve stale chunk IDs and strand navigation on app/loading.tsx. */}
-      <Script id="retire-legacy-service-worker" strategy="beforeInteractive">
-        {`(() => {
+      {/* No manual head: Next owns metadata tags, icons, and favicons. */}
+      <body
+        className={`${GeistSans.variable} ${GeistMono.variable} font-[family-name:var(--font-geist-sans)] antialiased`}
+      >
+        {/* This runs from server-rendered HTML before Next hydrates. Returning
+            visitors may still have the retired CacheFirst worker, which can
+            serve stale chunk IDs and strand navigation on app/loading.tsx. */}
+        <Script id="retire-legacy-service-worker" strategy="beforeInteractive">
+          {`(() => {
   if (!("serviceWorker" in navigator)) return;
   navigator.serviceWorker
     .getRegistrations()
@@ -108,11 +112,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     })
     .catch(() => undefined);
 })();`}
-      </Script>
-      {/* No manual head: Next owns metadata tags, icons, and favicons. */}
-      <body
-        className={`${GeistSans.variable} ${GeistMono.variable} font-[family-name:var(--font-geist-sans)] antialiased`}
-      >
+        </Script>
         <ServiceWorkerRegistration />
         {children}
       </body>

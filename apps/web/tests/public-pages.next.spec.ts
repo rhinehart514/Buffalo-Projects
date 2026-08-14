@@ -4,7 +4,7 @@ const HYDRATION_PATTERN =
   /hydration|hydrating|did not match|text content does not match|server rendered html/i;
 
 test.describe("Public Pages — Home", () => {
-  test("loads without errors and leads with the Design Stack", async ({
+  test("loads without errors and leads with the Buffalo Projects mission", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -14,8 +14,7 @@ test.describe("Public Pages — Home", () => {
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toContainText("Same product.");
-    await expect(h1).toContainText("Four different feelings.");
+    await expect(h1).toContainText("Move a real project forward, in Buffalo.");
     expect(errors).toEqual([]);
   });
 
@@ -53,7 +52,9 @@ test.describe("Public Pages — Home", () => {
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1").first()).toContainText("Same product.");
+    await expect(page.locator("h1").first()).toContainText(
+      "Move a real project forward, in Buffalo.",
+    );
     expect(hydrationMessages).toEqual([]);
   });
 });
@@ -121,11 +122,15 @@ test.describe("Public Pages — Events", () => {
 });
 
 test.describe("Public Pages — Join", () => {
-  test("parks the bare route at the Design Stack", async ({ page }) => {
+  test("parks the bare route at the homepage interest intake", async ({
+    page,
+  }) => {
     await page.goto("/join", { waitUntil: "domcontentloaded" });
 
     expect(new URL(page.url()).pathname).toBe("/");
-    await expect(page.locator("#directions")).toBeVisible();
-    await expect(page.locator("#interest")).toHaveCount(0);
+    await expect(page.locator("#interest")).toBeVisible();
+    await expect(
+      page.getByText(/tell us what would make the room useful/i),
+    ).toHaveCount(0);
   });
 });

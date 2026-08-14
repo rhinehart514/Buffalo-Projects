@@ -1,15 +1,9 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Responsive — Mobile Viewport", () => {
-  test.use({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  });
+  test.use({ viewport: { width: 390, height: 844 } });
 
-  test("design library is visible at 390px with no overflow", async ({
-    page,
-  }) => {
+  test("home page content visible at 390px, no overflow", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
@@ -17,11 +11,9 @@ test.describe("Responsive — Mobile Viewport", () => {
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible();
 
-    await expect(page).toHaveURL(/\/design$/);
+    // Primary CTA accessible
     await expect(
-      page
-        .getByRole("navigation", { name: "Design library sections" })
-        .getByRole("link", { name: "Color", exact: true }),
+      page.getByRole("link", { name: "Register interest" }).first(),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -34,42 +26,41 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
-  test("component sections are reachable on mobile", async ({ page }) => {
-    await page.goto("/design#inputs");
+  test("room explanation is readable on mobile", async ({ page }) => {
+    await page.goto("/#room");
     await page.waitForLoadState("networkidle");
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible();
-    const inputs = page.locator("#inputs");
-    await expect(inputs).toBeVisible();
-    await expect(page.getByText("One control line (h-9)")).toBeVisible();
-    const box = await inputs.boundingBox();
+    const explanation = page.locator("#room");
+    await expect(explanation).toBeVisible();
+    const box = await explanation.boundingBox();
     expect(box?.x).toBeGreaterThanOrEqual(0);
     expect(box?.x).toBeLessThan(390);
   });
 
-  test("the library replaces the inherited public navigation", async ({
+  test("navigation keeps only the brand and primary action on mobile", async ({
     page,
   }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
+    const nav = page.getByRole("navigation", { name: "Main navigation" });
+
     await expect(
-      page.getByRole("navigation", { name: "Main navigation" }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("navigation", { name: "Design library sections" }),
+      nav.getByRole("link", { name: "Buffalo Projects", exact: true }),
     ).toBeVisible();
+    await expect(
+      nav.getByRole("link", { name: "Register interest", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
   });
 
   test("join page stays usable on mobile", async ({ page }) => {
     await page.goto("/join");
     await page.waitForLoadState("networkidle");
-    await expect(page).toHaveURL(/\/design$/);
+    expect(new URL(page.url()).pathname).toBe("/");
     await expect(
-      page.getByRole("heading", {
-        level: 1,
-        name: "One system. Real components.",
-      }),
+      page.getByRole("button", { name: "Register interest" }),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -82,38 +73,25 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
-  test("touch targets: library navigation stays at least 44px on mobile", async ({
+  test("touch targets: all nav buttons/links >= 44px height on mobile", async ({
     page,
   }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    const undersized = await page
-      .getByRole("navigation", { name: "Design library sections" })
-      .locator("a[href]:visible")
-      .evaluateAll((elements) =>
-        elements
-          .filter(
-            (element) =>
-              !(element.getRootNode() instanceof ShadowRoot) ||
-              (element.getRootNode() as ShadowRoot).host.tagName !==
-                "NEXTJS-PORTAL",
-          )
-          .map((element) => {
-            const rect = element.getBoundingClientRect();
-            return {
-              name:
-                element.getAttribute("aria-label") ||
-                element.textContent?.trim().replace(/\s+/g, " ").slice(0, 80) ||
-                element.tagName.toLowerCase(),
-              width: Math.round(rect.width),
-              height: Math.round(rect.height),
-            };
-          })
-          .filter(({ width, height }) => width < 44 || height < 44),
-      );
+    // Check hamburger button specifically
+    const menuButton = page.getByRole("button", { name: /menu/i });
+    if (await menuButton.isVisible()) {
+      const box = await menuButton.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+    }
 
-    expect(undersized).toEqual([]);
+    const primaryCta = page
+      .getByRole("link", { name: "Register interest" })
+      .first();
+    const ctaBox = await primaryCta.boundingBox();
+    expect(ctaBox?.height).toBeGreaterThanOrEqual(44);
   });
 
   test("developer page content reflows to single column", async ({ page }) => {

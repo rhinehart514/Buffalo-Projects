@@ -1,23 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
-const darkFocusRing =
+const focusRing =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
-const signalFocusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#075dff]";
 
 /** Minimal public navigation for Buffalo Projects and its public utilities. */
 export function PublicShellNav() {
-  const pathname = usePathname();
-  const isDesignLibrary = pathname === "/" || pathname === "/design";
-  const focusRing = isDesignLibrary ? signalFocusRing : darkFocusRing;
-
-  if (isDesignLibrary) {
-    return null;
-  }
-
   return (
     <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-white/20 bg-black text-white">
       <a
@@ -50,10 +39,10 @@ export function PublicShellNav() {
             Jobs
           </Link>
           <Link
-            href="/design"
+            href="/#interest"
             className={`inline-flex min-h-11 shrink-0 items-center border-b border-current text-xs font-semibold sm:text-[13px] ${focusRing}`}
           >
-            Design library
+            Register interest
           </Link>
         </div>
       </nav>

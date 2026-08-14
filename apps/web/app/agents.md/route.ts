@@ -13,7 +13,7 @@ Buffalo Projects is gathering interest in planned in-person Open Cohorts and pub
 
 ## Public discovery
 
-- Interactive design library: ${SITE_URL}/design
+- Cohorts and availability form: ${SITE_URL}/#interest
 - Buffalo builder events: ${SITE_URL}/events
 - Buffalo and Western New York jobs: ${SITE_URL}/jobs
 - Homepage: ${SITE_URL}/

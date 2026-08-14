@@ -12,10 +12,10 @@ const checks = [
     path: "/",
     status: 200,
     includes: [
-      "One system. Real components.",
-      "Design library · active",
-      "Eggshell = field",
-      "Components = source",
+      "Open Cohorts · Planning now",
+      "Move a real project forward, in Buffalo.",
+      "469 Franklin Makerspace",
+      "Register interest",
     ],
   },
   {
@@ -73,7 +73,7 @@ const checks = [
     path: "/program",
     init: { redirect: "manual" },
     status: 307,
-    includes: ["/#directions"],
+    includes: ["/#room"],
   },
   {
     name: "legacy builders redirect",

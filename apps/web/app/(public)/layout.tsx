@@ -1,21 +1,16 @@
-import type { Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { PublicShellFooter } from "@/components/public/PublicShellFooter";
 import { PublicShellNav } from "@/components/public/PublicShellNav";
 import { PublicThemeProvider } from "@/components/public/PublicThemeProvider";
-import { PUBLIC_EDITORIAL } from "@/tokens";
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: PUBLIC_EDITORIAL.canvas,
-};
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
+  // The ViewTransitions provider now lives once at the root layout (the journey
+  // spine), so public pages share one transition context with /join and /app —
+  // a record/project element morphs across group boundaries instead of cutting.
   return (
-    // The design-library front door owns its focused palette; other public
-    // surfaces keep the inherited acquisition shell. This is route-owned.
+    // Acquisition stays dark; published builder records use the calm light
+    // reading register. This is route-owned rather than another user setting.
     //
     // overflow-x-clip (not hidden) tames horizontal bleed WITHOUT creating a
     // scroll container — `hidden` would silently break `position: sticky`.
