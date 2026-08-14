@@ -9,7 +9,7 @@ test.describe("Buffalo Projects design library", () => {
   });
 
   test("makes the design library the public entry point", async ({ page }) => {
-    await expect(page).toHaveURL(/\/design$/);
+    await expect(page).toHaveURL(/\/$/);
     await expect(
       page.getByRole("heading", {
         level: 1,
@@ -172,7 +172,7 @@ test.describe("Buffalo Projects design library on mobile", () => {
 
   test("keeps the library usable without overflow", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle", timeout: 45_000 });
-    await expect(page).toHaveURL(/\/design$/);
+    await expect(page).toHaveURL(/\/$/);
     await expect(
       page.getByRole("heading", {
         level: 1,
