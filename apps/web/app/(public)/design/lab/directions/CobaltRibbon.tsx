@@ -4,8 +4,10 @@ import styles from "../DesignLab.module.css";
 import {
   JOB_STATE_COPY,
   OPPORTUNITIES,
+  isCohortSaved,
   isBlockingJobState,
   type DirectionProps,
+  visibleWorkspaceUpdates,
 } from "../model";
 import { SourceThread } from "../SourceThread";
 
@@ -22,20 +24,36 @@ function activeRailStep({
   session,
 }: Pick<DirectionProps, "selection" | "session">) {
   if (selection.journey === "jobs") {
-    return session.jobs.savedOpportunityIds.length
+    return selection.state === "saved" || selection.state === "success"
       ? 2
-      : session.jobs.inspectedOpportunityIds.length
+      : selection.state === "disclosure-open"
         ? 1
-        : 0;
+        : session.jobs.savedOpportunityIds.length
+          ? 2
+          : session.jobs.inspectedOpportunityIds.length
+            ? 1
+            : 0;
   }
   if (selection.journey === "cohort") {
-    return session.cohort.saved ? 2 : session.cohort.consent ? 1 : 0;
+    return selection.state === "saved" || selection.state === "success"
+      ? 2
+      : selection.state === "selected"
+        ? 1
+        : session.cohort.saved
+          ? 2
+          : session.cohort.consent
+            ? 1
+            : 0;
   }
-  return session.workspace.nextStepSaved
+  return selection.state === "success"
     ? 2
-    : session.workspace.updates.length > 1
+    : selection.state === "active" || selection.state === "selected"
       ? 1
-      : 0;
+      : session.workspace.nextStepSaved
+        ? 2
+        : session.workspace.updates.length > 1
+          ? 1
+          : 0;
 }
 
 export function CobaltRibbon({ selection, session, actions }: DirectionProps) {
@@ -63,7 +81,11 @@ export function CobaltRibbon({ selection, session, actions }: DirectionProps) {
         <h1 id="ribbon-title">Cobalt Ribbon</h1>
         <ol>
           {rail.map((label, index) => (
-            <li key={label} data-active={index === active ? "true" : undefined}>
+            <li
+              key={label}
+              data-active={index === active ? "true" : undefined}
+              aria-current={index === active ? "step" : undefined}
+            >
               {label}
             </li>
           ))}
@@ -146,7 +168,9 @@ function RibbonJobs({ selection, session, actions }: DirectionProps) {
               <p>
                 {opportunity.employer} · {opportunity.pay} · {opportunity.place}
               </p>
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 type="button"
                 disabled={selection.state === "disabled"}
                 onClick={() => {
@@ -155,7 +179,7 @@ function RibbonJobs({ selection, session, actions }: DirectionProps) {
                 }}
               >
                 {saved ? "Saved privately" : "Keep privately"}
-              </button>
+              </Button>
               <SourceThread
                 facts={opportunity.facts}
                 inference={opportunity.inference}
@@ -175,11 +199,9 @@ function RibbonJobs({ selection, session, actions }: DirectionProps) {
 }
 
 function RibbonCohort({ selection, session, actions }: DirectionProps) {
-  const saved =
-    session.cohort.saved ||
-    selection.state === "saved" ||
-    selection.state === "success";
+  const saved = isCohortSaved(selection.state, session.cohort.saved);
   const disabled = selection.state === "disabled";
+  const consent = session.cohort.consent || selection.state === "selected";
   return (
     <div className={styles["ribbonCohort"]}>
       <div className={styles["ribbonPromise"]}>
@@ -197,12 +219,19 @@ function RibbonCohort({ selection, session, actions }: DirectionProps) {
             was promised.
           </p>
         </div>
+      ) : selection.state === "unavailable" ? (
+        <div className={styles["ribbonReceipt"]} role="status">
+          <p>Interest registration unavailable</p>
+          <h3>Nothing was saved.</h3>
+          <p>Try the interest surface again later.</p>
+        </div>
       ) : (
         <form
           className={styles["ribbonForm"]}
+          data-emphasized={selection.state === "active" || undefined}
           onSubmit={(event) => {
             event.preventDefault();
-            if (session.cohort.email && session.cohort.consent) {
+            if (session.cohort.email && consent) {
               actions.saveCohortInterest();
             }
           }}
@@ -226,7 +255,7 @@ function RibbonCohort({ selection, session, actions }: DirectionProps) {
           <div>
             <span>02 / Permission</span>
             <Checkbox
-              checked={session.cohort.consent}
+              checked={consent}
               onCheckedChange={actions.setCohortConsent}
               disabled={disabled}
               label="Email me when dates are ready"
@@ -237,7 +266,7 @@ function RibbonCohort({ selection, session, actions }: DirectionProps) {
             type="submit"
             disabled={
               !session.cohort.email ||
-              !session.cohort.consent ||
+              !consent ||
               disabled ||
               selection.state === "loading"
             }
@@ -245,6 +274,12 @@ function RibbonCohort({ selection, session, actions }: DirectionProps) {
           >
             Register interest
           </Button>
+          {selection.state === "empty" ? (
+            <p className={styles["inlineState"]}>
+              No dates are announced and no cohort is active. This only saves a
+              request for an update.
+            </p>
+          ) : null}
         </form>
       )}
     </div>
@@ -253,6 +288,19 @@ function RibbonCohort({ selection, session, actions }: DirectionProps) {
 
 function RibbonWorkspace({ selection, session, actions }: DirectionProps) {
   const disabled = selection.state === "disabled";
+  const updates = visibleWorkspaceUpdates(
+    selection.state,
+    session.workspace.updates,
+  );
+  if (selection.state === "unavailable") {
+    return (
+      <div className={styles["ribbonState"]} role="status">
+        <span>Workspace / unavailable</span>
+        <h3>This Project cannot be edited right now.</h3>
+        <p>Nothing has been changed.</p>
+      </div>
+    );
+  }
   return (
     <div className={styles["ribbonProject"]}>
       <section>
@@ -271,12 +319,18 @@ function RibbonWorkspace({ selection, session, actions }: DirectionProps) {
       <section>
         <span>02 / Leave evidence</span>
         <div className={styles["ribbonUpdates"]}>
-          {session.workspace.updates.map((update, index) => (
+          {updates.map((update, index) => (
             <p key={`${update}-${index}`}>
               <span>{String(index + 1).padStart(2, "0")}</span>
               {update}
             </p>
           ))}
+          {updates.length === 0 ? (
+            <p className={styles["emptyWork"]}>
+              No Updates yet. Record an attempt, change, or decision when it
+              happens.
+            </p>
+          ) : null}
         </div>
         <form
           onSubmit={(event) => {
@@ -289,6 +343,11 @@ function RibbonWorkspace({ selection, session, actions }: DirectionProps) {
             value={session.workspace.updateDraft}
             onChange={(event) => actions.setUpdateDraft(event.target.value)}
             disabled={disabled}
+            error={
+              selection.state === "error"
+                ? "An Update needs a short description."
+                : undefined
+            }
           />
           <Button
             type="submit"
@@ -297,6 +356,7 @@ function RibbonWorkspace({ selection, session, actions }: DirectionProps) {
               disabled ||
               selection.state === "loading"
             }
+            isLoading={selection.state === "loading"}
           >
             Add Update
           </Button>
@@ -330,6 +390,11 @@ function RibbonWorkspace({ selection, session, actions }: DirectionProps) {
           Prototype private Project. Nothing here is live or public.
         </small>
       </section>
+      {selection.state === "success" ? (
+        <p className={styles["projectReceipt"]} role="status">
+          Project changes saved
+        </p>
+      ) : null}
     </div>
   );
 }

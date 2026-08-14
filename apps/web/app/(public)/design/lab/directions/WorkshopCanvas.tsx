@@ -4,8 +4,10 @@ import styles from "../DesignLab.module.css";
 import {
   JOB_STATE_COPY,
   OPPORTUNITIES,
+  isCohortSaved,
   isBlockingJobState,
   type DirectionProps,
+  visibleWorkspaceUpdates,
 } from "../model";
 import { SourceThread } from "../SourceThread";
 
@@ -108,13 +110,15 @@ function CanvasJobs({ selection, session, actions }: DirectionProps) {
           <span>{selected.pay}</span>
         </p>
         <div className={styles["objectActions"]}>
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             type="button"
             disabled={selection.state === "disabled"}
             onClick={() => actions.toggleSavedOpportunity(selected.id)}
           >
             {saved ? "Saved privately" : "Keep privately"}
-          </button>
+          </Button>
           <span>{selected.sourceCondition}</span>
         </div>
         <div className={styles["workNotes"]}>
@@ -143,11 +147,9 @@ function CanvasJobs({ selection, session, actions }: DirectionProps) {
 }
 
 function CanvasCohort({ selection, session, actions }: DirectionProps) {
-  const saved =
-    session.cohort.saved ||
-    selection.state === "saved" ||
-    selection.state === "success";
+  const saved = isCohortSaved(selection.state, session.cohort.saved);
   const disabled = selection.state === "disabled";
+  const consent = session.cohort.consent || selection.state === "selected";
   return (
     <div className={styles["canvasCohort"]}>
       <article className={styles["cohortObject"]}>
@@ -181,12 +183,18 @@ function CanvasCohort({ selection, session, actions }: DirectionProps) {
             />
           </label>
         </aside>
+      ) : selection.state === "unavailable" ? (
+        <aside className={styles["cohortTool"]} role="status">
+          <strong>Interest registration is temporarily unavailable.</strong>
+          <p>Nothing was saved.</p>
+        </aside>
       ) : (
         <form
           className={styles["cohortTool"]}
+          data-emphasized={selection.state === "active" || undefined}
           onSubmit={(event) => {
             event.preventDefault();
-            if (session.cohort.email && session.cohort.consent) {
+            if (session.cohort.email && consent) {
               actions.saveCohortInterest();
             }
           }}
@@ -206,7 +214,7 @@ function CanvasCohort({ selection, session, actions }: DirectionProps) {
             }
           />
           <Checkbox
-            checked={session.cohort.consent}
+            checked={consent}
             onCheckedChange={actions.setCohortConsent}
             disabled={disabled}
             label="Email me when dates are ready"
@@ -216,7 +224,7 @@ function CanvasCohort({ selection, session, actions }: DirectionProps) {
             type="submit"
             disabled={
               !session.cohort.email ||
-              !session.cohort.consent ||
+              !consent ||
               disabled ||
               selection.state === "loading"
             }
@@ -224,6 +232,12 @@ function CanvasCohort({ selection, session, actions }: DirectionProps) {
           >
             Register interest
           </Button>
+          {selection.state === "empty" ? (
+            <p className={styles["inlineState"]}>
+              No dates are announced and no cohort is active. This only saves a
+              request for an update.
+            </p>
+          ) : null}
         </form>
       )}
     </div>
@@ -232,6 +246,19 @@ function CanvasCohort({ selection, session, actions }: DirectionProps) {
 
 function CanvasWorkspace({ selection, session, actions }: DirectionProps) {
   const disabled = selection.state === "disabled";
+  const updates = visibleWorkspaceUpdates(
+    selection.state,
+    session.workspace.updates,
+  );
+  if (selection.state === "unavailable") {
+    return (
+      <div className={styles["canvasState"]} role="status">
+        <span>Workspace / unavailable</span>
+        <h2>This Project cannot be edited right now.</h2>
+        <p>Nothing has been changed.</p>
+      </div>
+    );
+  }
   return (
     <div className={styles["canvasProject"]}>
       <aside className={styles["projectTools"]}>
@@ -253,11 +280,17 @@ function CanvasWorkspace({ selection, session, actions }: DirectionProps) {
         <div className={styles["canvasUpdates"]}>
           <div>
             <strong>Updates</strong>
-            <span>{session.workspace.updates.length}</span>
+            <span>{updates.length}</span>
           </div>
-          {session.workspace.updates.map((update, index) => (
+          {updates.map((update, index) => (
             <p key={`${update}-${index}`}>{update}</p>
           ))}
+          {updates.length === 0 ? (
+            <p className={styles["emptyWork"]}>
+              No Updates yet. Record an attempt, change, or decision when it
+              happens.
+            </p>
+          ) : null}
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -269,6 +302,11 @@ function CanvasWorkspace({ selection, session, actions }: DirectionProps) {
               value={session.workspace.updateDraft}
               onChange={(event) => actions.setUpdateDraft(event.target.value)}
               disabled={disabled}
+              error={
+                selection.state === "error"
+                  ? "An Update needs a short description."
+                  : undefined
+              }
             />
             <Button
               type="submit"
@@ -277,6 +315,7 @@ function CanvasWorkspace({ selection, session, actions }: DirectionProps) {
                 disabled ||
                 selection.state === "loading"
               }
+              isLoading={selection.state === "loading"}
             >
               Add Update
             </Button>
@@ -308,6 +347,11 @@ function CanvasWorkspace({ selection, session, actions }: DirectionProps) {
         </form>
         <small>Owner-controlled and private until explicitly shared.</small>
       </aside>
+      {selection.state === "success" ? (
+        <p className={styles["projectReceipt"]} role="status">
+          Project changes saved
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -15,6 +15,33 @@ export const SPECIMEN_STATES = [
   "unavailable",
 ] as const;
 
+export const JOURNEY_STATES = {
+  jobs: SPECIMEN_STATES,
+  cohort: [
+    "ready",
+    "loading",
+    "empty",
+    "active",
+    "selected",
+    "disabled",
+    "error",
+    "success",
+    "saved",
+    "unavailable",
+  ],
+  workspace: [
+    "ready",
+    "loading",
+    "empty",
+    "active",
+    "selected",
+    "disabled",
+    "error",
+    "success",
+    "unavailable",
+  ],
+} as const satisfies Record<LabJourney, readonly SpecimenState[]>;
+
 export type DesignDirection = (typeof DIRECTIONS)[number];
 export type LabJourney = (typeof JOURNEYS)[number];
 export type SpecimenState = (typeof SPECIMEN_STATES)[number];
@@ -66,6 +93,27 @@ export interface DirectionProps {
   selection: LabSelection;
   session: LabSession;
   actions: LabActions;
+}
+
+export function isStateAvailable(
+  journey: LabJourney,
+  state: SpecimenState,
+): boolean {
+  return (JOURNEY_STATES[journey] as readonly SpecimenState[]).includes(state);
+}
+
+export function isCohortSaved(
+  state: SpecimenState,
+  sessionSaved: boolean,
+): boolean {
+  return sessionSaved || state === "saved" || state === "success";
+}
+
+export function visibleWorkspaceUpdates(
+  state: SpecimenState,
+  updates: string[],
+): string[] {
+  return state === "empty" ? [] : updates;
 }
 
 export const INITIAL_LAB_SESSION: LabSession = {
@@ -183,9 +231,11 @@ function oneOf<T extends readonly string[]>(
 export function normalizeLabSelection(
   params: Record<string, string | string[] | undefined>,
 ): LabSelection {
+  const journey = oneOf(params["journey"], JOURNEYS, "jobs");
+  const state = oneOf(params["state"], SPECIMEN_STATES, "ready");
   return {
     direction: oneOf(params["direction"], DIRECTIONS, "ledger"),
-    journey: oneOf(params["journey"], JOURNEYS, "jobs"),
-    state: oneOf(params["state"], SPECIMEN_STATES, "ready"),
+    journey,
+    state: isStateAvailable(journey, state) ? state : "ready",
   };
 }

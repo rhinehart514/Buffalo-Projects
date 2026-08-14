@@ -71,18 +71,22 @@ test.describe("Design Directions laboratory", () => {
       waitUntil: "networkidle",
     });
 
-    await page.getByRole("button", { name: "Paused" }).click();
+    await page.getByRole("button", { name: "Paused" }).focus();
+    await page.keyboard.press("Space");
     await page
       .getByRole("textbox", { name: "What changed?" })
       .fill("Mapped the first public Jobs source.");
-    await page.getByRole("button", { name: "Add Update" }).click();
+    await page.getByRole("button", { name: "Add Update" }).focus();
+    await page.keyboard.press("Enter");
     await page
       .getByRole("textbox", { name: "Next step" })
       .fill("Invite two builders to test the source trail.");
-    await page.getByRole("button", { name: "Save next step" }).click();
+    await page.getByRole("button", { name: "Save next step" }).focus();
+    await page.keyboard.press("Enter");
 
     await expect(page.getByRole("status")).toContainText("Next step saved");
-    await page.getByRole("button", { name: "Civic Ledger" }).click();
+    await page.getByRole("button", { name: "Civic Ledger" }).focus();
+    await page.keyboard.press("Enter");
     await expect(page.getByRole("button", { name: "Paused" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -111,25 +115,103 @@ test.describe("Design Directions laboratory", () => {
     });
   }
 
-  test("completes cohort and workspace at a narrow width", async ({ page }) => {
+  test("completes cohort and workspace in every direction at a narrow width", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/design?direction=ledger&journey=cohort&state=ready", {
-      waitUntil: "networkidle",
-    });
-    await page
-      .getByRole("textbox", { name: "Email" })
-      .fill("narrow@example.com");
-    await page
-      .getByRole("checkbox", { name: /email me when dates are ready/i })
-      .check();
-    await page.getByRole("button", { name: "Register interest" }).click();
-    await expect(page.getByRole("status")).toContainText("Interest saved");
-    await page.getByRole("button", { name: "Builder Workspace" }).click();
-    await page
-      .getByRole("textbox", { name: "Next step" })
-      .fill("Test on a phone.");
-    await page.getByRole("button", { name: "Save next step" }).click();
-    await expect(page.getByRole("status")).toContainText("Next step saved");
+    for (const direction of directions) {
+      await page.goto(
+        `/design?direction=${direction}&journey=cohort&state=ready`,
+        { waitUntil: "networkidle" },
+      );
+      await page
+        .getByRole("textbox", { name: "Email" })
+        .fill(`${direction}@example.com`);
+      await page
+        .getByRole("checkbox", { name: /email me when dates are ready/i })
+        .check();
+      await page.getByRole("button", { name: "Register interest" }).click();
+      await expect(page.getByRole("status")).toContainText("Interest saved");
+      await page.getByRole("button", { name: "Builder Workspace" }).click();
+      await page
+        .getByRole("textbox", { name: "Next step" })
+        .fill(`Test ${direction} on a phone.`);
+      await page.getByRole("button", { name: "Save next step" }).click();
+      await expect(page.getByRole("status")).toContainText("Next step saved");
+    }
+  });
+
+  test("cohort and workspace states are truthful in every direction", async ({
+    page,
+  }) => {
+    for (const direction of directions) {
+      await page.goto(
+        `/design?direction=${direction}&journey=cohort&state=unavailable`,
+        { waitUntil: "networkidle" },
+      );
+      await expect(
+        page.getByText(/interest registration.*unavailable/i).first(),
+      ).toBeVisible();
+      await expect(page.getByRole("textbox", { name: "Email" })).toHaveCount(0);
+      await page.goto(
+        `/design?direction=${direction}&journey=cohort&state=empty`,
+        { waitUntil: "networkidle" },
+      );
+      await expect(
+        page
+          .getByText(/no dates are announced and no cohort is active/i)
+          .first(),
+      ).toBeVisible();
+
+      await page.goto(
+        `/design?direction=${direction}&journey=workspace&state=unavailable`,
+        { waitUntil: "networkidle" },
+      );
+      await expect(
+        page.getByText("This Project cannot be edited right now.").first(),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("textbox", { name: "What changed?" }),
+      ).toHaveCount(0);
+      await page.goto(
+        `/design?direction=${direction}&journey=workspace&state=empty`,
+        { waitUntil: "networkidle" },
+      );
+      await expect(page.getByText(/No Updates yet/).first()).toBeVisible();
+      await expect(
+        page.getByText("Collected the first source-backed Jobs requirements."),
+      ).toHaveCount(0);
+      await page.goto(
+        `/design?direction=${direction}&journey=workspace&state=error`,
+        { waitUntil: "networkidle" },
+      );
+      await expect(
+        page.getByRole("textbox", { name: "What changed?" }),
+      ).toHaveAttribute("aria-invalid", "true");
+      await page.goto(
+        `/design?direction=${direction}&journey=workspace&state=success`,
+        { waitUntil: "networkidle" },
+      );
+      await expect(page.getByRole("status")).toContainText(
+        "Project changes saved",
+      );
+    }
+  });
+
+  test("direct URL states advance the Cobalt Ribbon accessibly", async ({
+    page,
+  }) => {
+    for (const [journey, state, step] of [
+      ["jobs", "disclosure-open", "Inspect"],
+      ["cohort", "success", "Saved"],
+      ["workspace", "success", "Next"],
+    ] as const) {
+      await page.goto(
+        `/design?direction=ribbon&journey=${journey}&state=${state}`,
+        { waitUntil: "networkidle" },
+      );
+      await expect(page.locator('li[aria-current="step"]')).toHaveText(step);
+    }
   });
 
   test("states are URL-addressable and behaviorally coherent", async ({
@@ -222,14 +304,32 @@ test.describe("Design Directions laboratory", () => {
     await page.evaluate(() => {
       document.documentElement.style.zoom = "2";
     });
+    await page.getByRole("button", { name: "Paused" }).focus();
+    await page.keyboard.press("Space");
+    await page
+      .getByRole("textbox", { name: "What changed?" })
+      .fill("Verified the zoomed work surface.");
+    await page.getByRole("button", { name: "Add Update" }).focus();
+    await page.keyboard.press("Enter");
     await page
       .getByRole("textbox", { name: "Next step" })
       .fill("Verify at zoom.");
     await page.getByRole("button", { name: "Save next step" }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("status")).toContainText("Next step saved");
+    await page.getByRole("button", { name: "Civic Ledger" }).focus();
+    await page.keyboard.press("Enter");
     await expect(
-      page.getByRole("textbox", { name: "Next step" }),
-    ).toBeEditable();
+      page.getByRole("heading", { name: "Civic Ledger" }),
+    ).toBeVisible();
+    await page.evaluate(() => {
+      document.documentElement.style.zoom = "1";
+    });
+    await page.setViewportSize({ width: 640, height: 800 });
+    const width = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(width.scroll).toBe(width.client);
   });
 });

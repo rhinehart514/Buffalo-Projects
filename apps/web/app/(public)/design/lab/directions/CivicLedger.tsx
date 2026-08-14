@@ -4,9 +4,11 @@ import styles from "../DesignLab.module.css";
 import {
   JOB_STATE_COPY,
   OPPORTUNITIES,
+  isCohortSaved,
   isBlockingJobState,
   type DirectionProps,
   type OpportunityFixture,
+  visibleWorkspaceUpdates,
 } from "../model";
 import { SourceThread } from "../SourceThread";
 
@@ -164,14 +166,16 @@ function LedgerOpportunity({
         <strong>{opportunity.sourceCondition}</strong>
         <span>{opportunity.checkedAt}</span>
       </div>
-      <button
+      <Button
         className={styles["saveAction"]}
+        variant="ghost"
+        size="sm"
         type="button"
         onClick={onSave}
         disabled={disabled}
       >
         {saved ? "Saved privately" : "Keep privately"}
-      </button>
+      </Button>
       <SourceThread
         facts={opportunity.facts}
         inference={opportunity.inference}
@@ -186,11 +190,9 @@ function LedgerOpportunity({
 }
 
 function LedgerCohort({ selection, session, actions }: DirectionProps) {
-  const saved =
-    session.cohort.saved ||
-    selection.state === "saved" ||
-    selection.state === "success";
+  const saved = isCohortSaved(selection.state, session.cohort.saved);
   const disabled = selection.state === "disabled";
+  const consent = session.cohort.consent || selection.state === "selected";
   return (
     <section
       className={styles["ledgerCohort"]}
@@ -219,9 +221,10 @@ function LedgerCohort({ selection, session, actions }: DirectionProps) {
       ) : (
         <form
           className={styles["ledgerDocketForm"]}
+          data-emphasized={selection.state === "active" || undefined}
           onSubmit={(event) => {
             event.preventDefault();
-            if (session.cohort.email && session.cohort.consent) {
+            if (session.cohort.email && consent) {
               actions.saveCohortInterest();
             }
           }}
@@ -242,7 +245,7 @@ function LedgerCohort({ selection, session, actions }: DirectionProps) {
           />
           <span>02</span>
           <Checkbox
-            checked={session.cohort.consent}
+            checked={consent}
             onCheckedChange={actions.setCohortConsent}
             disabled={disabled}
             label="Email me when dates are ready"
@@ -253,7 +256,7 @@ function LedgerCohort({ selection, session, actions }: DirectionProps) {
             type="submit"
             disabled={
               !session.cohort.email ||
-              !session.cohort.consent ||
+              !consent ||
               selection.state === "loading" ||
               disabled
             }
@@ -261,6 +264,12 @@ function LedgerCohort({ selection, session, actions }: DirectionProps) {
           >
             Register interest
           </Button>
+          {selection.state === "empty" ? (
+            <p className={styles["inlineState"]}>
+              No dates are announced and no cohort is active. This only saves a
+              request for an update.
+            </p>
+          ) : null}
         </form>
       )}
     </section>
@@ -269,6 +278,18 @@ function LedgerCohort({ selection, session, actions }: DirectionProps) {
 
 function LedgerWorkspace({ selection, session, actions }: DirectionProps) {
   const disabled = selection.state === "disabled";
+  const updates = visibleWorkspaceUpdates(
+    selection.state,
+    session.workspace.updates,
+  );
+  if (selection.state === "unavailable") {
+    return (
+      <div className={styles["journeyState"]} role="status">
+        <strong>This Project cannot be edited right now.</strong>
+        <span>Nothing has been changed.</span>
+      </div>
+    );
+  }
   return (
     <section
       className={styles["ledgerWorkspace"]}
@@ -293,14 +314,20 @@ function LedgerWorkspace({ selection, session, actions }: DirectionProps) {
       <div className={styles["ledgerWorkRows"]}>
         <div>
           <strong>Updates</strong>
-          <span>{session.workspace.updates.length} recorded</span>
+          <span>{updates.length} recorded</span>
         </div>
-        {session.workspace.updates.map((update, index) => (
+        {updates.map((update, index) => (
           <p key={`${update}-${index}`}>
             <span>{String(index + 1).padStart(2, "0")}</span>
             {update}
           </p>
         ))}
+        {updates.length === 0 ? (
+          <p className={styles["emptyWork"]}>
+            No Updates yet. Record an attempt, change, or decision when it
+            happens.
+          </p>
+        ) : null}
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -312,6 +339,11 @@ function LedgerWorkspace({ selection, session, actions }: DirectionProps) {
             value={session.workspace.updateDraft}
             onChange={(event) => actions.setUpdateDraft(event.target.value)}
             disabled={disabled}
+            error={
+              selection.state === "error"
+                ? "An Update needs a short description."
+                : undefined
+            }
           />
           <Button
             type="submit"
@@ -320,6 +352,7 @@ function LedgerWorkspace({ selection, session, actions }: DirectionProps) {
               disabled ||
               selection.state === "loading"
             }
+            isLoading={selection.state === "loading"}
           >
             Add Update
           </Button>
@@ -348,6 +381,11 @@ function LedgerWorkspace({ selection, session, actions }: DirectionProps) {
           <p role="status">Next step saved</p>
         ) : null}
       </form>
+      {selection.state === "success" ? (
+        <p className={styles["projectReceipt"]} role="status">
+          Project changes saved
+        </p>
+      ) : null}
     </section>
   );
 }

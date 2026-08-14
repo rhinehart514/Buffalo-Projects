@@ -11,12 +11,13 @@ import { WorkshopCanvas } from "./directions/WorkshopCanvas";
 import {
   DIRECTIONS,
   JOURNEYS,
-  SPECIMEN_STATES,
+  JOURNEY_STATES,
   type DesignDirection,
   type LabActions,
   type LabJourney,
   type LabSelection,
   INITIAL_LAB_SESSION,
+  isStateAvailable,
   type SpecimenState,
 } from "./model";
 
@@ -68,7 +69,17 @@ export function DesignLab({
   }, [selection]);
 
   const update = (next: Partial<LabSelection>) => {
-    setSelection((current) => ({ ...current, ...next }));
+    setSelection((current) => {
+      const journey = next.journey ?? current.journey;
+      const requestedState = next.state ?? current.state;
+      return {
+        ...current,
+        ...next,
+        state: isStateAvailable(journey, requestedState)
+          ? requestedState
+          : "ready",
+      };
+    });
   };
 
   const actions: LabActions = {
@@ -203,7 +214,7 @@ export function DesignLab({
                 update({ state: event.target.value as SpecimenState })
               }
             >
-              {SPECIMEN_STATES.map((state) => (
+              {JOURNEY_STATES[selection.journey].map((state) => (
                 <option key={state} value={state}>
                   {STATE_LABEL[state]}
                 </option>
