@@ -16,7 +16,19 @@ export const SPECIMEN_STATES = [
 ] as const;
 
 export const JOURNEY_STATES = {
-  jobs: SPECIMEN_STATES,
+  jobs: [
+    "ready",
+    "loading",
+    "empty",
+    "active",
+    "disabled",
+    "error",
+    "success",
+    "saved",
+    "source-unknown",
+    "disclosure-open",
+    "unavailable",
+  ],
   cohort: [
     "ready",
     "loading",
@@ -33,8 +45,6 @@ export const JOURNEY_STATES = {
     "ready",
     "loading",
     "empty",
-    "active",
-    "selected",
     "disabled",
     "error",
     "success",
@@ -106,14 +116,18 @@ export function isCohortSaved(
   state: SpecimenState,
   sessionSaved: boolean,
 ): boolean {
-  return sessionSaved || state === "saved" || state === "success";
+  return (
+    state === "saved" ||
+    state === "success" ||
+    (state === "ready" && sessionSaved)
+  );
 }
 
 export function visibleWorkspaceUpdates(
   state: SpecimenState,
   updates: string[],
 ): string[] {
-  return state === "empty" ? [] : updates;
+  return state === "empty" ? updates.slice(1) : updates;
 }
 
 export const INITIAL_LAB_SESSION: LabSession = {

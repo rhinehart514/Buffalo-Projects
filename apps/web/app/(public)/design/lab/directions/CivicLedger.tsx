@@ -109,11 +109,7 @@ function LedgerJobs({ selection, session, actions }: DirectionProps) {
               selection.state === "disclosure-open"
             }
             disabled={selection.state === "disabled"}
-            emphasized={
-              (selection.state === "active" ||
-                selection.state === "selected") &&
-              index === 0
-            }
+            emphasized={selection.state === "active" && index === 0}
             onOpenChange={(open) =>
               actions.setOpportunityInspected(opportunity.id, open)
             }

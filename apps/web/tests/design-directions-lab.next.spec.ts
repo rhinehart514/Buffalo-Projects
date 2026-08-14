@@ -62,6 +62,11 @@ test.describe("Design Directions laboratory", () => {
     await expect(
       page.locator('li[data-active="true"]', { hasText: "Saved" }),
     ).toBeVisible();
+    await page.getByLabel("State").selectOption("unavailable");
+    await expect(
+      page.getByText(/interest registration.*unavailable/i).first(),
+    ).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Email" })).toHaveCount(0);
   });
 
   test("tends a Project through status, Update, and editable next step", async ({
@@ -181,6 +186,13 @@ test.describe("Design Directions laboratory", () => {
       await expect(
         page.getByText("Collected the first source-backed Jobs requirements."),
       ).toHaveCount(0);
+      await page
+        .getByRole("textbox", { name: "What changed?" })
+        .fill("Created the first visible Update.");
+      await page.getByRole("button", { name: "Add Update" }).click();
+      await expect(
+        page.getByText("Created the first visible Update."),
+      ).toBeVisible();
       await page.goto(
         `/design?direction=${direction}&journey=workspace&state=error`,
         { waitUntil: "networkidle" },
@@ -226,7 +238,6 @@ test.describe("Design Directions laboratory", () => {
       "loading",
       "empty",
       "active",
-      "selected",
       "disabled",
       "error",
       "success",
@@ -250,6 +261,15 @@ test.describe("Design Directions laboratory", () => {
     ).toBeDisabled();
     await state.selectOption("disclosure-open");
     await expect(page.getByText("Confirmed facts").first()).toBeVisible();
+
+    await page.goto("/design?direction=ledger&journey=cohort&state=active", {
+      waitUntil: "networkidle",
+    });
+    await expect(page.locator('form[data-emphasized="true"]')).toBeVisible();
+    await page.getByLabel("State").selectOption("selected");
+    await expect(
+      page.getByRole("checkbox", { name: /email me when dates are ready/i }),
+    ).toBeChecked();
   });
 
   test("principal journeys have no serious accessibility violations", async ({

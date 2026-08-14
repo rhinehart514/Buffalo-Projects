@@ -47,7 +47,7 @@ function activeRailStep({
   }
   return selection.state === "success"
     ? 2
-    : selection.state === "active" || selection.state === "selected"
+    : selection.state === "active"
       ? 1
       : session.workspace.nextStepSaved
         ? 2
@@ -153,10 +153,7 @@ function RibbonJobs({ selection, session, actions }: DirectionProps) {
           <article
             key={opportunity.id}
             data-emphasized={
-              ((selection.state === "active" ||
-                selection.state === "selected") &&
-                index === 0) ||
-              undefined
+              (selection.state === "active" && index === 0) || undefined
             }
           >
             <div className={styles["ribbonMarker"]} aria-hidden>

@@ -95,11 +95,7 @@ function CanvasJobs({ selection, session, actions }: DirectionProps) {
       </nav>
       <article
         className={styles["workObject"]}
-        data-emphasized={
-          selection.state === "active" ||
-          selection.state === "selected" ||
-          undefined
-        }
+        data-emphasized={selection.state === "active" || undefined}
       >
         <p className={styles["objectMeta"]}>
           Selected opportunity · {selected.place}
