@@ -2,7 +2,8 @@
 
 These receipts preserve the external interaction evidence behind Buffalo
 Components. They do not authorize copying a screen or importing another
-product's visual identity. The live result is exercised in `/design`.
+product's visual identity. Stable component coverage is exercised in
+`/design/components`; `/design` is the directions lab.
 
 ## Source-backed Jobs filters
 
@@ -52,3 +53,28 @@ product's visual identity. The live result is exercised in `/design`.
   through the eggshell, ink, cobalt, Geist, spacing, radius, focus, and motion
   tokens. No Radix component packages or default shadcn visual styles were
   added.
+
+## Composition recipes added for the library
+
+- Exact shadcn sources:
+  [Item](https://ui.shadcn.com/docs/components/item),
+  [Field](https://ui.shadcn.com/docs/components/field),
+  [Input Group](https://ui.shadcn.com/docs/components/input-group),
+  [Button Group](https://ui.shadcn.com/docs/components/button-group),
+  [Drawer](https://ui.shadcn.com/docs/components/drawer), and
+  [Typography](https://ui.shadcn.com/docs/components/typography).
+- Exact behavioral source:
+  [Base UI Drawer](https://base-ui.com/react/components/drawer).
+- Learned: Item is a semantic content row rather than a small Card; Field owns
+  label, description, validity, and control spacing; input and button groups
+  remove doubled seams while preserving individual controls; Drawer needs an
+  accessible title, focus containment, dismissal, scroll locking, swipe, and
+  virtual-keyboard handling; typesetting belongs in named reusable classes, not
+  one-off page values.
+- Buffalo change: the recipes are Buffalo-owned React APIs backed by the
+  already-installed Base UI behavior. They use square or restrained corners,
+  eggshell surfaces, ink hierarchy, cobalt focus/action, Geist Sans, and the
+  repository spacing and motion tokens. Drawer uses Base UI instead of adding
+  Vaul; every Drawer requires a title. Item remains structurally distinct from
+  Card. The typeset layer is limited to reusable text hierarchy and does not
+  import shadcn's default visual identity.

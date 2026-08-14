@@ -1,20 +1,46 @@
 "use client";
 
-import { useState } from "react";
-
 import styles from "../DesignLab.module.css";
-import { InterestSignal } from "../InterestSignal";
 import {
   JOB_STATE_COPY,
   OPPORTUNITIES,
   isBlockingJobState,
-  type LabSelection,
+  type DirectionProps,
 } from "../model";
-import { ProjectWorkSurface } from "../ProjectWorkSurface";
 import { SourceThread } from "../SourceThread";
 
-export function CobaltRibbon({ selection }: { selection: LabSelection }) {
-  const [saved, setSaved] = useState(() => new Set<string>());
+import { Button, Checkbox, Input, SegmentedControl } from "@/components/ui";
+
+const RAILS = {
+  jobs: ["Find", "Inspect", "Keep"],
+  cohort: ["Contact", "Consent", "Saved"],
+  workspace: ["Status", "Update", "Next"],
+} as const;
+
+function activeRailStep({
+  selection,
+  session,
+}: Pick<DirectionProps, "selection" | "session">) {
+  if (selection.journey === "jobs") {
+    return session.jobs.savedOpportunityIds.length
+      ? 2
+      : session.jobs.inspectedOpportunityIds.length
+        ? 1
+        : 0;
+  }
+  if (selection.journey === "cohort") {
+    return session.cohort.saved ? 2 : session.cohort.consent ? 1 : 0;
+  }
+  return session.workspace.nextStepSaved
+    ? 2
+    : session.workspace.updates.length > 1
+      ? 1
+      : 0;
+}
+
+export function CobaltRibbon({ selection, session, actions }: DirectionProps) {
+  const rail = RAILS[selection.journey];
+  const active = activeRailStep({ selection, session });
   const heading =
     selection.journey === "jobs"
       ? {
@@ -30,109 +56,280 @@ export function CobaltRibbon({ selection }: { selection: LabSelection }) {
             eyebrow: "Private Builder Workspace / one Project",
             title: "Move one piece of work forward.",
           };
-
   return (
     <section className={styles["ribbon"]} aria-labelledby="ribbon-title">
       <aside className={styles["ribbonRail"]}>
         <p>Direction 03</p>
         <h1 id="ribbon-title">Cobalt Ribbon</h1>
         <ol>
-          <li data-active="true">Find</li>
-          <li>Inspect</li>
-          <li>Keep</li>
+          {rail.map((label, index) => (
+            <li key={label} data-active={index === active ? "true" : undefined}>
+              {label}
+            </li>
+          ))}
         </ol>
         <span>{selection.state.replaceAll("-", " ")}</span>
       </aside>
-
       <div className={styles["ribbonContent"]}>
+        <p className={styles["fixtureLabel"]}>
+          Prototype fixture · not live Jobs, Cohort, or Project data
+        </p>
         <header>
           <p>{heading.eyebrow}</p>
           <h2>{heading.title}</h2>
         </header>
         {selection.journey === "jobs" ? (
-          isBlockingJobState(selection.state) ? (
-            <div
-              className={styles["ribbonState"]}
-              role={selection.state === "error" ? "alert" : "status"}
-            >
-              <span>{selection.state}</span>
-              <h3>{JOB_STATE_COPY[selection.state].title}</h3>
-              <p>{JOB_STATE_COPY[selection.state].detail}</p>
-            </div>
-          ) : (
-            <div className={styles["ribbonList"]}>
-              {OPPORTUNITIES.map((opportunity, index) => (
-                <article
-                  key={opportunity.id}
-                  data-emphasized={
-                    ((selection.state === "active" ||
-                      selection.state === "selected") &&
-                      index === 0) ||
-                    undefined
-                  }
-                >
-                  <div className={styles["ribbonMarker"]} aria-hidden>
-                    {String(index + 1).padStart(2, "0")}
-                  </div>
-                  <div className={styles["ribbonOpportunity"]}>
-                    <p>
-                      {selection.state === "source-unknown" && index === 0
-                        ? "Source status unknown"
-                        : opportunity.sourceCondition}
-                    </p>
-                    <h3>{opportunity.title}</h3>
-                    <p>
-                      {opportunity.employer} · {opportunity.pay} ·{" "}
-                      {opportunity.place}
-                    </p>
-                    <button
-                      type="button"
-                      disabled={selection.state === "disabled"}
-                      onClick={() =>
-                        setSaved((current) => {
-                          const next = new Set(current);
-                          if (next.has(opportunity.id)) {
-                            next.delete(opportunity.id);
-                          } else {
-                            next.add(opportunity.id);
-                          }
-                          return next;
-                        })
-                      }
-                    >
-                      {saved.has(opportunity.id) ||
-                      selection.state === "saved" ||
-                      selection.state === "success"
-                        ? "Saved privately"
-                        : "Keep privately"}
-                    </button>
-                    <SourceThread
-                      facts={opportunity.facts}
-                      inference={opportunity.inference}
-                      unknowns={opportunity.unknowns}
-                      source={opportunity.source}
-                      defaultOpen={selection.state === "disclosure-open"}
-                    />
-                  </div>
-                </article>
-              ))}
-            </div>
-          )
+          <RibbonJobs
+            selection={selection}
+            session={session}
+            actions={actions}
+          />
         ) : selection.journey === "cohort" ? (
-          <div className={styles["ribbonInterest"]}>
-            <InterestSignal
-              key={selection.state}
-              heading="Raise your hand. Keep your momentum."
-              introduction="A planned free, in-person room for people learning and building with AI in Buffalo and Western New York."
-              state={selection.state}
-            />
-          </div>
+          <RibbonCohort
+            selection={selection}
+            session={session}
+            actions={actions}
+          />
         ) : (
-          <div className={styles["ribbonWorkspace"]}>
-            <ProjectWorkSurface key={selection.state} state={selection.state} />
-          </div>
+          <RibbonWorkspace
+            selection={selection}
+            session={session}
+            actions={actions}
+          />
         )}
       </div>
     </section>
+  );
+}
+
+function RibbonJobs({ selection, session, actions }: DirectionProps) {
+  if (isBlockingJobState(selection.state)) {
+    return (
+      <div
+        className={styles["ribbonState"]}
+        role={selection.state === "error" ? "alert" : "status"}
+      >
+        <span>{selection.state}</span>
+        <h3>{JOB_STATE_COPY[selection.state].title}</h3>
+        <p>{JOB_STATE_COPY[selection.state].detail}</p>
+      </div>
+    );
+  }
+  const opportunities =
+    selection.state === "source-unknown" ? [OPPORTUNITIES[1]!] : OPPORTUNITIES;
+  return (
+    <div className={styles["ribbonList"]}>
+      {opportunities.map((opportunity, index) => {
+        const saved =
+          session.jobs.savedOpportunityIds.includes(opportunity.id) ||
+          selection.state === "saved" ||
+          selection.state === "success";
+        const open =
+          session.jobs.inspectedOpportunityIds.includes(opportunity.id) ||
+          selection.state === "disclosure-open";
+        return (
+          <article
+            key={opportunity.id}
+            data-emphasized={
+              ((selection.state === "active" ||
+                selection.state === "selected") &&
+                index === 0) ||
+              undefined
+            }
+          >
+            <div className={styles["ribbonMarker"]} aria-hidden>
+              {String(index + 1).padStart(2, "0")}
+            </div>
+            <div className={styles["ribbonOpportunity"]}>
+              <p>{opportunity.sourceCondition}</p>
+              <h3>{opportunity.title}</h3>
+              <p>
+                {opportunity.employer} · {opportunity.pay} · {opportunity.place}
+              </p>
+              <button
+                type="button"
+                disabled={selection.state === "disabled"}
+                onClick={() => {
+                  actions.selectOpportunity(opportunity.id);
+                  actions.toggleSavedOpportunity(opportunity.id);
+                }}
+              >
+                {saved ? "Saved privately" : "Keep privately"}
+              </button>
+              <SourceThread
+                facts={opportunity.facts}
+                inference={opportunity.inference}
+                unknowns={opportunity.unknowns}
+                source={opportunity.source}
+                open={open}
+                onOpenChange={(value) =>
+                  actions.setOpportunityInspected(opportunity.id, value)
+                }
+              />
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+function RibbonCohort({ selection, session, actions }: DirectionProps) {
+  const saved =
+    session.cohort.saved ||
+    selection.state === "saved" ||
+    selection.state === "success";
+  const disabled = selection.state === "disabled";
+  return (
+    <div className={styles["ribbonCohort"]}>
+      <div className={styles["ribbonPromise"]}>
+        <strong>Always free.</strong>
+        <span>Accountless interest</span>
+        <span>No seat promise</span>
+        <span>Buffalo + WNY</span>
+      </div>
+      {saved ? (
+        <div className={styles["ribbonReceipt"]} role="status">
+          <p>Interest saved</p>
+          <h3>We have your signal.</h3>
+          <p>
+            We’ll email when dates are ready. No account was created and no seat
+            was promised.
+          </p>
+        </div>
+      ) : (
+        <form
+          className={styles["ribbonForm"]}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (session.cohort.email && session.cohort.consent) {
+              actions.saveCohortInterest();
+            }
+          }}
+        >
+          <div>
+            <span>01 / Contact</span>
+            <Input
+              type="email"
+              label="Email"
+              value={session.cohort.email}
+              onChange={(event) => actions.setCohortEmail(event.target.value)}
+              disabled={disabled}
+              required
+              error={
+                selection.state === "error"
+                  ? "Enter a valid email address."
+                  : undefined
+              }
+            />
+          </div>
+          <div>
+            <span>02 / Permission</span>
+            <Checkbox
+              checked={session.cohort.consent}
+              onCheckedChange={actions.setCohortConsent}
+              disabled={disabled}
+              label="Email me when dates are ready"
+              description="Only cohort updates. Unsubscribe any time."
+            />
+          </div>
+          <Button
+            type="submit"
+            disabled={
+              !session.cohort.email ||
+              !session.cohort.consent ||
+              disabled ||
+              selection.state === "loading"
+            }
+            isLoading={selection.state === "loading"}
+          >
+            Register interest
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function RibbonWorkspace({ selection, session, actions }: DirectionProps) {
+  const disabled = selection.state === "disabled";
+  return (
+    <div className={styles["ribbonProject"]}>
+      <section>
+        <span>01 / Set the condition</span>
+        <SegmentedControl
+          aria-label="Project Status"
+          value={session.workspace.status}
+          onValueChange={actions.setProjectStatus}
+          options={[
+            { value: "active", label: "Active", disabled },
+            { value: "paused", label: "Paused", disabled },
+            { value: "finished", label: "Finished", disabled },
+          ]}
+        />
+      </section>
+      <section>
+        <span>02 / Leave evidence</span>
+        <div className={styles["ribbonUpdates"]}>
+          {session.workspace.updates.map((update, index) => (
+            <p key={`${update}-${index}`}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              {update}
+            </p>
+          ))}
+        </div>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            actions.addUpdate();
+          }}
+        >
+          <Input
+            label="What changed?"
+            value={session.workspace.updateDraft}
+            onChange={(event) => actions.setUpdateDraft(event.target.value)}
+            disabled={disabled}
+          />
+          <Button
+            type="submit"
+            disabled={
+              !session.workspace.updateDraft.trim() ||
+              disabled ||
+              selection.state === "loading"
+            }
+          >
+            Add Update
+          </Button>
+        </form>
+      </section>
+      <section>
+        <span>03 / Name the next move</span>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            actions.saveNextStep();
+          }}
+        >
+          <Input
+            label="Next step"
+            value={session.workspace.nextStep}
+            onChange={(event) => actions.setNextStep(event.target.value)}
+            disabled={disabled}
+          />
+          <Button
+            type="submit"
+            disabled={!session.workspace.nextStep.trim() || disabled}
+          >
+            Save next step
+          </Button>
+          {session.workspace.nextStepSaved ? (
+            <p role="status">Next step saved</p>
+          ) : null}
+        </form>
+        <small>
+          Prototype private Project. Nothing here is live or public.
+        </small>
+      </section>
+    </div>
   );
 }

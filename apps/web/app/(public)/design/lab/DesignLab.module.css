@@ -101,7 +101,6 @@
 .controlGroup > span,
 .stateSelect > span {
   color: hsl(var(--foreground-tertiary));
-  font-family: var(--font-geist-mono), monospace;
   font-size: 8px;
   font-weight: 650;
   letter-spacing: 0.08em;
@@ -161,6 +160,15 @@
   min-width: 0;
 }
 
+.fixtureLabel {
+  margin-bottom: 20px;
+  color: hsl(var(--foreground-secondary));
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* Civic Ledger */
 .ledger {
   width: min(100%, 1440px);
@@ -187,7 +195,6 @@
 .journeyPlaceholder > p:first-child,
 .ribbonRail > p,
 .ribbonContent > header > p {
-  font-family: var(--font-geist-mono), monospace;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -330,6 +337,128 @@
   margin-top: 22px;
 }
 
+.ledgerCohort,
+.ledgerWorkspace {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.65fr) minmax(360px, 1fr);
+  gap: clamp(34px, 7vw, 100px);
+  border-bottom: 1px solid hsl(var(--foreground));
+  padding: clamp(52px, 9vw, 120px) 0;
+}
+
+.ledgerDocketIntro > p:first-child,
+.ledgerWorkspace header p {
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+.ledgerDocketIntro h2,
+.ledgerWorkspace h2 {
+  max-width: 12ch;
+  margin-top: 18px;
+  font-size: clamp(34px, 5vw, 68px);
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+}
+
+.ledgerDocketIntro > p:last-child {
+  max-width: 46ch;
+  margin-top: 24px;
+  color: hsl(var(--foreground-secondary));
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ledgerDocketForm {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-content: start;
+  gap: 22px 14px;
+}
+
+.ledgerDocketForm > span {
+  padding-top: 12px;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 10px;
+}
+
+.ledgerDocketForm > button {
+  grid-column: 2;
+  width: fit-content;
+}
+
+.ledgerReceipt {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  border-left: 6px solid hsl(var(--blue-600));
+  padding: 28px;
+}
+
+.ledgerReceipt strong {
+  font-size: 30px;
+}
+.ledgerReceipt span {
+  max-width: 45ch;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.ledgerWorkspace {
+  grid-template-columns: minmax(220px, 0.55fr) minmax(360px, 1fr) minmax(
+      220px,
+      0.55fr
+    );
+}
+.ledgerWorkspace header {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+}
+.ledgerWorkRows > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px solid hsl(var(--foreground));
+  padding-bottom: 10px;
+  font-size: 12px;
+}
+.ledgerWorkRows > p {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  border-bottom: 1px solid hsl(var(--border));
+  padding: 16px 0;
+  font-size: 13px;
+}
+.ledgerWorkRows > p span {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 10px;
+}
+.ledgerWorkRows > form {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+.ledgerWorkRows > form button,
+.ledgerNextStep button {
+  width: fit-content;
+}
+.ledgerNextStep {
+  align-self: start;
+  border-left: 4px solid hsl(var(--blue-600));
+  padding-left: 20px;
+}
+.ledgerNextStep > * + * {
+  margin-top: 12px;
+}
+.ledgerNextStep [role="status"] {
+  color: hsl(var(--blue-700));
+  font-size: 12px;
+  font-weight: 650;
+}
+
 /* Workshop Canvas */
 .canvas {
   min-height: calc(100vh - 68px);
@@ -396,9 +525,12 @@
   color: white;
 }
 
-.objectRail button span,
-.objectRail button small {
+.objectRail button span {
   font-family: var(--font-geist-mono), monospace;
+  font-size: 9px;
+}
+
+.objectRail button small {
   font-size: 9px;
 }
 
@@ -461,7 +593,6 @@
 
 .objectMeta,
 .workNotes p:first-child {
-  font-family: var(--font-geist-mono), monospace;
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -512,6 +643,145 @@
   border-top: 3px solid hsl(var(--blue-500));
   background: hsl(var(--card));
   padding: 18px;
+}
+
+.canvasCohort,
+.canvasProject {
+  display: grid;
+  min-height: 610px;
+  grid-template-columns: minmax(360px, 1fr) minmax(250px, 0.52fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+}
+
+.cohortObject,
+.projectObject {
+  border: 1px solid hsl(var(--foreground));
+  background: hsl(var(--card));
+  box-shadow: 14px 14px 0 hsl(var(--blue-600));
+  padding: clamp(30px, 6vw, 82px);
+}
+
+.cohortObject > p,
+.projectObject > p,
+.cohortTool > p,
+.projectTools > p {
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+.cohortObject h2,
+.projectObject h2 {
+  max-width: 11ch;
+  margin-top: 42px;
+  font-size: clamp(42px, 6vw, 76px);
+  font-weight: 650;
+  letter-spacing: -0.06em;
+  line-height: 0.92;
+}
+
+.cohortObject dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 64px;
+}
+.cohortObject dl div {
+  border-top: 1px solid hsl(var(--foreground));
+  padding-top: 8px;
+}
+.cohortObject dt {
+  color: hsl(var(--foreground-secondary));
+  font-size: 10px;
+}
+.cohortObject dd {
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+.cohortTool {
+  display: grid;
+  gap: 22px;
+  border-top: 4px solid hsl(var(--blue-600));
+  background: hsl(var(--card));
+  padding: 24px;
+}
+.cohortTool strong {
+  font-size: 28px;
+}
+.cohortTool p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.cohortTool label {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+}
+.cohortTool textarea {
+  min-height: 90px;
+  border: 1px solid hsl(var(--border));
+  background: transparent;
+  padding: 10px;
+}
+
+.canvasProject {
+  grid-template-columns: minmax(170px, 0.35fr) minmax(380px, 1fr) minmax(
+      220px,
+      0.42fr
+    );
+}
+.projectTools {
+  align-self: start;
+  margin-top: 100px;
+}
+.projectTools > p {
+  margin-bottom: 12px;
+}
+.projectTools > div {
+  flex-direction: column;
+  align-items: stretch;
+}
+.canvasUpdates {
+  margin-top: 52px;
+}
+.canvasUpdates > div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid hsl(var(--foreground));
+  padding-bottom: 8px;
+  font-size: 12px;
+}
+.canvasUpdates > p {
+  border-bottom: 1px solid hsl(var(--border));
+  padding: 14px 0;
+  font-size: 13px;
+}
+.canvasUpdates > form {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.canvasUpdates button {
+  width: fit-content;
+}
+.nextStepNote {
+  align-self: end;
+  transform: rotate(1.2deg);
+  border: 1px solid hsl(var(--foreground));
+  background: hsl(var(--card));
+  box-shadow: 8px 8px 0 hsl(var(--foreground) / 0.08);
+  padding: 22px;
+}
+.nextStepNote form {
+  display: grid;
+  gap: 12px;
+}
+.nextStepNote small {
+  display: block;
+  margin-top: 24px;
+  color: hsl(var(--foreground-secondary));
+  line-height: 1.5;
 }
 
 /* Cobalt Ribbon */
@@ -653,6 +923,95 @@
   margin-top: 20px;
 }
 
+.ribbonCohort,
+.ribbonProject {
+  margin-top: 70px;
+}
+.ribbonPromise {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(3, 1fr);
+  border-top: 1px solid hsl(var(--foreground));
+  border-bottom: 1px solid hsl(var(--foreground));
+}
+.ribbonPromise > * {
+  padding: 16px;
+  border-right: 1px solid hsl(var(--border));
+  font-size: 11px;
+}
+.ribbonPromise > *:last-child {
+  border-right: 0;
+}
+.ribbonForm {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 26px;
+  margin-top: 54px;
+}
+.ribbonForm > div {
+  display: grid;
+  gap: 13px;
+}
+.ribbonForm > div > span,
+.ribbonProject section > span {
+  font-size: 9px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+.ribbonReceipt {
+  border-left: 10px solid hsl(var(--blue-600));
+  margin-top: 54px;
+  padding: 30px;
+}
+.ribbonReceipt h3 {
+  margin-top: 8px;
+  font-size: clamp(38px, 5vw, 62px);
+  letter-spacing: -0.05em;
+}
+.ribbonReceipt p:last-child {
+  max-width: 48ch;
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ribbonProject {
+  display: grid;
+}
+.ribbonProject section {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 26px;
+  border-top: 1px solid hsl(var(--foreground));
+  padding: 28px 0;
+}
+.ribbonProject section:last-child {
+  border-bottom: 1px solid hsl(var(--foreground));
+}
+.ribbonProject section > form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+}
+.ribbonProject section > form [role="status"],
+.ribbonProject section > small {
+  grid-column: 1 / -1;
+}
+.ribbonUpdates {
+  grid-column: 2;
+}
+.ribbonUpdates p {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  border-bottom: 1px solid hsl(var(--border));
+  padding: 11px 0;
+  font-size: 12px;
+}
+.ribbonUpdates p span {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9px;
+}
+
 .journeyPlaceholder {
   min-height: 480px;
   align-content: center;
@@ -741,6 +1100,19 @@
   .contextTray {
     grid-column: 2;
   }
+
+  .ledgerWorkspace {
+    grid-template-columns: 1fr 1.3fr;
+  }
+  .ledgerNextStep {
+    grid-column: 2;
+  }
+  .canvasProject {
+    grid-template-columns: minmax(150px, 0.35fr) 1fr;
+  }
+  .nextStepNote {
+    grid-column: 2;
+  }
 }
 
 @media (max-width: 780px) {
@@ -803,6 +1175,16 @@
     gap: 14px;
   }
 
+  .ledgerCohort,
+  .ledgerWorkspace {
+    display: block;
+  }
+  .ledgerDocketForm,
+  .ledgerWorkRows,
+  .ledgerNextStep {
+    margin-top: 40px;
+  }
+
   .rowSource,
   .saveAction {
     grid-column: 2;
@@ -846,6 +1228,27 @@
     order: 3;
   }
 
+  .canvasCohort,
+  .canvasProject {
+    display: flex;
+    min-height: auto;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .projectTools {
+    margin-top: 0;
+  }
+  .projectTools > div {
+    flex-direction: row;
+  }
+  .nextStepNote {
+    transform: none;
+  }
+  .cohortObject dl {
+    grid-template-columns: 1fr;
+    margin-top: 38px;
+  }
+
   .ribbon {
     display: block;
   }
@@ -886,6 +1289,21 @@
 
   .ribbonOpportunity {
     padding-left: 16px;
+  }
+
+  .ribbonPromise,
+  .ribbonForm {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .ribbonProject section {
+    grid-template-columns: 1fr;
+  }
+  .ribbonUpdates {
+    grid-column: 1;
+  }
+  .ribbonProject section > form {
+    grid-template-columns: 1fr;
   }
 }
 

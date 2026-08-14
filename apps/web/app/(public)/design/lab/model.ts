@@ -18,12 +18,76 @@ export const SPECIMEN_STATES = [
 export type DesignDirection = (typeof DIRECTIONS)[number];
 export type LabJourney = (typeof JOURNEYS)[number];
 export type SpecimenState = (typeof SPECIMEN_STATES)[number];
+export type ProjectStatus = "active" | "paused" | "finished";
 
 export interface LabSelection {
   direction: DesignDirection;
   journey: LabJourney;
   state: SpecimenState;
 }
+
+export interface LabSession {
+  jobs: {
+    selectedOpportunityId: string;
+    savedOpportunityIds: string[];
+    inspectedOpportunityIds: string[];
+  };
+  cohort: {
+    email: string;
+    consent: boolean;
+    saved: boolean;
+    planningNote: string;
+  };
+  workspace: {
+    status: ProjectStatus;
+    updateDraft: string;
+    updates: string[];
+    nextStep: string;
+    nextStepSaved: boolean;
+  };
+}
+
+export interface LabActions {
+  selectOpportunity: (id: string) => void;
+  toggleSavedOpportunity: (id: string) => void;
+  setOpportunityInspected: (id: string, inspected: boolean) => void;
+  setCohortEmail: (value: string) => void;
+  setCohortConsent: (value: boolean) => void;
+  saveCohortInterest: () => void;
+  setPlanningNote: (value: string) => void;
+  setProjectStatus: (value: ProjectStatus) => void;
+  setUpdateDraft: (value: string) => void;
+  addUpdate: () => void;
+  setNextStep: (value: string) => void;
+  saveNextStep: () => void;
+}
+
+export interface DirectionProps {
+  selection: LabSelection;
+  session: LabSession;
+  actions: LabActions;
+}
+
+export const INITIAL_LAB_SESSION: LabSession = {
+  jobs: {
+    selectedOpportunityId: "digital-projects",
+    savedOpportunityIds: [],
+    inspectedOpportunityIds: [],
+  },
+  cohort: {
+    email: "",
+    consent: false,
+    saved: false,
+    planningNote: "",
+  },
+  workspace: {
+    status: "active",
+    updateDraft: "",
+    updates: ["Collected the first source-backed Jobs requirements."],
+    nextStep: "Publish source-date language beside every result.",
+    nextStepSaved: false,
+  },
+};
 
 export interface OpportunityFixture {
   id: string;
@@ -81,7 +145,7 @@ export const OPPORTUNITIES: OpportunityFixture[] = [
     facts:
       "The role is listed in Buffalo and names project coordination as a responsibility.",
     inference:
-      "A private Project describes organizing small community work. That experience may relate to coordination work.",
+      "The role title and employer language place this in the project-coordination view. No private builder context was used.",
     unknowns:
       "Experience equivalency and schedule flexibility are not stated at the employer source.",
     source: "Employer careers page · checked August 14",

@@ -12,6 +12,8 @@ interface SourceThreadProps {
   source: ReactNode;
   className?: string;
   defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 const THREAD_STEPS = [
@@ -28,6 +30,8 @@ export function SourceThread({
   source,
   className,
   defaultOpen = false,
+  open,
+  onOpenChange,
 }: SourceThreadProps) {
   const content = { facts, inference, unknowns, source };
 
@@ -35,8 +39,10 @@ export function SourceThread({
     <Disclosure
       title="Why shown"
       summary="Facts, inference, unknowns, and source"
-      meta="Private"
-      defaultOpen={defaultOpen}
+      meta="Explanation"
+      defaultOpen={open === undefined ? defaultOpen : undefined}
+      open={open}
+      onOpenChange={onOpenChange}
       className={cn("source-thread", className)}
       panelClassName="source-thread-panel"
     >
@@ -65,7 +71,7 @@ export function SourceThread({
                 aria-hidden="true"
                 className="absolute left-0 top-[0.42rem] size-3 border border-success bg-background"
               />
-              <dt className="font-[family-name:var(--font-geist-mono)] text-[10px] font-semibold uppercase tracking-[0.08em] text-foreground">
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-foreground">
                 {label}
               </dt>
               <dd className="m-0 text-[13px] leading-5 text-foreground-secondary">

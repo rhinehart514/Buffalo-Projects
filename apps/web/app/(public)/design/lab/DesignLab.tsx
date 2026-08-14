@@ -13,8 +13,10 @@ import {
   JOURNEYS,
   SPECIMEN_STATES,
   type DesignDirection,
+  type LabActions,
   type LabJourney,
   type LabSelection,
+  INITIAL_LAB_SESSION,
   type SpecimenState,
 } from "./model";
 
@@ -51,6 +53,7 @@ export function DesignLab({
   initialSelection: LabSelection;
 }) {
   const [selection, setSelection] = useState(initialSelection);
+  const [session, setSession] = useState(INITIAL_LAB_SESSION);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -66,6 +69,96 @@ export function DesignLab({
 
   const update = (next: Partial<LabSelection>) => {
     setSelection((current) => ({ ...current, ...next }));
+  };
+
+  const actions: LabActions = {
+    selectOpportunity: (id) =>
+      setSession((current) => ({
+        ...current,
+        jobs: { ...current.jobs, selectedOpportunityId: id },
+      })),
+    toggleSavedOpportunity: (id) =>
+      setSession((current) => ({
+        ...current,
+        jobs: {
+          ...current.jobs,
+          savedOpportunityIds: current.jobs.savedOpportunityIds.includes(id)
+            ? current.jobs.savedOpportunityIds.filter(
+                (savedId) => savedId !== id,
+              )
+            : [...current.jobs.savedOpportunityIds, id],
+        },
+      })),
+    setOpportunityInspected: (id, inspected) =>
+      setSession((current) => ({
+        ...current,
+        jobs: {
+          ...current.jobs,
+          inspectedOpportunityIds: inspected
+            ? Array.from(new Set([...current.jobs.inspectedOpportunityIds, id]))
+            : current.jobs.inspectedOpportunityIds.filter(
+                (inspectedId) => inspectedId !== id,
+              ),
+        },
+      })),
+    setCohortEmail: (email) =>
+      setSession((current) => ({
+        ...current,
+        cohort: { ...current.cohort, email },
+      })),
+    setCohortConsent: (consent) =>
+      setSession((current) => ({
+        ...current,
+        cohort: { ...current.cohort, consent },
+      })),
+    saveCohortInterest: () =>
+      setSession((current) => ({
+        ...current,
+        cohort: { ...current.cohort, saved: true },
+      })),
+    setPlanningNote: (planningNote) =>
+      setSession((current) => ({
+        ...current,
+        cohort: { ...current.cohort, planningNote },
+      })),
+    setProjectStatus: (status) =>
+      setSession((current) => ({
+        ...current,
+        workspace: { ...current.workspace, status },
+      })),
+    setUpdateDraft: (updateDraft) =>
+      setSession((current) => ({
+        ...current,
+        workspace: { ...current.workspace, updateDraft },
+      })),
+    addUpdate: () =>
+      setSession((current) => {
+        const update = current.workspace.updateDraft.trim();
+        return update
+          ? {
+              ...current,
+              workspace: {
+                ...current.workspace,
+                updates: [...current.workspace.updates, update],
+                updateDraft: "",
+              },
+            }
+          : current;
+      }),
+    setNextStep: (nextStep) =>
+      setSession((current) => ({
+        ...current,
+        workspace: {
+          ...current.workspace,
+          nextStep,
+          nextStepSaved: false,
+        },
+      })),
+    saveNextStep: () =>
+      setSession((current) => ({
+        ...current,
+        workspace: { ...current.workspace, nextStepSaved: true },
+      })),
   };
 
   return (
@@ -126,13 +219,25 @@ export function DesignLab({
 
       <main className={styles["stage"]}>
         {selection.direction === "ledger" ? (
-          <CivicLedger selection={selection} />
+          <CivicLedger
+            selection={selection}
+            session={session}
+            actions={actions}
+          />
         ) : null}
         {selection.direction === "canvas" ? (
-          <WorkshopCanvas selection={selection} />
+          <WorkshopCanvas
+            selection={selection}
+            session={session}
+            actions={actions}
+          />
         ) : null}
         {selection.direction === "ribbon" ? (
-          <CobaltRibbon selection={selection} />
+          <CobaltRibbon
+            selection={selection}
+            session={session}
+            actions={actions}
+          />
         ) : null}
       </main>
     </div>

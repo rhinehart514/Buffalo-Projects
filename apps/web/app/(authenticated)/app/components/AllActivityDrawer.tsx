@@ -73,7 +73,7 @@ export function AllActivityDrawer({
   });
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    <Drawer open={open} onOpenChange={onOpenChange} title="All activity">
       <div className="flex h-full flex-col">
         <div className="mb-4">
           <p className="eyebrow">All activity</p>

@@ -9,7 +9,7 @@ export interface DrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
-  title?: string;
+  title: string;
   description?: string;
   className?: string;
 }
@@ -59,17 +59,15 @@ export function Drawer({
                 className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted"
               />
               <DrawerPrimitive.Content className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-8 pt-4 select-text">
-                {title ? (
-                  <DrawerPrimitive.Title className="mb-1 text-lg font-semibold text-foreground">
-                    {title}
-                  </DrawerPrimitive.Title>
-                ) : null}
+                <DrawerPrimitive.Title className="mb-1 text-lg font-semibold text-foreground">
+                  {title}
+                </DrawerPrimitive.Title>
                 {description ? (
                   <DrawerPrimitive.Description className="mb-4 text-sm leading-relaxed text-foreground-secondary">
                     {description}
                   </DrawerPrimitive.Description>
                 ) : null}
-                {title && !description ? <div className="mb-3" /> : null}
+                {!description ? <div className="mb-3" /> : null}
                 {children}
               </DrawerPrimitive.Content>
             </DrawerPrimitive.Popup>

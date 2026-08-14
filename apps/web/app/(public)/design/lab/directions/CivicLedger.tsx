@@ -1,21 +1,18 @@
 "use client";
 
-import { useState } from "react";
-
 import styles from "../DesignLab.module.css";
-import { InterestSignal } from "../InterestSignal";
 import {
-  OPPORTUNITIES,
   JOB_STATE_COPY,
+  OPPORTUNITIES,
   isBlockingJobState,
-  type LabSelection,
+  type DirectionProps,
   type OpportunityFixture,
 } from "../model";
-import { ProjectWorkSurface } from "../ProjectWorkSurface";
 import { SourceThread } from "../SourceThread";
 
-export function CivicLedger({ selection }: { selection: LabSelection }) {
-  const [saved, setSaved] = useState(() => new Set<string>());
+import { Button, Checkbox, Input, SegmentedControl } from "@/components/ui";
+
+export function CivicLedger({ selection, session, actions }: DirectionProps) {
   const statement =
     selection.journey === "jobs"
       ? ["Source-backed work,", "without the guesswork."]
@@ -25,6 +22,9 @@ export function CivicLedger({ selection }: { selection: LabSelection }) {
 
   return (
     <section className={styles["ledger"]} aria-labelledby="ledger-title">
+      <p className={styles["fixtureLabel"]}>
+        Prototype fixture · not live Jobs, Cohort, or Project data
+      </p>
       <header className={styles["ledgerHero"]}>
         <div>
           <p>Buffalo Projects / Direction 01</p>
@@ -51,75 +51,78 @@ export function CivicLedger({ selection }: { selection: LabSelection }) {
       </header>
 
       {selection.journey === "jobs" ? (
-        <div className={styles["ledgerBody"]}>
-          <div className={styles["ledgerIndex"]}>
-            <span>
-              {isBlockingJobState(selection.state)
-                ? "Index state"
-                : "02 opportunities"}
-            </span>
-            <span>Source condition shown at every claim</span>
-            <button type="button">Filter index</button>
-          </div>
-          {isBlockingJobState(selection.state) ? (
-            <div
-              className={styles["ledgerState"]}
-              role={selection.state === "error" ? "alert" : "status"}
-            >
-              <strong>{JOB_STATE_COPY[selection.state].title}</strong>
-              <span>{JOB_STATE_COPY[selection.state].detail}</span>
-            </div>
-          ) : (
-            OPPORTUNITIES.map((opportunity, index) => (
-              <LedgerOpportunity
-                key={opportunity.id}
-                opportunity={opportunity}
-                index={index + 1}
-                saved={
-                  saved.has(opportunity.id) ||
-                  selection.state === "saved" ||
-                  selection.state === "success"
-                }
-                defaultOpen={selection.state === "disclosure-open"}
-                forceUnknown={
-                  selection.state === "source-unknown" && index === 0
-                }
-                disabled={selection.state === "disabled"}
-                emphasized={
-                  (selection.state === "active" ||
-                    selection.state === "selected") &&
-                  index === 0
-                }
-                onSave={() =>
-                  setSaved((current) => {
-                    const next = new Set(current);
-                    if (next.has(opportunity.id)) {
-                      next.delete(opportunity.id);
-                    } else {
-                      next.add(opportunity.id);
-                    }
-                    return next;
-                  })
-                }
-              />
-            ))
-          )}
-        </div>
+        <LedgerJobs selection={selection} session={session} actions={actions} />
       ) : selection.journey === "cohort" ? (
-        <div className={styles["ledgerJourney"]}>
-          <InterestSignal
-            key={selection.state}
-            heading="Bring the thing you’re building."
-            introduction="Raise your hand for a planned free, in-person working room for Buffalo and Western New York builders. Beginners and unfinished ideas are welcome."
-            state={selection.state}
-          />
-        </div>
+        <LedgerCohort
+          selection={selection}
+          session={session}
+          actions={actions}
+        />
       ) : (
-        <div className={styles["ledgerJourney"]}>
-          <ProjectWorkSurface key={selection.state} state={selection.state} />
-        </div>
+        <LedgerWorkspace
+          selection={selection}
+          session={session}
+          actions={actions}
+        />
       )}
     </section>
+  );
+}
+
+function LedgerJobs({ selection, session, actions }: DirectionProps) {
+  const opportunities =
+    selection.state === "source-unknown" ? [OPPORTUNITIES[1]!] : OPPORTUNITIES;
+  return (
+    <div className={styles["ledgerBody"]}>
+      <div className={styles["ledgerIndex"]}>
+        <span>
+          {isBlockingJobState(selection.state)
+            ? "Index state"
+            : `${String(opportunities.length).padStart(2, "0")} opportunities`}
+        </span>
+        <span>Source condition shown at every claim</span>
+        <span>Local view</span>
+      </div>
+      {isBlockingJobState(selection.state) ? (
+        <div
+          className={styles["ledgerState"]}
+          role={selection.state === "error" ? "alert" : "status"}
+        >
+          <strong>{JOB_STATE_COPY[selection.state].title}</strong>
+          <span>{JOB_STATE_COPY[selection.state].detail}</span>
+        </div>
+      ) : (
+        opportunities.map((opportunity, index) => (
+          <LedgerOpportunity
+            key={opportunity.id}
+            opportunity={opportunity}
+            index={index + 1}
+            saved={
+              session.jobs.savedOpportunityIds.includes(opportunity.id) ||
+              selection.state === "saved" ||
+              selection.state === "success"
+            }
+            open={
+              session.jobs.inspectedOpportunityIds.includes(opportunity.id) ||
+              selection.state === "disclosure-open"
+            }
+            disabled={selection.state === "disabled"}
+            emphasized={
+              (selection.state === "active" ||
+                selection.state === "selected") &&
+              index === 0
+            }
+            onOpenChange={(open) =>
+              actions.setOpportunityInspected(opportunity.id, open)
+            }
+            onSave={() => {
+              actions.selectOpportunity(opportunity.id);
+              actions.toggleSavedOpportunity(opportunity.id);
+            }}
+          />
+        ))
+      )}
+    </div>
   );
 }
 
@@ -127,20 +130,20 @@ function LedgerOpportunity({
   opportunity,
   index,
   saved,
-  defaultOpen,
-  forceUnknown,
+  open,
   disabled,
   emphasized,
   onSave,
+  onOpenChange,
 }: {
   opportunity: OpportunityFixture;
   index: number;
   saved: boolean;
-  defaultOpen: boolean;
-  forceUnknown: boolean;
+  open: boolean;
   disabled: boolean;
   emphasized: boolean;
   onSave: () => void;
+  onOpenChange: (open: boolean) => void;
 }) {
   return (
     <article
@@ -158,9 +161,7 @@ function LedgerOpportunity({
         <p>{opportunity.place}</p>
       </div>
       <div className={styles["rowSource"]}>
-        <strong>
-          {forceUnknown ? "Source status unknown" : opportunity.sourceCondition}
-        </strong>
+        <strong>{opportunity.sourceCondition}</strong>
         <span>{opportunity.checkedAt}</span>
       </div>
       <button
@@ -176,9 +177,177 @@ function LedgerOpportunity({
         inference={opportunity.inference}
         unknowns={opportunity.unknowns}
         source={opportunity.source}
-        defaultOpen={defaultOpen}
+        open={open}
+        onOpenChange={onOpenChange}
         className={styles["ledgerThread"]}
       />
     </article>
+  );
+}
+
+function LedgerCohort({ selection, session, actions }: DirectionProps) {
+  const saved =
+    session.cohort.saved ||
+    selection.state === "saved" ||
+    selection.state === "success";
+  const disabled = selection.state === "disabled";
+  return (
+    <section
+      className={styles["ledgerCohort"]}
+      aria-labelledby="ledger-cohort-title"
+    >
+      <div className={styles["ledgerDocketIntro"]}>
+        <p>Open Cohort / interest docket</p>
+        <h2 id="ledger-cohort-title">Raise your hand for the room.</h2>
+        <p>
+          Planned, free, in person at 469 Franklin. No dates are announced, no
+          cohort is active, and beginners are welcome.
+        </p>
+      </div>
+      {saved ? (
+        <div className={styles["ledgerReceipt"]} role="status">
+          <strong>Interest saved</strong>
+          <span>
+            We’ll email when dates are ready. No account was created and no seat
+            was promised.
+          </span>
+        </div>
+      ) : selection.state === "unavailable" ? (
+        <p className={styles["ledgerReceipt"]}>
+          Interest registration is temporarily unavailable. Nothing was saved.
+        </p>
+      ) : (
+        <form
+          className={styles["ledgerDocketForm"]}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (session.cohort.email && session.cohort.consent) {
+              actions.saveCohortInterest();
+            }
+          }}
+        >
+          <span>01</span>
+          <Input
+            type="email"
+            label="Email"
+            value={session.cohort.email}
+            onChange={(event) => actions.setCohortEmail(event.target.value)}
+            required
+            disabled={disabled}
+            error={
+              selection.state === "error"
+                ? "Enter a valid email address."
+                : undefined
+            }
+          />
+          <span>02</span>
+          <Checkbox
+            checked={session.cohort.consent}
+            onCheckedChange={actions.setCohortConsent}
+            disabled={disabled}
+            label="Email me when dates are ready"
+            description="Cohort updates only. Unsubscribe any time."
+          />
+          <span>03</span>
+          <Button
+            type="submit"
+            disabled={
+              !session.cohort.email ||
+              !session.cohort.consent ||
+              selection.state === "loading" ||
+              disabled
+            }
+            isLoading={selection.state === "loading"}
+          >
+            Register interest
+          </Button>
+        </form>
+      )}
+    </section>
+  );
+}
+
+function LedgerWorkspace({ selection, session, actions }: DirectionProps) {
+  const disabled = selection.state === "disabled";
+  return (
+    <section
+      className={styles["ledgerWorkspace"]}
+      aria-labelledby="ledger-project-title"
+    >
+      <header>
+        <div>
+          <p>Private Project / fixture</p>
+          <h2 id="ledger-project-title">Make source conditions visible.</h2>
+        </div>
+        <SegmentedControl
+          aria-label="Project Status"
+          value={session.workspace.status}
+          onValueChange={actions.setProjectStatus}
+          options={[
+            { value: "active", label: "Active", disabled },
+            { value: "paused", label: "Paused", disabled },
+            { value: "finished", label: "Finished", disabled },
+          ]}
+        />
+      </header>
+      <div className={styles["ledgerWorkRows"]}>
+        <div>
+          <strong>Updates</strong>
+          <span>{session.workspace.updates.length} recorded</span>
+        </div>
+        {session.workspace.updates.map((update, index) => (
+          <p key={`${update}-${index}`}>
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            {update}
+          </p>
+        ))}
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            actions.addUpdate();
+          }}
+        >
+          <Input
+            label="What changed?"
+            value={session.workspace.updateDraft}
+            onChange={(event) => actions.setUpdateDraft(event.target.value)}
+            disabled={disabled}
+          />
+          <Button
+            type="submit"
+            disabled={
+              !session.workspace.updateDraft.trim() ||
+              disabled ||
+              selection.state === "loading"
+            }
+          >
+            Add Update
+          </Button>
+        </form>
+      </div>
+      <form
+        className={styles["ledgerNextStep"]}
+        onSubmit={(event) => {
+          event.preventDefault();
+          actions.saveNextStep();
+        }}
+      >
+        <Input
+          label="Next step"
+          value={session.workspace.nextStep}
+          onChange={(event) => actions.setNextStep(event.target.value)}
+          disabled={disabled}
+        />
+        <Button
+          type="submit"
+          disabled={!session.workspace.nextStep.trim() || disabled}
+        >
+          Save next step
+        </Button>
+        {session.workspace.nextStepSaved ? (
+          <p role="status">Next step saved</p>
+        ) : null}
+      </form>
+    </section>
   );
 }
