@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { OPEN_COHORT_FAQ } from "../openCohortFaq";
+
 import { CohortInterestForm } from "./CohortInterestForm";
 
 import { Button, Display, Section } from "@/components/ui";
@@ -65,6 +67,26 @@ export function HomeScreen() {
               help, and return with a new problem to solve. Software, hardware,
               automation, research, and local business tools all belong.
             </p>
+          </div>
+        </div>
+      </Section>
+
+      <Section id="faq" maxWidth="2xl" padding="md">
+        <div className="grid gap-8 border-t border-border pt-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12">
+          <h2 className="max-w-[14ch] text-xl font-semibold leading-snug text-foreground">
+            Questions about the planned Open Cohort.
+          </h2>
+          <div className="max-w-[720px] divide-y divide-border">
+            {OPEN_COHORT_FAQ.map((item) => (
+              <div key={item.q} className="py-5 first:pt-0 last:pb-0">
+                <h3 className="text-base font-semibold leading-snug text-foreground">
+                  {item.q}
+                </h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-foreground-secondary">
+                  {item.a}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </Section>

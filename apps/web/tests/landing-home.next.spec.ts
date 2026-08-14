@@ -27,6 +27,21 @@ test.describe("In-person cohort landing", () => {
     ).toBeVisible();
     await expect(page.getByText(/5–8 PM/).first()).toBeVisible();
     await expect(page.getByText(/No pitches\. No paid funnel/)).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        level: 2,
+        name: "Questions about the planned Open Cohort.",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        level: 3,
+        name: "What is Buffalo Projects?",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/learning or building with AI can register interest/i),
+    ).toBeVisible();
     await expect(page.locator("#interest")).toBeVisible();
     await expect(
       page.getByRole("textbox", { name: "Email", exact: true }),
@@ -35,6 +50,38 @@ test.describe("In-person cohort landing", () => {
       page.getByRole("button", { name: "Register interest" }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: /apply/i })).toHaveCount(0);
+  });
+
+  test("keeps visible FAQ answers aligned with structured data", async ({
+    page,
+  }) => {
+    const structuredData = await page
+      .locator('script[type="application/ld+json"]')
+      .textContent();
+
+    expect(structuredData).toContain("FAQPage");
+    expect(structuredData).toContain("What is Buffalo Projects?");
+    expect(structuredData).toContain(
+      "learn and build with AI alongside one another",
+    );
+  });
+
+  test("serves current machine-readable discovery and social metadata", async ({
+    page,
+  }) => {
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      "https://buffaloprojects.com/og-image.png",
+    );
+
+    const socialImage = await page.request.get("/og-image.png");
+    expect(socialImage.ok()).toBe(true);
+
+    const llmsResponse = await page.request.get("/llms.txt");
+    expect(llmsResponse.ok()).toBe(true);
+    const llmsBody = await llmsResponse.text();
+    expect(llmsBody).toContain("no cohort is active");
+    expect(llmsBody).toContain("https://buffaloprojects.com/jobs");
   });
 
   test("does not restore record-first acquisition", async ({ page }) => {

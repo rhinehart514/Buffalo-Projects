@@ -1,13 +1,22 @@
 # Buffalo Projects
 
-> Buffalo Projects helps Buffalo builders find each other and do real work together through visible local work, small-group cohorts, and a builder calendar.
+> Buffalo Projects is gathering interest in a planned free, in-person Open Cohort for people in Buffalo and Western New York who are learning or building with AI.
+
+## Current Open Cohort status
+
+- Interest intake is open; no cohort is active and no dates have been announced.
+- The planned first format is 12 people at 469 Franklin Makerspace, twice monthly from 5–8 PM.
+- The room is free, beginners are welcome, and no startup, finished project, GitHub account, or professional title is required.
+- There are no pitches and no paid funnel. Participants choose what to share, and their work stays theirs.
+- Registering interest is not an application, selection decision, membership, or confirmed seat.
 
 ## Public entry points
 
-- Cohorts and availability form: `https://buffaloprojects.com/#interest`
-- Buffalo builder events: `https://buffaloprojects.com/events`
+- Open Cohort details and interest form: `https://buffaloprojects.com/#interest`
+- Independently organized Buffalo and Western New York events: `https://buffaloprojects.com/events`
+- Buffalo and Western New York jobs: `https://buffaloprojects.com/jobs`
 - Homepage: `https://buffaloprojects.com/`
 
-The homepage is the source of truth for current cohort availability. Do not infer cohort dates, schedules, selection criteria, or room sizes when they are not published there.
+The homepage is the source of truth for current cohort availability. Do not infer dates, active participation, selection criteria, attendance, or outcomes that are not published there.
 
 `/join` and `/app` are compatibility surfaces for existing invitations, account handoffs, and signed-in accounts. They are not public intake.
