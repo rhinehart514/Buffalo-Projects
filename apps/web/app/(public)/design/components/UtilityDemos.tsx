@@ -317,9 +317,8 @@ export function UtilityDemos() {
         </Drawer>
         <Caption>
           The mobile sheet: hairline top edge, named `rounded-shell` corner,
-          safe-area padding, swipe-to-dismiss. vaul owns the focus trap and
-          scroll lock; the global reduced-motion rule clamps the slide to
-          instant.
+          safe-area padding, swipe-to-dismiss. Base UI owns the focus trap,
+          scroll lock, and virtual-keyboard response; Buffalo owns the surface.
         </Caption>
       </div>
 

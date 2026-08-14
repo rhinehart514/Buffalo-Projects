@@ -11,6 +11,12 @@ first attempt through experienced work. A finished project, credential,
 startup, or public profile is not required.
 _Avoid_: Talent, candidate, member, applicant
 
+**Ecosystem Operator**:
+A person at a regional intermediary who moves real employer or partner needs
+across programs, organizations, information, and relationships. The first
+organization-facing MCP is designed for this operator, not a generic org admin.
+_Avoid_: Platform admin, institutional user, ecosystem owner
+
 ## Product Surfaces
 
 **Active Offer**:
@@ -59,6 +65,54 @@ The real component, visual-language, interaction, and state system exercised at
 `/design`. It is an exploration surface, not the Active Offer.
 _Avoid_: Documentation site, public offer
 
+**Local Institution Character**:
+The intended impression that Buffalo Projects is a creative local institution
+with the reliability of a public utility. It should feel participatory,
+dependable, and native to Buffalo rather than commercially optimized.
+_Avoid_: Startup dashboard, government portal, design agency showcase
+
+**Design Direction**:
+A materially distinct visual, compositional, and interaction hypothesis tested
+without averaging it into the other active hypotheses. Civic Ledger, Workshop
+Canvas, and Cobalt Ribbon are the initial Design Directions.
+_Avoid_: Theme, skin, color variant
+
+**Direction Renderer**:
+An independent visual and interaction composition for one Design Direction,
+driven by the same journey state and actions as the competing renderers. It may
+share primitives but does not branch one universal layout by direction.
+_Avoid_: Theme renderer, layout variant, conditional skin
+
+**Civic Ledger**:
+A Design Direction organized through typography, source rows, dates, and rules
+with almost no containing cards. It expresses public-record clarity without
+imitating a government portal.
+_Avoid_: Data table theme, bureaucratic interface
+
+**Workshop Canvas**:
+A Design Direction organized as a spatial work surface with tools at the edges,
+expandable working areas, and deliberate asymmetry. It supports direct work
+without becoming a bento dashboard.
+_Avoid_: Widget grid, project-management dashboard
+
+**Cobalt Ribbon**:
+A Design Direction organized by one commanding cobalt structure that carries
+navigation, progress, disclosure, or movement. Cobalt is concentrated rather
+than scattered across every control.
+_Avoid_: Blue theme, gradient decoration, accent-colored interface
+
+**Product Specimen**:
+An interactive, realistically scaled product journey exercised inside the
+Design Library. It uses real components, product language, states, responsive
+behavior, and feedback rather than explaining components in isolation.
+_Avoid_: Component grid, decorative mockup, documentation example
+
+**Library Frame**:
+The quiet navigation and orientation layer surrounding Product Specimens. It
+helps a person move among decisions without competing with the work being
+judged.
+_Avoid_: Showcase chrome, expressive product surface
+
 **Product Prototype**:
 A throwaway comparison of complete public-product and Builder Workspace
 directions. It produces decisions but is not production code or a public claim.
@@ -76,11 +130,42 @@ recipe, then exposed through the Buffalo Projects component system. It does not
 own product language, composition, color, typography, or surface treatment.
 _Avoid_: Finished design, external design system, copied component
 
+**Registry Recipe**:
+Inspectable source code retrieved from a shadcn-compatible registry and adapted
+into Buffalo ownership. It is not a maintained runtime package or permission to
+inherit the registry author's visual system.
+_Avoid_: Package, installed component, external design system
+
 **Buffalo Component**:
 A production interface element owned by Buffalo Projects and expressed through
 its tokens, interaction rules, states, and vocabulary. It may use an external
 Component Primitive internally without inheriting that source's visual identity.
 _Avoid_: Shadcn component, Mobbin component, one-off UI
+
+**Product Component**:
+A Buffalo Component that expresses a relationship or behavior specific to the
+product, such as source uncertainty, Mutual Approval, private saving, Project
+tending, or Interest Registration. It is distinctive because of its product
+role rather than a novel rendering of a commodity control.
+_Avoid_: Unique component, bespoke primitive, animated generic control
+
+**Source Thread**:
+A Product Component that reveals the confirmed facts, inference, unknowns, and
+originating source behind an Assisted Connection or other shown result. It is
+requested by the person and never substitutes a score for those distinctions.
+_Avoid_: Match explanation, confidence score, provenance decoration
+
+**Project Work Surface**:
+A Product Component centered on the private Project being tended: its current
+state, Updates, next step, and relevant contextual tools. It is not a proof
+readiness or reviewer-preparation interface.
+_Avoid_: Proof workspace, project dashboard, portfolio editor
+
+**Interest Signal**:
+The Product Component through which a person completes Interest Registration
+and sees that their contact information and consent were saved. Optional
+planning questions follow the completed signal rather than gate it.
+_Avoid_: Application form, waitlist gate, signup flow
 
 **Reference Receipt**:
 A lightweight record linking a Design Reference to the exact interaction or
@@ -136,6 +221,13 @@ Builder Workspace useful.
 _Avoid_: Onboarding requirement, proof requirement
 
 ## Connections
+
+**Live Need**:
+A current employer or partner problem that an Ecosystem Operator must move
+across people, programs, information, and relationships. It can begin with an
+employer need or a challenge that needs continued work; it is not limited to
+hiring.
+_Avoid_: Lead, ticket, role request, challenge brief
 
 **Opportunity**:
 A source-attributed job, cohort, event, project, room, or resource toward which
@@ -193,3 +285,9 @@ _Avoid_: App-only access, developer-only access
 The Buffalo Projects software code released under the MIT License. It does not
 make participant data public or establish shared community governance.
 _Avoid_: Community-owned
+
+**Public Proof**:
+A publicly inspectable, source-backed demonstration that Buffalo Projects
+completed a real coordination job with uncertainty and human authority visible.
+It earns institutional adoption through results rather than a private pitch.
+_Avoid_: Product demo, concept deck, partnership announcement

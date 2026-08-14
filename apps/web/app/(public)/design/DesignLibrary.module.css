@@ -49,6 +49,11 @@
   background: hsl(var(--background));
 }
 
+:global(body):has(.library) header:has(nav[aria-label="Main navigation"]),
+:global(body):has(.library) footer {
+  display: none;
+}
+
 :global(body):has(.library) [cmdk-item][data-selected="true"] {
   background: hsl(var(--blue-500) / 0.1);
 }

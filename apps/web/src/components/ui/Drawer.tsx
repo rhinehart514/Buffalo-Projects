@@ -1,23 +1,11 @@
-/**
- * Drawer (vaul) — the mobile sheet / side panel.
- *
- * Calm motion: vaul's spring slide is the one sanctioned gesture surface
- * (swipe-to-dismiss). The global `prefers-reduced-motion` rule clamps its
- * transition to instant, so no extra reduced-motion path is needed here.
- * vaul owns the focus trap, scroll lock, and Esc-to-close.
- *
- * Tokens, not hex: surface `bg-card`, hairline `border-border`, scrimmed
- * overlay `bg-background/70`, named `rounded-shell` corner.
- */
-
 "use client";
 
+import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { type ReactNode } from "react";
-import { Drawer as VaulDrawer } from "vaul";
 
 import { cn } from "@/lib/utils";
 
-interface DrawerProps {
+export interface DrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
@@ -26,6 +14,11 @@ interface DrawerProps {
   className?: string;
 }
 
+/**
+ * Drawer is Buffalo's mobile disclosure surface. Base UI owns focus trapping,
+ * scroll locking, Escape, outside press, swipe dismissal, and virtual-keyboard
+ * handling; Buffalo owns the quiet eggshell/ink presentation.
+ */
 export function Drawer({
   open,
   onOpenChange,
@@ -35,38 +28,54 @@ export function Drawer({
   className,
 }: DrawerProps) {
   return (
-    <VaulDrawer.Root open={open} onOpenChange={onOpenChange}>
-      <VaulDrawer.Portal>
-        <VaulDrawer.Overlay className="fixed inset-0 z-50 bg-background/70" />
-        <VaulDrawer.Content
-          className={cn(
-            "fixed inset-x-0 bottom-0 z-50 mt-24 flex max-h-[85vh] flex-col",
-            "rounded-t-shell border-t border-border bg-card",
-            "pb-[env(safe-area-inset-bottom)]",
-            className,
-          )}
-        >
-          {/* Grab handle — decorative; swipe affordance is gesture-only. */}
-          <div
-            aria-hidden="true"
-            className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted"
+    <DrawerPrimitive.Root
+      open={open}
+      onOpenChange={onOpenChange}
+      swipeDirection="down"
+    >
+      <DrawerPrimitive.VirtualKeyboardProvider>
+        <DrawerPrimitive.Portal>
+          <DrawerPrimitive.Backdrop
+            data-slot="drawer-overlay"
+            className={cn(
+              "fixed inset-0 z-50 bg-background/70 opacity-[calc(1-var(--drawer-swipe-progress))]",
+              "transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0 data-swiping:transition-none",
+            )}
           />
-          <div className="flex-1 overflow-y-auto px-6 pb-8 pt-4">
-            {title && (
-              <VaulDrawer.Title className="mb-1 text-lg font-semibold text-foreground">
-                {title}
-              </VaulDrawer.Title>
-            )}
-            {description && (
-              <VaulDrawer.Description className="mb-4 text-sm leading-relaxed text-foreground-secondary">
-                {description}
-              </VaulDrawer.Description>
-            )}
-            {title && !description && <div className="mb-3" />}
-            {children}
-          </div>
-        </VaulDrawer.Content>
-      </VaulDrawer.Portal>
-    </VaulDrawer.Root>
+          <DrawerPrimitive.Viewport className="pointer-events-none fixed inset-0 z-50 select-none">
+            <DrawerPrimitive.Popup
+              data-slot="drawer-popup"
+              className={cn(
+                "group/drawer pointer-events-auto fixed inset-x-0 bottom-0 flex max-h-[85dvh] flex-col",
+                "rounded-t-shell border-t border-border bg-card text-card-foreground outline-none",
+                "transform-[translate3d(0,var(--drawer-swipe-movement-y),0)] transition-[transform,opacity] duration-300 ease-out",
+                "data-starting-style:translate-y-full data-ending-style:translate-y-full data-swiping:transition-none",
+                "pb-[env(safe-area-inset-bottom)]",
+                className,
+              )}
+            >
+              <div
+                aria-hidden="true"
+                className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-muted"
+              />
+              <DrawerPrimitive.Content className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-8 pt-4 select-text">
+                {title ? (
+                  <DrawerPrimitive.Title className="mb-1 text-lg font-semibold text-foreground">
+                    {title}
+                  </DrawerPrimitive.Title>
+                ) : null}
+                {description ? (
+                  <DrawerPrimitive.Description className="mb-4 text-sm leading-relaxed text-foreground-secondary">
+                    {description}
+                  </DrawerPrimitive.Description>
+                ) : null}
+                {title && !description ? <div className="mb-3" /> : null}
+                {children}
+              </DrawerPrimitive.Content>
+            </DrawerPrimitive.Popup>
+          </DrawerPrimitive.Viewport>
+        </DrawerPrimitive.Portal>
+      </DrawerPrimitive.VirtualKeyboardProvider>
+    </DrawerPrimitive.Root>
   );
 }
