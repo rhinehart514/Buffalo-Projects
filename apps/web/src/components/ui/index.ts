@@ -13,6 +13,21 @@ export { Textarea } from "./Textarea";
 export { DropField, type DropFieldProps } from "./DropField";
 export { Switch } from "./Switch";
 export { Kbd, type KbdProps } from "./Kbd";
+export {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsIndicator,
+  TabsContent,
+} from "./Tabs";
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentOption,
+} from "./SegmentedControl";
+export { Combobox, type ComboboxOption, type ComboboxProps } from "./Combobox";
+export { Disclosure, type DisclosureProps } from "./Disclosure";
+export { Tooltip, type TooltipProps } from "./Tooltip";
 
 // Surfaces + layout
 export {

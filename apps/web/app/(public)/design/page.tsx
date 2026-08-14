@@ -19,6 +19,7 @@ import {
   SpacingSection,
   TypographySection,
 } from "./components/Sections";
+import { SelectionDisclosureDemos } from "./components/SelectionDisclosureDemos";
 import { ShellDemos } from "./components/ShellDemos";
 import { ShellNavDemos } from "./components/ShellNavDemos";
 import { InteractionStateDemos } from "./components/StateDemos";
@@ -50,6 +51,7 @@ const KIT_SECTIONS = [
     items: [
       ["states", "States"],
       ["inputs", "Inputs"],
+      ["selection-disclosure", "Selection + disclosure"],
       ["command", "Command"],
     ],
   },
@@ -240,6 +242,13 @@ export default function DesignPage() {
             title="Controls on one h-9 line"
           >
             <InputDemos />
+          </DocSection>
+          <DocSection
+            id="selection-disclosure"
+            eyebrow="Selection + disclosure"
+            title="Choose, save, inspect, and correct"
+          >
+            <SelectionDisclosureDemos />
           </DocSection>
           <DocSection
             id="utility"

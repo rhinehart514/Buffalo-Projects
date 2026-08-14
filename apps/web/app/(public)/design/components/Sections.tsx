@@ -624,6 +624,20 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
     ],
   },
   {
+    group: "Selection + disclosure",
+    exports: [
+      "Tabs",
+      "TabsList",
+      "TabsTrigger",
+      "TabsIndicator",
+      "TabsContent",
+      "SegmentedControl",
+      "Combobox",
+      "Disclosure",
+      "Tooltip",
+    ],
+  },
+  {
     group: "Surfaces + layout",
     exports: [
       "Surface",
