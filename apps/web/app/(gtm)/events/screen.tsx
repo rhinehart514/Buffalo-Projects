@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ChangeEvent } from "react";
 
@@ -8,6 +9,7 @@ import { cadenceBucket, todayIso } from "./_components/shared";
 
 import { Button, Display, Input, Section, Select } from "@/components/ui";
 import { ROOMS, type EcosystemGroupId, type Room } from "@/data/buffalo-events";
+import { eventPath } from "@/events/publicIndex";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const EVENTS_LAST_CHECKED = "August 10, 2026";
@@ -179,11 +181,9 @@ function EventLink({
   ) : null;
 
   return (
-    <a
-      href={room.sourceUrl}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={`${publicDateLabel(room)}${time ? `, ${time}` : ""}, ${room.name}, hosted by ${room.host}. Opens in a new tab.`}
+    <Link
+      href={eventPath(room)}
+      aria-label={`${publicDateLabel(room)}${time ? `, ${time}` : ""}, ${room.name}, hosted by ${room.host}. View attributed event details.`}
       className={`focus-blue group block text-left ${
         compact ? "py-1" : "py-1.5"
       }`}
@@ -221,7 +221,7 @@ function EventLink({
         </span>
         {!compact ? artwork : null}
       </span>
-    </a>
+    </Link>
   );
 }
 

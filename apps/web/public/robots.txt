@@ -6,8 +6,16 @@ Allow: /
 User-agent: OAI-SearchBot
 Allow: /
 
+# ChatGPT-User
+User-agent: ChatGPT-User
+Allow: /
+
 # ClaudeBot
 User-agent: ClaudeBot
+Allow: /
+
+# anthropic-ai
+User-agent: anthropic-ai
 Allow: /
 
 # Claude-SearchBot
@@ -28,6 +36,10 @@ Allow: /
 
 # Google-Extended
 User-agent: Google-Extended
+Allow: /
+
+# Bingbot
+User-agent: Bingbot
 Allow: /
 
 # *

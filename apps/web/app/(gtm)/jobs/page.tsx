@@ -4,6 +4,7 @@ import { JobsScreen } from "./screen";
 import { sourceImageFor } from "./source-image";
 import type { JobsCoverage, JobsLedgerItem } from "./types";
 
+import { jobPath } from "@/jobs/publicIndex";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,
@@ -84,6 +85,7 @@ function toLedgerItem(posting: PublishedJob): JobsLedgerItem {
   const employer = posting.employer ?? organization;
   return {
     id: posting.id ?? `${posting.sourceId}:${posting.title}`,
+    detailPath: jobPath(posting),
     sourceId: posting.sourceId,
     title: posting.title ?? "Untitled opening",
     employer,
@@ -130,7 +132,7 @@ export default function JobsPage() {
       "@type": "ListItem",
       position: index + 1,
       name: job.title,
-      url: job.applicationUrl ?? job.sourceUrl ?? undefined,
+      url: `${SITE_URL}${job.detailPath}`,
     })),
   };
 

@@ -13,7 +13,7 @@ test.describe("In-person cohort landing", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Move a real project forward, in Buffalo.",
+        name: "Learn and build with AI, in Buffalo.",
       }),
     ).toBeVisible();
     await expect(
@@ -82,6 +82,7 @@ test.describe("In-person cohort landing", () => {
     const llmsBody = await llmsResponse.text();
     expect(llmsBody).toContain("no cohort is active");
     expect(llmsBody).toContain("https://buffaloprojects.com/jobs");
+    expect(llmsBody).toContain("https://buffaloprojects.com/jobs/hiring-beta");
   });
 
   test("does not restore record-first acquisition", async ({ page }) => {
@@ -108,7 +109,7 @@ test.describe("In-person cohort landing", () => {
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", {
-        name: "Move a real project forward, in Buffalo.",
+        name: "Learn and build with AI, in Buffalo.",
       }),
     ).toBeVisible();
     expect(errors).toEqual([]);

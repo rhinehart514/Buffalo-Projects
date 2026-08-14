@@ -21,11 +21,11 @@ export function HomeScreen() {
             Open Cohorts · Planning now
           </p>
           <Display as="h1" size="xl" className="mt-4 max-w-[780px] sm:mt-6">
-            Move a real project forward, in Buffalo.
+            Learn and build with AI, in Buffalo.
           </Display>
           <p className="mt-5 max-w-[650px] text-[17px] leading-relaxed text-foreground-secondary sm:mt-7 md:text-lg">
-            A free, in-person working room for people making things with
-            software, hardware, AI, or whatever the project needs. Beginners and
+            Buffalo Projects is gathering interest in a planned free, in-person
+            Open Cohort for people learning and building with AI. Beginners and
             unfinished ideas are welcome.
           </p>
           <div className="mt-8 sm:mt-10">
@@ -54,18 +54,18 @@ export function HomeScreen() {
       <Section id="room" maxWidth="2xl" padding="md">
         <div className="grid gap-8 border-t border-border pt-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-12">
           <h2 className="max-w-[14ch] text-xl font-semibold leading-snug text-foreground">
-            A room for people who make things.
+            A room for learning by making.
           </h2>
           <div className="max-w-[720px] space-y-5 text-[15px] leading-relaxed text-foreground-secondary">
             <p>
-              Bring a project, a question, or simply something you want to
-              learn. Most of the session is for trying things, comparing notes,
-              and asking for help when it is useful.
+              Bring a project, a question, or simply something you want to learn
+              about AI. Most of the session is for trying things, comparing
+              notes, and asking for help when it is useful.
             </p>
             <p>
-              The shared expectation is progress: show what changed, ask for
-              help, and return with a new problem to solve. Software, hardware,
-              automation, research, and local business tools all belong.
+              You can share what worked, what failed, or what still does not
+              make sense. No startup, finished project, GitHub account, or
+              professional title is required.
             </p>
           </div>
         </div>

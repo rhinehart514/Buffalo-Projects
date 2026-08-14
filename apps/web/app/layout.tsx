@@ -20,15 +20,16 @@ export const metadata: Metadata = {
     template: "%s | Buffalo Projects",
   },
   description:
-    "Helping Buffalo builders find each other and do real work together.",
+    "Register interest in a planned free, in-person Open Cohort for people learning and building with AI in Buffalo and Western New York.",
   keywords: [
-    "Buffalo builders",
-    "Buffalo NY",
+    "Buffalo AI community",
+    "Buffalo AI meetup",
+    "Buffalo AI cohort",
+    "learn AI in Buffalo",
+    "build with AI in Buffalo",
     IN_PERSON_COHORT.place,
     "Western New York",
-    "Buffalo events",
-    "builder meetups",
-    "Buffalo projects",
+    "Buffalo Projects Open Cohorts",
   ],
   authors: [{ name: "Buffalo Projects" }],
   creator: "Buffalo Projects",
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
     siteName: "Buffalo Projects",
     title: "Buffalo Projects",
     description:
-      "Helping Buffalo builders find each other and do real work together.",
+      "Register interest in a planned free, in-person Open Cohort for people learning and building with AI in Buffalo and Western New York.",
     images: [
       {
         url: "/og-image.png",
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Buffalo Projects",
     description:
-      "Helping Buffalo builders find each other and do real work together.",
+      "Register interest in a planned free, in-person Open Cohort for people learning and building with AI in Buffalo and Western New York.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },
@@ -72,6 +73,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  verification: process.env["GOOGLE_SITE_VERIFICATION"]
+    ? { google: process.env["GOOGLE_SITE_VERIFICATION"] }
+    : undefined,
 };
 
 export const viewport: Viewport = {

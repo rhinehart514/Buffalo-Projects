@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { JobCollectionPage } from "../../_components/JobCollectionPage";
+
+import { CITY_COLLECTIONS, findCollection } from "@/jobs/publicIndex";
+
+interface Props {
+  params: Promise<{ location: string }>;
+}
+
+export function generateStaticParams() {
+  return CITY_COLLECTIONS.map(({ slug }) => ({ location: slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { location } = await params;
+  const collection = findCollection(CITY_COLLECTIONS, location);
+  if (!collection) {
+    return { title: "Location jobs not found" };
+  }
+  const title = `Jobs in ${collection.label}`;
+  const description = `Browse ${collection.jobs.length} current opening${collection.jobs.length === 1 ? "" : "s"} in ${collection.label}, with source credit and last-checked facts.`;
+  return {
+    title: { absolute: title },
+    description,
+    alternates: {
+      canonical: `https://buffaloprojects.com/jobs/location/${collection.slug}`,
+    },
+    robots: { index: true, follow: true },
+  };
+}
+
+export default async function LocationJobsPage({ params }: Props) {
+  const { location } = await params;
+  const collection = findCollection(CITY_COLLECTIONS, location);
+  if (!collection) {
+    notFound();
+  }
+  return (
+    <JobCollectionPage
+      eyebrow="Buffalo Projects / Jobs / Location"
+      title={`Jobs in ${collection.label}`}
+      description={`Current openings whose published location includes ${collection.label}. Unknown and remote details stay exactly as the source supplied them.`}
+      jobs={collection.jobs}
+    />
+  );
+}

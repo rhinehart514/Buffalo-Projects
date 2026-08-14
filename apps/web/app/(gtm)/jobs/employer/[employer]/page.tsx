@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { JobCollectionPage } from "../../_components/JobCollectionPage";
+
+import { EMPLOYER_COLLECTIONS, findCollection } from "@/jobs/publicIndex";
+
+interface Props {
+  params: Promise<{ employer: string }>;
+}
+
+export function generateStaticParams() {
+  return EMPLOYER_COLLECTIONS.map(({ slug }) => ({ employer: slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { employer } = await params;
+  const collection = findCollection(EMPLOYER_COLLECTIONS, employer);
+  if (!collection) {
+    return { title: "Employer jobs not found" };
+  }
+  const title = `Jobs at ${collection.label} in Buffalo and WNY`;
+  const description = `Browse ${collection.jobs.length} current ${collection.label} opening${collection.jobs.length === 1 ? "" : "s"}, with source credit and last-checked facts.`;
+  return {
+    title: { absolute: title },
+    description,
+    alternates: {
+      canonical: `https://buffaloprojects.com/jobs/employer/${collection.slug}`,
+    },
+    robots: { index: true, follow: true },
+  };
+}
+
+export default async function EmployerJobsPage({ params }: Props) {
+  const { employer } = await params;
+  const collection = findCollection(EMPLOYER_COLLECTIONS, employer);
+  if (!collection) {
+    notFound();
+  }
+  return (
+    <JobCollectionPage
+      eyebrow="Buffalo Projects / Jobs / Employer"
+      title={`Jobs at ${collection.label}`}
+      description={`Current openings attributed to ${collection.label}. Buffalo Projects sends every application to the credited listing source.`}
+      jobs={collection.jobs}
+    />
+  );
+}

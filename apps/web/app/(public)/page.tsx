@@ -7,7 +7,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 const TITLE = "Buffalo Projects Open Cohorts";
 const DESCRIPTION =
-  "Register interest in a planned free, in-person working room for people moving real projects forward at 469 Franklin Makerspace. Beginners and unfinished ideas are welcome.";
+  "Register interest in a planned free, in-person Open Cohort for people learning and building with AI at 469 Franklin Makerspace in Buffalo. Beginners are welcome; no dates are announced yet.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -18,6 +18,7 @@ const jsonLd = {
       url: SITE_URL,
       name: SITE_NAME,
       description: DESCRIPTION,
+      inLanguage: "en-US",
     },
     {
       "@type": "Organization",
@@ -35,11 +36,22 @@ const jsonLd = {
         addressRegion: "NY",
         addressCountry: "US",
       },
-      sameAs: ["https://x.com/buffaloprojects"],
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/#webpage`,
+      url: SITE_URL,
+      name: TITLE,
+      description: DESCRIPTION,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#organization` },
+      inLanguage: "en-US",
+      dateModified: "2026-08-11",
     },
     {
       "@type": "FAQPage",
       "@id": `${SITE_URL}/#faq`,
+      isPartOf: { "@id": `${SITE_URL}/#webpage` },
       mainEntity: OPEN_COHORT_FAQ.map((item) => ({
         "@type": "Question",
         name: item.q,

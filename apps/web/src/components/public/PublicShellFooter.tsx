@@ -8,6 +8,8 @@ const linkClass = `text-[13px] text-white/60 transition-colors hover:text-white 
 
 const LINKS = [
   { href: "/events", label: "Buffalo calendar" },
+  { href: "/jobs", label: "Buffalo jobs" },
+  { href: "/guides/learn-ai-buffalo", label: "Buffalo AI guide" },
   { href: "/legal/privacy", label: "Privacy" },
   { href: "/legal/terms", label: "Terms" },
 ] as const;

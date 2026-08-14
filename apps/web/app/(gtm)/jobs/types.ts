@@ -9,6 +9,7 @@ export interface JobsSourceImage {
 
 export interface JobsLedgerItem {
   id: string;
+  detailPath: string;
   sourceId: string;
   title: string;
   employer: string;

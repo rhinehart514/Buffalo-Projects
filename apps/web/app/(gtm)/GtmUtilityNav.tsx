@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const utilityLinks = [
   { href: "/events", label: "Calendar" },
   { href: "/jobs", label: "Jobs" },
+  { href: "/guides/learn-ai-buffalo", label: "AI guide" },
 ] as const;
 
 const focusRing =
@@ -30,7 +31,8 @@ export function GtmUtilityNav() {
         <div className="h-5 w-px shrink-0 bg-border" aria-hidden />
         <div className="flex min-w-0 flex-1 items-center gap-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {utilityLinks.map((link) => {
-            const current = pathname === link.href;
+            const current =
+              pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}

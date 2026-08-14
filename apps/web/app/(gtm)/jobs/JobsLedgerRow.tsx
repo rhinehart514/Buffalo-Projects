@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import type { JobsLedgerItem } from "./types";
 
@@ -62,13 +63,11 @@ function sourceDomain(value: string | null): string {
 }
 
 function OpeningLink({ job }: { job: JobsLedgerItem }) {
-  return job.applicationUrl ? (
-    <a
-      href={job.applicationUrl}
-      target="_blank"
-      rel="noreferrer"
+  return job.detailPath ? (
+    <Link
+      href={job.detailPath}
       className="focus-blue group block min-w-0 text-left"
-      aria-label={`Apply for ${job.title} at ${job.sourceName}. Opens in a new tab.`}
+      aria-label={`View source-checked facts for ${job.title} at ${job.sourceName}`}
     >
       <span className="block truncate text-[13px] font-medium leading-5 text-foreground transition-colors group-hover:text-blue-300 sm:text-[14px]">
         {job.title}
@@ -77,7 +76,7 @@ function OpeningLink({ job }: { job: JobsLedgerItem }) {
         {job.employer}
         {job.location ? ` · ${job.location}` : " · Location not stated"}
       </span>
-    </a>
+    </Link>
   ) : (
     <div className="min-w-0">
       <span className="block truncate text-[13px] font-medium leading-5 text-foreground sm:text-[14px]">

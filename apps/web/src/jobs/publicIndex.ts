@@ -1,0 +1,199 @@
+import {
+  PUBLISHED_JOBS_SNAPSHOT,
+  type PublishedJob,
+} from "@/jobs/publishedSnapshot";
+
+const SLUG_LIMIT = 72;
+
+function slugify(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, SLUG_LIMIT)
+    .replace(/-+$/g, "");
+}
+
+function stableHash(value: string): string {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+function stableIdentity(job: PublishedJob): string {
+  return [
+    job.sourceId,
+    job.externalId,
+    job.id,
+    job.duplicateClusteringKey,
+    job.applicationUrl,
+  ]
+    .filter(Boolean)
+    .join(":");
+}
+
+export function jobSlug(job: PublishedJob): string {
+  const employer = job.employer ?? job.source.organization ?? "buffalo";
+  const title = job.title ?? "opening";
+  const readable = slugify(`${employer}-${title}`) || "opening";
+  return `${readable}-${stableHash(stableIdentity(job))}`;
+}
+
+export function jobPath(job: PublishedJob): string {
+  return `/jobs/${jobSlug(job)}`;
+}
+
+export function collectionSlug(value: string): string {
+  return slugify(value) || stableHash(value);
+}
+
+const WNY_LOCATION_PATTERN =
+  /\b(buffalo|western new york|wny|niagara|erie county|amherst|cheektowaga|tonawanda|east aurora|orchard park|west seneca|williamsville|getzville|lewiston|lockport|fredonia|sanborn|alden|blasdell|grand island)\b/i;
+
+function hasRegionalPublicationEvidence(job: PublishedJob): boolean {
+  if (!job.sourceId.startsWith("43north-jobs-")) {
+    return true;
+  }
+  return WNY_LOCATION_PATTERN.test(
+    [
+      job.location.original,
+      job.location.display,
+      job.location.city,
+      job.location.region,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+}
+
+export const PUBLIC_JOBS = PUBLISHED_JOBS_SNAPSHOT.jobs.filter(
+  (job) =>
+    job.freshness === "current" &&
+    Boolean(job.title) &&
+    Boolean(job.employer ?? job.source.organization) &&
+    Boolean(job.applicationUrl ?? job.url ?? job.source.sourceUrl) &&
+    hasRegionalPublicationEvidence(job),
+);
+
+const JOBS_BY_SLUG = new Map(PUBLIC_JOBS.map((job) => [jobSlug(job), job]));
+
+export function findPublicJob(slug: string): PublishedJob | null {
+  return JOBS_BY_SLUG.get(slug) ?? null;
+}
+
+export function employerName(job: PublishedJob): string {
+  return job.employer ?? job.source.organization ?? "Official source";
+}
+
+export function locationName(job: PublishedJob): string {
+  return job.location.display ?? job.location.original ?? "Location not listed";
+}
+
+export function applicationUrl(job: PublishedJob): string | null {
+  return job.applicationUrl ?? job.url ?? job.source.sourceUrl;
+}
+
+export function formatJobValue(value: string): string {
+  return value
+    .split("_")
+    .map((part) => `${part.slice(0, 1).toUpperCase()}${part.slice(1)}`)
+    .join(" ");
+}
+
+export function formatCompensation(job: PublishedJob): string {
+  const compensation = job.compensation;
+  if (!compensation) {
+    return "Not listed";
+  }
+  if (compensation.original) {
+    return compensation.original;
+  }
+  const currency = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: compensation.currency ?? "USD",
+    maximumFractionDigits: 0,
+  });
+  if (compensation.min !== null && compensation.max !== null) {
+    return `${currency.format(compensation.min)}–${currency.format(compensation.max)} per ${compensation.period}`;
+  }
+  if (compensation.min !== null) {
+    return `From ${currency.format(compensation.min)} per ${compensation.period}`;
+  }
+  if (compensation.max !== null) {
+    return `Up to ${currency.format(compensation.max)} per ${compensation.period}`;
+  }
+  return "Not listed";
+}
+
+export interface JobCollection {
+  slug: string;
+  label: string;
+  jobs: PublishedJob[];
+}
+
+function buildCollections(
+  readValue: (job: PublishedJob) => string | null,
+): JobCollection[] {
+  const grouped = new Map<string, { label: string; jobs: PublishedJob[] }>();
+  for (const job of PUBLIC_JOBS) {
+    const value = readValue(job)?.trim();
+    if (!value) {
+      continue;
+    }
+    const slug = collectionSlug(value);
+    const existing = grouped.get(slug);
+    if (existing) {
+      existing.jobs.push(job);
+    } else {
+      grouped.set(slug, { label: value, jobs: [job] });
+    }
+  }
+  return [...grouped.entries()]
+    .map(([slug, value]) => ({ slug, ...value }))
+    .sort(
+      (left, right) =>
+        right.jobs.length - left.jobs.length ||
+        left.label.localeCompare(right.label),
+    );
+}
+
+export const EMPLOYER_COLLECTIONS = buildCollections(employerName);
+const PUBLIC_CITY_NAMES = new Set([
+  "Alden",
+  "Amherst",
+  "Blasdell",
+  "Buffalo",
+  "Cheektowaga",
+  "East Aurora",
+  "Fredonia",
+  "Getzville",
+  "Grand Island",
+  "Lewiston",
+  "Niagara Falls",
+  "North Tonawanda",
+  "Orchard Park",
+  "Sanborn",
+  "West Seneca",
+  "Williamsville",
+]);
+
+export function publicCityName(job: PublishedJob): string | null {
+  const city = job.location.city;
+  return city && PUBLIC_CITY_NAMES.has(city) ? city : null;
+}
+
+export const CITY_COLLECTIONS = buildCollections(publicCityName);
+export const SECTOR_COLLECTIONS = buildCollections((job) => job.sector);
+
+export function findCollection(
+  collections: readonly JobCollection[],
+  slug: string,
+): JobCollection | null {
+  return collections.find((collection) => collection.slug === slug) ?? null;
+}

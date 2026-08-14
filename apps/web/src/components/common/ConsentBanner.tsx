@@ -66,9 +66,9 @@ export default function ConsentBanner({ className }: { className?: string }) {
       <CardHeader className="mb-0 max-w-2xl gap-2">
         <CardTitle as="h2">Allow analytics cookies?</CardTitle>
         <CardDescription>
-          We use PostHog and Google Analytics to understand how Buffalo builders
-          use the platform. Declining keeps everything local. You can change
-          this later in settings.
+          We use privacy-conscious analytics to understand which public guides,
+          jobs, events, and cohort information people find useful. Declining
+          keeps analytics off on this device.
         </CardDescription>
       </CardHeader>
       <CardFooter className="mt-0 flex-col items-stretch gap-2 sm:flex-row sm:items-center">

@@ -1,0 +1,85 @@
+import type { Metadata } from "next";
+
+import { GuidePage } from "../_components/GuidePage";
+
+const TITLE = "Where beginners can learn AI with other people in Buffalo";
+const DESCRIPTION =
+  "A dated guide to beginner-friendly, in-person AI learning options and independently hosted AI communities in Buffalo and Western New York.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: {
+    canonical: "https://buffaloprojects.com/guides/learn-ai-buffalo",
+  },
+};
+
+const faqs = [
+  {
+    question: "Is there a free in-person AI group for beginners in Buffalo?",
+    answer:
+      "Buffalo Projects is gathering interest in a planned free, in-person Open Cohort at 469 Franklin Makerspace. Beginners are welcome, but no dates are announced and no cohort is active yet.",
+  },
+  {
+    question: "Do I need coding experience to register interest?",
+    answer:
+      "No. Buffalo Projects does not require coding experience, a startup, a GitHub account, a finished project, or professional credentials.",
+  },
+  {
+    question: "Are other Buffalo AI groups operated by Buffalo Projects?",
+    answer:
+      "No. AI Office Hours, Buffalo Artificial Intelligence Meetup, university programs, and other listed events are independently operated. Their organizers are the final source for schedules and requirements.",
+  },
+] as const;
+
+export default function LearnAiBuffaloGuide() {
+  return (
+    <GuidePage
+      eyebrow="Buffalo AI guide / Beginner learning"
+      title={TITLE}
+      answer="A beginner in Buffalo can register interest in the planned free Buffalo Projects Open Cohort, follow independently hosted AI meetups, and check University at Buffalo AI events. The Open Cohort has no announced dates yet."
+      reviewed="August 14, 2026"
+      faqs={faqs}
+      sources={[
+        {
+          label: "Buffalo Projects Open Cohort interest",
+          href: "/#interest",
+          note: "planned free room; no announced dates",
+        },
+        {
+          label: "Buffalo and WNY events calendar",
+          href: "/events",
+          note: "independently hosted events with organizer attribution",
+        },
+        {
+          label:
+            "University at Buffalo Institute for AI and Data Science events",
+          href: "https://www.buffalo.edu/ai-data-science/news-events/events.html",
+          note: "official university event source",
+        },
+        {
+          label: "AI Office Hours on Meetup",
+          href: "https://www.meetup.com/machine-learning-workshop/",
+          note: "independently hosted local group",
+        },
+      ]}
+    >
+      <section>
+        <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
+          Start with the kind of room you want
+        </h2>
+        <p className="mt-4">
+          Buffalo Projects is planning a small room for people to bring an idea,
+          an unfinished project, or simple curiosity and learn through shared
+          trial and error. It is not a certification course, networking pitch,
+          selective accelerator, or paid funnel.
+        </p>
+        <p className="mt-4">
+          Independently hosted meetups and university events may offer talks,
+          workshops, office hours, or professional discussion. Check the host’s
+          page because audience, cost, format, and dates can change.
+        </p>
+      </section>
+    </GuidePage>
+  );
+}

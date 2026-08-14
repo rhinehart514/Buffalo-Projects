@@ -26,6 +26,7 @@ function job(
 ): JobsLedgerItem {
   return {
     id,
+    detailPath: `/jobs/${id}`,
     sourceId: `source-${id}`,
     title,
     employer: `${title} Employer`,

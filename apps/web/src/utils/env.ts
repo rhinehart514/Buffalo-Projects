@@ -104,6 +104,14 @@ const getInlinedNextPublicEnvValue = (key: string): EnvPrimitive => {
       return process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
     case "NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID":
       return process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID;
+    case "NEXT_PUBLIC_ENABLE_ANALYTICS":
+      return process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"];
+    case "NEXT_PUBLIC_ANALYTICS_ID":
+      return process.env["NEXT_PUBLIC_ANALYTICS_ID"];
+    case "NEXT_PUBLIC_POSTHOG_KEY":
+      return process.env["NEXT_PUBLIC_POSTHOG_KEY"];
+    case "NEXT_PUBLIC_POSTHOG_HOST":
+      return process.env["NEXT_PUBLIC_POSTHOG_HOST"];
     case "NEXT_PUBLIC_FIREBASE_EMULATOR":
       return process.env.NEXT_PUBLIC_FIREBASE_EMULATOR;
     default:
@@ -338,7 +346,10 @@ export function getGeminiApiKey(): string {
 export function getAnalyticsConfig() {
   return {
     enabled: getEnvVar("NEXT_PUBLIC_ENABLE_ANALYTICS") === "true",
-    analyticsId: getEnvVar("NEXT_PUBLIC_ANALYTICS_ID") || "",
+    analyticsId:
+      getEnvVar("NEXT_PUBLIC_ANALYTICS_ID") ||
+      getEnvVar("NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID") ||
+      "",
     posthogKey: getEnvVar("NEXT_PUBLIC_POSTHOG_KEY") || "",
     posthogHost:
       getEnvVar("NEXT_PUBLIC_POSTHOG_HOST") || "https://app.posthog.com",

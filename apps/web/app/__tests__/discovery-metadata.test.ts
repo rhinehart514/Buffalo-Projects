@@ -5,12 +5,24 @@ import manifest from "../manifest";
 import sitemap from "../sitemap";
 
 describe("public discovery metadata", () => {
-  it("indexes the public utilities without manufacturing modification dates", () => {
+  it("indexes current utilities, guides, jobs, and events without noindex routes", () => {
     const entries = sitemap();
 
     expect(entries.some((entry) => entry.url.endsWith("/events"))).toBe(true);
     expect(entries.some((entry) => entry.url.endsWith("/jobs"))).toBe(true);
-    expect(entries.every((entry) => entry.lastModified === undefined)).toBe(
+    expect(
+      entries.some((entry) => entry.url.endsWith("/jobs/hiring-beta")),
+    ).toBe(false);
+    expect(
+      entries.some((entry) => entry.url.endsWith("/guides/learn-ai-buffalo")),
+    ).toBe(true);
+    expect(entries.some((entry) => /\/jobs\/[a-z0-9-]+$/.test(entry.url))).toBe(
+      true,
+    );
+    expect(
+      entries.some((entry) => /\/events\/[a-z0-9-]+$/.test(entry.url)),
+    ).toBe(true);
+    expect(entries.some((entry) => entry.lastModified !== undefined)).toBe(
       true,
     );
     expect(entries.some((entry) => entry.url.includes("/b/"))).toBe(false);
@@ -34,7 +46,9 @@ describe("public discovery metadata", () => {
 
     expect(body).toContain("https://buffaloprojects.com/events");
     expect(body).toContain("https://buffaloprojects.com/jobs");
+    expect(body).toContain("https://buffaloprojects.com/jobs/hiring-beta");
     expect(body).toContain("https://buffaloprojects.com/#interest");
-    expect(body).not.toMatch(/buffalo-projects-mcp|4.?6|weekly room/i);
+    expect(body).toContain("No cohort is active");
+    expect(body).not.toMatch(/buffalo-projects-mcp|46 tools|weekly room/i);
   });
 });

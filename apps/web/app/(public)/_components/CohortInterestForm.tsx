@@ -4,6 +4,7 @@ import type { CohortAvailability } from "@buffalo/schema";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { Alert, Button, Checkbox, Input, Textarea } from "@/components/ui";
+import AnalyticsService from "@/services/analyticsService";
 
 type SubmissionStatus = "idle" | "submitting" | "error";
 type IntakeStage = "registration" | "planning" | "planning-saved";
@@ -80,6 +81,11 @@ export function CohortInterestForm({
       });
       setStatus("idle");
       setStage("planning");
+      if (AnalyticsService.getConsentState() === "granted") {
+        AnalyticsService.trackConversion("cohort_interest_registered", 1, {
+          source,
+        });
+      }
     } catch {
       setStatus("error");
       setError(
@@ -117,6 +123,11 @@ export function CohortInterestForm({
       });
       setStatus("idle");
       setStage("planning-saved");
+      if (AnalyticsService.getConsentState() === "granted") {
+        AnalyticsService.trackConversion("cohort_planning_saved", 1, {
+          source,
+        });
+      }
     } catch {
       setStatus("error");
       setError(

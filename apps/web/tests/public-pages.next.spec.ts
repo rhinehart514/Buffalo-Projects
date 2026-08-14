@@ -14,7 +14,7 @@ test.describe("Public Pages — Home", () => {
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toContainText("Move a real project forward, in Buffalo.");
+    await expect(h1).toContainText("Learn and build with AI, in Buffalo.");
     expect(errors).toEqual([]);
   });
 
@@ -53,7 +53,7 @@ test.describe("Public Pages — Home", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("h1").first()).toContainText(
-      "Move a real project forward, in Buffalo.",
+      "Learn and build with AI, in Buffalo.",
     );
     expect(hydrationMessages).toEqual([]);
   });
@@ -99,14 +99,7 @@ test.describe("Public Pages — Events", () => {
       page.getByRole("link", { name: "Download .ics" }),
     ).toHaveAttribute("href", "/events/calendar.ics");
     await expect(
-      page.getByText("Women in Tech Meetup | AI Guardrails").first(),
-    ).toBeVisible();
-    await expect(
-      page
-        .getByAltText(
-          "Women in Tech Western New York event flyer showing attendees at Seneca One",
-        )
-        .first(),
+      page.getByRole("link", { name: "3D Printer Certification Class" }),
     ).toBeVisible();
 
     await page.setViewportSize({ width: 390, height: 844 });

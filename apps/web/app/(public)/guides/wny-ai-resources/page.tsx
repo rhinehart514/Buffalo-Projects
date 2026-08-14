@@ -1,0 +1,82 @@
+import type { Metadata } from "next";
+
+import { GuidePage } from "../_components/GuidePage";
+
+const TITLE = "Western New York AI learning and community resources";
+const DESCRIPTION =
+  "A source-linked starting point for Buffalo and Western New York AI learning, events, communities, jobs, and beginner participation.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: {
+    canonical: "https://buffaloprojects.com/guides/wny-ai-resources",
+  },
+};
+
+export default function WnyAiResourcesGuide() {
+  return (
+    <GuidePage
+      eyebrow="Buffalo AI guide / Regional resources"
+      title={TITLE}
+      answer="Western New York residents can combine university AI programming, independently hosted meetups, regional technology organizations, current events, and the planned Buffalo Projects Open Cohort. Check each source for its current audience, dates, and requirements."
+      reviewed="August 14, 2026"
+      faqs={[
+        {
+          question:
+            "Where should a complete AI beginner start in Western New York?",
+          answer:
+            "Start with a beginner-labeled event or register interest in the planned Buffalo Projects Open Cohort. Do not assume a technical meetup, university event, or professional program is beginner-oriented unless its organizer says so.",
+        },
+        {
+          question: "Is Buffalo Projects an official regional AI authority?",
+          answer:
+            "No. Buffalo Projects is a local project that maintains public utilities and is gathering interest for a planned cohort. Universities, community organizations, and event hosts speak only for their own programs.",
+        },
+        {
+          question: "Are Buffalo Projects Open Cohort dates available?",
+          answer:
+            "No. The intended format is free and in person at 469 Franklin Makerspace, but no dates are announced and no cohort is active.",
+        },
+      ]}
+      sources={[
+        {
+          label: "University at Buffalo Institute for AI and Data Science",
+          href: "https://www.buffalo.edu/ai-data-science.html",
+          note: "official university institute",
+        },
+        {
+          label: "University at Buffalo AI events",
+          href: "https://www.buffalo.edu/ai-data-science/news-events/events.html",
+          note: "official event listings",
+        },
+        {
+          label: "TechBuffalo",
+          href: "https://www.techbuffalo.org/",
+          note: "regional technology programs and community information",
+        },
+        {
+          label: "Buffalo Projects beginner AI guide",
+          href: "/guides/learn-ai-buffalo",
+          note: "current Open Cohort status and independently hosted options",
+        },
+        {
+          label: "Buffalo Projects events calendar",
+          href: "/events",
+          note: "source-attributed regional event map",
+        },
+      ]}
+    >
+      <section>
+        <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
+          Choose from observed facts
+        </h2>
+        <p className="mt-4">
+          A useful resource should make its operator, audience, cost, location,
+          and current status explicit. When those facts are missing, follow the
+          source rather than assuming the program is active or open to everyone.
+        </p>
+      </section>
+    </GuidePage>
+  );
+}
