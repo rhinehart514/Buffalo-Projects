@@ -105,9 +105,9 @@ const getInlinedNextPublicEnvValue = (key: string): EnvPrimitive => {
     case "NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID":
       return process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID;
     case "NEXT_PUBLIC_ENABLE_ANALYTICS":
-      return process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"];
+      return process.env.NEXT_PUBLIC_ENABLE_ANALYTICS;
     case "NEXT_PUBLIC_ANALYTICS_ID":
-      return process.env["NEXT_PUBLIC_ANALYTICS_ID"];
+      return process.env.NEXT_PUBLIC_ANALYTICS_ID;
     case "NEXT_PUBLIC_POSTHOG_KEY":
       return process.env["NEXT_PUBLIC_POSTHOG_KEY"];
     case "NEXT_PUBLIC_POSTHOG_HOST":

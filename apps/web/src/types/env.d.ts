@@ -9,6 +9,8 @@ declare global {
       NEXT_PUBLIC_FIREBASE_APP_ID?: string;
       NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID?: string;
       NEXT_PUBLIC_FIREBASE_EMULATOR?: string;
+      NEXT_PUBLIC_ENABLE_ANALYTICS?: string;
+      NEXT_PUBLIC_ANALYTICS_ID?: string;
     }
   }
 }

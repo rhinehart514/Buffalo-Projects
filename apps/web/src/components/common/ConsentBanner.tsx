@@ -14,8 +14,8 @@ import { cn } from "@/lib/utils";
 import AnalyticsService from "@/services/analyticsService";
 
 const analyticsEnabled =
-  process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] === "true" ||
-  process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] === "1" ||
+  process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true" ||
+  process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "1" ||
   process.env["VITE_ENABLE_ANALYTICS"] === "true" ||
   process.env["VITE_ENABLE_ANALYTICS"] === "1";
 
