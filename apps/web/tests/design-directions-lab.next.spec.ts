@@ -58,6 +58,7 @@ test.describe("Design Directions laboratory", () => {
     await page.keyboard.press("Enter");
 
     await expect(page.getByRole("status")).toContainText("Interest saved");
+    await expect(page).toHaveURL(/state=success/);
     await expect(page.getByText(/no account was created/i)).toBeVisible();
     await expect(
       page.locator('li[data-active="true"]', { hasText: "Saved" }),
@@ -67,6 +68,28 @@ test.describe("Design Directions laboratory", () => {
       page.getByText(/interest registration.*unavailable/i).first(),
     ).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Email" })).toHaveCount(0);
+  });
+
+  test("active and selected cohort specimens complete into success", async ({
+    page,
+  }) => {
+    for (const state of ["active", "selected"] as const) {
+      await page.goto(
+        `/design?direction=ledger&journey=cohort&state=${state}`,
+        { waitUntil: "networkidle" },
+      );
+      await page
+        .getByRole("textbox", { name: "Email" })
+        .fill(`${state}@example.com`);
+      if (state === "active") {
+        await page
+          .getByRole("checkbox", { name: /email me when dates are ready/i })
+          .check();
+      }
+      await page.getByRole("button", { name: "Register interest" }).click();
+      await expect(page).toHaveURL(/state=success/);
+      await expect(page.getByRole("status")).toContainText("Interest saved");
+    }
   });
 
   test("tends a Project through status, Update, and editable next step", async ({
@@ -142,7 +165,9 @@ test.describe("Design Directions laboratory", () => {
         .getByRole("textbox", { name: "Next step" })
         .fill(`Test ${direction} on a phone.`);
       await page.getByRole("button", { name: "Save next step" }).click();
-      await expect(page.getByRole("status")).toContainText("Next step saved");
+      await expect(
+        page.getByText("Next step saved", { exact: true }),
+      ).toBeVisible();
     }
   });
 

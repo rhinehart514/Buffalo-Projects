@@ -71,7 +71,10 @@ export function DesignLab({
   const update = (next: Partial<LabSelection>) => {
     setSelection((current) => {
       const journey = next.journey ?? current.journey;
-      const requestedState = next.state ?? current.state;
+      const journeyChanged =
+        next.journey !== undefined && next.journey !== current.journey;
+      const requestedState =
+        next.state ?? (journeyChanged ? "ready" : current.state);
       return {
         ...current,
         ...next,
@@ -122,11 +125,13 @@ export function DesignLab({
         ...current,
         cohort: { ...current.cohort, consent },
       })),
-    saveCohortInterest: () =>
+    saveCohortInterest: () => {
       setSession((current) => ({
         ...current,
         cohort: { ...current.cohort, saved: true },
-      })),
+      }));
+      setSelection((current) => ({ ...current, state: "success" }));
+    },
     setPlanningNote: (planningNote) =>
       setSession((current) => ({
         ...current,
