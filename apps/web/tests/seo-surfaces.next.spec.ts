@@ -23,13 +23,19 @@ test.describe("Searchable public inventory", () => {
       .poll(() =>
         page.evaluate(() =>
           ((window as Window & { dataLayer?: unknown[] }).dataLayer ?? []).some(
-            (entry) =>
-              Array.isArray(entry) &&
-              entry[0] === "event" &&
-              entry[1] === "page_view" &&
-              typeof entry[2] === "object" &&
-              entry[2] !== null &&
-              "page_path" in entry[2],
+            (entry) => {
+              if (typeof entry !== "object" || entry === null) {
+                return false;
+              }
+              const command = entry as Record<number, unknown>;
+              return (
+                command[0] === "event" &&
+                command[1] === "page_view" &&
+                typeof command[2] === "object" &&
+                command[2] !== null &&
+                "page_path" in command[2]
+              );
+            },
           ),
         ),
       )

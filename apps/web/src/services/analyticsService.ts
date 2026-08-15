@@ -112,10 +112,18 @@ class AnalyticsService {
     document.head.appendChild(script);
 
     windowRef.dataLayer = windowRef.dataLayer || [];
-    windowRef.gtag = (...args: unknown[]) => {
-      windowRef.dataLayer?.push(args);
+    windowRef.gtag = function gtag(..._args: unknown[]) {
+      // Google parses the standard arguments object; a plain array looks
+      // similar in DevTools but is silently ignored by the destination tag.
+      windowRef.dataLayer?.push(arguments);
     };
     windowRef.gtag?.("js", new Date());
+    windowRef.gtag?.("consent", "update", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
     windowRef.gtag?.("config", config.analyticsId, {
       send_page_view: false,
     });
