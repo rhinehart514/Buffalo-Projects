@@ -7,6 +7,7 @@ const utilityLinks = [
   { href: "/events", label: "Calendar" },
   { href: "/jobs", label: "Jobs" },
   { href: "/guides/learn-ai-buffalo", label: "AI guide" },
+  { href: "/reports/buffalo-jobs-august-2026", label: "Jobs report" },
 ] as const;
 
 const focusRing =

@@ -10,6 +10,9 @@ const LINKS = [
   { href: "/events", label: "Buffalo calendar" },
   { href: "/jobs", label: "Buffalo jobs" },
   { href: "/guides/learn-ai-buffalo", label: "Buffalo AI guide" },
+  { href: "/reports/buffalo-jobs-august-2026", label: "Jobs report" },
+  { href: "/methodology/jobs-and-events", label: "Methodology" },
+  { href: "/about", label: "About" },
   { href: "/legal/privacy", label: "Privacy" },
   { href: "/legal/terms", label: "Terms" },
 ] as const;

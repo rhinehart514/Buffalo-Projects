@@ -4,6 +4,12 @@ import {
   CITY_COLLECTIONS,
   EMPLOYER_COLLECTIONS,
   findPublicJob,
+  INDEXABLE_CITY_COLLECTIONS,
+  INDEXABLE_EMPLOYER_COLLECTIONS,
+  INDEXABLE_JOBS,
+  INDEXABLE_SECTOR_COLLECTIONS,
+  isIndexableCollection,
+  isIndexableJob,
   jobSlug,
   PUBLIC_JOBS,
   SECTOR_COLLECTIONS,
@@ -29,5 +35,21 @@ describe("public jobs index", () => {
         ...SECTOR_COLLECTIONS,
       ].every((collection) => collection.jobs.length > 0),
     ).toBe(true);
+  });
+
+  it("submits only fact-rich jobs and substantive collections for indexing", () => {
+    expect(INDEXABLE_JOBS.length).toBeGreaterThan(500);
+    expect(INDEXABLE_JOBS.length).toBeLessThan(PUBLIC_JOBS.length);
+    expect(INDEXABLE_JOBS.every(isIndexableJob)).toBe(true);
+    expect(
+      [
+        ...INDEXABLE_EMPLOYER_COLLECTIONS,
+        ...INDEXABLE_CITY_COLLECTIONS,
+        ...INDEXABLE_SECTOR_COLLECTIONS,
+      ].every(isIndexableCollection),
+    ).toBe(true);
+    expect(INDEXABLE_EMPLOYER_COLLECTIONS.length).toBeLessThan(
+      EMPLOYER_COLLECTIONS.length,
+    );
   });
 });

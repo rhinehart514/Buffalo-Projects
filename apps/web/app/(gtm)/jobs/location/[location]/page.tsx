@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 
-import { CITY_COLLECTIONS, findCollection } from "@/jobs/publicIndex";
+import {
+  CITY_COLLECTIONS,
+  findCollection,
+  isIndexableCollection,
+} from "@/jobs/publicIndex";
 
 interface Props {
   params: Promise<{ location: string }>;
@@ -27,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: `https://buffaloprojects.com/jobs/location/${collection.slug}`,
     },
-    robots: { index: true, follow: true },
+    robots: { index: isIndexableCollection(collection), follow: true },
   };
 }
 

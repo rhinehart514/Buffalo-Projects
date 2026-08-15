@@ -19,6 +19,21 @@ test.describe("Searchable public inventory", () => {
     );
     await page.getByRole("button", { name: "Accept" }).click();
     await tagRequest;
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          ((window as Window & { dataLayer?: unknown[] }).dataLayer ?? []).some(
+            (entry) =>
+              Array.isArray(entry) &&
+              entry[0] === "event" &&
+              entry[1] === "page_view" &&
+              typeof entry[2] === "object" &&
+              entry[2] !== null &&
+              "page_path" in entry[2],
+          ),
+        ),
+      )
+      .toBe(true);
     await expect(
       page.getByRole("region", { name: "Analytics consent banner" }),
     ).toHaveCount(0);

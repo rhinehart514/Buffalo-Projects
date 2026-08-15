@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import {
   eventPath,
+  eventUpcomingDate,
   findPublicEvent,
   PUBLIC_EVENTS,
 } from "@/events/publicIndex";
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    robots: { index: true, follow: true },
+    robots: { index: eventUpcomingDate(event) !== null, follow: true },
     openGraph: {
       title,
       description,
@@ -63,9 +64,7 @@ export default async function EventDetailPage({ params }: Props) {
     notFound();
   }
   const pageUrl = `${SITE_URL}${eventPath(event)}`;
-  const hasUpcomingDate = Boolean(
-    event.startDate && event.startDate >= new Date().toISOString().slice(0, 10),
-  );
+  const upcomingDate = eventUpcomingDate(event);
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -77,14 +76,14 @@ export default async function EventDetailPage({ params }: Props) {
         description: eventDescription(event),
         inLanguage: "en-US",
       },
-      ...(hasUpcomingDate
+      ...(upcomingDate
         ? [
             {
               "@type": "Event",
               "@id": `${pageUrl}#event`,
               name: event.name,
               description: `${event.type} for ${event.audience}, hosted by ${event.host}.`,
-              startDate: event.startDate,
+              startDate: upcomingDate,
               eventStatus: "https://schema.org/EventScheduled",
               eventAttendanceMode: event.venue.toLowerCase().includes("online")
                 ? "https://schema.org/OnlineEventAttendanceMode"

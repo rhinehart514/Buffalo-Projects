@@ -29,3 +29,26 @@ export function findPublicEvent(id: string): Room | null {
 export function eventPath(event: Room): string {
   return `/events/${event.id}`;
 }
+
+export function eventUpcomingDate(event: Room): string | null {
+  const today = new Date().toISOString().slice(0, 10);
+  const candidates = [
+    event.startDate,
+    ...event.dateOrCadence.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g),
+  ]
+    .map((value) =>
+      value === null ? null : typeof value === "string" ? value : value[0],
+    )
+    .filter(
+      (value): value is string =>
+        typeof value === "string" && value.length > 0 && value >= today,
+    )
+    .sort();
+  return candidates[0] ?? null;
+}
+
+export function isIndexableEvent(event: Room): boolean {
+  return eventUpcomingDate(event) !== null;
+}
+
+export const INDEXABLE_EVENTS = PUBLIC_EVENTS.filter(isIndexableEvent);

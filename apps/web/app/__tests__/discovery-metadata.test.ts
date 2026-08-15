@@ -16,6 +16,16 @@ describe("public discovery metadata", () => {
     expect(
       entries.some((entry) => entry.url.endsWith("/guides/learn-ai-buffalo")),
     ).toBe(true);
+    expect(
+      entries.some((entry) =>
+        entry.url.endsWith("/reports/buffalo-jobs-august-2026"),
+      ),
+    ).toBe(true);
+    expect(
+      entries.some((entry) =>
+        entry.url.endsWith("/methodology/jobs-and-events"),
+      ),
+    ).toBe(true);
     expect(entries.some((entry) => /\/jobs\/[a-z0-9-]+$/.test(entry.url))).toBe(
       true,
     );
@@ -48,6 +58,9 @@ describe("public discovery metadata", () => {
     expect(body).toContain("https://buffaloprojects.com/jobs");
     expect(body).toContain("https://buffaloprojects.com/jobs/hiring-beta");
     expect(body).toContain("https://buffaloprojects.com/#interest");
+    expect(body).toContain(
+      "https://buffaloprojects.com/reports/buffalo-jobs-august-2026",
+    );
     expect(body).toContain("No cohort is active");
     expect(body).not.toMatch(/buffalo-projects-mcp|46 tools|weekly room/i);
   });

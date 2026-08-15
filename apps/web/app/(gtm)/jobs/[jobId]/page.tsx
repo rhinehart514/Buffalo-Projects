@@ -10,6 +10,7 @@ import {
   formatCompensation,
   formatJobValue,
   jobPath,
+  isIndexableJob,
   jobSlug,
   locationName,
   publicCityName,
@@ -58,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    robots: { index: true, follow: true },
+    robots: { index: isIndexableJob(job), follow: true },
     openGraph: {
       title,
       description,
@@ -141,6 +142,10 @@ export default async function JobDetailPage({ params }: Props) {
     ["Deadline", formatDate(job.deadline)],
     ["Last checked", formatDate(job.checkedAt)],
   ] as const;
+  const confirmedFacts = facts.filter(([, value]) => value !== "Not listed");
+  const missingFacts = facts
+    .filter(([, value]) => value === "Not listed")
+    .map(([label]) => label.toLowerCase());
 
   return (
     <main className="min-h-screen bg-black text-foreground">
@@ -164,6 +169,16 @@ export default async function JobDetailPage({ params }: Props) {
           </h1>
           <p className="mt-4 text-[17px] text-foreground-secondary">
             {employer} · {locationName(job)}
+          </p>
+          <p className="mt-5 max-w-[760px] text-[14px] leading-6 text-foreground-secondary">
+            This source currently confirms {confirmedFacts.length} practical
+            facts, including{" "}
+            {confirmedFacts
+              .slice(0, 3)
+              .map(([label]) => label.toLowerCase())
+              .join(", ")}
+            . Buffalo Projects checked the listing on{" "}
+            {formatDate(job.checkedAt)}.
           </p>
           {applyAt ? (
             <a
@@ -203,6 +218,18 @@ export default async function JobDetailPage({ params }: Props) {
             facts that were not published. Confirm every detail at the source
             before applying.
           </div>
+          {missingFacts.length > 0 ? (
+            <div className="mt-5 border border-border p-5 text-[12px] leading-6 text-foreground-secondary">
+              <h3 className="text-[14px] font-medium text-foreground">
+                Verify before applying
+              </h3>
+              <p className="mt-2">
+                The published source did not give Buffalo Projects a reliable{" "}
+                {missingFacts.join(", ")}. Check those details on the employer’s
+                listing before you apply.
+              </p>
+            </div>
+          ) : null}
         </section>
 
         <aside className="lg:border-l lg:border-border lg:pl-8">

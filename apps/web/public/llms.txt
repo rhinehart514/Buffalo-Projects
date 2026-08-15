@@ -19,6 +19,9 @@
 - Buffalo AI and technology events guide: `https://buffaloprojects.com/guides/ai-events-buffalo`
 - Buffalo and Western New York jobs guide: `https://buffaloprojects.com/guides/buffalo-jobs`
 - Western New York AI resources: `https://buffaloprojects.com/guides/wny-ai-resources`
+- August 2026 Buffalo and WNY jobs report and CSV: `https://buffaloprojects.com/reports/buffalo-jobs-august-2026`
+- Jobs and events publishing methodology: `https://buffaloprojects.com/methodology/jobs-and-events`
+- About Buffalo Projects and project history: `https://buffaloprojects.com/about`
 - Private hiring beta interest intake for Buffalo-area businesses with one real role: `https://buffaloprojects.com/jobs/hiring-beta`
 - Homepage: `https://buffaloprojects.com/`
 

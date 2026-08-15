@@ -116,7 +116,9 @@ class AnalyticsService {
       windowRef.dataLayer?.push(args);
     };
     windowRef.gtag?.("js", new Date());
-    windowRef.gtag?.("config", config.analyticsId);
+    windowRef.gtag?.("config", config.analyticsId, {
+      send_page_view: false,
+    });
   }
 
   // Initialize PostHog
@@ -243,9 +245,13 @@ class AnalyticsService {
   // Track page view
   static pageView(path: string, title?: string) {
     this.track("page_view", {
-      path,
-      title: title || document.title,
-      referrer: document.referrer,
+      page_location:
+        typeof window !== "undefined" ? window.location.href : undefined,
+      page_path: path,
+      page_title:
+        title || (typeof document !== "undefined" ? document.title : undefined),
+      page_referrer:
+        typeof document !== "undefined" ? document.referrer : undefined,
     });
   }
 
@@ -386,7 +392,11 @@ class AnalyticsService {
 
     // Initialize or stop analytics based on consent
     if (granted) {
-      void this.initialize();
+      void this.initialize().then(() => {
+        if (typeof window !== "undefined") {
+          this.pageView(window.location.pathname);
+        }
+      });
     } else {
       // Disable tracking
       this.initialized = false;

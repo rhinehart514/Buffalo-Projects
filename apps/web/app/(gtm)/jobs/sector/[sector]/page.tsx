@@ -6,6 +6,7 @@ import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
   findCollection,
   formatJobValue,
+  isIndexableCollection,
   SECTOR_COLLECTIONS,
 } from "@/jobs/publicIndex";
 
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: `https://buffaloprojects.com/jobs/sector/${collection.slug}`,
     },
-    robots: { index: true, follow: true },
+    robots: { index: isIndexableCollection(collection), follow: true },
   };
 }
 

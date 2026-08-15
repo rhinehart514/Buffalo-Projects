@@ -81,6 +81,33 @@ export const PUBLIC_JOBS = PUBLISHED_JOBS_SNAPSHOT.jobs.filter(
     hasRegionalPublicationEvidence(job),
 );
 
+/**
+ * Search pages need enough independently published facts to be useful without
+ * pretending Buffalo Projects has the employer's full job description.
+ */
+export function jobIndexQuality(job: PublishedJob): number {
+  return [
+    Boolean(job.title),
+    Boolean(employerName(job)),
+    Boolean(job.location.display ?? job.location.original),
+    Boolean(applicationUrl(job)),
+    Boolean(job.checkedAt),
+    Boolean(job.compensation),
+    job.employmentType !== "unknown",
+    job.workMode !== "unknown",
+    Boolean(job.postedAt),
+    Boolean(job.deadline),
+  ].filter(Boolean).length;
+}
+
+export const MIN_INDEXABLE_JOB_FACTS = 7;
+
+export function isIndexableJob(job: PublishedJob): boolean {
+  return jobIndexQuality(job) >= MIN_INDEXABLE_JOB_FACTS;
+}
+
+export const INDEXABLE_JOBS = PUBLIC_JOBS.filter(isIndexableJob);
+
 const JOBS_BY_SLUG = new Map(PUBLIC_JOBS.map((job) => [jobSlug(job), job]));
 
 export function findPublicJob(slug: string): PublishedJob | null {
@@ -164,6 +191,11 @@ function buildCollections(
 }
 
 export const EMPLOYER_COLLECTIONS = buildCollections(employerName);
+export const MIN_INDEXABLE_COLLECTION_JOBS = 3;
+
+export function isIndexableCollection(collection: JobCollection): boolean {
+  return collection.jobs.length >= MIN_INDEXABLE_COLLECTION_JOBS;
+}
 const PUBLIC_CITY_NAMES = new Set([
   "Alden",
   "Amherst",
@@ -190,6 +222,15 @@ export function publicCityName(job: PublishedJob): string | null {
 
 export const CITY_COLLECTIONS = buildCollections(publicCityName);
 export const SECTOR_COLLECTIONS = buildCollections((job) => job.sector);
+export const INDEXABLE_EMPLOYER_COLLECTIONS = EMPLOYER_COLLECTIONS.filter(
+  isIndexableCollection,
+);
+export const INDEXABLE_CITY_COLLECTIONS = CITY_COLLECTIONS.filter(
+  isIndexableCollection,
+);
+export const INDEXABLE_SECTOR_COLLECTIONS = SECTOR_COLLECTIONS.filter(
+  isIndexableCollection,
+);
 
 export function findCollection(
   collections: readonly JobCollection[],

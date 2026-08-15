@@ -30,6 +30,11 @@ const jsonLd = {
         url: `${SITE_URL}/logo.png`,
       },
       description: DESCRIPTION,
+      founder: {
+        "@type": "Person",
+        name: "Jacob Rhinehart",
+      },
+      sameAs: ["https://x.com/buffaloprojects"],
       areaServed: {
         "@type": "City",
         name: "Buffalo",
@@ -46,7 +51,7 @@ const jsonLd = {
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-US",
-      dateModified: "2026-08-11",
+      dateModified: "2026-08-14",
     },
     {
       "@type": "FAQPage",

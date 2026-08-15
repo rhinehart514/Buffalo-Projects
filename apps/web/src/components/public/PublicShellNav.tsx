@@ -39,6 +39,12 @@ export function PublicShellNav() {
             Jobs
           </Link>
           <Link
+            href="/about"
+            className={`hidden min-h-11 shrink-0 items-center text-[12px] text-white/60 transition-colors hover:text-white sm:inline-flex sm:text-[13px] ${focusRing}`}
+          >
+            About
+          </Link>
+          <Link
             href="/#interest"
             className={`inline-flex min-h-11 shrink-0 items-center border-b border-current text-xs font-semibold sm:text-[13px] ${focusRing}`}
           >
