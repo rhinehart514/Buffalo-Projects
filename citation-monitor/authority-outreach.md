@@ -1,6 +1,6 @@
 # Buffalo Projects authority outreach
 
-Status: **prepared, not sent**
+Status: **initial outreach sent; responses pending**
 
 Reviewed: 2026-08-14
 
@@ -89,3 +89,12 @@ Do not submit the Open Cohort yet. These channels require a real event with an e
 ## Sending gate
 
 Before sending, Jacob should confirm the three recipients and wording because these messages represent Buffalo Projects externally. After approval, record the date, recipient, response, and any earned link in the citation monitor.
+
+## Outreach log
+
+### 2026-08-14
+
+- TechBuffalo: submitted the official contact form as Jacob Rhinehart. The form returned “Form submitted” and “Thank you, we'll be in touch soon.” The request led with the August 2026 jobs report and also included the WNY AI resources guide. This proves form acceptance, not review, publication, or an earned link.
+- University at Buffalo IAD: sent from `rhinehart514@gmail.com` to `ub-iad@buffalo.edu`; Gmail message `1a002e05c5a1f466` is labeled `SENT`. This proves the account handed the message to Gmail, not recipient delivery, review, or an earned link.
+- Buffalo Niagara Partnership: sent from `rhinehart514@gmail.com` to `Connect@thepartnership.org`; Gmail message `1a002e079c8ab781` is labeled `SENT`. The request led with the August 2026 jobs report and its attributed CSV. This proves the account handed the message to Gmail, not recipient delivery, review, or an earned link.
+- Responses and earned links: none observed yet.
