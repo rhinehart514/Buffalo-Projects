@@ -93,9 +93,7 @@ function parseBarrelValueExports(source: string): string[] {
 }
 
 test.describe("Showcase coverage — every primitive is documented", () => {
-  test("every ui value export appears on /design/components", async ({
-    page,
-  }) => {
+  test("every ui value export appears on /design", async ({ page }) => {
     const source = readFileSync(BARREL_PATH, "utf8");
     const exports = parseBarrelValueExports(source);
 
@@ -104,7 +102,7 @@ test.describe("Showcase coverage — every primitive is documented", () => {
       "Parsed zero exports from the barrel — the parser or path is wrong",
     ).toBeGreaterThan(0);
 
-    await page.goto("/design/components", { waitUntil: "networkidle" });
+    await page.goto("/design", { waitUntil: "networkidle" });
 
     // The showcase prints primitive names as text (the component inventory
     // renders them mono, dot-joined). Grab the full rendered text once.
@@ -121,7 +119,7 @@ test.describe("Showcase coverage — every primitive is documented", () => {
       missing,
       missing.length === 0
         ? ""
-        : `Primitives exported from ui/index.ts but missing from the /design/components showcase:\n` +
+        : `Primitives exported from ui/index.ts but missing from the /design showcase:\n` +
             missing.map((m) => `  - ${m}`).join("\n") +
             `\n\nAdd each to the showcase (its ComponentInventorySection / a live demo), ` +
             `or — if it is a non-renderable helper — add it to NON_RENDERABLE_EXPORTS in this spec with a justification.`,

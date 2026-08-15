@@ -15,7 +15,6 @@
    DTCG source; never hand-edited. The semantic utilities above reference the
    HSL-channel vars from tokens.generated.css, imported in app/layout.tsx. */
 @import "./theme.generated.css";
-@import "./typeset.css";
 
 /* v4 community port of tailwindcss-animate — supplies animate-in / fade-in-0 /
    zoom-in-95 / slide-in-from-* and the data-[state=open|closed]: variants that

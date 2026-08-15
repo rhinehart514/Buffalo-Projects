@@ -77,8 +77,8 @@ async function signInAsDevBuilder(page: Page): Promise<void> {
 // ─────────────────────────────────────────────────────────────────────
 
 test.describe("Visual regression — public surfaces", { tag: "@visual" }, () => {
-  test("/design/components renders the documented system", async ({ page }) => {
-    await page.goto("/design/components", { waitUntil: "networkidle" });
+  test("/design showcase renders the documented system", async ({ page }) => {
+    await page.goto("/design", { waitUntil: "networkidle" });
     await stabilize(page);
     // The showcase is fully static (token-rendered), so hold it tight.
     await expect(page).toHaveScreenshot("design-showcase.png", {

@@ -28,15 +28,6 @@ export {
 export { Combobox, type ComboboxOption, type ComboboxProps } from "./Combobox";
 export { Disclosure, type DisclosureProps } from "./Disclosure";
 export { Tooltip, type TooltipProps } from "./Tooltip";
-export {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "./Field";
-export { InputGroup, InputGroupAddon, InputGroupInput } from "./InputGroup";
-export { ButtonGroup } from "./ButtonGroup";
 
 // Surfaces + layout
 export {
@@ -74,13 +65,6 @@ export {
 export { MetricTile, PageHeader, PageShell, Surface } from "./Surface";
 export { Bento, BentoTile, bentoTileVariants } from "./Bento";
 export { RecordHero, type RecordHeroStat } from "./RecordHero";
-export {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-} from "./Item";
 
 // Record object — the one shared project/evidence object (the keystone).
 // Content objects use the Bento expressive register (PRIMITIVES.md §0a):

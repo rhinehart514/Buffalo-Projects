@@ -89,7 +89,6 @@ async function signInAsDevBuilder(page: Page): Promise<void> {
 const publicSurfaces: Array<{ path: string; name: string }> = [
   { path: "/", name: "landing" },
   { path: "/design", name: "design showcase" },
-  { path: "/design/components", name: "component inventory" },
   { path: "/join", name: "join (wow)" },
   { path: "/signin", name: "signin" },
 ];
@@ -104,20 +103,20 @@ for (const { path, name } of publicSurfaces) {
 test("a11y: design library conditional interaction states", async ({
   page,
 }) => {
-  await page.goto("/design/components", { waitUntil: "networkidle" });
+  await page.goto("/design", { waitUntil: "networkidle" });
 
   await page.getByRole("button", { name: /Open command menu/ }).click();
   await expect(
     page.getByPlaceholder("Type a command or search…"),
   ).toBeFocused();
-  assertClean("/design/components (command menu)", await scan(page));
+  assertClean("/design (command menu)", await scan(page));
   await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "Show popover demo" }).click();
   await expect(
     page.locator("#design-popover-demo").getByText("typescript"),
   ).toBeVisible();
-  assertClean("/design/components (popover)", await scan(page));
+  assertClean("/design (popover)", await scan(page));
 });
 
 // ─── Seeded public record — needs emulator + seed ──────────────────────

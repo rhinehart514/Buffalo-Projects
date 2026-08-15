@@ -5,7 +5,7 @@ test.describe("Design Library — selection and disclosure", () => {
   test("runs the source-backed Jobs composition and remains accessible", async ({
     page,
   }) => {
-    await page.goto("/design/components#selection-disclosure", {
+    await page.goto("/design#selection-disclosure", {
       waitUntil: "networkidle",
     });
 
@@ -42,7 +42,7 @@ test.describe("Design Library — selection and disclosure", () => {
 
   test("keeps the composition usable at 390px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/design/components#selection-disclosure", {
+    await page.goto("/design#selection-disclosure", {
       waitUntil: "networkidle",
     });
 

@@ -9,7 +9,7 @@ test.describe
   .skip("Design System Validation - Heavily Critical Assessment", () => {
   test.beforeEach(async ({ page }) => {
     // Use relative URL to leverage baseURL from config
-    await page.goto("/design/components");
+    await page.goto("/design");
     await page.waitForLoadState("networkidle");
   });
 
@@ -608,7 +608,7 @@ test.describe
   test.describe("Performance Tests - CRITICAL", () => {
     test("CRITICAL: Page should load quickly", async ({ page }) => {
       const startTime = Date.now();
-      await page.goto("/design/components");
+      await page.goto("/design");
       await page.waitForLoadState("networkidle");
       const loadTime = Date.now() - startTime;
 
@@ -640,7 +640,7 @@ test.describe
 
 test.describe("Buffalo component-backed design library", () => {
   test("renders the canonical primitive system", async ({ page }) => {
-    await page.goto("/design/components");
+    await page.goto("/design");
 
     await expect(
       page.getByRole("heading", {
@@ -682,7 +682,7 @@ test.describe("Buffalo component-backed design library", () => {
   });
 
   test("opens the real drawer primitive", async ({ page }) => {
-    await page.goto("/design/components");
+    await page.goto("/design");
 
     await page.getByRole("button", { name: "Open drawer" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -701,7 +701,7 @@ test.describe("Buffalo component-backed design library", () => {
         width: viewport.width,
         height: viewport.height,
       });
-      await page.goto("/design/components");
+      await page.goto("/design");
 
       const metrics = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
