@@ -67,6 +67,7 @@ export default defineConfig(({ mode }) => {
         exclude: [
           "**/node_modules/**",
           "**/.next/**",
+          "**/.next*/**",
           "**/coverage/**",
           "**/dist/**",
           "**/*.test.ts",
@@ -84,6 +85,8 @@ export default defineConfig(({ mode }) => {
           ".claude/**",
           "**/.claude/**",
           "**/__tests__/**",
+          // Generated supply snapshots are data fixtures, not executable behavior.
+          "src/data/43north-jobs.ts",
           // Barrel/re-export files (zero logic, just re-exports)
           "src/services/database/index.ts",
           "src/services/database/_helpers.ts",
