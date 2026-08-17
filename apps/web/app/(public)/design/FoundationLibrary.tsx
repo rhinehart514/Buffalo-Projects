@@ -52,10 +52,50 @@ type InventoryName = UiExport | (typeof SHADCN_COMPONENTS)[number];
 
 const NAVIGATION = [
   ["foundation", "Foundation"],
+  ["references", "References"],
   ["controls", "Controls"],
   ["workspace", "Workspace"],
   ["states", "States"],
   ["inventory", "Inventory"],
+] as const;
+
+const REFERENCES = [
+  {
+    source: "Mobbin · GitBook",
+    title: "Compact navigation and document hierarchy",
+    use: "11–13px navigation, quiet borders, one obvious content column",
+    href: "https://mobbin.com/screens/4c948d4c-b8d9-426f-ae16-3ac5430cb4a5",
+  },
+  {
+    source: "Mobbin · Railway",
+    title: "A dark canvas reserved for live technical work",
+    use: "Dense tools at the edge; the active system owns the center",
+    href: "https://mobbin.com/screens/5d97ddda-d7ed-4834-8b22-e51d737ffb8a",
+  },
+  {
+    source: "Mobbin · Fibery",
+    title: "Small controls supporting a flexible work surface",
+    use: "Compact rails, inline tools, restrained selected states",
+    href: "https://mobbin.com/screens/de252a6d-4fcf-4d6d-b056-48a3a21d698a",
+  },
+  {
+    source: "Mobbin · Adaline",
+    title: "Dense evidence without dashboard theater",
+    use: "Status, history, and configuration stay readable at small scale",
+    href: "https://mobbin.com/screens/8bb4110e-6821-4f92-8017-2cd3abe06033",
+  },
+  {
+    source: "shadcn · Input Group",
+    title: "Composer anatomy and attached actions",
+    use: "Registry behavior; Buffalo supplies tokens and product meaning",
+    href: "https://ui.shadcn.com/docs/components/input-group",
+  },
+  {
+    source: "shadcn · Sidebar + Item",
+    title: "Dependable navigation and compact object rows",
+    use: "Use the primitives; keep the information architecture ours",
+    href: "https://ui.shadcn.com/docs/components/sidebar",
+  },
 ] as const;
 
 const INVENTORY: ReadonlyArray<{
@@ -616,9 +656,34 @@ export function FoundationLibrary() {
           </div>
         </section>
 
-        <section id="controls" className={styles["section"]}>
+        <section id="references" className={styles["section"]}>
           <SectionHeading
             number="02"
+            eyebrow="References"
+            title="Build from decisions that already work."
+            body="References are evidence, not styling targets. Each one contributes a specific behavior, density rule, or dependable primitive to the Buffalo system."
+          />
+          <div className={styles["referenceLedger"]}>
+            {REFERENCES.map((reference) => (
+              <a
+                key={reference.href}
+                href={reference.href}
+                target="_blank"
+                rel="noreferrer"
+                className={styles["referenceRow"]}
+              >
+                <span>{reference.source}</span>
+                <strong>{reference.title}</strong>
+                <small>{reference.use}</small>
+                <ArrowUpRight aria-hidden />
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section id="controls" className={styles["section"]}>
+          <SectionHeading
+            number="03"
             eyebrow="Controls"
             title="The boring parts are excellent pills."
             body="Shadcn composition keeps controls recognizable. Base UI keeps behavior dependable. Buffalo tokens make every state feel like one product."
@@ -703,7 +768,7 @@ export function FoundationLibrary() {
 
         <section id="workspace" className={styles["workspaceSection"]}>
           <SectionHeading
-            number="03"
+            number="04"
             eyebrow="Workspace"
             title="Not a dashboard. The work owns the screen."
             body="The interface begins with one useful action, then reveals navigation and context as the work develops. Switch states to inspect the same surface before, during, and after useful work."
@@ -713,7 +778,7 @@ export function FoundationLibrary() {
 
         <section id="states" className={styles["section"]}>
           <SectionHeading
-            number="04"
+            number="05"
             eyebrow="States"
             title="Every state says what happened."
             body="Color supports the message; it never replaces it. Loading is tied to real work, success reports the result, and interruption explains recovery."
@@ -772,7 +837,7 @@ export function FoundationLibrary() {
 
         <section id="inventory" className={styles["inventorySection"]}>
           <SectionHeading
-            number="05"
+            number="06"
             eyebrow="Inventory"
             title="One source. A visible migration."
             body="Every exported UI primitive remains visible while the system moves to the new foundation. Presence here is inventory, not automatic approval: each component must earn the pill-and-glass behavior before it becomes canonical."

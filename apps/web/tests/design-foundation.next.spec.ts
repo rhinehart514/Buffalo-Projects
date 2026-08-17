@@ -23,6 +23,7 @@ test.describe("Buffalo Projects UI foundation", () => {
 
     for (const section of [
       "Foundation",
+      "References",
       "Controls",
       "Workspace",
       "States",
@@ -32,6 +33,13 @@ test.describe("Buffalo Projects UI foundation", () => {
         page.getByRole("link", { name: section, exact: true }),
       ).toBeVisible();
     }
+
+    await expect(
+      page.getByText("Mobbin · GitBook", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("shadcn · Input Group", { exact: true }),
+    ).toBeVisible();
 
     const pillControls = page.locator("[data-pill-control]:visible");
     expect(await pillControls.count()).toBeGreaterThan(5);
