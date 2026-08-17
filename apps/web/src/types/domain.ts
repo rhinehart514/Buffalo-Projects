@@ -1,7 +1,7 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUFFALO PROJECTS — DOMAIN TYPES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Shape of the entities. Rules live in DOMAIN.md.
+// Shape of the inherited entities. Services, tests, and rules own behavior.
 // Naming-debt fields kept because consumers still depend on them:
 //   - email.coachDrafts                (api/builder/me/notifications)
 //   - Builder.evidenceTrack            (api/builders/[handle])
@@ -417,12 +417,6 @@ export interface Builder extends BuilderServerSecrets {
   evidenceTrack?: "code" | "product" | "content" | "service" | "impact";
   /** Builder-maintained availability. */
   openTo?: Array<"hiring" | "collab" | "mentoring" | "feedback">;
-  /**
-   * Default cohort match signals — copied onto a new Membership at apply time,
-   * then editable per-cohort (what you're stuck on changes cohort to cohort).
-   * See MatchSignals and the cohort-first MISSION.
-   */
-  matchSignals?: MatchSignals;
   /** Cached standout score for decay detection. Updated by score-decay cron. */
   cachedStandoutScore?: number;
   /** Last time we notified this builder about score decay. */
@@ -431,159 +425,12 @@ export interface Builder extends BuilderServerSecrets {
   lastActiveAt: Date;
 }
 
-// ── Cohort (the engine) ─────────────────────────────────────────────
-// The cohort is the center of the cohort-first product: ONE matched group of
-// 4-6 builders, paired on what they're stuck on and want to learn next, meeting
-// on a rhythm with a weekly speaker who's done it. Flat by design — one Cohort
-// is one room (no pods); multi-group nesting can come later if it ever scales.
-// Nothing here fabricates people: a Cohort/Membership/Speaker exists only once a
-// real builder applies or an operator creates it.
-
-/** Rough self-assessed level for the thing you're building. */
-export type SkillLevel = "new" | "some" | "experienced";
-
-/**
- * The four signals an operator reviews when forming a room. They live per-cohort on Membership
- * (what you're stuck on changes), with a default copy on the Builder profile.
- */
-export interface MatchSignals {
-  /** What you're stuck on right now. */
-  stuckOn: string;
-  /** What you want to learn next. */
-  wantToLearnNext: string;
-  /** What you're currently building. */
-  currentBuild: string;
-  /** Rough self-assessed level for what you're building. */
-  skillLevel: SkillLevel;
-  /** What this builder can offer the rest of the room. */
-  canHelpWith?: string;
-}
-
-/** Private intake context used by the operator when forming a room. */
-export interface CohortApplicationDetails {
-  /** When the builder can reliably meet. Free text until real patterns emerge. */
-  availability?: string;
-  /** Authenticated account email, copied for the operator's intake view. */
-  contactEmail?: string;
-  /** Optional work sample. GitHub is one possible source, never a gate. */
-  artifactUrl?: string;
-  artifactDescription?: string;
-}
-
-export type CohortStatus =
-  | "forming" // applicants gathering / being matched
-  | "active" // running on its rhythm
-  | "completed";
-
-export type CohortCadence = "weekly" | "biweekly";
-
-export interface Cohort {
-  id: string;
-  /** Human label, e.g. "Buffalo · Fall 2026". */
-  name: string;
-  status: CohortStatus;
-  cadence: CohortCadence;
-  /** Optional theme/topic; artifact-agnostic by default (founder decision). */
-  theme?: string;
-  /** Target group size; the offer is 4-6. */
-  targetSize?: number;
-  startsAt?: Date;
-  createdAt: Date;
-  /** Operator/admin uid who created the cohort. */
-  createdBy: string;
-}
-
-export type MembershipStatus =
-  | "applied" // pending applicant, not yet matched into a cohort
-  | "matched" // confirmed into a cohort
-  | "active"
-  | "completed"
-  | "withdrawn";
-
-export type MembershipRole = "member" | "facilitator";
-
-/**
- * A builder's membership in a cohort, and — before they're matched — their
- * application. An applicant exists as an `applied` membership with `cohortId`
- * null until an operator confirms them into a Cohort. Carries the per-cohort
- * signals the operator uses to form a useful room.
- */
-export interface Membership {
-  id: string;
-  builderId: string;
-  /** Null while pending (applied); set when matched into a cohort. */
-  cohortId: string | null;
-  status: MembershipStatus;
-  role: MembershipRole;
-  signals: MatchSignals;
-  /** Application-only context. Remains private to the builder and operators. */
-  application?: CohortApplicationDetails;
-  /** How they came in — e.g. an event ref, "waitlist", or "direct". */
-  source?: string;
-  appliedAt: Date;
-  matchedAt?: Date;
-  activatedAt?: Date;
-  completedAt?: Date;
-  withdrawnAt?: Date;
-}
-
-export type SpeakerSource = "alum" | "operator" | "mentor" | "external";
-
-/**
- * The weekly speaker who's done it. A Speaker is only ever a real person an
- * operator adds — never fabricated.
- */
-export interface Speaker {
-  id: string;
-  name: string;
-  /** One line on what they built / why they're in the room. */
-  didIt: string;
-  source?: SpeakerSource;
-  /** Optional link to their work or profile. */
-  url?: string;
-}
-
-export type CohortSessionStatus = "scheduled" | "done" | "canceled";
-
-export interface CohortSession {
-  id: string;
-  cohortId: string;
-  /** 1-based session number in the cohort's run. */
-  index: number;
-  scheduledAt: Date;
-  /** Where the room meets. Kept private to confirmed members. */
-  meetingUrl?: string;
-  /** The assigned weekly speaker, once set. */
-  speaker?: Speaker;
-  /** Short agenda / focus for the session. */
-  focus?: string;
-  status: CohortSessionStatus;
-}
-
-/**
- * A member's small weekly state. This is not a feed: one member has one
- * replaceable check-in per session so the room can prepare useful help.
- */
-export interface CohortCheckIn {
-  id: string;
-  cohortId: string;
-  sessionId: string;
-  builderId: string;
-  currentBuild: string;
-  blocker: string;
-  helpRequested: string;
-  commitment: string;
-  latestWorkTitle?: string;
-  latestWorkUrl?: string;
-  updatedAt: Date;
-}
-
 // The legacy `Milestone` interface and its `Comment` companion were deleted
 // here: storage converged onto `WorkEntry` (a "milestone" is a
 // narrative-bearing WorkEntry read through `getPublicWorkLog`, not a separate
 // collection). Nothing read or wrote the orphaned interfaces. The "milestone"
 // STRING used as a source/type label in normalizers/routes is unrelated and
-// stays. See DOMAIN.md §"Object model".
+// stays as a compatibility boundary for the inherited object model.
 
 // ── Work Entries ──────────────────────────────────────────────────
 // The WorkEntry family is single-sourced in `@buffalo/schema` (Zod is the

@@ -15,7 +15,7 @@
 //
 // HOW "DRAFT" IS EXPRESSED (no schema change): a draft is an entry forced to
 // `visibility: "private"` and flagged `agentDrafted: true`. That is the
-// existing draft→kept|discarded affordance (structure.md): a private,
+// existing draft→kept|discarded affordance: a private,
 // agent-drafted entry surfaces for review; the owner KEEPS it (publishes /
 // confirms) or DISCARDS it (deletes). We deliberately do NOT add a new
 // `WorkEntrySource` enum value or a new status field — trust rides on fields the

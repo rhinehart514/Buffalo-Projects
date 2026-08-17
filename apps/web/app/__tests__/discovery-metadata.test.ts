@@ -56,7 +56,7 @@ describe("public discovery metadata", () => {
 
     expect(body).toContain("https://buffaloprojects.com/events");
     expect(body).toContain("https://buffaloprojects.com/jobs");
-    expect(body).toContain("https://buffaloprojects.com/jobs/hiring-beta");
+    expect(body).not.toContain("https://buffaloprojects.com/jobs/hiring-beta");
     expect(body).toContain("https://buffaloprojects.com/#interest");
     expect(body).toContain(
       "https://buffaloprojects.com/reports/buffalo-jobs-august-2026",

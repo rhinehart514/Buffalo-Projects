@@ -8,15 +8,15 @@ export const metadata: Metadata = {
 const SECTIONS: { heading: string; body: string }[] = [
   {
     heading: "What we collect",
-    body: "When you register interest in Open Cohorts, we collect your email address, optional planning answers, and the consent you give us to contact you. When a business requests the private hiring beta, we collect its contact name, work email, business name, optional website, hiring timing, role title, role outcome, and contact consent. Existing account holders may also have a name, GitHub username, and content they previously created. We do not sell your data.",
+    body: "When you register interest in the Open Cohort, we collect your email address, optional planning answers, and the consent you give us to contact you. Existing account holders may also have a name, GitHub username, and content they previously created. We do not sell your data.",
   },
   {
     heading: "How we use it",
-    body: "We use cohort form answers only to plan sessions and send session updates. We use business hiring-beta answers only to evaluate, contact, and run that limited beta; a request does not create an account or MCP access. Existing account data continues to support the account features its owner chose to use.",
+    body: "We use cohort form answers only to plan sessions and send session updates. Existing account data continues to support the account features its owner chose to use.",
   },
   {
     heading: "What is public",
-    body: "Cohort and business hiring-beta submissions are not public. For existing accounts, profile and project visibility continues to follow the setting previously selected by the account owner. The hiring beta may use only builder information that is public or explicitly shared for that discovery context.",
+    body: "Cohort submissions are not public. For existing accounts, profile and project visibility continues to follow the setting previously selected by the account owner.",
   },
   {
     heading: "Third parties",
@@ -24,7 +24,7 @@ const SECTIONS: { heading: string; body: string }[] = [
   },
   {
     heading: "Unsubscribing and deletion",
-    body: "Every cohort email includes a removal link. Removing cohort interest deletes the email address, optional answers, and consent fields from the interest record while retaining an opaque suppression record. A business can ask us to remove its hiring-beta request by emailing hi@buffaloprojects.com. Existing account holders can delete their account and its data from Settings > Danger Zone.",
+    body: "Every cohort email includes a removal link. Removing cohort interest deletes the email address, optional answers, and consent fields from the interest record while retaining an opaque suppression record. Existing account holders can delete their account and its data from Settings > Danger Zone.",
   },
   {
     heading: "Contact",

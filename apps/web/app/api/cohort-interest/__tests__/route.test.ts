@@ -11,11 +11,11 @@ vi.mock("@/lib/rateLimit", () => ({
   ipIdentifier: () => "ip:test",
 }));
 
-vi.mock("@/services/cohortInterestService", () => ({
+vi.mock("@/incubator/interest", () => ({
   submitCohortInterest: submitSpy,
 }));
 
-vi.mock("@/services/cohortInterestNotificationService", () => ({
+vi.mock("@/incubator/interestEmail", () => ({
   sendCohortInterestConfirmation: confirmationSpy,
 }));
 
@@ -24,7 +24,6 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { POST } from "../route";
-import { handleCohortInterestPost } from "../handler";
 
 function request(
   body: Record<string, unknown>,
@@ -173,26 +172,5 @@ describe("POST /api/cohort-interest", () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ success: true });
     expect(confirmationSpy).not.toHaveBeenCalled();
-  });
-
-  it("maps the legacy building field but still requires explicit consent", async () => {
-    const response = await handleCohortInterestPost(
-      request({
-        email: "builder@example.com",
-        communicationConsent: true,
-        building: "Tooling for local models",
-      }),
-      { source: "legacy_waitlist_endpoint", acceptLegacyBuilding: true },
-    );
-
-    expect(response.status).toBe(200);
-    expect(submitSpy).toHaveBeenCalledWith(
-      {
-        email: "builder@example.com",
-        communicationConsent: true,
-        exploration: "Tooling for local models",
-      },
-      "legacy_waitlist_endpoint",
-    );
   });
 });

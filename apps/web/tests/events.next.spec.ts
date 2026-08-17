@@ -11,7 +11,7 @@ test.describe("Public Pages — Events", () => {
     await expect(
       page.getByRole("link", { name: "Jobs", exact: true }),
     ).toHaveAttribute("href", "/jobs");
-    await expect(page.getByText("Open Cohorts", { exact: false })).toHaveCount(
+    await expect(page.getByText("Open Cohort", { exact: false })).toHaveCount(
       0,
     );
     await expect(

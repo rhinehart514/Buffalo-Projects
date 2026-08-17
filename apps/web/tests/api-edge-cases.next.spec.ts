@@ -14,36 +14,13 @@ test.describe("API edge cases — public endpoints", () => {
     }
   });
 
-  test("deferred Programs endpoints expose only the paused contract", async ({
-    request,
-  }) => {
-    const list = await request.get("/api/programs");
-    expect(list.status()).toBe(200);
-    await expect(list.json()).resolves.toMatchObject({ programs: [] });
-
-    for (const route of ["/api/programs", "/api/programs/parse"]) {
-      const res = await request.post(route, {
-        data: {},
-        headers: { "Content-Type": "application/json" },
-      });
-      expect(res.status()).toBe(410);
-      await expect(res.json()).resolves.toMatchObject({
-        error: "Programs are paused.",
-      });
-    }
-
-    const detail = await request.get("/api/programs/example");
-    expect(detail.status()).toBe(410);
-    await expect(detail.json()).resolves.toMatchObject({
-      error: "Programs are paused.",
-    });
-  });
-
   test("retired public application APIs are absent", async ({ request }) => {
     for (const route of [
       "/api/apply",
       "/api/opportunities",
       "/api/opportunities/public",
+      "/api/programs",
+      "/api/programs/example",
       "/api/pod",
       "/api/pod/comments",
     ]) {

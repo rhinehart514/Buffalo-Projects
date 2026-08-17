@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import "@/styles/tokens.generated.css";
 import "@/styles/globals.css";
 import { ServiceWorkerRegistration } from "@/components/pwa";
-import { IN_PERSON_COHORT } from "@/constants/inPersonCohort";
+import { IN_PERSON_COHORT } from "@/incubator/openCohort";
 import { BUFFALO_BRAND } from "@/tokens";
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     "build with AI in Buffalo",
     IN_PERSON_COHORT.place,
     "Western New York",
-    "Buffalo Projects Open Cohorts",
+    "Buffalo Projects Open Cohort",
   ],
   authors: [{ name: "Buffalo Projects" }],
   creator: "Buffalo Projects",
@@ -81,7 +81,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // Dark canvas (near-black) per DESIGN.md dark-by-default doctrine.
+  // Dark canvas (near-black) for the inherited workspace register.
   themeColor: BUFFALO_BRAND.surface.primary,
 };
 

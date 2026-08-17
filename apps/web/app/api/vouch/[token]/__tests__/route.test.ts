@@ -187,6 +187,39 @@ describe("/api/vouch/[token]", () => {
     expect(mockEnforce).toHaveBeenCalledWith("api.vouch-public", "ip:1.2.3.4");
   });
 
+  it("blocks a revoked vouch token", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockTokenGet.mockResolvedValue({
+      exists: true,
+      data: () => ({
+        revokedAt: { toDate: () => new Date() },
+        redeemed: true,
+      }),
+    });
+
+    const res = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        body: JSON.stringify({
+          authorName: "Alex",
+          relationship: "Mentor",
+          contribution: "Shipped a useful project.",
+        }),
+      }),
+      params,
+    );
+    const body = (await res.json()) as { reason?: string };
+
+    expect(res.status).toBe(410);
+    expect(body.reason).toBe("revoked");
+    expect(mockRedeemVouch).not.toHaveBeenCalled();
+  });
+
   it("rate-limits public vouch submissions before hitting Firebase", async () => {
     mockEnforce.mockResolvedValueOnce(rateLimitedResponse);
 

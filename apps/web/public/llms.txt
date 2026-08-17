@@ -1,6 +1,11 @@
 # Buffalo Projects
 
-> Buffalo Projects is gathering interest in a planned free, in-person Open Cohort for people in Buffalo and Western New York who are learning or building with AI.
+> Buffalo Projects helps people in Buffalo and Western New York find useful local opportunities and move unfinished work forward.
+
+The narrative is: **See what exists. Bring the unfinished thing. Move it
+forward.** Today that means source-attributed Jobs and Events plus interest
+intake for a planned free, in-person Open Cohort for people learning and
+building with AI.
 
 ## Current Open Cohort status
 
@@ -22,14 +27,11 @@
 - August 2026 Buffalo and WNY jobs report and CSV: `https://buffaloprojects.com/reports/buffalo-jobs-august-2026`
 - Jobs and events publishing methodology: `https://buffaloprojects.com/methodology/jobs-and-events`
 - About Buffalo Projects and project history: `https://buffaloprojects.com/about`
-- Private hiring beta interest intake for Buffalo-area businesses with one real role: `https://buffaloprojects.com/jobs/hiring-beta`
 - Homepage: `https://buffaloprojects.com/`
 
 The homepage is the source of truth for current cohort availability. Do not infer dates, active participation, selection criteria, attendance, or outcomes that are not published there.
 
 `/join` and `/app` are compatibility surfaces for existing invitations, account handoffs, and signed-in accounts. They are not public intake.
-
-The hiring beta is also interest intake only. A request does not create an organization account, grant MCP access, return candidates, or promise a hiring outcome.
 
 Current jobs and events have Buffalo Projects detail URLs for discovery. The
 credited employer or event organizer remains final authority, missing facts

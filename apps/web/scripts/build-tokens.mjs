@@ -147,7 +147,7 @@ StyleDictionary.registerFormat({
       `/* Tailwind v4 \`@theme\` artifact — GENERATED, do not edit by hand.\n` +
       `   Source: src/tokens/source/*.tokens.json — run \`pnpm tokens:build\`.\n` +
       `   ADDITIVE: not yet imported; the app is on Tailwind v3 until the v4\n` +
-      `   migration consumes this (see STACK.md §1–2). Colors keep their\n` +
+      `   migration consumes this. Colors keep their\n` +
       `   authored OKLCH/hex; scales map to v4 namespaces (--color-*, --radius-*,\n` +
       `   --text-*, --leading-*, --tracking-*, --ease-*, --font-*).\n` +
       `   Non-utility scales (durations, delays, border widths) live in :root. */\n` +

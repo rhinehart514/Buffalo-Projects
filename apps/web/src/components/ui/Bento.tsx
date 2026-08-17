@@ -1,9 +1,8 @@
 /**
  * Bento — the 2-D tile layout primitive.
  *
- * The record's public page reads as a bento of inspectable tiles (identity,
- * featured work, cadence, vouch, agent-readable), not a single editorial
- * column. This is the layout primitive that arrangement is built on: a flat
+ * The record's public page reads as a bento of inspectable tiles, not a single
+ * editorial column. This is the layout primitive that arrangement is built on: a flat
  * responsive grid (`Bento`) of `BentoTile`s that each compose on `Surface`, so
  * the hairline-border / no-shadow / no-glass language carries through.
  *
@@ -85,7 +84,7 @@ const bentoTileVariants = cva(
         raised:
           "bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09),0_2px_4px_rgba(0,0,0,0.06),0_20px_52px_-18px_rgba(0,0,0,0.6)]",
         // The bold high-contrast tile — the page's visual signature (the
-        // agent-readable twin). Uses the system's own inversion tokens
+        // inverted twin). Uses the system's own inversion tokens
         // (foreground ink / background paper) so it stays a bold inverted
         // object in BOTH themes. Color from contrast, never a gradient.
         dark: "bg-foreground text-background shadow-[0_2px_4px_rgba(0,0,0,0.10),0_18px_48px_-16px_rgba(0,0,0,0.45)]",

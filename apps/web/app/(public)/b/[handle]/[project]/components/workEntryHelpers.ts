@@ -1,7 +1,5 @@
-import type { WorkEntry } from "@/types/domain";
+import type { PublicWorkEntryClient } from "../../components/publicTypes";
 
-export function toEntryDate(entry: WorkEntry): Date {
-  return entry.occurredAt instanceof Date
-    ? entry.occurredAt
-    : new Date(entry.occurredAt);
+export function toEntryDate(entry: PublicWorkEntryClient): Date {
+  return new Date(entry.occurredAt);
 }

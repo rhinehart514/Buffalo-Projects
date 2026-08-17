@@ -383,101 +383,6 @@ async function seedProductRecord(db) {
   });
 }
 
-// ── Cohort ────────────────────────────────────────────────────────────
-// Put the dev builder in a real, active cohort so the authenticated cohort
-// surfaces (member room, applicant band) and the operator console are
-// verifiable by default — same intent as the dev login itself. The dev
-// builder is the facilitator; a few fixture builders fill the room.
-const COHORT_ID = "cohort-dev-1";
-async function seedCohort(db, devUid, roommateUids) {
-  const oneWeekMs = 7 * 24 * 60 * 60 * 1000;
-  const cohortStartedAt = new Date(Date.now() - oneWeekMs);
-  const nextSessionAt = new Date(Date.now() + oneWeekMs);
-
-  await setDoc(doc(db, "cohorts", COHORT_ID), {
-    name: "Buffalo · Summer 2026",
-    status: "active",
-    cadence: "weekly",
-    theme: "Ship something real, together",
-    targetSize: 6,
-    startsAt: cohortStartedAt,
-    createdAt: new Date("2026-06-19T15:00:00Z"),
-    createdBy: devUid,
-  });
-
-  const signals = (currentBuild, stuckOn, wantToLearnNext, skillLevel) => ({
-    currentBuild,
-    stuckOn,
-    wantToLearnNext,
-    skillLevel,
-  });
-  const member = (uid, role, s) =>
-    setDoc(doc(db, "memberships", uid), {
-      builderId: uid,
-      cohortId: COHORT_ID,
-      status: "matched",
-      role,
-      signals: s,
-      source: "seed",
-      appliedAt: new Date("2026-06-18T15:00:00Z"),
-      matchedAt: new Date("2026-06-19T16:00:00Z"),
-    });
-
-  await member(
-    devUid,
-    "facilitator",
-    signals(
-      "A real-time shot-heatmap app for the rink iPad",
-      "Keeping the Firestore listeners cheap during live games",
-      "Edge caching + presence",
-      "some",
-    ),
-  );
-  const builds = [
-    signals(
-      "A hardware soil-moisture sensor mesh",
-      "LoRa range past the greenhouse",
-      "Embedded Rust",
-      "new",
-    ),
-    signals(
-      "A civic 311 dashboard for the East Side",
-      "Cleaning the open-data feed",
-      "Data pipelines",
-      "some",
-    ),
-    signals(
-      "An AI study-group matcher for UB",
-      "Cold-start with no usage data",
-      "Recommender systems",
-      "experienced",
-    ),
-    signals(
-      "A page for local shows",
-      "Stripe Connect payouts",
-      "Payments",
-      "some",
-    ),
-  ];
-  await Promise.all(
-    roommateUids.map((uid, i) => member(uid, "member", builds[i] ?? builds[0])),
-  );
-
-  await setDoc(doc(db, "cohorts", COHORT_ID, "sessions", "s1"), {
-    cohortId: COHORT_ID,
-    index: 1,
-    scheduledAt: nextSessionAt,
-    speaker: {
-      id: "spk-1",
-      name: "Dana Whitcomb",
-      didIt: "Built and sold a live-sports analytics tool used by 3 NHL teams",
-      source: "operator",
-    },
-    focus: "Keeping real-time reads cheap at game-day load",
-    status: "scheduled",
-  });
-}
-
 async function main() {
   const [rules, seedText] = await Promise.all([
     readFile(join(repoRoot, "firestore.rules"), "utf8"),
@@ -500,11 +405,9 @@ async function main() {
       await seedDevBuilder(db, devUid);
       await seedProductRecord(db);
 
-      const roommateUids = [];
       for (const entry of seed.builders) {
         const builder = entry.builder;
         const project = entry.project;
-        if (roommateUids.length < 4) roommateUids.push(builder.uid);
         const now = date(project.lastActiveAt);
 
         await setDoc(doc(db, "builders", builder.uid), {
@@ -575,14 +478,11 @@ async function main() {
           completedAt: date(entry.vouch.completedAt),
         });
       }
-
-      await seedCohort(db, devUid, roommateUids);
     });
     // eslint-disable-next-line no-console
     console.log(
       `Seed complete. ${seed.builders.length} builders and projects loaded into ${projectId}.\n` +
-        `Dev login ready: ${DEV_LOGIN.email} / ${DEV_LOGIN.password} (handle: ${DEV_LOGIN.handle}, uid: ${devUid})\n` +
-        `Cohort seeded: "Buffalo · Summer 2026" (active) — dev is facilitator + 4 roommates + 1 session, so the member room renders by default.`,
+        `Dev login ready: ${DEV_LOGIN.email} / ${DEV_LOGIN.password} (handle: ${DEV_LOGIN.handle}, uid: ${devUid})`,
     );
   } finally {
     await testEnv.cleanup();

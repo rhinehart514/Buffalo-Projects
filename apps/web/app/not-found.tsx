@@ -1,4 +1,4 @@
-import { ArrowRight, FileQuestion, GitBranch, Home } from "lucide-react";
+import { ArrowRight, FileQuestion, Home } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -12,19 +12,19 @@ export const metadata: Metadata = {
 
 const nextSteps = [
   {
-    title: "Start a work page",
-    detail: "Paste one project, repo, resume, live link, or description.",
-    href: "/join",
+    title: "Register interest",
+    detail: "Hear when the planned Open Cohort has a real schedule.",
+    href: "/#interest",
   },
   {
-    title: "Return to the landing page",
-    detail: "See what Buffalo Projects is shipping next.",
-    href: "/",
+    title: "Find work across Buffalo",
+    detail: "Browse source-attributed Buffalo and WNY openings.",
+    href: "/jobs",
   },
   {
-    title: "Open developer notes",
-    detail: "MCP, CLI, JSON, and project.md details live there.",
-    href: "/developers",
+    title: "See what is happening",
+    detail: "Browse independently hosted events around Western New York.",
+    href: "/events",
   },
 ] as const;
 
@@ -41,7 +41,7 @@ function HelpfulRoutes() {
           Useful paths
         </p>
         <h2 className="mt-2 text-[24px] font-semibold leading-tight text-foreground">
-          The route is missing. The work system is still here.
+          Choose a useful next path.
         </h2>
         <p className="mt-3 text-[14px] leading-6 text-foreground-secondary">
           Use one of these paths to get back into the current product surface.
@@ -75,13 +75,8 @@ function HelpfulRoutes() {
       </div>
 
       <p className="mt-5 text-[12.5px] leading-5 text-foreground-tertiary">
-        Agent-readable surfaces such as{" "}
-        <code className="font-mono text-foreground-secondary">
-          /b/[handle]/json
-        </code>{" "}
-        and{" "}
-        <code className="font-mono text-foreground-secondary">project.md</code>{" "}
-        remain available from published work pages.
+        Jobs and events belong to their credited sources. Registering interest
+        is not an application or a confirmed seat.
       </p>
     </Surface>
   );
@@ -102,12 +97,12 @@ export default function NotFound() {
             404: page not found
           </p>
           <h1 className="mt-4 max-w-[12ch] text-[42px] font-semibold leading-[1.02] tracking-normal text-foreground [text-wrap:balance] sm:text-[58px]">
-            This link is not in the work record.
+            This link does not go anywhere.
           </h1>
           <p className="mt-5 max-w-[56ch] text-[15px] leading-6 text-foreground-secondary [text-wrap:pretty] sm:text-[16px]">
-            Buffalo Projects will keep shipping new public pushes, but this URL
-            is not attached to a builder, project, event, or docs route. Head
-            back and choose the next useful path.
+            Buffalo Projects helps people see what exists and move unfinished
+            work forward. Return to the current invitation or choose a public
+            utility below.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -120,16 +115,16 @@ export default function NotFound() {
               size="lg"
               rightIcon={<ArrowRight size={18} />}
             >
-              <Link href="/join">Start with one project</Link>
+              <Link href="/jobs">Browse Buffalo jobs</Link>
             </Button>
           </div>
 
           <Link
-            href="/developers"
+            href="/events"
             className="mt-5 inline-flex min-h-10 items-center gap-2 text-[13.5px] font-medium text-foreground-secondary underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
           >
-            <GitBranch aria-hidden size={15} strokeWidth={1.75} />
-            Developer and agent docs
+            <ArrowRight aria-hidden size={15} strokeWidth={1.75} />
+            Browse Buffalo events
           </Link>
         </section>
 

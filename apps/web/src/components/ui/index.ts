@@ -52,7 +52,7 @@ export { Bento, BentoTile, bentoTileVariants } from "./Bento";
 export { RecordHero, type RecordHeroStat } from "./RecordHero";
 
 // Record object — the one shared project/evidence object (the keystone).
-// Content objects use the Bento expressive register (PRIMITIVES.md §0a):
+// Content objects use the Bento expressive register:
 // RecordCard composes on BentoTile, never the flat Surface/Card hairline.
 export {
   RecordCard,
@@ -127,7 +127,7 @@ export {
   type CommandItemKind,
 } from "./CommandMenu";
 
-// Machine surface — the agent-readable JSON twin, presented as branded design
+// JSON twin — structured data presented as branded design
 export { JsonTwin, type JsonTwinProps } from "./JsonTwin";
 
 // Trust primitives — readiness gates + send kits

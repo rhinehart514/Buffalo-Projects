@@ -6,7 +6,7 @@
  * page's argument, distinct from interface text (`Surface`/body) and machine
  * data (mono). Reserve for true hero/section headlines; never for ordinary UI.
  *
- * Discipline (DESIGN.md): one face (Geist), no negative letter spacing, no new
+ * Discipline: one face (Geist), no negative letter spacing, no new
  * viewport-scaling sizes for ordinary text — these fixed responsive steps are
  * the sanctioned display scale. Weight stays semibold; color is foreground.
  */

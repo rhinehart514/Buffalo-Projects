@@ -44,7 +44,7 @@ export function FocusShell({
   /**
    * "card" — the focused single-purpose card (auth forms).
    * "band" — an open layout with no card chrome, for wide working surfaces
-   * like the join work step (DESIGN.md: sections are bands, not cards).
+   * like the join work step (full-page sections are bands, not cards).
    */
   variant?: "card" | "band";
   /**

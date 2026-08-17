@@ -6,7 +6,16 @@ import {
   assertSucceeds,
 } from "@firebase/rules-unit-testing";
 import { readFile } from "node:fs/promises";
-import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  setDoc,
+  where,
+} from "firebase/firestore";
 
 let testEnv: RulesTestEnvironment;
 
@@ -49,6 +58,54 @@ describe("Firestore launch privacy rules", () => {
     const ownerDb = testEnv.authenticatedContext("private-builder").firestore();
     await expect(
       assertSucceeds(getDoc(doc(ownerDb, "builders/private-builder"))),
+    ).resolves.toBeDefined();
+  });
+
+  it("does not let anonymous callers list private workspaces", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "workspaces/public-workspace"), {
+        ownerId: "owner",
+        isPublic: true,
+        collaborators: [],
+      });
+      await setDoc(doc(ctx.firestore(), "workspaces/private-workspace"), {
+        ownerId: "owner",
+        isPublic: false,
+        collaborators: [],
+      });
+    });
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const ownerDb = testEnv.authenticatedContext("owner").firestore();
+    const outsiderDb = testEnv.authenticatedContext("outsider").firestore();
+
+    // An unfiltered collection read must fail rather than returning private
+    // documents simply because a caller supplied a small limit.
+    await expect(
+      assertFails(getDocs(query(collection(anonDb, "workspaces"), limit(100)))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        getDocs(query(collection(outsiderDb, "workspaces"), limit(100))),
+      ),
+    ).resolves.toBeDefined();
+
+    // Public gallery queries remain available when their predicate proves that
+    // every returned document satisfies the document-level read rule.
+    await expect(
+      assertSucceeds(
+        getDocs(
+          query(
+            collection(anonDb, "workspaces"),
+            where("isPublic", "==", true),
+            limit(100),
+          ),
+        ),
+      ),
+    ).resolves.toBeDefined();
+
+    await expect(
+      assertSucceeds(getDoc(doc(ownerDb, "workspaces/private-workspace"))),
     ).resolves.toBeDefined();
   });
 
@@ -105,6 +162,15 @@ describe("Firestore launch privacy rules", () => {
   it("prevents profile owners from granting themselves admin roles", async () => {
     const userDb = testEnv.authenticatedContext("builder-1").firestore();
 
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "builders/builder-1"), {
+        privacy: "private",
+        role: "builder",
+        status: "active",
+        apiKeyHash: "server-only",
+      });
+    });
+
     await expect(
       assertFails(
         setDoc(doc(userDb, "users/builder-1"), {
@@ -115,9 +181,9 @@ describe("Firestore launch privacy rules", () => {
     ).resolves.toBeDefined();
     await expect(
       assertFails(
-        setDoc(doc(userDb, "builders/builder-1"), {
+        setDoc(doc(userDb, "builders/new-builder"), {
           privacy: "private",
-          role: "admin",
+          role: "builder",
         }),
       ),
     ).resolves.toBeDefined();
@@ -131,12 +197,32 @@ describe("Firestore launch privacy rules", () => {
     ).resolves.toBeUndefined();
     await expect(
       assertSucceeds(
-        setDoc(doc(userDb, "builders/builder-1"), {
-          privacy: "private",
-          role: "builder",
-        }),
+        setDoc(
+          doc(userDb, "builders/builder-1"),
+          { privacy: "public" },
+          { merge: true },
+        ),
       ),
     ).resolves.toBeUndefined();
+
+    await expect(
+      assertFails(
+        setDoc(
+          doc(userDb, "builders/builder-1"),
+          { apiKeyHash: "attacker-controlled" },
+          { merge: true },
+        ),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(
+          doc(userDb, "builders/builder-1"),
+          { handle: "forged-handle" },
+          { merge: true },
+        ),
+      ),
+    ).resolves.toBeDefined();
 
     await expect(
       assertFails(
@@ -154,6 +240,152 @@ describe("Firestore launch privacy rules", () => {
           { role: "admin" },
           { merge: true },
         ),
+      ),
+    ).resolves.toBeDefined();
+  });
+
+  it("keeps project membership and server-managed fields out of direct writes", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "builders/builder-1"), {
+        privacy: "private",
+        role: "builder",
+      });
+      await setDoc(
+        doc(ctx.firestore(), "builders/builder-1/projects/project-1"),
+        {
+          title: "Owned project",
+          privacy: "private",
+          coOwnerIds: ["builder-2"],
+          collaboratorIds: [],
+          shareToken: "server-token",
+          createdAt: new Date(),
+          lastActiveAt: new Date(),
+        },
+      );
+    });
+
+    const ownerDb = testEnv.authenticatedContext("builder-1").firestore();
+    const coOwnerDb = testEnv.authenticatedContext("builder-2").firestore();
+    const outsiderDb = testEnv.authenticatedContext("builder-3").firestore();
+    const projectRef = doc(ownerDb, "builders/builder-1/projects/project-1");
+
+    await assertSucceeds(
+      setDoc(projectRef, { title: "Updated title" }, { merge: true }),
+    );
+    await assertSucceeds(
+      setDoc(
+        doc(coOwnerDb, "builders/builder-1/projects/project-1"),
+        { title: "Co-owner edit" },
+        { merge: true },
+      ),
+    );
+
+    await expect(
+      assertFails(
+        setDoc(projectRef, { shareToken: "forged-token" }, { merge: true }),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(projectRef, { coOwnerIds: ["builder-3"] }, { merge: true }),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(doc(ownerDb, "builders/builder-1/projects/project-new"), {
+          title: "Client-created project",
+        }),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(
+          doc(outsiderDb, "builders/builder-1/projects/project-1"),
+          { title: "Not yours" },
+          { merge: true },
+        ),
+      ),
+    ).resolves.toBeDefined();
+  });
+
+  it("closes direct writes for feature requests, opportunities, and invites", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "feature-requests/request-1"), {
+        userId: "builder-1",
+        category: "workflow",
+        request: "Keep this private",
+        status: "new",
+      });
+      await setDoc(doc(ctx.firestore(), "opportunities/opportunity-1"), {
+        title: "Curated opportunity",
+        createdBy: "server",
+      });
+      await setDoc(doc(ctx.firestore(), "projectInvites/legacy-1"), {
+        inviterId: "builder-1",
+        status: "pending",
+      });
+      await setDoc(doc(ctx.firestore(), "project_invites/invite-1"), {
+        inviterId: "builder-1",
+        inviteeEmail: "builder@example.com",
+        inviteToken: "secret",
+        status: "pending",
+      });
+    });
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const userDb = testEnv.authenticatedContext("builder-1").firestore();
+    const adminDb = testEnv
+      .authenticatedContext("admin-1", { admin: true })
+      .firestore();
+
+    await expect(
+      assertFails(getDoc(doc(userDb, "feature-requests/request-1"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertSucceeds(getDoc(doc(adminDb, "feature-requests/request-1"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(doc(userDb, "feature-requests/request-2"), {
+          userId: "builder-1",
+          category: "workflow",
+          request: "Client write",
+          status: "new",
+        }),
+      ),
+    ).resolves.toBeDefined();
+
+    await expect(
+      assertSucceeds(getDoc(doc(anonDb, "opportunities/opportunity-1"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(doc(userDb, "opportunities/opportunity-2"), {
+          title: "Forged opportunity",
+        }),
+      ),
+    ).resolves.toBeDefined();
+
+    await expect(
+      assertFails(getDoc(doc(userDb, "projectInvites/legacy-1"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(doc(userDb, "projectInvites/legacy-2"), {
+          inviterId: "builder-1",
+          status: "pending",
+        }),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(getDoc(doc(userDb, "project_invites/invite-1"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(doc(userDb, "project_invites/invite-2"), {
+          inviterId: "builder-1",
+          status: "pending",
+        }),
       ),
     ).resolves.toBeDefined();
   });

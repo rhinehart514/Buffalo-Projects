@@ -6,7 +6,6 @@ import { toast } from "sonner";
 
 import { AccessBoundariesTab } from "./tabs/AccessBoundariesTab";
 import { CohortsTab } from "./tabs/CohortsTab";
-import { CronsTab } from "./tabs/CronsTab";
 import { LogsTab } from "./tabs/LogsTab";
 import { UsersTab } from "./tabs/UsersTab";
 import { VouchesTab } from "./tabs/VouchesTab";
@@ -38,7 +37,6 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "access", label: "Access" },
   { key: "vouches", label: "Vouches" },
   { key: "logs", label: "Logs" },
-  { key: "crons", label: "Crons" },
 ];
 
 export function AdminDashboard() {
@@ -312,8 +310,6 @@ export function AdminDashboard() {
           {tab === "cohort" && <CohortsTab />}
 
           {tab === "logs" && <LogsTab />}
-
-          {tab === "crons" && <CronsTab />}
         </m.div>
       </AnimatePresence>
 

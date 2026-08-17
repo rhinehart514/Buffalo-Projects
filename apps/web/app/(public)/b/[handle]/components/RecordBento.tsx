@@ -7,15 +7,15 @@
  * display scale, track, skills, counts), then the builder's STRONGEST work
  * rendered as a single featured `RecordCard` at editorial scale — the one focal
  * a stranger's eye hits, so the "this person ships" verdict lands in three
- * seconds. Everything else (about, a vouch, the agent-readable twin, outbound
+ * seconds. Everything else (about, a vouch, outbound
  * links, the rest of the work) sits beneath it, deliberately quiet.
  *
  * SPARSE STATE (the founder's literal state, and the common new-builder case):
  * when no project is public, the page is not allowed to read as half-loaded.
  * The GitHub ship-signal (commit cadence, repos, languages) becomes the proof
  * focal; the cadence beat reads as "this person ships continuously"; and the
- * record's owner gets an in-place publish prompt. The agent-readable tile and
- * outbound links are demoted beneath the work, never the de-facto hero.
+ * record's owner gets an in-place publish prompt. Outbound links are demoted
+ * beneath the work, never the de-facto hero.
  *
  * Client component: the surface owns its one-shot settle entrance, the
  * rationed-blue atmospheric light, and the owner publish gate. Each tile is
@@ -26,7 +26,6 @@
 import { m, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
-  FileJson2,
   GitCommitHorizontal,
   Github,
   Globe,
@@ -40,9 +39,10 @@ import { useEffect, useState } from "react";
 
 import { formatDisplayName } from "./builderPageHelpers";
 import type {
-  PublicBuilder,
+  PublicBuilderClient,
+  PublicGitHubStats,
   PublicProjectClient,
-  PublicVouch,
+  PublicVouchClient,
 } from "./publicTypes";
 
 import {
@@ -63,21 +63,19 @@ import {
 } from "@/components/ui/RecordCard";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
-import type { GitHubStats } from "@/types/domain";
-
 interface RecordBentoProps {
-  builder: PublicBuilder;
+  builder: PublicBuilderClient;
   handle: string;
   token?: string;
   featuredProject: PublicProjectClient | null;
   /** Foreground + quiet projects beyond the featured one. */
   otherProjects: PublicProjectClient[];
-  vouches: PublicVouch[];
+  vouches: PublicVouchClient[];
   projectCount: number;
   vouchCount: number;
   workEntryCount: number;
   /** Public GitHub ship-signal, scoped to visible projects. */
-  githubStats?: GitHubStats;
+  githubStats?: PublicGitHubStats;
   /** Request-time clock, threaded so relative labels don't freeze at SSR. */
   nowMs: number;
 }
@@ -110,7 +108,7 @@ export function RecordBento({
   const githubFocal = isSparse && hasGithubSignal;
 
   // The owner of a thin record gets an in-place publish prompt (client-gated on
-  // uid match). A stranger sees only the honest sparse composition. With no
+  // handle match). A stranger sees only the honest sparse composition. With no
   // work AND no github signal, the sparse state still needs a deliberate,
   // aspirational read — never a flat empty canvas.
   const sparseHasAnyProof = hasGithubSignal || aboutLine !== null;
@@ -210,12 +208,6 @@ export function RecordBento({
           {/* Outbound links — collapsed into ONE compact "Links" tile so social
               links never out-weigh the work (work-first deference). */}
           {links.length > 0 ? <LinksTile links={links} /> : null}
-
-          {/* Machine-readable access stays available at the JSON route, but it
-              only earns human-facing chrome after the record has real work. */}
-          {!isSparse ? (
-            <AgentReadableTile handle={handle} token={token} />
-          ) : null}
         </Bento>
       </m.div>
 
@@ -223,10 +215,7 @@ export function RecordBento({
           not a dead component tree. A stranger never sees this. */}
       {isSparse ? (
         <m.div variants={itemVariants} className="relative">
-          <OwnerPublishPrompt
-            builderUid={builder.uid}
-            hasAnyProof={sparseHasAnyProof}
-          />
+          <OwnerPublishPrompt handle={handle} hasAnyProof={sparseHasAnyProof} />
         </m.div>
       ) : null}
     </m.section>
@@ -288,7 +277,7 @@ interface CadenceModel {
   peak: number;
 }
 
-function cadenceModel(stats: GitHubStats): CadenceModel {
+function cadenceModel(stats: PublicGitHubStats): CadenceModel {
   const weeks = stats.commitActivity ?? [];
   const total = weeks.reduce((sum, n) => sum + n, 0);
   const activeWeeks = weeks.filter((n) => n > 0).length;
@@ -373,7 +362,7 @@ function GithubShipFocal({
   builder,
 }: {
   cadence: CadenceModel;
-  builder: PublicBuilder;
+  builder: PublicBuilderClient;
 }) {
   const username = builder.githubUsername;
   const profileHref = username ? `https://github.com/${username}` : undefined;
@@ -527,7 +516,7 @@ function LinksTile({ links }: { links: LinkTileData[] }) {
 // VOUCH LEDGER — named witnesses as the canonical proof ledger
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-function VouchLedger({ vouches }: { vouches: PublicVouch[] }) {
+function VouchLedger({ vouches }: { vouches: PublicVouchClient[] }) {
   const groups: ProofLedgerGroup[] = [
     {
       key: "vouches",
@@ -555,60 +544,17 @@ function VouchLedger({ vouches }: { vouches: PublicVouch[] }) {
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// AGENT-READABLE — demoted supporting tile (never the bold signature here)
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-function AgentReadableTile({
-  handle,
-  token,
-}: {
-  handle: string;
-  token?: string;
-}) {
-  const href = `/b/${handle}/json${
-    token ? `?token=${encodeURIComponent(token)}` : ""
-  }`;
-  return (
-    <BentoTile span={2} asChild interactive className="relative self-start">
-      <a href={href} aria-label="Read this record as JSON or over MCP">
-        <FileJson2
-          size={56}
-          strokeWidth={1}
-          aria-hidden
-          className="pointer-events-none absolute -bottom-3 -right-2 text-foreground/[0.05] transition-transform duration-200 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none"
-        />
-        <FileJson2
-          size={20}
-          strokeWidth={1.8}
-          className="text-foreground-secondary"
-          aria-hidden
-        />
-        <p className="mt-auto text-[14px] font-medium text-foreground">
-          Agent-readable
-        </p>
-        <span className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-foreground-tertiary">
-          Read as JSON or over MCP
-          <ArrowUpRight
-            size={13}
-            strokeWidth={1.8}
-            aria-hidden
-            className="transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:transition-none"
-          />
-        </span>
-      </a>
-    </BentoTile>
-  );
-}
-
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// OWNER PUBLISH PROMPT — wired into the live body, client-gated on uid
+// OWNER PUBLISH PROMPT — wired into the live body, client-gated on handle
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 function OwnerPublishPrompt({
-  builderUid,
+  handle,
   hasAnyProof,
 }: {
-  builderUid: string;
+  handle: string;
   hasAnyProof: boolean;
 }) {
   const [isOwner, setIsOwner] = useState(false);
@@ -619,9 +565,35 @@ function OwnerPublishPrompt({
       .then(({ getAuth, onAuthStateChanged }) => {
         const auth = getAuth();
         const unsub = onAuthStateChanged(auth, (user) => {
-          if (active) {
-            setIsOwner(user?.uid === builderUid);
+          if (!user) {
+            if (active) {
+              setIsOwner(false);
+            }
+            return;
           }
+          void user
+            .getIdToken()
+            .then((token) =>
+              fetch("/api/builder", {
+                headers: { Authorization: `Bearer ${token}` },
+              }),
+            )
+            .then(async (response) => {
+              if (!response.ok || !active) {
+                return;
+              }
+              const data = (await response.json()) as {
+                builder?: { handle?: string } | null;
+              };
+              if (active) {
+                setIsOwner(data.builder?.handle === handle);
+              }
+            })
+            .catch(() => {
+              if (active) {
+                setIsOwner(false);
+              }
+            });
         });
         return unsub;
       })
@@ -631,7 +603,7 @@ function OwnerPublishPrompt({
     return () => {
       active = false;
     };
-  }, [builderUid]);
+  }, [handle]);
 
   if (!isOwner) {
     return null;
@@ -797,7 +769,7 @@ function RecordIdentityRow({
   lastShippedMs,
   nowMs,
 }: {
-  builder: PublicBuilder;
+  builder: PublicBuilderClient;
   projectCount: number;
   vouchCount: number;
   workEntryCount: number;
@@ -1041,7 +1013,7 @@ interface LinkTileData {
   Icon: LucideIcon;
 }
 
-function outboundLinks(builder: PublicBuilder): LinkTileData[] {
+function outboundLinks(builder: PublicBuilderClient): LinkTileData[] {
   const s = builder.socialLinks;
   if (!s) {
     return [];

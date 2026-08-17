@@ -93,7 +93,6 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
         workEntries={workEntries}
         handle="jordan"
         builderHref="/b/jordan"
-        projectPageUrl="https://buffaloprojects.com/b/jordan/campus-food"
         gitHubActivity={null}
       />,
     );

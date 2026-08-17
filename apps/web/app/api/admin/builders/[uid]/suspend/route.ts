@@ -63,6 +63,7 @@ export async function POST(
         status: nextStatus,
         suspendedAt: body.suspend ? FieldValue.serverTimestamp() : null,
         suspendedBy: body.suspend ? admin.uid : null,
+        ...(body.suspend ? { apiKeyHash: FieldValue.delete() } : {}),
       });
 
     return NextResponse.json({

@@ -6,7 +6,7 @@ import { BUFFALO_BRAND } from "@/tokens";
  * PWA manifest (Next 15 Metadata API). Single source of truth — replaces the
  * former static `public/manifest.json`. Served at `/manifest.webmanifest`.
  *
- * Colors follow the DESIGN.md dark-by-default doctrine: the canvas is the
+ * Colors follow the inherited workspace's dark-by-default register: the canvas is the
  * near-black `#111111` (BUFFALO_BRAND.surface.primary), used for both the
  * splash background and the chrome theme color so the install/splash never
  * flashes a white frame.
@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Buffalo Projects",
     short_name: "Buffalo Projects",
     description:
-      "See what Buffalo is building and help shape the next cohorts.",
+      "Find useful local opportunities and move unfinished work forward in Buffalo.",
     start_url: "/",
     display: "standalone",
     background_color: BUFFALO_BRAND.surface.primary,
@@ -72,8 +72,8 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/icons/shortcut-log.png", sizes: "96x96" }],
       },
       {
-        name: "Buffalo Projects cohorts",
-        short_name: "Cohorts",
+        name: "Buffalo Projects Open Cohort",
+        short_name: "Open Cohort",
         url: "/#interest",
         icons: [{ src: "/icons/shortcut-projects.png", sizes: "96x96" }],
       },

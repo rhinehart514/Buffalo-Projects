@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { listCohortInterests } from "@/incubator/interest";
 import { verifyAdmin } from "@/lib/adminAuth";
-import { listCohortInterests } from "@/services/cohortInterestService";
 import { logger } from "@/utils/logger";
 
 /** GET /api/admin/cohort/interests — admin-only pre-date interest intake. */

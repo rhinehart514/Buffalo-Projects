@@ -12,9 +12,8 @@ const focusRing =
 
 /**
  * The right-side actions for the auth-shell header. Reflects auth state: a
- * signed-in visitor gets "Open workspace" (never the "Sign in / Show your work"
- * pair that misreports their state). Mounted-gated to avoid an SSR/client flash
- * before the auth store hydrates.
+ * signed-in visitor gets "Open workspace". Mounted-gated to avoid an
+ * SSR/client flash before the auth store hydrates.
  */
 export function AuthNavActions() {
   const pathname = usePathname();

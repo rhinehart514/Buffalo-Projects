@@ -1,75 +1,255 @@
-import type { PublicBuilder, PublicProject, PublicVouch } from "./publicTypes";
+import type {
+  PublicBuilder,
+  PublicBuilderClient,
+  PublicGitHubActivity,
+  PublicGitHubStats,
+  PublicProject,
+  PublicProjectClient,
+  PublicVouch,
+  PublicVouchClient,
+  PublicWorkEntryClient,
+} from "./publicTypes";
+
+import type { GitHubStats, WorkEntry } from "@/types/domain";
 
 // ── Serialization ───────────────────────────────────────────────────
 
-function serializeValue(value: unknown): unknown {
-  if (value instanceof Date) {
-    return value.toISOString();
-  }
+type FirestoreDateLike = Date | string | { toDate: () => Date };
 
-  if (
-    value &&
-    typeof value === "object" &&
-    "toDate" in value &&
-    typeof (value as { toDate?: unknown }).toDate === "function"
-  ) {
-    return (value as { toDate: () => Date }).toDate().toISOString();
+function serializeDate(
+  value: FirestoreDateLike | null | undefined,
+): string | null | undefined {
+  if (value === null) {
+    return null;
   }
-
-  if (Array.isArray(value)) {
-    return value.map((item) => serializeValue(item));
+  if (value === undefined) {
+    return undefined;
   }
-
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, nested]) => [
-        key,
-        serializeValue(nested),
-      ]),
-    );
+  if (typeof value === "string") {
+    return value;
   }
-
-  return value;
+  const date = value instanceof Date ? value : value.toDate();
+  return date.toISOString();
 }
 
-export function toSerializable<T>(value: T): T {
-  return serializeValue(value) as T;
+function toPublicClientGitHubStats(stats: GitHubStats): PublicGitHubStats {
+  return {
+    commitActivity: [...stats.commitActivity],
+    languages: { ...stats.languages },
+    totalStars: stats.totalStars,
+    totalForks: stats.totalForks,
+    repoCount: stats.repoCount,
+    topRepos: stats.topRepos.map((repo) => ({
+      name: repo.name,
+      url: repo.url,
+      stars: repo.stars,
+      forks: repo.forks,
+      language: repo.language,
+      description: repo.description,
+      updatedAt: repo.updatedAt,
+    })),
+    recentCommits: stats.recentCommits.map((commit) => ({
+      message: commit.message,
+      date: commit.date,
+      repo: commit.repo,
+      sha: commit.sha,
+    })),
+    releases: stats.releases.map((release) => ({
+      tag: release.tag,
+      name: release.name,
+      date: release.date,
+      repo: release.repo,
+    })),
+    syncedAt: stats.syncedAt,
+  };
 }
 
-export function toPublicClientBuilder(builder: PublicBuilder): PublicBuilder {
-  const {
-    email: _email,
-    shareToken: _shareToken,
-    ...safeBuilder
-  } = builder as PublicBuilder & {
-    email?: string;
-    shareToken?: string;
+export function toPublicClientBuilder(
+  builder: PublicBuilder,
+  options?: { githubStats?: GitHubStats | null },
+): PublicBuilderClient {
+  const stats =
+    options && "githubStats" in options
+      ? options.githubStats
+      : builder.githubStats;
+  const clientBuilder: PublicBuilderClient = {
+    name: builder.name,
+    handle: builder.handle,
+    track: builder.track,
+    tags: [...(builder.tags ?? [])],
   };
 
-  return toSerializable(safeBuilder) as PublicBuilder;
+  if (builder.oneLiner !== undefined) {
+    clientBuilder.oneLiner = builder.oneLiner;
+  }
+  if (builder.bio !== undefined) {
+    clientBuilder.bio = builder.bio;
+  }
+  if (builder.avatarUrl !== undefined) {
+    clientBuilder.avatarUrl = builder.avatarUrl;
+  }
+  if (builder.projectUrl !== undefined) {
+    clientBuilder.projectUrl = builder.projectUrl;
+  }
+  const lastActiveAt = serializeDate(builder.lastActiveAt);
+  if (lastActiveAt !== undefined && lastActiveAt !== null) {
+    clientBuilder.lastActiveAt = lastActiveAt;
+  }
+  if (builder.socialLinks) {
+    clientBuilder.socialLinks = {
+      ...(builder.socialLinks.twitter !== undefined
+        ? { twitter: builder.socialLinks.twitter }
+        : {}),
+      ...(builder.socialLinks.linkedin !== undefined
+        ? { linkedin: builder.socialLinks.linkedin }
+        : {}),
+      ...(builder.socialLinks.github !== undefined
+        ? { github: builder.socialLinks.github }
+        : {}),
+      ...(builder.socialLinks.website !== undefined
+        ? { website: builder.socialLinks.website }
+        : {}),
+    };
+  }
+  if (builder.evidenceTrack !== undefined) {
+    clientBuilder.evidenceTrack = builder.evidenceTrack;
+  }
+  if (builder.githubUsername !== undefined) {
+    clientBuilder.githubUsername = builder.githubUsername;
+  }
+  if (stats) {
+    clientBuilder.githubStats = toPublicClientGitHubStats(stats);
+  }
+
+  return clientBuilder;
+}
+
+export function toPublicClientProject(
+  project: PublicProject,
+): PublicProjectClient {
+  const clientProject: PublicProjectClient = {
+    id: project.id,
+    title: project.title,
+    description: project.description,
+    privacy: project.privacy,
+    order: project.order,
+  };
+
+  if (project.slug !== undefined) {
+    clientProject.slug = project.slug;
+  }
+  if (project.primarySkills !== undefined) {
+    clientProject.primarySkills = [...project.primarySkills];
+  }
+  if (project.currentAsk !== undefined) {
+    clientProject.currentAsk = project.currentAsk;
+  }
+  if (project.proofStatements !== undefined) {
+    clientProject.proofStatements = [...project.proofStatements];
+  }
+  if (project.projectUrl !== undefined) {
+    clientProject.projectUrl = project.projectUrl;
+  }
+  if (project.githubRepoUrl !== undefined) {
+    clientProject.githubRepoUrl = project.githubRepoUrl;
+  }
+  if (project.projectUrlStatus !== undefined) {
+    clientProject.projectUrlStatus = project.projectUrlStatus;
+  }
+  if (project.coverImageUrl !== undefined) {
+    clientProject.coverImageUrl = project.coverImageUrl;
+  }
+  if (project.metricLabel !== undefined) {
+    clientProject.metricLabel = project.metricLabel;
+  }
+  if (project.metricValue !== undefined) {
+    clientProject.metricValue = project.metricValue;
+  }
+  if (project.evidenceBindings) {
+    clientProject.evidenceBindings = {
+      ...(project.evidenceBindings.githubRepo !== undefined
+        ? { githubRepo: project.evidenceBindings.githubRepo }
+        : {}),
+      ...(project.evidenceBindings.customUrls !== undefined
+        ? { customUrls: [...project.evidenceBindings.customUrls] }
+        : {}),
+    };
+  }
+  if (project.curation !== undefined) {
+    clientProject.curation = project.curation;
+  }
+  const lastActiveAt = serializeDate(project.lastActiveAt);
+  if (lastActiveAt !== undefined && lastActiveAt !== null) {
+    clientProject.lastActiveAt = lastActiveAt;
+  }
+
+  return clientProject;
 }
 
 export function toPublicClientProjects(
   projects: PublicProject[],
-): PublicProject[] {
-  return toSerializable(
-    projects.map((project) => {
-      const { shareToken: _shareToken, ...safeProject } =
-        project as PublicProject & { shareToken?: string };
-      return safeProject;
-    }),
-  ) as PublicProject[];
+): PublicProjectClient[] {
+  return projects.map(toPublicClientProject);
 }
 
-export function toPublicClientVouches(vouches: PublicVouch[]): PublicVouch[] {
-  return toSerializable(
-    vouches.map((vouch) => {
-      const { token: _token, ...safeVouch } = vouch as PublicVouch & {
-        token?: string;
-      };
-      return safeVouch;
-    }),
-  ) as PublicVouch[];
+export function toPublicClientVouches(
+  vouches: PublicVouch[],
+): PublicVouchClient[] {
+  return vouches.map((vouch) => ({
+    id: vouch.id,
+    ...(vouch.projectId !== undefined ? { projectId: vouch.projectId } : {}),
+    authorName: vouch.authorName,
+    authorRole: vouch.authorRole,
+    ...(vouch.relationship !== undefined
+      ? { relationship: vouch.relationship }
+      : {}),
+    text: vouch.text,
+    ...(vouch.contribution !== undefined
+      ? { contribution: vouch.contribution }
+      : {}),
+    ...(vouch.outcome !== undefined ? { outcome: vouch.outcome } : {}),
+    completedAt: serializeDate(vouch.completedAt) ?? null,
+  }));
+}
+
+export function toPublicClientWorkEntries(
+  entries: WorkEntry[],
+): PublicWorkEntryClient[] {
+  return entries.map((entry) => ({
+    id: entry.id,
+    ...(entry.projectId !== undefined ? { projectId: entry.projectId } : {}),
+    source: entry.source,
+    title: entry.title,
+    ...(entry.annotation !== undefined ? { annotation: entry.annotation } : {}),
+    occurredAt: serializeDate(entry.occurredAt) ?? "",
+  }));
+}
+
+export function toPublicClientGithubActivity(
+  activity: {
+    commits: GitHubStats["recentCommits"];
+    releases: GitHubStats["releases"];
+    language: string | null;
+  } | null,
+): PublicGitHubActivity | null {
+  if (!activity) {
+    return null;
+  }
+  return {
+    commits: activity.commits.map((commit) => ({
+      message: commit.message,
+      date: commit.date,
+      repo: commit.repo,
+      sha: commit.sha,
+    })),
+    releases: activity.releases.map((release) => ({
+      tag: release.tag,
+      name: release.name,
+      date: release.date,
+      repo: release.repo,
+    })),
+    language: activity.language,
+  };
 }
 
 // ── Visibility / token helpers ──────────────────────────────────────

@@ -1,5 +1,5 @@
 /**
- * Visual-regression gate (STACK.md §5).
+ * Visual-regression gate for the production interface.
  *
  * Pixel-diff baselines for the /design showcase plus the three key surfaces:
  * the public record (/b/[handle]) and the hub (/app). Drift fails the

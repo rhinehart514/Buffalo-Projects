@@ -35,10 +35,9 @@ describe("Firestore notification rules", () => {
     await testEnv.clearFirestore();
   });
 
-  it("only lets actors create notifications and recipients read or mark read", async () => {
-    const actorDb = testEnv.authenticatedContext("actor").firestore();
-    await assertSucceeds(
-      addDoc(collection(actorDb, "notifications"), {
+  it("keeps notification creation server-only while recipients read or mark read", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await addDoc(collection(ctx.firestore(), "notifications"), {
         userId: "target",
         projectId: "p1",
         type: "comment",
@@ -46,9 +45,25 @@ describe("Firestore notification rules", () => {
         actorName: "Actor",
         message: "left feedback",
         read: false,
-        createdAt: serverTimestamp(),
-      }),
-    );
+        createdAt: new Date(),
+      });
+    });
+
+    const actorDb = testEnv.authenticatedContext("actor").firestore();
+    await expect(
+      assertFails(
+        addDoc(collection(actorDb, "notifications"), {
+          userId: "target",
+          projectId: "p1",
+          type: "comment",
+          actorId: "actor",
+          actorName: "Actor",
+          message: "forged delivery",
+          read: false,
+          createdAt: serverTimestamp(),
+        }),
+      ),
+    ).resolves.toBeDefined();
 
     const otherDb = testEnv.authenticatedContext("other").firestore();
     await expect(

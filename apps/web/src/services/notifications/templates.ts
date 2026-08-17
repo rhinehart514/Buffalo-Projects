@@ -239,25 +239,25 @@ const TEMPLATE_RENDERERS: Record<
 
   // ── Cohort interest ─────────────────────────────────────────────
   "cohort.interestConfirmed": (data) => ({
-    subject: "We have your cohort availability",
+    subject: "Interest registered — Buffalo Projects",
     html: cohortEmailWrapper(`
-      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Thanks. We have your availability.</h1>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Thanks. Your interest is registered.</h1>
       <p style="color: ${EMAIL.text.secondary}; margin: 0 0 16px;">When the schedule is ready, we’ll email you with the format, time, and next steps.</p>
       <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">We will email you only with event communications about Buffalo Projects cohorts. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
       <a href="${get(data, "removeUrl")}" style="color: ${EMAIL.text.secondary}; text-decoration: underline;">Remove my interest</a>
     `),
-    text: `Thanks. We have your availability for a Buffalo Projects cohort. When the schedule is ready, we’ll email you the details and next steps. We will email you only with event communications about Buffalo Projects cohorts. You can remove your interest anytime. We will not use it for marketing or referrals. Remove your interest: ${raw(data, "removeUrl")}`,
+    text: `Thanks. Your interest in a Buffalo Projects cohort is registered. When the schedule is ready, we’ll email you the details and next steps. We will email you only with event communications about Buffalo Projects cohorts. You can remove your interest anytime. We will not use it for marketing or referrals. Remove your interest: ${raw(data, "removeUrl")}`,
   }),
 
   "cohort.interestResubscribed": (data) => ({
-    subject: "We have your cohort availability again",
+    subject: "Interest registered again — Buffalo Projects",
     html: cohortEmailWrapper(`
-      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">We have your availability again.</h1>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Your interest is registered again.</h1>
       <p style="color: ${EMAIL.text.secondary}; margin: 0 0 16px;">When the schedule is ready, we’ll email you with the format, time, and next steps.</p>
       <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">We will email you only with event communications about Buffalo Projects cohorts. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
       <a href="${get(data, "removeUrl")}" style="color: ${EMAIL.text.secondary}; text-decoration: underline;">Remove my interest</a>
     `),
-    text: `We have your availability for a Buffalo Projects cohort again. When the schedule is ready, we’ll email you the details and next steps. We will email you only with event communications about Buffalo Projects cohorts. You can remove your interest anytime. We will not use it for marketing or referrals. Remove your interest: ${raw(data, "removeUrl")}`,
+    text: `Your interest in a Buffalo Projects cohort is registered again. When the schedule is ready, we’ll email you the details and next steps. We will email you only with event communications about Buffalo Projects cohorts. You can remove your interest anytime. We will not use it for marketing or referrals. Remove your interest: ${raw(data, "removeUrl")}`,
   }),
 
   // ── Inbound ack ──────────────────────────────────────────────────

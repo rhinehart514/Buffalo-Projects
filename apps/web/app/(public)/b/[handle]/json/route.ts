@@ -2,7 +2,13 @@ import { NextResponse } from "next/server";
 
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import type { ProjectOwnerCredit } from "@/services/domainService";
-import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
+import type {
+  Builder,
+  GitHubStats,
+  Project,
+  Vouch,
+  WorkEntry,
+} from "@/types/domain";
 import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
@@ -79,6 +85,53 @@ function safeUrls(urls: string[] | undefined) {
     .map((url) => url.trim())
     .filter(Boolean)
     .slice(0, 10);
+}
+
+function publicSocialLinks(links: Builder["socialLinks"]) {
+  if (!links) {
+    return {};
+  }
+  return {
+    ...(links.twitter !== undefined ? { twitter: links.twitter } : {}),
+    ...(links.linkedin !== undefined ? { linkedin: links.linkedin } : {}),
+    ...(links.github !== undefined ? { github: links.github } : {}),
+    ...(links.website !== undefined ? { website: links.website } : {}),
+  };
+}
+
+function publicGithubStats(stats: GitHubStats | null) {
+  if (!stats) {
+    return null;
+  }
+  return {
+    commitActivity: [...stats.commitActivity],
+    languages: { ...stats.languages },
+    totalStars: stats.totalStars,
+    totalForks: stats.totalForks,
+    repoCount: stats.repoCount,
+    topRepos: stats.topRepos.map((repo) => ({
+      name: repo.name,
+      url: repo.url,
+      stars: repo.stars,
+      forks: repo.forks,
+      language: repo.language,
+      description: repo.description,
+      updatedAt: repo.updatedAt,
+    })),
+    recentCommits: stats.recentCommits.map((commit) => ({
+      message: commit.message,
+      date: commit.date,
+      repo: commit.repo,
+      sha: commit.sha,
+    })),
+    releases: stats.releases.map((release) => ({
+      tag: release.tag,
+      name: release.name,
+      date: release.date,
+      repo: release.repo,
+    })),
+    syncedAt: stats.syncedAt,
+  };
 }
 
 function evidenceForProject(
@@ -442,7 +495,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       track: builder.track,
       tags: builder.tags ?? [],
       seekingTypes: builder.seekingTypes ?? [],
-      socialLinks: builder.socialLinks ?? {},
+      socialLinks: publicSocialLinks(builder.socialLinks),
       metric:
         builder.metricLabel && builder.metricValue
           ? { label: builder.metricLabel, value: builder.metricValue }
@@ -508,7 +561,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     track: builder.track,
     tags: builder.tags,
     seekingTypes: builder.seekingTypes ?? [],
-    socialLinks: builder.socialLinks ?? {},
+    socialLinks: publicSocialLinks(builder.socialLinks),
     ...(builder.metricLabel && {
       metric: { label: builder.metricLabel, value: builder.metricValue },
     }),
@@ -519,15 +572,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     github: visibleGithubStats
       ? {
           username: builder.githubUsername,
-          commitActivity: visibleGithubStats.commitActivity,
-          languages: visibleGithubStats.languages,
-          totalStars: visibleGithubStats.totalStars,
-          totalForks: visibleGithubStats.totalForks,
-          repoCount: visibleGithubStats.repoCount,
-          topRepos: visibleGithubStats.topRepos,
-          recentCommits: visibleGithubStats.recentCommits,
-          releases: visibleGithubStats.releases,
-          syncedAt: visibleGithubStats.syncedAt,
+          ...publicGithubStats(visibleGithubStats),
         }
       : null,
 

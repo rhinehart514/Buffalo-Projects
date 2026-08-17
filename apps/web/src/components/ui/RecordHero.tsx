@@ -3,7 +3,7 @@
  *
  * Leads `/app` with the builder's record as ONE object: identity (who) + an
  * at-a-glance counter strip (how much), above the projects. This is the
- * "graduate empty → alive" header DESIGN.md §/app calls for — even a
+ * "graduate empty → alive" header the workspace calls for — even a
  * one-project record fills the frame with substance and a clear identity
  * instead of a lone band floating over dead space.
  *

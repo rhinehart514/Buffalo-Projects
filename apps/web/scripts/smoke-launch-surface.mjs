@@ -12,11 +12,18 @@ const checks = [
     path: "/",
     status: 200,
     includes: [
-      "Open Cohorts · Planning now",
-      "Move a real project forward, in Buffalo.",
+      "Open Cohort · Planning now",
+      "Learn and build with AI, in Buffalo.",
       "469 Franklin Makerspace",
       "Register interest",
     ],
+  },
+  {
+    name: "retired targets redirect",
+    path: "/targets",
+    init: { redirect: "manual" },
+    status: 308,
+    includes: ["/jobs"],
   },
   {
     name: "retired join redirect",
@@ -154,8 +161,18 @@ console.log(
 );
 failed ||= !sitemapOk;
 
+const sitemapPaths = [];
+for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+  try {
+    sitemapPaths.push(new URL(match[1]).pathname);
+  } catch {
+    // Ignore malformed entries; the status and exclusion assertions still
+    // report whether this sitemap proves the expected launch surface.
+  }
+}
+
 for (const path of sitemapExclusions) {
-  const excluded = !sitemap.includes(`https://buffaloprojects.com${path}`);
+  const excluded = !sitemapPaths.includes(path);
   console.log(`${excluded ? "PASS" : "FAIL"} sitemap excludes ${path}`);
   failed ||= !excluded;
 }

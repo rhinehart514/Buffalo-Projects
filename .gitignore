@@ -73,6 +73,9 @@ VERCEL_ENV_VARS.txt
 
 # Codex/tool artifacts
 .codex-*.log
+.codex/
+.front-facing/
+.croki/
 
 # Lock files
 .playwright-mcp/

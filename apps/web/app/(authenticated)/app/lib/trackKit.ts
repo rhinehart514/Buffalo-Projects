@@ -1,7 +1,7 @@
 /**
  * trackKit — the workspace, personalized by what the builder actually makes.
  *
- * The record is artifact-agnostic (MISSION / DESIGN.md): code is ONE evidence
+ * The record is artifact-agnostic: code is ONE evidence
  * type, not the spine. A coder's record fills from GitHub + the CLI + their AI
  * co-pilot; an operator's (a CPG founder, a civic organizer, a designer) fills
  * from logged wins, their storefront, and press — there is no commit stream to

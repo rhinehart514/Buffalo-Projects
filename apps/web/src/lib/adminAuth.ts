@@ -21,7 +21,7 @@ export async function verifyAdmin(request: Request) {
 
   const token = authHeader.slice(7);
   try {
-    const decoded = await adminAuth.verifyIdToken(token);
+    const decoded = await adminAuth.verifyIdToken(token, true);
 
     // Check ADMIN_EMAILS env var first (fastest path)
     const email = (decoded.email ?? "").toLowerCase();

@@ -19,7 +19,7 @@ service cloud.firestore {
     // =========================================
 
     function hasClaim(name) {
-      return isAuthenticated() && request.auth.token[name] == true;
+      return isAuthenticated() && request.auth.token.get(name, false) == true;
     }
 
     function isAccAdmin() {
@@ -183,8 +183,11 @@ service cloud.firestore {
       // The client should handle "new" workspace code before calling Firestore
       allow read: if hasWorkspaceAccess(resource.data);
 
-      // Allow listing public workspaces (for gallery) - anyone can query public projects
-      allow list: if request.query.limit <= 100;
+      // Queries use the same document-level rule above. This deliberately
+      // avoids a broad list grant: an unfiltered query must not expose private
+      // workspaces to anonymous or unrelated callers. Public gallery queries
+      // must constrain `isPublic == true` so Firestore can prove every result
+      // satisfies the read rule.
 
       // Create: authenticated users only, must set themselves as owner
       allow create: if isAuthenticated() &&
@@ -396,10 +399,10 @@ service cloud.firestore {
       allow read: if isAuthenticated() &&
                       resource.data.userId == request.auth.uid;
 
-      allow create: if isAuthenticated() &&
-                        request.resource.data.actorId == request.auth.uid &&
-                        request.resource.data.userId is string &&
-                        request.resource.data.userId != request.auth.uid;
+      // Notifications are emitted by trusted server code. A client may read
+      // its own notifications and mark them read, but may not forge delivery
+      // records for another user.
+      allow create: if false;
 
       allow update: if isAuthenticated() &&
                         resource.data.userId == request.auth.uid &&
@@ -437,23 +440,17 @@ service cloud.firestore {
       allow write: if false; // Created by cloud functions
     }
 
-    // Feature Requests - authenticated users can create, admin can read all
+    // Feature Requests - server-only intake and administration
     match /feature-requests/{requestId} {
-      // Anyone authenticated can read (to see if their request was already submitted)
-      allow read: if isAuthenticated();
-
-      // Create: authenticated users can submit feature requests
-      allow create: if isAuthenticated() &&
-                        request.resource.data.userId is string &&
-                        request.resource.data.category is string &&
-                        request.resource.data.request is string &&
-                        request.resource.data.request.size() > 0 &&
-                        request.resource.data.request.size() <= 2000 &&
-                        request.resource.data.status == 'new' &&
-                        request.resource.data.createdAt is timestamp;
-
-      // Update/Delete: only admins (disabled for now)
+      allow read: if isAccAdmin();
+      allow create: if false;
       allow update, delete: if false;
+    }
+
+    // Camel-case spelling retained by a few old clients. Keep it closed until
+    // an authenticated, server-owned intake exists for that collection.
+    match /featureRequests/{requestId} {
+      allow read, write: if false;
     }
 
     // Access Requests - employer/university lead capture from public
@@ -499,11 +496,27 @@ service cloud.firestore {
       // encrypted credentials. Public pages read server-side projections;
       // direct client reads are owner/admin only.
       allow read: if isSelf(uid) || isAccAdmin();
-      // A builder can self-create only at the non-privileged builder role.
-      allow create: if isSelf(uid) &&
-                       request.resource.data.role == 'builder';
+      // Builder records contain server-managed identity, status, and secret
+      // fields. Creation and all non-admin mutations run through API routes
+      // using the Admin SDK; there is no safe direct-client create path.
+      allow create: if false;
       allow update: if (isSelf(uid) &&
-                        request.resource.data.role == resource.data.role) ||
+                        request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly([
+                            'name', 'oneLiner', 'bio',
+                            'projectUrl', 'githubUsername', 'githubRepoUrl',
+                            'avatarUrl', 'metricLabel', 'metricValue',
+                            'school', 'major', 'tags', 'seekingTypes',
+                            'socialLinks', 'privacy', 'sectionOrder', 'theme',
+                            'gradYear', 'targetRoles', 'aiTools',
+                            'availability', 'githubSyncRepos', 'githubAutoLog',
+                            'openTo', 'showInDirectory', 'logVisible',
+                            'discovery', 'timezone', 'location',
+                            'lifecycleStatus', 'mode', 'areasOfInterest',
+                            'skills', 'buffaloConnection',
+                            'entrepreneurshipExperience', 'emailNotifications',
+                            'notificationsEnabled'
+                          ])) ||
                        isAccAdmin();
       allow delete: if isAccAdmin();
 
@@ -532,13 +545,24 @@ service cloud.firestore {
                        isAccAdmin() ||
                        isProjectCollaborator() ||
                        isProjectCoOwner();
-        allow update: if isSelf(uid) ||
-                         isAccAdmin() ||
-                         (isProjectCoOwner() &&
-                          request.resource.data.get('coOwnerIds', []) ==
-                            resource.data.get('coOwnerIds', []));
-        // Destructive / membership-creating: storage-home builder or admin only.
-        allow create, delete: if isSelf(uid) || isAccAdmin();
+        allow update: if ((isSelf(uid) || isProjectCoOwner()) &&
+                          request.resource.data.diff(resource.data).affectedKeys()
+                            .hasOnly([
+                              'slug', 'title', 'description', 'privacy',
+                              'stage', 'builderRole', 'category',
+                              'primarySkills', 'currentAsk',
+                              'proofStatements', 'skillEvidence',
+                              'applicationAssets', 'projectUrl',
+                              'githubRepoUrl', 'coverImageUrl',
+                              'metricLabel', 'metricValue', 'order',
+                              'curation', 'evidenceBindings'
+                            ])) ||
+                         isAccAdmin();
+        // Project creation and membership changes are server-owned. The
+        // storage-home owner may still delete their project; API routes use
+        // Admin SDK for both creation and deletion.
+        allow create: if false;
+        allow delete: if isSelf(uid) || isAccAdmin();
       }
 
       // Milestones: public read iff parent builder is public AND milestone
@@ -607,11 +631,10 @@ service cloud.firestore {
     match /opportunities/{opportunityId} {
       // Active opportunities readable by anyone (public feed)
       allow read: if true;
-      // Authenticated users can create opportunities
-      allow create: if isAuthenticated();
-      // Only the creator can update their own opportunity
-      allow update: if isAuthenticated() &&
-                       resource.data.createdBy == request.auth.uid;
+      // The public feed is source-owned and ingested by trusted server code.
+      // Direct client creates/updates would let callers publish or rewrite
+      // unattributed listings.
+      allow create, update: if false;
       allow delete: if isAccAdmin();
     }
 
@@ -679,7 +702,7 @@ service cloud.firestore {
     }
 
     // Legacy top-level /pods/ and /milestones/ — retained for backward
-    // compatibility during v1 migration (see 01-data-model.md §Migration).
+    // compatibility during the v1 data-model migration.
     // Drop after WeeklyMilestone sunset.
     match /pods/{podId} {
       allow read: if isAuthenticated();
@@ -868,28 +891,16 @@ service cloud.firestore {
     // ── Project Invites ─────────────────────────────────────────
     // Top-level collection for project collaboration invites.
     match /projectInvites/{inviteId} {
-      // Read: inviter, invitee (by email match), or admin
-      allow read: if isAccAdmin() ||
-                     (isAuthenticated() &&
-                      resource.data.inviterId == request.auth.uid) ||
-                     (isAuthenticated() &&
-                      resource.data.inviteeEmail == request.auth.token.email);
+      // This spelling predates the server-owned `project_invites` collection.
+      // Keep it closed rather than preserving a second client mutation path.
+      allow read, write: if false;
+    }
 
-      // Create: authenticated users can create invites for projects they own
-      // (actual ownership check happens at API layer via admin SDK)
-      allow create: if isAuthenticated() &&
-                       request.resource.data.inviterId == request.auth.uid &&
-                       request.resource.data.status == 'pending';
-
-      // Update: invitee can accept/decline (status change only)
-      allow update: if isAuthenticated() &&
-                       resource.data.inviteeEmail == request.auth.token.email &&
-                       resource.data.status == 'pending' &&
-                       request.resource.data.status in ['accepted', 'declined'] &&
-                       request.resource.data.diff(resource.data).affectedKeys()
-                         .hasOnly(['status', 'respondedAt']);
-
-      allow delete: if isAccAdmin();
+    // Project invites contain opaque invite tokens and membership state. The
+    // service reads and mutates them with the Admin SDK; direct client access
+    // is intentionally denied for both invitation creation and response.
+    match /project_invites/{inviteId} {
+      allow read, write: if false;
     }
 
     // Catch-all deny rule

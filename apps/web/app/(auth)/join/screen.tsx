@@ -5,82 +5,36 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { JoinAccountStep } from "./JoinAccountStep";
-import {
-  JoinCohortIntentStep,
-  type JoinApplicationValues,
-} from "./JoinCohortIntentStep";
 import { JoinTokenInvite } from "./JoinTokenInvite";
 
-import { AuthTextLink, FocusShell } from "@/components/auth/FocusShell";
+import { FocusShell } from "@/components/auth/FocusShell";
 import type { HandleStatus } from "@/components/auth/useHandleAvailability";
 import { Loader2 } from "@/icons";
 import { suggestHandle } from "@/lib/handle";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
-const APPLICATION_DRAFT_KEY = "bp-cohort-application-v1";
-
-const EMPTY_APPLICATION: JoinApplicationValues = {
-  currentBuild: "",
-  stuckOn: "",
-  wantToLearnNext: "",
-  canHelpWith: "",
-  skillLevel: "some",
-  availability: "",
-  artifactUrl: "",
-  artifactDescription: "",
-};
-
 interface ExistingBuilderSummary {
   name?: string | null;
   handle?: string | null;
-}
-
-function readApplicationDraft(): JoinApplicationValues {
-  try {
-    const raw = sessionStorage.getItem(APPLICATION_DRAFT_KEY);
-    if (!raw) {
-      return EMPTY_APPLICATION;
-    }
-    const parsed = JSON.parse(raw) as Partial<JoinApplicationValues>;
-    return {
-      ...EMPTY_APPLICATION,
-      ...parsed,
-      skillLevel:
-        parsed.skillLevel === "new" ||
-        parsed.skillLevel === "experienced" ||
-        parsed.skillLevel === "some"
-          ? parsed.skillLevel
-          : "some",
-    };
-  } catch {
-    return EMPTY_APPLICATION;
-  }
 }
 
 function cleanHandleSuggestion(value: string): string {
   return suggestHandle(value).replace(/^-|-$/g, "");
 }
 
+/** Existing-account and collaboration handoff only. Cohort interest is public and accountless. */
 export function JoinScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
-  const ref = searchParams.get("ref");
   const redirectParam = searchParams.get("redirect");
   const safeRedirect =
     redirectParam?.startsWith("/") && !redirectParam.startsWith("//")
       ? redirectParam
       : null;
-  const accountOnly =
-    searchParams.get("start") === "account" || safeRedirect !== null;
 
   const { user, loading: authLoading, initialized } = useAuthStore();
-  const [phase, setPhase] = useState<"application" | "account">(
-    accountOnly ? "account" : "application",
-  );
-  const [application, setApplication] =
-    useState<JoinApplicationValues>(EMPTY_APPLICATION);
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
@@ -88,30 +42,6 @@ export function JoinScreen() {
     useState<ExistingBuilderSummary | null>(null);
   const [checkingBuilder, setCheckingBuilder] = useState(true);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!accountOnly) {
-      setApplication(readApplicationDraft());
-    }
-  }, [accountOnly]);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-  }, [phase]);
-
-  useEffect(() => {
-    if (accountOnly) {
-      return;
-    }
-    try {
-      sessionStorage.setItem(
-        APPLICATION_DRAFT_KEY,
-        JSON.stringify(application),
-      );
-    } catch {
-      // The in-memory form still works when session storage is unavailable.
-    }
-  }, [accountOnly, application]);
 
   useEffect(() => {
     if (!initialized || authLoading) {
@@ -143,17 +73,13 @@ export function JoinScreen() {
         };
         const builder = payload.builder ?? null;
         setExistingBuilder(builder);
-        if (builder?.name) {
-          setName(builder.name);
-        } else if (user.displayName) {
-          setName(user.displayName);
-        }
+        setName(builder?.name ?? user.displayName ?? "");
         if (builder?.handle) {
           setHandle(builder.handle);
           setHandleStatus("idle");
         }
       } catch (error) {
-        logger.error("Could not load the join account:", error);
+        logger.error("Could not load the account handoff:", error);
       } finally {
         if (active) {
           setCheckingBuilder(false);
@@ -164,16 +90,6 @@ export function JoinScreen() {
       active = false;
     };
   }, [authLoading, initialized, user]);
-
-  const updateApplication = useCallback(
-    <K extends keyof JoinApplicationValues>(
-      key: K,
-      value: JoinApplicationValues[K],
-    ) => {
-      setApplication((current) => ({ ...current, [key]: value }));
-    },
-    [],
-  );
 
   const handleSuggestions = useMemo(() => {
     const sources = [
@@ -194,22 +110,22 @@ export function JoinScreen() {
   const ensureBuilder = useCallback(
     async (idToken: string): Promise<boolean> => {
       const exists = Boolean(existingBuilder);
-      const method = exists ? "PUT" : "POST";
-      const body = exists
-        ? { name: name.trim(), handle }
-        : {
-            name: name.trim(),
-            handle,
-            mode: "solo",
-            skipDefaultProject: true,
-          };
       const response = await fetch("/api/builder", {
-        method,
+        method: exists ? "PUT" : "POST",
         headers: {
           Authorization: `Bearer ${idToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(body),
+        body: JSON.stringify(
+          exists
+            ? { name: name.trim(), handle }
+            : {
+                name: name.trim(),
+                handle,
+                mode: "solo",
+                skipDefaultProject: true,
+              },
+        ),
       });
       if (!response.ok) {
         const payload = (await response.json().catch(() => ({}))) as {
@@ -229,48 +145,6 @@ export function JoinScreen() {
     [existingBuilder, handle, name],
   );
 
-  const submitApplication = useCallback(
-    async (idToken: string): Promise<boolean> => {
-      const response = await fetch("/api/cohort-apply", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          signals: {
-            currentBuild: application.currentBuild.trim(),
-            stuckOn: application.stuckOn.trim(),
-            wantToLearnNext: application.wantToLearnNext.trim(),
-            canHelpWith: application.canHelpWith.trim(),
-            skillLevel: application.skillLevel,
-          },
-          application: {
-            availability: application.availability.trim(),
-            ...(application.artifactUrl.trim()
-              ? { artifactUrl: application.artifactUrl.trim() }
-              : {}),
-            ...(application.artifactDescription.trim()
-              ? { artifactDescription: application.artifactDescription.trim() }
-              : {}),
-          },
-          source: ref ? `join:${ref}` : "join",
-        }),
-      });
-      if (!response.ok) {
-        const payload = (await response.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        toast.error(
-          payload.error ?? "Could not save your application. Try again.",
-        );
-        return false;
-      }
-      return true;
-    },
-    [application, ref],
-  );
-
   const finish = useCallback(async () => {
     setSaving(true);
     try {
@@ -285,30 +159,14 @@ export function JoinScreen() {
         setSaving(false);
         return;
       }
-      if (!accountOnly && !(await submitApplication(idToken))) {
-        setSaving(false);
-        return;
-      }
-
-      if (!accountOnly) {
-        try {
-          sessionStorage.removeItem(APPLICATION_DRAFT_KEY);
-        } catch {
-          // The application is already persisted on the server.
-        }
-        toast.success(
-          "Application received. We will be in touch as the room forms.",
-        );
-      } else {
-        toast.success("Account created.");
-      }
-      router.push(accountOnly ? (safeRedirect ?? "/app") : "/app");
+      toast.success("Account created.");
+      router.push(safeRedirect ?? "/app");
     } catch (error) {
-      logger.error("Join submission failed:", error);
-      toast.error("Could not submit this yet. Your answers are still here.");
+      logger.error("Account handoff failed:", error);
+      toast.error("Could not finish your account. Try again.");
       setSaving(false);
     }
-  }, [accountOnly, ensureBuilder, router, safeRedirect, submitApplication]);
+  }, [ensureBuilder, router, safeRedirect]);
 
   if (token) {
     return <JoinTokenInvite token={token} />;
@@ -326,7 +184,7 @@ export function JoinScreen() {
             aria-hidden="true"
           />
           <p className="text-[13px] text-foreground-secondary">
-            Preparing your application…
+            Preparing your account…
           </p>
         </div>
       </FocusShell>
@@ -334,44 +192,19 @@ export function JoinScreen() {
   }
 
   return (
-    <FocusShell
-      align="top"
-      variant="band"
-      maxWidth={720}
-      fineprint={
-        !user && phase === "application" ? (
-          <p className="text-[12px] text-foreground-secondary">
-            Already have an account?{" "}
-            <AuthTextLink href="/signin">Sign in</AuthTextLink>
-          </p>
-        ) : undefined
-      }
-    >
-      {!accountOnly && phase === "application" ? (
-        <JoinCohortIntentStep
-          values={application}
-          onChange={updateApplication}
-          onContinue={() => setPhase("account")}
-          saving={saving}
-        />
-      ) : (
-        <JoinAccountStep
-          applicationMode={!accountOnly}
-          name={name}
-          setName={setName}
-          handle={handle}
-          setHandle={setHandle}
-          handleStatus={handleStatus}
-          setHandleStatus={setHandleStatus}
-          handleSuggestions={handleSuggestions}
-          existingHandle={existingBuilder?.handle ?? undefined}
-          saving={saving}
-          onComplete={() => void finish()}
-          onBack={
-            accountOnly || saving ? undefined : () => setPhase("application")
-          }
-        />
-      )}
+    <FocusShell align="top" variant="band" maxWidth={720}>
+      <JoinAccountStep
+        name={name}
+        setName={setName}
+        handle={handle}
+        setHandle={setHandle}
+        handleStatus={handleStatus}
+        setHandleStatus={setHandleStatus}
+        handleSuggestions={handleSuggestions}
+        existingHandle={existingBuilder?.handle ?? undefined}
+        saving={saving}
+        onComplete={() => void finish()}
+      />
     </FocusShell>
   );
 }

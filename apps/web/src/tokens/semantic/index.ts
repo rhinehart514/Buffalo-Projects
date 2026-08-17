@@ -5,7 +5,7 @@
  * Semantic tokens map primitive values to specific use cases and contexts.
  *
  * Component-level styling is owned by each component's CVA recipe on
- * CSS-var-backed Tailwind classes (see PRIMITIVES.md §0). The orphaned
+ * CSS-var-backed Tailwind classes. The orphaned
  * `components.ts` token objects were deleted; consume CSS-var Tailwind
  * classes or these color/typography tokens instead.
  *

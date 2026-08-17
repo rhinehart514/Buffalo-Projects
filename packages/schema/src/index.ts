@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 export * from "./cohortInterest";
-export * from "./businessHiringBeta";
 
 export const projectCategorySchema = z.enum([
   "software",
@@ -163,7 +162,7 @@ export const workEntrySchema = z.object({
   occurredAt: z.coerce.date(),
   createdAt: z.coerce.date(),
 })
-  // Ownership invariant (was only prose in DOMAIN.md): an entry is EITHER owned
+  // Ownership invariant: an entry is EITHER owned
   // to one of the builder's own Projects (`projectId`) XOR contributed to an
   // ExternalProjectRef (`externalProjectRefId`) — never both. Neither is valid
   // (an unlinked manual log line). Both-set is the only invalid case.

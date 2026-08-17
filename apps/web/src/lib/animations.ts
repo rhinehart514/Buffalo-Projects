@@ -11,8 +11,7 @@
  * and the shape (fade / slide / flip) is an implementation detail.
  * Each ships a `prefers-reduced-motion` path (opacity-only or instant).
  *
- * See STACK.md §4 ("The interaction language") and DESIGN.md ("Icons And
- * Motion"). Older shape-named variants and the decorative hover/bounce set
+ * Older shape-named variants and the decorative hover/bounce set
  * are kept below as thin DEPRECATED back-compat aliases that map onto the
  * calm equivalents; new code should reach for the five intent tokens.
  *

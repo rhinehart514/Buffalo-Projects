@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 
 import {
   toPublicClientBuilder,
+  toPublicClientGithubActivity,
+  toPublicClientProject,
   toPublicClientVouches,
-  toSerializable,
+  toPublicClientWorkEntries,
 } from "../components/builderPageHelpers";
 
 import { ProjectPage } from "./ProjectPage";
@@ -259,16 +261,15 @@ export default async function ProjectDetailPage({
   const routeToken = routeTokenForProject({ builder, project, token });
   const profileHref = builderProfileHref(builder, handle, token);
   const authorProfileUrl = profileHref ? `${siteUrl}${profileHref}` : undefined;
-  const projectPageUrl = projectUrl(siteUrl, handle, projectPath, routeToken);
-  const { shareToken: _shareToken, ...safeProject } =
-    project as PublicProject & {
-      shareToken?: string;
-    };
-  const clientBuilder = toPublicClientBuilder(builder);
-  const clientProject = toSerializable(safeProject) as PublicProject;
+  const clientBuilder = toPublicClientBuilder(builder, {
+    githubStats: undefined,
+  });
+  const clientProject = toPublicClientProject(project);
   const clientVouches = toPublicClientVouches(vouches);
-  const clientWorkEntries = toSerializable(workEntries);
-  const clientGitHubActivity = toSerializable(projectGitHubActivity);
+  const clientWorkEntries = toPublicClientWorkEntries(workEntries);
+  const clientGitHubActivity = toPublicClientGithubActivity(
+    projectGitHubActivity,
+  );
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -297,7 +298,6 @@ export default async function ProjectDetailPage({
         workEntries={clientWorkEntries}
         handle={handle}
         builderHref={profileHref}
-        projectPageUrl={projectPageUrl}
         gitHubActivity={clientGitHubActivity}
       />
     </>

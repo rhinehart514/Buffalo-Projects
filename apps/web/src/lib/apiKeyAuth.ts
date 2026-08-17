@@ -11,6 +11,23 @@ export interface ApiKeyIdentity {
   email: string;
 }
 
+interface StoredBuilderAuthState {
+  email?: unknown;
+  status?: unknown;
+  disabled?: unknown;
+}
+
+function cannotAuthenticate(data: StoredBuilderAuthState): boolean {
+  const status =
+    typeof data.status === "string" ? data.status.toLowerCase() : "";
+  return (
+    data.disabled === true ||
+    status === "suspended" ||
+    status === "deleted" ||
+    status === "disabled"
+  );
+}
+
 /**
  * Verify a Buffalo Projects API key from the Authorization header.
  * Returns the builder's identity if valid, null otherwise.
@@ -41,8 +58,15 @@ export async function verifyApiKey(
     }
 
     const doc = snap.docs[0]!;
-    const data = doc.data() as { email?: string };
-    return { uid: doc.id, email: data.email ?? "" };
+    const data = doc.data() as StoredBuilderAuthState;
+    if (cannotAuthenticate(data)) {
+      return null;
+    }
+
+    return {
+      uid: doc.id,
+      email: typeof data.email === "string" ? data.email : "",
+    };
   } catch {
     return null;
   }

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 
 import { formatDisplayName } from "./builderPageHelpers";
+import type { PublicBuilderClient, PublicGitHubStats } from "./publicTypes";
 
 import {
   AnchoredPopover,
@@ -12,7 +13,6 @@ import {
   Surface,
 } from "@/components/ui";
 import { VT_RECORD, vtStyle } from "@/lib/continuity";
-import type { Builder, GitHubStats } from "@/types/domain";
 
 function relativeTime(date: Date): string {
   const now = new Date();
@@ -75,7 +75,7 @@ function toDate(v: unknown): Date {
 }
 
 interface Props {
-  builder: Builder;
+  builder: PublicBuilderClient;
   siteUrl: string;
   projectCount?: number;
   vouchCount?: number;
@@ -382,7 +382,7 @@ function computeStreak(commitActivity: number[]): number {
   return streak;
 }
 
-function GitHubStatsRow({ stats }: { stats: GitHubStats }) {
+function GitHubStatsRow({ stats }: { stats: PublicGitHubStats }) {
   const totalCommits = stats.commitActivity.reduce((a, b) => a + b, 0);
   const streak = computeStreak(stats.commitActivity);
   const activeWeeks = stats.commitActivity.filter((c) => c > 0).length;

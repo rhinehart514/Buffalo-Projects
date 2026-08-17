@@ -175,7 +175,7 @@ if (isProduction) {
   const PRODUCTION_VARS = [
     {
       name: "FIREBASE_SERVICE_ACCOUNT_BASE64",
-      warning: "Server-side Firebase routes and cron jobs may fail.",
+      warning: "Server-side Firebase routes may fail.",
     },
     {
       name: "UPSTASH_REDIS_REST_URL",
@@ -192,10 +192,6 @@ if (isProduction) {
     {
       name: "SESSION_SECRET",
       warning: "Session signing will use an insecure default.",
-    },
-    {
-      name: "CRON_SECRET",
-      warning: "Cron routes and admin-triggered jobs should not be exposed.",
     },
     {
       name: "OAUTH_ENCRYPTION_KEY",
@@ -251,7 +247,6 @@ if (isProduction) {
       const secretFormattingError = [
         "UPSTASH_REDIS_REST_TOKEN",
         "SESSION_SECRET",
-        "CRON_SECRET",
         "OAUTH_ENCRYPTION_KEY",
         "OAUTH_STATE_SECRET",
         "COHORT_INTEREST_ID_SECRET",
@@ -267,7 +262,6 @@ if (isProduction) {
         [
           "UPSTASH_REDIS_REST_TOKEN",
           "SESSION_SECRET",
-          "CRON_SECRET",
           "OAUTH_ENCRYPTION_KEY",
           "OAUTH_STATE_SECRET",
           "COHORT_INTEREST_ID_SECRET",

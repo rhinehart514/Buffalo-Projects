@@ -6,7 +6,7 @@ import {
   assertSucceeds,
 } from "@firebase/rules-unit-testing";
 import { readFile } from "node:fs/promises";
-import { ref, uploadBytes } from "firebase/storage";
+import { deleteObject, getBytes, ref, uploadBytes } from "firebase/storage";
 import { doc, setDoc } from "firebase/firestore";
 
 let testEnv: RulesTestEnvironment;
@@ -94,6 +94,127 @@ describe("Storage launch privacy rules", () => {
           },
         ),
       ),
+    ).resolves.toBeDefined();
+  });
+
+  it("exposes covers and project images only for public workspaces or authorized owners", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "workspaces/public-ws"), {
+        ownerId: "owner",
+        isPublic: true,
+        collaborators: [],
+      });
+      await setDoc(doc(ctx.firestore(), "workspaces/private-ws"), {
+        ownerId: "owner",
+        isPublic: false,
+        collaborators: [],
+      });
+    });
+
+    const ownerStorage = testEnv.authenticatedContext("owner").storage();
+    await uploadBytes(
+      ref(ownerStorage, "covers/owner/public-ws/cover.png"),
+      bytes(),
+      { contentType: "image/png" },
+    );
+    await uploadBytes(
+      ref(ownerStorage, "covers/owner/private-ws/cover.png"),
+      bytes(),
+      { contentType: "image/png" },
+    );
+    await uploadBytes(
+      ref(ownerStorage, "project-images/owner/public-ws/image.png"),
+      bytes(),
+      { contentType: "image/png" },
+    );
+    await uploadBytes(
+      ref(ownerStorage, "project-images/owner/private-ws/image.png"),
+      bytes(),
+      { contentType: "image/png" },
+    );
+
+    const anonStorage = testEnv.unauthenticatedContext().storage();
+    const otherStorage = testEnv.authenticatedContext("other").storage();
+
+    await expect(
+      assertSucceeds(
+        getBytes(ref(anonStorage, "covers/owner/public-ws/cover.png")),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        getBytes(ref(anonStorage, "covers/owner/private-ws/cover.png")),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertSucceeds(
+        getBytes(ref(ownerStorage, "covers/owner/private-ws/cover.png")),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        getBytes(ref(otherStorage, "covers/owner/private-ws/cover.png")),
+      ),
+    ).resolves.toBeDefined();
+
+    await expect(
+      assertSucceeds(
+        getBytes(ref(anonStorage, "project-images/owner/public-ws/image.png")),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        getBytes(ref(anonStorage, "project-images/owner/private-ws/image.png")),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertSucceeds(
+        getBytes(
+          ref(ownerStorage, "project-images/owner/private-ws/image.png"),
+        ),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        getBytes(
+          ref(otherStorage, "project-images/owner/private-ws/image.png"),
+        ),
+      ),
+    ).resolves.toBeDefined();
+  });
+
+  it("keeps public assets read-only and rejects arbitrary overwrite or delete", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await uploadBytes(
+        ref(ctx.storage(), "public_assets/asset-1.png"),
+        bytes(),
+        { contentType: "image/png" },
+      );
+    });
+
+    const anonStorage = testEnv.unauthenticatedContext().storage();
+    const ownerStorage = testEnv.authenticatedContext("owner").storage();
+    const otherStorage = testEnv.authenticatedContext("other").storage();
+
+    await expect(
+      assertSucceeds(getBytes(ref(anonStorage, "public_assets/asset-1.png"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        uploadBytes(ref(ownerStorage, "public_assets/asset-1.png"), bytes(), {
+          contentType: "image/png",
+        }),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        uploadBytes(ref(otherStorage, "public_assets/asset-2.png"), bytes(), {
+          contentType: "image/png",
+        }),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(deleteObject(ref(ownerStorage, "public_assets/asset-1.png"))),
     ).resolves.toBeDefined();
   });
 });

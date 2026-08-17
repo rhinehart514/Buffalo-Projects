@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge, Button, MaterialLayer } from "@/components/ui";
 
 interface Props {
-  builderUid: string;
+  handle: string;
   privacy?: string;
 }
 
@@ -17,7 +17,7 @@ const PRIVACY_LABELS: Record<string, string> = {
 };
 
 /** Owner-only essentials: know visibility, edit the work, or copy the link. */
-export function OwnerToolbar({ builderUid, privacy }: Props) {
+export function OwnerToolbar({ handle, privacy }: Props) {
   const [isOwner, setIsOwner] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -26,12 +26,33 @@ export function OwnerToolbar({ builderUid, privacy }: Props) {
     void import("firebase/auth")
       .then(({ getAuth, onAuthStateChanged }) => {
         unsubscribe = onAuthStateChanged(getAuth(), (user) => {
-          setIsOwner(user?.uid === builderUid);
+          if (!user) {
+            setIsOwner(false);
+            return;
+          }
+          void user
+            .getIdToken()
+            .then((token) =>
+              fetch("/api/builder", {
+                headers: { Authorization: `Bearer ${token}` },
+              }),
+            )
+            .then(async (response) => {
+              if (!response.ok) {
+                setIsOwner(false);
+                return;
+              }
+              const data = (await response.json()) as {
+                builder?: { handle?: string } | null;
+              };
+              setIsOwner(data.builder?.handle === handle);
+            })
+            .catch(() => setIsOwner(false));
         });
       })
       .catch(() => undefined);
     return () => unsubscribe?.();
-  }, [builderUid]);
+  }, [handle]);
 
   const copyLink = useCallback(async () => {
     try {

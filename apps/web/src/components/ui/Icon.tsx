@@ -1,7 +1,7 @@
 /**
  * Icon — the single icon primitive the whole app routes through.
  *
- * Why this exists (DESIGN.md de-slop, 2026-07): default Lucide-everywhere is a
+ * Why this exists: default Lucide-everywhere is a
  * named slop tell. We moved to Phosphor (weight-based, ~9k glyphs, a `duotone`
  * weight that lets blue-as-light live inside the glyph). This wrapper keys on
  * SEMANTIC names, not vendor names — so consumers say `<Icon name="external-link" />`

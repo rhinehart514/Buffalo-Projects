@@ -5,7 +5,7 @@ import { OPEN_COHORT_FAQ } from "./openCohortFaq";
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
-const TITLE = "Buffalo Projects Open Cohorts";
+const TITLE = "Buffalo Projects Open Cohort";
 const DESCRIPTION =
   "Register interest in a planned free, in-person Open Cohort for people learning and building with AI at 469 Franklin Makerspace in Buffalo. Beginners are welcome; no dates are announced yet.";
 

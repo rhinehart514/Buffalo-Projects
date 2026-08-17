@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
-import { JoinPrivacyNote, JoinStepRail } from "./JoinShared";
+import { JoinPrivacyNote } from "./JoinShared";
 
 import {
   AuthAlert,
@@ -20,7 +20,6 @@ import { suggestHandle } from "@/lib/handle";
 import { useAuthStore } from "@/stores/authStore";
 
 export function JoinAccountStep({
-  applicationMode,
   name,
   setName,
   handle,
@@ -31,9 +30,7 @@ export function JoinAccountStep({
   existingHandle,
   saving,
   onComplete,
-  onBack,
 }: {
-  applicationMode: boolean;
   name: string;
   setName: (next: string) => void;
   handle: string;
@@ -44,7 +41,6 @@ export function JoinAccountStep({
   existingHandle?: string;
   saving: boolean;
   onComplete: () => void;
-  onBack?: () => void;
 }) {
   const { signUp, user, error, clearError } = useAuthStore();
   const [email, setEmail] = useState("");
@@ -102,17 +98,9 @@ export function JoinAccountStep({
 
   return (
     <div className="flex flex-col">
-      {applicationMode && <JoinStepRail current="account" />}
-
       <AuthHeader
-        title={
-          applicationMode ? "Where should we reach you?" : "Create your account"
-        }
-        description={
-          applicationMode
-            ? "Your account keeps the application private and gives you a place to return when the room is ready."
-            : "Create a private Buffalo Projects account. You can add work when you are ready."
-        }
+        title="Create your account"
+        description="Create a private Buffalo Projects account. You can add work when you are ready."
         className="mb-6 max-w-[520px]"
       />
 
@@ -202,12 +190,10 @@ export function JoinAccountStep({
         <AuthSubmitButton
           disabled={!canSubmit}
           isLoading={busy}
-          loadingLabel={
-            applicationMode ? "Submitting application" : "Creating account"
-          }
+          loadingLabel="Creating account"
           className="mt-1"
         >
-          {applicationMode ? "Submit application" : "Create account"}
+          Create account
         </AuthSubmitButton>
 
         {!signedIn && (
@@ -219,18 +205,7 @@ export function JoinAccountStep({
         )}
       </form>
 
-      {onBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          disabled={busy}
-          className="mt-4 min-h-11 self-start text-[12px] text-foreground-secondary transition-colors hover:text-foreground disabled:opacity-50"
-        >
-          Back to application
-        </button>
-      )}
-
-      {!signedIn && !applicationMode && (
+      {!signedIn && (
         <p className="mt-5 text-center text-[12px] text-foreground-secondary">
           Already have an account?{" "}
           <AuthTextLink href="/signin">Sign in</AuthTextLink>

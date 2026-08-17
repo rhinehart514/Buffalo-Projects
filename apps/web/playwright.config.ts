@@ -4,6 +4,8 @@ const isCI = !!process.env["CI"];
 const PORT = process.env["PORT"] || "3000";
 const BASE_URL = process.env["BASE_URL"] || `http://localhost:${PORT}`;
 const skipWebServer = process.env["PLAYWRIGHT_SKIP_WEB_SERVER"] === "1";
+const reuseExistingServer =
+  !isCI && process.env["PLAYWRIGHT_REUSE_EXISTING_SERVER"] !== "0";
 
 export default defineConfig({
   testDir: "./tests",
@@ -53,7 +55,9 @@ export default defineConfig({
         webServer: {
           command: "pnpm dev",
           url: BASE_URL,
-          reuseExistingServer: true,
+          // Keep local iteration fast while making CI and explicitly isolated
+          // runs start and verify their own server.
+          reuseExistingServer,
           timeout: 120 * 1000,
         },
       }),

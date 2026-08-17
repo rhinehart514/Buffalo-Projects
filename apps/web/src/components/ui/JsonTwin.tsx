@@ -1,14 +1,12 @@
 /**
- * JsonTwin — a record's machine-readable twin, rendered as first-class branded
- * design instead of a raw curl dump.
+ * JsonTwin — a record's JSON twin, rendered as first-class branded design
+ * instead of a raw dump.
  *
- * The agent-readable record is a product strength (PRIMITIVES.md §"Command &
- * machine surfaces": the JSON twin "presented readable and branded"). This is
- * the component that shows `/b/[handle]/json` on-brand — used by the landing's
- * agent-readable band, the record's "Agent view", and the /developers
- * reference. Pure presentational, no client runtime — safe in server components.
+ * Structured JSON is presented readably with the same visual language. This is
+ * a pure presentational component with no client runtime, safe in server
+ * components.
  *
- * Color is RATIONED so blue keeps its meaning (DESIGN.md: blue = live / done /
+ * Color is rationed so blue keeps its meaning (live / done /
  * active / focus only): keys are neutral, JSON structure is muted, string values
  * read foreground, and the ONE success-blue accent is reserved for a reachable
  * endpoint path (a leading-slash value) — so the eye lands on the live interface,

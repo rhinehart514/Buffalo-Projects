@@ -34,7 +34,7 @@ describe("CohortInterestForm", () => {
     await user.type(screen.getByLabelText("Email"), "jacob@example.com");
     await user.click(
       screen.getByRole("checkbox", {
-        name: /Email me about Buffalo Projects Open Cohorts/i,
+        name: /Email me about the Buffalo Projects Open Cohort/i,
       }),
     );
     await user.click(screen.getByRole("button", { name: "Register interest" }));
@@ -105,7 +105,7 @@ describe("CohortInterestForm", () => {
     await user.type(screen.getByLabelText("Email"), "jacob@example.com");
     await user.click(
       screen.getByRole("checkbox", {
-        name: /Email me about Buffalo Projects Open Cohorts/i,
+        name: /Email me about the Buffalo Projects Open Cohort/i,
       }),
     );
     await user.click(screen.getByRole("button", { name: "Register interest" }));
@@ -128,7 +128,7 @@ describe("CohortInterestForm", () => {
     await user.type(screen.getByLabelText("Email"), "jacob@example.com");
     await user.click(
       screen.getByRole("checkbox", {
-        name: /Email me about Buffalo Projects Open Cohorts/i,
+        name: /Email me about the Buffalo Projects Open Cohort/i,
       }),
     );
     await user.click(screen.getByRole("button", { name: "Register interest" }));

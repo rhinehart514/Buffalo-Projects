@@ -17,15 +17,17 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import {
   createHttpProjectReadRepository,
-  discoverProjectRoots,
   draftProject,
   hostedRequestError,
   HostedRequestError,
-  scanCodebase,
   suggestEvidence,
   type DraftProjectInput,
   type SuggestEvidenceInput,
 } from "@buffalo/core";
+import {
+  discoverProjectRoots,
+  scanCodebase,
+} from "@buffalo/scanner";
 import { densityRubric } from "@buffalo/density";
 import {
   appendMilestoneMarkdown,
@@ -554,7 +556,7 @@ function realScanRoot(path: string): { path: string; error?: string } {
   }
 }
 
-// Discovery is shared with the CLI via @buffalo/core so the two never drift on
+// Discovery is shared with the CLI via @buffalo/scanner so the two never drift on
 // "which folders here are projects?". When a root has no project-shaped
 // children at all, fall back to scanning the root itself.
 function projectLikeDirs(root: string): string[] {

@@ -27,10 +27,7 @@ export type RateLimitClass =
   | "api.extract-public" // 10/hour per IP (paid LLM file extraction)
   | "api.analytics-public-min" // 60/min per IP
   | "api.analytics-public-day" // 1000/day per IP
-  | "api.events-claim-public-min" // 5/min per IP  (events GTM capture burst)
-  | "api.events-claim-public-day" // 20/day per IP (events GTM capture daily)
   | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
-  | "api.business-hiring-beta-public" // 20/hour per IP (business beta interest)
   | "api.admin"; //         60/min per uid
 
 interface ClassConfig {
@@ -67,30 +64,12 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "86400 s",
     windowSeconds: 86400,
   },
-  "api.events-claim-public-min": {
-    limit: 5,
-    window: "60 s",
-    windowSeconds: 60,
-  },
-  // Daily cap sized for a shared campus NAT: a hackathon cohort joining via
-  // /join?ref= all claim from one IP — 20/day would silently drop most of
-  // the cohort's event attribution.
-  "api.events-claim-public-day": {
-    limit: 100,
-    window: "86400 s",
-    windowSeconds: 86400,
-  },
   // Sized for a shared campus NAT, same reasoning as the events capture above:
   // a hackathon cohort adding themselves from one IP shouldn't get throttled,
   // while a scripted flood still hits the ceiling. App-level dedup (email as
   // doc id) keeps repeats from polluting the list regardless.
   "api.cohort-interest-public": {
     limit: 60,
-    window: "3600 s",
-    windowSeconds: 3600,
-  },
-  "api.business-hiring-beta-public": {
-    limit: 20,
     window: "3600 s",
     windowSeconds: 3600,
   },

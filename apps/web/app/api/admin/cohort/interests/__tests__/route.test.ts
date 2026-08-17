@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/adminAuth", () => ({ verifyAdmin: vi.fn() }));
-vi.mock("@/services/cohortInterestService", () => ({
+vi.mock("@/incubator/interest", () => ({
   listCohortInterests: vi.fn(),
 }));
 vi.mock("@/utils/logger", () => ({
@@ -10,7 +10,7 @@ vi.mock("@/utils/logger", () => ({
 
 import { GET } from "../route";
 import { verifyAdmin } from "@/lib/adminAuth";
-import { listCohortInterests } from "@/services/cohortInterestService";
+import { listCohortInterests } from "@/incubator/interest";
 
 describe("GET /api/admin/cohort/interests", () => {
   beforeEach(() => {

@@ -13,25 +13,25 @@ describe("cohort interest email templates", () => {
   it.each([
     {
       template: "cohort.interestConfirmed",
-      subject: "We have your cohort availability",
-      availability:
-        "Thanks. We have your availability for a Buffalo Projects cohort.",
+      subject: "Interest registered — Buffalo Projects",
+      confirmation:
+        "Thanks. Your interest in a Buffalo Projects cohort is registered.",
     },
     {
       template: "cohort.interestResubscribed",
-      subject: "We have your cohort availability again",
-      availability:
-        "We have your availability for a Buffalo Projects cohort again.",
+      subject: "Interest registered again — Buffalo Projects",
+      confirmation:
+        "Your interest in a Buffalo Projects cohort is registered again.",
     },
   ] as const)(
     "states the in-person planning and consent boundaries in $template",
-    ({ template, subject, availability }) => {
+    ({ template, subject, confirmation }) => {
       const rendered = renderTemplate(template, "email", {
         removeUrl: "https://example.com/remove?a=1&b=2",
       });
 
       expect(rendered.subject).toBe(subject);
-      expect(rendered.text).toContain(availability);
+      expect(rendered.text).toContain(confirmation);
       expect(rendered.text).toContain(
         "When the schedule is ready, we’ll email you the details and next steps.",
       );

@@ -2,7 +2,7 @@
 /* Tailwind v4 `@theme` artifact — GENERATED, do not edit by hand.
    Source: src/tokens/source/*.tokens.json — run `pnpm tokens:build`.
    ADDITIVE: not yet imported; the app is on Tailwind v3 until the v4
-   migration consumes this (see STACK.md §1–2). Colors keep their
+   migration consumes this. Colors keep their
    authored OKLCH/hex; scales map to v4 namespaces (--color-*, --radius-*,
    --text-*, --leading-*, --tracking-*, --ease-*, --font-*).
    Non-utility scales (durations, delays, border widths) live in :root. */

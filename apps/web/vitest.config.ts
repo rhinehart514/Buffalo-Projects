@@ -17,9 +17,9 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),
-        "@buffalo/core": path.resolve(
+        "@buffalo/scanner": path.resolve(
           __dirname,
-          "../../packages/core/src/index.ts",
+          "../../packages/scanner/src/index.ts",
         ),
         "@buffalo/density": path.resolve(
           __dirname,
@@ -62,8 +62,8 @@ export default defineConfig(({ mode }) => {
       coverage: {
         provider: "v8", // Faster coverage collection than istanbul
         reporter: ["text", "json-summary", "html", "lcov"],
-        clean: false,
-        cleanOnRerun: false,
+        clean: true,
+        cleanOnRerun: true,
         exclude: [
           "**/node_modules/**",
           "**/.next/**",
@@ -91,10 +91,10 @@ export default defineConfig(({ mode }) => {
           "src/stores/workspace/types.ts",
         ],
         thresholds: {
-          branches: 40,
-          functions: 20,
-          lines: 6,
-          statements: 6,
+          branches: 65,
+          functions: 60,
+          lines: 40,
+          statements: 40,
         },
       },
       fileParallelism: false,

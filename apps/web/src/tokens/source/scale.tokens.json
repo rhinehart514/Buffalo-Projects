@@ -1,5 +1,5 @@
 {
-  "$description": "Non-color scale primitives (W3C DTCG). Compiled by scripts/build-tokens.mjs into src/tokens/generated/scales.ts (GENERATED_SCALES), consumed by primitives/{motion,typography,spacing,effects}.ts AND tailwind.config.ts — killing the duration/easing/radius duplication. Composite objects (SPRING / MOTION / TRANSITION / KEYFRAMES / FONT_SIZE_PAIRS) stay hand-authored and consume these. Values mirror the prior hand-authored scales exactly (no visual change). Matches the STACK.md token pipeline (color.tokens.json + scale.tokens.json).",
+  "$description": "Non-color scale primitives (W3C DTCG). Compiled by scripts/build-tokens.mjs into src/tokens/generated/scales.ts (GENERATED_SCALES), consumed by primitives/{motion,typography,spacing,effects}.ts AND tailwind.config.ts — killing the duration/easing/radius duplication. Composite objects (SPRING / MOTION / TRANSITION / KEYFRAMES / FONT_SIZE_PAIRS) stay hand-authored and consume these. Values mirror the prior hand-authored scales exactly (no visual change). This is the token pipeline source alongside color.tokens.json.",
 
   "duration": {
     "$type": "duration",

@@ -46,6 +46,7 @@ export async function DELETE(
       status: "deleted",
       deletedAt: FieldValue.serverTimestamp(),
       deletedBy: admin.uid,
+      apiKeyHash: FieldValue.delete(),
     });
 
     return NextResponse.json({

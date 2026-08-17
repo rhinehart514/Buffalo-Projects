@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { discoverProjectRoots, scanProjects } from "@buffalo/core";
+import { discoverProjectRoots, scanProjects } from "@buffalo/scanner";
 import { describe, expect, it } from "vitest";
 
 /**

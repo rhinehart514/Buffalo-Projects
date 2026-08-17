@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/cohortInterestToken", () => ({
+vi.mock("@/incubator/interestToken", () => ({
   verifyCohortInterestRemovalToken: vi.fn(),
 }));
-vi.mock("@/services/cohortInterestService", () => ({
+vi.mock("@/incubator/interest", () => ({
   unsubscribeCohortInterest: vi.fn(),
 }));
 vi.mock("@/utils/env", () => ({
@@ -14,8 +14,8 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { GET, POST } from "../route";
-import { verifyCohortInterestRemovalToken } from "@/lib/cohortInterestToken";
-import { unsubscribeCohortInterest } from "@/services/cohortInterestService";
+import { verifyCohortInterestRemovalToken } from "@/incubator/interestToken";
+import { unsubscribeCohortInterest } from "@/incubator/interest";
 
 const params = { params: Promise.resolve({ token: "signed-token" }) };
 

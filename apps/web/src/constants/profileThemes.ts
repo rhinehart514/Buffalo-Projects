@@ -1,5 +1,5 @@
 // Curated themes for the public record. Autonomy over tone without a color
-// picker — every option is pre-designed and stays inside the DESIGN.md POV
+// picker — every option is pre-designed and stays inside the product POV
 // (flat, dark-family, restrained; brand blue accent kept identical across all
 // three; no gradients, no decorative color). Applied as scoped CSS-variable
 // overrides on the profile wrapper (see globals.css `[data-profile-theme]`), so

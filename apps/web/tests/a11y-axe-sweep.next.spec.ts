@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { injectAxe, getViolations } from "axe-playwright";
 
 /**
- * Cross-cutting accessibility sweep (TASK.md §5).
+ * Cross-cutting accessibility sweep.
  *
  * Scans the key product surfaces with axe-core for WCAG 2.1 A + AA
  * violations and fails on any. Public surfaces run anywhere; the seeded

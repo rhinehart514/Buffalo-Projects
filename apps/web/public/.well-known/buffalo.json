@@ -1,93 +1,39 @@
 {
   "name": "Buffalo Projects",
-  "description": "Durable records of what Buffalo builders ship. Public pages are readable by people and agents; owner-authorized tools log work over time.",
-  "version": "1",
+  "description": "Find useful local opportunities and move unfinished work forward in Buffalo and Western New York.",
+  "version": "2",
   "site": "https://buffaloprojects.com",
-  "endpoints": {
-    "profile_html": "https://buffaloprojects.com/b/{handle}",
-    "profile_json": "https://buffaloprojects.com/b/{handle}/json",
-    "profile_api": "https://buffaloprojects.com/api/builders/{handle}",
-    "project_html": "https://buffaloprojects.com/b/{handle}/{projectId}",
-    "project_md": "https://buffaloprojects.com/api/buffalo/projects/{projectId}/project-md",
-    "builder_projects": "https://buffaloprojects.com/api/builder/projects",
-    "builder_work_entries": "https://buffaloprojects.com/api/builder/work-entries",
-    "builder_vouch_tokens": "https://buffaloprojects.com/api/builder/me/vouch-tokens",
-    "vouch_html": "https://buffaloprojects.com/vouch/{token}"
+  "current_status": {
+    "open_cohort": "Interest intake for a planned free, in-person Open Cohort. No dates are announced and no cohort is active.",
+    "jobs": "Live source-attributed Buffalo and Western New York jobs utility.",
+    "events": "Live, independently attributed Buffalo and Western New York events utility.",
+    "outcomes": "No attendance, usefulness, return, placement, or community outcome is claimed."
   },
-  "auth": {
-    "type": "api-key",
-    "header": "Authorization: Bearer bp_...",
-    "issue_url": "https://buffaloprojects.com/app/settings"
+  "current_actions": {
+    "register_interest": "https://buffaloprojects.com/#interest",
+    "browse_jobs": "https://buffaloprojects.com/jobs",
+    "browse_events": "https://buffaloprojects.com/events",
+    "read_about": "https://buffaloprojects.com/about"
   },
-  "builder_mcp": {
-    "package": "buffalo-projects-mcp",
-    "transport": "stdio",
-    "install": "npx -y buffalo-projects-mcp@latest",
-    "env": {
-      "BUFFALO_TOKEN": "bp_...",
-      "BUFFALO_BASE_URL": "https://buffaloprojects.com"
-    },
-    "tools": [
-      "buffalo.auth_status",
-      "buffalo.find_projects",
-      "buffalo.scan_repo",
-      "buffalo.preview_project_writes",
-      "buffalo.refresh_projects",
-      "buffalo.ignore_projects",
-      "buffalo.add_projects",
-      "buffalo.update_project",
-      "buffalo.draft_project",
-      "buffalo.suggest_evidence",
-      "buffalo.save_work",
-      "buffalo.preview_work_entry",
-      "buffalo.list_work",
-      "buffalo.get_work_summary",
-      "buffalo.list_projects",
-      "buffalo.get_project",
-      "buffalo.build_resume_brief",
-      "buffalo.build_evidence_graph",
-      "buffalo.request_vouch",
-      "buffalo.match_targets",
-      "buffalo.list_opportunities"
-    ],
-    "resources": [
-      {
-        "uri": "buffalo://schema/project",
-        "description": "Zod-derived JSON schema for a project record."
-      },
-      {
-        "uri": "buffalo://templates/{type}",
-        "description": "Starter project.md templates by track."
-      },
-      {
-        "uri": "buffalo://examples/{type}",
-        "description": "Worked examples of shipped projects by track."
-      },
-      {
-        "uri": "buffalo://rubric",
-        "description": "Density rubric for project clarity, evidence, and outcomes."
-      }
-    ]
-  },
-  "cli": {
-    "package": "buffalo-projects",
-    "install": "npm install -g buffalo-projects@latest",
-    "login_url": "https://buffaloprojects.com/cli/login"
-  },
-  "vouch_schema": {
-    "fields": [
-      "contribution",
-      "outcome",
-      "relationship",
-      "authorName",
-      "authorRole",
-      "projectId"
-    ],
-    "required": ["contribution", "authorName", "relationship"]
-  },
-  "docs": {
-    "agents": "https://buffaloprojects.com/agents",
+  "trust_boundaries": [
+    "Jobs and events belong to their credited sources.",
+    "Interest registration is not an application, selection, membership, or confirmed seat.",
+    "Participant work remains private unless its owner chooses to share it.",
+    "Inherited developer tools are not required for Open Cohort participation."
+  ],
+  "inherited_developer_capabilities": {
+    "status": "Implemented lineage for existing account holders and developers; not the current public offer.",
+    "public_record_html": "https://buffaloprojects.com/b/{handle}",
+    "public_record_json": "https://buffaloprojects.com/b/{handle}/json",
+    "public_builder_api": "https://buffaloprojects.com/api/builders/{handle}",
+    "public_project_html": "https://buffaloprojects.com/b/{handle}/{projectId}",
     "developers": "https://buffaloprojects.com/developers",
-    "llms_txt": "https://buffaloprojects.com/llms.txt"
+    "cli_package": "buffalo-projects",
+    "mcp_package": "buffalo-projects-mcp"
+  },
+  "machine_context": {
+    "llms_txt": "https://buffaloprojects.com/llms.txt",
+    "about": "https://buffaloprojects.com/about",
+    "jobs_methodology": "https://buffaloprojects.com/methodology/jobs-and-events"
   }
 }

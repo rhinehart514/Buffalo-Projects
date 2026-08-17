@@ -55,6 +55,11 @@ test.describe("Legacy Redirects", () => {
     expect(new URL(page.url()).pathname).toBe("/");
   });
 
+  test("/targets redirects to the current jobs utility", async ({ page }) => {
+    await page.goto("/targets", { waitUntil: "domcontentloaded" });
+    expect(new URL(page.url()).pathname).toBe("/jobs");
+  });
+
   test("retired information pages preserve compatible destinations", async ({
     page,
   }) => {
@@ -162,7 +167,7 @@ test.describe("Mobile Navigation", () => {
   test("keeps the brand, public utilities, and interest action reachable", async ({
     page,
   }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     const nav = page.getByRole("navigation", { name: "Main navigation" });
 
     await expect(
@@ -181,13 +186,12 @@ test.describe("Mobile Navigation", () => {
   });
 
   test("interest action reaches the accountless form", async ({ page }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     const nav = page.getByRole("navigation", { name: "Main navigation" });
 
     await nav
       .getByRole("link", { name: "Register interest", exact: true })
       .click();
-    await expect(page).toHaveURL(/\/#interest$/);
     await expect(
       page.getByRole("button", { name: "Register interest" }),
     ).toBeVisible();

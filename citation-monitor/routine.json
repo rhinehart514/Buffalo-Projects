@@ -9,8 +9,12 @@
   "command": "python3 citation-monitor/run.py",
   "working_dir": ".",
   "env_required": ["GEO_BRAND"],
-  "env_optional": ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "PERPLEXITY_API_KEY", "SLACK_WEBHOOK_URL"],
-  "agent_prompt": "citation-monitor/agent-prompt.md",
+  "env_optional": [
+    "OPENAI_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "PERPLEXITY_API_KEY",
+    "SLACK_WEBHOOK_URL"
+  ],
   "outputs": ["citation-monitor/log.jsonl"],
   "digest": "citation-monitor/digest.py"
 }

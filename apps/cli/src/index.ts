@@ -10,7 +10,6 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import * as clack from "@clack/prompts";
 import {
-  candidateToProjectInput,
   checkDensity,
   classifyProjectSyncState,
   createHttpProjectReadRepository,
@@ -18,10 +17,13 @@ import {
   decideProjectPull,
   decideProjectPush,
   hostedRequestError,
-  scanProjects,
   type ProjectSyncState,
-  type ScanCandidate,
 } from "@buffalo/core";
+import {
+  candidateToProjectInput,
+  scanProjects,
+  type ScanCandidate,
+} from "@buffalo/scanner";
 import {
   appendEvidenceMarkdown,
   appendMilestoneMarkdown,

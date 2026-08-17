@@ -1,13 +1,13 @@
-import { IN_PERSON_COHORT } from "@/constants/inPersonCohort";
+import { IN_PERSON_COHORT } from "@/incubator/openCohort";
 
 /** Public answers shared by the visible FAQ and its structured data. */
 export const OPEN_COHORT_FAQ = [
   {
     q: "What is Buffalo Projects?",
-    a: "Buffalo Projects Open Cohorts is gathering interest for a planned free, in-person room where people in Buffalo and Western New York learn and build with AI alongside one another.",
+    a: "Buffalo Projects helps people in Buffalo and Western New York find useful local opportunities and move unfinished work forward. Right now, it is gathering interest for a planned free, in-person room where people learn and build with AI alongside one another.",
   },
   {
-    q: "Is a Buffalo Projects cohort active now?",
+    q: "Is the Buffalo Projects Open Cohort active now?",
     a: "No. The first dates are still being planned. Registering interest means Buffalo Projects will email you when the schedule is ready; it is not an application or a confirmed seat.",
   },
   {

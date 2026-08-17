@@ -107,15 +107,38 @@ export async function redeemVouch(
     contribution?: string;
     outcome?: string;
   },
-): Promise<{ ok: true } | { ok: false; reason: "already_redeemed" }> {
+): Promise<
+  { ok: true } | { ok: false; reason: "already_redeemed" | "invalid_token" }
+> {
   const vouchRef = adminDb.collection("vouches").doc(vouchId);
   const tokenRef = adminDb.collection("vouchTokens").doc(token);
 
   return adminDb.runTransaction(async (txn) => {
     const [vouchSnap, tokenSnap] = await txn.getAll(vouchRef, tokenRef);
 
-    const alreadyCompleted = Boolean(vouchSnap?.data()?.["completedAt"]);
-    const alreadyRedeemed = Boolean(tokenSnap?.data()?.["redeemedVouchId"]);
+    if (!vouchSnap || !tokenSnap || !vouchSnap.exists || !tokenSnap.exists) {
+      return { ok: false, reason: "invalid_token" as const };
+    }
+
+    const tokenData = (tokenSnap.data() ?? {}) as Record<string, unknown>;
+    const linkedVouchId = tokenData["vouchId"];
+    const expiresAt = tokenData["expiresAt"] as
+      | Date
+      | { toDate?: () => Date }
+      | undefined;
+    const expiresAtDate =
+      expiresAt instanceof Date ? expiresAt : expiresAt?.toDate?.();
+    const invalidToken =
+      linkedVouchId !== vouchId ||
+      Boolean(tokenData["revokedAt"]) ||
+      Boolean(expiresAtDate && expiresAtDate.getTime() <= Date.now());
+    if (invalidToken) {
+      return { ok: false, reason: "invalid_token" as const };
+    }
+
+    const alreadyCompleted = Boolean(vouchSnap.data()?.["completedAt"]);
+    const alreadyRedeemed =
+      tokenData["redeemed"] === true || Boolean(tokenData["redeemedVouchId"]);
     if (alreadyCompleted || alreadyRedeemed) {
       return { ok: false, reason: "already_redeemed" as const };
     }
@@ -133,15 +156,11 @@ export async function redeemVouch(
       ...(data.outcome !== undefined && { outcome: data.outcome }),
       completedAt: FieldValue.serverTimestamp(),
     });
-    txn.set(
-      tokenRef,
-      {
-        redeemed: true,
-        redeemedAt: FieldValue.serverTimestamp(),
-        redeemedVouchId: vouchId,
-      },
-      { merge: true },
-    );
+    txn.update(tokenRef, {
+      redeemed: true,
+      redeemedAt: FieldValue.serverTimestamp(),
+      redeemedVouchId: vouchId,
+    });
     return { ok: true as const };
   });
 }

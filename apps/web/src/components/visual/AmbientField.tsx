@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * AmbientField — the one sanctioned generative surface (DESIGN.md §Color).
+ * AmbientField — the one sanctioned generative surface.
  *
  * A calm, slowly-flowing field of brand blue over a near-black cool canvas,
  * sitting BEHIND header/hero text (absolute, pointer-events-none, aria-hidden).

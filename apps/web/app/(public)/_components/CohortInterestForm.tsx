@@ -292,7 +292,7 @@ export function CohortInterestForm({
         required
         checked={communicationConsent}
         onCheckedChange={setCommunicationConsent}
-        label="Email me about Buffalo Projects Open Cohorts. I can unsubscribe at any time."
+        label="Email me about the Buffalo Projects Open Cohort. I can unsubscribe at any time."
         className="mt-5 text-foreground-secondary"
       />
 

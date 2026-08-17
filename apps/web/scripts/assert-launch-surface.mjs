@@ -22,6 +22,7 @@ const forbiddenRouteRoots = [
   "app/api/organize",
   "app/api/partners",
   "app/api/pod",
+  "app/api/programs",
   "app/api/university",
 ];
 
@@ -87,13 +88,13 @@ const forbiddenLaunchCopy = [
   "Photo change coming soon",
   "pdf coming soon",
   "coming soon",
-  // Free-as-pitch drift — free is table stakes per STRATEGY.md; do not
+  // Free-as-pitch drift — free is table stakes; do not
   // lead user-facing copy with it. legal/terms uses lowercase "free
   // forever" intentionally and is not caught by these capitalized forms.
   "Free forever",
   "Free, forever",
   "free-forever",
-  // Social-product drift — pure outbound per STRATEGY.md.
+  // Social-product drift — pure outbound is not the current product.
   "peer vouches",
 ];
 
@@ -166,18 +167,6 @@ const nextConfig = readFileSync(join(appRoot, "next.config.mjs"), "utf8");
 const middleware = readFileSync(join(appRoot, "middleware.ts"), "utf8");
 const sitemapConfig = readFileSync(
   join(appRoot, "next-sitemap.config.cjs"),
-  "utf8",
-);
-const programsApi = readFileSync(
-  join(appRoot, "app/api/programs/route.ts"),
-  "utf8",
-);
-const programsParseApi = readFileSync(
-  join(appRoot, "app/api/programs/parse/route.ts"),
-  "utf8",
-);
-const programsDetailApi = readFileSync(
-  join(appRoot, "app/api/programs/[id]/route.ts"),
   "utf8",
 );
 // Deferred IA routes (/programs, /programs/[id], /app/programs/new, /in/buffalo,
@@ -268,11 +257,7 @@ for (const path of deferredRoutePaths) {
   }
 }
 
-for (const [file, contents] of [
-  ["app/api/programs/route.ts", programsApi],
-  ["app/api/programs/parse/route.ts", programsParseApi],
-  ["app/api/programs/[id]/route.ts", programsDetailApi],
-]) {
+for (const [file, contents] of []) {
   if (!contents.includes("Programs are paused.")) {
     failures.push(
       `Deferred Programs API must return a paused response in ${file}.`,

@@ -11,11 +11,11 @@ import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TELEMETRY TONE — the one status vocabulary (PRIMITIVES.md §2)
+// TELEMETRY TONE — the one status vocabulary
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 //
 // live / done = blue · building = amber · failed = red ·
-// queued / idle = neutral. Static dot only — no pulse (DESIGN.md bans
+// queued / idle = neutral. Static dot only — no pulse; pulsing
 // pulsing affordances).
 
 export type TelemetryTone =
@@ -207,7 +207,7 @@ export function StatusGlyph({
 //   - "pill" — the louder bordered/tinted pill, for places status must
 //     shout (a failed deploy, a standalone live marker).
 //
-// Static dot only — no pulse (DESIGN.md bans pulsing affordances).
+// Static dot only — pulsing affordances imply activity that may not exist.
 
 interface StatusTagProps extends ComponentPropsWithoutRef<"span"> {
   tone: TelemetryTone;

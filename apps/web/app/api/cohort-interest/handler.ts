@@ -4,9 +4,9 @@ import {
 } from "@buffalo/schema";
 import { NextResponse } from "next/server";
 
+import { submitCohortInterest } from "@/incubator/interest";
+import { sendCohortInterestConfirmation } from "@/incubator/interestEmail";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
-import { sendCohortInterestConfirmation } from "@/services/cohortInterestNotificationService";
-import { submitCohortInterest } from "@/services/cohortInterestService";
 import { logger } from "@/utils/logger";
 
 const SUCCESS_BODY = { success: true } as const;
@@ -42,14 +42,9 @@ function isSameOriginCohortInterestRequest(request: Request): boolean {
   }
 }
 
-interface HandlerOptions {
-  source: CohortInterestSource;
-  acceptLegacyBuilding?: boolean;
-}
-
 export async function handleCohortInterestPost(
   request: Request,
-  options: HandlerOptions,
+  source: CohortInterestSource,
 ) {
   if (!isSameOriginCohortInterestRequest(request)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -72,9 +67,7 @@ export async function handleCohortInterestPost(
     return success();
   }
 
-  const rawExploration =
-    fields["exploration"] ??
-    (options.acceptLegacyBuilding ? fields["building"] : undefined);
+  const rawExploration = fields["exploration"];
   const exploration =
     typeof rawExploration === "string" && rawExploration.trim()
       ? rawExploration
@@ -113,7 +106,7 @@ export async function handleCohortInterestPost(
 
   let result;
   try {
-    result = await submitCohortInterest(parsed.data, options.source);
+    result = await submitCohortInterest(parsed.data, source);
     if (!result.ok) {
       return NextResponse.json(
         { error: "Invalid submission" },

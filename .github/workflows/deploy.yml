@@ -20,7 +20,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24.x"
           cache: "pnpm"
 
       - name: Setup Java for Firebase emulators
@@ -42,6 +42,8 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
+    outputs:
+      deployment_url: ${{ steps.deploy.outputs.deployment_url }}
 
     steps:
       - uses: actions/checkout@v4
@@ -55,21 +57,55 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24.x"
           cache: "pnpm"
 
       - name: Install dependencies
         run: corepack enable && pnpm install --frozen-lockfile
 
       - name: Deploy to Vercel
-        # Git integration deploys every main push; the production smoke below
-        # remains authoritative if this optional CLI credential has lapsed.
-        continue-on-error: true
+        id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: pnpm dlx vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$VERCEL_TOKEN" || -z "$VERCEL_ORG_ID" || -z "$VERCEL_PROJECT_ID" ]]; then
+            echo "Vercel deployment credentials are required for the production release." >&2
+            exit 1
+          fi
+
+          set +e
+          deployment_output="$(
+            pnpm dlx vercel@latest deploy \
+              --prod \
+              --yes \
+              --no-color \
+              --token "$VERCEL_TOKEN" 2>&1
+          )"
+          deploy_exit=$?
+          set -e
+          printf '%s\n' "$deployment_output"
+          if (( deploy_exit != 0 )); then
+            echo "Vercel deploy failed with exit code $deploy_exit." >&2
+            exit "$deploy_exit"
+          fi
+
+          deployment_url="$(
+            printf '%s\n' "$deployment_output" |
+              grep -Eo 'https://[[:alnum:]._-]+\.vercel\.app' |
+              tail -n 1
+          )"
+          if [[ -z "$deployment_url" ]]; then
+            echo "Vercel deploy completed without returning a deployment URL." >&2
+            exit 1
+          fi
+
+          echo "deployment_url=$deployment_url" >> "$GITHUB_OUTPUT"
+          echo "Deployed production result: $deployment_url"
 
   smoke-launch:
     needs: deploy-vercel
@@ -86,7 +122,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24.x"
           cache: "pnpm"
 
       - name: Install dependencies
@@ -94,7 +130,7 @@ jobs:
 
       - name: Run launch-surface smoke against production
         env:
-          BASE_URL: https://buffaloprojects.com
+          BASE_URL: ${{ needs.deploy-vercel.outputs.deployment_url }}
           SMOKE_DELAY_MS: "250"
         run: pnpm --filter @buffalo/web smoke:launch
 

@@ -221,7 +221,7 @@ export function isRecentlyUpdated(
 /**
  * Maps a project's proof status to a {@link StatusTag} tone + label.
  * (Was `projectStatusPill` → `StatusPill`; StatusPill is deleted and
- * the vocabulary is now `TelemetryTone`, see PRIMITIVES.md §2.)
+ * the vocabulary is now `TelemetryTone`.)
  */
 export function projectStatusTone(status: ProofStatus) {
   if (status === "shipped") {

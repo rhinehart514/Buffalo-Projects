@@ -107,8 +107,7 @@
     /* Bubbly register (2026-06-16): radii softened toward an Apple-like
        feel — cards/panels/shells carry the big bump; form controls and
        badges stay gentler (12px / 8px) so inputs and chips don't balloon
-       into pills. This evolves the prior flat-OSS register on purpose;
-       see PRIMITIVES.md §1. */
+       into pills. This evolves the prior flat-OSS register on purpose. */
     --radius: 0.875rem;
     --radius-sm: 0.5rem;
     --radius-md: 0.75rem;

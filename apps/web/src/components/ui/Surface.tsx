@@ -16,7 +16,7 @@ const surfaceVariants = cva(
   "relative border bg-card text-card-foreground transition-colors duration-150",
   {
     variants: {
-      // Per PRIMITIVES.md §0a, Surface stays flat — elevation is a border
+      // Surface stays flat — elevation is a border
       // step, never a resting shadow. Depth/atmosphere lives in the Bento
       // expressive register (RecordCard/BentoTile) and on focal content
       // objects that opt into `shadow-card` locally.

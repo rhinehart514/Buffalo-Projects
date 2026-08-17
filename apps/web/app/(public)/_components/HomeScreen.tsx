@@ -5,9 +5,9 @@ import { OPEN_COHORT_FAQ } from "../openCohortFaq";
 import { CohortInterestForm } from "./CohortInterestForm";
 
 import { Button, Display, Section } from "@/components/ui";
-import { IN_PERSON_COHORT } from "@/constants/inPersonCohort";
+import { IN_PERSON_COHORT } from "@/incubator/openCohort";
 
-/** Buffalo Projects' public front door and Open Cohorts interest intake. */
+/** Buffalo Projects' public front door and Open Cohort interest intake. */
 export function HomeScreen() {
   return (
     <div className="min-h-screen bg-black text-foreground">
@@ -18,7 +18,7 @@ export function HomeScreen() {
       >
         <div className="max-w-[900px]">
           <p className="text-sm font-semibold text-foreground">
-            Open Cohorts · Planning now
+            Open Cohort · Planning now
           </p>
           <Display as="h1" size="xl" className="mt-4 max-w-[780px] sm:mt-6">
             Learn and build with AI, in Buffalo.

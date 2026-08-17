@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { verifyCohortInterestRemovalToken } from "@/lib/cohortInterestToken";
-import { unsubscribeCohortInterest } from "@/services/cohortInterestService";
+import { unsubscribeCohortInterest } from "@/incubator/interest";
+import { verifyCohortInterestRemovalToken } from "@/incubator/interestToken";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 

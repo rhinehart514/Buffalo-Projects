@@ -2,22 +2,24 @@ import { Bot, Github, PenLine, Terminal } from "lucide-react";
 import { Link } from "next-view-transitions";
 import type { ReactNode } from "react";
 
-import { AgentBrief } from "./components/AgentBriefCard";
+import type {
+  PublicBuilderClient,
+  PublicGitHubActivity,
+  PublicProjectClient,
+  PublicVouchClient,
+  PublicWorkEntryClient,
+} from "../components/publicTypes";
+
 import { ProjectFooter } from "./components/ProjectFooter";
 import { toEntryDate } from "./components/workEntryHelpers";
 
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
 import type { PublicProofVisibility } from "@/components/ui";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
-import type {
-  Builder,
-  GitHubStats,
-  Project,
-  Vouch,
-  WorkEntry,
-} from "@/types/domain";
 
-function publicProofVisibility(project: Project): PublicProofVisibility {
+function publicProofVisibility(
+  project: PublicProjectClient,
+): PublicProofVisibility {
   if (project.privacy === "public") {
     return "public";
   }
@@ -27,21 +29,14 @@ function publicProofVisibility(project: Project): PublicProofVisibility {
   return "private";
 }
 
-interface GitHubActivity {
-  commits: GitHubStats["recentCommits"];
-  releases: GitHubStats["releases"];
-  language: string | null;
-}
-
 interface Props {
-  builder: Builder;
-  project: Project;
-  vouches: Vouch[];
-  workEntries: WorkEntry[];
+  builder: PublicBuilderClient;
+  project: PublicProjectClient;
+  vouches: PublicVouchClient[];
+  workEntries: PublicWorkEntryClient[];
   handle: string;
   builderHref: string | null;
-  projectPageUrl: string;
-  gitHubActivity?: GitHubActivity | null;
+  gitHubActivity?: PublicGitHubActivity | null;
 }
 
 const VISIBILITY_LABEL: Record<string, string> = {
@@ -106,7 +101,7 @@ function EvidenceLink({
   );
 }
 
-function sourceGlyph(source: WorkEntry["source"]) {
+function sourceGlyph(source: PublicWorkEntryClient["source"]) {
   switch (source) {
     case "github_commit":
     case "github_release":
@@ -124,7 +119,7 @@ function sourceGlyph(source: WorkEntry["source"]) {
   }
 }
 
-function sourceLabel(source: WorkEntry["source"]): string {
+function sourceLabel(source: PublicWorkEntryClient["source"]): string {
   switch (source) {
     case "github_commit":
     case "github_release":
@@ -187,7 +182,6 @@ export function ProjectPage({
   workEntries,
   handle,
   builderHref,
-  projectPageUrl,
   gitHubActivity,
 }: Props) {
   const projectVouches = vouches.filter(
@@ -225,13 +219,6 @@ export function ProjectPage({
     evidence.push({ label: "Source", href: url });
   }
 
-  // Chosen framing — a quiet "use elsewhere" utility, never the headline.
-  const framing =
-    project.applicationAssets?.resumeBullet ??
-    project.applicationAssets?.internshipParagraph ??
-    project.applicationAssets?.grantSummary ??
-    null;
-
   const sortedWorkEntries = [...workEntries].sort(
     (a, b) => toEntryDate(b).getTime() - toEntryDate(a).getTime(),
   );
@@ -256,7 +243,6 @@ export function ProjectPage({
         .slice(0, 6)
     : [];
 
-  const hasFraming = Boolean(framing);
   const hasEvidence = evidence.length > 0;
   const hasSignals = proofStatements.length > 0;
   const hasWorkLog = sortedWorkEntries.length > 0;
@@ -342,28 +328,6 @@ export function ProjectPage({
           browser drives its morph from the record card; framer must not also
           animate it (double-morph jitter). Reduced motion → present at once. */}
       <Reveal className="mt-8 flex flex-col gap-6">
-        {/* ── For AI evaluators — the agent-readable affordance ──── */}
-        <RevealItem>
-          <AgentBrief
-            builder={builder}
-            project={project}
-            vouches={projectVouches}
-            workEntries={sortedWorkEntries}
-            projectPageUrl={projectPageUrl}
-          />
-        </RevealItem>
-
-        {/* ── Chosen framing — quiet "use elsewhere" utility ─────── */}
-        {hasFraming ? (
-          <RevealItem>
-            <PanelSection label="Use elsewhere">
-              <p className="max-w-[68ch] text-[13px] leading-6 text-foreground-secondary">
-                {framing}
-              </p>
-            </PanelSection>
-          </RevealItem>
-        ) : null}
-
         {/* ── Evidence — Mono links, sanitized ───────────────────── */}
         {hasEvidence ? (
           <RevealItem>

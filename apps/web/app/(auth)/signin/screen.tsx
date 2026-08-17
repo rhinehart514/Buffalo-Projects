@@ -148,7 +148,7 @@ export function SignInScreen() {
     redirect && redirect.startsWith("/") && !redirect.startsWith("//")
       ? `/join?start=account&redirect=${encodeURIComponent(redirect)}`
       : "/join";
-  const signUpLabel = redirect ? "Create account" : "Show your work";
+  const signUpLabel = "Create account";
 
   return (
     <FocusShell

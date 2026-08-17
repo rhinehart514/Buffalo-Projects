@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { scanCodebase } from "@buffalo/core";
+import { scanCodebase } from "@buffalo/scanner";
 import { describe, expect, it } from "vitest";
 
 /**

@@ -11,7 +11,7 @@
  * WorkspaceProjects' ProjectCard, FeaturedProjectProof, the inline staged-
  * project row in the landing composer).
  *
- * Register (PRIMITIVES.md §0a, decided 2026-06-16): a RecordCard is a CONTENT
+ * Register (decided 2026-06-16): a RecordCard is a CONTENT
  * OBJECT, so it lives in the Bento expressive register — it composes on
  * `BentoTile` for the layered-shadow + inset-highlight depth, never the flat
  * Surface/Card hairline doctrine. The `featured` variant is the one monumental

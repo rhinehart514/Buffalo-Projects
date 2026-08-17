@@ -82,7 +82,7 @@ test.describe("In-person cohort landing", () => {
     const llmsBody = await llmsResponse.text();
     expect(llmsBody).toContain("no cohort is active");
     expect(llmsBody).toContain("https://buffaloprojects.com/jobs");
-    expect(llmsBody).toContain("https://buffaloprojects.com/jobs/hiring-beta");
+    expect(llmsBody).not.toContain("hiring beta");
   });
 
   test("does not restore record-first acquisition", async ({ page }) => {

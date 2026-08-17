@@ -31,6 +31,7 @@ describe("verifyAdmin", () => {
     verifyIdTokenMock.mockResolvedValue(decoded);
 
     await expect(verifyAdmin(request())).resolves.toBe(decoded);
+    expect(verifyIdTokenMock).toHaveBeenCalledWith("token", true);
   });
 
   it("rejects an ordinary authenticated user", async () => {

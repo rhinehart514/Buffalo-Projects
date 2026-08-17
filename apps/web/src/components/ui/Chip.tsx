@@ -1,14 +1,14 @@
 /**
  * Chip - interactive token for skills, tags, avatars, and filter selection.
  *
- * Chip is the *interactive* half of the Badge/Chip boundary (PRIMITIVES.md
- * §2): it selects, filters, or dismisses. Non-interactive labels and counts
+ * Chip is the *interactive* half of the Badge/Chip boundary: it selects,
+ * filters, or dismisses. Non-interactive labels and counts
  * are `Badge`; status pills are `StatusTag`.
  *
  * - `selected` is the chip's primary state (Read.cv / Langdock pattern):
  *   a subtle blue fill, the single rationed accent for "active / chosen".
  * - Interactive chips render as a real `<button>` with `aria-pressed`.
- * - Motion is calm: color/border only, no transform (DESIGN.md / §1). The
+ * - Motion is calm: color/border only, no transform. The
  *   former framer scale entrance is removed.
  */
 
@@ -147,7 +147,7 @@ export function Chip({
           type="button"
           onClick={onDismiss}
           aria-label="Remove"
-          // Touch ergonomics (STACK.md §0): the glyph stays compact, but a
+          // Touch ergonomics: the glyph stays compact, but a
           // coarse pointer gets a ≥44px tap target via min-size on touch.
           className="focus-blue -mr-1 ml-0.5 flex shrink-0 items-center justify-center rounded-full p-0.5 text-current opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
         >

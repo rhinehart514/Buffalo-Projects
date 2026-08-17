@@ -81,6 +81,10 @@ const LEGACY_EXACT_REDIRECTS: Readonly<Record<string, string>> = {
   "/home": "/",
 };
 
+const LEGACY_PERMANENT_REDIRECTS: Readonly<Record<string, string>> = {
+  "/targets": "/jobs",
+};
+
 const LEGACY_APP_PREFIXES = ["/operator/", "/pod/"] as const;
 const PARKED_APP_PREFIXES = ["/opportunities"] as const;
 const PARKED_PUBLIC_PREFIXES = ["/cohorts"] as const;
@@ -122,6 +126,16 @@ export function middleware(request: NextRequest) {
   if (pathname === "/join" && !isLegacyJoinHandoff(request)) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/", request.url), 307),
+    );
+  }
+
+  const permanentLegacyDestination = LEGACY_PERMANENT_REDIRECTS[pathname];
+  if (permanentLegacyDestination) {
+    return applySecurityHeaders(
+      NextResponse.redirect(
+        new URL(permanentLegacyDestination, request.url),
+        308,
+      ),
     );
   }
 

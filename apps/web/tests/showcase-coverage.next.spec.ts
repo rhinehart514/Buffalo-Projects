@@ -1,5 +1,5 @@
 /**
- * Showcase coverage gate (STACK.md §5, PRIMITIVES.md §4).
+ * Showcase coverage gate for shared primitives.
  *
  * "A primitive can't ship undocumented." This parses the named *value*
  * exports from src/components/ui/index.ts (the barrel) and asserts each

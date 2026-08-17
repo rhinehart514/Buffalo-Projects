@@ -17,7 +17,19 @@ service firebase.storage {
              firestore.exists(/databases/(default)/documents/workspaces/$(workspaceCode)) &&
              (firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.ownerId == request.auth.uid ||
               firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.isPublic == true ||
-              request.auth.uid in firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.collaborators);
+              request.auth.uid in firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.get('collaborators', []));
+    }
+
+    // Media may be anonymous-readable only when the corresponding legacy
+    // workspace is explicitly public. The path owner can still read a pending
+    // upload before its workspace document exists.
+    function canReadWorkspaceAsset(userId, workspaceCode) {
+      return isOwner(userId) ||
+             (firestore.exists(/databases/(default)/documents/workspaces/$(workspaceCode)) &&
+              (firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.isPublic == true ||
+               (isAuthenticated() &&
+                (firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.ownerId == request.auth.uid ||
+                 request.auth.uid in firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.get('collaborators', [])))));
     }
 
     function isValidFileSize(maxSizeInMB) {
@@ -46,14 +58,15 @@ service firebase.storage {
     // Note: workspaceCode in the path is the project code, but Firestore document IDs may differ
     // We use path-based authorization: users can only write to their own userId folder
     match /covers/{userId}/{workspaceCode}/{fileName} {
-      // Public read access for published projects
-      allow read: if true;
+      // Anonymous reads are limited to explicitly public workspaces; private
+      // and unlinked uploads remain owner/collaborator-only.
+      allow read: if canReadWorkspaceAsset(userId, workspaceCode);
 
       // Write: user can only write to their own covers folder
       // The userId in the path must match the authenticated user
-      allow write: if isOwner(userId) &&
-                       isValidFileSize(5) && // 5MB limit
-                       isValidFileType(['image/jpeg', 'image/png', 'image/webp']);
+      allow create, update: if isOwner(userId) &&
+                              isValidFileSize(5) && // 5MB limit
+                              isValidFileType(['image/jpeg', 'image/png', 'image/webp']);
 
       // Delete: only the owner of the folder (userId must match)
       allow delete: if isOwner(userId);
@@ -63,15 +76,15 @@ service firebase.storage {
     // Note: workspaceCode in the path is the project code, but Firestore document IDs may differ
     // We use path-based authorization: users can only write to their own userId folder
     match /project-images/{userId}/{workspaceCode}/{fileName} {
-      // Read access: public (cover images and project screenshots are displayable)
-      // The actual visibility control happens at the app layer via workspace.visibility
-      allow read: if true;
+      // Apply workspace visibility at the storage boundary as well as in the
+      // app. A URL alone must not turn a private project image public.
+      allow read: if canReadWorkspaceAsset(userId, workspaceCode);
 
       // Write: user can only write to their own project-images folder
       // The userId in the path must match the authenticated user
-      allow write: if isOwner(userId) &&
-                       isValidFileSize(10) && // 10MB limit
-                       isValidFileType(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+      allow create, update: if isOwner(userId) &&
+                              isValidFileSize(10) && // 10MB limit
+                              isValidFileType(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
       // Delete: only the owner of the folder (userId must match)
       allow delete: if isOwner(userId);
@@ -164,12 +177,10 @@ service firebase.storage {
     match /public_assets/{assetId} {
       allow read: if true; // Public read access
 
-      // Write: only authenticated users for their own workspace assets
-      allow write: if isAuthenticated() &&
-                       isValidFileSize(10) && // 10MB limit for public assets
-                       isValidFileType(['image/jpeg', 'image/png', 'image/webp']);
-
-      allow delete: if false; // Prevent deletion of public assets
+      // There is no owner identity in this legacy path. Keep uploads and
+      // replacement/deletion server-owned so an authenticated caller cannot
+      // overwrite or remove another public asset.
+      allow create, update, delete: if false;
     }
 
     // Temporary uploads (for processing)

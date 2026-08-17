@@ -14,9 +14,6 @@ import {
   type Vouch,
 } from "@buffalo/schema";
 
-// Codebase scan engine (filesystem + git, deterministic, no quality scoring).
-export * from "./scan.js";
-
 // Hosted request failures fall into a few distinct buckets that each need a
 // different fix. A bare "failed with 429" sends people chasing rate limits when
 // the real cause is usually a Vercel firewall challenge at the edge — that

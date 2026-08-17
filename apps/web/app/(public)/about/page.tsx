@@ -6,7 +6,7 @@ const SITE_URL = "https://buffaloprojects.com";
 export const metadata: Metadata = {
   title: { absolute: "About Buffalo Projects" },
   description:
-    "What Buffalo Projects is building for people learning and working with AI in Buffalo and Western New York, with an honest account of what exists today.",
+    "How Buffalo Projects helps people find useful local opportunities and move unfinished work forward, with an honest account of what exists today.",
   alternates: { canonical: `${SITE_URL}/about` },
 };
 
@@ -20,7 +20,7 @@ export default function AboutPage() {
     founder: { "@type": "Person", name: "Jacob Rhinehart" },
     areaServed: ["Buffalo, New York", "Western New York"],
     description:
-      "A Buffalo-based project preparing a free, in-person Open Cohort for local people learning and building with AI, alongside free regional job and event indexes.",
+      "A Buffalo-based project helping local people find useful opportunities and move unfinished work forward through free public utilities and a planned in-person working room.",
   };
 
   return (
@@ -34,12 +34,11 @@ export default function AboutPage() {
           About / Buffalo and Western New York
         </p>
         <h1 className="mt-5 text-[40px] font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-[60px]">
-          Buffalo Projects helps local people find a practical way into AI.
+          Make it easier to make things happen in Buffalo.
         </h1>
         <p className="mt-7 border-l-2 border-blue-400 pl-5 text-[18px] leading-8 text-foreground sm:text-[20px]">
-          The current plan is a free, in-person Open Cohort for people in
-          Buffalo and Western New York who want to learn and build with AI.
-          There are no announced dates and no active cohort today.
+          Buffalo Projects helps people in Buffalo and Western New York see what
+          exists, bring the unfinished thing, and move it forward.
         </p>
       </header>
 
@@ -49,22 +48,34 @@ export default function AboutPage() {
             What exists now
           </h2>
           <p className="mt-4">
-            People can register interest in the planned cohort, search a free
-            source-attributed Western New York jobs index, and browse an
-            independently hosted events calendar. Buffalo Projects does not
-            operate the listed jobs or external events.
+            People can search a free, source-attributed Western New York jobs
+            index, browse independently hosted events, use source-linked local
+            guides, and register interest in a planned Open Cohort. Buffalo
+            Projects does not operate the listed jobs or external events.
           </p>
         </section>
         <section>
           <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
-            How the project changed
+            Bring the unfinished thing
+          </h2>
+          <p className="mt-4">
+            The active test is a planned free, in-person room for people
+            learning and building with AI. Bring a question, an unfinished idea,
+            a project, or simply something you want to try. Beginners are
+            welcome. There are no pitches, your work stays yours, and no dates
+            or outcomes are claimed yet.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
+            Earn the next layer
           </h2>
           <p className="mt-4">
             Earlier versions explored public work records, project discovery,
-            and accelerator-style programs. That software remains part of the
-            repository’s history, but it is not the current public promise. The
-            present direction is narrower: make it easier for local people to
-            learn together, find useful opportunities, and verify the source.
+            agent tools, and accelerator-style programs. That software remains
+            useful history and possible infrastructure, not the current public
+            promise. New tools and pathways should appear only after real rooms
+            repeatedly show what people need to keep useful work moving.
           </p>
         </section>
         <section>

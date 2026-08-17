@@ -4,8 +4,7 @@ export type Tab =
   | "vouches"
   | "proposals"
   | "cohort"
-  | "logs"
-  | "crons";
+  | "logs";
 
 export interface BuilderItem {
   uid: string;

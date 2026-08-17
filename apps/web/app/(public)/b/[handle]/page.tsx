@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import {
@@ -14,10 +13,7 @@ import {
   toPublicClientVouches,
   withPublicLookupTimeout,
 } from "./components/builderPageHelpers";
-import type {
-  PublicBuilder,
-  PublicProjectClient,
-} from "./components/publicTypes";
+import type { PublicProjectClient } from "./components/publicTypes";
 import { RecordBento } from "./components/RecordBento";
 import { OwnerToolbar } from "./OwnerToolbar";
 import { ProofActionBar } from "./ProofActionBar";
@@ -28,7 +24,6 @@ import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import {
   getBuilderByHandle,
   getBuilderProjects,
-  getProjectOwnerCredits,
   getVouchesForBuilder,
 } from "@/services/domainService";
 import {
@@ -192,41 +187,12 @@ export default async function BuilderProofPage({
     builder.githubStats,
     visibleProjects,
   );
-  const publicBuilder: PublicBuilder = {
-    ...builder,
-    githubStats: visibleGithubStats ?? undefined,
-  };
-  const contactLink = getContactLink(publicBuilder);
-  // Resolve "built with" credit for co-owned visible projects only (rare), then
-  // attach the OTHER owners (everyone but this page's builder) to each client
-  // project so the tiles can render the credit.
-  const ownerCreditsById = new Map<
-    string,
-    Awaited<ReturnType<typeof getProjectOwnerCredits>>
-  >();
-  await Promise.all(
-    visibleProjects
-      .filter((p) => (p.coOwnerIds?.length ?? 0) > 0)
-      .map(async (p) => {
-        ownerCreditsById.set(p.id, await getProjectOwnerCredits(p));
-      }),
-  );
-  const clientVisibleProjects: PublicProjectClient[] = toPublicClientProjects(
-    visibleProjects,
-  ).map((p) => {
-    const credits = ownerCreditsById.get(p.id);
-    if (!credits || credits.length <= 1) {
-      return p;
-    }
-    const coBuilders = credits
-      .filter((c) => c.uid !== builder.uid)
-      .map((c) => ({
-        handle: c.handle,
-        name: c.name,
-        contribution: c.contribution ?? null,
-      }));
-    return { ...p, coBuilders };
+  const clientBuilder = toPublicClientBuilder(builder, {
+    githubStats: visibleGithubStats,
   });
+  const contactLink = getContactLink(builder);
+  const clientVisibleProjects: PublicProjectClient[] =
+    toPublicClientProjects(visibleProjects);
 
   // ── Curation tiers ───────────────────────────────────────────────
   // The record reads by curation, not raw order: the strongest project leads
@@ -266,11 +232,11 @@ export default async function BuilderProofPage({
       <div className="relative mx-auto flex max-w-[1100px] flex-col gap-10 px-6 pb-14 pt-6 sm:pb-20 sm:pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
         <div className="flex flex-col gap-10 md:gap-12">
           {/* The record as a wall of inspectable tiles — identity, featured
-                work, about, cadence, skills, a vouch, the agent-readable twin,
+                work, about, cadence, skills, a vouch,
                 links, and the rest of the work. Each tile is gated on real
                 data; a sparse record renders a smaller, honest wall. */}
           <RecordBento
-            builder={toPublicClientBuilder(publicBuilder)}
+            builder={clientBuilder}
             handle={handle}
             token={profileToken}
             featuredProject={featuredProject}
@@ -279,7 +245,7 @@ export default async function BuilderProofPage({
             projectCount={visibleProjects.length}
             vouchCount={visibleVouches.length}
             workEntryCount={visibleWorkEntries.length}
-            githubStats={visibleGithubStats ?? undefined}
+            githubStats={clientBuilder.githubStats}
             nowMs={now.getTime()}
           />
         </div>
@@ -307,33 +273,9 @@ export default async function BuilderProofPage({
             />
           </div>
         ) : null}
-
-        {/* Footer — the in-page band duplicates the global site footer, so it
-            only earns its place on a populated record. */}
-        {hasFeaturedWork ? (
-          <div className="pt-10 text-center">
-            <p className="text-xs text-foreground-secondary">
-              Built on Buffalo Projects ·{" "}
-              <Link
-                href="/join"
-                className="text-foreground-secondary transition-colors hover:text-foreground"
-              >
-                Show your work
-              </Link>
-              {" · "}
-              <Link
-                href="/developers"
-                className="text-foreground-secondary transition-colors hover:text-foreground"
-                title="JSON + MCP readable for AI hiring agents"
-              >
-                Agent-readable
-              </Link>
-            </p>
-          </div>
-        ) : null}
       </div>
 
-      <OwnerToolbar builderUid={builder.uid} privacy={builder.privacy} />
+      <OwnerToolbar handle={handle} privacy={builder.privacy} />
     </div>
   );
 

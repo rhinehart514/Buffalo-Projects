@@ -10,7 +10,6 @@
   ],
   "ignore": ["public/**", "next-sitemap.config.cjs"],
   "ignoreDependencies": [
-    "@buffalo/core",
     "@buffalo/density",
     "@buffalo/projectmd",
     "@buffalo/schema"

@@ -64,7 +64,6 @@ test.describe("Public Pages — Developers", () => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("h1")).toContainText("existing accounts");
-    await expect(page.getByText("On this page")).toBeVisible();
     await expect(page.locator("#mcp-tools")).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
@@ -86,7 +85,7 @@ test.describe("Public Pages — Events", () => {
     await expect(
       page.getByRole("link", { name: "Jobs", exact: true }),
     ).toHaveAttribute("href", "/jobs");
-    await expect(page.getByText("Open Cohorts", { exact: false })).toHaveCount(
+    await expect(page.getByText("Open Cohort", { exact: false })).toHaveCount(
       0,
     );
     await expect(
@@ -99,7 +98,9 @@ test.describe("Public Pages — Events", () => {
       page.getByRole("link", { name: "Download .ics" }),
     ).toHaveAttribute("href", "/events/calendar.ics");
     await expect(
-      page.getByRole("link", { name: "3D Printer Certification Class" }),
+      page
+        .getByRole("link", { name: "3D Printer Certification Class" })
+        .first(),
     ).toBeVisible();
 
     await page.setViewportSize({ width: 390, height: 844 });

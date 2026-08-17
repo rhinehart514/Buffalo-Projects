@@ -19,6 +19,7 @@ type TokenState =
   | { state: "missing" }
   | { state: "active"; note?: string }
   | { state: "expired"; note?: string }
+  | { state: "revoked"; note?: string }
   | { state: "redeemed"; note?: string; redeemedVouchId?: string };
 
 async function getTokenState(token: string): Promise<TokenState> {
@@ -33,8 +34,18 @@ async function getTokenState(token: string): Promise<TokenState> {
       ? data["note"].trim()
       : undefined;
   const redeemedVouchId = data["redeemedVouchId"];
-  if (typeof redeemedVouchId === "string" && redeemedVouchId.length > 0) {
-    return { state: "redeemed", note, redeemedVouchId };
+  if (data["revokedAt"]) {
+    return { state: "revoked", note };
+  }
+  if (
+    data["redeemed"] === true ||
+    (typeof redeemedVouchId === "string" && redeemedVouchId.length > 0)
+  ) {
+    return {
+      state: "redeemed",
+      note,
+      ...(typeof redeemedVouchId === "string" ? { redeemedVouchId } : {}),
+    };
   }
 
   const expiresAt = data["expiresAt"] as
@@ -85,11 +96,17 @@ export async function GET(request: Request, { params }: Params) {
     const tokenState = await getTokenState(token);
     const witnessNote =
       tokenState.state === "missing" ? null : (tokenState.note ?? null);
-    if (tokenState.state === "expired") {
+    if (tokenState.state === "missing") {
+      return NextResponse.json(
+        { error: "Vouch link not found", reason: "missing" },
+        { status: 404 },
+      );
+    }
+    if (tokenState.state === "expired" || tokenState.state === "revoked") {
       return NextResponse.json(
         {
           error: "Vouch link expired",
-          reason: "expired",
+          reason: tokenState.state,
           builderName: builder?.name ?? "a Buffalo Builder",
           projectName,
           publicPageUrl,
@@ -149,11 +166,17 @@ export async function POST(request: Request, { params }: Params) {
     }
 
     const tokenState = await getTokenState(token);
-    if (tokenState.state === "expired") {
+    if (tokenState.state === "missing") {
+      return NextResponse.json(
+        { error: "This vouch link is no longer active", reason: "missing" },
+        { status: 404 },
+      );
+    }
+    if (tokenState.state === "expired" || tokenState.state === "revoked") {
       return NextResponse.json(
         {
-          error: "This vouch link has expired. Ask for a fresh link.",
-          reason: "expired",
+          error: "This vouch link is no longer active. Ask for a fresh link.",
+          reason: tokenState.state,
         },
         { status: 410 },
       );
