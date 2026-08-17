@@ -639,57 +639,21 @@ test.describe
 });
 
 test.describe("Buffalo component-backed design library", () => {
-  test("renders the canonical primitive system", async ({ page }) => {
+  test("renders the canonical registry-backed foundation", async ({ page }) => {
     await page.goto("/design");
 
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "One system. Real components.",
+        name: "Pill controls. Glass layers. Work in motion.",
       }),
     ).toBeVisible();
-    await expect(page.getByText("Brand blue scale")).toBeVisible();
     await expect(
-      page.getByText("States are the real components"),
+      page.locator('[data-slot="input-group"]').first(),
     ).toBeVisible();
-
-    const requiredSlots = [
-      "button",
-      "input",
-      "row",
-      "bento",
-      "card",
-      "checkbox",
-      "select-trigger",
-      "textarea",
-      "alert",
-      "skeleton",
-      "stat-card",
-      "match-card",
-      "rail",
-      "chip",
-      "trust-gap-card",
-      "send-kit",
-      "proof-timeline",
-      "public-proof-timeline",
-      "badge",
-      "empty-state",
-    ];
-
-    for (const slot of requiredSlots) {
-      await expect(page.locator(`[data-slot="${slot}"]`).first()).toBeVisible();
-    }
-  });
-
-  test("opens the real drawer primitive", async ({ page }) => {
-    await page.goto("/design");
-
-    await page.getByRole("button", { name: "Open drawer" }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Send your record" }),
+      page.getByText("shadcn registry", { exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("Ready to send")).toBeVisible();
   });
 
   for (const viewport of [

@@ -105,18 +105,19 @@ test("a11y: design library conditional interaction states", async ({
 }) => {
   await page.goto("/design", { waitUntil: "networkidle" });
 
-  await page.getByRole("button", { name: /Open command menu/ }).click();
-  await expect(
-    page.getByPlaceholder("Type a command or search…"),
-  ).toBeFocused();
-  assertClean("/design (command menu)", await scan(page));
-  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Working", exact: true }).click();
+  await expect(page.locator('[data-workspace-view="working"]')).toBeVisible();
+  assertClean("/design (working)", await scan(page));
 
-  await page.getByRole("button", { name: "Show popover demo" }).click();
+  await page.getByRole("button", { name: "Result", exact: true }).click();
+  await expect(page.locator('[data-workspace-view="result"]')).toBeVisible();
+  assertClean("/design (result)", await scan(page));
+
+  await page.getByRole("button", { name: "Context", exact: true }).click();
   await expect(
-    page.locator("#design-popover-demo").getByText("typescript"),
-  ).toBeVisible();
-  assertClean("/design (popover)", await scan(page));
+    page.getByRole("complementary", { name: "Relevant context" }),
+  ).toBeHidden();
+  assertClean("/design (context closed)", await scan(page));
 });
 
 // ─── Seeded public record — needs emulator + seed ──────────────────────
