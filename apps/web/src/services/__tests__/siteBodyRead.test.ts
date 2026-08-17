@@ -1,6 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-const { mockFetch } = vi.hoisted(() => ({ mockFetch: vi.fn() }));
+const { mockFetch, mockLookup } = vi.hoisted(() => ({
+  mockFetch: vi.fn(),
+  mockLookup: vi.fn(),
+}));
+
+vi.mock("node:dns/promises", () => ({
+  default: { lookup: mockLookup },
+  lookup: mockLookup,
+}));
 const originalFetch = global.fetch;
 
 import {
@@ -38,6 +46,9 @@ describe("extractBodyTextFromHtml", () => {
 describe("readSiteBody", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockFetch.mockReset();
+    mockLookup.mockReset();
+    mockLookup.mockResolvedValue([{ address: "93.184.216.34", family: 4 }]);
     global.fetch = mockFetch;
   });
   afterEach(() => {
@@ -68,6 +79,28 @@ describe("readSiteBody", () => {
     const read = await readSiteBody("https://down.example.com");
     expect(read.enriched).toBe(false);
     expect(read.linkedinFallback).toBe(false);
+  });
+
+  it("does not fetch a private destination", async () => {
+    const read = await readSiteBody("http://127.0.0.1:8080/admin");
+
+    expect(read.enriched).toBe(false);
+    expect(read.linkedinFallback).toBe(false);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("caps the response body before extracting site text", async () => {
+    const oversizedHtml = `${"x".repeat(1_000_001)}<title>Should not be used</title>`;
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      text: async () => oversizedHtml,
+    });
+
+    const read = await readSiteBody("https://jane.example.com");
+
+    expect(read.enriched).toBe(false);
+    expect(read.title).toBe("");
+    expect(read.bodyText).toBe("");
   });
 });
 

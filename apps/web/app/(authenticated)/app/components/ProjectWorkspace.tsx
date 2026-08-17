@@ -31,7 +31,7 @@ import { describeActor, type LogActorKind } from "../lib/workLog";
 
 import { PixelDuskCover } from "./PixelDuskCover";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { getIdToken } from "@/lib/getIdToken";
 import { emitProjectsChanged } from "@/lib/projectEvents";
 import type { Project, WorkEntry } from "@/types/domain";

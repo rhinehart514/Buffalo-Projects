@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import {
   toPublicClientBuilder,
@@ -29,6 +30,17 @@ type PublicBuilder = NonNullable<
   Awaited<ReturnType<typeof getBuilderByHandle>>
 >;
 type PublicProject = NonNullable<Awaited<ReturnType<typeof getProjectById>>>;
+
+const getCachedProjectPageData = cache(
+  async (handle: string, projectId: string) => {
+    const builder = await getBuilderByHandle(handle, { includePrivate: true });
+    if (!builder) {
+      return null;
+    }
+    const project = await getProjectById(builder.uid, projectId);
+    return project ? { builder, project } : null;
+  },
+);
 
 function profilePrivacyOf(builder: PublicBuilder): ProjectPrivacy {
   return (
@@ -136,15 +148,11 @@ export async function generateMetadata({
   const { handle, project: projectId } = await params;
   const { token } = await searchParams;
 
-  const builder = await getBuilderByHandle(handle, { includePrivate: true });
-  if (!builder) {
+  const data = await getCachedProjectPageData(handle, projectId);
+  if (!data) {
     return { title: "Project Not Found — Buffalo Projects" };
   }
-
-  const project = await getProjectById(builder.uid, projectId);
-  if (!project) {
-    return { title: "Project Not Found — Buffalo Projects" };
-  }
+  const { builder, project } = data;
 
   if (!canViewProjectPage({ builder, project, token })) {
     return { title: "Project Not Found — Buffalo Projects" };
@@ -188,15 +196,11 @@ export default async function ProjectDetailPage({
   const { handle, project: projectId } = await params;
   const { token } = await searchParams;
 
-  const builder = await getBuilderByHandle(handle, { includePrivate: true });
-  if (!builder) {
+  const data = await getCachedProjectPageData(handle, projectId);
+  if (!data) {
     notFound();
   }
-
-  const project = await getProjectById(builder.uid, projectId);
-  if (!project) {
-    notFound();
-  }
+  const { builder, project } = data;
 
   if (!canViewProjectPage({ builder, project, token })) {
     notFound();

@@ -8,7 +8,7 @@ import {
   AuthSubmitButton,
 } from "@/components/auth/FocusShell";
 import { HandleInput, type HandleStatus } from "@/components/auth/HandleInput";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { Lock } from "@/icons";
 
 interface LinkedInClaimFormProps {

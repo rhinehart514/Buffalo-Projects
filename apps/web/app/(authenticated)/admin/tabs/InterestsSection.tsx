@@ -6,7 +6,7 @@ import { formatTimestamp } from "../components/AdminAtoms";
 
 import type { CohortInterestWire } from "./cohortTypes";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 
 interface InterestsSectionProps {
   interests: CohortInterestWire[];

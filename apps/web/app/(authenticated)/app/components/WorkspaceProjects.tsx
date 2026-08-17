@@ -35,7 +35,9 @@ import { ProjectDetailPanel } from "./ProjectDetailPanel";
 import { ProjectStateBlock } from "./ProjectStateBlock";
 
 import { CatchList, CatchItem } from "@/components/motion";
-import { AddNextSlot, Badge, Button } from "@/components/ui";
+import { AddNextSlot } from "@/components/ui/AddNextSlot";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { EASE, microTransition, workspaceStagger } from "@/lib/animations";
 import { vtProject, vtStyle } from "@/lib/continuity";
 import { curateProjects } from "@/lib/curation";

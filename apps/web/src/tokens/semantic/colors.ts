@@ -17,6 +17,17 @@ export const PUBLIC_EDITORIAL = {
   muted: COLOR_PRIMITIVES.editorial.muted,
   line: COLOR_PRIMITIVES.editorial.line,
   accent: COLOR_PRIMITIVES.editorial.accent,
+  map: {
+    land: COLOR_PRIMITIVES.editorial.mapLand,
+    water: COLOR_PRIMITIVES.editorial.mapWater,
+    park: COLOR_PRIMITIVES.editorial.mapPark,
+    building: COLOR_PRIMITIVES.editorial.mapBuilding,
+    road: COLOR_PRIMITIVES.editorial.mapRoad,
+    boundary: COLOR_PRIMITIVES.editorial.mapBoundary,
+    label: COLOR_PRIMITIVES.editorial.mapLabel,
+    halo: COLOR_PRIMITIVES.editorial.mapHalo,
+    event: COLOR_PRIMITIVES.editorial.mapEvent,
+  },
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

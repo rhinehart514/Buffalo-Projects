@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import styles from "@/components/public/PublicDetail.module.css";
 import {
   eventPath,
   eventUpcomingDate,
@@ -134,72 +135,82 @@ export default async function EventDetailPage({ params }: Props) {
   ] as const;
 
   return (
-    <main className="min-h-screen bg-black text-foreground">
+    <main className={styles["page"]}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <header className="border-b border-border">
-        <div className="mx-auto w-full max-w-[1080px] px-5 py-10 sm:px-8 sm:py-16">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground-tertiary">
-            Buffalo events / Independently hosted
-          </p>
-          <h1 className="mt-5 max-w-[850px] text-[38px] font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-[56px]">
-            {event.name}
-          </h1>
-          <p className="mt-4 text-[15px] leading-6 text-foreground-secondary">
-            Hosted by {event.host} · {event.dateOrCadence}
-          </p>
-        </div>
-      </header>
-
-      <div className="mx-auto grid w-full max-w-[1080px] gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
-        <section aria-labelledby="event-details">
-          <h2 id="event-details" className="text-[24px] font-medium">
-            Event details
-          </h2>
-          <dl className="mt-6 border-t border-border">
-            {facts.map(([label, value]) => (
-              <div
-                key={label}
-                className="grid grid-cols-[130px_minmax(0,1fr)] gap-5 border-b border-border py-4 text-[12px] leading-5"
-              >
-                <dt className="text-foreground-tertiary">{label}</dt>
-                <dd className="text-foreground">{value}</dd>
+      <div className={styles["wrap"]}>
+        <Link href="/events" className={styles["back"]}>
+          ← Back to events on the map
+        </Link>
+        <div className={styles["hero"]}>
+          <header className={`${styles["card"]} ${styles["copy"]}`}>
+            <p className={styles["eyebrow"]}>Independently hosted event</p>
+            <h1 className={styles["title"]}>{event.name}</h1>
+            <p className={styles["subtitle"]}>
+              Hosted by {event.host} · {event.dateOrCadence}
+            </p>
+            <p className={styles["summary"]}>
+              Buffalo Projects makes this event easier to find. The organizer
+              owns the event and remains the final source for attendance
+              details.
+            </p>
+          </header>
+          <div
+            className={`${styles["card"]} ${styles["media"]}`}
+            data-contain={event.imagePath ? "false" : "true"}
+          >
+            {event.imagePath ? (
+              <img src={event.imagePath} alt={event.imageAlt ?? ""} />
+            ) : (
+              <div className={styles["monogram"]}>
+                {event.host.slice(0, 2).toUpperCase()}
               </div>
-            ))}
-          </dl>
-          <a
-            href={event.sourceUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="focus-blue mt-8 inline-flex min-h-11 items-center border border-blue-400 px-5 text-[12px] font-medium text-blue-300 hover:bg-blue-400/10"
+            )}
+          </div>
+        </div>
+        <div className={styles["body"]}>
+          <section
+            className={`${styles["card"]} ${styles["section"]}`}
+            aria-labelledby="event-details"
           >
-            Confirm details with {event.host} ↗
-          </a>
-        </section>
-
-        <aside className="lg:border-l lg:border-border lg:pl-8">
-          {event.imagePath ? (
-            <a href={event.sourceUrl} target="_blank" rel="noreferrer">
-              <img
-                src={event.imagePath}
-                alt={event.imageAlt ?? ""}
-                className="aspect-square w-full border border-border bg-white object-contain"
-              />
+            <h2 id="event-details">Event details</h2>
+            <p className={styles["sectionLead"]}>
+              Published information from the credited organizer source.
+            </p>
+            <dl className={styles["facts"]}>
+              {facts.map(([label, value]) => (
+                <div key={label} className={styles["fact"]}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className={styles["notice"]}>
+              This is external context, not Buffalo Projects programming. Check
+              time, access, cost, and availability with the organizer before
+              going.
+            </div>
+          </section>
+          <aside className={`${styles["card"]} ${styles["aside"]}`}>
+            <h2 className={styles["asideTitle"]}>Confirm with the organizer</h2>
+            <p className={styles["trust"]}>
+              The credited source remains final authority for this event.
+            </p>
+            <a
+              href={event.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={styles["primary"]}
+            >
+              Open {event.host} ↗
             </a>
-          ) : null}
-          <p className="mt-5 text-[11px] leading-5 text-foreground-secondary">
-            This listing is external context. Buffalo Projects does not operate
-            or confirm this event. The organizer source remains final authority.
-          </p>
-          <Link
-            href="/events"
-            className="focus-blue mt-5 inline-flex min-h-11 items-center text-[12px] text-foreground underline decoration-border underline-offset-4 hover:text-blue-300 hover:decoration-blue-300"
-          >
-            Browse all Buffalo events
-          </Link>
-        </aside>
+            <Link href="/events" className={styles["secondary"]}>
+              Browse all events
+            </Link>
+          </aside>
+        </div>
       </div>
     </main>
   );

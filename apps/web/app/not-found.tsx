@@ -2,7 +2,8 @@ import { ArrowRight, FileQuestion, Home } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Button, Surface } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 
 export const dynamic = "force-dynamic";
 

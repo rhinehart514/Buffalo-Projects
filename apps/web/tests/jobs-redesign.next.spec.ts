@@ -1,45 +1,55 @@
 import { expect, test } from "@playwright/test";
 
-test("jobs filters render and update the matching count", async ({ page }) => {
+test("jobs opens as an accountless filtered map and keeps source actions reachable", async ({
+  page,
+}) => {
   const consoleErrors: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text());
   });
 
-  await page.goto("/jobs");
-  await expect(
-    page.getByRole("link", { name: "Calendar", exact: true }),
-  ).toHaveAttribute("href", "/events");
-  await expect(
-    page.getByRole("link", { name: "Jobs", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
-  await expect(
-    page.getByRole("heading", { name: "Find work across Buffalo." }),
-  ).toBeVisible();
-  await expect(page.getByLabel("Sector")).toBeVisible();
-  await expect(page.getByLabel("Type")).toBeVisible();
-  await expect(page.getByLabel(/Showing \d+ of \d+ openings/)).toBeVisible();
+  await page.goto("/jobs", { waitUntil: "domcontentloaded" });
 
-  await page.getByLabel("Sector").click();
   await expect(
-    page.getByRole("option", { name: /All sectors · \d+/ }),
+    page.getByRole("link", { name: "Buffalo Projects map home" }),
   ).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("main").getByText("No account required"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^(?:Hide )?Jobs$/ }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: /^(?:Show )?Events$/ }),
+  ).toHaveAttribute("aria-pressed", "false");
+  await expect(
+    page.getByText(/\d+ organizations · \d+ openings/),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator(".maplibregl-canvas")
+      .or(page.getByText("The map could not load.")),
+  ).toBeVisible();
 
-  const initialCount = await page
-    .getByLabel(/openings available/)
-    .getAttribute("aria-label");
-  await page.getByLabel("Search openings").fill("technology");
+  await page
+    .getByRole("searchbox", { name: "Search the Buffalo map" })
+    .fill("production supervisor");
+  await expect(page).toHaveURL(/q=production\+supervisor/);
+  const firstResult = page
+    .locator("[data-map-item-id]", { hasText: "Tapecon" })
+    .first();
+  await expect(firstResult).toBeVisible();
+  await firstResult.click();
   await expect(
-    page.getByText("Matching openings", { exact: true }).first(),
+    page.getByRole("complementary", { name: "Tapecon details" }),
   ).toBeVisible();
+  await page
+    .getByRole("link", { name: /1st Shift Production Supervisor/ })
+    .click();
   await expect(
-    page.getByRole("button", { name: "Clear filters" }).first(),
+    page.getByRole("link", { name: /Apply at the official source/ }),
   ).toBeVisible();
-  await expect(page.getByLabel(/openings match/)).not.toHaveAttribute(
-    "aria-label",
-    initialCount ?? "",
-  );
+
   expect(await page.locator("[data-nextjs-dialog]").count()).toBe(0);
   expect(consoleErrors).toEqual([]);
 });

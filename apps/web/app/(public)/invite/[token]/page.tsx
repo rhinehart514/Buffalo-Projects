@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cache } from "react";
 
 import { InviteScreen } from "./screen";
 
+import { Button } from "@/components/ui/Button";
 import {
-  Button,
   Card,
   CardContent,
   CardDescription,
   CardFooter,
   CardTitle,
-} from "@/components/ui";
+} from "@/components/ui/Card";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getInviteByToken } from "@/services/projectInviteService";
 import type { ProjectInvite, Project, Builder } from "@/types/domain";
@@ -46,13 +47,15 @@ async function getInviteData(token: string) {
     return null;
   }
 
-  // Fetch project
-  const projectDoc = await adminDb
-    .collection("builders")
-    .doc(ownerId)
-    .collection("projects")
-    .doc(projectId)
-    .get();
+  const [projectDoc, builderDoc] = await Promise.all([
+    adminDb
+      .collection("builders")
+      .doc(ownerId)
+      .collection("projects")
+      .doc(projectId)
+      .get(),
+    adminDb.collection("builders").doc(invite.inviterId).get(),
+  ]);
 
   if (!projectDoc.exists) {
     return null;
@@ -60,11 +63,6 @@ async function getInviteData(token: string) {
 
   const projectData = projectDoc.data();
 
-  // Fetch inviter
-  const builderDoc = await adminDb
-    .collection("builders")
-    .doc(invite.inviterId)
-    .get();
   const builderData = builderDoc.exists ? builderDoc.data() : null;
 
   const inviteResult: ProjectInvite = {
@@ -97,11 +95,13 @@ async function getInviteData(token: string) {
   return { invite: inviteResult, project, inviter };
 }
 
+const getCachedInviteData = cache(getInviteData);
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { token } = await params;
-  const data = await getInviteData(token);
+  const data = await getCachedInviteData(token);
 
   if (!data) {
     return {
@@ -117,7 +117,7 @@ export async function generateMetadata({
 
 export default async function InvitePage({ params }: PageProps) {
   const { token } = await params;
-  const data = await getInviteData(token);
+  const data = await getCachedInviteData(token);
 
   if (!data) {
     return <ExpiredInviteScreen />;

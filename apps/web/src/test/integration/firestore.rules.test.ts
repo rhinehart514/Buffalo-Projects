@@ -592,4 +592,31 @@ describe("Firestore launch privacy rules", () => {
       ),
     ).resolves.toBeDefined();
   });
+
+  it("closes the obsolete top-level milestones surface", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "milestones/legacy-milestone"), {
+        userId: "builder-1",
+        title: "Legacy milestone",
+      });
+    });
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const ownerDb = testEnv.authenticatedContext("builder-1").firestore();
+
+    await expect(
+      assertFails(getDoc(doc(anonDb, "milestones/legacy-milestone"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(getDoc(doc(ownerDb, "milestones/legacy-milestone"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(doc(ownerDb, "milestones/legacy-new"), {
+          userId: "builder-1",
+          title: "Should stay closed",
+        }),
+      ),
+    ).resolves.toBeDefined();
+  });
 });

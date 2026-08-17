@@ -1,83 +1,135 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test.describe("Buffalo Projects UI foundation", () => {
-  test("/design renders the approved pill-and-glass system", async ({
+async function openWorkbench(page: Page) {
+  await page.goto("/design", { waitUntil: "domcontentloaded" });
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Inspect the system while it works.",
+    }),
+  ).toBeVisible();
+}
+
+test.describe("Buffalo Projects system workbench", () => {
+  test("opens with an operable specimen instead of a marketing hero", async ({
     page,
   }) => {
-    await page.goto("/design", { waitUntil: "networkidle" });
+    await openWorkbench(page);
 
-    const foundation = page.locator('[data-ui-foundation="pill-glass"]');
-    await expect(foundation).toBeVisible();
     await expect(
-      page.locator('[data-slot="input-group"]').first(),
+      page.locator('[data-ui-foundation="buffalo-workbench"]'),
     ).toBeVisible();
     await expect(
-      page.locator('[data-slot="input-group-control"]').first(),
+      page.getByRole("heading", { name: "Local capacity, visibly connected." }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Direction study · not a public claim"),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        level: 1,
         name: "Pill controls. Glass layers. Work in motion.",
       }),
-    ).toBeVisible();
+    ).toHaveCount(0);
 
-    for (const section of [
-      "Foundation",
-      "References",
-      "Controls",
-      "Workspace",
-      "States",
-      "Inventory",
-    ]) {
-      await expect(
-        page.getByRole("link", { name: section, exact: true }),
-      ).toBeVisible();
-    }
-
-    await expect(
-      page.getByText("Mobbin · GitBook", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByText("shadcn · Input Group", { exact: true }),
-    ).toBeVisible();
-
-    const pillControls = page.locator("[data-pill-control]:visible");
-    expect(await pillControls.count()).toBeGreaterThan(5);
-
-    for (const control of await pillControls.all()) {
-      const geometry = await control.evaluate((element) => {
-        const style = getComputedStyle(element);
-        return {
-          radius: Number.parseFloat(style.borderTopLeftRadius),
-          height: element.getBoundingClientRect().height,
-        };
-      });
-      expect(geometry.radius).toBeGreaterThanOrEqual(geometry.height / 2 - 1);
-    }
+    await page.getByRole("tab", { name: "Tokens" }).click();
+    await expect(page.getByText("--bp-signal-active")).toBeVisible();
+    await page.getByRole("tab", { name: "Composition" }).click();
+    await expect(page.getByText("7 stable primitives")).toBeVisible();
   });
 
-  test("/design keeps the foundation usable at a narrow width", async ({
+  test("states expose honest status and recovery", async ({ page }) => {
+    await openWorkbench(page);
+
+    await page.getByRole("button", { name: "Loading", exact: true }).click();
+    await expect(
+      page.getByText("Checking the current public facts", { exact: true }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Empty", exact: true }).click();
+    await expect(
+      page.getByText("No Open Cohort session is scheduled"),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Error", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Try the check again" }),
+    ).toBeVisible();
+
+    await page
+      .getByRole("button", { name: "Permission limited", exact: true })
+      .click();
+    await expect(
+      page.getByText("Private project context stays private"),
+    ).toBeVisible();
+  });
+
+  test("viewport, material, and source controls change real state", async ({
+    page,
+  }) => {
+    await openWorkbench(page);
+
+    await page.getByRole("radio", { name: "Mobile preview" }).click();
+    await expect(page.locator('[data-preview-size="mobile"]')).toBeVisible();
+
+    await page.getByRole("radio", { name: "Workspace register" }).click();
+    await expect(
+      page.locator('[data-ui-foundation="buffalo-workbench"]'),
+    ).toHaveAttribute("data-material", "workspace");
+
+    await page.getByRole("tab", { name: "References" }).click();
+    await page.getByRole("textbox", { name: "Filter references" }).fill("Felt");
+    await expect(page.getByRole("link", { name: /Felt/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Glide/ })).toHaveCount(0);
+  });
+
+  test("mobile inspector is a focus-restoring overlay and layout does not overflow", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/design", { waitUntil: "networkidle" });
+    await openWorkbench(page);
 
-    await expect(
-      page.getByRole("button", { name: "Open navigation" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Open navigation" }).click();
-    await expect(
-      page.getByRole("link", { name: "Workspace", exact: true }),
-    ).toBeVisible();
+    const inspector = page.getByRole("button", {
+      name: "Inspect selected object",
+    });
+    await inspector.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByText("Object inspector")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(inspector).toBeFocused();
 
-    const layout = await page.evaluate(() => ({
+    const dimensions = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth,
     }));
-    expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth);
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
+  });
 
-    await page.getByRole("link", { name: "Workspace", exact: true }).click();
-    await page.getByRole("button", { name: "Result", exact: true }).click();
-    await expect(page.locator('[data-workspace-view="result"]')).toBeVisible();
+  test("keyboard focus and reduced motion remain explicit", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openWorkbench(page);
+
+    await page.keyboard.press("Tab");
+    const focused = page.locator(":focus");
+    await expect(focused).toBeVisible();
+    const focusStyle = await focused.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        outlineStyle: style.outlineStyle,
+        outlineWidth: style.outlineWidth,
+      };
+    });
+    expect(focusStyle.outlineStyle).not.toBe("none");
+    expect(Number.parseFloat(focusStyle.outlineWidth)).toBeGreaterThanOrEqual(
+      2,
+    );
+
+    const duration = await page
+      .locator('[data-ui-foundation="buffalo-workbench"]')
+      .evaluate((element) =>
+        getComputedStyle(element).getPropertyValue("--bp-motion-layer").trim(),
+      );
+    expect(duration).toBe("0ms");
   });
 });

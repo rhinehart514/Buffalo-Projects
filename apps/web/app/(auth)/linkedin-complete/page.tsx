@@ -29,7 +29,7 @@ interface BuilderProfile {
 function LinkedInCompleteInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { user } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
   const [error, setError] = useState<string | null>(null);
   const [tokenExchangeDone, setTokenExchangeDone] = useState(false);
   const [profile, setProfile] = useState<BuilderProfile | null>(null);

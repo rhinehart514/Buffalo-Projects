@@ -1,0 +1,1305 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-08-12T12:01:58.186Z",
+  "organizations": [
+    {
+      "id": "organization:acv-auctions-me7089",
+      "name": "ACV Auctions",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 35,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": [
+        "Austin, TX, USA; Buffalo, NY, USA",
+        "Buffalo, NY, USA",
+        "Charlotte, NC, USA; Dallas, TX, USA; Chicago, IL, USA; Miami, FL, USA; Buffalo, NY, USA; New York, NY, USA",
+        "Dallas, TX, USA; Chicago, IL, USA; Charleston, SC, USA; Minneapolis, MN, USA; Atlanta, GA, USA; Buffalo, NY, USA; New York, NY, USA",
+        "Dallas, TX, USA; Chicago, IL, USA; Miami, FL, USA; Detroit, MI, USA; Houston, TX, USA; Boston, MA, USA; Los Angeles, CA, USA; Atlanta, GA, USA; Buffalo, NY, USA; San Francisco, CA, USA; Las Vegas, NV, USA; New York, NY, USA",
+        "Phoenix, AZ, USA; Buffalo, NY, USA",
+        "Rochester, NY, USA; Buffalo, NY, USA; Batavia, NY 14020, USA; Brockport, NY 14420, USA"
+      ]
+    },
+    {
+      "id": "organization:airexpert-g0r1dj",
+      "name": "AireXpert",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, New York"]
+    },
+    {
+      "id": "organization:amherst-central-school-district-gwtrj6",
+      "name": "Amherst Central School District",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "amherst-central-school-district-amherstschools-recruitfront-com-jobopportunities"
+      ],
+      "observedLocations": [
+        "Amherst Central School District, all buildings / Amherst, NY"
+      ]
+    },
+    {
+      "id": "organization:ampaworks-1feoxxu",
+      "name": "AMPAworks",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": [
+        "Buffalo, New York, United States",
+        "Rochester, New York, United States; Buffalo, New York, United States",
+        "Toledo, Ohio, United States; Buffalo, New York, United States; Hackensack, New Jersey, United States"
+      ]
+    },
+    {
+      "id": "organization:arbol-k498a3",
+      "name": "Arbol",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo/Niagara, New York Area"]
+    },
+    {
+      "id": "organization:arca-1ery28e",
+      "name": "ARCA",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 10,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo", "Buffalo; Philadelphia"]
+    },
+    {
+      "id": "organization:audacy-buffalo-wben-930-1tjdyyh",
+      "name": "Audacy Buffalo / WBEN 930",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["audacy-buffalo-wben-930-audacyinc-com-careers"],
+      "observedLocations": ["Buffalo, NY (WBEN 930; onsite)"]
+    },
+    {
+      "id": "organization:bank-of-america-greater-buffalo-area-b5nkcg",
+      "name": "Bank of America (Greater Buffalo Area)",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "bank-of-america-greater-buffalo-area-careers-bankofamerica-com-en-us-job-search-united-states-c-buffalo-s-new-york"
+      ],
+      "observedLocations": [
+        "Buffalo, West Seneca, Depew, Hamburg, and Niagara Falls, NY"
+      ]
+    },
+    {
+      "id": "organization:bechamo-tfkoii",
+      "name": "Bechamo",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": [
+        "Buffalo, New York",
+        "Buffalo/Niagara, New York Area"
+      ]
+    },
+    {
+      "id": "organization:bestself-behavioral-health-vi5p0u",
+      "name": "BestSelf Behavioral Health",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": [
+        "bestself-behavioral-health-bestselfwny-e3applicants-com-careers"
+      ],
+      "observedLocations": [
+        "Buffalo, NY",
+        "Buffalo, NY 14201",
+        "Renaissance Addiction Services (RAS)- West Seneca, NY; Lighthouse Women's Residence- West Seneca, NY; ACT Strive- Dunkirk, NY; ACT Renew- Buffalo, NY 14209; Franklin Clinic- Buffalo, NY 14202; Abbott Corners Counseling- Orchard Park, NY 14127; Abbott Opioid Treatment Center (OTP) - Orchard Park, NY 14127"
+      ]
+    },
+    {
+      "id": "organization:bettermynd-17mmaef",
+      "name": "BetterMynd",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["United States"]
+    },
+    {
+      "id": "organization:bluecat-networks-1nda6ze",
+      "name": "BlueCat Networks",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "bluecat-networks-jobs-lever-co-bluecatnetworks-46a7b55a-2888-4626-b5f4-5b1050b93252"
+      ],
+      "observedLocations": ["New York City - Remote"]
+    },
+    {
+      "id": "organization:buffalo-and-erie-county-public-library-1lshlgg",
+      "name": "Buffalo & Erie County Public Library",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": [
+        "buffalo-and-erie-county-public-library-www-buffalolib-org-employment-job-postings"
+      ],
+      "observedLocations": [
+        "Central Library or Buffalo branch libraries",
+        "Central Library, Buffalo, NY",
+        "Kenmore Branch, Town of Tonawanda, NY"
+      ]
+    },
+    {
+      "id": "organization:buffalo-akg-art-museum-1cmcpy6",
+      "name": "Buffalo AKG Art Museum",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": ["buffalo-akg-art-museum-buffaloakg-org-join-our-team-jobs"],
+      "observedLocations": ["Buffalo AKG Art Museum, Buffalo, NY"]
+    },
+    {
+      "id": "organization:buffalo-construction-2zdvsz",
+      "name": "Buffalo Construction",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": ["buffalo-construction-www-buffaloconstruction-com-careers"],
+      "observedLocations": [
+        "Off-Site/Field / traveling",
+        "Off-Site/Field; 12700 Otto Knop Dr, Louisville, KY 40299-6391"
+      ]
+    },
+    {
+      "id": "organization:buffalo-philharmonic-orchestra-1akhqyz",
+      "name": "Buffalo Philharmonic Orchestra",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "buffalo-philharmonic-orchestra-bpo-org-employment-and-auditions"
+      ],
+      "observedLocations": ["Kleinhans Music Hall / Buffalo, NY"]
+    },
+    {
+      "id": "organization:buffalo-psychiatric-center-nys-office-of-mental-heal-6orvwg",
+      "name": "Buffalo Psychiatric Center / NYS Office of Mental Health",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "buffalo-psychiatric-center-nys-office-of-mental-health-statejobs-ny-gov-public-vacancytable-cfm"
+      ],
+      "observedLocations": [
+        "Buffalo Psychiatric Center, 400 Forest Avenue, Buffalo, NY 14213"
+      ]
+    },
+    {
+      "id": "organization:buffalo-public-schools-1c5431q",
+      "name": "Buffalo Public Schools",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 4,
+      "sourceIds": [
+        "buffalo-public-schools-buffaloschools-applicantstack-com-x-openings"
+      ],
+      "observedLocations": [
+        "Bus terminal(s) - TBD, Buffalo, NY",
+        "City Hall, Buffalo, NY 14202",
+        "District/agency classrooms; Intensive Needs Program @27, Hillery Park Elementary, Buffalo, NY",
+        "Various school locations; Food Service Department, 1055 E. Delavan Ave., Buffalo, NY"
+      ]
+    },
+    {
+      "id": "organization:buffalo-pumps-itt-uazqza",
+      "name": "Buffalo Pumps (ITT)",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": [
+        "buffalo-pumps-itt-recruiting-paylocity-com-recruiting-jobs-all-39024931-7f4c-4385-888c-69353e7de833-buffalo-pumps"
+      ],
+      "observedLocations": [
+        "ALSC Buffalo Pumps - Office, 874 Oliver Street, North Tonawanda, NY 14120",
+        "ALSC Buffalo Pumps - Shop, 874 Oliver Street, North Tonawanda, NY 14120"
+      ]
+    },
+    {
+      "id": "organization:buffalo-riverworks-fx4g22",
+      "name": "Buffalo RiverWorks",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "buffalo-riverworks-buffaloriverworks-com-about-employment"
+      ],
+      "observedLocations": ["Buffalo, NY"]
+    },
+    {
+      "id": "organization:buffalo-sewer-authority-11kbwud",
+      "name": "Buffalo Sewer Authority",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "buffalo-sewer-authority-buffalosewer-org-how-we-can-help-you-career-opportunities-current-employment-opportunities"
+      ],
+      "observedLocations": ["Buffalo Sewer Authority Engineering"]
+    },
+    {
+      "id": "organization:burchfield-penney-art-center-1p9v5ym",
+      "name": "Burchfield Penney Art Center",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "burchfield-penney-art-center-burchfieldpenney-org-about-jobs-and-internships"
+      ],
+      "observedLocations": ["Burchfield Penney Art Center, Buffalo, NY"]
+    },
+    {
+      "id": "organization:canisius-university-586vgg",
+      "name": "Canisius University",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": [
+        "canisius-university-canisiusuniversity-puzzlehr-icims-com"
+      ],
+      "observedLocations": [
+        "Center for Student Success, Buffalo, NY",
+        "Institutional Advancement, Buffalo, NY"
+      ]
+    },
+    {
+      "id": "organization:cannondesign-rn832q",
+      "name": "CannonDesign",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["cannondesign-www-cannondesign-com-careers"],
+      "observedLocations": ["Buffalo, New York, United States"]
+    },
+    {
+      "id": "organization:centivo-1v5cf09",
+      "name": "Centivo",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 12,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": [
+        "Buffalo, New York, United States; Buffalo",
+        "Buffalo, New York, United States; Remote",
+        "Buffalo, New York, United States; Remote; Buffalo"
+      ]
+    },
+    {
+      "id": "organization:circuit-clinical-s5zlyt",
+      "name": "Circuit Clinical",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo Buffalo NY USA", "USA"]
+    },
+    {
+      "id": "organization:community-health-center-of-buffalo-186hbkn",
+      "name": "Community Health Center of Buffalo",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["community-health-center-of-buffalo-chcb-net-careers"],
+      "observedLocations": ["Buffalo, NY"]
+    },
+    {
+      "id": "organization:confirmo-1jo6d7k",
+      "name": "Confirmo",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 6,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Remote job"]
+    },
+    {
+      "id": "organization:coverright-1f8pmde",
+      "name": "CoverRight",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Brooklyn, NY, US"]
+    },
+    {
+      "id": "organization:d-youville-university-1ptgzdw",
+      "name": "D’Youville University",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": [
+        "d-youville-university-dyouville-university-prismhr-hire-com"
+      ],
+      "observedLocations": ["Buffalo, NY"]
+    },
+    {
+      "id": "organization:erie-1-boces-1b1luzn",
+      "name": "Erie 1 BOCES",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["erie-1-boces-e1boces-recruitfront-com-jobopportunities"],
+      "observedLocations": ["Winchester Academy, West Seneca, NY"]
+    },
+    {
+      "id": "organization:erie-2-chautauqua-cattaraugus-boces-dzmr6q",
+      "name": "Erie 2-Chautauqua-Cattaraugus BOCES",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "erie-2-chautauqua-cattaraugus-boces-e2ccb-recruitfront-com-jobopportunities"
+      ],
+      "observedLocations": ["LoGuidice Educational Center - Fredonia, NY"]
+    },
+    {
+      "id": "organization:erie-county-water-authority-1uag8zk",
+      "name": "Erie County Water Authority",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["erie-county-water-authority-www-ecwa-org-employment"],
+      "observedLocations": ["Erie County Water Authority, Buffalo, NY"]
+    },
+    {
+      "id": "organization:express-employment-professionals-buffalo-1klvcgq",
+      "name": "Express Employment Professionals (Buffalo)",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "express-employment-professionals-buffalo-www-expresspros-com-us-new-york-buffalo-search-jobs"
+      ],
+      "observedLocations": ["Buffalo, NY"]
+    },
+    {
+      "id": "organization:fedex-x3sml1",
+      "name": "FedEx",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": [
+        "fedex-careers-fedex-com-career-areas-package-handler-jobs"
+      ],
+      "observedLocations": [
+        "299 Cayuga Road, Cheektowaga, NY 14225",
+        "3779 Lake Shore Road, Buffalo, NY 14219"
+      ]
+    },
+    {
+      "id": "organization:fitzmark-rhkdjv",
+      "name": "FitzMark",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 5,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, New York", "Rochester, New York"]
+    },
+    {
+      "id": "organization:floe-1bnvgvz",
+      "name": "Floe",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo"]
+    },
+    {
+      "id": "organization:founders-software-pzpc6m",
+      "name": "Founders Software",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 6,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, New York"]
+    },
+    {
+      "id": "organization:general-mills-vmp124",
+      "name": "General Mills",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 5,
+      "sourceIds": ["general-mills-careers-generalmills-com-na"],
+      "observedLocations": ["Buffalo, NY"]
+    },
+    {
+      "id": "organization:go-veggies-1jdje01",
+      "name": "Go Veggies",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, New York"]
+    },
+    {
+      "id": "organization:greenlight-networks-ziew4v",
+      "name": "Greenlight Networks",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, NY"]
+    },
+    {
+      "id": "organization:helm-863m9l",
+      "name": "Helm",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, New York"]
+    },
+    {
+      "id": "organization:heronai-7jqpf3",
+      "name": "HeronAI",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 6,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, New York"]
+    },
+    {
+      "id": "organization:hidden-level-1f4pczf",
+      "name": "Hidden Level",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Syracuse, NY, US; Remote, US"]
+    },
+    {
+      "id": "organization:highmark-health-highmark-inc-1qc5vxv",
+      "name": "Highmark Health / Highmark Inc.",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": [
+        "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc"
+      ],
+      "observedLocations": [
+        "Buffalo NY, 1 Seneca St Ste 3400",
+        "NY, Working at Home - New York"
+      ]
+    },
+    {
+      "id": "organization:hypercare-1ly6j3c",
+      "name": "Hypercare",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Toronto, Ontario, Canada"]
+    },
+    {
+      "id": "organization:ibew-local-41-1sdfo7o",
+      "name": "IBEW Local 41",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["ibew-local-41-www-ibewlocal41-com"],
+      "observedLocations": ["3546 California Road, Orchard Park, NY"]
+    },
+    {
+      "id": "organization:immersed-games-1unjbao",
+      "name": "Immersed Games",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, New York"]
+    },
+    {
+      "id": "organization:independent-health-cih5ux",
+      "name": "Independent Health",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": [
+        "independent-health-www-independenthealth-com-about-careers"
+      ],
+      "observedLocations": ["15 Earhart Drive"]
+    },
+    {
+      "id": "organization:infiuss-health-17mhvvq",
+      "name": "Infiuss Health",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, New York"]
+    },
+    {
+      "id": "organization:integer-holdings-greatbatch-clarence-alden-1q1a85",
+      "name": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 5,
+      "sourceIds": [
+        "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx"
+      ],
+      "observedLocations": [
+        "10000 Wehrle Clarence, NY",
+        "Alden Plant Alden, NY"
+      ]
+    },
+    {
+      "id": "organization:ironworkers-local-union-6-jatc-14kwsog",
+      "name": "Ironworkers Local Union 6 JATC",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "ironworkers-local-union-6-jatc-dol-ny-gov-news-iron-workers-local-union-6"
+      ],
+      "observedLocations": ["196 Orchard Park Road, Buffalo, NY 14224"]
+    },
+    {
+      "id": "organization:jerry-1olxtdj",
+      "name": "Jerry",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 52,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": [
+        "Atlanta, Georgia, United States; Atlanta, Georgia; Richmond, Virginia; Las Vegas, Nevada; Salt Lake City, Utah; Scottsdale, Arizona; Austin, Texas; Miami, Florida",
+        "Augusta, Georgia, USA; Augusta, Georgia; Gilbert, Arizona; Dallas, Texas; Sandy, Utah; Buffalo, New York; Tampa, Florida; Memphis, Tennessee",
+        "Austin, Texas, United States; Austin, Texas; Mesa, Arizona; Provo, Utah; Lockport, New York; Lakeland, Florida; Fort-Worth, Texas; New York, New York",
+        "Austin, Texas, United States; Austin, Texas; Sparks, Nevada; West Jordan, Utah; Chesapeake, Virginia; Tempe, Arizona; Memphis, Tennessee; Syracuse, New York",
+        "Buffalo, New York, United States; Buffalo, New York; Richmond, Virginia; Jacksonville, Florida; Dallas, Texas; Tucson, Arizona; Columbus, Georgia; Bristol, Tennessee",
+        "Charlotte, North Carolina, United States; Charlotte, North Carolina; Nashville, Tennessee; Orem, Utah; Houston, Texas; Tucson, Arizona; Reno, Nevada",
+        "Dallas, Texas, United States; Dallas, Texas; San Antonio, Texas; Las Vegas, Nevada; Salt Lake City, Utah; Tempe, Arizona; Knoxville, Tennessee; Greensboro, North Carolina",
+        "Fayetteville, North Carolina, United States; Fayetteville, North Carolina; Mesa, Arizona; Provo, Utah; Lockport, New York; Lakeland, Florida; Fort-Worth, Texas; New York, New York",
+        "Los Angeles, California, United States; Los Angeles, California; Remote",
+        "Macon, Georgia, United States; Macon, Georgia; Charlotte, North Carolina; Gilbert, Arizona; Virginia Beach, Virginia; Sarasota, Florida; Laredo, Texas; Knoxville, Tennessee",
+        "Miami, Florida, United States; Miami, Florida; Jacksonville, Florida; Fort Lauderdale, Florida; Orlando, Florida; Tampa, Florida; West Palm Beach, Florida",
+        "Nashville, Tennessee, United States; Nashville, Tennessee; Franklin, Tennessee; Bristol, Tennessee; Knoxville, Tennessee; Memphis, Tennessee; Lakewood, Tennessee",
+        "New York, New York, United States; New York, New York; Chicago, Illinois; Boston, Massachusetts; San Francisco Bay Area",
+        "Phoenix, Arizona, United States; Phoenix, Arizona; Raleigh, North Carolina; Nashville, Tennessee; Las Vegas, Nevada; Houston, Texas; Arlington, Virginia; Tampa, Florida",
+        "Phoenix, Arizona, United States; Phoenix, Arizona; Richmond, Virginia; Nashville, Tennessee; Charlotte, North Carolina; Atlanta, Georgia; Buffalo, New York; Tampa, Florida",
+        "Phoenix, Arizona, United States; Phoenix, Arizona; San Antonio, Texas; Jacksonville, Florida; Dallas, Texas; Plano, Texas; Atlanta, Georgia; Tampa, Florida",
+        "Provo, Utah, USA; Provo, Utah; Richmond, Virginia; Houston, Texas; Tucson, Arizona; Virginia Beach, Virginia; Orlando, Florida; Memphis, Tennessee",
+        "Reno, Nevada, United States; Reno, Nevada; Sparks, Nevada; Carson City, Nevada; Elko, Nevada; Pahrump, Nevada",
+        "San Francisco Bay Area, California, United States; San Francisco Bay Area; Remote",
+        "USA; Remote"
+      ]
+    },
+    {
+      "id": "organization:kav-qdd4h1",
+      "name": "KAV",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo"]
+    },
+    {
+      "id": "organization:kenmore-town-of-tonawanda-ufsd-18alzc",
+      "name": "Kenmore-Town of Tonawanda UFSD",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "kenmore-town-of-tonawanda-ufsd-ktufsd-recruitfront-com-jobopportunities"
+      ],
+      "observedLocations": [
+        "Holmes Elementary, Kenmore East, and Kenmore Junior/Senior"
+      ]
+    },
+    {
+      "id": "organization:keybank-127hiky",
+      "name": "KeyBank",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 6,
+      "sourceIds": ["keybank-www-key-com-about-careers-html"],
+      "observedLocations": [
+        "Amherst, NY",
+        "Buffalo, NY",
+        "Grand Island, NY",
+        "Niagara Falls, NY"
+      ]
+    },
+    {
+      "id": "organization:lactalis-usa-buffalo-plant-8lgow7",
+      "name": "Lactalis USA (Buffalo plant)",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["lactalis-usa-buffalo-plant-www-lactalisusa-com"],
+      "observedLocations": ["2375 South Park Avenue, Buffalo, NY 14220"]
+    },
+    {
+      "id": "organization:m-and-t-bank-4rr7l9",
+      "name": "M&T Bank",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 14,
+      "sourceIds": ["m-and-t-bank-www-mtb-com-careers"],
+      "observedLocations": [
+        "Amherst, NY",
+        "Blasdell, NY",
+        "Buffalo, NY",
+        "Getzville, NY",
+        "Niagara Falls, NY"
+      ]
+    },
+    {
+      "id": "organization:mattel-fisher-price-1o5pmoa",
+      "name": "Mattel / Fisher-Price",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": [
+        "mattel-fisher-price-jobs-mattel-com-en-search-jobs-east-20aurora"
+      ],
+      "observedLocations": ["East Aurora, NY"]
+    },
+    {
+      "id": "organization:moog-1xicxuz",
+      "name": "Moog",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 193,
+      "sourceIds": ["moog-www-moog-com-content-sites-global-en-careers-html"],
+      "observedLocations": ["Buffalo, NY", "Niagara Falls, NY"]
+    },
+    {
+      "id": "organization:motive-194xsmv",
+      "name": "Motive",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 73,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": [
+        "Canada - Remote",
+        "Hybrid - Austin, Texas; Hybrid - Buffalo, New York; Hybrid - San Francisco, California; Hybrid - Seattle",
+        "Hybrid - Buffalo, New York; United States - Buffalo, New York; United States - Remote",
+        "Hybrid - Islamabad & Lahore; Pakistan - Remote",
+        "India - Remote",
+        "Mexico - Remote",
+        "Pakistan - Islamabad; Pakistan - Karachi; Pakistan - Lahore; Pakistan - Remote; Remote - Islamabad; Remote - Lahore",
+        "Pakistan - Karachi; Remote - Islamabad & Lahore",
+        "Pakistan - Remote",
+        "Pakistan - Remote; Remote - Islamabad & Lahore",
+        "Remote - Islamabad & Lahore",
+        "Remote - Pakistan",
+        "Remote - United States",
+        "United States - Remote"
+      ]
+    },
+    {
+      "id": "organization:national-fuel-179ksu5",
+      "name": "National Fuel",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": ["national-fuel-www-nationalfuel-com-corporate-careers"],
+      "observedLocations": ["Buffalo, NY"]
+    },
+    {
+      "id": "organization:neighborhood-health-center-of-wny-1di40ob",
+      "name": "Neighborhood Health Center of WNY",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "neighborhood-health-center-of-wny-nhcwny-org-careers-overview"
+      ],
+      "observedLocations": ["Mattina, Buffalo, NY 14201"]
+    },
+    {
+      "id": "organization:new-york-power-authority-nypa-1tc8b86",
+      "name": "New York Power Authority (NYPA)",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": ["new-york-power-authority-nypa-www-nypa-gov-careers"],
+      "observedLocations": ["Lewiston, NY 14092"]
+    },
+    {
+      "id": "organization:niagara-county-civil-service-3rebg0",
+      "name": "Niagara County Civil Service",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "niagara-county-civil-service-niagara-portal-mycivilservice-com"
+      ],
+      "observedLocations": [
+        "Lockport or Niagara Falls; must be willing to work either location"
+      ]
+    },
+    {
+      "id": "organization:niagara-falls-memorial-medical-center-16e35gu",
+      "name": "Niagara Falls Memorial Medical Center",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": [
+        "niagara-falls-memorial-medical-center-careers-nfmmc-org-open"
+      ],
+      "observedLocations": ["Niagara Falls, NY"]
+    },
+    {
+      "id": "organization:niagara-frontier-transportation-authority-17ejxuy",
+      "name": "Niagara Frontier Transportation Authority",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "niagara-frontier-transportation-authority-jobs-nfta-com-jobposts-aspx"
+      ],
+      "observedLocations": ["Surface Transportation, Buffalo, NY"]
+    },
+    {
+      "id": "organization:niagara-wheatfield-central-school-district-z8b7vk",
+      "name": "Niagara Wheatfield Central School District",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "niagara-wheatfield-central-school-district-www-nwcsd-org-employment"
+      ],
+      "observedLocations": ["Niagara Wheatfield CSD districtwide, Sanborn, NY"]
+    },
+    {
+      "id": "organization:northland-workforce-training-center-nrznba",
+      "name": "Northland Workforce Training Center",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "northland-workforce-training-center-news-northlandwtc-org-nwtc-15-week-cnc-certification-program"
+      ],
+      "observedLocations": ["683 Northland Avenue, Buffalo, NY 14211"]
+    },
+    {
+      "id": "organization:northrop-grumman-amherst-1sm7cgm",
+      "name": "Northrop Grumman (Amherst)",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 18,
+      "sourceIds": [
+        "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst"
+      ],
+      "observedLocations": ["United States-New York-Buffalo"]
+    },
+    {
+      "id": "organization:odoo-1txmvh0",
+      "name": "Odoo",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": [
+        "40 Fountain Plaza, Suite 1200, Buffalo, NY 14202, United States"
+      ]
+    },
+    {
+      "id": "organization:orleans-niagara-boces-1nvwq40",
+      "name": "Orleans/Niagara BOCES",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "orleans-niagara-boces-www-applitrack-com-onboces-onlineapp-jobpostings-output-asp"
+      ],
+      "observedLocations": ["All Orleans/Niagara BOCES locations"]
+    },
+    {
+      "id": "organization:otrafy-1f9a3ie",
+      "name": "Otrafy",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, New York"]
+    },
+    {
+      "id": "organization:peeva-2jtyjg",
+      "name": "Peeva",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 7,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, New York"]
+    },
+    {
+      "id": "organization:planned-parenthood-of-central-and-western-new-york-1mn55a5",
+      "name": "Planned Parenthood of Central & Western New York",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": [
+        "planned-parenthood-of-central-and-western-new-york-recruiting-paylocity-com-recruiting-jobs-list-3291-planned-parenthood-of-central-and-western-new-york"
+      ],
+      "observedLocations": [
+        "340 Delaware Avenue, Buffalo, NY 14202",
+        "60 E. Amherst Street, Buffalo, NY 14214",
+        "750 Portage Rd, Niagara Falls, NY 14301"
+      ]
+    },
+    {
+      "id": "organization:plum-1eoq2qz",
+      "name": "Plum",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 4,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Canada"]
+    },
+    {
+      "id": "organization:postprocess-technologies-zlkram",
+      "name": "PostProcess Technologies",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, New York"]
+    },
+    {
+      "id": "organization:rademploy-1orc5fu",
+      "name": "radEmploy",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["NYC; Buffalo"]
+    },
+    {
+      "id": "organization:rich-products-1i1i219",
+      "name": "Rich Products",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["rich-products-careers-rich-com"],
+      "observedLocations": ["Buffalo, NY 14213"]
+    },
+    {
+      "id": "organization:rich-products-corporation-1u2nbir",
+      "name": "Rich Products Corporation",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 18,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, NY, US"]
+    },
+    {
+      "id": "organization:ro-ra6xhq",
+      "name": "Ro",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": ["ro-jobs-lever-co-ro"],
+      "observedLocations": ["New York, NY or Remote"]
+    },
+    {
+      "id": "organization:robert-half-buffalo-office-1dt1yqd",
+      "name": "Robert Half (Buffalo office)",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "robert-half-buffalo-office-www-roberthalf-com-us-en-jobs-buffalo-ny-all"
+      ],
+      "observedLocations": ["Williamsville, NY"]
+    },
+    {
+      "id": "organization:roswell-park-comprehensive-cancer-center-11u726g",
+      "name": "Roswell Park Comprehensive Cancer Center",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 127,
+      "sourceIds": [
+        "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers"
+      ],
+      "observedLocations": [
+        "901 Washington",
+        "Admin Services Bldg. (ASB)",
+        "Basic Science Bldg. (GBSB)",
+        "Bieler Clinical Sciences Center (BCSC)",
+        "Buff Life Sciences (CGP & CoE)",
+        "Cancer Cell Center (CCC)",
+        "Carlton House",
+        "Cell & Virus Bldg. (C&V)",
+        "Grace Cancer Drug Cntr (GCDC)",
+        "Hospital",
+        "Medical Research Complex (MRC)",
+        "North Bldg.",
+        "Power Plant",
+        "Research Studies Center (RSC)",
+        "Roswell",
+        "Satellite: Scott Bieler Amherst Center",
+        "Satellites: Amherst Center"
+      ]
+    },
+    {
+      "id": "organization:sealing-devices-ce2wj7",
+      "name": "Sealing Devices",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo/Niagara, New York Area"]
+    },
+    {
+      "id": "organization:seneca-buffalo-creek-casino-seneca-gaming-corporatio-18bxqow",
+      "name": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 32,
+      "sourceIds": [
+        "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities"
+      ],
+      "observedLocations": ["Buffalo, NY", "Niagara Falls, NY"]
+    },
+    {
+      "id": "organization:shea-s-performing-arts-center-5pxrcf",
+      "name": "Shea's Performing Arts Center",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "shea-s-performing-arts-center-www-sheas-org-join-the-sheas-team"
+      ],
+      "observedLocations": [
+        "Box Office, Shea's Performing Arts Center, Buffalo, NY"
+      ]
+    },
+    {
+      "id": "organization:signos-17zmi12",
+      "name": "Signos",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Remote"]
+    },
+    {
+      "id": "organization:sparkcharge-wd5qga",
+      "name": "SparkCharge",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, NY"]
+    },
+    {
+      "id": "organization:squire-c0ista",
+      "name": "Squire",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["United States"]
+    },
+    {
+      "id": "organization:start-smart-plus-1jm59w2",
+      "name": "Start Smart Plus",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo/Niagara, New York Area"]
+    },
+    {
+      "id": "organization:studiolabs-1qbwtsz",
+      "name": "StudioLabs",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["United States"]
+    },
+    {
+      "id": "organization:suny-buffalo-state-university-1gug6x8",
+      "name": "SUNY Buffalo State University",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": [
+        "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search"
+      ],
+      "observedLocations": [
+        "Buffalo State University, Buffalo, NY",
+        "Buffalo, NY"
+      ]
+    },
+    {
+      "id": "organization:suny-erie-community-college-1khom8h",
+      "name": "SUNY Erie Community College",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 8,
+      "sourceIds": [
+        "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities"
+      ],
+      "observedLocations": [
+        "City - 121 Ellicott Street",
+        "City Campus - Downtown Buffalo",
+        "North Campus - Williamsville",
+        "South Campus - Orchard Park"
+      ]
+    },
+    {
+      "id": "organization:tapecon-1rsazez",
+      "name": "Tapecon",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 4,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": [
+        "Tapecon 701 Seneca St Ste 255 Buffalo NY 14210 USA"
+      ]
+    },
+    {
+      "id": "organization:the-bonadio-group-1b0nfz1",
+      "name": "The Bonadio Group",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 9,
+      "sourceIds": ["the-bonadio-group-www-bonadio-com-careers"],
+      "observedLocations": ["Buffalo, NY", "East Aurora, NY"]
+    },
+    {
+      "id": "organization:the-walt-disney-company-194bncn",
+      "name": "The Walt Disney Company",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "the-walt-disney-company-jobs-disneycareers-com-job-new-york-lead-content-distribution-engineer-391-96843750096"
+      ],
+      "observedLocations": ["New York, NY; ongoing remote"]
+    },
+    {
+      "id": "organization:top-seedz-jeaiqp",
+      "name": "Top Seedz",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, NY"]
+    },
+    {
+      "id": "organization:tops-friendly-markets-13hyb8t",
+      "name": "Tops Friendly Markets",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["tops-friendly-markets-www-topsmarkets-com-hiring"],
+      "observedLocations": ["Western New York distribution operations"]
+    },
+    {
+      "id": "organization:town-of-amherst-1n4txbs",
+      "name": "Town of Amherst",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": ["town-of-amherst-www-amherst-ny-us-content-hiring-php"],
+      "observedLocations": [
+        "Town of Amherst Engineering Department; applications at 5583 Main St, Williamsville, NY 14221"
+      ]
+    },
+    {
+      "id": "organization:town-of-cheektowaga-1bfegwl",
+      "name": "Town of Cheektowaga",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": [
+        "town-of-cheektowaga-tocny-org-departments-employee-relations"
+      ],
+      "observedLocations": [
+        "Town of Cheektowaga Highway Department",
+        "Town of Cheektowaga Police Department"
+      ]
+    },
+    {
+      "id": "organization:univera-healthcare-5tvn4",
+      "name": "Univera Healthcare",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": ["univera-healthcare-careers-univerahealthcare-com-us-en"],
+      "observedLocations": ["Buffalo (Univera)", "Rochester HQ"]
+    },
+    {
+      "id": "organization:university-at-buffalo-foiv8n",
+      "name": "University at Buffalo",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 3,
+      "sourceIds": [
+        "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search"
+      ],
+      "observedLocations": [
+        "All campuses, University at Buffalo",
+        "South Campus, Buffalo, NY"
+      ]
+    },
+    {
+      "id": "organization:va-western-new-york-healthcare-system-1ylj7qz",
+      "name": "VA Western New York Healthcare System",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "usajobs-western-district-of-new-york-buffalo-federal-jobs-www-usajobs-gov-search-results"
+      ],
+      "observedLocations": [
+        "VA Western New York Healthcare System, Buffalo, NY"
+      ]
+    },
+    {
+      "id": "organization:verivend-clj5uy",
+      "name": "Verivend",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 2,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": ["Buffalo, New York"]
+    },
+    {
+      "id": "organization:williamsville-central-school-district-4ucwvq",
+      "name": "Williamsville Central School District",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 1,
+      "sourceIds": [
+        "williamsville-central-school-district-www-williamsvillek12-org-departments-human-resources-career-opportunities-current-openings"
+      ],
+      "observedLocations": ["Mill Middle School, Williamsville, NY"]
+    },
+    {
+      "id": "organization:yamu-r93ykp",
+      "name": "YAMU",
+      "aliases": [],
+      "firstSeenAt": "2026-08-12T12:01:58.186Z",
+      "lastSeenAt": "2026-08-12T12:01:58.186Z",
+      "activeOpeningCount": 5,
+      "sourceIds": ["43north-jobs-43north-org-jobs"],
+      "observedLocations": []
+    }
+  ]
+}

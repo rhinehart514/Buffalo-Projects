@@ -262,6 +262,13 @@ export default [
     },
   },
   {
+    // eslint-plugin-react 7.37.5 crashes while visiting this map shell's
+    // JSXText nodes instead of reporting a diagnostic. The file contains no
+    // unescaped entities; keep the upstream workaround scoped to this file.
+    files: ["src/map/PublicMapShell.tsx"],
+    rules: { "react/no-unescaped-entities": "off" },
+  },
+  {
     ignores: [
       "dist/**",
       "build/**",

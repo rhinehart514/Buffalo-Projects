@@ -24,6 +24,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           the nav opt out locally with -mt-14, the same contract as before. */}
       <main
         id="main-content"
+        data-public-layout-main
         className="relative z-10 flex-1 overflow-x-clip pt-14"
       >
         {children}

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { validateSynthesisItems } from "@/lib/synthesisInput";
 import { GeminiError } from "@/services/geminiClient";
 import {
   clusterProjects,
@@ -48,19 +49,9 @@ function validateBody(
     return { ok: false, error: `Too many items (max ${MAX_ITEMS})` };
   }
 
-  const items: RawItem[] = [];
-  for (const raw of rawItems) {
-    const it = (raw ?? {}) as Record<string, unknown>;
-    const id = typeof it["id"] === "string" ? it["id"] : "";
-    const title = typeof it["title"] === "string" ? it["title"] : "";
-    const type = typeof it["type"] === "string" ? it["type"] : "";
-    if (!id || !title || !type) {
-      return {
-        ok: false,
-        error: "Each item needs a string id, title, and type",
-      };
-    }
-    items.push(raw as RawItem);
+  const validatedItems = validateSynthesisItems(rawItems);
+  if (!validatedItems.ok) {
+    return validatedItems;
   }
 
   const stageSlider =
@@ -71,7 +62,7 @@ function validateBody(
   return {
     ok: true,
     value: {
-      items,
+      items: validatedItems.items,
       ...(stageSlider !== undefined ? { stageSlider } : {}),
       ...(intent ? { intent } : {}),
     },

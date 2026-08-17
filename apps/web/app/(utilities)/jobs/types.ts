@@ -38,3 +38,15 @@ export interface JobsCoverage {
   cacheReadStatus: "healthy" | "empty" | "failed";
   readAt: string;
 }
+
+export interface JobsFacet {
+  value: string;
+  count: number;
+}
+
+export interface JobsFilters {
+  query: string;
+  sector: string;
+  kind: string;
+  limit: number;
+}

@@ -44,6 +44,7 @@ firebase-debug.*.log
 # Development directories
 .dev/
 .next/
+apps/web/.next-preview*/
 .turbo/
 
 # Build artifacts

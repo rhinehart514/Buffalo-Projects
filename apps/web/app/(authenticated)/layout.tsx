@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Providers } from "../providers";
 
 import { MobileCommandBar, SidebarDock } from "@/components/sidebar-dock";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/stores/authStore";
 
 export default function AuthenticatedLayout({
@@ -24,7 +24,10 @@ export default function AuthenticatedLayout({
 function AuthenticatedSurface({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, loading, initialized, setMentorMode } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const loading = useAuthStore((state) => state.loading);
+  const initialized = useAuthStore((state) => state.initialized);
+  const setMentorMode = useAuthStore((state) => state.setMentorMode);
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {

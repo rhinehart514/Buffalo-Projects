@@ -3,13 +3,9 @@ import type { ReactNode } from "react";
 
 import { DarkFilmBackdrop } from "../../_components/DarkFilmBackdrop";
 
-import {
-  Badge,
-  Icon,
-  Row,
-  type IconName,
-  type IconWeight,
-} from "@/components/ui";
+import { Badge } from "@/components/ui/Badge";
+import { Icon, type IconName, type IconWeight } from "@/components/ui/Icon";
+import { Row } from "@/components/ui/Row";
 
 export const metadata: Metadata = {
   title: "Icon system — Phosphor + custom marks",

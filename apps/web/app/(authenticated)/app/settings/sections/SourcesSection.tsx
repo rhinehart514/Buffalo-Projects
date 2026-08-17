@@ -12,7 +12,8 @@ import { RssSourceCard } from "./RssSourceCard";
 import { WebhookSourceCard } from "./WebhookSourceCard";
 
 import { CatchList, CatchItem } from "@/components/motion";
-import { Badge, Button } from "@/components/ui";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 // Canonical connection snippets — mirror /developers so the in-app setup and

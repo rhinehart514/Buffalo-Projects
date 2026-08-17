@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { Button, Surface } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 import { Loader2 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";

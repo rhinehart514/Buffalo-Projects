@@ -1,45 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
 
 import { AnimatedJobCount } from "./AnimatedJobCount";
 import { JobsFilterBar, JobsHeroCount } from "./JobsDiscoveryControls";
 import { formatCheckedDate, JobsLedgerRow } from "./JobsLedgerRow";
-import type { JobsCoverage, JobsLedgerItem } from "./types";
+import type {
+  JobsCoverage,
+  JobsFacet,
+  JobsFilters,
+  JobsLedgerItem,
+} from "./types";
 
-const INITIAL_LIMIT = 24;
 const LOAD_MORE_COUNT = 24;
-
-function matchesJob(
-  job: JobsLedgerItem,
-  query: string,
-  sector: string,
-  kind: string,
-): boolean {
-  if (sector !== "all" && job.sector !== sector) {
-    return false;
-  }
-  if (kind !== "all" && job.opportunityKind !== kind) {
-    return false;
-  }
-  const needle = query.trim().toLowerCase();
-  if (!needle) {
-    return true;
-  }
-  return [
-    job.title,
-    job.employer,
-    job.sourceName,
-    job.location,
-    job.pay,
-    job.sector,
-    job.opportunityKind,
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase()
-    .includes(needle);
-}
 
 function CoverageNote({ coverage }: { coverage: JobsCoverage }) {
   return (
@@ -64,40 +38,85 @@ function CoverageNote({ coverage }: { coverage: JobsCoverage }) {
 export function JobsScreen({
   jobs,
   coverage,
+  filters,
+  matchingCount,
+  totalCount,
+  sectorFacets,
+  kindFacets,
 }: {
   jobs: readonly JobsLedgerItem[];
   coverage: JobsCoverage;
+  filters: JobsFilters;
+  matchingCount: number;
+  totalCount: number;
+  sectorFacets: readonly JobsFacet[];
+  kindFacets: readonly JobsFacet[];
 }) {
-  const [query, setQuery] = useState("");
-  const [sector, setSector] = useState("all");
-  const [kind, setKind] = useState("all");
-  const [displayLimit, setDisplayLimit] = useState(INITIAL_LIMIT);
-
-  const sectors = useMemo(
-    () => [...new Set(jobs.map((job) => job.sector))].sort(),
-    [jobs],
-  );
-  const kinds = useMemo(
-    () => [...new Set(jobs.map((job) => job.opportunityKind))].sort(),
-    [jobs],
-  );
-  const filteredJobs = useMemo(
-    () => jobs.filter((job) => matchesJob(job, query, sector, kind)),
-    [jobs, kind, query, sector],
-  );
-  const visibleJobs = filteredJobs.slice(0, displayLimit);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [, startTransition] = useTransition();
+  const [query, setQuery] = useState(filters.query);
+  const [sector, setSector] = useState(filters.sector);
+  const [kind, setKind] = useState(filters.kind);
   const asOf = coverage.readAt.slice(0, 10);
   const filtersActive =
-    Boolean(query.trim()) || sector !== "all" || kind !== "all";
+    Boolean(filters.query.trim()) ||
+    filters.sector !== "all" ||
+    filters.kind !== "all";
 
   useEffect(() => {
-    setDisplayLimit(INITIAL_LIMIT);
-  }, [kind, query, sector]);
+    setQuery(filters.query);
+    setSector(filters.sector);
+    setKind(filters.kind);
+  }, [filters.kind, filters.query, filters.sector]);
+
+  function navigate(next: {
+    query?: string;
+    sector?: string;
+    kind?: string;
+    limit?: number;
+  }) {
+    const params = new URLSearchParams(searchParams.toString());
+    const values = {
+      q: next.query ?? query,
+      sector: next.sector ?? sector,
+      kind: next.kind ?? kind,
+    };
+    for (const [key, value] of Object.entries(values)) {
+      if (!value || value === "all") {
+        params.delete(key);
+      } else {
+        params.set(key, value);
+      }
+    }
+    if (next.limit && next.limit > 24) {
+      params.set("limit", String(next.limit));
+    } else {
+      params.delete("limit");
+    }
+    startTransition(() =>
+      router.replace(`${pathname}${params.size ? `?${params}` : ""}`, {
+        scroll: false,
+      }),
+    );
+  }
+
+  useEffect(() => {
+    if (query === filters.query) {
+      return;
+    }
+    const timeout = window.setTimeout(() => navigate({ query }), 250);
+    return () => window.clearTimeout(timeout);
+    // navigate intentionally reads the latest controls and URL.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, filters.query]);
 
   function clearFilters() {
     setQuery("");
     setSector("all");
     setKind("all");
+    navigate({ query: "", sector: "all", kind: "all" });
   }
 
   return (
@@ -120,8 +139,8 @@ export function JobsScreen({
               </p>
             </div>
             <JobsHeroCount
-              matchingCount={filteredJobs.length}
-              totalCount={jobs.length}
+              matchingCount={matchingCount}
+              totalCount={totalCount}
               filtersActive={filtersActive}
               asOf={asOf}
             />
@@ -130,16 +149,22 @@ export function JobsScreen({
       </header>
 
       <JobsFilterBar
-        jobs={jobs}
-        sectors={sectors}
-        kinds={kinds}
+        totalCount={totalCount}
+        sectorFacets={sectorFacets}
+        kindFacets={kindFacets}
         query={query}
         sector={sector}
         kind={kind}
         filtersActive={filtersActive}
         onQueryChange={setQuery}
-        onSectorChange={setSector}
-        onKindChange={setKind}
+        onSectorChange={(value) => {
+          setSector(value);
+          navigate({ sector: value });
+        }}
+        onKindChange={(value) => {
+          setKind(value);
+          navigate({ kind: value });
+        }}
         onClear={clearFilters}
       />
 
@@ -162,15 +187,14 @@ export function JobsScreen({
           </div>
           <p
             className="text-[11px] text-foreground-tertiary"
-            aria-label={`Showing ${visibleJobs.length.toLocaleString("en-US")} of ${filteredJobs.length.toLocaleString("en-US")} openings`}
+            aria-label={`Showing ${jobs.length.toLocaleString("en-US")} of ${matchingCount.toLocaleString("en-US")} openings`}
           >
-            Showing <AnimatedJobCount value={visibleJobs.length} /> of{" "}
-            <AnimatedJobCount value={filteredJobs.length} /> · stable source
-            order
+            Showing <AnimatedJobCount value={jobs.length} /> of{" "}
+            <AnimatedJobCount value={matchingCount} /> · stable source order
           </p>
         </div>
 
-        {visibleJobs.length > 0 ? (
+        {jobs.length > 0 ? (
           <ol aria-label="Job openings" className="m-0 list-none p-0">
             <li className="hidden border-b border-border py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary md:grid md:grid-cols-[minmax(0,2.15fr)_minmax(150px,0.9fr)_minmax(148px,0.82fr)_minmax(170px,0.92fr)_auto] md:gap-5">
               <span>Opening</span>
@@ -179,7 +203,7 @@ export function JobsScreen({
               <span>Source / checked</span>
               <span className="sr-only">Apply</span>
             </li>
-            {visibleJobs.map((job) => (
+            {jobs.map((job) => (
               <JobsLedgerRow key={job.id} job={job} asOf={asOf} />
             ))}
           </ol>
@@ -204,21 +228,17 @@ export function JobsScreen({
           </div>
         )}
 
-        {visibleJobs.length < filteredJobs.length ? (
+        {jobs.length < matchingCount ? (
           <div className="flex justify-center border-b border-border py-6">
             <button
               type="button"
               onClick={() =>
-                setDisplayLimit((limit) => limit + LOAD_MORE_COUNT)
+                navigate({ limit: filters.limit + LOAD_MORE_COUNT })
               }
               className="focus-blue min-h-11 px-4 text-[12px] font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-blue-300 hover:decoration-blue-300"
             >
-              Load{" "}
-              {Math.min(
-                LOAD_MORE_COUNT,
-                filteredJobs.length - visibleJobs.length,
-              )}{" "}
-              more openings
+              Load {Math.min(LOAD_MORE_COUNT, matchingCount - jobs.length)} more
+              openings
             </button>
           </div>
         ) : null}

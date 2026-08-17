@@ -15,7 +15,7 @@ import { useEffect, useRef } from "react";
 import type { LogActorKind, LogEntry } from "../lib/workLog";
 
 import { CatchItem, CatchList, TrustMarker } from "@/components/motion";
-import { Drawer } from "@/components/ui";
+import { Drawer } from "@/components/ui/Drawer";
 
 function formatDate(date: Date | string | undefined | null): string {
   if (!date) {

@@ -1,3 +1,4 @@
+import { isPostingActiveAtRead } from "@/jobs/activeEvidence";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,
@@ -72,13 +73,29 @@ function hasRegionalPublicationEvidence(job: PublishedJob): boolean {
   );
 }
 
-export const PUBLIC_JOBS = PUBLISHED_JOBS_SNAPSHOT.jobs.filter(
-  (job) =>
-    job.freshness === "current" &&
-    Boolean(job.title) &&
-    Boolean(job.employer ?? job.source.organization) &&
-    Boolean(job.applicationUrl ?? job.url ?? job.source.sourceUrl) &&
+/**
+ * The one publication gate for public job routes and derived collections.
+ *
+ * A job must have current source evidence, remain inside its published
+ * deadline, and expose enough source identity for a person to continue at the
+ * authoritative listing. Regional evidence keeps the 43North board scoped to
+ * openings it actually identifies as Buffalo or WNY.
+ */
+export function isPublicJobActive(
+  job: PublishedJob,
+  now: Date | string = new Date(),
+): boolean {
+  return Boolean(
+    isPostingActiveAtRead(job, now) &&
+    job.title?.trim() &&
+    (job.employer ?? job.source.organization)?.trim() &&
+    (job.applicationUrl ?? job.url ?? job.source.sourceUrl)?.trim() &&
     hasRegionalPublicationEvidence(job),
+  );
+}
+
+export const PUBLIC_JOBS = PUBLISHED_JOBS_SNAPSHOT.jobs.filter((job) =>
+  isPublicJobActive(job),
 );
 
 /**

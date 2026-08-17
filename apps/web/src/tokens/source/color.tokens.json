@@ -142,7 +142,16 @@
     "ink": { "$value": "#090a0c" },
     "muted": { "$value": "#656b76" },
     "line": { "$value": "#cfd3dc" },
-    "accent": { "$value": "#075dff" }
+    "accent": { "$value": "#075dff" },
+    "mapLand": { "$value": "#f4f0e6" },
+    "mapWater": { "$value": "#cce8f4" },
+    "mapPark": { "$value": "#dcebd5" },
+    "mapBuilding": { "$value": "#e5ddd1" },
+    "mapRoad": { "$value": "#ccc8bf" },
+    "mapBoundary": { "$value": "#b7c6ce" },
+    "mapLabel": { "$value": "#465c6d" },
+    "mapHalo": { "$value": "#fbfaf4" },
+    "mapEvent": { "$value": "#d9664e" }
   },
   "graphite": {
     "$type": "color",

@@ -34,7 +34,9 @@ export function JoinScreen() {
       ? redirectParam
       : null;
 
-  const { user, loading: authLoading, initialized } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const authLoading = useAuthStore((state) => state.loading);
+  const initialized = useAuthStore((state) => state.initialized);
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");

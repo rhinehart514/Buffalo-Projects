@@ -1,8 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // ── Hoisted mocks ────────────────────────────────────────────────────
-const { mockFetch } = vi.hoisted(() => ({
+const { mockFetch, mockLookup } = vi.hoisted(() => ({
   mockFetch: vi.fn(),
+  mockLookup: vi.fn(),
+}));
+
+vi.mock("node:dns/promises", () => ({
+  default: { lookup: mockLookup },
+  lookup: mockLookup,
 }));
 
 // Save original fetch
@@ -15,6 +21,9 @@ import { parseArtifact } from "../artifactParserService";
 describe("artifactParserService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockFetch.mockReset();
+    mockLookup.mockReset();
+    mockLookup.mockResolvedValue([{ address: "93.184.216.34", family: 4 }]);
     global.fetch = mockFetch;
   });
 
@@ -197,6 +206,100 @@ describe("artifactParserService", () => {
       const result = await parseArtifact("https://example.com");
 
       expect(result.type).toBe("url");
+    });
+
+    it("does not fetch loopback, private, link-local, or metadata destinations", async () => {
+      for (const input of [
+        "http://127.0.0.1/admin",
+        "https://10.0.0.8/internal",
+        "https://172.16.0.8/internal",
+        "https://192.168.1.8/internal",
+        "https://169.254.169.254/latest/meta-data",
+        "https://metadata.google.internal/computeMetadata/v1",
+        "https://[::1]/admin",
+        "https://[fd12:3456::1]/internal",
+      ]) {
+        const result = await parseArtifact(input);
+
+        expect(result.type, input).toBe("url");
+        expect(result.enriched, input).toBe(false);
+      }
+
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it("fails closed when a public hostname resolves to a private address", async () => {
+      mockLookup.mockResolvedValue([{ address: "10.0.0.8", family: 4 }]);
+
+      const result = await parseArtifact("https://public.example/page");
+
+      expect(result.title).toBe("page (public.example)");
+      expect(result.enriched).toBe(false);
+      expect(mockLookup).toHaveBeenCalledWith("public.example", {
+        all: true,
+        verbatim: true,
+      });
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it("validates each redirect destination before following it", async () => {
+      mockFetch
+        .mockResolvedValueOnce({
+          ok: false,
+          status: 302,
+          headers: new Headers({ location: "https://example.com/final" }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          text: async () => "<html><title>Final page</title></html>",
+        });
+
+      const result = await parseArtifact("https://example.com/start");
+
+      expect(result.title).toBe("Final page");
+      expect(mockFetch).toHaveBeenNthCalledWith(
+        1,
+        "https://example.com/start",
+        expect.objectContaining({ redirect: "manual" }),
+      );
+      expect(mockFetch).toHaveBeenNthCalledWith(
+        2,
+        "https://example.com/final",
+        expect.objectContaining({ redirect: "manual" }),
+      );
+    });
+
+    it("stops before a redirect into a private destination", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 302,
+        headers: new Headers({
+          location: "http://169.254.169.254/latest/meta-data",
+        }),
+      });
+
+      const result = await parseArtifact("https://example.com/start");
+
+      expect(result.title).toBe("start (example.com)");
+      expect(result.enriched).toBe(false);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(mockFetch).toHaveBeenCalledWith(
+        "https://example.com/start",
+        expect.objectContaining({ redirect: "manual" }),
+      );
+    });
+
+    it("does not parse an HTML response beyond the response-size cap", async () => {
+      const oversizedHtml = `${"x".repeat(1_000_001)}<title>Should not be used</title>`;
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => oversizedHtml,
+      });
+
+      const result = await parseArtifact("https://example.com/page");
+
+      expect(result.title).toBe("page (example.com)");
+      expect(result.enriched).toBe(false);
     });
   });
 

@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 
 import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
-import { Chip, Filter } from "@/components/ui";
+import { Chip } from "@/components/ui/Chip";
+import { Filter } from "@/components/ui/Filter";
 import { getIdToken } from "@/lib/getIdToken";
 import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";

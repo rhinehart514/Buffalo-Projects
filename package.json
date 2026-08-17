@@ -16,12 +16,13 @@
     "build:skip-verify": "pnpm --filter @buffalo/web build:skip-verify",
     "start": "pnpm --filter @buffalo/web start",
     "typecheck": "pnpm -r typecheck",
-    "lint": "pnpm --filter @buffalo/web lint",
+    "lint": "pnpm lint:anti-slop && pnpm --filter @buffalo/web lint",
+    "lint:anti-slop": "node scripts/check-anti-slop-baseline.mjs",
     "test": "pnpm --filter @buffalo/web test",
     "test:e2e": "pnpm --filter @buffalo/web test:e2e",
     "test:e2e:chromium": "pnpm --filter @buffalo/web test:e2e:chromium",
-    "check": "pnpm --filter @buffalo/web check && pnpm -r typecheck",
-    "check:deep": "pnpm --filter @buffalo/web check:deep && pnpm -r typecheck",
+    "check": "pnpm lint:anti-slop && pnpm --filter @buffalo/web check && pnpm -r typecheck",
+    "check:deep": "pnpm lint:anti-slop && pnpm --filter @buffalo/web check:deep && pnpm -r typecheck",
     "emulators": "pnpm --filter @buffalo/web emulators",
     "seed:emulator": "pnpm --filter @buffalo/web seed:emulator",
     "jobs:pull": "pnpm --filter @buffalo/web jobs:pull",
@@ -32,13 +33,21 @@
     "prepare": "lefthook install || true"
   },
   "devDependencies": {
+    "@oxlint/plugins": "1.78.0",
     "lefthook": "^1.13.6",
     "next": "^15.5.7",
+    "oxlint": "1.78.0",
     "turbo": "^2.5.8"
   },
   "pnpm": {
     "overrides": {
-      "react-inspector": "^9.0.0"
+      "ip-address@<=10.3.0": "10.3.1",
+      "node-forge@<1.4.0": "1.4.0",
+      "postcss@<=8.5.22": "8.5.23",
+      "protobufjs@<7.6.5": "7.6.5",
+      "react-inspector": "^9.0.0",
+      "sharp@<0.35.0": "0.35.0",
+      "websocket-driver@<0.7.5": "0.7.5"
     }
   }
 }

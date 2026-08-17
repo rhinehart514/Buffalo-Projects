@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { Badge, Button, Surface } from "@/components/ui";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 
 // ── GREENFIELD: the authenticated inside, rebuilt clean around the research
 // floor (one record-object · edit-in-place · one vocabulary for people and

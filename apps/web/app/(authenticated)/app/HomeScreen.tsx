@@ -2,6 +2,7 @@
 
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { ExternalLink, Plus, Send, Settings } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
 import {
@@ -14,9 +15,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 
-import { AllActivityDrawer } from "./components/AllActivityDrawer";
 import { FeaturedRecord } from "./components/FeaturedRecord";
-import { NewProjectModal } from "./components/NewProjectModal";
 import {
   RecognitionLine,
   type RecognitionMilestone,
@@ -25,28 +24,45 @@ import {
   RecordModeToggle,
   type RecordMode,
 } from "./components/RecordModeToggle";
-import { RecordPreview } from "./components/RecordPreview";
 import { RecordSources } from "./components/RecordSources";
 import { WorkspaceProjects } from "./components/WorkspaceProjects";
 import { useAgentPresence, type PresenceFlash } from "./hooks/useAgentPresence";
 import { useAppData } from "./hooks/useAppData";
 import { buildWorkLog } from "./lib/workLog";
 
-import {
-  Button,
-  Display,
-  EmptyState,
-  MaterialLayer,
-  MobileActionDock,
-  PageShell,
-  Select,
-  Textarea,
-} from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Display } from "@/components/ui/Display";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { MaterialLayer } from "@/components/ui/MaterialLayer";
+import { MobileActionDock } from "@/components/ui/MobileActionDock";
+import { Select } from "@/components/ui/Select";
+import { PageShell } from "@/components/ui/Surface";
+import { Textarea } from "@/components/ui/Textarea";
 import { AmbientField } from "@/components/visual/AmbientField";
 import { ANIMATIONS } from "@/lib/animations";
 import { VT_RECORD, vtStyle } from "@/lib/continuity";
 import { curateProjects } from "@/lib/curation";
 import type { Project } from "@/types/domain";
+
+const AllActivityDrawer = dynamic(
+  () =>
+    import("./components/AllActivityDrawer").then(
+      (module) => module.AllActivityDrawer,
+    ),
+  { ssr: false },
+);
+const NewProjectModal = dynamic(
+  () =>
+    import("./components/NewProjectModal").then(
+      (module) => module.NewProjectModal,
+    ),
+  { ssr: false },
+);
+const RecordPreview = dynamic(
+  () =>
+    import("./components/RecordPreview").then((module) => module.RecordPreview),
+  { ssr: false },
+);
 
 // ─── Quick-log composer (demoted: survives, but no longer the home) ──
 // A builder can still jot a cross-project update; it is a quiet utility beneath

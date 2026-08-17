@@ -15,7 +15,10 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { Badge, Button, Input, Switch } from "@/components/ui";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Switch } from "@/components/ui/Switch";
 import { cn } from "@/lib/utils";
 
 type SettingSection = "Profile" | "Notifications" | "Privacy" | "Connections";

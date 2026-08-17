@@ -4,10 +4,391 @@
 // into a structured artifact descriptor. No auth required — public fetch only.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+import { lookup } from "node:dns/promises";
+
 import type { ProjectCategory } from "@/types/domain";
 
 const FETCH_TIMEOUT_MS = 8_000;
 const USER_AGENT = "BuffaloProjectsBot/1.0 (+https://buffaloprojects.com)";
+
+/** Never buffer an untrusted remote response beyond one mebibyte. */
+export const MAX_ARTIFACT_RESPONSE_BYTES = 1_000_000;
+const MAX_REDIRECTS = 5;
+const DNS_LOOKUP_TIMEOUT_MS = 1_000;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+
+// ─── Remote fetch safety ───────────────────────────────────────────
+
+/**
+ * URL parsing alone is not enough for server-side fetches: URL accepts many
+ * alternate spellings of private IPs, and a public page can redirect into an
+ * internal address. Keep this policy synchronous and apply it to every hop.
+ */
+function parseIPv4(host: string): readonly number[] | null {
+  const parts = host.split(".");
+  if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part))) {
+    return null;
+  }
+  const octets = parts.map(Number);
+  return octets.some((octet) => octet < 0 || octet > 255) ? null : octets;
+}
+
+function isBlockedIPv4(octets: readonly number[]): boolean {
+  const [first = -1, second = -1, third = -1, fourth = -1] = octets;
+
+  return (
+    first === 0 ||
+    first === 10 ||
+    first === 127 ||
+    (first === 100 && second >= 64 && second <= 127) ||
+    (first === 169 && second === 254) ||
+    (first === 172 && second >= 16 && second <= 31) ||
+    (first === 192 && second === 0 && third === 0) ||
+    (first === 192 && second === 0 && third === 2) ||
+    (first === 192 && second === 168) ||
+    (first === 198 && second >= 18 && second <= 19) ||
+    (first === 198 && second === 51 && third === 100) ||
+    (first === 203 && second === 0 && third === 113) ||
+    first >= 224 ||
+    (first === 255 && second === 255 && third === 255 && fourth === 255)
+  );
+}
+
+function parseIPv6(host: string): readonly number[] | null {
+  const value = host.replace(/^\[/, "").replace(/\]$/, "").toLowerCase();
+  if (!value || value.includes("%")) {
+    return null;
+  }
+
+  const compressionIndex = value.indexOf("::");
+  if (
+    compressionIndex !== -1 &&
+    value.indexOf("::", compressionIndex + 2) !== -1
+  ) {
+    return null;
+  }
+
+  const hasCompression = compressionIndex !== -1;
+  const leftText = hasCompression ? value.slice(0, compressionIndex) : value;
+  const rightText = hasCompression ? value.slice(compressionIndex + 2) : "";
+
+  const parseParts = (text: string): number[] | null => {
+    if (!text) {
+      return [];
+    }
+    const parts = text.split(":");
+    const words: number[] = [];
+    for (const [index, part] of parts.entries()) {
+      if (part.includes(".")) {
+        if (index !== parts.length - 1) {
+          return null;
+        }
+        const octets = parseIPv4(part);
+        if (!octets) {
+          return null;
+        }
+        words.push(
+          ((octets[0] ?? 0) << 8) | (octets[1] ?? 0),
+          ((octets[2] ?? 0) << 8) | (octets[3] ?? 0),
+        );
+        continue;
+      }
+      if (!/^[0-9a-f]{1,4}$/.test(part)) {
+        return null;
+      }
+      words.push(Number.parseInt(part, 16));
+    }
+    return words;
+  };
+
+  const left = parseParts(leftText);
+  const right = parseParts(rightText);
+  if (!left || !right) {
+    return null;
+  }
+
+  if (hasCompression) {
+    const zeroCount = 8 - left.length - right.length;
+    return zeroCount < 1
+      ? null
+      : [...left, ...Array.from({ length: zeroCount }, () => 0), ...right];
+  }
+
+  return left.length === 8 ? left : null;
+}
+
+function isBlockedIPv6(words: readonly number[]): boolean {
+  if (words.length !== 8) {
+    return true;
+  }
+
+  const first = words[0] ?? 0;
+  const allZero = words.every((word) => word === 0);
+  const last = words[7] ?? 0;
+  const loopback = allZero && last === 1;
+  const linkLocal = (first & 0xffc0) === 0xfe80;
+  const uniqueLocal = (first & 0xfe00) === 0xfc00;
+  const multicast = (first & 0xff00) === 0xff00;
+  const documentation = first === 0x2001 && words[1] === 0x0db8;
+
+  if (
+    allZero ||
+    loopback ||
+    linkLocal ||
+    uniqueLocal ||
+    multicast ||
+    documentation
+  ) {
+    return true;
+  }
+
+  const mappedIPv4 =
+    words.slice(0, 5).every((word) => word === 0) && words[5] === 0xffff;
+  const compatibleIPv4 = words.slice(0, 6).every((word) => word === 0);
+  if (mappedIPv4 || compatibleIPv4) {
+    const octets = [
+      (words[6] ?? 0) >> 8,
+      (words[6] ?? 0) & 0xff,
+      (words[7] ?? 0) >> 8,
+      (words[7] ?? 0) & 0xff,
+    ];
+    return compatibleIPv4 || isBlockedIPv4(octets);
+  }
+
+  return false;
+}
+
+function normalizedHostname(url: URL): string {
+  const hostname = url.hostname.toLowerCase().replace(/\.+$/, "");
+  return hostname.startsWith("[") && hostname.endsWith("]")
+    ? hostname.slice(1, -1)
+    : hostname;
+}
+
+function isBlockedHostname(hostname: string): boolean {
+  return (
+    !hostname ||
+    hostname === "localhost" ||
+    hostname.endsWith(".localhost") ||
+    hostname.endsWith(".local") ||
+    hostname.endsWith(".internal") ||
+    hostname === "metadata" ||
+    hostname === "metadata.google.com" ||
+    hostname === "metadata.google.internal" ||
+    hostname === "instance-data.ec2.internal"
+  );
+}
+
+function isSafeRemoteUrl(url: URL): boolean {
+  if (
+    (url.protocol !== "http:" && url.protocol !== "https:") ||
+    url.username ||
+    url.password ||
+    url.port === "0"
+  ) {
+    return false;
+  }
+
+  const hostname = normalizedHostname(url);
+  if (isBlockedHostname(hostname)) {
+    return false;
+  }
+
+  const ipv4 = parseIPv4(hostname);
+  if (ipv4) {
+    return !isBlockedIPv4(ipv4);
+  }
+  if (/^(?:\d+\.)+\d+$/.test(hostname)) {
+    // A numeric hostname that did not normalize to four valid octets is not
+    // a public DNS name; reject alternate integer/short forms defensively.
+    return false;
+  }
+  if (hostname.includes(":")) {
+    return !isBlockedIPv6(parseIPv6(hostname) ?? []);
+  }
+  return true;
+}
+
+function isSafeResolvedAddress(address: string): boolean {
+  const ipv4 = parseIPv4(address);
+  if (ipv4) {
+    return !isBlockedIPv4(ipv4);
+  }
+  if (address.includes(":")) {
+    return !isBlockedIPv6(parseIPv6(address) ?? []);
+  }
+  return false;
+}
+
+/** Resolve DNS names before connecting and fail closed on errors or timeouts. */
+async function resolvesToPublicAddress(url: URL): Promise<boolean> {
+  const hostname = normalizedHostname(url);
+  // Literal IPs have already been fully classified by isSafeRemoteUrl.
+  if (parseIPv4(hostname) || hostname.includes(":")) {
+    return true;
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), DNS_LOOKUP_TIMEOUT_MS);
+  });
+
+  try {
+    const addresses = await Promise.race([
+      lookup(hostname, { all: true, verbatim: true }),
+      timeout,
+    ]);
+    if (!addresses || addresses.length === 0) {
+      return false;
+    }
+    return addresses.every(({ address }) => isSafeResolvedAddress(address));
+  } catch {
+    return false;
+  } finally {
+    if (timer) {
+      clearTimeout(timer);
+    }
+  }
+}
+
+async function fetchPublic(
+  rawUrl: string,
+  init: RequestInit,
+): Promise<Response | null> {
+  let current: URL;
+  try {
+    current = new URL(rawUrl);
+  } catch {
+    return null;
+  }
+
+  for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects += 1) {
+    if (
+      !isSafeRemoteUrl(current) ||
+      !(await resolvesToPublicAddress(current))
+    ) {
+      return null;
+    }
+
+    let response: Response;
+    try {
+      response = await fetch(current.toString(), {
+        ...init,
+        redirect: "manual",
+      });
+    } catch {
+      return null;
+    }
+
+    if (!REDIRECT_STATUSES.has(response.status)) {
+      return response;
+    }
+
+    const location = response.headers?.get("location");
+    if (!location || redirects >= MAX_REDIRECTS) {
+      return location ? null : response;
+    }
+
+    try {
+      current = new URL(location, current);
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
+}
+
+function bytesFor(value: unknown): Uint8Array | null {
+  if (value instanceof Uint8Array) {
+    return value;
+  }
+  if (value instanceof ArrayBuffer) {
+    return new Uint8Array(value);
+  }
+  if (ArrayBuffer.isView(value)) {
+    return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+  }
+  return null;
+}
+
+async function readResponseText(
+  response: Response,
+  maxBytes = MAX_ARTIFACT_RESPONSE_BYTES,
+): Promise<string | null> {
+  const advertised = Number(response.headers?.get("content-length"));
+  if (Number.isFinite(advertised) && advertised > maxBytes) {
+    return null;
+  }
+
+  const body = response.body;
+  if (body && typeof body.getReader === "function") {
+    const reader = body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+      while (true) {
+        const result = await reader.read();
+        if (result.done) {
+          break;
+        }
+        const chunk = bytesFor(result.value);
+        if (!chunk) {
+          return null;
+        }
+        total += chunk.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel?.();
+          return null;
+        }
+        chunks.push(chunk);
+      }
+    } catch {
+      return null;
+    }
+
+    const combined = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      combined.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return new TextDecoder().decode(combined);
+  }
+
+  try {
+    const text = await response.text();
+    return new TextEncoder().encode(text).byteLength <= maxBytes ? text : null;
+  } catch {
+    return null;
+  }
+}
+
+async function readResponseJson<T>(response: Response): Promise<T | null> {
+  // Real fetch Responses always expose text(), which lets us enforce the byte
+  // cap before JSON.parse. The json-only fallback keeps lightweight unit test
+  // response doubles compatible without weakening production behavior.
+  if (
+    typeof response.text !== "function" &&
+    typeof response.json === "function"
+  ) {
+    try {
+      return (await response.json()) as T;
+    } catch {
+      return null;
+    }
+  }
+
+  const text = await readResponseText(response);
+  if (text === null) {
+    return null;
+  }
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
+}
 
 // ─── Types ───────────────────────────────────────────────────────────
 
@@ -125,20 +506,22 @@ async function fetchOgTags(url: string): Promise<OgData> {
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
   try {
-    const res = await fetch(url, {
+    const res = await fetchPublic(url, {
       headers: {
         "User-Agent": USER_AGENT,
         Accept: "text/html",
       },
       signal: controller.signal,
-      redirect: "follow",
     });
 
-    if (!res.ok) {
+    if (!res || !res.ok) {
       return { title: url, description: "" };
     }
 
-    const html = await res.text();
+    const html = await readResponseText(res);
+    if (html === null) {
+      return { title: url, description: "" };
+    }
     return extractOgFromHtml(html, url);
   } catch {
     return { title: url, description: "" };
@@ -265,12 +648,11 @@ async function parseDevpostProject(rawUrl: string): Promise<ParsedArtifact> {
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
   try {
-    const res = await fetch(rawUrl, {
+    const res = await fetchPublic(rawUrl, {
       headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
       signal: controller.signal,
-      redirect: "follow",
     });
-    if (!res.ok) {
+    if (!res || !res.ok) {
       return {
         type: "devpost",
         title: titleFromUrl(rawUrl),
@@ -280,7 +662,16 @@ async function parseDevpostProject(rawUrl: string): Promise<ParsedArtifact> {
       };
     }
 
-    const html = await res.text();
+    const html = await readResponseText(res);
+    if (html === null) {
+      return {
+        type: "devpost",
+        title: titleFromUrl(rawUrl),
+        description: "",
+        sourceUrl: rawUrl,
+        enriched: false,
+      };
+    }
     const og = extractOgFromHtml(html, rawUrl);
     const evidenceLinks = extractDevpostLinks(html);
     const enriched = Boolean(og.title && og.title !== rawUrl);
@@ -338,12 +729,15 @@ async function fetchGitHubRepo(
       headers["Authorization"] = `Bearer ${ghToken}`;
     }
 
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
-      headers,
-      signal: controller.signal,
-    });
+    const res = await fetchPublic(
+      `https://api.github.com/repos/${owner}/${repo}`,
+      {
+        headers,
+        signal: controller.signal,
+      },
+    );
 
-    if (!res.ok) {
+    if (!res || !res.ok) {
       // Fall back to OG scrape
       const og = await fetchOgTags(`https://github.com/${owner}/${repo}`);
       const meta: GitHubMetadata = {
@@ -360,7 +754,7 @@ async function fetchGitHubRepo(
       return { og, meta };
     }
 
-    const data = (await res.json()) as {
+    const data = await readResponseJson<{
       name: string;
       description: string | null | undefined;
       stargazers_count: number;
@@ -372,7 +766,22 @@ async function fetchGitHubRepo(
       pushed_at: string | null | undefined;
       owner: { login: string };
       html_url: string;
-    };
+    }>(res);
+    if (!data) {
+      const og = await fetchOgTags(`https://github.com/${owner}/${repo}`);
+      const meta: GitHubMetadata = {
+        owner,
+        repo,
+        stars: 0,
+        forks: 0,
+        language: null,
+        topics: [],
+        defaultBranch: "main",
+        isPrivate: false,
+        pushedAt: null,
+      };
+      return { og, meta };
+    }
 
     const og: OgData = {
       title: `${data.owner.login}/${data.name}`,
@@ -821,12 +1230,11 @@ export async function readSiteBody(rawUrl: string): Promise<SiteBodyRead> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(rawUrl, {
+    const res = await fetchPublic(rawUrl, {
       headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
       signal: controller.signal,
-      redirect: "follow",
     });
-    if (!res.ok) {
+    if (!res || !res.ok) {
       return {
         url: rawUrl,
         title: "",
@@ -836,7 +1244,17 @@ export async function readSiteBody(rawUrl: string): Promise<SiteBodyRead> {
         enriched: false,
       };
     }
-    const html = await res.text();
+    const html = await readResponseText(res);
+    if (html === null) {
+      return {
+        url: rawUrl,
+        title: "",
+        description: "",
+        bodyText: "",
+        linkedinFallback: false,
+        enriched: false,
+      };
+    }
     const { title, description, bodyText } = extractBodyTextFromHtml(
       html,
       rawUrl,

@@ -3,7 +3,8 @@
 import { Component } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 
-import { Button, Surface } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 import { logger } from "@/utils/logger";
 
 interface Props {

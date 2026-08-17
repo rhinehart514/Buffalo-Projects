@@ -12,20 +12,22 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/Button";
 import {
-  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+} from "@/components/ui/Card";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  MaterialLayer,
-  Surface,
-} from "@/components/ui";
+} from "@/components/ui/DropdownMenu";
+import { MaterialLayer } from "@/components/ui/MaterialLayer";
+import { Surface } from "@/components/ui/Surface";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
 import { trackClick } from "@/lib/trackClick";
 

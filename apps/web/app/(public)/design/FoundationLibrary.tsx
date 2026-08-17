@@ -1,556 +1,433 @@
 "use client";
 
 import {
-  ArrowRight,
+  Activity,
+  AlertTriangle,
   ArrowUpRight,
+  BookOpen,
   Check,
   ChevronRight,
-  CircleAlert,
-  Clock3,
-  FileText,
-  Folder,
+  CircleDashed,
+  FileWarning,
+  Info,
   Layers3,
-  Link2,
+  LayoutPanelLeft,
   LoaderCircle,
-  Menu,
-  MessageSquareText,
-  Paperclip,
+  LockKeyhole,
+  Monitor,
+  Moon,
+  MousePointer2,
+  PanelRightOpen,
   Search,
-  Send,
-  Settings2,
-  Sparkles,
-  Users,
-  X,
+  Smartphone,
+  Sun,
+  Tablet,
+  XCircle,
 } from "lucide-react";
-import { useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { useMemo, useState } from "react";
 
 import styles from "./DesignLibrary.module.css";
 
-import type * as Ui from "@/components/ui";
-import { Button, Chip, Filter, Input, Switch } from "@/components/ui";
+import {
+  Field,
+  Frame,
+  Inspector,
+  Rail,
+  Signal,
+  Viewport,
+} from "@/components/composition/SystemComposition";
+import { Button } from "@/components/ui/Button";
 import {
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { RegistryButton } from "@/components/ui/registry-button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/Switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
-type WorkspaceState = "ready" | "working" | "result";
-type UiExport = keyof typeof Ui;
+type ViewId = "specimen" | "tokens" | "composition" | "states" | "sources";
+type DemoState =
+  | "default"
+  | "loading"
+  | "empty"
+  | "error"
+  | "degraded"
+  | "disabled"
+  | "limited";
+type Density = "compact" | "comfortable";
+type PreviewSize = "desktop" | "tablet" | "mobile";
+type Material = "public" | "workspace";
+type NodeId = "field" | "proof" | "continuity";
 
-const SHADCN_COMPONENTS = [
-  "InputGroup",
-  "InputGroupAddon",
-  "InputGroupButton",
-  "InputGroupInput",
-  "RegistryButton",
-  "RegistryInput",
-  "RegistryTextarea",
+const VIEWS = [
+  { id: "specimen", label: "Specimen", icon: MousePointer2 },
+  { id: "tokens", label: "Tokens", icon: Layers3 },
+  { id: "composition", label: "Composition", icon: LayoutPanelLeft },
+  { id: "states", label: "States", icon: Activity },
+  { id: "sources", label: "References", icon: BookOpen },
 ] as const;
-type InventoryName = UiExport | (typeof SHADCN_COMPONENTS)[number];
 
-const NAVIGATION = [
-  ["foundation", "Foundation"],
-  ["references", "References"],
-  ["controls", "Controls"],
-  ["workspace", "Workspace"],
-  ["states", "States"],
-  ["inventory", "Inventory"],
+const STATE_DETAILS = {
+  default: {
+    label: "Default",
+    title: "System ready for inspection",
+    detail:
+      "The specimen uses current repository product truth and labeled demonstration structure.",
+    recovery:
+      "Select a project fact or change the viewport to inspect its rules.",
+    icon: Check,
+    tone: "neutral",
+  },
+  loading: {
+    label: "Loading",
+    title: "Checking the current public facts",
+    detail:
+      "The structure remains stable while source-backed details are being resolved.",
+    recovery: "No action is required. Existing context remains readable.",
+    icon: LoaderCircle,
+    tone: "active",
+  },
+  empty: {
+    label: "Empty",
+    title: "No Open Cohort session is scheduled",
+    detail:
+      "No dates are announced and no cohort is active. Empty is the honest current state.",
+    recovery:
+      "The public invitation may collect interest without implying a confirmed seat.",
+    icon: CircleDashed,
+    tone: "neutral",
+  },
+  error: {
+    label: "Error",
+    title: "Current details could not be checked",
+    detail: "The interface cannot confirm whether repository facts changed.",
+    recovery:
+      "Try the check again; do not substitute invented activity or stale claims.",
+    icon: XCircle,
+    tone: "danger",
+  },
+  degraded: {
+    label: "Degraded",
+    title: "Showing last verified product truth",
+    detail:
+      "Live verification is unavailable, but the source and its checked state stay visible.",
+    recovery:
+      "Treat the details as provisional until the repository source responds.",
+    icon: FileWarning,
+    tone: "warning",
+  },
+  disabled: {
+    label: "Disabled",
+    title: "This action is unavailable in the specimen",
+    detail:
+      "The workbench demonstrates behavior but does not submit public registrations.",
+    recovery:
+      "Use the live Open Cohort surface for an actual interest registration.",
+    icon: AlertTriangle,
+    tone: "neutral",
+  },
+  limited: {
+    label: "Permission limited",
+    title: "Private project context stays private",
+    detail:
+      "Public inspection excludes builder identity, private project data, tokens, and raw work events.",
+    recovery:
+      "Sign in through an authorized owner route to inspect private context.",
+    icon: LockKeyhole,
+    tone: "warning",
+  },
+} as const;
+
+const PROJECT_NODES = [
+  {
+    id: "field",
+    label: "What is visible now",
+    title: "Useful local signals",
+    detail:
+      "Jobs routes people to source-owned openings. Events is attributed context. Open Cohort is planned, free, in person, and has no announced dates.",
+    status: "Current facts · mixed readiness",
+  },
+  {
+    id: "proof",
+    label: "The next proof",
+    title: "One useful room",
+    detail:
+      "People attend, beginners participate, unfinished work moves forward, promised follow-through happens, and someone chooses to continue.",
+    status: "Evidence target · not yet achieved",
+  },
+  {
+    id: "continuity",
+    label: "Long-term direction",
+    title: "Projects keep moving",
+    detail:
+      "Software understands unfinished work, prepares support, coordinates people and tools, preserves continuity, completes safe follow-through, and shows whether a Project advanced.",
+    status: "Direction · not a current product claim",
+  },
+] as const;
+
+const TOKENS = [
+  ["Field", "--bp-field", "Dominant winter-lit canvas"],
+  ["Raised surface", "--bp-surface-raised", "Bounded foreground object"],
+  [
+    "Translucent surface",
+    "--bp-surface-translucent",
+    "Temporary contextual layer",
+  ],
+  [
+    "Floating surface",
+    "--bp-surface-translucent-strong",
+    "Map controls, search, and temporary trays",
+  ],
+  ["Primary text", "--bp-text", "Consequential content"],
+  ["Muted text", "--bp-text-muted", "Supporting content"],
+  ["Structural border", "--bp-border", "Alignment and region boundary"],
+  ["Active signal", "--bp-signal-active", "Live, moving, focused"],
+  ["Selected signal", "--bp-signal-selected", "Current object or state"],
+  ["Soft active fill", "--bp-signal-faint", "Quiet selected pill or row"],
+  ["Focus", "--bp-focus", "Keyboard focus ring"],
+  ["Warning", "--bp-warning", "Needs attention"],
+  ["Destructive", "--bp-destructive", "Failure or consequence"],
+] as const;
+
+const PRIMITIVES = [
+  ["Field", "The full operating canvas and primary alignment context."],
+  ["Rail", "Persistent navigation, sequence, or status along an edge."],
+  ["Frame", "The main bounded region where the object or result lives."],
+  ["Viewport", "A responsive working window with container behavior."],
+  ["Signal", "Selection, connection, progress, or live activity."],
+  ["Inspector", "Context attached to the currently selected object."],
+  ["Inset", "A readable local measure inside a larger field."],
 ] as const;
 
 const REFERENCES = [
-  {
-    source: "Mobbin · GitBook",
-    title: "Compact navigation and document hierarchy",
-    use: "11–13px navigation, quiet borders, one obvious content column",
-    href: "https://mobbin.com/screens/4c948d4c-b8d9-426f-ae16-3ac5430cb4a5",
-  },
-  {
-    source: "Mobbin · Railway",
-    title: "A dark canvas reserved for live technical work",
-    use: "Dense tools at the edge; the active system owns the center",
-    href: "https://mobbin.com/screens/5d97ddda-d7ed-4834-8b22-e51d737ffb8a",
-  },
-  {
-    source: "Mobbin · Fibery",
-    title: "Small controls supporting a flexible work surface",
-    use: "Compact rails, inline tools, restrained selected states",
-    href: "https://mobbin.com/screens/de252a6d-4fcf-4d6d-b056-48a3a21d698a",
-  },
-  {
-    source: "Mobbin · Adaline",
-    title: "Dense evidence without dashboard theater",
-    use: "Status, history, and configuration stay readable at small scale",
-    href: "https://mobbin.com/screens/8bb4110e-6821-4f92-8017-2cd3abe06033",
-  },
-  {
-    source: "shadcn · Input Group",
-    title: "Composer anatomy and attached actions",
-    use: "Registry behavior; Buffalo supplies tokens and product meaning",
-    href: "https://ui.shadcn.com/docs/components/input-group",
-  },
-  {
-    source: "shadcn · Sidebar + Item",
-    title: "Dependable navigation and compact object rows",
-    use: "Use the primitives; keep the information architecture ours",
-    href: "https://ui.shadcn.com/docs/components/sidebar",
-  },
+  [
+    "Glide",
+    "Live preview between library and inspector",
+    "https://mobbin.com/screens/438c338c-e7b8-484f-a8bc-e244e46e1770",
+  ],
+  [
+    "Claude",
+    "Compact design-system disclosure",
+    "https://mobbin.com/screens/f4221e3c-92ce-4e02-bf02-033ffe51aba4",
+  ],
+  [
+    "Ditto",
+    "Selection attached to component metadata",
+    "https://mobbin.com/screens/7bbbfb41-9d4a-4ca3-8ee6-17b799ffb7bc",
+  ],
+  [
+    "Relume",
+    "Quiet library rail and neutral field",
+    "https://mobbin.com/screens/377c10e0-3c14-41b3-99ed-71b1e3d57671",
+  ],
+  [
+    "Obvious",
+    "Work items related through time",
+    "https://mobbin.com/screens/cbd48fc3-9b4f-4a91-9030-0e06a391e281",
+  ],
+  [
+    "Airtable",
+    "Collection retained behind contextual detail",
+    "https://mobbin.com/screens/f65719b7-eafe-4246-be7e-e3afd0b8da07",
+  ],
+  [
+    "komoot",
+    "Dominant route object with edge controls",
+    "https://mobbin.com/screens/0bea83ef-0d4b-416a-acae-a73f781b1bbf",
+  ],
+  [
+    "Felt",
+    "Processing layer with visible context beneath",
+    "https://mobbin.com/screens/e8baf25c-eacf-4a3a-810b-52b1b0ff8510",
+  ],
+  [
+    "Hex",
+    "Dense configuration subordinate to output",
+    "https://mobbin.com/screens/5e27c6bd-6e41-443a-91e3-095be9dc512c",
+  ],
+  [
+    "Craft",
+    "Mobile context becomes a focused sheet",
+    "https://mobbin.com/flows/563d20b4-2dd6-4114-8b4c-9eb10709b792",
+  ],
+  [
+    "Gemini",
+    "Mobile contents without persistent sidebar",
+    "https://mobbin.com/flows/05cc5680-8b6e-4373-b0e6-7e4979509e42",
+  ],
+  [
+    "ChatGPT",
+    "Long result keeps evidence available",
+    "https://mobbin.com/flows/97b10dff-0fdb-4b5d-b59b-e6cdbb4e4357",
+  ],
 ] as const;
 
-const INVENTORY: ReadonlyArray<{
-  group: string;
-  exports: ReadonlyArray<InventoryName>;
-}> = [
-  {
-    group: "shadcn registry",
-    exports: SHADCN_COMPONENTS,
-  },
-  {
-    group: "Actions and input",
-    exports: [
-      "AnchoredPopover",
-      "Alert",
-      "Button",
-      "Checkbox",
-      "DropField",
-      "Input",
-      "Kbd",
-      "Select",
-      "Switch",
-      "Textarea",
-    ],
-  },
-  {
-    group: "Surfaces and composition",
-    exports: [
-      "AddNextSlot",
-      "Bento",
-      "BentoTile",
-      "Card",
-      "CardButton",
-      "CardChip",
-      "CardContent",
-      "CardDescription",
-      "CardFooter",
-      "CardHeader",
-      "CardLink",
-      "CardMeta",
-      "CardTitle",
-      "ChoiceCard",
-      "Display",
-      "MaterialLayer",
-      "MetricTile",
-      "MobileActionDock",
-      "PageHeader",
-      "PageShell",
-      "ProofCard",
-      "ProofLedgerCard",
-      "Rail",
-      "RailItem",
-      "RailSection",
-      "RecordCard",
-      "RecordHero",
-      "Section",
-      "SourceStatusDock",
-      "StatCard",
-      "Surface",
-    ],
-  },
-  {
-    group: "Selection, status, and rows",
-    exports: [
-      "ActionItemRow",
-      "ActivityRow",
-      "AvatarChip",
-      "Badge",
-      "Chip",
-      "EvidenceRow",
-      "Filter",
-      "FilterGroup",
-      "Icon",
-      "MilestoneRow",
-      "OpportunityRow",
-      "ProjectRow",
-      "Row",
-      "RowGroup",
-      "SignalNextAction",
-      "SkillChip",
-      "SourceHealthRow",
-      "StatBadge",
-      "StatusDot",
-      "StatusGlyph",
-      "StatusTag",
-      "TagChip",
-      "VelocityGraph",
-    ],
-  },
-  {
-    group: "Overlays, commands, and trust",
-    exports: [
-      "CommandMenu",
-      "CommandRoot",
-      "ConfirmDialog",
-      "DefaultSendKitActions",
-      "Drawer",
-      "DropdownMenu",
-      "EmptyState",
-      "FeaturedProjectProof",
-      "JsonTwin",
-      "MatchCard",
-      "OwnerVouchPanel",
-      "ProvenanceSummary",
-      "PublicProjectHero",
-      "PublicProofTimeline",
-      "ReadinessGate",
-      "SendKit",
-      "Skeleton",
-      "Toaster",
-      "TrustGapCard",
-      "VouchBlock",
-    ],
-  },
-];
-
-const WORKSPACE_STATES: Array<{ id: WorkspaceState; label: string }> = [
-  { id: "ready", label: "Ready" },
-  { id: "working", label: "Working" },
-  { id: "result", label: "Result" },
-];
-
-const PALETTE = [
-  ["Eggshell", "Canvas", "var(--foundation-paper)"],
-  ["Ink", "Structure", "var(--foundation-ink)"],
-  ["Cobalt", "Interaction", "var(--foundation-blue)"],
-  ["White", "Glass light", "var(--foundation-white)"],
-] as const;
-
-function SectionHeading({
-  number,
-  eyebrow,
-  title,
-  body,
+function ToolTipButton({
+  label,
+  children,
 }: {
-  number: string;
-  eyebrow: string;
-  title: string;
-  body: string;
+  label: string;
+  children: ReactNode;
 }) {
   return (
-    <header className={styles["sectionHeading"]}>
-      <span>{number}</span>
-      <div>
-        <p>{eyebrow}</p>
-        <h2>{title}</h2>
-        <p>{body}</p>
-      </div>
-    </header>
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent className={styles["tooltip"]}>{label}</TooltipContent>
+    </Tooltip>
   );
 }
 
-function FoundationNav() {
-  const [open, setOpen] = useState(false);
-
+function ContextInspector({
+  selectedNode,
+  demoState,
+  density,
+  material,
+}: {
+  selectedNode: NodeId;
+  demoState: DemoState;
+  density: Density;
+  material: Material;
+}) {
+  const node =
+    PROJECT_NODES.find((item) => item.id === selectedNode) ?? PROJECT_NODES[0];
+  const state = STATE_DETAILS[demoState];
   return (
-    <header className={styles["navWrap"]}>
-      <a className={styles["skipLink"]} href="#foundation-content">
-        Skip to design library
-      </a>
-      <nav className={styles["topNav"]} aria-label="Design library sections">
-        <a
-          className={styles["wordmark"]}
-          href="#top"
-          aria-label="Buffalo Projects UI foundation"
-        >
-          <span>BP</span>
-          <strong>UI Foundation</strong>
-        </a>
-        <div className={styles["navLinks"]} data-open={open || undefined}>
-          {NAVIGATION.map(([id, label]) => (
-            <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
-              {label}
-            </a>
-          ))}
-        </div>
-        <div className={styles["navMeta"]}>
-          <span>v0.1</span>
-          <button
-            type="button"
-            className={styles["menuButton"]}
-            data-pill-control
-            aria-label={open ? "Close navigation" : "Open navigation"}
-            aria-expanded={open}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? <X aria-hidden /> : <Menu aria-hidden />}
-          </button>
-        </div>
-      </nav>
-    </header>
-  );
-}
-
-function Composer({ compact = false, id }: { compact?: boolean; id: string }) {
-  return (
-    <InputGroup
-      className={compact ? styles["composerCompact"] : styles["composer"]}
-      data-pill-control
-    >
-      <label className="sr-only" htmlFor={id}>
-        What do you want to move forward?
-      </label>
-      <InputGroupInput
-        id={id}
-        placeholder="What do you want to move forward?"
-      />
-      <InputGroupAddon align="block-end" className={styles["composerActions"]}>
-        <InputGroupButton data-pill-control aria-label="Attach material">
-          <Paperclip aria-hidden />
-        </InputGroupButton>
-        <InputGroupButton data-pill-control>
-          <Sparkles aria-hidden />
-          Use what is here
-        </InputGroupButton>
-        <InputGroupButton data-pill-control aria-label="Send">
-          <ArrowRight aria-hidden />
-        </InputGroupButton>
-      </InputGroupAddon>
-    </InputGroup>
-  );
-}
-
-function WorkspaceCanvas({ state }: { state: WorkspaceState }) {
-  if (state === "working") {
-    return (
-      <div className={styles["workingState"]} data-workspace-view="working">
-        <div className={styles["liveMark"]}>
-          <LoaderCircle aria-hidden />
-        </div>
-        <p className={styles["stateEyebrow"]}>Working now</p>
-        <h3>Finding the useful path through this.</h3>
-        <p className={styles["stateBody"]}>
-          Buffalo Projects is reading the supplied material, checking the
-          relevant local sources, and keeping the result grounded.
-        </p>
-        <ol className={styles["progressList"]}>
-          <li data-complete="true">
-            <Check aria-hidden />
-            Understood the request
-          </li>
-          <li data-active="true">
-            <LoaderCircle aria-hidden />
-            Reviewing six useful sources
-          </li>
-          <li>
-            <span />
-            Preparing the result
-          </li>
-        </ol>
-        <button
-          type="button"
-          className={styles["stopButton"]}
-          data-pill-control
-        >
-          Stop
-        </button>
+    <div className={styles["inspectorContent"]}>
+      <div className={styles["inspectorHeader"]}>
+        <p>Selected object</p>
+        <h2>{node.title}</h2>
+        <span>{node.status}</span>
       </div>
-    );
-  }
-
-  if (state === "result") {
-    return (
-      <article className={styles["resultState"]} data-workspace-view="result">
-        <div className={styles["resultMeta"]}>
-          <span>Result</span>
-          <span>Updated just now</span>
+      <dl className={styles["inspectorFacts"]}>
+        <div>
+          <dt>Purpose</dt>
+          <dd>{node.detail}</dd>
         </div>
-        <h3>A clearer first room for people learning and building with AI.</h3>
+        <div>
+          <dt>State</dt>
+          <dd>
+            {state.label}: {state.title}
+          </dd>
+        </div>
+        <div>
+          <dt>Material</dt>
+          <dd>
+            {material === "public"
+              ? "Public winter field"
+              : "Inherited workspace register"}
+          </dd>
+        </div>
+        <div>
+          <dt>Density</dt>
+          <dd>
+            {density === "compact"
+              ? "Compact for scanning"
+              : "Comfortable for reading"}
+          </dd>
+        </div>
+      </dl>
+      <div className={styles["inspectorRule"]}>
+        <Info aria-hidden="true" />
         <p>
-          Start with one working session built around unfinished work. Keep the
-          room beginner-safe, let people make something real, and measure
-          whether they leave materially further along.
+          Blue marks this selection because it is active. Written status keeps
+          the meaning available without color.
         </p>
-        <div className={styles["resultActions"]}>
-          <button type="button" data-pill-control>
-            Continue this work <ArrowRight aria-hidden />
-          </button>
-          <button type="button" data-pill-control>
-            <Link2 aria-hidden /> Copy link
-          </button>
-        </div>
-        <div className={styles["evidenceStrip"]}>
-          <span>
-            <Check aria-hidden /> 6 sources checked
-          </span>
-          <span>
-            <Clock3 aria-hidden /> 2 minutes
-          </span>
-          <span>
-            <Users aria-hidden /> Buffalo + WNY
-          </span>
-        </div>
-        <Composer compact id="result-follow-up" />
-      </article>
-    );
-  }
-
-  return (
-    <div className={styles["readyState"]} data-workspace-view="ready">
-      <div className={styles["readyMark"]}>BP</div>
-      <p className={styles["stateEyebrow"]}>Start with what is unfinished</p>
-      <h3>What are you trying to make happen?</h3>
-      <Composer id="workspace-prompt" />
-      <div className={styles["suggestions"]} aria-label="Suggested actions">
-        <button type="button" data-pill-control>
-          Understand a local process
-        </button>
-        <button type="button" data-pill-control>
-          Move a project forward
-        </button>
-        <button type="button" data-pill-control>
-          Find useful people or resources
-        </button>
+      </div>
+      <div className={styles["inspectorSource"]}>
+        <span>Source</span>
+        <code>AGENTS.md · Product truth</code>
       </div>
     </div>
   );
 }
 
-function WorkspaceSpecimen() {
-  const [state, setState] = useState<WorkspaceState>("ready");
-  const [contextOpen, setContextOpen] = useState(true);
-
+function ProjectSpecimen({
+  demoState,
+  selectedNode,
+  onSelectNode,
+}: {
+  demoState: DemoState;
+  selectedNode: NodeId;
+  onSelectNode: (node: NodeId) => void;
+}) {
+  const state = STATE_DETAILS[demoState];
+  const StateIcon = state.icon;
   return (
-    <div className={styles["workspaceDemo"]}>
-      <div className={styles["workspaceToolbar"]}>
-        <div
-          className={styles["stateSwitcher"]}
-          aria-label="Workspace preview state"
-        >
-          {WORKSPACE_STATES.map((item) => (
+    <div className={styles["specimen"]} data-demo-state={demoState}>
+      <header className={styles["specimenHeader"]}>
+        <div>
+          <p>Product direction · current facts separated from future claims</p>
+          <h2>Local capacity, visibly connected.</h2>
+        </div>
+        <span className={styles["fixtureLabel"]}>
+          Direction study · not a public claim
+        </span>
+      </header>
+      <ol
+        className={styles["projectPath"]}
+        aria-label="Open Cohort progress model"
+      >
+        <div className={styles["pathLine"]} aria-hidden="true">
+          <span data-node={selectedNode} />
+        </div>
+        {PROJECT_NODES.map((node, index) => (
+          <li key={node.id}>
             <RegistryButton
-              key={item.id}
               type="button"
               variant="ghost"
-              size="sm"
-              data-pill-control
-              aria-pressed={state === item.id}
-              onClick={() => setState(item.id)}
+              className={styles["projectNode"]}
+              data-selected={selectedNode === node.id}
+              onClick={() => onSelectNode(node.id)}
+              aria-pressed={selectedNode === node.id}
             >
-              {item.label}
+              <span className={styles["nodeIndex"]}>{index + 1}</span>
+              <span className={styles["nodeCopy"]}>
+                <span>{node.label}</span>
+                <strong>{node.title}</strong>
+                <small>{node.detail}</small>
+                <em>{node.status}</em>
+              </span>
+              <ChevronRight aria-hidden="true" />
             </RegistryButton>
-          ))}
-        </div>
-        <button
-          type="button"
-          className={styles["contextToggle"]}
-          data-pill-control
-          aria-pressed={contextOpen}
-          onClick={() => setContextOpen((value) => !value)}
-        >
-          <Layers3 aria-hidden /> Context
-        </button>
-      </div>
-
+          </li>
+        ))}
+      </ol>
       <div
-        className={styles["appShell"]}
-        data-context-open={contextOpen || undefined}
+        className={styles["stateReadout"]}
+        data-tone={state.tone}
+        aria-live="polite"
       >
-        <aside className={styles["appRail"]} aria-label="Preview navigation">
-          <div className={styles["railBrand"]}>BP</div>
-          <nav aria-label="Workspace preview">
-            <button type="button" data-pill-control aria-current="page">
-              <Sparkles aria-hidden /> <span>Start</span>
-            </button>
-            <button type="button" data-pill-control>
-              <Folder aria-hidden /> <span>Projects</span>
-            </button>
-            <button type="button" data-pill-control>
-              <Search aria-hidden /> <span>Find</span>
-            </button>
-            <button type="button" data-pill-control>
-              <MessageSquareText aria-hidden /> <span>Updates</span>
-            </button>
-          </nav>
-          <button
-            type="button"
-            data-pill-control
-            className={styles["railSettings"]}
-          >
-            <Settings2 aria-hidden /> <span>Settings</span>
-          </button>
-        </aside>
-
-        <main className={styles["appCanvas"]}>
-          <div className={styles["canvasHeader"]}>
-            <span>Buffalo Projects</span>
-            <div>
-              <button type="button" data-pill-control aria-label="Search">
-                <Search aria-hidden />
-              </button>
-              <button type="button" data-pill-control>
-                JR
-              </button>
-            </div>
-          </div>
-          <WorkspaceCanvas state={state} />
-        </main>
-
-        {contextOpen ? (
-          <aside
-            className={styles["contextPanel"]}
-            aria-label="Relevant context"
-          >
-            <div className={styles["contextHeader"]}>
-              <div>
-                <span>Context</span>
-                <strong>Useful right now</strong>
-              </div>
-              <button
-                type="button"
-                data-pill-control
-                aria-label="Close context"
-                onClick={() => setContextOpen(false)}
-              >
-                <X aria-hidden />
-              </button>
-            </div>
-            <div className={styles["contextStack"]}>
-              <button type="button" className={styles["contextItem"]}>
-                <span>
-                  <FileText aria-hidden />
-                </span>
-                <span>
-                  <strong>Open Cohort notes</strong>
-                  <small>Updated today</small>
-                </span>
-                <ChevronRight aria-hidden />
-              </button>
-              <button type="button" className={styles["contextItem"]}>
-                <span>
-                  <Link2 aria-hidden />
-                </span>
-                <span>
-                  <strong>Buffalo AI resources</strong>
-                  <small>6 verified sources</small>
-                </span>
-                <ChevronRight aria-hidden />
-              </button>
-              <button type="button" className={styles["contextItem"]}>
-                <span>
-                  <Users aria-hidden />
-                </span>
-                <span>
-                  <strong>People who can help</strong>
-                  <small>3 nearby</small>
-                </span>
-                <ChevronRight aria-hidden />
-              </button>
-            </div>
-            <p className={styles["contextNote"]}>
-              Context appears because it can change the result—not because the
-              layout has an empty column.
-            </p>
-          </aside>
+        <StateIcon
+          className={demoState === "loading" ? styles["spin"] : undefined}
+          aria-hidden="true"
+        />
+        <div>
+          <span>{state.label}</span>
+          <strong>{state.title}</strong>
+          <p>{state.detail}</p>
+          <small>{state.recovery}</small>
+        </div>
+        {demoState === "error" ? (
+          <Button type="button" variant="outline" size="sm">
+            Try the check again
+          </Button>
         ) : null}
       </div>
     </div>
@@ -558,319 +435,417 @@ function WorkspaceSpecimen() {
 }
 
 export function FoundationLibrary() {
-  const [filter, setFilter] = useState("All");
+  const [view, setView] = useState<ViewId>("specimen");
+  const [density, setDensity] = useState<Density>("compact");
+  const [previewSize, setPreviewSize] = useState<PreviewSize>("desktop");
+  const [material, setMaterial] = useState<Material>("public");
+  const [demoState, setDemoState] = useState<DemoState>("default");
+  const [selectedNode, setSelectedNode] = useState<NodeId>("field");
+  const [query, setQuery] = useState("");
   const [glassEnabled, setGlassEnabled] = useState(true);
+  const currentViewIndex = VIEWS.findIndex((item) => item.id === view);
+  const filteredReferences = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    return normalized
+      ? REFERENCES.filter(([product, principle]) =>
+          `${product} ${principle}`.toLowerCase().includes(normalized),
+        )
+      : REFERENCES;
+  }, [query]);
+  const handleViewChange = (value: string) => {
+    if (VIEWS.some((item) => item.id === value)) {
+      setView(value as ViewId);
+    }
+  };
 
   return (
-    <div
-      id="top"
-      className={styles["library"]}
-      data-ui-foundation="pill-glass"
-      data-glass={glassEnabled ? "on" : "off"}
-    >
-      <FoundationNav />
-
-      <main id="foundation-content">
-        <section className={styles["hero"]} aria-labelledby="foundation-title">
-          <div className={styles["ambientOne"]} aria-hidden />
-          <div className={styles["ambientTwo"]} aria-hidden />
-          <div className={styles["heroContent"]}>
-            <div className={styles["heroStatus"]}>
-              <span>Buffalo Projects</span>
-              <span>UI foundation · 2026</span>
-            </div>
-            <h1 id="foundation-title">
-              Pill controls. Glass layers. Work in motion.
-            </h1>
-            <p>
-              A technical interface system for turning unfinished local work
-              into visible progress. Familiar controls stay immediate; the
-              product expands only when the work earns more interface.
-            </p>
-            <div className={styles["heroActions"]}>
-              <a href="#workspace" data-pill-control>
-                Inspect the workspace <ArrowRight aria-hidden />
-              </a>
-              <a href="#controls" data-pill-control>
-                View controls
-              </a>
+    <TooltipProvider delayDuration={250}>
+      <a className={styles["skipLink"]} href="#design-workbench">
+        Skip to system workbench
+      </a>
+      <Field
+        className={`bp-system ${styles["library"]}`}
+        data-ui-foundation="buffalo-workbench"
+        data-density={density}
+        data-material={material}
+        data-glass={glassEnabled ? "on" : "off"}
+      >
+        <Rail
+          className={styles["systemRail"]}
+          aria-label="Design system sections"
+        >
+          <div className={styles["identity"]}>
+            <span aria-hidden="true">BP</span>
+            <div>
+              <strong>Buffalo Projects</strong>
+              <small>System workbench</small>
             </div>
           </div>
-          <div className={styles["heroSpec"]} aria-label="Foundation summary">
-            <span>Interaction</span>
-            <strong>shadcn patterns</strong>
-            <span>Behavior</span>
-            <strong>Base UI</strong>
-            <span>Geometry</span>
-            <strong>Full pills</strong>
-            <span>Material</span>
-            <strong>Restrained glass</strong>
-            <span>Structure</span>
-            <strong>Action first</strong>
+          <Signal
+            className={styles["railSignal"]}
+            style={{ "--signal-index": currentViewIndex } as CSSProperties}
+            aria-hidden="true"
+          >
+            <span />
+          </Signal>
+          <div className={styles["railItems"]}>
+            {VIEWS.map(({ id, label, icon: Icon }) => (
+              <RegistryButton
+                key={id}
+                type="button"
+                variant="ghost"
+                className={styles["railItem"]}
+                data-selected={view === id}
+                aria-pressed={view === id}
+                onClick={() => setView(id)}
+              >
+                <Icon aria-hidden="true" />
+                <span>{label}</span>
+              </RegistryButton>
+            ))}
           </div>
-        </section>
+          <div className={styles["railStatus"]}>
+            <span>
+              <i /> Foundation active
+            </span>
+            <small>Accessible controls · Buffalo composition</small>
+          </div>
+        </Rail>
 
-        <section id="foundation" className={styles["section"]}>
-          <SectionHeading
-            number="01"
-            eyebrow="Foundation"
-            title="One warm field. One live signal."
-            body="Eggshell makes the system public and approachable. Ink supplies precision. Cobalt identifies what can move or what changed. Glass belongs only to interface layers that sit above the work."
-          />
-          <div className={styles["foundationGrid"]}>
-            <div className={styles["palettePanel"]}>
-              {PALETTE.map(([name, role, color]) => (
-                <div key={name} className={styles["swatchRow"]}>
-                  <span style={{ background: color }} />
+        <Frame
+          className={styles["workFrame"]}
+          id="design-workbench"
+          aria-labelledby="workbench-title"
+        >
+          <Tabs
+            value={view}
+            onValueChange={handleViewChange}
+            className={styles["workbenchTabs"]}
+          >
+            <header className={styles["instrumentBar"]}>
+              <div className={styles["routeTitle"]}>
+                <p>UI foundation</p>
+                <h1 id="workbench-title">Inspect the system while it works.</h1>
+              </div>
+              <TabsList
+                className={styles["viewTabs"]}
+                aria-label="Workbench view"
+              >
+                {VIEWS.map(({ id, label }) => (
+                  <TabsTrigger
+                    key={id}
+                    value={id}
+                    className={styles["viewTab"]}
+                  >
+                    {label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+              <div className={styles["instrumentControls"]}>
+                <ToggleGroup
+                  type="single"
+                  value={density}
+                  onValueChange={(value) =>
+                    value && setDensity(value as Density)
+                  }
+                  className={styles["segmented"]}
+                  aria-label="Specimen density"
+                >
+                  <ToggleGroupItem
+                    value="compact"
+                    className={styles["segmentItem"]}
+                  >
+                    Compact
+                  </ToggleGroupItem>
+                  <ToggleGroupItem
+                    value="comfortable"
+                    className={styles["segmentItem"]}
+                  >
+                    Comfortable
+                  </ToggleGroupItem>
+                </ToggleGroup>
+                <ToggleGroup
+                  type="single"
+                  value={previewSize}
+                  onValueChange={(value) =>
+                    value && setPreviewSize(value as PreviewSize)
+                  }
+                  className={styles["iconSegments"]}
+                  aria-label="Specimen viewport"
+                >
+                  {(
+                    [
+                      ["desktop", Monitor, "Desktop preview"],
+                      ["tablet", Tablet, "Tablet preview"],
+                      ["mobile", Smartphone, "Mobile preview"],
+                    ] as const
+                  ).map(([value, Icon, label]) => (
+                    <ToolTipButton key={value} label={label}>
+                      <ToggleGroupItem
+                        value={value}
+                        className={styles["iconSegment"]}
+                        aria-label={label}
+                      >
+                        <Icon aria-hidden="true" />
+                      </ToggleGroupItem>
+                    </ToolTipButton>
+                  ))}
+                </ToggleGroup>
+                <ToggleGroup
+                  type="single"
+                  value={material}
+                  onValueChange={(value) =>
+                    value && setMaterial(value as Material)
+                  }
+                  className={styles["iconSegments"]}
+                  aria-label="Specimen material"
+                >
+                  <ToolTipButton label="Public winter field">
+                    <ToggleGroupItem
+                      value="public"
+                      className={styles["iconSegment"]}
+                      aria-label="Public winter field"
+                    >
+                      <Sun aria-hidden="true" />
+                    </ToggleGroupItem>
+                  </ToolTipButton>
+                  <ToolTipButton label="Workspace register">
+                    <ToggleGroupItem
+                      value="workspace"
+                      className={styles["iconSegment"]}
+                      aria-label="Workspace register"
+                    >
+                      <Moon aria-hidden="true" />
+                    </ToggleGroupItem>
+                  </ToolTipButton>
+                </ToggleGroup>
+                <Sheet>
+                  <SheetTrigger asChild>
+                    <RegistryButton
+                      variant="outline"
+                      size="icon"
+                      className={styles["inspectTrigger"]}
+                      aria-label="Inspect selected object"
+                    >
+                      <PanelRightOpen aria-hidden="true" />
+                    </RegistryButton>
+                  </SheetTrigger>
+                  <SheetContent
+                    side="right"
+                    className={styles["mobileInspector"]}
+                  >
+                    <SheetHeader className={styles["sheetHeader"]}>
+                      <SheetTitle>Object inspector</SheetTitle>
+                      <SheetDescription>
+                        Context remains attached to the selected project fact.
+                      </SheetDescription>
+                    </SheetHeader>
+                    <ContextInspector
+                      selectedNode={selectedNode}
+                      demoState={demoState}
+                      density={density}
+                      material={material}
+                    />
+                  </SheetContent>
+                </Sheet>
+              </div>
+            </header>
+
+            <Viewport
+              className={styles["viewport"]}
+              data-preview-size={previewSize}
+            >
+              <TabsContent value="specimen" className={styles["tabContent"]}>
+                <ProjectSpecimen
+                  demoState={demoState}
+                  selectedNode={selectedNode}
+                  onSelectNode={setSelectedNode}
+                />
+              </TabsContent>
+              <TabsContent value="tokens" className={styles["tabContent"]}>
+                <div className={styles["catalogHeader"]}>
                   <div>
-                    <strong>{name}</strong>
-                    <small>{role}</small>
+                    <p>Semantic roles</p>
+                    <h2>Color describes meaning, not paint.</h2>
+                  </div>
+                  <code>{TOKENS.length} active roles</code>
+                </div>
+                <div className={styles["tokenLedger"]}>
+                  {TOKENS.map(([name, token, purpose]) => (
+                    <div className={styles["tokenRow"]} key={token}>
+                      <span
+                        className={styles["tokenSwatch"]}
+                        style={{ background: `var(${token})` }}
+                      />
+                      <strong>{name}</strong>
+                      <code>{token}</code>
+                      <small>{purpose}</small>
+                    </div>
+                  ))}
+                </div>
+              </TabsContent>
+              <TabsContent value="composition" className={styles["tabContent"]}>
+                <div className={styles["catalogHeader"]}>
+                  <div>
+                    <p>Buffalo composition</p>
+                    <h2>Structure belongs to the product.</h2>
+                  </div>
+                  <code>7 stable primitives</code>
+                </div>
+                <div className={styles["compositionProof"]}>
+                  <div
+                    className={styles["miniField"]}
+                    aria-label="Composition topology diagram"
+                  >
+                    <span>Rail</span>
+                    <strong>Viewport</strong>
+                    <span>Inspector</span>
+                    <i aria-hidden="true" />
+                  </div>
+                  <div className={styles["primitiveLedger"]}>
+                    {PRIMITIVES.map(([name, purpose]) => (
+                      <div key={name}>
+                        <strong>{name}</strong>
+                        <p>{purpose}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </TabsContent>
+              <TabsContent value="states" className={styles["tabContent"]}>
+                <div className={styles["catalogHeader"]}>
+                  <div>
+                    <p>Consequential states</p>
+                    <h2>Uncertainty and recovery stay visible.</h2>
                   </div>
                   <code>
-                    {color.replace("var(--foundation-", "").replace(")", "")}
+                    {Object.keys(STATE_DETAILS).length} modeled states
                   </code>
                 </div>
-              ))}
-            </div>
-            <div className={styles["materialPanel"]}>
-              <div className={styles["materialField"]}>
-                <span className={styles["materialOrb"]} />
-                <div className={styles["glassSample"]}>
-                  <span>Glass / elevated</span>
-                  <strong>Useful layers stay legible.</strong>
-                  <small>68% white · 22px blur · 1px inner edge</small>
+                <div className={styles["stateWorkbench"]}>
+                  <div
+                    className={styles["stateIndex"]}
+                    role="list"
+                    aria-label="Specimen states"
+                  >
+                    {(
+                      Object.entries(STATE_DETAILS) as Array<
+                        [DemoState, (typeof STATE_DETAILS)[DemoState]]
+                      >
+                    ).map(([id, state]) => {
+                      const Icon = state.icon;
+                      return (
+                        <RegistryButton
+                          key={id}
+                          variant="ghost"
+                          className={styles["stateIndexItem"]}
+                          data-selected={demoState === id}
+                          aria-pressed={demoState === id}
+                          onClick={() => setDemoState(id)}
+                          role="listitem"
+                        >
+                          <Icon aria-hidden="true" />
+                          <span>{state.label}</span>
+                          <ChevronRight aria-hidden="true" />
+                        </RegistryButton>
+                      );
+                    })}
+                  </div>
+                  <ProjectSpecimen
+                    demoState={demoState}
+                    selectedNode={selectedNode}
+                    onSelectNode={setSelectedNode}
+                  />
                 </div>
+              </TabsContent>
+              <TabsContent value="sources" className={styles["tabContent"]}>
+                <div className={styles["catalogHeader"]}>
+                  <div>
+                    <p>Reference grammar</p>
+                    <h2>Shipped behavior, selectively translated.</h2>
+                  </div>
+                  <InputGroup className={styles["referenceSearch"]}>
+                    <InputGroupAddon>
+                      <Search aria-hidden="true" />
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder="Filter references"
+                      aria-label="Filter references"
+                    />
+                  </InputGroup>
+                </div>
+                <div className={styles["referenceLedger"]} aria-live="polite">
+                  {filteredReferences.length ? (
+                    filteredReferences.map(([product, principle, href]) => (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={styles["referenceRow"]}
+                        key={href}
+                      >
+                        <strong>{product}</strong>
+                        <span>{principle}</span>
+                        <small>Mobbin</small>
+                        <ArrowUpRight aria-hidden="true" />
+                      </a>
+                    ))
+                  ) : (
+                    <div className={styles["noResults"]}>
+                      <Search aria-hidden="true" />
+                      <strong>No reference matches “{query}”</strong>
+                      <span>Clear the filter to inspect the full grammar.</span>
+                    </div>
+                  )}
+                </div>
+              </TabsContent>
+            </Viewport>
+
+            <footer className={styles["stateDock"]}>
+              <div
+                className={styles["stateChoices"]}
+                aria-label="Specimen state"
+              >
+                {(Object.keys(STATE_DETAILS) as DemoState[]).map((id) => (
+                  <RegistryButton
+                    key={id}
+                    variant="ghost"
+                    size="sm"
+                    className={styles["stateChoice"]}
+                    data-selected={demoState === id}
+                    aria-pressed={demoState === id}
+                    onClick={() => setDemoState(id)}
+                  >
+                    {STATE_DETAILS[id].label}
+                  </RegistryButton>
+                ))}
               </div>
-              <div className={styles["materialToggle"]}>
-                <div>
-                  <strong>Glass material</strong>
-                  <small>Compare the layer without changing structure.</small>
-                </div>
+              <label className={styles["glassToggle"]}>
                 <Switch
                   checked={glassEnabled}
                   onChange={setGlassEnabled}
-                  label="Toggle glass material"
+                  label="Allow contextual transparency"
                 />
-              </div>
-            </div>
-          </div>
-        </section>
+                <span>Context transparency</span>
+              </label>
+            </footer>
+          </Tabs>
+        </Frame>
 
-        <section id="references" className={styles["section"]}>
-          <SectionHeading
-            number="02"
-            eyebrow="References"
-            title="Build from decisions that already work."
-            body="References are evidence, not styling targets. Each one contributes a specific behavior, density rule, or dependable primitive to the Buffalo system."
+        <Inspector
+          className={styles["desktopInspector"]}
+          aria-label="Selected object inspector"
+        >
+          <ContextInspector
+            selectedNode={selectedNode}
+            demoState={demoState}
+            density={density}
+            material={material}
           />
-          <div className={styles["referenceLedger"]}>
-            {REFERENCES.map((reference) => (
-              <a
-                key={reference.href}
-                href={reference.href}
-                target="_blank"
-                rel="noreferrer"
-                className={styles["referenceRow"]}
-              >
-                <span>{reference.source}</span>
-                <strong>{reference.title}</strong>
-                <small>{reference.use}</small>
-                <ArrowUpRight aria-hidden />
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section id="controls" className={styles["section"]}>
-          <SectionHeading
-            number="03"
-            eyebrow="Controls"
-            title="The boring parts are excellent pills."
-            body="Shadcn composition keeps controls recognizable. Base UI keeps behavior dependable. Buffalo tokens make every state feel like one product."
-          />
-          <div className={styles["controlsGrid"]}>
-            <div className={styles["controlPlate"]}>
-              <div className={styles["plateLabel"]}>
-                <span>Actions</span>
-                <small>Default · secondary · outline · icon</small>
-              </div>
-              <div className={styles["buttonRow"]}>
-                <Button data-pill-control>Move this forward</Button>
-                <Button data-pill-control variant="secondary">
-                  Add context
-                </Button>
-                <Button data-pill-control variant="outline">
-                  Preview
-                </Button>
-                <Button data-pill-control size="icon" aria-label="Send">
-                  <Send aria-hidden />
-                </Button>
-              </div>
-            </div>
-            <div className={styles["controlPlate"]}>
-              <div className={styles["plateLabel"]}>
-                <span>Input group</span>
-                <small>Search · prefix · result count</small>
-              </div>
-              <div className={styles["searchGroup"]}>
-                <Search aria-hidden />
-                <Input
-                  data-pill-control
-                  aria-label="Search the design library"
-                  placeholder="Search the system"
-                />
-                <span>⌘ K</span>
-              </div>
-            </div>
-            <div className={styles["controlPlate"]}>
-              <div className={styles["plateLabel"]}>
-                <span>Selection</span>
-                <small>Filter · chip · switch</small>
-              </div>
-              <div className={styles["filterRow"]}>
-                {["All", "People", "Projects", "Sources"].map((item) => (
-                  <Filter
-                    key={item}
-                    data-pill-control
-                    active={filter === item}
-                    onClick={() => setFilter(item)}
-                  >
-                    {item}
-                  </Filter>
-                ))}
-              </div>
-              <div className={styles["chipRow"]}>
-                <Chip data-pill-control interactive selected>
-                  Buffalo
-                </Chip>
-                <Chip data-pill-control interactive>
-                  AI
-                </Chip>
-                <Chip
-                  data-pill-control
-                  interactive
-                  dismissible
-                  onDismiss={() => undefined}
-                >
-                  Beginner-safe
-                </Chip>
-              </div>
-            </div>
-            <div className={styles["controlPlate"]}>
-              <div className={styles["plateLabel"]}>
-                <span>Command composer</span>
-                <small>Attachment · capability · send</small>
-              </div>
-              <Composer compact id="library-command-prompt" />
-            </div>
-          </div>
-        </section>
-
-        <section id="workspace" className={styles["workspaceSection"]}>
-          <SectionHeading
-            number="04"
-            eyebrow="Workspace"
-            title="Not a dashboard. The work owns the screen."
-            body="The interface begins with one useful action, then reveals navigation and context as the work develops. Switch states to inspect the same surface before, during, and after useful work."
-          />
-          <WorkspaceSpecimen />
-        </section>
-
-        <section id="states" className={styles["section"]}>
-          <SectionHeading
-            number="05"
-            eyebrow="States"
-            title="Every state says what happened."
-            body="Color supports the message; it never replaces it. Loading is tied to real work, success reports the result, and interruption explains recovery."
-          />
-          <div className={styles["statesGrid"]}>
-            <article className={styles["stateCard"]}>
-              <span className={styles["stateIcon"]}>
-                <LoaderCircle aria-hidden />
-              </span>
-              <div>
-                <small>Working</small>
-                <h3>Checking four local sources</h3>
-                <p>
-                  You can leave this screen. The result will stay with the
-                  Project.
-                </p>
-              </div>
-              <button type="button" data-pill-control>
-                Stop
-              </button>
-            </article>
-            <article className={styles["stateCard"]} data-tone="success">
-              <span className={styles["stateIcon"]}>
-                <Check aria-hidden />
-              </span>
-              <div>
-                <small>Complete</small>
-                <h3>The useful contacts are ready</h3>
-                <p>
-                  Six verified organizations were added with their original
-                  sources.
-                </p>
-              </div>
-              <button type="button" data-pill-control>
-                Open result
-              </button>
-            </article>
-            <article className={styles["stateCard"]} data-tone="attention">
-              <span className={styles["stateIcon"]}>
-                <CircleAlert aria-hidden />
-              </span>
-              <div>
-                <small>Needs you</small>
-                <h3>One source could not be verified</h3>
-                <p>
-                  Keep the other five results or review the uncertain listing
-                  first.
-                </p>
-              </div>
-              <button type="button" data-pill-control>
-                Review source
-              </button>
-            </article>
-          </div>
-        </section>
-
-        <section id="inventory" className={styles["inventorySection"]}>
-          <SectionHeading
-            number="06"
-            eyebrow="Inventory"
-            title="One source. A visible migration."
-            body="Every exported UI primitive remains visible while the system moves to the new foundation. Presence here is inventory, not automatic approval: each component must earn the pill-and-glass behavior before it becomes canonical."
-          />
-          <div className={styles["inventoryGrid"]}>
-            {INVENTORY.map((group) => (
-              <article key={group.group}>
-                <header>
-                  <h3>{group.group}</h3>
-                  <span>{group.exports.length}</span>
-                </header>
-                <div>
-                  {group.exports.map((name) => (
-                    <code key={name}>{name}</code>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      </main>
-
-      <footer className={styles["libraryFooter"]}>
-        <div>
-          <span>BP/UI</span>
-          <strong>
-            Built to make useful work easier to start, understand, and continue.
-          </strong>
-        </div>
-        <a href="#top" data-pill-control>
-          Back to top <ArrowUpRight aria-hidden />
-        </a>
-      </footer>
-    </div>
+        </Inspector>
+      </Field>
+    </TooltipProvider>
   );
 }

@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 
 import type { BuilderItem } from "../types";
 
-import { Button, Card, badgeVariants, cardVariants } from "@/components/ui";
+import { badgeVariants } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card, cardVariants } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
 export const ADMIN_PANEL_CLASS = cardVariants({

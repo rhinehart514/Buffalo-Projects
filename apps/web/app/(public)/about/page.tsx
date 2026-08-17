@@ -24,7 +24,7 @@ export default function AboutPage() {
   };
 
   return (
-    <article className="mx-auto w-full max-w-[880px] px-5 pb-20 pt-10 sm:px-8 sm:pb-28 sm:pt-16">
+    <article className="bp-system mx-auto w-full max-w-[880px] bg-[#f7f6f2] px-5 pb-20 pt-10 text-[#101522] [box-shadow:0_0_0_100vmax_#f7f6f2] [clip-path:inset(0_-100vmax)] sm:px-8 sm:pb-28 sm:pt-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}

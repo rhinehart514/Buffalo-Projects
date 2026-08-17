@@ -165,8 +165,19 @@ export async function redeemVouch(
   });
 }
 
+/**
+ * `visible` is an admin moderation flag stored on vouch documents. Missing is
+ * intentionally public for legacy records; only an explicit false hides a
+ * completed vouch from public readers.
+ */
+export function isPublicVouch(vouch: Vouch): boolean {
+  const stored = vouch as Vouch & { visible?: boolean };
+  return stored.visible !== false;
+}
+
 export async function getVouchesForBuilder(
   builderId: string,
+  options?: { includeHidden?: boolean },
 ): Promise<Vouch[]> {
   const snap = await adminDb
     .collection("vouches")
@@ -174,7 +185,8 @@ export async function getVouchesForBuilder(
     .where("completedAt", "!=", null)
     .orderBy("completedAt", "desc")
     .get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Vouch);
+  const vouches = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Vouch);
+  return options?.includeHidden ? vouches : vouches.filter(isPublicVouch);
 }
 
 // ── Owner-facing list (pending + completed) ─────────────────────────

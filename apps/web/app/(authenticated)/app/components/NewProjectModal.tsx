@@ -3,7 +3,8 @@
 import { X } from "lucide-react";
 
 import { SmartProjectInput } from "@/components/SmartProjectInput";
-import { Button, Surface } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 
 interface NewProjectModalProps {
   open: boolean;

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/stores/authStore";
 
 const focusRing =
@@ -17,7 +17,8 @@ const focusRing =
  */
 export function AuthNavActions() {
   const pathname = usePathname();
-  const { user, initialized } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const initialized = useAuthStore((state) => state.initialized);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const isAuthenticated = mounted && initialized && !!user;

@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 // globals.css so semantic vars can reference --neutral-*/--blue-* etc.
 import "@/styles/tokens.generated.css";
 import "@/styles/globals.css";
+import "@/styles/buffalo-foundation.css";
 import { ServiceWorkerRegistration } from "@/components/pwa";
 import { IN_PERSON_COHORT } from "@/incubator/openCohort";
 import { BUFFALO_BRAND } from "@/tokens";

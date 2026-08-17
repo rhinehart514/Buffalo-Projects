@@ -9,7 +9,10 @@ import { VouchExpiredState } from "./states/VouchExpiredState";
 import { VouchLoadingState } from "./states/VouchLoadingState";
 import { Card, Shell } from "./VouchShell";
 
-import { Button, Input, Select, Textarea } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Textarea } from "@/components/ui/Textarea";
 import { logger } from "@/utils/logger";
 
 type Status =

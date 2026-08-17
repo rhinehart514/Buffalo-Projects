@@ -3,7 +3,11 @@
 import type { CohortAvailability } from "@buffalo/schema";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
-import { Alert, Button, Checkbox, Input, Textarea } from "@/components/ui";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
 import AnalyticsService from "@/services/analyticsService";
 
 type SubmissionStatus = "idle" | "submitting" | "error";

@@ -11,6 +11,8 @@ const navigationMocks = vi.hoisted(() => ({
 
 const authMocks = vi.hoisted(() => ({
   signIn: vi.fn(),
+  error: null as string | null,
+  listeners: new Set<() => void>(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -28,28 +30,41 @@ vi.mock("@/services/firebaseAuth", () => ({
 
 vi.mock("@/stores/authStore", async () => {
   const React = (await vi.importActual("react")) as typeof ReactTypes;
+  const state = {
+    user: null,
+    signIn: async (email: string, password: string) => {
+      authMocks.signIn(email, password);
+      authMocks.error = "Invalid email or password";
+      state.error = authMocks.error;
+      authMocks.listeners.forEach((listener) => listener());
+      throw new Error("Invalid email or password");
+    },
+    loading: false,
+    error: authMocks.error,
+    clearError: () => {
+      authMocks.error = null;
+      state.error = null;
+      authMocks.listeners.forEach((listener) => listener());
+    },
+  };
 
   return {
-    useAuthStore: () => {
-      const [error, setError] = React.useState<string | null>(null);
-
-      return {
-        user: null,
-        signIn: async (email: string, password: string) => {
-          authMocks.signIn(email, password);
-          setError("Invalid email or password");
-          throw new Error("Invalid email or password");
+    useAuthStore: <T,>(selector: (state: Record<string, unknown>) => T) =>
+      React.useSyncExternalStore(
+        (listener) => {
+          authMocks.listeners.add(listener);
+          return () => authMocks.listeners.delete(listener);
         },
-        loading: false,
-        error,
-        clearError: () => setError(null),
-      };
-    },
+        () => selector(state),
+        () => selector(state),
+      ),
   };
 });
 
 describe("SignInScreen", () => {
   beforeEach(() => {
+    authMocks.error = null;
+    authMocks.listeners.clear();
     authMocks.signIn.mockClear();
     navigationMocks.push.mockClear();
   });

@@ -20,7 +20,8 @@ import { NotificationsSection } from "./sections/NotificationsSection";
 import { PrivacySection } from "./sections/PrivacySection";
 import { SourcesSection } from "./sections/SourcesSection";
 
-import { Button, PageHeader, PageShell } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { PageHeader, PageShell } from "@/components/ui/Surface";
 import { ANIMATIONS } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder, NotificationPreference } from "@/types/domain";
@@ -43,7 +44,9 @@ type Visibility = "private" | "link" | "public";
 type VouchPolicy = "anyone" | "approved";
 
 export default function SettingsPage() {
-  const { user, loading: authLoading, initialized } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const authLoading = useAuthStore((state) => state.loading);
+  const initialized = useAuthStore((state) => state.initialized);
   const router = useRouter();
   const searchParams = useSearchParams();
   const reduce = useReducedMotion() ?? false;

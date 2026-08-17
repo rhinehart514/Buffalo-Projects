@@ -111,6 +111,8 @@ vi.mock("@/services/firebaseAdmin", () => ({
 // ── Import under test ────────────────────────────────────────────────
 import {
   getBuilder,
+  getBuilderRaw,
+  getBuilderWithToken,
   getBuilderByHandle,
   getProjectById,
   createBuilder,
@@ -118,6 +120,7 @@ import {
   listBuilders,
   listPublicBuilders,
   dedupeProjectsByCanonicalRef,
+  toClientSafeBuilder,
 } from "../domainService";
 import type { Project } from "@/types/domain";
 
@@ -178,6 +181,78 @@ describe("getBuilder", () => {
     mockDocRef.get = vi.fn(async () => ({ exists: false }));
     const result = await getBuilder("uid-missing");
     expect(result).toBeNull();
+  });
+
+  it("keeps provider ciphertext server-only while exposing API-key presence", async () => {
+    const raw = {
+      name: "Alice",
+      track: "builder",
+      githubAccessToken: "github-ciphertext",
+      apiKeyHash: "api-key-hash",
+      linearAccessToken: "linear-ciphertext",
+      linearWebhookSecret: "linear-webhook-ciphertext",
+      googleCalendarRefreshToken: "calendar-ciphertext",
+      linearWorkspaceName: "Acme",
+      unknownCredential: "future-ciphertext",
+    };
+    mockDocRef.get = vi.fn(async () => ({
+      exists: true,
+      id: "uid-1",
+      data: () => raw,
+    }));
+
+    const clientRead = await getBuilder("uid-1");
+    expect(clientRead).toMatchObject({
+      uid: "uid-1",
+      name: "Alice",
+      hasApiKey: true,
+    });
+    expect(clientRead).not.toHaveProperty("githubAccessToken");
+    expect(clientRead).not.toHaveProperty("apiKeyHash");
+    expect(clientRead).not.toHaveProperty("linearAccessToken");
+    expect(clientRead).not.toHaveProperty("linearWebhookSecret");
+    expect(clientRead).not.toHaveProperty("googleCalendarRefreshToken");
+
+    const serverRead = await getBuilderRaw("uid-1");
+    expect(serverRead).toMatchObject(raw);
+    await expect(getBuilderWithToken("uid-1")).resolves.toMatchObject(raw);
+  });
+
+  it("projects a raw builder through an explicit client-safe allowlist", () => {
+    const projected = toClientSafeBuilder({
+      uid: "uid-1",
+      name: "Alice",
+      handle: "alice",
+      email: "alice@example.com",
+      track: "builder",
+      role: "builder",
+      mode: "solo",
+      tags: [],
+      privacy: "private",
+      githubAccessToken: "github-ciphertext",
+      apiKeyHash: "api-key-hash",
+      linearAccessToken: "linear-ciphertext",
+      linearWebhookSecret: "linear-webhook-ciphertext",
+      googleCalendarRefreshToken: "calendar-ciphertext",
+      shareToken: "profile-token",
+      linearWorkspaceName: "Acme",
+      unknownCredential: "future-ciphertext",
+    } as any);
+
+    expect(projected).toMatchObject({
+      uid: "uid-1",
+      name: "Alice",
+      email: "alice@example.com",
+      hasApiKey: true,
+    });
+    expect(projected).not.toHaveProperty("githubAccessToken");
+    expect(projected).not.toHaveProperty("apiKeyHash");
+    expect(projected).not.toHaveProperty("linearAccessToken");
+    expect(projected).not.toHaveProperty("linearWebhookSecret");
+    expect(projected).not.toHaveProperty("googleCalendarRefreshToken");
+    expect(projected).not.toHaveProperty("shareToken");
+    expect(projected).not.toHaveProperty("linearWorkspaceName");
+    expect(projected).not.toHaveProperty("unknownCredential");
   });
 });
 

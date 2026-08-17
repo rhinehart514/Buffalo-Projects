@@ -1,0 +1,80 @@
+:where(.field) {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-areas: "rail frame inspector";
+  grid-template-columns: var(--bp-rail-width) minmax(0, 1fr) var(
+      --bp-inspector-width
+    );
+  background: var(--bp-field);
+}
+
+:where(.rail) {
+  position: sticky;
+  z-index: var(--bp-layer-sticky);
+  top: 0;
+  grid-area: rail;
+  min-width: 0;
+  height: 100dvh;
+  border-inline-end: 1px solid var(--bp-border-strong);
+  background: var(--bp-field);
+}
+
+:where(.frame) {
+  grid-area: frame;
+  min-width: 0;
+}
+
+:where(.inspector) {
+  position: sticky;
+  top: 0;
+  grid-area: inspector;
+  min-width: 0;
+  height: 100dvh;
+  border-inline-start: 1px solid var(--bp-border-strong);
+  background: var(--bp-surface);
+}
+
+:where(.viewport) {
+  min-width: 0;
+  container: specimen / inline-size;
+}
+
+:where(.inset) {
+  max-width: var(--bp-measure-reading);
+  margin-inline: auto;
+}
+
+:where(.signal) {
+  position: relative;
+  color: var(--bp-signal-active);
+}
+
+@media (max-width: 1120px) {
+  :where(.field) {
+    grid-template-areas: "rail frame";
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+
+  :where(.inspector) {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  :where(.field) {
+    display: block;
+    padding-block-end: 4.5rem;
+  }
+
+  :where(.rail) {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--bp-layer-sticky);
+    width: auto;
+    height: 4.5rem;
+    border-block-start: 1px solid var(--bp-border-strong);
+    border-inline-end: 0;
+    background: var(--bp-surface-translucent);
+    backdrop-filter: blur(var(--bp-blur-overlay));
+  }
+}

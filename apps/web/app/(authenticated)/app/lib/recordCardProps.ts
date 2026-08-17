@@ -2,11 +2,11 @@ import { isProjectLive } from "../projects/projects-proof-triage";
 
 import type { LogActorKind, LogEntry } from "./workLog";
 
-import type {
-  RecordCardStatus,
-  RecordEvidenceEntry,
-  RecordEvidenceKind,
-} from "@/components/ui";
+import {
+  type RecordCardStatus,
+  type RecordEvidenceEntry,
+  type RecordEvidenceKind,
+} from "@/components/ui/RecordCard";
 import type { Project, ProjectStage } from "@/types/domain";
 
 // ─── Project → RecordCard mapping ────────────────────────────────────

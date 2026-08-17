@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 
-import { EventsScreen } from "./screen";
-
 import { eventPath, PUBLIC_EVENTS } from "@/events/publicIndex";
+import { PublicMapPage } from "@/map/PublicMapPage";
 
 export const revalidate = 3600;
 
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Events in Buffalo";
-
 const DESCRIPTION =
-  "Meetups, talks, workshops, and other things happening around Western New York.";
+  "Explore source-attributed meetups, talks, workshops, and other events happening around Buffalo and Western New York.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -19,7 +17,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: `${SITE_URL}/events`,
-    siteName: TITLE,
+    siteName: "Buffalo Projects",
     type: "website",
     locale: "en_US",
   },
@@ -28,13 +26,8 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
-  alternates: {
-    canonical: `${SITE_URL}/events`,
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  alternates: { canonical: `${SITE_URL}/events` },
+  robots: { index: true, follow: true },
 };
 
 const ITEM_LIST_JSON_LD = {
@@ -43,22 +36,22 @@ const ITEM_LIST_JSON_LD = {
   name: TITLE,
   description: DESCRIPTION,
   numberOfItems: PUBLIC_EVENTS.length,
-  itemListElement: PUBLIC_EVENTS.slice(0, 50).map((room, index) => ({
+  itemListElement: PUBLIC_EVENTS.slice(0, 50).map((event, index) => ({
     "@type": "ListItem",
     position: index + 1,
-    name: room.name,
-    url: `${SITE_URL}${eventPath(room)}`,
+    name: event.name,
+    url: `${SITE_URL}${eventPath(event)}`,
   })),
 };
 
 export default function EventsPage() {
   return (
-    <div className="min-h-screen bg-black text-white">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ITEM_LIST_JSON_LD) }}
       />
-      <EventsScreen />
-    </div>
+      <PublicMapPage cohortSource="calendar" />
+    </>
   );
 }

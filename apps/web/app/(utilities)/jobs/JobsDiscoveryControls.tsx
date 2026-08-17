@@ -1,24 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
-
 import { AnimatedJobCount } from "./AnimatedJobCount";
 import { formatCheckedDate, titleCase } from "./JobsLedgerRow";
-import type { JobsLedgerItem } from "./types";
+import type { JobsFacet } from "./types";
 
-import { Input, Select } from "@/components/ui";
-
-function countValues(
-  jobs: readonly JobsLedgerItem[],
-  readValue: (job: JobsLedgerItem) => string,
-): ReadonlyMap<string, number> {
-  const counts = new Map<string, number>();
-  for (const job of jobs) {
-    const value = readValue(job);
-    counts.set(value, (counts.get(value) ?? 0) + 1);
-  }
-  return counts;
-}
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 
 export function JobsHeroCount({
   matchingCount,
@@ -60,9 +47,9 @@ export function JobsHeroCount({
 }
 
 export function JobsFilterBar({
-  jobs,
-  sectors,
-  kinds,
+  totalCount,
+  sectorFacets,
+  kindFacets,
   query,
   sector,
   kind,
@@ -72,9 +59,9 @@ export function JobsFilterBar({
   onKindChange,
   onClear,
 }: {
-  jobs: readonly JobsLedgerItem[];
-  sectors: readonly string[];
-  kinds: readonly string[];
+  totalCount: number;
+  sectorFacets: readonly JobsFacet[];
+  kindFacets: readonly JobsFacet[];
   query: string;
   sector: string;
   kind: string;
@@ -84,15 +71,6 @@ export function JobsFilterBar({
   onKindChange: (value: string) => void;
   onClear: () => void;
 }) {
-  const sectorCounts = useMemo(
-    () => countValues(jobs, (job) => job.sector),
-    [jobs],
-  );
-  const kindCounts = useMemo(
-    () => countValues(jobs, (job) => job.opportunityKind),
-    [jobs],
-  );
-
   return (
     <section
       aria-label="Search and filter jobs"
@@ -130,12 +108,11 @@ export function JobsFilterBar({
             className="h-11 rounded-none border-border bg-black px-3 text-[13px] hover:border-foreground-tertiary focus-visible:border-blue-400 focus-visible:ring-blue-400/30 sm:h-10"
           >
             <option value="all">
-              All sectors · {jobs.length.toLocaleString("en-US")}
+              All sectors · {totalCount.toLocaleString("en-US")}
             </option>
-            {sectors.map((value) => (
-              <option key={value} value={value}>
-                {titleCase(value)} ·{" "}
-                {(sectorCounts.get(value) ?? 0).toLocaleString("en-US")}
+            {sectorFacets.map((facet) => (
+              <option key={facet.value} value={facet.value}>
+                {titleCase(facet.value)} · {facet.count.toLocaleString("en-US")}
               </option>
             ))}
           </Select>
@@ -155,12 +132,11 @@ export function JobsFilterBar({
             className="h-11 rounded-none border-border bg-black px-3 text-[13px] hover:border-foreground-tertiary focus-visible:border-blue-400 focus-visible:ring-blue-400/30 sm:h-10"
           >
             <option value="all">
-              All types · {jobs.length.toLocaleString("en-US")}
+              All types · {totalCount.toLocaleString("en-US")}
             </option>
-            {kinds.map((value) => (
-              <option key={value} value={value}>
-                {titleCase(value)} ·{" "}
-                {(kindCounts.get(value) ?? 0).toLocaleString("en-US")}
+            {kindFacets.map((facet) => (
+              <option key={facet.value} value={facet.value}>
+                {titleCase(facet.value)} · {facet.count.toLocaleString("en-US")}
               </option>
             ))}
           </Select>

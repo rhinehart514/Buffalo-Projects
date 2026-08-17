@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import {
+  OAUTH_STATE_COOKIE,
+  OAUTH_STATE_MAX_AGE_MS,
+  signOAuthState,
+} from "@/lib/oauthState";
+import {
   clearLinearCredentials,
   deleteLinearWebhook,
   getLinearCredentials,
@@ -11,8 +16,9 @@ import {
 /**
  * GET /api/linear/connect
  * Initiates Linear OAuth. Mirrors /api/github/connect: signs uid + return
- * path into `state`, redirects to Linear's consent screen. We request `read`
- * (to read issues) and `write` (to auto-register the webhook on connect).
+ * path into `state`, binds it to an httpOnly nonce cookie, and redirects to
+ * Linear's consent screen. We request `read` (to read issues) and `write`
+ * (to auto-register the webhook on connect).
  */
 export async function GET(request: Request) {
   const decoded = await verifyAuth(request);
@@ -32,7 +38,7 @@ export async function GET(request: Request) {
   }
 
   const clientId = process.env["LINEAR_CLIENT_ID"];
-  if (!clientId) {
+  if (!clientId || !process.env["OAUTH_STATE_SECRET"]) {
     return NextResponse.json(
       { error: "Linear OAuth not configured" },
       { status: 503 },
@@ -51,9 +57,10 @@ export async function GET(request: Request) {
       ? requestedReturn
       : undefined;
 
-  const state = Buffer.from(
-    JSON.stringify({ uid: decoded.uid, ts: Date.now(), returnTo }),
-  ).toString("base64url");
+  const { state, nonce } = signOAuthState({
+    uid: decoded.uid,
+    ...(returnTo ? { returnTo } : {}),
+  });
 
   const params = new URLSearchParams({
     client_id: clientId,
@@ -66,14 +73,25 @@ export async function GET(request: Request) {
 
   const linearUrl = `https://linear.app/oauth/authorize?${params.toString()}`;
 
+  const setStateCookie = (response: NextResponse): NextResponse => {
+    response.cookies.set(OAUTH_STATE_COOKIE.linear, nonce, {
+      path: "/",
+      maxAge: OAUTH_STATE_MAX_AGE_MS / 1000,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      httpOnly: true,
+    });
+    return response;
+  };
+
   const accept = request.headers.get("Accept") ?? "";
   if (
     accept.includes("application/json") ||
     request.headers.get("Authorization")
   ) {
-    return NextResponse.json({ url: linearUrl });
+    return setStateCookie(NextResponse.json({ url: linearUrl }));
   }
-  return NextResponse.redirect(linearUrl);
+  return setStateCookie(NextResponse.redirect(linearUrl));
 }
 
 /**

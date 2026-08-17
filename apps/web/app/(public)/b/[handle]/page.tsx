@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import {
   formatDisplayName,
@@ -37,6 +38,10 @@ interface Props {
   searchParams: Promise<{ token?: string }>;
 }
 
+const getCachedBuilder = cache((handle: string, token?: string) =>
+  withPublicLookupTimeout(getBuilderByHandle(handle, { shareToken: token })),
+);
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -46,9 +51,7 @@ export async function generateMetadata({
   let builder: Awaited<ReturnType<typeof getBuilderByHandle>> = null;
 
   try {
-    builder = await withPublicLookupTimeout(
-      getBuilderByHandle(handle, { shareToken: token }),
-    );
+    builder = await getCachedBuilder(handle, token);
   } catch (_err) {
     notFound();
   }
@@ -110,11 +113,7 @@ export default async function BuilderProofPage({
   let builder: Awaited<ReturnType<typeof getBuilderByHandle>> = null;
 
   try {
-    builder = await withPublicLookupTimeout(
-      getBuilderByHandle(handle, {
-        shareToken: token,
-      }),
-    );
+    builder = await getCachedBuilder(handle, token);
   } catch (_err) {
     notFound();
   }

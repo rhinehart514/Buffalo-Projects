@@ -9,7 +9,11 @@ import {
   SettingsRow,
 } from "../components/SettingsAtoms";
 
-import { Button, ChoiceCard, Input, Select, TagChip } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { TagChip } from "@/components/ui/Chip";
+import { ChoiceCard } from "@/components/ui/ChoiceCard";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 
 type IdentityTrack = "builder" | "impact";
 type EvidenceTrack = "code" | "product" | "content" | "service" | "impact";

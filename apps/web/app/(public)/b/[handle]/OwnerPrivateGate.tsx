@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Button, Surface } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 import { Lock } from "@/icons";
 import { logger } from "@/utils/logger";
 

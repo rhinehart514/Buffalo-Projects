@@ -6,7 +6,9 @@ import { NextResponse } from "next/server";
 // ============================================
 const SECURITY_HEADERS = {
   // Prevent clickjacking attacks
-  "X-Frame-Options": "DENY",
+  ...(process.env.NODE_ENV === "development"
+    ? {}
+    : { "X-Frame-Options": "DENY" }),
   // Prevent MIME type sniffing
   "X-Content-Type-Options": "nosniff",
   // Enable XSS protection (legacy browsers)

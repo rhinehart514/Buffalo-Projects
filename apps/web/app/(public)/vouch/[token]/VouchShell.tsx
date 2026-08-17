@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { Card as SystemCard } from "@/components/ui";
+import { Card as SystemCard } from "@/components/ui/Card";
 
 export function Shell({
   children,

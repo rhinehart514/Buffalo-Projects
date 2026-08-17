@@ -5,13 +5,11 @@ import { useState, type ReactNode } from "react";
 import { formatDisplayName } from "./builderPageHelpers";
 import type { PublicBuilderClient, PublicGitHubStats } from "./publicTypes";
 
-import {
-  AnchoredPopover,
-  Badge,
-  Button,
-  CardMeta,
-  Surface,
-} from "@/components/ui";
+import { AnchoredPopover } from "@/components/ui/AnchoredPopover";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { CardMeta } from "@/components/ui/Card";
+import { Surface } from "@/components/ui/Surface";
 import { VT_RECORD, vtStyle } from "@/lib/continuity";
 
 function relativeTime(date: Date): string {

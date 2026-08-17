@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { sourceImageFor } from "../source-image";
+
+import styles from "@/components/public/PublicDetail.module.css";
 import {
   applicationUrl,
   collectionSlug,
@@ -146,9 +149,10 @@ export default async function JobDetailPage({ params }: Props) {
   const missingFacts = facts
     .filter(([, value]) => value === "Not listed")
     .map(([label]) => label.toLowerCase());
+  const sourceImage = sourceImageFor(job.sourceId, employer);
 
   return (
-    <main className="min-h-screen bg-black text-foreground">
+    <main className={styles["page"]}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -159,115 +163,117 @@ export default async function JobDetailPage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingSchema) }}
         />
       ) : null}
-      <header className="border-b border-border">
-        <div className="mx-auto w-full max-w-[1080px] px-5 py-10 sm:px-8 sm:py-16">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground-tertiary">
-            Buffalo Projects / Jobs / Source-checked opening
-          </p>
-          <h1 className="mt-5 max-w-[850px] text-[38px] font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-[56px]">
-            {job.title}
-          </h1>
-          <p className="mt-4 text-[17px] text-foreground-secondary">
-            {employer} · {locationName(job)}
-          </p>
-          <p className="mt-5 max-w-[760px] text-[14px] leading-6 text-foreground-secondary">
-            This source currently confirms {confirmedFacts.length} practical
-            facts, including{" "}
-            {confirmedFacts
-              .slice(0, 3)
-              .map(([label]) => label.toLowerCase())
-              .join(", ")}
-            . Buffalo Projects checked the listing on{" "}
-            {formatDate(job.checkedAt)}.
-          </p>
-          {applyAt ? (
-            <a
-              href={applyAt}
-              target="_blank"
-              rel="noreferrer"
-              className="focus-blue mt-8 inline-flex min-h-11 items-center border border-blue-400 px-5 text-[12px] font-medium text-blue-300 hover:bg-blue-400/10"
-            >
-              Apply at the official source ↗
-            </a>
-          ) : null}
-        </div>
-      </header>
-
-      <div className="mx-auto grid w-full max-w-[1080px] gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
-        <section aria-labelledby="known-facts">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground-tertiary">
-            What the published source tells us
-          </p>
-          <h2 id="known-facts" className="mt-3 text-[24px] font-medium">
-            Known facts
-          </h2>
-          <dl className="mt-6 border-t border-border">
-            {facts.map(([label, value]) => (
-              <div
-                key={label}
-                className="grid grid-cols-[130px_minmax(0,1fr)] gap-5 border-b border-border py-4 text-[12px] leading-5"
-              >
-                <dt className="text-foreground-tertiary">{label}</dt>
-                <dd className="text-foreground">{value}</dd>
+      <div className={styles["wrap"]}>
+        <Link href="/jobs" className={styles["back"]}>
+          ← Back to jobs on the map
+        </Link>
+        <div className={styles["hero"]}>
+          <header className={`${styles["card"]} ${styles["copy"]}`}>
+            <p className={styles["eyebrow"]}>Source-checked opening</p>
+            <h1 className={styles["title"]}>{job.title}</h1>
+            <p className={styles["subtitle"]}>
+              {employer} · {locationName(job)}
+            </p>
+            <p className={styles["summary"]}>
+              This source currently confirms {confirmedFacts.length} practical
+              facts, including{" "}
+              {confirmedFacts
+                .slice(0, 3)
+                .map(([label]) => label.toLowerCase())
+                .join(", ")}
+              . Buffalo Projects checked the listing on{" "}
+              {formatDate(job.checkedAt)}.
+            </p>
+          </header>
+          <div
+            className={`${styles["card"]} ${styles["media"]}`}
+            data-contain={sourceImage ? "true" : "false"}
+          >
+            {sourceImage ? (
+              <img src={sourceImage.localPath} alt={sourceImage.alt} />
+            ) : (
+              <div className={styles["monogram"]}>
+                {employer.slice(0, 2).toUpperCase()}
               </div>
-            ))}
-          </dl>
-          <div className="mt-8 border border-border p-5 text-[12px] leading-6 text-foreground-secondary">
-            Buffalo Projects indexes this opening and credits its source. It
-            does not accept the application, represent the employer, or fill in
-            facts that were not published. Confirm every detail at the source
-            before applying.
+            )}
           </div>
-          {missingFacts.length > 0 ? (
-            <div className="mt-5 border border-border p-5 text-[12px] leading-6 text-foreground-secondary">
-              <h3 className="text-[14px] font-medium text-foreground">
-                Verify before applying
-              </h3>
-              <p className="mt-2">
-                The published source did not give Buffalo Projects a reliable{" "}
+        </div>
+
+        <div className={styles["body"]}>
+          <section
+            className={`${styles["card"]} ${styles["section"]}`}
+            aria-labelledby="known-facts"
+          >
+            <h2 id="known-facts">Known facts</h2>
+            <p className={styles["sectionLead"]}>
+              What the published source tells us. Unknown details stay unknown.
+            </p>
+            <dl className={styles["facts"]}>
+              {facts.map(([label, value]) => (
+                <div key={label} className={styles["fact"]}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className={styles["notice"]}>
+              Buffalo Projects indexes this opening and credits its source. It
+              does not accept the application, represent the employer, or fill
+              in facts that were not published. Confirm every detail at the
+              source before applying.
+            </div>
+            {missingFacts.length > 0 ? (
+              <div className={styles["notice"]}>
+                <strong>Verify before applying.</strong> The published source
+                did not give Buffalo Projects a reliable{" "}
                 {missingFacts.join(", ")}. Check those details on the employer’s
                 listing before you apply.
-              </p>
-            </div>
-          ) : null}
-        </section>
-
-        <aside className="lg:border-l lg:border-border lg:pl-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground-tertiary">
-            Browse related openings
-          </p>
-          <nav
-            className="mt-4 flex flex-col text-[12px]"
-            aria-label="Related jobs"
-          >
-            <Link
-              href={`/jobs/employer/${collectionSlug(employer)}`}
-              className="focus-blue min-h-11 border-b border-border py-3 text-foreground underline decoration-transparent underline-offset-4 hover:text-blue-300 hover:decoration-blue-300"
-            >
-              Jobs at {employer}
-            </Link>
-            <Link
-              href={`/jobs/sector/${collectionSlug(job.sector)}`}
-              className="focus-blue min-h-11 border-b border-border py-3 text-foreground underline decoration-transparent underline-offset-4 hover:text-blue-300 hover:decoration-blue-300"
-            >
-              {formatJobValue(job.sector)} jobs
-            </Link>
-            {publicCity ? (
-              <Link
-                href={`/jobs/location/${collectionSlug(publicCity)}`}
-                className="focus-blue min-h-11 border-b border-border py-3 text-foreground underline decoration-transparent underline-offset-4 hover:text-blue-300 hover:decoration-blue-300"
-              >
-                Jobs in {publicCity}
-              </Link>
+              </div>
             ) : null}
-            <Link
-              href="/jobs"
-              className="focus-blue min-h-11 py-3 text-foreground underline decoration-transparent underline-offset-4 hover:text-blue-300 hover:decoration-blue-300"
-            >
-              All Buffalo and WNY jobs
-            </Link>
-          </nav>
-        </aside>
+          </section>
+          <aside className={`${styles["card"]} ${styles["aside"]}`}>
+            <h2 className={styles["asideTitle"]}>Continue at the source</h2>
+            <p className={styles["trust"]}>
+              Buffalo Projects helps you inspect the listing. The employer owns
+              the application and remains final authority.
+            </p>
+            {applyAt ? (
+              <a
+                href={applyAt}
+                target="_blank"
+                rel="noreferrer"
+                className={styles["primary"]}
+              >
+                Apply at the official source ↗
+              </a>
+            ) : null}
+            <nav className={styles["links"]} aria-label="Related jobs">
+              <Link
+                href={`/jobs/employer/${collectionSlug(employer)}`}
+                className="focus-blue"
+              >
+                Jobs at {employer}
+              </Link>
+              <Link
+                href={`/jobs/sector/${collectionSlug(job.sector)}`}
+                className="focus-blue"
+              >
+                {formatJobValue(job.sector)} jobs
+              </Link>
+              {publicCity ? (
+                <Link
+                  href={`/jobs/location/${collectionSlug(publicCity)}`}
+                  className="focus-blue"
+                >
+                  Jobs in {publicCity}
+                </Link>
+              ) : null}
+              <Link href="/jobs" className="focus-blue">
+                All Buffalo and WNY jobs
+              </Link>
+            </nav>
+          </aside>
+        </div>
       </div>
     </main>
   );

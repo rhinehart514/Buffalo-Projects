@@ -1,0 +1,143 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/services/discoverySearchService", () => ({
+  getDiscoveryBuilderProfileByHandle: vi.fn(),
+  searchBuildersForDiscovery: vi.fn(),
+}));
+
+vi.mock("@/services/domainService", () => ({
+  getBuilder: vi.fn(),
+  getBuilderProjects: vi.fn(),
+  getProjectById: vi.fn(),
+  getVouchesForBuilder: vi.fn(),
+}));
+
+vi.mock("@/services/workEntryService", () => ({
+  getWorkEntries: vi.fn(),
+}));
+
+import { getDiscoveryBuilderProfileByHandle } from "@/services/discoverySearchService";
+import {
+  getBuilder,
+  getProjectById,
+  getVouchesForBuilder,
+} from "@/services/domainService";
+import { getWorkEntries } from "@/services/workEntryService";
+import { callDiscoveryMcpTool } from "../discoveryMcpService";
+
+const identity = {
+  orgId: "org-1",
+  org: {
+    id: "org-1",
+    name: "Acme",
+    type: "accelerator" as const,
+    domain: "acme.com",
+    verified: true,
+    apiKeyPrefix: "bd_live_abc",
+    mcpEnabled: true,
+    plan: "free" as const,
+    queryCount: 0,
+    queryLimit: 100,
+    primaryContact: { email: "a@acme.com", name: "A" },
+  },
+};
+
+const publicProject = {
+  id: "project-1",
+  builderId: "builder-1",
+  slug: "launch-kit",
+  title: "Launch Kit",
+  description: "A public project.",
+  privacy: "public" as const,
+  stage: "building" as const,
+  category: "software" as const,
+  primarySkills: ["TypeScript"],
+  currentAsk: "Feedback on the onboarding flow",
+  proofStatements: ["Reduced setup time"],
+  projectUrl: "https://example.com/launch-kit",
+  githubRepoUrl: "https://github.com/acme/launch-kit",
+  metricLabel: "users",
+  metricValue: "42",
+  order: 1,
+  createdAt: new Date("2026-05-01"),
+  lastActiveAt: new Date("2026-05-02"),
+  shareToken: "project-secret",
+  collaboratorIds: ["collaborator-1"],
+  coOwnerIds: ["co-owner-1"],
+  ownerContributions: { "co-owner-1": "Design" },
+  ownerPageHidden: [],
+} as const;
+
+describe("discovery MCP project responses", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("returns an allowlisted project without storage or sharing fields", async () => {
+    vi.mocked(getProjectById).mockResolvedValue(publicProject as never);
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "builder-1",
+      handle: "alice",
+    } as never);
+    vi.mocked(getDiscoveryBuilderProfileByHandle).mockResolvedValue({
+      id: "builder-1",
+      handle: "alice",
+      name: "Alice",
+      oneLiner: "Building useful tools",
+      school: "UB",
+      graduationYear: 2026,
+      location: "Buffalo",
+      skills: ["TypeScript"],
+    } as never);
+    vi.mocked(getWorkEntries).mockResolvedValue([] as never);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
+
+    const result = await callDiscoveryMcpTool(identity, "get_project", {
+      builderId: "builder-1",
+      projectId: "project-1",
+    });
+
+    expect(result).toMatchObject({
+      id: "project-1",
+      title: "Launch Kit",
+      description: "A public project.",
+      stage: "building",
+      category: "software",
+      skills: ["TypeScript"],
+      currentAsk: "Feedback on the onboarding flow",
+      proofStatements: ["Reduced setup time"],
+      projectUrl: "https://example.com/launch-kit",
+      githubRepoUrl: "https://github.com/acme/launch-kit",
+    });
+    expect(result).not.toHaveProperty("builderId");
+    expect(result).not.toHaveProperty("privacy");
+    expect(result).not.toHaveProperty("shareToken");
+    expect(result).not.toHaveProperty("collaboratorIds");
+    expect(result).not.toHaveProperty("coOwnerIds");
+    expect(result).not.toHaveProperty("ownerContributions");
+    expect(result).not.toHaveProperty("ownerPageHidden");
+  });
+
+  it("does not return a project hidden from the builder's public record", async () => {
+    vi.mocked(getDiscoveryBuilderProfileByHandle).mockResolvedValue({
+      id: "builder-1",
+      handle: "alice",
+      name: "Alice",
+    } as never);
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "builder-1",
+      handle: "alice",
+    } as never);
+    vi.mocked(getProjectById).mockResolvedValue({
+      ...publicProject,
+      ownerPageHidden: ["builder-1"],
+    } as never);
+
+    await expect(
+      callDiscoveryMcpTool(identity, "get_project", {
+        builderId: "builder-1",
+        projectId: "project-1",
+      }),
+    ).rejects.toThrow("Project not found or not public.");
+  });
+});

@@ -5,7 +5,7 @@ import { FoundationLibrary } from "./FoundationLibrary";
 export const revalidate = 300;
 
 const DESCRIPTION =
-  "The live Buffalo Projects pill-and-glass UI foundation: materials, controls, workspace anatomy, states, and source inventory.";
+  "The live Buffalo Projects UI foundation workbench: tokens, accessible controls, composition, responsive states, and source references.";
 
 export const metadata: Metadata = {
   title: "UI foundation — Buffalo Projects",

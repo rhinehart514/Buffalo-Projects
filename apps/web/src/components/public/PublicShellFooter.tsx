@@ -3,8 +3,8 @@
 import Link from "next/link";
 
 const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
-const linkClass = `text-[13px] text-white/60 transition-colors hover:text-white ${focusRing}`;
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1267f5]";
+const linkClass = `text-[12px] text-[#667085] transition-colors hover:text-[#101522] ${focusRing}`;
 
 const LINKS = [
   { href: "/events", label: "Buffalo calendar" },
@@ -19,11 +19,14 @@ const LINKS = [
 
 export function PublicShellFooter() {
   return (
-    <footer className="border-t border-white/20 bg-black text-white">
+    <footer
+      data-public-shell-footer
+      className="border-t border-black/10 bg-[#f7f6f2] text-[#101522]"
+    >
       <div className="mx-auto flex max-w-[1180px] flex-col gap-5 px-6 py-8 md:flex-row md:items-center md:justify-between md:px-10">
         <Link
           href="/"
-          className={`text-[13px] font-semibold tracking-tight text-white ${focusRing}`}
+          className={`text-[13px] font-semibold tracking-[.06em] text-[#101522] ${focusRing}`}
         >
           Buffalo Projects
         </Link>

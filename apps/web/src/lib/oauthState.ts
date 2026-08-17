@@ -26,6 +26,7 @@ export const OAUTH_STATE_MAX_AGE_MS = 10 * 60 * 1000; // 10 minutes
 export const OAUTH_STATE_COOKIE = {
   github: "github_oauth_state",
   google: "google_oauth_state",
+  linear: "linear_oauth_state",
 } as const;
 
 interface OAuthStatePayload {

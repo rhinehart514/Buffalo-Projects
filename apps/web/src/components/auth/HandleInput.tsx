@@ -8,7 +8,7 @@ import {
   type HandleStatus,
 } from "./useHandleAvailability";
 
-import { Input } from "@/components/ui";
+import { Input } from "@/components/ui/Input";
 import { CheckCircle, Loader2, XCircle } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { sanitizeHandle } from "@/lib/handle";

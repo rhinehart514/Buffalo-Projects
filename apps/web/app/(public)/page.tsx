@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 
-import { HomeScreen } from "./_components/HomeScreen";
-import { OPEN_COHORT_FAQ } from "./openCohortFaq";
+import { PublicMapPage } from "@/map/PublicMapPage";
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
-const TITLE = "Buffalo Projects Open Cohort";
+const TITLE = "Buffalo Projects | Useful local things, in place";
 const DESCRIPTION =
-  "Register interest in a planned free, in-person Open Cohort for people learning and building with AI at 469 Franklin Makerspace in Buffalo. Beginners are welcome; no dates are announced yet.";
+  "Explore source-attributed jobs, events, useful places, and the planned Open Cohort across Buffalo and Western New York. No account required.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -27,7 +26,7 @@ const jsonLd = {
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/logo.png`,
+        url: `${SITE_URL}/favicon.svg`,
       },
       description: DESCRIPTION,
       founder: {
@@ -51,17 +50,7 @@ const jsonLd = {
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-US",
-      dateModified: "2026-08-14",
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${SITE_URL}/#faq`,
-      isPartOf: { "@id": `${SITE_URL}/#webpage` },
-      mainEntity: OPEN_COHORT_FAQ.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: { "@type": "Answer", text: item.a },
-      })),
+      dateModified: "2026-08-17",
     },
   ],
 };
@@ -112,7 +101,7 @@ export default function LandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HomeScreen />
+      <PublicMapPage />
     </>
   );
 }

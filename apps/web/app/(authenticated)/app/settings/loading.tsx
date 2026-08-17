@@ -1,4 +1,5 @@
-import { Card, Skeleton } from "@/components/ui";
+import { Card } from "@/components/ui/Card";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function SettingsLoading() {
   return (

@@ -13,7 +13,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/stores/authStore", () => ({
-  useAuthStore: () => ({ user: mocks.user, initialized: true }),
+  useAuthStore: <T,>(selector: (state: Record<string, unknown>) => T) =>
+    selector({ user: mocks.user, initialized: true }),
 }));
 
 describe("AuthNavActions", () => {

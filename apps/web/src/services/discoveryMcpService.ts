@@ -125,6 +125,44 @@ function projectEvidence(project: Project, vouchCount: number) {
   };
 }
 
+function isPublicProjectForBuilder(project: Project, builderId: string) {
+  return (
+    project.privacy === "public" &&
+    !(project.ownerPageHidden ?? []).includes(builderId)
+  );
+}
+
+/**
+ * MCP is a public discovery boundary. Project documents contain storage,
+ * collaboration, and link-sharing controls that are meaningful to the owner
+ * but not part of an organization's discovery result. Keep the response as a
+ * deliberate projection instead of spreading the Firestore-backed Project.
+ */
+function publicProjectPayload(project: Project) {
+  return {
+    id: project.id,
+    ...(project.slug ? { slug: project.slug } : {}),
+    title: project.title,
+    description: project.description,
+    ...(project.stage ? { stage: project.stage } : {}),
+    ...(project.category ? { category: project.category } : {}),
+    skills: project.primarySkills ?? [],
+    ...(project.currentAsk ? { currentAsk: project.currentAsk } : {}),
+    ...(project.proofStatements?.length
+      ? { proofStatements: project.proofStatements }
+      : {}),
+    ...(project.projectUrl ? { projectUrl: project.projectUrl } : {}),
+    ...(project.githubRepoUrl ? { githubRepoUrl: project.githubRepoUrl } : {}),
+    ...(project.projectUrlStatus
+      ? { projectUrlStatus: project.projectUrlStatus }
+      : {}),
+    ...(project.coverImageUrl ? { coverImageUrl: project.coverImageUrl } : {}),
+    ...(project.metricLabel ? { metricLabel: project.metricLabel } : {}),
+    ...(project.metricValue ? { metricValue: project.metricValue } : {}),
+    ...(project.openRoles?.length ? { openRoles: project.openRoles } : {}),
+  };
+}
+
 export async function callDiscoveryMcpTool(
   identity: DiscoveryOrgIdentity,
   name: string,
@@ -178,8 +216,8 @@ export async function callDiscoveryMcpTool(
       getBuilderProjects(profile.id),
       getVouchesForBuilder(profile.id),
     ]);
-    const publicProjects = projects.filter(
-      (project) => project.privacy === "public",
+    const publicProjects = projects.filter((project) =>
+      isPublicProjectForBuilder(project, profile.id),
     );
 
     return {
@@ -197,12 +235,7 @@ export async function callDiscoveryMcpTool(
           (vouch) => vouch.projectId === project.id,
         );
         return {
-          id: project.id,
-          title: project.title,
-          description: project.description,
-          stage: project.stage,
-          category: project.category,
-          skills: project.primarySkills ?? [],
+          ...publicProjectPayload(project),
           evidence: projectEvidence(project, projectVouches.length),
         };
       }),
@@ -217,7 +250,7 @@ export async function callDiscoveryMcpTool(
   if (name === "get_project") {
     const input = getProjectInputSchema.parse(args ?? {});
     const project = await getProjectById(input.builderId, input.projectId);
-    if (!project || project.privacy !== "public") {
+    if (!project || !isPublicProjectForBuilder(project, input.builderId)) {
       throw new Error("Project not found or not public.");
     }
 
@@ -246,7 +279,7 @@ export async function callDiscoveryMcpTool(
     );
 
     return {
-      ...project,
+      ...publicProjectPayload(project),
       evidence: projectEvidence(project, projectVouches.length),
       // Milestone-grade entries are work entries carrying a narrative (storage
       // convergence). Surface those as the project's top updates for agents.

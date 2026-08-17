@@ -8,6 +8,7 @@ import {
   INDEXABLE_EMPLOYER_COLLECTIONS,
   INDEXABLE_JOBS,
   INDEXABLE_SECTOR_COLLECTIONS,
+  isPublicJobActive,
   isIndexableCollection,
   isIndexableJob,
   jobSlug,
@@ -16,6 +17,25 @@ import {
 } from "./publicIndex";
 
 describe("public jobs index", () => {
+  it("publishes only jobs with current evidence through their deadline", () => {
+    const sample = PUBLIC_JOBS.at(0);
+    expect(sample).toBeDefined();
+    if (!sample) {
+      return;
+    }
+
+    const readAt = new Date("2026-08-17T12:00:00.000Z");
+    expect(
+      isPublicJobActive({ ...sample, deadline: "2026-08-16" }, readAt),
+    ).toBe(false);
+    expect(isPublicJobActive({ ...sample, freshness: "stale" }, readAt)).toBe(
+      false,
+    );
+    expect(
+      isPublicJobActive({ ...sample, deadline: "2026-08-17" }, readAt),
+    ).toBe(true);
+  });
+
   it("gives every publishable current opening one stable unique route", () => {
     const slugs = PUBLIC_JOBS.map(jobSlug);
 

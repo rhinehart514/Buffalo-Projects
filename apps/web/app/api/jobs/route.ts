@@ -18,8 +18,8 @@ import {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const DEFAULT_LIMIT = 20;
-export const MAX_LIMIT = 50;
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 50;
 const MAX_SEARCH_LENGTH = 120;
 const MAX_CURSOR_LENGTH = 512;
 const MAX_PAY = 1_000_000_000;
@@ -79,7 +79,7 @@ type CursorKey = {
   tie: string;
 };
 
-export interface JobsQuery {
+interface JobsQuery {
   search: string | null;
   opportunityKind: OpportunityKind | null;
   sector: Sector | null;
@@ -212,7 +212,7 @@ function parseCursor(raw: string | null): CursorKey | null {
   }
 }
 
-export function parseJobsQuery(searchParams: URLSearchParams): JobsQuery {
+function parseJobsQuery(searchParams: URLSearchParams): JobsQuery {
   return {
     search: parseSearch(
       readAlias(searchParams, ["q", "query", "search"], "search"),
@@ -449,7 +449,7 @@ function publicLocation(posting: NormalizedJobPosting) {
   };
 }
 
-export function toPublicJob(posting: NormalizedJobPosting, checkedAt: string) {
+function toPublicJob(posting: NormalizedJobPosting, checkedAt: string) {
   const source = posting.source;
   const location = publicLocation(posting);
   return {

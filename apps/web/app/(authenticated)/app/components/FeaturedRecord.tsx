@@ -32,13 +32,11 @@ import type { LogEntry } from "../lib/workLog";
 
 import { ProjectStateBlock } from "./ProjectStateBlock";
 
-import {
-  Button,
-  Display,
-  StatusGlyph,
-  type RecordCardStatus,
-} from "@/components/ui";
-import type { TelemetryTone } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Display } from "@/components/ui/Display";
+import { type RecordCardStatus } from "@/components/ui/RecordCard";
+import { StatusGlyph } from "@/components/ui/StatusBadge";
+import { type TelemetryTone } from "@/components/ui/StatusBadge";
 import { vtProject, vtStyle } from "@/lib/continuity";
 import type { Builder, Project } from "@/types/domain";
 

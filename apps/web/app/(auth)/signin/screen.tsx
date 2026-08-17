@@ -23,13 +23,11 @@ import { logger } from "@/utils/logger";
 export function SignInScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const {
-    user,
-    signIn,
-    loading: authLoading,
-    error,
-    clearError,
-  } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const signIn = useAuthStore((state) => state.signIn);
+  const authLoading = useAuthStore((state) => state.loading);
+  const error = useAuthStore((state) => state.error);
+  const clearError = useAuthStore((state) => state.clearError);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [resetSent, setResetSent] = useState(false);

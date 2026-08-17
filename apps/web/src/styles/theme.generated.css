@@ -81,6 +81,15 @@
   --color-editorial-muted: #656b76;
   --color-editorial-line: #cfd3dc;
   --color-editorial-accent: #075dff;
+  --color-editorial-mapLand: #f4f0e6;
+  --color-editorial-mapWater: #cce8f4;
+  --color-editorial-mapPark: #dcebd5;
+  --color-editorial-mapBuilding: #e5ddd1;
+  --color-editorial-mapRoad: #ccc8bf;
+  --color-editorial-mapBoundary: #b7c6ce;
+  --color-editorial-mapLabel: #465c6d;
+  --color-editorial-mapHalo: #fbfaf4;
+  --color-editorial-mapEvent: #d9664e;
   --color-graphite-0: oklch(0.134 0 0);
   --color-graphite-50: oklch(0.178 0 0);
   --color-graphite-100: oklch(0.205 0 0);

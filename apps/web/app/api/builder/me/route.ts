@@ -1,9 +1,9 @@
-import type { firestore } from "firebase-admin";
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
-import { getBuilder } from "@/services/domainService";
-import { adminAuth, adminDb } from "@/services/firebaseAdmin";
+import { deleteAccountData } from "@/services/accountDeletionService";
+import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
+import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
@@ -17,35 +17,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ builder: null });
   }
 
-  return NextResponse.json({ builder });
-}
-
-/**
- * Helper to delete all documents in a collection/subcollection.
- * Uses batched writes (max 500 per batch).
- */
-async function deleteCollection(
-  collectionRef: firestore.CollectionReference,
-): Promise<number> {
-  const BATCH_SIZE = 500;
-  let totalDeleted = 0;
-  let snap = await collectionRef.limit(BATCH_SIZE).get();
-
-  while (!snap.empty) {
-    const batch = adminDb.batch();
-    for (const doc of snap.docs) {
-      batch.delete(doc.ref);
-    }
-    await batch.commit();
-    totalDeleted += snap.docs.length;
-
-    if (snap.docs.length < BATCH_SIZE) {
-      break;
-    }
-    snap = await collectionRef.limit(BATCH_SIZE).get();
-  }
-
-  return totalDeleted;
+  return NextResponse.json({ builder: toClientSafeBuilder(builder) });
 }
 
 export async function DELETE(request: Request) {
@@ -72,53 +44,37 @@ export async function DELETE(request: Request) {
     );
   }
 
-  const builderRef = adminDb.collection("builders").doc(decoded.uid);
-
   try {
-    // Delete subcollections in parallel
-    const [
-      projectsDeleted,
-      milestonesDeleted,
-      workEntriesDeleted,
-      evidenceDeleted,
-    ] = await Promise.all([
-      deleteCollection(builderRef.collection("projects")),
-      deleteCollection(builderRef.collection("milestones")),
-      deleteCollection(builderRef.collection("workEntries")),
-      deleteCollection(builderRef.collection("evidenceSources")),
-    ]);
-
-    // Delete vouches (top-level collection with builderId field)
-    // Delete both vouches FOR this builder and vouches they may have given
-    const vouchesForBuilder = await adminDb
-      .collection("vouches")
-      .where("builderId", "==", decoded.uid)
-      .get();
-
-    let vouchesDeleted = 0;
-    if (!vouchesForBuilder.empty) {
-      const batch = adminDb.batch();
-      for (const doc of vouchesForBuilder.docs) {
-        batch.delete(doc.ref);
-      }
-      await batch.commit();
-      vouchesDeleted = vouchesForBuilder.docs.length;
-    }
-
-    // Delete the builder document itself
-    await builderRef.delete();
+    // Collect and delete every account-owned Firestore record before touching
+    // Auth. If collection discovery or a batch commit fails, Auth remains
+    // intact and the caller receives a retryable 500.
+    const { firestoreDocumentsDeleted } = await deleteAccountData(
+      decoded.uid,
+      builder.handle,
+    );
 
     // Delete Firebase Auth user
-    await adminAuth.deleteUser(decoded.uid);
+    try {
+      await adminAuth.deleteUser(decoded.uid);
+    } catch (error) {
+      // A previous attempt may have removed Auth after Firestore completed.
+      // The account is already gone, so keep deletion idempotent.
+      if (
+        !(
+          error &&
+          typeof error === "object" &&
+          "code" in error &&
+          error.code === "auth/user-not-found"
+        )
+      ) {
+        throw error;
+      }
+    }
 
     logger.info("Account deleted", {
       uid: decoded.uid,
       handle: builder.handle,
-      projectsDeleted,
-      milestonesDeleted,
-      workEntriesDeleted,
-      evidenceDeleted,
-      vouchesDeleted,
+      firestoreDocumentsDeleted,
     });
 
     return NextResponse.json({ success: true });

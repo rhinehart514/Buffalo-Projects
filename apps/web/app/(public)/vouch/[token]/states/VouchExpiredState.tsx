@@ -4,7 +4,7 @@ import { Link2Off } from "lucide-react";
 
 import { Card, Shell } from "../VouchShell";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 
 export function VouchExpiredState() {
   return (

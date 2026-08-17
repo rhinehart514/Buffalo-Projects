@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 
 import { Card, Shell } from "../VouchShell";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { ANIMATIONS } from "@/lib/animations";
 
 interface Props {

@@ -11,7 +11,7 @@ import {
   SettingsRow,
 } from "../components/SettingsAtoms";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 
 interface AccountSectionProps {
   userEmail: string | null | undefined;

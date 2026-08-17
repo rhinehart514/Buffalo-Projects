@@ -45,22 +45,21 @@ import type {
   PublicVouchClient,
 } from "./publicTypes";
 
+import { Badge } from "@/components/ui/Badge";
+import { Bento, BentoTile } from "@/components/ui/Bento";
+import { Button } from "@/components/ui/Button";
+import { Display } from "@/components/ui/Display";
 import {
-  Badge,
-  Bento,
-  BentoTile,
-  Button,
-  Display,
   ProofLedgerCard,
-  StatCard,
-  StatusGlyph,
   type ProofLedgerGroup,
-} from "@/components/ui";
+} from "@/components/ui/ProofLedgerCard";
 import {
   RecordCard,
   type RecordCardStatus,
   type RecordEvidenceEntry,
 } from "@/components/ui/RecordCard";
+import { StatCard } from "@/components/ui/StatCard";
+import { StatusGlyph } from "@/components/ui/StatusBadge";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 interface RecordBentoProps {

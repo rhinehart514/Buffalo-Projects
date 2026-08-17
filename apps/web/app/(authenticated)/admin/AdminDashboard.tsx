@@ -11,13 +11,9 @@ import { UsersTab } from "./tabs/UsersTab";
 import { VouchesTab } from "./tabs/VouchesTab";
 import type { BuilderItem, Tab } from "./types";
 
-import {
-  ConfirmDialog,
-  Filter,
-  PageHeader,
-  PageShell,
-  Surface,
-} from "@/components/ui";
+import { ConfirmDialog } from "@/components/ui/Dialog";
+import { Filter } from "@/components/ui/Filter";
+import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
 import { enter } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
@@ -40,7 +36,7 @@ const TABS: { key: Tab; label: string }[] = [
 ];
 
 export function AdminDashboard() {
-  const { user } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
   const [tab, setTab] = useState<Tab>("cohort");
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 

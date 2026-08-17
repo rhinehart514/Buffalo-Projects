@@ -318,12 +318,21 @@ export interface BuilderServerSecrets {
   githubAccessToken?: string;
   /** SHA-256 hash of the builder's API key. Server-only — never serialize. */
   apiKeyHash?: string;
+  /** Encrypted Linear OAuth access token. Server-only — never serialize. */
+  linearAccessToken?: string;
+  /** Encrypted Linear webhook signing secret. Server-only — never serialize. */
+  linearWebhookSecret?: string;
+  /** Encrypted Google Calendar OAuth refresh token. Server-only — never serialize. */
+  googleCalendarRefreshToken?: string;
 }
 
 /** The exact secret keys a public serializer must strip. Single-sourced. */
 export const BUILDER_SERVER_SECRET_KEYS = [
   "githubAccessToken",
   "apiKeyHash",
+  "linearAccessToken",
+  "linearWebhookSecret",
+  "googleCalendarRefreshToken",
 ] as const satisfies ReadonlyArray<keyof BuilderServerSecrets>;
 
 /** A Builder with every server-only secret removed — safe to send to clients. */
@@ -331,6 +340,14 @@ export type PublicBuilder = Omit<
   Builder,
   (typeof BUILDER_SERVER_SECRET_KEYS)[number]
 >;
+
+/**
+ * Fields allowed in the authenticated builder response. This is deliberately
+ * an allowlist rather than a spread of the Firestore document: integrations
+ * store a few intentionally untyped fields on the builder document, and a
+ * new provider credential must not become client data by accident.
+ */
+export type ClientSafeBuilder = Omit<PublicBuilder, "shareToken">;
 
 export interface Builder extends BuilderServerSecrets {
   uid: string;

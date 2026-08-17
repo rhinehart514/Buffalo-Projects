@@ -22,7 +22,7 @@ import {
 } from "../lib/recordCardProps";
 import type { LogEntry } from "../lib/workLog";
 
-import { RecordCard } from "@/components/ui";
+import { RecordCard } from "@/components/ui/RecordCard";
 import { curateProjects } from "@/lib/curation";
 import type { Builder, Project } from "@/types/domain";
 

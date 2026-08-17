@@ -38,7 +38,9 @@ import type { LogEntry, LogActorKind } from "../lib/workLog";
 import { isProjectLive } from "../projects/projects-proof-triage";
 
 import { CatchItem, CatchList, TrustMarker } from "@/components/motion";
-import { Button, Surface, Textarea } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
+import { Textarea } from "@/components/ui/Textarea";
 import { getIdToken } from "@/lib/getIdToken";
 import type { Project, Vouch } from "@/types/domain";
 

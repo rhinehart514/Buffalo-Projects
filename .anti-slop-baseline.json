@@ -1,0 +1,12 @@
+{
+  "anti-slop(no-chained-type-assertions)": 28,
+  "anti-slop(no-conditional-empty-object-spread)": 231,
+  "anti-slop(no-known-value-widening)": 153,
+  "anti-slop(no-module-mocking)": 224,
+  "anti-slop(no-runtime-typeof)": 475,
+  "anti-slop(no-shape-in-symbol-names)": 10,
+  "anti-slop(no-unknown-parameters)": 160,
+  "anti-slop(no-unknown-returns)": 13,
+  "anti-slop(no-unsafe-dictionary-type)": 239,
+  "anti-slop(require-safety-comment-for-type-assertion)": 950
+}

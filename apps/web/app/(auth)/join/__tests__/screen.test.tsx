@@ -38,16 +38,16 @@ vi.mock("next/link", async () => {
 vi.mock("@/stores/authStore", async () => {
   const React = (await vi.importActual("react")) as typeof ReactTypes;
   return {
-    useAuthStore: () => {
+    useAuthStore: <T,>(selector: (state: Record<string, unknown>) => T) => {
       const [error, setError] = React.useState<string | null>(null);
-      return {
+      return selector({
         user: null,
         loading: false,
         initialized: true,
         signUp: authMocks.signUp,
         error,
         clearError: () => setError(null),
-      };
+      });
     },
   };
 });

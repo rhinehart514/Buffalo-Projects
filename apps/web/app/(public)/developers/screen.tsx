@@ -3,7 +3,8 @@
 import { Link } from "next-view-transitions";
 import { type ReactNode, useEffect, useState } from "react";
 
-import { Button, Surface } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 
 const CLI_INSTALL = `# Install the CLI
 npm i -g buffalo-projects

@@ -15,7 +15,7 @@ import {
 import { HandleClaimer } from "@/components/auth/HandleClaimer";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import type { HandleStatus } from "@/components/auth/useHandleAvailability";
-import { Surface } from "@/components/ui";
+import { Surface } from "@/components/ui/Surface";
 import { suggestHandle } from "@/lib/handle";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -42,7 +42,10 @@ export function JoinAccountStep({
   saving: boolean;
   onComplete: () => void;
 }) {
-  const { signUp, user, error, clearError } = useAuthStore();
+  const signUp = useAuthStore((state) => state.signUp);
+  const user = useAuthStore((state) => state.user);
+  const error = useAuthStore((state) => state.error);
+  const clearError = useAuthStore((state) => state.clearError);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);

@@ -9,6 +9,18 @@ vi.mock("@/services/domainService", () => ({
   getBuilder: vi.fn(),
   createBuilder: vi.fn(),
   updateBuilder: vi.fn(),
+  toClientSafeBuilder: vi.fn((builder: Record<string, unknown>) => {
+    const {
+      githubAccessToken: _githubAccessToken,
+      apiKeyHash,
+      linearAccessToken: _linearAccessToken,
+      linearWebhookSecret: _linearWebhookSecret,
+      googleCalendarRefreshToken: _googleCalendarRefreshToken,
+      shareToken: _shareToken,
+      ...safeBuilder
+    } = builder;
+    return { ...safeBuilder, hasApiKey: Boolean(apiKeyHash) };
+  }),
 }));
 
 vi.mock("@/services/projectService", () => ({
@@ -69,6 +81,7 @@ import {
   getBuilder,
   createBuilder,
   updateBuilder,
+  toClientSafeBuilder,
 } from "@/services/domainService";
 import { createProject } from "@/services/projectService";
 import { createExternalProjectRef } from "@/services/contributionAttributionService";
@@ -133,9 +146,37 @@ describe("GET /api/builder", () => {
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    // The route strips apiKeyHash and surfaces a hasApiKey flag for the
-    // hub pipe-status strip; the mock builder has no apiKeyHash → false.
+    // The route applies the explicit client-safe builder projection.
     expect(data.builder).toEqual({ ...builder, hasApiKey: false });
+  });
+
+  it("does not return provider ciphertext or profile share tokens", async () => {
+    const builder = {
+      uid: "user-1",
+      name: "Jane",
+      track: "builder",
+      githubAccessToken: "github-ciphertext",
+      linearAccessToken: "linear-ciphertext",
+      linearWebhookSecret: "linear-webhook-ciphertext",
+      googleCalendarRefreshToken: "calendar-ciphertext",
+      shareToken: "profile-token",
+      apiKeyHash: "hash",
+    };
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(builder as any);
+
+    const res = await GET(makeGetRequest());
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.builder).toMatchObject({ uid: "user-1", hasApiKey: true });
+    expect(data.builder).not.toHaveProperty("githubAccessToken");
+    expect(data.builder).not.toHaveProperty("linearAccessToken");
+    expect(data.builder).not.toHaveProperty("linearWebhookSecret");
+    expect(data.builder).not.toHaveProperty("googleCalendarRefreshToken");
+    expect(data.builder).not.toHaveProperty("shareToken");
+    expect(data.builder).not.toHaveProperty("apiKeyHash");
+    expect(toClientSafeBuilder).toHaveBeenCalledWith(builder);
   });
 
   it("returns { builder: null } when builder does not exist", async () => {
@@ -231,7 +272,7 @@ describe("POST /api/builder", () => {
     const data = await res.json();
 
     expect(res.status).toBe(201);
-    expect(data.builder).toEqual(created);
+    expect(data.builder).toEqual({ ...created, hasApiKey: false });
     expect(data.defaultProject).toEqual({
       id: "proj-1",
       title: "My Project",
@@ -276,7 +317,7 @@ describe("POST /api/builder", () => {
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(data.builder).toEqual(existing);
+    expect(data.builder).toEqual({ ...existing, hasApiKey: false });
     expect(vi.mocked(createBuilder)).not.toHaveBeenCalled();
   });
 
@@ -323,6 +364,7 @@ describe("POST /api/builder", () => {
       ...existing,
       handle: "legacy-builder",
       defaultProjectId: "proj-1",
+      hasApiKey: false,
     });
     expect(data.defaultProject).toEqual({
       id: "proj-1",

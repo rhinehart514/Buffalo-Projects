@@ -15,6 +15,7 @@ import type {
   AITool,
   Availability,
   Builder,
+  ClientSafeBuilder,
   BuilderMode,
   BuffaloSchool,
   Project,
@@ -50,6 +51,86 @@ function stripSensitiveFields(builder: Builder): Builder {
     delete safe[key];
   }
   return { ...safe, hasApiKey };
+}
+
+/**
+ * Project a builder for an authenticated browser client.
+ *
+ * Builder documents also carry provider credentials that are intentionally
+ * untyped in the shared domain interface (Linear and Google Calendar). Keep
+ * this projection as an allowlist so those fields, and future provider
+ * credentials, cannot leak merely because a Firestore document gained a new
+ * property. `shareToken` is an access credential too: server-side profile
+ * readers may use it, but browser clients never need it.
+ */
+export function toClientSafeBuilder(builder: Builder): ClientSafeBuilder {
+  const source = builder as unknown as Record<string, unknown>;
+  const keys: ReadonlyArray<keyof ClientSafeBuilder> = [
+    "uid",
+    "name",
+    "handle",
+    "email",
+    "track",
+    "role",
+    "mode",
+    "scanIgnoreKeys",
+    "schoolName",
+    "school",
+    "location",
+    "lifecycleStatus",
+    "major",
+    "gradYear",
+    "targetRoles",
+    "aiTools",
+    "availability",
+    "timezone",
+    "status",
+    "tags",
+    "seekingTypes",
+    "projectUrl",
+    "avatarUrl",
+    "bio",
+    "socialLinks",
+    "privacy",
+    "showInDirectory",
+    "discovery",
+    "logVisible",
+    "sectionOrder",
+    "theme",
+    "defaultProjectId",
+    "oneLiner",
+    "metricLabel",
+    "metricValue",
+    "metricUpdatedAt",
+    "githubUsername",
+    "githubRepoUrl",
+    "projectUrlStatus",
+    "projectUrlLastChecked",
+    "projectScreenshotUrl",
+    "profileViews",
+    "githubStats",
+    "githubSyncRepos",
+    "githubAutoLog",
+    "hasApiKey",
+    "linkedinProfile",
+    "evidenceTrack",
+    "openTo",
+    "cachedStandoutScore",
+    "scoreDecayedAt",
+    "createdAt",
+    "lastActiveAt",
+  ];
+
+  const projected = Object.fromEntries(
+    keys.flatMap((key) =>
+      source[key] === undefined ? [] : [[key, source[key]]],
+    ),
+  ) as ClientSafeBuilder;
+
+  return {
+    ...projected,
+    hasApiKey: Boolean(builder.apiKeyHash ?? builder.hasApiKey),
+  };
 }
 
 /**
@@ -98,14 +179,23 @@ function isBuffaloSchoolSlug(value: string): boolean {
 
 // ── Builders ────────────────────────────────────────────────────────
 
-export async function getBuilder(uid: string): Promise<Builder | null> {
+/** Server-only raw builder read. Never return this value to a client. */
+export async function getBuilderRaw(uid: string): Promise<Builder | null> {
   const snap = await adminDb.collection("builders").doc(uid).get();
   if (!snap.exists) {
     return null;
   }
-  return normalizeLegacySchool(
-    stripSensitiveFields({ uid: snap.id, ...snap.data() } as Builder),
-  );
+  return normalizeLegacySchool({ uid: snap.id, ...snap.data() } as Builder);
+}
+
+/**
+ * Read a builder for ordinary application use. Provider credentials are
+ * stripped here as defense in depth; HTTP responses should still call an
+ * explicit projection such as `toClientSafeBuilder`.
+ */
+export async function getBuilder(uid: string): Promise<Builder | null> {
+  const builder = await getBuilderRaw(uid);
+  return builder ? stripSensitiveFields(builder) : null;
 }
 
 /**
@@ -151,11 +241,7 @@ export async function getBuilderSummaries(
 export async function getBuilderWithToken(
   uid: string,
 ): Promise<Builder | null> {
-  const snap = await adminDb.collection("builders").doc(uid).get();
-  if (!snap.exists) {
-    return null;
-  }
-  return normalizeLegacySchool({ uid: snap.id, ...snap.data() } as Builder);
+  return getBuilderRaw(uid);
 }
 
 export async function getBuilderByHandle(

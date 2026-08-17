@@ -12,6 +12,7 @@
   "ignoreDependencies": [
     "@buffalo/density",
     "@buffalo/projectmd",
+    "@buffalo/scanner",
     "@buffalo/schema"
   ],
   "rules": {

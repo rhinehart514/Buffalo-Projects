@@ -7,6 +7,7 @@ import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import {
   getBuilder,
   createBuilder,
+  toClientSafeBuilder,
   updateBuilder,
 } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -305,11 +306,8 @@ export async function GET(request: Request) {
       }
       return NextResponse.json({ builder: null });
     }
-    // Never ship the api-key hash to the client; expose only whether a key
-    // exists so the workspace can show MCP/CLI connection status.
-    const { apiKeyHash, ...safeBuilder } = builder;
     return NextResponse.json({
-      builder: { ...safeBuilder, hasApiKey: Boolean(apiKeyHash) },
+      builder: toClientSafeBuilder(builder),
     });
   } catch (err) {
     logger.error("Error fetching builder:", err);
@@ -484,7 +482,10 @@ export async function POST(request: Request) {
       }
 
       return NextResponse.json({
-        builder: { ...existing, ...updates },
+        builder: toClientSafeBuilder({
+          ...existing,
+          ...updates,
+        } as typeof existing),
         ...(defaultProject ? { defaultProject } : {}),
         ...(externalProjectRef ? { externalProjectRef } : {}),
         ...(firstWorkEntry ? { firstWorkEntry } : {}),
@@ -540,7 +541,10 @@ export async function POST(request: Request) {
     // creates each selected project itself (one default via this same POST with
     // an artifact, the rest via /api/builder/projects).
     if (body.skipDefaultProject && ownershipIntent !== "contributed") {
-      return NextResponse.json({ builder }, { status: 201 });
+      return NextResponse.json(
+        { builder: toClientSafeBuilder(builder) },
+        { status: 201 },
+      );
     }
 
     if (ownershipIntent === "contributed") {
@@ -563,7 +567,11 @@ export async function POST(request: Request) {
       });
 
       return NextResponse.json(
-        { builder, externalProjectRef, firstWorkEntry },
+        {
+          builder: toClientSafeBuilder(builder),
+          externalProjectRef,
+          firstWorkEntry,
+        },
         { status: 201 },
       );
     }
@@ -593,7 +601,7 @@ export async function POST(request: Request) {
     await updateBuilder(decoded.uid, { defaultProjectId: defaultProject.id });
 
     return NextResponse.json(
-      { builder, defaultProject, firstWorkEntry },
+      { builder: toClientSafeBuilder(builder), defaultProject, firstWorkEntry },
       { status: 201 },
     );
   } catch (err) {
@@ -964,12 +972,14 @@ export async function PUT(request: Request) {
     }
 
     if (Object.keys(updates).length === 0) {
-      return NextResponse.json({ builder: existing });
+      return NextResponse.json({ builder: toClientSafeBuilder(existing) });
     }
 
     await updateBuilder(decoded.uid, updates);
     const updated = await getBuilder(decoded.uid);
-    return NextResponse.json({ builder: updated });
+    return NextResponse.json({
+      builder: updated ? toClientSafeBuilder(updated) : null,
+    });
   } catch (err) {
     logger.error("Error updating builder:", err);
     return NextResponse.json(

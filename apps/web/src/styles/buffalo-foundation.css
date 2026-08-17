@@ -1,0 +1,230 @@
+.bp-system {
+  /* Bridge inherited utility classes into the public field while pages move
+     onto the Buffalo role tokens below. */
+  --background: 48 23% 95%;
+  --foreground: 216 49% 12%;
+  --foreground-secondary: 214 17% 39%;
+  --foreground-tertiary: 213 14% 51%;
+  --border: 214 24% 84%;
+
+  /* Color roles */
+  --bp-field: #f5f4ef;
+  --bp-field-secondary: #eaf3f8;
+  --bp-surface: #fafaf7;
+  --bp-surface-raised: #fdfdfb;
+  --bp-surface-translucent: rgb(253 253 251 / 91%);
+  --bp-surface-translucent-strong: rgb(253 253 251 / 96%);
+  --bp-surface-translucent-soft: rgb(255 255 255 / 86%);
+  --bp-surface-highlight: rgb(255 255 255 / 82%);
+  --bp-text: #101c2f;
+  --bp-text-muted: #526173;
+  --bp-text-faint: #718093;
+  --bp-border: rgb(39 67 99 / 14%);
+  --bp-border-strong: rgb(23 51 84 / 28%);
+  --bp-border-soft: rgb(39 67 99 / 12%);
+  --bp-border-signal: rgb(18 103 238 / 22%);
+  --bp-signal-active: #1668e8;
+  --bp-signal-selected: #0f58cb;
+  --bp-signal-soft: rgb(18 103 238 / 8%);
+  --bp-signal-faint: rgb(18 103 238 / 4%);
+  --bp-focus: #075fd7;
+  --bp-success: #187255;
+  --bp-warning: #9b5d13;
+  --bp-destructive: #a33737;
+  --bp-on-signal: #ffffff;
+
+  /* Material roles */
+  --bp-shadow-overlay: 0 20px 56px rgb(28 52 79 / 14%);
+  --bp-shadow-floating: 0 16px 42px rgb(28 52 79 / 12%);
+  --bp-shadow-control: 0 10px 28px rgb(28 52 79 / 12%);
+  --bp-shadow-signal: 0 8px 22px rgb(18 103 238 / 18%);
+  --bp-shadow-focus: 0 0 0 3px rgb(22 104 232 / 24%);
+  --bp-blur-overlay: 22px;
+  --bp-radius-control: 0.75rem;
+  --bp-radius-selection: 999px;
+  --bp-radius-frame: 0.5rem;
+  --bp-radius-overlay: 1.25rem;
+
+  /* Map identity roles */
+  --bp-map-mark-surface: rgb(253 253 251 / 96%);
+  --bp-map-mark-artwork: #ffffff;
+  --bp-map-mark-border: rgb(23 51 84 / 24%);
+  --bp-map-mark-shadow: 0 6px 18px rgb(28 52 79 / 18%);
+  --bp-map-mark-size: 2.65rem;
+  --bp-map-anchor-size: 3rem;
+  --bp-map-event: #d9664e;
+
+  /* Spatial roles */
+  --bp-space-1: 0.25rem;
+  --bp-space-2: 0.5rem;
+  --bp-space-3: 0.75rem;
+  --bp-space-4: 1rem;
+  --bp-space-5: 1.5rem;
+  --bp-space-6: 2rem;
+  --bp-space-7: 3rem;
+  --bp-measure-reading: 68ch;
+  --bp-rail-width: 13.5rem;
+  --bp-inspector-width: 19rem;
+
+  /* Type roles */
+  --bp-type-display:
+    var(--font-clash-display), var(--font-geist-sans), sans-serif;
+  --bp-type-interface: var(--font-geist-sans), sans-serif;
+  --bp-type-data: var(--font-geist-mono), monospace;
+  --bp-size-display: clamp(2rem, 3.4vw, 3rem);
+  --bp-size-headline: clamp(1.4rem, 2.2vw, 2rem);
+  --bp-size-title: 1.0625rem;
+  --bp-size-body: 0.875rem;
+  --bp-size-label: 0.75rem;
+  --bp-size-caption: 0.6875rem;
+  --bp-leading-display: 0.98;
+  --bp-leading-body: 1.55;
+
+  /* Motion and stack roles */
+  --bp-motion-fast: 140ms;
+  --bp-motion-state: 260ms;
+  --bp-motion-layer: 360ms;
+  --bp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --bp-layer-base: 0;
+  --bp-layer-sticky: 20;
+  --bp-layer-overlay: 50;
+  --bp-layer-toast: 70;
+
+  color: var(--bp-text);
+  background: var(--bp-field);
+  color-scheme: light;
+  font-family: var(--bp-type-interface);
+}
+
+.bp-system[data-material="workspace"] {
+  --bp-field: #0e1929;
+  --bp-field-secondary: #15283c;
+  --bp-surface: #111f31;
+  --bp-surface-raised: #18283a;
+  --bp-surface-translucent: rgb(17 31 49 / 90%);
+  --bp-surface-translucent-strong: rgb(17 31 49 / 96%);
+  --bp-surface-translucent-soft: rgb(24 40 58 / 86%);
+  --bp-surface-highlight: rgb(255 255 255 / 8%);
+  --bp-text: #f1f5f6;
+  --bp-text-muted: #aab8c5;
+  --bp-text-faint: #8193a5;
+  --bp-border: rgb(214 232 245 / 13%);
+  --bp-border-strong: rgb(220 236 248 / 25%);
+  --bp-border-soft: rgb(214 232 245 / 11%);
+  --bp-border-signal: rgb(114 168 255 / 30%);
+  --bp-signal-active: #72a8ff;
+  --bp-signal-selected: #a3c6ff;
+  --bp-signal-soft: rgb(114 168 255 / 12%);
+  --bp-signal-faint: rgb(114 168 255 / 6%);
+  --bp-focus: #8ab7ff;
+  --bp-success: #7bd3b1;
+  --bp-warning: #efbd73;
+  --bp-destructive: #f19b9b;
+  --bp-on-signal: #0b1a2a;
+  color-scheme: dark;
+}
+
+html.bp-public-map-active [data-public-shell-nav],
+html.bp-public-map-active [data-public-shell-footer],
+html.bp-public-map-active [data-public-utility-nav] {
+  display: none;
+}
+
+html.bp-public-map-active [data-public-layout-main] {
+  padding-top: 0;
+}
+
+/*
+ * Public-map geometry is a load-order invariant. Attribute guards keep the
+ * map full-bleed and artwork paint-contained while route CSS is replaced.
+ */
+.bp-system[data-bp-map-shell] {
+  --topbar: 4.25rem;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  min-height: 42rem;
+  overflow: hidden;
+}
+
+.bp-system [data-bp-map-stage] {
+  position: absolute;
+  z-index: 0;
+  inset: var(--topbar) 0 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bp-system [data-bp-map-canvas] {
+  position: absolute;
+  inset: 0;
+}
+
+.bp-system [data-bp-map-inspector] {
+  position: absolute;
+  z-index: 32;
+  top: calc(var(--topbar) + 1rem);
+  right: 1rem;
+  bottom: 1rem;
+  display: block;
+  width: min(24rem, calc(100vw - 11rem));
+  height: auto;
+  min-width: 0;
+  overflow: hidden auto;
+  contain: layout paint;
+}
+
+.bp-system [data-bp-inspector-media] {
+  position: relative;
+  width: calc(100% - 2.5rem);
+  height: 12rem;
+  margin: 0 1.25rem;
+  overflow: hidden;
+}
+
+.bp-system [data-bp-inspector-media] > img {
+  object-fit: cover;
+}
+
+@media (max-width: 1080px) {
+  .bp-system [data-bp-map-inspector] {
+    width: 23rem;
+  }
+}
+
+@media (max-width: 840px) {
+  .bp-system[data-bp-map-shell] {
+    --topbar: 3.65rem;
+    min-height: 36rem;
+  }
+
+  .bp-system [data-bp-map-stage] {
+    bottom: 4.35rem;
+  }
+
+  .bp-system [data-bp-map-inspector] {
+    z-index: 50;
+    inset: calc(var(--topbar) + 0.5rem) 0.5rem 4.85rem;
+    width: auto;
+  }
+
+  .bp-system [data-bp-inspector-media] {
+    height: min(30dvh, 13rem);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bp-system {
+    --bp-surface-translucent: var(--bp-surface-raised);
+    --bp-blur-overlay: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-system {
+    --bp-motion-fast: 0ms;
+    --bp-motion-state: 0ms;
+    --bp-motion-layer: 0ms;
+  }
+}

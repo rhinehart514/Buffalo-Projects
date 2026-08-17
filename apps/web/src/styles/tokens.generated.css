@@ -76,6 +76,15 @@
   --editorial-muted: 219 7.8% 42.9%;
   --editorial-line: 222 15.7% 83.7%;
   --editorial-accent: 219 100% 51.4%;
+  --editorial-mapLand: 43 38.9% 92.9%;
+  --editorial-mapWater: 198 64.5% 87.8%;
+  --editorial-mapPark: 101 35.5% 87.8%;
+  --editorial-mapBuilding: 36 27.8% 85.9%;
+  --editorial-mapRoad: 42 11.3% 77.5%;
+  --editorial-mapBoundary: 201 19% 76.3%;
+  --editorial-mapLabel: 206 21.8% 35.1%;
+  --editorial-mapHalo: 51 46.7% 97.1%;
+  --editorial-mapEvent: 10 64.7% 57.8%;
   --graphite-0: 340 0% 3.1%;
   --graphite-50: 220 0% 6.7%;
   --graphite-100: 330 0% 9.1%;

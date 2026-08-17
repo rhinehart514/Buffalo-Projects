@@ -29,13 +29,14 @@ const CONTENT_SECURITY_POLICY = `
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   img-src 'self' data: blob: https://lh3.googleusercontent.com https://firebasestorage.googleapis.com https://images.unsplash.com https://*.githubusercontent.com https://www.google.com https://*.licdn.com https://*.google-analytics.com https://www.googletagmanager.com;
   font-src 'self' data: https://fonts.gstatic.com;
-  connect-src 'self'${emulatorConnectSrc} https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://app.posthog.com https://api.resend.com https://*.upstash.io https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://api.github.com https://generativelanguage.googleapis.com;
+  connect-src 'self'${emulatorConnectSrc} https://tiles.openfreemap.org https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://app.posthog.com https://api.resend.com https://*.upstash.io https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://api.github.com https://generativelanguage.googleapis.com;
+  worker-src 'self' blob:;
   frame-src 'self' https://www.youtube.com https://player.vimeo.com;
   media-src 'self' blob:;
   object-src 'none';
   base-uri 'self';
   form-action 'self';
-  frame-ancestors 'none';
+  ${isDev ? "" : "frame-ancestors 'none';"}
   ${upgradeInsecureRequests}
 `
   .replace(/\s{2,}/g, " ")
@@ -50,10 +51,14 @@ const securityHeaders = [
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
   },
-  {
-    key: "X-Frame-Options",
-    value: "DENY",
-  },
+  ...(!isDev
+    ? [
+        {
+          key: "X-Frame-Options",
+          value: "DENY",
+        },
+      ]
+    : []),
   {
     key: "X-Content-Type-Options",
     value: "nosniff",
@@ -73,6 +78,8 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Let verification builds avoid colliding with a running `next dev` cache.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // framer-motion 12.x re-exports from motion-dom/motion-utils bare specifiers;
   // webpack can't resolve them without transpilation.
   transpilePackages: ["framer-motion", "motion-dom", "motion-utils"],

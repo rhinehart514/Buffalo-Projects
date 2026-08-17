@@ -20,7 +20,8 @@ type ViewState =
   | "error";
 
 export function useAppData() {
-  const { user, loading: authLoading } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const authLoading = useAuthStore((state) => state.loading);
 
   const [viewState, setViewState] = useState<ViewState>("loading");
   const [builder, setBuilder] = useState<Builder | null>(null);
@@ -71,7 +72,25 @@ export function useAppData() {
       const headers = { Authorization: `Bearer ${idToken}` };
       const signal = controller.signal;
 
-      const builderRes = await fetch("/api/builder", { headers, signal });
+      const [
+        builderRes,
+        projectsRes,
+        vouchesRes,
+        workEntriesRes,
+        workEventsRes,
+      ] = await Promise.all([
+        fetch("/api/builder", { headers, signal }),
+        fetch("/api/builder/projects", { headers, signal }).catch(() => null),
+        fetch("/api/builder/vouches", { headers, signal }).catch(() => null),
+        fetch("/api/builder/work-entries?limit=50", {
+          headers,
+          signal,
+        }).catch(() => null),
+        fetch("/api/builder/work-events?days=365", {
+          headers,
+          signal,
+        }).catch(() => null),
+      ]);
 
       if (!builderRes.ok) {
         if (builderRes.status >= 500) {
@@ -98,24 +117,6 @@ export function useAppData() {
       useAuthStore
         .getState()
         .setBuilderMode(builderData.builder.mode ?? "solo");
-
-      const parallelFetches: Promise<Response | null>[] = [
-        fetch("/api/builder/projects", { headers, signal }).catch(() => null),
-        fetch("/api/builder/vouches", { headers, signal }).catch(() => null),
-        fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
-          () => null,
-        ),
-        fetch("/api/builder/work-events?days=365", { headers, signal }).catch(
-          () => null,
-        ),
-      ];
-
-      const [
-        projectsRes,
-        vouchesRes,
-        workEntriesRes,
-        workEventsRes,
-      ] = await Promise.all(parallelFetches);
 
       if (projectsRes?.ok) {
         const projectsData = (await projectsRes.json()) as {

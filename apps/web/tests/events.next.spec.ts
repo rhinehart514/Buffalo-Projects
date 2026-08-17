@@ -1,37 +1,40 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Public Pages — Events", () => {
-  test("publishes a standalone Buffalo events calendar", async ({ page }) => {
+  test("events uses the same public map with the Events layer selected", async ({
+    page,
+  }) => {
     await page.goto("/events", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1")).toHaveText("Events in Buffalo");
-    await expect(
-      page.getByRole("navigation", { name: "Buffalo Projects public tools" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Jobs", exact: true }),
-    ).toHaveAttribute("href", "/jobs");
-    await expect(page.getByText("Open Cohort", { exact: false })).toHaveCount(
-      0,
-    );
-    await expect(
-      page.getByRole("link", { name: "Subscribe to calendar" }),
-    ).toHaveAttribute(
-      "href",
-      "webcal://buffaloprojects.com/events/calendar.ics",
-    );
-    await expect(
-      page.getByRole("link", { name: "Download .ics" }),
-    ).toHaveAttribute("href", "/events/calendar.ics");
-    await expect(
-      page.getByText("Women in Tech Meetup | AI Guardrails").first(),
-    ).toBeVisible();
     await expect(
       page
-        .getByAltText(
-          "Women in Tech Western New York event flyer showing attendees at Seneca One",
-        )
-        .first(),
+        .getByRole("navigation", { name: "Public utilities" })
+        .getByRole("link", { name: "Events", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(
+      page.getByRole("button", { name: "Hide Events" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("button", { name: "Show Jobs" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByText(/\d+ results/)).toBeVisible();
+    await expect(
+      page
+        .locator(".maplibregl-canvas")
+        .or(page.getByText("The map could not load.")),
+    ).toBeVisible();
+
+    await page
+      .getByRole("searchbox", { name: "Search the Buffalo map" })
+      .fill("Build Something Real");
+    await expect(page).toHaveURL(/q=Build\+Something\+Real/);
+    const result = page.locator('[data-map-item-id^="event:"]', {
+      hasText: "Build Something Real",
+    });
+    await expect(result).toBeVisible();
+    await result.click();
+    await expect(
+      page.getByRole("link", { name: "Continue to host" }),
     ).toBeVisible();
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -42,6 +45,8 @@ test.describe("Public Pages — Events", () => {
         document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-    await expect(page.locator("h1")).toBeVisible();
+    await expect(
+      page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+    ).toBeVisible();
   });
 });

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { validateSynthesisItems } from "@/lib/synthesisInput";
 import { GeminiError } from "@/services/geminiClient";
 import { frameProject, isGeminiConfigured } from "@/services/synthesisService";
 import type {
@@ -47,11 +48,15 @@ function validateBody(
   if (rawItems.length > MAX_ITEMS) {
     return { ok: false, error: `Too many items (max ${MAX_ITEMS})` };
   }
+  const validatedItems = validateSynthesisItems(rawItems);
+  if (!validatedItems.ok) {
+    return validatedItems;
+  }
 
   return {
     ok: true,
     project: project as unknown as SynthesisProject,
-    items: rawItems as RawItem[],
+    items: validatedItems.items,
   };
 }
 

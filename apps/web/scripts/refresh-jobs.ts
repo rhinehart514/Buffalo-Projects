@@ -44,10 +44,20 @@ import type {
   RawJobPosting,
   RawJobSource,
 } from "../src/jobs/types";
+import {
+  buildJobOrganizationCatalog,
+  type JobOrganizationCatalog,
+} from "../src/organizations/jobOrganizations";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(scriptDir, "..");
 const snapshotPath = join(appRoot, "src", "data", "jobs-snapshot.json");
+const organizationSnapshotPath = join(
+  appRoot,
+  "src",
+  "data",
+  "job-organizations-snapshot.json",
+);
 const reportPath = join(appRoot, "artifacts", "jobs-refresh-report.json");
 const FORTY_THREE_NORTH_SOURCE_ID = "43north-jobs-43north-org-jobs";
 const MAX_CONCURRENCY = 4;
@@ -121,6 +131,25 @@ function atomicJsonWrite(path: string, value: unknown): void {
   const temporaryPath = `${path}.tmp`;
   writeFileSync(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
   renameSync(temporaryPath, path);
+}
+
+function readOrganizationCatalog(): JobOrganizationCatalog | null {
+  if (!existsSync(organizationSnapshotPath)) {
+    return null;
+  }
+  return JSON.parse(
+    readFileSync(organizationSnapshotPath, "utf8"),
+  ) as JobOrganizationCatalog;
+}
+
+function writeOrganizationCatalog(
+  jobs: readonly PublishedJob[],
+  generatedAt: string,
+): void {
+  atomicJsonWrite(
+    organizationSnapshotPath,
+    buildJobOrganizationCatalog(readOrganizationCatalog(), jobs, generatedAt),
+  );
 }
 
 function checkedAtOf(value: unknown, fallback: string): string {
@@ -481,6 +510,7 @@ async function main(): Promise<void> {
     };
     if (!options.dryRun) {
       atomicJsonWrite(snapshotPath, baseline);
+      writeOrganizationCatalog(baseline.jobs, baseline.generatedAt);
     }
     atomicJsonWrite(reportPath, report);
     console.log(JSON.stringify(report, null, 2));
@@ -589,6 +619,7 @@ async function main(): Promise<void> {
   }
   if (!options.dryRun) {
     atomicJsonWrite(snapshotPath, candidate);
+    writeOrganizationCatalog(candidate.jobs, candidate.generatedAt);
   }
   console.log(JSON.stringify(report, null, 2));
 }

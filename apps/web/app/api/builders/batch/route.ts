@@ -8,8 +8,8 @@ import { logger } from "@/utils/logger";
 
 /**
  * POST /api/builders/batch
- * Fetch multiple builders by their UIDs (for displaying collaborators, etc.)
- * Returns only public-safe fields (no tokens, email, etc.)
+ * Look up multiple builders by UID and return an unkeyed public-safe projection.
+ * Lookup identifiers are deliberately absent from the response.
  */
 export async function POST(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
@@ -41,16 +41,12 @@ export async function POST(request: Request) {
       uids.map((uid) => adminDb.collection("builders").doc(uid).get()),
     );
 
-    const builders: Record<
-      string,
-      {
-        uid: string;
-        name: string;
-        handle: string;
-        avatarUrl: string | null;
-        oneLiner: string | null;
-      }
-    > = {};
+    const builders: Array<{
+      name: string;
+      handle: string;
+      avatarUrl: string | null;
+      oneLiner: string | null;
+    }> = [];
 
     for (const doc of docs) {
       if (doc.exists) {
@@ -62,13 +58,12 @@ export async function POST(request: Request) {
         if (privacy !== "public") {
           continue;
         }
-        builders[doc.id] = {
-          uid: doc.id,
+        builders.push({
           name: data.name,
           handle: data.handle,
           avatarUrl: data.avatarUrl ?? null,
           oneLiner: data.oneLiner ?? null,
-        };
+        });
       }
     }
 

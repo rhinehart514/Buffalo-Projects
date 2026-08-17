@@ -85,18 +85,20 @@ describe("POST /api/builders/batch", () => {
       request({ uids: ["public", "link", "private", "legacyPrivate"] }),
     );
     const data = (await res.json()) as {
-      builders: Record<string, { handle: string; email?: string }>;
+      builders: Array<{ handle: string; email?: string }>;
     };
 
     expect(res.status).toBe(200);
-    expect(Object.keys(data.builders)).toEqual(["public"]);
-    expect(data.builders.public).toEqual({
-      uid: "public",
-      name: "Public Builder",
-      handle: "public-builder",
-      avatarUrl: "https://example.com/public.png",
-      oneLiner: "Building in public.",
-    });
-    expect(data.builders.public?.email).toBeUndefined();
+    expect(data.builders).toEqual([
+      {
+        name: "Public Builder",
+        handle: "public-builder",
+        avatarUrl: "https://example.com/public.png",
+        oneLiner: "Building in public.",
+      },
+    ]);
+    expect(JSON.stringify(data)).not.toContain('"public"');
+    expect(data.builders[0]).not.toHaveProperty("uid");
+    expect(data.builders[0]?.email).toBeUndefined();
   });
 });

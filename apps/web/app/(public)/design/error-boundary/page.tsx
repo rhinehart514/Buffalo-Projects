@@ -3,7 +3,8 @@
 import { useState } from "react";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
-import { Button, Surface } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 
 function DemoCrash({ armed }: { armed: boolean }) {
   if (armed) {

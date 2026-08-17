@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { JobsScreen } from "./screen";
 import type { JobsCoverage, JobsLedgerItem } from "./types";
@@ -50,10 +50,39 @@ const jobs = [
   job("nurse", "Registered Nurse", "healthcare", "apprenticeship"),
 ];
 
+const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace }),
+  usePathname: () => "/jobs",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+const filters = { query: "", sector: "all", kind: "all", limit: 24 };
+const sectorFacets = [
+  { value: "healthcare", count: 1 },
+  { value: "technology", count: 2 },
+];
+const kindFacets = [
+  { value: "apprenticeship", count: 1 },
+  { value: "job", count: 2 },
+];
+
 describe("JobsScreen", () => {
-  it("makes the matching count primary and updates it with search", async () => {
+  beforeEach(() => replace.mockClear());
+
+  it("makes the matching count primary and routes search through the server", async () => {
     const user = userEvent.setup();
-    render(<JobsScreen jobs={jobs} coverage={coverage} />);
+    render(
+      <JobsScreen
+        jobs={jobs}
+        coverage={coverage}
+        filters={filters}
+        matchingCount={3}
+        totalCount={3}
+        sectorFacets={sectorFacets}
+        kindFacets={kindFacets}
+      />,
+    );
 
     expect(screen.getByLabelText("3 openings available")).toBeInTheDocument();
     expect(screen.getByLabelText("Showing 3 of 3 openings")).toBeVisible();
@@ -63,17 +92,24 @@ describe("JobsScreen", () => {
       "nurse",
     );
 
-    expect(screen.getByLabelText("1 opening match")).toBeInTheDocument();
-    expect(screen.getByText("Registered Nurse")).toBeVisible();
-    expect(screen.queryByText("Software Engineer")).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Clear filters" }));
-    expect(screen.getByLabelText("3 openings available")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/jobs?q=nurse", { scroll: false }),
+    );
   });
 
   it("uses owned dropdowns with useful option counts", async () => {
     const user = userEvent.setup();
-    render(<JobsScreen jobs={jobs} coverage={coverage} />);
+    render(
+      <JobsScreen
+        jobs={jobs}
+        coverage={coverage}
+        filters={filters}
+        matchingCount={3}
+        totalCount={3}
+        sectorFacets={sectorFacets}
+        kindFacets={kindFacets}
+      />,
+    );
 
     const sector = screen.getByRole("combobox", { name: "Sector" });
     expect(sector).toHaveTextContent("All sectors · 3");
@@ -83,10 +119,8 @@ describe("JobsScreen", () => {
       await screen.findByRole("option", { name: "Healthcare · 1" }),
     );
 
-    expect(screen.getByLabelText("1 opening match")).toBeInTheDocument();
-    expect(screen.getByText("Registered Nurse")).toBeVisible();
-    expect(
-      screen.queryByText("Technical Support Specialist"),
-    ).not.toBeInTheDocument();
+    expect(replace).toHaveBeenCalledWith("/jobs?sector=healthcare", {
+      scroll: false,
+    });
   });
 });

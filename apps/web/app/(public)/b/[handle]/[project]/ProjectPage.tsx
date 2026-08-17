@@ -14,7 +14,7 @@ import { ProjectFooter } from "./components/ProjectFooter";
 import { toEntryDate } from "./components/workEntryHelpers";
 
 import { Reveal, RevealItem } from "@/components/motion/Reveal";
-import type { PublicProofVisibility } from "@/components/ui";
+import { type PublicProofVisibility } from "@/components/ui/PublicProofSurfaces";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 
 function publicProofVisibility(

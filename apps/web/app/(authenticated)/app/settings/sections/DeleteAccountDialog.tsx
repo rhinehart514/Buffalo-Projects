@@ -3,7 +3,9 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { m, useReducedMotion } from "framer-motion";
 
-import { Button, Card, Input } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
 import { ANIMATIONS } from "@/lib/animations";
 
 interface DeleteAccountDialogProps {

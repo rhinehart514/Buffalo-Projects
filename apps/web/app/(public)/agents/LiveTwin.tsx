@@ -9,7 +9,10 @@ import {
   useState,
 } from "react";
 
-import { Button, Input, Skeleton, Surface } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Surface } from "@/components/ui/Surface";
 import { enter } from "@/lib/animations";
 
 // The real builder we probe on mount. If their record has real content it

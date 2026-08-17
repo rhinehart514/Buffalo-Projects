@@ -8,15 +8,15 @@ import type {
   ReactNode,
 } from "react";
 
+import { Button } from "@/components/ui/Button";
 import {
-  Button,
   Card,
   CardDescription,
   CardHeader,
   CardMeta,
   CardTitle,
-  Input,
-} from "@/components/ui";
+} from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
 import { Surface } from "@/components/ui/Surface";
 import { ANIMATIONS } from "@/lib/animations";
 import { vtStyle } from "@/lib/continuity";
