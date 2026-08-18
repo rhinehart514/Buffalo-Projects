@@ -130,6 +130,7 @@ function publishableJob(job: PublishedJob): boolean {
     job.id &&
     job.sourceId.trim() &&
     job.title?.trim() &&
+    job.employer?.trim() &&
     applicationUrl &&
     job.freshness !== "expired" &&
     job.freshness !== "stale" &&
@@ -293,6 +294,16 @@ export function validatePublishedSnapshot(
   }
   if (timestamp(snapshot.generatedAt) === null) {
     errors.push("generatedAt is not a valid timestamp");
+  }
+  const jobsWithoutEmployer = snapshot.jobs.filter(
+    (job) => !job.employer?.trim(),
+  );
+  if (jobsWithoutEmployer.length > 0) {
+    const noun = jobsWithoutEmployer.length === 1 ? "job" : "jobs";
+    const verb = jobsWithoutEmployer.length === 1 ? "does" : "do";
+    errors.push(
+      `${jobsWithoutEmployer.length} ${noun} ${verb} not identify a hiring organization`,
+    );
   }
   const invalidJobs = snapshot.jobs.filter((job) => !publishableJob(job));
   if (invalidJobs.length > 0) {

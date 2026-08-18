@@ -35,7 +35,11 @@ test("the root map opens without an account and survives missing WebGL", async (
     ).not.toBeNull();
     await expect
       .poll(() => page.locator(".maplibregl-marker[data-map-item-id]").count())
-      .toBeGreaterThan(150);
+      .toBeGreaterThan(5);
+    expect(
+      await page.locator(".maplibregl-marker[data-map-item-id]").count(),
+      "only verified exact locations and permanent anchors should become logo markers",
+    ).toBeLessThan(60);
   }
 
   await page.goto("/?item=cohort%3Aopen-cohort", {
@@ -52,6 +56,9 @@ test("the root map opens without an account and survives missing WebGL", async (
 
   await page.waitForTimeout(750);
   await page.getByRole("button", { name: "Close details" }).click();
+  await expect(inspector).not.toBeVisible();
+  await expect(page).toHaveURL(/item=cohort%3Aopen-cohort/);
+  await page.keyboard.press("Escape");
   await expect(page).not.toHaveURL(/item=/);
   expect(
     browserErrors.filter((message) => /worker|module script/i.test(message)),
@@ -131,8 +138,9 @@ test("event artwork stays paint-contained over a full map", async ({
 
   const mapStageBox = await mapStage.boundingBox();
   expect(mapStageBox).not.toBeNull();
-  expect(mapStageBox?.width).toBe(1105);
-  expect(mapStageBox?.height).toBe(611);
+  expect(mapStageBox!.width).toBeGreaterThan(1105 * 0.55);
+  expect(mapStageBox!.width).toBeLessThan(1105 * 0.72);
+  expect(mapStageBox!.height).toBeGreaterThan(679 * 0.9);
 
   await inspector.evaluate((element) => element.removeAttribute("class"));
   await media.evaluate((element) => element.removeAttribute("class"));
@@ -149,4 +157,51 @@ test("event artwork stays paint-contained over a full map", async ({
   expect(mediaBox!.y + mediaBox!.height).toBeLessThanOrEqual(
     inspectorBox!.y + inspectorBox!.height,
   );
+});
+
+test("a multi-location organization marker opens the stable organization at that place", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/jobs", { waitUntil: "domcontentloaded" });
+  const mapCanvas = page.locator(".maplibregl-canvas");
+  const mapFallback = page.getByText("The map could not load.");
+  await expect(mapCanvas.or(mapFallback)).toBeVisible();
+  test.skip(
+    await mapFallback.isVisible(),
+    "This browser worker does not expose WebGL; the synchronized list remains authoritative.",
+  );
+
+  const fedExMarkers = page.getByRole("button", { name: "FedEx on map" });
+  await expect(fedExMarkers).toHaveCount(2);
+  await fedExMarkers.first().click();
+
+  await expect(page).toHaveURL(/item=organization%3Afedex/);
+  await expect(
+    page.getByRole("complementary", { name: "FedEx details" }),
+  ).toBeVisible();
+  await expect(page.locator(".bp-selected-popup")).toContainText(
+    "299 Cayuga Road",
+  );
+});
+
+test("Places includes verified hiring locations without approximate geography", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/?layers=place", { waitUntil: "domcontentloaded" });
+
+  await expect(
+    page.getByRole("button", { name: "Places is the only visible layer" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/\d+ verified places?/)).toBeVisible();
+  await expect(page.getByText("469 Franklin Makerspace")).toBeVisible();
+  await expect(page.getByText("ACV Auctions")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "AireXpert on map" }),
+  ).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByText(/\d+ verified places?/)).toBeVisible();
+  await expect(page.getByText("ACV Auctions")).toBeVisible();
 });

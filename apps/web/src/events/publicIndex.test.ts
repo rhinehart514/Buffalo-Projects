@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { findPublicEvent, PUBLIC_EVENTS } from "./publicIndex";
+import {
+  eventSeriesKey,
+  eventUpcomingDate,
+  findPublicEvent,
+  PUBLIC_EVENTS,
+} from "./publicIndex";
 
 describe("public events index", () => {
   it("publishes only recurring or not-yet-past events with stable ids", () => {
@@ -17,5 +22,26 @@ describe("public events index", () => {
       ),
     ).toBe(true);
     expect(ids.every((id) => findPublicEvent(id) !== null)).toBe(true);
+    expect(PUBLIC_EVENTS.every((event) => !/archive/i.test(event.status))).toBe(
+      true,
+    );
+  });
+
+  it("provides stable series identity and upcoming dates to the map", () => {
+    const recurring = PUBLIC_EVENTS.find(
+      (event) => event.id === "wnyva-forums-2026",
+    );
+    const dated = PUBLIC_EVENTS.find(
+      (event) => event.id === "wnyva-forum-20260916",
+    );
+    const infosec = PUBLIC_EVENTS.filter((event) =>
+      event.id.startsWith("infosec-716-"),
+    );
+
+    expect(recurring).toBeDefined();
+    expect(dated).toBeDefined();
+    expect(eventSeriesKey(recurring!)).toBe(eventSeriesKey(dated!));
+    expect(new Set(infosec.map(eventSeriesKey)).size).toBe(1);
+    expect(eventUpcomingDate(recurring!, "2026-08-17")).toBe("2026-09-16");
   });
 });

@@ -182,4 +182,57 @@ describe("jobs snapshot publication", () => {
       "coverage does not match jobs and source runs",
     );
   });
+
+  it("rejects an opening without an explicit hiring organization", () => {
+    const jobs = [job("one", { employer: null })];
+    const sourceRuns: PublishedJobsSnapshot["sourceRuns"] = [
+      {
+        sourceId: "test-source",
+        organization: "Job Board",
+        collector: "test",
+        status: "healthy",
+        attemptedAt: NOW.toISOString(),
+        lastSuccessfulAt: NOW.toISOString(),
+        observed: 1,
+        published: 1,
+        previous: 0,
+        reason: null,
+      },
+    ];
+    const snapshot: PublishedJobsSnapshot = {
+      schemaVersion: 1,
+      generatedAt: NOW.toISOString(),
+      jobs,
+      coverage: buildCoverage(jobs, sourceRuns),
+      sourceRuns,
+    };
+
+    expect(validatePublishedSnapshot(snapshot)).toContain(
+      "1 job does not identify a hiring organization",
+    );
+  });
+
+  it("does not publish a collected opening without a hiring organization", () => {
+    const result = applyCollectedPartition(
+      [],
+      {
+        sourceId: "test-source",
+        organization: "Job Board",
+        collector: "test",
+        attemptedAt: NOW.toISOString(),
+        status: "complete",
+        jobs: [job("one", { employer: null })],
+        observed: 1,
+        reason: null,
+      },
+      NOW,
+    );
+
+    expect(result.jobs).toEqual([]);
+    expect(result.run).toMatchObject({
+      status: "failed",
+      published: 0,
+      reason: "complete scan produced no publishable jobs",
+    });
+  });
 });

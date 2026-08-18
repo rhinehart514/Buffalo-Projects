@@ -104,7 +104,7 @@ function deriveStartDate(dateOrCadence) {
 }
 
 function deriveIsRecurring(status, dateOrCadence) {
-  if (/\b(past|stale|inactive|closed)\b/i.test(status ?? "")) {
+  if (/\b(past|stale|inactive|closed|archive)\b/i.test(status ?? "")) {
     return false;
   }
 

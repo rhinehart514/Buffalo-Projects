@@ -9,7 +9,11 @@ import {
   publicMapMarkerImageId,
 } from "./mapGeometry";
 import styles from "./PublicMapCanvas.module.css";
-import type { PublicMapBounds, PublicMapItem } from "./types";
+import type {
+  PublicMapBounds,
+  PublicMapGeometry,
+  PublicMapItem,
+} from "./types";
 
 import { PUBLIC_EDITORIAL } from "@/tokens";
 
@@ -31,6 +35,26 @@ const BUFFALO_CAMERA = {
   pitch: 42,
   bearing: -12,
 };
+
+function keepMarkerInsideMapFrame(
+  map: MapLibreMap,
+  element: HTMLButtonElement,
+  coordinates: readonly [number, number],
+): void {
+  const point = map.project([...coordinates] as [number, number]);
+  const container = map.getContainer();
+  const halfWidth = Math.max(element.offsetWidth / 2, 24);
+  const halfHeight = Math.max(element.offsetHeight / 2, 24);
+  const edgeGap = 8;
+  const contained =
+    point.x >= halfWidth + edgeGap &&
+    point.x <= container.clientWidth - halfWidth - edgeGap &&
+    point.y >= halfHeight + edgeGap &&
+    point.y <= container.clientHeight - halfHeight - edgeGap;
+
+  element.dataset["edgeHidden"] = String(!contained);
+  element.tabIndex = contained ? 0 : -1;
+}
 
 function tuneBasemap(map: MapLibreMap): void {
   for (const layer of map.getStyle().layers ?? []) {
@@ -174,37 +198,82 @@ function addBuffaloGeography(map: MapLibreMap): void {
 function createSelectionPopup(
   map: MapLibreMap,
   item: PublicMapItem,
+  geometry: PublicMapGeometry,
+  onOpenDetails: () => void,
+  onClearSelection: () => void,
 ): maplibregl.Popup | null {
-  if (!item.geometry) {
-    return null;
-  }
   const content = document.createElement("div");
+  const heading = document.createElement("div");
+  const artwork = document.createElement("span");
+  const copy = document.createElement("span");
   const title = document.createElement("strong");
+  const organization = document.createElement("small");
   const location = document.createElement("span");
+  const action = document.createElement("button");
+  const close = document.createElement("button");
+  content.className = "bp-selection-card";
+  heading.className = "bp-selection-card-heading";
+  artwork.className = "bp-selection-card-artwork";
+  copy.className = "bp-selection-card-copy";
   title.textContent = item.title;
-  location.textContent = item.geometry.label;
-  content.append(title, location);
+  organization.textContent = item.organization;
+  location.textContent = geometry.label;
+  action.type = "button";
+  action.className = "bp-selection-card-action";
+  action.textContent =
+    item.kind === "venue"
+      ? "View place"
+      : item.kind === "job"
+        ? "View jobs"
+        : item.kind === "event"
+          ? "View event"
+          : "View Open Cohort";
+  action.addEventListener("click", (event) => {
+    event.stopPropagation();
+    onOpenDetails();
+  });
+  close.type = "button";
+  close.className = "bp-selection-card-close";
+  close.setAttribute("aria-label", "Clear map selection");
+  close.textContent = "×";
+  close.addEventListener("click", (event) => {
+    event.stopPropagation();
+    onClearSelection();
+  });
+  if (item.markerImage) {
+    const image = document.createElement("img");
+    image.src = item.markerImage.src;
+    image.alt = "";
+    artwork.append(image);
+  } else {
+    artwork.textContent = item.title
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word[0])
+      .join("")
+      .toUpperCase();
+  }
+  copy.append(title, organization);
+  heading.append(artwork, copy, close);
+  content.append(heading, location, action);
   return new maplibregl.Popup({
     closeButton: false,
     closeOnClick: false,
     offset: 22,
     className: "bp-selected-popup",
   })
-    .setLngLat([...item.geometry.coordinates] as [number, number])
+    .setLngLat([...geometry.coordinates] as [number, number])
     .setDOMContent(content)
     .addTo(map);
 }
 
-function focusMapItem(map: MapLibreMap, item: PublicMapItem): void {
-  if (!item.geometry) {
-    return;
-  }
+function focusMapItem(map: MapLibreMap, geometry: PublicMapGeometry): void {
   const isNarrow = window.matchMedia("(max-width: 639px)").matches;
   map.easeTo({
-    center: [...item.geometry.coordinates] as [number, number],
+    center: [...geometry.coordinates] as [number, number],
     zoom: Math.max(
       map.getZoom(),
-      item.geometry.precision === "address" ? 13.25 : 11.2,
+      geometry.precision === "address" ? 13.25 : 11.2,
     ),
     duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 0
@@ -215,11 +284,113 @@ function focusMapItem(map: MapLibreMap, item: PublicMapItem): void {
   });
 }
 
+function mapGeometryLocationKey(geometry: PublicMapGeometry): string {
+  return [
+    geometry.precision,
+    geometry.coordinates[0].toFixed(5),
+    geometry.coordinates[1].toFixed(5),
+    geometry.precision === "area" ? geometry.label : "",
+  ].join(":");
+}
+
+function itemGeometries(item: PublicMapItem | undefined): PublicMapGeometry[] {
+  if (!item) {
+    return [];
+  }
+  if (item.mapPlacements?.length) {
+    return item.mapPlacements.map((placement) => placement.geometry);
+  }
+  return item.geometry ? [item.geometry] : [];
+}
+
+interface MapAreaGroup {
+  key: string;
+  geometry: PublicMapGeometry;
+  members: Array<{ item: PublicMapItem; count: number }>;
+  jobCount: number;
+  eventCount: number;
+}
+
+/**
+ * Approximate geography stays one truthful map object, but that object should
+ * still reveal the organizations and events it contains instead of becoming
+ * an anonymous count bubble.
+ */
+function buildMapAreaGroups(items: readonly PublicMapItem[]): MapAreaGroup[] {
+  const groups = new Map<string, MapAreaGroup>();
+
+  for (const item of items) {
+    const placements = item.mapPlacements?.length
+      ? item.mapPlacements
+      : item.geometry
+        ? [
+            {
+              geometry: item.geometry,
+              count: item.openings?.length ?? 1,
+            },
+          ]
+        : [];
+
+    for (const placement of placements) {
+      if (placement.geometry.precision !== "area") {
+        continue;
+      }
+      const key = mapGeometryLocationKey(placement.geometry);
+      const existing = groups.get(key);
+      const member = { item, count: placement.count };
+      if (existing) {
+        existing.members.push(member);
+        if (item.kind === "job") {
+          existing.jobCount += placement.count;
+        } else if (item.kind === "event") {
+          existing.eventCount += 1;
+        }
+        continue;
+      }
+      groups.set(key, {
+        key,
+        geometry: placement.geometry,
+        members: [member],
+        jobCount: item.kind === "job" ? placement.count : 0,
+        eventCount: item.kind === "event" ? 1 : 0,
+      });
+    }
+  }
+
+  return [...groups.values()];
+}
+
+function markerInitials(item: PublicMapItem): string {
+  const name = item.kind === "job" ? item.title : item.organization;
+  return (
+    name
+      .replace(/^Hosted by\s+/i, "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0]?.toLocaleUpperCase() ?? "")
+      .join("") || "•"
+  );
+}
+
+function randomMemberId(group: MapAreaGroup): string | null {
+  if (!group.members.length) {
+    return null;
+  }
+  const random = new Uint32Array(1);
+  window.crypto.getRandomValues(random);
+  return (
+    group.members[(random[0] ?? 0) % group.members.length]?.item.id ?? null
+  );
+}
+
 export function PublicMapCanvas({
   items,
   selectedId,
   hoveredId,
   onSelect,
+  onOpenDetails,
+  onClearSelection,
   onHover,
   onReady,
   onUnavailable,
@@ -229,6 +400,8 @@ export function PublicMapCanvas({
   selectedId: string | null;
   hoveredId: string | null;
   onSelect: (id: string) => void;
+  onOpenDetails: () => void;
+  onClearSelection: () => void;
   onHover: (id: string | null) => void;
   onReady: () => void;
   onUnavailable: () => void;
@@ -237,12 +410,20 @@ export function PublicMapCanvas({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const selectedPopupRef = useRef<maplibregl.Popup | null>(null);
+  const selectedPlacementRef = useRef<{
+    itemId: string;
+    geometry: PublicMapGeometry;
+  } | null>(null);
   const logoMarkersRef = useRef<maplibregl.Marker[]>([]);
   const logoMarkerElementsRef = useRef(new Map<string, HTMLButtonElement>());
+  const areaMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const areaMarkerElementsRef = useRef(new Map<string, HTMLButtonElement>());
   const [styleReady, setStyleReady] = useState(false);
   const itemsRef = useRef(items);
   const selectedIdRef = useRef(selectedId);
   const selectRef = useRef(onSelect);
+  const openDetailsRef = useRef(onOpenDetails);
+  const clearSelectionRef = useRef(onClearSelection);
   const hoverRef = useRef(onHover);
   const viewportRef = useRef(onViewportChange);
   const featureCollections = useMemo(
@@ -253,11 +434,20 @@ export function PublicMapCanvas({
     () => buildPublicMapFeatureCollections(items, null, null),
     [items],
   );
+  const areaGroups = useMemo(() => buildMapAreaGroups(items), [items]);
   const dataRef = useRef(featureCollections);
 
   useEffect(() => {
     selectRef.current = onSelect;
   }, [onSelect]);
+
+  useEffect(() => {
+    openDetailsRef.current = onOpenDetails;
+  }, [onOpenDetails]);
+
+  useEffect(() => {
+    clearSelectionRef.current = onClearSelection;
+  }, [onClearSelection]);
 
   useEffect(() => {
     hoverRef.current = onHover;
@@ -317,11 +507,11 @@ export function PublicMapCanvas({
     const visibilityEntries: Array<{
       element: HTMLButtonElement;
       persistent: boolean;
+      coordinates: readonly [number, number];
     }> = [];
     for (const feature of [
       ...logoFeatureCollections.opportunities.features,
       ...logoFeatureCollections.anchors.features,
-      ...logoFeatureCollections.areas.features,
     ]) {
       const imageSource = sourceByImageId.get(feature.properties.markerImage);
       const element = document.createElement("button");
@@ -329,11 +519,19 @@ export function PublicMapCanvas({
       const signal = document.createElement("span");
       element.type = "button";
       element.className = styles["logoMarker"] ?? "";
-      element.dataset["mapItemId"] = feature.id;
+      element.dataset["mapItemId"] = feature.properties.id;
+      element.dataset["locationKey"] = [
+        feature.properties.precision,
+        feature.geometry.coordinates[0].toFixed(5),
+        feature.geometry.coordinates[1].toFixed(5),
+        feature.properties.precision === "area"
+          ? feature.properties.locationLabel
+          : "",
+      ].join(":");
       element.dataset["kind"] = feature.properties.kind;
       element.dataset["precision"] = feature.properties.precision;
       element.dataset["selected"] =
-        feature.id === selectedIdRef.current ? "true" : "false";
+        feature.properties.id === selectedIdRef.current ? "true" : "false";
       element.dataset["hovered"] = "false";
       element.style.setProperty(
         "--marker-index",
@@ -371,12 +569,30 @@ export function PublicMapCanvas({
         count.setAttribute("aria-hidden", "true");
         element.append(count);
       }
-      element.addEventListener("click", () => selectRef.current(feature.id));
+      element.addEventListener("click", () => {
+        const item = itemsRef.current.find(
+          (candidate) => candidate.id === feature.properties.id,
+        );
+        const geometry = itemGeometries(item).find(
+          (candidate) =>
+            candidate.coordinates[0] === feature.geometry.coordinates[0] &&
+            candidate.coordinates[1] === feature.geometry.coordinates[1],
+        );
+        if (geometry) {
+          selectedPlacementRef.current = {
+            itemId: feature.properties.id,
+            geometry,
+          };
+        }
+        selectRef.current(feature.properties.id);
+      });
       element.addEventListener("mouseenter", () =>
-        hoverRef.current(feature.id),
+        hoverRef.current(feature.properties.id),
       );
       element.addEventListener("mouseleave", () => hoverRef.current(null));
-      element.addEventListener("focus", () => hoverRef.current(feature.id));
+      element.addEventListener("focus", () =>
+        hoverRef.current(feature.properties.id),
+      );
       element.addEventListener("blur", () => hoverRef.current(null));
       const marker = new maplibregl.Marker({ element, anchor: "center" })
         .setLngLat([...feature.geometry.coordinates] as [number, number])
@@ -385,6 +601,7 @@ export function PublicMapCanvas({
       markerElements.set(feature.id, element);
       visibilityEntries.push({
         element,
+        coordinates: feature.geometry.coordinates,
         persistent:
           feature.properties.kind === "venue" ||
           feature.properties.kind === "cohort",
@@ -392,14 +609,19 @@ export function PublicMapCanvas({
     }
     const syncVisibility = () => {
       const showOpportunities = map.getZoom() > 10;
-      visibilityEntries.forEach(({ element, persistent }) => {
+      visibilityEntries.forEach(({ element, persistent, coordinates }) => {
         element.hidden = !persistent && !showOpportunities;
+        keepMarkerInsideMapFrame(map, element, coordinates);
       });
     };
     syncVisibility();
     map.on("zoom", syncVisibility);
+    map.on("moveend", syncVisibility);
+    map.on("resize", syncVisibility);
     return () => {
       map.off("zoom", syncVisibility);
+      map.off("moveend", syncVisibility);
+      map.off("resize", syncVisibility);
       logoMarkersRef.current.forEach((marker) => marker.remove());
       logoMarkersRef.current = [];
       markerElements.clear();
@@ -407,27 +629,201 @@ export function PublicMapCanvas({
   }, [items, logoFeatureCollections, styleReady]);
 
   useEffect(() => {
-    for (const [id, element] of logoMarkerElementsRef.current) {
-      element.dataset["selected"] = String(id === selectedId);
-      element.dataset["hovered"] = String(id === hoveredId);
+    const map = mapRef.current;
+    if (!map || !styleReady) {
+      return;
     }
-  }, [hoveredId, selectedId]);
+
+    areaMarkersRef.current.forEach((marker) => marker.remove());
+    areaMarkersRef.current = [];
+    const markerElements = new Map<string, HTMLButtonElement>();
+    areaMarkerElementsRef.current = markerElements;
+
+    for (const [groupIndex, group] of areaGroups.entries()) {
+      const element = document.createElement("button");
+      const identities = document.createElement("span");
+      const copy = document.createElement("span");
+      const primary = document.createElement("strong");
+      const secondary = document.createElement("small");
+      const jobOrganizations = group.members.filter(
+        ({ item }) => item.kind === "job",
+      ).length;
+      const summary = [
+        group.jobCount
+          ? `${group.jobCount.toLocaleString("en-US")} ${group.jobCount === 1 ? "job" : "jobs"}`
+          : null,
+        group.eventCount
+          ? `${group.eventCount.toLocaleString("en-US")} ${group.eventCount === 1 ? "event" : "events"}`
+          : null,
+      ]
+        .filter((value): value is string => Boolean(value))
+        .join(" · ");
+      const identitySummary = [
+        jobOrganizations
+          ? `${jobOrganizations.toLocaleString("en-US")} ${jobOrganizations === 1 ? "organization" : "organizations"}`
+          : null,
+        group.eventCount
+          ? `${group.eventCount.toLocaleString("en-US")} event ${group.eventCount === 1 ? "series" : "series"}`
+          : null,
+      ]
+        .filter((value): value is string => Boolean(value))
+        .join(" · ");
+      const visualMembers = [...group.members]
+        .sort(
+          (left, right) =>
+            Number(Boolean(right.item.markerImage)) -
+              Number(Boolean(left.item.markerImage)) ||
+            left.item.title.localeCompare(right.item.title),
+        )
+        .slice(0, 3);
+
+      element.type = "button";
+      element.className = styles["areaMarker"] ?? "";
+      element.dataset["areaKey"] = group.key;
+      element.dataset["selected"] = "false";
+      element.dataset["hovered"] = "false";
+      element.dataset["large"] = String(group.members.length > 8);
+      element.style.setProperty("--area-index", String(groupIndex));
+      element.setAttribute(
+        "aria-label",
+        `${group.geometry.label}: ${summary}. ${identitySummary}. Approximate area.`,
+      );
+      identities.className = styles["areaIdentities"] ?? "";
+      identities.setAttribute("aria-hidden", "true");
+      for (const { item } of visualMembers) {
+        const identity = document.createElement("span");
+        if (item.markerImage) {
+          const image = document.createElement("img");
+          image.src = item.markerImage.src;
+          image.alt = "";
+          image.decoding = "async";
+          identity.append(image);
+        } else {
+          identity.textContent = markerInitials(item);
+        }
+        identities.append(identity);
+      }
+      copy.className = styles["areaCopy"] ?? "";
+      primary.textContent = summary;
+      secondary.textContent = identitySummary || group.geometry.label;
+      copy.append(primary, secondary);
+      element.append(identities, copy);
+      element.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const id = randomMemberId(group);
+        if (id) {
+          selectedPlacementRef.current = {
+            itemId: id,
+            geometry: group.geometry,
+          };
+          selectRef.current(id);
+        }
+      });
+      element.addEventListener("mouseenter", () => {
+        const id = group.members[0]?.item.id ?? null;
+        hoverRef.current(id);
+      });
+      element.addEventListener("mouseleave", () => hoverRef.current(null));
+      element.addEventListener("focus", () => {
+        const id = group.members[0]?.item.id ?? null;
+        hoverRef.current(id);
+      });
+      element.addEventListener("blur", () => hoverRef.current(null));
+
+      const [longitude, latitude] = group.geometry.coordinates;
+      const marker = new maplibregl.Marker({ element, anchor: "center" })
+        .setLngLat({ lng: longitude, lat: latitude })
+        .addTo(map);
+      areaMarkersRef.current.push(marker);
+      markerElements.set(group.key, element);
+    }
+
+    const syncZoomTreatment = () => {
+      const close = map.getZoom() >= 13.6;
+      for (const [key, element] of markerElements) {
+        element.dataset["close"] = String(close);
+        const group = areaGroups.find((candidate) => candidate.key === key);
+        if (group) {
+          keepMarkerInsideMapFrame(map, element, group.geometry.coordinates);
+        }
+      }
+    };
+    syncZoomTreatment();
+    map.on("zoom", syncZoomTreatment);
+    map.on("moveend", syncZoomTreatment);
+    map.on("resize", syncZoomTreatment);
+
+    return () => {
+      map.off("zoom", syncZoomTreatment);
+      map.off("moveend", syncZoomTreatment);
+      map.off("resize", syncZoomTreatment);
+      areaMarkersRef.current.forEach((marker) => marker.remove());
+      areaMarkersRef.current = [];
+      markerElements.clear();
+    };
+  }, [areaGroups, styleReady]);
+
+  useEffect(() => {
+    const itemsById = new Map(items.map((item) => [item.id, item]));
+    const selectedLocations = new Set(
+      itemGeometries(itemsById.get(selectedId ?? "")).map(
+        mapGeometryLocationKey,
+      ),
+    );
+    const hoveredLocations = new Set(
+      itemGeometries(itemsById.get(hoveredId ?? "")).map(
+        mapGeometryLocationKey,
+      ),
+    );
+    for (const element of logoMarkerElementsRef.current.values()) {
+      const itemId = element.dataset["mapItemId"];
+      const location = element.dataset["locationKey"];
+      element.dataset["selected"] = String(
+        itemId === selectedId ||
+          (location !== undefined && selectedLocations.has(location)),
+      );
+      element.dataset["hovered"] = String(
+        itemId === hoveredId ||
+          (location !== undefined && hoveredLocations.has(location)),
+      );
+    }
+    for (const [key, element] of areaMarkerElementsRef.current) {
+      const group = areaGroups.find((candidate) => candidate.key === key);
+      element.dataset["selected"] = String(
+        group?.members.some(({ item }) => item.id === selectedId) ?? false,
+      );
+      element.dataset["hovered"] = String(
+        group?.members.some(({ item }) => item.id === hoveredId) ?? false,
+      );
+    }
+  }, [areaGroups, hoveredId, items, selectedId]);
 
   useEffect(() => {
     const map = mapRef.current;
     const selected = items.find((item) => item.id === selectedId);
+    if (selectedPlacementRef.current?.itemId !== selectedId) {
+      selectedPlacementRef.current = null;
+    }
+    const selectedGeometry =
+      selectedPlacementRef.current?.geometry ?? itemGeometries(selected)[0];
     selectedPopupRef.current?.remove();
     selectedPopupRef.current = null;
-    if (!map || !selected?.geometry) {
+    if (!map || !selected || !selectedGeometry) {
       return;
     }
-    focusMapItem(map, selected);
-    selectedPopupRef.current = createSelectionPopup(map, selected);
+    focusMapItem(map, selectedGeometry);
+    selectedPopupRef.current = createSelectionPopup(
+      map,
+      selected,
+      selectedGeometry,
+      onOpenDetails,
+      onClearSelection,
+    );
     return () => {
       selectedPopupRef.current?.remove();
       selectedPopupRef.current = null;
     };
-  }, [items, selectedId]);
+  }, [items, onClearSelection, onOpenDetails, selectedId]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) {
@@ -481,7 +877,7 @@ export function PublicMapCanvas({
         showCompass: true,
         visualizePitch: true,
       }),
-      "bottom-right",
+      "top-right",
     );
     map.addControl(
       new maplibregl.AttributionControl({
@@ -584,6 +980,7 @@ export function PublicMapCanvas({
             "text-size": ["interpolate", ["linear"], ["zoom"], 8, 11, 14, 9],
             "text-font": ["Noto Sans Regular"],
             "text-allow-overlap": false,
+            visibility: "none",
           },
           paint: {
             "text-color": MAP_BLUE,
@@ -911,11 +1308,17 @@ export function PublicMapCanvas({
           (item) => item.id === selectedIdRef.current,
         );
         if (initiallySelected) {
-          focusMapItem(map, initiallySelected);
-          selectedPopupRef.current = createSelectionPopup(
-            map,
-            initiallySelected,
-          );
+          const initialGeometry = itemGeometries(initiallySelected)[0];
+          if (initialGeometry) {
+            focusMapItem(map, initialGeometry);
+            selectedPopupRef.current = createSelectionPopup(
+              map,
+              initiallySelected,
+              initialGeometry,
+              () => openDetailsRef.current(),
+              () => clearSelectionRef.current(),
+            );
+          }
         } else if (
           !window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ) {

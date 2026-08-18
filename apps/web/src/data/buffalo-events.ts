@@ -1092,7 +1092,7 @@ export const ROOMS: Room[] = [
     imageAlt: null,
     imageSourceUrl: null,
     startDate: null,
-    isRecurring: true,
+    isRecurring: false,
   },
   {
     id: "bootsector",

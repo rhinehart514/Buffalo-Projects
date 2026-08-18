@@ -18,6 +18,125 @@
     border-color var(--bp-motion-fast);
 }
 
+.areaMarker {
+  --area-index: 0;
+  position: relative;
+  z-index: 0;
+  display: flex;
+  min-height: 2.75rem;
+  max-width: 11.5rem;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.38rem 0.72rem 0.38rem 0.42rem;
+  border: 1px solid
+    color-mix(in srgb, var(--bp-signal-active) 24%, var(--bp-border));
+  border-radius: var(--bp-radius-selection);
+  outline: 1px solid color-mix(in srgb, var(--bp-surface) 88%, transparent);
+  background: color-mix(in srgb, var(--bp-surface) 91%, transparent);
+  box-shadow:
+    0 0.45rem 1.5rem color-mix(in srgb, var(--bp-text) 12%, transparent),
+    inset 0 1px color-mix(in srgb, white 72%, transparent);
+  color: var(--bp-text-primary);
+  text-align: left;
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+  animation: areaMarkerArrival 520ms var(--bp-ease-out) both;
+  animation-delay: calc(var(--area-index) * 24ms);
+  transition:
+    opacity var(--bp-motion-state),
+    border-color var(--bp-motion-fast),
+    box-shadow var(--bp-motion-fast);
+}
+
+.areaIdentities {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-left: 0.15rem;
+}
+
+.areaIdentities > span {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-left: -0.32rem;
+  overflow: hidden;
+  place-items: center;
+  border: 2px solid var(--bp-map-mark-surface);
+  border-radius: 50%;
+  background: var(--bp-map-mark-artwork);
+  box-shadow: 0 2px 7px rgb(28 52 79 / 12%);
+  color: var(--bp-text-primary);
+  font-size: 0.48rem;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+}
+
+.areaIdentities img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.areaCopy {
+  display: grid;
+  min-width: 0;
+  gap: 0.08rem;
+  line-height: 1.05;
+}
+
+.areaCopy strong,
+.areaCopy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.areaCopy strong {
+  font-size: 0.67rem;
+  font-weight: 720;
+  letter-spacing: -0.012em;
+}
+
+.areaCopy small {
+  color: var(--bp-text-muted);
+  font-size: 0.52rem;
+  font-weight: 540;
+}
+
+.areaMarker:hover,
+.areaMarker:focus-visible,
+.areaMarker[data-hovered="true"] {
+  z-index: 3;
+  border-color: var(--bp-signal-active);
+  box-shadow: var(--bp-shadow-signal);
+}
+
+.areaMarker[data-selected="true"] {
+  z-index: 4;
+  border-color: var(--bp-signal-active);
+  outline: 2px solid var(--bp-signal-active);
+  box-shadow:
+    0 0 0 5px rgb(18 103 238 / 10%),
+    var(--bp-shadow-signal);
+}
+
+.areaMarker[data-close="true"] {
+  opacity: 0.58;
+}
+
+.areaMarker[data-close="true"]:hover,
+.areaMarker[data-close="true"]:focus-visible,
+.areaMarker[data-close="true"][data-selected="true"] {
+  opacity: 1;
+}
+
+.logoMarker[data-edge-hidden="true"],
+.areaMarker[data-edge-hidden="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .logoMarker::before {
   position: absolute;
   z-index: -1;
@@ -252,6 +371,15 @@
   }
 }
 
+@keyframes areaMarkerArrival {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .logoMarker {
     transition-duration: 0ms;
@@ -269,6 +397,11 @@
   .markerArtwork {
     animation: none;
     transition: none;
+  }
+
+  .areaMarker {
+    animation: none;
+    transition-duration: 0ms;
   }
 }
 

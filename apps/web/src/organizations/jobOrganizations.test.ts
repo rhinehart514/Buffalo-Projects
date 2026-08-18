@@ -58,4 +58,43 @@ describe("job organization catalog", () => {
       lastSeenAt: "2026-08-17T12:00:00.000Z",
     } satisfies Partial<JobOrganizationCatalog["organizations"][number]>);
   });
+
+  it("never substitutes a job board for a missing hiring organization", () => {
+    const opening = job("1", "Example Works");
+
+    expect(() =>
+      buildJobOrganizationCatalog(
+        null,
+        [
+          {
+            ...opening,
+            employer: null,
+            source: { ...opening.source, organization: "Regional Job Board" },
+          },
+        ],
+        "2026-08-17T12:00:00.000Z",
+      ),
+    ).toThrow("does not identify a hiring organization");
+  });
+
+  it("keeps the hiring organization distinct from an aggregating job board", () => {
+    const opening = job("1", "Example Works");
+    const catalog = buildJobOrganizationCatalog(
+      null,
+      [
+        {
+          ...opening,
+          source: { ...opening.source, organization: "Regional Job Board" },
+        },
+      ],
+      "2026-08-17T12:00:00.000Z",
+    );
+
+    expect(catalog.organizations).toEqual([
+      expect.objectContaining({
+        id: jobOrganizationId("Example Works"),
+        name: "Example Works",
+      }),
+    ]);
+  });
 });

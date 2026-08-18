@@ -119,6 +119,14 @@ describe("PublicMapShell", () => {
     }
     await user.click(eventRow);
 
+    expect(
+      screen.queryByRole("complementary", { name: "Build night details" }),
+    ).not.toBeInTheDocument();
+    expect(eventRow).toHaveAttribute("aria-current", "true");
+    expect(window.location.search).toContain("item=event%3A1");
+
+    await user.click(eventRow);
+
     const inspector = screen.getByRole("complementary", {
       name: "Build night details",
     });
@@ -145,6 +153,12 @@ describe("PublicMapShell", () => {
 
     await user.click(screen.getByRole("button", { name: "Close details" }));
     expect(eventRow).toHaveFocus();
+    expect(window.location.search).toContain("item=event%3A1");
+    expect(
+      screen.queryByRole("complementary", { name: "Build night details" }),
+    ).not.toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
     expect(window.location.search).not.toContain("item=");
   });
 
@@ -157,11 +171,96 @@ describe("PublicMapShell", () => {
     await user.click(
       screen.getByRole("button", { name: "Map marker Civic designer" }),
     );
+    expect(
+      screen.queryByRole("heading", { name: "Civic designer" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Map marker Civic designer" }),
+    );
 
     expect(
       screen.getByRole("heading", { name: "Civic designer" }),
     ).toBeInTheDocument();
     expect(window.location.search).toContain("item=job%3A1");
+  });
+
+  it("describes a multi-location organization without calling it unpositioned", async () => {
+    const user = userEvent.setup();
+    const regionalEmployer: PublicMapItem = {
+      ...items[0]!,
+      id: "organization:regional",
+      title: "Regional employer",
+      geometry: null,
+      mapPlacements: [
+        {
+          geometry: items[0]!.geometry!,
+          count: 2,
+        },
+        {
+          geometry: {
+            ...items[0]!.geometry!,
+            coordinates: [-79.0377, 43.0962],
+            label: "Niagara Falls area",
+          },
+          count: 1,
+        },
+      ],
+    };
+    render(
+      <PublicMapShell
+        items={[regionalEmployer]}
+        cohortInterest={<p>Interest form</p>}
+      />,
+    );
+
+    const row = document.querySelector<HTMLButtonElement>(
+      '[data-map-item-id="organization:regional"]',
+    );
+    if (!row) {
+      throw new Error("Regional employer row was not rendered");
+    }
+    await user.click(row);
+    await user.click(row);
+
+    expect(
+      screen.getByText("2 mapped job geographies", { selector: "strong" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Source-linked locations/)).toBeInTheDocument();
+    expect(
+      screen.queryByText("No map position published"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("dismisses the inspector with Escape and restores focus", async () => {
+    const user = userEvent.setup();
+    render(
+      <PublicMapShell items={items} cohortInterest={<p>Interest form</p>} />,
+    );
+    const eventRow = document.querySelector<HTMLButtonElement>(
+      '[data-map-item-id="event:1"]',
+    );
+    if (!eventRow) {
+      throw new Error("Event result row was not rendered");
+    }
+
+    await user.click(eventRow);
+    await user.click(eventRow);
+    expect(
+      screen.getByRole("complementary", { name: "Build night details" }),
+    ).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    expect(
+      screen.queryByRole("complementary", { name: "Build night details" }),
+    ).not.toBeInTheDocument();
+    expect(eventRow).toHaveFocus();
+    expect(eventRow).toHaveAttribute("aria-current", "true");
+    expect(window.location.search).toContain("item=event%3A1");
+
+    await user.keyboard("{Escape}");
+    expect(eventRow).not.toHaveAttribute("aria-current");
+    expect(window.location.search).not.toContain("item=");
   });
 
   it("cycles through results that share one map section", async () => {
@@ -182,6 +281,9 @@ describe("PublicMapShell", () => {
     await user.click(
       screen.getByRole("button", { name: "Map marker Build night" }),
     );
+    await user.click(
+      screen.getByRole("button", { name: "Map marker Build night" }),
+    );
     expect(screen.getByText(/of 2 here/)).toBeInTheDocument();
 
     await user.click(
@@ -194,6 +296,41 @@ describe("PublicMapShell", () => {
       screen.getByRole("heading", { name: "Civic supper" }),
     ).toBeInTheDocument();
     expect(window.location.search).toContain("item=event%3A2");
+  });
+
+  it("keeps large area groups navigable without overflowing progress dots", async () => {
+    const user = userEvent.setup();
+    const areaItems = Array.from(
+      { length: 10 },
+      (_, index): PublicMapItem => ({
+        ...items[0]!,
+        id: `job:${index + 1}`,
+        title: `Buffalo role ${index + 1}`,
+      }),
+    );
+    render(
+      <PublicMapShell
+        items={areaItems}
+        cohortInterest={<p>Interest form</p>}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Map marker Buffalo role 1" }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Map marker Buffalo role 1" }),
+    );
+
+    expect(screen.getByText(/of 10 here/)).toBeInTheDocument();
+    expect(
+      document.querySelectorAll('[class*="groupProgress"] i'),
+    ).toHaveLength(0);
+    expect(
+      screen.getByRole("button", {
+        name: "Show next result at this location",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("lifts the matching map point while a result row has focus", () => {
@@ -218,7 +355,8 @@ describe("PublicMapShell", () => {
     );
   });
 
-  it("opens /jobs accountlessly with only the Jobs layer active", () => {
+  it("opens /jobs accountlessly and keeps at least one layer visible", async () => {
+    const user = userEvent.setup();
     pathname = "/jobs";
     window.history.replaceState(null, "", "/jobs");
     render(
@@ -231,13 +369,26 @@ describe("PublicMapShell", () => {
     expect(
       document.querySelector('[data-map-item-id="event:1"]'),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Hide Jobs" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    const jobsLayer = screen.getByRole("button", {
+      name: "Jobs is the only visible layer",
+    });
+    expect(jobsLayer).toHaveAttribute("aria-pressed", "true");
+    expect(jobsLayer).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("button", { name: "Show Events" })).toHaveAttribute(
       "aria-pressed",
       "false",
+    );
+
+    await user.click(jobsLayer);
+    expect(jobsLayer).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(screen.getByRole("button", { name: "Show Events" }));
+    expect(
+      screen.getByRole("button", { name: "Hide Jobs" }),
+    ).not.toHaveAttribute("aria-disabled");
+    expect(screen.getByRole("button", { name: "Hide Events" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
   });
 });

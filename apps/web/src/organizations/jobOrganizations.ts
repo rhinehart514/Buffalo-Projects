@@ -45,7 +45,7 @@ export function jobOrganizationId(name: string): string {
 }
 
 function employerName(job: PublishedJob): string | null {
-  return (job.employer ?? job.source.organization)?.trim() || null;
+  return job.employer?.trim() || null;
 }
 
 function observedLocation(job: PublishedJob): string | null {
@@ -76,7 +76,9 @@ export function buildJobOrganizationCatalog(
   for (const job of jobs) {
     const name = employerName(job);
     if (!name) {
-      continue;
+      throw new Error(
+        `Job ${job.id ?? job.externalId ?? "unknown"} does not identify a hiring organization`,
+      );
     }
     const id = jobOrganizationId(name);
     const active = activeById.get(id);

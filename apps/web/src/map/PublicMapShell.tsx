@@ -34,7 +34,11 @@ import {
 import type { ReactNode } from "react";
 import type { RefObject } from "react";
 
-import { filterPublicMapItems, readPublicMapView } from "./publicMap";
+import {
+  filterPublicMapItems,
+  publicMapItemLayers,
+  readPublicMapView,
+} from "./publicMap";
 import styles from "./PublicMapShell.module.css";
 import type { PublicMapBounds, PublicMapItem, PublicMapLayer } from "./types";
 
@@ -58,7 +62,7 @@ const LAYERS: ReadonlyArray<{
 }> = [
   { id: "job", label: "Jobs", icon: Briefcase },
   { id: "event", label: "Events", icon: CalendarDots },
-  { id: "venue", label: "Places", icon: Buildings },
+  { id: "place", label: "Places", icon: Buildings },
   { id: "cohort", label: "Open Cohort", icon: Sparkle },
 ];
 
@@ -66,13 +70,22 @@ const SAVED_KEY = "buffalo-projects:public-map:saved:v1";
 const PAGE_SIZE = 80;
 const COLLAPSED_RESULT_COUNT = 3;
 
+function itemMapGeometries(item: PublicMapItem) {
+  if (item.mapPlacements?.length) {
+    return item.mapPlacements.map((placement) => placement.geometry);
+  }
+  return item.geometry ? [item.geometry] : [];
+}
+
 function mapSectionKey(item: PublicMapItem): string {
-  if (!item.geometry) {
+  const geometries = itemMapGeometries(item);
+  if (geometries.length !== 1) {
     return item.id;
   }
-  const [longitude, latitude] = item.geometry.coordinates;
-  return item.geometry.precision === "area"
-    ? `area:${longitude.toFixed(5)}:${latitude.toFixed(5)}:${item.geometry.label}`
+  const geometry = geometries[0]!;
+  const [longitude, latitude] = geometry.coordinates;
+  return geometry.precision === "area"
+    ? `area:${longitude.toFixed(5)}:${latitude.toFixed(5)}:${geometry.label}`
     : `address:${longitude.toFixed(5)}:${latitude.toFixed(5)}`;
 }
 
@@ -150,7 +163,7 @@ function resultsHeading(
   if (layers.length === 1 && layers[0] === "event") {
     return "What’s happening";
   }
-  if (layers.length === 1 && layers[0] === "venue") {
+  if (layers.length === 1 && layers[0] === "place") {
     return "Places that help";
   }
   if (layers.length === 1 && layers[0] === "cohort") {
@@ -163,15 +176,19 @@ function isInsideBounds(
   item: PublicMapItem,
   bounds: PublicMapBounds | null,
 ): boolean {
-  if (!item.geometry || !bounds) {
+  if (!bounds) {
     return true;
   }
-  const [longitude, latitude] = item.geometry.coordinates;
-  return (
-    longitude >= bounds.west &&
-    longitude <= bounds.east &&
-    latitude >= bounds.south &&
-    latitude <= bounds.north
+  const geometries = itemMapGeometries(item);
+  if (!geometries.length) {
+    return true;
+  }
+  return geometries.some(
+    ({ coordinates: [longitude, latitude] }) =>
+      longitude >= bounds.west &&
+      longitude <= bounds.east &&
+      latitude >= bounds.south &&
+      latitude <= bounds.north,
   );
 }
 
@@ -179,13 +196,16 @@ function prioritizeNearbyItems(
   items: readonly PublicMapItem[],
 ): PublicMapItem[] {
   const rank = (item: PublicMapItem): number => {
+    const hasAddress = itemMapGeometries(item).some(
+      (geometry) => geometry.precision === "address",
+    );
     if (item.kind === "venue") {
       return 0;
     }
-    if (item.kind === "job" && item.geometry?.precision === "address") {
+    if (item.kind === "job" && hasAddress) {
       return 1;
     }
-    if (item.kind === "event" && item.geometry?.precision === "address") {
+    if (item.kind === "event" && hasAddress) {
       return 2;
     }
     if (item.kind === "job") {
@@ -263,6 +283,13 @@ function ResultRow({
   onSave: () => void;
   onHover: (hovered: boolean) => void;
 }) {
+  const geometries = itemMapGeometries(item);
+  const hasAddress = geometries.some(
+    (geometry) => geometry.precision === "address",
+  );
+  const hasOnlyAreaGeography =
+    geometries.length > 0 &&
+    geometries.every((geometry) => geometry.precision === "area");
   const Icon =
     item.kind === "job"
       ? Briefcase
@@ -313,14 +340,9 @@ function ResultRow({
           <strong>{item.title}</strong>
           <span>{item.organization}</span>
           <span className={styles["resultLocation"]}>
-            <MapPin
-              aria-hidden
-              weight={item.geometry?.precision === "address" ? "fill" : "light"}
-            />
+            <MapPin aria-hidden weight={hasAddress ? "fill" : "light"} />
             {item.locationLabel}
-            {item.geometry?.precision === "area" ? (
-              <small>Approximate</small>
-            ) : null}
+            {hasOnlyAreaGeography ? <small>Approximate</small> : null}
           </span>
         </span>
       </button>
@@ -364,19 +386,28 @@ function Inspector({
   cohortInterest: ReactNode;
   inspectorRef: RefObject<HTMLElement | null>;
 }) {
-  const precision = item.geometry
-    ? item.geometry.precision === "address"
-      ? "Verified address"
-      : "Approximate area"
-    : "No map position published";
+  const geometries = itemMapGeometries(item);
+  const placementCount = geometries.length;
+  const primaryGeometry = geometries[0] ?? null;
+  const precision =
+    placementCount > 1
+      ? "Source-linked locations"
+      : primaryGeometry
+        ? primaryGeometry.precision === "address"
+          ? "Verified address"
+          : "Approximate area"
+        : "No map position published";
   const primaryFact =
     (item.kind === "job" ? item.facts[1] : item.facts[0]) ?? item.locationLabel;
-  const locationName = item.geometry?.label ?? item.locationLabel;
+  const locationName =
+    placementCount > 1
+      ? `${placementCount} mapped ${item.kind === "job" ? "job geographies" : "locations"}`
+      : (primaryGeometry?.label ?? item.locationLabel);
   const locationDetails = (
     <>
       <MapPin
         aria-hidden
-        weight={item.geometry?.precision === "address" ? "regular" : "light"}
+        weight={primaryGeometry?.precision === "address" ? "regular" : "light"}
       />
       <span>
         <strong>{locationName}</strong>
@@ -403,11 +434,13 @@ function Inspector({
           {groupCount > 1 ? (
             <small>
               {groupPosition + 1} of {groupCount} here
-              <span className={styles["groupProgress"]} aria-hidden="true">
-                {Array.from({ length: groupCount }, (_, index) => (
-                  <i key={index} data-active={index === groupPosition} />
-                ))}
-              </span>
+              {groupCount <= 8 ? (
+                <span className={styles["groupProgress"]} aria-hidden="true">
+                  {Array.from({ length: groupCount }, (_, index) => (
+                    <i key={index} data-active={index === groupPosition} />
+                  ))}
+                </span>
+              ) : null}
             </small>
           ) : null}
         </span>
@@ -609,6 +642,9 @@ export function PublicMapShell({
   const [selectedId, setSelectedId] = useState<string | null>(
     initialView.selectedId,
   );
+  const [detailsOpen, setDetailsOpen] = useState(
+    Boolean(initialView.selectedId),
+  );
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const [resultsExpanded, setResultsExpanded] = useState(false);
@@ -641,8 +677,12 @@ export function PublicMapShell({
   }, [items]);
 
   useEffect(() => {
+    if (selectedId === initialView.selectedId) {
+      return;
+    }
     setSelectedId(initialView.selectedId);
-  }, [initialView.selectedId]);
+    setDetailsOpen(Boolean(initialView.selectedId));
+  }, [initialView.selectedId, selectedId]);
 
   const visibleItems = useMemo(
     () => filterPublicMapItems(items, { query: deferredQuery, layers }),
@@ -661,7 +701,7 @@ export function PublicMapShell({
     ? selectedGroup.findIndex((item) => item.id === selected.id)
     : -1;
   const resultItems = visibleItems.filter(
-    (item) => item.kind !== "cohort" || !layers.includes("venue"),
+    (item) => item.kind !== "cohort" || !layers.includes("place"),
   );
   const nearbyItems = prioritizeNearbyItems(
     resultItems.filter((item) => isInsideBounds(item, viewportBounds)),
@@ -674,17 +714,43 @@ export function PublicMapShell({
     0,
   );
   const eventCount = resultItems.filter((item) => item.kind === "event").length;
-  const placeCount = resultItems.filter((item) => item.kind === "venue").length;
+  const placeCount = resultItems.filter((item) =>
+    publicMapItemLayers(item).includes("place"),
+  ).length;
+  const mappedIdentityCount = resultItems.filter(
+    (item) => itemMapGeometries(item).length > 0,
+  ).length;
+  const nonSpatialCount = resultItems.length - mappedIdentityCount;
+  const layerCounts = useMemo(
+    () => ({
+      job: items.reduce(
+        (total, item) =>
+          total + (item.kind === "job" ? (item.openings?.length ?? 0) : 0),
+        0,
+      ),
+      event: items.filter((item) => item.kind === "event").length,
+      place: items.filter((item) => publicMapItemLayers(item).includes("place"))
+        .length,
+      cohort: null,
+    }),
+    [items],
+  );
   const resultCountLabel =
     layers.length === 1 && layers[0] === "job"
       ? `${openingCount.toLocaleString("en-US")} openings · ${resultItems.length.toLocaleString("en-US")} organizations`
-      : [
-          openingCount ? `${openingCount.toLocaleString("en-US")} jobs` : null,
-          eventCount ? `${eventCount.toLocaleString("en-US")} events` : null,
-          placeCount ? `${placeCount.toLocaleString("en-US")} place` : null,
-        ]
-          .filter((value): value is string => Boolean(value))
-          .join(" · ");
+      : layers.length === 1 && layers[0] === "place"
+        ? `${placeCount.toLocaleString("en-US")} verified ${placeCount === 1 ? "place" : "places"}`
+        : [
+            openingCount
+              ? `${openingCount.toLocaleString("en-US")} jobs`
+              : null,
+            eventCount ? `${eventCount.toLocaleString("en-US")} events` : null,
+            placeCount
+              ? `${placeCount.toLocaleString("en-US")} ${placeCount === 1 ? "place" : "places"}`
+              : null,
+          ]
+            .filter((value): value is string => Boolean(value))
+            .join(" · ");
 
   const syncUrl = useCallback(
     (next: {
@@ -733,29 +799,44 @@ export function PublicMapShell({
   useEffect(() => {
     setVisibleLimit(PAGE_SIZE);
     if (selectedId && !visibleItems.some((item) => item.id === selectedId)) {
+      setDetailsOpen(false);
       setSelectedId(null);
       syncUrl({ selectedId: null });
     }
   }, [deferredQuery, layers, selectedId, syncUrl, visibleItems]);
 
-  function selectItem(id: string) {
-    if (!selectedId && document.activeElement instanceof HTMLElement) {
+  const openDetails = useCallback(() => {
+    if (!selectedId) {
+      return;
+    }
+    if (document.activeElement instanceof HTMLElement) {
       selectionOriginRef.current = document.activeElement;
     }
-    setSelectedId(id);
-    syncUrl({ selectedId: id });
+    setDetailsOpen(true);
     window.setTimeout(
       () => inspectorRef.current?.focus({ preventScroll: true }),
       0,
     );
+  }, [selectedId]);
+
+  function selectItem(id: string) {
+    if (selectedId === id) {
+      openDetails();
+      return;
+    }
+    if (document.activeElement instanceof HTMLElement) {
+      selectionOriginRef.current = document.activeElement;
+    }
+    setSelectedId(id);
+    setDetailsOpen(false);
+    syncUrl({ selectedId: id });
   }
 
-  function closeInspector() {
+  const closeInspector = useCallback(() => {
     const previousId = selectedId;
     const origin = selectionOriginRef.current;
     selectionOriginRef.current = null;
-    setSelectedId(null);
-    syncUrl({ selectedId: null });
+    setDetailsOpen(false);
     if (previousId) {
       window.setTimeout(() => {
         if (origin?.isConnected) {
@@ -768,7 +849,32 @@ export function PublicMapShell({
           ?.focus({ preventScroll: true });
       }, 0);
     }
-  }
+  }, [selectedId]);
+
+  const clearSelection = useCallback(() => {
+    setDetailsOpen(false);
+    setSelectedId(null);
+    syncUrl({ selectedId: null });
+  }, [syncUrl]);
+
+  useEffect(() => {
+    if (!selectedId) {
+      return;
+    }
+    const dismissOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (detailsOpen) {
+          closeInspector();
+        } else {
+          clearSelection();
+        }
+      }
+    };
+    document.addEventListener("keydown", dismissOnEscape);
+    return () => document.removeEventListener("keydown", dismissOnEscape);
+  }, [clearSelection, closeInspector, detailsOpen, selectedId]);
 
   function moveWithinSelectedGroup(direction: -1 | 1) {
     if (selectedGroup.length < 2 || selectedGroupPosition < 0) {
@@ -779,7 +885,13 @@ export function PublicMapShell({
       selectedGroup.length;
     const nextItem = selectedGroup[nextPosition];
     if (nextItem) {
-      selectItem(nextItem.id);
+      setSelectedId(nextItem.id);
+      setDetailsOpen(true);
+      syncUrl({ selectedId: nextItem.id });
+      window.setTimeout(
+        () => inspectorRef.current?.focus({ preventScroll: true }),
+        0,
+      );
     }
   }
 
@@ -799,159 +911,38 @@ export function PublicMapShell({
         Skip to results
       </a>
 
-      <header className={styles["topbar"]}>
-        <Link
-          href="/"
-          data-brand-link
-          className={styles["brand"]}
-          aria-label="Buffalo Projects map home"
-        >
-          <BuffaloProjectsMark />
-          <span>BUFFALO PROJECTS</span>
-        </Link>
-        <div className={styles["cityIdentity"]}>
-          <span>
-            <i aria-hidden /> Buffalo / Western New York
-          </span>
-          <strong>Useful local things, in place.</strong>
-        </div>
-        <div className={styles["topActions"]}>
-          <Link href="/methodology/jobs-and-events">
-            <Info aria-hidden />
-            How sources work
-          </Link>
-          <span>
-            <ShieldCheck aria-hidden />
-            No account required
-          </span>
-        </div>
-      </header>
-
-      <Rail as="aside" className={styles["navRail"]} aria-label="Map layers">
-        <div className={styles["navRailTop"]}>
-          {LAYERS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={layers.includes(id)}
-              aria-label={`${layers.includes(id) ? "Hide" : "Show"} ${label}`}
-              title={label}
-              onClick={() => toggleLayer(id)}
+      <aside
+        className={styles["workspacePanel"]}
+        aria-label="Buffalo map workspace"
+      >
+        <header className={styles["topbar"]}>
+          <div className={styles["panelIdentity"]}>
+            <Link
+              href="/"
+              data-brand-link
+              className={styles["brand"]}
+              aria-label="Buffalo Projects map home"
             >
-              <Icon
-                aria-hidden
-                weight={layers.includes(id) ? "fill" : "regular"}
-              />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-        <div className={styles["navRailBottom"]}>
+              <BuffaloProjectsMark />
+              <span>BUFFALO PROJECTS</span>
+            </Link>
+            <div className={styles["cityIdentity"]}>
+              <span>
+                <MapPin aria-hidden weight="fill" /> Buffalo / Western New York
+              </span>
+              <strong>Useful local things, in place.</strong>
+            </div>
+          </div>
           <Link
             href="/methodology/jobs-and-events"
+            className={styles["panelInfo"]}
             title="Source methodology"
             aria-label="Source methodology"
           >
             <Info aria-hidden />
           </Link>
-        </div>
-      </Rail>
+        </header>
 
-      <section
-        className={styles["resultsRail"]}
-        id="map-results"
-        aria-label="Local results"
-      >
-        <div className={styles["resultsHeading"]}>
-          <div>
-            <h1>{resultsHeading(layers, resultsExpanded)}</h1>
-            <span aria-live="polite">{resultCountLabel}</span>
-          </div>
-        </div>
-        <div className={styles["mobileLayerRow"]} aria-label="Map layers">
-          {LAYERS.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={layers.includes(id)}
-              onClick={() => toggleLayer(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        {visibleResults.length ? (
-          <ol className={styles["resultsList"]}>
-            {visibleResults.map((item) => (
-              <ResultRow
-                key={item.id}
-                item={item}
-                active={item.id === selectedId}
-                saved={saved.has(item.id)}
-                hovered={hoveredId === item.id}
-                onSelect={() => selectItem(item.id)}
-                onSave={() => toggleSaved(item.id)}
-                onHover={(hovered) => setHoveredId(hovered ? item.id : null)}
-              />
-            ))}
-          </ol>
-        ) : (
-          <div className={styles["emptyState"]}>
-            <Compass aria-hidden weight="light" />
-            <strong>{emptyCopy(layers)}</strong>
-            <p>Try a broader phrase or turn on another layer.</p>
-          </div>
-        )}
-        {resultsExpanded && visibleLimit < resultItems.length ? (
-          <button
-            className={styles["moreButton"]}
-            type="button"
-            onClick={() => setVisibleLimit((value) => value + PAGE_SIZE)}
-          >
-            Show more results
-          </button>
-        ) : null}
-        {resultItems.length > COLLAPSED_RESULT_COUNT ? (
-          <button
-            className={styles["allResultsButton"]}
-            type="button"
-            onClick={() => setResultsExpanded((value) => !value)}
-          >
-            {resultsExpanded ? "Show nearby" : "View all results"}
-          </button>
-        ) : null}
-      </section>
-
-      <Frame
-        className={styles["mapStage"]}
-        data-bp-map-stage
-        aria-label="Buffalo area map"
-      >
-        <div className={styles["mapCanvas"]} data-bp-map-canvas>
-          <PublicMapCanvas
-            items={visibleItems}
-            selectedId={selectedId}
-            hoveredId={hoveredId}
-            onSelect={selectItem}
-            onHover={setHoveredId}
-            onReady={handleMapReady}
-            onUnavailable={handleMapUnavailable}
-            onViewportChange={setViewportBounds}
-          />
-        </div>
-        <div className={styles["mapAtmosphere"]} aria-hidden />
-        {mapState === "loading" ? (
-          <div className={styles["mapStatus"]}>
-            <span /> Loading the public map
-          </div>
-        ) : null}
-        {mapState === "unavailable" ? (
-          <div className={styles["mapUnavailable"]}>
-            <MapTrifold aria-hidden weight="light" />
-            <strong>The map could not load.</strong>
-            <span>Every result is still available in the list.</span>
-          </div>
-        ) : null}
         <div className={styles["searchSurface"]}>
           <label className={styles["search"]}>
             <MagnifyingGlass aria-hidden />
@@ -959,7 +950,7 @@ export function PublicMapShell({
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Find work, events, places in Buffalo"
+              placeholder="Find work, events, and places"
               aria-label="Search the Buffalo map"
               type="search"
             />
@@ -975,12 +966,213 @@ export function PublicMapShell({
             ) : null}
           </label>
         </div>
-        <p className={styles["mapSourceNote"]}>
-          Sources remain the final authority.
-        </p>
+
+        <Rail
+          as="nav"
+          id="map-layer-controls"
+          className={styles["navRail"]}
+          aria-label="Map layers"
+          data-active-count={layers.length}
+        >
+          <div className={styles["navRailTop"]}>
+            {LAYERS.map(({ id, label, icon: Icon }) => {
+              const active = layers.includes(id);
+              const onlyVisibleLayer = active && layers.length === 1;
+              const count = layerCounts[id];
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={active}
+                  aria-disabled={onlyVisibleLayer || undefined}
+                  aria-label={
+                    onlyVisibleLayer
+                      ? `${label} is the only visible layer`
+                      : `${active ? "Hide" : "Show"} ${label}`
+                  }
+                  data-layer-state={
+                    onlyVisibleLayer ? "solo" : active ? "on" : "off"
+                  }
+                  title={
+                    onlyVisibleLayer
+                      ? `${label} is the only visible layer`
+                      : `${active ? "Hide" : "Show"} ${label}`
+                  }
+                  onClick={() => toggleLayer(id)}
+                >
+                  <Icon aria-hidden weight={active ? "fill" : "regular"} />
+                  <span className={styles["layerLabel"]}>{label}</span>
+                  {count === null ? null : (
+                    <span className={styles["layerCount"]}>
+                      {count.toLocaleString("en-US")}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </Rail>
+
+        <section
+          className={styles["resultsRail"]}
+          id="map-results"
+          aria-label="Local results"
+        >
+          <div className={styles["resultsHeading"]}>
+            <div>
+              <h1>{resultsHeading(layers, resultsExpanded)}</h1>
+              <span aria-live="polite">{resultCountLabel}</span>
+              {nonSpatialCount ? (
+                <small>
+                  {nonSpatialCount.toLocaleString("en-US")} online or
+                  non-spatial
+                </small>
+              ) : null}
+            </div>
+          </div>
+          <div
+            className={styles["mobileLayerRow"]}
+            id="mobile-map-layer-controls"
+            aria-label="Map layers"
+            data-active-count={layers.length}
+          >
+            {LAYERS.map(({ id, label, icon: Icon }) => {
+              const count = layerCounts[id];
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={layers.includes(id)}
+                  onClick={() => toggleLayer(id)}
+                >
+                  <Icon
+                    aria-hidden
+                    weight={layers.includes(id) ? "fill" : "regular"}
+                  />
+                  <span>{label}</span>
+                  {count === null ? null : (
+                    <small>{count.toLocaleString("en-US")}</small>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {visibleResults.length ? (
+            <ol className={styles["resultsList"]}>
+              {visibleResults.map((item) => (
+                <ResultRow
+                  key={item.id}
+                  item={item}
+                  active={item.id === selectedId}
+                  saved={saved.has(item.id)}
+                  hovered={hoveredId === item.id}
+                  onSelect={() => selectItem(item.id)}
+                  onSave={() => toggleSaved(item.id)}
+                  onHover={(hovered) => setHoveredId(hovered ? item.id : null)}
+                />
+              ))}
+            </ol>
+          ) : (
+            <div className={styles["emptyState"]}>
+              <Compass aria-hidden weight="light" />
+              <strong>{emptyCopy(layers)}</strong>
+              <p>Try a broader phrase or turn on another layer.</p>
+            </div>
+          )}
+          {resultsExpanded && visibleLimit < resultItems.length ? (
+            <button
+              className={styles["moreButton"]}
+              type="button"
+              onClick={() => setVisibleLimit((value) => value + PAGE_SIZE)}
+            >
+              Show more results
+            </button>
+          ) : null}
+          {resultItems.length > COLLAPSED_RESULT_COUNT ? (
+            <button
+              className={styles["allResultsButton"]}
+              type="button"
+              onClick={() => setResultsExpanded((value) => !value)}
+            >
+              {resultsExpanded ? "Show nearby" : "View all results"}
+            </button>
+          ) : null}
+        </section>
+
+        <footer className={styles["panelFooter"]}>
+          <Link href="/methodology/jobs-and-events">
+            <Info aria-hidden /> Sources remain the final authority
+          </Link>
+          <span>
+            <ShieldCheck aria-hidden /> No account required
+          </span>
+        </footer>
+      </aside>
+
+      <Frame
+        className={styles["mapStage"]}
+        data-bp-map-stage
+        aria-label="Buffalo area map"
+      >
+        <div className={styles["mapCanvas"]} data-bp-map-canvas>
+          <PublicMapCanvas
+            items={visibleItems}
+            selectedId={selectedId}
+            hoveredId={hoveredId}
+            onSelect={selectItem}
+            onOpenDetails={openDetails}
+            onClearSelection={clearSelection}
+            onHover={setHoveredId}
+            onReady={handleMapReady}
+            onUnavailable={handleMapUnavailable}
+            onViewportChange={setViewportBounds}
+          />
+        </div>
+        <div className={styles["mapTools"]}>
+          <span className={styles["mapRegion"]}>
+            <MapPin aria-hidden weight="fill" /> Buffalo &amp; Western New York
+          </span>
+          <Link
+            href="/methodology/jobs-and-events"
+            className={styles["mapToolButton"]}
+            aria-label="Source methodology"
+            title="Source methodology"
+          >
+            <Info aria-hidden />
+          </Link>
+          <button
+            type="button"
+            className={styles["mapToolButton"]}
+            aria-label="Choose map layers"
+            title="Choose map layers"
+            onClick={() => {
+              const controls = window.matchMedia("(max-width: 840px)").matches
+                ? "#mobile-map-layer-controls button"
+                : "#map-layer-controls button";
+              document
+                .querySelector<HTMLButtonElement>(controls)
+                ?.focus({ preventScroll: true });
+            }}
+          >
+            <MapTrifold aria-hidden />
+          </button>
+        </div>
+        <div className={styles["mapAtmosphere"]} aria-hidden />
+        {mapState === "loading" ? (
+          <div className={styles["mapStatus"]}>
+            <span /> Loading the public map
+          </div>
+        ) : null}
+        {mapState === "unavailable" ? (
+          <div className={styles["mapUnavailable"]}>
+            <MapTrifold aria-hidden weight="light" />
+            <strong>The map could not load.</strong>
+            <span>Every result is still available in the list.</span>
+          </div>
+        ) : null}
       </Frame>
 
-      {selected ? (
+      {selected && detailsOpen ? (
         <Inspector
           key={selected.id}
           item={selected}

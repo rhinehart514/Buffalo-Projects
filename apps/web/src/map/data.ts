@@ -2,7 +2,12 @@ import { buildPublicMapItems } from "./publicMap";
 import type { PublicMapItem } from "./types";
 
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
-import { PUBLIC_EVENTS, eventPath } from "@/events/publicIndex";
+import {
+  PUBLIC_EVENTS,
+  eventPath,
+  eventSeriesKey,
+  eventUpcomingDate,
+} from "@/events/publicIndex";
 import {
   PUBLIC_JOBS,
   applicationUrl,
@@ -101,6 +106,7 @@ export function getPublicMapItems(
     }),
     events: PUBLIC_EVENTS.map((event) => ({
       id: event.id,
+      seriesKey: eventSeriesKey(event),
       name: event.name,
       host: event.host,
       venue: event.venue,
@@ -108,6 +114,7 @@ export function getPublicMapItems(
       type: event.type,
       dateOrCadence: event.dateOrCadence,
       startDate: event.startDate,
+      upcomingDate: eventUpcomingDate(event, today),
       isRecurring: event.isRecurring,
       status: event.status,
       sourceUrl: event.sourceUrl,
