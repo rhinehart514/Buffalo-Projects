@@ -15,8 +15,8 @@
 // NEVER auto-written here — agents only ever fish the national-open-to-NY tail.
 
 import type { Opportunity } from "@/data/buffalo-opportunities";
-import { createMessage, extractJson, MODELS } from "@/services/anthropicClient";
 import { adminDb } from "@/services/firebaseAdmin";
+import { createMessage, extractJson, MODELS } from "@/services/openaiClient";
 import { logger } from "@/utils/logger";
 
 // ── Queue shape ─────────────────────────────────────────────────────────────
@@ -184,7 +184,7 @@ export async function proposeStatusFromChange(
   const { opportunity, pageText } = input;
 
   const result = await createMessage({
-    model: MODELS.HAIKU,
+    model: MODELS.FAST,
     systemPrompt: STATUS_EXTRACT_SYSTEM,
     userMessage: [
       `Opportunity: ${opportunity.name}`,
@@ -194,7 +194,6 @@ export async function proposeStatusFromChange(
       pageText,
     ].join("\n"),
     maxTokens: 512,
-    temperature: 0,
   });
 
   let parsed: StatusExtraction;

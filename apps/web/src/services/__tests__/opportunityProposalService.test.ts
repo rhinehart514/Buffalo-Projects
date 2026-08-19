@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Opportunity } from "@/data/buffalo-opportunities";
 
-// ── Hoisted mocks: an in-memory Firestore + the Anthropic client ─────────────
+// ── Hoisted mocks: an in-memory Firestore + the OpenAI client ────────────────
 const { store, mockAdminDb, mockCreateMessage } = vi.hoisted(() => {
   const _store = new Map<string, Map<string, Record<string, unknown>>>();
 
@@ -58,11 +58,11 @@ vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: {},
 }));
 
-vi.mock("@/services/anthropicClient", async () => {
+vi.mock("@/services/openaiClient", async () => {
   const actual = await vi.importActual<
     // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- vi.importActual mock type
-    typeof import("@/services/anthropicClient")
-  >("@/services/anthropicClient");
+    typeof import("@/services/openaiClient")
+  >("@/services/openaiClient");
   return { ...actual, createMessage: mockCreateMessage };
 });
 

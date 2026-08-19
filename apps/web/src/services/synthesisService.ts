@@ -5,7 +5,7 @@
 //   1. clusterProjects   — coherent clustered PROJECTS with per-project
 //                          provenance        (Gemini-flash, cheap bulk pass)
 //   2. synthesizeIdentity — a true through-line + a few honest stats
-//                          (strong Claude, the moat moment)
+//                          (strong OpenAI model)
 //   3. frameProject      — lazy per-project framing variations
 //                          (Gemini-flash, cheap)
 //
@@ -16,8 +16,8 @@
 // persona. Generate is INWARD (raw → structured record), never outward export.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import { createMessage, extractJson, MODELS } from "./anthropicClient";
 import { geminiGenerateJSON, isGeminiConfigured } from "./geminiClient";
+import { createMessage, extractJson, MODELS } from "./openaiClient";
 
 import type {
   EvidenceTrack,
@@ -33,9 +33,9 @@ import type {
 // isExtractionConfigured in artifactExtractionService).
 export { isGeminiConfigured };
 
-/** Whether the strong Claude pass (the through-line) can run. */
+/** Whether the strong OpenAI pass (the through-line) can run. */
 export function isIdentityConfigured(): boolean {
-  return Boolean(process.env["ANTHROPIC_API_KEY"]);
+  return Boolean(process.env["OPENAI_API_KEY"]);
 }
 
 const EVIDENCE_TRACKS: readonly EvidenceTrack[] = [
@@ -250,12 +250,11 @@ export function reconcileClusterOutput(
 }
 
 // ──────────────────────────────────────────────────────────────────────
-// 2 · THROUGH-LINE / IDENTITY  (strong Claude, FLAT JSON, the moat moment)
+// 2 · THROUGH-LINE / IDENTITY  (strong OpenAI model, FLAT JSON)
 // ──────────────────────────────────────────────────────────────────────
 
-// Strong model — this is the product's first impression. SONNET is the
-// strongest model wired in anthropicClient (no Opus const exists there yet).
-const IDENTITY_MODEL = MODELS.SONNET;
+// Strong model: this is the product's first impression.
+const IDENTITY_MODEL = MODELS.STRONG;
 
 export interface IdentityOptions {
   /** 0..1 self-placed stage slider. Soft signal. */
@@ -340,7 +339,7 @@ Use only facts the items earn. If there is no real thread, set needsQuestion tru
 }
 
 /**
- * Synthesize the identity read. Strong Claude (the moat moment). Register is
+ * Synthesize the identity read with the stronger OpenAI model. Register is
  * always recomputed server-side as max(stageSlider, work-weight) so the model
  * cannot under- or over-claim the register — the model writes the voice, the
  * server owns the number.
@@ -352,7 +351,7 @@ export async function synthesizeIdentity(
 ): Promise<SynthesisIdentity> {
   if (!isIdentityConfigured()) {
     throw new Error(
-      "Identity synthesis is not available (ANTHROPIC_API_KEY not set).",
+      "Identity synthesis is not available (OPENAI_API_KEY not set).",
     );
   }
 
@@ -364,7 +363,6 @@ export async function synthesizeIdentity(
     systemPrompt: IDENTITY_SYSTEM_PROMPT,
     userMessage: buildIdentityPrompt(items, projects, opts),
     maxTokens: 700,
-    temperature: 0.6,
   });
 
   const parsed = extractJson<IdentityModelOutput>(result.content);

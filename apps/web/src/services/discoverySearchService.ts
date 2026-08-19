@@ -1,12 +1,12 @@
 import { FieldValue } from "firebase-admin/firestore";
 
-import { createMessage, extractJson, MODELS } from "@/services/anthropicClient";
 import {
   getBuilder,
   getBuilderProjects,
   getVouchesForBuilder,
 } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
+import { createMessage, extractJson, MODELS } from "@/services/openaiClient";
 import type {
   Builder,
   BuilderDiscoverySettings,
@@ -255,8 +255,7 @@ async function parseDiscoveryQuery(
 
   try {
     const result = await createMessage({
-      model: MODELS.HAIKU,
-      temperature: 0,
+      model: MODELS.FAST,
       maxTokens: 600,
       systemPrompt:
         "Extract structured discovery filters for Buffalo Projects builder search. Return only compact JSON with optional keys: skills string[], graduationYear number, location string, school string, projectStage string[], evidenceTypes string[], minVouches number, minProjects number, hasLiveDemo boolean.",

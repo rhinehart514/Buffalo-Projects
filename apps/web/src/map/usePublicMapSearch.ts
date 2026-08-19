@@ -40,16 +40,18 @@ export function usePublicMapSearch(
       const controller = new AbortController();
       abortRef.current = controller;
       const localIntent = buildLocalSearchIntent(normalizedQuery);
+      const localResponse: PublicSearchResponse = {
+        query: localIntent.query,
+        goal: localIntent.goal,
+        layers: [...layers],
+        mode: "local",
+        interpretation: describeIntent(localIntent),
+        criteria: localIntent.criteria,
+        matches: rankPublicMapItems(items, localIntent, layers),
+      };
       setState({
         status: "searching",
-        response: {
-          query: localIntent.query,
-          layers: [...layers],
-          mode: "local",
-          interpretation: describeIntent(localIntent),
-          criteria: localIntent.criteria,
-          matches: rankPublicMapItems(items, localIntent, layers),
-        },
+        response: localResponse,
       });
 
       try {
@@ -69,7 +71,7 @@ export function usePublicMapSearch(
         }
       } catch {
         if (!controller.signal.aborted) {
-          setState({ status: "error", response: null });
+          setState({ status: "error", response: localResponse });
         }
       }
     },

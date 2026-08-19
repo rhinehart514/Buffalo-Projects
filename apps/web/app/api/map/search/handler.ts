@@ -83,6 +83,7 @@ export function createPublicMapSearchHandler({
     const { intent, mode } = await interpretQuery(query);
     const response: PublicSearchResponse = {
       query: intent.query,
+      goal: intent.goal,
       layers,
       mode,
       interpretation: describeIntent(intent),

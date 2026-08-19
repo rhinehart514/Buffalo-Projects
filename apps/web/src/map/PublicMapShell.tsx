@@ -46,10 +46,7 @@ import {
   readPublicMapView,
 } from "./publicMap";
 import styles from "./PublicMapShell.module.css";
-import {
-  isLearningOrMakingRequest,
-  type PublicSearchMatch,
-} from "./publicSearch";
+import { type PublicSearchMatch } from "./publicSearch";
 import type { PublicMapBounds, PublicMapItem, PublicMapLayer } from "./types";
 import { usePublicMapSearch } from "./usePublicMapSearch";
 import { useSavedMapItems } from "./useSavedMapItems";
@@ -698,10 +695,7 @@ export function PublicMapShell({
     searchState.response.layers.join(",") === layers.join(",")
       ? searchState.response
       : null;
-  const offerOpenCohort = Boolean(
-    activeSearchResponse &&
-    isLearningOrMakingRequest(activeSearchResponse.query),
-  );
+  const offerOpenCohort = Boolean(activeSearchResponse?.goal === "make");
   const mapCohortHref = offerOpenCohort
     ? openCohortPath(activeSearchResponse?.query ?? query)
     : "/open-cohort";
@@ -1103,7 +1097,7 @@ export function PublicMapShell({
               value={query}
               maxLength={240}
               onChange={(event) => changeQuery(event.target.value)}
-              placeholder="Search jobs, events, places"
+              placeholder="What are you trying to find or make?"
               type="search"
             />
             {query ? (
@@ -1137,10 +1131,12 @@ export function PublicMapShell({
             >
               <span>
                 {searchState.status === "searching"
-                  ? "Understanding what you mean…"
+                  ? "Finding what could help…"
                   : searchState.status === "error"
-                    ? "AI search is unavailable. Showing text matches instead."
-                    : activeSearchResponse?.interpretation}
+                    ? "Search is having trouble. Showing local matches instead."
+                    : activeSearchResponse?.mode === "local"
+                      ? `Showing local matches for “${activeSearchResponse.query}”`
+                      : activeSearchResponse?.interpretation}
               </span>
               {activeSearchResponse?.criteria.length ? (
                 <div>
@@ -1160,10 +1156,10 @@ export function PublicMapShell({
                   className={styles["searchContinuation"]}
                 >
                   <span>
-                    <strong>Bring this to Open Cohort</strong>
+                    <strong>This sounds like something to make</strong>
                     <small>
-                      Your words stay editable and are not saved unless you
-                      choose to save planning details.
+                      Bring your words to the planned Open Cohort. You can edit
+                      them before deciding whether to register interest.
                     </small>
                   </span>
                   <ArrowRight aria-hidden />
@@ -1315,18 +1311,22 @@ export function PublicMapShell({
             <div className={styles["emptyState"]}>
               <Compass aria-hidden weight="light" />
               <strong>
-                {activeSearchResponse
-                  ? "Nothing strong matches yet."
-                  : eventOnly
-                    ? eventScopeEmptyCopy(eventTimeScope).title
-                    : emptyCopy(layers)}
+                {activeSearchResponse?.goal === "make"
+                  ? "The map can find support. It cannot make this for you."
+                  : activeSearchResponse
+                    ? "Nothing strong matches yet."
+                    : eventOnly
+                      ? eventScopeEmptyCopy(eventTimeScope).title
+                      : emptyCopy(layers)}
               </strong>
               <p>
-                {activeSearchResponse
-                  ? "Try a more specific phrase or turn on another layer."
-                  : eventOnly
-                    ? eventScopeEmptyCopy(eventTimeScope).detail
-                    : "Try a broader phrase or turn on another layer."}
+                {activeSearchResponse?.goal === "make"
+                  ? "Check the source-backed results or bring the idea to the planned Open Cohort. You stay in charge of what it becomes."
+                  : activeSearchResponse
+                    ? "Try a more specific phrase or turn on another layer."
+                    : eventOnly
+                      ? eventScopeEmptyCopy(eventTimeScope).detail
+                      : "Try a broader phrase or turn on another layer."}
               </p>
             </div>
           )}

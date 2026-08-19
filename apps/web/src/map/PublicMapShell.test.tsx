@@ -431,6 +431,7 @@ describe("PublicMapShell", () => {
       new Response(
         JSON.stringify({
           query: "a beginner event where I can build",
+          goal: "find",
           layers: ["job", "event", "place"],
           mode: "ai",
           interpretation: "A beginner-friendly event for making something",
@@ -484,7 +485,7 @@ describe("PublicMapShell", () => {
     vi.unstubAllGlobals();
   });
 
-  it("offers an unsaved Open Cohort continuation when a making request has no strong match", async () => {
+  it("offers an editable Open Cohort continuation when a making request has no strong match", async () => {
     const user = userEvent.setup();
     vi.stubGlobal(
       "fetch",
@@ -492,6 +493,7 @@ describe("PublicMapShell", () => {
         new Response(
           JSON.stringify({
             query: "I want to learn AI and build an app",
+            goal: "make",
             layers: ["job", "event", "place"],
             mode: "ai",
             interpretation: "Learning AI while building an app",
@@ -513,15 +515,17 @@ describe("PublicMapShell", () => {
     );
 
     expect(
-      await screen.findByText("Nothing strong matches yet."),
+      await screen.findByText(
+        "The map can find support. It cannot make this for you.",
+      ),
     ).toBeInTheDocument();
     const continuation = screen.getByRole("link", {
-      name: /^Bring this to Open Cohort/,
+      name: /^This sounds like something to make/,
     });
     expect(continuation).toHaveAttribute(
       "href",
       "/open-cohort?from=map&q=I+want+to+learn+AI+and+build+an+app#interest",
     );
-    expect(screen.getByText(/editable and are not saved/i)).toBeInTheDocument();
+    expect(screen.getByText(/edit them before deciding/i)).toBeInTheDocument();
   });
 });

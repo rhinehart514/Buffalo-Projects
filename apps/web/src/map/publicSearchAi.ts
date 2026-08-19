@@ -9,7 +9,11 @@ import {
   type RawPublicSearchIntent,
 } from "./publicSearch";
 
-import { createMessage, extractJson, MODELS } from "@/services/anthropicClient";
+import {
+  createStructuredResponse,
+  isOpenAiConfigured,
+  MODELS,
+} from "@/services/openaiClient";
 import { logger } from "@/utils/logger";
 
 const SYSTEM_PROMPT = `You interpret one person's ordinary-language request for Buffalo and Western New York jobs, events, and useful places.
@@ -28,22 +32,26 @@ Allowed fields:
 - minimumAnnualPay: an annual USD number only when the person states one, otherwise null
 - entryLevel: true only for language such as entry-level, junior, no degree, no experience, starting out, or changing fields
 - beginnerFriendly: true only when the person asks to learn, attend as a beginner, or be welcomed without prior experience
+- goal: "find" when the person wants a published job, event, or place; "make" when they want to start, build, learn through, solve, or move forward their own effort
+- requestedLayers: any explicitly requested values from job, event, place; return an empty array when the person did not name a result type
 
 Do not infer protected traits, disability, family status, immigration status, or other sensitive attributes. Do not decide what is best for the person.`;
 
-const rawPublicSearchIntentSchema = z
+export const rawPublicSearchIntentSchema = z
   .object({
-    summary: z.string().max(180).optional(),
-    terms: z.array(z.string()).max(12).optional(),
-    roleTerms: z.array(z.string()).max(12).optional(),
-    locations: z.array(z.string()).max(12).optional(),
-    sectors: z.array(z.string()).max(12).optional(),
-    workModes: z.array(z.string()).max(12).optional(),
-    employmentTypes: z.array(z.string()).max(12).optional(),
-    excludedTerms: z.array(z.string()).max(12).optional(),
-    minimumAnnualPay: z.number().nullable().optional(),
-    entryLevel: z.boolean().optional(),
-    beginnerFriendly: z.boolean().optional(),
+    summary: z.string().max(140),
+    terms: z.array(z.string()).max(10),
+    roleTerms: z.array(z.string()).max(8),
+    locations: z.array(z.string()).max(8),
+    sectors: z.array(z.string()).max(12),
+    workModes: z.array(z.string()).max(12),
+    employmentTypes: z.array(z.string()).max(12),
+    excludedTerms: z.array(z.string()).max(12),
+    minimumAnnualPay: z.number().nullable(),
+    entryLevel: z.boolean(),
+    beginnerFriendly: z.boolean(),
+    goal: z.enum(["find", "make"]),
+    requestedLayers: z.array(z.enum(["job", "event", "place"])).max(3),
   })
   .strict();
 
@@ -53,7 +61,7 @@ export interface InterpretedPublicSearch {
 }
 
 export function isPublicSearchAiConfigured(): boolean {
-  return Boolean(process.env["ANTHROPIC_API_KEY"]);
+  return isOpenAiConfigured();
 }
 
 export async function interpretPublicSearchQuery(
@@ -65,16 +73,16 @@ export async function interpretPublicSearchQuery(
   }
 
   try {
-    const response = await createMessage({
-      model: MODELS.HAIKU,
-      systemPrompt: SYSTEM_PROMPT,
-      userMessage: JSON.stringify({ request: fallback.query }),
-      maxTokens: 700,
-      temperature: 0,
+    const response = await createStructuredResponse({
+      model: MODELS.FAST,
+      schema: rawPublicSearchIntentSchema,
+      schemaName: "public_search_intent",
+      instructions: SYSTEM_PROMPT,
+      input: JSON.stringify({ request: fallback.query }),
+      maxOutputTokens: 900,
+      reasoningEffort: "low",
     });
-    const raw: RawPublicSearchIntent = rawPublicSearchIntentSchema.parse(
-      extractJson<unknown>(response.content),
-    );
+    const raw: RawPublicSearchIntent = response.output;
     return {
       intent: normalizePublicSearchIntent(fallback.query, raw),
       mode: "ai",

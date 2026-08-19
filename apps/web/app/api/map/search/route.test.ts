@@ -60,6 +60,7 @@ describe("POST /api/map/search", () => {
 
     expect(response.status).toBe(200);
     expect(body.mode).toBe("ai");
+    expect(body.goal).toBe("make");
     expect(body.matches[0].id).toBe("event:build-night");
     expect(body.matches[0].why.length).toBeGreaterThan(0);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");

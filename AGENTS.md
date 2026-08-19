@@ -35,14 +35,20 @@ AI is infrastructure, not the product identity. Organizations may contribute inf
 
 ## Product direction
 
-Buffalo Projects should become free local infrastructure for turning possibility into progress. Its durable capabilities are to help a person **find**, **understand**, **act**, **make**, **work with people**, and **continue**. Capabilities come before features: add a feature or surface only when it makes one of those abilities materially stronger and still leaves the product easy to understand.
+Buffalo Projects should become free local infrastructure for turning possibility into progress. Its roadmap is deliberately simple:
+
+1. **Find it.** Help a person see what exists, understand what could help, and take a useful action.
+2. **Make it.** Help a person start something or move an unfinished Project forward.
+3. **Keep going.** Help the person preserve what changed, receive promised follow-through, work with useful people, and continue when they choose.
+
+This is the public mental model and the product roadmap. The more detailed capabilities to find, understand, act, make, work with people, and continue remain useful design and implementation tests underneath it. Capabilities come before features: add a feature or surface only when it makes one of the three roadmap abilities materially stronger and still leaves the product easy to understand.
 
 The current product has two coherent expressions:
 
 - **Free Public Utilities** help people find, understand, and complete useful local workflows. They should collapse work, return source-attributed results, preserve human approval at consequential moments, and remain useful without joining a program.
 - **Incubator** helps people bring an idea, question, or unfinished Project and make meaningful progress with useful information, AI, tools, working time, and people. Beginners belong, participation is not status, and the person's work remains theirs. **Open Cohort** is the first delivery format for the Incubator, not a separate durable product line.
 
-The public story compounds in that order: free utilities demonstrate competence; useful rooms demonstrate care and delivery; reliable follow-through demonstrates trust; repeated Projects and returns earn the Incubator claim. Express what exists today honestly while making the direction legible: Buffalo Projects is building a free incubator for Buffalo, beginning with free public utilities and the planned Open Cohort.
+The public story compounds in roadmap order. Free utilities help people find it and demonstrate competence. Useful rooms help people make it and demonstrate care and delivery. Reliable follow-through, repeated Projects, and returns help people keep going and earn the Incubator claim. Express what exists today honestly while making the direction legible: Buffalo Projects is building a free incubator for Buffalo, beginning with free public utilities and the planned Open Cohort.
 
 The larger software opportunity is to increase an incubator's capacity to advance real Projects. Build toward software that can understand unfinished work, research what would help, prepare useful support, coordinate people and tools, preserve continuity, complete safe follow-through, and show whether the Project advanced. This is not generic program-administration software for applications, calendars, mentors, reporting, or community engagement.
 

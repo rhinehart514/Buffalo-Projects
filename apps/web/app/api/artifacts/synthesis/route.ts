@@ -22,7 +22,7 @@ import { logger } from "@/utils/logger";
  * Public (the synthesis session runs DURING the join dump, BEFORE the account
  * exists — so it sits at /api/artifacts/* alongside extract, NOT under the
  * owner-authed /api/builder/* namespace). Rate-limited per IP; it calls paid
- * LLMs (Gemini-flash cluster + strong Claude through-line).
+ * models (Gemini Flash clustering + stronger OpenAI through-line).
  */
 
 const MAX_ITEMS = 40;
@@ -103,7 +103,7 @@ export async function POST(request: Request) {
   const { items, stageSlider, intent } = validated.value;
 
   try {
-    // Cluster first (cheap Gemini), then the identity read (strong Claude) over
+    // Cluster first (cheap Gemini), then the stronger identity read over
     // the clustered projects — the through-line reasons across projects.
     const { projects, unmergedItemIds } = await clusterProjects(items);
     const identity = await synthesizeIdentity(items, projects, {

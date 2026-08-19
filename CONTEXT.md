@@ -24,6 +24,32 @@ The planned first format is 12 people at 469 Franklin Makerspace, twice monthly 
 
 The next proof is one useful room. People attend, spend meaningful time learning or making, beginners participate, some leave materially further along, promised follow-through happens, and at least one person chooses to return or continue.
 
+## Roadmap
+
+**Find it. Make it. Keep going.**
+
+This is the Buffalo Projects roadmap and the simplest explanation of how the whole product fits together.
+
+### 1. Find it
+
+Help a person see what exists and what could help. The Map, Jobs, Events, guides, and other free Public Utilities belong here. They should be useful without an account, stay honest about their sources, and help someone take a real next action.
+
+This part is current and live. Keep improving it, but do not expand it merely to add more layers or listings. A new utility earns its place when it helps someone complete a useful local workflow.
+
+### 2. Make it
+
+Help a person start something or move an unfinished Project forward. Open Cohort is the first planned way to test this. Useful information, AI, tools, working time, and people should support the Project Owner's direction rather than replace it.
+
+The next proof is one useful room. People attend, beginners participate, some leave materially further along, and the room produces concrete work rather than only conversation or enthusiasm.
+
+### 3. Keep going
+
+Help the person preserve what changed, receive promised follow-through, work with useful people, and choose whether to continue. Projects are the durable home for that continuity when a one-off action is no longer enough.
+
+This part remains unproven. Earn it by completing follow-through after the first room, seeing at least one person return or continue, and learning which repeated burdens software can safely remove. Do not restore inherited workspaces, records, matching, or administration as public product requirements before real use proves their role.
+
+The roadmap is a sequence of abilities, not a release calendar. Earlier abilities remain useful as later ones become real. Every product surface should help someone find it, make it, or keep going. Everything else is infrastructure, inherited compatibility, a bounded experiment, or something to remove.
+
 ## Lifecycle and ownership
 
 | Status | Surfaces and concepts | Owner and visibility | Disposition |

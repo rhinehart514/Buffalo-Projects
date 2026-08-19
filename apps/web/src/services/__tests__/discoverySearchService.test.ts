@@ -24,8 +24,8 @@ vi.mock("@/services/domainService", () => ({
   getVouchesForBuilder: vi.fn(),
 }));
 
-vi.mock("@/services/anthropicClient", () => ({
-  MODELS: { HAIKU: "claude-haiku-test" },
+vi.mock("@/services/openaiClient", () => ({
+  MODELS: { FAST: "gpt-test" },
   createMessage: vi.fn(),
   extractJson: vi.fn((content: string) => JSON.parse(content)),
 }));

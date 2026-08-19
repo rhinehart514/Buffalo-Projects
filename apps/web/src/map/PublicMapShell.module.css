@@ -75,6 +75,11 @@
   line-height: 1;
 }
 
+.brand:hover,
+.brand:focus-visible {
+  text-decoration: none;
+}
+
 .brand img,
 .brand svg {
   width: 2.1rem;
@@ -158,6 +163,7 @@
     var(--bp-signal-active) 5%,
     var(--bp-surface-raised)
   );
+  text-decoration: none;
 }
 
 .cohortLink:active {
@@ -172,6 +178,7 @@
 .panelInfo:hover,
 .panelInfo:focus-visible {
   color: var(--bp-text);
+  text-decoration: none;
 }
 
 .panelInfo:active {

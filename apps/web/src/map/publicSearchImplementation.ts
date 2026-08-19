@@ -13,6 +13,8 @@ export interface PublicSearchCriterion {
 
 export interface PublicSearchIntent {
   query: string;
+  goal: "find" | "make";
+  requestedLayers: PublicMapLayer[];
   summary: string;
   terms: string[];
   roleTerms: string[];
@@ -37,6 +39,7 @@ export interface PublicSearchMatch {
 
 export interface PublicSearchResponse {
   query: string;
+  goal: "find" | "make";
   layers: PublicMapLayer[];
   mode: "ai" | "local";
   interpretation: string;
@@ -311,6 +314,19 @@ function buildCriteria(
     strength: PublicSearchStrength = "preferred",
   ) => criteria.push({ id, label, value, strength });
 
+  if (intent.goal === "make") {
+    add("goal", "Looking to", "Make something");
+  }
+  if (intent.requestedLayers.length) {
+    add(
+      "type",
+      "Type",
+      intent.requestedLayers
+        .map((layer) => `${formatSearchValue(layer)}s`)
+        .join(", "),
+      "required",
+    );
+  }
   if (intent.roleTerms.length) {
     add("role", "Search", intent.roleTerms.slice(0, 3).join(", "));
   }
@@ -360,14 +376,34 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
   const query = rawQuery.trim().slice(0, MAX_QUERY_LENGTH);
   const normalized = cleanText(query);
   const excludedTerms = excludedSearchTerms(normalized);
+  const requestedLayers: PublicMapLayer[] = [
+    ...(/\b(job|jobs|role|roles|hiring|apply)\b/.test(normalized)
+      ? (["job"] as const)
+      : []),
+    ...(/\b(event|events|workshop|workshops|meetup|meetups|class|classes)\b/.test(
+      normalized,
+    )
+      ? (["event"] as const)
+      : []),
+    ...(/\b(place|places|space|spaces|venue|venues)\b/.test(normalized)
+      ? (["place"] as const)
+      : []),
+  ];
+  const eventOnlyRequest =
+    requestedLayers.length === 1 && requestedLayers[0] === "event";
   const workModes = [
-    ...(normalized.includes("remote") && !excludedTerms.includes("remote")
+    ...(!eventOnlyRequest &&
+    /\b(remote|work from home|wfh)\b/.test(normalized) &&
+    !excludedTerms.includes("remote")
       ? ["remote"]
       : []),
-    ...(normalized.includes("hybrid") && !excludedTerms.includes("hybrid")
+    ...(!eventOnlyRequest &&
+    normalized.includes("hybrid") &&
+    !excludedTerms.includes("hybrid")
       ? ["hybrid"]
       : []),
-    ...(normalized.includes("in person") || normalized.includes("onsite")
+    ...(!eventOnlyRequest &&
+    (normalized.includes("in person") || normalized.includes("onsite"))
       ? excludedTerms.some((term) => term === "onsite" || term === "in person")
         ? []
         : ["onsite"]
@@ -392,7 +428,8 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
     /\b(?:in|near|around)\s+([a-z][a-z .'-]{1,32}?)(?=\s+(?:with|that|which|paying|for|remote|hybrid|onsite|full[- ]time|part[- ]time|\$)|$)/.exec(
       normalized,
     );
-  const location = locationMatch?.[1];
+  const rawLocation = locationMatch?.[1];
+  const location = rawLocation?.startsWith("person") ? undefined : rawLocation;
   const terms = queryTerms(query);
   const structuredNoise = new Set([
     ...workModes,
@@ -403,6 +440,10 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
   ]);
   const base = {
     query,
+    goal: isLearningOrMakingRequest(query)
+      ? ("make" as const)
+      : ("find" as const),
+    requestedLayers,
     summary: query
       ? `Results interpreted from “${query}”`
       : "Browse everything currently verified",
@@ -428,6 +469,8 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
 }
 
 export interface RawPublicSearchIntent {
+  goal?: "find" | "make";
+  requestedLayers?: PublicMapLayer[];
   summary?: string;
   terms?: string[];
   roleTerms?: string[];
@@ -446,23 +489,24 @@ export function normalizePublicSearchIntent(
   raw: RawPublicSearchIntent,
 ): PublicSearchIntent {
   const fallback = buildLocalSearchIntent(query);
+  const normalizedQuery = cleanText(fallback.query);
   const asList = (value?: string[]): string[] => uniqueStrings(value ?? []);
   const asEnumList = (value?: string[]): string[] =>
     asList(value).map((entry) => entry.replace(/[- ]+/g, "_"));
-  const minimumAnnualPay =
-    raw.minimumAnnualPay !== null &&
-    raw.minimumAnnualPay !== undefined &&
-    Number.isFinite(raw.minimumAnnualPay) &&
-    raw.minimumAnnualPay >= 10_000 &&
-    raw.minimumAnnualPay <= 1_000_000
-      ? Math.round(raw.minimumAnnualPay)
-      : fallback.minimumAnnualPay;
+  // Numeric and exclusion constraints can erase truthful results. The local
+  // parser owns them unless the model value is visibly grounded in the query.
+  const minimumAnnualPay = fallback.minimumAnnualPay;
   const summary = raw.summary?.trim()
     ? raw.summary.trim().slice(0, 180)
     : fallback.summary;
   const roles = sanitizeSearchTerms(raw.roleTerms ?? []);
   const terms = sanitizeSearchTerms(raw.terms ?? []);
-  const locations = asList(raw.locations);
+  const locations = asList(raw.locations).filter((location) =>
+    containsSearchTerm(normalizedQuery, location),
+  );
+  const modelExcludedTerms = asList(raw.excludedTerms).filter((term) =>
+    containsSearchTerm(normalizedQuery, term),
+  );
   const allowedSectors = new Set([
     "healthcare",
     "technology",
@@ -504,6 +548,14 @@ export function normalizePublicSearchIntent(
   );
   const base = {
     query: fallback.query,
+    goal: fallback.requestedLayers.includes("job")
+      ? "find"
+      : (raw.goal ?? fallback.goal),
+    requestedLayers: uniqueDisplayStrings(
+      [...fallback.requestedLayers, ...(raw.requestedLayers ?? [])].filter(
+        (layer) => ["job", "event", "place"].includes(layer),
+      ),
+    ) as PublicMapLayer[],
     summary,
     terms: terms.length ? terms : fallback.terms,
     roleTerms: roles.length ? roles : fallback.roleTerms,
@@ -515,7 +567,7 @@ export function normalizePublicSearchIntent(
       : fallback.employmentTypes,
     excludedTerms: uniqueStrings([
       ...fallback.excludedTerms,
-      ...asList(raw.excludedTerms),
+      ...modelExcludedTerms,
     ]),
     minimumAnnualPay,
     entryLevel: raw.entryLevel ?? fallback.entryLevel,
@@ -588,9 +640,13 @@ function scoreOpening(
     }
   }
   if (intent.sectors.length) {
-    if (intent.sectors.includes(cleanText(opening.sector))) {
+    const publishedSector = cleanText(opening.sector).replace(/[- ]+/g, "_");
+    if (intent.sectors.includes(publishedSector)) {
       score += 16;
       why.push(`${formatSearchValue(opening.sector)} opening`);
+    } else {
+      score -= 100;
+      gaps.push(`Published field: ${formatSearchValue(opening.sector)}`);
     }
   }
   if (intent.workModes.length) {
@@ -743,38 +799,49 @@ export function rankPublicMapItems(
     return [];
   }
   const layerSet = new Set(layers);
-  const normalizedQuery = cleanText(intent.query);
-  const requestsJobs = /(?:^|\s)jobs?(?:$|\s)/.test(normalizedQuery);
-  const requestsEvents = /(?:^|\s)events?(?:$|\s)/.test(normalizedQuery);
-  const requestsPlaces = /(?:^|\s)places?(?:$|\s)/.test(normalizedQuery);
-  const requestedLayer: PublicMapLayer | null = requestsJobs
-    ? "job"
-    : requestsEvents
-      ? "event"
-      : requestsPlaces
-        ? "place"
-        : null;
+  const requestedLayerSet = new Set(intent.requestedLayers);
   const hasJobConstraints = Boolean(
     intent.workModes.length ||
     intent.employmentTypes.length ||
     intent.minimumAnnualPay !== null ||
     intent.entryLevel,
   );
+  const hasSelectedRequestedLayer = intent.requestedLayers.some((layer) =>
+    layerSet.has(layer),
+  );
+  const jobOnlyConstraints =
+    hasJobConstraints &&
+    (intent.requestedLayers.length === 0 || requestedLayerSet.has("job"));
   if (
-    (requestedLayer && !layerSet.has(requestedLayer)) ||
-    (hasJobConstraints && !layerSet.has("job"))
+    (intent.requestedLayers.length > 0 && !hasSelectedRequestedLayer) ||
+    (jobOnlyConstraints && !layerSet.has("job"))
   ) {
     return [];
   }
   const candidates = items.filter(
     (item) =>
       publicMapItemLayers(item).some((layer) => layerSet.has(layer)) &&
-      (!requestedLayer || publicMapItemLayers(item).includes(requestedLayer)) &&
-      (!hasJobConstraints || item.kind === "job") &&
+      (requestedLayerSet.size === 0 ||
+        publicMapItemLayers(item).some((layer) =>
+          requestedLayerSet.has(layer),
+        )) &&
+      (!jobOnlyConstraints || item.kind === "job") &&
       (!isLearningOrMakingRequest(intent.query) || item.kind !== "job"),
   );
-  if (!intent.terms.length && !intent.criteria.length) {
-    if (!requestedLayer) {
+  const hasContentConstraints = Boolean(
+    intent.terms.length ||
+    intent.roleTerms.length ||
+    intent.locations.length ||
+    intent.sectors.length ||
+    intent.workModes.length ||
+    intent.employmentTypes.length ||
+    intent.excludedTerms.length ||
+    intent.minimumAnnualPay !== null ||
+    intent.entryLevel ||
+    intent.beginnerFriendly,
+  );
+  if (!hasContentConstraints) {
+    if (requestedLayerSet.size === 0) {
       return [];
     }
     return candidates
@@ -787,14 +854,21 @@ export function rankPublicMapItems(
         matchingOpeningIds: [],
       }));
   }
-  const requestedConceptCount = new Set([...intent.terms, ...intent.roleTerms])
-    .size;
   const locationTerms = new Set(
     intent.locations.flatMap((location) => cleanText(location).split(" ")),
   );
   const directTerms = sanitizeSearchTerms(
     cleanText(intent.query).split(" "),
-  ).filter((term) => !locationTerms.has(term));
+  ).filter(
+    (term) =>
+      !locationTerms.has(term) &&
+      !intent.excludedTerms.some((excluded) =>
+        containsSearchTerm(term, excluded),
+      ),
+  );
+  // Semantic expansions should improve recall, not quietly raise the bar a
+  // result has to clear. Base strictness on what the person actually typed.
+  const requestedConceptCount = new Set(directTerms).size;
   const minimumScore = requestedConceptCount > 1 ? 20 : 10;
   const ranked = candidates
     .map((item, index) => ({
@@ -840,7 +914,7 @@ export function isLearningOrMakingRequest(rawQuery: string): boolean {
   if (/\b(job|jobs|role|roles|hiring|apply|salary)\b/.test(query)) {
     return false;
   }
-  return /\b(idea|learn|learning|make|making|build|building|create|creating|prototype|project|question|start|starting)\b/.test(
+  return /\b(idea|learn|learning|make|making|build|building|create|creating|prototype|question|start|starting|unfinished|solve|solving)\b/.test(
     query,
   );
 }

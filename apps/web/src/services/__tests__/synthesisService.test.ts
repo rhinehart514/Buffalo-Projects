@@ -17,12 +17,10 @@ vi.mock("../geminiClient", async () => {
   };
 });
 
-vi.mock("../anthropicClient", async () => {
+vi.mock("../openaiClient", async () => {
   const actual =
     // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- vi.importActual mock type
-    await vi.importActual<typeof import("../anthropicClient")>(
-      "../anthropicClient",
-    );
+    await vi.importActual<typeof import("../openaiClient")>("../openaiClient");
   return {
     ...actual,
     createMessage: mockCreateMessage,
@@ -82,9 +80,9 @@ const PROJECT: SynthesisProject = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  // synthesizeIdentity gates on ANTHROPIC_API_KEY (read directly from env);
-  // the Claude client itself is mocked, so any non-empty value unblocks it.
-  vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+  // synthesizeIdentity gates on OPENAI_API_KEY (read directly from env);
+  // the OpenAI client itself is mocked, so any non-empty value unblocks it.
+  vi.stubEnv("OPENAI_API_KEY", "test-key");
 });
 
 afterEach(() => {
@@ -304,7 +302,7 @@ describe("normalizeIdentity", () => {
 });
 
 describe("synthesizeIdentity", () => {
-  it("calls strong Claude and normalizes the JSON, owning the register", async () => {
+  it("calls the strong model and normalizes the JSON, owning the register", async () => {
     mockCreateMessage.mockResolvedValueOnce({
       content: JSON.stringify({
         register: 0.1,
@@ -324,7 +322,7 @@ describe("synthesizeIdentity", () => {
     expect(identity.throughLine).toContain("civic");
   });
 
-  it("parses Claude output wrapped in a markdown code fence", async () => {
+  it("parses model output wrapped in a markdown code fence", async () => {
     mockCreateMessage.mockResolvedValueOnce({
       content:
         "```json\n" +

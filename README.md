@@ -22,12 +22,15 @@ The planned first format is 12 people at 469 Franklin Makerspace, twice monthly 
 
 ## Product direction
 
-Buffalo Projects has two coherent expressions:
+The Buffalo Projects roadmap is:
 
-- **Free Public Utilities** help people find, understand, and act on useful local information without joining a program
-- **Incubator** is the direction for helping people bring an idea, question, or unfinished Project and make meaningful progress with useful information, artificial intelligence (AI), tools, working time, and people
+- **Find it.** See what exists and what could help through free Public Utilities.
+- **Make it.** Start something or move an unfinished Project forward through the Incubator, beginning with Open Cohort.
+- **Keep going.** Preserve what changed, complete promised follow-through, work with useful people, and continue when the Project Owner chooses.
 
 Open Cohort is the first delivery format for the Incubator. It is not a membership gate or a separate permanent product line. Buffalo Projects must run useful rooms and complete the promised follow-through before presenting the Incubator as proven.
+
+Every product surface should help someone find it, make it, or keep going. The detailed product truth, proof gates, and current lifecycle live in `CONTEXT.md`.
 
 ## Repository
 

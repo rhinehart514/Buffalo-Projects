@@ -120,6 +120,14 @@ const acceptanceItems: PublicMapItem[] = [
     sourceName: "Regional Partners",
   },
   {
+    ...items[1]!,
+    id: "event:ai-webinar",
+    title: "Practical AI webinar",
+    organization: "Hosted by University at Buffalo",
+    summary: "An online introduction to artificial intelligence for beginners.",
+    sourceName: "University at Buffalo",
+  },
+  {
     ...items[0]!,
     id: "organization:amherst-health",
     title: "Amherst Health",
@@ -181,6 +189,15 @@ describe("public search", () => {
     expect(isLearningOrMakingRequest("Find me an AI engineering job")).toBe(
       false,
     );
+    expect(isLearningOrMakingRequest("project manager")).toBe(false);
+    expect(buildLocalSearchIntent("I want to build an AI tool").goal).toBe(
+      "make",
+    );
+    expect(
+      buildLocalSearchIntent("I want to build an AI tool").criteria,
+    ).toContainEqual(
+      expect.objectContaining({ label: "Looking to", value: "Make something" }),
+    );
   });
 
   it("turns ordinary language into visible criteria without inventing facts", () => {
@@ -241,7 +258,7 @@ describe("public search", () => {
     expect(matches[0]?.matchingOpeningIds).toEqual(["designer"]);
   });
 
-  it("drops unsupported model filters and bounds model-provided values", () => {
+  it("drops unsupported and ungrounded model filters", () => {
     const intent = normalizePublicSearchIntent("remote design work", {
       sectors: ["technology", "invented_sector"],
       workModes: ["remote", "teleporting"],
@@ -252,7 +269,7 @@ describe("public search", () => {
     expect(intent.sectors).toEqual(["technology"]);
     expect(intent.workModes).toEqual(["remote"]);
     expect(intent.employmentTypes).toEqual(["full_time"]);
-    expect(intent.locations[0]).toHaveLength(48);
+    expect(intent.locations).toEqual([]);
   });
 
   it("keeps meaningful short concepts while rejecting model-provided noise", () => {
@@ -399,6 +416,46 @@ describe("public search", () => {
     const matches = rankPublicMapItems(items, intent, ["event"]);
 
     expect(matches).toEqual([]);
+  });
+
+  it("keeps explicit result types, event phrasing, and work-from-home synonyms honest", () => {
+    const mixed = buildLocalSearchIntent("jobs and events");
+    const inPersonEvent = buildLocalSearchIntent("in person workshop");
+    const remoteJob = buildLocalSearchIntent("work from home software jobs");
+
+    expect(mixed.requestedLayers).toEqual(["job", "event"]);
+    expect(
+      rankPublicMapItems(acceptanceItems, mixed, ["job", "event", "place"]).map(
+        (match) => match.id,
+      ),
+    ).toEqual(
+      expect.arrayContaining([
+        "organization:community-lab",
+        "event:build-night",
+      ]),
+    );
+    expect(inPersonEvent.requestedLayers).toEqual(["event"]);
+    expect(inPersonEvent.locations).toEqual([]);
+    expect(inPersonEvent.workModes).toEqual([]);
+    expect(remoteJob.workModes).toEqual(["remote"]);
+  });
+
+  it("does not let semantic expansion or a location outweigh source facts", () => {
+    const aiEvents = rankPublicMapItems(
+      acceptanceItems,
+      buildLocalSearchIntent("AI events"),
+      ["event"],
+    );
+    const constructionInAmherst = rankPublicMapItems(
+      acceptanceItems,
+      buildLocalSearchIntent("construction jobs in Amherst"),
+      ["job"],
+    );
+
+    expect(aiEvents.map((match) => match.id)).toContain("event:ai-webinar");
+    expect(constructionInAmherst.map((match) => match.id)).not.toContain(
+      "organization:amherst-health",
+    );
   });
 
   it.each([

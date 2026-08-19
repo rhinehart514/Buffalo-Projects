@@ -63,7 +63,7 @@ export interface SynthesisStat {
   value: string;
 }
 
-/** The identity read — the reveal's engine. Strong Claude pass. */
+/** The identity read — the reveal's engine. Strong-model pass. */
 export interface SynthesisIdentity {
   /** 0..1 continuous; = the MORE GENEROUS of the stage slider and the work-weight. */
   register: number;

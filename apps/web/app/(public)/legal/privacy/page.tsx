@@ -12,7 +12,7 @@ const SECTIONS: { heading: string; body: string }[] = [
   },
   {
     heading: "How we use it",
-    body: "We use cohort form answers only to plan sessions and send session updates. Existing account data continues to support the account features its owner chose to use.",
+    body: "We use cohort form answers only to plan sessions and send session updates. Map search text may be processed to interpret what you want to find or make. Existing account data continues to support the account features its owner chose to use.",
   },
   {
     heading: "What is public",
@@ -20,7 +20,7 @@ const SECTIONS: { heading: string; body: string }[] = [
   },
   {
     heading: "Third parties",
-    body: "GitHub (OAuth and sync), Resend (email delivery), Vercel (hosting), Firebase (storage and auth). None of these providers receive your data for advertising.",
+    body: "OpenAI processes ordinary-language Map searches and some inherited account synthesis. Google Gemini processes files a person explicitly uploads for extraction. GitHub supports OAuth and sync, Resend delivers email, Vercel hosts the site, and Firebase provides storage and authentication. We do not send these providers data for advertising.",
   },
   {
     heading: "Unsubscribing and deletion",
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         Privacy Policy
       </h1>
       <p className="mt-3 text-xs text-foreground-tertiary">
-        Last updated August 11, 2026
+        Last updated August 19, 2026
       </p>
       <div className="mt-8 border-t border-border" />
       <div className="mt-8 flex flex-col gap-8">
