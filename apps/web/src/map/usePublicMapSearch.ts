@@ -6,6 +6,7 @@ import {
   buildLocalSearchIntent,
   describeIntent,
   rankPublicMapItems,
+  type PublicSearchConversationTurn,
   type PublicSearchResponse,
 } from "./publicSearch";
 import type { PublicMapItem, PublicMapLayer } from "./types";
@@ -28,7 +29,11 @@ export function usePublicMapSearch(
   const initialSearchStartedRef = useRef(false);
 
   const search = useCallback(
-    async (query: string, layers: readonly PublicMapLayer[]) => {
+    async (
+      query: string,
+      layers: readonly PublicMapLayer[],
+      history: readonly PublicSearchConversationTurn[] = [],
+    ) => {
       const normalizedQuery = query.trim();
       if (!normalizedQuery) {
         abortRef.current?.abort();
@@ -58,7 +63,13 @@ export function usePublicMapSearch(
         const response = await fetch("/api/map/search", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: normalizedQuery, layers }),
+          body: JSON.stringify({
+            query: normalizedQuery,
+            layers,
+            history: history
+              .filter((turn) => turn.query !== normalizedQuery)
+              .slice(-3),
+          }),
           signal: controller.signal,
         });
         if (!response.ok) {

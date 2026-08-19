@@ -425,6 +425,22 @@ describe("PublicMapShell", () => {
     expect(window.location.search).toBe("");
   });
 
+  it("does not repeat Places above a place-only result list", async () => {
+    const user = userEvent.setup();
+    render(<PublicMapShell items={items} nowIso={nowIso} />);
+
+    await user.click(screen.getByRole("button", { name: "Hide Jobs" }));
+    await user.click(screen.getByRole("button", { name: "Hide Events" }));
+
+    expect(
+      screen.queryByRole("heading", { name: "Places" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("No account required")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Places is the only visible layer" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("uses an ordinary-language search to change the existing map and results", async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn().mockResolvedValue(
@@ -459,9 +475,24 @@ describe("PublicMapShell", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<PublicMapShell items={items} nowIso={nowIso} />);
+    expect(
+      screen.queryByRole("searchbox", { name: "Search the Buffalo map" }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Ask the Buffalo map" }),
+    );
+    expect(
+      screen.getByRole("heading", {
+        name: "What are you trying to make happen in Buffalo?",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/use published local sources and keep the map in view/i),
+    ).toBeInTheDocument();
     const input = screen.getByRole("searchbox", {
       name: "Search the Buffalo map",
     });
+    expect(input.tagName).toBe("INPUT");
     await user.type(input, "a beginner event where I can build");
     await user.click(
       screen.getByRole("button", { name: "Find matching results" }),
@@ -471,7 +502,11 @@ describe("PublicMapShell", () => {
       "/api/map/search",
       expect.objectContaining({ method: "POST" }),
     );
-    expect(await screen.findByText("Beginners welcome")).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        "A beginner-friendly event for making something. Open a source before acting.",
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("The published audience welcomes learning or beginners"),
     ).toBeInTheDocument();
@@ -481,6 +516,27 @@ describe("PublicMapShell", () => {
     expect(
       document.querySelector('[data-map-item-id="job:1"]'),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Start a Project from this map" }),
+    ).toHaveAttribute(
+      "href",
+      "/app?new=1&from=map&draft=a+beginner+event+where+I+can+build",
+    );
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Close Ask and show all map results",
+      }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Ask the Buffalo map" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("searchbox", { name: "Search the Buffalo map" }),
+    ).not.toBeInTheDocument();
+    expect(
+      document.querySelector('[data-map-item-id="job:1"]'),
+    ).toBeInTheDocument();
 
     vi.unstubAllGlobals();
   });
@@ -506,6 +562,9 @@ describe("PublicMapShell", () => {
     );
 
     render(<PublicMapShell items={items} nowIso={nowIso} />);
+    await user.click(
+      screen.getByRole("button", { name: "Ask the Buffalo map" }),
+    );
     const input = screen.getByRole("searchbox", {
       name: "Search the Buffalo map",
     });
@@ -516,16 +575,16 @@ describe("PublicMapShell", () => {
 
     expect(
       await screen.findByText(
-        "The map can find support. It cannot make this for you.",
+        "The map can find possible support, but it cannot make this for you.",
       ),
     ).toBeInTheDocument();
     const continuation = screen.getByRole("link", {
-      name: /^This sounds like something to make/,
+      name: /^Bring this question to Open Cohort/,
     });
     expect(continuation).toHaveAttribute(
       "href",
       "/open-cohort?from=map&q=I+want+to+learn+AI+and+build+an+app#interest",
     );
-    expect(screen.getByText(/edit them before deciding/i)).toBeInTheDocument();
+    expect(screen.getByText(/words stay editable/i)).toBeInTheDocument();
   });
 });

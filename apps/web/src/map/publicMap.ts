@@ -1132,36 +1132,6 @@ function collapseEventOccurrences(
   });
 }
 
-function plannedOpenCohortPlace(): PublicMapItem {
-  return {
-    id: "venue:469-franklin",
-    kind: "venue",
-    layers: ["place"],
-    title: "469 Franklin Makerspace",
-    organization: "Planned first Open Cohort location",
-    summary:
-      "Buffalo Projects is planning its first free, in-person Open Cohort here. No dates are announced yet.",
-    locationLabel: "469 Franklin Street, Buffalo, NY 14202",
-    facts: ["469 Franklin Street", "Buffalo, New York"],
-    sourceName: "Buffalo Projects",
-    sourceUrl: null,
-    detailPath: "/open-cohort",
-    image: {
-      src: "/places/469-franklin/building.webp",
-      alt: "Architectural drawing of 469 Franklin Makerspace",
-      sourceUrl: "https://469franklin.com/469-franklin-sketch.webp",
-    },
-    markerImage: {
-      src: "/places/469-franklin/mark.png",
-      alt: "469 Franklin mark",
-      sourceUrl: "https://469franklin.com/icon-192.png",
-    },
-    date: null,
-    freshnessLabel: "Planning now",
-    geometry: locatePublicPlace("469 Franklin Street Buffalo NY"),
-  };
-}
-
 export function buildPublicMapItems({
   jobs,
   events,
@@ -1176,7 +1146,6 @@ export function buildPublicMapItems({
           : event.upcomingDate) ?? "") >= today),
   );
   return [
-    plannedOpenCohortPlace(),
     ...collapseEventOccurrences(currentEvents),
     ...collapseJobsByOrganization(jobs),
   ];

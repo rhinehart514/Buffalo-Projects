@@ -6,7 +6,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 const TITLE = "Buffalo Projects | Make things happen in Buffalo";
 const DESCRIPTION =
-  "Explore source-attributed jobs, events, useful places, and the planned Open Cohort across Buffalo and Western New York. No account required.";
+  "Explore source-attributed jobs, events, and useful places across Buffalo and Western New York. No account required.";
 
 const jsonLd = {
   "@context": "https://schema.org",

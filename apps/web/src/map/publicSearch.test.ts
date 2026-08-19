@@ -231,6 +231,28 @@ describe("public search", () => {
     expect(matches[0]?.why.join(" ")).toMatch(/Role matches|entry-level/i);
   });
 
+  it("ranks a follow-up from its resolved standalone meaning", () => {
+    const intent = normalizePublicSearchIntent("what about remote ones?", {
+      resolvedQuery: "entry-level software jobs that are remote",
+      summary: "Entry-level remote software work",
+      terms: ["software"],
+      roleTerms: ["software engineer"],
+      requestedLayers: ["job"],
+      workModes: ["remote"],
+      entryLevel: true,
+      goal: "find",
+    });
+
+    expect(intent.query).toBe("what about remote ones?");
+    expect(intent.semanticQuery).toBe(
+      "entry-level software jobs that are remote",
+    );
+    expect(rankPublicMapItems(items, intent, ["job"])[0]).toMatchObject({
+      id: "organization:community-lab",
+      matchingOpeningIds: ["engineer"],
+    });
+  });
+
   it("finds a beginner-safe event without treating it as a job", () => {
     const intent = normalizePublicSearchIntent(
       "somewhere beginners can learn to build",

@@ -12,6 +12,7 @@ interface NewProjectModalProps {
   onCreated: () => void;
   /** Kept for caller compatibility — the smart box handles photos natively. */
   initialMode?: "url" | "photo";
+  initialValue?: string;
 }
 
 /**
@@ -24,6 +25,7 @@ export function NewProjectModal({
   open,
   onClose,
   onCreated,
+  initialValue,
 }: NewProjectModalProps) {
   if (!open) {
     return null;
@@ -71,6 +73,7 @@ export function NewProjectModal({
         <div className="px-5 py-5">
           <SmartProjectInput
             autoFocus
+            initialValue={initialValue}
             onCreated={() => {
               onCreated();
               onClose();

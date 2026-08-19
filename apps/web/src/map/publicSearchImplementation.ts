@@ -13,6 +13,8 @@ export interface PublicSearchCriterion {
 
 export interface PublicSearchIntent {
   query: string;
+  /** Standalone meaning used for matching when `query` is a follow-up turn. */
+  semanticQuery: string;
   goal: "find" | "make";
   requestedLayers: PublicMapLayer[];
   summary: string;
@@ -45,6 +47,11 @@ export interface PublicSearchResponse {
   interpretation: string;
   criteria: PublicSearchCriterion[];
   matches: PublicSearchMatch[];
+}
+
+export interface PublicSearchConversationTurn {
+  query: string;
+  interpretation: string;
 }
 
 const MAX_QUERY_LENGTH = 240;
@@ -91,11 +98,15 @@ const STOP_WORDS = new Set([
   "something",
   "that",
   "the",
+  "them",
+  "those",
   "to",
   "want",
+  "what",
   "where",
   "with",
   "without",
+  "ones",
   "exclude",
   "excluding",
   "except",
@@ -440,6 +451,7 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
   ]);
   const base = {
     query,
+    semanticQuery: query,
     goal: isLearningOrMakingRequest(query)
       ? ("make" as const)
       : ("find" as const),
@@ -469,6 +481,7 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
 }
 
 export interface RawPublicSearchIntent {
+  resolvedQuery?: string;
   goal?: "find" | "make";
   requestedLayers?: PublicMapLayer[];
   summary?: string;
@@ -489,13 +502,17 @@ export function normalizePublicSearchIntent(
   raw: RawPublicSearchIntent,
 ): PublicSearchIntent {
   const fallback = buildLocalSearchIntent(query);
-  const normalizedQuery = cleanText(fallback.query);
+  const resolvedQuery = raw.resolvedQuery?.trim().slice(0, MAX_QUERY_LENGTH);
+  const semanticFallback = resolvedQuery
+    ? buildLocalSearchIntent(resolvedQuery)
+    : fallback;
+  const normalizedQuery = cleanText(semanticFallback.query);
   const asList = (value?: string[]): string[] => uniqueStrings(value ?? []);
   const asEnumList = (value?: string[]): string[] =>
     asList(value).map((entry) => entry.replace(/[- ]+/g, "_"));
   // Numeric and exclusion constraints can erase truthful results. The local
   // parser owns them unless the model value is visibly grounded in the query.
-  const minimumAnnualPay = fallback.minimumAnnualPay;
+  const minimumAnnualPay = semanticFallback.minimumAnnualPay;
   const summary = raw.summary?.trim()
     ? raw.summary.trim().slice(0, 180)
     : fallback.summary;
@@ -548,30 +565,33 @@ export function normalizePublicSearchIntent(
   );
   const base = {
     query: fallback.query,
-    goal: fallback.requestedLayers.includes("job")
+    semanticQuery: semanticFallback.query,
+    goal: semanticFallback.requestedLayers.includes("job")
       ? "find"
-      : (raw.goal ?? fallback.goal),
+      : (raw.goal ?? semanticFallback.goal),
+    // SAFETY: the filter immediately below admits only PublicMapLayer values.
     requestedLayers: uniqueDisplayStrings(
-      [...fallback.requestedLayers, ...(raw.requestedLayers ?? [])].filter(
-        (layer) => ["job", "event", "place"].includes(layer),
-      ),
+      [
+        ...semanticFallback.requestedLayers,
+        ...(raw.requestedLayers ?? []),
+      ].filter((layer) => ["job", "event", "place"].includes(layer)),
     ) as PublicMapLayer[],
     summary,
-    terms: terms.length ? terms : fallback.terms,
-    roleTerms: roles.length ? roles : fallback.roleTerms,
-    locations: locations.length ? locations : fallback.locations,
-    sectors: sectors.length ? sectors : fallback.sectors,
-    workModes: workModes.length ? workModes : fallback.workModes,
+    terms: terms.length ? terms : semanticFallback.terms,
+    roleTerms: roles.length ? roles : semanticFallback.roleTerms,
+    locations: locations.length ? locations : semanticFallback.locations,
+    sectors: sectors.length ? sectors : semanticFallback.sectors,
+    workModes: workModes.length ? workModes : semanticFallback.workModes,
     employmentTypes: employmentTypes.length
       ? employmentTypes
-      : fallback.employmentTypes,
+      : semanticFallback.employmentTypes,
     excludedTerms: uniqueStrings([
-      ...fallback.excludedTerms,
+      ...semanticFallback.excludedTerms,
       ...modelExcludedTerms,
     ]),
     minimumAnnualPay,
-    entryLevel: raw.entryLevel ?? fallback.entryLevel,
-    beginnerFriendly: raw.beginnerFriendly ?? fallback.beginnerFriendly,
+    entryLevel: raw.entryLevel ?? semanticFallback.entryLevel,
+    beginnerFriendly: raw.beginnerFriendly ?? semanticFallback.beginnerFriendly,
   };
   return { ...base, criteria: buildCriteria(base) };
 }
@@ -826,7 +846,7 @@ export function rankPublicMapItems(
           requestedLayerSet.has(layer),
         )) &&
       (!jobOnlyConstraints || item.kind === "job") &&
-      (!isLearningOrMakingRequest(intent.query) || item.kind !== "job"),
+      (intent.goal !== "make" || item.kind !== "job"),
   );
   const hasContentConstraints = Boolean(
     intent.terms.length ||
@@ -858,7 +878,7 @@ export function rankPublicMapItems(
     intent.locations.flatMap((location) => cleanText(location).split(" ")),
   );
   const directTerms = sanitizeSearchTerms(
-    cleanText(intent.query).split(" "),
+    cleanText(intent.semanticQuery).split(" "),
   ).filter(
     (term) =>
       !locationTerms.has(term) &&

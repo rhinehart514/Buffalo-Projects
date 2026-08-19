@@ -23,6 +23,6 @@ export const POST = createPublicMapSearchHandler({
     return response ? { allowed: false, response } : generic;
   },
   getItems: getPublicMapItems,
-  interpretQuery: (query, request) =>
-    interpretPublicSearchQuery(query, ipIdentifier(request)),
+  interpretQuery: (query, history, request) =>
+    interpretPublicSearchQuery(query, ipIdentifier(request), history),
 });

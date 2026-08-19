@@ -4,8 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeScreen } from "./HomeScreen";
 import { useAppData } from "./hooks/useAppData";
 
+const navigationMocks = vi.hoisted(() => ({
+  searchParams: new URLSearchParams(),
+  newProjectModal: vi.fn(),
+}));
+
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => navigationMocks.searchParams,
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
 }));
 
@@ -14,7 +19,10 @@ vi.mock("./hooks/useAppData", () => ({
 }));
 
 vi.mock("./components/NewProjectModal", () => ({
-  NewProjectModal: () => null,
+  NewProjectModal: (props: { open: boolean; initialValue?: string }) => {
+    navigationMocks.newProjectModal(props);
+    return null;
+  },
 }));
 
 vi.mock("firebase/auth", () => ({
@@ -34,6 +42,8 @@ let fetchData: ReturnType<typeof vi.fn>;
 describe("App HomeScreen project-centric record", () => {
   beforeEach(() => {
     fetchData = vi.fn();
+    navigationMocks.searchParams = new URLSearchParams();
+    navigationMocks.newProjectModal.mockClear();
     // Drive the desktop layout so expand-in-place renders inline.
     vi.stubGlobal(
       "matchMedia",
@@ -118,6 +128,25 @@ describe("App HomeScreen project-centric record", () => {
       fetchData,
       refreshAgo: "Updated just now",
     });
+  });
+
+  it("carries a Map question into private Project creation", async () => {
+    navigationMocks.searchParams = new URLSearchParams({
+      new: "1",
+      from: "map",
+      draft: "Find beginner-friendly ways to learn AI in Buffalo",
+    });
+
+    render(<HomeScreen />);
+
+    await waitFor(() =>
+      expect(navigationMocks.newProjectModal).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          open: true,
+          initialValue: "Find beginner-friendly ways to learn AI in Buffalo",
+        }),
+      ),
+    );
   });
 
   it("opens on the focal work, not a stat grid or a work-log stream", () => {

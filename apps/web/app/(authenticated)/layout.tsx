@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Providers } from "../providers";
@@ -24,6 +24,7 @@ export default function AuthenticatedLayout({
 function AuthenticatedSurface({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const user = useAuthStore((state) => state.user);
   const loading = useAuthStore((state) => state.loading);
   const initialized = useAuthStore((state) => state.initialized);
@@ -57,12 +58,14 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (initialized && !loading && !user) {
       try {
-        router.replace(`/signin?redirect=${encodeURIComponent(pathname)}`);
+        const query = searchParams.toString();
+        const destination = query ? `${pathname}?${query}` : pathname;
+        router.replace(`/signin?redirect=${encodeURIComponent(destination)}`);
       } catch (_err) {
         // Suppress navigation error during unmount
       }
     }
-  }, [user, loading, initialized, pathname, router]);
+  }, [user, loading, initialized, pathname, router, searchParams]);
 
   // Show nothing while auth resolves or redirecting
   if (loading || !initialized) {

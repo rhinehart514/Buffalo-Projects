@@ -61,21 +61,14 @@ const items: PublicMapItem[] = [
 ];
 
 describe("public map boundary", () => {
-  it("uses the owned 469 Franklin artwork for its Map place", () => {
+  it("keeps the planned 469 Franklin place off the Map before launch", () => {
     const records = buildPublicMapItems({
       jobs: [],
       events: [],
       today: "2026-08-18",
     });
 
-    expect(
-      records
-        .filter((record) => record.id === "venue:469-franklin")
-        .map((record) => record.markerImage?.src),
-    ).toEqual(["/places/469-franklin/mark.png"]);
-    expect(
-      records.find((record) => record.id === "venue:469-franklin")?.image?.src,
-    ).toBe("/places/469-franklin/building.webp");
+    expect(records).toEqual([]);
   });
 
   it("keeps broad listings spatial and remote listings list-only", () => {
@@ -632,20 +625,14 @@ describe("public map boundary", () => {
     });
   });
 
-  it("adds one planned Open Cohort place without claiming permanence or dates", () => {
+  it("does not publish a planned Open Cohort place with empty source data", () => {
     const records = buildPublicMapItems({
       jobs: [],
       events: [],
       today: "2026-08-17",
     });
 
-    expect(records.map((record) => record.kind)).toEqual(["venue"]);
-    expect(records[0]?.geometry?.precision).toBe("address");
-    expect(records[0]?.date).toBeNull();
-    expect(records[0]?.summary).toContain("No dates are announced");
-    expect(records[0]?.organization).toBe("Planned first Open Cohort location");
-    expect(records[0]?.freshnessLabel).toBe("Planning now");
-    expect(records[0]?.detailPath).toBe("/open-cohort");
+    expect(records).toEqual([]);
   });
 
   it("batches repeated event occurrences and shows only the next date", () => {

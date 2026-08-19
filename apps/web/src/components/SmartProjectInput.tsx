@@ -57,14 +57,16 @@ export function SmartProjectInput({
   onCreated,
   autoFocus,
   className,
+  initialValue = "",
 }: {
   /** Fires after a project exists (id from the create response). */
   onCreated?: (projectId: string | null) => void;
   autoFocus?: boolean;
   className?: string;
+  initialValue?: string;
 }) {
   const router = useRouter();
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(initialValue);
   const [busy, setBusy] = useState<Busy>(null);
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);

@@ -206,6 +206,7 @@ export function HomeScreen() {
 
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [newProjectMode, setNewProjectMode] = useState<"url" | "photo">("url");
+  const [newProjectDraft, setNewProjectDraft] = useState("");
   const [activityOpen, setActivityOpen] = useState(false);
   // The one object, two modes: TEND (edit) ↔ PREVIEW (how a stranger sees it).
   const [recordMode, setRecordMode] = useState<RecordMode>("tend");
@@ -219,6 +220,7 @@ export function HomeScreen() {
     if (searchParams.get("new") === "1") {
       const mode = searchParams.get("mode") === "photo" ? "photo" : "url";
       setNewProjectMode(mode);
+      setNewProjectDraft(searchParams.get("draft")?.slice(0, 4096) ?? "");
       setNewProjectOpen(true);
       window.history.replaceState({}, "", "/app");
     }
@@ -236,6 +238,7 @@ export function HomeScreen() {
 
   const openNewProject = useCallback((mode: "url" | "photo" = "url") => {
     setNewProjectMode(mode);
+    setNewProjectDraft("");
     setNewProjectOpen(true);
   }, []);
 
@@ -750,6 +753,7 @@ export function HomeScreen() {
         onClose={() => setNewProjectOpen(false)}
         onCreated={() => void fetchData()}
         initialMode={newProjectMode}
+        initialValue={newProjectDraft}
       />
 
       <MobileActionDock

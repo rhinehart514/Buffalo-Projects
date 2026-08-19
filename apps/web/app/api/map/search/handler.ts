@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   describeIntent,
   rankPublicMapItems,
+  type PublicSearchConversationTurn,
   type PublicSearchIntent,
   type PublicSearchResponse,
 } from "@/map/publicSearch";
@@ -26,6 +27,17 @@ const searchRequestSchema = z
       .int()
       .transform((limit) => Math.max(1, Math.min(limit, 200)))
       .default(100),
+    history: z
+      .array(
+        z
+          .object({
+            query: z.string().trim().min(1).max(240),
+            interpretation: z.string().trim().max(180),
+          })
+          .strict(),
+      )
+      .max(3)
+      .default([]),
   })
   .strict();
 
@@ -42,6 +54,7 @@ interface PublicMapSearchDependencies {
   getItems: () => readonly PublicMapItem[];
   interpretQuery: (
     query: string,
+    history: readonly PublicSearchConversationTurn[],
     request: Request,
   ) => Promise<{
     intent: PublicSearchIntent;
@@ -81,9 +94,9 @@ export function createPublicMapSearchHandler({
         { status: 400 },
       );
     }
-    const { query, layers, limit } = parsed.data;
+    const { query, layers, limit, history } = parsed.data;
 
-    const { intent, mode } = await interpretQuery(query, request);
+    const { intent, mode } = await interpretQuery(query, history, request);
     const response: PublicSearchResponse = {
       query: intent.query,
       goal: intent.goal,

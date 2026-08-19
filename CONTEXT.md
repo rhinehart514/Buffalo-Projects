@@ -50,6 +50,8 @@ This part remains unproven. Earn it by completing follow-through after the first
 
 The roadmap is a sequence of abilities, not a release calendar. Earlier abilities remain useful as later ones become real. Every product surface should help someone find it, make it, or keep going. Everything else is infrastructure, inherited compatibility, a bounded experiment, or something to remove.
 
+The accepted product architecture, module seams, transitions, supporting capabilities, and rejected alternatives are recorded in `docs/adr/0002-product-architecture.md`.
+
 ## Lifecycle and ownership
 
 | Status | Surfaces and concepts | Owner and visibility | Disposition |

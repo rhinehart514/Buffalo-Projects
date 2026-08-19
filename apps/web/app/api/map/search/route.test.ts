@@ -65,10 +65,41 @@ describe("POST /api/map/search", () => {
     expect(body.matches[0].why.length).toBeGreaterThan(0);
     expect(interpretQuery).toHaveBeenCalledWith(
       "beginner build event",
+      [],
       expect.any(Request),
     );
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     expect(response.headers.get("X-RateLimit-Remaining")).toBe("9");
+  });
+
+  it("passes bounded conversation history to interpretation", async () => {
+    await POST(
+      new Request("http://localhost/api/map/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: "what about remote ones?",
+          layers: ["job"],
+          history: [
+            {
+              query: "entry-level software jobs",
+              interpretation: "Entry-level software work",
+            },
+          ],
+        }),
+      }),
+    );
+
+    expect(interpretQuery).toHaveBeenCalledWith(
+      "what about remote ones?",
+      [
+        {
+          query: "entry-level software jobs",
+          interpretation: "Entry-level software work",
+        },
+      ],
+      expect.any(Request),
+    );
   });
 
   it("rejects missing and oversized queries", async () => {

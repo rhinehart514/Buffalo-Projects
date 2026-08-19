@@ -48,6 +48,7 @@ Install dependencies with `pnpm install`. Run the normal repository gate with `p
 - `AGENTS.md` records current product truth, trust boundaries, implementation ownership, and proof requirements
 - `CONTEXT.md` gives the current product shape and shared language
 - `DESIGN.md` records the active interface rules
+- `docs/adr/0002-product-architecture.md` records how Public information, the Incubator, and Projects fit into one product
 - `docs/design/README.md` explains the current interface layers, surface shells, and ownership boundaries
 - `docs/adr` contains accepted architecture decisions
 - `docs/research` contains dated evidence, not permanent product truth

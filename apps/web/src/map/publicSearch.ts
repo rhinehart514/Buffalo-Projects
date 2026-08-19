@@ -7,6 +7,7 @@ export {
   rankPublicMapItems,
   summarizeCriteria,
   type PublicSearchCriterion,
+  type PublicSearchConversationTurn,
   type PublicSearchIntent,
   type PublicSearchMatch,
   type PublicSearchResponse,
