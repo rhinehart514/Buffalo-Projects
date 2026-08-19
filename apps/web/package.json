@@ -10,9 +10,9 @@
   "scripts": {
     "dev": "next dev",
     "dev:emulator": "cross-env NEXT_PUBLIC_FIREBASE_EMULATOR=1 NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-buffalo FIRESTORE_EMULATOR_HOST=localhost:8080 FIREBASE_AUTH_EMULATOR_URL=http://localhost:9099 FIREBASE_AUTH_EMULATOR_HOST=localhost:9099 FIREBASE_STORAGE_EMULATOR_HOST=localhost:9199 next dev",
-    "build": "node scripts/verify-env.mjs && next build",
+    "build": "node scripts/verify-env.mjs && node scripts/prepare-codex-runtime.mjs && next build",
     "verify:production-env": "node scripts/verify-env.mjs --production",
-    "build:skip-verify": "next build",
+    "build:skip-verify": "node scripts/prepare-codex-runtime.mjs && next build",
     "analyze": "cross-env ANALYZE=true next build",
     "start": "next start",
     "preview": "next start",

@@ -1,5 +1,4 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
-import path from "node:path";
 
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
@@ -90,13 +89,9 @@ const nextConfig = {
   },
   // Note: Turbopack is the default in Next.js 16, but production builds use Webpack
   output: "standalone",
-  outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
-  serverExternalPackages: ["@openai/codex", "@openai/codex-sdk"],
+  serverExternalPackages: ["@openai/codex-sdk"],
   outputFileTracingIncludes: {
-    "/api/map/search": [
-      "./node_modules/@openai/codex*/**",
-      "../../node_modules/.pnpm/@openai+codex*/**",
-    ],
+    "/api/map/search": ["./.codex-runtime/codex.gz"],
   },
   // Use cacheMaxMemorySize instead of deprecated isrMemoryCacheSize (removed in Next.js 14.1+)
   cacheMaxMemorySize: 0,

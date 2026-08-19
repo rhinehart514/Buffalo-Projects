@@ -139,3 +139,4 @@ settings-layouts.html
 state-and-strategy.html
 value-ladder.html
 .env*.local
+.codex-runtime/

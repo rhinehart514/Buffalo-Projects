@@ -6,9 +6,20 @@ import {
   randomBytes,
   randomUUID,
 } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createReadStream, createWriteStream } from "node:fs";
+import {
+  access,
+  chmod,
+  mkdir,
+  readFile,
+  rename,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { pipeline } from "node:stream/promises";
+import { createGunzip } from "node:zlib";
 
 import { Codex } from "@openai/codex-sdk";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
@@ -22,6 +33,12 @@ const AUTH_DOCUMENT = "publicCodexAuth";
 const DAILY_REQUEST_LIMIT = 2_000;
 const CODEX_HOME = path.join(tmpdir(), "buffalo-projects-public-codex");
 const AUTH_PATH = path.join(CODEX_HOME, "auth.json");
+const CODEX_PATH = path.join(CODEX_HOME, "codex");
+const COMPRESSED_CODEX_PATH = path.join(
+  process.cwd(),
+  ".codex-runtime",
+  "codex.gz",
+);
 
 interface EncryptedAuth {
   version: 1;
@@ -210,6 +227,29 @@ async function materializeAuth(authJson: string): Promise<void> {
   await writeFile(AUTH_PATH, authJson, { encoding: "utf8", mode: 0o600 });
 }
 
+async function materializeCodexBinary(): Promise<string | undefined> {
+  try {
+    await access(CODEX_PATH);
+    return CODEX_PATH;
+  } catch {
+    // A fresh serverless instance materializes the build-time compressed binary.
+  }
+  const temporaryPath = `${CODEX_PATH}.${process.pid}.tmp`;
+  try {
+    await pipeline(
+      createReadStream(COMPRESSED_CODEX_PATH),
+      createGunzip(),
+      createWriteStream(temporaryPath, { mode: 0o700 }),
+    );
+    await chmod(temporaryPath, 0o700);
+    await rename(temporaryPath, CODEX_PATH);
+    return CODEX_PATH;
+  } catch {
+    await unlink(temporaryPath).catch(() => undefined);
+    return undefined;
+  }
+}
+
 function isolatedCodexEnvironment(): Record<string, string> {
   return {
     CODEX_HOME,
@@ -241,7 +281,9 @@ export async function createCodexStructuredResponse<T>({
   let latestAuthJson = lease.authJson;
   try {
     await materializeAuth(lease.authJson);
+    const codexPathOverride = await materializeCodexBinary();
     const codex = new Codex({
+      codexPathOverride,
       config: PUBLIC_CODEX_CONFIG,
       env: isolatedCodexEnvironment(),
     });
