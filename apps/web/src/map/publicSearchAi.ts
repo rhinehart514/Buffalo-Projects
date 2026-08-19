@@ -71,6 +71,7 @@ export function isPublicSearchAiConfigured(): boolean {
 
 export async function interpretPublicSearchQuery(
   query: string,
+  usageIdentifier = "public-map-search",
 ): Promise<InterpretedPublicSearch> {
   const fallback = buildLocalSearchIntent(query);
   if (!isPublicSearchAiConfigured() || !fallback.query) {
@@ -80,7 +81,7 @@ export async function interpretPublicSearchQuery(
   try {
     const sharedBudget = await checkRateLimit(
       "api.map-search-ai-day",
-      "public-map-search",
+      usageIdentifier,
     );
     if (!sharedBudget.allowed) {
       return { intent: fallback, mode: "local" };
@@ -94,6 +95,7 @@ export async function interpretPublicSearchQuery(
         input: JSON.stringify({ request: fallback.query }),
         outputSchema: z.toJSONSchema(rawPublicSearchIntentSchema),
         parse: (value) => rawPublicSearchIntentSchema.parse(value),
+        usageIdentifier,
       });
     } else {
       const response = await createStructuredResponse({

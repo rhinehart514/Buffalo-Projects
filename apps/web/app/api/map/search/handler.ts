@@ -40,7 +40,10 @@ interface SearchRateLimitResult {
 interface PublicMapSearchDependencies {
   enforceRateLimit: (request: Request) => Promise<SearchRateLimitResult>;
   getItems: () => readonly PublicMapItem[];
-  interpretQuery: (query: string) => Promise<{
+  interpretQuery: (
+    query: string,
+    request: Request,
+  ) => Promise<{
     intent: PublicSearchIntent;
     mode: "ai" | "local";
   }>;
@@ -80,7 +83,7 @@ export function createPublicMapSearchHandler({
     }
     const { query, layers, limit } = parsed.data;
 
-    const { intent, mode } = await interpretQuery(query);
+    const { intent, mode } = await interpretQuery(query, request);
     const response: PublicSearchResponse = {
       query: intent.query,
       goal: intent.goal,

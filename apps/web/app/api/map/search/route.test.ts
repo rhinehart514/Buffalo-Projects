@@ -63,6 +63,10 @@ describe("POST /api/map/search", () => {
     expect(body.goal).toBe("make");
     expect(body.matches[0].id).toBe("event:build-night");
     expect(body.matches[0].why.length).toBeGreaterThan(0);
+    expect(interpretQuery).toHaveBeenCalledWith(
+      "beginner build event",
+      expect.any(Request),
+    );
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     expect(response.headers.get("X-RateLimit-Remaining")).toBe("9");
   });

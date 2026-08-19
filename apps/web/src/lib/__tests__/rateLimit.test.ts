@@ -75,8 +75,8 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
       checkRateLimit("api.map-search-public", "ip:1.2.3.4"),
     ).resolves.toMatchObject({ allowed: true, limit: 60 });
     await expect(
-      checkRateLimit("api.map-search-ai-day", "public-map-search"),
-    ).resolves.toMatchObject({ allowed: true, limit: 2000 });
+      checkRateLimit("api.map-search-ai-day", "ip:1.2.3.4"),
+    ).resolves.toMatchObject({ allowed: true, limit: 5 });
   });
 });
 

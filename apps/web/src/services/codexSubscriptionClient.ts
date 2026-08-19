@@ -3,6 +3,7 @@ import "server-only";
 import {
   createCipheriv,
   createDecipheriv,
+  createHmac,
   randomBytes,
   randomUUID,
 } from "node:crypto";
@@ -30,7 +31,8 @@ const AUTH_ENV = "CODEX_AUTH_JSON_BASE64";
 const ENCRYPTION_KEY_ENV = "CODEX_AUTH_ENCRYPTION_KEY";
 const AUTH_COLLECTION = "systemSecrets";
 const AUTH_DOCUMENT = "publicCodexAuth";
-const DAILY_REQUEST_LIMIT = 2_000;
+const GLOBAL_DAILY_REQUEST_LIMIT = 2_000;
+const VISITOR_DAILY_REQUEST_LIMIT = 5;
 const CODEX_HOME = path.join(tmpdir(), "buffalo-projects-public-codex");
 const AUTH_PATH = path.join(CODEX_HOME, "auth.json");
 const CODEX_PATH = path.join(CODEX_HOME, "codex");
@@ -53,6 +55,7 @@ interface CodexStructuredOptions<T> {
   input: string;
   outputSchema: unknown;
   parse: (value: unknown) => T;
+  usageIdentifier?: string;
   timeoutMs?: number;
 }
 
@@ -151,14 +154,28 @@ function credentialRef() {
   return adminDb.collection(AUTH_COLLECTION).doc(AUTH_DOCUMENT);
 }
 
-async function acquireCredentialLease(): Promise<CredentialLease> {
+function usageRef(identifier: string) {
+  const hashedIdentifier = createHmac("sha256", getEncryptionKey())
+    .update(identifier)
+    .digest("hex");
+  return credentialRef().collection("dailyUsage").doc(hashedIdentifier);
+}
+
+async function acquireCredentialLease(
+  usageIdentifier: string,
+): Promise<CredentialLease> {
   const lockId = randomUUID();
   const now = Date.now();
   const usageDay = new Date(now).toISOString().slice(0, 10);
   return adminDb.runTransaction(async (transaction) => {
     const ref = credentialRef();
+    const visitorRef = usageRef(usageIdentifier);
     const snapshot = await transaction.get(ref);
+    const visitorSnapshot = await transaction.get(visitorRef);
     const data = snapshot.data() as Record<string, unknown> | undefined;
+    const visitorData = visitorSnapshot.data() as
+      | Record<string, unknown>
+      | undefined;
     const lockExpiresAt = data?.["lockExpiresAt"];
     if (
       data?.["lockId"] &&
@@ -172,8 +189,16 @@ async function acquireCredentialLease(): Promise<CredentialLease> {
       typeof data?.["usageCount"] === "number"
         ? data["usageCount"]
         : 0;
-    if (previousUsageCount >= DAILY_REQUEST_LIMIT) {
+    if (previousUsageCount >= GLOBAL_DAILY_REQUEST_LIMIT) {
       throw new Error("Public Codex interpreter daily limit reached");
+    }
+    const previousVisitorUsageCount =
+      visitorData?.["usageDay"] === usageDay &&
+      typeof visitorData?.["usageCount"] === "number"
+        ? visitorData["usageCount"]
+        : 0;
+    if (previousVisitorUsageCount >= VISITOR_DAILY_REQUEST_LIMIT) {
+      throw new Error("Public Codex visitor daily limit reached");
     }
     const encryptedAuth = data?.["encryptedAuth"];
     let authJson = seedAuthJson();
@@ -191,6 +216,15 @@ async function acquireCredentialLease(): Promise<CredentialLease> {
         lockExpiresAt: Timestamp.fromMillis(now + 30_000),
         usageDay,
         usageCount: previousUsageCount + 1,
+      },
+      { merge: true },
+    );
+    transaction.set(
+      visitorRef,
+      {
+        usageDay,
+        usageCount: previousVisitorUsageCount + 1,
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -275,9 +309,10 @@ export async function createCodexStructuredResponse<T>({
   input,
   outputSchema,
   parse,
+  usageIdentifier = "anonymous",
   timeoutMs = 12_000,
 }: CodexStructuredOptions<T>): Promise<T> {
-  const lease = await acquireCredentialLease();
+  const lease = await acquireCredentialLease(usageIdentifier);
   let latestAuthJson = lease.authJson;
   try {
     await materializeAuth(lease.authJson);
