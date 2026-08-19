@@ -24,27 +24,38 @@ export default function AboutPage() {
   };
 
   return (
-    <article className="bp-system mx-auto w-full max-w-[880px] bg-[#f7f6f2] px-5 pb-20 pt-10 text-[#101522] [box-shadow:0_0_0_100vmax_#f7f6f2] [clip-path:inset(0_-100vmax)] sm:px-8 sm:pb-28 sm:pt-16">
+    <article className="bp-system mx-auto w-full max-w-[1180px] bg-[var(--bp-field)] px-5 pb-20 pt-10 text-[var(--bp-text)] [box-shadow:0_0_0_100vmax_var(--bp-field)] [clip-path:inset(0_-100vmax)] sm:px-8 sm:pb-28 sm:pt-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <header>
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground-tertiary">
-          About / Buffalo and Western New York
-        </p>
-        <h1 className="mt-5 text-[40px] font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-[60px]">
-          Make it easier to make things happen in Buffalo.
-        </h1>
-        <p className="mt-7 border-l-2 border-blue-400 pl-5 text-[18px] leading-8 text-foreground sm:text-[20px]">
-          Buffalo Projects helps people in Buffalo and Western New York see what
-          exists, bring the unfinished thing, and move it forward.
-        </p>
+      <header className="grid gap-8 border-t-4 border-[var(--bp-signal-active)] pt-8 lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-20">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--bp-text-faint)]">
+            About / Buffalo and Western New York
+          </p>
+          <h1 className="mt-5 max-w-[900px] text-[44px] font-semibold leading-[0.96] tracking-[-0.05em] text-[var(--bp-text)] sm:text-[68px]">
+            Make it easier to make things happen in Buffalo.
+          </h1>
+          <p className="mt-7 max-w-[68ch] border-l-2 border-[var(--bp-signal-active)] pl-5 text-[18px] leading-8 text-[var(--bp-text)] sm:text-[20px]">
+            Buffalo Projects helps people in Buffalo and Western New York see
+            what exists, bring the unfinished thing, and move it forward.
+          </p>
+        </div>
+        <aside className="border-t border-[var(--bp-border-strong)] pt-4 lg:border-t-0 lg:pt-0">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--bp-text-faint)]">
+            Public direction
+          </p>
+          <p className="mt-3 text-[13px] leading-6 text-[var(--bp-text-muted)]">
+            Free public utilities first. A useful working room next. Larger
+            claims only after the work proves them.
+          </p>
+        </aside>
       </header>
 
-      <div className="mt-12 space-y-10 text-[15px] leading-7 text-foreground-secondary">
+      <div className="mt-16 max-w-[68ch] space-y-12 text-[16px] leading-8 text-[var(--bp-text-muted)]">
         <section>
-          <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
             What exists now
           </h2>
           <p className="mt-4">
@@ -53,9 +64,17 @@ export default function AboutPage() {
             guides, and register interest in a planned Open Cohort. Buffalo
             Projects does not operate the listed jobs or external events.
           </p>
+          <div className="mt-5 flex flex-wrap gap-5 text-[13px]">
+            <Link className="underline underline-offset-4" href="/">
+              Explore the map
+            </Link>
+            <Link className="underline underline-offset-4" href="/open-cohort">
+              See Open Cohort
+            </Link>
+          </div>
         </section>
         <section>
-          <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
             Bring the unfinished thing
           </h2>
           <p className="mt-4">
@@ -67,7 +86,7 @@ export default function AboutPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
             Earn the next layer
           </h2>
           <p className="mt-4">
@@ -79,7 +98,7 @@ export default function AboutPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
             Who is responsible
           </h2>
           <p className="mt-4">
@@ -88,7 +107,7 @@ export default function AboutPage() {
             labels plans as plans.
           </p>
         </section>
-        <nav className="flex flex-wrap gap-5 border-t border-border pt-8 text-[13px]">
+        <nav className="flex flex-wrap gap-5 border-t border-[var(--bp-border)] pt-8 text-[13px] text-[var(--bp-text)]">
           <Link
             className="focus-blue underline underline-offset-4"
             href="/methodology/jobs-and-events"

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const cohortInterestSourceSchema = z.enum([
   "open_cohorts_landing",
+  "map_search",
   "events_calendar",
   "legacy_waitlist_endpoint",
   "legacy_waitlist_migration",

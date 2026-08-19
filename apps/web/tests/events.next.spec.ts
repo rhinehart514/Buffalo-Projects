@@ -7,17 +7,21 @@ test.describe("Public Pages — Events", () => {
     await page.goto("/events", { waitUntil: "domcontentloaded" });
 
     await expect(
-      page
-        .getByRole("navigation", { name: "Public utilities" })
-        .getByRole("link", { name: "Events", exact: true }),
-    ).toHaveAttribute("aria-current", "page");
+      page.getByRole("navigation", { name: "Public utilities" }),
+    ).toHaveCount(0);
     await expect(
-      page.getByRole("button", { name: "Hide Events" }),
+      page
+        .locator('button[aria-pressed="true"]:visible')
+        .filter({ hasText: "Events" })
+        .first(),
     ).toHaveAttribute("aria-pressed", "true");
     await expect(
-      page.getByRole("button", { name: "Show Jobs" }),
+      page
+        .locator('button[aria-pressed="false"]:visible')
+        .filter({ hasText: "Jobs" })
+        .first(),
     ).toHaveAttribute("aria-pressed", "false");
-    await expect(page.getByText(/\d+ results/)).toBeVisible();
+    await expect(page.getByText(/\d+ events/)).toBeVisible();
     await expect(
       page
         .locator(".maplibregl-canvas")

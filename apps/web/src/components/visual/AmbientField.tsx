@@ -52,7 +52,7 @@ interface AmbientFieldProps {
 }
 
 // ─── Palette ─────────────────────────────────────────────────────────────
-// Brand blue (#2F73F0) spots over a near-black cool canvas (≈ #111314).
+// Clear brand blue (#2196F3) spots over a near-black cool canvas (≈ #111314).
 // Two blue tones + the canvas keep the field reading as one cool field, not a
 // rainbow. The blues are the brand accent from tokens; the canvas is a bespoke
 // near-black with a faint cool cast (no exact token) the WebGL context needs as

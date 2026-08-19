@@ -20,7 +20,9 @@ export default function AiEventsBuffaloGuide() {
       eyebrow="Buffalo AI guide / Events"
       title={TITLE}
       answer="Use the Buffalo Projects events calendar to find dated and recurring AI, technical, startup, and project-building events, then confirm attendance details with the named organizer. Buffalo Projects does not operate external listings."
+      path="/guides/ai-events-buffalo"
       reviewed="August 14, 2026"
+      reviewedAt="2026-08-14"
       faqs={[
         {
           question: "Where can I find upcoming AI events in Buffalo?",

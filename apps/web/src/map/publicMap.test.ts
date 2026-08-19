@@ -61,6 +61,23 @@ const items: PublicMapItem[] = [
 ];
 
 describe("public map boundary", () => {
+  it("uses the owned 469 Franklin artwork for its Map place", () => {
+    const records = buildPublicMapItems({
+      jobs: [],
+      events: [],
+      today: "2026-08-18",
+    });
+
+    expect(
+      records
+        .filter((record) => record.id === "venue:469-franklin")
+        .map((record) => record.markerImage?.src),
+    ).toEqual(["/places/469-franklin/mark.png"]);
+    expect(
+      records.find((record) => record.id === "venue:469-franklin")?.image?.src,
+    ).toBe("/places/469-franklin/building.webp");
+  });
+
   it("keeps broad listings spatial and remote listings list-only", () => {
     const records = buildPublicMapItems({
       jobs: [
@@ -106,6 +123,34 @@ describe("public map boundary", () => {
     expect(buffaloRole?.geometry?.precision).toBe("area");
     expect(remoteRole?.geometry).toBeNull();
     expect(remoteRole?.locationLabel).toContain("Remote");
+  });
+
+  it("does not turn a city-only Peeva listing into an exact address", () => {
+    const records = buildPublicMapItems({
+      jobs: [
+        {
+          id: "peeva-role",
+          title: "Software engineer",
+          employer: "Peeva",
+          location: "Buffalo, New York",
+          applicationUrl: "https://example.com/peeva-role",
+          sourceUrl: "https://example.com/peeva",
+          sourceName: "Peeva",
+          checkedAt: "2026-08-18T12:00:00Z",
+          detailPath: "/jobs/peeva-role",
+          employerPath: "/jobs/employer/peeva",
+          pay: null,
+          deadline: null,
+          image: null,
+        },
+      ],
+      events: [],
+      today: "2026-08-18",
+    });
+
+    const peeva = records.find((record) => record.title === "Peeva");
+    expect(peeva?.geometry?.precision).toBe("area");
+    expect(peeva?.geometry?.label).toBe("Buffalo area");
   });
 
   it("does not invent map positions for events without meaningful geography", () => {
@@ -587,17 +632,20 @@ describe("public map boundary", () => {
     });
   });
 
-  it("adds the permanent venue and planned Open Cohort without claiming dates", () => {
+  it("adds one planned Open Cohort place without claiming permanence or dates", () => {
     const records = buildPublicMapItems({
       jobs: [],
       events: [],
       today: "2026-08-17",
     });
 
-    expect(records.map((record) => record.kind)).toEqual(["venue", "cohort"]);
+    expect(records.map((record) => record.kind)).toEqual(["venue"]);
     expect(records[0]?.geometry?.precision).toBe("address");
-    expect(records[1]?.date).toBeNull();
-    expect(records[1]?.summary).toContain("No dates are announced");
+    expect(records[0]?.date).toBeNull();
+    expect(records[0]?.summary).toContain("No dates are announced");
+    expect(records[0]?.organization).toBe("Planned first Open Cohort location");
+    expect(records[0]?.freshnessLabel).toBe("Planning now");
+    expect(records[0]?.detailPath).toBe("/open-cohort");
   });
 
   it("batches repeated event occurrences and shows only the next date", () => {
@@ -764,7 +812,7 @@ describe("public map query", () => {
   it("reads stable URL state for root, jobs, and events", () => {
     expect(readPublicMapView("/", new URLSearchParams())).toEqual({
       query: "",
-      layers: ["job", "event", "place", "cohort"],
+      layers: ["job", "event", "place"],
       selectedId: null,
     });
     expect(readPublicMapView("/", new URLSearchParams("layers=venue"))).toEqual(

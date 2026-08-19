@@ -63,6 +63,9 @@ export async function GET(request: Request, { params }: Params) {
   const visibleProjectIds = new Set(
     projects
       .filter((project) => isProjectVisible(project, shareToken))
+      .filter(
+        (project) => !(project.ownerPageHidden ?? []).includes(builder.uid),
+      )
       .map((project) => project.id),
   );
 

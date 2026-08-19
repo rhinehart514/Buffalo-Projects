@@ -44,6 +44,7 @@ test.describe("Accessibility — axe-core Audits", () => {
 
   test("/signup has no accessibility violations", async ({ page }) => {
     await page.goto("/signup", { waitUntil: "domcontentloaded" });
+    await page.waitForURL(/\/join\?start=account/, { timeout: 15_000 });
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -59,8 +60,15 @@ test.describe("Accessibility — Keyboard Navigation", () => {
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    // Tab through the page and collect focused elements
-    const focusedTags: string[] = [];
+    const search = page.getByRole("searchbox", {
+      name: "Search the Buffalo map",
+    });
+    await search.focus();
+
+    // Start from a stable current control, then prove the Map's tab order moves.
+    const focusedTags: string[] = [
+      await page.evaluate(() => document.activeElement?.tagName.toLowerCase()),
+    ].filter((tag): tag is string => Boolean(tag));
 
     for (let i = 0; i < 20; i++) {
       await page.keyboard.press("Tab");
@@ -81,25 +89,12 @@ test.describe("Accessibility — Keyboard Navigation", () => {
   test("focus visible on interactive elements", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    let hasFocusStyle = false;
-    for (let i = 0; i < 10; i++) {
-      await page.keyboard.press("Tab");
-      hasFocusStyle = await page.evaluate(() => {
-        const el = document.activeElement;
-        if (!el || !["A", "BUTTON", "INPUT"].includes(el.tagName)) {
-          return false;
-        }
-        const styles = getComputedStyle(el);
-        return (
-          styles.outlineStyle !== "none" ||
-          styles.boxShadow !== "none" ||
-          el.className.toString().includes("focus-visible")
-        );
-      });
-      if (hasFocusStyle) {
-        break;
-      }
-    }
+    const cohort = page.getByRole("link", { name: "Open Cohort" }).first();
+    await cohort.focus();
+    const hasFocusStyle = await cohort.evaluate((element) => {
+      const styles = getComputedStyle(element);
+      return styles.outlineStyle !== "none" || styles.boxShadow !== "none";
+    });
 
     expect(hasFocusStyle).toBeTruthy();
   });

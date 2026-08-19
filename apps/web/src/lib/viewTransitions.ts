@@ -12,20 +12,16 @@
  * user prefers reduced motion.
  */
 export function withViewTransition(update: () => void): void {
-  if (typeof document === "undefined") {
+  const doc = globalThis.document;
+  if (!doc) {
     update();
     return;
   }
 
-  const reducedMotion =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const doc = document as Document & {
-    startViewTransition?: (callback: () => void) => unknown;
-  };
-
-  if (reducedMotion || typeof doc.startViewTransition !== "function") {
+  const reducedMotion = globalThis.window?.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  if (reducedMotion || !("startViewTransition" in doc)) {
     update();
     return;
   }

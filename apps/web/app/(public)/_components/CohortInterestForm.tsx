@@ -24,13 +24,18 @@ const EVENING_OPTIONS = [
 }>;
 
 interface CohortInterestFormProps {
-  source?: "landing" | "calendar";
+  source?: "landing" | "calendar" | "map";
+  initialExploration?: string;
 }
 
 function endpointFor(source: CohortInterestFormProps["source"]): string {
-  return source === "calendar"
-    ? "/api/cohort-interest/calendar"
-    : "/api/cohort-interest";
+  if (source === "calendar") {
+    return "/api/cohort-interest/calendar";
+  }
+  if (source === "map") {
+    return "/api/cohort-interest/map";
+  }
+  return "/api/cohort-interest";
 }
 
 /**
@@ -40,12 +45,15 @@ function endpointFor(source: CohortInterestFormProps["source"]): string {
  */
 export function CohortInterestForm({
   source = "landing",
+  initialExploration = "",
 }: CohortInterestFormProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [communicationConsent, setCommunicationConsent] = useState(false);
   const [company, setCompany] = useState("");
-  const [exploration, setExploration] = useState("");
+  const [exploration, setExploration] = useState(
+    initialExploration.trim().slice(0, 280),
+  );
   const [accessNeeds, setAccessNeeds] = useState("");
   const [availability, setAvailability] = useState<CohortAvailability[]>([]);
   const [stage, setStage] = useState<IntakeStage>("registration");
@@ -204,13 +212,20 @@ export function CohortInterestForm({
                 className="min-h-24 resize-y"
                 helperText={`${exploration.length}/280`}
               />
+              {initialExploration.trim() ? (
+                <p className="text-xs leading-relaxed text-foreground-secondary">
+                  Brought from your Map search. Edit or remove it before saving;
+                  Buffalo Projects will not store it unless you choose Save
+                  planning details.
+                </p>
+              ) : null}
 
               <fieldset>
                 <legend className="text-sm font-medium text-foreground">
                   Which weekday evenings usually work?
                 </legend>
                 <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">
-                  Choose any that may work. The planned session time is 5–8 PM.
+                  Choose any that may work. The planned session time is 5-8 PM.
                 </p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {EVENING_OPTIONS.map((option) => (
@@ -266,6 +281,27 @@ export function CohortInterestForm({
 
   return (
     <form onSubmit={(event) => void handleRegistration(event)}>
+      {initialExploration.trim() ? (
+        <div className="mb-6 space-y-2 border-y border-border py-5">
+          <Textarea
+            id="cohort-exploration"
+            name="exploration"
+            label="What would you like to learn or build?"
+            rows={3}
+            maxLength={280}
+            value={exploration}
+            onChange={(event) => setExploration(event.target.value)}
+            className="min-h-24 resize-y"
+            helperText={`${exploration.length}/280`}
+          />
+          <p className="text-xs leading-relaxed text-foreground-secondary">
+            Brought from your Map search. Edit or remove it. These words are not
+            saved when you register interest; they are saved only if you later
+            choose Save planning details.
+          </p>
+        </div>
+      ) : null}
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
           id="cohort-name"

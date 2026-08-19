@@ -23,31 +23,35 @@ interface ApplicationData {
 
 const INVITE_EXPIRY_DAYS = 7;
 
-function isInviteExpired(appData: ApplicationData): boolean {
+export function isInviteExpired(appData: ApplicationData): boolean {
   const raw = appData.createdAt ?? appData.submittedAt;
   if (!raw) {
-    return false; // No timestamp — allow through
+    return true;
   }
 
-  let createdDate: Date;
-  if (raw instanceof Date) {
-    createdDate = raw;
-  } else if (typeof raw === "string") {
-    createdDate = new Date(raw);
-  } else if (typeof raw === "object" && typeof raw._seconds === "number") {
-    createdDate = new Date(raw._seconds * 1000);
-  } else if (typeof raw === "object" && typeof raw.toDate === "function") {
-    createdDate = raw.toDate();
-  } else {
-    return false; // Unknown format — allow through
-  }
+  try {
+    let createdDate: Date;
+    if (raw instanceof Date) {
+      createdDate = raw;
+    } else if (typeof raw === "string") {
+      createdDate = new Date(raw);
+    } else if (typeof raw === "object" && typeof raw._seconds === "number") {
+      createdDate = new Date(raw._seconds * 1000);
+    } else if (typeof raw === "object" && typeof raw.toDate === "function") {
+      createdDate = raw.toDate();
+    } else {
+      return true;
+    }
 
-  if (isNaN(createdDate.getTime())) {
-    return false;
-  }
+    if (Number.isNaN(createdDate.getTime())) {
+      return true;
+    }
 
-  const expiryMs = INVITE_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
-  return Date.now() > createdDate.getTime() + expiryMs;
+    const expiryMs = INVITE_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
+    return Date.now() > createdDate.getTime() + expiryMs;
+  } catch {
+    return true;
+  }
 }
 
 function normalizeTrack(track: string): "builder" | "operator" {

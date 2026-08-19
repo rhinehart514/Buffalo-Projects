@@ -4,7 +4,7 @@ const HYDRATION_PATTERN =
   /hydration|hydrating|did not match|text content does not match|server rendered html/i;
 
 test.describe("Public Pages — Home", () => {
-  test("loads without errors and leads with the Buffalo Projects mission", async ({
+  test("loads without errors and leads with the current Buffalo map", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -14,7 +14,14 @@ test.describe("Public Pages — Home", () => {
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toContainText("Learn and build with AI, in Buffalo.");
+    await expect(h1).toContainText("Buffalo right now");
+    await expect(
+      page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+    ).toBeVisible();
+    await expect(page.getByText("No account required")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Open Cohort", exact: true }),
+    ).toHaveAttribute("href", "/open-cohort");
     expect(errors).toEqual([]);
   });
 
@@ -52,9 +59,7 @@ test.describe("Public Pages — Home", () => {
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1").first()).toContainText(
-      "Learn and build with AI, in Buffalo.",
-    );
+    await expect(page.locator("h1").first()).toContainText("Buffalo right now");
     expect(hydrationMessages).toEqual([]);
   });
 });
@@ -65,6 +70,18 @@ test.describe("Public Pages — Developers", () => {
 
     await expect(page.locator("h1")).toContainText("existing accounts");
     await expect(page.locator("#mcp-tools")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Explore Buffalo Projects" }),
+    ).toHaveAttribute("href", "/");
+    await expect(
+      page.getByRole("link", { name: "Design library" }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", {
+        name: "Structured JSON for shared builder records.",
+      }),
+    ).toBeVisible();
+    await expect(page.getByText(/every public page/i)).toHaveCount(0);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
       /noindex/,
@@ -73,36 +90,21 @@ test.describe("Public Pages — Developers", () => {
 });
 
 test.describe("Public Pages — Events", () => {
-  test("keeps the calendar independent from Buffalo Projects promotion", async ({
+  test("opens Events as one Map view without duplicate route chrome", async ({
     page,
   }) => {
     await page.goto("/events", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1")).toHaveText("Events in Buffalo");
+    await expect(page.locator("h1")).toHaveText("What’s happening");
     await expect(
       page.getByRole("navigation", { name: "Buffalo Projects public tools" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Jobs", exact: true }),
-    ).toHaveAttribute("href", "/jobs");
-    await expect(page.getByText("Open Cohort", { exact: false })).toHaveCount(
-      0,
-    );
-    await expect(
-      page.getByRole("link", { name: "Subscribe to calendar" }),
-    ).toHaveAttribute(
-      "href",
-      "webcal://buffaloprojects.com/events/calendar.ics",
-    );
-    await expect(
-      page.getByRole("link", { name: "Download .ics" }),
-    ).toHaveAttribute("href", "/events/calendar.ics");
+    ).toHaveCount(0);
     await expect(
       page
-        .getByRole("link", { name: "3D Printer Certification Class" })
+        .locator('button[aria-pressed="true"]:visible')
+        .filter({ hasText: "Events" })
         .first(),
     ).toBeVisible();
-
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: "domcontentloaded" });
     const overflow = await page.evaluate(
@@ -115,13 +117,32 @@ test.describe("Public Pages — Events", () => {
   });
 });
 
+test.describe("Public Pages — Jobs", () => {
+  test("opens Jobs as one Map view without duplicate route chrome", async ({
+    page,
+  }) => {
+    await page.goto("/jobs", { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("h1")).toHaveText("Buffalo is hiring");
+    await expect(
+      page.getByRole("navigation", { name: "Buffalo Projects public tools" }),
+    ).toHaveCount(0);
+    await expect(
+      page
+        .locator('button[aria-pressed="true"]:visible')
+        .filter({ hasText: "Jobs" })
+        .first(),
+    ).toBeVisible();
+  });
+});
+
 test.describe("Public Pages — Join", () => {
-  test("parks the bare route at the homepage interest intake", async ({
+  test("parks the bare route at the Open Cohort interest intake", async ({
     page,
   }) => {
     await page.goto("/join", { waitUntil: "domcontentloaded" });
 
-    expect(new URL(page.url()).pathname).toBe("/");
+    expect(new URL(page.url()).pathname).toBe("/open-cohort");
     await expect(page.locator("#interest")).toBeVisible();
     await expect(
       page.getByText(/tell us what would make the room useful/i),

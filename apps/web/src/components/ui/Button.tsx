@@ -18,7 +18,7 @@ export const buttonVariants = cva(
   [
     "group relative inline-flex items-center justify-center whitespace-nowrap",
     "rounded-button font-medium",
-    "border border-transparent transition-[background-color,border-color,color,opacity] duration-150",
+    "border border-transparent transition-[background-color,border-color,color,opacity,transform,box-shadow] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] active:translate-y-px motion-reduce:transform-none motion-reduce:transition-none",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:cursor-not-allowed disabled:opacity-50",
     // SVG handling - ensures icons stay inline

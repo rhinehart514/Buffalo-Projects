@@ -168,7 +168,7 @@ export function buildPublicMapFeatureCollections(
         areaGroups.set(key, existing);
         continue;
       }
-      if (item.kind === "venue" || item.kind === "cohort") {
+      if (item.kind === "venue") {
         const anchorKey = feature.geometry.coordinates.join(":");
         if (anchorLocations.has(anchorKey)) {
           continue;

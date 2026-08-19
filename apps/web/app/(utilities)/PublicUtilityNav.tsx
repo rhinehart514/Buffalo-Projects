@@ -4,24 +4,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
-
-const utilityLinks = [
-  { href: "/", label: "Map" },
-  { href: "/jobs", label: "Jobs" },
-  { href: "/events", label: "Events" },
-] as const;
+import { PUBLIC_UTILITY_LINKS } from "@/components/public/publicNavigation";
 
 const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1267f5]";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]";
 
 /** Shared route rail for Buffalo Projects' free public utilities. */
 export function PublicUtilityNav() {
   const pathname = usePathname();
 
+  if (pathname === "/jobs" || pathname === "/events") {
+    return null;
+  }
+
   return (
     <header
       data-public-utility-nav
-      className="sticky top-0 z-50 border-b border-black/10 bg-[#fbfaf7]/90 text-[#101522] backdrop-blur-xl"
+      className="sticky top-0 z-50 border-b border-[var(--bp-border)] bg-[var(--bp-surface-translucent)] text-[var(--bp-text)] backdrop-blur-xl"
     >
       <nav
         aria-label="Buffalo Projects public tools"
@@ -35,19 +34,20 @@ export function PublicUtilityNav() {
           <BuffaloProjectsMark className="size-9" />
           <span className="hidden sm:inline">BUFFALO PROJECTS</span>
         </Link>
-        <div className="mx-auto flex items-center gap-1 rounded-full border border-black/10 bg-white/76 p-1 shadow-[0_8px_28px_rgba(20,30,50,.07)]">
-          {utilityLinks.map((link) => {
+        <div className="mx-auto flex items-center gap-5 sm:gap-8">
+          {PUBLIC_UTILITY_LINKS.map((link) => {
             const current =
-              pathname === link.href || pathname.startsWith(`${link.href}/`);
+              pathname === link.href ||
+              (link.href !== "/" && pathname.startsWith(`${link.href}/`));
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={current ? "page" : undefined}
-                className={`inline-flex min-h-9 shrink-0 items-center rounded-full px-4 text-[12px] font-medium transition-colors ${focusRing} ${
+                className={`relative inline-flex min-h-11 shrink-0 items-center text-[12px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-[var(--bp-signal-active)] after:transition-transform ${focusRing} ${
                   current
-                    ? "bg-white text-[#1267f5] shadow-[0_3px_12px_rgba(20,30,50,.09)]"
-                    : "text-[#667085] hover:text-[#101522]"
+                    ? "text-[var(--bp-text)] after:scale-x-100"
+                    : "text-[var(--bp-text-muted)] after:scale-x-0 hover:text-[var(--bp-text)] hover:after:scale-x-100"
                 }`}
               >
                 {link.label}
@@ -57,11 +57,11 @@ export function PublicUtilityNav() {
         </div>
         <Link
           href="/methodology/jobs-and-events"
-          className={`hidden min-h-11 shrink-0 items-center text-[12px] text-[#667085] hover:text-[#101522] md:inline-flex ${focusRing}`}
+          className={`hidden min-h-11 shrink-0 items-center text-[12px] text-[var(--bp-text-muted)] hover:text-[var(--bp-text)] md:inline-flex ${focusRing}`}
         >
           How sources work
         </Link>
-        <span className="hidden text-[12px] text-[#667085] lg:inline">
+        <span className="hidden text-[12px] text-[var(--bp-text-muted)] lg:inline">
           No account required
         </span>
       </nav>

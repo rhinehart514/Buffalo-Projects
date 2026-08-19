@@ -8,12 +8,14 @@ import {
   INDEXABLE_SECTOR_COLLECTIONS,
   jobPath,
 } from "@/jobs/publicIndex";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getSiteUrl } from "@/utils/env";
 
 const STATIC_ROUTES = [
   "/",
   "/events",
   "/jobs",
+  "/open-cohort",
   "/guides/learn-ai-buffalo",
   "/guides/ai-events-buffalo",
   "/guides/buffalo-jobs",
@@ -25,11 +27,28 @@ const STATIC_ROUTES = [
   "/legal/privacy",
 ] as const;
 
+type StaticRoute = (typeof STATIC_ROUTES)[number];
+
+const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
+  ["/", "2026-08-18"],
+  ["/events", "2026-08-18"],
+  ["/jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
+  ["/open-cohort", "2026-08-18"],
+  ["/guides/learn-ai-buffalo", "2026-08-14"],
+  ["/guides/ai-events-buffalo", "2026-08-14"],
+  ["/guides/buffalo-jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
+  ["/guides/wny-ai-resources", "2026-08-14"],
+  ["/about", "2026-08-18"],
+  ["/methodology/jobs-and-events", "2026-08-14"],
+  ["/reports/buffalo-jobs-august-2026", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
+]);
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getSiteUrl();
 
   const staticRoutes: MetadataRoute.Sitemap = STATIC_ROUTES.map((path) => ({
     url: `${baseUrl}${path}`,
+    lastModified: STATIC_LAST_MODIFIED.get(path),
     changeFrequency:
       path === "/" || path === "/events" || path === "/jobs"
         ? "daily"
@@ -53,12 +72,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const employerPages: MetadataRoute.Sitemap =
     INDEXABLE_EMPLOYER_COLLECTIONS.map((collection) => ({
       url: `${baseUrl}/jobs/employer/${collection.slug}`,
+      lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
       changeFrequency: "daily",
       priority: 0.65,
     }));
   const locationPages: MetadataRoute.Sitemap = INDEXABLE_CITY_COLLECTIONS.map(
     (collection) => ({
       url: `${baseUrl}/jobs/location/${collection.slug}`,
+      lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
       changeFrequency: "daily",
       priority: 0.6,
     }),
@@ -66,13 +87,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const sectorPages: MetadataRoute.Sitemap = INDEXABLE_SECTOR_COLLECTIONS.map(
     (collection) => ({
       url: `${baseUrl}/jobs/sector/${collection.slug}`,
+      lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
       changeFrequency: "daily",
       priority: 0.65,
     }),
   );
   const events: MetadataRoute.Sitemap = INDEXABLE_EVENTS.map((event) => ({
     url: `${baseUrl}${eventPath(event)}`,
-    lastModified: event.startDate ?? undefined,
     changeFrequency: event.isRecurring ? "weekly" : "monthly",
     priority: event.startDate ? 0.65 : 0.55,
   }));

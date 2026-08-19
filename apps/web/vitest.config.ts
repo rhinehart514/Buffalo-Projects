@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),
+        "server-only": path.resolve(__dirname, "./src/test/server-only.ts"),
         "@buffalo/scanner": path.resolve(
           __dirname,
           "../../packages/scanner/src/index.ts",
@@ -53,6 +54,7 @@ export default defineConfig(({ mode }) => {
         "src/test/integration/**",
         "playwright-report/**",
         ".next/**",
+        ".next*/**",
         "context/**",
         ".claude/**",
         "**/.claude/**",

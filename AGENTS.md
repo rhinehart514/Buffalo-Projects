@@ -80,7 +80,10 @@ Owner operations live under `/api/builder/*`; public-safe builder reads live und
 This is a Node 24 and pnpm 10 monorepo. Read the root and nearest package manifests for current commands and dependencies.
 
 - `apps/web` contains the Next.js application and APIs. Shared React primitives belong in `apps/web/src/components/ui`; cross-domain infrastructure and inherited behavior remain in `apps/web/src/services` until an owning module earns a clearer seam.
-- `apps/web/app/(utilities)` contains the public utility route shell and the current Jobs and Events surfaces. Route groups own routing and visual composition; they are not the domain model.
+- `apps/web/app/(map)` owns the three full-viewport Map pages: `/`, `/jobs`, and `/events`. They keep separate URLs, metadata, and default layer state while rendering the same Map experience. The route-group layout prevents reading-page or utility chrome from rendering around them.
+- `apps/web/app/(public)` owns public reading routes such as Open Cohort, About, guides, reports, methodology, and legal pages. `apps/web/app/(utilities)` owns focused Job and Event detail routes and their supporting utility behavior.
+- `apps/web/src/components/public` owns shared public identity and chrome. `apps/web/src/components/composition` owns reusable spatial relationships. Route-group layouts still own providers, navigation, viewport behavior, and persistent product chrome.
+- `apps/web/src/tokens/source` owns generated primitive inputs, `apps/web/src/tokens/semantic` owns application meaning, and `apps/web/src/styles/buffalo-foundation.css` owns active public roles and Map geometry. Do not create a parallel route-level palette when an existing role carries the same meaning.
 - `apps/web/src/incubator` owns the active Incubator interest-registration behavior, communication, removal tokens, and current Open Cohort facts. Keep its tests beside the module. Deepen this module only from observed Incubator work; inherited cohort administration remains lineage until then.
 - Put new active domain behavior in the module that owns its meaning. Use `apps/web/src/services` for shared infrastructure and inherited behavior while it is being evaluated, not as the default home for every new capability.
 - `apps/cli` and `apps/mcp` are published developer tools.

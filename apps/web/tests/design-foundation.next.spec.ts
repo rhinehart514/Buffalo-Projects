@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function openWorkbench(page: Page) {
   await page.goto("/design", { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("load");
   await expect(
     page.getByRole("heading", {
       level: 1,
@@ -47,7 +48,7 @@ test.describe("Buffalo Projects system workbench", () => {
 
     await page.getByRole("button", { name: "Empty", exact: true }).click();
     await expect(
-      page.getByText("No Open Cohort session is scheduled"),
+      page.getByText("No Open Cohort session is scheduled", { exact: true }),
     ).toBeVisible();
 
     await page.getByRole("button", { name: "Error", exact: true }).click();
@@ -59,7 +60,7 @@ test.describe("Buffalo Projects system workbench", () => {
       .getByRole("button", { name: "Permission limited", exact: true })
       .click();
     await expect(
-      page.getByText("Private project context stays private"),
+      page.getByText("Private project context stays private", { exact: true }),
     ).toBeVisible();
   });
 
@@ -131,5 +132,32 @@ test.describe("Buffalo Projects system workbench", () => {
         getComputedStyle(element).getPropertyValue("--bp-motion-layer").trim(),
       );
     expect(duration).toBe("0ms");
+  });
+
+  test("public and workspace surfaces inherit one Settle timing grammar", async ({
+    page,
+  }) => {
+    await openWorkbench(page);
+
+    const motion = await page
+      .locator('[data-ui-foundation="buffalo-workbench"]')
+      .evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          micro: style.getPropertyValue("--bp-motion-micro").trim(),
+          exit: style.getPropertyValue("--bp-motion-exit").trim(),
+          move: style.getPropertyValue("--bp-motion-move").trim(),
+          enter: style.getPropertyValue("--bp-motion-enter").trim(),
+          settle: style.getPropertyValue("--bp-motion-settle").trim(),
+        };
+      });
+
+    expect(motion).toEqual({
+      micro: "150ms",
+      exit: "200ms",
+      move: "300ms",
+      enter: "320ms",
+      settle: "420ms",
+    });
   });
 });

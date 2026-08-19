@@ -69,25 +69,25 @@ export default function BuffaloJobsReport() {
   };
 
   return (
-    <article className="bp-system mx-auto w-full max-w-[960px] bg-[#f7f6f2] px-5 pb-20 pt-10 text-[#101522] [box-shadow:0_0_0_100vmax_#f7f6f2] [clip-path:inset(0_-100vmax)] sm:px-8 sm:pb-28 sm:pt-16">
+    <article className="bp-system mx-auto w-full max-w-[1180px] bg-[var(--bp-field)] px-5 pb-20 pt-10 text-[var(--bp-text)] [box-shadow:0_0_0_100vmax_var(--bp-field)] [clip-path:inset(0_-100vmax)] sm:px-8 sm:pb-28 sm:pt-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <header>
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground-tertiary">
+      <header className="border-t-4 border-[var(--bp-signal-active)] pt-8">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--bp-text-faint)]">
           Original regional analysis / August 2026
         </p>
-        <h1 className="mt-5 text-[40px] font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-[60px]">
+        <h1 className="mt-5 max-w-[900px] text-[44px] font-semibold leading-[0.96] tracking-[-0.05em] text-[var(--bp-text)] sm:text-[68px]">
           Buffalo and WNY jobs snapshot
         </h1>
-        <p className="mt-7 border-l-2 border-blue-400 pl-5 text-[18px] leading-8 text-foreground sm:text-[20px]">
+        <p className="mt-7 max-w-[68ch] border-l-2 border-[var(--bp-signal-active)] pl-5 text-[18px] leading-8 text-[var(--bp-text)] sm:text-[20px]">
           Buffalo Projects found {PUBLIC_JOBS.length.toLocaleString("en-US")}{" "}
           current openings across {EMPLOYER_COLLECTIONS.length} employers and{" "}
           {sourceCount} credited source inventories in its {published} snapshot.
         </p>
         <a
-          className="focus-blue mt-7 inline-flex min-h-11 items-center border border-border px-4 text-[12px] text-foreground hover:border-blue-400 hover:text-blue-300"
+          className="focus-blue mt-7 inline-flex min-h-11 items-center border border-[var(--bp-border-strong)] px-4 text-[12px] text-[var(--bp-text)] hover:border-[var(--bp-signal-active)] hover:text-[var(--bp-signal-selected)]"
           href="/reports/buffalo-jobs-august-2026.csv"
         >
           Download the source-attributed CSV
@@ -95,7 +95,7 @@ export default function BuffaloJobsReport() {
       </header>
 
       <section
-        className="mt-12 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4"
+        className="mt-12 grid gap-px border border-[var(--bp-border)] bg-[var(--bp-border)] sm:grid-cols-2 lg:grid-cols-4"
         aria-label="Snapshot totals"
       >
         {[
@@ -104,18 +104,18 @@ export default function BuffaloJobsReport() {
           [sourceCount, "source inventories"],
           [percentage(payCount), "with published pay"],
         ].map(([value, label]) => (
-          <div key={label} className="bg-background p-5">
-            <p className="text-[30px] font-semibold tracking-[-0.04em] text-foreground">
+          <div key={label} className="bg-[var(--bp-field-secondary)] p-5">
+            <p className="text-[30px] font-semibold tracking-[-0.04em] text-[var(--bp-text)]">
               {value}
             </p>
-            <p className="mt-1 text-[11px] text-foreground-secondary">
+            <p className="mt-1 text-[11px] text-[var(--bp-text-muted)]">
               {label}
             </p>
           </div>
         ))}
       </section>
 
-      <div className="mt-14 space-y-14 text-[14px] leading-7 text-foreground-secondary">
+      <div className="mt-14 max-w-[72ch] space-y-14 text-[15px] leading-7 text-[var(--bp-text-muted)]">
         <section>
           <h2 className="text-[26px] font-medium text-foreground">
             The inventory is concentrated
@@ -135,7 +135,7 @@ export default function BuffaloJobsReport() {
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <Link
-                  className="focus-blue text-foreground underline decoration-transparent underline-offset-4 hover:text-blue-300 hover:decoration-blue-300"
+                  className="focus-blue text-[var(--bp-text)] underline decoration-transparent underline-offset-4 hover:text-[var(--bp-signal-selected)] hover:decoration-[var(--bp-signal-active)]"
                   href={`/jobs/employer/${employer.slug}`}
                 >
                   {employer.label}
@@ -155,7 +155,7 @@ export default function BuffaloJobsReport() {
               <Link
                 key={sector.slug}
                 href={`/jobs/sector/${sector.slug}`}
-                className="focus-blue border border-border p-5 hover:border-blue-400"
+                className="focus-blue border border-[var(--bp-border)] bg-[var(--bp-surface)] p-5 hover:border-[var(--bp-signal-active)]"
               >
                 <span className="block text-[24px] font-semibold text-foreground">
                   {sector.jobs.length}

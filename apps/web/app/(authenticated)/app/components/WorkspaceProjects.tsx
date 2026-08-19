@@ -48,8 +48,8 @@ import type { Project, Vouch } from "@/types/domain";
 // Ambient agent-presence flash values (REDESIGN-VISUAL "the moat surface").
 // Blue is rationed to truth: this fires ONLY on a real agent write. Values come
 // from tokens — never hardcoded hex/rgba.
-const FLASH_BORDER = BORDER.success; // #4C86F4 (blue 400, legible on near-black)
-const FLASH_FILL = BACKGROUND.success.subtle; // success.subtle (#2F73F0 @ 10%)
+const FLASH_BORDER = BORDER.success; // #42A5F5 (blue 400, legible on near-black)
+const FLASH_FILL = BACKGROUND.success.subtle; // success.subtle (#2196F3 @ 10%)
 const FLASH_TRANSPARENT = "transparent"; // the settled / neutral state
 const FLASH_HOLD_MS = 1200; // holds while the new entry staggers in
 const FLASH_SETTLE_MS = 0.6; // settles back to neutral over 600ms (EASE.gentle)

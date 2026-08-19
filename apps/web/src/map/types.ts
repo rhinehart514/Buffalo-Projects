@@ -1,6 +1,8 @@
-export type PublicMapItemKind = "job" | "event" | "venue" | "cohort";
+import type { LocalEventTiming } from "@/events/eventTiming";
+
+export type PublicMapItemKind = "job" | "event" | "venue";
 export type PublicMapPrecision = "address" | "area";
-export type PublicMapLayer = "job" | "event" | "place" | "cohort";
+export type PublicMapLayer = "job" | "event" | "place";
 
 export interface PublicMapGeometry {
   coordinates: readonly [longitude: number, latitude: number];
@@ -20,12 +22,18 @@ export interface PublicMapImage {
 export interface PublicMapOpening {
   id: string;
   title: string;
+  description: string | null;
   detailPath: string;
   sourceUrl: string | null;
   locationLabel: string;
   compensation: string | null;
   deadline: string | null;
   freshnessLabel: string;
+  opportunityKind: string;
+  sector: string;
+  workMode: string;
+  employmentType: string;
+  annualMinimumPay: number | null;
 }
 
 export interface PublicMapPlacement {
@@ -50,6 +58,8 @@ export interface PublicMapItem {
   image: PublicMapImage | null;
   markerImage: PublicMapImage | null;
   date: string | null;
+  /** Buffalo-local host-published timing when the source provides a date. */
+  eventTiming?: LocalEventTiming | null;
   freshnessLabel: string;
   geometry: PublicMapGeometry | null;
   /** Truthful map positions for one identity that is active in several places. */
@@ -69,4 +79,11 @@ export interface PublicMapBounds {
   south: number;
   east: number;
   north: number;
+}
+
+export interface PublicMapTemporalFocus {
+  id: string;
+  state: "happening" | "soon";
+  label: string;
+  progress: number;
 }

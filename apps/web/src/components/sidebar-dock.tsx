@@ -385,7 +385,7 @@ export function SidebarDock() {
           className="flex min-h-12 items-center gap-3 rounded-control px-2 transition-[background-color,color] duration-150 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Image
-            src="/favicon.svg"
+            src="/logo.png"
             alt=""
             width={34}
             height={34}

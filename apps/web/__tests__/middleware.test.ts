@@ -72,7 +72,7 @@ vi.mock("next/server", () => {
       }),
       redirect: vi.fn((url: URL | string, status?: number) => {
         const headers = new MockHeaders();
-        const urlStr = typeof url === "string" ? url : url.toString();
+        const urlStr = String(url);
         nextResponseCalls.push({ type: "redirect", url: urlStr, status });
         return { headers, type: "redirect", redirectUrl: urlStr, status };
       }),
@@ -111,7 +111,7 @@ async function getMiddleware() {
       }),
       redirect: vi.fn((url: URL | string, status?: number) => {
         const headers = new MockHeaders();
-        const urlStr = typeof url === "string" ? url : url.toString();
+        const urlStr = String(url);
         nextResponseCalls.push({ type: "redirect", url: urlStr, status });
         return { headers, type: "redirect", redirectUrl: urlStr, status };
       }),
@@ -262,11 +262,11 @@ describe("middleware — legacy redirects", () => {
       ["/employer", "/"],
       ["/university", "/"],
       ["/builders", "/"],
-      ["/apply", "/"],
+      ["/apply", "/open-cohort"],
       ["/mentor", "/"],
-      ["/how-it-works", "/#room"],
+      ["/how-it-works", "/open-cohort"],
       ["/agents", "/"],
-      ["/mentors", "/#room"],
+      ["/mentors", "/open-cohort"],
       ["/discover/dashboard", "/app"],
       ["/discover/dashboard/settings", "/app/settings"],
     ] as const;
@@ -297,7 +297,7 @@ describe("middleware — legacy redirects", () => {
     const cohort = middleware(
       createMockRequest("http://localhost:3000/cohorts/first-room") as any,
     );
-    expect(new URL(cohort.redirectUrl).pathname).toBe("/");
+    expect(new URL(cohort.redirectUrl).pathname).toBe("/open-cohort");
 
     const program = middleware(
       createMockRequest("http://localhost:3000/programs/example") as any,
@@ -313,7 +313,7 @@ describe("middleware — legacy redirects", () => {
         createMockRequest(`http://localhost:3000${source}`) as any,
       );
       expect(response.type).toBe("redirect");
-      expect(new URL(response.redirectUrl).pathname).toBe("/");
+      expect(new URL(response.redirectUrl).pathname).toBe("/open-cohort");
       expect(response.status).toBe(307);
     }
 
@@ -334,7 +334,7 @@ describe("middleware — legacy redirects", () => {
       ) as any,
     );
     expect(unsafeRedirect.type).toBe("redirect");
-    expect(new URL(unsafeRedirect.redirectUrl).pathname).toBe("/");
+    expect(new URL(unsafeRedirect.redirectUrl).pathname).toBe("/open-cohort");
   });
 
   it("hides design labs in production", async () => {

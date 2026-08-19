@@ -67,10 +67,10 @@ export interface EcosystemGroupMeta {
 
 /**
  * Brand blue — the energy accent. Mirrors BUFFALO_BRAND.status.success
- * (#2F73F0) so the data module stays the single palette source for this
+ * (#2196F3) so the data module stays the single palette source for this
  * route. Route/screen files must reference these constants, never raw hex.
  */
-export const BRAND_BLUE = "#2F73F0";
+export const BRAND_BLUE = "#2196F3";
 export const SURFACE_INK = "#111111";
 
 /**
@@ -84,7 +84,7 @@ export const ECOSYSTEM_GROUPS: EcosystemGroupMeta[] = [
     id: "project-producing",
     order: 1,
     label: "Project-producing rooms",
-    hue: "#2F73F0",
+    hue: "#2196F3",
     blurb:
       "Hackathons, demo days, build weekends, and game jams that leave behind inspectable projects, repos, and teams.",
   },

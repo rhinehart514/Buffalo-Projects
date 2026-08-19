@@ -27,13 +27,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const label = formatJobValue(collection.label);
   const title = `${label} jobs in Buffalo and Western New York`;
   const description = `Browse ${collection.jobs.length} current ${label.toLowerCase()} opening${collection.jobs.length === 1 ? "" : "s"} across Buffalo and WNY.`;
+  const url = `https://buffaloprojects.com/jobs/sector/${collection.slug}`;
   return {
     title: { absolute: title },
     description,
-    alternates: {
-      canonical: `https://buffaloprojects.com/jobs/sector/${collection.slug}`,
-    },
+    alternates: { canonical: url },
     robots: { index: isIndexableCollection(collection), follow: true },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: "Buffalo Projects Jobs",
+      type: "website",
+      locale: "en_US",
+    },
+    twitter: { card: "summary", title, description },
   };
 }
 
@@ -50,6 +58,8 @@ export default async function SectorJobsPage({ params }: Props) {
       title={`${label} jobs in Buffalo and WNY`}
       description={`Current ${label.toLowerCase()} openings collected from credited employer, public, and local sources.`}
       jobs={collection.jobs}
+      kind="sector"
+      canonicalPath={`/jobs/sector/${collection.slug}`}
     />
   );
 }

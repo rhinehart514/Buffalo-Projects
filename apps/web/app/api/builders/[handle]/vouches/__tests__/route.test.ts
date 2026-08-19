@@ -50,6 +50,12 @@ describe("GET /api/builders/[handle]/vouches", () => {
         privacy: "link",
         shareToken: "link-token",
       },
+      {
+        id: "hidden-project",
+        title: "Hidden Shared Project",
+        privacy: "public",
+        ownerPageHidden: ["builder-1"],
+      },
     ] as any);
     vi.mocked(getVouchesForBuilder).mockResolvedValue([
       {
@@ -81,6 +87,17 @@ describe("GET /api/builders/[handle]/vouches", () => {
         authorName: "Client",
         authorRole: "Sponsor",
         text: "Link-only project page.",
+        completedAt,
+        createdAt: completedAt,
+      },
+      {
+        id: "hidden-project-vouch",
+        builderId: "builder-1",
+        projectId: "hidden-project",
+        token: "hidden-token",
+        authorName: "Hidden Reviewer",
+        authorRole: "Lead",
+        text: "Hidden project page.",
         completedAt,
         createdAt: completedAt,
       },

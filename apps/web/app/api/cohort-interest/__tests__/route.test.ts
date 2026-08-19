@@ -23,6 +23,7 @@ vi.mock("@/utils/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn() },
 }));
 
+import { isSameOriginCohortInterestRequest } from "../handler";
 import { POST } from "../route";
 
 function request(
@@ -132,6 +133,43 @@ describe("POST /api/cohort-interest", () => {
     expect(response.status).toBe(403);
     expect(enforceSpy).not.toHaveBeenCalled();
     expect(submitSpy).not.toHaveBeenCalled();
+  });
+
+  it("does not let forwarded headers replace the request origin", async () => {
+    const forwarded = new Request(
+      "https://buffaloprojects.com/api/cohort-interest",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: "https://attacker.example",
+          "x-forwarded-host": "attacker.example",
+          "x-forwarded-proto": "https",
+        },
+        body: JSON.stringify({
+          email: "builder@example.com",
+          communicationConsent: true,
+        }),
+      },
+    );
+
+    expect(isSameOriginCohortInterestRequest(forwarded)).toBe(false);
+    const response = await POST(forwarded);
+    expect(response.status).toBe(403);
+    expect(submitSpy).not.toHaveBeenCalled();
+  });
+
+  it("accepts a configured public origin behind a proxy", () => {
+    const proxied = new Request("http://internal-proxy/api/cohort-interest", {
+      method: "POST",
+      headers: {
+        origin: "http://localhost:3000",
+        "x-forwarded-host": "localhost:3000",
+        "x-forwarded-proto": "http",
+      },
+    });
+
+    expect(isSameOriginCohortInterestRequest(proxied)).toBe(true);
   });
 
   it("silently accepts a tripped honeypot without writing", async () => {

@@ -13,6 +13,7 @@ import type {
   PublicMapBounds,
   PublicMapGeometry,
   PublicMapItem,
+  PublicMapTemporalFocus,
 } from "./types";
 
 import { PUBLIC_EDITORIAL } from "@/tokens";
@@ -386,6 +387,7 @@ function randomMemberId(group: MapAreaGroup): string | null {
 
 export function PublicMapCanvas({
   items,
+  temporalFocus,
   selectedId,
   hoveredId,
   onSelect,
@@ -397,6 +399,7 @@ export function PublicMapCanvas({
   onViewportChange,
 }: {
   items: readonly PublicMapItem[];
+  temporalFocus: PublicMapTemporalFocus | null;
   selectedId: string | null;
   hoveredId: string | null;
   onSelect: (id: string) => void;
@@ -517,6 +520,7 @@ export function PublicMapCanvas({
       const element = document.createElement("button");
       const artwork = document.createElement("span");
       const signal = document.createElement("span");
+      const timeLabel = document.createElement("span");
       element.type = "button";
       element.className = styles["logoMarker"] ?? "";
       element.dataset["mapItemId"] = feature.properties.id;
@@ -537,9 +541,13 @@ export function PublicMapCanvas({
         "--marker-index",
         String(Math.min(visibilityEntries.length, 9)),
       );
-      element.setAttribute("aria-label", `${feature.properties.title} on map`);
+      const markerLabel = `${feature.properties.title} on map`;
+      element.dataset["defaultLabel"] = markerLabel;
+      element.setAttribute("aria-label", markerLabel);
       artwork.className = styles["markerArtwork"] ?? "";
       signal.className = styles["markerSignal"] ?? "";
+      timeLabel.className = styles["markerTimeLabel"] ?? "";
+      timeLabel.hidden = true;
       signal.setAttribute("aria-hidden", "true");
       if (imageSource) {
         const image = document.createElement("img");
@@ -554,7 +562,7 @@ export function PublicMapCanvas({
         initials.setAttribute("aria-hidden", "true");
         artwork.append(initials);
       }
-      element.append(artwork, signal);
+      element.append(artwork, signal, timeLabel);
       if (feature.properties.kind === "venue") {
         const placeLabel = document.createElement("span");
         placeLabel.className = styles["markerPlaceLabel"] ?? "";
@@ -602,9 +610,7 @@ export function PublicMapCanvas({
       visibilityEntries.push({
         element,
         coordinates: feature.geometry.coordinates,
-        persistent:
-          feature.properties.kind === "venue" ||
-          feature.properties.kind === "cohort",
+        persistent: feature.properties.kind === "venue",
       });
     }
     const syncVisibility = () => {
@@ -627,6 +633,41 @@ export function PublicMapCanvas({
       markerElements.clear();
     };
   }, [items, logoFeatureCollections, styleReady]);
+
+  useEffect(() => {
+    for (const element of logoMarkerElementsRef.current.values()) {
+      const active = element.dataset["mapItemId"] === temporalFocus?.id;
+      const timeLabel = element.querySelector<HTMLElement>(
+        `.${styles["markerTimeLabel"] ?? ""}`,
+      );
+      if (!active || !temporalFocus) {
+        delete element.dataset["temporalState"];
+        element.style.removeProperty("--temporal-progress");
+        element.setAttribute(
+          "aria-label",
+          element.dataset["defaultLabel"] ?? "Map result",
+        );
+        if (timeLabel) {
+          timeLabel.hidden = true;
+          timeLabel.textContent = "";
+        }
+        continue;
+      }
+      element.dataset["temporalState"] = temporalFocus.state;
+      element.style.setProperty(
+        "--temporal-progress",
+        `${Math.round(temporalFocus.progress * 360)}deg`,
+      );
+      element.setAttribute(
+        "aria-label",
+        `${element.dataset["defaultLabel"] ?? "Map result"}. ${temporalFocus.label}`,
+      );
+      if (timeLabel) {
+        timeLabel.hidden = false;
+        timeLabel.textContent = temporalFocus.label;
+      }
+    }
+  }, [temporalFocus]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -872,13 +913,6 @@ export function PublicMapCanvas({
       return;
     }
     mapRef.current = map;
-    map.addControl(
-      new maplibregl.NavigationControl({
-        showCompass: true,
-        visualizePitch: true,
-      }),
-      "top-right",
-    );
     map.addControl(
       new maplibregl.AttributionControl({
         compact: true,

@@ -34,15 +34,16 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
  * cannot disagree with middleware or point at retired route families.
  */
 const LEGACY_EXACT_REDIRECTS: Readonly<Record<string, string>> = {
-  "/apply": "/",
+  "/apply": "/open-cohort",
+  "/cohort": "/open-cohort",
   "/employer": "/",
   "/university": "/",
-  "/curriculum": "/#room",
-  "/program": "/#room",
+  "/curriculum": "/open-cohort",
+  "/program": "/open-cohort",
   "/builders": "/",
   "/mentor": "/",
-  "/mentors": "/#room",
-  "/how-it-works": "/#room",
+  "/mentors": "/open-cohort",
+  "/how-it-works": "/open-cohort",
   "/agents": "/",
   "/profile": "/app",
   "/operator": "/app",
@@ -89,11 +90,11 @@ const LEGACY_PERMANENT_REDIRECTS: Readonly<Record<string, string>> = {
 
 const LEGACY_APP_PREFIXES = ["/operator/", "/pod/"] as const;
 const PARKED_APP_PREFIXES = ["/opportunities"] as const;
-const PARKED_PUBLIC_PREFIXES = ["/cohorts"] as const;
+const OPEN_COHORT_PREFIXES = ["/cohorts"] as const;
 
 /**
  * `/join` is retained only for legacy collaboration and account handoffs.
- * Public cohort interest now starts on the homepage.
+ * Public cohort interest starts on the dedicated Open Cohort route.
  */
 function isLegacyJoinHandoff(request: NextRequest): boolean {
   const token = request.nextUrl.searchParams.get("token");
@@ -127,7 +128,7 @@ export function middleware(request: NextRequest) {
 
   if (pathname === "/join" && !isLegacyJoinHandoff(request)) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/", request.url), 307),
+      NextResponse.redirect(new URL("/open-cohort", request.url), 307),
     );
   }
 
@@ -165,12 +166,12 @@ export function middleware(request: NextRequest) {
   }
 
   if (
-    PARKED_PUBLIC_PREFIXES.some(
+    OPEN_COHORT_PREFIXES.some(
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
     )
   ) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/", request.url), 307),
+      NextResponse.redirect(new URL("/open-cohort", request.url), 307),
     );
   }
 

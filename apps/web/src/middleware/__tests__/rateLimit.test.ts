@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // ── Hoisted values ───────────────────────────────────────────────────
-const { mockLimit } = vi.hoisted(() => ({
+const { mockLimit, mockSlidingWindow } = vi.hoisted(() => ({
   mockLimit: vi.fn(),
+  mockSlidingWindow: vi.fn(() => "sliding-window-config"),
 }));
 
 const disabledConfig = {
@@ -31,9 +32,7 @@ function makeMocks(config: typeof disabledConfig) {
       limit: mockLimit,
     }));
     // Static method used in createLimiter
-    (RatelimitClass as any).slidingWindow = vi.fn(
-      () => "sliding-window-config",
-    );
+    (RatelimitClass as any).slidingWindow = mockSlidingWindow;
     return { Ratelimit: RatelimitClass };
   });
 
@@ -70,6 +69,21 @@ describe("enforceApiRateLimit", () => {
     expect(result.response).toBeUndefined();
   });
 
+  it("still limits a burst when redis is unavailable", async () => {
+    const enforceApiRateLimit = await importWithConfig(disabledConfig);
+    const request = new Request("http://localhost/api/test", {
+      headers: { "x-vercel-forwarded-for": "203.0.113.20" },
+    });
+
+    const results = [];
+    for (let index = 0; index <= disabledConfig.limit; index += 1) {
+      results.push(await enforceApiRateLimit(request));
+    }
+
+    expect(results.at(-1)?.allowed).toBe(false);
+    expect(results.at(-1)?.response?.status).toBe(429);
+  });
+
   it("allows request when limiter returns success", async () => {
     const enforceApiRateLimit = await importWithConfig(enabledConfig);
     mockLimit.mockResolvedValueOnce({
@@ -83,6 +97,7 @@ describe("enforceApiRateLimit", () => {
       headers: { "x-forwarded-for": "1.2.3.4" },
     });
     const result = await enforceApiRateLimit(request);
+    expect(mockSlidingWindow).toHaveBeenCalledWith(10, "60000 ms");
     expect(result.allowed).toBe(true);
     expect(result.limit).toBe(10);
     expect(result.remaining).toBe(9);

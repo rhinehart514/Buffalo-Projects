@@ -1,6 +1,6 @@
 # Buffalo Projects public coherence study
 
-Eight generated reference frames define how the current Map system extends across the public product. They are implementation references, not screenshots of shipped behavior and not evidence that a pictured venue, workplace, event, or cohort exists.
+Eight generated reference frames explore how the Map system could extend across the public product. They are dated implementation references, not screenshots of shipped behavior, current product commitments, or evidence that a pictured venue, workplace, event, or cohort exists.
 
 ## Direction
 
@@ -18,7 +18,7 @@ Eight generated reference frames define how the current Map system extends acros
 1. `01-map-home.png`: map-first discovery with populated identity markers and a photographic place inspector.
 2. `02-jobs.png`: employer-led job state with workplace media, compensation/source facts, and source-owned application action.
 3. `03-events.png`: host-led event state with time-first facts, event photography, and co-located navigation.
-4. `04-places-469.png`: permanent-place state with architectural media, address verification, and activity at the location.
+4. `04-places-469.png`: planned first-party location state with architectural media, address verification, and explicit planning status.
 5. `05-open-cohort.png`: accountless interest state with honest planning language and inline form behavior.
 6. `06-search-interaction.png`: mixed search, filters, local saving, expanded results, and previous/next navigation through a dense location.
 7. `07-methodology.png`: non-spatial editorial source explanation using the same tokens without forcing map chrome.
@@ -26,16 +26,16 @@ Eight generated reference frames define how the current Map system extends acros
 
 ## Component evolution contract
 
-| Component | What stays fixed | What changes by context |
-| --- | --- | --- |
-| Public top bar | Brand, Map/Jobs/Events entrances, accountless trust cue, spacing and material | Active entrance and restrained contextual link |
-| Map rail | Position, icon scale, active cobalt state, target size | Only appears on spatial surfaces; active layer follows the selected kind |
-| Search | Shape, height, focus ring and language | Query, visible criteria and clear action; advanced machinery stays hidden |
-| Identity marker | Owned shell, size hierarchy, selection ring and count treatment | Verified employer mark, host image, Buffalo Projects place mark or typographic fallback |
-| Results tray | Row anatomy, identity slot, title, short facts, save affordance | Job rows lead with employer; event rows lead with time; place rows lead with address/activity |
-| Inspector | Topline, media slot, title, facts, source/location disclosure, primary action, save and close | Media ratio, lead fact, action label, related content and optional form |
-| Dense-location navigation | Previous/next controls, position label and wrapping order | The selected item swaps media, kind, facts and action without moving the inspector |
-| Editorial page | Top bar, tokens, typography, image grade and action language | Map rail, results and inspector disappear when the page is not spatial |
+| Component                 | What stays fixed                                                                              | What changes by context                                                                       |
+| ------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Public top bar            | Brand, Map/Jobs/Events entrances, accountless trust cue, spacing and material                 | Active entrance and restrained contextual link                                                |
+| Map rail                  | Position, icon scale, active cobalt state, target size                                        | Only appears on spatial surfaces; active layer follows the selected kind                      |
+| Search                    | Shape, height, focus ring and language                                                        | Query, visible criteria and clear action; advanced machinery stays hidden                     |
+| Identity marker           | Owned shell, size hierarchy, selection ring and count treatment                               | Verified employer mark, host image, Buffalo Projects place mark or typographic fallback       |
+| Results tray              | Row anatomy, identity slot, title, short facts, save affordance                               | Job rows lead with employer; event rows lead with time; place rows lead with address/activity |
+| Inspector                 | Topline, media slot, title, facts, source/location disclosure, primary action, save and close | Media ratio, lead fact, action label, related content and optional form                       |
+| Dense-location navigation | Previous/next controls, position label and wrapping order                                     | The selected item swaps media, kind, facts and action without moving the inspector            |
+| Editorial page            | Top bar, tokens, typography, image grade and action language                                  | Map rail, results and inspector disappear when the page is not spatial                        |
 
 ## Media contract
 

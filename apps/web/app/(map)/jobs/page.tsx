@@ -40,7 +40,7 @@ const ITEM_LIST_JSON_LD = {
   })),
 };
 
-export default function JobsPage() {
+export default function JobsMapPage() {
   return (
     <>
       <script

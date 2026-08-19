@@ -1,44 +1,61 @@
+:root {
+  /* Settle motion grammar. These roles are shared by public, map, auth, and
+     workspace surfaces so interaction timing does not drift by route. */
+  --bp-motion-micro: 150ms;
+  --bp-motion-exit: 200ms;
+  --bp-motion-move: 300ms;
+  --bp-motion-enter: 320ms;
+  --bp-motion-settle: 420ms;
+  --bp-ease-enter: cubic-bezier(0, 0, 0.58, 1);
+  --bp-ease-exit: cubic-bezier(0.42, 0, 1, 1);
+  --bp-ease-move: cubic-bezier(0.42, 0, 0.58, 1);
+  --bp-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .bp-system {
   /* Bridge inherited utility classes into the public field while pages move
      onto the Buffalo role tokens below. */
-  --background: 48 23% 95%;
-  --foreground: 216 49% 12%;
-  --foreground-secondary: 214 17% 39%;
-  --foreground-tertiary: 213 14% 51%;
-  --border: 214 24% 84%;
+  --background: 42 35% 93%;
+  --foreground: 197 54% 14%;
+  --foreground-secondary: 198 16% 39%;
+  --foreground-tertiary: 198 12% 48%;
+  --border: 195 18% 78%;
 
   /* Color roles */
-  --bp-field: #f5f4ef;
-  --bp-field-secondary: #eaf3f8;
-  --bp-surface: #fafaf7;
-  --bp-surface-raised: #fdfdfb;
-  --bp-surface-translucent: rgb(253 253 251 / 91%);
-  --bp-surface-translucent-strong: rgb(253 253 251 / 96%);
-  --bp-surface-translucent-soft: rgb(255 255 255 / 86%);
-  --bp-surface-highlight: rgb(255 255 255 / 82%);
-  --bp-text: #101c2f;
-  --bp-text-muted: #526173;
-  --bp-text-faint: #718093;
-  --bp-border: rgb(39 67 99 / 14%);
-  --bp-border-strong: rgb(23 51 84 / 28%);
-  --bp-border-soft: rgb(39 67 99 / 12%);
-  --bp-border-signal: rgb(18 103 238 / 22%);
-  --bp-signal-active: #1668e8;
-  --bp-signal-selected: #0f58cb;
-  --bp-signal-soft: rgb(18 103 238 / 8%);
-  --bp-signal-faint: rgb(18 103 238 / 4%);
-  --bp-focus: #075fd7;
+  --bp-field: #f3efe6;
+  --bp-field-secondary: #dcecf2;
+  --bp-surface: #f8f5ee;
+  --bp-surface-raised: #fffdf7;
+  --bp-surface-translucent: rgb(255 253 247 / 91%);
+  --bp-surface-translucent-strong: rgb(255 253 247 / 96%);
+  --bp-surface-translucent-soft: rgb(248 245 238 / 88%);
+  --bp-surface-highlight: rgb(255 255 255 / 76%);
+  --bp-text: #102a36;
+  --bp-text-muted: #536872;
+  --bp-text-faint: #687b84;
+  --bp-border: rgb(16 42 54 / 15%);
+  --bp-border-strong: rgb(16 42 54 / 30%);
+  --bp-border-soft: rgb(16 42 54 / 11%);
+  --bp-blue: #2196f3;
+  --bp-winter-sky: #dcecf2;
+  --bp-border-signal: rgb(33 150 243 / 32%);
+  --bp-signal-active: var(--bp-blue);
+  --bp-signal-selected: #42a5f5;
+  --bp-signal-ink: #0d47a1;
+  --bp-signal-soft: rgb(33 150 243 / 11%);
+  --bp-signal-faint: rgb(33 150 243 / 6%);
+  --bp-focus: var(--bp-blue);
   --bp-success: #187255;
   --bp-warning: #9b5d13;
   --bp-destructive: #a33737;
-  --bp-on-signal: #ffffff;
+  --bp-on-signal: #102a36;
 
   /* Material roles */
-  --bp-shadow-overlay: 0 20px 56px rgb(28 52 79 / 14%);
-  --bp-shadow-floating: 0 16px 42px rgb(28 52 79 / 12%);
-  --bp-shadow-control: 0 10px 28px rgb(28 52 79 / 12%);
-  --bp-shadow-signal: 0 8px 22px rgb(18 103 238 / 18%);
-  --bp-shadow-focus: 0 0 0 3px rgb(22 104 232 / 24%);
+  --bp-shadow-overlay: 0 20px 56px rgb(16 42 54 / 14%);
+  --bp-shadow-floating: 0 16px 42px rgb(16 42 54 / 12%);
+  --bp-shadow-control: 0 10px 28px rgb(16 42 54 / 11%);
+  --bp-shadow-signal: 0 8px 22px rgb(33 150 243 / 24%);
+  --bp-shadow-focus: 0 0 0 3px rgb(33 150 243 / 30%);
   --bp-blur-overlay: 22px;
   --bp-radius-control: 0.75rem;
   --bp-radius-selection: 999px;
@@ -46,13 +63,13 @@
   --bp-radius-overlay: 1.25rem;
 
   /* Map identity roles */
-  --bp-map-mark-surface: rgb(253 253 251 / 96%);
+  --bp-map-mark-surface: rgb(255 253 247 / 96%);
   --bp-map-mark-artwork: #ffffff;
-  --bp-map-mark-border: rgb(23 51 84 / 24%);
-  --bp-map-mark-shadow: 0 6px 18px rgb(28 52 79 / 18%);
+  --bp-map-mark-border: rgb(16 42 54 / 24%);
+  --bp-map-mark-shadow: 0 6px 18px rgb(16 42 54 / 18%);
   --bp-map-mark-size: 2.65rem;
   --bp-map-anchor-size: 3rem;
-  --bp-map-event: #d9664e;
+  --bp-map-event: #d9553d;
 
   /* Spatial roles */
   --bp-space-1: 0.25rem;
@@ -81,10 +98,10 @@
   --bp-leading-body: 1.55;
 
   /* Motion and stack roles */
-  --bp-motion-fast: 140ms;
-  --bp-motion-state: 260ms;
-  --bp-motion-layer: 360ms;
-  --bp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --bp-motion-fast: var(--bp-motion-micro);
+  --bp-motion-state: var(--bp-motion-move);
+  --bp-motion-layer: var(--bp-motion-settle);
+  --bp-ease-out: var(--bp-ease-settle);
   --bp-layer-base: 0;
   --bp-layer-sticky: 20;
   --bp-layer-overlay: 50;
@@ -111,27 +128,43 @@
   --bp-border: rgb(214 232 245 / 13%);
   --bp-border-strong: rgb(220 236 248 / 25%);
   --bp-border-soft: rgb(214 232 245 / 11%);
-  --bp-border-signal: rgb(114 168 255 / 30%);
-  --bp-signal-active: #72a8ff;
-  --bp-signal-selected: #a3c6ff;
-  --bp-signal-soft: rgb(114 168 255 / 12%);
-  --bp-signal-faint: rgb(114 168 255 / 6%);
-  --bp-focus: #8ab7ff;
+  --bp-blue: #2196f3;
+  --bp-winter-sky: #dcecf2;
+  --bp-border-signal: rgb(33 150 243 / 38%);
+  --bp-signal-active: var(--bp-blue);
+  --bp-signal-selected: #64b5f6;
+  --bp-signal-ink: #64b5f6;
+  --bp-signal-soft: rgb(33 150 243 / 15%);
+  --bp-signal-faint: rgb(33 150 243 / 8%);
+  --bp-focus: var(--bp-blue);
   --bp-success: #7bd3b1;
   --bp-warning: #efbd73;
   --bp-destructive: #f19b9b;
-  --bp-on-signal: #0b1a2a;
+  --bp-on-signal: #111111;
   color-scheme: dark;
 }
 
-html.bp-public-map-active [data-public-shell-nav],
-html.bp-public-map-active [data-public-shell-footer],
-html.bp-public-map-active [data-public-utility-nav] {
-  display: none;
+/* Open Cohort uses a cool daylight field so the venue drawing and sharp blue
+   carry the page. The shared public shell follows this material only while the
+   route is present; other reading pages keep the warm public field. */
+.bp-system[data-material="cohort"] {
+  --background: 210 40% 98%;
+  --bp-field: #f8fafc;
+  --bp-field-secondary: #f8fafc;
+  --bp-surface: #f8fafc;
+  --bp-surface-raised: #ffffff;
+  --bp-surface-translucent: rgb(248 250 252 / 92%);
+  --bp-surface-translucent-strong: rgb(248 250 252 / 97%);
+  --bp-surface-translucent-soft: rgb(248 250 252 / 88%);
 }
 
-html.bp-public-map-active [data-public-layout-main] {
-  padding-top: 0;
+body:has(.bp-system[data-material="cohort"]) [data-public-shell-nav] {
+  --bp-field: #f8fafc;
+  --bp-surface-translucent: rgb(248 250 252 / 92%);
+}
+
+body:has(.bp-system[data-material="cohort"]) [data-public-shell-footer] {
+  --bp-field: #f8fafc;
 }
 
 /*
@@ -152,7 +185,7 @@ html.bp-public-map-active [data-public-layout-main] {
 .bp-system [data-bp-map-stage] {
   position: absolute;
   z-index: 0;
-  inset: 0 0 0 calc(var(--workspace-width) + (var(--workspace-gap) * 2));
+  inset: 0;
   min-width: 0;
   overflow: hidden;
 }

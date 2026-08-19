@@ -160,10 +160,10 @@ const variantStyles: Record<
   { accent: string; soft: string; border: string; ink: string }
 > = {
   commons: {
-    accent: "bg-[#245fdb] text-white",
-    soft: "bg-[#dfe8fb]",
-    border: "border-[#245fdb]",
-    ink: "text-[#173d91]",
+    accent: "bg-[#2196f3] text-[#102a36]",
+    soft: "bg-[#e3f2fd]",
+    border: "border-[#2196f3]",
+    ink: "text-[#1565c0]",
   },
   tracks: {
     accent: "bg-[#bd4f2e] text-white",
@@ -270,7 +270,7 @@ function CommonsPlan() {
   return (
     <div className="grid min-h-[530px] grid-cols-12 grid-rows-12 gap-3 rounded-[2rem] border border-black/12 bg-white/40 p-3">
       <RoomBlock
-        className="col-span-4 row-span-4 border-[#245fdb]/30 bg-[#dfe8fb]"
+        className="col-span-4 row-span-4 border-[#2196f3]/30 bg-[#e3f2fd]"
         icon={DoorOpen}
         title="Welcome threshold"
         detail="Host, coat hooks, tonight’s simple room map"

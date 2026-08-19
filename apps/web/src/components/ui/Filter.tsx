@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 const filterVariants = cva(
   [
     "focus-blue inline-flex items-center justify-center rounded-button",
-    "font-medium transition-[background-color,border-color,color,box-shadow,opacity] duration-150",
+    "font-medium transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
     "disabled:pointer-events-none disabled:opacity-50",
     // Touch ergonomics: the compact pill height holds on a fine
     // pointer, but coarse (touch) pointers get a ≥44px tap target.

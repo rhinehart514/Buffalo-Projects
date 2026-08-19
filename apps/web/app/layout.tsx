@@ -2,6 +2,7 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { ViewTransitions } from "next-view-transitions";
 import type { ReactNode } from "react";
 
 // Generated primitive color ramps (HSL channels). Source of truth:
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s | Buffalo Projects",
   },
   description:
-    "Register interest in a planned free, in-person Open Cohort for people learning and building with AI in Buffalo and Western New York.",
+    "Find useful local opportunities and move unfinished work forward through Buffalo Projects' free public utilities and planned Open Cohort.",
   keywords: [
     "Buffalo AI community",
     "Buffalo AI meetup",
@@ -35,6 +36,10 @@ export const metadata: Metadata = {
   authors: [{ name: "Buffalo Projects" }],
   creator: "Buffalo Projects",
   publisher: "Buffalo Projects",
+  icons: {
+    icon: [{ url: "/logo.png", type: "image/png", sizes: "1024x1024" }],
+    apple: [{ url: "/logo.png", type: "image/png", sizes: "1024x1024" }],
+  },
   formatDetection: {
     telephone: false,
   },
@@ -45,7 +50,7 @@ export const metadata: Metadata = {
     siteName: "Buffalo Projects",
     title: "Buffalo Projects",
     description:
-      "Register interest in a planned free, in-person Open Cohort for people learning and building with AI in Buffalo and Western New York.",
+      "Find useful local opportunities and move unfinished work forward through free public utilities and a planned Open Cohort.",
     images: [
       {
         url: "/og-image.png",
@@ -59,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Buffalo Projects",
     description:
-      "Register interest in a planned free, in-person Open Cohort for people learning and building with AI in Buffalo and Western New York.",
+      "Find useful local opportunities and move unfinished work forward through free public utilities and a planned Open Cohort.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },
@@ -98,11 +103,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body
         className={`${GeistSans.variable} ${GeistMono.variable} font-[family-name:var(--font-geist-sans)] antialiased`}
       >
-        {/* This runs from server-rendered HTML before Next hydrates. Returning
-            visitors may still have the retired CacheFirst worker, which can
-            serve stale chunk IDs and strand navigation on app/loading.tsx. */}
-        <Script id="retire-legacy-service-worker" strategy="beforeInteractive">
-          {`(() => {
+        <ViewTransitions>
+          {/* This runs from server-rendered HTML before Next hydrates. Returning
+              visitors may still have the retired CacheFirst worker, which can
+              serve stale chunk IDs and strand navigation on app/loading.tsx. */}
+          <Script
+            id="retire-legacy-service-worker"
+            strategy="beforeInteractive"
+          >
+            {`(() => {
   if (!("serviceWorker" in navigator)) return;
   navigator.serviceWorker
     .getRegistrations()
@@ -117,9 +126,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     })
     .catch(() => undefined);
 })();`}
-        </Script>
-        <ServiceWorkerRegistration />
-        {children}
+          </Script>
+          <ServiceWorkerRegistration />
+          {children}
+        </ViewTransitions>
       </body>
     </html>
   );

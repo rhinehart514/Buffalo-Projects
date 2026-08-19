@@ -4,6 +4,7 @@ interface CohortInterestBaseWire {
   id: string;
   source:
     | "open_cohorts_landing"
+    | "map_search"
     | "events_calendar"
     | "legacy_waitlist_endpoint"
     | "legacy_waitlist_migration";

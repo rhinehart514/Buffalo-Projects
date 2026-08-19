@@ -4,7 +4,7 @@ import { PublicMapPage } from "@/map/PublicMapPage";
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
-const TITLE = "Buffalo Projects | Useful local things, in place";
+const TITLE = "Buffalo Projects | Make things happen in Buffalo";
 const DESCRIPTION =
   "Explore source-attributed jobs, events, useful places, and the planned Open Cohort across Buffalo and Western New York. No account required.";
 
@@ -26,7 +26,7 @@ const jsonLd = {
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/favicon.svg`,
+        url: `${SITE_URL}/logo.png`,
       },
       description: DESCRIPTION,
       founder: {
@@ -50,7 +50,7 @@ const jsonLd = {
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-US",
-      dateModified: "2026-08-17",
+      dateModified: "2026-08-19",
     },
   ],
 };
@@ -94,7 +94,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function LandingPage() {
+export default function PublicMapLandingPage() {
   return (
     <>
       <script

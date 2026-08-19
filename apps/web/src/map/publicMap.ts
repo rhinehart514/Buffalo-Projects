@@ -6,6 +6,7 @@ import type {
   PublicMapView,
 } from "./types";
 
+import { parseLocalEventTiming } from "@/events/eventTiming";
 import {
   canonicalOrganizationKey,
   jobOrganizationId,
@@ -14,6 +15,7 @@ import {
 export interface PublicMapJobInput {
   id: string;
   title: string;
+  description?: string | null;
   employer: string;
   location: string | null;
   pay: string | null;
@@ -26,6 +28,11 @@ export interface PublicMapJobInput {
   image: { localPath: string; alt: string; sourceUrl: string } | null;
   markerImage?: { localPath: string; alt: string; sourceUrl: string } | null;
   employerPath: string;
+  opportunityKind?: string;
+  sector?: string;
+  workMode?: string;
+  employmentType?: string;
+  annualMinimumPay?: number | null;
 }
 
 export interface PublicMapEventInput {
@@ -54,7 +61,7 @@ interface PublicMapBuildInput {
   today: string;
 }
 
-const ALL_LAYERS: PublicMapLayer[] = ["job", "event", "place", "cohort"];
+const ALL_LAYERS: PublicMapLayer[] = ["job", "event", "place"];
 
 const ADDRESS_POINTS: ReadonlyArray<{
   pattern: RegExp;
@@ -802,9 +809,6 @@ export function locateJobPlaces(job: PublicMapJobInput): PublicMapGeometry[] {
   if (/^centivo$/i.test(job.employer) && !/remote/i.test(job.location ?? "")) {
     return locatePublicPlaces("199 Scott Street, Buffalo, NY 14204");
   }
-  if (/^peeva$/i.test(job.employer)) {
-    return locatePublicPlaces("640 Ellicott Street, Buffalo, NY 14203");
-  }
   if (/founders software/i.test(job.employer)) {
     return locatePublicPlaces("450 Corporate Parkway, Amherst, NY 14226");
   }
@@ -958,12 +962,18 @@ function buildJobOrganization(
     openings: ordered.map((job) => ({
       id: job.id,
       title: job.title,
+      description: job.description ?? null,
       detailPath: job.detailPath,
       sourceUrl: job.applicationUrl ?? job.sourceUrl,
       locationLabel: job.location ?? "Location not published",
       compensation: job.pay,
       deadline: job.deadline,
       freshnessLabel: formatCheckedAt(job.checkedAt),
+      opportunityKind: job.opportunityKind ?? "unknown",
+      sector: job.sector ?? "unknown",
+      workMode: job.workMode ?? "unknown",
+      employmentType: job.employmentType ?? "unknown",
+      annualMinimumPay: job.annualMinimumPay ?? null,
     })),
   };
 }
@@ -1021,6 +1031,7 @@ function buildEvent(event: PublicMapEventInput): PublicMapItem {
           }
         : null,
     date,
+    eventTiming: parseLocalEventTiming(event.dateOrCadence, date),
     freshnessLabel: event.isRecurring
       ? "Recurring event"
       : "Host-published event",
@@ -1121,49 +1132,29 @@ function collapseEventOccurrences(
   });
 }
 
-function permanentVenue(): PublicMapItem {
+function plannedOpenCohortPlace(): PublicMapItem {
   return {
     id: "venue:469-franklin",
     kind: "venue",
     layers: ["place"],
     title: "469 Franklin Makerspace",
-    organization: "Buffalo Projects permanent venue",
-    summary: "A permanent place for useful local work, learning, and making.",
+    organization: "Planned first Open Cohort location",
+    summary:
+      "Buffalo Projects is planning its first free, in-person Open Cohort here. No dates are announced yet.",
     locationLabel: "469 Franklin Street, Buffalo, NY 14202",
     facts: ["469 Franklin Street", "Buffalo, New York"],
     sourceName: "Buffalo Projects",
     sourceUrl: null,
-    detailPath: null,
-    image: null,
-    markerImage: {
-      src: "/favicon.svg",
-      alt: "Buffalo Projects mark",
-      sourceUrl: null,
+    detailPath: "/open-cohort",
+    image: {
+      src: "/places/469-franklin/building.webp",
+      alt: "Architectural drawing of 469 Franklin Makerspace",
+      sourceUrl: "https://469franklin.com/469-franklin-sketch.webp",
     },
-    date: null,
-    freshnessLabel: "Permanent venue",
-    geometry: locatePublicPlace("469 Franklin Street Buffalo NY"),
-  };
-}
-
-function openCohort(): PublicMapItem {
-  return {
-    id: "cohort:open-cohort",
-    kind: "cohort",
-    title: "Open Cohort",
-    organization: "Buffalo Projects",
-    summary:
-      "A planned free, in-person room for learning and building with AI. No dates are announced yet.",
-    locationLabel: "469 Franklin Makerspace",
-    facts: ["Free and in person", "Beginners and unfinished work are welcome"],
-    sourceName: "Buffalo Projects",
-    sourceUrl: null,
-    detailPath: "/?item=cohort%3Aopen-cohort",
-    image: null,
     markerImage: {
-      src: "/favicon.svg",
-      alt: "Buffalo Projects mark",
-      sourceUrl: null,
+      src: "/places/469-franklin/mark.png",
+      alt: "469 Franklin mark",
+      sourceUrl: "https://469franklin.com/icon-192.png",
     },
     date: null,
     freshnessLabel: "Planning now",
@@ -1185,8 +1176,7 @@ export function buildPublicMapItems({
           : event.upcomingDate) ?? "") >= today),
   );
   return [
-    permanentVenue(),
-    openCohort(),
+    plannedOpenCohortPlace(),
     ...collapseEventOccurrences(currentEvents),
     ...collapseJobsByOrganization(jobs),
   ];
@@ -1239,8 +1229,6 @@ export function publicMapItemLayers(
       return ["event"];
     case "venue":
       return ["place"];
-    case "cohort":
-      return ["cohort"];
   }
 }
 
@@ -1288,7 +1276,7 @@ export function readPublicMapView(
     )
     .filter((layer, index, allLayers) => allLayers.indexOf(layer) === index);
   return {
-    query: (params.get("q") ?? "").slice(0, 120),
+    query: (params.get("q") ?? "").slice(0, 240),
     layers: requestedLayers?.length ? requestedLayers : defaultLayers(pathname),
     selectedId: params.get("item"),
   };

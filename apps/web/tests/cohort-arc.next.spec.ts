@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Compatibility coverage for the parked cohort product. Public application
- * entry is gone, while explicit invite/account handoffs remain available.
+ * Compatibility coverage for the public Open Cohort interest route. Public
+ * application entry is gone, while explicit invite/account handoffs remain.
  */
 
 const EMULATOR_READY =
@@ -20,13 +20,13 @@ async function signInAsDevBuilder(page: Page): Promise<void> {
 
 test.setTimeout(180_000);
 
-test.describe("Parked cohort entry", () => {
-  test("bare join and apply routes return to the public homepage", async ({
+test.describe("Open Cohort entry", () => {
+  test("bare join and apply routes open the public interest page", async ({
     page,
   }) => {
     for (const path of ["/join", "/apply"]) {
       await page.goto(path, { waitUntil: "domcontentloaded" });
-      expect(new URL(page.url()).pathname).toBe("/");
+      expect(new URL(page.url()).pathname).toBe("/open-cohort");
       await expect(page.locator("#interest")).toBeVisible();
     }
   });

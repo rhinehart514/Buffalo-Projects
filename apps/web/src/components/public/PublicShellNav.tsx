@@ -4,22 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
+import { PUBLIC_UTILITY_LINKS } from "./publicNavigation";
 
 const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1267f5]";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]";
 
 /** Minimal public navigation for Buffalo Projects and its public utilities. */
 export function PublicShellNav() {
   const pathname = usePathname();
-  const tabs = [
-    { href: "/", label: "Map" },
-    { href: "/jobs", label: "Jobs" },
-    { href: "/events", label: "Events" },
-  ] as const;
+  const tabs = PUBLIC_UTILITY_LINKS.slice(0, 3);
   return (
     <header
       data-public-shell-nav
-      className="fixed inset-x-0 top-0 z-50 h-14 border-b border-black/10 bg-[#fbfaf7]/90 text-[#101522] backdrop-blur-xl"
+      className="bp-system fixed inset-x-0 top-0 z-50 h-14 border-b border-[var(--bp-border)] bg-[var(--bp-surface-translucent)] text-[var(--bp-text)] backdrop-blur-xl"
     >
       <a
         href="#main-content"
@@ -39,7 +36,7 @@ export function PublicShellNav() {
           <BuffaloProjectsMark className="size-8" />
           <span className="hidden sm:inline">BUFFALO PROJECTS</span>
         </Link>
-        <div className="flex items-center gap-1 rounded-full border border-black/10 bg-white/70 p-1 shadow-[0_5px_20px_rgba(20,30,50,.06)]">
+        <div className="flex items-center gap-5 sm:gap-7">
           {tabs.map((tab) => {
             const current =
               pathname === tab.href ||
@@ -49,7 +46,7 @@ export function PublicShellNav() {
                 key={tab.href}
                 href={tab.href}
                 aria-current={current ? "page" : undefined}
-                className={`inline-flex min-h-8 items-center rounded-full px-3 text-[12px] ${current ? "bg-white font-medium text-[#1267f5] shadow-sm" : "text-[#667085] hover:text-[#101522]"} ${focusRing}`}
+                className={`relative inline-flex min-h-11 items-center text-[12px] transition-colors duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-[var(--bp-signal-active)] after:transition-transform after:duration-[var(--bp-motion-move)] after:ease-[var(--bp-ease-settle)] motion-reduce:transition-none motion-reduce:after:transition-none ${current ? "font-semibold text-[var(--bp-text)] after:scale-x-100" : "text-[var(--bp-text-muted)] after:scale-x-0 hover:text-[var(--bp-text)] hover:after:scale-x-100"} ${focusRing}`}
               >
                 {tab.label}
               </Link>
@@ -59,15 +56,16 @@ export function PublicShellNav() {
         <div className="flex min-w-0 items-center gap-4">
           <Link
             href="/about"
-            className={`hidden min-h-11 shrink-0 items-center text-[12px] text-[#667085] transition-colors hover:text-[#101522] md:inline-flex ${focusRing}`}
+            aria-current={pathname === "/about" ? "page" : undefined}
+            className={`relative hidden min-h-11 shrink-0 items-center text-[12px] transition-colors duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-[var(--bp-signal-active)] after:transition-transform after:duration-[var(--bp-motion-move)] after:ease-[var(--bp-ease-settle)] motion-reduce:transition-none motion-reduce:after:transition-none md:inline-flex ${pathname === "/about" ? "font-semibold text-[var(--bp-text)] after:scale-x-100" : "text-[var(--bp-text-muted)] after:scale-x-0 hover:text-[var(--bp-text)] hover:after:scale-x-100"} ${focusRing}`}
           >
             About
           </Link>
           <Link
-            href="/#interest"
-            className={`inline-flex min-h-9 shrink-0 items-center rounded-full bg-[#1267f5] px-4 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(18,103,245,.2)] ${focusRing}`}
+            href="/open-cohort"
+            className={`inline-flex min-h-9 shrink-0 items-center rounded-full bg-[var(--bp-signal-active)] px-4 text-xs font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] transition-[background-color,box-shadow,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] hover:-translate-y-px hover:bg-[var(--bp-signal-selected)] active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none ${focusRing}`}
           >
-            Register interest
+            Open Cohort
           </Link>
         </div>
       </nav>

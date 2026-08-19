@@ -1,6 +1,8 @@
 .logoMarker {
   --marker-index: 0;
-  position: relative;
+  --temporal-progress: 0deg;
+  /* MapLibre owns the outer marker's absolute positioning and transform. */
+  position: absolute;
   display: grid;
   width: calc(var(--bp-map-mark-size) + 0.25rem);
   height: calc(var(--bp-map-mark-size) + 0.25rem);
@@ -18,9 +20,31 @@
     border-color var(--bp-motion-fast);
 }
 
+.logoMarker::after {
+  position: absolute;
+  z-index: 1;
+  inset: -0.38rem;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--bp-signal-active) var(--temporal-progress),
+    transparent 0
+  );
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    #000 0
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+  transition: opacity var(--bp-motion-fast);
+}
+
 .areaMarker {
   --area-index: 0;
-  position: relative;
+  /* MapLibre owns the outer marker's absolute positioning and transform. */
+  position: absolute;
   z-index: 0;
   display: flex;
   min-height: 2.75rem;
@@ -40,7 +64,8 @@
   text-align: left;
   -webkit-backdrop-filter: blur(18px) saturate(125%);
   backdrop-filter: blur(18px) saturate(125%);
-  animation: areaMarkerArrival 520ms var(--bp-ease-out) both;
+  animation: areaMarkerArrival var(--bp-motion-settle) var(--bp-ease-settle)
+    both;
   animation-delay: calc(var(--area-index) * 24ms);
   transition:
     opacity var(--bp-motion-state),
@@ -117,7 +142,7 @@
   border-color: var(--bp-signal-active);
   outline: 2px solid var(--bp-signal-active);
   box-shadow:
-    0 0 0 5px rgb(18 103 238 / 10%),
+    0 0 0 5px rgb(33 150 243 / 13%),
     var(--bp-shadow-signal);
 }
 
@@ -165,7 +190,8 @@
   place-items: center;
   border-radius: 50%;
   background: var(--bp-map-mark-artwork);
-  animation: markerArtworkArrival 520ms var(--bp-ease-out) both;
+  animation: markerArtworkArrival var(--bp-motion-settle) var(--bp-ease-settle)
+    both;
   animation-delay: calc(var(--marker-index) * 34ms);
   transition: transform var(--bp-motion-state) var(--bp-ease-out);
 }
@@ -194,25 +220,21 @@
 }
 
 .logoMarker[data-kind="job"] .markerArtwork img,
-.logoMarker[data-kind="venue"] .markerArtwork img,
-.logoMarker[data-kind="cohort"] .markerArtwork img {
+.logoMarker[data-kind="venue"] .markerArtwork img {
   padding: 0.18rem;
   object-fit: contain;
 }
 
-.logoMarker[data-kind="venue"],
-.logoMarker[data-kind="cohort"] {
+.logoMarker[data-kind="venue"] {
   width: calc(var(--bp-map-anchor-size) + 0.45rem);
   height: calc(var(--bp-map-anchor-size) + 0.45rem);
   border-color: var(--bp-border-signal);
   box-shadow:
-    0 0 0 0.28rem rgb(18 103 238 / 10%),
+    0 0 0 0.28rem rgb(33 150 243 / 13%),
     var(--bp-map-mark-shadow);
 }
 
-.logoMarker[data-precision="area"]:not([data-kind="venue"]):not(
-    [data-kind="cohort"]
-  ) {
+.logoMarker[data-precision="area"]:not([data-kind="venue"]) {
   width: 2.25rem;
   height: 2.25rem;
   padding: 0.14rem;
@@ -235,7 +257,7 @@
   left: 50%;
   padding: 0.23rem 0.42rem 0.2rem;
   transform: translateX(-50%);
-  border: 1px solid rgb(18 103 238 / 24%);
+  border: 1px solid rgb(33 150 243 / 30%);
   border-radius: 0.38rem;
   background: rgb(250 248 241 / 94%);
   box-shadow: 0 5px 14px rgb(28 52 79 / 12%);
@@ -245,6 +267,31 @@
   letter-spacing: 0.08em;
   line-height: 1;
   pointer-events: none;
+}
+
+.markerTimeLabel {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: calc(100% + 0.65rem);
+  min-height: 1.65rem;
+  padding: 0.38rem 0.58rem;
+  transform: translateY(-50%);
+  border: 1px solid
+    color-mix(in srgb, var(--bp-signal-active) 22%, var(--bp-border));
+  border-radius: var(--bp-radius-selection);
+  background: color-mix(in srgb, var(--bp-surface-raised) 96%, transparent);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--bp-text) 12%, transparent);
+  color: var(--bp-text);
+  font-size: 0.6rem;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.markerTimeLabel[hidden] {
+  display: none;
 }
 
 .markerSignal {
@@ -294,13 +341,13 @@
 .logoMarker:hover .markerArtwork,
 .logoMarker:focus-visible .markerArtwork,
 .logoMarker[data-hovered="true"] .markerArtwork {
-  transform: translateY(-2px) scale(1.06);
+  transform: translateY(-2px) scale(1.03);
 }
 
 .logoMarker:hover .markerArtwork img,
 .logoMarker:focus-visible .markerArtwork img,
 .logoMarker[data-hovered="true"] .markerArtwork img {
-  transform: scale(1.06);
+  transform: scale(1.03);
 }
 
 .logoMarker[data-selected="true"] {
@@ -308,19 +355,42 @@
   border-color: var(--bp-signal-active);
   outline: 3px solid var(--bp-signal-active);
   box-shadow:
-    0 0 0 6px rgb(18 103 238 / 12%),
+    0 0 0 6px rgb(33 150 243 / 15%),
     var(--bp-shadow-signal);
 }
 
 .logoMarker[data-selected="true"] .markerArtwork {
-  animation: markerSelected 480ms var(--bp-ease-out) both;
+  animation: markerSelected var(--bp-motion-settle) var(--bp-ease-settle) both;
 }
 
 .logoMarker[data-selected="true"]::before {
   border-color: var(--bp-signal-active);
-  opacity: 0.32;
+  opacity: 0.2;
   transform: scale(1);
-  animation: markerHalo 2.4s var(--bp-ease-out) infinite;
+  animation: none;
+}
+
+.logoMarker[data-temporal-state] {
+  z-index: 4;
+  border-color: var(--bp-signal-active);
+  box-shadow:
+    0 0 0 0.2rem color-mix(in srgb, var(--bp-signal-active) 10%, transparent),
+    var(--bp-shadow-signal);
+}
+
+.logoMarker[data-temporal-state]::after {
+  opacity: 1;
+}
+
+.logoMarker[data-temporal-state]::before {
+  border-color: var(--bp-signal-active);
+  opacity: 0.3;
+  transform: scale(1);
+  animation: markerHalo 3s var(--bp-ease-out) infinite;
+}
+
+.logoMarker[data-temporal-state="happening"]::after {
+  --temporal-progress: 360deg;
 }
 
 .logoMarker[data-selected="true"] .markerArtwork img {
@@ -336,14 +406,11 @@
 }
 
 @keyframes markerSelected {
-  0% {
-    transform: scale(0.92);
+  from {
+    transform: scale(0.96);
   }
-  58% {
-    transform: scale(1.16);
-  }
-  100% {
-    transform: scale(1.12);
+  to {
+    transform: scale(1.08);
   }
 }
 
@@ -386,7 +453,8 @@
     animation: none;
   }
 
-  .logoMarker[data-selected="true"]::before {
+  .logoMarker[data-selected="true"]::before,
+  .logoMarker[data-temporal-state]::before {
     animation: none;
   }
 
@@ -412,8 +480,7 @@
     padding: 0.32rem;
   }
 
-  .logoMarker[data-kind="venue"],
-  .logoMarker[data-kind="cohort"] {
+  .logoMarker[data-kind="venue"] {
     width: 3.55rem;
     height: 3.55rem;
     padding: 0.24rem;

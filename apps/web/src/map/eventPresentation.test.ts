@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  eventTimePresentation,
+  groupEventResults,
+  matchesEventTimeScope,
+} from "./eventPresentation";
+import type { PublicMapItem } from "./types";
+
+function event(
+  id: string,
+  startDate: string,
+  startMinutes: number,
+  endMinutes: number,
+): PublicMapItem {
+  return {
+    id,
+    kind: "event",
+    title: id,
+    organization: "Hosted by Buffalo",
+    summary: "A local event.",
+    locationLabel: "Buffalo",
+    facts: [`${startDate} 5:00 PM to 6:00 PM`, "Buffalo"],
+    sourceName: "Buffalo",
+    sourceUrl: "https://example.com",
+    detailPath: `/events/${id}`,
+    image: null,
+    markerImage: null,
+    date: startDate,
+    eventTiming: {
+      startDate,
+      endDate: startDate,
+      startMinutes,
+      endMinutes,
+    },
+    freshnessLabel: "Host-published event",
+    geometry: null,
+  };
+}
+
+const now = new Date("2026-08-18T20:22:00Z");
+
+describe("eventTimePresentation", () => {
+  it("marks an event in the next two hours as starting soon", () => {
+    expect(
+      eventTimePresentation(event("soon", "2026-08-18", 17 * 60, 18 * 60), now),
+    ).toMatchObject({
+      state: "soon",
+      exactLabel: "Today · 5 PM",
+      relativeLabel: "in 38 min",
+      markerLabel: "5 PM · in 38 min",
+    });
+  });
+
+  it("marks a live event without alarm language", () => {
+    expect(
+      eventTimePresentation(event("live", "2026-08-18", 16 * 60, 17 * 60), now),
+    ).toMatchObject({
+      state: "happening",
+      relativeLabel: "Happening now",
+      markerLabel: "Happening now",
+    });
+  });
+
+  it("does not claim that an event without a published time is happening now", () => {
+    const dateOnly = event("date-only", "2026-08-18", 0, 24 * 60);
+    dateOnly.eventTiming = {
+      startDate: "2026-08-18",
+      endDate: "2026-08-18",
+      startMinutes: null,
+      endMinutes: null,
+    };
+
+    expect(eventTimePresentation(dateOnly, now)).toMatchObject({
+      state: "later-today",
+      exactLabel: "Today",
+      relativeLabel: null,
+    });
+    expect(matchesEventTimeScope(dateOnly, "now", now)).toBe(false);
+  });
+});
+
+describe("event time scopes and groups", () => {
+  const live = event("live", "2026-08-18", 16 * 60, 17 * 60);
+  const soon = event("soon", "2026-08-18", 17 * 60, 18 * 60);
+  const tomorrow = event("tomorrow", "2026-08-19", 9 * 60, 10 * 60);
+
+  it("filters Now, Today, and This week from the same timing source", () => {
+    expect(matchesEventTimeScope(live, "now", now)).toBe(true);
+    expect(matchesEventTimeScope(soon, "now", now)).toBe(false);
+    expect(matchesEventTimeScope(soon, "today", now)).toBe(true);
+    expect(matchesEventTimeScope(tomorrow, "today", now)).toBe(false);
+    expect(matchesEventTimeScope(tomorrow, "week", now)).toBe(true);
+  });
+
+  it("orders groups by immediacy", () => {
+    expect(
+      groupEventResults([tomorrow, soon, live], now).map(
+        (group) => group.label,
+      ),
+    ).toEqual(["Happening now", "Starting soon", "Tomorrow"]);
+  });
+});

@@ -518,10 +518,10 @@ export function DevelopersScreen() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/design">Design library</Link>
+              <Link href="/">Explore Buffalo Projects</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
-              <Link href="#mcp-tools">For AI agents</Link>
+              <Link href="#install">Use existing account tools</Link>
             </Button>
           </div>
         </div>
@@ -578,6 +578,7 @@ export function DevelopersScreen() {
                     variant="panel"
                     radius="lg"
                     padding="lg"
+                    tabIndex={0}
                     className="overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary"
                   >
                     {CLI_INSTALL}
@@ -590,6 +591,7 @@ export function DevelopersScreen() {
                     variant="panel"
                     radius="lg"
                     padding="lg"
+                    tabIndex={0}
                     className="overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary"
                   >
                     {MCP_CONFIG}
@@ -732,17 +734,18 @@ export function DevelopersScreen() {
             <section id="json" className="scroll-mt-24">
               <SectionHead
                 eyebrow="JSON twin"
-                title="Structured JSON for every public page."
+                title="Structured JSON for shared builder records."
               >
-                Each public page links an alternate JSON document for agents:
-                agent brief, trust graph, project evidence, public work log, and
-                interfaces for authenticated writes.
+                An inherited public builder record may link an alternate JSON
+                document for agents. The Map, Jobs, Events, and Open Cohort do
+                not use this account-record contract.
               </SectionHead>
               <Surface
                 as="pre"
                 variant="panel"
                 radius="lg"
                 padding="lg"
+                tabIndex={0}
                 className="mt-8 overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary"
               >
                 {JSON_TWIN}
@@ -759,14 +762,14 @@ export function DevelopersScreen() {
             Looking for Buffalo Projects today?
           </h2>
           <p className="mt-5 max-w-[50ch] text-[16px] leading-[1.6] text-foreground-secondary">
-            See the in-person cohorts or browse the Buffalo builder calendar.
+            Explore the public map or see the planned in-person Open Cohort.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/design">Design library</Link>
+              <Link href="/open-cohort">Open Cohort</Link>
             </Button>
             <Button asChild size="lg" variant="ghost">
-              <Link href="/events">Browse events</Link>
+              <Link href="/">Explore the map</Link>
             </Button>
           </div>
         </div>

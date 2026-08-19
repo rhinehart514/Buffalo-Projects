@@ -96,16 +96,16 @@ describe("GET /api/og/project/[handle]/[projectId]", () => {
     expect(text).toContain("Jordan Builder");
   });
 
-  it("does not render public project details when the builder profile is private", async () => {
+  it("keeps legacy profiles with no privacy fields private", async () => {
     vi.mocked(getBuilderByHandle).mockResolvedValue({
       uid: "builder-1",
       name: "Jordan Builder",
       handle: "jordan",
-      privacy: "private",
     } as any);
     vi.mocked(getProjectById).mockResolvedValue({
       id: "project-1",
-      title: "Public Project Behind Private Profile",
+      title: "Legacy Public Project",
+      description: "A project on an old profile record.",
       privacy: "public",
     } as any);
 
@@ -114,6 +114,6 @@ describe("GET /api/og/project/[handle]/[projectId]", () => {
     );
 
     expect(text).toContain("Buffalo Projects");
-    expect(text).not.toContain("Public Project Behind Private Profile");
+    expect(text).not.toContain("Legacy Public Project");
   });
 });

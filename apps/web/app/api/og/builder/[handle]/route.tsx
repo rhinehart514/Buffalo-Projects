@@ -63,7 +63,11 @@ export async function GET(
       getVouchesForBuilder(builder.uid).catch(() => []),
     ]);
 
-    const visibleProjects = projects.filter((p) => p.privacy === "public");
+    const visibleProjects = projects.filter(
+      (p) =>
+        p.privacy === "public" &&
+        !(p.ownerPageHidden ?? []).includes(builder.uid),
+    );
     const visibleProjectIds = new Set(
       visibleProjects.map((project) => project.id),
     );

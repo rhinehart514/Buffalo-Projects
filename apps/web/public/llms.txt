@@ -1,23 +1,19 @@
 # Buffalo Projects
 
-> Buffalo Projects helps people in Buffalo and Western New York find useful local opportunities and move unfinished work forward.
+> Buffalo Projects makes it easier to make things happen in Buffalo and Western New York.
 
-The narrative is: **See what exists. Bring the unfinished thing. Move it
-forward.** Today that means source-attributed Jobs and Events plus interest
-intake for a planned free, in-person Open Cohort for people learning and
-building with AI.
+Buffalo Projects is building a free incubator for Buffalo. Today that means an accountless Map with source-attributed Jobs and Events, plus interest registration for a planned free, in-person Open Cohort for people learning and building with AI.
 
 ## Current Open Cohort status
 
 - Interest intake is open; no cohort is active and no dates have been announced.
-- The planned first format is 12 people at 469 Franklin Makerspace, twice monthly from 5–8 PM.
-- The room is free, beginners are welcome, and no startup, finished project, GitHub account, or professional title is required.
+- The planned room is free and in person at 469 Franklin Makerspace. Beginners are welcome, and no startup, finished project, GitHub account, or professional title is required.
 - There are no pitches and no paid funnel. Participants choose what to share, and their work stays theirs.
 - Registering interest is not an application, selection decision, membership, or confirmed seat.
 
 ## Public entry points
 
-- Open Cohort details and interest form: `https://buffaloprojects.com/#interest`
+- Open Cohort details and interest form: `https://buffaloprojects.com/open-cohort`
 - Independently organized Buffalo and Western New York events: `https://buffaloprojects.com/events`
 - Buffalo and Western New York jobs: `https://buffaloprojects.com/jobs`
 - Beginner AI learning guide: `https://buffaloprojects.com/guides/learn-ai-buffalo`
@@ -29,7 +25,7 @@ building with AI.
 - About Buffalo Projects and project history: `https://buffaloprojects.com/about`
 - Homepage: `https://buffaloprojects.com/`
 
-The homepage is the source of truth for current cohort availability. Do not infer dates, active participation, selection criteria, attendance, or outcomes that are not published there.
+The Open Cohort page is the source of truth for current cohort availability. Do not infer dates, active participation, selection criteria, attendance, or outcomes that are not published there.
 
 `/join` and `/app` are compatibility surfaces for existing invitations, account handoffs, and signed-in accounts. They are not public intake.
 

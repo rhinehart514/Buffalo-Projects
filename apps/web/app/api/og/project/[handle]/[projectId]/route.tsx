@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
 import { OG_THEME } from "@/lib/ogTheme";
+import { resolvePrivacy } from "@/lib/privacy";
 import { getBuilderByHandle, getProjectById } from "@/services/domainService";
 import type { ProjectPrivacy } from "@/types/domain";
 import { getSiteUrl } from "@/utils/env";
@@ -15,11 +16,9 @@ type PublicBuilder = NonNullable<
 type PublicProject = NonNullable<Awaited<ReturnType<typeof getProjectById>>>;
 
 function profilePrivacyOf(builder: PublicBuilder): ProjectPrivacy {
-  return (
-    builder.privacy ??
-    ((builder as unknown as { profilePublic?: boolean }).profilePublic === false
-      ? "private"
-      : "public")
+  return resolvePrivacy(
+    builder.privacy,
+    (builder as unknown as { profilePublic?: boolean }).profilePublic,
   );
 }
 

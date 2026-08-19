@@ -1,4 +1,6 @@
-# Buffalo Projects brand-board generation brief
+# Archived folded-mark brand-board generation brief
+
+This brief produced the folded BP and open-door direction artifact. It is preserved as generation provenance, not active brand instruction. The current brand authority is `docs/design/brand/README.md`, the authored mark component, and rendered product behavior.
 
 Create a definitive 3:2 brand-system board for Buffalo Projects, a free public-benefit layer that helps Buffalo and Western New York people find useful jobs, events, places, tools, and people without needing an account.
 
@@ -12,7 +14,7 @@ Show one cohesive premium identity system with:
 - a restrained grotesk display and readable UI typography pairing;
 - map markers built around attributed organization identities;
 - hover, focus, selected, grouped, and inspector states;
-- a 469 Franklin permanent-place application;
+- a clearly planned 469 Franklin Open Cohort location application;
 - the interaction sequence **find, open, inspect, continue**;
 - the brand idea: practical local capacity becoming available through an open door.
 

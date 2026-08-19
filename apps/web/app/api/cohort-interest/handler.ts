@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 import { submitCohortInterest } from "@/incubator/interest";
 import { sendCohortInterestConfirmation } from "@/incubator/interestEmail";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
 const SUCCESS_BODY = { success: true } as const;
@@ -15,31 +16,41 @@ function success() {
   return NextResponse.json(SUCCESS_BODY);
 }
 
-function requestOrigin(request: Request): string {
-  const url = new URL(request.url);
-  const forwardedHost = request.headers
-    .get("x-forwarded-host")
-    ?.split(",")[0]
-    ?.trim();
-  const forwardedProto = request.headers
-    .get("x-forwarded-proto")
-    ?.split(",")[0]
-    ?.trim();
-  const host = forwardedHost || request.headers.get("host") || url.host;
-  const protocol = forwardedProto || url.protocol.replace(":", "");
-  return `${protocol}://${host}`;
+function originOf(value: string): string | null {
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
 }
 
-function isSameOriginCohortInterestRequest(request: Request): boolean {
+function trustedOrigins(request: Request): Set<string> {
+  const origins = new Set<string>();
+  const configuredOrigin = originOf(getSiteUrl());
+  if (configuredOrigin) {
+    origins.add(configuredOrigin);
+  }
+
+  // In development/test the request URL is the local source of truth. In
+  // production, only the configured public origin is accepted, so an
+  // untrusted Host/forwarded header cannot turn this into a CSRF bypass.
+  if (process.env.NODE_ENV !== "production") {
+    const requestOrigin = originOf(request.url);
+    if (requestOrigin) {
+      origins.add(requestOrigin);
+    }
+  }
+
+  return origins;
+}
+
+export function isSameOriginCohortInterestRequest(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) {
     return false;
   }
-  try {
-    return new URL(origin).origin === requestOrigin(request);
-  } catch {
-    return false;
-  }
+  const requestOrigin = originOf(origin);
+  return requestOrigin !== null && trustedOrigins(request).has(requestOrigin);
 }
 
 export async function handleCohortInterestPost(

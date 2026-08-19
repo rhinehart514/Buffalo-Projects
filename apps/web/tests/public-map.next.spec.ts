@@ -23,7 +23,6 @@ test("the root map opens without an account and survives missing WebGL", async (
   await expect(
     page.getByRole("searchbox", { name: "Search the Buffalo map" }),
   ).toBeVisible();
-  await expect(page.getByText("No account required")).toBeVisible();
   await expect(page.getByText(/\d+ jobs/)).toBeVisible();
   const mapCanvas = page.locator(".maplibregl-canvas");
   const mapFallback = page.getByText("The map could not load.");
@@ -38,31 +37,88 @@ test("the root map opens without an account and survives missing WebGL", async (
       .toBeGreaterThan(5);
     expect(
       await page.locator(".maplibregl-marker[data-map-item-id]").count(),
-      "only verified exact locations and permanent anchors should become logo markers",
+      "only verified exact locations and the planned first-party place should become logo markers",
     ).toBeLessThan(60);
   }
 
-  await page.goto("/?item=cohort%3Aopen-cohort", {
+  await page.goto("/?item=venue%3A469-franklin", {
     waitUntil: "domcontentloaded",
   });
   const inspector = page.getByRole("complementary", {
-    name: "Open Cohort details",
+    name: "469 Franklin Makerspace details",
   });
   await expect(inspector).toBeVisible();
+  const buildingImage = inspector.getByRole("img", {
+    name: "Architectural drawing of 469 Franklin Makerspace",
+  });
+  await expect(buildingImage).toBeVisible();
+  await expect
+    .poll(() =>
+      buildingImage.evaluate((image: HTMLImageElement) => image.naturalWidth),
+    )
+    .toBeGreaterThan(0);
   await expect(
-    page.getByRole("button", { name: "Register interest" }),
-  ).toBeVisible();
-  await expect(page).toHaveURL(/item=cohort%3Aopen-cohort/);
+    inspector.getByRole("link", { name: "See the planned Open Cohort" }),
+  ).toHaveAttribute("href", "/open-cohort");
+  await expect(page).toHaveURL(/item=venue%3A469-franklin/);
 
   await page.waitForTimeout(750);
   await page.getByRole("button", { name: "Close details" }).click();
   await expect(inspector).not.toBeVisible();
-  await expect(page).toHaveURL(/item=cohort%3Aopen-cohort/);
+  await expect(page).toHaveURL(/item=venue%3A469-franklin/);
   await page.keyboard.press("Escape");
   await expect(page).not.toHaveURL(/item=/);
   expect(
     browserErrors.filter((message) => /worker|module script/i.test(message)),
   ).toEqual([]);
+});
+
+test("HTML markers stay pinned to MapLibre coordinates while dragging", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  const mapCanvas = page.locator(".maplibregl-canvas");
+  const mapFallback = page.getByText("The map could not load.");
+  await expect(mapCanvas.or(mapFallback)).toBeVisible();
+  test.skip(
+    await mapFallback.isVisible(),
+    "This browser worker does not expose WebGL; the synchronized list remains authoritative.",
+  );
+
+  const markers = page.locator(".maplibregl-marker");
+  await expect.poll(() => markers.count()).toBeGreaterThan(5);
+  await expect(markers.first()).toHaveCSS("position", "absolute");
+
+  const maxMarkerLayoutDrift = () =>
+    markers.evaluateAll((elements) =>
+      Math.max(
+        ...elements.map((element) => {
+          const rect = element.getBoundingClientRect();
+          const matrix = new DOMMatrixReadOnly(
+            getComputedStyle(element).transform,
+          );
+          return Math.max(
+            Math.abs(rect.x - matrix.m41),
+            Math.abs(rect.y - matrix.m42),
+          );
+        }),
+      ),
+    );
+
+  expect(await maxMarkerLayoutDrift()).toBeLessThan(2);
+
+  const canvasBox = await mapCanvas.boundingBox();
+  expect(canvasBox).not.toBeNull();
+  const startX = canvasBox!.x + canvasBox!.width * 0.52;
+  const startY = canvasBox!.y + canvasBox!.height * 0.45;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 70, startY + 45, { steps: 8 });
+  await page.mouse.up();
+
+  await expect.poll(maxMarkerLayoutDrift).toBeLessThan(2);
 });
 
 test("the event inspector keeps source truth quiet and the host action clear", async ({
@@ -101,6 +157,13 @@ test("the event inspector keeps source truth quiet and the host action clear", a
   const save = inspector.getByRole("button", { name: "Save for later" });
   await save.scrollIntoViewIfNeeded();
   await save.click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.localStorage.getItem("buffalo-projects:public-map:saved:v1"),
+      ),
+    )
+    .toContain("event:43north-ai-internal-tools-20260820");
   await expect(
     inspector.getByRole("button", { name: "Saved for later" }),
   ).toBeVisible();
@@ -119,12 +182,16 @@ test("event artwork stays paint-contained over a full map", async ({
   });
   const media = inspector.locator("[data-bp-inspector-media]");
   const mapStage = page.locator("[data-bp-map-stage]");
+  const mapTools = mapStage.getByRole("button", {
+    name: "Choose map layers",
+  });
   const selectedMarker = page.getByRole("button", {
     name: "Go Where You're Celebrated on map",
   });
   await expect(inspector).toBeVisible();
   await expect(media).toBeVisible();
   await expect(mapStage).toBeVisible();
+  await expect(mapTools).toBeVisible();
   if (await page.locator(".maplibregl-canvas").isVisible()) {
     await expect(selectedMarker).toHaveAttribute("data-selected", "true");
 
@@ -138,9 +205,20 @@ test("event artwork stays paint-contained over a full map", async ({
 
   const mapStageBox = await mapStage.boundingBox();
   expect(mapStageBox).not.toBeNull();
-  expect(mapStageBox!.width).toBeGreaterThan(1105 * 0.55);
-  expect(mapStageBox!.width).toBeLessThan(1105 * 0.72);
+  expect(mapStageBox!.width).toBeGreaterThan(1105 * 0.95);
+  expect(mapStageBox!.width).toBeLessThanOrEqual(1105);
   expect(mapStageBox!.height).toBeGreaterThan(679 * 0.9);
+
+  const mapToolsBox = await mapTools.boundingBox();
+  expect(mapToolsBox).not.toBeNull();
+  expect(mapToolsBox!.x).toBeGreaterThanOrEqual(mapStageBox!.x);
+  expect(mapToolsBox!.y).toBeGreaterThanOrEqual(mapStageBox!.y);
+  expect(mapToolsBox!.x + mapToolsBox!.width).toBeLessThanOrEqual(
+    mapStageBox!.x + mapStageBox!.width,
+  );
+  expect(mapToolsBox!.y + mapToolsBox!.height).toBeLessThanOrEqual(
+    mapStageBox!.y + mapStageBox!.height,
+  );
 
   await inspector.evaluate((element) => element.removeAttribute("class"));
   await media.evaluate((element) => element.removeAttribute("class"));
@@ -149,6 +227,14 @@ test("event artwork stays paint-contained over a full map", async ({
   const mediaBox = await media.boundingBox();
   expect(inspectorBox).not.toBeNull();
   expect(mediaBox).not.toBeNull();
+  expect(inspectorBox!.x).toBeGreaterThanOrEqual(mapStageBox!.x);
+  expect(inspectorBox!.y).toBeGreaterThanOrEqual(mapStageBox!.y);
+  expect(inspectorBox!.x + inspectorBox!.width).toBeLessThanOrEqual(
+    mapStageBox!.x + mapStageBox!.width,
+  );
+  expect(inspectorBox!.y + inspectorBox!.height).toBeLessThanOrEqual(
+    mapStageBox!.y + mapStageBox!.height,
+  );
   expect(mediaBox!.x).toBeGreaterThanOrEqual(inspectorBox!.x);
   expect(mediaBox!.x + mediaBox!.width).toBeLessThanOrEqual(
     inspectorBox!.x + inspectorBox!.width,
@@ -194,7 +280,12 @@ test("Places includes verified hiring locations without approximate geography", 
   await expect(
     page.getByRole("button", { name: "Places is the only visible layer" }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(/\d+ verified places?/)).toBeVisible();
+  const layerNav = page.getByRole("navigation", { name: "Map layers" });
+  await expect(layerNav.getByRole("button")).toHaveCount(3);
+  await expect(layerNav.getByRole("button", { name: /Cohort/i })).toHaveCount(
+    0,
+  );
+  await expect(page.getByRole("heading", { name: "Places" })).toBeVisible();
   await expect(page.getByText("469 Franklin Makerspace")).toBeVisible();
   await expect(page.getByText("ACV Auctions")).toBeVisible();
   await expect(
@@ -202,6 +293,6 @@ test("Places includes verified hiring locations without approximate geography", 
   ).toHaveCount(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByText(/\d+ verified places?/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Places" })).toBeVisible();
   await expect(page.getByText("ACV Auctions")).toBeVisible();
 });

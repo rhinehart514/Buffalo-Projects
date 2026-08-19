@@ -112,7 +112,7 @@ export const TEXT = {
   inverse: COLOR_PRIMITIVES.neutral[0],
 
   // Semantic text colors.
-  success: COLOR_PRIMITIVES.blue[500], // #2F73F0 — brand blue (live/active)
+  success: COLOR_PRIMITIVES.blue[500], // #2196F3 — clear brand blue (live/active)
   warning: COLOR_PRIMITIVES.amber[500], // #D99126
   error: COLOR_PRIMITIVES.red[500], // #C76060
   info: COLOR_PRIMITIVES.neutral[700],
@@ -127,7 +127,7 @@ export const TEXT = {
 
   // On colored backgrounds
   onPrimary: COLOR_PRIMITIVES.neutral[1000],
-  onSuccess: COLOR_PRIMITIVES.neutral[1000],
+  onSuccess: COLOR_PRIMITIVES.neutral[0],
   onWarning: COLOR_PRIMITIVES.neutral[0],
   onError: COLOR_PRIMITIVES.neutral[1000],
 } as const;
@@ -152,7 +152,7 @@ export const BORDER = {
 
   // Semantic borders
   primary: COLOR_PRIMITIVES.neutral[900],
-  success: COLOR_PRIMITIVES.blue[400], // #4C86F4 — brand blue (live/active)
+  success: COLOR_PRIMITIVES.blue[400], // #42A5F5 — lifted brand blue (live/active)
   warning: COLOR_PRIMITIVES.amber[500],
   error: COLOR_PRIMITIVES.red[600],
   info: COLOR_PRIMITIVES.neutral[700],
@@ -170,7 +170,7 @@ export const ICON = {
   inverse: COLOR_PRIMITIVES.neutral[0],
 
   // Semantic icons.
-  success: COLOR_PRIMITIVES.blue[500], // #2F73F0 — brand blue (live/active)
+  success: COLOR_PRIMITIVES.blue[500], // #2196F3 — clear brand blue (live/active)
   warning: COLOR_PRIMITIVES.amber[500], // #D99126
   error: COLOR_PRIMITIVES.red[500], // #C76060
   info: COLOR_PRIMITIVES.neutral[700],

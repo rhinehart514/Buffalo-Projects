@@ -19,7 +19,7 @@ export default function PublicUtilitiesLayout({
 }) {
   return (
     <SurfaceProviders>
-      <div className="min-h-screen bg-[#f7f6f2] text-[#101522]">
+      <div className="bp-system min-h-screen bg-[var(--bp-field)] text-[var(--bp-text)]">
         <PublicAnalytics />
         <ConsentBanner />
         <PublicUtilityNav />

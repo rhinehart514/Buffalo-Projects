@@ -1,47 +1,55 @@
 import { expect, test } from "@playwright/test";
+import { z } from "zod";
 
-test.describe("In-person cohort landing", () => {
+const cohortInterestSubmissionSchema = z
+  .object({ exploration: z.string().optional() })
+  .passthrough();
+
+test.describe("Buffalo Projects public journey", () => {
   test.setTimeout(60_000);
 
   test.beforeEach(async ({ page }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+    await page.goto("/open-cohort", {
+      waitUntil: "domcontentloaded",
+      timeout: 45_000,
+    });
+    await page.waitForLoadState("load");
   });
 
-  test("states the planned room and offers one interest path", async ({
+  test("connects the Buffalo Projects mission to one truthful interest path", async ({
     page,
   }) => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Learn and build with AI, in Buffalo.",
+        name: "Move it forward.",
       }),
     ).toBeVisible();
     await expect(
-      page.getByText("469 Franklin Makerspace", { exact: true }).first(),
+      page.getByText("469 Franklin Makerspace", { exact: false }).first(),
     ).toBeVisible();
-    await expect(page.getByText("First dates in planning.")).toBeVisible();
     await expect(
-      page.getByText("Beginners and unfinished ideas are welcome.", {
-        exact: false,
-      }),
+      page.getByText("Late September plan.", { exact: false }),
     ).toBeVisible();
-    await expect(page.getByText(/5–8 PM/).first()).toBeVisible();
-    await expect(page.getByText(/No pitches\. No paid funnel/)).toBeVisible();
+    await expect(page.getByText("Beginners belong.").first()).toBeVisible();
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "Questions about the planned Open Cohort.",
+        name: "Come with something unfinished. Leave with it moved.",
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        level: 3,
-        name: "What is Buffalo Projects?",
+        level: 2,
+        name: "Questions before you register.",
       }),
     ).toBeVisible();
     await expect(
-      page.getByText(/learning or building with AI can register interest/i),
+      page.getByText("Is the Open Cohort active now?"),
     ).toBeVisible();
+    expect(
+      await page.locator('script[type="application/ld+json"]').textContent(),
+    ).toContain("FAQPage");
     await expect(page.locator("#interest")).toBeVisible();
     await expect(
       page.getByRole("textbox", { name: "Email", exact: true }),
@@ -49,40 +57,118 @@ test.describe("In-person cohort landing", () => {
     await expect(
       page.getByRole("button", { name: "Register interest" }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Explore the Buffalo map" }),
+    ).toHaveAttribute("href", "/");
     await expect(page.getByRole("link", { name: /apply/i })).toHaveCount(0);
   });
 
-  test("keeps visible FAQ answers aligned with structured data", async ({
+  test("carries a Map description to the canonical Open Cohort path", async ({
     page,
   }) => {
-    const structuredData = await page
-      .locator('script[type="application/ld+json"]')
-      .textContent();
+    await page.goto("/?q=Open%20Cohort&item=venue%3A469-franklin", {
+      waitUntil: "domcontentloaded",
+      timeout: 45_000,
+    });
 
-    expect(structuredData).toContain("FAQPage");
-    expect(structuredData).toContain("What is Buffalo Projects?");
-    expect(structuredData).toContain(
-      "learn and build with AI alongside one another",
+    await expect(
+      page.getByRole("heading", { name: "469 Franklin Makerspace" }),
+    ).toBeVisible();
+    const handoff = page.getByRole("link", {
+      name: "Bring this to Open Cohort",
+    });
+    await expect(handoff).toHaveAttribute(
+      "href",
+      /\/open-cohort\?from=map&q=Open\+Cohort#interest/,
     );
+  });
+
+  test("keeps carried Map context editable and unsaved until explicit approval", async ({
+    page,
+  }) => {
+    const submissions: z.infer<typeof cohortInterestSubmissionSchema>[] = [];
+    await page.route("**/api/cohort-interest/map", async (route) => {
+      const submission = cohortInterestSubmissionSchema.safeParse(
+        route.request().postDataJSON(),
+      );
+      expect(submission.success).toBe(true);
+      if (submission.success) submissions.push(submission.data);
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: "{}",
+      });
+    });
+    await page.goto(
+      "/open-cohort?from=map&q=prototype%20a%20neighborhood%20tool#interest",
+      {
+        waitUntil: "load",
+        timeout: 45_000,
+      },
+    );
+
+    await page
+      .getByRole("textbox", { name: "Email", exact: true })
+      .fill("map@example.com");
+    await page
+      .getByRole("checkbox", {
+        name: /Email me about the Buffalo Projects Open Cohort/,
+      })
+      .check();
+    await page.getByRole("button", { name: "Register interest" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: "Interest registered." }),
+    ).toBeVisible();
+    expect(submissions).toHaveLength(1);
+    expect(submissions[0]).not.toHaveProperty("exploration");
+
+    const exploration = page.getByRole("textbox", {
+      name: "What would you like to learn or build?",
+    });
+    await expect(exploration).toHaveValue("prototype a neighborhood tool");
+    await exploration.fill("test a neighborhood resource finder");
+    await page.getByRole("button", { name: "Save planning details" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: "Planning details saved." }),
+    ).toBeVisible();
+    expect(submissions).toHaveLength(2);
+    expect(submissions[1]).toMatchObject({
+      exploration: "test a neighborhood resource finder",
+    });
   });
 
   test("serves current machine-readable discovery and social metadata", async ({
     page,
   }) => {
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://buffaloprojects.com/open-cohort",
+    );
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
       "https://buffaloprojects.com/og-image.png",
     );
 
-    const socialImage = await page.request.get("/og-image.png");
-    expect(socialImage.ok()).toBe(true);
-
     const llmsResponse = await page.request.get("/llms.txt");
     expect(llmsResponse.ok()).toBe(true);
     const llmsBody = await llmsResponse.text();
+    expect(llmsBody).toContain("https://buffaloprojects.com/open-cohort");
     expect(llmsBody).toContain("no cohort is active");
-    expect(llmsBody).toContain("https://buffaloprojects.com/jobs");
+    expect(llmsBody).not.toMatch(/12 people|twice monthly|5–8 PM/i);
     expect(llmsBody).not.toContain("hiring beta");
+
+    const publicFactsResponse = await page.request.get(
+      "/.well-known/buffalo.json",
+    );
+    expect(publicFactsResponse.ok()).toBe(true);
+    const publicFacts = (await publicFactsResponse.json()) as {
+      current_actions?: { register_interest?: string };
+    };
+    expect(publicFacts.current_actions?.register_interest).toBe(
+      "https://buffaloprojects.com/open-cohort#interest",
+    );
   });
 
   test("does not restore record-first acquisition", async ({ page }) => {
@@ -93,7 +179,10 @@ test.describe("In-person cohort landing", () => {
     ).toHaveCount(0);
   });
 
-  test("has no horizontal overflow", async ({ page }) => {
+  test("has no horizontal overflow or page errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.reload({ waitUntil: "domcontentloaded" });
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
@@ -101,38 +190,53 @@ test.describe("In-person cohort landing", () => {
     expect(dimensions.scrollWidth).toBeLessThanOrEqual(
       dimensions.clientWidth + 1,
     );
+    expect(errors).toEqual([]);
   });
 
-  test("has no page errors", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.reload({ waitUntil: "domcontentloaded" });
+  test("uses the shared motion grammar for actions and disclosures", async ({
+    page,
+  }) => {
+    const action = page.getByRole("link", { name: "Register interest" });
+    const transition = await action.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        duration: style.transitionDuration,
+        timing: style.transitionTimingFunction,
+      };
+    });
+    expect(transition.duration).toContain("0.15s");
+    expect(transition.timing).toContain("cubic-bezier(0, 0, 0.58, 1)");
+
+    const disclosure = page.locator("details").filter({
+      hasText: "What is the Buffalo Projects Open Cohort?",
+    });
+    await disclosure.locator("summary").click();
     await expect(
-      page.getByRole("heading", {
-        name: "Learn and build with AI, in Buffalo.",
-      }),
+      page.getByText("It is not a course, accelerator", { exact: false }),
     ).toBeVisible();
-    expect(errors).toEqual([]);
   });
 });
 
-test.describe("In-person cohort landing on mobile", () => {
+test.describe("In-person Open Cohort entry on mobile", () => {
   test.setTimeout(60_000);
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("keeps the interest action visible without overflow", async ({
+  test("keeps the interest action reachable without overflow", async ({
     page,
   }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded", timeout: 45_000 });
-    await expect(page.locator("#interest")).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Register interest" }),
-    ).toBeVisible();
+    await page.goto("/open-cohort", {
+      waitUntil: "domcontentloaded",
+      timeout: 45_000,
+    });
     const primaryAction = page
       .getByRole("link", { name: "Register interest" })
       .first();
-    const actionBox = await primaryAction.boundingBox();
-    expect(actionBox?.y).toBeLessThan(844);
+    await expect(primaryAction).toBeVisible();
+    await primaryAction.click();
+    await expect(page.locator("#interest")).toBeInViewport();
+    await expect(
+      page.getByRole("button", { name: "Register interest" }),
+    ).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,

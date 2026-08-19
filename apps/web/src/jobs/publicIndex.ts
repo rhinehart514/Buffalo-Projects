@@ -94,9 +94,13 @@ export function isPublicJobActive(
   );
 }
 
-export const PUBLIC_JOBS = PUBLISHED_JOBS_SNAPSHOT.jobs.filter((job) =>
-  isPublicJobActive(job),
-);
+export function getPublicJobs(now: Date | string = new Date()): PublishedJob[] {
+  return PUBLISHED_JOBS_SNAPSHOT.jobs.filter((job) =>
+    isPublicJobActive(job, now),
+  );
+}
+
+export const PUBLIC_JOBS = getPublicJobs();
 
 /**
  * Search pages need enough independently published facts to be useful without

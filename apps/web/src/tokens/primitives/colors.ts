@@ -32,7 +32,7 @@ export const COLOR_PRIMITIVES = {
   // tertiary (distinct — the old 400==500 dead step is fixed).
   neutral: GENERATED_RAMPS.neutral,
 
-  // The single chromatic accent (brand #2F73F0). live / active / done /
+  // The single chromatic accent (clear brand blue #2196F3). live / active / done /
   // focus. blue[400] is lifted for legibility on near-black surfaces.
   blue: GENERATED_RAMPS.blue,
 
@@ -60,8 +60,8 @@ export const COLOR_PRIMITIVES = {
   // SEMANTIC MUTED/GLOW TOKENS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   semantic: {
-    successMuted: "rgba(47, 115, 240, 0.1)", // #2F73F01A — brand blue
-    successGlow: "rgba(47, 115, 240, 0.4)", // #2F73F066 — brand blue
+    successMuted: "rgba(33, 150, 243, 0.1)", // #2196F31A — brand blue
+    successGlow: "rgba(33, 150, 243, 0.4)", // #2196F366 — brand blue
     warningMuted: "rgba(217, 145, 38, 0.1)", // #D991261A
     warningGlow: "rgba(217, 145, 38, 0.4)", // #D9912666
     dangerMuted: "rgba(199, 96, 96, 0.1)", // #C760601A

@@ -15,6 +15,7 @@
     ".roo/**",
     ".scratch/**",
     ".windsurf/**",
+    "apps/web/.next*/**",
     "scripts/check-anti-slop-baseline.mjs",
     "tools/oxlint/anti-slop/**"
   ],

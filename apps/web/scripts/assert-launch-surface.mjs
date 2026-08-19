@@ -165,10 +165,7 @@ for (const path of forbiddenRouteRoots) {
 
 const nextConfig = readFileSync(join(appRoot, "next.config.mjs"), "utf8");
 const middleware = readFileSync(join(appRoot, "middleware.ts"), "utf8");
-const sitemapConfig = readFileSync(
-  join(appRoot, "next-sitemap.config.cjs"),
-  "utf8",
-);
+const sitemapSource = readFileSync(join(appRoot, "app/sitemap.ts"), "utf8");
 // Deferred IA routes (/programs, /programs/[id], /app/programs/new, /in/buffalo,
 // /at/[school]) were deleted in commit f1081eff. They are now gone from the
 // filesystem entirely, enforced by the deferredRoutePaths existsSync check
@@ -234,7 +231,7 @@ if (
   failures.push("Missing paused Programs detail compatibility redirect.");
 }
 
-for (const requiredProgramDeferral of [
+for (const deferredSitemapRoute of [
   '"/programs"',
   '"/programs/*"',
   '"/design"',
@@ -242,9 +239,9 @@ for (const requiredProgramDeferral of [
   '"/signup"',
   '"/signin"',
 ]) {
-  if (!sitemapConfig.includes(requiredProgramDeferral)) {
+  if (sitemapSource.includes(deferredSitemapRoute)) {
     failures.push(
-      `Launch surface is missing sitemap exclusion: ${requiredProgramDeferral}`,
+      `Deferred route must stay out of the sitemap: ${deferredSitemapRoute}`,
     );
   }
 }

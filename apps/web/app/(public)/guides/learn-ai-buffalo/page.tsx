@@ -38,12 +38,14 @@ export default function LearnAiBuffaloGuide() {
       eyebrow="Buffalo AI guide / Beginner learning"
       title={TITLE}
       answer="A beginner in Buffalo can register interest in the planned free Buffalo Projects Open Cohort, follow independently hosted AI meetups, and check University at Buffalo AI events. The Open Cohort has no announced dates yet."
+      path="/guides/learn-ai-buffalo"
       reviewed="August 14, 2026"
+      reviewedAt="2026-08-14"
       faqs={faqs}
       sources={[
         {
           label: "Buffalo Projects Open Cohort interest",
-          href: "/#interest",
+          href: "/open-cohort",
           note: "planned free room; no announced dates",
         },
         {

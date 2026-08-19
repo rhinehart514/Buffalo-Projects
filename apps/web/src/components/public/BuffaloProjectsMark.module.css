@@ -6,53 +6,28 @@
   overflow: visible;
 }
 
-.ink,
-.blue,
-.door,
-.floor {
-  transform-box: fill-box;
+.sourceMask {
+  mask-type: luminance;
+}
+
+.rocket {
+  fill: var(--bp-blue, #2196f3);
+  transform-box: view-box;
   transform-origin: center;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--bp-motion-move) var(--bp-ease-settle);
 }
 
-.ink,
-.lower {
-  fill: #101c2f;
+:global([data-brand-link]:hover) .rocket,
+:global([data-brand-link]:focus-visible) .rocket {
+  transform: translateY(-2px);
 }
 
-.blue {
-  fill: #1668e8;
-}
-
-.door {
-  fill: #fff;
-}
-
-.floor {
-  fill: #d7dce3;
-}
-
-:global([data-brand-link]:hover) .blue,
-:global([data-brand-link]:focus-visible) .blue {
-  transform: translateX(2px);
-}
-
-:global([data-brand-link]:hover) .door,
-:global([data-brand-link]:focus-visible) .door {
-  transform: translateX(1px) scaleX(1.08);
-}
-
-:global([data-brand-link]:active) .ink,
-:global([data-brand-link]:active) .blue,
-:global([data-brand-link]:active) .lower {
-  transform: scale(0.97);
+:global([data-brand-link]:active) .rocket {
+  transform: translateY(1px) scale(0.98);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ink,
-  .blue,
-  .door,
-  .floor {
+  .rocket {
     transition: none;
   }
 }

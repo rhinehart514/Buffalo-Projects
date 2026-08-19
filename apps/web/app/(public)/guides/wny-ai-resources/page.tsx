@@ -20,7 +20,9 @@ export default function WnyAiResourcesGuide() {
       eyebrow="Buffalo AI guide / Regional resources"
       title={TITLE}
       answer="Western New York residents can combine university AI programming, independently hosted meetups, regional technology organizations, current events, and the planned Buffalo Projects Open Cohort. Check each source for its current audience, dates, and requirements."
+      path="/guides/wny-ai-resources"
       reviewed="August 14, 2026"
+      reviewedAt="2026-08-14"
       faqs={[
         {
           question:

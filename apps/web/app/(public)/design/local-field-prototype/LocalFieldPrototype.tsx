@@ -328,7 +328,7 @@ export function LocalFieldPrototype({ items }: { items: LocalFieldItem[] }) {
                 <span>{label}</span>
               </button>
             ))}
-            <Link className={styles["navButton"]} href="/#interest">
+            <Link className={styles["navButton"]} href="/open-cohort">
               <UsersThree aria-hidden weight="light" />
               <span>Cohort</span>
             </Link>
@@ -389,7 +389,7 @@ export function LocalFieldPrototype({ items }: { items: LocalFieldItem[] }) {
               <strong>Open Cohort</strong>
               <span>Planning now</span>
             </div>
-            <Link href="/#interest">
+            <Link href="/open-cohort">
               <span>Register interest</span>
               <span className={styles["actionIcon"]}>
                 <ArrowRight aria-hidden weight="light" />

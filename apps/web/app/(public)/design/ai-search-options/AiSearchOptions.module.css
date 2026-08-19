@@ -1,0 +1,485 @@
+.page {
+  --field: #f7f2e8;
+  --surface: #fffdf8;
+  --ink: #001233;
+  --muted: #657087;
+  --line: rgb(0 18 51 / 12%);
+  --buffalo-blue: #2196f3;
+  min-height: 100dvh;
+  background: var(--field);
+  color: var(--ink);
+}
+
+.prototypeHeader {
+  position: fixed;
+  z-index: 30;
+  top: 1rem;
+  right: 1rem;
+  left: 1rem;
+  display: flex;
+  min-height: 3.4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.65rem 0.55rem 1rem;
+  border: 1px solid rgb(0 18 51 / 11%);
+  border-radius: 1rem;
+  background: rgb(255 253 248 / 82%);
+  box-shadow: 0 12px 34px rgb(27 43 65 / 8%);
+  backdrop-filter: blur(22px) saturate(1.08);
+}
+
+.prototypeHeader > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.prototypeHeader span {
+  color: var(--buffalo-blue);
+  font-size: 0.64rem;
+  font-weight: 720;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.prototypeHeader strong {
+  font-size: 0.75rem;
+  font-weight: 620;
+}
+
+.prototypeHeader a {
+  min-height: 2.3rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.7rem;
+  background: rgb(0 18 51 / 5%);
+  color: var(--ink);
+  font-size: 0.7rem;
+  font-weight: 620;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(8.5rem, 15vh, 11rem) 1rem 4rem;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 54% 30%, rgb(255 255 255 / 90%), transparent 41%),
+    linear-gradient(125deg, #f7f2e8 0%, #f5f3ed 65%, #edf1e9 100%);
+}
+
+.map::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(247 242 232 / 16%),
+    transparent 44%,
+    rgb(247 242 232 / 48%)
+  );
+  content: "";
+}
+
+.mapDrawing {
+  width: 100%;
+  height: 100%;
+}
+
+.water {
+  fill: #d8ebf5;
+  opacity: 0.78;
+}
+
+.roads {
+  fill: none;
+  stroke: #7893a0;
+  stroke-width: 1.15;
+  opacity: 0.18;
+}
+
+.parks {
+  fill: #d9e4ce;
+  opacity: 0.56;
+}
+
+.buffaloLabel,
+.waterLabel {
+  position: absolute;
+  color: rgb(0 18 51 / 25%);
+  font-size: 0.66rem;
+  font-weight: 680;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.buffaloLabel {
+  right: 19%;
+  bottom: 18%;
+}
+
+.waterLabel {
+  bottom: 20%;
+  left: 5%;
+  color: rgb(36 98 129 / 31%);
+}
+
+.mapPoint {
+  position: absolute;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1px solid rgb(0 18 51 / 24%);
+  border-radius: 999px;
+  background: rgb(255 253 248 / 82%);
+  box-shadow: 0 4px 14px rgb(0 18 51 / 10%);
+}
+
+.mapPoint[data-point="one"] {
+  top: 37%;
+  left: 74%;
+}
+
+.mapPoint[data-point="two"] {
+  top: 66%;
+  left: 58%;
+}
+
+.mapPoint[data-point="three"] {
+  top: 29%;
+  left: 44%;
+}
+
+.intro {
+  position: relative;
+  z-index: 2;
+  max-width: 42rem;
+  text-align: center;
+}
+
+.intro h1 {
+  font-family: var(--bp-type-display);
+  font-size: clamp(2.4rem, 5vw, 4.8rem);
+  font-weight: 610;
+  letter-spacing: -0.052em;
+  line-height: 0.96;
+}
+
+.intro p {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.searchExperience {
+  position: relative;
+  z-index: 3;
+  width: min(100%, 58rem);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding: 0.5rem;
+  border: 1px solid rgb(0 18 51 / 11%);
+  border-radius: 2.4rem;
+  background: rgb(255 253 248 / 88%);
+  box-shadow:
+    0 28px 74px rgb(31 51 77 / 16%),
+    inset 0 1px 0 rgb(255 255 255 / 92%);
+  backdrop-filter: blur(28px) saturate(1.1);
+}
+
+.searchBar {
+  display: grid;
+  min-height: 5.25rem;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.65rem 0.55rem 1.45rem;
+  border: 1px solid rgb(0 18 51 / 11%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 75%);
+  box-shadow:
+    0 10px 30px rgb(24 43 71 / 7%),
+    inset 0 1px 0 rgb(255 255 255 / 96%);
+}
+
+.searchIcon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #2b3c59;
+}
+
+.searchBar input {
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+  letter-spacing: -0.025em;
+}
+
+.searchBar input::placeholder {
+  color: #8992a2;
+}
+
+.clearButton,
+.submitButton {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+
+.clearButton {
+  width: 2.75rem;
+  height: 2.75rem;
+  color: #46546b;
+}
+
+.clearButton:hover,
+.clearButton:focus-visible {
+  background: rgb(0 18 51 / 5%);
+}
+
+.clearButton svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.submitButton {
+  width: 4rem;
+  height: 4rem;
+  background: var(--buffalo-blue);
+  box-shadow:
+    0 11px 24px rgb(33 150 243 / 24%),
+    inset 0 1px 0 rgb(255 255 255 / 38%);
+  color: #102a36;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.submitButton:hover,
+.submitButton:focus-visible {
+  box-shadow:
+    0 15px 30px rgb(33 150 243 / 29%),
+    inset 0 1px 0 rgb(255 255 255 / 40%);
+  transform: translateY(-1px) scale(1.025);
+}
+
+.submitButton svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.resolved {
+  display: grid;
+  min-height: 5.4rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 0.85rem 0.8rem 1.15rem;
+  animation: reveal 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.resultCopy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.resultSummary {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.resultSummary strong {
+  color: var(--ink);
+}
+
+.resolvedCheck {
+  display: grid;
+  width: 1.7rem;
+  height: 1.7rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 999px;
+  background: rgb(33 150 243 / 10%);
+  color: var(--buffalo-blue);
+}
+
+.resolvedCheck svg {
+  width: 0.82rem;
+  height: 0.82rem;
+}
+
+.interpretation {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-inline-start: 2.5rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.interpretation strong {
+  color: #35445d;
+  font-weight: 640;
+}
+
+.changeButton {
+  display: flex;
+  min-height: 2.9rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 52%);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 620;
+}
+
+.changeButton:hover,
+.changeButton:focus-visible {
+  border-color: rgb(33 150 243 / 30%);
+  background: rgb(33 150 243 / 6%);
+}
+
+.changeButton svg {
+  width: 1rem;
+  height: 1rem;
+  color: #52657f;
+}
+
+.region {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.71rem;
+}
+
+.region svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.stageNote {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1.2rem;
+  color: rgb(0 18 51 / 48%);
+  font-family: var(--bp-type-data);
+  font-size: 0.63rem;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-0.55rem) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.page button:focus-visible,
+.page a:focus-visible,
+.page input:focus-visible {
+  outline: 3px solid rgb(33 150 243 / 36%);
+  outline-offset: 3px;
+}
+
+@media (max-width: 680px) {
+  .prototypeHeader {
+    position: absolute;
+  }
+
+  .prototypeHeader strong {
+    display: none;
+  }
+
+  .stage {
+    justify-content: flex-start;
+    padding-block-start: 9rem;
+  }
+
+  .intro {
+    text-align: start;
+  }
+
+  .intro h1 {
+    max-width: 10ch;
+  }
+
+  .searchExperience {
+    border-radius: 1.8rem;
+  }
+
+  .searchBar {
+    min-height: 4.5rem;
+    padding-inline-start: 1rem;
+  }
+
+  .searchIcon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .submitButton {
+    width: 3.45rem;
+    height: 3.45rem;
+  }
+
+  .resolved {
+    align-items: flex-start;
+    grid-template-columns: 1fr;
+  }
+
+  .changeButton {
+    justify-self: start;
+    margin-inline-start: 2.5rem;
+  }
+
+  .stageNote {
+    align-self: flex-start;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resolved,
+  .submitButton {
+    animation: none;
+    transition: none;
+  }
+}

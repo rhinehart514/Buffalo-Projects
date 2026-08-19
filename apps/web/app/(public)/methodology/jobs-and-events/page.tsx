@@ -46,43 +46,47 @@ export default function MethodologyPage() {
   };
 
   return (
-    <article className="bp-system mx-auto w-full max-w-[880px] bg-[#f7f6f2] px-5 pb-20 pt-10 text-[#101522] [box-shadow:0_0_0_100vmax_#f7f6f2] [clip-path:inset(0_-100vmax)] sm:px-8 sm:pb-28 sm:pt-16">
+    <article className="bp-system mx-auto w-full max-w-[1180px] bg-[var(--bp-field)] px-5 pb-20 pt-10 text-[var(--bp-text)] [box-shadow:0_0_0_100vmax_var(--bp-field)] [clip-path:inset(0_-100vmax)] sm:px-8 sm:pb-28 sm:pt-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <header>
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground-tertiary">
+      <header className="border-t-4 border-[var(--bp-signal-active)] pt-8">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--bp-text-faint)]">
           Methodology / Reviewed August 14, 2026
         </p>
-        <h1 className="mt-5 text-[40px] font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-[60px]">
+        <h1 className="mt-5 max-w-[900px] text-[44px] font-semibold leading-[0.96] tracking-[-0.05em] text-[var(--bp-text)] sm:text-[68px]">
           How Buffalo Projects publishes jobs and events
         </h1>
-        <p className="mt-7 border-l-2 border-blue-400 pl-5 text-[18px] leading-8 text-foreground sm:text-[20px]">
+        <p className="mt-7 max-w-[68ch] border-l-2 border-[var(--bp-signal-active)] pl-5 text-[18px] leading-8 text-[var(--bp-text)] sm:text-[20px]">
           Every public fact should be traceable to a credited source. Missing
           facts stay missing, and thin pages are kept out of the sitemap.
         </p>
       </header>
 
-      <ol className="mt-12 space-y-0 border-t border-border">
+      <ol className="mt-12 max-w-[940px] space-y-0 border-t border-[var(--bp-border)]">
         {steps.map(([title, description], index) => (
           <li
             key={title}
-            className="grid gap-3 border-b border-border py-7 sm:grid-cols-[50px_180px_1fr]"
+            className="grid gap-3 border-b border-[var(--bp-border)] py-7 sm:grid-cols-[50px_180px_1fr]"
           >
-            <span className="font-mono text-[11px] text-foreground-tertiary">
+            <span className="font-mono text-[11px] text-[var(--bp-signal-selected)]">
               0{index + 1}
             </span>
-            <h2 className="text-[16px] font-medium text-foreground">{title}</h2>
-            <p className="text-[14px] leading-6 text-foreground-secondary">
+            <h2 className="text-[16px] font-semibold text-[var(--bp-text)]">
+              {title}
+            </h2>
+            <p className="text-[14px] leading-6 text-[var(--bp-text-muted)]">
               {description}
             </p>
           </li>
         ))}
       </ol>
 
-      <section className="mt-12 text-[14px] leading-7 text-foreground-secondary">
-        <h2 className="text-[24px] font-medium text-foreground">Limits</h2>
+      <section className="mt-12 max-w-[68ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
+        <h2 className="text-[24px] font-semibold text-[var(--bp-text)]">
+          Limits
+        </h2>
         <p className="mt-4">
           A current label means the listing met the snapshot’s publication rules
           when checked; it does not guarantee that an employer or organizer has

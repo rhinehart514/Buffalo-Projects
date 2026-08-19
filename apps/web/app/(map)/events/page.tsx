@@ -44,14 +44,14 @@ const ITEM_LIST_JSON_LD = {
   })),
 };
 
-export default function EventsPage() {
+export default function EventsMapPage() {
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ITEM_LIST_JSON_LD) }}
       />
-      <PublicMapPage cohortSource="calendar" />
+      <PublicMapPage />
     </>
   );
 }

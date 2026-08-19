@@ -48,10 +48,24 @@ test.describe("Searchable public inventory", () => {
   test("opens a source-checked job page while leaving application at the source", async ({
     page,
   }) => {
-    await page.goto("/jobs", { waitUntil: "domcontentloaded" });
-    const detailLink = page
-      .getByRole("link", { name: /View source-checked facts for/i })
+    await page.goto("/jobs?q=production%20supervisor", {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(
+      page.locator('[data-search-state="ready"], [data-search-state="error"]'),
+    ).toBeVisible({ timeout: 15_000 });
+    const result = page
+      .locator("[data-map-item-id]", { hasText: "Tapecon" })
       .first();
+    await expect(result).toBeVisible();
+    await result.click();
+    const inspector = page.getByRole("complementary", {
+      name: "Tapecon details",
+    });
+    await expect(inspector).toBeVisible();
+    const detailLink = inspector.getByRole("link", {
+      name: /1st Shift Production Supervisor/,
+    });
     await expect(detailLink).toBeVisible();
     await detailLink.click();
 
@@ -73,9 +87,23 @@ test.describe("Searchable public inventory", () => {
   });
 
   test("serves attributed event pages from the calendar", async ({ page }) => {
-    await page.goto("/events", { waitUntil: "domcontentloaded" });
-    const detailLink = page
-      .getByRole("link", { name: /View attributed event details/i })
+    await page.goto("/events?q=Build%20Something%20Real", {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(
+      page.locator('[data-search-state="ready"], [data-search-state="error"]'),
+    ).toBeVisible({ timeout: 15_000 });
+    const result = page.locator('[data-map-item-id^="event:"]', {
+      hasText: "Build Something Real",
+    });
+    await expect(result).toBeVisible();
+    await result.click();
+    const inspector = page.getByRole("complementary", {
+      name: /Build Something Real.*details/,
+    });
+    await expect(inspector).toBeVisible();
+    const detailLink = inspector
+      .getByRole("link", { name: /View verified details for/i })
       .first();
     await expect(detailLink).toBeVisible();
     await detailLink.click();
@@ -85,7 +113,7 @@ test.describe("Searchable public inventory", () => {
       page.getByRole("heading", { name: "Event details" }),
     ).toBeVisible();
     await expect(
-      page.getByText(/does not operate or confirm this event/i),
+      page.getByText(/not Buffalo Projects programming/i),
     ).toBeVisible();
     expect(
       await page.locator('script[type="application/ld+json"]').textContent(),

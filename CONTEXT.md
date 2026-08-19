@@ -1,45 +1,66 @@
-# Buffalo Projects
+# Buffalo Projects product context
 
-Buffalo Projects is a permanent in-person space in Buffalo where people can meet through learning, making, and work they care about. The people, their Projects, their relationships, and their choices remain their own.
+Buffalo Projects makes it easier to make things happen in Buffalo. It is building a free incubator by first publishing useful local information and testing one beginner-safe room where people can learn or make together.
 
-## Language
+## Current public truth
 
-**Permanent Venue**:
-469 Franklin Makerspace, the stable physical home for Buffalo Projects' in-person experiences.
-_Avoid_: Borrowed venue, temporary location
+The public front door is an accountless Map of Buffalo and Western New York. It combines source-attributed Jobs and Events with honest geographic coverage, synchronized results, and direct routes to the source that owns each listing.
 
-**Project**:
-An effort by one or more people to make something happen. Its direction remains under the control of its Project Owner.
-_Avoid_: Intent, pathway, work record
+The Map has three durable pages: `/`, `/jobs`, and `/events`. Jobs and Events keep their own URLs, page identity, and focused entry states, while all three pages use the same Map experience. Individual Job and Event details remain separate, indexable routes.
 
-**Project Owner**:
-The person who controls a Project's direction and decides what help, participation, or action is appropriate.
-_Avoid_: Need owner, operator
+The Map accepts keywords or an ordinary description of what someone wants to find. It shows the interpreted criteria and why a result matched. Artificial intelligence (AI) can interpret the query when configured, and deterministic local search remains available when it is not. Search never invents listings, qualifications, pay, locations, or source facts.
 
-**Open Cohort**:
-A repeated, beginner-safe format for meeting, learning, and making at the Permanent Venue. It is one way to experience Buffalo Projects, not a membership gate or the identity of the space.
-_Avoid_: Membership, application program
+The current public invitation is interest registration for a planned free, in-person Open Cohort for people learning and building with AI. Beginners belong. No cohort is active, no dates are announced, and no attendance, usefulness, return, Project, or community outcome has been proven. Interest is not an application, selection, invitation, membership, or confirmed seat.
 
-**Participant**:
-A person taking part in a Buffalo Projects Session. Participation does not imply membership, selection, public identity, or an obligation to return.
-_Avoid_: Member, applicant
+The planned first format is 12 people at 469 Franklin Makerspace, twice monthly from 5 to 8 PM. Treat the location and format as plans until Buffalo Projects confirms venue authority, schedule, accessibility, capacity, facilitation, consent, equipment, conduct, arrival, and cancellation details.
 
-**Host**:
-A person responsible for welcoming Participants, making a Session understandable, protecting conduct, and offering help or introductions without directing anyone's Project.
-_Avoid_: Project operator, gatekeeper
+## Current product shape
 
-**Session**:
-A scheduled period when Participants can learn or make together at the Permanent Venue.
-_Avoid_: Engagement, activation
+- **Free Public Utilities** help people find, understand, and act on useful local information without joining a program
+- **Open Cohort** is the active room-first test and the first planned delivery format for the Incubator
+- **Incubator** is the direction for helping a person bring an idea, question, or unfinished Project and make meaningful progress with useful information, AI, tools, working time, and people
+- **Hiring Beta** is a bounded intake for one real business role, not general organization access or a hiring promise
+- Authenticated workspaces, builder profiles, work records, matching, cohort administration, the command-line interface (CLI), and the Model Context Protocol (MCP) server are inherited capabilities until current evidence earns them a role in the product
 
-**Map**:
-The accountless Buffalo Projects surface where public Jobs, Events, and other location-relevant information appear geographically and in a synchronized list. Only things with meaningful, verified location data receive a map position.
-_Avoid_: Field, Workspace, Dashboard
+The next proof is one useful room. People attend, spend meaningful time learning or making, beginners participate, some leave materially further along, promised follow-through happens, and at least one person chooses to return or continue.
 
-**Organization**:
-A durable local entity that may publish changing Jobs, host Events, or contribute other public information. On the Jobs layer, the Organization is the stable map identity and its current source-owned openings are attached records; Buffalo Projects does not become the employer or application owner.
-_Avoid_: Company pin per opening, Buffalo Projects employer
+## Lifecycle and ownership
 
-**Place**:
-A verified physical location connected to an Organization or Buffalo Projects activity. A Job may reveal a candidate location, but only verified address-level evidence creates or updates a Place; city, regional, and remote labels do not.
-_Avoid_: Approximate address presented as exact, separate copy of an Organization
+| Status | Surfaces and concepts | Owner and visibility | Disposition |
+| --- | --- | --- | --- |
+| Current | Map at `/`, focused `/jobs` and `/events` views, source-owned Job and Event details, guides, methodology, and local saving | Map, Jobs, and Events modules; public and accountless | Keep one public utility journey. Listings remain source-attributed and geographic precision stays explicit. |
+| Current | `/open-cohort` and Interest Registration | Incubator module; public and accountless, with private registration data | Keep one canonical intake. Registration permits cohort communication only and makes no scheduling, selection, seat, or outcome promise. |
+| Planned | The first Open Cohort Session and the Incubator's deeper Project support | Incubator; no active Session or participant delivery surface | Confirm the room and run it before publishing a schedule or claiming attendance, usefulness, continuation, or reusable incubator software. |
+| Inherited | `/signin`, token or account handoffs at `/join`, `/app`, `/b/*`, invitations, vouches, cohort administration, `/developers`, the CLI, and the account-record MCP package | Authentication, workspace, builder services, CLI, and MCP packages; protected, explicitly shared, direct-link, or noindex depending on the surface | Preserve authorization, privacy, existing-user access, and compatible reads. Do not use these routes as public intake or evidence that the current Incubator requires accounts. |
+| Experimental | Hiring Beta and the organization-authenticated discovery MCP at `/api/mcp` | Bounded operations and discovery services; not part of public navigation or the current offer | Keep isolated from public claims and expansion. Promote only after an explicit product decision and observed use justify a current workflow. |
+| Experimental | `/design/*` studies and prototypes | Design environment; local and non-indexed, redirected away in production | Use for inspection and comparison only. A prototype does not establish public behavior. |
+| Retired | Application, program, cohort-administration, dashboard, gallery, workspace, target, and similar legacy route names handled in middleware | Compatibility redirects only | Keep the smallest useful redirect while old links may exist. Do not restore the retired noun or route as a parallel product surface. |
+
+## Proof and remaining boundary
+
+Fresh local evidence observed on 2026-08-19 shows one implemented route spine: the shared Map at `/`, `/jobs`, and `/events`; source-owned detail continuations; and the planned Open Cohort explanation and Interest Registration at `/open-cohort`. The normal repository check and an isolated production build passed. The built standalone application passed 32 selected Chromium journeys with one intentional skip, plus focused narrow-width and accessibility checks. Nineteen focused Map, Interest Registration, and discovery-metadata tests also passed. Inherited account and developer routes remain reachable for existing users but are outside public navigation and search indexing unless a Project Owner deliberately shares a public record.
+
+This is local implementation evidence, not proof of deployment or participant value. Production deployment of the current uncommitted work, venue authority, Session readiness, successful Interest Registration persistence against production services, attendance, usefulness, follow-through, and return remain unproved. The next product proof is still one useful room, not another software surface.
+
+## Shared language
+
+- **Project**: an effort by one or more people to make something happen. A Project Owner controls its direction
+- **Project Owner**: the person who decides what a Project becomes and which help, participation, or action fits
+- **Collaborator**: a person who contributes to a Project without taking control from its Project Owner
+- **Contribution**: useful work, information, judgment, access, or support given to a Project
+- **Project Update**: a dated account of what changed in a Project
+- **Result**: something that became true because of the work
+- **Open Cohort**: the planned free, beginner-safe room for learning and making together. It is not a membership gate
+- **Participant**: a person taking part in a Session. Participation does not imply selection, membership, public identity, or an obligation to return
+- **Host**: a person responsible for welcome, conduct, and a usable room
+- **Facilitator**: a person who helps Participants understand the Session and access useful support without directing their Projects
+- **Session**: a scheduled period when Participants can learn or make together
+- **Map**: the accountless surface that combines public local information with an operable list and honest geographic presentation
+- **Organization**: a stable entity that may publish changing openings, host Events, or contribute other public information
+- **Opening**: one current source-owned role under an Organization. Buffalo Projects routes people to the source and never becomes the employer or application owner
+- **Event**: an independently organized activity shown with source and host attribution. It is not Buffalo Projects programming unless stated
+- **Place**: a verified physical location. City, regional, rotating, approximate, and remote labels remain honest coverage instead of becoming false addresses
+- **Interest Registration**: consent to receive Open Cohort communication. It does not permit publication of a person's identity or work
+- **Human Approval**: the person's explicit decision before consequential communication, publishing, payment, or another action that should remain under their control
+
+Avoid invented stages or machinery when an ordinary noun or action works. Do not use Intent, Preparation, Evidence, Next Move, Work Receipt, Work Note, Intent Thread, Passport, Capability Contract, Capability Ledger, Open Project Room, Project Pathway, proof profile, ecosystem operator, capability provider, or need owner as product language.

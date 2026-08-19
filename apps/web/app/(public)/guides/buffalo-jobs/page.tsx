@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { GuidePage } from "../_components/GuidePage";
 
-import { EMPLOYER_COLLECTIONS, PUBLIC_JOBS } from "@/jobs/publicIndex";
+import {
+  EMPLOYER_COLLECTIONS,
+  formatJobValue,
+  INDEXABLE_CITY_COLLECTIONS,
+  INDEXABLE_EMPLOYER_COLLECTIONS,
+  INDEXABLE_SECTOR_COLLECTIONS,
+  type JobCollection,
+  PUBLIC_JOBS,
+} from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
 const TITLE = "How to find current jobs across Buffalo and Western New York";
@@ -17,6 +26,41 @@ export const metadata: Metadata = {
   },
 };
 
+function CollectionLinks({
+  title,
+  route,
+  collections,
+  formatLabel = (label: string) => label,
+}: {
+  title: string;
+  route: "employer" | "location" | "sector";
+  collections: readonly JobCollection[];
+  formatLabel?: (label: string) => string;
+}) {
+  return (
+    <section>
+      <h3 className="text-[16px] font-semibold text-[var(--bp-text)]">
+        {title}
+      </h3>
+      <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+        {collections.map((collection) => (
+          <li key={collection.slug}>
+            <Link
+              href={`/jobs/${route}/${collection.slug}`}
+              className="focus-blue text-[13px] text-[var(--bp-text)] underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:text-[var(--bp-signal-selected)]"
+            >
+              {formatLabel(collection.label)}
+            </Link>{" "}
+            <span className="text-[11px] text-[var(--bp-text-faint)]">
+              {collection.jobs.length.toLocaleString("en-US")}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function BuffaloJobsGuide() {
   const checked = new Intl.DateTimeFormat("en-US", {
     month: "long",
@@ -27,8 +71,10 @@ export default function BuffaloJobsGuide() {
     <GuidePage
       eyebrow="Buffalo jobs guide / Current openings"
       title={TITLE}
-      answer={`Buffalo Projects currently indexes ${PUBLIC_JOBS.length.toLocaleString("en-US")} active openings from ${EMPLOYER_COLLECTIONS.length.toLocaleString("en-US")} employers and credited public sources. Search the free ledger, inspect known facts, and apply at the official source.`}
+      answer={`Buffalo Projects currently indexes ${PUBLIC_JOBS.length.toLocaleString("en-US")} active openings from ${EMPLOYER_COLLECTIONS.length.toLocaleString("en-US")} employers and credited public sources. Search the free index, inspect known facts, and apply at the official source.`}
+      path="/guides/buffalo-jobs"
       reviewed={checked}
+      reviewedAt="2026-08-14"
       faqs={[
         {
           question: "Does Buffalo Projects accept job applications?",
@@ -50,7 +96,7 @@ export default function BuffaloJobsGuide() {
         {
           label: "Buffalo and WNY jobs index",
           href: "/jobs",
-          note: "current ledger with source and freshness information",
+          note: "current index with source and freshness information",
         },
         ...EMPLOYER_COLLECTIONS.slice(0, 5).map((employer) => ({
           label: `Jobs at ${employer.label}`,
@@ -64,11 +110,42 @@ export default function BuffaloJobsGuide() {
           Search broadly, verify narrowly
         </h2>
         <p className="mt-4">
-          Start in the regional ledger or an employer, location, or sector page.
+          Start in the regional index or an employer, location, or sector page.
           Open the source-checked detail page to compare the facts Buffalo
           Projects observed. Before applying, confirm the role on the credited
           source because employers can change or close openings independently.
         </p>
+      </section>
+      <section aria-labelledby="browse-current-jobs">
+        <h2
+          id="browse-current-jobs"
+          className="text-[26px] font-medium tracking-[-0.02em] text-foreground"
+        >
+          Browse current openings
+        </h2>
+        <p className="mt-4">
+          These pages are generated only from current, source-attributed
+          openings. Small or incomplete collections remain available through the
+          Map without being submitted for search indexing.
+        </p>
+        <div className="mt-8 space-y-10">
+          <CollectionLinks
+            title="By employer"
+            route="employer"
+            collections={INDEXABLE_EMPLOYER_COLLECTIONS}
+          />
+          <CollectionLinks
+            title="By place"
+            route="location"
+            collections={INDEXABLE_CITY_COLLECTIONS}
+          />
+          <CollectionLinks
+            title="By field"
+            route="sector"
+            collections={INDEXABLE_SECTOR_COLLECTIONS}
+            formatLabel={formatJobValue}
+          />
+        </div>
       </section>
     </GuidePage>
   );

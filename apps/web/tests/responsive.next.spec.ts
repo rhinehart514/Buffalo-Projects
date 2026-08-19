@@ -4,16 +4,15 @@ test.describe("Responsive — Mobile Viewport", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("home page content visible at 390px, no overflow", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
 
     // Content is visible
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible();
 
-    // Primary CTA accessible
+    // Current public continuation is accessible from the Map.
     await expect(
-      page.getByRole("link", { name: "Register interest" }).first(),
+      page.getByRole("link", { name: "Open Cohort" }).first(),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -27,40 +26,47 @@ test.describe("Responsive — Mobile Viewport", () => {
   });
 
   test("room explanation is readable on mobile", async ({ page }) => {
-    await page.goto("/#room");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/open-cohort", { waitUntil: "domcontentloaded" });
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible();
-    const explanation = page.locator("#room");
+    const explanation = page.locator("#interest");
     await expect(explanation).toBeVisible();
     const box = await explanation.boundingBox();
     expect(box?.x).toBeGreaterThanOrEqual(0);
     expect(box?.x).toBeLessThan(390);
   });
 
-  test("navigation keeps only the brand and primary action on mobile", async ({
+  test("Map keeps search and the Open Cohort continuation reachable on mobile", async ({
     page,
   }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    const nav = page.getByRole("navigation", { name: "Main navigation" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Open Cohort", exact: true }).first(),
+    ).toBeVisible();
 
-    await expect(
-      nav.getByRole("link", { name: "Buffalo Projects", exact: true }),
-    ).toBeVisible();
-    await expect(
-      nav.getByRole("link", { name: "Register interest", exact: true }),
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
+    const search = page.getByRole("searchbox", {
+      name: "Search the Buffalo map",
+    });
+    await search.fill("software");
+    const clear = page.getByRole("button", { name: "Clear search" });
+    await expect(clear).toBeVisible();
+    await expect(clear).toHaveCSS("background-color", "rgb(33, 150, 243)");
+    const clearBox = await clear.boundingBox();
+    expect(clearBox?.width).toBeGreaterThanOrEqual(44);
+    expect(clearBox?.height).toBeGreaterThanOrEqual(44);
+    await clear.click();
+    await expect(search).toHaveValue("");
   });
 
   test("join page stays usable on mobile", async ({ page }) => {
-    await page.goto("/join");
-    await page.waitForLoadState("networkidle");
-    expect(new URL(page.url()).pathname).toBe("/");
+    await page.goto("/join", { waitUntil: "domcontentloaded" });
+    expect(new URL(page.url()).pathname).toBe("/open-cohort");
     await expect(
-      page.getByRole("button", { name: "Register interest" }),
+      page.getByRole("link", { name: "Register interest" }).first(),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -76,27 +82,15 @@ test.describe("Responsive — Mobile Viewport", () => {
   test("touch targets: all nav buttons/links >= 44px height on mobile", async ({
     page,
   }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    // Check hamburger button specifically
-    const menuButton = page.getByRole("button", { name: /menu/i });
-    if (await menuButton.isVisible()) {
-      const box = await menuButton.boundingBox();
-      expect(box?.height).toBeGreaterThanOrEqual(44);
-      expect(box?.width).toBeGreaterThanOrEqual(44);
-    }
-
-    const primaryCta = page
-      .getByRole("link", { name: "Register interest" })
-      .first();
+    const primaryCta = page.getByRole("link", { name: "Open Cohort" }).first();
     const ctaBox = await primaryCta.boundingBox();
     expect(ctaBox?.height).toBeGreaterThanOrEqual(44);
   });
 
   test("developer page content reflows to single column", async ({ page }) => {
-    await page.goto("/developers");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/developers", { waitUntil: "domcontentloaded" });
 
     // Heading visible
     await expect(page.locator("h1")).toBeVisible();

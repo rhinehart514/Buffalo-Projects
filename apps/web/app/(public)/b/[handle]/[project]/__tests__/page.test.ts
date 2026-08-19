@@ -33,12 +33,12 @@ describe("project page metadata", () => {
     } as any);
   });
 
-  it("does not expose private project titles in metadata", async () => {
+  it("keeps legacy profiles with no privacy fields private", async () => {
     vi.mocked(getProjectById).mockResolvedValue({
       id: "project-1",
-      title: "Private Project",
-      privacy: "private",
-      shareToken: "real-token",
+      title: "Legacy Public Project",
+      description: "A project on an old profile record.",
+      privacy: "public",
     } as any);
 
     const metadata = await generateMetadata(baseProps);

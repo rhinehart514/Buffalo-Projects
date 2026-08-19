@@ -28,31 +28,19 @@ export default function manifest(): MetadataRoute.Manifest {
       // typed Manifest requires one purpose per entry, so the former
       // "any maskable" string is split rather than space-joined.
       {
-        src: "/icons/icon-192.png",
-        sizes: "192x192",
+        src: "/logo.png",
+        sizes: "1024x1024",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-192.png",
-        sizes: "192x192",
+        src: "/logo.png",
+        sizes: "1024x1024",
         type: "image/png",
         purpose: "maskable",
       },
       {
-        src: "/icons/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: "/icons/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable",
-      },
-      {
-        src: "/icons/icon-1024.png",
+        src: "/logo.png",
         sizes: "1024x1024",
         type: "image/png",
         purpose: "any",
@@ -74,7 +62,7 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: "Buffalo Projects Open Cohort",
         short_name: "Open Cohort",
-        url: "/#interest",
+        url: "/open-cohort",
         icons: [{ src: "/icons/shortcut-projects.png", sizes: "96x96" }],
       },
     ],

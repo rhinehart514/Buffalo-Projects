@@ -9,11 +9,11 @@ import {
   eventUpcomingDate,
 } from "@/events/publicIndex";
 import {
-  PUBLIC_JOBS,
   applicationUrl,
   collectionSlug,
   employerName,
   formatCompensation,
+  getPublicJobs,
   jobPath,
   locationName,
 } from "@/jobs/publicIndex";
@@ -72,13 +72,14 @@ export function getPublicMapItems(
 ): PublicMapItem[] {
   return buildPublicMapItems({
     today,
-    jobs: PUBLIC_JOBS.map((job) => {
+    jobs: getPublicJobs(today).map((job) => {
       const employer = employerName(job);
       const verifiedBrand = VERIFIED_JOB_BRAND_BY_EMPLOYER.get(employer);
       const sourceImage = JOB_MARKER_IMAGE_BY_SOURCE.get(job.sourceId);
       return {
         id: job.id ?? `${job.sourceId}:${job.title}`,
         title: job.title ?? "Untitled opening",
+        description: job.description,
         employer,
         location: locationName(job),
         pay:
@@ -102,6 +103,11 @@ export function getPublicMapItems(
                 sourceUrl: sourceImage.imageSourceUrl,
               }
             : null),
+        opportunityKind: job.opportunityKind,
+        sector: job.sector,
+        workMode: job.workMode,
+        employmentType: job.employmentType,
+        annualMinimumPay: job.compensation?.annualMin ?? null,
       };
     }),
     events: PUBLIC_EVENTS.map((event) => ({

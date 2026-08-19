@@ -81,6 +81,12 @@ describe("GET /api/og/builder/[handle]", () => {
         privacy: "link",
         shareToken: "link-token",
       },
+      {
+        id: "hidden-project",
+        title: "Hidden Shared Project",
+        privacy: "public",
+        ownerPageHidden: ["builder-1"],
+      },
     ] as any);
     vi.mocked(getVouchesForBuilder).mockResolvedValue([
       {
@@ -105,10 +111,21 @@ describe("GET /api/og/builder/[handle]", () => {
         completedAt,
         createdAt: completedAt,
       },
+      {
+        id: "hidden-vouch",
+        builderId: "builder-1",
+        projectId: "hidden-project",
+        token: "hidden-token",
+        authorName: "Hidden Reviewer",
+        authorRole: "Lead",
+        text: "Hidden project page.",
+        completedAt,
+        createdAt: completedAt,
+      },
     ] as any);
   });
 
-  it("does not render link-only project counts or vouch quotes on the public builder card", async () => {
+  it("does not render link-only or builder-hidden project counts or vouch quotes on the public builder card", async () => {
     const text = await ogText("https://buffalo.test/api/og/builder/jordan");
 
     expect(text).toContain("Jordan Builder");
@@ -116,6 +133,7 @@ describe("GET /api/og/builder/[handle]", () => {
     expect(text).toContain("1 Project");
     expect(text).toContain("1 Vouch");
     expect(text).not.toContain("Link-only project page.");
+    expect(text).not.toContain("Hidden project page.");
     expect(text).not.toContain("2 Projects");
     expect(text).not.toContain("2 Vouches");
   });

@@ -9,7 +9,7 @@ export const revalidate = 3600;
 // hand-copied hex) so the share card stays bound to the system:
 //   canvas  = neutral[0]  #080808   (the wow-register page black)
 //   ink     = text.primary #F5F5F5  (near-white, never pure white)
-//   blue    = blue[500]   #2F73F0   (rationed to the one truth: the underline)
+//   blue    = blue[500]   #2196F3   (rationed to the one truth: the underline)
 const CANVAS = COLOR_PRIMITIVES.neutral[0];
 const INK = TEXT.primary;
 const INK_SECONDARY = TEXT.secondary;

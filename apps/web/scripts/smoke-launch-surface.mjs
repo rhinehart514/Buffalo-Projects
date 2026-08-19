@@ -5,6 +5,7 @@ const baseUrl = (process.env.BASE_URL ?? "http://localhost:3000").replace(
   "",
 );
 const delayMs = Number.parseInt(process.env.SMOKE_DELAY_MS ?? "0", 10);
+const skipSitemap = process.env.SMOKE_SKIP_SITEMAP === "1";
 
 const checks = [
   {
@@ -12,9 +13,18 @@ const checks = [
     path: "/",
     status: 200,
     includes: [
-      "Open Cohort · Planning now",
-      "Learn and build with AI, in Buffalo.",
-      "469 Franklin Makerspace",
+      "Buffalo Projects | Make things happen in Buffalo",
+      "Open Cohort",
+    ],
+  },
+  {
+    name: "Open Cohort",
+    path: "/open-cohort",
+    status: 200,
+    includes: [
+      "Bring the unfinished thing.",
+      "No dates are announced yet.",
+      "Find what helps. Then make something happen.",
       "Register interest",
     ],
   },
@@ -30,71 +40,19 @@ const checks = [
     path: "/join",
     init: { redirect: "manual" },
     status: 307,
-    includes: ["/"],
+    includes: ["/open-cohort"],
   },
   {
     name: "Buffalo calendar",
     path: "/events",
     status: 200,
-    includes: [
-      "Events in Buffalo",
-      "Meetups, talks, workshops, and other things happening around Western New York.",
-      "Subscribe to calendar",
-    ],
+    includes: ["Events in Buffalo", "Open Cohort"],
   },
   {
-    name: "programs list API",
-    path: "/api/programs",
+    name: "Buffalo jobs",
+    path: "/jobs",
     status: 200,
-    includes: ["Programs are paused.", "programs"],
-  },
-  {
-    name: "programs create API",
-    path: "/api/programs",
-    init: { method: "POST" },
-    status: 410,
-    includes: ["Programs are paused."],
-  },
-  {
-    name: "program parser API",
-    path: "/api/programs/parse",
-    init: { method: "POST" },
-    status: 410,
-    includes: ["Programs are paused."],
-  },
-  {
-    name: "program detail API",
-    path: "/api/programs/example",
-    status: 410,
-    includes: ["Programs are paused."],
-  },
-  {
-    name: "program detail route",
-    path: "/programs/example",
-    init: { redirect: "manual" },
-    status: 307,
-    includes: ["/programs"],
-  },
-  {
-    name: "legacy program redirect",
-    path: "/program",
-    init: { redirect: "manual" },
-    status: 307,
-    includes: ["/#room"],
-  },
-  {
-    name: "legacy builders redirect",
-    path: "/builders",
-    init: { redirect: "manual" },
-    status: 307,
-    includes: ["/"],
-  },
-  {
-    name: "legacy mentor redirect",
-    path: "/mentor",
-    init: { redirect: "manual" },
-    status: 307,
-    includes: ["/"],
+    includes: ["Jobs across Buffalo and Western New York", "Open Cohort"],
   },
 ];
 
@@ -153,28 +111,30 @@ for (const check of checks) {
   }
 }
 
-const sitemapResponse = await fetch(`${baseUrl}/sitemap.xml`);
-const sitemap = await bodyText(sitemapResponse);
-const sitemapOk = sitemapResponse.status === 200;
-console.log(
-  `${sitemapOk ? "PASS" : "FAIL"} sitemap: ${sitemapResponse.status}`,
-);
-failed ||= !sitemapOk;
+if (!skipSitemap) {
+  const sitemapResponse = await fetch(`${baseUrl}/sitemap.xml`);
+  const sitemap = await bodyText(sitemapResponse);
+  const sitemapOk = sitemapResponse.status === 200;
+  console.log(
+    `${sitemapOk ? "PASS" : "FAIL"} sitemap: ${sitemapResponse.status}`,
+  );
+  failed ||= !sitemapOk;
 
-const sitemapPaths = [];
-for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-  try {
-    sitemapPaths.push(new URL(match[1]).pathname);
-  } catch {
-    // Ignore malformed entries; the status and exclusion assertions still
-    // report whether this sitemap proves the expected launch surface.
+  const sitemapPaths = [];
+  for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    try {
+      sitemapPaths.push(new URL(match[1]).pathname);
+    } catch {
+      // Ignore malformed entries; the status and exclusion assertions still
+      // report whether this sitemap proves the expected launch surface.
+    }
   }
-}
 
-for (const path of sitemapExclusions) {
-  const excluded = !sitemapPaths.includes(path);
-  console.log(`${excluded ? "PASS" : "FAIL"} sitemap excludes ${path}`);
-  failed ||= !excluded;
+  for (const path of sitemapExclusions) {
+    const excluded = !sitemapPaths.includes(path);
+    console.log(`${excluded ? "PASS" : "FAIL"} sitemap excludes ${path}`);
+    failed ||= !excluded;
+  }
 }
 
 process.exit(failed ? 1 : 0);

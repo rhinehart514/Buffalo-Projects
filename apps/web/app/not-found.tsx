@@ -15,7 +15,7 @@ const nextSteps = [
   {
     title: "Register interest",
     detail: "Hear when the planned Open Cohort has a real schedule.",
-    href: "/#interest",
+    href: "/open-cohort",
   },
   {
     title: "Find work across Buffalo",

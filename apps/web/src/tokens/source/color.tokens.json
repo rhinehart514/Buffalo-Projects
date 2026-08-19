@@ -1,5 +1,5 @@
 {
-  "$description": "Buffalo Projects color source of truth (W3C DTCG format). Authored here and compiled by scripts/build-tokens.mjs into TS and CSS. The canvas is true black; raised neutrals carry a restrained cool tint. Brand and status ramps are fixed constants.",
+  "$description": "Buffalo Projects color source of truth (W3C DTCG format). Authored here and compiled by scripts/build-tokens.mjs into TS and CSS. The public identity draws from Lake Erie and winter sky; the inherited workspace keeps its dark register.",
   "neutral": {
     "$type": "color",
     "$description": "True-black canvas with a cool-tinted neutral ramp for raised surfaces and ink.",
@@ -56,24 +56,24 @@
   },
   "blue": {
     "$type": "color",
-    "$description": "The single chromatic accent (brand #2F73F0). live / active / done / focus. 400 is lifted for legibility on near-black (APCA Lc 39 vs 500's 32). Fixed brand constants — not a generated ramp.",
-    "50": { "$value": "#eef4fe" },
-    "100": { "$value": "#d8e6fc" },
-    "200": { "$value": "#b3ccf9" },
-    "300": { "$value": "#7fa9f5" },
+    "$description": "Buffalo blue. The clear sky-blue family anchored at #2196F3 for identity, interaction, selected state, and focus.",
+    "50": { "$value": "#e3f2fd" },
+    "100": { "$value": "#bbdefb" },
+    "200": { "$value": "#90caf9" },
+    "300": { "$value": "#64b5f6" },
     "400": {
-      "$value": "#4c86f4",
-      "$description": "Lifted for legibility on near-black surfaces"
+      "$value": "#42a5f5",
+      "$description": "Lifted component blue for legibility on near-black surfaces"
     },
     "500": {
-      "$value": "#2f73f0",
-      "$description": "Brand blue — the live/active/done accent"
+      "$value": "#2196f3",
+      "$description": "Primary clear Buffalo blue"
     },
-    "600": { "$value": "#2563d4" },
-    "700": { "$value": "#1e4fa8" },
-    "800": { "$value": "#1a3f80" },
-    "900": { "$value": "#16315e" },
-    "950": { "$value": "#0f1f3b" }
+    "600": { "$value": "#1e88e5" },
+    "700": { "$value": "#1976d2" },
+    "800": { "$value": "#1565c0" },
+    "900": { "$value": "#0d47a1" },
+    "950": { "$value": "#082f6b" }
   },
   "amber": {
     "$type": "color",
@@ -137,21 +137,21 @@
   },
   "editorial": {
     "$type": "color",
-    "$description": "Open Cohort public editorial register: warm snow, ink, structural gray, and one cobalt mass.",
-    "canvas": { "$value": "#f6f7fa" },
-    "ink": { "$value": "#090a0c" },
-    "muted": { "$value": "#656b76" },
-    "line": { "$value": "#cfd3dc" },
-    "accent": { "$value": "#075dff" },
-    "mapLand": { "$value": "#f4f0e6" },
-    "mapWater": { "$value": "#cce8f4" },
+    "$description": "Public register: warm paper, Harbor Ink, Lake Ice, and Buffalo blue.",
+    "canvas": { "$value": "#f3efe6" },
+    "ink": { "$value": "#102a36" },
+    "muted": { "$value": "#536872" },
+    "line": { "$value": "#bccbd0" },
+    "accent": { "$value": "#2196f3" },
+    "mapLand": { "$value": "#f3efe6" },
+    "mapWater": { "$value": "#dcecf2" },
     "mapPark": { "$value": "#dcebd5" },
     "mapBuilding": { "$value": "#e5ddd1" },
     "mapRoad": { "$value": "#ccc8bf" },
     "mapBoundary": { "$value": "#b7c6ce" },
     "mapLabel": { "$value": "#465c6d" },
-    "mapHalo": { "$value": "#fbfaf4" },
-    "mapEvent": { "$value": "#d9664e" }
+    "mapHalo": { "$value": "#f3efe6" },
+    "mapEvent": { "$value": "#d9553d" }
   },
   "graphite": {
     "$type": "color",

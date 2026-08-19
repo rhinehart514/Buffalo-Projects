@@ -17,13 +17,15 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
     page.getByRole("main").getByText("No account required"),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /^(?:Hide )?Jobs$/ }),
+    page.getByRole("button", {
+      name: /^(?:Hide Jobs|Jobs is the only visible layer)$/,
+    }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(
-    page.getByRole("button", { name: /^(?:Show )?Events$/ }),
+    page.getByRole("button", { name: /^Show Events$/ }),
   ).toHaveAttribute("aria-pressed", "false");
   await expect(
-    page.getByText(/\d+ organizations · \d+ openings/),
+    page.getByText(/\d+ openings · \d+ organizations/),
   ).toBeVisible();
   await expect(
     page

@@ -2,7 +2,7 @@
  * Buffalo Projects Brand Tokens
  *
  * Official Buffalo Projects brand tokens.
- * Primary accent: neutral ink, used for focus, selection, links,
+ * Primary accent: Buffalo blue, used for focus, selection, links,
  * and primary actions.
  * Aesthetic: calm evidence workspace with restrained technical layers.
  *
@@ -20,17 +20,17 @@
 
 export const BUFFALO_BRAND = {
   /**
-   * Primary Accent - Neutral ink.
+   * Primary Accent - Buffalo blue.
    * Used for focus, selection, links, and primary action.
    */
   accent: {
-    primary: "#171717",
-    hover: "#262626",
-    active: "#0A0A0A",
-    light: "#F5F5F5",
-    dark: "#0A0A0A",
-    subtle: "rgba(0, 0, 0, 0.05)",
-    glow: "rgba(0, 0, 0, 0.08)",
+    primary: "#2196F3",
+    hover: "#1E88E5",
+    active: "#1976D2",
+    light: "#E3F2FD",
+    dark: "#0D47A1",
+    subtle: "rgba(33, 150, 243, 0.1)",
+    glow: "rgba(33, 150, 243, 0.24)",
   },
 
   /**
@@ -69,7 +69,7 @@ export const BUFFALO_BRAND = {
    * Semantic status colors.
    */
   status: {
-    success: "#2F73F0", // brand blue — live/active/done (was field-green)
+    success: "#2196F3", // clear brand blue — live/active/done
     warning: "#D99126",
     error: "#C76060",
     info: "#D4D4D4",
@@ -88,9 +88,9 @@ export const BUFFALO_BRAND = {
  * - Use opaque semantic surface steps for layering and inspection.
  * - Keep corner radius consistent across shells, panels, rows, and controls.
  *
- * NEUTRAL ACCENT — TECHNICAL, NOT LOUD:
- * - Ink is used for primary actions and focus
- * - Active states use quiet neutral backgrounds and borders
+ * BLUE ACCENT — TECHNICAL, NOT LOUD:
+ * - Buffalo blue is used for primary actions and focus
+ * - Active states use restrained blue backgrounds and borders
  * - Avoid saturated color as a large surface fill
  *
  * TEXT HIERARCHY:
@@ -100,7 +100,7 @@ export const BUFFALO_BRAND = {
  *
  * ACCESSIBILITY:
  * - All text meets WCAG AA standards (4.5:1 contrast)
- * - Focus states use a high-contrast neutral ring
+ * - Focus states use a high-contrast Buffalo blue ring
  * - Interactive elements minimum 44px touch target
  */
 export const BRAND_GUIDELINES = {
@@ -119,7 +119,7 @@ export const BRAND_GUIDELINES = {
 export const BUFFALO_ACCENT = BUFFALO_BRAND.accent.primary;
 export const BUFFALO_SURFACE = BUFFALO_BRAND.surface.primary;
 export const BUFFALO_TEXT = BUFFALO_BRAND.text;
-export const BUFFALO_BLUE = BUFFALO_BRAND.accent.primary;
+export const BUFFALO_BLUE = "#2196F3";
 export const BUFFALO_DARK = BUFFALO_BRAND.surface.primary;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

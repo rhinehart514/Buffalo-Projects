@@ -1,7 +1,6 @@
 "use client";
 
 import { ThemeProvider } from "next-themes";
-import { ViewTransitions } from "next-view-transitions";
 import type { ReactNode } from "react";
 
 import AccessibilityProvider from "@/components/AccessibilityProvider";
@@ -14,23 +13,21 @@ import { Toaster } from "@/components/ui/Toaster";
  */
 export function SurfaceProviders({ children }: { children: ReactNode }) {
   return (
-    <ViewTransitions>
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="dark"
-        forcedTheme="dark"
-        enableSystem={false}
-        storageKey="buffalo-theme"
-      >
-        <AccessibilityProvider>
-          <LazyMotionProvider>
-            <MotionProvider>
-              {children}
-              <Toaster />
-            </MotionProvider>
-          </LazyMotionProvider>
-        </AccessibilityProvider>
-      </ThemeProvider>
-    </ViewTransitions>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="dark"
+      forcedTheme="dark"
+      enableSystem={false}
+      storageKey="buffalo-theme"
+    >
+      <AccessibilityProvider>
+        <LazyMotionProvider>
+          <MotionProvider>
+            {children}
+            <Toaster />
+          </MotionProvider>
+        </LazyMotionProvider>
+      </AccessibilityProvider>
+    </ThemeProvider>
   );
 }

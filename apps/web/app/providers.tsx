@@ -1,7 +1,6 @@
 "use client";
 
 import { ThemeProvider } from "next-themes";
-import { ViewTransitions } from "next-view-transitions";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
@@ -26,28 +25,26 @@ export function Providers({ children }: ProvidersProps) {
   }, [initialize]);
 
   return (
-    <ViewTransitions>
-      <NuqsAdapter>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          forcedTheme="dark"
-          enableSystem={false}
-          storageKey="buffalo-theme"
-        >
-          <AccessibilityProvider>
-            <LazyMotionProvider>
-              <MotionProvider>
-                <LenisProvider>
-                  <ConsentBanner />
-                  {children}
-                  <Toaster />
-                </LenisProvider>
-              </MotionProvider>
-            </LazyMotionProvider>
-          </AccessibilityProvider>
-        </ThemeProvider>
-      </NuqsAdapter>
-    </ViewTransitions>
+    <NuqsAdapter>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="dark"
+        forcedTheme="dark"
+        enableSystem={false}
+        storageKey="buffalo-theme"
+      >
+        <AccessibilityProvider>
+          <LazyMotionProvider>
+            <MotionProvider>
+              <LenisProvider>
+                <ConsentBanner />
+                {children}
+                <Toaster />
+              </LenisProvider>
+            </MotionProvider>
+          </LazyMotionProvider>
+        </AccessibilityProvider>
+      </ThemeProvider>
+    </NuqsAdapter>
   );
 }

@@ -12,6 +12,75 @@ afterEach(() => {
 });
 
 describe("CohortInterestForm", () => {
+  it("keeps a Map search editable and unsaved until planning approval", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 200 }));
+    global.fetch = fetchMock;
+
+    render(
+      <CohortInterestForm
+        source="map"
+        initialExploration="Prototype a neighborhood history tool"
+      />,
+    );
+
+    const carriedWords = screen.getByLabelText(
+      /What would you like to learn or build/i,
+    );
+    expect(carriedWords).toHaveValue("Prototype a neighborhood history tool");
+    expect(
+      screen.getByText(/not saved when you register interest/i),
+    ).toBeVisible();
+    await user.clear(carriedWords);
+    await user.type(carriedWords, "Make a neighborhood history tool");
+
+    await user.type(screen.getByLabelText("Email"), "jacob@example.com");
+    await user.click(
+      screen.getByRole("checkbox", {
+        name: /Email me about the Buffalo Projects Open Cohort/i,
+      }),
+    );
+    await user.click(screen.getByRole("button", { name: "Register interest" }));
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/cohort-interest/map", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: "jacob@example.com",
+          communicationConsent: true,
+          company: "",
+        }),
+      });
+    });
+    expect(
+      screen.getByLabelText(/What would you like to learn or build/i),
+    ).toHaveValue("Make a neighborhood history tool");
+    expect(
+      screen.getByText(
+        /will not store it unless you choose Save planning details/i,
+      ),
+    ).toBeVisible();
+
+    await user.click(
+      screen.getByRole("button", { name: "Save planning details" }),
+    );
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/cohort-interest/map", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: "jacob@example.com",
+          communicationConsent: true,
+          participation: "in_person",
+          exploration: "Make a neighborhood history tool",
+        }),
+      });
+    });
+  });
+
   it("registers interest before asking for optional planning details", async () => {
     const user = userEvent.setup();
     const fetchMock = vi

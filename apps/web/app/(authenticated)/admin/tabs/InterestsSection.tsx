@@ -21,6 +21,7 @@ const STATE_LABEL: Record<CohortInterestWire["status"], string> = {
 
 const SOURCE_LABEL: Record<CohortInterestWire["source"], string> = {
   open_cohorts_landing: "Website",
+  map_search: "Map search",
   events_calendar: "Calendar",
   legacy_waitlist_endpoint: "Legacy endpoint",
   legacy_waitlist_migration: "Legacy migration",

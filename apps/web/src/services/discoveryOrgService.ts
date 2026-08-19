@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "crypto";
 
 import { FieldValue } from "firebase-admin/firestore";
 
+import { isDiscoveryOrgActive } from "@/services/discoveryOrgAccess";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { DiscoveryOrgType } from "@/types/domain";
 
@@ -82,9 +83,14 @@ export async function verifyDiscoveryOrgRequest(
   }
 
   const doc = snap.docs[0]!;
+  const org = toDiscoveryOrg(doc.id, doc.data());
+  if (!isDiscoveryOrgActive(org)) {
+    return null;
+  }
+
   return {
     orgId: doc.id,
-    org: toDiscoveryOrg(doc.id, doc.data()),
+    org,
   };
 }
 

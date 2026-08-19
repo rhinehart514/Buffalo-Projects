@@ -96,7 +96,10 @@ export function JsonTwin({
           ) : null}
         </div>
       ) : null}
-      <pre className="overflow-x-auto px-4 py-4 font-mono text-[12px] leading-relaxed">
+      <pre
+        tabIndex={0}
+        className="overflow-x-auto px-4 py-4 font-mono text-[12px] leading-relaxed"
+      >
         <code>
           {lines.map((line, i) => (
             <JsonLine key={i} line={line} />

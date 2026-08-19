@@ -2,7 +2,7 @@
  * Buffalo Projects Design Tokens
  *
  * Official design token system for Buffalo Projects product identity.
- * Primary accent: neutral ink, used for focus, selection, links,
+ * Primary accent: Buffalo blue, used for focus, selection, links,
  * and primary actions.
  *
  * A comprehensive design token system following industry best practices.

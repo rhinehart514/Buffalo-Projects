@@ -101,9 +101,7 @@ export function HandleClaimer({
   return (
     <div className="flex flex-col gap-3">
       {/* The handle claimer */}
-      <button
-        type="button"
-        onClick={() => inputRef.current?.focus()}
+      <label
         className={cn(
           "group flex w-full items-center gap-2 rounded-input border bg-card px-4 py-4 text-left transition-colors",
           focused
@@ -182,7 +180,7 @@ export function HandleClaimer({
                   ? "checking"
                   : ""}
         </span>
-      </button>
+      </label>
 
       {/* Status line */}
       <div

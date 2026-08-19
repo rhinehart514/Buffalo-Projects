@@ -8,7 +8,7 @@
     "scripts/**/*.{ts,mjs}",
     "scripts/check-no-emoji-commit-msg.mjs"
   ],
-  "ignore": ["public/**", "next-sitemap.config.cjs"],
+  "ignore": ["public/**"],
   "ignoreDependencies": [
     "@buffalo/density",
     "@buffalo/projectmd",
