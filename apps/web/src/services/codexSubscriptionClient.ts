@@ -26,6 +26,7 @@ import { Codex } from "@openai/codex-sdk";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { PUBLIC_SEARCH_AI_DAILY_LIMIT } from "@/lib/publicSearchPolicy";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const AUTH_ENV = "CODEX_AUTH_JSON_BASE64";
@@ -33,7 +34,6 @@ const ENCRYPTION_KEY_ENV = "CODEX_AUTH_ENCRYPTION_KEY";
 const AUTH_COLLECTION = "systemSecrets";
 const AUTH_DOCUMENT = "publicCodexAuth";
 const GLOBAL_DAILY_REQUEST_LIMIT = 2_000;
-const VISITOR_DAILY_REQUEST_LIMIT = 5;
 const CODEX_HOME = path.join(tmpdir(), "buffalo-projects-public-codex");
 const AUTH_PATH = path.join(CODEX_HOME, "auth.json");
 const CODEX_PATH = path.join(CODEX_HOME, "codex");
@@ -196,7 +196,7 @@ async function acquireCredentialLease(
     }
     const previousVisitorUsageCount =
       visitorData.usageDay === usageDay ? (visitorData.usageCount ?? 0) : 0;
-    if (previousVisitorUsageCount >= VISITOR_DAILY_REQUEST_LIMIT) {
+    if (previousVisitorUsageCount >= PUBLIC_SEARCH_AI_DAILY_LIMIT) {
       throw new Error("Public Codex visitor daily limit reached");
     }
     const encryptedAuth = data.encryptedAuth;

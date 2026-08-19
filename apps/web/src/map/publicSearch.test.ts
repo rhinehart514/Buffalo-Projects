@@ -253,6 +253,27 @@ describe("public search", () => {
     });
   });
 
+  it("does not require an AI role phrase to appear verbatim", () => {
+    const intent = normalizePublicSearchIntent(
+      "remote entry-level software jobs",
+      {
+        resolvedQuery: "remote entry-level software jobs",
+        summary: "Find remote entry-level software jobs.",
+        terms: ["software"],
+        roleTerms: ["software jobs"],
+        requestedLayers: ["job"],
+        workModes: ["remote"],
+        entryLevel: true,
+        goal: "find",
+      },
+    );
+
+    expect(rankPublicMapItems(items, intent, ["job"])[0]).toMatchObject({
+      id: "organization:community-lab",
+      matchingOpeningIds: ["engineer"],
+    });
+  });
+
   it("finds a beginner-safe event without treating it as a job", () => {
     const intent = normalizePublicSearchIntent(
       "somewhere beginners can learn to build",

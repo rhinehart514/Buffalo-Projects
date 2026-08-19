@@ -516,7 +516,11 @@ export function normalizePublicSearchIntent(
   const summary = raw.summary?.trim()
     ? raw.summary.trim().slice(0, 180)
     : fallback.summary;
-  const roles = sanitizeSearchTerms(raw.roleTerms ?? []);
+  const rolePhrases = sanitizeSearchTerms(raw.roleTerms ?? []);
+  const roles = sanitizeSearchTerms([
+    ...rolePhrases,
+    ...rolePhrases.flatMap((role) => role.split(" ")),
+  ]).filter((role) => !ROLE_NOISE.has(role));
   const terms = sanitizeSearchTerms(raw.terms ?? []);
   const locations = asList(raw.locations).filter((location) =>
     containsSearchTerm(normalizedQuery, location),

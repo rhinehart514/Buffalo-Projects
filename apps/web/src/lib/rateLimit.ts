@@ -2,6 +2,8 @@ import { Ratelimit, type Duration } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { NextResponse } from "next/server";
 
+import { PUBLIC_SEARCH_AI_DAILY_LIMIT } from "./publicSearchPolicy";
+
 import { getRateLimitConfig } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -62,7 +64,7 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     windowSeconds: 3600,
   },
   "api.map-search-ai-day": {
-    limit: 5,
+    limit: PUBLIC_SEARCH_AI_DAILY_LIMIT,
     window: "86400 s",
     windowSeconds: 86400,
   },
