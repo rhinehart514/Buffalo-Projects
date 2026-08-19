@@ -25,6 +25,8 @@ export type RateLimitClass =
   | "api.handle-check-public" // 90/min per IP
   | "api.artifact-parse-public" // 60/min per IP
   | "api.extract-public" // 10/hour per IP (paid LLM file extraction)
+  | "api.map-search-public" // 60/hour per IP (AI interpretation)
+  | "api.map-search-ai-day" // 2000/day shared AI budget
   | "api.analytics-public-min" // 60/min per IP
   | "api.analytics-public-day" // 1000/day per IP
   | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
@@ -54,6 +56,16 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     windowSeconds: 60,
   },
   "api.extract-public": { limit: 10, window: "3600 s", windowSeconds: 3600 },
+  "api.map-search-public": {
+    limit: 60,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
+  "api.map-search-ai-day": {
+    limit: 2000,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
   "api.analytics-public-min": {
     limit: 60,
     window: "60 s",

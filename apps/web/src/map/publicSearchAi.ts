@@ -9,6 +9,11 @@ import {
   type RawPublicSearchIntent,
 } from "./publicSearch";
 
+import { checkRateLimit } from "@/lib/rateLimit";
+import {
+  createCodexStructuredResponse,
+  isCodexSubscriptionConfigured,
+} from "@/services/codexSubscriptionClient";
 import {
   createStructuredResponse,
   isOpenAiConfigured,
@@ -61,7 +66,7 @@ export interface InterpretedPublicSearch {
 }
 
 export function isPublicSearchAiConfigured(): boolean {
-  return isOpenAiConfigured();
+  return isCodexSubscriptionConfigured() || isOpenAiConfigured();
 }
 
 export async function interpretPublicSearchQuery(
@@ -73,16 +78,35 @@ export async function interpretPublicSearchQuery(
   }
 
   try {
-    const response = await createStructuredResponse({
-      model: MODELS.FAST,
-      schema: rawPublicSearchIntentSchema,
-      schemaName: "public_search_intent",
-      instructions: SYSTEM_PROMPT,
-      input: JSON.stringify({ request: fallback.query }),
-      maxOutputTokens: 900,
-      reasoningEffort: "low",
-    });
-    const raw: RawPublicSearchIntent = response.output;
+    const sharedBudget = await checkRateLimit(
+      "api.map-search-ai-day",
+      "public-map-search",
+    );
+    if (!sharedBudget.allowed) {
+      return { intent: fallback, mode: "local" };
+    }
+
+    let raw: RawPublicSearchIntent;
+    if (isCodexSubscriptionConfigured()) {
+      raw = await createCodexStructuredResponse({
+        model: MODELS.FAST,
+        instructions: SYSTEM_PROMPT,
+        input: JSON.stringify({ request: fallback.query }),
+        outputSchema: z.toJSONSchema(rawPublicSearchIntentSchema),
+        parse: (value) => rawPublicSearchIntentSchema.parse(value),
+      });
+    } else {
+      const response = await createStructuredResponse({
+        model: MODELS.FAST,
+        schema: rawPublicSearchIntentSchema,
+        schemaName: "public_search_intent",
+        instructions: SYSTEM_PROMPT,
+        input: JSON.stringify({ request: fallback.query }),
+        maxOutputTokens: 900,
+        reasoningEffort: "low",
+      });
+      raw = response.output;
+    }
     return {
       intent: normalizePublicSearchIntent(fallback.query, raw),
       mode: "ai",

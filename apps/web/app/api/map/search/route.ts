@@ -1,14 +1,27 @@
 import { createPublicMapSearchHandler } from "./handler";
 
+import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import { getPublicMapItems } from "@/map/data";
 import { interpretPublicSearchQuery } from "@/map/publicSearchAi";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+export const runtime = "nodejs";
+export const maxDuration = 30;
 
 export const POST = createPublicMapSearchHandler({
-  enforceRateLimit: enforceApiRateLimit,
+  enforceRateLimit: async (request) => {
+    const generic = await enforceApiRateLimit(request);
+    if (!generic.allowed) {
+      return generic;
+    }
+    const response = await enforce(
+      "api.map-search-public",
+      ipIdentifier(request),
+    );
+    return response ? { allowed: false, response } : generic;
+  },
   getItems: getPublicMapItems,
   interpretQuery: interpretPublicSearchQuery,
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isInviteExpired } from "../route";
+import { isInviteExpired } from "../inviteExpiry";
 
 const application = {
   email: "builder@example.com",
