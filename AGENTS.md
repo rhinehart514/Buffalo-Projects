@@ -8,6 +8,14 @@ Keep the ambition high and the product ordinary. Buffalo Projects is not permane
 
 Express that ambition as a redistribution of practical capacity. People should be able to build without first being selected, funded, technically staffed, or institutionally connected. The door is open; the capability is serious. Buffalo Projects should feel welcoming to people and consequential to the constraints that keep them from acting.
 
+## Company context
+
+`COMPANY.md` is the canonical shared company model. Read it for work that can materially change the actors, valuable result, responsibility boundary, delivery form, funding or commercial system, accumulating assets, expansion boundary, or company-level decision posture. Do not load or edit it for isolated bugs, routine refactors, dependency updates, tests, or implementation work incapable of changing a company contract.
+
+Use `$company-model` explicitly to initialize or reconcile the model, `$opportunity-evaluate` explicitly before committing to a material new market, service, channel, pricing model, or adjacent workflow, and `$market-probe` explicitly to resolve one external uncertainty that could change the model or opportunity verdict. These skills do not run implicitly.
+
+When context conflicts, follow explicit current direction from an authorized human, then current delegated direction, `COMPANY.md`, relevant domain documents, and implementation inference. Code proves capability, not demand. Customer behavior supports demand. Funder or sales behavior supports buying. Economic data supports viability. Agent synthesis remains inference.
+
 ## Work from reality
 
 1. Recover the intended result from the conversation, rendered product, code, tests, configuration, data, and git state before asking Jacob to reconstruct it.
