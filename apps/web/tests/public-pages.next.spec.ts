@@ -15,13 +15,19 @@ test.describe("Public Pages — Home", () => {
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
     await expect(h1).toContainText("Buffalo right now");
+    const askButton = page.getByRole("button", {
+      name: "Ask the Buffalo map",
+    });
+    await expect(askButton).toBeVisible();
+    await askButton.click();
     await expect(
       page.getByRole("searchbox", { name: "Search the Buffalo map" }),
     ).toBeVisible();
-    await expect(page.getByText("No account required")).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Open Cohort", exact: true }),
-    ).toHaveAttribute("href", "/open-cohort");
+      page.getByText(
+        "Buffalo Projects summarizes published sources. Open the source before acting.",
+      ),
+    ).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -95,7 +101,12 @@ test.describe("Public Pages — Events", () => {
   }) => {
     await page.goto("/events", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1")).toHaveText("What’s happening");
+    const eventsHeading = page.getByRole("heading", {
+      level: 1,
+      name: "What’s happening",
+      exact: true,
+    });
+    await expect(eventsHeading).toBeVisible();
     await expect(
       page.getByRole("navigation", { name: "Buffalo Projects public tools" }),
     ).toHaveCount(0);
@@ -113,7 +124,7 @@ test.describe("Public Pages — Events", () => {
         document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-    await expect(page.locator("h1")).toBeVisible();
+    await expect(eventsHeading).toBeVisible();
   });
 });
 
@@ -123,7 +134,13 @@ test.describe("Public Pages — Jobs", () => {
   }) => {
     await page.goto("/jobs", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1")).toHaveText("Buffalo is hiring");
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Buffalo is hiring",
+        exact: true,
+      }),
+    ).toBeVisible();
     await expect(
       page.getByRole("navigation", { name: "Buffalo Projects public tools" }),
     ).toHaveCount(0);

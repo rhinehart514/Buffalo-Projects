@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
+import { PublicLegalPage } from "@/components/public/PublicLegalPage";
+
 export const metadata: Metadata = {
   title: "Terms of Service • Buffalo Projects",
   description: "Terms of Service for Buffalo Projects.",
 };
 
-const SECTIONS: { heading: string; body: string }[] = [
+const SECTIONS = [
   {
     heading: "The basics",
     body: "Buffalo Projects is free to use today — no paid tiers, no hidden fees. You own your content. We host and display it.",
@@ -38,31 +40,15 @@ const SECTIONS: { heading: string; body: string }[] = [
     heading: "Contact",
     body: "hi@buffaloprojects.com",
   },
-];
+] as const;
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-[720px] px-6 py-20 md:px-8">
-      <p className="eyebrow">Legal</p>
-      <h1 className="mt-5 text-balance text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground md:text-[36px]">
-        Terms of Service
-      </h1>
-      <p className="mt-3 text-xs text-foreground-tertiary">
-        Last updated April 1, 2026
-      </p>
-      <div className="mt-8 border-t border-border" />
-      <div className="mt-8 flex flex-col gap-8">
-        {SECTIONS.map((section) => (
-          <section key={section.heading}>
-            <h2 className="text-[17px] font-semibold leading-[1.3] text-foreground">
-              {section.heading}
-            </h2>
-            <p className="mt-3 text-sm leading-7 text-foreground-secondary">
-              {section.body}
-            </p>
-          </section>
-        ))}
-      </div>
-    </div>
+    <PublicLegalPage
+      title="Terms of Service"
+      updatedAt="2026-04-01"
+      updatedLabel="April 1, 2026"
+      sections={SECTIONS}
+    />
   );
 }
