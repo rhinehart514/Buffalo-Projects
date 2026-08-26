@@ -13,7 +13,7 @@ import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const surfaceVariants = cva(
-  "relative border bg-card text-card-foreground transition-colors duration-150",
+  "relative border bg-card text-card-foreground transition-[background-color,border-color,box-shadow,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transform-none motion-reduce:transition-none",
   {
     variants: {
       // Surface stays flat — elevation is a border
@@ -41,7 +41,7 @@ const surfaceVariants = cva(
         xl: "p-6",
       },
       interactive: {
-        true: "hover:border-border-hover hover:bg-muted/45",
+        true: "bp-hover-surface hover:border-border-hover hover:bg-muted/45",
       },
     },
     defaultVariants: {
@@ -78,6 +78,7 @@ export function Surface<T extends ElementType = "div">({
     Component,
     {
       "data-slot": "surface",
+      "data-interactive": interactive || undefined,
       className: cn(
         surfaceVariants({ variant, radius, padding, interactive }),
         className,

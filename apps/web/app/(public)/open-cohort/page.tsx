@@ -72,7 +72,7 @@ const jsonLd = {
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-US",
-      dateModified: "2026-08-19",
+      dateModified: "2026-08-24",
     },
     {
       "@type": "FAQPage",
@@ -118,7 +118,7 @@ export default async function OpenCohortPage({
           <div className="mt-8 flex flex-wrap items-center gap-5">
             <a
               href="#interest"
-              className="inline-flex min-h-11 items-center rounded-full bg-[var(--bp-blue)] px-6 text-sm font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] transition-[background-color,box-shadow,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] hover:-translate-y-px hover:bg-[var(--bp-signal-selected)] active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]"
+              className="bp-hover-control inline-flex min-h-11 items-center rounded-full bg-[var(--bp-blue)] px-6 text-sm font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] hover:bg-[var(--bp-signal-selected)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]"
             >
               Register interest
             </a>

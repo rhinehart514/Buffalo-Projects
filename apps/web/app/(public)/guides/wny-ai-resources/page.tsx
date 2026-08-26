@@ -21,8 +21,8 @@ export default function WnyAiResourcesGuide() {
       title={TITLE}
       answer="Western New York residents can combine university AI programming, independently hosted meetups, regional technology organizations, current events, and the planned Buffalo Projects Open Cohort. Check each source for its current audience, dates, and requirements."
       path="/guides/wny-ai-resources"
-      reviewed="August 14, 2026"
-      reviewedAt="2026-08-14"
+      reviewed="August 24, 2026"
+      reviewedAt="2026-08-24"
       faqs={[
         {
           question:
@@ -33,12 +33,12 @@ export default function WnyAiResourcesGuide() {
         {
           question: "Is Buffalo Projects an official regional AI authority?",
           answer:
-            "No. Buffalo Projects is a local project that maintains public utilities and is gathering interest for a planned cohort. Universities, community organizations, and event hosts speak only for their own programs.",
+            "No. Buffalo Projects helps people make things happen in Buffalo and is gathering interest for a planned free working room. Universities, community organizations, and event hosts speak only for what they provide.",
         },
         {
           question: "Are Buffalo Projects Open Cohort dates available?",
           answer:
-            "No. The intended format is free and in person at 469 Franklin Makerspace, but no dates are announced and no cohort is active.",
+            "The first room is planned for late September at 469 Franklin Makerspace, but the exact evening is not confirmed and no cohort is active.",
         },
       ]}
       sources={[

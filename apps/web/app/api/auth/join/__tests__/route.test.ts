@@ -1,40 +1,160 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { isInviteExpired } from "../inviteExpiry";
+const {
+  mockAdminAuth,
+  mockAdminDb,
+  mockAppRef,
+  mockAppDoc,
+  mockBatch,
+  mockLogger,
+  mockRateLimit,
+  getApplication,
+  getHandle,
+  resetApplication,
+} = vi.hoisted(() => {
+  const appRef = { id: "application-1" };
+  const application = {
+    email: "builder@example.com",
+    name: "Builder",
+    track: "builder",
+    createdAt: new Date(),
+    inviteStatus: "pending",
+  };
+  const appDoc = {
+    ref: appRef,
+    data: () => application,
+  };
+  const builderRef = { id: "builder-1" };
+  const batch = {
+    set: vi.fn(),
+    update: vi.fn(),
+    commit: vi.fn(),
+  };
+  const transactionQueue = { current: Promise.resolve() };
+  const adminDb = {
+    collection: vi.fn((name: string) => {
+      if (name === "applications") {
+        return {
+          where: vi.fn(() => ({
+            limit: vi.fn(() => ({ get: getApplication })),
+          })),
+          doc: vi.fn(() => appRef),
+        };
+      }
+      return {
+        where: vi.fn(() => ({
+          limit: vi.fn(() => ({ get: getHandle })),
+        })),
+        doc: vi.fn(() => builderRef),
+      };
+    }),
+    batch: vi.fn(() => batch),
+    runTransaction: vi.fn((callback: (tx: unknown) => Promise<unknown>) => {
+      const run = transactionQueue.current.then(async () => {
+        const tx = {
+          get: vi.fn(async () => ({
+            exists: true,
+            data: () => ({ ...application }),
+          })),
+          update: vi.fn((_ref: unknown, update: Record<string, unknown>) => {
+            Object.assign(application, update);
+          }),
+        };
+        return callback(tx);
+      });
+      transactionQueue.current = run.then(
+        () => undefined,
+        () => undefined,
+      );
+      return run;
+    }),
+  };
+  const getApplication = vi.fn(async () => ({ empty: false, docs: [appDoc] }));
+  const getHandle = vi.fn(async () => ({ empty: true, docs: [] }));
 
-const application = {
-  email: "builder@example.com",
-  name: "Builder",
-  track: "builder",
-};
+  return {
+    mockAdminAuth: {
+      createUser: vi.fn(async () => ({ uid: "builder-1" })),
+      deleteUser: vi.fn(async () => undefined),
+      createCustomToken: vi.fn(async () => "custom-token"),
+    },
+    mockAdminDb: adminDb,
+    mockAppRef: appRef,
+    mockAppDoc: appDoc,
+    mockBatch: batch,
+    mockLogger: { error: vi.fn() },
+    mockRateLimit: vi.fn(async () => ({ allowed: true })),
+    getApplication,
+    getHandle,
+    resetApplication: () => {
+      application.inviteStatus = "pending";
+      delete application.inviteClaimId;
+      delete application.inviteClaimedAt;
+    },
+  };
+});
 
-describe("legacy join invite expiry", () => {
-  it("fails closed when the application has no invite timestamp", () => {
-    expect(isInviteExpired(application)).toBe(true);
+vi.mock("@/services/firebaseAdmin", () => ({
+  adminAuth: mockAdminAuth,
+  adminDb: mockAdminDb,
+}));
+vi.mock("@/middleware/rateLimit", () => ({
+  enforceApiRateLimit: mockRateLimit,
+}));
+vi.mock("@/utils/logger", () => ({ logger: mockLogger }));
+
+import { claimInvite } from "../inviteClaim";
+import { POST } from "../route";
+
+function request() {
+  return new Request("https://buffaloprojects.com/api/auth/join", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      token: "invite-token",
+      password: "StrongPassword1",
+    }),
+  });
+}
+
+describe("POST /api/auth/join", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetApplication();
+    mockBatch.commit.mockResolvedValue(undefined);
+    mockBatch.set.mockReset();
+    mockBatch.update.mockReset();
+    getApplication.mockResolvedValue({ empty: false, docs: [mockAppDoc] });
+    getHandle.mockResolvedValue({ empty: true, docs: [] });
   });
 
-  it("fails closed for malformed or unsupported timestamps", () => {
-    expect(isInviteExpired({ ...application, createdAt: "not-a-date" })).toBe(
-      true,
+  it("claims an invite before creating the account and returns the custom token privately", async () => {
+    const response = await POST(request());
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(await response.json()).toEqual({
+      customToken: "custom-token",
+      uid: "builder-1",
+    });
+    expect(mockAdminAuth.createUser).toHaveBeenCalledTimes(1);
+    expect(mockBatch.update).toHaveBeenCalledWith(
+      mockAppRef,
+      expect.objectContaining({ inviteStatus: "claimed" }),
     );
-    expect(isInviteExpired({ ...application, createdAt: {} })).toBe(true);
   });
 
-  it("accepts a recent legacy timestamp and rejects an old fallback timestamp", () => {
-    const now = Date.now();
-    const day = 24 * 60 * 60 * 1000;
+  it("serializes concurrent claims so only one request can reserve the invite", async () => {
+    const [first, second] = await Promise.all([
+      claimInvite(mockAppRef),
+      claimInvite(mockAppRef),
+    ]);
 
-    expect(
-      isInviteExpired({
-        ...application,
-        createdAt: new Date(now - day),
-      }),
-    ).toBe(false);
-    expect(
-      isInviteExpired({
-        ...application,
-        submittedAt: new Date(now - 8 * day),
-      }),
-    ).toBe(true);
+    expect(first.ok).toBe(true);
+    expect(second).toEqual({
+      ok: false,
+      error: "Token is currently being used",
+      status: 409,
+    });
   });
 });

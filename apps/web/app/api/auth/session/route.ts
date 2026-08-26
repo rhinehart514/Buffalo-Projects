@@ -11,7 +11,10 @@ import { NextResponse } from "next/server";
  * DELETE /api/auth/session — Clear the session cookie on sign-out.
  */
 export function POST() {
-  const response = NextResponse.json({ ok: true });
+  const response = NextResponse.json(
+    { ok: true },
+    { headers: { "Cache-Control": "no-store" } },
+  );
   response.cookies.set("buffalo-auth", "1", {
     path: "/",
     maxAge: 60 * 60 * 24 * 30, // 30 days
@@ -23,7 +26,10 @@ export function POST() {
 }
 
 export function DELETE() {
-  const response = NextResponse.json({ ok: true });
+  const response = NextResponse.json(
+    { ok: true },
+    { headers: { "Cache-Control": "no-store" } },
+  );
   response.cookies.set("buffalo-auth", "", {
     path: "/",
     maxAge: 0,

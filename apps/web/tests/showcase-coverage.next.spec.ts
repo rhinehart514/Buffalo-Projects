@@ -104,16 +104,27 @@ test.describe("Showcase coverage — every primitive is documented", () => {
 
     await page.goto("/design", { waitUntil: "networkidle" });
 
-    // The showcase prints primitive names as text (the component inventory
-    // renders them mono, dot-joined). Grab the full rendered text once.
-    const pageText = await page.locator("body").innerText();
-
-    // Match on a word boundary so `Card` does not falsely satisfy
-    // `CardHeader` and vice-versa — each name must appear as its own token.
-    const missing = exports.filter((name) => {
-      const re = new RegExp(`\\b${name}\\b`);
-      return !re.test(pageText);
-    });
+    // Use the inventory's semantic metadata rather than searching all page
+    // prose. A component name can legitimately occur in explanatory copy;
+    // only a row inside the inventory proves that the export has a documented
+    // home. The row itself also renders the name for human inspection.
+    const inventory = page.locator(
+      "[data-component-inventory] [data-component-name]",
+    );
+    // The inventory is inside a client-controlled Radix tab. Wait for its
+    // first semantic row instead of sampling immediately after network idle;
+    // production hydration can finish after the document has gone quiet.
+    await expect(
+      inventory.first(),
+      "The /design showcase did not render its component inventory after hydration",
+    ).toBeAttached();
+    const inventoryNames = await inventory.evaluateAll((elements) =>
+      elements
+        .map((element) => element.getAttribute("data-component-name"))
+        .filter((name): name is string => Boolean(name)),
+    );
+    const missing = exports.filter((name) => !inventoryNames.includes(name));
+    const unexpected = inventoryNames.filter((name) => !exports.includes(name));
 
     expect(
       missing,
@@ -124,5 +135,16 @@ test.describe("Showcase coverage — every primitive is documented", () => {
             `\n\nAdd each to the showcase (its ComponentInventorySection / a live demo), ` +
             `or — if it is a non-renderable helper — add it to NON_RENDERABLE_EXPORTS in this spec with a justification.`,
     ).toEqual([]);
+    expect(
+      unexpected,
+      unexpected.length === 0
+        ? ""
+        : `The /design inventory contains names that are not current ui/index.ts exports:\n` +
+            unexpected.map((name) => `  - ${name}`).join("\n"),
+    ).toEqual([]);
+    expect(
+      new Set(inventoryNames).size,
+      "The /design inventory must contain one row per documented export",
+    ).toBe(inventoryNames.length);
   });
 });

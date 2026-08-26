@@ -1,37 +1,15 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { NextResponse } from "next/server";
+
+import { createNotificationUnsubscribeHandlers } from "./handler";
 
 import {
-  verifyUnsubscribeToken,
   templateToPreferenceField,
+  verifyUnsubscribeToken,
 } from "@/lib/unsubscribeToken";
 import { adminDb } from "@/services/firebaseAdmin";
+import { getSiteUrl } from "@/utils/env";
 
-interface RouteParams {
-  params: Promise<{ token: string }>;
-}
-
-/**
- * POST /api/notifications/unsubscribe/[token]
- * One-click unsubscribe from email. No auth required (token is proof).
- */
-export async function POST(_request: Request, { params }: RouteParams) {
-  const { token } = await params;
-
-  const result = verifyUnsubscribeToken(token);
-  if (!result.valid) {
-    const status = result.error === "expired" ? 410 : 400;
-    const message =
-      result.error === "expired"
-        ? "This unsubscribe link has expired"
-        : "Invalid unsubscribe link";
-    return NextResponse.json(
-      { error: message, code: `UNSUBSCRIBE_${result.error.toUpperCase()}` },
-      { status },
-    );
-  }
-
-  const { builderId, templateKey } = result.data;
+async function updatePreference(builderId: string, templateKey: string) {
   const prefRef = adminDb
     .collection("builders")
     .doc(builderId)
@@ -39,7 +17,6 @@ export async function POST(_request: Request, { params }: RouteParams) {
     .doc("default");
 
   if (templateKey === "global") {
-    // Turn off all non-transactional email
     await prefRef.set(
       {
         email: {
@@ -54,27 +31,23 @@ export async function POST(_request: Request, { params }: RouteParams) {
       },
       { merge: true },
     );
-  } else {
-    // Turn off specific preference
-    const field = templateToPreferenceField(templateKey);
-    if (field && field.path !== "all") {
-      await prefRef.set(
-        {
-          [field.path]: false,
-          updatedAt: FieldValue.serverTimestamp(),
-        },
-        { merge: true },
-      );
-    }
+    return;
   }
 
-  // Redirect to confirmation page
-  const baseUrl =
-    process.env["NEXT_PUBLIC_SITE_URL"] || "https://buffaloprojects.com";
-  return NextResponse.redirect(`${baseUrl}/unsubscribed?t=${templateKey}`, {
-    status: 302,
-  });
+  const field = templateToPreferenceField(templateKey);
+  if (field && field.path !== "all") {
+    await prefRef.set(
+      {
+        [field.path]: false,
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+  }
 }
 
-// Also support GET for browser link clicks
-export const GET = POST;
+export const { GET, POST } = createNotificationUnsubscribeHandlers({
+  siteUrl: getSiteUrl(),
+  updatePreference,
+  verifyToken: verifyUnsubscribeToken,
+});

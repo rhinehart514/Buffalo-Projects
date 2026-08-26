@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
+
 const navItems = [
   { href: "/app", label: "Projects", icon: FolderOpen },
   { href: "/app/settings", label: "Settings", icon: Settings },
@@ -19,9 +21,11 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-surface px-4 md:px-6">
         <Link
           href="/app"
+          data-brand-link
           className="focus-blue inline-flex min-h-11 items-center gap-2 rounded-control text-sm font-semibold"
         >
-          Buffalo Projects
+          <BuffaloProjectsMark className="size-7" />
+          <span>Buffalo Projects</span>
         </Link>
 
         <nav aria-label="Workspace" className="flex items-center gap-1">
@@ -36,7 +40,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={[
-                  "focus-blue inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-sm transition-colors",
+                  "bp-hover-control focus-blue inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-sm",
                   active
                     ? "bg-muted text-foreground"
                     : "text-foreground-secondary hover:bg-muted/60 hover:text-foreground",

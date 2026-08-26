@@ -517,10 +517,10 @@ describe("PublicMapShell", () => {
       document.querySelector('[data-map-item-id="job:1"]'),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Start a Project from this map" }),
+      screen.getByRole("link", { name: "Bring what you are trying to do" }),
     ).toHaveAttribute(
       "href",
-      "/app?new=1&from=map&draft=a+beginner+event+where+I+can+build",
+      "/open-cohort?from=map&q=a+beginner+event+where+I+can+build#interest",
     );
 
     await user.click(

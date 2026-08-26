@@ -229,9 +229,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = (await request
-      .json()
-      .catch(() => null)) as AgentAssessmentBody | null;
+    let body: AgentAssessmentBody | null;
+    try {
+      body = (await request.json()) as AgentAssessmentBody;
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
     const assessments = parseAssessments(body?.assessments);
     if (assessments.length === 0) {
       return NextResponse.json({ matches: [], rejected: [] });

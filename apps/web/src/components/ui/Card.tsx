@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 const cardVariants = cva(
   [
     "group/card relative overflow-hidden border border-border bg-card text-card-foreground",
-    "transition-[background-color,border-color,opacity] duration-150",
+    "transition-[background-color,border-color,box-shadow,opacity,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transform-none motion-reduce:transition-none",
     "focus-ring-within",
   ],
   {
@@ -33,7 +33,7 @@ const cardVariants = cva(
         warning: "border-warning/30 bg-transparent",
         success: "border-success/30 bg-transparent",
         interactive:
-          "cursor-pointer hover:border-border-hover hover:bg-muted/20",
+          "bp-hover-surface cursor-pointer hover:border-border-hover hover:bg-muted/20",
         proof: "border-border-hover",
 
         // Compatibility aliases from the previous Card API.

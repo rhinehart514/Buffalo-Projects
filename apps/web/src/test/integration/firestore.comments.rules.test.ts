@@ -10,6 +10,7 @@ import {
   addDoc,
   collection,
   doc,
+  getDoc,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -38,6 +39,7 @@ describe("Firestore comment rules", () => {
       await setDoc(doc(ctx.firestore(), "workspaces/private"), {
         ownerId: "owner",
         isPublic: false,
+        coOwnerIds: ["co-owner"],
       });
       await setDoc(doc(ctx.firestore(), "workspaces/public"), {
         ownerId: "owner",
@@ -69,6 +71,132 @@ describe("Firestore comment rules", () => {
     ).resolves.toBeDefined();
 
     await assertSucceeds(addDoc(collection(userDb, "comments"), validComment));
+  });
+
+  it("hides private-project comments from anonymous and unrelated readers", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "workspaces/private"), {
+        ownerId: "owner",
+        isPublic: false,
+        coOwnerIds: ["co-owner"],
+      });
+      await setDoc(doc(ctx.firestore(), "comments/private-comment"), {
+        projectId: "private",
+        userId: "author",
+        userDisplayName: "Author",
+        content: "Private feedback",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        isEdited: false,
+        mentions: [],
+      });
+    });
+
+    await expect(
+      assertFails(
+        getDoc(
+          doc(
+            testEnv.unauthenticatedContext().firestore(),
+            "comments",
+            "private-comment",
+          ),
+        ),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        getDoc(
+          doc(
+            testEnv.authenticatedContext("unrelated").firestore(),
+            "comments",
+            "private-comment",
+          ),
+        ),
+      ),
+    ).resolves.toBeDefined();
+    await assertSucceeds(
+      getDoc(
+        doc(
+          testEnv.authenticatedContext("owner").firestore(),
+          "comments",
+          "private-comment",
+        ),
+      ),
+    );
+    await assertSucceeds(
+      getDoc(
+        doc(
+          testEnv.authenticatedContext("co-owner").firestore(),
+          "comments",
+          "private-comment",
+        ),
+      ),
+    );
+    await assertSucceeds(
+      getDoc(
+        doc(
+          testEnv.authenticatedContext("author").firestore(),
+          "comments",
+          "private-comment",
+        ),
+      ),
+    );
+  });
+
+  it("revokes public comment reads when the project becomes private", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "workspaces/transitions"), {
+        ownerId: "owner",
+        isPublic: true,
+        coOwnerIds: ["co-owner"],
+      });
+    });
+
+    const authorDb = testEnv
+      .authenticatedContext("author", { name: "Author" })
+      .firestore();
+    const commentRef = await addDoc(collection(authorDb, "comments"), {
+      projectId: "transitions",
+      userId: "author",
+      userDisplayName: "Author",
+      content: "Visible while public",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      isEdited: false,
+      mentions: [],
+    });
+
+    const anonymousDb = testEnv.unauthenticatedContext().firestore();
+    await assertSucceeds(getDoc(doc(anonymousDb, "comments", commentRef.id)));
+
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), "workspaces/transitions"), {
+        isPublic: false,
+      });
+    });
+
+    await expect(
+      assertFails(getDoc(doc(anonymousDb, "comments", commentRef.id))),
+    ).resolves.toBeDefined();
+    await assertSucceeds(
+      getDoc(
+        doc(
+          testEnv.authenticatedContext("owner").firestore(),
+          "comments",
+          commentRef.id,
+        ),
+      ),
+    );
+    await assertSucceeds(
+      getDoc(
+        doc(
+          testEnv.authenticatedContext("co-owner").firestore(),
+          "comments",
+          commentRef.id,
+        ),
+      ),
+    );
+    await assertSucceeds(getDoc(doc(authorDb, "comments", commentRef.id)));
   });
 
   it("allows author edits without changing immutable identity fields", async () => {

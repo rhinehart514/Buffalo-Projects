@@ -14,6 +14,14 @@ vi.mock("@/services/domainService", () => ({
 
 vi.mock("@/services/accountDeletionService", () => ({
   deleteAccountData: vi.fn(),
+  AccountDeletionOwnershipError: class extends Error {
+    readonly projectIds: string[];
+
+    constructor(projectIds: string[]) {
+      super("ownership transfer required");
+      this.projectIds = projectIds;
+    }
+  },
 }));
 
 const { mockDeleteUser } = vi.hoisted(() => ({
@@ -28,6 +36,7 @@ import { deleteAccountData } from "@/services/accountDeletionService";
 import { verifyAuth } from "@/lib/auth";
 import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
 import { DELETE, GET } from "../route";
+import { AccountDeletionOwnershipError } from "@/services/accountDeletionService";
 
 const decoded = { uid: "builder-1", email: "builder@example.com" };
 const builder = { uid: decoded.uid, handle: "builder-one" };
@@ -105,6 +114,23 @@ describe("DELETE /api/builder/me", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ success: true });
+  });
+
+  it("returns a structured refusal when shared Project ownership needs transfer", async () => {
+    vi.mocked(deleteAccountData).mockRejectedValueOnce(
+      new AccountDeletionOwnershipError(["shared-project"]),
+    );
+
+    const response = await DELETE(makeRequest("builder-one"));
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({
+      error:
+        "Account deletion is paused until shared Project ownership is transferred.",
+      code: "ACCOUNT_DELETION_OWNERSHIP_TRANSFER_REQUIRED",
+      projectIds: ["shared-project"],
+    });
+    expect(mockDeleteUser).not.toHaveBeenCalled();
   });
 });
 

@@ -75,8 +75,8 @@ export function RowGroup({
         aria-controls={bodyId}
         onClick={toggle}
         className={cn(
-          "group/row-group flex w-full items-center gap-2 px-3 py-2 text-left",
-          "transition-colors hover:bg-muted/30 focus-blue",
+          "bp-hover-control group/row-group flex w-full items-center gap-2 px-3 py-2 text-left",
+          "hover:bg-muted/30 focus-blue",
         )}
       >
         <ChevronRight

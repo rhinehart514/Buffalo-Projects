@@ -209,10 +209,16 @@ export interface Project {
   ownerContributions?: Record<string, string>;
   /**
    * Uids (any owner, incl. `builderId`) who have hidden this project from
-   * THEIR OWN public /b/[handle]. Absence = shown. Hiding only affects the
-   * hider's page and never changes `privacy`.
+   * THEIR OWN public /b/[handle]. This remains for backwards compatibility
+   * with the original hide control and never changes `privacy`.
    */
   ownerPageHidden?: string[];
+  /**
+   * Co-owner UIDs who explicitly opted into showing this project on their own
+   * public /b/[handle]. Co-owner page presence is fail-closed: absence is
+   * private, even when ownerPageHidden is absent.
+   */
+  ownerPageVisible?: string[];
   /**
    * Curation placement from the synthesis session / owner toolbar. Drives the
    * calm-register record layout: `featured` = the single strongest project

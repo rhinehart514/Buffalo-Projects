@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyAuth } from "@/lib/auth";
 import { enforce } from "@/lib/rateLimit";
@@ -6,10 +7,33 @@ import { getBuilder } from "@/services/domainService";
 import { getRecentViewAggregations } from "@/services/profileViewService";
 import { logger } from "@/utils/logger";
 
+const ViewAggregation = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  viewCount: z.number().finite().nonnegative(),
+});
+type ProfileViewsResponse =
+  | {
+      thisWeekViews: number;
+      lastWeekViews: number;
+      trend: "up" | "down" | "neutral";
+      trendPercent: number;
+      thisWeek: number;
+      lastWeek: number;
+      trendDirection: "up" | "down" | "flat";
+    }
+  | { error: string };
+
+function privateJson(body: ProfileViewsResponse, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
+
 export async function GET(request: Request) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return privateJson({ error: "Unauthorized" }, 401);
   }
 
   const rl = await enforce("api.read", decoded.uid);
@@ -20,7 +44,7 @@ export async function GET(request: Request) {
   try {
     const builder = await getBuilder(decoded.uid);
     if (!builder) {
-      return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+      return privateJson({ error: "Builder not found" }, 404);
     }
 
     const aggregations = await getRecentViewAggregations(decoded.uid, 14);
@@ -36,7 +60,12 @@ export async function GET(request: Request) {
     let thisWeekViews = 0;
     let lastWeekViews = 0;
 
-    for (const agg of aggregations) {
+    for (const rawAggregation of aggregations) {
+      const parsedAggregation = ViewAggregation.safeParse(rawAggregation);
+      if (!parsedAggregation.success) {
+        continue;
+      }
+      const agg = parsedAggregation.data;
       if (agg.date >= oneWeekAgoStr) {
         thisWeekViews += agg.viewCount;
       } else if (agg.date >= twoWeeksAgoStr) {
@@ -57,7 +86,7 @@ export async function GET(request: Request) {
       trendPercent = 100;
     }
 
-    return NextResponse.json({
+    return privateJson({
       thisWeekViews,
       lastWeekViews,
       trend,
@@ -69,9 +98,6 @@ export async function GET(request: Request) {
     });
   } catch (err) {
     logger.error("Error fetching profile views:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch profile views" },
-      { status: 500 },
-    );
+    return privateJson({ error: "Failed to fetch profile views" }, 500);
   }
 }

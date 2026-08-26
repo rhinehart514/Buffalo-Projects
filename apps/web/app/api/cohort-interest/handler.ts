@@ -1,19 +1,22 @@
+import { randomBytes } from "node:crypto";
+
 import {
   cohortInterestSubmissionSchema,
   type CohortInterestSource,
 } from "@buffalo/schema";
 import { NextResponse } from "next/server";
 
-import { submitCohortInterest } from "@/incubator/interest";
-import { sendCohortInterestConfirmation } from "@/incubator/interestEmail";
+import {
+  saveCohortInterestPlanning,
+  submitCohortInterest,
+} from "@/incubator/interest";
+import { sendCohortInterestVerification } from "@/incubator/interestEmail";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
-const SUCCESS_BODY = { success: true } as const;
-
-function success() {
-  return NextResponse.json(SUCCESS_BODY);
+function success(planningToken = randomBytes(32).toString("base64url")) {
+  return NextResponse.json({ success: true, planningToken });
 }
 
 function originOf(value: string): string | null {
@@ -71,7 +74,18 @@ export async function handleCohortInterestPost(
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "Invalid submission" }, { status: 400 });
   }
-  const fields = body as Record<string, unknown>;
+  const fields = body as {
+    accessNeeds?: unknown;
+    availability?: unknown;
+    communicationConsent?: unknown;
+    company?: unknown;
+    email?: unknown;
+    experience?: unknown;
+    exploration?: unknown;
+    name?: unknown;
+    participation?: unknown;
+    planningToken?: unknown;
+  };
 
   // Honeypot submissions get the same response as genuine and duplicate ones.
   if (typeof fields["company"] === "string" && fields["company"].length > 0) {
@@ -115,6 +129,22 @@ export async function handleCohortInterestPost(
     return limited;
   }
 
+  const planningToken = fields["planningToken"];
+  if (typeof planningToken === "string") {
+    try {
+      // The response stays generic so the endpoint cannot reveal whether an
+      // address is registered or whether a continuation receipt was valid.
+      await saveCohortInterestPlanning(parsed.data, planningToken);
+      return success();
+    } catch (error) {
+      logger.error("Failed to save cohort planning", error);
+      return NextResponse.json(
+        { error: "Could not save right now" },
+        { status: 500 },
+      );
+    }
+  }
+
   let result;
   try {
     result = await submitCohortInterest(parsed.data, source);
@@ -132,12 +162,11 @@ export async function handleCohortInterestPost(
     );
   }
 
-  if (result.isNew || result.resubscribed) {
+  if (result.shouldSendVerification) {
     try {
-      await sendCohortInterestConfirmation({
+      await sendCohortInterestVerification({
         id: result.id,
         email: result.email,
-        resubscribed: result.resubscribed,
       });
     } catch (error) {
       // Persistence succeeded. A notification transport issue must not invite
@@ -147,5 +176,5 @@ export async function handleCohortInterestPost(
   }
 
   // Deliberately generic for first-time, duplicate, and resubmitted interest.
-  return success();
+  return success(result.planningToken);
 }

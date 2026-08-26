@@ -1,4 +1,5 @@
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue, type DocumentData } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import {
   getBuilder,
@@ -38,6 +39,81 @@ const DISCOVERY_PROJECT_STAGES = [
   "launched",
   "scaling",
 ] as const satisfies readonly DiscoveryProjectStage[];
+
+const discoveryOrgTypeSchema = z.enum([
+  "recruiter",
+  "accelerator",
+  "investor",
+  "grant",
+  "mentor",
+]);
+const discoveryProjectStageSchema = z.enum([
+  "idea",
+  "building",
+  "launched",
+  "scaling",
+]);
+const buffaloSchoolSchema = z.enum([
+  "ub",
+  "buff-state",
+  "canisius",
+  "dyouville",
+  "daemen",
+  "hilbert",
+  "niagara",
+  "trocaire",
+  "ecc",
+  "bryant-stratton",
+  "other",
+]);
+const searchIndexProjectSchema = z.object({
+  id: z.string(),
+  slug: z.string().nullable().optional(),
+  title: z.string(),
+  stage: discoveryProjectStageSchema.nullable().optional(),
+  description: z.string().nullable().optional(),
+  skills: z.array(z.string()),
+  evidenceTypes: z.array(z.string()),
+});
+const searchableFieldsSchema = z.object({
+  skills: z.boolean(),
+  school: z.boolean(),
+  location: z.boolean(),
+  graduationYear: z.boolean(),
+  metrics: z.boolean(),
+});
+const searchIndexCandidateSchema = z.object({
+  handle: z.string(),
+  name: z.string(),
+  oneLiner: z.string().nullable().optional(),
+  avatarUrl: z.string().nullable().optional(),
+  school: z.string().nullable().optional(),
+  schoolSlug: buffaloSchoolSchema.nullable().optional(),
+  region: z.enum(["wny", "other"]).nullable().optional(),
+  major: z.string().nullable().optional(),
+  graduationYear: z.number().nullable().optional(),
+  location: z.string().nullable().optional(),
+  skills: z.array(z.string()),
+  targetRoles: z.array(z.string()).optional(),
+  projectStages: z.array(discoveryProjectStageSchema),
+  evidenceTypes: z.array(z.string()),
+  discoveryEnabled: z.boolean().optional(),
+  allowedOrgTypes: z.array(discoveryOrgTypeSchema).optional(),
+  searchableFields: searchableFieldsSchema.optional(),
+  projectCount: z.number().optional(),
+  publicProjectCount: z.number(),
+  vouchCount: z.number(),
+  proofDensityScore: z.number(),
+  searchableText: z.string().optional(),
+  projects: z.array(searchIndexProjectSchema),
+});
+const defaultSearchableFields: BuilderDiscoverySettings["searchableFields"] = {
+  skills: true,
+  school: true,
+  location: true,
+  graduationYear: true,
+  metrics: false,
+};
 
 export interface DiscoveryParsedFilters {
   skills?: string[];
@@ -308,6 +384,43 @@ function normalizeParsedFilters(
       ? { minProjects: Math.min(Math.floor(filters.minProjects), 50) }
       : {}),
     ...(filters.hasLiveDemo ? { hasLiveDemo: true } : {}),
+  };
+}
+
+function parseSearchIndexDoc(
+  builderId: string,
+  value: DocumentData,
+): BuilderSearchIndexDoc | null {
+  const parsed = searchIndexCandidateSchema.safeParse(value);
+  if (!parsed.success) {
+    return null;
+  }
+  const index = parsed.data;
+  return {
+    builderId,
+    handle: index.handle,
+    name: index.name,
+    oneLiner: index.oneLiner ?? null,
+    avatarUrl: index.avatarUrl ?? null,
+    school: index.school ?? null,
+    schoolSlug: index.schoolSlug ?? null,
+    region: index.region ?? null,
+    major: index.major ?? null,
+    graduationYear: index.graduationYear ?? null,
+    location: index.location ?? null,
+    skills: index.skills,
+    targetRoles: index.targetRoles ?? [],
+    projectStages: index.projectStages,
+    evidenceTypes: index.evidenceTypes,
+    discoveryEnabled: index.discoveryEnabled ?? false,
+    allowedOrgTypes: index.allowedOrgTypes ?? [],
+    searchableFields: index.searchableFields ?? defaultSearchableFields,
+    projectCount: index.projectCount ?? index.publicProjectCount,
+    publicProjectCount: index.publicProjectCount,
+    vouchCount: index.vouchCount,
+    proofDensityScore: index.proofDensityScore,
+    searchableText: index.searchableText ?? `${index.name} ${index.handle}`,
+    projects: index.projects,
   };
 }
 
@@ -652,9 +765,10 @@ export async function searchBuildersForDiscovery(
     .where("allowedOrgTypes", "array-contains", orgType);
 
   const snap = await query.limit(300).get();
-  const indexes = snap.docs.map(
-    (doc) => ({ ...doc.data(), builderId: doc.id }) as BuilderSearchIndexDoc,
-  );
+  const indexes = snap.docs.flatMap((doc) => {
+    const index = parseSearchIndexDoc(doc.id, doc.data());
+    return index ? [index] : [];
+  });
 
   const filtered = indexes
     .filter((index) => matchesText(index, input.query))
@@ -708,7 +822,10 @@ export async function getDiscoveryBuilderProfileByHandle(
   }
 
   const doc = snap.docs[0]!;
-  const index = { ...doc.data(), builderId: doc.id } as BuilderSearchIndexDoc;
+  const index = parseSearchIndexDoc(doc.id, doc.data());
+  if (!index) {
+    return null;
+  }
   return {
     id: index.builderId,
     handle: index.handle,

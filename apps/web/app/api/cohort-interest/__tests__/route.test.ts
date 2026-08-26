@@ -1,9 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { enforceSpy, submitSpy, confirmationSpy } = vi.hoisted(() => ({
+const {
+  enforceSpy,
+  loggerErrorSpy,
+  loggerWarnSpy,
+  savePlanningSpy,
+  submitSpy,
+  verificationSpy,
+} = vi.hoisted(() => ({
   enforceSpy: vi.fn().mockResolvedValue(null),
+  loggerErrorSpy: vi.fn(),
+  loggerWarnSpy: vi.fn(),
+  savePlanningSpy: vi.fn().mockResolvedValue(true),
   submitSpy: vi.fn(),
-  confirmationSpy: vi.fn().mockResolvedValue({ sent: true }),
+  verificationSpy: vi.fn().mockResolvedValue({ sent: true }),
 }));
 
 vi.mock("@/lib/rateLimit", () => ({
@@ -12,24 +22,34 @@ vi.mock("@/lib/rateLimit", () => ({
 }));
 
 vi.mock("@/incubator/interest", () => ({
+  saveCohortInterestPlanning: savePlanningSpy,
   submitCohortInterest: submitSpy,
 }));
 
 vi.mock("@/incubator/interestEmail", () => ({
-  sendCohortInterestConfirmation: confirmationSpy,
+  sendCohortInterestVerification: verificationSpy,
 }));
 
 vi.mock("@/utils/logger", () => ({
-  logger: { error: vi.fn(), warn: vi.fn() },
+  logger: { error: loggerErrorSpy, warn: loggerWarnSpy },
 }));
 
 import { isSameOriginCohortInterestRequest } from "../handler";
 import { POST } from "../route";
 
-function request(
-  body: Record<string, unknown>,
-  origin = "http://localhost",
-): Request {
+interface TestRequestBody {
+  accessNeeds?: string;
+  availability?: string[];
+  communicationConsent?: boolean;
+  company?: string;
+  email?: string;
+  exploration?: string;
+  name?: string;
+  participation?: string;
+  planningToken?: string;
+}
+
+function request(body: TestRequestBody, origin = "http://localhost"): Request {
   return new Request("http://localhost/api/cohort-interest", {
     method: "POST",
     headers: {
@@ -37,6 +57,17 @@ function request(
       origin,
     },
     body: JSON.stringify(body),
+  });
+}
+
+function rawRequest(body: string, origin = "http://localhost"): Request {
+  return new Request("http://localhost/api/cohort-interest", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin,
+    },
+    body,
   });
 }
 
@@ -50,6 +81,9 @@ describe("POST /api/cohort-interest", () => {
       email: "builder@example.com",
       isNew: true,
       resubscribed: false,
+      verificationRequired: true,
+      shouldSendVerification: true,
+      planningToken: "planning-receipt",
     });
   });
 
@@ -63,7 +97,10 @@ describe("POST /api/cohort-interest", () => {
     );
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ success: true });
+    await expect(response.json()).resolves.toEqual({
+      success: true,
+      planningToken: "planning-receipt",
+    });
     expect(submitSpy).toHaveBeenCalledWith(
       {
         email: "builder@example.com",
@@ -71,14 +108,13 @@ describe("POST /api/cohort-interest", () => {
       },
       "open_cohorts_landing",
     );
-    expect(confirmationSpy).toHaveBeenCalledWith({
+    expect(verificationSpy).toHaveBeenCalledWith({
       id: "ci_opaque",
       email: "builder@example.com",
-      resubscribed: false,
     });
   });
 
-  it("saves optional in-person planning details after registration", async () => {
+  it("saves optional in-person planning details with the continuation receipt", async () => {
     const response = await POST(
       request({
         name: "  Jacob Rhinehart  ",
@@ -86,13 +122,14 @@ describe("POST /api/cohort-interest", () => {
         participation: "in_person",
         availability: ["tuesday_evening", "thursday_evening"],
         communicationConsent: true,
+        planningToken: "planning-receipt-long-enough-for-validation",
         exploration: "  A local research tool  ",
         accessNeeds: "  Clear arrival instructions  ",
       }),
     );
 
     expect(response.status).toBe(200);
-    expect(submitSpy).toHaveBeenCalledWith(
+    expect(savePlanningSpy).toHaveBeenCalledWith(
       {
         name: "Jacob Rhinehart",
         email: "builder@example.com",
@@ -102,8 +139,9 @@ describe("POST /api/cohort-interest", () => {
         exploration: "A local research tool",
         accessNeeds: "Clear arrival instructions",
       },
-      "open_cohorts_landing",
+      "planning-receipt-long-enough-for-validation",
     );
+    expect(submitSpy).not.toHaveBeenCalled();
   });
 
   it("requires explicit communication consent", async () => {
@@ -182,7 +220,10 @@ describe("POST /api/cohort-interest", () => {
     );
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ success: true });
+    await expect(response.json()).resolves.toMatchObject({
+      success: true,
+      planningToken: expect.any(String),
+    });
     expect(enforceSpy).not.toHaveBeenCalled();
     expect(submitSpy).not.toHaveBeenCalled();
   });
@@ -194,6 +235,8 @@ describe("POST /api/cohort-interest", () => {
       email: "builder@example.com",
       isNew: false,
       resubscribed: false,
+      verificationRequired: false,
+      shouldSendVerification: false,
     });
 
     const response = await POST(
@@ -208,7 +251,114 @@ describe("POST /api/cohort-interest", () => {
     );
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ success: true });
-    expect(confirmationSpy).not.toHaveBeenCalled();
+    await expect(response.json()).resolves.toMatchObject({
+      success: true,
+      planningToken: expect.any(String),
+    });
+    expect(verificationSpy).not.toHaveBeenCalled();
+  });
+
+  it("rejects malformed JSON, arrays, and requests without an Origin", async () => {
+    await expect(POST(rawRequest("not-json"))).resolves.toMatchObject({
+      status: 400,
+    });
+    await expect(POST(rawRequest("[]"))).resolves.toMatchObject({
+      status: 400,
+    });
+    await expect(
+      POST(
+        new Request("http://localhost/api/cohort-interest", {
+          method: "POST",
+          body: JSON.stringify({
+            email: "builder@example.com",
+            communicationConsent: true,
+          }),
+        }),
+      ),
+    ).resolves.toMatchObject({ status: 403 });
+    expect(submitSpy).not.toHaveBeenCalled();
+  });
+
+  it("returns the limiter response before touching persistence", async () => {
+    const limited = new Response(JSON.stringify({ error: "Too many requests" }), {
+      status: 429,
+      headers: { "content-type": "application/json" },
+    });
+    enforceSpy.mockResolvedValue(limited);
+
+    const response = await POST(
+      request({ email: "builder@example.com", communicationConsent: true }),
+    );
+
+    expect(response).toBe(limited);
+    expect(submitSpy).not.toHaveBeenCalled();
+    expect(savePlanningSpy).not.toHaveBeenCalled();
+  });
+
+  it("keeps planning failures generic and logs the operational error", async () => {
+    savePlanningSpy.mockRejectedValue(new Error("Firestore unavailable"));
+
+    const response = await POST(
+      request({
+        email: "builder@example.com",
+        communicationConsent: true,
+        planningToken: "planning-receipt-long-enough-for-validation",
+      }),
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
+      error: "Could not save right now",
+    });
+    expect(loggerErrorSpy).toHaveBeenCalledWith(
+      "Failed to save cohort planning",
+      expect.any(Error),
+    );
+  });
+
+  it("keeps registration failures generic and does not send verification", async () => {
+    submitSpy.mockRejectedValue(new Error("transaction failed"));
+
+    const response = await POST(
+      request({ email: "builder@example.com", communicationConsent: true }),
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
+      error: "Could not save right now",
+    });
+    expect(verificationSpy).not.toHaveBeenCalled();
+  });
+
+  it("does not expose persistence invalidity as a duplicate or success", async () => {
+    submitSpy.mockResolvedValue({ ok: false, reason: "invalid_submission" });
+
+    const response = await POST(
+      request({ email: "builder@example.com", communicationConsent: true }),
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      error: "Invalid submission",
+    });
+    expect(verificationSpy).not.toHaveBeenCalled();
+  });
+
+  it("keeps a saved registration successful when verification transport fails", async () => {
+    verificationSpy.mockRejectedValue(new Error("SMTP unavailable"));
+
+    const response = await POST(
+      request({ email: "builder@example.com", communicationConsent: true }),
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      success: true,
+      planningToken: "planning-receipt",
+    });
+    expect(loggerWarnSpy).toHaveBeenCalledWith(
+      "Cohort interest saved without confirmation",
+      expect.any(Error),
+    );
   });
 });

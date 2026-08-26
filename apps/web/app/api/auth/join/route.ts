@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 
+import {
+  claimInvite,
+  releaseInviteClaim,
+  type ApplicationData,
+} from "./inviteClaim";
 import { isInviteExpired } from "./inviteExpiry";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
@@ -11,16 +16,12 @@ interface JoinBody {
   password: string;
 }
 
-interface ApplicationData {
-  email: string;
-  name: string;
-  track: string;
-  podId?: string;
-  whatToBuild?: string;
-  startupStatus?: string;
-  inviteStatus?: string;
-  createdAt?: { _seconds?: number; toDate?: () => Date } | Date | string;
-  submittedAt?: { _seconds?: number; toDate?: () => Date } | Date | string;
+function noStoreJson<T>(body: T, status?: number): NextResponse {
+  const headers = { "Cache-Control": "private, no-store" };
+  if (status === undefined) {
+    return NextResponse.json(body, { headers });
+  }
+  return NextResponse.json(body, { status, headers });
 }
 
 function normalizeTrack(track: string): "builder" | "operator" {
@@ -60,14 +61,18 @@ export async function GET(request: Request) {
   const appData = appDoc.data() as ApplicationData;
 
   if (appData.inviteStatus === "claimed") {
-    return NextResponse.json({ error: "Token already used" }, { status: 400 });
+    return noStoreJson({ error: "Token already used" }, 400);
+  }
+
+  if (appData.inviteStatus === "claiming") {
+    return noStoreJson({ error: "Token is currently being used" }, 409);
   }
 
   if (isInviteExpired(appData)) {
-    return NextResponse.json({ error: "Invite has expired" }, { status: 400 });
+    return noStoreJson({ error: "Invite has expired" }, 400);
   }
 
-  return NextResponse.json({
+  return noStoreJson({
     valid: true,
     email: appData.email,
     name: appData.name,
@@ -127,46 +132,37 @@ export async function POST(request: Request) {
     }
 
     const appDoc = snapshot.docs[0]!;
-    const appData = appDoc.data() as ApplicationData;
-
-    if (appData.inviteStatus === "claimed") {
-      return NextResponse.json(
-        { error: "Token already used" },
-        { status: 400 },
-      );
+    const claim = await claimInvite(appDoc.ref);
+    if (!claim.ok) {
+      return noStoreJson({ error: claim.error }, claim.status);
     }
-
-    if (isInviteExpired(appData)) {
-      return NextResponse.json(
-        { error: "Invite has expired" },
-        { status: 400 },
-      );
-    }
+    const { appData, claimId } = claim;
 
     const track = normalizeTrack(appData.track);
 
     // normalize email to prevent case-sensitive duplicates
     const normalizedEmail = appData.email.trim().toLowerCase();
-    const userRecord = await adminAuth.createUser({
-      email: normalizedEmail,
-      password,
-      displayName: appData.name,
-    });
-
-    let handle = appData.name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-    const handleSnap = await adminDb
-      .collection("builders")
-      .where("handle", "==", handle)
-      .limit(1)
-      .get();
-    if (!handleSnap.empty) {
-      handle = `${handle}-${Date.now().toString(36).slice(-4)}`;
-    }
-
+    let userRecord: { uid: string } | null = null;
     try {
+      userRecord = await adminAuth.createUser({
+        email: normalizedEmail,
+        password,
+        displayName: appData.name,
+      });
+
+      let handle = appData.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      const handleSnap = await adminDb
+        .collection("builders")
+        .where("handle", "==", handle)
+        .limit(1)
+        .get();
+      if (!handleSnap.empty) {
+        handle = `${handle}-${Date.now().toString(36).slice(-4)}`;
+      }
+
       const batch = adminDb.batch();
 
       batch.set(adminDb.collection("builders").doc(userRecord.uid), {
@@ -183,12 +179,22 @@ export async function POST(request: Request) {
         lastActiveAt: new Date(),
       });
 
-      batch.update(appDoc.ref, { inviteStatus: "claimed" });
+      batch.update(appDoc.ref, {
+        inviteStatus: "claimed",
+        inviteClaimId: null,
+        inviteClaimedAt: new Date(),
+      });
 
       await batch.commit();
     } catch (batchErr) {
-      // Batch failed — clean up the auth user to allow retry
-      await adminAuth.deleteUser(userRecord.uid).catch(() => {
+      // Any failure after claiming must release the claim and remove the
+      // partially-created Auth account so the invite can be retried safely.
+      if (userRecord) {
+        await adminAuth.deleteUser(userRecord.uid).catch(() => {
+          /* cleanup best-effort */
+        });
+      }
+      await releaseInviteClaim(appDoc.ref, claimId).catch(() => {
         /* cleanup best-effort */
       });
       throw batchErr;
@@ -196,7 +202,7 @@ export async function POST(request: Request) {
 
     const customToken = await adminAuth.createCustomToken(userRecord.uid);
 
-    return NextResponse.json({ customToken, uid: userRecord.uid });
+    return noStoreJson({ customToken, uid: userRecord.uid });
   } catch (err) {
     logger.error("Join error:", err);
     return NextResponse.json(

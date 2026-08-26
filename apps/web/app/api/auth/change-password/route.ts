@@ -1,12 +1,19 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyAuth } from "@/lib/auth";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
-interface ChangePasswordBody {
-  newPassword: string;
+const changePasswordBodySchema = z.object({ newPassword: z.string() });
+
+function noStoreJson<T>(body: T, status?: number): NextResponse {
+  const headers = { "Cache-Control": "no-store" };
+  if (status === undefined) {
+    return NextResponse.json(body, { headers });
+  }
+  return NextResponse.json(body, { status, headers });
 }
 
 /**
@@ -29,59 +36,58 @@ export async function POST(request: Request) {
 
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json(
-      { error: "Incorrect current password." },
-      { status: 401 },
-    );
+    return noStoreJson({ error: "Incorrect current password." }, 401);
   }
 
   const FIVE_MIN = 5 * 60;
   const nowSec = Math.floor(Date.now() / 1000);
+  const authTime = z.number().safeParse(decoded.auth_time);
   if (
-    typeof decoded.auth_time !== "number" ||
-    nowSec - decoded.auth_time > FIVE_MIN
+    !authTime.success ||
+    nowSec - authTime.data > FIVE_MIN
   ) {
-    return NextResponse.json(
-      { error: "Incorrect current password." },
-      { status: 401 },
+    return noStoreJson({ error: "Incorrect current password." }, 401);
+  }
+
+  let submitted: unknown;
+  try {
+    submitted = await request.json();
+  } catch {
+    return noStoreJson({ error: "Invalid body" }, 400);
+  }
+
+  const parsed = changePasswordBodySchema.safeParse(submitted);
+  if (!parsed.success) {
+    return noStoreJson(
+      { error: "Password must be at least 8 characters" },
+      400,
     );
   }
-
-  let body: Partial<ChangePasswordBody>;
-  try {
-    body = (await request.json()) as Partial<ChangePasswordBody>;
-  } catch {
-    return NextResponse.json({ error: "Invalid body" }, { status: 400 });
-  }
-
-  const newPassword = body.newPassword ?? "";
+  const newPassword = parsed.data.newPassword;
   if (newPassword.length < 8) {
-    return NextResponse.json(
+    return noStoreJson(
       { error: "Password must be at least 8 characters" },
-      { status: 400 },
+      400,
     );
   }
   if (!/[A-Z]/.test(newPassword)) {
-    return NextResponse.json(
+    return noStoreJson(
       { error: "Password must contain an uppercase letter" },
-      { status: 400 },
+      400,
     );
   }
   if (!/[0-9]/.test(newPassword)) {
-    return NextResponse.json(
+    return noStoreJson(
       { error: "Password must contain a number" },
-      { status: 400 },
+      400,
     );
   }
 
   try {
     await adminAuth.updateUser(decoded.uid, { password: newPassword });
-    return NextResponse.json({ ok: true });
+    return noStoreJson({ ok: true });
   } catch (err) {
     logger.error("change-password error", err);
-    return NextResponse.json(
-      { error: "Failed to update password" },
-      { status: 500 },
-    );
+    return noStoreJson({ error: "Failed to update password" }, 500);
   }
 }

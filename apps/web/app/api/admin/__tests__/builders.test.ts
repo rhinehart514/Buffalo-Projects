@@ -11,9 +11,34 @@ vi.mock("@/services/domainService", () => ({
 
 import { verifyAdmin } from "@/lib/adminAuth";
 import { listBuilders, createBuilder } from "@/services/domainService";
+import type { Builder } from "@/types/domain";
 import { GET, POST } from "../../admin/builders/route";
 
-const mockAdmin = { uid: "admin-1", email: "admin@test.com" };
+const mockAdmin: NonNullable<Awaited<ReturnType<typeof verifyAdmin>>> = {
+  aud: "test-project",
+  auth_time: 0,
+  email: "admin@test.com",
+  exp: 1,
+  firebase: { identities: {}, sign_in_provider: "password" },
+  iat: 0,
+  iss: "https://securetoken.google.com/test-project",
+  sub: "admin-1",
+  uid: "admin-1",
+};
+
+const mockBuilder: Builder = {
+  createdAt: new Date(0),
+  email: "alice@example.com",
+  handle: "alice",
+  lastActiveAt: new Date(0),
+  mode: "solo",
+  name: "Alice",
+  privacy: "private",
+  role: "builder",
+  tags: [],
+  track: "builder",
+  uid: "b-1",
+};
 
 function makeGetRequest(): Request {
   return new Request("http://localhost/api/admin/builders", {
@@ -43,19 +68,25 @@ describe("GET /api/admin/builders", () => {
   });
 
   it("returns builders list", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin as any);
-    const builders = [{ uid: "b-1", name: "Alice" }];
-    vi.mocked(listBuilders).mockResolvedValue(builders as any);
+    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin);
+    const builders = [mockBuilder];
+    vi.mocked(listBuilders).mockResolvedValue(builders);
 
     const res = await GET(makeGetRequest());
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(data).toEqual(builders);
+    expect(data).toEqual([
+      {
+        ...mockBuilder,
+        createdAt: "1970-01-01T00:00:00.000Z",
+        lastActiveAt: "1970-01-01T00:00:00.000Z",
+      },
+    ]);
   });
 
   it("returns 500 when service throws", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin as any);
+    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin);
     vi.mocked(listBuilders).mockRejectedValue(new Error("DB error"));
 
     const res = await GET(makeGetRequest());
@@ -82,7 +113,7 @@ describe("POST /api/admin/builders", () => {
   });
 
   it("returns 400 when required fields are missing", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin as any);
+    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin);
 
     const missingUid = await POST(
       makePostRequest({
@@ -115,10 +146,56 @@ describe("POST /api/admin/builders", () => {
     expect(missingTrack.status).toBe(400);
   });
 
+  it("rejects malformed, out-of-range, and unknown fields before persistence", async () => {
+    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin);
+
+    const invalidEmail = await POST(
+      makePostRequest({
+        uid: "u1",
+        name: "Alice",
+        email: "not-an-email",
+        track: "builder",
+      }),
+    );
+    expect(invalidEmail.status).toBe(400);
+
+    const invalidEnum = await POST(
+      makePostRequest({
+        uid: "u1",
+        name: "Alice",
+        email: "a@b.com",
+        track: "unknown",
+      }),
+    );
+    expect(invalidEnum.status).toBe(400);
+
+    const unknownField = await POST(
+      makePostRequest({
+        uid: "u1",
+        name: "Alice",
+        email: "a@b.com",
+        track: "builder",
+        apiKeyHash: "should-not-be-accepted",
+      }),
+    );
+    expect(unknownField.status).toBe(400);
+
+    const oversizedName = await POST(
+      makePostRequest({
+        uid: "u1",
+        name: "A".repeat(121),
+        email: "a@b.com",
+        track: "builder",
+      }),
+    );
+    expect(oversizedName.status).toBe(400);
+    expect(createBuilder).not.toHaveBeenCalled();
+  });
+
   it("creates builder and returns 201", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin as any);
-    const builder = { uid: "u1", name: "Alice" };
-    vi.mocked(createBuilder).mockResolvedValue(builder as any);
+    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin);
+    const builder = { ...mockBuilder, uid: "u1" };
+    vi.mocked(createBuilder).mockResolvedValue(builder);
 
     const res = await POST(
       makePostRequest({
@@ -132,11 +209,22 @@ describe("POST /api/admin/builders", () => {
     const data = await res.json();
 
     expect(res.status).toBe(201);
-    expect(data).toEqual(builder);
+    expect(data).toEqual({
+      ...builder,
+      createdAt: "1970-01-01T00:00:00.000Z",
+      lastActiveAt: "1970-01-01T00:00:00.000Z",
+    });
+    expect(createBuilder).toHaveBeenCalledWith({
+      uid: "u1",
+      name: "Alice",
+      email: "a@b.com",
+      track: "builder",
+      podId: "p1",
+    });
   });
 
   it("returns 500 when service throws", async () => {
-    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin as any);
+    vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin);
     vi.mocked(createBuilder).mockRejectedValue(new Error("fail"));
 
     const res = await POST(

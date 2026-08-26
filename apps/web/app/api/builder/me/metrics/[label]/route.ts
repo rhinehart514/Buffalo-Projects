@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { MetricLabel } from "@/types/domain";
 
 interface Params {
   params: Promise<{ label: string }>;
 }
 
-const VALID_LABELS: MetricLabel[] = [
+const VALID_LABELS = [
   "monthly_revenue",
   "followers",
   "subscribers",
@@ -18,31 +18,69 @@ const VALID_LABELS: MetricLabel[] = [
   "users",
   "mrr",
   "custom",
-];
+ ] as const;
+type FirestoreTimestampValue = { toDate: () => Date };
+const FirestoreTimestamp = z.custom<FirestoreTimestampValue>(() => true);
+const StoredMetric = z.object({
+  value: z.number().finite(),
+  recordedAt: FirestoreTimestamp.optional(),
+});
+type MetricTrendResponse =
+  | {
+      points: Array<{ recordedAt: string; value: number }>;
+      aggregation: {
+        min: number;
+        max: number;
+        avg: number;
+        latest: number;
+        delta30d: number;
+      };
+    }
+  | { error: string };
+
+function privateJson(body: MetricTrendResponse, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
 
 function metricsRef(builderId: string) {
   return adminDb.collection("builders").doc(builderId).collection("metrics");
 }
 
+function toIso(value: FirestoreTimestampValue | undefined): string | null {
+  try {
+    const date = value?.toDate();
+    return date !== undefined && !Number.isNaN(date.getTime())
+      ? date.toISOString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(request: Request, { params }: Params) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return privateJson({ error: "Unauthorized" }, 401);
   }
 
   const { label } = await params;
-  if (!VALID_LABELS.includes(label as MetricLabel)) {
-    return NextResponse.json(
-      { error: "Invalid metric label" },
-      { status: 400 },
-    );
+  if (!z.enum(VALID_LABELS).safeParse(label).success) {
+    return privateJson({ error: "Invalid metric label" }, 400);
   }
 
-  const snap = await metricsRef(decoded.uid)
-    .where("label", "==", label)
-    .orderBy("recordedAt", "asc")
-    .limit(365)
-    .get();
+  let snap;
+  try {
+    snap = await metricsRef(decoded.uid)
+      .where("label", "==", label)
+      .orderBy("recordedAt", "asc")
+      .limit(365)
+      .get();
+  } catch {
+    return privateJson({ error: "Failed to load metric history" }, 500);
+  }
 
   const points: Array<{ recordedAt: string; value: number }> = [];
   let min = Infinity;
@@ -51,16 +89,15 @@ export async function GET(request: Request, { params }: Params) {
   let latest = 0;
 
   for (const doc of snap.docs) {
-    const data = doc.data() as Record<string, unknown>;
-    const value = data["value"] as number;
-    const recordedAtField = data["recordedAt"] as
-      | { toDate?: () => Date }
-      | undefined;
-    const recordedAt = recordedAtField?.toDate?.();
+    // SAFETY: Firestore data is narrowed to the fields read below; malformed
+    // values are skipped before entering the aggregate.
+    const parsed = StoredMetric.safeParse(doc.data());
+    const value = parsed.success ? parsed.data.value : null;
+    const recordedAt = toIso(parsed.success ? parsed.data.recordedAt : undefined);
 
-    if (recordedAt && typeof value === "number") {
+    if (recordedAt && value !== null) {
       points.push({
-        recordedAt: recordedAt.toISOString(),
+        recordedAt,
         value,
       });
       min = Math.min(min, value);
@@ -82,7 +119,7 @@ export async function GET(request: Request, { params }: Params) {
       ? recentPoints[recentPoints.length - 1]!.value - recentPoints[0]!.value
       : 0;
 
-  return NextResponse.json({
+  return privateJson({
     points,
     aggregation: {
       min: points.length > 0 ? min : 0,

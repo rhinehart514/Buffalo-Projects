@@ -29,7 +29,7 @@ export function AddNextSlot({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-center justify-center gap-2 rounded-card border border-dashed border-border bg-transparent px-4 py-5 text-[13px] font-medium text-foreground-secondary transition-colors hover:border-border-hover hover:bg-muted/30 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45",
+        "bp-hover-surface flex w-full items-center justify-center gap-2 rounded-card border border-dashed border-border bg-transparent px-4 py-5 text-[13px] font-medium text-foreground-secondary hover:border-border-hover hover:bg-muted/30 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45",
         className,
       )}
     >

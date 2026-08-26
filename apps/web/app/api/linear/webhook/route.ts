@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { getBuilderProjects } from "@/services/domainService";
 import {
@@ -10,6 +11,18 @@ import {
 } from "@/services/linearService";
 import { createManualWorkEntry } from "@/services/workEntryService";
 import { logger } from "@/utils/logger";
+
+function noStoreJson<T>(body: T, status?: number): NextResponse {
+  const headers = { "Cache-Control": "no-store" };
+  if (status === undefined) {
+    return NextResponse.json(body, { headers });
+  }
+  return NextResponse.json(body, { status, headers });
+}
+
+const linearWebhookBodySchema = z
+  .object({ webhookId: z.string().optional() })
+  .passthrough();
 
 /**
  * POST /api/linear/webhook
@@ -33,18 +46,32 @@ export async function POST(request: Request) {
   try {
     payload = JSON.parse(rawBody) as LinearWebhookPayload;
   } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    return noStoreJson({ error: "Invalid JSON" }, 400);
   }
+
+  const parsed = linearWebhookBodySchema.safeParse(payload);
+  if (!parsed.success) {
+    return noStoreJson({ error: "Invalid webhook payload" }, 400);
+  }
+  // SAFETY: the schema establishes an object with an optional webhookId and
+  // preserves the provider fields consumed by normalizeLinearWebhook.
+  payload = parsed.data as LinearWebhookPayload;
 
   const webhookId = payload.webhookId;
   if (!webhookId) {
-    return NextResponse.json({ error: "Missing webhookId" }, { status: 400 });
+    return noStoreJson({ error: "Missing webhookId" }, 400);
   }
 
-  const owner = await findBuilderByLinearWebhookId(webhookId);
+  let owner: Awaited<ReturnType<typeof findBuilderByLinearWebhookId>>;
+  try {
+    owner = await findBuilderByLinearWebhookId(webhookId);
+  } catch (err) {
+    logger.error("Linear webhook: owner lookup failed", err);
+    return noStoreJson({ error: "Processing failed" }, 500);
+  }
   if (!owner) {
     // Unknown webhook — likely a stale registration after a disconnect.
-    return NextResponse.json({ ok: true, ignored: "unknown_webhook" });
+    return noStoreJson({ ok: true, ignored: "unknown_webhook" });
   }
 
   const secret = openLinearWebhookSecret(owner.creds);
@@ -52,21 +79,21 @@ export async function POST(request: Request) {
     logger.warn("Linear webhook: builder secret unreadable", {
       builderId: owner.builderId,
     });
-    return NextResponse.json({ error: "Secret unavailable" }, { status: 500 });
+    return noStoreJson({ error: "Secret unavailable" }, 500);
   }
 
   if (!verifyLinearSignature(rawBody, signature, secret)) {
     logger.warn("Linear webhook: bad signature", {
       builderId: owner.builderId,
     });
-    return NextResponse.json({ error: "Bad signature" }, { status: 401 });
+    return noStoreJson({ error: "Bad signature" }, 401);
   }
 
   const normalized = normalizeLinearWebhook(payload);
   if (!normalized) {
     // A non-completion update (e.g. a backlog edit) — verified, just not
     // record-worthy. Acknowledge so Linear doesn't retry.
-    return NextResponse.json({ ok: true, kept: false });
+    return noStoreJson({ ok: true, kept: false });
   }
 
   try {
@@ -97,9 +124,9 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json({ ok: true, kept: true });
+    return noStoreJson({ ok: true, kept: true });
   } catch (err) {
     logger.error("Linear webhook: failed to create entry", err);
-    return NextResponse.json({ error: "Processing failed" }, { status: 500 });
+    return noStoreJson({ error: "Processing failed" }, 500);
   }
 }

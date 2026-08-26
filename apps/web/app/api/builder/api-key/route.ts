@@ -46,7 +46,10 @@ export async function POST(request: Request) {
       builderId: decoded.uid,
     });
 
-    return NextResponse.json({ apiKey });
+    return NextResponse.json(
+      { apiKey },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   } catch (err) {
     logger.error("Error generating API key:", err);
     return NextResponse.json(

@@ -147,7 +147,12 @@ export default async function EventDetailPage({ params }: Props) {
         <div className={styles["hero"]}>
           <header className={`${styles["card"]} ${styles["copy"]}`}>
             <p className={styles["eyebrow"]}>Independently hosted event</p>
-            <h1 className={styles["title"]}>{event.name}</h1>
+            <h1
+              className={styles["title"]}
+              data-long-title={event.name.length > 52 || undefined}
+            >
+              {event.name}
+            </h1>
             <p className={styles["subtitle"]}>
               Hosted by {event.host} · {event.dateOrCadence}
             </p>

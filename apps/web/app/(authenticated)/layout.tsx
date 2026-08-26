@@ -16,7 +16,9 @@ export default function AuthenticatedLayout({
 }) {
   return (
     <Providers>
-      <AuthenticatedSurface>{children}</AuthenticatedSurface>
+      <div className="bp-system min-h-dvh" data-material="workspace">
+        <AuthenticatedSurface>{children}</AuthenticatedSurface>
+      </div>
     </Providers>
   );
 }

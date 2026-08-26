@@ -1,4 +1,4 @@
-import { generateCohortInterestRemovalToken } from "@/incubator/interestToken";
+import { generateCohortInterestConfirmationToken } from "@/incubator/interestConfirmationToken";
 import { SMTP_FROM, transporter } from "@/services/emailTransport";
 import { renderTemplate } from "@/services/notifications/templates";
 import type { TemplateKey } from "@/services/notifications/types";
@@ -8,10 +8,6 @@ import { logger } from "@/utils/logger";
 export interface CohortInterestEmailInput {
   id: string;
   email: string;
-}
-
-export interface CohortInterestConfirmationInput extends CohortInterestEmailInput {
-  resubscribed?: boolean;
 }
 
 export interface CohortInterestEmailResult {
@@ -56,11 +52,10 @@ async function send(
  * Send the direct intake acknowledgment. Delivery failure is reported but does
  * not reject, so a saved interest is never converted into a public API error.
  */
-export async function sendCohortInterestConfirmation({
+export async function sendCohortInterestVerification({
   id,
   email,
-  resubscribed = false,
-}: CohortInterestConfirmationInput): Promise<CohortInterestEmailResult> {
+}: CohortInterestEmailInput): Promise<CohortInterestEmailResult> {
   if (!canSendEmail()) {
     logger.info("SMTP not configured; skipping cohort interest email");
     return { sent: false, error: "smtp_not_configured" };
@@ -68,15 +63,14 @@ export async function sendCohortInterestConfirmation({
 
   let token: string;
   try {
-    token = generateCohortInterestRemovalToken(id);
+    token = generateCohortInterestConfirmationToken(id);
   } catch (error) {
-    logger.error("Cohort interest removal link could not be signed", error);
+    logger.error(
+      "Cohort interest confirmation link could not be signed",
+      error,
+    );
     return { sent: false, error: "signing_not_configured" };
   }
-  const removeUrl = `${getSiteUrl()}/api/cohort-interest/unsubscribe/${token}`;
-  return send(
-    email,
-    resubscribed ? "cohort.interestResubscribed" : "cohort.interestConfirmed",
-    { removeUrl },
-  );
+  const confirmUrl = `${getSiteUrl()}/api/cohort-interest/confirm/${token}`;
+  return send(email, "cohort.interestVerify", { confirmUrl });
 }

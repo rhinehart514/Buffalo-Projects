@@ -1,8 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+type FakeDocumentData = { coOwnerIds?: string[] | number };
+type FakeUpdateData = {
+  coOwnerIds?: object;
+  ownerPageHidden?: object;
+  ownerPageVisible?: object;
+};
+
 type FakeRef = {
   path: string;
   listCollections: () => Promise<FakeCollection[]>;
+  collection?: (name: string) => FakeCollection;
+  get?: () => Promise<{
+    exists: boolean;
+    data: () => FakeDocumentData;
+  }>;
 };
 
 type FakeCollection = {
@@ -12,6 +24,13 @@ type FakeCollection = {
     operator: string,
     value: string,
   ) => { get: () => Promise<{ docs: Array<{ ref: FakeRef }> }> };
+  get: () => Promise<{
+    docs: Array<{
+      ref: FakeRef;
+      data: () => FakeDocumentData;
+        get: (field: string) => string[] | number | undefined;
+    }>;
+  }>;
   listDocuments: () => Promise<FakeRef[]>;
 };
 
@@ -19,41 +38,82 @@ const {
   fakeDb,
   deletedPaths,
   queryCalls,
+  updatedProjects,
+  deletedStoragePaths,
+  storagePrefixes,
   setLinkedDocuments,
   setBuilderChildren,
+  setProjectDocuments,
+  listStorageFiles,
 } = vi.hoisted(() => {
   const deletedPaths: string[] = [];
+  const deletedStoragePaths: string[] = [];
+  const storagePrefixes: string[] = [];
   const queryCalls: string[] = [];
+  const updatedProjects: Array<{ path: string; data: FakeUpdateData }> = [];
   const linkedDocuments = new Map<string, FakeRef[]>();
   const rootRefs = new Map<string, FakeRef>();
   const builderChildren: FakeCollection[] = [];
+  const projectDocuments = new Map<string, FakeDocumentData>();
 
-  const makeRef = (path: string): FakeRef => ({
-    path,
-    listCollections: async () =>
-      path === "builders/builder-1" ? builderChildren : [],
-  });
-
-  const makeCollection = (name: string): FakeCollection => ({
-    doc: (id) => {
-      const path = `${name}/${id}`;
-      const existing = rootRefs.get(path);
-      if (existing) {
-        return existing;
-      }
-      const ref = makeRef(path);
-      rootRefs.set(path, ref);
-      return ref;
-    },
-    where: (field, _operator, _value) => ({
+  const makeRef = (path: string, data: FakeDocumentData = {}): FakeRef => {
+    const ref: FakeRef = {
+      path,
+      listCollections: async () =>
+        path === "builders/builder-1" ? builderChildren : [],
+      collection: (name) => makeCollection(`${path}/${name}`),
       get: async () => ({
-        docs: (linkedDocuments.get(`${name}.${field}`) ?? []).map((ref) => ({
-          ref,
-        })),
+        exists: Object.keys(data).length > 0,
+        data: () => data,
       }),
-    }),
-    listDocuments: async () => [],
-  });
+    };
+    return ref;
+  };
+
+  const projectDocs = (prefix?: string) =>
+    [...projectDocuments.entries()]
+      .filter(([path]) => !prefix || path.startsWith(`${prefix}/`))
+      .map(([path, data]) => ({
+        ref: makeRef(path, data),
+        data: () => data,
+        get: (field: string) =>
+          field === "coOwnerIds" ? data.coOwnerIds : undefined,
+      }));
+
+  function makeCollection(name: string): FakeCollection {
+    return {
+      doc: (id) => {
+        const path = `${name}/${id}`;
+        const existing = rootRefs.get(path);
+        if (existing) {
+          return existing;
+        }
+        const ref = makeRef(path, projectDocuments.get(path) ?? {});
+        rootRefs.set(path, ref);
+        return ref;
+      },
+      where: (field, _operator, value) => ({
+        get: async () => ({
+          docs:
+            name === "projects"
+              ? projectDocs().filter(({ data }) => {
+                  const coOwnerIds = data().coOwnerIds;
+                  return Array.isArray(coOwnerIds) && coOwnerIds.includes(value);
+                })
+              : (linkedDocuments.get(`${name}.${field}`) ?? []).map((ref) => ({
+                  ref,
+                  data: () => ({}),
+                  get: () => undefined,
+                })),
+        }),
+      }),
+      get: async () => ({ docs: projectDocs(name) }),
+      listDocuments: async () =>
+        [...projectDocuments.keys()]
+          .filter((path) => path.startsWith(`${name}/`))
+          .map((path) => makeRef(path, projectDocuments.get(path) ?? {})),
+    };
+  }
 
   const fakeDb = {
     collection: (name: string) => {
@@ -65,24 +125,53 @@ const {
       };
       return collection;
     },
+    collectionGroup: (name: string) => makeCollection(name),
     batch: () => ({
       delete: (ref: FakeRef) => {
         deletedPaths.push(ref.path);
+      },
+      update: (ref: FakeRef, data: FakeUpdateData) => {
+        updatedProjects.push({ path: ref.path, data });
       },
       commit: async () => undefined,
     }),
   };
 
+  const listStorageFiles = async (prefix: string) => {
+    storagePrefixes.push(prefix);
+    return prefix === "profile_images/builder-1/"
+      ? [
+          {
+            delete: async () => {
+              deletedStoragePaths.push("profile_images/builder-1/avatar.png");
+            },
+          },
+        ]
+      : [];
+  };
+
   return {
     fakeDb,
     deletedPaths,
+    deletedStoragePaths,
+    storagePrefixes,
     queryCalls,
+    updatedProjects,
     setLinkedDocuments: (key: string, refs: FakeRef[]) => {
       linkedDocuments.set(key, refs);
     },
     setBuilderChildren: (children: FakeCollection[]) => {
       builderChildren.splice(0, builderChildren.length, ...children);
     },
+    setProjectDocuments: (
+      documents: Array<{ path: string; data: FakeDocumentData }>,
+    ) => {
+      projectDocuments.clear();
+      for (const document of documents) {
+        projectDocuments.set(document.path, document.data);
+      }
+    },
+    listStorageFiles,
     makeRef,
   };
 });
@@ -97,6 +186,7 @@ function childCollection(path: string, refs: FakeRef[]): FakeCollection {
       listCollections: async () => [],
     }),
     where: () => ({ get: async () => ({ docs: [] }) }),
+    get: async () => ({ docs: [] }),
     listDocuments: async () => refs,
   };
 }
@@ -104,7 +194,11 @@ function childCollection(path: string, refs: FakeRef[]): FakeCollection {
 describe("deleteAccountData", () => {
   beforeEach(() => {
     deletedPaths.splice(0, deletedPaths.length);
+    deletedStoragePaths.splice(0, deletedStoragePaths.length);
+    storagePrefixes.splice(0, storagePrefixes.length);
     queryCalls.splice(0, queryCalls.length);
+    updatedProjects.splice(0, updatedProjects.length);
+    setProjectDocuments([]);
     setBuilderChildren([
       childCollection("builders/builder-1/projects", [
         {
@@ -132,7 +226,7 @@ describe("deleteAccountData", () => {
       },
     ]);
 
-    await deleteAccountData("builder-1", "builder-one");
+    await deleteAccountData("builder-1", "builder-one", listStorageFiles);
 
     expect(deletedPaths).toEqual(
       expect.arrayContaining([
@@ -148,10 +242,20 @@ describe("deleteAccountData", () => {
       ]),
     );
     expect(deletedPaths).not.toContain("vouches/unrelated-vouch");
+    expect(deletedStoragePaths).toEqual([
+      "profile_images/builder-1/avatar.png",
+    ]);
+    expect(storagePrefixes).toEqual([
+      "profile_images/builder-1/",
+      "covers/builder-1/",
+      "project-images/builder-1/",
+      "evidence/builder-1/",
+      "temp_uploads/builder-1/",
+    ]);
   });
 
   it("queries the current token, invite, contribution, and notification ownership links", async () => {
-    await deleteAccountData("builder-1", "builder-one");
+    await deleteAccountData("builder-1", "builder-one", listStorageFiles);
 
     expect(queryCalls).toEqual(
       expect.arrayContaining([
@@ -167,5 +271,91 @@ describe("deleteAccountData", () => {
         "scheduledNotifications.recipientBuilderId",
       ]),
     );
+  });
+
+  it("removes a departing co-owner without deleting the shared Project", async () => {
+    setProjectDocuments([
+      {
+        path: "builders/storage-owner/projects/shared-project",
+        data: { coOwnerIds: ["builder-2"] },
+      },
+    ]);
+
+    const result = await deleteAccountData(
+      "builder-2",
+      "builder-two",
+      listStorageFiles,
+    );
+
+    expect(result.storageFilesDeleted).toBe(0);
+    expect(updatedProjects).toHaveLength(1);
+    expect(updatedProjects[0]?.path).toBe(
+      "builders/storage-owner/projects/shared-project",
+    );
+    expect(updatedProjects[0]?.data).toHaveProperty("coOwnerIds");
+    expect(updatedProjects[0]?.data).toHaveProperty("ownerPageVisible");
+    expect(updatedProjects[0]?.data).toHaveProperty("ownerPageHidden");
+    expect(updatedProjects[0]?.data).toHaveProperty(
+      "ownerContributions.builder-2",
+    );
+    expect(deletedPaths).not.toContain(
+      "builders/storage-owner/projects/shared-project",
+    );
+  });
+
+  it("refuses to delete a storage owner with shared Projects", async () => {
+    setProjectDocuments([
+      {
+        path: "builders/builder-1/projects/shared-project",
+        data: { coOwnerIds: ["another-owner"] },
+      },
+    ]);
+
+    await expect(
+      deleteAccountData("builder-1", "builder-one", listStorageFiles),
+    ).rejects.toEqual(
+      expect.objectContaining({
+        code: "ACCOUNT_DELETION_OWNERSHIP_TRANSFER_REQUIRED",
+        projectIds: ["shared-project"],
+      }),
+    );
+    expect(deletedPaths).toEqual([]);
+    expect(deletedStoragePaths).toEqual([]);
+  });
+
+  it("fails closed when a project record has malformed co-owner data", async () => {
+    setProjectDocuments([
+      {
+        path: "builders/builder-1/projects/malformed-project",
+        data: { coOwnerIds: 42 },
+      },
+    ]);
+    setBuilderChildren([
+      childCollection("builders/builder-1/projects", [
+        {
+          path: "builders/builder-1/projects/malformed-project",
+          listCollections: async () => [],
+        },
+      ]),
+    ]);
+
+    await expect(
+      deleteAccountData("builder-1", "builder-one", listStorageFiles),
+    ).resolves.toMatchObject({ firestoreDocumentsDeleted: expect.any(Number) });
+    expect(deletedPaths).toContain(
+      "builders/builder-1/projects/malformed-project",
+    );
+  });
+
+  it("does not start Firestore cleanup when storage cleanup fails", async () => {
+    const failingStorage = async (_prefix: string) => {
+      throw new Error("storage unavailable");
+    };
+
+    await expect(
+      deleteAccountData("builder-1", "builder-one", failingStorage),
+    ).rejects.toThrow("storage unavailable");
+    expect(deletedPaths).toEqual([]);
+    expect(updatedProjects).toEqual([]);
   });
 });

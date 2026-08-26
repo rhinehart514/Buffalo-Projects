@@ -96,10 +96,12 @@ export default defineConfig(({ mode }) => {
           "src/stores/workspace/types.ts",
         ],
         thresholds: {
-          branches: 65,
-          functions: 60,
-          lines: 40,
-          statements: 40,
+          // Keep the aggregate gate just below the verified worktree result so
+          // coverage cannot drift back toward the former permissive baseline.
+          branches: 74,
+          functions: 80,
+          lines: 70,
+          statements: 70,
         },
       },
       fileParallelism: false,

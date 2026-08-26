@@ -10,6 +10,21 @@ const requiredPromise = [
 ];
 
 describe("cohort interest email templates", () => {
+  it("requires mailbox confirmation before claiming registration", () => {
+    const rendered = renderTemplate("cohort.interestVerify", "email", {
+      confirmUrl: "https://example.com/confirm?a=1&b=2",
+    });
+
+    expect(rendered.subject).toBe(
+      "Confirm your Open Cohort interest — Buffalo Projects",
+    );
+    expect(rendered.text).toContain("before Buffalo Projects registers");
+    expect(rendered.text).toContain("ignore this message");
+    expect(rendered.html).toContain("https://example.com/confirm?a=1&amp;b=2");
+    expect(rendered.html).not.toContain("${");
+    expect(rendered.text).not.toContain("Your interest is registered.");
+  });
+
   it.each([
     {
       template: "cohort.interestConfirmed",

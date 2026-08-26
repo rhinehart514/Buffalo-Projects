@@ -44,7 +44,7 @@ export function PublicUtilityNav() {
                 key={link.href}
                 href={link.href}
                 aria-current={current ? "page" : undefined}
-                className={`relative inline-flex min-h-11 shrink-0 items-center text-[12px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-[var(--bp-signal-active)] after:transition-transform ${focusRing} ${
+                className={`relative inline-flex min-h-11 shrink-0 items-center text-[12px] font-medium transition-colors duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-[var(--bp-signal-active)] after:transition-transform after:duration-[var(--bp-motion-move)] after:ease-[var(--bp-ease-settle)] motion-reduce:transition-none motion-reduce:after:transition-none ${focusRing} ${
                   current
                     ? "text-[var(--bp-text)] after:scale-x-100"
                     : "text-[var(--bp-text-muted)] after:scale-x-0 hover:text-[var(--bp-text)] hover:after:scale-x-100"
@@ -57,7 +57,7 @@ export function PublicUtilityNav() {
         </div>
         <Link
           href="/methodology/jobs-and-events"
-          className={`hidden min-h-11 shrink-0 items-center text-[12px] text-[var(--bp-text-muted)] hover:text-[var(--bp-text)] md:inline-flex ${focusRing}`}
+          className={`bp-hover-link hidden min-h-11 shrink-0 items-center text-[12px] text-[var(--bp-text-muted)] hover:text-[var(--bp-text)] md:inline-flex ${focusRing}`}
         >
           How sources work
         </Link>

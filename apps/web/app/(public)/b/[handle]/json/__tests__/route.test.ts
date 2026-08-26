@@ -6,6 +6,19 @@ vi.mock("@/services/domainService", () => ({
   getBuilderProjects: vi.fn(),
   getVouchesForBuilder: vi.fn(),
   getProjectOwnerCredits: vi.fn(async () => []),
+  isProjectVisibleOnBuilderPage: (
+    project: {
+      builderId: string;
+      coOwnerIds?: string[];
+      ownerPageHidden?: string[];
+      ownerPageVisible?: string[];
+    },
+    builderId: string,
+  ) =>
+    !(project.ownerPageHidden ?? []).includes(builderId) &&
+    (project.builderId === builderId ||
+      !(project.coOwnerIds ?? []).includes(builderId) ||
+      (project.ownerPageVisible ?? []).includes(builderId)),
 }));
 
 // The JSON route reads its timeline through the single public-visibility
@@ -28,6 +41,7 @@ vi.mock("@/services/workEntryService", () => ({
       privacy?: string;
       shareToken?: string | null;
       ownerPageHidden?: string[];
+      ownerPageVisible?: string[];
     }>,
     token?: string,
   ) =>
@@ -37,7 +51,10 @@ vi.mock("@/services/workEntryService", () => ({
           (p) =>
             (p.privacy === "public" ||
               Boolean(token && p.shareToken === token)) &&
-            !(p.ownerPageHidden ?? []).includes(builderId),
+            !(p.ownerPageHidden ?? []).includes(builderId) &&
+            (p.builderId === builderId ||
+              !(p.coOwnerIds ?? []).includes(builderId) ||
+              (p.ownerPageVisible ?? []).includes(builderId)),
         )
         .map((p) => p.id),
     ),

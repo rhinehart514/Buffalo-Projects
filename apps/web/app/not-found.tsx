@@ -2,6 +2,7 @@ import { ArrowRight, FileQuestion, Home } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { Button } from "@/components/ui/Button";
 import { Surface } from "@/components/ui/Surface";
 
@@ -54,7 +55,7 @@ function HelpfulRoutes() {
           <Link
             key={step.href}
             href={step.href}
-            className="group rounded-control border border-border bg-background/55 px-4 py-3 transition-[background-color,border-color] duration-150 hover:border-border-hover hover:bg-muted/35"
+            className="bp-hover-surface group rounded-control border border-border bg-background/55 px-4 py-3 hover:border-border-hover hover:bg-muted/35"
           >
             <span className="flex items-center justify-between gap-4">
               <span>
@@ -87,10 +88,18 @@ export default function NotFound() {
   return (
     <main
       role="main"
-      className="relative flex min-h-screen items-center bg-background px-5 py-14 text-foreground sm:px-8"
+      className="bp-system relative flex min-h-screen items-center bg-background px-5 py-14 text-foreground sm:px-8"
     >
       <div className="relative z-10 mx-auto grid w-full max-w-[1040px] gap-8 lg:grid-cols-[0.9fr_1fr] lg:items-center lg:gap-14">
         <section>
+          <Link
+            href="/"
+            data-brand-link
+            className="focus-blue mb-7 inline-flex min-h-11 items-center gap-2 rounded-control text-sm font-semibold text-foreground"
+          >
+            <BuffaloProjectsMark className="size-7" />
+            <span>Buffalo Projects</span>
+          </Link>
           <div className="mb-6 flex size-11 items-center justify-center rounded-button border border-border bg-card text-foreground-secondary">
             <FileQuestion aria-hidden size={20} strokeWidth={1.75} />
           </div>
@@ -122,7 +131,7 @@ export default function NotFound() {
 
           <Link
             href="/events"
-            className="mt-5 inline-flex min-h-10 items-center gap-2 text-[13.5px] font-medium text-foreground-secondary underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
+            className="bp-hover-link mt-5 inline-flex min-h-10 items-center gap-2 text-[13.5px] font-medium text-foreground-secondary hover:text-foreground hover:underline"
           >
             <ArrowRight aria-hidden size={15} strokeWidth={1.75} />
             Browse Buffalo events

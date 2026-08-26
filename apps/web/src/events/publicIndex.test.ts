@@ -8,23 +8,27 @@ import {
 } from "./publicIndex";
 
 describe("public events index", () => {
-  it("publishes only recurring or not-yet-past events with stable ids", () => {
+  it("publishes only events with a verified upcoming occurrence", () => {
     const today = new Date().toISOString().slice(0, 10);
     const ids = PUBLIC_EVENTS.map((event) => event.id);
 
     expect(PUBLIC_EVENTS.length).toBeGreaterThan(0);
     expect(new Set(ids).size).toBe(ids.length);
     expect(
-      PUBLIC_EVENTS.every(
-        (event) =>
-          event.isRecurring ||
-          Boolean(event.startDate && event.startDate >= today),
-      ),
+      PUBLIC_EVENTS.every((event) => eventUpcomingDate(event, today) !== null),
     ).toBe(true);
     expect(ids.every((id) => findPublicEvent(id) !== null)).toBe(true);
     expect(PUBLIC_EVENTS.every((event) => !/archive/i.test(event.status))).toBe(
       true,
     );
+  });
+
+  it("does not keep recurring records alive without a future date", () => {
+    expect(
+      PUBLIC_EVENTS.some(
+        (event) => event.isRecurring && eventUpcomingDate(event) === null,
+      ),
+    ).toBe(false);
   });
 
   it("provides stable series identity and upcoming dates to the map", () => {

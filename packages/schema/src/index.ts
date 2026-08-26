@@ -137,31 +137,32 @@ export const workEntryGithubDataSchema = z.object({
 // record's timeline. Milestones fold in via the optional narrative/metric/
 // evidence fields; nothing required was added, so plain log entries written
 // before convergence stay valid.
-export const workEntrySchema = z.object({
-  id: z.string().min(1),
-  builderId: z.string().min(1),
-  projectId: z.string().optional(),
-  rawEventIds: z.array(z.string()).optional(),
-  externalProjectRefId: z.string().optional(),
-  contributionRequestId: z.string().optional(),
-  contributionStatus: workEntryContributionStatusSchema.optional(),
-  extractionConfidence: workEntryExtractionConfidenceSchema.optional(),
-  source: workEntrySourceSchema,
-  githubData: workEntryGithubDataSchema.optional(),
-  annotation: z.string().optional(),
-  title: z.string(),
-  visibility: workEntryVisibilitySchema,
-  dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  narrative: workEntryNarrativeSchema.optional(),
-  metric: workEntryMetricSchema.optional(),
-  evidenceLinks: z.array(z.string()).optional(),
-  photoUrls: z.array(z.string()).optional(),
-  sourceRef: z.string().optional(),
-  agentDrafted: z.boolean().optional(),
-  editDiffPct: z.number().optional(),
-  occurredAt: z.coerce.date(),
-  createdAt: z.coerce.date(),
-})
+export const workEntrySchema = z
+  .object({
+    id: z.string().min(1),
+    builderId: z.string().min(1),
+    projectId: z.string().optional(),
+    rawEventIds: z.array(z.string()).optional(),
+    externalProjectRefId: z.string().optional(),
+    contributionRequestId: z.string().optional(),
+    contributionStatus: workEntryContributionStatusSchema.optional(),
+    extractionConfidence: workEntryExtractionConfidenceSchema.optional(),
+    source: workEntrySourceSchema,
+    githubData: workEntryGithubDataSchema.optional(),
+    annotation: z.string().optional(),
+    title: z.string(),
+    visibility: workEntryVisibilitySchema,
+    dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    narrative: workEntryNarrativeSchema.optional(),
+    metric: workEntryMetricSchema.optional(),
+    evidenceLinks: z.array(z.string()).optional(),
+    photoUrls: z.array(z.string()).optional(),
+    sourceRef: z.string().optional(),
+    agentDrafted: z.boolean().optional(),
+    editDiffPct: z.number().optional(),
+    occurredAt: z.coerce.date(),
+    createdAt: z.coerce.date(),
+  })
   // Ownership invariant: an entry is EITHER owned
   // to one of the builder's own Projects (`projectId`) XOR contributed to an
   // ExternalProjectRef (`externalProjectRefId`) — never both. Neither is valid
@@ -206,7 +207,17 @@ export const skillEvidenceSchema = z.object({
 export const projectEvidenceSchema = z.object({
   id: z.string().min(1).optional(),
   type: z
-    .enum(["screenshot", "repo", "demo", "loom", "pdf", "doc", "metric", "link", "file"])
+    .enum([
+      "screenshot",
+      "repo",
+      "demo",
+      "loom",
+      "pdf",
+      "doc",
+      "metric",
+      "link",
+      "file",
+    ])
     .default("link"),
   source: z.string().min(1),
   caption: z.string().optional(),
@@ -256,6 +267,7 @@ export const projectSchema = z.object({
   coOwnerIds: z.array(z.string()).optional(),
   ownerContributions: z.record(z.string(), z.string()).optional(),
   ownerPageHidden: z.array(z.string()).optional(),
+  ownerPageVisible: z.array(z.string()).optional(),
   // Curation placement from the synthesis session / owner toolbar. Drives the
   // calm-register record layout (featured → foreground grid → quiet strip).
   // Independent of privacy; rank within a tier is `order`.
@@ -307,6 +319,8 @@ export const vouchSchema = z.object({
   createdAt: z.coerce.date(),
   /** Set once the vouch is redeemed; null while pending. */
   completedAt: z.coerce.date().nullable(),
+  /** Owners may hide an attestation from their public profile. */
+  visible: z.boolean().optional(),
 });
 
 export type ProjectCategory = z.infer<typeof projectCategorySchema>;

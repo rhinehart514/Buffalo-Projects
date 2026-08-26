@@ -4,23 +4,10 @@ import { injectAxe, getViolations } from "axe-playwright";
 /**
  * Cross-cutting accessibility sweep.
  *
- * Scans the key product surfaces with axe-core for WCAG 2.1 A + AA
- * violations and fails on any. Public surfaces run anywhere; the seeded
- * record (`/b/dev-builder`) and the authed hub (`/app`) need the emulator
- * + `pnpm seed:emulator` and are skipped otherwise so the suite still runs
- * green on a bare checkout.
- *
- * Run (full coverage):
- *   pnpm emulators (separate shell)
- *   pnpm seed:emulator
- *   NEXT_PUBLIC_FIREBASE_EMULATOR=1 pnpm dev:emulator (separate shell)
- *   pnpm exec playwright test tests/a11y-axe-sweep.next.spec.ts --project=chromium
+ * Scans the public product surfaces with axe-core for WCAG 2.1 A + AA
+ * violations and fails on any. Emulator-backed record and authenticated
+ * coverage lives in the explicitly gated emulator E2E command.
  */
-
-const EMULATOR_READY =
-  (process.env.NEXT_PUBLIC_FIREBASE_EMULATOR || "").toString() === "1";
-
-const SEEDED_PUBLIC_HANDLE = "dev-builder";
 
 const WCAG_RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -32,22 +19,52 @@ test.setTimeout(90_000);
  * Wait for the dark theme to settle and the route to finish streaming, then
  * run axe scoped to WCAG A/AA. Returns a compact violation report.
  */
-async function scan(page: Page) {
-  await page.waitForLoadState("load").catch(() => {});
-  // next-themes resolves the (forced) dark class client-side; the SSR markup
-  // already carries `dark`, but wait so contrast checks see final tokens.
-  await page
-    .waitForFunction(
-      () => document.documentElement.classList.contains("dark"),
-      undefined,
-      { timeout: 5000 },
-    )
-    .catch(() => {});
-  await page.evaluate(() => document.fonts.ready).catch(() => {});
-  await page.waitForLoadState("networkidle").catch(() => {});
-  // Conditional top-layer surfaces use a 200ms settle transition. Axe must
-  // inspect the finished state rather than a partially transparent frame.
-  await page.waitForTimeout(250);
+async function waitForSettledSurface(page: Page, path: string) {
+  switch (path) {
+    case "/":
+      await expect(
+        page.locator('[data-bp-map-shell][data-hydrated="true"]'),
+      ).toBeVisible({ timeout: 15_000 });
+      break;
+    case "/join":
+      await expect(page).toHaveURL(/\/open-cohort$/);
+      await expect(page.locator('article[data-material="cohort"]')).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Move it forward." }),
+      ).toBeVisible();
+      break;
+    case "/design":
+      await expect(
+        page.locator('[data-ui-foundation="buffalo-workbench"]'),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("heading", {
+          name: "Inspect the system while it works.",
+        }),
+      ).toBeVisible();
+      break;
+    case "/signin":
+      await expect(page.locator("#email")).toBeVisible();
+      break;
+  }
+
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1000);
+}
+
+async function scan(page: Page, path: string) {
+  await page.waitForLoadState("load");
+  // Public routes intentionally render in the light reading register. Wait
+  // for their semantic settled state rather than a theme class or a timer.
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector(".bp-system") ?? document.body)
+        .getPropertyValue("--bp-text")
+        .trim() === "#102a36",
+    undefined,
+    { timeout: 15_000 },
+  );
+  await waitForSettledSurface(page, path);
 
   await injectAxe(page);
   const violations = await getViolations(page, undefined, {
@@ -75,16 +92,6 @@ function assertClean(path: string, report: Awaited<ReturnType<typeof scan>>) {
   expect(report, `axe violations on ${path}`).toEqual([]);
 }
 
-async function signInAsDevBuilder(page: Page): Promise<void> {
-  await page.goto("/signin", { waitUntil: "networkidle" });
-  await page.getByLabel("Email").pressSequentially("dev@buffaloprojects.test");
-  await page.getByLabel("Password").pressSequentially("BuffaloDev1");
-  const signInButton = page.getByRole("button", { name: /sign in/i });
-  await expect(signInButton).toBeEnabled();
-  await signInButton.click();
-  await expect(page).toHaveURL(/\/app/, { timeout: 20_000 });
-}
-
 // ─── Public surfaces — no auth needed ──────────────────────────────────
 const publicSurfaces: Array<{ path: string; name: string }> = [
   { path: "/", name: "landing" },
@@ -96,7 +103,7 @@ const publicSurfaces: Array<{ path: string; name: string }> = [
 for (const { path, name } of publicSurfaces) {
   test(`a11y: ${name} (${path})`, async ({ page }) => {
     await page.goto(path, { waitUntil: "domcontentloaded" });
-    assertClean(path, await scan(page));
+    assertClean(path, await scan(page, path));
   });
 }
 
@@ -105,46 +112,26 @@ test("a11y: design library conditional interaction states", async ({
 }) => {
   await page.goto("/design", { waitUntil: "networkidle" });
 
-  await page.getByRole("button", { name: "Working", exact: true }).click();
-  await expect(page.locator('[data-workspace-view="working"]')).toBeVisible();
-  assertClean("/design (working)", await scan(page));
+  await page.getByRole("tab", { name: "States", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "States", exact: true })).toHaveAttribute(
+    "data-state",
+    "active",
+  );
 
-  await page.getByRole("button", { name: "Result", exact: true }).click();
-  await expect(page.locator('[data-workspace-view="result"]')).toBeVisible();
-  assertClean("/design (result)", await scan(page));
+  await page.getByRole("button", { name: "Loading", exact: true }).first().click();
+  await expect(page.locator('[data-tone="active"]')).toBeVisible();
+  assertClean("/design (loading)", await scan(page, "/design"));
 
-  await page.getByRole("button", { name: "Context", exact: true }).click();
+  await page.getByRole("button", { name: "Error", exact: true }).first().click();
+  await expect(page.locator('[data-tone="danger"]')).toBeVisible();
+  assertClean("/design (error)", await scan(page, "/design"));
+
+  await page
+    .getByRole("button", { name: "Permission limited", exact: true })
+    .first()
+    .click();
   await expect(
-    page.getByRole("complementary", { name: "Relevant context" }),
-  ).toBeHidden();
-  assertClean("/design (context closed)", await scan(page));
-});
-
-// ─── Seeded public record — needs emulator + seed ──────────────────────
-test.describe("a11y: seeded public record", () => {
-  test.skip(
-    !EMULATOR_READY,
-    "Run with NEXT_PUBLIC_FIREBASE_EMULATOR=1 + seeded emulator (pnpm seed:emulator)",
-  );
-
-  test(`/b/${SEEDED_PUBLIC_HANDLE}`, async ({ page }) => {
-    await page.goto(`/b/${SEEDED_PUBLIC_HANDLE}`, {
-      waitUntil: "domcontentloaded",
-    });
-    assertClean(`/b/${SEEDED_PUBLIC_HANDLE}`, await scan(page));
-  });
-});
-
-// ─── Authed hub — needs emulator + seeded login ────────────────────────
-test.describe("a11y: authed hub", () => {
-  test.skip(
-    !EMULATOR_READY,
-    "Run with NEXT_PUBLIC_FIREBASE_EMULATOR=1 + seeded emulator (pnpm seed:emulator)",
-  );
-
-  test("/app", async ({ page }) => {
-    await signInAsDevBuilder(page);
-    await page.goto("/app", { waitUntil: "domcontentloaded" });
-    assertClean("/app", await scan(page));
-  });
+    page.getByText("Private project context stays private", { exact: true }),
+  ).toBeVisible();
+  assertClean("/design (permission limited)", await scan(page, "/design"));
 });

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="300 215 455 485" role="img" aria-labelledby="title description">
+  <title id="title">Buffalo Projects rocket — project line to solid</title>
+  <desc id="description">A loose project line finds its direction, draws the Buffalo Projects rocket, and resolves into solid sharp blue.</desc>
+  <defs>
+    <filter id="pencil-edge" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018 0.07" numOctaves="2" seed="23" result="texture" />
+      <feDisplacementMap in="SourceGraphic" in2="texture" scale="1.1" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+  <style>
+    .drawn {
+      fill: none;
+      stroke: #2196F3;
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      filter: url(#pencil-edge);
+    }
+    .project-line { animation: project-line 820ms cubic-bezier(.45, 0, .2, 1) both, release-project 260ms 2010ms ease-out forwards; }
+    .outline-body { animation: draw-body 1450ms 560ms cubic-bezier(.45, 0, .2, 1) both, release 260ms 2010ms ease-out forwards; }
+    .outline-one { animation: draw-part 520ms 1220ms cubic-bezier(.45, 0, .2, 1) both, release 260ms 2010ms ease-out forwards; }
+    .outline-two { animation: draw-part 520ms 1420ms cubic-bezier(.45, 0, .2, 1) both, release 260ms 2010ms ease-out forwards; }
+    .outline-three { animation: draw-part 520ms 1620ms cubic-bezier(.45, 0, .2, 1) both, release 260ms 2010ms ease-out forwards; }
+    .solid { opacity: 0; animation: resolve 320ms 1950ms cubic-bezier(.22, 1, .36, 1) both; }
+    @keyframes project-line {
+      0% { opacity: 0; stroke-dashoffset: 1; }
+      8% { opacity: 1; }
+      82% { opacity: 1; stroke-dashoffset: 0; }
+      100% { opacity: .34; stroke-dashoffset: 0; }
+    }
+    @keyframes draw-body {
+      0% { opacity: 0; stroke-dashoffset: 1; }
+      4% { opacity: 1; }
+      100% { opacity: 1; stroke-dashoffset: 0; }
+    }
+    @keyframes draw-part {
+      0% { opacity: 0; stroke-dashoffset: 1; }
+      10% { opacity: 1; }
+      100% { opacity: 1; stroke-dashoffset: 0; }
+    }
+    @keyframes release { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes release-project { from { opacity: .34; } to { opacity: 0; } }
+    @keyframes resolve {
+      from { opacity: 0; transform: scale(.992); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .drawn { display: none; animation: none; }
+      .solid { opacity: 1; animation: none; }
+    }
+  </style>
+  <path class="drawn project-line" pathLength="1" d="M314 675 C341 660 322 628 348 615 C374 602 337 573 365 552 C388 534 361 509 379 482 C394 459 371 430 385 404 C398 380 375 352 387 326 C394 309 394 292 398 276" />
+  <g class="drawn">
+    <path class="outline-body" pathLength="1" fill-rule="evenodd" d="M398 276 C377 296 358 320 359 340 C360 369 394 389 442 401 L425 439 C392 447 370 464 355 489 L331 538 L411 517 L408 536 L488 583 L507 569 L535 646 L569 516 L589 483 C620 501 650 518 679 514 C704 510 714 485 710 446 C697 468 687 479 672 477 C654 474 635 452 616 430 C626 391 635 350 636 309 C638 275 632 251 616 251 C580 252 526 282 472 351 L420 339 C384 331 383 305 398 276 Z M555 334 A38 38 0 1 0 555 410 A38 38 0 1 0 555 334 Z" />
+    <path class="outline-one" pathLength="1" d="M400 566 C382 586 372 615 367 651 C386 638 401 615 414 581 C410 576 405 571 400 566 Z" />
+    <path class="outline-two" pathLength="1" d="M428 582 C411 603 402 631 398 664 C417 648 431 622 441 588 C437 586 433 584 428 582 Z" />
+    <path class="outline-three" pathLength="1" d="M458 586 C446 608 440 637 442 668 C459 650 470 620 473 591 C468 590 463 588 458 586 Z" />
+  </g>
+  <g class="solid" fill="#2196F3">
+    <path fill-rule="evenodd" d="M398 276 C377 296 358 320 359 340 C360 369 394 389 442 401 L425 439 C392 447 370 464 355 489 L331 538 L411 517 L408 536 L488 583 L507 569 L535 646 L569 516 L589 483 C620 501 650 518 679 514 C704 510 714 485 710 446 C697 468 687 479 672 477 C654 474 635 452 616 430 C626 391 635 350 636 309 C638 275 632 251 616 251 C580 252 526 282 472 351 L420 339 C384 331 383 305 398 276 Z M555 334 A38 38 0 1 0 555 410 A38 38 0 1 0 555 334 Z" />
+    <path d="M400 566 C382 586 372 615 367 651 C386 638 401 615 414 581 C410 576 405 571 400 566 Z" />
+    <path d="M428 582 C411 603 402 631 398 664 C417 648 431 622 441 588 C437 586 433 584 428 582 Z" />
+    <path d="M458 586 C446 608 440 637 442 668 C459 650 470 620 473 591 C468 590 463 588 458 586 Z" />
+  </g>
+</svg>

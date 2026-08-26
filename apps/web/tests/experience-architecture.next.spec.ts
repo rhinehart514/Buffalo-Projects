@@ -9,12 +9,16 @@ test.describe("Buffalo Projects experience architecture", () => {
     await expect(
       page.getByRole("heading", { name: "Buffalo right now" }),
     ).toBeVisible();
-    await expect(page.getByText("No account required")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Ask the Buffalo map" }),
+    ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Source methodology" }).first(),
     ).toHaveAttribute("href", "/methodology/jobs-and-events");
 
-    await page.getByRole("link", { name: "Open Cohort", exact: true }).click();
+    await page
+      .getByRole("link", { name: "Bring what you are trying to do" })
+      .click();
     await expect(page).toHaveURL(/\/open-cohort$/, { timeout: 15_000 });
     await expect(
       page.getByRole("heading", {
@@ -64,7 +68,9 @@ test.describe("Buffalo Projects experience architecture", () => {
           name: "Buffalo Projects public tools",
         }),
       ).toHaveCount(0);
-      await expect(page.getByText("No account required")).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Ask the Buffalo map" }),
+      ).toBeVisible();
     });
   }
 });

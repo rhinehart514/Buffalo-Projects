@@ -28,7 +28,7 @@ export function GuidePage({
   answer: string;
   path: `/guides/${string}`;
   reviewed: string;
-  reviewedAt: `${number}-${number}-${number}`;
+  reviewedAt: string;
   children: ReactNode;
   faqs: readonly GuideFaq[];
   sources: readonly GuideSource[];

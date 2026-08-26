@@ -1,5 +1,15 @@
 import type { FirebaseError } from "firebase/app";
 
+type FirebaseErrorRecord = {
+  readonly [key: string]: string | undefined;
+};
+type FirebaseErrorInput =
+  | string
+  | Error
+  | FirebaseErrorRecord
+  | null
+  | undefined;
+
 const OFFLINE_ERROR_CODES = new Set([
   "unavailable",
   "failed-precondition",
@@ -10,7 +20,7 @@ function isNavigatorOffline() {
   return typeof navigator !== "undefined" && navigator.onLine === false;
 }
 
-function extractMessage(error: unknown): string {
+function extractMessage(error: FirebaseErrorInput): string {
   if (typeof error === "string") {
     return error;
   }
@@ -22,12 +32,12 @@ function extractMessage(error: unknown): string {
   return "";
 }
 
-function isFirebaseError(value: unknown): value is FirebaseError {
+function isFirebaseError(value: FirebaseErrorInput): value is FirebaseError {
   return (
     typeof value === "object" &&
     value !== null &&
     "code" in value &&
-    typeof (value as FirebaseError).code === "string"
+    typeof value["code"] === "string"
   );
 }
 
@@ -35,7 +45,7 @@ function isFirebaseError(value: unknown): value is FirebaseError {
  * Detect whether a Firestore/Firebase error is caused by the client being offline.
  * Used to downgrade expected offline noise from console errors to warnings.
  */
-export function isOfflineFirebaseError(error: unknown): boolean {
+export function isOfflineFirebaseError(error: FirebaseErrorInput): boolean {
   if (isNavigatorOffline()) {
     return true;
   }

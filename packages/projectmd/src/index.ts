@@ -685,6 +685,10 @@ function buffaloMetadataValue(
   return line?.split(":").slice(1).join(":").trim() || undefined;
 }
 
+function withoutBuffaloMetadata(markdown: string): string {
+  return markdown.replace(/<!--\s*buffalo[\s\S]*?buffalo\s*-->/gi, "");
+}
+
 function inferStage(markdown: string): ProjectStage {
   const lower = markdown.toLowerCase();
 
@@ -748,9 +752,10 @@ export function projectFromMarkdown(
   markdown: string,
   options: ParseProjectMarkdownOptions = {},
 ): Project {
-  const sections = collectSections(markdown);
+  const contentMarkdown = withoutBuffaloMetadata(markdown);
+  const sections = collectSections(contentMarkdown);
   const root = sections.get("root") ?? [];
-  const h1 = markdown.match(/^#\s+(.+)$/m)?.[1];
+  const h1 = contentMarkdown.match(/^#\s+(.+)$/m)?.[1];
   const projectLine =
     sectionText(sections, ["project"]) ||
     root.map(stripInlineMarkdown).find((line) => line.length > 0);
@@ -786,8 +791,8 @@ export function projectFromMarkdown(
   );
   const category = parsedCategory.success
     ? parsedCategory.data
-    : inferCategory(markdown);
-  const stage = inferStage(markdown);
+    : inferCategory(contentMarkdown);
+  const stage = inferStage(contentMarkdown);
   const now = options.now ?? new Date();
 
   return {

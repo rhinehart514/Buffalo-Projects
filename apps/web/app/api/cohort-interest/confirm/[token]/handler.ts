@@ -1,0 +1,115 @@
+import { NextResponse } from "next/server";
+
+import type { CohortInterestConfirmationTokenResult } from "@/incubator/interestConfirmationToken";
+
+interface RouteParams {
+  params: Promise<{ token: string }>;
+}
+
+interface ConfirmationDependencies {
+  confirmInterest: (interestId: string) => Promise<boolean>;
+  logError: (message: string, error: unknown) => void;
+  siteUrl: string;
+  verifyToken: (token: string) => CohortInterestConfirmationTokenResult;
+}
+
+const responseHeaders = {
+  "Cache-Control": "no-store",
+  "Content-Type": "text/html; charset=utf-8",
+  "Referrer-Policy": "no-referrer",
+  "X-Robots-Tag": "noindex, nofollow",
+};
+
+function page(title: string, message: string, action = "") {
+  return `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${title} · Buffalo Projects</title>
+  </head>
+  <body style="margin:0;background:#f7f3e8;color:#101a2b;font:16px/1.5 system-ui,-apple-system,sans-serif">
+    <main style="box-sizing:border-box;max-width:640px;margin:0 auto;padding:64px 24px">
+      <h1 style="margin:0 0 16px;font-size:28px">${title}</h1>
+      <p style="margin:0 0 28px;color:#495365">${message}</p>
+      ${action}
+    </main>
+  </body>
+</html>`;
+}
+
+export function createCohortInterestConfirmationHandlers(
+  dependencies: ConfirmationDependencies,
+) {
+  const invalidTokenResponse = (
+    error: "invalid_format" | "invalid_signature" | "expired",
+  ) => {
+    const expired = error === "expired";
+    return new NextResponse(
+      page(
+        expired ? "This link has expired" : "This link is not valid",
+        expired
+          ? "Submit your email again to request a new confirmation."
+          : "No cohort interest was activated.",
+        `<a href="${dependencies.siteUrl}/open-cohort" style="color:#075dff">Return to Open Cohort</a>`,
+      ),
+      { status: expired ? 410 : 400, headers: responseHeaders },
+    );
+  };
+
+  const GET = async (_request: Request, { params }: RouteParams) => {
+    const { token } = await params;
+    const result = dependencies.verifyToken(token);
+    if (!result.valid) {
+      return invalidTokenResponse(result.error);
+    }
+    return new NextResponse(
+      page(
+        "Confirm Open Cohort interest?",
+        "Confirm that you own this email address and want Open Cohort event communications.",
+        `<form method="post" action="/api/cohort-interest/confirm/${encodeURIComponent(token)}"><button type="submit" style="border:1px solid #101a2b;background:#101a2b;color:#fff;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer">Confirm my interest</button></form>`,
+      ),
+      { status: 200, headers: responseHeaders },
+    );
+  };
+
+  const POST = async (_request: Request, { params }: RouteParams) => {
+    const { token } = await params;
+    const result = dependencies.verifyToken(token);
+    if (!result.valid) {
+      return invalidTokenResponse(result.error);
+    }
+    try {
+      const confirmed = await dependencies.confirmInterest(result.interestId);
+      if (!confirmed) {
+        return new NextResponse(
+          page(
+            "Interest was not activated",
+            "This request is no longer pending. Submit your email again if you still want to register.",
+            `<a href="${dependencies.siteUrl}/open-cohort" style="color:#075dff">Return to Open Cohort</a>`,
+          ),
+          { status: 409, headers: responseHeaders },
+        );
+      }
+      return new NextResponse(
+        page(
+          "Interest confirmed",
+          "Your email is verified. We will contact you only about Open Cohort event details and next steps.",
+          `<a href="${dependencies.siteUrl}" style="color:#075dff">Return to Buffalo Projects</a>`,
+        ),
+        { status: 200, headers: responseHeaders },
+      );
+    } catch (error) {
+      dependencies.logError("Cohort interest confirmation failed", error);
+      return new NextResponse(
+        page(
+          "We could not confirm your interest",
+          "Nothing changed. Please try this link again in a moment.",
+        ),
+        { status: 500, headers: responseHeaders },
+      );
+    }
+  };
+
+  return { GET, POST };
+}

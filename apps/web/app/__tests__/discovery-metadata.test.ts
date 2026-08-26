@@ -15,7 +15,7 @@ describe("public discovery metadata", () => {
     );
     expect(
       entries.find((entry) => entry.url.endsWith("/open-cohort"))?.lastModified,
-    ).toBe("2026-08-18");
+    ).toBe("2026-08-24");
     expect(
       entries.some((entry) => entry.url.endsWith("/jobs/hiring-beta")),
     ).toBe(false);
@@ -56,9 +56,9 @@ describe("public discovery metadata", () => {
 
     expect(metadata.start_url).toBe("/");
     expect(metadata.icons?.map((icon) => icon.src)).toEqual([
-      "/logo.png",
-      "/logo.png",
-      "/logo.png",
+      "/icons/icon-192.png",
+      "/icons/icon-512.png",
+      "/icons/icon-1024.png",
     ]);
     expect(metadata.shortcuts?.map((shortcut) => shortcut.url)).toEqual([
       "/events",

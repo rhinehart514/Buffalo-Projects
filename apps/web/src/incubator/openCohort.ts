@@ -1,11 +1,10 @@
-/** Planned public details. These remain plans until dates are announced. */
+/** Published planning facts. The room remains unconfirmed until an exact date is announced. */
 export const IN_PERSON_COHORT = {
   name: "Buffalo Projects Open Cohort",
   area: "Buffalo",
   place: "469 Franklin Makerspace",
-  format: "12 people",
   cost: "Free",
-  cadence: "Twice monthly",
   time: "5–8 PM",
-  status: "First dates in planning",
+  planningWindow: "Late September 2026",
+  status: "Interest intake open; no cohort is active",
 } as const;

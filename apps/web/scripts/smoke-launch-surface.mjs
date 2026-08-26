@@ -22,9 +22,9 @@ const checks = [
     path: "/open-cohort",
     status: 200,
     includes: [
-      "Bring the unfinished thing.",
-      "No dates are announced yet.",
-      "Find what helps. Then make something happen.",
+      "Move it forward.",
+      "planned for late September",
+      "Interest is not a confirmed seat.",
       "Register interest",
     ],
   },

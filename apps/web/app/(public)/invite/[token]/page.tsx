@@ -97,21 +97,11 @@ async function getInviteData(token: string) {
 
 const getCachedInviteData = cache(getInviteData);
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
-  const { token } = await params;
-  const data = await getCachedInviteData(token);
-
-  if (!data) {
-    return {
-      title: "Invalid Invite | Buffalo Projects",
-    };
-  }
-
+export function generateMetadata(): Metadata {
   return {
-    title: `Join ${data.project.title} | Buffalo Projects`,
-    description: `${data.inviter.name} invited you to join ${data.project.title} as a ${data.invite.role}`,
+    title: "Project invitation | Buffalo Projects",
+    description: "Private project invitation.",
+    robots: { index: false, follow: false },
   };
 }
 

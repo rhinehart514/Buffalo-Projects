@@ -23,6 +23,7 @@ import { SourcesSection } from "./sections/SourcesSection";
 import { Button } from "@/components/ui/Button";
 import { PageHeader, PageShell } from "@/components/ui/Surface";
 import { ANIMATIONS } from "@/lib/animations";
+import { resolvePrivacy } from "@/lib/privacy";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder, NotificationPreference } from "@/types/domain";
 import { logger } from "@/utils/logger";
@@ -42,6 +43,16 @@ async function getIdToken(): Promise<string | null> {
 
 type Visibility = "private" | "link" | "public";
 type VouchPolicy = "anyone" | "approved";
+
+function readLegacyProfilePublic(builder: Builder): boolean | undefined {
+  if (!("profilePublic" in builder)) {
+    return undefined;
+  }
+
+  return typeof builder.profilePublic === "boolean"
+    ? builder.profilePublic
+    : undefined;
+}
 
 export default function SettingsPage() {
   const user = useAuthStore((state) => state.user);
@@ -119,21 +130,13 @@ export default function SettingsPage() {
     setHandle(b.handle ?? "");
     setName(b.name ?? "");
     setAvatarUrl(b.avatarUrl ?? "");
-    setOneLiner(
-      (b as Builder & { oneLiner?: string; bio?: string }).oneLiner ??
-        (b as Builder & { bio?: string }).bio ??
-        "",
-    );
+    setOneLiner(b.oneLiner ?? b.bio ?? "");
     setSkills(b.tags ?? []);
     if (b.evidenceTrack) {
       setEvidenceTrack(b.evidenceTrack);
     }
     setLinkedinConnected(Boolean(b.socialLinks?.linkedin));
-    const privacy =
-      b.privacy ??
-      ((b as unknown as { profilePublic?: boolean }).profilePublic === false
-        ? "private"
-        : "public");
+    const privacy = resolvePrivacy(b.privacy, readLegacyProfilePublic(b));
     setVisibility(
       privacy === "link" ? "link" : privacy === "public" ? "public" : "private",
     );

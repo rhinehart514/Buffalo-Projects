@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyAuth } from "@/lib/auth";
 import { updateContributionRequest } from "@/services/contributionAttributionService";
@@ -8,35 +9,51 @@ interface Params {
   params: Promise<{ id: string }>;
 }
 
+const revokeContributionRequestSchema = z.object({
+  status: z.literal("revoked"),
+  declinedReason: z.string().optional(),
+});
+
+function noStoreJson<T>(body: T, status?: number) {
+  const init: ResponseInit = {
+    headers: { "Cache-Control": "private, no-store" },
+  };
+  if (status !== undefined) {
+    init.status = status;
+  }
+  return NextResponse.json(body, init);
+}
+
 export async function PATCH(request: Request, { params }: Params) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return noStoreJson({ error: "Unauthorized" }, 401);
   }
 
   const { id } = await params;
-  const body = (await request.json().catch(() => null)) as {
-    status?: string;
-    declinedReason?: string;
-  } | null;
-  if (body?.status !== "revoked") {
-    return NextResponse.json(
+  let parsedBody: unknown;
+  try {
+    parsedBody = await request.json();
+  } catch {
+    return noStoreJson({ error: "Invalid body" }, 400);
+  }
+  const bodyResult = revokeContributionRequestSchema.safeParse(parsedBody);
+  if (!bodyResult.success) {
+    return noStoreJson(
       { error: "Only requester revocation is supported here" },
-      { status: 400 },
+      400,
     );
   }
+  const body = bodyResult.data;
 
   try {
     await updateContributionRequest(decoded.uid, id, {
       status: "revoked",
       declinedReason: body.declinedReason,
     });
-    return NextResponse.json({ ok: true });
+    return noStoreJson({ ok: true });
   } catch (err) {
     logger.error("Failed to update contribution request:", err);
-    return NextResponse.json(
-      { error: "Could not update contribution request." },
-      { status: 500 },
-    );
+    return noStoreJson({ error: "Could not update contribution request." }, 500);
   }
 }

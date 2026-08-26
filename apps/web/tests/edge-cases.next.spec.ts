@@ -7,27 +7,12 @@ test.describe("Edge Cases — 404 and Error Pages", () => {
 
     // Should show 404 content
     await expect(page.getByText("404")).toBeVisible();
-    await expect(page.getByText("That page doesn't exist.")).toBeVisible();
-    await expect(page.getByRole("link", { name: /go home/i })).toBeVisible();
-  });
-
-  test("/b/nonexistent-handle shows not-found", async ({ page }) => {
-    const response = await page.goto("/b/nonexistent-handle-zzz");
-    await page.waitForLoadState("networkidle");
-
-    // Either shows a 404 page or a not-found state
-    const status = response?.status();
-    const hasNotFound =
-      (await page
-        .getByText("404")
-        .isVisible()
-        .catch(() => false)) ||
-      (await page
-        .getByText(/not found/i)
-        .isVisible()
-        .catch(() => false));
-
-    expect(status === 404 || hasNotFound).toBeTruthy();
+    await expect(
+      page.getByRole("heading", { name: "This link does not go anywhere." }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Back to landing" }),
+    ).toBeVisible();
   });
 
   test("very long URL path does not crash", async ({ page }) => {

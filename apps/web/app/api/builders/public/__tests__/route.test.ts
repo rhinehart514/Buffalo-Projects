@@ -9,6 +9,18 @@ vi.mock("@/services/domainService", () => ({
   getBuilderProjects: vi.fn().mockResolvedValue([]),
   getVouchesForBuilder: vi.fn().mockResolvedValue([]),
   listPublicBuilders: vi.fn(),
+  isProjectVisibleOnBuilderPage: vi.fn(
+    (project: {
+      builderId?: string;
+      coOwnerIds?: string[];
+      ownerPageHidden?: string[];
+      ownerPageVisible?: string[];
+    }, builderId: string) =>
+      !(project.ownerPageHidden ?? []).includes(builderId) &&
+      (project.builderId === builderId ||
+        !(project.coOwnerIds ?? []).includes(builderId) ||
+        (project.ownerPageVisible ?? []).includes(builderId)),
+  ),
 }));
 
 vi.mock("@/services/workEntryService", async () => {

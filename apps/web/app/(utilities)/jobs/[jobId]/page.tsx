@@ -170,7 +170,12 @@ export default async function JobDetailPage({ params }: Props) {
         <div className={styles["hero"]}>
           <header className={`${styles["card"]} ${styles["copy"]}`}>
             <p className={styles["eyebrow"]}>Source-checked opening</p>
-            <h1 className={styles["title"]}>{job.title}</h1>
+            <h1
+              className={styles["title"]}
+              data-long-title={(job.title ?? "").length > 52 || undefined}
+            >
+              {job.title}
+            </h1>
             <p className={styles["subtitle"]}>
               {employer} · {locationName(job)}
             </p>

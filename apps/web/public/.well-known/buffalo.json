@@ -1,12 +1,12 @@
 {
   "name": "Buffalo Projects",
-  "description": "Find useful local opportunities and move unfinished work forward in Buffalo and Western New York.",
+  "description": "Tell Buffalo Projects what you are trying to make happen. Find what matters, work on it, and keep going. It is free.",
   "version": "2",
   "site": "https://buffaloprojects.com",
   "current_status": {
-    "open_cohort": "Interest intake for a planned free, in-person Open Cohort. No dates are announced and no cohort is active.",
-    "jobs": "Live source-attributed Buffalo and Western New York jobs utility.",
-    "events": "Live, independently attributed Buffalo and Western New York events utility.",
+    "open_cohort": "Interest intake for a planned free, in-person Open Cohort. The first room is planned for late September, but the exact evening is not confirmed. No cohort is active.",
+    "jobs": "Source-attributed Buffalo and Western New York jobs, refreshed August 24, 2026. One incomplete 43North scan retains its last known inventory.",
+    "events": "Independently attributed Buffalo and Western New York event listings. Confirm current details with the named organizer.",
     "outcomes": "No attendance, usefulness, return, placement, or community outcome is claimed."
   },
   "current_actions": {

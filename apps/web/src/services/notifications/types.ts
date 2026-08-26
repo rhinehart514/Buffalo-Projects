@@ -15,6 +15,7 @@ export type TemplateKey =
   | "view.notification"
   | "coach.draftsPending"
   | "digest.weeklyBuilder"
+  | "cohort.interestVerify"
   | "cohort.interestConfirmed"
   | "cohort.interestResubscribed"
   | "inbound.ack";

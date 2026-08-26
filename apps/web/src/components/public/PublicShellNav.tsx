@@ -31,6 +31,7 @@ export function PublicShellNav() {
         <Link
           href="/"
           data-brand-link
+          aria-label="Buffalo Projects home"
           className={`inline-flex min-h-11 shrink-0 items-center gap-2 text-[12px] font-semibold tracking-[.08em] ${focusRing}`}
         >
           <BuffaloProjectsMark className="size-8" />
@@ -63,7 +64,7 @@ export function PublicShellNav() {
           </Link>
           <Link
             href="/open-cohort"
-            className={`inline-flex min-h-9 shrink-0 items-center rounded-full bg-[var(--bp-signal-active)] px-4 text-xs font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] transition-[background-color,box-shadow,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] hover:-translate-y-px hover:bg-[var(--bp-signal-selected)] active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none ${focusRing}`}
+            className={`bp-hover-control inline-flex min-h-11 shrink-0 items-center rounded-full bg-[var(--bp-signal-active)] px-4 text-xs font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] hover:bg-[var(--bp-signal-selected)] ${focusRing}`}
           >
             Open Cohort
           </Link>

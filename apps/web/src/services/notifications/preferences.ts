@@ -25,6 +25,7 @@ export const TEMPLATE_PREFERENCE_MAP: Record<
   "view.notification": { email: "viewNotifications" },
   "coach.draftsPending": { email: "coachDrafts" },
   "digest.weeklyBuilder": { email: "weeklyDigest" },
+  "cohort.interestVerify": { transactional: true },
   "cohort.interestConfirmed": { transactional: true },
   "cohort.interestResubscribed": { transactional: true },
   "inbound.ack": { transactional: true },

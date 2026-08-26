@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Animated Buffalo Projects refined rocket</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      html, body { min-height: 100%; margin: 0; }
+      body {
+        display: grid;
+        place-items: center;
+        background: #111315;
+        padding: 32px;
+        font-family: Arial, sans-serif;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(280px, 1fr) minmax(220px, .72fr);
+        gap: 20px;
+        width: min(100%, 1080px);
+      }
+      figure {
+        display: grid;
+        place-items: center;
+        min-height: 520px;
+        margin: 0;
+        border-radius: 12px;
+        background: #f7f2e8;
+      }
+      figure:last-child { background: #111315; border: 1px solid #2a2d30; }
+      object { display: block; width: min(72%, 420px); height: auto; aspect-ratio: 14 / 15; }
+      @media (max-width: 720px) {
+        main { grid-template-columns: 1fr; }
+        figure { min-height: 420px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <figure>
+        <object
+          data="./01-refined-original-loop-01-animated.svg"
+          type="image/svg+xml"
+          aria-label="Animated sharp-blue Buffalo Projects rocket on warm paper"
+        ></object>
+      </figure>
+      <figure>
+        <object
+          data="./01-refined-original-loop-01-animated.svg"
+          type="image/svg+xml"
+          aria-label="Animated sharp-blue Buffalo Projects rocket on dark ink"
+        ></object>
+      </figure>
+    </main>
+  </body>
+</html>

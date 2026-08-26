@@ -189,23 +189,23 @@ export function JobCollectionPage({
   };
 
   return (
-    <main className="bp-system min-h-screen bg-[#f7f6f2] text-foreground">
+    <main className="bp-system min-h-screen bg-[var(--bp-field)] text-[var(--bp-text)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <header className="border-b border-black/10 bg-[radial-gradient(circle_at_15%_0%,rgba(18,103,245,.08),transparent_30rem)]">
-        <div className="mx-auto w-full max-w-[1180px] px-5 py-10 sm:px-8 sm:py-16">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground-tertiary">
+      <header className="border-b border-[var(--bp-border)]">
+        <div className="mx-auto w-full max-w-[1180px] border-t-4 border-[var(--bp-signal-active)] px-5 py-10 sm:px-8 sm:py-16">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--bp-text-faint)]">
             {eyebrow}
           </p>
-          <h1 className="mt-5 max-w-[850px] text-[38px] font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-[56px]">
+          <h1 className="mt-5 max-w-[850px] text-[38px] font-semibold leading-[0.98] tracking-[-0.045em] text-[var(--bp-text)] sm:text-[56px]">
             {title}
           </h1>
-          <p className="mt-5 max-w-[720px] text-[14px] leading-6 text-foreground-secondary sm:text-[15px]">
+          <p className="mt-5 max-w-[720px] text-[14px] leading-6 text-[var(--bp-text-muted)] sm:text-[15px]">
             {description}
           </p>
-          <p className="mt-7 font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary">
+          <p className="mt-7 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--bp-text-faint)]">
             {jobs.length.toLocaleString("en-US")} current opening
             {jobs.length === 1 ? "" : "s"}
           </p>
@@ -213,22 +213,22 @@ export function JobCollectionPage({
       </header>
 
       <section className="mx-auto w-full max-w-[1180px] px-5 pb-16 sm:px-8">
-        <div className="border-b border-border py-4 text-[11px] text-foreground-secondary">
+        <div className="border-b border-[var(--bp-border)] py-4 text-[11px] text-[var(--bp-text-muted)]">
           Buffalo Projects credits the listing source and sends applications
           there. Missing facts stay unknown; the source is final authority.
         </div>
 
         <section
-          className="border-b border-border py-8"
+          className="border-b border-[var(--bp-border)] py-8"
           aria-labelledby="collection-facts"
         >
           <h2
             id="collection-facts"
-            className="text-[20px] font-semibold tracking-[-0.02em] text-foreground"
+            className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--bp-text)]"
           >
             What the current sources show
           </h2>
-          <dl className="mt-5 grid border-y border-border sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="mt-5 grid border-y border-[var(--bp-border)] sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["Current openings", jobs.length],
               ...scopeFacts,
@@ -236,18 +236,18 @@ export function JobCollectionPage({
             ].map(([label, value]) => (
               <div
                 key={label}
-                className="border-b border-border py-5 sm:px-5 sm:first:pl-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
+                className="border-b border-[var(--bp-border)] py-5 sm:px-5 sm:first:pl-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
               >
-                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-foreground-tertiary">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--bp-text-faint)]">
                   {label}
                 </dt>
-                <dd className="mt-2 text-[28px] font-semibold tracking-[-0.04em] text-foreground">
+                <dd className="mt-2 text-[28px] font-semibold tracking-[-0.04em] text-[var(--bp-text)]">
                   {Number(value).toLocaleString("en-US")}
                 </dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-[11px] leading-5 text-foreground-secondary">
+          <p className="mt-4 text-[11px] leading-5 text-[var(--bp-text-muted)]">
             {sources.size.toLocaleString("en-US")} credited source
             {sources.size === 1 ? "" : "s"}
             {latestCheck
@@ -258,22 +258,28 @@ export function JobCollectionPage({
 
         {groups.length > 0 ? (
           <nav
-            className="grid gap-8 border-b border-border py-8 md:grid-cols-2"
+            className="grid gap-8 border-b border-[var(--bp-border)] py-8 md:grid-cols-2"
             aria-label="Related job collections"
           >
             {groups.map((group) => (
               <div key={group.title}>
-                <h2 className="text-[14px] font-semibold text-foreground">
+                <h2 className="text-[14px] font-semibold text-[var(--bp-text)]">
                   {group.title}
                 </h2>
-                <ul className="mt-3 flex flex-wrap gap-2">
+                <ul className="mt-3 border-t border-[var(--bp-border)]">
                   {group.links.map((link) => (
-                    <li key={link.href}>
+                    <li
+                      key={link.href}
+                      className="border-b border-[var(--bp-border)]"
+                    >
                       <Link
                         href={link.href}
-                        className="focus-blue inline-flex min-h-10 items-center rounded-full border border-border bg-white px-4 text-[11px] text-foreground hover:border-[var(--bp-signal-active)] hover:text-[var(--bp-signal-selected)]"
+                        className="focus-blue flex min-h-11 items-center justify-between gap-5 py-2 text-[12px] text-[var(--bp-text)] hover:text-[var(--bp-signal-ink)]"
                       >
-                        {link.label} · {link.count.toLocaleString("en-US")}
+                        <span>{link.label}</span>
+                        <span className="font-mono text-[10px] text-[var(--bp-text-faint)]">
+                          {link.count.toLocaleString("en-US")}
+                        </span>
                       </Link>
                     </li>
                   ))}
@@ -283,26 +289,29 @@ export function JobCollectionPage({
           </nav>
         ) : null}
 
-        <ol className="m-0 grid list-none gap-2 py-4" aria-label={title}>
+        <ol
+          className="m-0 list-none border-t border-[var(--bp-border)] py-4"
+          aria-label={title}
+        >
           {orderedJobs.map((job) => {
             const applyAt = applicationUrl(job);
             return (
               <li
                 key={jobPath(job)}
-                className="grid gap-3 rounded-2xl border border-black/10 bg-white/80 px-5 py-4 shadow-[0_8px_26px_rgba(20,30,50,.04)] sm:grid-cols-[minmax(0,1.5fr)_minmax(160px,0.7fr)_auto] sm:items-center sm:gap-6"
+                className="grid gap-3 border-b border-[var(--bp-border)] py-5 sm:grid-cols-[minmax(0,1.5fr)_minmax(160px,0.7fr)_auto] sm:items-center sm:gap-6"
               >
                 <div className="min-w-0">
                   <Link
                     href={jobPath(job)}
-                    className="focus-blue text-[14px] font-medium text-foreground underline decoration-transparent underline-offset-4 hover:text-[var(--bp-signal-active)] hover:decoration-[var(--bp-signal-active)]"
+                    className="focus-blue text-[14px] font-semibold text-[var(--bp-text)] underline decoration-transparent underline-offset-4 hover:text-[var(--bp-signal-ink)] hover:decoration-[var(--bp-signal-active)]"
                   >
                     {job.title}
                   </Link>
-                  <p className="mt-1 text-[11px] leading-5 text-foreground-secondary">
+                  <p className="mt-1 text-[11px] leading-5 text-[var(--bp-text-muted)]">
                     {employerName(job)} · {locationName(job)}
                   </p>
                 </div>
-                <p className="text-[11px] text-foreground-secondary">
+                <p className="text-[11px] text-[var(--bp-text-muted)]">
                   {formatCompensation(job)}
                 </p>
                 {applyAt ? (
@@ -310,7 +319,7 @@ export function JobCollectionPage({
                     href={applyAt}
                     target="_blank"
                     rel="noreferrer"
-                    className="focus-blue inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--bp-signal-active)] px-4 text-[11px] font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] hover:bg-[var(--bp-signal-selected)] hover:text-[var(--bp-field)]"
+                    className="focus-blue inline-flex min-h-11 items-center justify-start text-[12px] font-semibold text-[var(--bp-signal-ink)] underline decoration-[var(--bp-border-signal)] underline-offset-4 hover:decoration-[var(--bp-signal-active)] sm:justify-end"
                   >
                     Apply at source ↗
                   </a>
@@ -322,7 +331,7 @@ export function JobCollectionPage({
         <div className="py-8">
           <Link
             href="/jobs"
-            className="focus-blue inline-flex min-h-11 items-center rounded-full border border-black/10 bg-white px-5 text-[12px] text-foreground hover:border-[var(--bp-signal-active)] hover:text-[var(--bp-signal-active)]"
+            className="focus-blue inline-flex min-h-11 items-center text-[12px] font-semibold text-[var(--bp-signal-ink)] underline decoration-[var(--bp-border-signal)] underline-offset-4 hover:decoration-[var(--bp-signal-active)]"
           >
             Browse all Buffalo and WNY jobs
           </Link>

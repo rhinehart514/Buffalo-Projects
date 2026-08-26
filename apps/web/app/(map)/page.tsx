@@ -26,7 +26,7 @@ const jsonLd = {
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/logo.png`,
+        url: `${SITE_URL}/brand/buffalo-projects-rocket.svg`,
       },
       description: DESCRIPTION,
       founder: {
@@ -50,7 +50,7 @@ const jsonLd = {
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-US",
-      dateModified: "2026-08-19",
+      dateModified: "2026-08-24",
     },
   ],
 };

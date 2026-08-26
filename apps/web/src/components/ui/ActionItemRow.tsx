@@ -31,7 +31,7 @@ export function ActionItemRow({
   const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = useRowEntrance(animated);
   const classes = cn(
-    "flex w-full items-center gap-3 rounded-card px-4 py-3.5 text-left transition-colors hover:bg-muted/30",
+    "bp-hover-surface flex w-full items-center gap-3 rounded-card border border-transparent px-4 py-3.5 text-left hover:bg-muted/30",
     completed && "opacity-50",
     className,
   );

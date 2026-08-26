@@ -8,7 +8,11 @@ export const cohortInterestSourceSchema = z.enum([
   "legacy_waitlist_migration",
 ]);
 
-export const cohortInterestStatusSchema = z.enum(["active", "unsubscribed"]);
+export const cohortInterestStatusSchema = z.enum([
+  "pending",
+  "active",
+  "unsubscribed",
+]);
 
 export const cohortExperienceSchema = z.enum([
   "new",
@@ -62,6 +66,19 @@ const cohortInterestBaseSchema = z.object({
  * no email or free text; the opaque document ID is the suppression key.
  */
 export const cohortInterestSchema = z.discriminatedUnion("status", [
+  cohortInterestBaseSchema.extend({
+    status: z.literal("pending"),
+    email: z.string().email().max(254),
+    exploration: z.string().max(280).optional(),
+    accessNeeds: z.string().max(280).optional(),
+    name: z.string().max(100).optional(),
+    experience: cohortExperienceSchema.optional(),
+    participation: cohortParticipationSchema.optional(),
+    availability: z.array(cohortAvailabilitySchema).max(5).optional(),
+    communicationConsentRequested: z.literal(true),
+    communicationConsentRequestedAt: z.coerce.date(),
+    unsubscribedAt: z.null(),
+  }),
   cohortInterestBaseSchema.extend({
     status: z.literal("active"),
     email: z.string().email().max(254),

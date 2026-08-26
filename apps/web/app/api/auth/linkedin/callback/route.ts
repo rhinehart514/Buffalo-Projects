@@ -1,6 +1,10 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import {
+  LINKEDIN_HANDOFF_COOKIE,
+  linkedinHandoffCookieOptions,
+} from "@/lib/linkedinHandoff";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -48,7 +52,7 @@ async function syncLinkedInPictureToBuilder(
  *  3. Fetch user profile from LinkedIn userinfo endpoint
  *  4. Find or create Firebase Auth user + Firestore profile
  *  5. Generate Firebase custom token
- *  6. Redirect to client page that completes sign-in
+ *  6. Hand the token to the client through a short-lived HTTP-only cookie
  */
 export async function GET(request: NextRequest) {
   const siteUrl =
@@ -130,9 +134,16 @@ export async function GET(request: NextRequest) {
 
     const profile = (await userInfoResponse.json()) as LinkedInUserInfo;
 
-    if (!profile.email) {
+    if (!profile.sub || !profile.email || profile.email_verified !== true) {
       return NextResponse.redirect(
-        `${siteUrl}/signin?error=${encodeURIComponent("LinkedIn account has no email address")}`,
+        `${siteUrl}/signin?error=${encodeURIComponent("LinkedIn account must provide a verified email address")}`,
+      );
+    }
+
+    const normalizedEmail = profile.email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      return NextResponse.redirect(
+        `${siteUrl}/signin?error=${encodeURIComponent("LinkedIn account must provide a verified email address")}`,
       );
     }
 
@@ -140,7 +151,25 @@ export async function GET(request: NextRequest) {
     let firebaseUser;
     try {
       // Try to find existing user by email
-      firebaseUser = await adminAuth.getUserByEmail(profile.email);
+      firebaseUser = await adminAuth.getUserByEmail(normalizedEmail);
+
+      // Never silently merge a LinkedIn identity into an unrelated existing
+      // Firebase account merely because the email strings match. A prior
+      // LinkedIn sign-in must have recorded this exact provider subject on the
+      // account before the callback may reuse it.
+      const existingProfile = await adminDb
+        .collection("users")
+        .doc(firebaseUser.uid)
+        .get();
+      const existingProfileData = existingProfile.data() as
+        | { linkedinSub?: unknown }
+        | undefined;
+      const existingLinkedInSub = existingProfileData?.["linkedinSub"];
+      if (existingLinkedInSub !== profile.sub) {
+        return NextResponse.redirect(
+          `${siteUrl}/signin?error=${encodeURIComponent("This email is already registered. Sign in with your existing method before connecting LinkedIn.")}`,
+        );
+      }
 
       // Update display name and photo if they've changed on LinkedIn
       const updates: { displayName?: string; photoURL?: string } = {};
@@ -153,11 +182,20 @@ export async function GET(request: NextRequest) {
       if (Object.keys(updates).length > 0) {
         await adminAuth.updateUser(firebaseUser.uid, updates);
       }
-    } catch (_err) {
-      // User doesn't exist — create one
+    } catch (err) {
+      const errorCode =
+        typeof err === "object" && err !== null && "code" in err
+          ? String((err as { code: unknown }).code)
+          : "";
+      if (errorCode !== "auth/user-not-found") {
+        throw err;
+      }
+
+      // User doesn't exist — create one. The provider has already supplied an
+      // explicit verified-email claim above, so never default this to true.
       firebaseUser = await adminAuth.createUser({
-        email: profile.email,
-        emailVerified: profile.email_verified ?? true,
+        email: normalizedEmail,
+        emailVerified: true,
         displayName: profile.name || undefined,
         photoURL: profile.picture || undefined,
       });
@@ -168,7 +206,7 @@ export async function GET(request: NextRequest) {
         .doc(firebaseUser.uid)
         .set(
           {
-            email: profile.email,
+            email: normalizedEmail,
             displayName: profile.name || "",
             firstName: profile.given_name || "",
             lastName: profile.family_name || "",
@@ -207,19 +245,14 @@ export async function GET(request: NextRequest) {
     // ── 5. Generate Firebase custom token ─────────────────────────────
     const customToken = await adminAuth.createCustomToken(firebaseUser.uid);
 
-    // ── 6. Redirect to client with token ──────────────────────────────
-    const response = NextResponse.redirect(
-      `${siteUrl}/linkedin-complete?token=${encodeURIComponent(customToken)}`,
+    // ── 6. Redirect without putting credentials in the URL ───────────
+    const response = NextResponse.redirect(`${siteUrl}/linkedin-complete`);
+    response.headers.set("Cache-Control", "no-store");
+    response.cookies.set(
+      LINKEDIN_HANDOFF_COOKIE,
+      customToken,
+      linkedinHandoffCookieOptions(60),
     );
-
-    // Set session cookie immediately (for middleware)
-    response.cookies.set("buffalo-auth", "1", {
-      path: "/",
-      maxAge: 60 * 60 * 24 * 30,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      httpOnly: true,
-    });
 
     // Clear the CSRF cookie
     response.cookies.set("linkedin_oauth_state", "", {

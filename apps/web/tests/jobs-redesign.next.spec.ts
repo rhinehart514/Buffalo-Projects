@@ -5,16 +5,22 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
 }) => {
   const consoleErrors: string[] = [];
   page.on("console", (message) => {
-    if (message.type() === "error") consoleErrors.push(message.text());
+    if (message.type() === "error") {
+      const source = message.location().url;
+      consoleErrors.push(source ? `${message.text()} (${source})` : message.text());
+    }
   });
 
   await page.goto("/jobs", { waitUntil: "domcontentloaded" });
+  await expect(
+    page.locator('[data-bp-map-shell][data-hydrated="true"]'),
+  ).toBeVisible();
 
   await expect(
     page.getByRole("link", { name: "Buffalo Projects map home" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("main").getByText("No account required"),
+    page.getByRole("button", { name: "Ask the Buffalo map" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
@@ -33,20 +39,24 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
       .or(page.getByText("The map could not load.")),
   ).toBeVisible();
 
+  await page.getByRole("button", { name: "Ask the Buffalo map" }).click();
   await page
     .getByRole("searchbox", { name: "Search the Buffalo map" })
     .fill("production supervisor");
+  await page.getByRole("button", { name: "Find matching results" }).click();
   await expect(page).toHaveURL(/q=production\+supervisor/);
   const firstResult = page
-    .locator("[data-map-item-id]", { hasText: "Tapecon" })
+    .locator("[data-map-item-id]", { hasText: "Moog" })
     .first();
   await expect(firstResult).toBeVisible();
   await firstResult.click();
   await expect(
-    page.getByRole("complementary", { name: "Tapecon details" }),
+    page.getByRole("complementary", { name: "Moog details" }),
   ).toBeVisible();
   await page
-    .getByRole("link", { name: /1st Shift Production Supervisor/ })
+    .getByRole("link", {
+      name: /Manufacturing Production Supervisor - Military Aircraft Group - 2nd Shift/,
+    })
     .click();
   await expect(
     page.getByRole("link", { name: /Apply at the official source/ }),

@@ -16,7 +16,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     //
     // overflow-x-clip (not hidden) tames horizontal bleed WITHOUT creating a
     // scroll container — `hidden` would silently break `position: sticky`.
-    <PublicThemeProvider className="relative flex min-h-screen flex-col overflow-x-clip bg-background text-foreground selection:bg-foreground/10">
+    <PublicThemeProvider className="bp-system relative flex min-h-screen flex-col overflow-x-clip bg-background text-foreground selection:bg-foreground/10">
       <PublicAnalytics />
       <ConsentBanner />
       <PublicShellNav />

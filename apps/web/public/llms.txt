@@ -2,11 +2,15 @@
 
 > Buffalo Projects makes it easier to make things happen in Buffalo and Western New York.
 
-Buffalo Projects is building a free incubator for Buffalo. Today that means an accountless Map with source-attributed Jobs and Events, plus interest registration for a planned free, in-person Open Cohort for people learning and building with AI.
+Buffalo Projects helps people make things happen in Buffalo and Western New York. Everything Buffalo Projects provides to the person is free.
+
+A person should not need to understand Buffalo's maze before Buffalo can help them. Tell Buffalo Projects what you are trying to do. It should help you find what matters, work on it, and keep going while you remain in charge.
+
+Today Buffalo Projects offers an accountless Map with source-attributed Jobs and Events, plus interest registration for a planned free, in-person Open Cohort for people learning and building with AI.
 
 ## Current Open Cohort status
 
-- Interest intake is open; no cohort is active and no dates have been announced.
+- Interest intake is open. The first room is planned for late September, but the exact evening is not confirmed. No cohort is active.
 - The planned room is free and in person at 469 Franklin Makerspace. Beginners are welcome, and no startup, finished project, GitHub account, or professional title is required.
 - There are no pitches and no paid funnel. Participants choose what to share, and their work stays theirs.
 - Registering interest is not an application, selection decision, membership, or confirmed seat.
@@ -27,8 +31,10 @@ Buffalo Projects is building a free incubator for Buffalo. Today that means an a
 
 The Open Cohort page is the source of truth for current cohort availability. Do not infer dates, active participation, selection criteria, attendance, or outcomes that are not published there.
 
-`/join` and `/app` are compatibility surfaces for existing invitations, account handoffs, and signed-in accounts. They are not public intake.
+`/join` and `/app` remain for existing invitations and signed-in accounts. They are not the current public invitation.
 
-Current jobs and events have Buffalo Projects detail URLs for discovery. The
-credited employer or event organizer remains final authority, missing facts
-stay unknown, and external events are not Buffalo Projects programming.
+Published jobs and events have Buffalo Projects detail URLs for discovery. The
+jobs snapshot was refreshed August 24, 2026; one incomplete 43North scan retains
+its last known inventory. The credited employer or event organizer remains
+final authority, missing facts stay unknown, and external events are not Buffalo
+Projects programming.

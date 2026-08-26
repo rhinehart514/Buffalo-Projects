@@ -1,23 +1,29 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("API edge cases — public endpoints", () => {
-  test("GET /api/builders/public returns 200 with array", async ({
-    request,
-  }) => {
-    const res = await request.get("/api/builders/public");
-    if (res.status() === 200) {
-      const body = await res.json();
-      expect(body).toHaveProperty("builders");
-      expect(Array.isArray(body.builders)).toBe(true);
-    } else {
-      expect([200, 500]).toContain(res.status());
-    }
-  });
+  test(
+    "GET /api/builders/public returns the seeded public record",
+    { tag: "@emulator" },
+    async ({ request }) => {
+      const res = await request.get("/api/builders/public");
+      expect(res.status()).toBe(200);
+
+      const body = (await res.json()) as {
+        builders: Array<{ handle: string }>;
+        count: number;
+      };
+      expect(body.count).toBe(body.builders.length);
+      expect(body.builders).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ handle: "dev-builder" }),
+        ]),
+      );
+    },
+  );
 
   test("retired public application APIs are absent", async ({ request }) => {
     for (const route of [
       "/api/apply",
-      "/api/opportunities",
       "/api/opportunities/public",
       "/api/programs",
       "/api/programs/example",

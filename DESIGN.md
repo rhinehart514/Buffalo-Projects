@@ -4,9 +4,17 @@ This document records the active interface rules. Rendered production surfaces, 
 
 ## Visual thesis
 
-Buffalo Projects is a winter-lit civic operating field: precise enough for real work, open enough for beginners, and visibly active only where a person, project, source, or public result is moving.
+Buffalo Projects feels like Buffalo on a clear winter day: precise enough for real work, open enough for beginners, and visibly active only where a person, Project, source, or public result is moving.
 
 Warm eggshell is the public field, midnight ink provides structure, ice blue provides atmosphere, and Buffalo cobalt marks focus, selection, progress, connection, and live activity. The original rocket silhouette is the current public identity. Render it as a clean cobalt cutout on warm public fields. Identity comes from truthful local information, spatial relationships, and purposeful movement, not decorative startup effects.
+
+The rocket is the single Buffalo Projects mark. Its production vector lives at `apps/web/public/brand/buffalo-projects-rocket.svg`; favicon and install variants derive from that silhouette. Do not introduce a BP monogram or place the rocket on another person's Project, artifact, or organization as a stamp of ownership or approval. The mark identifies things Buffalo Projects owns. In request-and-response surfaces, the person's words and consequential choice remain in ink while cobalt identifies only work Buffalo Projects has accepted or completed: **you asked / we did / you decide**.
+
+## Product expression
+
+`STATE.md` owns the company model and `PUBLIC.md` owns outward language and claims. Interfaces make that truth usable; they do not restate or expand it.
+
+Design the result, not a feature menu. Public wording uses ordinary nouns and actions. Show sources, limits, permission, progress, failure, and recovery when they affect trust or choice. Hide internal machinery unless seeing it improves control or judgment.
 
 ## Behavior and composition
 
@@ -42,7 +50,7 @@ Repeated dated occurrences of the same event collapse into one event identity be
 
 The primary Map action is **Ask**. Opening it changes the left workspace into a compact source-bounded conversation while the Map stays visible. Keep the current question, concise interpretation, ranked source-attributed results, and a follow-up composer together; prior turns may remain as quiet continuity, not chat bubbles or an AI persona. Explain why a result matched. When artificial intelligence (AI) interpretation is unavailable, preserve a deterministic local result instead of failing. The conversation may rank, summarize, and connect published information, but it never invents a listing fact.
 
-The Map-to-product handoff is **Start a Project**. It carries the current Map question through authentication into the existing private Project creator so discovery can become work without re-entry. It never creates a Project automatically. Result-specific support should deepen this same handoff rather than introduce a separate saved-map product.
+The Map's main invitation is **Bring what you are trying to do**. Until Buffalo Projects owns a general request-and-follow-through path, only learning or making requests that fit the planned room continue to Open Cohort without re-entry. Other requests remain source-bounded Map searches. The handoff does not create a Project, promise a seat, or claim the room is active. Private Project creation remains available to existing signed-in people but is not the current public invitation.
 
 On desktop, compose the Map as a slim navigation rail, a synchronized results rail, the dominant geographic viewport, and an inspector that appears for the current selection. Do not cover the viewport with a collection of floating dashboard controls. On mobile, keep the Map visible under persistent search and a draggable results sheet that exposes enough of the first result to make the sheet discoverable.
 
@@ -95,6 +103,8 @@ Glass exists only for a temporary or contextual layer crossing meaningful conten
 Motion explains entry, selection, disclosure, continuity, or progress. Prefer a rail establishing itself, a signal moving to the selected object, and an inspector expanding from its source. Transitions settle quickly, remain interruptible, preserve focus, and stop under `prefers-reduced-motion`.
 
 The shared motion grammar is **Settle**: 150ms for direct control feedback, 200ms for exit, 300ms for repositioning, 320ms for entry, and 420ms for a value or spatial object settling into place. Entry decelerates, exit accelerates away, and repositioning uses a symmetric curve. Controls never bounce or loop. Primary actions may move by one pixel on hover or press; navigation state moves through its underline; disclosure content enters from its trigger; map markers animate only an inner child because MapLibre owns the geographic transform. True ongoing map activity may breathe gently, but it must stop under reduced motion. Route transitions, CSS interactions, and React motion all use these same intent and timing roles rather than route-local duration literals.
+
+Hover motion is precise and shared across every surface: controls lift by at most one pixel, inspectable objects add a quiet signal edge and shallow shadow, links reveal their signal through ink or underline, and press returns the object to rest. Hover never reveals essential information, changes layout, bounces, glows, or starts a loop. The same state change remains visible without movement under reduced motion.
 
 ## Responsive behavior
 

@@ -2,19 +2,21 @@
 
 ## Decision
 
-Buffalo Projects is one local capacity system with three user-facing abilities:
+`STATE.md` owns the company model and current evidence. Reachable production and external records own the current live edge. The areas in this decision describe internal responsibility and trust boundaries, not product lines or proof that one end-to-end journey works today.
+
+Buffalo Projects has three connected responsibilities:
 
 1. **Find it.** See what exists, understand what could help, and take a useful source-owned action.
 2. **Make it.** Start something or move an unfinished Project forward while the Project Owner keeps control.
 3. **Keep going.** Preserve what changed, receive promised follow-through, and continue when the Project Owner chooses.
 
-These abilities form one path, not three product lines. They are implemented by three product modules with deliberately different trust and identity requirements:
+These abilities form one path, not three product lines. The code keeps three internal areas with deliberately different trust and identity requirements:
 
-| Product module | Result for the person | Current expression | Identity requirement |
+| Internal area | Result for the person | Responsibility boundary | Identity requirement |
 | --- | --- | --- | --- |
-| Public information | Find and understand useful local information, then act at the real source | Accountless Map, Jobs, Events, Places, guides, reports, and source continuations | None |
-| Incubator | Make meaningful progress with useful information, AI, tools, working time, and people | Planned Open Cohort and its Interest Registration | Registration requires only the information and consent needed to communicate and plan the room; it is not an account |
-| Projects | Continue work without reconstructing it, while controlling direction and visibility | Maintained inherited Project workspace, sharing, updates, and developer tools | An account is introduced only when durable private continuity or collaboration makes it useful |
+| Public information | Find and understand useful local information, then act at the real source | Source-attributed public facts, search, geographic truth, freshness, and source-owned continuations | None |
+| Incubator | Make meaningful progress with useful information, tools, working time, and people | Consented preparation, working rooms, participant communication, and promised follow-through | Registration requires only the information and consent needed to communicate and plan the room; it is not an account |
+| Projects | Continue work without reconstructing it, while controlling direction and visibility | Owner-controlled private continuity, collaboration, sharing, records, and approved connections | An account is introduced only when durable private continuity or collaboration makes it useful |
 
 Open Cohort is the first delivery format for the Incubator. It is not a fourth product module, a membership gate, or the identity of Buffalo Projects. A Session is a period of work, not a durable work object. **Project remains the only durable top-level work object.** A question, search, saved listing, registration, or Session does not become a Project automatically.
 
@@ -114,16 +116,16 @@ A new top-level product module is justified only when it produces a distinct dur
 
 ## Evidence gates
 
-The architecture describes the intended system, not proof that every part works today.
+The architecture describes intended placement, not proof that any ability works today. `STATE.md` records current evidence and whether a gate has been crossed.
 
-| Ability | What is true now | Next evidence required |
-| --- | --- | --- |
-| Find it | The accountless Map and source-attributed Jobs and Events are implemented | A person finds something relevant, understands it, and completes a useful source-owned action without assistance |
-| Make it | Interest Registration for a planned Open Cohort is implemented | One confirmed, usable Session where beginners participate and some people leave materially further along |
-| Keep going | Inherited Project continuity capabilities are implemented | Promised follow-through is completed and at least one participant voluntarily returns or continues with useful preserved context |
-| Reusable incubator software | Latent Project, agent, research, and coordination capabilities exist | A repeated facilitator burden is removed across Buffalo Projects Sessions, then the same capability improves outcomes for one independent incubator without taking its identity, people, data, work, or relationships |
+| Ability | Evidence required before claiming the result |
+| --- | --- |
+| Find it | A person finds something relevant, understands it, and completes a useful source-owned action without assistance |
+| Make it | A confirmed, usable Session occurs where beginners participate and some people leave materially further along |
+| Keep going | Promised follow-through is completed and at least one participant voluntarily returns or continues with useful preserved context |
+| Reusable incubator software | A repeated facilitator burden is removed across Buffalo Projects Sessions, then the same capability improves outcomes for one independent incubator without taking its identity, people, data, work, or relationships |
 
-Until those gates are crossed, public claims must distinguish implemented capability, delivered Session, participant result, repeated operating proof, and independent reuse.
+Public claims distinguish implemented capability, delivered Session, participant result, repeated operating proof, and independent reuse.
 
 ## Consequences
 
@@ -144,12 +146,12 @@ Until those gates are crossed, public claims must distinguish implemented capabi
 - **AI as a visible product layer.** AI is valuable when it improves finding, making, or continuing; a separate AI surface adds machinery without a distinct user result.
 - **Organizations as tenants that own local relationships.** Organizations may contribute and verify, but people retain their work, identity, relationships, and choice.
 
-## Current implementation placement
+## Implementation boundaries
 
-- `apps/web/src/map`, `apps/web/src/jobs`, `apps/web/src/events`, and `apps/web/src/organizations` implement Public information.
-- `apps/web/src/incubator` owns active Open Cohort behavior and should grow only from observed Incubator work.
-- Authenticated Project routes and owner operations under `/api/builder/*` implement inherited Project continuity; public-safe projections remain under `/api/builders/*`.
+- Public information behavior belongs in `apps/web/src/map`, `apps/web/src/jobs`, `apps/web/src/events`, and `apps/web/src/organizations`.
+- Active Open Cohort behavior belongs in `apps/web/src/incubator` and should grow only from observed Incubator work.
+- Authenticated Project routes and owner operations belong under `/api/builder/*`; public-safe projections remain under `/api/builders/*`.
 - `apps/cli`, `apps/mcp`, and Project-related shared packages are adapters and infrastructure for Projects and possible facilitator use.
-- `apps/web/src/services` contains shared infrastructure and inherited behavior still awaiting a clearer owning module. New active behavior should enter the module that owns its product meaning.
+- `apps/web/src/services` holds shared infrastructure and inherited behavior awaiting a clearer owner. New active behavior enters the module that owns its product meaning.
 
-This decision governs product placement and user-facing structure. `CONTEXT.md` remains the current-truth ledger, `DESIGN.md` governs interface behavior, and more specific architecture decisions may govern technical choices inside a module.
+This decision governs product placement and user-facing structure. `STATE.md` owns the company model and current evidence, `DESIGN.md` governs interface behavior, and more specific architecture decisions may govern technical choices inside an area.

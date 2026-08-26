@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
-import { deleteAccountData } from "@/services/accountDeletionService";
+import {
+  AccountDeletionOwnershipError,
+  deleteAccountData,
+} from "@/services/accountDeletionService";
 import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
 import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
@@ -79,6 +82,18 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json({ success: true });
   } catch (err) {
+    if (err instanceof AccountDeletionOwnershipError) {
+      return NextResponse.json(
+        {
+          error:
+            "Account deletion is paused until shared Project ownership is transferred.",
+          code: "ACCOUNT_DELETION_OWNERSHIP_TRANSFER_REQUIRED",
+          projectIds: err.projectIds,
+        },
+        { status: 409 },
+      );
+    }
+
     logger.error("Account deletion failed", { uid: decoded.uid, error: err });
     return NextResponse.json(
       { error: "Account deletion failed. Please contact support." },

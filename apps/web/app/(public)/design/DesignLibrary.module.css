@@ -170,7 +170,7 @@
 }
 
 .railItem[data-selected="true"] {
-  color: var(--bp-signal-selected);
+  color: var(--bp-signal-ink);
   background: color-mix(in srgb, var(--bp-signal-active) 9%, transparent);
 }
 
@@ -813,7 +813,7 @@
 }
 
 .stateIndexItem[data-selected="true"] {
-  color: var(--bp-signal-selected);
+  color: var(--bp-signal-ink);
 }
 .stateIndexItem svg {
   width: 0.85rem;
@@ -975,7 +975,7 @@
   border: 1px solid var(--bp-border-strong);
   border-radius: var(--bp-radius-selection);
   padding-inline: 0.55rem;
-  color: var(--bp-signal-selected);
+  color: var(--bp-signal-ink);
   font-size: 0.65rem;
   font-weight: 600;
 }

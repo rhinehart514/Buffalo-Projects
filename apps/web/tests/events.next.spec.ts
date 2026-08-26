@@ -5,6 +5,9 @@ test.describe("Public Pages — Events", () => {
     page,
   }) => {
     await page.goto("/events", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.locator('[data-bp-map-shell][data-hydrated="true"]'),
+    ).toBeVisible();
 
     await expect(
       page.getByRole("navigation", { name: "Public utilities" }),
@@ -28,12 +31,14 @@ test.describe("Public Pages — Events", () => {
         .or(page.getByText("The map could not load.")),
     ).toBeVisible();
 
+    await page.getByRole("button", { name: "Ask the Buffalo map" }).click();
     await page
       .getByRole("searchbox", { name: "Search the Buffalo map" })
-      .fill("Build Something Real");
-    await expect(page).toHaveURL(/q=Build\+Something\+Real/);
+      .fill("celebrated");
+    await page.getByRole("button", { name: "Find matching results" }).click();
+    await expect(page).toHaveURL(/q=celebrated/);
     const result = page.locator('[data-map-item-id^="event:"]', {
-      hasText: "Build Something Real",
+      hasText: "Go Where You're Celebrated",
     });
     await expect(result).toBeVisible();
     await result.click();
@@ -50,7 +55,9 @@ test.describe("Public Pages — Events", () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
     await expect(
-      page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+      page.getByRole("complementary", {
+        name: "Go Where You're Celebrated details",
+      }),
     ).toBeVisible();
   });
 });

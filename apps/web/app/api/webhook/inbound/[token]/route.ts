@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import {
   builderIdForWebhookToken,
@@ -7,6 +8,14 @@ import {
   type InboundWorkItem,
 } from "@/services/webhookService";
 import { logger } from "@/utils/logger";
+
+function noStoreJson<T>(body: T, status?: number): NextResponse {
+  const headers = { "Cache-Control": "no-store" };
+  if (status === undefined) {
+    return NextResponse.json(body, { headers });
+  }
+  return NextResponse.json(body, { status, headers });
+}
 
 interface Params {
   params: Promise<{ token: string }>;
@@ -24,37 +33,44 @@ interface Params {
 export async function POST(request: Request, { params }: Params) {
   const { token } = await params;
 
-  const builderId = await builderIdForWebhookToken(token);
+  let builderId: string | null;
+  try {
+    builderId = await builderIdForWebhookToken(token);
+  } catch (err) {
+    logger.error("inbound webhook token lookup failed", err);
+    return noStoreJson({ error: "Could not process webhook" }, 500);
+  }
   if (!builderId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return noStoreJson({ error: "Unauthorized" }, 401);
   }
 
-  let body: InboundWorkItem;
+  let submitted: unknown;
   try {
-    body = (await request.json()) as InboundWorkItem;
+    submitted = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    return noStoreJson({ error: "Invalid JSON body" }, 400);
   }
+
+  const parsed = z.record(z.string(), z.unknown()).safeParse(submitted);
+  if (!parsed.success) {
+    return noStoreJson({ error: "Invalid JSON body" }, 400);
+  }
+  // SAFETY: the object boundary is parsed before normalizeInboundItem reads its fields.
+  const body = parsed.data as InboundWorkItem;
 
   const item = normalizeInboundItem(body);
   if (!item) {
-    return NextResponse.json(
-      { error: "A `title` is required." },
-      { status: 400 },
-    );
+    return noStoreJson({ error: "A `title` is required." }, 400);
   }
 
   try {
     const result = await createDraftFromInbound(builderId, item);
-    return NextResponse.json(
+    return noStoreJson(
       { ok: true, id: result.id, created: result.created },
-      { status: result.created ? 201 : 200 },
+      result.created ? 201 : 200,
     );
   } catch (err) {
     logger.error("inbound webhook write failed", err);
-    return NextResponse.json(
-      { error: "Could not record item" },
-      { status: 500 },
-    );
+    return noStoreJson({ error: "Could not record item" }, 500);
   }
 }

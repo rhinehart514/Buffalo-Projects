@@ -7,6 +7,7 @@ import {
   getBuilderByHandle,
   getBuilderProjects,
   getProjectOwnerCredits,
+  isProjectVisibleOnBuilderPage,
 } from "@/services/domainService";
 
 interface Params {
@@ -54,7 +55,7 @@ export async function GET(request: Request, { params }: Params) {
   const publicProjects = projects.filter(
     (p) =>
       isProjectVisible(p, shareToken) &&
-      !(p.ownerPageHidden ?? []).includes(builder.uid),
+      isProjectVisibleOnBuilderPage(p, builder.uid),
   );
   const publicGithubStats = filterGithubStatsToVisibleProjects(
     builder.githubStats,

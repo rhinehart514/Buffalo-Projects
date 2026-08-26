@@ -1,5 +1,7 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+import { verifyAuth } from "@/lib/auth";
 import { presenceBusEnabled, readAgentWritesSince } from "@/lib/presenceBus";
-import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 /**
@@ -10,10 +12,10 @@ import { logger } from "@/utils/logger";
  * MCP co-pilot via `workEntryService`). Payload = the touched `projectId` (+
  * minimal entry info) so the workspace can flash that one card.
  *
- * AUTH: native `EventSource` can't set an `Authorization` header, so the client
- * passes its Firebase ID token as `?token=` and we verify it directly. The
- * stream is scoped to the authenticated builder's own mailbox — never anyone
- * else's.
+ * AUTH: native `EventSource` can't set an `Authorization` header. The client
+ * first POSTs its Firebase ID token to this route; that request sets a short
+ * lived, signed, HttpOnly same-origin cookie. The stream then authenticates
+ * from that cookie without putting a bearer token in the URL.
  *
  * TRANSPORT: short-polls the per-builder Upstash mailbox (`presenceBus`) and
  * pushes new events down the SSE channel (Upstash REST has no server-push, so a
@@ -31,22 +33,107 @@ export const runtime = "nodejs";
 
 const POLL_INTERVAL_MS = 2000;
 const KEEPALIVE_INTERVAL_MS = 25_000;
+const PRESENCE_COOKIE = "buffalo-presence";
+const PRESENCE_COOKIE_MAX_AGE_SECONDS = 5 * 60;
 
-async function authBuilderId(request: Request): Promise<string | null> {
-  const token = new URL(request.url).searchParams.get("token");
-  if (!token) {
+interface PresenceCookiePayload {
+  uid: string;
+  exp: number;
+}
+
+function presenceSecret(): string | null {
+  return process.env["SESSION_SECRET"] || process.env["OAUTH_STATE_SECRET"] || null;
+}
+
+function signPresenceCookie(payload: PresenceCookiePayload, secret: string) {
+  const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const signature = createHmac("sha256", secret)
+    .update(encoded)
+    .digest("base64url");
+  return `${encoded}.${signature}`;
+}
+
+function readCookie(request: Request, name: string): string | null {
+  const cookies = request.headers.get("cookie")?.split(";") ?? [];
+  const prefix = `${name}=`;
+  const value = cookies.map((cookie) => cookie.trim()).find((cookie) => cookie.startsWith(prefix));
+  return value ? value.slice(prefix.length) : null;
+}
+
+function verifyPresenceCookie(
+  value: string | null,
+  secret: string,
+): string | null {
+  if (!value) {
     return null;
   }
+  const parts = value.split(".");
+  if (parts.length !== 2) {
+    return null;
+  }
+  const [encoded, providedSignature] = parts;
+  if (!encoded || !providedSignature) {
+    return null;
+  }
+  const expectedSignature = createHmac("sha256", secret)
+    .update(encoded)
+    .digest("base64url");
+  const expectedBytes = Buffer.from(expectedSignature);
+  const providedBytes = Buffer.from(providedSignature);
+  if (
+    expectedBytes.length !== providedBytes.length ||
+    !timingSafeEqual(expectedBytes, providedBytes)
+  ) {
+    return null;
+  }
+
   try {
-    const decoded = await adminAuth.verifyIdToken(token);
-    return decoded.uid;
+    const payload = JSON.parse(
+      Buffer.from(encoded, "base64url").toString("utf8"),
+    ) as PresenceCookiePayload;
+    if (
+      typeof payload.uid !== "string" ||
+      !payload.uid ||
+      !Number.isInteger(payload.exp) ||
+      payload.exp <= Math.floor(Date.now() / 1000)
+    ) {
+      return null;
+    }
+    return payload.uid;
   } catch {
     return null;
   }
 }
 
-export async function GET(request: Request) {
-  const builderId = await authBuilderId(request);
+export async function POST(request: Request) {
+  const decoded = await verifyAuth(request);
+  const secret = presenceSecret();
+  if (!decoded || !secret) {
+    return new Response("Unauthorized", {
+      status: decoded ? 503 : 401,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+
+  const response = Response.json(
+    { ok: true },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+  response.headers.append(
+    "Set-Cookie",
+    `${PRESENCE_COOKIE}=${signPresenceCookie(
+      { uid: decoded.uid, exp: Math.floor(Date.now() / 1000) + PRESENCE_COOKIE_MAX_AGE_SECONDS },
+      secret,
+    )}; Path=/api/builder/presence; Max-Age=${PRESENCE_COOKIE_MAX_AGE_SECONDS}; HttpOnly; SameSite=Strict${process.env.NODE_ENV === "production" ? "; Secure" : ""}`,
+  );
+  return response;
+}
+
+export function GET(request: Request) {
+  const secret = presenceSecret();
+  const builderId = secret
+    ? verifyPresenceCookie(readCookie(request, PRESENCE_COOKIE), secret)
+    : null;
   if (!builderId) {
     return new Response("Unauthorized", { status: 401 });
   }

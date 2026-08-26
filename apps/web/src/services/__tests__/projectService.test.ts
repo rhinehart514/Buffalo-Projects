@@ -300,6 +300,25 @@ describe("getProject", () => {
       projectUrlStatus: "live",
     });
   });
+
+  it("fails closed for malformed owner metadata", async () => {
+    setDocSnap({
+      exists: true,
+      id: "proj-malformed",
+      data: () =>
+        makeProjectData({
+          coOwnerIds: ["co-owner-1", 42],
+          ownerPageVisible: ["co-owner-1", null],
+          ownerPageHidden: ["legacy-owner", false],
+        }),
+    });
+
+    const result = await getProject("builder-1", "proj-malformed");
+
+    expect(result?.coOwnerIds).toEqual([]);
+    expect(result?.ownerPageVisible).toEqual([]);
+    expect(result?.ownerPageHidden).toEqual([]);
+  });
 });
 
 // =====================================================================
@@ -339,6 +358,7 @@ describe("getProjectByShareToken", () => {
 
     expect(result).toMatchObject({
       id: "proj-shared",
+      builderId: "builder-123",
       title: "Shared Project",
       shareToken: "valid-token",
     });
@@ -436,6 +456,17 @@ describe("createProject", () => {
       }),
     );
   });
+
+  it("honors an explicit nonnegative order", async () => {
+    await createProject("builder-1", {
+      title: "Pinned project",
+      order: 7,
+    });
+
+    expect(mockDocRef.set).toHaveBeenCalledWith(
+      expect.objectContaining({ order: 7 }),
+    );
+  });
 });
 
 // =====================================================================
@@ -522,6 +553,35 @@ describe("updateProject", () => {
       }),
     );
   });
+
+  it("decrypts the stored description when leaving encrypted privacy", async () => {
+    setDocSnap({
+      exists: true,
+      data: () => ({ privacy: "encrypted", description: "encrypted:secret" }),
+    });
+
+    await updateProject("builder-1", "proj-1", { privacy: "public" });
+
+    expect(mockDocRef.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        privacy: "public",
+        description: "secret",
+      }),
+    );
+  });
+
+  it("keeps an unreadable encrypted description unchanged during a privacy change", async () => {
+    setDocSnap({
+      exists: true,
+      data: () => ({ privacy: "encrypted", description: "not-encrypted" }),
+    });
+
+    await updateProject("builder-1", "proj-1", { privacy: "public" });
+
+    const update = mockDocRef.update.mock.calls[0]?.[0];
+    expect(update).toMatchObject({ privacy: "public" });
+    expect(update).not.toHaveProperty("description");
+  });
 });
 
 // =====================================================================
@@ -587,6 +647,24 @@ describe("resolveEditableProject", () => {
 
     expect(result).toBeNull();
   });
+
+  it("fails closed when a co-owned match has no storage-owner path", async () => {
+    setDocSnap({ exists: false });
+    setSnap({
+      docs: [
+        {
+          id: "project-1",
+          ref: { parent: {} },
+          data: () => ({ privacy: "public", title: "Shared" }),
+        },
+      ],
+      empty: false,
+    });
+
+    await expect(
+      resolveEditableProject("project-1", "co-1"),
+    ).resolves.toBeNull();
+  });
 });
 
 // =====================================================================
@@ -601,6 +679,7 @@ describe("setOwnerProjectSettings", () => {
 
     expect(mockDocRef.update).toHaveBeenCalledWith({
       "ownerContributions.owner-1": "Frontend + design",
+      ownerPageVisible: { _arrayRemove: ["owner-1"] },
       ownerPageHidden: { _arrayUnion: ["owner-1"] },
     });
   });
@@ -611,6 +690,7 @@ describe("setOwnerProjectSettings", () => {
     });
 
     expect(mockDocRef.update).toHaveBeenCalledWith({
+      ownerPageVisible: { _arrayUnion: ["owner-1"] },
       ownerPageHidden: { _arrayRemove: ["owner-1"] },
     });
   });

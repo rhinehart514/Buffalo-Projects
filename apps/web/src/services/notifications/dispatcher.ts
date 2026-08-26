@@ -8,6 +8,7 @@ import { FieldValue } from "firebase-admin/firestore";
 
 import { TEMPLATE_PREFERENCE_MAP, loadPreference } from "./preferences";
 import { renderTemplate } from "./templates";
+import type { RenderedTemplate } from "./templates";
 import type {
   Channel,
   NotificationDelivery,
@@ -33,17 +34,72 @@ async function hasHardBounce(address: string): Promise<boolean> {
   return !snap.empty;
 }
 
+type DeliveryInput = Omit<NotificationDelivery, "id" | "queuedAt" | "attempts">;
+type SendEmailResult = { success: boolean; messageId?: string; error?: string };
+type BuilderRecord = { email?: string };
+type ScheduledRecord = {
+  id: string;
+  notification: Omit<ScheduledNotification, "id">;
+};
+type NotificationData = SendInput["data"];
+type ScheduledUpdates = { deliveryId?: string; error?: string };
+type ErrorMetadata = { id?: string; error?: unknown };
+
+function readOptionalString(
+  value: Record<string, unknown> | null | undefined,
+  key: string,
+): string | undefined {
+  if (!value) {
+    return undefined;
+  }
+  const field = value[key];
+  return typeof field === "string" ? field : undefined;
+}
+type BounceInput = {
+  address: string;
+  channel: Channel;
+  bounceType: "hard" | "soft" | "complaint";
+  providerMessageId?: string;
+  providerReason?: string;
+  deliveryId: string;
+};
+
 // ── Delivery record ────────────────────────────────────────────────
 
-async function createDeliveryRecord(
-  data: Omit<NotificationDelivery, "id" | "queuedAt" | "attempts">,
-): Promise<string> {
+async function createDeliveryRecord(data: DeliveryInput): Promise<string> {
   const ref = await adminDb.collection("notificationDeliveries").add({
     ...data,
     attempts: 0,
     queuedAt: FieldValue.serverTimestamp(),
   });
   return ref.id;
+}
+
+export interface NotificationDispatcherDependencies {
+  templatePreferenceMap: typeof TEMPLATE_PREFERENCE_MAP;
+  loadPreference: typeof loadPreference;
+  renderTemplate: (
+    template: TemplateKey,
+    channel: Channel,
+    data: NotificationData,
+  ) => RenderedTemplate;
+  hasHardBounce: (address: string) => Promise<boolean>;
+  createDeliveryRecord: (data: DeliveryInput) => Promise<string>;
+  updateDeliveryStatus: (
+    deliveryId: string,
+    updates: Partial<NotificationDelivery>,
+  ) => Promise<void>;
+  sendEmail: (
+    to: string,
+    subject: string,
+    html: string,
+    text?: string,
+  ) => Promise<SendEmailResult>;
+  findBuilder: (builderId: string) => Promise<BuilderRecord | null>;
+  findScheduled: () => Promise<ScheduledRecord[]>;
+  markScheduled: (id: string, updates: ScheduledUpdates) => Promise<void>;
+  recordBounce: (opts: BounceInput) => Promise<void>;
+  loggerError: (message: string, metadata?: ErrorMetadata) => void;
 }
 
 export async function updateDeliveryStatus(
@@ -77,162 +133,37 @@ export async function getDeliveryByProviderId(
   return { id: doc.id, data: doc.data() as NotificationDelivery };
 }
 
-/**
- * Process scheduled notifications that are ready to send.
- * Call this from a cron job that runs every 5-15 minutes.
- */
-export async function processScheduledNotifications(): Promise<{
-  processed: number;
-  sent: number;
-  failed: number;
-}> {
-  const stats = { processed: 0, sent: 0, failed: 0 };
-  const now = new Date();
+async function findDefaultBuilder(
+  builderId: string,
+): Promise<BuilderRecord | null> {
+  const snap = await adminDb.collection("builders").doc(builderId).get();
+  return { email: readOptionalString(snap.data(), "email") };
+}
 
-  // Get notifications scheduled for now or earlier
+async function findDefaultScheduled(): Promise<ScheduledRecord[]> {
   const snap = await adminDb
     .collection("scheduledNotifications")
-    .where("scheduledFor", "<=", now)
+    .where("scheduledFor", "<=", new Date())
     .where("processedAt", "==", null)
     .limit(100)
     .get();
-
-  for (const doc of snap.docs) {
-    stats.processed++;
-    const notification = doc.data() as Omit<ScheduledNotification, "id">;
-
-    try {
-      const rendered = renderTemplate(
-        notification.template,
-        notification.channel,
-        notification.data,
-      );
-
-      const deliveryId = await createDeliveryRecord({
-        channel: notification.channel,
-        template: notification.template,
-        to: notification.to,
-        recipientBuilderId: notification.recipientBuilderId,
-        triggerSource: notification.triggerSource,
-        status: "queued",
-        provider: "smtp",
-        scheduledFor: notification.scheduledFor,
-      });
-
-      let sendResult: {
-        success: boolean;
-        messageId?: string;
-        error?: string;
-      };
-
-      if (notification.channel === "email") {
-        sendResult = await sendEmail(
-          notification.to,
-          rendered.subject ?? "Buffalo Notification",
-          rendered.html,
-          rendered.text,
-        );
-      } else {
-        sendResult = { success: false, error: "push_not_implemented" };
-      }
-
-      if (sendResult.success) {
-        await updateDeliveryStatus(deliveryId, {
-          status: "sent",
-          sentAt: new Date(),
-          providerMessageId: sendResult.messageId,
-        });
-        stats.sent++;
-      } else {
-        await updateDeliveryStatus(deliveryId, {
-          status: "failed",
-          failedAt: new Date(),
-          lastError: sendResult.error,
-        });
-        stats.failed++;
-      }
-
-      // Mark as processed
-      await adminDb.collection("scheduledNotifications").doc(doc.id).update({
-        processedAt: FieldValue.serverTimestamp(),
-        deliveryId,
-      });
-    } catch (err) {
-      logger.error("scheduled notification processing failed", {
-        id: doc.id,
-        error: err,
-      });
-      stats.failed++;
-
-      // Mark as processed with error to prevent infinite retries
-      await adminDb
-        .collection("scheduledNotifications")
-        .doc(doc.id)
-        .update({
-          processedAt: FieldValue.serverTimestamp(),
-          error: err instanceof Error ? err.message : String(err),
-        });
-    }
-  }
-
-  return stats;
+  return snap.docs.map((doc) => ({
+    id: doc.id,
+    notification: doc.data() as Omit<ScheduledNotification, "id">,
+  }));
 }
 
-// ── Bounce recording ───────────────────────────────────────────────
-
-export async function recordBounce(opts: {
-  address: string;
-  channel: Channel;
-  bounceType: "hard" | "soft" | "complaint";
-  providerMessageId?: string;
-  providerReason?: string;
-  deliveryId: string;
-}): Promise<void> {
-  const autoDisabled =
-    opts.bounceType === "hard" || opts.bounceType === "complaint";
-  await adminDb.collection("bounceHistory").add({
-    address: opts.address.toLowerCase(),
-    channel: opts.channel,
-    bounceType: opts.bounceType,
-    providerMessageId: opts.providerMessageId,
-    providerReason: opts.providerReason,
-    deliveryId: opts.deliveryId,
-    autoDisabled,
-    occurredAt: FieldValue.serverTimestamp(),
-    createdAt: FieldValue.serverTimestamp(),
-  });
-
-  // Auto-disable email for hard bounces/complaints
-  if (autoDisabled && opts.channel === "email") {
-    const builderSnap = await adminDb
-      .collection("builders")
-      .where("email", "==", opts.address.toLowerCase())
-      .limit(1)
-      .get();
-    const firstDoc = builderSnap.docs[0];
-    if (!builderSnap.empty && firstDoc) {
-      const builderId = firstDoc.id;
-      await adminDb
-        .collection("builders")
-        .doc(builderId)
-        .collection("notificationPrefs")
-        .doc("default")
-        .set(
-          {
-            email: {
-              weeklyDigest: false,
-              viewNotifications: false,
-              coachDrafts: false,
-              podActivity: false,
-              vouchRequests: false,
-              alumniNetwork: false,
-            },
-            updatedAt: FieldValue.serverTimestamp(),
-          },
-          { merge: true },
-        );
-    }
-  }
+async function markDefaultScheduled(
+  id: string,
+  updates: ScheduledUpdates,
+): Promise<void> {
+  await adminDb
+    .collection("scheduledNotifications")
+    .doc(id)
+    .update({
+      ...updates,
+      processedAt: FieldValue.serverTimestamp(),
+    });
 }
 
 // ── Email sending ──────────────────────────────────────────────────
@@ -260,65 +191,187 @@ async function sendEmail(
   }
 }
 
-// ── Main send function ─────────────────────────────────────────────
-
-export async function dispatchNotification(
-  input: SendInput,
-): Promise<SendResult> {
-  const result: SendResult = { queued: 0, skipped: [], deliveryIds: [] };
-  const templateConfig = TEMPLATE_PREFERENCE_MAP[input.template];
-  const isTransactional =
-    templateConfig?.transactional || input.bypassPreferences;
-
-  const recipientIds = input.recipients.ids;
-
-  for (const recipientId of recipientIds) {
-    let address: string | undefined;
-    let builderId: string | undefined;
-
-    if (input.recipients.type === "email") {
-      address = recipientId;
-    } else {
-      // builder
-      builderId = recipientId;
-      const builderSnap = await adminDb
+const defaultNotificationDependencies: NotificationDispatcherDependencies = {
+  templatePreferenceMap: TEMPLATE_PREFERENCE_MAP,
+  loadPreference,
+  renderTemplate,
+  hasHardBounce,
+  createDeliveryRecord,
+  updateDeliveryStatus,
+  sendEmail,
+  findBuilder: findDefaultBuilder,
+  findScheduled: findDefaultScheduled,
+  markScheduled: markDefaultScheduled,
+  recordBounce: async (opts) => {
+    const autoDisabled =
+      opts.bounceType === "hard" || opts.bounceType === "complaint";
+    await adminDb.collection("bounceHistory").add({
+      address: opts.address.toLowerCase(),
+      channel: opts.channel,
+      bounceType: opts.bounceType,
+      providerMessageId: opts.providerMessageId,
+      providerReason: opts.providerReason,
+      deliveryId: opts.deliveryId,
+      autoDisabled,
+      occurredAt: FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    if (!autoDisabled || opts.channel !== "email") {
+      return;
+    }
+    const builderSnap = await adminDb
+      .collection("builders")
+      .where("email", "==", opts.address.toLowerCase())
+      .limit(1)
+      .get();
+    const firstDoc = builderSnap.docs[0];
+    if (!builderSnap.empty && firstDoc) {
+      await adminDb
         .collection("builders")
-        .doc(recipientId)
-        .get();
-      const builder = builderSnap.data();
-      if (!builder) {
-        result.skipped.push({ recipientId, reason: "builder_not_found" });
-        continue;
-      }
-      if (input.channel === "email") {
-        address = builder["email"] as string;
+        .doc(firstDoc.id)
+        .collection("notificationPrefs")
+        .doc("default")
+        .set(
+          {
+            email: {
+              weeklyDigest: false,
+              viewNotifications: false,
+              coachDrafts: false,
+              podActivity: false,
+              vouchRequests: false,
+              alumniNetwork: false,
+            },
+            updatedAt: FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
+    }
+  },
+  loggerError: (message, metadata) => logger.error(message, metadata),
+};
+
+export function createNotificationDispatcher(
+  overrides: Partial<NotificationDispatcherDependencies> = {},
+) {
+  const dependencies: NotificationDispatcherDependencies = {
+    ...defaultNotificationDependencies,
+    ...overrides,
+  };
+
+  async function processScheduled(): Promise<{
+    processed: number;
+    sent: number;
+    failed: number;
+  }> {
+    const stats = { processed: 0, sent: 0, failed: 0 };
+    for (const { id, notification } of await dependencies.findScheduled()) {
+      stats.processed++;
+      try {
+        const rendered = dependencies.renderTemplate(
+          notification.template,
+          notification.channel,
+          notification.data,
+        );
+        const deliveryId = await dependencies.createDeliveryRecord({
+          channel: notification.channel,
+          template: notification.template,
+          to: notification.to,
+          recipientBuilderId: notification.recipientBuilderId,
+          triggerSource: notification.triggerSource,
+          status: "queued",
+          provider: "smtp",
+          scheduledFor: notification.scheduledFor,
+        });
+        const sendResult =
+          notification.channel === "email"
+            ? await dependencies.sendEmail(
+                notification.to,
+                rendered.subject ?? "Buffalo Notification",
+                rendered.html,
+                rendered.text,
+              )
+            : { success: false, error: "push_not_implemented" };
+        if (sendResult.success) {
+          await dependencies.updateDeliveryStatus(deliveryId, {
+            status: "sent",
+            sentAt: new Date(),
+            providerMessageId: sendResult.messageId,
+          });
+          stats.sent++;
+        } else {
+          await dependencies.updateDeliveryStatus(deliveryId, {
+            status: "failed",
+            failedAt: new Date(),
+            lastError: sendResult.error,
+          });
+          stats.failed++;
+        }
+        await dependencies.markScheduled(id, { deliveryId });
+      } catch (err) {
+        dependencies.loggerError("scheduled notification processing failed", {
+          id,
+          error: err,
+        });
+        stats.failed++;
+        await dependencies.markScheduled(id, {
+          error: err instanceof Error ? err.message : String(err),
+        });
       }
     }
+    return stats;
+  }
 
-    if (!address) {
-      result.skipped.push({ recipientId, reason: "no_address" });
-      continue;
-    }
+  async function recordBounceWithDependencies(
+    opts: BounceInput,
+  ): Promise<void> {
+    await dependencies.recordBounce(opts);
+  }
 
-    // Preference checks (skip for transactional)
-    if (!isTransactional && builderId) {
-      const prefs = await loadPreference(builderId);
-      if (!prefs) {
-        // Default prefs: allow digest and view notifications (recipients who
-        // never set prefs still want these). Skip other types without
-        // explicit opt-in.
-        const categoryKey = templateConfig?.email;
-        if (
-          categoryKey &&
-          categoryKey !== "weeklyDigest" &&
-          categoryKey !== "viewNotifications"
-        ) {
-          result.skipped.push({ recipientId, reason: "no_prefs_non_default" });
+  async function dispatch(input: SendInput): Promise<SendResult> {
+    const result: SendResult = { queued: 0, skipped: [], deliveryIds: [] };
+    const templateConfig = dependencies.templatePreferenceMap[input.template];
+    const isTransactional =
+      templateConfig?.transactional || input.bypassPreferences;
+
+    for (const recipientId of input.recipients.ids) {
+      let address: string | undefined;
+      let builderId: string | undefined;
+      if (input.recipients.type === "email") {
+        address = recipientId;
+      } else {
+        builderId = recipientId;
+        const builder = await dependencies.findBuilder(recipientId);
+        if (!builder) {
+          result.skipped.push({ recipientId, reason: "builder_not_found" });
           continue;
         }
-      } else if (templateConfig?.email) {
-        const enabled = prefs.email?.[templateConfig.email];
-        if (enabled === false) {
+        if (input.channel === "email") {
+          address = builder.email;
+        }
+      }
+      if (!address) {
+        result.skipped.push({ recipientId, reason: "no_address" });
+        continue;
+      }
+      if (!isTransactional && builderId) {
+        const prefs = await dependencies.loadPreference(builderId);
+        if (!prefs) {
+          const categoryKey = templateConfig?.email;
+          if (
+            categoryKey &&
+            categoryKey !== "weeklyDigest" &&
+            categoryKey !== "viewNotifications"
+          ) {
+            result.skipped.push({
+              recipientId,
+              reason: "no_prefs_non_default",
+            });
+            continue;
+          }
+        } else if (
+          templateConfig?.email &&
+          prefs.email?.[templateConfig.email] === false
+        ) {
           result.skipped.push({
             recipientId,
             reason: `email_${templateConfig.email}_disabled`,
@@ -326,59 +379,58 @@ export async function dispatchNotification(
           continue;
         }
       }
-    }
-
-    // Bounce check for email
-    if (input.channel === "email" && (await hasHardBounce(address))) {
-      result.skipped.push({ recipientId, reason: "hard_bounce" });
-      continue;
-    }
-
-    // Render template
-    const rendered = renderTemplate(input.template, input.channel, input.data);
-
-    // Create delivery record
-    const deliveryId = await createDeliveryRecord({
-      channel: input.channel,
-      template: input.template,
-      to: address,
-      recipientBuilderId: builderId,
-      triggerSource: input.triggerSource,
-      status: "queued",
-      provider: "smtp",
-    });
-    result.deliveryIds.push(deliveryId);
-
-    // Send immediately for transactional, queue otherwise
-    // (In production, all non-critical sends would go through QStash)
-    if (isTransactional || !input.scheduleAt) {
-      try {
-        let sendResult: {
-          success: boolean;
-          messageId?: string;
-          error?: string;
-        };
-
-        if (input.channel === "email") {
-          sendResult = await sendEmail(
-            address,
-            rendered.subject ?? "Buffalo Notification",
-            rendered.html,
-            rendered.text,
-          );
-        } else {
-          sendResult = { success: false, error: "push_not_implemented" };
+      if (
+        input.channel === "email" &&
+        (await dependencies.hasHardBounce(address))
+      ) {
+        result.skipped.push({ recipientId, reason: "hard_bounce" });
+        continue;
+      }
+      const rendered = dependencies.renderTemplate(
+        input.template,
+        input.channel,
+        input.data,
+      );
+      const deliveryId = await dependencies.createDeliveryRecord({
+        channel: input.channel,
+        template: input.template,
+        to: address,
+        recipientBuilderId: builderId,
+        triggerSource: input.triggerSource,
+        status: "queued",
+        provider: "smtp",
+      });
+      result.deliveryIds.push(deliveryId);
+      if (isTransactional || !input.scheduleAt) {
+        let sendResult: SendEmailResult;
+        try {
+          if (input.channel === "email") {
+            sendResult = await dependencies.sendEmail(
+              address,
+              rendered.subject ?? "Buffalo Notification",
+              rendered.html,
+              rendered.text,
+            );
+          } else {
+            sendResult = { success: false, error: "push_not_implemented" };
+          }
+        } catch (err) {
+          const error = err instanceof Error ? err.message : String(err);
+          dependencies.loggerError("notification send failed", {
+            id: deliveryId,
+            error: err,
+          });
+          sendResult = { success: false, error };
         }
-
         if (sendResult.success) {
-          await updateDeliveryStatus(deliveryId, {
+          await dependencies.updateDeliveryStatus(deliveryId, {
             status: "sent",
             sentAt: new Date(),
             providerMessageId: sendResult.messageId,
           });
           result.queued++;
         } else {
-          await updateDeliveryStatus(deliveryId, {
+          await dependencies.updateDeliveryStatus(deliveryId, {
             status: "failed",
             failedAt: new Date(),
             lastError: sendResult.error,
@@ -388,55 +440,53 @@ export async function dispatchNotification(
             reason: sendResult.error ?? "send_failed",
           });
         }
-      } catch (err) {
-        logger.error("notification send failed", err);
-        await updateDeliveryStatus(deliveryId, {
-          status: "failed",
-          failedAt: new Date(),
-          lastError: err instanceof Error ? err.message : String(err),
-        });
-        result.skipped.push({
-          recipientId,
-          reason: err instanceof Error ? err.message : "send_exception",
-        });
+      } else {
+        result.queued++;
       }
-    } else {
-      // Scheduled send — would enqueue to QStash
-      result.queued++;
     }
+    return result;
   }
 
-  return result;
+  return {
+    dispatchNotification: dispatch,
+    processScheduledNotifications: processScheduled,
+    recordBounce: recordBounceWithDependencies,
+    sendTransactionalEmail: (
+      to: string,
+      template: TemplateKey,
+      data: NotificationData,
+    ) =>
+      dispatch({
+        channel: "email",
+        template,
+        recipients: { type: "email", ids: [to] },
+        data,
+        triggerSource: { kind: "transactional" },
+        bypassPreferences: true,
+      }),
+    sendDigestEmail: (
+      builderId: string,
+      template: "digest.weeklyBuilder",
+      data: NotificationData,
+    ) =>
+      dispatch({
+        channel: "email",
+        template,
+        recipients: { type: "builder", ids: [builderId] },
+        data,
+        triggerSource: { kind: "digest" },
+        bypassPreferences: false,
+      }),
+  };
 }
 
-// ── Convenience wrappers ───────────────────────────────────────────
+const defaultNotificationDispatcher = createNotificationDispatcher();
 
-export async function sendTransactionalEmail(
-  to: string,
-  template: TemplateKey,
-  data: Record<string, unknown>,
-): Promise<SendResult> {
-  return dispatchNotification({
-    channel: "email",
-    template,
-    recipients: { type: "email", ids: [to] },
-    data,
-    triggerSource: { kind: "transactional" },
-    bypassPreferences: true,
-  });
-}
-
-export async function sendDigestEmail(
-  builderId: string,
-  template: "digest.weeklyBuilder",
-  data: Record<string, unknown>,
-): Promise<SendResult> {
-  return dispatchNotification({
-    channel: "email",
-    template,
-    recipients: { type: "builder", ids: [builderId] },
-    data,
-    triggerSource: { kind: "digest" },
-    bypassPreferences: false,
-  });
-}
+export const dispatchNotification =
+  defaultNotificationDispatcher.dispatchNotification;
+export const processScheduledNotifications =
+  defaultNotificationDispatcher.processScheduledNotifications;
+export const recordBounce = defaultNotificationDispatcher.recordBounce;
+export const sendTransactionalEmail =
+  defaultNotificationDispatcher.sendTransactionalEmail;
+export const sendDigestEmail = defaultNotificationDispatcher.sendDigestEmail;

@@ -18,7 +18,7 @@ test.describe("Navigation", () => {
       page.getByRole("button", { name: /Hide Jobs|Show Jobs/ }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Open Cohort", exact: true }),
+      page.getByRole("link", { name: "Bring what you are trying to do" }),
     ).toBeVisible();
     await expect(
       page.getByRole("navigation", { name: "Buffalo Projects public tools" }),
@@ -190,7 +190,7 @@ test.describe("Mobile Navigation", () => {
 
     await page.getByRole("link", { name: "Open Cohort", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "Register interest" }),
+      page.getByRole("button", { name: "Confirm by email" }),
     ).toBeVisible();
   });
 });

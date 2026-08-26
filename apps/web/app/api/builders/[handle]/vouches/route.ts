@@ -6,6 +6,7 @@ import {
   getBuilderByHandle,
   getBuilderProjects,
   getVouchesForBuilder,
+  isProjectVisibleOnBuilderPage,
 } from "@/services/domainService";
 
 interface Params {
@@ -64,7 +65,7 @@ export async function GET(request: Request, { params }: Params) {
     projects
       .filter((project) => isProjectVisible(project, shareToken))
       .filter(
-        (project) => !(project.ownerPageHidden ?? []).includes(builder.uid),
+        (project) => isProjectVisibleOnBuilderPage(project, builder.uid),
       )
       .map((project) => project.id),
   );

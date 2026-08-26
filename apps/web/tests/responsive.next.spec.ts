@@ -12,7 +12,7 @@ test.describe("Responsive — Mobile Viewport", () => {
 
     // Current public continuation is accessible from the Map.
     await expect(
-      page.getByRole("link", { name: "Open Cohort" }).first(),
+      page.getByRole("link", { name: "Open Cohort", exact: true }),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -42,24 +42,21 @@ test.describe("Responsive — Mobile Viewport", () => {
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+      page.locator('[data-bp-map-shell][data-hydrated="true"]'),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Open Cohort", exact: true }).first(),
+      page.getByRole("button", { name: "Ask the Buffalo map" }),
     ).toBeVisible();
-
+    await page.getByRole("button", { name: "Ask the Buffalo map" }).click();
+    await expect(
+      page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+    ).toBeVisible();
     const search = page.getByRole("searchbox", {
       name: "Search the Buffalo map",
     });
     await search.fill("software");
-    const clear = page.getByRole("button", { name: "Clear search" });
-    await expect(clear).toBeVisible();
-    await expect(clear).toHaveCSS("background-color", "rgb(33, 150, 243)");
-    const clearBox = await clear.boundingBox();
-    expect(clearBox?.width).toBeGreaterThanOrEqual(44);
-    expect(clearBox?.height).toBeGreaterThanOrEqual(44);
-    await clear.click();
-    await expect(search).toHaveValue("");
+    await page.getByRole("button", { name: "Find matching results" }).click();
+    await expect(page.getByRole("heading", { name: "software" })).toBeVisible();
   });
 
   test("join page stays usable on mobile", async ({ page }) => {
@@ -84,7 +81,10 @@ test.describe("Responsive — Mobile Viewport", () => {
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    const primaryCta = page.getByRole("link", { name: "Open Cohort" }).first();
+    const primaryCta = page.getByRole("link", {
+      name: "Open Cohort",
+      exact: true,
+    });
     const ctaBox = await primaryCta.boundingBox();
     expect(ctaBox?.height).toBeGreaterThanOrEqual(44);
   });

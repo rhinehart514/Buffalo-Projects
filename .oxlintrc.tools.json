@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "apps/mcp/src/generated/**"
+  ],
+  "rules": {
+    "no-unused-vars": "warn",
+    "no-debugger": "error",
+    "no-unreachable": "error"
+  }
+}

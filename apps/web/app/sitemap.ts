@@ -30,17 +30,19 @@ const STATIC_ROUTES = [
 type StaticRoute = (typeof STATIC_ROUTES)[number];
 
 const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
-  ["/", "2026-08-18"],
+  ["/", "2026-08-24"],
   ["/events", "2026-08-18"],
   ["/jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
-  ["/open-cohort", "2026-08-18"],
-  ["/guides/learn-ai-buffalo", "2026-08-14"],
-  ["/guides/ai-events-buffalo", "2026-08-14"],
+  ["/open-cohort", "2026-08-24"],
+  ["/guides/learn-ai-buffalo", "2026-08-24"],
+  ["/guides/ai-events-buffalo", "2026-08-24"],
   ["/guides/buffalo-jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
-  ["/guides/wny-ai-resources", "2026-08-14"],
-  ["/about", "2026-08-18"],
+  ["/guides/wny-ai-resources", "2026-08-24"],
+  ["/about", "2026-08-24"],
   ["/methodology/jobs-and-events", "2026-08-14"],
   ["/reports/buffalo-jobs-august-2026", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
+  ["/legal/terms", "2026-04-01"],
+  ["/legal/privacy", "2026-08-19"],
 ]);
 
 export default function sitemap(): MetadataRoute.Sitemap {

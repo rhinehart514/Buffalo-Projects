@@ -8,6 +8,7 @@ import {
   type DocumentSnapshot,
   type QuerySnapshot,
 } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import { adminDb } from "@/services/firebaseAdmin";
 import { BUILDER_SERVER_SECRET_KEYS } from "@/types/domain";
@@ -24,6 +25,13 @@ import type {
 } from "@/types/domain";
 
 // ── Helpers ─────────────────────────────────────────────────────────
+
+const stringArraySchema = z.array(z.string());
+
+function readStringArray(value: unknown): string[] {
+  const parsed = stringArraySchema.safeParse(value);
+  return parsed.success ? parsed.data : [];
+}
 
 function getTimestamp(d: unknown): number {
   if (d instanceof Date) {
@@ -295,6 +303,12 @@ export async function getBuilderByHandle(
 // timestamps. Shared by the single-project and union queries below.
 function mapProjectSnap(snap: DocumentSnapshot, builderId: string): Project {
   const raw = snap.data() as Record<string, unknown>;
+  const coOwnerIds = readStringArray(raw["coOwnerIds"]);
+  const ownerPageVisible = readStringArray(raw["ownerPageVisible"]);
+  const ownerPageHidden = readStringArray(raw["ownerPageHidden"]);
+  const failClosedCoOwners = coOwnerIds.filter(
+    (uid) => !ownerPageVisible.includes(uid),
+  );
   const createdAtField = raw["createdAt"] as
     | { toDate?: () => Date }
     | undefined;
@@ -305,9 +319,35 @@ function mapProjectSnap(snap: DocumentSnapshot, builderId: string): Project {
     id: snap.id,
     builderId,
     ...raw,
+    coOwnerIds,
+    ownerPageVisible,
+    ownerPageHidden: Array.from(
+      new Set([...ownerPageHidden, ...failClosedCoOwners]),
+    ),
     createdAt: createdAtField?.toDate?.() ?? new Date(),
     lastActiveAt: lastActiveField?.toDate?.() ?? new Date(),
   } as Project;
+}
+
+type ProjectPagePresence = Pick<
+  Project,
+  "builderId" | "coOwnerIds" | "ownerPageHidden" | "ownerPageVisible"
+>;
+
+export function isProjectVisibleOnBuilderPage(
+  project: ProjectPagePresence,
+  builderId: string,
+): boolean {
+  if ((project.ownerPageHidden ?? []).includes(builderId)) {
+    return false;
+  }
+  if (project.builderId === builderId) {
+    return true;
+  }
+  if (!(project.coOwnerIds ?? []).includes(builderId)) {
+    return true;
+  }
+  return (project.ownerPageVisible ?? []).includes(builderId);
 }
 
 export async function getProjectById(
@@ -354,8 +394,9 @@ export async function getProjectById(
 // another builder, found via the coOwnerIds collectionGroup index). The
 // co-owned set is what lets one shared project appear on every co-owner's
 // /b/[handle]. NOTE: this returns ALL co-owned projects regardless of the
-// per-owner page-presence flag — public serializers apply `ownerPageHidden`
-// filtering themselves; the owner's own workspace must still see every one.
+// per-owner page-presence flag — public serializers apply the explicit
+// page-presence predicate themselves; the owner's own workspace must still
+// see every one.
 export async function getBuilderProjects(
   builderId: string,
 ): Promise<Project[]> {
@@ -397,6 +438,15 @@ export interface ProjectOwnerCredit {
   contribution?: string;
 }
 
+type ProjectOwnerCreditSource = Pick<
+  Project,
+  | "builderId"
+  | "coOwnerIds"
+  | "ownerContributions"
+  | "ownerPageHidden"
+  | "ownerPageVisible"
+>;
+
 // Resolve the display identities of a project's owners — storage-home builder
 // first, then co-owners — each with their contribution blurb. Powers the
 // "built with" credit on public surfaces. Returns a single entry for a normal
@@ -405,7 +455,7 @@ export interface ProjectOwnerCredit {
 // per-builder reads on ordinary pages. Owners whose builder can't be resolved
 // are dropped.
 export async function getProjectOwnerCredits(
-  project: Project,
+  project: ProjectOwnerCreditSource,
 ): Promise<ProjectOwnerCredit[]> {
   const ids = [project.builderId, ...(project.coOwnerIds ?? [])];
   const contributions = project.ownerContributions ?? {};
@@ -415,7 +465,11 @@ export async function getProjectOwnerCredits(
   const credits: ProjectOwnerCredit[] = [];
   ids.forEach((uid, i) => {
     const b = builders[i];
-    if (!b) {
+    const isStorageOwner = i === 0;
+    if (
+      !b ||
+      (!isStorageOwner && !isProjectVisibleOnBuilderPage(project, uid))
+    ) {
       return;
     }
     credits.push({
@@ -423,7 +477,7 @@ export async function getProjectOwnerCredits(
       handle: b.handle ?? null,
       name: b.name ?? b.handle ?? "Builder",
       ...(b.avatarUrl ? { avatarUrl: b.avatarUrl } : {}),
-      isStorageOwner: i === 0,
+      isStorageOwner,
       ...(contributions[uid] ? { contribution: contributions[uid] } : {}),
     });
   });

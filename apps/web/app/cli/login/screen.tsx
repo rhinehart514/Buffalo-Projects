@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { Button } from "@/components/ui/Button";
 import { Surface } from "@/components/ui/Surface";
 import { Loader2 } from "@/icons";
@@ -169,6 +170,14 @@ export function CliLoginScreen() {
   return (
     <main className="flex min-h-screen items-center bg-background px-5 py-12 text-foreground sm:px-6">
       <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+        <Link
+          href="/"
+          data-brand-link
+          className="focus-blue inline-flex min-h-11 w-fit items-center gap-2 rounded-control text-sm font-semibold text-foreground"
+        >
+          <BuffaloProjectsMark className="size-7" />
+          <span>Buffalo Projects</span>
+        </Link>
         <div className="flex flex-col gap-2">
           <p className="eyebrow-strong">Buffalo CLI</p>
           <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">

@@ -5,6 +5,7 @@
 
 import { FieldValue, type DocumentSnapshot } from "firebase-admin/firestore";
 import { nanoid } from "nanoid";
+import { z } from "zod";
 
 import { encryptField, decryptField } from "@/lib/tokenEncryption";
 import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
@@ -19,6 +20,13 @@ import type {
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
+const stringArraySchema = z.array(z.string());
+
+function readStringArray(value: unknown): string[] {
+  const parsed = stringArraySchema.safeParse(value);
+  return parsed.success ? parsed.data : [];
+}
+
 function projectsRef(builderId: string) {
   return adminDb.collection("builders").doc(builderId).collection("projects");
 }
@@ -26,6 +34,9 @@ function projectsRef(builderId: string) {
 function toProject(doc: DocumentSnapshot, builderId: string): Project {
   const data = (doc.data() ?? {}) as Record<string, unknown>;
   const privacy = (data["privacy"] as ProjectPrivacy) ?? "private";
+  const coOwnerIds = readStringArray(data["coOwnerIds"]);
+  const ownerPageVisible = readStringArray(data["ownerPageVisible"]);
+  const ownerPageHidden = readStringArray(data["ownerPageHidden"]);
 
   // Decrypt description if project is encrypted
   let description = (data["description"] as string) ?? "";
@@ -84,12 +95,17 @@ function toProject(doc: DocumentSnapshot, builderId: string): Project {
       (data["collaborators"] as Project["collaborators"] | undefined) ?? [],
     collaboratorIds:
       (data["collaboratorIds"] as Project["collaboratorIds"] | undefined) ?? [],
-    coOwnerIds: (data["coOwnerIds"] as Project["coOwnerIds"] | undefined) ?? [],
+    coOwnerIds,
     ownerContributions: data["ownerContributions"] as
       | Project["ownerContributions"]
       | undefined,
-    ownerPageHidden:
-      (data["ownerPageHidden"] as Project["ownerPageHidden"] | undefined) ?? [],
+    ownerPageHidden: Array.from(
+      new Set([
+        ...ownerPageHidden,
+        ...coOwnerIds.filter((uid) => !ownerPageVisible.includes(uid)),
+      ]),
+    ),
+    ownerPageVisible,
     openRoles: (data["openRoles"] as Project["openRoles"] | undefined) ?? [],
   };
 }
@@ -245,6 +261,7 @@ export async function createProject(
     // Initialized so the collectionGroup array-contains query is well-defined.
     coOwnerIds: [],
     ownerPageHidden: [],
+    ownerPageVisible: [],
     ...(data.curation ? { curation: data.curation } : {}),
     order,
     createdAt: now,
@@ -380,7 +397,7 @@ export async function deleteProject(
 
 /**
  * Set an owner's OWN co-ownership settings on a shared project: their
- * contribution blurb and whether the project is hidden from their own
+ * contribution blurb and whether the project is published on their own
  * /b/[handle]. `storageOwnerId` is the storage-home path (resolve it first);
  * `ownerUid` is the acting owner, who may only edit their own entry. Presence
  * is per-owner, so this never touches another owner's visibility, and it does
@@ -399,6 +416,10 @@ export async function setOwnerProjectSettings(
       .slice(0, 280);
   }
   if (settings.hidden !== undefined) {
+    updates["ownerPageVisible"] = settings.hidden
+      ? FieldValue.arrayRemove(ownerUid)
+      : FieldValue.arrayUnion(ownerUid);
+    // Keep the legacy field synchronized for older readers and old documents.
     updates["ownerPageHidden"] = settings.hidden
       ? FieldValue.arrayUnion(ownerUid)
       : FieldValue.arrayRemove(ownerUid);

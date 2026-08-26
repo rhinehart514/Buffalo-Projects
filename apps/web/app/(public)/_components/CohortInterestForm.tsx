@@ -28,6 +28,18 @@ interface CohortInterestFormProps {
   initialExploration?: string;
 }
 
+interface CohortInterestPostBody {
+  accessNeeds?: string;
+  availability?: CohortAvailability[];
+  communicationConsent: boolean;
+  company?: string;
+  email: string;
+  exploration?: string;
+  name?: string;
+  participation?: "in_person";
+  planningToken?: string;
+}
+
 function endpointFor(source: CohortInterestFormProps["source"]): string {
   if (source === "calendar") {
     return "/api/cohort-interest/calendar";
@@ -39,9 +51,8 @@ function endpointFor(source: CohortInterestFormProps["source"]): string {
 }
 
 /**
- * Register interest first, then offer optional room-planning questions. The
- * first successful write never depends on someone already having a project or
- * knowing their schedule.
+ * Request email verification first, then offer optional room-planning
+ * questions. Communication stays inactive until the mailbox owner confirms.
  */
 export function CohortInterestForm({
   source = "landing",
@@ -58,6 +69,7 @@ export function CohortInterestForm({
   const [availability, setAvailability] = useState<CohortAvailability[]>([]);
   const [stage, setStage] = useState<IntakeStage>("registration");
   const [status, setStatus] = useState<SubmissionStatus>("idle");
+  const [planningToken, setPlanningToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const receiptRef = useRef<HTMLHeadingElement>(null);
 
@@ -67,7 +79,7 @@ export function CohortInterestForm({
     }
   }, [stage]);
 
-  async function postInterest(body: Record<string, unknown>) {
+  async function postInterest(body: CohortInterestPostBody) {
     const response = await fetch(endpointFor(source), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -77,6 +89,7 @@ export function CohortInterestForm({
     if (!response.ok) {
       throw new Error("request_failed");
     }
+    return (await response.json()) as { planningToken: string };
   }
 
   async function handleRegistration(event: FormEvent<HTMLFormElement>) {
@@ -85,23 +98,28 @@ export function CohortInterestForm({
     setStatus("submitting");
 
     try {
-      await postInterest({
+      const receipt = await postInterest({
         email,
         communicationConsent,
         company,
         ...(name.trim() ? { name } : {}),
       });
+      setPlanningToken(receipt.planningToken);
       setStatus("idle");
       setStage("planning");
       if (AnalyticsService.getConsentState() === "granted") {
-        AnalyticsService.trackConversion("cohort_interest_registered", 1, {
-          source,
-        });
+        AnalyticsService.trackConversion(
+          "cohort_interest_verification_requested",
+          1,
+          {
+            source,
+          },
+        );
       }
     } catch {
       setStatus("error");
       setError(
-        "We couldn’t register your interest. Your answers are still here. Try again.",
+        "We couldn’t request confirmation. Your answers are still here. Try again.",
       );
     }
   }
@@ -127,6 +145,7 @@ export function CohortInterestForm({
       await postInterest({
         email,
         communicationConsent: true,
+        planningToken,
         participation: "in_person",
         ...(name.trim() ? { name } : {}),
         ...(exploration.trim() ? { exploration } : {}),
@@ -143,7 +162,7 @@ export function CohortInterestForm({
     } catch {
       setStatus("error");
       setError(
-        "Your interest is registered, but we couldn’t save these planning details. Your answers are still here. Try again.",
+        "We requested confirmation, but couldn’t save these planning details. Your answers are still here. Try again.",
       );
     }
   }
@@ -169,11 +188,11 @@ export function CohortInterestForm({
             tabIndex={-1}
             className="text-xl font-semibold text-foreground focus:outline-none"
           >
-            Interest registered.
+            Check your email.
           </h3>
           <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-foreground-secondary">
-            Your interest is registered for {email}. We’ll email you when the
-            schedule is ready with the details and next steps.
+            We sent a confirmation link to {email}. Your interest stays inactive
+            until you confirm that the address belongs to you.
           </p>
         </div>
 
@@ -194,8 +213,8 @@ export function CohortInterestForm({
                 Help plan the first room, if you want.
               </h3>
               <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-foreground-secondary">
-                Your interest is already saved. These answers are optional and
-                help us choose useful dates and make the room easier to join.
+                These answers are optional and private. We will use them only
+                after you confirm your email address.
               </p>
             </div>
 
@@ -296,8 +315,8 @@ export function CohortInterestForm({
           />
           <p className="text-xs leading-relaxed text-foreground-secondary">
             Brought from your Map search. Edit or remove it. These words are not
-            saved when you register interest; they are saved only if you later
-            choose Save planning details.
+            saved when you request confirmation; they are saved only if you
+            later choose Save planning details.
           </p>
         </div>
       ) : null}
@@ -364,11 +383,11 @@ export function CohortInterestForm({
           aria-busy={status === "submitting" || undefined}
         >
           {status === "submitting"
-            ? "Registering interest…"
-            : "Register interest"}
+            ? "Requesting confirmation…"
+            : "Confirm by email"}
         </Button>
         <p className="text-xs leading-relaxed text-foreground-tertiary">
-          We’ll email you when the schedule is ready.
+          We’ll send one email to verify this address first.
         </p>
       </div>
     </form>

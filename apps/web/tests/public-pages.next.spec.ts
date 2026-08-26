@@ -21,6 +21,11 @@ test.describe("Public Pages — Home", () => {
     await expect(askButton).toBeVisible();
     await askButton.click();
     await expect(
+      page.getByRole("button", { name: "Ask the Buffalo map" }),
+    ).toBeVisible();
+    await page.waitForLoadState("load");
+    await page.getByRole("button", { name: "Ask the Buffalo map" }).click();
+    await expect(
       page.getByRole("searchbox", { name: "Search the Buffalo map" }),
     ).toBeVisible();
     await expect(
@@ -28,6 +33,9 @@ test.describe("Public Pages — Home", () => {
         "Buffalo Projects summarizes published sources. Open the source before acting.",
       ),
     ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Bring what you are trying to do" }),
+    ).toHaveAttribute("href", "/open-cohort");
     expect(errors).toEqual([]);
   });
 
@@ -92,6 +100,28 @@ test.describe("Public Pages — Developers", () => {
       "content",
       /noindex/,
     );
+  });
+});
+
+test.describe("Public Pages — About", () => {
+  test("states the current promise and separates plans from what exists", async ({
+    page,
+  }) => {
+    await page.goto("/about");
+
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Make it easier to make things happen in Buffalo.",
+      }),
+    ).toBeVisible();
+    await expect(page.getByText("What exists today")).toBeVisible();
+    await expect(
+      page.getByText(/The first planned room is for people/),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/The Map is free.*rooms are free/),
+    ).toBeVisible();
   });
 });
 

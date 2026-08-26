@@ -12,6 +12,7 @@ import {
   createBuffaloMcpServer,
   withHostedRequestContext,
 } from "./index.js";
+import { bearerToken } from "./security.js";
 
 const SESSION_HEADER = "mcp-session-id";
 const MCP_PATH = "/mcp";
@@ -44,15 +45,9 @@ const sessions = new Map<string, Session>();
  * `BUFFALO_TOKEN` so a single-tenant HTTP deployment behaves like stdio.
  */
 function tokenFromRequest(req: IncomingMessage): string | undefined {
-  const header = req.headers["authorization"];
-  const raw = Array.isArray(header) ? header[0] : header;
-  if (raw) {
-    const match = /^Bearer\s+(.+)$/i.exec(raw.trim());
-    if (match?.[1]) {
-      return match[1].trim();
-    }
-  }
-  return process.env["BUFFALO_TOKEN"];
+  return (
+    bearerToken(req.headers["authorization"]) ?? process.env["BUFFALO_TOKEN"]
+  );
 }
 
 function baseUrlOverride(): string | undefined {

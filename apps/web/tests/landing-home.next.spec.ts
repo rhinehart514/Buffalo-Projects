@@ -55,7 +55,7 @@ test.describe("Buffalo Projects public journey", () => {
       page.getByRole("textbox", { name: "Email", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Register interest" }),
+      page.getByRole("button", { name: "Confirm by email" }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Explore the Buffalo map" }),
@@ -63,23 +63,25 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(page.getByRole("link", { name: /apply/i })).toHaveCount(0);
   });
 
-  test("carries a Map description to the canonical Open Cohort path", async ({
+  test("carries an editable making question to the canonical Open Cohort path", async ({
     page,
   }) => {
-    await page.goto("/?q=Open%20Cohort&item=venue%3A469-franklin", {
+    await page.goto("/?q=prototype%20a%20neighborhood%20tool", {
       waitUntil: "domcontentloaded",
       timeout: 45_000,
     });
 
     await expect(
-      page.getByRole("heading", { name: "469 Franklin Makerspace" }),
+      page.getByRole("heading", {
+        name: "prototype a neighborhood tool",
+      }),
     ).toBeVisible();
     const handoff = page.getByRole("link", {
-      name: "Bring this to Open Cohort",
+      name: /^Bring this question to Open Cohort/,
     });
     await expect(handoff).toHaveAttribute(
       "href",
-      /\/open-cohort\?from=map&q=Open\+Cohort#interest/,
+      /\/open-cohort\?from=map&q=prototype\+a\+neighborhood\+tool#interest/,
     );
   });
 
@@ -115,10 +117,10 @@ test.describe("Buffalo Projects public journey", () => {
         name: /Email me about the Buffalo Projects Open Cohort/,
       })
       .check();
-    await page.getByRole("button", { name: "Register interest" }).click();
+    await page.getByRole("button", { name: "Confirm by email" }).click();
 
     await expect(
-      page.getByRole("heading", { name: "Interest registered." }),
+      page.getByRole("heading", { name: "Check your email." }),
     ).toBeVisible();
     expect(submissions).toHaveLength(1);
     expect(submissions[0]).not.toHaveProperty("exploration");
@@ -155,7 +157,7 @@ test.describe("Buffalo Projects public journey", () => {
     expect(llmsResponse.ok()).toBe(true);
     const llmsBody = await llmsResponse.text();
     expect(llmsBody).toContain("https://buffaloprojects.com/open-cohort");
-    expect(llmsBody).toContain("no cohort is active");
+    expect(llmsBody).toMatch(/no cohort is active/i);
     expect(llmsBody).not.toMatch(/12 people|twice monthly|5–8 PM/i);
     expect(llmsBody).not.toContain("hiring beta");
 
@@ -235,7 +237,7 @@ test.describe("In-person Open Cohort entry on mobile", () => {
     await primaryAction.click();
     await expect(page.locator("#interest")).toBeInViewport();
     await expect(
-      page.getByRole("button", { name: "Register interest" }),
+      page.getByRole("button", { name: "Confirm by email" }),
     ).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

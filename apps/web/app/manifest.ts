@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Buffalo Projects",
     short_name: "Buffalo Projects",
     description:
-      "Find useful local opportunities and move unfinished work forward in Buffalo.",
+      "Tell us what you are trying to make happen in Buffalo. Find what matters, work on it, and keep going. It is free.",
     start_url: "/",
     display: "standalone",
     background_color: BUFFALO_BRAND.surface.primary,
@@ -28,19 +28,19 @@ export default function manifest(): MetadataRoute.Manifest {
       // typed Manifest requires one purpose per entry, so the former
       // "any maskable" string is split rather than space-joined.
       {
-        src: "/logo.png",
-        sizes: "1024x1024",
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/logo.png",
-        sizes: "1024x1024",
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
       },
       {
-        src: "/logo.png",
+        src: "/icons/icon-1024.png",
         sizes: "1024x1024",
         type: "image/png",
         purpose: "any",

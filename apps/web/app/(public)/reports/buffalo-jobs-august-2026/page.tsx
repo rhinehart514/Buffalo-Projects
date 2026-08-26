@@ -49,7 +49,7 @@ export default function BuffaloJobsReport() {
         "@type": "Article",
         headline: "Buffalo and WNY jobs snapshot — August 2026",
         datePublished: "2026-08-14",
-        dateModified: "2026-08-14",
+        dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
         url: REPORT_URL,
         author: { "@id": `${SITE_URL}/#organization` },
       },

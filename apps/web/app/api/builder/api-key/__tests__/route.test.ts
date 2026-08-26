@@ -62,6 +62,7 @@ describe("POST /api/builder/api-key", () => {
     const data = (await response.json()) as { apiKey?: string };
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(data.apiKey).toMatch(/^bp_[a-f0-9]{32}$/);
     expect(mockDoc).toHaveBeenCalledWith("builder-1");
     expect(mockUpdate).toHaveBeenCalledWith({

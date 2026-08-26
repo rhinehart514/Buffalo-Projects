@@ -15,7 +15,7 @@ export type RowTone =
   | "info";
 
 export const rowVariants = cva(
-  "group/row flex min-w-0 transition-colors last:border-b-0",
+  "group/row flex min-w-0 transition-[background-color,border-color,box-shadow,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] last:border-b-0 motion-reduce:transform-none motion-reduce:transition-none",
   {
     variants: {
       register: {
@@ -23,7 +23,7 @@ export const rowVariants = cva(
         dense: "items-start gap-3 border-b border-border px-3 py-3.5",
       },
       interactive: {
-        true: "cursor-pointer",
+        true: "bp-hover-surface cursor-pointer",
         false: "",
       },
       selected: {

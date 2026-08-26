@@ -1,6 +1,8 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
+import { verifiedViewer, viewRequestSchema } from "./input";
+
 import { verifyAuth } from "@/lib/auth";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -10,23 +12,19 @@ import { logger } from "@/utils/logger";
 // ── POST /api/analytics/views — public, no auth ────────────────────
 // Records a view on a builder's project page.
 
-type ViewRequestBody = {
-  handle?: string;
-  projectId?: string | null;
-  referrer?: string | null;
-  viewerId?: string | null;
-  viewerName?: string | null;
-  viewerRole?: string | null;
-  viewerAvatarUrl?: string | null;
-  campaignId?: string | null;
-  channel?: string | null;
-};
-
 const EMPTY_VIEW_STATS = {
   totalViews: 0,
   viewsByDay: {},
   topReferrers: {},
 };
+
+function privateJson<T>(body: T, status?: number): NextResponse {
+  const headers = { "Cache-Control": "private, no-store" };
+  if (status === undefined) {
+    return NextResponse.json(body, { headers });
+  }
+  return NextResponse.json(body, { status, headers });
+}
 
 function isMissingFirestoreIndex(error: unknown): boolean {
   const message =
@@ -53,29 +51,30 @@ export async function POST(request: Request) {
       return daily;
     }
 
-    let body: ViewRequestBody;
+    // Verify once and derive all viewer identity from the signed token. Do not
+    // trust viewer fields supplied by an anonymous or authenticated caller.
+    const viewer = verifiedViewer(await verifyAuth(request));
 
+    let submitted: unknown;
     try {
-      body = (await request.json()) as ViewRequestBody;
+      submitted = await request.json();
     } catch {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
 
-    if (!body.handle || typeof body.handle !== "string") {
+    const parsed = viewRequestSchema.safeParse(submitted);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "handle is required" },
+        { error: "Invalid view payload" },
         { status: 400 },
       );
     }
-
-    const handle = body.handle.trim().toLowerCase();
-    if (handle.length === 0 || handle.length > 60) {
-      return NextResponse.json({ error: "Invalid handle" }, { status: 400 });
-    }
+    const body = parsed.data;
+    const handle = body.handle;
 
     // Extract referrer domain (strip to just hostname)
     let referrerDomain: string | null = null;
-    if (body.referrer && typeof body.referrer === "string") {
+    if (body.referrer) {
       try {
         const url = new URL(body.referrer);
         referrerDomain = url.hostname.replace(/^www\./, "");
@@ -87,24 +86,20 @@ export async function POST(request: Request) {
     const now = new Date();
     const date = now.toISOString().split("T")[0]; // "YYYY-MM-DD"
 
-    // Build page view record with optional viewer info
-    const viewData: Record<string, unknown> = {
+    // Build page view record with optional, server-derived viewer info.
+    const viewData = {
       handle,
-      projectId: typeof body.projectId === "string" ? body.projectId : null,
+      projectId: body.projectId ?? null,
       referrerDomain,
       viewedAt: FieldValue.serverTimestamp(),
       date,
-      campaignId: typeof body.campaignId === "string" ? body.campaignId : null,
-      channel: typeof body.channel === "string" ? body.channel : null,
+      campaignId: body.campaignId ?? null,
+      channel: body.channel ?? null,
+      viewerId: viewer?.viewerId ?? null,
+      viewerName: viewer?.viewerName ?? null,
+      viewerRole: viewer?.viewerRole ?? null,
+      viewerAvatarUrl: viewer?.viewerAvatarUrl ?? null,
     };
-
-    // Add viewer info if authenticated
-    if (body.viewerId) {
-      viewData["viewerId"] = body.viewerId;
-      viewData["viewerName"] = body.viewerName || null;
-      viewData["viewerRole"] = body.viewerRole || null;
-      viewData["viewerAvatarUrl"] = body.viewerAvatarUrl || null;
-    }
 
     await adminDb.collection("page_views").add(viewData);
 
@@ -124,15 +119,15 @@ export async function POST(request: Request) {
       });
 
       // Don't notify builders of their own views
-      if (body.viewerId !== builderId) {
+      if (viewer?.viewerId !== builderId) {
         // Fire-and-forget: create aggregated view notification
         void createViewNotification({
           builderId,
           handle,
-          viewerId: body.viewerId || null,
-          viewerName: body.viewerName || null,
-          viewerRole: body.viewerRole || null,
-          viewerAvatarUrl: body.viewerAvatarUrl || null,
+          viewerId: viewer?.viewerId ?? null,
+          viewerName: viewer?.viewerName ?? null,
+          viewerRole: viewer?.viewerRole ?? null,
+          viewerAvatarUrl: viewer?.viewerAvatarUrl ?? null,
         });
       }
     }
@@ -153,7 +148,7 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return privateJson({ error: "Unauthorized" }, 401);
   }
 
   try {
@@ -161,10 +156,7 @@ export async function GET(request: Request) {
     const handle = url.searchParams.get("handle");
 
     if (!handle) {
-      return NextResponse.json(
-        { error: "handle query parameter is required" },
-        { status: 400 },
-      );
+      return privateJson({ error: "handle query parameter is required" }, 400);
     }
 
     const requestedHandle = handle.trim().toLowerCase();
@@ -174,7 +166,7 @@ export async function GET(request: Request) {
       .get();
 
     if (!builderDoc.exists) {
-      return NextResponse.json(EMPTY_VIEW_STATS);
+      return privateJson(EMPTY_VIEW_STATS);
     }
 
     const builderHandle = String(builderDoc.data()?.["handle"] ?? "")
@@ -185,7 +177,7 @@ export async function GET(request: Request) {
         uid: decoded.uid,
         requestedHandle,
       });
-      return NextResponse.json(EMPTY_VIEW_STATS);
+      return privateJson(EMPTY_VIEW_STATS);
     }
 
     // Query views from the last 7 days
@@ -228,7 +220,7 @@ export async function GET(request: Request) {
       topReferrers[domain] = count;
     }
 
-    return NextResponse.json({
+    return privateJson({
       totalViews,
       viewsByDay,
       topReferrers,
@@ -239,13 +231,10 @@ export async function GET(request: Request) {
         "Returning empty view stats while Firestore index is missing",
         err,
       );
-      return NextResponse.json(EMPTY_VIEW_STATS);
+      return privateJson(EMPTY_VIEW_STATS);
     }
 
     logger.error("Error fetching view stats:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch view stats" },
-      { status: 500 },
-    );
+    return privateJson({ error: "Failed to fetch view stats" }, 500);
   }
 }

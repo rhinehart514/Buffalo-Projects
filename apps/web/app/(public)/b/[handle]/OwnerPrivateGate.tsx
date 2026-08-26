@@ -10,9 +10,9 @@ import { Lock } from "@/icons";
 import { logger } from "@/utils/logger";
 
 /**
- * Rendered inside the /b/[handle] not-found boundary — the server has already
- * sent a REAL HTTP 404 (crawlers, curl, and non-JS agents get the standard
- * 404 page, passed in as server-rendered children).
+ * Rendered inside the /b/[handle] not-found boundary. Next may have already
+ * streamed a 200 loading shell, but the completed document contains the
+ * standard not-found page and a noindex directive.
  *
  * Client-side, if the signed-in viewer owns the handle in the URL, the 404
  * content swaps for their record's true state and the explicit publish

@@ -4,6 +4,7 @@ import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   getBuilderProjects,
   getVouchesForBuilder,
+  isProjectVisibleOnBuilderPage,
   listPublicBuilders,
 } from "@/services/domainService";
 import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
@@ -41,9 +42,13 @@ export async function GET(request: Request) {
         // token, so visibility resolves through the single chokepoint with
         // `token` omitted. Both the displayed project list and the proof
         // summary below read this one set — neither re-derives the rule.
-        const visibleProjectIds = resolveVisibleProjectIds(
-          builder.uid,
-          projects,
+        const visibleProjectIds = new Set(
+          [...resolveVisibleProjectIds(builder.uid, projects)].filter((id) => {
+            const project = projects.find((candidate) => candidate.id === id);
+            return project
+              ? isProjectVisibleOnBuilderPage(project, builder.uid)
+              : false;
+          }),
         );
         const publicProjects = projects
           .filter((project) => visibleProjectIds.has(project.id))

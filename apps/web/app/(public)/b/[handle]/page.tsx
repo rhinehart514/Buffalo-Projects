@@ -42,6 +42,11 @@ const getCachedBuilder = cache((handle: string, token?: string) =>
   withPublicLookupTimeout(getBuilderByHandle(handle, { shareToken: token })),
 );
 
+const NOT_FOUND_METADATA = {
+  title: "Page not found",
+  robots: { index: false, follow: false },
+} satisfies Metadata;
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -53,15 +58,14 @@ export async function generateMetadata({
   try {
     builder = await getCachedBuilder(handle, token);
   } catch (_err) {
-    notFound();
+    return NOT_FOUND_METADATA;
   }
 
   if (!builder) {
-    // notFound() HERE — not only in the page body — is what makes the HTTP
-    // status a real 404: metadata resolves before the first byte flushes,
-    // while the loading.tsx Suspense boundary streams a 200 shell before the
-    // page body's notFound() can run.
-    notFound();
+    // Override the root index directive before the page body calls notFound().
+    // A streamed App Router response may already have sent a 200 shell, so
+    // the final metadata and semantic surface carry the crawler contract.
+    return NOT_FOUND_METADATA;
   }
 
   const displayName = formatDisplayName(builder.name);
@@ -119,9 +123,8 @@ export default async function BuilderProofPage({
   }
 
   if (!builder) {
-    // Real HTTP 404 — crawlers and curl must never get a 200 here. The
-    // segment's not-found boundary renders the standard 404 UI and, for the
-    // record's owner only (client-detected), swaps in the private-state
+    // The segment's not-found boundary renders the standard 404 UI and, for
+    // the record's owner only (client-detected), swaps in the private-state
     // panel with the explicit publish action.
     notFound();
   }

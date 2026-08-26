@@ -14,6 +14,7 @@ import {
   limit,
   query,
   setDoc,
+  updateDoc,
   where,
 } from "firebase/firestore";
 
@@ -617,6 +618,64 @@ describe("Firestore launch privacy rules", () => {
           title: "Should stay closed",
         }),
       ),
+    ).resolves.toBeDefined();
+  });
+
+  it("keeps legacy class ownership immutable", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "classes/class-1"), {
+        ownerId: "teacher-1",
+        teacherCode: "teacher-code",
+        studentIds: ["student-1"],
+      });
+    });
+
+    const ownerDb = testEnv.authenticatedContext("teacher-1").firestore();
+    const attackerDb = testEnv.authenticatedContext("attacker").firestore();
+
+    await expect(
+      assertSucceeds(
+        updateDoc(doc(ownerDb, "classes/class-1"), {
+          teacherCode: "updated-code",
+        }),
+      ),
+    ).resolves.toBeUndefined();
+    await expect(
+      assertFails(
+        updateDoc(doc(attackerDb, "classes/class-1"), {
+          ownerId: "attacker",
+        }),
+      ),
+    ).resolves.toBeDefined();
+  });
+
+  it("keeps analytics and configuration admin-only", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "analytics/page-view-1"), {
+        uid: "builder-1",
+        path: "/private",
+      });
+      await setDoc(doc(ctx.firestore(), "config/runtime"), {
+        internalKey: "server-only",
+      });
+    });
+
+    const userDb = testEnv.authenticatedContext("builder-1").firestore();
+    const adminDb = testEnv
+      .authenticatedContext("admin-1", { admin: true })
+      .firestore();
+
+    await expect(
+      assertFails(getDoc(doc(userDb, "analytics/page-view-1"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(getDoc(doc(userDb, "config/runtime"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertSucceeds(getDoc(doc(adminDb, "analytics/page-view-1"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertSucceeds(getDoc(doc(adminDb, "config/runtime"))),
     ).resolves.toBeDefined();
   });
 });

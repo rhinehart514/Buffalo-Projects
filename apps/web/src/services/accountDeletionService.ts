@@ -1,4 +1,10 @@
-import type { firestore } from "firebase-admin";
+import {
+  FieldValue,
+  type DocumentReference,
+  type QueryDocumentSnapshot,
+} from "firebase-admin/firestore";
+import { getStorage } from "firebase-admin/storage";
+import { z } from "zod";
 
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -15,6 +21,15 @@ const ACCOUNT_ROOT_COLLECTIONS = [
   "user_activity",
   "teachers", // legacy educator profile
   "operatorInteractions",
+] as const;
+
+/** Storage prefixes that are owned directly by an account. */
+const ACCOUNT_STORAGE_PREFIXES = [
+  "profile_images",
+  "covers",
+  "project-images",
+  "evidence",
+  "temp_uploads",
 ] as const;
 
 /**
@@ -36,7 +51,6 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   { collection: "memberships", fields: ["builderId"] },
   { collection: "pods", fields: ["ownerId", "userId", "creatorUid"] },
   { collection: "milestones", fields: ["builderId", "userId"] },
-  { collection: "projects", fields: ["builderId", "ownerId", "userId"] },
   { collection: "workEntries", fields: ["builderId", "userId"] },
   { collection: "rawWorkEvents", fields: ["builderId", "userId"] },
   { collection: "externalProjectRefs", fields: ["builderId", "userId"] },
@@ -72,7 +86,133 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   { collection: "employerMatches", fields: ["builderId"] },
 ] as const;
 
-type DeleteCandidate = firestore.DocumentReference;
+type DeleteCandidate = DocumentReference;
+type StorageFile = { delete(): Promise<unknown> };
+type ListStorageFiles = (prefix: string) => Promise<StorageFile[]>;
+
+export const ACCOUNT_DELETION_OWNERSHIP_TRANSFER_CODE =
+  "ACCOUNT_DELETION_OWNERSHIP_TRANSFER_REQUIRED" as const;
+
+export class AccountDeletionOwnershipError extends Error {
+  readonly code = ACCOUNT_DELETION_OWNERSHIP_TRANSFER_CODE;
+  readonly projectIds: string[];
+
+  constructor(projectIds: string[]) {
+    super(
+      "Account deletion is paused because one or more shared Projects still use this account as their storage owner.",
+    );
+    this.name = "AccountDeletionOwnershipError";
+    this.projectIds = projectIds;
+  }
+}
+
+type ProjectOwnershipRecord = {
+  ref: DeleteCandidate;
+  storageOwnerId: string;
+  coOwnerIds: string[];
+};
+
+function storageOwnerIdForProject(ref: DeleteCandidate): string | null {
+  const segments = ref.path.split("/");
+  return segments[0] === "builders" && segments[2] === "projects"
+    ? (segments[1] ?? null)
+    : null;
+}
+
+function projectIdForRef(ref: DeleteCandidate): string {
+  return ref.path.split("/").at(-1) ?? ref.path;
+}
+
+async function getProjectOwnershipRecords(
+  uid: string,
+): Promise<ProjectOwnershipRecord[]> {
+  const [ownedProjects, coOwnedProjects] = await Promise.all([
+    adminDb.collection("builders").doc(uid).collection("projects").get(),
+    adminDb
+      .collectionGroup("projects")
+      .where("coOwnerIds", "array-contains", uid)
+      .get(),
+  ]);
+
+  const docsByPath = new Map<string, QueryDocumentSnapshot>();
+  for (const document of [...ownedProjects.docs, ...coOwnedProjects.docs]) {
+    docsByPath.set(document.ref.path, document);
+  }
+
+  return [...docsByPath.values()].flatMap((document) => {
+    const storageOwnerId = storageOwnerIdForProject(document.ref);
+    if (!storageOwnerId) {
+      return [];
+    }
+    const parsedCoOwnerIds = z.array(z.string()).safeParse(
+      document.get("coOwnerIds"),
+    );
+    const coOwnerIds = parsedCoOwnerIds.success ? parsedCoOwnerIds.data : [];
+    return [{ ref: document.ref, storageOwnerId, coOwnerIds }];
+  });
+}
+
+async function prepareProjectOwnership(
+  uid: string,
+): Promise<DeleteCandidate[]> {
+  const projects = await getProjectOwnershipRecords(uid);
+  const storageOwnedSharedProjects = projects.filter(
+    ({ storageOwnerId, coOwnerIds }) =>
+      storageOwnerId === uid && coOwnerIds.length > 0,
+  );
+
+  if (storageOwnedSharedProjects.length > 0) {
+    throw new AccountDeletionOwnershipError(
+      storageOwnedSharedProjects.map(({ ref }) => projectIdForRef(ref)),
+    );
+  }
+
+  // A departing co-owner only leaves the membership. The storage-home owner
+  // and the Project document remain intact.
+  return projects
+    .filter(
+      ({ storageOwnerId, coOwnerIds }) =>
+        storageOwnerId !== uid && coOwnerIds.includes(uid),
+    )
+    .map(({ ref }) => ref);
+}
+
+async function removeProjectMemberships(
+  refs: DeleteCandidate[],
+  uid: string,
+): Promise<void> {
+  if (refs.length === 0) {
+    return;
+  }
+
+  const batch = adminDb.batch();
+  for (const ref of refs) {
+    batch.update(ref, {
+      coOwnerIds: FieldValue.arrayRemove(uid),
+      ownerPageVisible: FieldValue.arrayRemove(uid),
+      ownerPageHidden: FieldValue.arrayRemove(uid),
+      [`ownerContributions.${uid}`]: FieldValue.delete(),
+    });
+  }
+  await batch.commit();
+}
+
+async function listAccountStorageFiles(prefix: string): Promise<StorageFile[]> {
+  const [files] = await getStorage().bucket().getFiles({ prefix });
+  return files;
+}
+
+async function deleteAccountStorage(
+  uid: string,
+  listFiles: ListStorageFiles,
+): Promise<number> {
+  const filesByPrefix = await Promise.all(
+    ACCOUNT_STORAGE_PREFIXES.map((prefix) => listFiles(`${prefix}/${uid}/`)),
+  );
+  const files = filesByPrefix.flat();
+  await Promise.all(files.map((file) => file.delete()));
+  return files.length;
+}
 
 async function collectTree(ref: DeleteCandidate): Promise<DeleteCandidate[]> {
   const refs: DeleteCandidate[] = [ref];
@@ -128,7 +268,21 @@ async function collectHandleIndexDocuments(
 export async function deleteAccountData(
   uid: string,
   handle?: string,
-): Promise<{ firestoreDocumentsDeleted: number }> {
+  listStorageFiles: ListStorageFiles = listAccountStorageFiles,
+): Promise<{
+  firestoreDocumentsDeleted: number;
+  storageFilesDeleted: number;
+}> {
+  const projectMemberships = await prepareProjectOwnership(uid);
+
+  // Storage is cleaned first. If it fails, no Firestore/Auth deletion occurs;
+  // retrying is safe because deleting an already-empty prefix is idempotent.
+  const storageFilesDeleted = await deleteAccountStorage(uid, listStorageFiles);
+
+  // Leave shared Projects before deleting any of the departing account's
+  // Firestore roots. This keeps a retry safe even if later cleanup fails.
+  await removeProjectMemberships(projectMemberships, uid);
+
   const rootRefs: DeleteCandidate[] = [
     adminDb.collection("builders").doc(uid),
     ...ACCOUNT_ROOT_COLLECTIONS.map((collection) =>
@@ -170,5 +324,5 @@ export async function deleteAccountData(
     firestoreDocumentsDeleted += chunk.length;
   }
 
-  return { firestoreDocumentsDeleted };
+  return { firestoreDocumentsDeleted, storageFilesDeleted };
 }

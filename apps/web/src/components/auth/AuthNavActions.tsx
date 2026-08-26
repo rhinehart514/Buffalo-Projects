@@ -36,7 +36,7 @@ export function AuthNavActions() {
     <>
       <Link
         href="/signin"
-        className={`${isJoin ? "inline-flex" : "hidden sm:inline-flex"} text-sm text-foreground-secondary transition-colors hover:text-foreground ${focusRing}`}
+        className={`bp-hover-link ${isJoin ? "inline-flex" : "hidden sm:inline-flex"} text-sm text-foreground-secondary hover:text-foreground ${focusRing}`}
       >
         Sign in
       </Link>

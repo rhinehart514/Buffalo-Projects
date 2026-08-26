@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
@@ -13,6 +14,21 @@ interface RouteContext {
   params: Promise<{ projectId: string }>;
 }
 
+const ownershipSettingsSchema = z.object({
+  contribution: z.string().optional(),
+  hidden: z.boolean().optional(),
+});
+
+function noStoreJson<T>(body: T, status?: number) {
+  const init: ResponseInit = {
+    headers: { "Cache-Control": "private, no-store" },
+  };
+  if (status !== undefined) {
+    init.status = status;
+  }
+  return NextResponse.json(body, init);
+}
+
 /**
  * Update the CALLER's own co-ownership settings on a shared project:
  *   - `contribution`: their credit blurb ("Frontend + design").
@@ -25,43 +41,31 @@ interface RouteContext {
 export async function PATCH(request: Request, context: RouteContext) {
   const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return noStoreJson({ error: "Unauthorized" }, 401);
   }
 
   try {
     const { projectId } = await context.params;
     const resolved = await resolveEditableProject(projectId, decoded.uid);
     if (!resolved) {
-      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+      return noStoreJson({ error: "Project not found" }, 404);
     }
 
-    const body = (await request.json()) as {
-      contribution?: unknown;
-      hidden?: unknown;
-    };
+    let parsedBody: unknown;
+    try {
+      parsedBody = await request.json();
+    } catch {
+      return noStoreJson({ error: "Invalid JSON body" }, 400);
+    }
 
-    const settings: { contribution?: string; hidden?: boolean } = {};
-    if ("contribution" in body) {
-      if (typeof body.contribution !== "string") {
-        return NextResponse.json(
-          { error: "contribution must be a string" },
-          { status: 400 },
-        );
-      }
-      settings.contribution = body.contribution;
+    const bodyResult = ownershipSettingsSchema.safeParse(parsedBody);
+    if (!bodyResult.success) {
+      return noStoreJson({ error: "Invalid ownership settings" }, 400);
     }
-    if ("hidden" in body) {
-      if (typeof body.hidden !== "boolean") {
-        return NextResponse.json(
-          { error: "hidden must be a boolean" },
-          { status: 400 },
-        );
-      }
-      settings.hidden = body.hidden;
-    }
+    const settings = bodyResult.data;
 
     if (settings.contribution === undefined && settings.hidden === undefined) {
-      return NextResponse.json({ project: resolved.project });
+      return noStoreJson({ project: resolved.project });
     }
 
     await setOwnerProjectSettings(
@@ -71,12 +75,9 @@ export async function PATCH(request: Request, context: RouteContext) {
       settings,
     );
     const updated = await getProject(resolved.storageOwnerId, projectId);
-    return NextResponse.json({ project: updated });
+    return noStoreJson({ project: updated });
   } catch (err) {
     logger.error("Error updating co-ownership settings:", err);
-    return NextResponse.json(
-      { error: "Failed to update co-ownership settings" },
-      { status: 500 },
-    );
+    return noStoreJson({ error: "Failed to update co-ownership settings" }, 500);
   }
 }

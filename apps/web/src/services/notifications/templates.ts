@@ -66,7 +66,7 @@ const emailWrapper = (content: string): string => `
           <tr>
             <td style="padding: 24px 0; text-align: center; color: ${EMAIL.text.tertiary}; font-size: 12px;">
               Buffalo Projects &bull; Build in public<br>
-              <a href="https://buffaloprojects.com/settings/notifications" style="color: ${EMAIL.text.tertiary};">Manage notification preferences</a>
+              <a href="https://buffaloprojects.com/app/settings" style="color: ${EMAIL.text.tertiary};">Manage notification preferences</a>
             </td>
           </tr>
         </table>
@@ -108,8 +108,7 @@ const cohortEmailWrapper = (content: string): string => `
 </body>
 </html>`;
 
-const buttonStyle =
-  "display: inline-block; padding: 12px 24px; background-color: ${EMAIL.primary}; color: ${EMAIL.text.onPrimary}; text-decoration: none; border-radius: 12px; font-weight: 500;";
+const buttonStyle = `display: inline-block; padding: 12px 24px; background-color: ${EMAIL.primary}; color: ${EMAIL.text.onPrimary}; text-decoration: none; border-radius: 12px; font-weight: 500;`;
 
 /** Safe accessor for template data - returns escaped string or empty */
 const get = (data: Record<string, unknown>, key: string): string =>
@@ -229,7 +228,7 @@ const TEMPLATE_RENDERERS: Record<
         <div style="padding: 16px; background: ${EMAIL.surfaceElevated}; border-radius: 12px; margin: 0 0 24px;">
           ${viewSection}
           ${vouchSection}
-          ${!viewSection && !vouchSection ? '<p style="color: ${EMAIL.text.secondary}; margin: 0;">Keep building — your work will get noticed.</p>' : ""}
+          ${!viewSection && !vouchSection ? `<p style="color: ${EMAIL.text.secondary}; margin: 0;">Keep building — your work will get noticed.</p>` : ""}
         </div>
         <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Your Profile</a>
       `),
@@ -238,6 +237,18 @@ const TEMPLATE_RENDERERS: Record<
   },
 
   // ── Cohort interest ─────────────────────────────────────────────
+  "cohort.interestVerify": (data) => ({
+    subject: "Confirm your Open Cohort interest — Buffalo Projects",
+    html: cohortEmailWrapper(`
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Confirm your interest</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 16px;">Confirm that this email address belongs to you before Buffalo Projects registers your interest.</p>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">We will email you only with event communications about Buffalo Projects cohorts. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
+      <a href="${get(data, "confirmUrl")}" style="${buttonStyle}">Confirm my interest</a>
+      <p style="color: ${EMAIL.text.tertiary}; margin: 24px 0 0; font-size: 13px;">If you did not request this, ignore this message. Your address will not be activated.</p>
+    `),
+    text: `Confirm that this email address belongs to you before Buffalo Projects registers your interest: ${raw(data, "confirmUrl")} We will email you only with event communications about Buffalo Projects cohorts. You can remove your interest anytime. We will not use it for marketing or referrals. If you did not request this, ignore this message.`,
+  }),
+
   "cohort.interestConfirmed": (data) => ({
     subject: "Interest registered — Buffalo Projects",
     html: cohortEmailWrapper(`

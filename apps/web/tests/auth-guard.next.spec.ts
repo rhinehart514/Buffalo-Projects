@@ -41,11 +41,12 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
     });
     // The signin form should be visible
     await expect(
-      page.getByRole("heading", { name: /return to your page/i }),
+      page.getByRole("heading", { name: "Pick up where you left off." }),
     ).toBeVisible();
     // The redirect param should be in the URL
-    expect(page.url()).toContain("redirect=");
-    expect(page.url()).toContain("%2Fapp");
+    const signinUrl = new URL(page.url());
+    expect(signinUrl.searchParams.get("redirect")).toBe("/app");
+    expect(signinUrl.searchParams.get("source")).toBe("middleware");
   });
 
   test("Signin page has email and password fields", async ({ page }) => {

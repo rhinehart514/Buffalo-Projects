@@ -12,11 +12,15 @@ afterEach(() => {
 });
 
 describe("CohortInterestForm", () => {
+  const successResponse = () =>
+    new Response(
+      JSON.stringify({ success: true, planningToken: "planning-receipt" }),
+      { status: 200 },
+    );
+
   it("keeps a Map search editable and unsaved until planning approval", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(new Response(null, { status: 200 }));
+    const fetchMock = vi.fn().mockImplementation(successResponse);
     global.fetch = fetchMock;
 
     render(
@@ -31,7 +35,7 @@ describe("CohortInterestForm", () => {
     );
     expect(carriedWords).toHaveValue("Prototype a neighborhood history tool");
     expect(
-      screen.getByText(/not saved when you register interest/i),
+      screen.getByText(/not saved when you request confirmation/i),
     ).toBeVisible();
     await user.clear(carriedWords);
     await user.type(carriedWords, "Make a neighborhood history tool");
@@ -42,7 +46,7 @@ describe("CohortInterestForm", () => {
         name: /Email me about the Buffalo Projects Open Cohort/i,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Register interest" }));
+    await user.click(screen.getByRole("button", { name: "Confirm by email" }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/cohort-interest/map", {
@@ -74,6 +78,7 @@ describe("CohortInterestForm", () => {
         body: JSON.stringify({
           email: "jacob@example.com",
           communicationConsent: true,
+          planningToken: "planning-receipt",
           participation: "in_person",
           exploration: "Make a neighborhood history tool",
         }),
@@ -83,11 +88,7 @@ describe("CohortInterestForm", () => {
 
   it("registers interest before asking for optional planning details", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(
-        new Response(JSON.stringify({ success: true }), { status: 200 }),
-      );
+    const fetchMock = vi.fn().mockImplementation(successResponse);
     global.fetch = fetchMock;
 
     render(<CohortInterestForm />);
@@ -106,7 +107,7 @@ describe("CohortInterestForm", () => {
         name: /Email me about the Buffalo Projects Open Cohort/i,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Register interest" }));
+    await user.click(screen.getByRole("button", { name: "Confirm by email" }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/cohort-interest", {
@@ -122,11 +123,9 @@ describe("CohortInterestForm", () => {
     });
 
     expect(
-      await screen.findByRole("heading", { name: "Interest registered." }),
+      await screen.findByRole("heading", { name: "Check your email." }),
     ).toHaveFocus();
-    expect(
-      screen.getByText(/schedule is ready with the details and next steps/i),
-    ).toBeVisible();
+    expect(screen.getByText(/stays inactive until you confirm/i)).toBeVisible();
 
     await user.type(
       screen.getByLabelText(/What would you like to learn or build/i),
@@ -150,6 +149,7 @@ describe("CohortInterestForm", () => {
         body: JSON.stringify({
           email: "jacob@example.com",
           communicationConsent: true,
+          planningToken: "planning-receipt",
           participation: "in_person",
           name: "Jacob Rhinehart",
           exploration: "A small local research tool",
@@ -177,7 +177,7 @@ describe("CohortInterestForm", () => {
         name: /Email me about the Buffalo Projects Open Cohort/i,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Register interest" }));
+    await user.click(screen.getByRole("button", { name: "Confirm by email" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Your answers are still here",
@@ -189,7 +189,7 @@ describe("CohortInterestForm", () => {
     const user = userEvent.setup();
     global.fetch = vi
       .fn()
-      .mockResolvedValueOnce(new Response(null, { status: 200 }))
+      .mockResolvedValueOnce(successResponse())
       .mockResolvedValueOnce(new Response(null, { status: 500 }));
 
     render(<CohortInterestForm source="calendar" />);
@@ -200,8 +200,8 @@ describe("CohortInterestForm", () => {
         name: /Email me about the Buffalo Projects Open Cohort/i,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Register interest" }));
-    await screen.findByRole("heading", { name: "Interest registered." });
+    await user.click(screen.getByRole("button", { name: "Confirm by email" }));
+    await screen.findByRole("heading", { name: "Check your email." });
 
     await user.click(
       screen.getByRole("checkbox", { name: "I’m not sure yet" }),
@@ -211,10 +211,10 @@ describe("CohortInterestForm", () => {
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Your interest is registered",
+      "We requested confirmation",
     );
     expect(
-      screen.getByRole("heading", { name: "Interest registered." }),
+      screen.getByRole("heading", { name: "Check your email." }),
     ).toBeVisible();
     expect(global.fetch).toHaveBeenNthCalledWith(
       1,

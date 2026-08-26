@@ -1,29 +1,20 @@
-.mark {
+.rocket {
   display: block;
   width: 2rem;
   height: 2rem;
   flex: none;
   overflow: visible;
-}
-
-.sourceMask {
-  mask-type: luminance;
-}
-
-.rocket {
-  fill: var(--bp-blue, #2196f3);
-  transform-box: view-box;
   transform-origin: center;
   transition: transform var(--bp-motion-move) var(--bp-ease-settle);
 }
 
 :global([data-brand-link]:hover) .rocket,
 :global([data-brand-link]:focus-visible) .rocket {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 :global([data-brand-link]:active) .rocket {
-  transform: translateY(1px) scale(0.98);
+  transform: translateY(0) scale(0.99);
 }
 
 @media (prefers-reduced-motion: reduce) {

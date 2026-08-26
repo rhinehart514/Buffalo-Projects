@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
   [
-    "group relative inline-flex items-center justify-center whitespace-nowrap",
+    "bp-hover-control group relative inline-flex items-center justify-center whitespace-nowrap",
     "rounded-button font-medium",
     "border border-transparent transition-[background-color,border-color,color,opacity,transform,box-shadow] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] active:translate-y-px motion-reduce:transform-none motion-reduce:transition-none",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -37,7 +37,7 @@ export const buttonVariants = cva(
           "text-foreground-secondary hover:bg-accent hover:text-accent-foreground",
         destructive:
           "border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        link: "border-none bg-transparent px-0 text-foreground-secondary underline decoration-foreground-secondary/30 underline-offset-4 hover:text-foreground hover:decoration-foreground/50",
+        link: "bp-hover-link !transform-none border-none bg-transparent px-0 text-foreground-secondary underline decoration-foreground-secondary/30 underline-offset-4 hover:text-foreground hover:decoration-foreground/50",
         // Back-compat aliases — keep consumers compiling unchanged.
         default:
           "border-primary bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80",

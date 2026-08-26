@@ -88,6 +88,7 @@ beforeEach(() => {
   nextResponseCalls = [];
   process.env = { ...originalEnv };
   delete process.env["COMING_SOON_MODE"];
+  delete process.env["BUFFALO_SERVER_ONLY_DESIGN_ARTIFACT_VERIFICATION"];
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-06-02T00:00:00Z"));
 });
@@ -302,7 +303,7 @@ describe("middleware — legacy redirects", () => {
     const program = middleware(
       createMockRequest("http://localhost:3000/programs/example") as any,
     );
-    expect(new URL(program.redirectUrl).pathname).toBe("/programs");
+    expect(new URL(program.redirectUrl).pathname).toBe("/open-cohort");
   });
 
   it("parks bare join while preserving legacy collaboration handoffs", async () => {
@@ -347,6 +348,17 @@ describe("middleware — legacy redirects", () => {
     expect(response.type).toBe("redirect");
     expect(new URL(response.redirectUrl).pathname).toBe("/");
     expect(response.status).toBe(307);
+  });
+
+  it("allows design labs for explicit server-side artifact verification", async () => {
+    process.env["NODE_ENV"] = "production";
+    process.env["BUFFALO_SERVER_ONLY_DESIGN_ARTIFACT_VERIFICATION"] = "1";
+    const middleware = await getMiddleware();
+    const response = middleware(
+      createMockRequest("http://localhost:3000/design") as any,
+    );
+
+    expect(response.type).toBe("next");
   });
 
   it("redirects /profile to /app with 307", async () => {

@@ -6,7 +6,7 @@ const SITE_URL = "https://buffaloprojects.com";
 export const metadata: Metadata = {
   title: { absolute: "About Buffalo Projects" },
   description:
-    "How Buffalo Projects helps people find useful local opportunities and move unfinished work forward, with an honest account of what exists today.",
+    "Buffalo Projects helps people make things happen in Buffalo. Tell us what you are trying to do, find what matters, work on it, and keep going. It is free.",
   alternates: { canonical: `${SITE_URL}/about` },
 };
 
@@ -20,7 +20,7 @@ export default function AboutPage() {
     founder: { "@type": "Person", name: "Jacob Rhinehart" },
     areaServed: ["Buffalo, New York", "Western New York"],
     description:
-      "A Buffalo-based project helping local people find useful opportunities and move unfinished work forward through free public utilities and a planned in-person working room.",
+      "Buffalo Projects helps people make things happen in Buffalo and Western New York. Everything Buffalo Projects provides to the person is free.",
   };
 
   return (
@@ -38,8 +38,9 @@ export default function AboutPage() {
             Make it easier to make things happen in Buffalo.
           </h1>
           <p className="mt-7 max-w-[68ch] border-l-2 border-[var(--bp-signal-active)] pl-5 text-[18px] leading-8 text-[var(--bp-text)] sm:text-[20px]">
-            Buffalo Projects helps people in Buffalo and Western New York see
-            what exists, bring the unfinished thing, and move it forward.
+            Tell us what you are trying to learn, make, solve, or contribute.
+            We should help you find what matters, work on it, and keep going.
+            You stay in charge. It is free.
           </p>
         </div>
         <aside className="border-t border-[var(--bp-border-strong)] pt-4 lg:border-t-0 lg:pt-0">
@@ -47,8 +48,8 @@ export default function AboutPage() {
             Public direction
           </p>
           <p className="mt-3 text-[13px] leading-6 text-[var(--bp-text-muted)]">
-            Free public utilities first. A useful working room next. Larger
-            claims only after the work proves them.
+            The promise stays steady. Each release should make another old
+            Buffalo difficulty look unnecessary.
           </p>
         </aside>
       </header>
@@ -56,13 +57,14 @@ export default function AboutPage() {
       <div className="mt-16 max-w-[68ch] space-y-12 text-[16px] leading-8 text-[var(--bp-text-muted)]">
         <section>
           <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
-            What exists now
+            You should not need to know where to start
           </h2>
           <p className="mt-4">
-            People can search a free, source-attributed Western New York jobs
-            index, browse independently hosted events, use source-linked local
-            guides, and register interest in a planned Open Cohort. Buffalo
-            Projects does not operate the listed jobs or external events.
+            Buffalo has useful people, places, organizations, jobs, events, and
+            programs. Reaching them should not require knowing the right name,
+            website, form, or person. Buffalo Projects should remove the
+            searching, guessing, repeated explanations, referrals, and dead
+            ends between you and useful help.
           </p>
           <div className="mt-5 flex flex-wrap gap-5 text-[13px]">
             <Link className="underline underline-offset-4" href="/">
@@ -75,26 +77,62 @@ export default function AboutPage() {
         </section>
         <section>
           <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
-            Bring the unfinished thing
+            Tell us once
           </h2>
           <p className="mt-4">
-            The active test is a planned free, in-person room for people
-            learning and building with AI. Bring a question, an unfinished idea,
-            a project, or simply something you want to try. Beginners are
-            welcome. There are no pitches, your work stays yours, and no dates
-            or outcomes are claimed yet.
+            You should not have to repeat your story to every website, form,
+            program, and person. Tell Buffalo Projects what you are trying to
+            make happen. We should find the current facts, prepare useful work,
+            bring you the choices that remain yours, and remember only what you
+            approve so you can keep going when you return.
           </p>
         </section>
         <section>
           <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
-            Earn the next layer
+            What exists today
           </h2>
           <p className="mt-4">
-            Earlier versions explored public work records, project discovery,
-            agent tools, and accelerator-style programs. That software remains
-            useful history and possible infrastructure, not the current public
-            promise. New tools and pathways should appear only after real rooms
-            repeatedly show what people need to keep useful work moving.
+            You can search the free Buffalo Map, see source-linked jobs and
+            events, use local guides, and register interest in a planned free
+            working room at 469 Franklin Makerspace. Employers and event hosts
+            still speak for what they provide. Buffalo Projects helps you reach
+            them without pretending to be them.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+            Bring what you are trying to make happen
+          </h2>
+          <p className="mt-4">
+            The first planned room is for people learning and building with AI.
+            Bring a question, an unfinished idea, a Project, or something you
+            want to try. Beginners belong. There are no pitches. Your work stays
+            yours. The room should help people leave further along, then Buffalo
+            Projects should complete every promise it makes afterward.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+            Wait, this is free?
+          </h2>
+          <p className="mt-4">
+            Yes. The Map is free. Buffalo Projects rooms are free. Help from
+            Buffalo Projects on a Project is free. Money cannot buy a better
+            result, ranking, private information, or control. Other
+            organizations may charge for what they provide, and Buffalo
+            Projects will show that honestly.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+            What comes next should surprise you
+          </h2>
+          <p className="mt-4">
+            The promise will not change: help people make things happen, keep it
+            free, and leave them in charge. What comes next may be a Map, a
+            room, a guide, direct help, or something Buffalo has not had before.
+            It should make another real barrier disappear. The pressure belongs
+            on the old way, never on the person.
           </p>
         </section>
         <section>

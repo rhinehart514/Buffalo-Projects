@@ -1,29 +1,29 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Searchable public inventory", () => {
-  test("starts public analytics only after consent", async ({ page }) => {
-    test.skip(
-      process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] !== "true",
-      "Analytics is disabled in this test environment",
-    );
-    await page.goto("/guides/buffalo-jobs", {
-      waitUntil: "domcontentloaded",
-    });
-    await expect(
-      page.getByRole("region", { name: "Analytics consent banner" }),
-    ).toBeVisible();
-    const tagRequest = page.waitForRequest(
-      (request) =>
-        request.url().includes("googletagmanager.com/gtag/js") &&
-        request.url().includes("G-9LTTRJB5YD"),
-    );
-    await page.getByRole("button", { name: "Accept" }).click();
-    await tagRequest;
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          ((window as Window & { dataLayer?: unknown[] }).dataLayer ?? []).some(
-            (entry) => {
+  test(
+    "starts public analytics only after consent",
+    { tag: "@analytics" },
+    async ({ page }) => {
+      await page.goto("/guides/buffalo-jobs", {
+        waitUntil: "domcontentloaded",
+      });
+      await expect(
+        page.getByRole("region", { name: "Analytics consent banner" }),
+      ).toBeVisible();
+      const tagRequest = page.waitForRequest(
+        (request) =>
+          request.url().includes("googletagmanager.com/gtag/js") &&
+          request.url().includes("G-9LTTRJB5YD"),
+      );
+      await page.getByRole("button", { name: "Accept" }).click();
+      await tagRequest;
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            (
+              (window as Window & { dataLayer?: unknown[] }).dataLayer ?? []
+            ).some((entry) => {
               if (typeof entry !== "object" || entry === null) {
                 return false;
               }
@@ -35,25 +35,26 @@ test.describe("Searchable public inventory", () => {
                 command[2] !== null &&
                 "page_path" in command[2]
               );
-            },
+            }),
           ),
-        ),
-      )
-      .toBe(true);
-    await expect(
-      page.getByRole("region", { name: "Analytics consent banner" }),
-    ).toHaveCount(0);
-  });
+        )
+        .toBe(true);
+      await expect(
+        page.getByRole("region", { name: "Analytics consent banner" }),
+      ).toHaveCount(0);
+    },
+  );
 
   test("opens a source-checked job page while leaving application at the source", async ({
     page,
   }) => {
-    await page.goto("/jobs?q=production%20supervisor", {
+    await page.goto("/jobs", {
       waitUntil: "domcontentloaded",
     });
-    await expect(
-      page.locator('[data-search-state="ready"], [data-search-state="error"]'),
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("[data-bp-map-shell]")).toHaveAttribute(
+      "data-hydrated",
+      "true",
+    );
     const result = page
       .locator("[data-map-item-id]", { hasText: "Tapecon" })
       .first();
@@ -87,19 +88,21 @@ test.describe("Searchable public inventory", () => {
   });
 
   test("serves attributed event pages from the calendar", async ({ page }) => {
-    await page.goto("/events?q=Build%20Something%20Real", {
+    await page.goto("/events", {
       waitUntil: "domcontentloaded",
     });
-    await expect(
-      page.locator('[data-search-state="ready"], [data-search-state="error"]'),
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("[data-bp-map-shell]")).toHaveAttribute(
+      "data-hydrated",
+      "true",
+    );
+    const eventName = "APEX Accelerator Overview Presentation";
     const result = page.locator('[data-map-item-id^="event:"]', {
-      hasText: "Build Something Real",
+      hasText: eventName,
     });
     await expect(result).toBeVisible();
     await result.click();
     const inspector = page.getByRole("complementary", {
-      name: /Build Something Real.*details/,
+      name: new RegExp(`${eventName}.*details`),
     });
     await expect(inspector).toBeVisible();
     const detailLink = inspector
@@ -129,7 +132,9 @@ test.describe("Searchable public inventory", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       "beginners",
     );
-    await expect(page.getByText(/no announced dates yet/i)).toBeVisible();
+    await expect(
+      page.getByText(/planned for late September.*exact evening/i).first(),
+    ).toBeVisible();
     expect(
       await page.locator('script[type="application/ld+json"]').textContent(),
     ).toContain("FAQPage");

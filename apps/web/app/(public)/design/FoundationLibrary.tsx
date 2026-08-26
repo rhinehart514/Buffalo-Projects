@@ -108,7 +108,7 @@ const STATE_DETAILS = {
     label: "Empty",
     title: "No Open Cohort session is scheduled",
     detail:
-      "No dates are announced and no cohort is active. Empty is the honest current state.",
+      "The first room is planned for late September, but the exact evening is not confirmed and no cohort is active. Empty is the honest current state.",
     recovery:
       "The public invitation may collect interest without implying a confirmed seat.",
     icon: CircleDashed,
@@ -214,6 +214,134 @@ const PRIMITIVES = [
   ["Signal", "Selection, connection, progress, or live activity."],
   ["Inspector", "Context attached to the currently selected object."],
   ["Inset", "A readable local measure inside a larger field."],
+] as const;
+
+/**
+ * The barrel is the public boundary for shared UI. This inventory is the
+ * rendered documentation boundary for those exports: every row names the
+ * actual export and identifies the family in which its behavior is used.
+ *
+ * Keep this list explicit. A newly exported primitive should make the
+ * showcase gate fail until its documentation has a deliberate home here (or
+ * a live specimen is added to the workbench).
+ */
+const COMPONENT_INVENTORY = [
+  {
+    category: "Controls and inputs",
+    names: [
+      "AnchoredPopover",
+      "Alert",
+      "Button",
+      "Checkbox",
+      "Input",
+      "Select",
+      "Textarea",
+      "DropField",
+      "Switch",
+      "Kbd",
+    ],
+  },
+  {
+    category: "Surfaces and layout",
+    names: [
+      "Card",
+      "CardButton",
+      "CardLink",
+      "CardHeader",
+      "CardTitle",
+      "CardDescription",
+      "CardContent",
+      "CardFooter",
+      "CardMeta",
+      "ChoiceCard",
+      "CardChip",
+      "ProofCard",
+      "StatCard",
+      "ProofLedgerCard",
+      "Section",
+      "Display",
+      "MaterialLayer",
+      "MobileActionDock",
+      "SourceStatusDock",
+      "MetricTile",
+      "PageHeader",
+      "PageShell",
+      "Surface",
+      "Bento",
+      "BentoTile",
+      "RecordHero",
+      "RecordCard",
+      "AddNextSlot",
+      "Rail",
+      "RailItem",
+      "RailSection",
+    ],
+  },
+  {
+    category: "Status, filters, and rows",
+    names: [
+      "Badge",
+      "Chip",
+      "SkillChip",
+      "TagChip",
+      "AvatarChip",
+      "Icon",
+      "Filter",
+      "FilterGroup",
+      "Row",
+      "OpportunityRow",
+      "ActivityRow",
+      "ActionItemRow",
+      "MilestoneRow",
+      "ProjectRow",
+      "EvidenceRow",
+      "SourceHealthRow",
+      "SignalNextAction",
+      "RowGroup",
+      "StatusDot",
+      "StatusGlyph",
+      "StatBadge",
+      "StatusTag",
+      "VelocityGraph",
+    ],
+  },
+  {
+    category: "Drawers, dialogs, and menus",
+    names: [
+      "Drawer",
+      "ConfirmDialog",
+      "DropdownMenu",
+      "CommandMenu",
+      "CommandRoot",
+    ],
+  },
+  {
+    category: "Structured data and trust",
+    names: [
+      "JsonTwin",
+      "DefaultSendKitActions",
+      "ReadinessGate",
+      "SendKit",
+      "TrustGapCard",
+    ],
+  },
+  {
+    category: "Public proof surfaces",
+    names: [
+      "FeaturedProjectProof",
+      "PublicProjectHero",
+      "PublicProofTimeline",
+      "VouchBlock",
+    ],
+  },
+  {
+    category: "Routing and owner state",
+    names: ["MatchCard", "ProvenanceSummary", "OwnerVouchPanel"],
+  },
+  {
+    category: "Loading and notifications",
+    names: ["EmptyState", "Skeleton", "Toaster"],
+  },
 ] as const;
 
 const REFERENCES = [
@@ -352,7 +480,7 @@ function ContextInspector({
       </div>
       <div className={styles["inspectorSource"]}>
         <span>Source</span>
-        <code>AGENTS.md · Product truth</code>
+        <code>STATE.md · Company truth</code>
       </div>
     </div>
   );
@@ -661,6 +789,36 @@ export function FoundationLibrary() {
                   selectedNode={selectedNode}
                   onSelectNode={setSelectedNode}
                 />
+                <section
+                  aria-labelledby="component-inventory-title"
+                  data-component-inventory
+                >
+                  <div className={styles["catalogHeader"]}>
+                    <div>
+                      <p>Shared UI exports</p>
+                      <h2 id="component-inventory-title">
+                        Every exported primitive has a documented home.
+                      </h2>
+                    </div>
+                    <code>
+                      {COMPONENT_INVENTORY.reduce(
+                        (count, group) => count + group.names.length,
+                        0,
+                      )}{" "}
+                      exports
+                    </code>
+                  </div>
+                  <div className={styles["primitiveLedger"]}>
+                    {COMPONENT_INVENTORY.flatMap(({ category, names }) =>
+                      names.map((name) => (
+                        <div key={name} data-component-name={name}>
+                          <strong>{name}</strong>
+                          <p>{category} · shared UI export</p>
+                        </div>
+                      )),
+                    )}
+                  </div>
+                </section>
               </TabsContent>
               <TabsContent value="tokens" className={styles["tabContent"]}>
                 <div className={styles["catalogHeader"]}>
@@ -725,7 +883,7 @@ export function FoundationLibrary() {
                 <div className={styles["stateWorkbench"]}>
                   <div
                     className={styles["stateIndex"]}
-                    role="list"
+                    role="toolbar"
                     aria-label="Specimen states"
                   >
                     {(
@@ -742,7 +900,6 @@ export function FoundationLibrary() {
                           data-selected={demoState === id}
                           aria-pressed={demoState === id}
                           onClick={() => setDemoState(id)}
-                          role="listitem"
                         >
                           <Icon aria-hidden="true" />
                           <span>{state.label}</span>

@@ -745,7 +745,7 @@ async function readReadme(dirAbs: string): Promise<{
         trimmed.startsWith("!") ||
         trimmed.startsWith("|") ||
         trimmed.startsWith("<") ||
-        /^\[!\[/.test(trimmed)
+        trimmed.startsWith("[![")
       ) {
         continue;
       }

@@ -24,9 +24,6 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 
-const usingEmulator =
-  (process.env.NEXT_PUBLIC_FIREBASE_EMULATOR || "").toString() === "1";
-
 // The seeded dev builder published by scripts/seed-emulator.mjs:
 // handle `dev-builder`, privacy `public`, with one public project + entries.
 const SEEDED_PUBLIC_HANDLE = "dev-builder";
@@ -55,7 +52,7 @@ async function stabilize(page: Page): Promise<void> {
   });
   // Settle the layout: fonts loaded + no pending network.
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForLoadState("networkidle");
 }
 
 /**
@@ -95,13 +92,8 @@ test.describe("Visual regression — public surfaces", { tag: "@visual" }, () =>
 
 test.describe(
   "Visual regression — seeded public record",
-  { tag: "@visual" },
+  { tag: ["@visual", "@emulator"] },
   () => {
-    test.skip(
-      !usingEmulator,
-      "Run with NEXT_PUBLIC_FIREBASE_EMULATOR=1 + seeded emulator (pnpm seed:emulator)",
-    );
-
     test("/b/[handle] public builder record", async ({ page }) => {
       const res = await page.goto(`/b/${SEEDED_PUBLIC_HANDLE}`, {
         waitUntil: "networkidle",
@@ -124,26 +116,26 @@ test.describe(
 // Authed hub — needs the emulator + the seeded dev login.
 // ─────────────────────────────────────────────────────────────────────
 
-test.describe("Visual regression — authed hub", { tag: "@visual" }, () => {
-  test.skip(
-    !usingEmulator,
-    "Run with NEXT_PUBLIC_FIREBASE_EMULATOR=1 + seeded emulator (pnpm seed:emulator)",
-  );
-  test.setTimeout(60_000);
+test.describe(
+  "Visual regression — authed hub",
+  { tag: ["@visual", "@emulator"] },
+  () => {
+    test.setTimeout(60_000);
 
-  test("/app hub (project-centric workspace)", async ({ page }) => {
-    await signInAsDevBuilder(page);
-    await page.goto("/app", { waitUntil: "networkidle" });
-    await expect(page.locator("main, h1").first()).toBeVisible({
-      timeout: 20_000,
+    test("/app hub (project-centric workspace)", async ({ page }) => {
+      await signInAsDevBuilder(page);
+      await page.goto("/app", { waitUntil: "networkidle" });
+      await expect(page.locator("main, h1").first()).toBeVisible({
+        timeout: 20_000,
+      });
+      await stabilize(page);
+      await expect(page).toHaveScreenshot("hub.png", {
+        fullPage: true,
+        animations: "disabled",
+        // The hub carries the most live data (presence, timestamps); give it
+        // the most headroom while still catching structural drift.
+        maxDiffPixelRatio: 0.02,
+      });
     });
-    await stabilize(page);
-    await expect(page).toHaveScreenshot("hub.png", {
-      fullPage: true,
-      animations: "disabled",
-      // The hub carries the most live data (presence, timestamps); give it
-      // the most headroom while still catching structural drift.
-      maxDiffPixelRatio: 0.02,
-    });
-  });
-});
+  },
+);

@@ -47,7 +47,7 @@ export function ActivityRow({
   const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = useRowEntrance(animated);
   const classes = cn(
-    "flex items-center gap-3 rounded-panel px-3 py-3 transition-colors hover:bg-muted/30",
+    "bp-hover-surface flex items-center gap-3 rounded-panel border border-transparent px-3 py-3 hover:bg-muted/30",
     className,
   );
   const content = (

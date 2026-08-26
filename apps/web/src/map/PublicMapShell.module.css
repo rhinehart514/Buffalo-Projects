@@ -125,7 +125,7 @@
 .panelInfo {
   display: grid;
   width: 2.7rem;
-  height: 2.7rem;
+  height: 2.75rem;
   flex: none;
   place-items: center;
   border: 1px solid var(--bp-border-soft);
@@ -222,7 +222,7 @@
 
 .mapCanvas :global(.maplibregl-ctrl-group button) {
   width: 2.65rem;
-  height: 2.65rem;
+  height: 2.75rem;
 }
 
 .mapCanvas :global(.maplibregl-ctrl-attrib) {
@@ -382,7 +382,7 @@
   display: flex;
   width: 100%;
   min-width: 0;
-  min-height: 2.65rem;
+  min-height: 2.75rem;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
@@ -461,8 +461,13 @@
   color: var(--bp-signal-active);
 }
 
+.navRail button[aria-pressed="true"] .layerLabel,
 .navRail button[aria-pressed="true"] .layerCount {
-  color: color-mix(in srgb, var(--bp-signal-active) 68%, var(--bp-text-muted));
+  color: var(--bp-signal-ink);
+}
+
+.navRail button[aria-pressed="true"] .layerCount {
+  color: var(--bp-signal-ink);
 }
 
 .navRail button[aria-pressed="true"]::after {
@@ -476,11 +481,11 @@
 }
 
 .navRail[data-active-count="1"] button[aria-pressed="true"] .layerCount {
-  color: color-mix(in srgb, var(--bp-signal-active) 68%, var(--bp-text-muted));
+  color: var(--bp-signal-ink);
 }
 
 .navRail button[aria-pressed="false"] {
-  color: var(--bp-text-faint);
+  color: var(--bp-text-muted);
 }
 
 @media (hover: hover) {
@@ -672,7 +677,7 @@
 .searchActions button[data-search-clear],
 .searchActions button[data-search-submit] {
   background: var(--bp-signal-faint);
-  color: var(--bp-signal-active);
+  color: var(--bp-signal-ink);
 }
 
 .searchActions button[data-search-clear]:hover,
@@ -680,7 +685,7 @@
 .searchActions button[data-search-submit]:hover,
 .searchActions button[data-search-submit]:focus-visible {
   background: color-mix(in srgb, var(--bp-signal-active) 12%, transparent);
-  color: var(--bp-signal-active);
+  color: var(--bp-signal-ink);
 }
 
 .search button:focus-visible {
@@ -818,7 +823,7 @@
     var(--bp-border)
   );
   background: var(--bp-signal-faint);
-  color: var(--bp-signal-active);
+  color: var(--bp-signal-ink);
 }
 
 .resultsRail {
@@ -1096,7 +1101,7 @@
   place-items: center;
   border-radius: 0;
   background: transparent;
-  color: var(--bp-signal-active);
+  color: var(--bp-signal-ink);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -1134,7 +1139,7 @@
   height: 2.6rem;
   place-items: center;
   border-radius: 50%;
-  color: var(--bp-signal-active);
+  color: var(--bp-signal-ink);
   transition:
     background var(--bp-motion-fast),
     transform var(--bp-motion-fast);
@@ -1246,7 +1251,7 @@
 
 .askSend {
   width: 2.25rem;
-  height: 2.25rem;
+  height: 2.75rem;
   border-radius: 0.4rem;
   background: transparent;
   color: var(--bp-signal-active);
@@ -1303,7 +1308,7 @@
 
 .resultsHeading small {
   margin-top: 0.2rem;
-  color: var(--bp-text-faint);
+  color: var(--bp-text-muted);
   font-size: 0.68rem;
 }
 
@@ -1325,7 +1330,7 @@
 
 .eventTimeScopes button {
   min-width: 0;
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   padding: 0 0.48rem;
   border: 1px solid var(--bp-border-soft);
   border-radius: var(--bp-radius-selection);
@@ -1362,7 +1367,7 @@
     var(--bp-border)
   );
   background: var(--bp-signal-faint);
-  color: var(--bp-signal-active);
+  color: var(--bp-signal-ink);
 }
 
 .resultsList {
@@ -1557,7 +1562,7 @@
 
 .resultTime small {
   overflow: hidden;
-  color: var(--bp-signal-active);
+  color: var(--bp-signal-ink);
   font-size: 0.66rem;
   font-weight: 650;
   text-overflow: ellipsis;
@@ -1606,7 +1611,7 @@
   align-items: center;
   gap: 0.28rem;
   margin-top: 0.38rem;
-  color: var(--bp-signal-active);
+  color: var(--bp-signal-ink);
   font-size: 0.64rem;
   font-weight: 580;
 }
@@ -1890,7 +1895,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.55rem 0.75rem 0.35rem 1.55rem;
-  color: var(--bp-signal-active);
+  color: var(--bp-signal-ink);
   font-size: 0.68rem;
   font-weight: 650;
   letter-spacing: 0.08em;
@@ -1950,8 +1955,8 @@
 }
 
 .inspectorNavigation button:not(:last-child) {
-  width: 2.35rem;
-  height: 2.35rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 1px solid var(--bp-border-soft);
   background: var(--bp-surface-raised);
 }
@@ -2782,7 +2787,7 @@
     padding: 1.6rem 1rem 0.65rem;
   }
 
-  .mobileCohortLink {
+.mobileCohortLink {
     display: inline-flex;
     min-height: 2.75rem;
     flex: none;
@@ -2797,7 +2802,7 @@
       var(--bp-signal-active) 8%,
       var(--bp-surface-raised)
     );
-    color: var(--bp-signal-active);
+    color: var(--bp-signal-ink);
     font-size: 0.68rem;
     font-weight: 650;
   }
@@ -2825,7 +2830,7 @@
   }
 
   .eventTimeScopes button {
-    min-height: 2.4rem;
+    min-height: 2.75rem;
     padding: 0 0.35rem;
     font-size: 0.58rem;
   }
@@ -2881,20 +2886,16 @@
   .mobileLayerRow button[aria-pressed="true"] {
     border-color: var(--bp-border-soft);
     background: var(--bp-signal-faint);
-    color: var(--bp-signal-active);
+    color: var(--bp-signal-ink);
   }
 
   .mobileLayerRow[data-active-count="1"] button[aria-pressed="true"] {
     background: var(--bp-signal-faint);
-    color: var(--bp-signal-active);
+    color: var(--bp-signal-ink);
   }
 
   .mobileLayerRow[data-active-count="1"] button[aria-pressed="true"] small {
-    color: color-mix(
-      in srgb,
-      var(--bp-signal-active) 68%,
-      var(--bp-text-muted)
-    );
+    color: var(--bp-signal-ink);
   }
 
   .resultsList {

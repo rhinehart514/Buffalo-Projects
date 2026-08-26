@@ -1,9 +1,44 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { checkA11y, injectAxe } from "axe-playwright";
+
+async function waitForSettledSurface(page: Page, path: string) {
+  switch (path) {
+    case "/":
+      await expect(
+        page.locator('[data-bp-map-shell][data-hydrated="true"]'),
+      ).toBeVisible({ timeout: 15_000 });
+      break;
+    case "/join":
+      await expect(page).toHaveURL(/\/open-cohort$/);
+      await expect(page.locator('article[data-material="cohort"]')).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Move it forward." }),
+      ).toBeVisible();
+      break;
+    case "/developers":
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      break;
+    case "/signin":
+      await expect(page.locator("#email")).toBeVisible();
+      break;
+    case "/signup":
+      await expect(page).toHaveURL(/\/join\?start=account/);
+      await expect(
+        page.getByRole("heading", { name: "Create your account" }),
+      ).toBeVisible({ timeout: 15_000 });
+      break;
+  }
+
+  await page.evaluate(() => document.fonts.ready);
+  // Reveal animations begin after hydration/intersection observation. Give
+  // them time to finish so axe measures final colors, not blended frames.
+  await page.waitForTimeout(1000);
+}
 
 test.describe("Accessibility — axe-core Audits", () => {
   test("home page has no accessibility violations", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
+    await waitForSettledSurface(page, "/");
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -14,6 +49,7 @@ test.describe("Accessibility — axe-core Audits", () => {
 
   test("/join has no accessibility violations", async ({ page }) => {
     await page.goto("/join", { waitUntil: "domcontentloaded" });
+    await waitForSettledSurface(page, "/join");
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -24,6 +60,7 @@ test.describe("Accessibility — axe-core Audits", () => {
 
   test("/developers has no accessibility violations", async ({ page }) => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });
+    await waitForSettledSurface(page, "/developers");
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -34,6 +71,7 @@ test.describe("Accessibility — axe-core Audits", () => {
 
   test("/signin has no accessibility violations", async ({ page }) => {
     await page.goto("/signin", { waitUntil: "domcontentloaded" });
+    await waitForSettledSurface(page, "/signin");
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -44,7 +82,7 @@ test.describe("Accessibility — axe-core Audits", () => {
 
   test("/signup has no accessibility violations", async ({ page }) => {
     await page.goto("/signup", { waitUntil: "domcontentloaded" });
-    await page.waitForURL(/\/join\?start=account/, { timeout: 15_000 });
+    await waitForSettledSurface(page, "/signup");
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -60,9 +98,21 @@ test.describe("Accessibility — Keyboard Navigation", () => {
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
+    // The map intentionally renders a useful server shell before its client
+    // handlers attach. Start keyboard assertions after that handoff is real.
+    await expect(
+      page.locator('[data-bp-map-shell][data-hydrated="true"]'),
+    ).toBeVisible({ timeout: 15_000 });
+    const ask = page.getByRole("button", {
+      name: "Ask the Buffalo map",
+      exact: true,
+    });
+    await expect(ask).toBeVisible({ timeout: 15_000 });
+    await ask.click();
     const search = page.getByRole("searchbox", {
       name: "Search the Buffalo map",
     });
+    await expect(search).toBeVisible();
     await search.focus();
 
     // Start from a stable current control, then prove the Map's tab order moves.
@@ -89,9 +139,11 @@ test.describe("Accessibility — Keyboard Navigation", () => {
   test("focus visible on interactive elements", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    const cohort = page.getByRole("link", { name: "Open Cohort" }).first();
-    await cohort.focus();
-    const hasFocusStyle = await cohort.evaluate((element) => {
+    const methodology = page
+      .getByRole("region", { name: "Buffalo area map" })
+      .getByLabel("Source methodology");
+    await methodology.focus();
+    const hasFocusStyle = await methodology.evaluate((element) => {
       const styles = getComputedStyle(element);
       return styles.outlineStyle !== "none" || styles.boxShadow !== "none";
     });

@@ -710,7 +710,7 @@ function ProjectRecord({
       className={[
         "group/proj contents",
         "[&>*]:cursor-pointer [&>*]:transition-[transform,box-shadow] [&>*]:duration-200 [&>*]:ease-out",
-        "hover:[&>*]:-translate-y-1 hover:[&>*]:shadow-[0_6px_12px_rgba(0,0,0,0.06),0_26px_56px_-18px_rgba(0,0,0,0.28)]",
+        "hover:[&>*]:-translate-y-px hover:[&>*]:shadow-[var(--bp-shadow-hover)]",
         "focus-visible:outline-hidden focus-visible:[&>*]:ring-2 focus-visible:[&>*]:ring-ring/50 focus-visible:[&>*]:ring-offset-2 focus-visible:[&>*]:ring-offset-background",
         "motion-reduce:hover:[&>*]:translate-y-0 motion-reduce:[&>*]:transition-none",
       ].join(" ")}

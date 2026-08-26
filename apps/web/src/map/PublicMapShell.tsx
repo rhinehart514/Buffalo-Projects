@@ -219,15 +219,6 @@ function openCohortPath(query: string): string {
   return `/open-cohort?${params.toString()}#interest`;
 }
 
-function projectStartPath(query: string): string {
-  const params = new URLSearchParams({ new: "1", from: "map" });
-  const draft = query.trim().slice(0, 4096);
-  if (draft) {
-    params.set("draft", draft);
-  }
-  return `/app?${params.toString()}`;
-}
-
 function askResponseCopy(
   status: "idle" | "searching" | "ready" | "error",
   response: PublicSearchResponse | null,
@@ -726,6 +717,7 @@ export function PublicMapShell({
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [hydrated, setHydrated] = useState(false);
   const initialView = useMemo(
     () =>
       readPublicMapView(pathname, new URLSearchParams(searchParams.toString())),
@@ -771,6 +763,10 @@ export function PublicMapShell({
   );
 
   useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
     const interval = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(interval);
   }, []);
@@ -810,10 +806,7 @@ export function PublicMapShell({
     });
   }, [activeSearchResponse, searchState.status]);
   const offerOpenCohort = Boolean(activeSearchResponse?.goal === "make");
-  const mapCohortHref = offerOpenCohort
-    ? openCohortPath(activeSearchResponse?.query ?? query)
-    : "/open-cohort";
-  const mapProjectHref = projectStartPath(activeSearchResponse?.query ?? query);
+  const mapCohortHref = openCohortPath(activeSearchResponse?.query ?? query);
   const searchMatches = useMemo(
     () =>
       new Map(
@@ -867,65 +860,83 @@ export function PublicMapShell({
     [eventOnly, eventTimeScope, matchedItems, now],
   );
   const selected = visibleItems.find((item) => item.id === selectedId) ?? null;
-  const selectedGroup = selected
-    ? visibleItems
-        .filter((item) => mapSectionKey(item) === mapSectionKey(selected))
-        .sort(
-          (left, right) =>
-            (randomOrder.get(left.id) ?? 0) - (randomOrder.get(right.id) ?? 0),
-        )
-    : [];
+  const selectedGroup = useMemo(() => {
+    if (!selected) {
+      return [];
+    }
+    const sectionKey = mapSectionKey(selected);
+    return visibleItems
+      .filter((item) => mapSectionKey(item) === sectionKey)
+      .sort(
+        (left, right) =>
+          (randomOrder.get(left.id) ?? 0) - (randomOrder.get(right.id) ?? 0),
+      );
+  }, [randomOrder, selected, visibleItems]);
   const selectedGroupPosition = selected
     ? selectedGroup.findIndex((item) => item.id === selected.id)
     : -1;
   const resultItems = visibleItems;
-  const nearbyItems = prioritizeNearbyItems(
-    resultItems.filter((item) => isInsideBounds(item, viewportBounds)),
-  );
-  const nearbyIds = new Set(nearbyItems.map((item) => item.id));
-  const visibleResults = [
-    ...nearbyItems,
-    ...resultItems.filter((item) => !nearbyIds.has(item.id)),
-  ];
-  const eventResultGroups = eventOnly
-    ? groupEventResults(visibleResults, now)
-    : [];
-  const temporalFocus = eventOnly
-    ? (visibleResults
-        .map((item) => ({
-          item,
-          presentation: eventTimePresentation(item, now),
-        }))
-        .filter(
-          ({ item, presentation }) =>
-            itemMapGeometries(item).some(
-              (geometry) => geometry.precision === "address",
-            ) &&
-            (presentation?.state === "happening" ||
-              presentation?.state === "soon"),
-        )
-        .sort((left, right) => {
-          const leftRank = left.presentation?.state === "happening" ? 0 : 1;
-          const rightRank = right.presentation?.state === "happening" ? 0 : 1;
-          return (
-            leftRank - rightRank ||
-            (left.presentation?.startValue ?? 0) -
-              (right.presentation?.startValue ?? 0)
-          );
-        })[0] ?? null)
-    : null;
-  const openingCount = resultItems.reduce(
-    (total, item) => total + (item.openings?.length ?? 0),
-    0,
-  );
-  const eventCount = resultItems.filter((item) => item.kind === "event").length;
-  const placeCount = resultItems.filter((item) =>
-    publicMapItemLayers(item).includes("place"),
-  ).length;
-  const mappedIdentityCount = resultItems.filter(
-    (item) => itemMapGeometries(item).length > 0,
-  ).length;
-  const nonSpatialCount = resultItems.length - mappedIdentityCount;
+  const {
+    visibleResults,
+    eventResultGroups,
+    temporalFocus,
+    openingCount,
+    eventCount,
+    placeCount,
+    nonSpatialCount,
+  } = useMemo(() => {
+    const nearby = prioritizeNearbyItems(
+      resultItems.filter((item) => isInsideBounds(item, viewportBounds)),
+    );
+    const nearbyIds = new Set(nearby.map((item) => item.id));
+    const results = [
+      ...nearby,
+      ...resultItems.filter((item) => !nearbyIds.has(item.id)),
+    ];
+    const focus = eventOnly
+      ? (results
+          .map((item) => ({
+            item,
+            presentation: eventTimePresentation(item, now),
+          }))
+          .filter(
+            ({ item, presentation }) =>
+              itemMapGeometries(item).some(
+                (geometry) => geometry.precision === "address",
+              ) &&
+              (presentation?.state === "happening" ||
+                presentation?.state === "soon"),
+          )
+          .sort((left, right) => {
+            const leftRank = left.presentation?.state === "happening" ? 0 : 1;
+            const rightRank =
+              right.presentation?.state === "happening" ? 0 : 1;
+            return (
+              leftRank - rightRank ||
+              (left.presentation?.startValue ?? 0) -
+                (right.presentation?.startValue ?? 0)
+            );
+          })[0] ?? null)
+      : null;
+
+    return {
+      nearbyItems: nearby,
+      visibleResults: results,
+      eventResultGroups: eventOnly ? groupEventResults(results, now) : [],
+      temporalFocus: focus,
+      openingCount: resultItems.reduce(
+        (total, item) => total + (item.openings?.length ?? 0),
+        0,
+      ),
+      eventCount: resultItems.filter((item) => item.kind === "event").length,
+      placeCount: resultItems.filter((item) =>
+        publicMapItemLayers(item).includes("place"),
+      ).length,
+      nonSpatialCount:
+        resultItems.length -
+        resultItems.filter((item) => itemMapGeometries(item).length > 0).length,
+    };
+  }, [eventOnly, now, resultItems, viewportBounds]);
   const layerCounts = useMemo(
     () => ({
       job: items.reduce(
@@ -1173,7 +1184,11 @@ export function PublicMapShell({
   );
 
   return (
-    <Field className={`${styles["shell"]} bp-system`} data-bp-map-shell>
+    <Field
+      className={`${styles["shell"]} bp-system`}
+      data-bp-map-shell
+      data-hydrated={hydrated ? "true" : undefined}
+    >
       <a href="#map-results" className={styles["skipLink"]}>
         Skip to results
       </a>
@@ -1582,11 +1597,11 @@ export function PublicMapShell({
         </div>
         <div className={styles["mapTools"]}>
           <Link
-            href={mapProjectHref}
+            href={mapCohortHref}
             className={styles["mapRegion"]}
-            aria-label="Start a Project from this map"
+            aria-label="Bring what you are trying to do"
           >
-            <span>Start a Project</span>
+            <span>Bring what you are trying to do</span>
             <ArrowRight aria-hidden />
           </Link>
           <Link

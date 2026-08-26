@@ -101,11 +101,15 @@ import {
   createWorkEntriesFromCommits,
   createWorkEntriesFromReleases,
   createManualWorkEntry,
+  resolveVisibleProjectIds,
+  getPublicWorkLog,
   getWorkEntries,
   updateWorkEntry,
+  deleteWorkEntry,
 } from "../workEntryService";
 import { createRawWorkEventIdempotent } from "@/services/rawWorkEventService";
 import { publishAgentWrite } from "@/lib/presenceBus";
+import type { Project } from "@/types/domain";
 
 // Wire the standard workEntries/projects collection mock for createManualWorkEntry.
 function mockManualCollections(opts?: {
@@ -140,10 +144,28 @@ function makeWorkEntryDoc(id: string, data: Record<string, any>) {
   return {
     id,
     data: () => ({
-      ...data,
       occurredAt: { toDate: () => new Date("2024-01-01") },
       createdAt: { toDate: () => new Date("2024-01-01") },
+      ...data,
     }),
+  };
+}
+
+function makeVisibilityProject(
+  id: string,
+  privacy: Project["privacy"],
+  overrides: Partial<Project> = {},
+): Project {
+  return {
+    id,
+    builderId: "builder-1",
+    title: id,
+    description: "Project description",
+    privacy,
+    order: 0,
+    createdAt: new Date("2024-01-01"),
+    lastActiveAt: new Date("2024-01-01"),
+    ...overrides,
   };
 }
 
@@ -234,6 +256,19 @@ describe("workEntryService", () => {
           visibility: "public",
         }),
       ).rejects.toThrow("Network error");
+    });
+
+    it("rejects entries that claim both a Project and an external reference", async () => {
+      await expect(
+        createWorkEntryIdempotent("builder-1", "ref", {
+          source: "manual",
+          title: "Ambiguous ownership",
+          visibility: "private",
+          projectId: "project-1",
+          externalProjectRefId: "external-1",
+        }),
+      ).rejects.toThrow("cannot set both projectId and externalProjectRefId");
+      expect(mockDocRef.create).not.toHaveBeenCalled();
     });
   });
 
@@ -340,6 +375,25 @@ describe("workEntryService", () => {
         }),
       );
     });
+
+    it("skips commits with malformed provider dates", async () => {
+      const result = await createWorkEntriesFromCommits(
+        "builder-1",
+        [
+          {
+            message: "Bad timestamp",
+            date: "not-a-date",
+            repo: "user/project",
+            sha: "bad-date-sha",
+          },
+        ],
+        [],
+      );
+
+      expect(result).toBe(0);
+      expect(createRawWorkEventIdempotent).not.toHaveBeenCalled();
+      expect(mockDocRef.create).not.toHaveBeenCalled();
+    });
   });
 
   describe("createWorkEntriesFromReleases", () => {
@@ -378,6 +432,49 @@ describe("workEntryService", () => {
           }),
         }),
       );
+    });
+
+    it("skips releases already represented by a legacy work entry", async () => {
+      mockWorkEntriesQuery.get = async () => ({
+        docs: [{ id: "legacy-release" }],
+        empty: false,
+      });
+
+      const result = await createWorkEntriesFromReleases(
+        "builder-1",
+        [
+          {
+            tag: "v1.0.0",
+            name: "Existing release",
+            date: "2024-02-01T10:00:00Z",
+            repo: "user/project",
+          },
+        ],
+        [],
+      );
+
+      expect(result).toBe(0);
+      expect(createRawWorkEventIdempotent).not.toHaveBeenCalled();
+      expect(mockDocRef.create).not.toHaveBeenCalled();
+    });
+
+    it("skips releases with malformed provider dates", async () => {
+      const result = await createWorkEntriesFromReleases(
+        "builder-1",
+        [
+          {
+            tag: "v-bad",
+            name: "Bad release",
+            date: "not-a-date",
+            repo: "user/project",
+          },
+        ],
+        [],
+      );
+
+      expect(result).toBe(0);
+      expect(createRawWorkEventIdempotent).not.toHaveBeenCalled();
+      expect(mockDocRef.create).not.toHaveBeenCalled();
     });
 
     it("uses a deterministic provider ref for release retries", async () => {
@@ -465,6 +562,20 @@ describe("workEntryService", () => {
       );
     });
 
+    it("preserves the GitHub release raw-event source mapping", async () => {
+      mockManualCollections();
+
+      await createManualWorkEntry("builder-1", {
+        title: "Release note",
+        source: "github_release",
+      });
+
+      expect(createRawWorkEventIdempotent).toHaveBeenCalledWith(
+        "builder-1",
+        expect.objectContaining({ source: "github_release" }),
+      );
+    });
+
     it("returns the existing entry when a retry reuses the same raw event", async () => {
       vi.mocked(createRawWorkEventIdempotent).mockResolvedValueOnce({
         id: "raw-event-existing",
@@ -549,6 +660,49 @@ describe("workEntryService", () => {
       expect(mockProjectUpdate).toHaveBeenCalledWith({
         lastActiveAt: "SERVER_TIMESTAMP",
       });
+    });
+
+    it("rejects Project and external ownership together before creating a raw event", async () => {
+      await expect(
+        createManualWorkEntry("builder-1", {
+          title: "Ambiguous manual entry",
+          projectId: "project-1",
+          externalProjectRefId: "external-1",
+        }),
+      ).rejects.toThrow("cannot set both projectId and externalProjectRefId");
+      expect(createRawWorkEventIdempotent).not.toHaveBeenCalled();
+    });
+
+    it("stores an external contribution without touching a local Project", async () => {
+      const { add, projectUpdate } = mockManualCollections();
+
+      const result = await createManualWorkEntry("builder-1", {
+        title: "Contribution to another project",
+        externalProjectRefId: "external-1",
+        source: "manual",
+      });
+
+      expect(result.externalProjectRefId).toBe("external-1");
+      const payload = add.mock.calls[0]?.[0];
+      expect(payload).not.toHaveProperty("projectId");
+      expect(projectUpdate).not.toHaveBeenCalled();
+    });
+
+    it("propagates a linked Project update failure after the entry is written", async () => {
+      const add = vi.fn(async () => ({ id: "entry-before-project-failure" }));
+      const projectUpdate = vi.fn(async () => {
+        throw new Error("Project write failed");
+      });
+      mockManualCollections({ add, projectUpdate });
+
+      await expect(
+        createManualWorkEntry("builder-1", {
+          title: "Partial write",
+          projectId: "project-1",
+        }),
+      ).rejects.toThrow("Project write failed");
+      expect(add).toHaveBeenCalledTimes(1);
+      expect(projectUpdate).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -811,6 +965,83 @@ describe("workEntryService", () => {
     });
   });
 
+  describe("public visibility", () => {
+    it("includes public and matching link projects but excludes private and owner-hidden projects", () => {
+      const visible = resolveVisibleProjectIds(
+        "builder-1",
+        [
+          makeVisibilityProject("public", "public"),
+          makeVisibilityProject("link-match", "link", {
+            shareToken: "share-token",
+          }),
+          makeVisibilityProject("link-other", "link", {
+            shareToken: "other-token",
+          }),
+          makeVisibilityProject("private", "private"),
+          makeVisibilityProject("hidden", "public", {
+            ownerPageHidden: ["builder-1"],
+          }),
+        ],
+        "share-token",
+      );
+
+      expect([...visible]).toEqual(["public", "link-match"]);
+    });
+
+    it("returns only public entries linked to visible projects plus unlinked work", async () => {
+      mockAdminDb.collection = vi.fn(() => ({
+        doc: vi.fn(() => ({
+          collection: vi.fn(() => ({
+            orderBy: vi.fn(() => mockWorkEntriesQuery),
+          })),
+        })),
+      }));
+      mockWorkEntriesQuery.get = async () => ({
+        docs: [
+          makeWorkEntryDoc("hidden-entry", {
+            projectId: "private-project",
+            visibility: "public",
+            occurredAt: { toDate: () => new Date("2024-01-01") },
+          }),
+          makeWorkEntryDoc("visible-entry", {
+            projectId: "public-project",
+            visibility: "public",
+            occurredAt: { toDate: () => new Date("2024-01-03") },
+          }),
+          makeWorkEntryDoc("unlinked-entry", {
+            visibility: "public",
+            occurredAt: { toDate: () => new Date("2024-01-02") },
+          }),
+        ],
+        empty: false,
+      });
+
+      const result = await getPublicWorkLog("builder-1", {
+        visibleProjectIds: new Set(["public-project"]),
+      });
+
+      expect(result.map((entry) => entry.id)).toEqual([
+        "visible-entry",
+        "unlinked-entry",
+      ]);
+      expect(mockWorkEntriesQuery.where).toHaveBeenCalledWith(
+        "visibility",
+        "==",
+        "public",
+      );
+    });
+
+    it("degrades to an empty public log when the work-entry query fails", async () => {
+      mockWorkEntriesQuery.get = async () => {
+        throw new Error("index is building");
+      };
+
+      await expect(
+        getPublicWorkLog("builder-1", { visibleProjectIds: new Set() }),
+      ).resolves.toEqual([]);
+    });
+  });
+
   describe("updateWorkEntry", () => {
     it("updates entry with provided fields", async () => {
       const mockUpdate = vi.fn(async () => {});
@@ -834,6 +1065,81 @@ describe("workEntryService", () => {
         annotation: "Updated note",
         visibility: "private",
       });
+    });
+
+    it("removes a Project link without updating any Project", async () => {
+      const mockUpdate = vi.fn(async () => {});
+      const mockProjectUpdate = vi.fn(async () => {});
+
+      mockAdminDb.collection = vi.fn((name: string) => {
+        if (name !== "builders") {
+          return {};
+        }
+        return {
+          doc: vi.fn(() => ({
+            collection: vi.fn((subName: string) => {
+              if (subName === "workEntries") {
+                return { doc: vi.fn(() => ({ update: mockUpdate })) };
+              }
+              return {
+                doc: vi.fn(() => ({ update: mockProjectUpdate })),
+              };
+            }),
+          })),
+        };
+      });
+
+      await updateWorkEntry("builder-1", "entry-1", { projectId: null });
+
+      expect(mockUpdate).toHaveBeenCalledWith({ projectId: { _delete: true } });
+      expect(mockProjectUpdate).not.toHaveBeenCalled();
+    });
+
+    it("updates the linked Project activity timestamp", async () => {
+      const mockUpdate = vi.fn(async () => {});
+      const mockProjectUpdate = vi.fn(async () => {});
+
+      mockAdminDb.collection = vi.fn((name: string) => {
+        if (name !== "builders") {
+          return {};
+        }
+        return {
+          doc: vi.fn(() => ({
+            collection: vi.fn((subName: string) => {
+              if (subName === "workEntries") {
+                return { doc: vi.fn(() => ({ update: mockUpdate })) };
+              }
+              return {
+                doc: vi.fn(() => ({ update: mockProjectUpdate })),
+              };
+            }),
+          })),
+        };
+      });
+
+      await updateWorkEntry("builder-1", "entry-1", {
+        projectId: "project-1",
+      });
+
+      expect(mockProjectUpdate).toHaveBeenCalledWith({
+        lastActiveAt: "SERVER_TIMESTAMP",
+      });
+    });
+
+    it("deletes only the requested work entry", async () => {
+      const mockDelete = vi.fn(async () => {});
+
+      mockAdminDb.collection = vi.fn(() => ({
+        doc: vi.fn(() => ({
+          collection: vi.fn(() => ({
+            doc: vi.fn(() => ({ delete: mockDelete })),
+          })),
+        })),
+      }));
+
+      await deleteWorkEntry("builder-1", "entry-1");
+
+      expect(mockDelete).toHaveBeenCalledTimes(1);
     });
   });
 });

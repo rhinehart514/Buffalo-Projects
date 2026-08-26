@@ -4,8 +4,8 @@ import {
   initializeApp,
   type ServiceAccount,
 } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
+import { getAuth, type Auth } from "firebase-admin/auth";
+import { getFirestore, type Firestore } from "firebase-admin/firestore";
 
 const isFirebaseEmulatorEnabled =
   process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] === "1" ||
@@ -14,7 +14,7 @@ const isFirebaseEmulatorEnabled =
 function authEmulatorHostFromUrl(url: string): string {
   try {
     return new URL(url).host;
-  } catch (_err) {
+  } catch {
     return url.replace(/^https?:\/\//, "");
   }
 }
@@ -27,7 +27,7 @@ if (!isFirebaseEmulatorEnabled) {
   delete process.env["FIREBASE_AUTH_EMULATOR_URL"];
   delete process.env["FIREBASE_STORAGE_EMULATOR_HOST"];
 } else {
-  process.env["FIRESTORE_EMULATOR_HOST"] ??= "localhost:8080";
+  process.env["FIRESTORE_EMULATOR_HOST"] ??= "localhost:8180";
   process.env["FIREBASE_AUTH_EMULATOR_URL"] ??= "http://localhost:9099";
   process.env["FIREBASE_AUTH_EMULATOR_HOST"] ??= authEmulatorHostFromUrl(
     process.env["FIREBASE_AUTH_EMULATOR_URL"],
@@ -35,12 +35,17 @@ if (!isFirebaseEmulatorEnabled) {
   process.env["FIREBASE_STORAGE_EMULATOR_HOST"] ??= "localhost:9199";
 }
 
+type AdminServices = {
+  auth: Auth;
+  db: Firestore;
+};
+
 // Get the Firestore instance with `ignoreUndefinedProperties` so optional
 // fields left `undefined` (e.g. an unlinked work entry's projectId) are dropped
 // rather than throwing "Cannot use undefined as a Firestore value". settings()
 // may only be applied once, before first use — on re-init (HMR / repeated
 // import) the instance is already configured, so swallow that error.
-function firestoreWithSettings() {
+function firestoreWithSettings(): Firestore {
   const db = getFirestore();
   try {
     db.settings({ ignoreUndefinedProperties: true });
@@ -50,7 +55,7 @@ function firestoreWithSettings() {
   return db;
 }
 
-function initAdmin() {
+function initAdmin(): AdminServices {
   if (getApps().length > 0) {
     return { auth: getAuth(), db: firestoreWithSettings() };
   }
@@ -65,18 +70,6 @@ function initAdmin() {
 
   const base64 = process.env["FIREBASE_SERVICE_ACCOUNT_BASE64"];
   if (!base64) {
-    if (
-      process.env["VITEST"] === "true" ||
-      process.env["NODE_ENV"] === "test" ||
-      process.env["NEXT_PHASE"] === "phase-production-build"
-    ) {
-      initializeApp({
-        projectId:
-          process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ?? "demo-buffalo",
-      });
-      return { auth: getAuth(), db: firestoreWithSettings() };
-    }
-
     throw new Error("FIREBASE_SERVICE_ACCOUNT_BASE64 env var is not set");
   }
 
@@ -89,7 +82,36 @@ function initAdmin() {
   return { auth: getAuth(), db: firestoreWithSettings() };
 }
 
-const admin = initAdmin();
+let admin: AdminServices | undefined;
 
-export const adminAuth = admin.auth;
-export const adminDb = admin.db;
+function getAdmin(): AdminServices {
+  return (admin ??= initAdmin());
+}
+
+/**
+ * Keep route modules importable before server credentials are available. The
+ * first method call still resolves the real Admin service and therefore keeps
+ * missing credentials fail-fast at the operation boundary.
+ */
+function createLazyService<T extends object>(resolve: () => T): T {
+  const target = Object.create(null) as T;
+
+  return new Proxy(target, {
+    get(currentTarget, property) {
+      if (property in currentTarget) {
+        return currentTarget[property as keyof T];
+      }
+
+      const service = resolve();
+      const member = service[property as keyof T];
+      if (typeof member !== "function") {
+        return member;
+      }
+
+      return member.bind(service) as T[keyof T];
+    },
+  });
+}
+
+export const adminAuth = createLazyService<Auth>(() => getAdmin().auth);
+export const adminDb = createLazyService<Firestore>(() => getAdmin().db);

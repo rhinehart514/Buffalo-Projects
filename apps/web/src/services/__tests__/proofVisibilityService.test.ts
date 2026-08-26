@@ -111,4 +111,82 @@ describe("buildProofVisibilitySummary", () => {
     expect(summary.readinessLabel).toBe("Getting started");
     expect(summary.featuredReason).toBe("Add one project to become visible");
   });
+
+  it("keeps link-only and owner-hidden projects out while allowing public unscoped work", () => {
+    const publicProject = project({ id: "public-project" });
+    const hiddenProject = project({ id: "hidden-project", privacy: "private" });
+    const summary = buildProofVisibilitySummary({
+      builder: builder({ lastActiveAt: new Date("2026-05-01T00:00:00Z") }),
+      projects: [publicProject, hiddenProject],
+      workEntries: [
+        entry({ id: "unscoped", projectId: undefined }),
+        entry({ id: "link-only", projectId: "link-only-project" }),
+        entry({ id: "hidden", projectId: "hidden-project" }),
+        entry({ id: "private", visibility: "private" }),
+      ],
+      vouches: [
+        vouch({ id: "public-vouch", projectId: "public-project" }),
+        vouch({ id: "link-vouch", projectId: "link-only-project" }),
+        vouch({ id: "incomplete", completedAt: undefined }),
+      ],
+      visibleProjectIds: new Set(["public-project"]),
+    });
+
+    expect(summary).toMatchObject({
+      projectCount: 1,
+      updateCount: 1,
+      vouchCount: 1,
+      readinessLabel: "Review-ready",
+      featuredReason: "Has outside validation",
+    });
+  });
+
+  it("uses the latest valid activity and falls back through readiness states", () => {
+    const visibleProject = project({
+      id: "project-1",
+      lastActiveAt: new Date("2026-05-15T00:00:00Z"),
+    });
+    const visible = new Set(["project-1"]);
+
+    const projectStarted = buildProofVisibilitySummary({
+      builder: builder({ lastActiveAt: new Date("invalid") }),
+      projects: [visibleProject],
+      workEntries: [],
+      vouches: [],
+      visibleProjectIds: visible,
+    });
+    expect(projectStarted.readinessLabel).toBe("Project started");
+    expect(projectStarted.featuredReason).toBe(
+      "One public project is inspectable",
+    );
+    expect(projectStarted.latestActivityAt).toEqual(
+      new Date("2026-05-15T00:00:00Z"),
+    );
+
+    const inMotion = buildProofVisibilitySummary({
+      builder: builder(),
+      projects: [visibleProject],
+      workEntries: [entry({ projectId: "project-1" })],
+      vouches: [],
+      visibleProjectIds: visible,
+    });
+    expect(inMotion.readinessLabel).toBe("In motion");
+    expect(inMotion.featuredReason).toBe("Shows dated progress");
+  });
+
+  it("supports timestamp-like activity values without trusting malformed timestamps", () => {
+    // SAFETY: this object intentionally models Firestore Timestamp's toDate contract.
+    const timestamp = {
+      toDate: () => new Date("2026-05-20T00:00:00Z"),
+    } as Date;
+    const summary = buildProofVisibilitySummary({
+      builder: builder({ lastActiveAt: timestamp }),
+      projects: [],
+      workEntries: [entry({ occurredAt: "not-a-date" })],
+      vouches: [],
+      visibleProjectIds: new Set(),
+    });
+
+    expect(summary.latestActivityAt).toEqual(new Date("2026-05-20T00:00:00Z"));
+  });
 });

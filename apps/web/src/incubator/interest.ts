@@ -1,4 +1,9 @@
-import { createHmac } from "node:crypto";
+import {
+  createHash,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
 
 import {
   cohortInterestSchema,
@@ -28,6 +33,9 @@ export type SubmitCohortInterestResult =
       email: string;
       isNew: boolean;
       resubscribed: boolean;
+      verificationRequired: boolean;
+      shouldSendVerification: boolean;
+      planningToken?: string;
     }
   | { ok: false; reason: "invalid_submission" };
 
@@ -86,12 +94,24 @@ export async function submitCohortInterest(
   } = parsed.data;
   const id = cohortInterestId(email);
   const ref = adminDb.collection(COLLECTION).doc(id);
+  const planningToken = randomBytes(32).toString("base64url");
+  const planningTokenHash = createHash("sha256")
+    .update(planningToken)
+    .digest("hex");
 
   const state = await adminDb.runTransaction(async (transaction) => {
     const existing = await transaction.get(ref);
+    const existingStatus = existing.data()?.["status"] as string | undefined;
     const isNew = !existing.exists;
-    const resubscribed =
-      existing.exists && existing.data()?.["status"] === "unsubscribed";
+    const resubscribed = existing.exists && existingStatus === "unsubscribed";
+    if (existingStatus === "active") {
+      return {
+        isNew: false,
+        resubscribed: false,
+        verificationRequired: false,
+        shouldSendVerification: false,
+      };
+    }
     const now = FieldValue.serverTimestamp();
 
     transaction.set(
@@ -105,9 +125,12 @@ export async function submitCohortInterest(
         ...(participation ? { participation } : {}),
         ...(availability ? { availability } : {}),
         source,
-        status: "active",
-        communicationConsent,
-        communicationConsentAt: now,
+        status: "pending",
+        communicationConsentRequested: communicationConsent,
+        communicationConsentRequestedAt: now,
+        communicationConsent: FieldValue.delete(),
+        communicationConsentAt: FieldValue.delete(),
+        planningTokenHash,
         updatedAt: now,
         unsubscribedAt: null,
         ...(isNew ? { createdAt: now } : {}),
@@ -115,10 +138,109 @@ export async function submitCohortInterest(
       { merge: true },
     );
 
-    return { isNew, resubscribed };
+    return {
+      isNew,
+      resubscribed,
+      verificationRequired: true,
+      shouldSendVerification: isNew || resubscribed,
+    };
   });
 
-  return { ok: true, id, email, ...state };
+  return {
+    ok: true,
+    id,
+    email,
+    ...state,
+    ...(state.isNew || state.resubscribed ? { planningToken } : {}),
+  };
+}
+
+function tokenMatches(actual: string, expectedHash: string): boolean {
+  const actualHash = createHash("sha256").update(actual).digest();
+  const expected = Buffer.from(expectedHash, "hex");
+  return (
+    expected.length === actualHash.length &&
+    timingSafeEqual(actualHash, expected)
+  );
+}
+
+/** Save the optional second-step answers using the one-time browser receipt. */
+export async function saveCohortInterestPlanning(
+  input: CohortInterestSubmission,
+  planningToken: string,
+): Promise<boolean> {
+  const parsed = cohortInterestSubmissionSchema.safeParse(input);
+  if (!parsed.success || planningToken.length < 32) {
+    return false;
+  }
+
+  const {
+    email,
+    exploration,
+    accessNeeds,
+    name,
+    experience,
+    participation,
+    availability,
+  } = parsed.data;
+  const ref = adminDb.collection(COLLECTION).doc(cohortInterestId(email));
+  return adminDb.runTransaction(async (transaction) => {
+    const existing = await transaction.get(ref);
+    const rawExistingData: unknown = existing.data();
+    const expectedHash =
+      rawExistingData &&
+      typeof rawExistingData === "object" &&
+      "planningTokenHash" in rawExistingData
+        ? rawExistingData.planningTokenHash
+        : undefined;
+    if (
+      !existing.exists ||
+      typeof expectedHash !== "string" ||
+      !tokenMatches(planningToken, expectedHash)
+    ) {
+      return false;
+    }
+
+    transaction.update(ref, {
+      ...(exploration ? { exploration } : {}),
+      ...(accessNeeds ? { accessNeeds } : {}),
+      ...(name ? { name } : {}),
+      ...(experience ? { experience } : {}),
+      ...(participation ? { participation } : {}),
+      ...(availability ? { availability } : {}),
+      planningTokenHash: FieldValue.delete(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    return true;
+  });
+}
+
+/** Activate communication only after the mailbox owner confirms the link. */
+export async function confirmCohortInterest(id: string): Promise<boolean> {
+  const ref = adminDb.collection(COLLECTION).doc(id);
+  return adminDb.runTransaction(async (transaction) => {
+    const existing = await transaction.get(ref);
+    if (!existing.exists) {
+      return false;
+    }
+    const status = existing.data()?.["status"] as string | undefined;
+    if (status === "active") {
+      return true;
+    }
+    if (status !== "pending") {
+      return false;
+    }
+    const now = FieldValue.serverTimestamp();
+    transaction.update(ref, {
+      status: "active",
+      communicationConsent: true,
+      communicationConsentAt: now,
+      communicationConsentRequested: FieldValue.delete(),
+      communicationConsentRequestedAt: FieldValue.delete(),
+      updatedAt: now,
+    });
+    return true;
+  });
 }
 
 /**
@@ -144,6 +266,9 @@ export async function unsubscribeCohortInterest(id: string): Promise<boolean> {
       availability: FieldValue.delete(),
       communicationConsent: FieldValue.delete(),
       communicationConsentAt: FieldValue.delete(),
+      communicationConsentRequested: FieldValue.delete(),
+      communicationConsentRequestedAt: FieldValue.delete(),
+      planningTokenHash: FieldValue.delete(),
       unsubscribedAt: now,
       updatedAt: now,
     });
@@ -188,6 +313,11 @@ function parseInterest(
   if (data["communicationConsentAt"] !== undefined) {
     normalized["communicationConsentAt"] = asDate(
       data["communicationConsentAt"],
+    );
+  }
+  if (data["communicationConsentRequestedAt"] !== undefined) {
+    normalized["communicationConsentRequestedAt"] = asDate(
+      data["communicationConsentRequestedAt"],
     );
   }
   normalized["unsubscribedAt"] =

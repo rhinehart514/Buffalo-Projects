@@ -8,6 +8,18 @@ vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
   getBuilderProjects: vi.fn(),
   getVouchesForBuilder: vi.fn(),
+  isProjectVisibleOnBuilderPage: vi.fn(
+    (project: {
+      builderId?: string;
+      coOwnerIds?: string[];
+      ownerPageHidden?: string[];
+      ownerPageVisible?: string[];
+    }, builderId: string) =>
+      !(project.ownerPageHidden ?? []).includes(builderId) &&
+      (project.builderId === builderId ||
+        !(project.coOwnerIds ?? []).includes(builderId) ||
+        (project.ownerPageVisible ?? []).includes(builderId)),
+  ),
 }));
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";

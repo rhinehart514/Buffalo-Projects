@@ -1,0 +1,39 @@
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+const root = fileURLToPath(new URL(".", import.meta.url));
+
+export default defineConfig({
+  root,
+  resolve: {
+    alias: {
+      "@buffalo/core": `${root}packages/core/src/index.ts`,
+      "@buffalo/density": `${root}packages/density/src/index.ts`,
+      "@buffalo/projectmd": `${root}packages/projectmd/src/index.ts`,
+      "@buffalo/scanner": `${root}packages/scanner/src/index.ts`,
+      "@buffalo/schema": `${root}packages/schema/src/index.ts`,
+      "@buffalo/ui": `${root}packages/ui/src/index.ts`,
+    },
+  },
+  test: {
+    include: [
+      "apps/cli/src/**/*.{test,spec}.ts",
+      "apps/mcp/src/**/*.{test,spec}.ts",
+      "packages/*/src/**/*.{test,spec}.ts",
+    ],
+    coverage: {
+      include: ["packages/*/src/**/*.ts"],
+      exclude: ["packages/*/src/**/*.test.ts"],
+      reporter: ["text", "json-summary"],
+      // Shared packages are small, behavior-heavy modules. Keep their aggregate
+      // gate high enough that one well-tested package cannot mask several weak
+      // ones; the focused package tests provide the per-module proof.
+      thresholds: {
+        statements: 90,
+        branches: 80,
+        functions: 90,
+        lines: 90,
+      },
+    },
+  },
+});

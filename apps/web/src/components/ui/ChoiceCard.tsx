@@ -53,7 +53,7 @@ export function ChoiceCard({
       data-selected={selected || undefined}
       type={type}
       className={cn(
-        "flex w-full rounded-panel border px-4 py-3 text-left transition-[background-color,border-color,color,box-shadow,opacity] duration-150",
+        "bp-hover-surface flex w-full rounded-panel border px-4 py-3 text-left transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transform-none motion-reduce:transition-none",
         "focus-blue",
         indicatorPosition === "end"
           ? "items-center justify-between gap-3"

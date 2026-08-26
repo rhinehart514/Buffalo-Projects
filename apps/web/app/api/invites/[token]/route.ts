@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyAuth } from "@/lib/auth";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
@@ -15,6 +16,22 @@ interface RouteContext {
   params: Promise<{ token: string }>;
 }
 
+function noStoreJson<T>(body: T, status?: number) {
+  const init: ResponseInit = {
+    headers: { "Cache-Control": "private, no-store" },
+  };
+  if (status !== undefined) {
+    init.status = status;
+  }
+  return NextResponse.json(body, init);
+}
+
+const inviteDocSchema = z.object({ ownerId: z.string().optional() });
+const projectDocSchema = z.object({ title: z.string().optional() });
+const inviteActionSchema = z.object({
+  action: z.enum(["accept", "decline"]),
+});
+
 /**
  * GET /api/invites/[token]
  * Get invite details for the landing page. Public endpoint.
@@ -30,7 +47,7 @@ export async function GET(request: Request, context: RouteContext) {
 
     const invite = await getInviteByToken(token);
     if (!invite) {
-      return NextResponse.json({ error: "Invite not found" }, { status: 404 });
+      return noStoreJson({ error: "Invite not found" }, 404);
     }
 
     // Look up project and inviter details for display
@@ -40,7 +57,8 @@ export async function GET(request: Request, context: RouteContext) {
       .limit(1)
       .get();
 
-    const ownerId = inviteDoc.docs[0]?.data()?.["ownerId"] as string;
+    const ownerDoc = inviteDocSchema.safeParse(inviteDoc.docs[0]?.data());
+    const ownerId = ownerDoc.success ? ownerDoc.data.ownerId : undefined;
 
     let projectTitle = "Unknown project";
     let inviterName = "Someone";
@@ -56,11 +74,14 @@ export async function GET(request: Request, context: RouteContext) {
         getBuilder(invite.inviterId),
       ]);
 
-      projectTitle = (projectSnap.data()?.["title"] as string) || projectTitle;
+      const project = projectDocSchema.safeParse(projectSnap.data());
+      if (project.success && project.data.title) {
+        projectTitle = project.data.title;
+      }
       inviterName = inviter?.name || inviter?.handle || inviterName;
     }
 
-    return NextResponse.json({
+    return noStoreJson({
       invite: {
         id: invite.id,
         role: invite.role,
@@ -76,10 +97,7 @@ export async function GET(request: Request, context: RouteContext) {
     });
   } catch (err) {
     logger.error("Error fetching invite:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch invite" },
-      { status: 500 },
-    );
+    return noStoreJson({ error: "Failed to fetch invite" }, 500);
   }
 }
 
@@ -93,7 +111,7 @@ export async function GET(request: Request, context: RouteContext) {
 export async function POST(request: Request, context: RouteContext) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return noStoreJson({ error: "Unauthorized" }, 401);
   }
 
   const rl = await enforce("api.write", decoded.uid);
@@ -104,56 +122,56 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     const { token } = await context.params;
 
-    const body = (await request.json()) as { action?: string };
-    const action = body.action;
+    let rawBody: unknown;
+    try {
+      rawBody = await request.json();
+    } catch {
+      return noStoreJson({ error: "Invalid JSON body" }, 400);
+    }
 
-    if (action !== "accept" && action !== "decline") {
-      return NextResponse.json(
+    const bodyResult = inviteActionSchema.safeParse(rawBody);
+    if (!bodyResult.success) {
+      return noStoreJson(
         { error: "action must be 'accept' or 'decline'" },
-        { status: 400 },
+        400,
       );
     }
+    const { action } = bodyResult.data;
 
     const invite = await getInviteByToken(token);
     if (!invite) {
-      return NextResponse.json({ error: "Invite not found" }, { status: 404 });
+      return noStoreJson({ error: "Invite not found" }, 404);
     }
 
     if (invite.status !== "pending") {
-      return NextResponse.json(
-        { error: `Invite already ${invite.status}` },
-        { status: 400 },
-      );
+      return noStoreJson({ error: `Invite already ${invite.status}` }, 400);
     }
 
     // If invite was sent to a specific email, verify it matches
     if (invite.inviteeEmail && decoded.email !== invite.inviteeEmail) {
-      return NextResponse.json(
+      return noStoreJson(
         { error: "This invite was sent to a different email address" },
-        { status: 403 },
+        403,
       );
     }
 
     if (action === "accept") {
       const result = await acceptInvite(invite.id, decoded.uid);
       if (!result.success) {
-        return NextResponse.json({ error: result.error }, { status: 400 });
+        return noStoreJson({ error: result.error }, 400);
       }
-      return NextResponse.json({ success: true, action: "accepted" });
+      return noStoreJson({ success: true, action: "accepted" });
     }
 
     // Decline
     const result = await declineInvite(invite.id);
     if (!result.success) {
-      return NextResponse.json({ error: result.error }, { status: 400 });
+      return noStoreJson({ error: result.error }, 400);
     }
 
-    return NextResponse.json({ success: true, action: "declined" });
+    return noStoreJson({ success: true, action: "declined" });
   } catch (err) {
     logger.error("Error responding to invite:", err);
-    return NextResponse.json(
-      { error: "Failed to process invite response" },
-      { status: 500 },
-    );
+    return noStoreJson({ error: "Failed to process invite response" }, 500);
   }
 }

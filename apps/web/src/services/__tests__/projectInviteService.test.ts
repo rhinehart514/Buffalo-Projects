@@ -11,6 +11,7 @@ const {
   orderBySpy,
   setSnap,
   setDocSnap,
+  resetDocGet,
 } = vi.hoisted(() => {
   const _mockFieldValue = {
     serverTimestamp: () => "SERVER_TIMESTAMP",
@@ -20,10 +21,11 @@ const {
   };
 
   let _docSnap: any = { exists: false, data: () => ({}) };
+  const _defaultDocGet = async () => _docSnap;
 
   const _mockDocRef: Record<string, any> = {
     id: "mock-doc-id",
-    get: async () => _docSnap,
+    get: _defaultDocGet,
     set: vi.fn(async () => {}),
     update: vi.fn(async () => {}),
     delete: vi.fn(async () => {}),
@@ -98,6 +100,9 @@ const {
     },
     setDocSnap: (s: any) => {
       _docSnap = s;
+    },
+    resetDocGet: () => {
+      _mockDocRef.get = _defaultDocGet;
     },
   };
 });
@@ -182,6 +187,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   setSnap({ docs: [], empty: true });
   setDocSnap({ exists: false, data: () => ({}) });
+  resetDocGet();
 });
 
 // =====================================================================
@@ -415,6 +421,41 @@ describe("acceptInvite", () => {
       error: "Cannot join your own project",
     });
   });
+
+  it("fails closed when an invite has no project owner", async () => {
+    setDocSnap({
+      exists: true,
+      id: "invite-1",
+      data: () => makePendingInvite({ ownerId: "" }),
+    });
+
+    await expect(acceptInvite("invite-1", "builder-1")).resolves.toEqual({
+      success: false,
+      error: "Project owner not found",
+    });
+  });
+
+  it("does not accept an invite when its project was removed", async () => {
+    mockDocRef.get = vi
+      .fn()
+      .mockResolvedValueOnce({
+        exists: true,
+        id: "invite-1",
+        data: () => makePendingInvite({ ownerId: "owner-1" }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        id: "invite-1",
+        data: () => makePendingInvite({ ownerId: "owner-1" }),
+      })
+      .mockResolvedValueOnce({ exists: false });
+
+    await expect(acceptInvite("invite-1", "builder-1")).resolves.toEqual({
+      success: false,
+      error: "Project not found",
+    });
+    expect(mockBatch.commit).not.toHaveBeenCalled();
+  });
 });
 
 // =====================================================================
@@ -436,7 +477,11 @@ describe("acceptInvite co-ownership", () => {
     expect(result).toEqual({ success: true });
     expect(mockBatch.update).toHaveBeenCalledWith(
       mockDocRef,
-      expect.objectContaining({ coOwnerIds: { _arrayUnion: ["builder-1"] } }),
+      expect.objectContaining({
+        coOwnerIds: { _arrayUnion: ["builder-1"] },
+        ownerPageVisible: { _arrayRemove: ["builder-1"] },
+        ownerPageHidden: { _arrayUnion: ["builder-1"] },
+      }),
     );
     // Must NOT write the collaborators array for a co-owner.
     const wroteCollaborators = mockBatch.update.mock.calls.some(
@@ -484,6 +529,24 @@ describe("acceptInvite co-ownership", () => {
       }),
     );
   });
+
+  it("does not add a collaborator twice", async () => {
+    setDocSnap({
+      exists: true,
+      id: "invite-1",
+      data: () =>
+        makePendingInvite({
+          ownerId: "owner-1",
+          collaborators: [{ builderId: "builder-1", role: "developer" }],
+        }),
+    });
+
+    await expect(acceptInvite("invite-1", "builder-1")).resolves.toEqual({
+      success: false,
+      error: "Already a collaborator on this project",
+    });
+    expect(mockBatch.commit).not.toHaveBeenCalled();
+  });
 });
 
 // =====================================================================
@@ -495,6 +558,7 @@ describe("removeCoOwner", () => {
 
     expect(mockDocRef.update).toHaveBeenCalledWith({
       coOwnerIds: { _arrayRemove: ["co-1"] },
+      ownerPageVisible: { _arrayRemove: ["co-1"] },
       ownerPageHidden: { _arrayRemove: ["co-1"] },
       "ownerContributions.co-1": { _delete: true },
     });
@@ -579,6 +643,46 @@ describe("listProjectInvites", () => {
     expect(result[0].id).toBe("inv-1");
     expect(result[1].id).toBe("inv-2");
   });
+
+  it("does not return owner or token storage fields in invite summaries", async () => {
+    setSnap({
+      docs: [
+        makeDocSnap(
+          "inv-private",
+          makePendingInvite({
+            ownerId: "owner-secret",
+            inviteToken: "token-secret",
+          }),
+        ),
+      ],
+      empty: false,
+    });
+
+    const result = await listProjectInvites("project-1");
+
+    expect(result[0]).not.toHaveProperty("ownerId");
+    expect(result[0]).toHaveProperty("inviteToken", "token-secret");
+  });
+
+  it("uses safe defaults when a stored invite is malformed", async () => {
+    setSnap({
+      docs: [makeDocSnap("inv-malformed", { inviteeEmail: "person@example.com" })],
+      empty: false,
+    });
+
+    const result = await listProjectInvites("project-1");
+
+    expect(result[0]).toMatchObject({
+      id: "inv-malformed",
+      projectId: "",
+      inviterId: "",
+      role: "other",
+      kind: "collaborator",
+      status: "pending",
+    });
+    expect(result[0]?.createdAt).toBeInstanceOf(Date);
+    expect(result[0]?.respondedAt).toBeUndefined();
+  });
 });
 
 // =====================================================================
@@ -630,6 +734,7 @@ describe("listPendingInvitesForUser", () => {
 
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe("inv-valid");
+    expect(mockDocRef.update).toHaveBeenCalledWith({ status: "expired" });
   });
 });
 

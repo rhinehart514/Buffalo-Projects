@@ -15,8 +15,8 @@ vi.mock("@/services/emailTransport", () => ({
   transporter: { sendMail },
 }));
 vi.mock("@/services/notifications/templates", () => ({ renderTemplate }));
-vi.mock("@/incubator/interestToken", () => ({
-  generateCohortInterestRemovalToken: generateToken,
+vi.mock("@/incubator/interestConfirmationToken", () => ({
+  generateCohortInterestConfirmationToken: generateToken,
 }));
 vi.mock("@/utils/env", () => ({
   getSiteUrl: vi.fn(() => "https://buffaloprojects.com"),
@@ -25,7 +25,7 @@ vi.mock("@/utils/logger", () => ({
   logger: { info: vi.fn(), error: vi.fn() },
 }));
 
-import { sendCohortInterestConfirmation } from "../interestEmail";
+import { sendCohortInterestVerification } from "../interestEmail";
 
 describe("cohort interest notification service", () => {
   beforeEach(() => {
@@ -40,8 +40,8 @@ describe("cohort interest notification service", () => {
     delete process.env["SMTP_PASS"];
   });
 
-  it("sends first-time confirmation with an opaque removal link", async () => {
-    const result = await sendCohortInterestConfirmation({
+  it("sends mailbox verification with an opaque confirmation link", async () => {
+    const result = await sendCohortInterestVerification({
       id: "ci_1",
       email: "builder@example.com",
     });
@@ -49,29 +49,15 @@ describe("cohort interest notification service", () => {
     expect(result).toEqual({ sent: true });
     expect(generateToken).toHaveBeenCalledWith("ci_1");
     expect(renderTemplate).toHaveBeenCalledWith(
-      "cohort.interestConfirmed",
+      "cohort.interestVerify",
       "email",
       {
-        removeUrl:
-          "https://buffaloprojects.com/api/cohort-interest/unsubscribe/signed-token",
+        confirmUrl:
+          "https://buffaloprojects.com/api/cohort-interest/confirm/signed-token",
       },
     );
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({ to: "builder@example.com" }),
-    );
-  });
-
-  it("uses the resubscription acknowledgment when consent is restored", async () => {
-    await sendCohortInterestConfirmation({
-      id: "ci_1",
-      email: "builder@example.com",
-      resubscribed: true,
-    });
-
-    expect(renderTemplate).toHaveBeenCalledWith(
-      "cohort.interestResubscribed",
-      "email",
-      expect.any(Object),
     );
   });
 });

@@ -19,9 +19,12 @@ test("the root map opens without an account and survives missing WebGL", async (
   });
 
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(
+    page.locator('[data-bp-map-shell][data-hydrated="true"]'),
+  ).toBeVisible();
 
   await expect(
-    page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+    page.getByRole("button", { name: "Ask the Buffalo map" }),
   ).toBeVisible();
   await expect(page.getByText(/\d+ jobs/)).toBeVisible();
   const mapCanvas = page.locator(".maplibregl-canvas");
@@ -41,33 +44,15 @@ test("the root map opens without an account and survives missing WebGL", async (
     ).toBeLessThan(60);
   }
 
-  await page.goto("/?item=venue%3A469-franklin", {
-    waitUntil: "domcontentloaded",
+  await page.getByRole("button", { name: "Ask the Buffalo map" }).click();
+  const search = page.getByRole("searchbox", {
+    name: "Search the Buffalo map",
   });
-  const inspector = page.getByRole("complementary", {
-    name: "469 Franklin Makerspace details",
-  });
-  await expect(inspector).toBeVisible();
-  const buildingImage = inspector.getByRole("img", {
-    name: "Architectural drawing of 469 Franklin Makerspace",
-  });
-  await expect(buildingImage).toBeVisible();
-  await expect
-    .poll(() =>
-      buildingImage.evaluate((image: HTMLImageElement) => image.naturalWidth),
-    )
-    .toBeGreaterThan(0);
-  await expect(
-    inspector.getByRole("link", { name: "See the planned Open Cohort" }),
-  ).toHaveAttribute("href", "/open-cohort");
-  await expect(page).toHaveURL(/item=venue%3A469-franklin/);
-
-  await page.waitForTimeout(750);
-  await page.getByRole("button", { name: "Close details" }).click();
-  await expect(inspector).not.toBeVisible();
-  await expect(page).toHaveURL(/item=venue%3A469-franklin/);
-  await page.keyboard.press("Escape");
-  await expect(page).not.toHaveURL(/item=/);
+  await expect(search).toBeVisible();
+  await search.fill("software");
+  await page.getByRole("button", { name: "Find matching results" }).click();
+  await expect(page.getByRole("heading", { name: "software" })).toBeVisible();
+  await expect(page).toHaveURL(/q=software/);
   expect(
     browserErrors.filter((message) => /worker|module script/i.test(message)),
   ).toEqual([]);
@@ -82,10 +67,10 @@ test("HTML markers stay pinned to MapLibre coordinates while dragging", async ({
   const mapCanvas = page.locator(".maplibregl-canvas");
   const mapFallback = page.getByText("The map could not load.");
   await expect(mapCanvas.or(mapFallback)).toBeVisible();
-  test.skip(
-    await mapFallback.isVisible(),
-    "This browser worker does not expose WebGL; the synchronized list remains authoritative.",
-  );
+  if (await mapFallback.isVisible()) {
+    await expect(page.getByText(/\d+ jobs/)).toBeVisible();
+    return;
+  }
 
   const markers = page.locator(".maplibregl-marker");
   await expect.poll(() => markers.count()).toBeGreaterThan(5);
@@ -125,26 +110,26 @@ test("the event inspector keeps source truth quiet and the host action clear", a
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/events?item=event%3A43north-ai-internal-tools-20260820", {
+  await page.goto("/events?item=event%3A43north-go-where-celebrated-20260827", {
     waitUntil: "domcontentloaded",
   });
 
   const inspector = page.getByRole("complementary", {
-    name: "Build Something Real: AI Internal Tools with Radial Agency details",
+    name: "Go Where You're Celebrated details",
   });
   await expect(inspector).toBeVisible();
   await expect(
     inspector.getByRole("heading", {
-      name: "Build Something Real: AI Internal Tools with Radial Agency",
+      name: "Go Where You're Celebrated",
     }),
   ).toBeVisible();
   await expect(
-    inspector.getByText("Aug 20, 2026 · 11:30 AM to 1:30 PM"),
+    inspector.getByText("Aug 27, 2026 · 5:30 PM to 7:30 PM"),
   ).toBeVisible();
   await expect(inspector.getByText("Host-published event")).toBeVisible();
   await expect(
     inspector.getByRole("link", {
-      name: "View verified details for Build Something Real: AI Internal Tools with Radial Agency",
+      name: "View verified details for Go Where You're Celebrated",
     }),
   ).toHaveAttribute("href", /\/events\//);
   await expect(
@@ -163,7 +148,7 @@ test("the event inspector keeps source truth quiet and the host action clear", a
         window.localStorage.getItem("buffalo-projects:public-map:saved:v1"),
       ),
     )
-    .toContain("event:43north-ai-internal-tools-20260820");
+    .toContain("event:43north-go-where-celebrated-20260827");
   await expect(
     inspector.getByRole("button", { name: "Saved for later" }),
   ).toBeVisible();
@@ -250,24 +235,34 @@ test("a multi-location organization marker opens the stable organization at that
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/jobs", { waitUntil: "domcontentloaded" });
+  await expect(
+    page.locator('[data-bp-map-shell][data-hydrated="true"]'),
+  ).toBeVisible();
   const mapCanvas = page.locator(".maplibregl-canvas");
   const mapFallback = page.getByText("The map could not load.");
   await expect(mapCanvas.or(mapFallback)).toBeVisible();
-  test.skip(
-    await mapFallback.isVisible(),
-    "This browser worker does not expose WebGL; the synchronized list remains authoritative.",
+  if (await mapFallback.isVisible()) {
+    await expect(
+      page.getByRole("heading", { name: "Buffalo is hiring" }),
+    ).toBeVisible();
+    await expect(page.getByText("The Bonadio Group")).toBeVisible();
+    return;
+  }
+
+  const bonadioMarkers = page.getByRole("button", {
+    name: "The Bonadio Group on map",
+  });
+  await expect(bonadioMarkers).toHaveCount(2);
+  await bonadioMarkers.first().click();
+
+  await expect(page).toHaveURL(
+    /item=organization%3Athe-bonadio-group-1b0nfz1/,
   );
-
-  const fedExMarkers = page.getByRole("button", { name: "FedEx on map" });
-  await expect(fedExMarkers).toHaveCount(2);
-  await fedExMarkers.first().click();
-
-  await expect(page).toHaveURL(/item=organization%3Afedex/);
   await expect(
-    page.getByRole("complementary", { name: "FedEx details" }),
+    page.getByRole("complementary", { name: "The Bonadio Group details" }),
   ).toBeVisible();
   await expect(page.locator(".bp-selected-popup")).toContainText(
-    "299 Cayuga Road",
+    "Bonadio Buffalo office",
   );
 });
 
@@ -285,14 +280,11 @@ test("Places includes verified hiring locations without approximate geography", 
   await expect(layerNav.getByRole("button", { name: /Cohort/i })).toHaveCount(
     0,
   );
-  await expect(page.getByRole("heading", { name: "Places" })).toBeVisible();
-  await expect(page.getByText("469 Franklin Makerspace")).toBeVisible();
   await expect(page.getByText("ACV Auctions")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "AireXpert on map" }),
   ).toHaveCount(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole("heading", { name: "Places" })).toBeVisible();
   await expect(page.getByText("ACV Auctions")).toBeVisible();
 });

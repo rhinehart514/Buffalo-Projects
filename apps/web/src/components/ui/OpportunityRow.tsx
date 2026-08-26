@@ -37,8 +37,8 @@ export function OpportunityRow({
   const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = useRowEntrance(animated);
   const classes = cn(
-    "flex cursor-pointer items-center justify-between gap-4 rounded-card border border-border bg-transparent p-5",
-    "transition-[background-color,border-color,opacity] duration-200 hover:border-border-hover",
+    "bp-hover-surface flex cursor-pointer items-center justify-between gap-4 rounded-card border border-border bg-transparent p-5",
+    "hover:border-border-hover",
     className,
   );
   const content = (

@@ -370,6 +370,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     getBuilderProjects,
     getVouchesForBuilder,
     getProjectOwnerCredits,
+    isProjectVisibleOnBuilderPage,
   } = await import("@/services/domainService");
   const { getPublicWorkLog, resolveVisibleProjectIds } =
     await import("@/services/workEntryService");
@@ -397,10 +398,13 @@ export async function GET(request: Request, { params }: RouteParams) {
 
   // Public-visibility rule (single source: resolveVisibleProjectIds) — public
   // projects plus the exact shared-token project, minus owner-hidden ones.
-  const visibleProjectIds = resolveVisibleProjectIds(
-    builder.uid,
-    projects,
-    token,
+  const visibleProjectIds = new Set(
+    [...resolveVisibleProjectIds(builder.uid, projects, token)].filter((id) => {
+      const project = projects.find((candidate) => candidate.id === id);
+      return project
+        ? isProjectVisibleOnBuilderPage(project, builder.uid)
+        : false;
+    }),
   );
   const visibleProjects = projects.filter((p) => visibleProjectIds.has(p.id));
 

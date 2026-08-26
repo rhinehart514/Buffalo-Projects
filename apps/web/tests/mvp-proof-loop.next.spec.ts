@@ -1,14 +1,17 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { z } from "zod";
 
-const usingEmulator =
-  (process.env.NEXT_PUBLIC_FIREBASE_EMULATOR || "").toString() === "1";
+const authUserResponseSchema = z.object({ localId: z.string().min(1) });
+const projectResponseSchema = z.object({
+  project: z.object({ id: z.string().min(1) }),
+});
 
 const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "demo-buffalo";
 const authHost =
   process.env.FIREBASE_AUTH_EMULATOR_URL || "http://localhost:9099";
-const firestoreHost = `http://${process.env.FIRESTORE_EMULATOR_HOST || "localhost:8080"}`;
+const firestoreHost = `http://${process.env.FIRESTORE_EMULATOR_HOST || "localhost:8180"}`;
 
 function emulatorDb() {
   if (getApps().length === 0) {
@@ -39,8 +42,7 @@ async function createAuthUser(request: APIRequestContext, email: string) {
     },
   );
   expect(res.ok()).toBeTruthy();
-  const body = (await res.json()) as { localId: string };
-  return body.localId;
+  return authUserResponseSchema.parse(await res.json()).localId;
 }
 
 async function seedBuilder(uid: string) {
@@ -72,15 +74,10 @@ async function seedBuilder(uid: string) {
   await db.collection("builders").doc(uid).set(builder);
 }
 
-test.describe("MVP++ proof profile loop", () => {
+test.describe("MVP++ proof profile loop", { tag: "@emulator" }, () => {
   test.setTimeout(90_000);
 
-  test.skip(
-    !usingEmulator,
-    "Run with NEXT_PUBLIC_FIREBASE_EMULATOR=1 and Firebase emulators",
-  );
-
-  test("student can add proof, inspect readiness, share, and open public project page", async ({
+  test("student can add work, publish it, and open the public project page", async ({
     page,
     request,
   }) => {
@@ -91,7 +88,7 @@ test.describe("MVP++ proof profile loop", () => {
 
     await page.goto("/signin", { waitUntil: "networkidle" });
     await expect(
-      page.getByRole("heading", { name: "Return to your page." }),
+      page.getByRole("heading", { name: "Pick up where you left off." }),
     ).toBeVisible();
     await page.getByLabel("Email").pressSequentially(email);
     await page.getByLabel("Password").pressSequentially("ProofPass123!");
@@ -100,67 +97,55 @@ test.describe("MVP++ proof profile loop", () => {
     await signInButton.click();
     await expect(page).toHaveURL(/\/app/, { timeout: 15000 });
 
-    await page.goto("/app/projects/new?manual=1", {
-      waitUntil: "domcontentloaded",
-    });
-    await expect(
-      page.getByRole("heading", { name: "What did you build?" }),
-    ).toBeVisible();
+    await page.getByRole("button", { name: "Add a project" }).click();
+    await expect(page.getByRole("heading", { name: "Add work" })).toBeVisible();
 
-    await page
-      .getByPlaceholder("What are you building?")
-      .fill("Proof Loop Demo");
-    await page
-      .getByPlaceholder("One or two sentences. Be direct.")
-      .fill("A working proof profile flow with evidence and a public page.");
+    const createProjectResponse = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/builder/projects") &&
+        response.request().method() === "POST" &&
+        response.status() === 201,
+    );
     await page
       .getByPlaceholder(
-        "Example: I turned a vague problem into a shipped tool people can test.",
+        "Paste a link, describe what you shipped, or drop a file/screenshot…",
       )
-      .fill("I can turn a real project into clear, shareable proof.");
-    await page.getByPlaceholder("yourproject.com").fill("https://example.com");
-    await page.getByRole("button", { name: "Publish page" }).click();
+      .fill(
+        "# Proof Loop Demo\n\nA working proof profile flow with evidence and a public page.",
+      );
+    await page.getByRole("button", { name: "Add to your work" }).click();
 
-    await expect(
-      page.getByRole("heading", { name: "1 project created" }),
-    ).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText("Published")).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "View public page" }),
-    ).toHaveAttribute("href", /\/b\/mvp-builder\/proof-loop-demo-/);
-
-    const readinessHref = await page
-      .getByRole("link", { name: "Project Density Score" })
-      .getAttribute("href");
-    expect(readinessHref).toBeTruthy();
-    await page.goto(readinessHref!, { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/app\/projects\/[^/]+\/readiness/);
-    await expect(
-      page.getByRole("heading", { name: "Project Density Score" }),
-    ).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText("Evidence nodes")).toBeVisible({
-      timeout: 15000,
-    });
-
-    await page.goto("/app/use", { waitUntil: "domcontentloaded" });
-    await expect(
-      page.getByRole("heading", { name: "Share proof that travels." }),
-    ).toBeVisible({ timeout: 15000 });
-    const projectLink = page.getByRole("link", { name: "Proof Loop Demo" });
-    await expect(projectLink).toHaveAttribute(
-      "href",
-      /\/b\/mvp-builder\/proof-loop-demo-/,
+    const createPayload = projectResponseSchema.parse(
+      await (await createProjectResponse).json(),
     );
+    const projectId = createPayload.project.id;
 
-    const publicHref = await projectLink.getAttribute("href");
+    await page.goto(`/app/${projectId}`, { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Proof Loop Demo" }),
+    ).toBeVisible({ timeout: 15000 });
+    const publishButton = page.getByRole("button", { name: "Publish" }).first();
+    await publishButton.click();
+    await expect(
+      page.getByRole("button", { name: "Published" }).first(),
+    ).toBeVisible({ timeout: 15000 });
+
+    const publicHref = await page
+      .getByRole("link", { name: "Preview" })
+      .getAttribute("href");
     expect(publicHref).toBeTruthy();
-    await page.goto(publicHref!, { waitUntil: "domcontentloaded" });
+    if (!publicHref) {
+      throw new Error("Published project did not expose a preview link");
+    }
+    await page.goto(publicHref, { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/b\/mvp-builder\/proof-loop-demo-/);
     await expect(
-      page.getByRole("heading", { name: "Proof Loop Demo" }),
+      page.getByRole("heading", { level: 1, name: "Proof Loop Demo" }),
     ).toBeVisible();
     await expect(
-      page.getByText("I can turn a real project into clear, shareable proof."),
+      page.getByText(
+        "A working proof profile flow with evidence and a public page.",
+      ),
     ).toBeVisible();
   });
 });

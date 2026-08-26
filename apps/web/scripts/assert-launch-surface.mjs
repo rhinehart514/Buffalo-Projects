@@ -226,7 +226,7 @@ if (nextConfig.includes("async redirects()")) {
 
 if (
   !middleware.includes('pathname.startsWith("/programs/")') ||
-  !middleware.includes('new URL("/programs", request.url)')
+  !middleware.includes('new URL("/open-cohort", request.url)')
 ) {
   failures.push("Missing paused Programs detail compatibility redirect.");
 }

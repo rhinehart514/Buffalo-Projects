@@ -236,13 +236,43 @@ describe("GET /api/auth/linkedin/callback", () => {
     const response = await GET(request);
 
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toContain("no%20email%20address");
+    expect(response.headers.get("location")).toContain(
+      "verified%20email%20address",
+    );
+  });
+
+  it("rejects a LinkedIn profile without an explicit verified-email claim", async () => {
+    mockFetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ access_token: "token", expires_in: 3600 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          sub: "linkedin-unverified",
+          email: "test@example.com",
+          email_verified: false,
+        }),
+      });
+
+    const response = await GET(
+      createMockRequest(
+        { code: "valid-code", state: "valid-state" },
+        "valid-state",
+      ),
+    );
+
+    expect(response.headers.get("location")).toContain(
+      "verified%20email%20address",
+    );
+    expect(mockAdminAuth.createUser).not.toHaveBeenCalled();
   });
 
   it("creates new user when email not found in Firebase", async () => {
     mockSuccessfulTokenExchange();
     mockAdminAuth.getUserByEmail.mockRejectedValueOnce(
-      new Error("User not found"),
+      Object.assign(new Error("User not found"), { code: "auth/user-not-found" }),
     );
 
     const request = createMockRequest(
@@ -270,6 +300,10 @@ describe("GET /api/auth/linkedin/callback", () => {
       displayName: "Old Name",
       photoURL: "https://old-photo.com",
     });
+    mockDocRef.get.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ linkedinSub: "linkedin-sub-123" }),
+    });
 
     const request = createMockRequest(
       { code: "valid-code", state: "valid-state" },
@@ -288,12 +322,43 @@ describe("GET /api/auth/linkedin/callback", () => {
     expect(response.status).toBe(307);
   });
 
-  it("backfills the builder avatar from LinkedIn when missing", async () => {
+  it("does not merge LinkedIn into an unrelated existing email account", async () => {
     mockSuccessfulTokenExchange();
+    mockAdminAuth.getUserByEmail.mockResolvedValueOnce({
+      uid: "existing-uid",
+      email: "test@example.com",
+      displayName: "Existing User",
+      photoURL: null,
+    });
     mockDocRef.get.mockResolvedValueOnce({
       exists: true,
-      data: () => ({ avatarUrl: null }),
+      data: () => ({ linkedinSub: "different-linkedin-sub" }),
     });
+
+    const response = await GET(
+      createMockRequest(
+        { code: "valid-code", state: "valid-state" },
+        "valid-state",
+      ),
+    );
+
+    expect(response.headers.get("location")).toContain(
+      "already%20registered",
+    );
+    expect(mockAdminAuth.createCustomToken).not.toHaveBeenCalled();
+  });
+
+  it("backfills the builder avatar from LinkedIn when missing", async () => {
+    mockSuccessfulTokenExchange();
+    mockDocRef.get
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ linkedinSub: "linkedin-sub-123" }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ avatarUrl: null }),
+      });
 
     const request = createMockRequest(
       { code: "valid-code", state: "valid-state" },
@@ -311,10 +376,15 @@ describe("GET /api/auth/linkedin/callback", () => {
 
   it("does not overwrite an existing builder avatar with LinkedIn", async () => {
     mockSuccessfulTokenExchange();
-    mockDocRef.get.mockResolvedValueOnce({
-      exists: true,
-      data: () => ({ avatarUrl: "https://example.com/custom-avatar.jpg" }),
-    });
+    mockDocRef.get
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ linkedinSub: "linkedin-sub-123" }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ avatarUrl: "https://example.com/custom-avatar.jpg" }),
+      });
 
     const request = createMockRequest(
       { code: "valid-code", state: "valid-state" },
@@ -330,8 +400,12 @@ describe("GET /api/auth/linkedin/callback", () => {
     expect(response.status).toBe(307);
   });
 
-  it("generates custom token and redirects to linkedin-complete", async () => {
+  it("hands off the custom token without placing it in the URL", async () => {
     mockSuccessfulTokenExchange();
+    mockDocRef.get.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ linkedinSub: "linkedin-sub-123" }),
+    });
 
     const request = createMockRequest(
       { code: "valid-code", state: "valid-state" },
@@ -344,13 +418,22 @@ describe("GET /api/auth/linkedin/callback", () => {
       "test-uid-123",
     );
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toContain(
-      "/linkedin-complete?token=mock-custom-token",
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/linkedin-complete",
     );
+    expect(response.headers.get("location")).not.toContain("mock-custom-token");
+    expect(response.headers.get("set-cookie")).toContain(
+      "linkedin_firebase_handoff=mock-custom-token",
+    );
+    expect(response.headers.get("set-cookie")).toContain("HttpOnly");
   });
 
-  it("sets auth cookie on successful sign-in", async () => {
+  it("does not claim a session before Firebase completes sign-in", async () => {
     mockSuccessfulTokenExchange();
+    mockDocRef.get.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ linkedinSub: "linkedin-sub-123" }),
+    });
 
     const request = createMockRequest(
       { code: "valid-code", state: "valid-state" },
@@ -360,6 +443,7 @@ describe("GET /api/auth/linkedin/callback", () => {
     const response = await GET(request);
 
     const setCookie = response.headers.get("set-cookie");
-    expect(setCookie).toContain("buffalo-auth=1");
+    expect(setCookie ?? "").not.toContain("buffalo-auth=1");
+    expect(setCookie ?? "").toContain("linkedin_firebase_handoff=");
   });
 });

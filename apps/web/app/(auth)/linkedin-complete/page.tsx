@@ -1,7 +1,7 @@
 "use client";
 
 import { getAuth, signInWithCustomToken } from "firebase/auth";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -27,7 +27,6 @@ interface BuilderProfile {
 }
 
 function LinkedInCompleteInner() {
-  const searchParams = useSearchParams();
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const [error, setError] = useState<string | null>(null);
@@ -40,29 +39,33 @@ function LinkedInCompleteInner() {
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [submitting, setSubmitting] = useState(false);
 
-  // Step 1: exchange custom token if present
+  // Step 1: exchange the HTTP-only callback handoff for a custom token.
   useEffect(() => {
-    const token = searchParams.get("token");
-    if (!token) {
-      setTokenExchangeDone(true);
-      return;
-    }
     const firebaseAuth = auth;
     if (!firebaseAuth) {
       setError("Authentication is not configured.");
       return;
     }
-    void signInWithCustomToken(firebaseAuth, token)
+    void fetch("/api/auth/linkedin/complete", { method: "POST" })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error("LinkedIn sign-in handoff is missing or expired");
+        }
+        return (await response.json()) as { customToken: string };
+      })
+      .then(({ customToken }) =>
+        signInWithCustomToken(firebaseAuth, customToken),
+      )
       .then(() => {
         // Set session cookie via API
         return fetch("/api/auth/session", { method: "POST" });
       })
       .then(() => setTokenExchangeDone(true))
-      .catch((err: unknown) => {
+      .catch((err: Error) => {
         logger.error("LinkedIn sign-in completion failed:", err);
         setError("Sign-in failed. Please try again.");
       });
-  }, [searchParams]);
+  }, []);
 
   // Step 2: load builder profile to determine if handle already set
   useEffect(() => {

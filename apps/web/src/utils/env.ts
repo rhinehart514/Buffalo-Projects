@@ -114,6 +114,8 @@ const getInlinedNextPublicEnvValue = (key: string): EnvPrimitive => {
       return process.env["NEXT_PUBLIC_POSTHOG_HOST"];
     case "NEXT_PUBLIC_FIREBASE_EMULATOR":
       return process.env.NEXT_PUBLIC_FIREBASE_EMULATOR;
+    case "NEXT_PUBLIC_FIRESTORE_EMULATOR_HOST":
+      return process.env["NEXT_PUBLIC_FIRESTORE_EMULATOR_HOST"];
     default:
       return undefined;
   }

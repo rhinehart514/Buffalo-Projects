@@ -21,8 +21,8 @@ export default function AiEventsBuffaloGuide() {
       title={TITLE}
       answer="Use the Buffalo Projects events calendar to find dated and recurring AI, technical, startup, and project-building events, then confirm attendance details with the named organizer. Buffalo Projects does not operate external listings."
       path="/guides/ai-events-buffalo"
-      reviewed="August 14, 2026"
-      reviewedAt="2026-08-14"
+      reviewed="August 24, 2026"
+      reviewedAt="2026-08-24"
       faqs={[
         {
           question: "Where can I find upcoming AI events in Buffalo?",
@@ -37,7 +37,7 @@ export default function AiEventsBuffaloGuide() {
         {
           question: "Does Buffalo Projects run every listed event?",
           answer:
-            "No. External events remain independently hosted and are labeled with their actual organizer. Buffalo Projects Open Cohort dates have not been announced.",
+            "No. External events remain independently hosted and are labeled with their actual organizer. The first Buffalo Projects room is planned for late September, but the exact evening is not confirmed.",
         },
       ]}
       sources={[

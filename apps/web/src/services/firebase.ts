@@ -15,13 +15,23 @@ import {
 import type { FirebaseStorage } from "firebase/storage";
 import { getStorage, connectStorageEmulator } from "firebase/storage";
 
-import { getFirebaseConfig, isFirebaseEmulatorEnabled } from "../utils/env";
+import {
+  getEnvVar,
+  getFirebaseConfig,
+  isFirebaseEmulatorEnabled,
+} from "../utils/env";
 import { logger } from "../utils/logger";
 
+import { getStoredAnalyticsConsent } from "./analyticsConsent";
+
 const firebaseConfig: FirebaseOptions = getFirebaseConfig();
-const hasMeasurementId =
-  typeof firebaseConfig.measurementId === "string" &&
-  firebaseConfig.measurementId.trim().length > 0;
+const hasMeasurementId = Boolean(firebaseConfig.measurementId?.trim());
+const analyticsExplicitlyEnabled = ["1", "true"].includes(
+  (getEnvVar("NEXT_PUBLIC_ENABLE_ANALYTICS") ?? "").trim().toLowerCase(),
+);
+const hasUsableAnalyticsApiKey = /^AIza[0-9A-Za-z_-]{35}$/.test(
+  firebaseConfig.apiKey ?? "",
+);
 
 // Opt-in flag to force emulator usage in dev/test
 const useEmulator = isFirebaseEmulatorEnabled();
@@ -138,22 +148,22 @@ if (shouldInitializeFirebase) {
   storage = getStorage(initializedApp);
 
   if (useEmulator) {
+    const firestoreEmulatorHost =
+      getEnvVar("NEXT_PUBLIC_FIRESTORE_EMULATOR_HOST") ?? "localhost:8180";
+    const [firestoreHost = "localhost", firestorePort = "8180"] =
+      firestoreEmulatorHost.split(":");
     try {
       connectAuthEmulator(
         auth,
         process.env["FIREBASE_AUTH_EMULATOR_URL"] || "http://localhost:9099",
         { disableWarnings: true },
       );
-    } catch (_err) {
+    } catch {
       // no-op
     }
     try {
-      connectFirestoreEmulator(
-        db,
-        process.env["FIRESTORE_EMULATOR_HOST"]?.split(":")[0] || "localhost",
-        Number(process.env["FIRESTORE_EMULATOR_HOST"]?.split(":")[1]) || 8080,
-      );
-    } catch (_err) {
+      connectFirestoreEmulator(db, firestoreHost, Number(firestorePort));
+    } catch {
       // no-op
     }
     try {
@@ -164,7 +174,7 @@ if (shouldInitializeFirebase) {
         Number(process.env["FIREBASE_STORAGE_EMULATOR_HOST"]?.split(":")[1]) ||
           9199,
       );
-    } catch (_err) {
+    } catch {
       // no-op
     }
   }
@@ -174,6 +184,9 @@ if (shouldInitializeFirebase) {
   const canInitializeAnalytics =
     typeof window !== "undefined" &&
     !useEmulator &&
+    analyticsExplicitlyEnabled &&
+    getStoredAnalyticsConsent() === "granted" &&
+    hasUsableAnalyticsApiKey &&
     hasMeasurementId &&
     browserHasNetwork;
 

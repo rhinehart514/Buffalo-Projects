@@ -1,4 +1,42 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { Builder, Project } from "@/types/domain";
+
+type MockData = Record<string, unknown>;
+
+interface MockDocumentReference {
+  get: () => Promise<MockDocumentSnapshot>;
+  set: (data: unknown) => Promise<void>;
+  update: (data: unknown) => Promise<void>;
+  delete: () => Promise<void>;
+  collection: (...path: unknown[]) => MockQuery;
+}
+
+interface MockDocumentSnapshot {
+  id?: string;
+  exists?: boolean;
+  data?: () => MockData;
+  ref?: MockDocumentReference;
+}
+
+interface MockQuerySnapshot {
+  docs: MockDocumentSnapshot[];
+  empty?: boolean;
+}
+
+interface MockQuery {
+  where: (...args: unknown[]) => MockQuery;
+  orderBy: (...args: unknown[]) => MockQuery;
+  limit: (...args: unknown[]) => MockQuery;
+  get: () => Promise<MockQuerySnapshot>;
+  add: (data: MockData) => Promise<MockDocumentSnapshot>;
+  doc: (...path: unknown[]) => MockDocumentReference;
+}
+
+interface CallSpy {
+  mock: { calls: readonly unknown[][] };
+  mockClear: () => void;
+}
 
 // ── Hoisted mocks ────────────────────────────────────────────────────
 // vi.mock factories are hoisted above imports, so they can only reference
@@ -11,91 +49,68 @@ const {
   orderBySpy,
   limitSpy,
   _getSpy,
-  _addSpy,
-  _docSpy,
   setSnap,
+  setSnaps,
 } = vi.hoisted(() => {
   const _mockFieldValue = {
     serverTimestamp: () => "SERVER_TIMESTAMP",
     arrayUnion: (...args: unknown[]) => ({ _arrayUnion: args }),
   };
 
-  const _mockDocRef: Record<string, any> = {
+  const _mockDocRef: MockDocumentReference = {
     get: async () => ({ exists: false }),
     set: async () => {},
     update: async () => {},
     delete: async () => {},
+    collection: (..._args: unknown[]) => _q,
   };
 
   // Shared mutable snap that get() returns — tests set this via setSnap
-  let _snap: any = { docs: [], empty: true };
+  let _snap: MockQuerySnapshot = { docs: [], empty: true };
+  let _snapQueue: Array<MockQuerySnapshot | Error> = [];
 
   // Chainable query — every method returns the same object
-  const _q: Record<string, any> = {};
+  const _whereSpy = vi.fn((..._args: unknown[]): MockQuery => _q);
+  const _orderBySpy = vi.fn((..._args: unknown[]): MockQuery => _q);
+  const _limitSpy = vi.fn((..._args: unknown[]): MockQuery => _q);
+  const _getSpy = vi.fn(async () => {
+    const next = _snapQueue.shift();
+    if (next instanceof Error) {
+      throw next;
+    }
+    return next ?? _snap;
+  });
+  const _addSpy = vi.fn(async (data: MockData) => ({
+    id: "new-doc-id",
+    exists: true,
+    data: () => data,
+  }));
+  const _docSpy = vi.fn((..._args: unknown[]) => _mockDocRef);
 
-  const _whereSpy = (...args: any[]) => {
-    _whereSpy._calls.push(args);
-    return _q;
-  };
-  _whereSpy._calls = [] as any[][];
-  _whereSpy.mockClear = () => {
-    _whereSpy._calls = [];
-  };
-
-  const _orderBySpy = (...args: any[]) => {
-    _orderBySpy._calls.push(args);
-    return _q;
-  };
-  _orderBySpy._calls = [] as any[][];
-  _orderBySpy.mockClear = () => {
-    _orderBySpy._calls = [];
-  };
-
-  const _limitSpy = (...args: any[]) => {
-    _limitSpy._calls.push(args);
-    return _q;
-  };
-  _limitSpy._calls = [] as any[][];
-  _limitSpy.mockClear = () => {
-    _limitSpy._calls = [];
+  const _q: MockQuery = {
+    where: _whereSpy,
+    orderBy: _orderBySpy,
+    limit: _limitSpy,
+    get: _getSpy,
+    add: _addSpy,
+    doc: _docSpy,
   };
 
-  const _getSpy = async () => _snap;
-  const _addSpy = async (data: any) => ({ id: "new-doc-id", ...data });
-  const _docSpy = (..._args: any[]) => _mockDocRef;
-
-  _q.where = _whereSpy;
-  _q.orderBy = _orderBySpy;
-  _q.limit = _limitSpy;
-  _q.get = _getSpy;
-  _q.add = _addSpy;
-  _q.doc = _docSpy;
-  _mockDocRef.collection = (..._args: any[]) => _q;
-
-  const _collectionSpy = (..._args: any[]) => {
-    _collectionSpy._calls.push(_args);
-    return _q;
-  };
-  _collectionSpy._calls = [] as any[][];
-  _collectionSpy.mockClear = () => {
-    _collectionSpy._calls = [];
-  };
-
-  const _mockAdminDb = { collection: _collectionSpy };
+  const _collectionSpy = vi.fn((..._args: unknown[]) => _q);
 
   return {
     mockFieldValue: _mockFieldValue,
     mockDocRef: _mockDocRef,
-    mockAdminDb: _mockAdminDb,
     collectionSpy: _collectionSpy,
     whereSpy: _whereSpy,
     orderBySpy: _orderBySpy,
     limitSpy: _limitSpy,
     _getSpy: _getSpy,
-    _addSpy: _addSpy,
-    _docSpy: _docSpy,
-    setSnap: (s: any) => {
+    setSnap: (s: MockQuerySnapshot) => {
       _snap = s;
+    },
+    setSnaps: (snaps: Array<MockQuerySnapshot | Error>) => {
+      _snapQueue = [...snaps];
     },
   };
 });
@@ -105,7 +120,13 @@ vi.mock("firebase-admin/firestore", () => ({
 }));
 
 vi.mock("@/services/firebaseAdmin", () => ({
-  adminDb: { collection: collectionSpy },
+  adminDb: {
+    collection: collectionSpy,
+    collectionGroup: (..._args: unknown[]) => ({
+      where: whereSpy,
+      get: _getSpy,
+    }),
+  },
 }));
 
 // ── Import under test ────────────────────────────────────────────────
@@ -113,30 +134,33 @@ import {
   getBuilder,
   getBuilderRaw,
   getBuilderWithToken,
+  getBuilderSummaries,
   getBuilderByHandle,
   getProjectById,
+  getBuilderProjects,
   createBuilder,
   updateBuilder,
   listBuilders,
   listPublicBuilders,
+  listActiveBuilders,
   dedupeProjectsByCanonicalRef,
+  isProjectVisibleOnBuilderPage,
+  getProjectOwnerCredits,
   toClientSafeBuilder,
 } from "../domainService";
-import type { Project } from "@/types/domain";
-
 // ── Helpers ──────────────────────────────────────────────────────────
-function makeDocSnap(id: string, data: Record<string, any>) {
+function makeDocSnap(id: string, data: MockData): MockDocumentSnapshot {
   return { id, data: () => data };
 }
 
-function makeExistingDocSnap(id: string, data: Record<string, any>) {
+function makeExistingDocSnap(id: string, data: MockData): MockDocumentSnapshot {
   return { id, exists: true, data: () => data };
 }
 
-function wasCalledWith(spy: { _calls: any[][] }, ...expected: any[]) {
-  return spy._calls.some((call) =>
+function wasCalledWith(spy: CallSpy, ...expected: unknown[]) {
+  return spy.mock.calls.some((call) =>
     expected.every((arg, i) => {
-      if (typeof arg === "object") {
+      if (typeof arg === "object" && arg !== null) {
         return JSON.stringify(call[i]) === JSON.stringify(arg);
       }
       return call[i] === arg;
@@ -144,8 +168,68 @@ function wasCalledWith(spy: { _calls: any[][] }, ...expected: any[]) {
   );
 }
 
+describe("co-owner public page presence", () => {
+  const sharedProject = {
+    builderId: "storage-owner",
+    coOwnerIds: ["co-owner"],
+    ownerPageHidden: [],
+  } satisfies Pick<
+    Project,
+    "builderId" | "coOwnerIds" | "ownerPageHidden" | "ownerPageVisible"
+  >;
+
+  it("fails closed when a co-owner has not explicitly published", () => {
+    expect(isProjectVisibleOnBuilderPage(sharedProject, "co-owner")).toBe(
+      false,
+    );
+  });
+
+  it("allows an explicit co-owner publication while retaining storage-owner access", () => {
+    expect(
+      isProjectVisibleOnBuilderPage(
+        { ...sharedProject, ownerPageVisible: ["co-owner"] },
+        "co-owner",
+      ),
+    ).toBe(true);
+    expect(isProjectVisibleOnBuilderPage(sharedProject, "storage-owner")).toBe(
+      true,
+    );
+  });
+
+  it("lets a later hide override an earlier explicit publication", () => {
+    expect(
+      isProjectVisibleOnBuilderPage(
+        {
+          ...sharedProject,
+          ownerPageVisible: ["co-owner"],
+          ownerPageHidden: ["co-owner"],
+        },
+        "co-owner",
+      ),
+    ).toBe(false);
+  });
+
+  it("does not resolve a co-owner identity or credit before publication", async () => {
+    mockDocRef.get = vi.fn(async () => ({
+      exists: true,
+      data: () => ({ name: "Builder", handle: "builder" }),
+    }));
+
+    await expect(getProjectOwnerCredits(sharedProject)).resolves.toHaveLength(
+      1,
+    );
+    await expect(
+      getProjectOwnerCredits({
+        ...sharedProject,
+        ownerPageVisible: ["co-owner"],
+      }),
+    ).resolves.toHaveLength(2);
+  });
+});
+
 beforeEach(() => {
   setSnap({ docs: [], empty: true });
+  setSnaps([]);
   collectionSpy.mockClear();
   whereSpy.mockClear();
   orderBySpy.mockClear();
@@ -218,8 +302,23 @@ describe("getBuilder", () => {
     await expect(getBuilderWithToken("uid-1")).resolves.toMatchObject(raw);
   });
 
+  it("normalizes a legacy free-text school without exposing the old field", async () => {
+    mockDocRef.get = vi.fn(async () => ({
+      exists: true,
+      id: "uid-school",
+      data: () => ({ name: "Student", school: "University at Buffalo" }),
+    }));
+
+    const result = await getBuilder("uid-school");
+    expect(result).toMatchObject({
+      uid: "uid-school",
+      schoolName: "University at Buffalo",
+    });
+    expect(result?.school).toBeUndefined();
+  });
+
   it("projects a raw builder through an explicit client-safe allowlist", () => {
-    const projected = toClientSafeBuilder({
+    const rawBuilder: Builder & Record<string, unknown> = {
       uid: "uid-1",
       name: "Alice",
       handle: "alice",
@@ -237,7 +336,10 @@ describe("getBuilder", () => {
       shareToken: "profile-token",
       linearWorkspaceName: "Acme",
       unknownCredential: "future-ciphertext",
-    } as any);
+      createdAt: new Date("2026-05-01"),
+      lastActiveAt: new Date("2026-05-02"),
+    };
+    const projected = toClientSafeBuilder(rawBuilder);
 
     expect(projected).toMatchObject({
       uid: "uid-1",
@@ -253,6 +355,44 @@ describe("getBuilder", () => {
     expect(projected).not.toHaveProperty("shareToken");
     expect(projected).not.toHaveProperty("linearWorkspaceName");
     expect(projected).not.toHaveProperty("unknownCredential");
+  });
+
+  it("returns null-filled summaries for missing builders without exposing extra fields", async () => {
+    mockDocRef.get = vi
+      .fn()
+      .mockResolvedValueOnce({
+        exists: true,
+        id: "builder-a",
+        data: () => ({
+          name: "Builder A",
+          handle: "builder-a",
+          location: "Buffalo",
+          oneLiner: "Makes useful things.",
+          apiKeyHash: "secret",
+        }),
+      })
+      .mockResolvedValueOnce({ exists: false });
+
+    await expect(
+      getBuilderSummaries(["builder-a", "", "builder-a", "builder-b"]),
+    ).resolves.toEqual({
+      "builder-a": {
+        builderId: "builder-a",
+        name: "Builder A",
+        handle: "builder-a",
+        avatarUrl: null,
+        location: "Buffalo",
+        oneLiner: "Makes useful things.",
+      },
+      "builder-b": {
+        builderId: "builder-b",
+        name: null,
+        handle: null,
+        avatarUrl: null,
+        location: null,
+        oneLiner: null,
+      },
+    });
   });
 });
 
@@ -458,6 +598,74 @@ describe("getProjectById", () => {
     expect(wasCalledWith(whereSpy, "slug", "==", "proof-profile")).toBe(true);
     expect(wasCalledWith(limitSpy, 1)).toBe(true);
   });
+
+  it("resolves a co-owned project by canonical storage owner and fails closed on malformed arrays", async () => {
+    mockDocRef.get = vi.fn(async () => ({ exists: false }));
+    setSnap({
+      empty: false,
+      docs: [
+        {
+          id: "shared-project",
+          data: () => ({
+            title: "Shared proof",
+            coOwnerIds: "not-an-array",
+            ownerPageVisible: ["co-owner"],
+            createdAt: { toDate: () => new Date("2026-05-01") },
+            lastActiveAt: { toDate: () => new Date("2026-05-02") },
+          }),
+          ref: { parent: { parent: { id: "storage-owner" } } },
+        },
+      ],
+    });
+
+    const result = await getProjectById("co-owner", "shared-project");
+
+    expect(result).toMatchObject({
+      id: "shared-project",
+      builderId: "storage-owner",
+      coOwnerIds: [],
+      ownerPageHidden: [],
+    });
+  });
+
+  it("returns null when a co-owner lookup finds no matching project", async () => {
+    mockDocRef.get = vi.fn(async () => ({ exists: false }));
+    setSnap({ empty: true, docs: [] });
+
+    await expect(
+      getProjectById("co-owner", "missing-project"),
+    ).resolves.toBeNull();
+  });
+});
+
+describe("getBuilderProjects", () => {
+  it("keeps own order, removes duplicate co-owned rows, and sorts shared rows by activity", async () => {
+    const project = (id: string, activeAt: string, storageOwner?: string) => ({
+      id,
+      data: () => ({
+        title: id,
+        createdAt: { toDate: () => new Date(activeAt) },
+        lastActiveAt: { toDate: () => new Date(activeAt) },
+      }),
+      ref: { parent: { parent: { id: storageOwner ?? "builder-1" } } },
+    });
+    setSnaps([
+      { docs: [project("own-project", "2026-05-01")] },
+      {
+        docs: [
+          project("own-project", "2026-05-03", "builder-1"),
+          project("shared-old", "2026-05-02", "storage-owner"),
+          project("shared-new", "2026-05-04", "storage-owner"),
+        ],
+      },
+    ]);
+
+    await expect(getBuilderProjects("builder-1")).resolves.toMatchObject([
+      { id: "own-project", builderId: "builder-1" },
+      { id: "shared-new", builderId: "storage-owner" },
+      { id: "shared-old", builderId: "storage-owner" },
+    ]);
+  });
 });
 
 // =====================================================================
@@ -600,6 +808,66 @@ describe("listPublicBuilders", () => {
     expect(wasCalledWith(limitSpy, 100)).toBe(true);
     // Same doc returned from both queries, should be deduplicated
     expect(result).toHaveLength(1);
+  });
+
+  it("falls back when the ordered public query needs a missing index and sorts mixed timestamp shapes", async () => {
+    // Firestore uses code 9 for a failed composite-index query.
+    const missingIndex = Object.assign(new Error("missing index"), { code: 9 });
+    setSnaps([
+      missingIndex,
+      {
+        docs: [
+          makeDocSnap("date", {
+            name: "Date",
+            lastActiveAt: new Date("2026-05-01"),
+          }),
+          makeDocSnap("timestamp", {
+            name: "Timestamp",
+            lastActiveAt: { toDate: () => new Date("2026-05-03") },
+          }),
+        ],
+      },
+      {
+        docs: [
+          makeDocSnap("string", {
+            name: "String",
+            lastActiveAt: "2026-05-02T00:00:00.000Z",
+          }),
+          makeDocSnap("number", { name: "Number", lastActiveAt: 0 }),
+        ],
+      },
+    ]);
+
+    await expect(listPublicBuilders()).resolves.toMatchObject([
+      { uid: "timestamp" },
+      { uid: "string" },
+      { uid: "date" },
+      { uid: "number" },
+    ]);
+  });
+});
+
+describe("listActiveBuilders", () => {
+  it("returns only the safe builder projection from the activity query", async () => {
+    setSnap({
+      docs: [
+        makeDocSnap("active-builder", {
+          name: "Active",
+          lastActiveAt: new Date("2026-08-25"),
+          apiKeyHash: "secret",
+        }),
+      ],
+    });
+
+    await expect(listActiveBuilders()).resolves.toEqual([
+      {
+        uid: "active-builder",
+        name: "Active",
+        lastActiveAt: new Date("2026-08-25"),
+        hasApiKey: true,
+      },
+    ]);
+    expect(wasCalledWith(whereSpy, "lastActiveAt", ">=")).toBe(true);
   });
 });
 

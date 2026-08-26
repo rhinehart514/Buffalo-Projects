@@ -1,55 +1,78 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyAuth } from "@/lib/auth";
 import { generateShareToken } from "@/lib/privacy";
 import { getBuilder, updateBuilder } from "@/services/domainService";
-import type { ProjectPrivacy } from "@/types/domain";
+import type { Builder } from "@/types/domain";
+import { logger } from "@/utils/logger";
 
 const VALID_PRIVACY = ["private", "link", "public"] as const;
-type Privacy = (typeof VALID_PRIVACY)[number];
+const PrivacyRequest = z
+  .object({ privacy: z.enum(VALID_PRIVACY) })
+  .strict();
+type PrivacySuccess = {
+  privacy: (typeof VALID_PRIVACY)[number];
+  shareToken?: string;
+};
+type PrivacyResponseBody = { error: string } | PrivacySuccess;
 
-function isValidPrivacy(value: unknown): value is Privacy {
-  return typeof value === "string" && VALID_PRIVACY.includes(value as Privacy);
+function privateJson(body: PrivacyResponseBody, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
 }
 
 export async function POST(request: Request) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return privateJson({ error: "Unauthorized" }, 401);
   }
 
-  const builder = await getBuilder(decoded.uid);
+  let builder: Awaited<ReturnType<typeof getBuilder>>;
+  try {
+    builder = await getBuilder(decoded.uid);
+  } catch (error) {
+    logger.error("Failed to read builder privacy", error);
+    return privateJson({ error: "Failed to read privacy" }, 500);
+  }
   if (!builder) {
-    return NextResponse.json(
-      { error: "Builder profile not found" },
-      { status: 404 },
-    );
+    return privateJson({ error: "Builder profile not found" }, 404);
   }
 
-  const body = (await request.json()) as { privacy?: unknown };
-  if (!isValidPrivacy(body.privacy)) {
-    return NextResponse.json(
+  // SAFETY: request JSON is immediately validated by PrivacyRequest.safeParse below.
+  const raw = (await request.json().catch(() => null)) as unknown;
+  const parsed = PrivacyRequest.safeParse(raw);
+  if (!parsed.success) {
+    return privateJson(
       { error: "privacy must be one of: private, link, public" },
-      { status: 400 },
+      400,
     );
   }
 
-  const updates: Record<string, unknown> = {
-    privacy: body.privacy as ProjectPrivacy,
+  const updates: Partial<Builder> = {
+    privacy: parsed.data.privacy,
   };
 
   let shareToken: string | undefined;
-  if (body.privacy === "link" && !builder["shareToken"]) {
+  if (parsed.data.privacy === "link" && !builder["shareToken"]) {
     shareToken = generateShareToken();
     updates["shareToken"] = shareToken;
-  } else if (body.privacy === "link") {
+  } else if (parsed.data.privacy === "link") {
     shareToken = builder["shareToken"];
   }
 
-  await updateBuilder(decoded.uid, updates);
+  try {
+    await updateBuilder(decoded.uid, updates);
+  } catch (error) {
+    logger.error("Failed to update builder privacy", error);
+    return privateJson({ error: "Failed to update privacy" }, 500);
+  }
 
-  return NextResponse.json({
-    privacy: body.privacy,
-    ...(shareToken ? { shareToken } : {}),
-  });
+  const response: PrivacySuccess = { privacy: parsed.data.privacy };
+  if (shareToken) {
+    response.shareToken = shareToken;
+  }
+  return privateJson(response);
 }

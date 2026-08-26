@@ -19,7 +19,26 @@
   --foreground: 197 54% 14%;
   --foreground-secondary: 198 16% 39%;
   --foreground-tertiary: 198 12% 48%;
+  --card: 42 50% 98%;
+  --card-foreground: 197 54% 14%;
+  --popover: 42 50% 98%;
+  --popover-foreground: 197 54% 14%;
+  --primary: 207 90% 54%;
+  --primary-foreground: 197 54% 14%;
+  --primary-hover: 207 90% 61%;
+  --secondary: 197 33% 90%;
+  --secondary-foreground: 197 54% 14%;
+  --muted: 42 24% 90%;
+  --muted-foreground: 198 16% 39%;
+  --accent: 207 90% 54% / 0.11;
+  --accent-foreground: 197 54% 14%;
   --border: 195 18% 78%;
+  --border-hover: 207 90% 54% / 0.42;
+  --input: 195 18% 78%;
+  --ring: 207 90% 54%;
+  --surface: 42 33% 95%;
+  --surface-elevated: 42 50% 98%;
+  --surface-hover: 197 33% 90%;
 
   /* Color roles */
   --bp-field: #f3efe6;
@@ -32,7 +51,9 @@
   --bp-surface-highlight: rgb(255 255 255 / 76%);
   --bp-text: #102a36;
   --bp-text-muted: #536872;
-  --bp-text-faint: #687b84;
+  /* Faint text still carries information. Keep it on the readable side of
+     the neutral ramp so small map metadata does not fall below WCAG AA. */
+  --bp-text-faint: #536872;
   --bp-border: rgb(16 42 54 / 15%);
   --bp-border-strong: rgb(16 42 54 / 30%);
   --bp-border-soft: rgb(16 42 54 / 11%);
@@ -54,6 +75,7 @@
   --bp-shadow-overlay: 0 20px 56px rgb(16 42 54 / 14%);
   --bp-shadow-floating: 0 16px 42px rgb(16 42 54 / 12%);
   --bp-shadow-control: 0 10px 28px rgb(16 42 54 / 11%);
+  --bp-shadow-hover: 0 8px 22px rgb(16 42 54 / 10%);
   --bp-shadow-signal: 0 8px 22px rgb(33 150 243 / 24%);
   --bp-shadow-focus: 0 0 0 3px rgb(33 150 243 / 30%);
   --bp-blur-overlay: 22px;
@@ -113,7 +135,44 @@
   font-family: var(--bp-type-interface);
 }
 
+/* `--success` remains the clear blue fill/signal. Text that uses the legacy
+   success utility needs the darker same-ramp ink role instead. This keeps
+   auth links and public eyebrows readable without changing active surfaces. */
+.bp-system .text-success {
+  color: var(--bp-signal-ink);
+}
+
+.bp-system .eyebrow,
+.bp-system .eyebrow-strong,
+.bp-system .eyebrow-mono {
+  color: var(--bp-text-muted);
+}
+
 .bp-system[data-material="workspace"] {
+  --background: 215 49% 11%;
+  --foreground: 192 22% 95%;
+  --foreground-secondary: 210 18% 72%;
+  --foreground-tertiary: 211 17% 58%;
+  --card: 215 48% 13%;
+  --card-foreground: 192 22% 95%;
+  --popover: 215 48% 13%;
+  --popover-foreground: 192 22% 95%;
+  --primary: 207 90% 54%;
+  --primary-foreground: 197 54% 14%;
+  --primary-hover: 207 90% 61%;
+  --secondary: 213 31% 16%;
+  --secondary-foreground: 192 22% 95%;
+  --muted: 213 31% 16%;
+  --muted-foreground: 210 18% 72%;
+  --accent: 207 90% 54% / 0.15;
+  --accent-foreground: 192 22% 95%;
+  --border: 207 61% 90% / 0.13;
+  --border-hover: 207 90% 61% / 0.42;
+  --input: 207 61% 90% / 0.16;
+  --ring: 207 90% 54%;
+  --surface: 215 48% 13%;
+  --surface-elevated: 213 31% 16%;
+  --surface-hover: 213 31% 20%;
   --bp-field: #0e1929;
   --bp-field-secondary: #15283c;
   --bp-surface: #111f31;
@@ -141,7 +200,55 @@
   --bp-warning: #efbd73;
   --bp-destructive: #f19b9b;
   --bp-on-signal: #111111;
+  --bp-shadow-hover: 0 10px 24px rgb(0 0 0 / 22%);
   color-scheme: dark;
+}
+
+/* Precise hover feedback shared by public, auth, and workspace surfaces.
+   Controls lift by one pixel; inspectable objects add a quiet edge and shadow.
+   Links keep their position and reveal state through color or an underline. */
+.bp-hover-control,
+.bp-hover-surface {
+  transform: translateY(0);
+  transition-property:
+    background-color, border-color, color, box-shadow, opacity, transform;
+  transition-duration: var(--bp-motion-micro);
+  transition-timing-function: var(--bp-ease-enter);
+}
+
+.bp-hover-link {
+  text-decoration-color: transparent;
+  text-underline-offset: 0.24em;
+  transition-property: color, text-decoration-color;
+  transition-duration: var(--bp-motion-micro);
+  transition-timing-function: var(--bp-ease-enter);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bp-hover-control:not(:disabled, [aria-disabled="true"]):hover,
+  .bp-hover-control:not(:disabled, [aria-disabled="true"]):focus-visible {
+    transform: translateY(-1px);
+  }
+
+  .bp-hover-surface:not(:disabled, [aria-disabled="true"]):hover,
+  .bp-hover-surface:not(:disabled, [aria-disabled="true"]):focus-visible {
+    transform: translateY(-1px);
+    border-color: hsl(var(--border-hover));
+    box-shadow: var(--bp-shadow-hover);
+  }
+
+  .bp-hover-link:hover,
+  .bp-hover-link:focus-visible {
+    color: var(--bp-signal-ink, currentColor);
+    text-decoration-color: var(--bp-signal-active, currentColor);
+  }
+}
+
+.bp-hover-control:not(:disabled, [aria-disabled="true"]):active,
+.bp-hover-surface:not(:disabled, [aria-disabled="true"]):active {
+  transform: translateY(0) scale(0.99);
+  transition-duration: var(--bp-motion-exit);
+  transition-timing-function: var(--bp-ease-exit);
 }
 
 /* Open Cohort uses a cool daylight field so the venue drawing and sharp blue
@@ -263,5 +370,12 @@ body:has(.bp-system[data-material="cohort"]) [data-public-shell-footer] {
     --bp-motion-fast: 0ms;
     --bp-motion-state: 0ms;
     --bp-motion-layer: 0ms;
+  }
+
+  .bp-hover-control,
+  .bp-hover-surface,
+  .bp-hover-link {
+    transform: none !important;
+    transition-duration: 0ms;
   }
 }

@@ -9,6 +9,16 @@ interface RouteContext {
   params: Promise<{ projectId: string }>;
 }
 
+function noStoreJson<T>(body: T, status?: number) {
+  const init: ResponseInit = {
+    headers: { "Cache-Control": "private, no-store" },
+  };
+  if (status !== undefined) {
+    init.status = status;
+  }
+  return NextResponse.json(body, init);
+}
+
 /**
  * DELETE /api/builder/projects/[projectId]/co-owners?uid=X
  * Remove a co-owner. Guarded membership (the authority rule):
@@ -21,7 +31,7 @@ interface RouteContext {
 export async function DELETE(request: Request, context: RouteContext) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return noStoreJson({ error: "Unauthorized" }, 401);
   }
 
   try {
@@ -29,38 +39,32 @@ export async function DELETE(request: Request, context: RouteContext) {
     const url = new URL(request.url);
     const targetUid = url.searchParams.get("uid");
     if (!targetUid) {
-      return NextResponse.json(
-        { error: "uid query parameter is required" },
-        { status: 400 },
-      );
+      return noStoreJson({ error: "uid query parameter is required" }, 400);
     }
 
     const resolved = await resolveEditableProject(projectId, decoded.uid);
     if (!resolved) {
-      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+      return noStoreJson({ error: "Project not found" }, 404);
     }
 
     const removingSelf = targetUid === decoded.uid;
     if (removingSelf && resolved.isStorageOwner) {
-      return NextResponse.json(
+      return noStoreJson(
         { error: "The project owner can't leave their own project." },
-        { status: 400 },
+        400,
       );
     }
     if (!removingSelf && !resolved.isStorageOwner) {
-      return NextResponse.json(
+      return noStoreJson(
         { error: "Only the project owner can remove another co-owner." },
-        { status: 403 },
+        403,
       );
     }
 
     await removeCoOwner(resolved.storageOwnerId, projectId, targetUid);
-    return NextResponse.json({ success: true });
+    return noStoreJson({ success: true });
   } catch (err) {
     logger.error("Error removing co-owner:", err);
-    return NextResponse.json(
-      { error: "Failed to remove co-owner" },
-      { status: 500 },
-    );
+    return noStoreJson({ error: "Failed to remove co-owner" }, 500);
   }
 }

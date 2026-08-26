@@ -94,6 +94,29 @@ service cloud.firestore {
              get(/databases/$(database)/documents/workspaces/$(projectId)).data.isPublic == true;
     }
 
+    function isCommentProjectOwner(projectId) {
+      return isAuthenticated() &&
+             projectId is string &&
+             exists(/databases/$(database)/documents/workspaces/$(projectId)) &&
+             get(/databases/$(database)/documents/workspaces/$(projectId)).data.ownerId == request.auth.uid;
+    }
+
+    function isCommentProjectCoOwner(projectId) {
+      return isAuthenticated() &&
+             projectId is string &&
+             exists(/databases/$(database)/documents/workspaces/$(projectId)) &&
+             request.auth.uid in get(/databases/$(database)/documents/workspaces/$(projectId)).data.get('coOwnerIds', []);
+    }
+
+    function canReadComment(comment) {
+      return projectIsPublic(comment.projectId) ||
+             (isAuthenticated() && (
+               comment.userId == request.auth.uid ||
+               isCommentProjectOwner(comment.projectId) ||
+               isCommentProjectCoOwner(comment.projectId)
+             ));
+    }
+
     // Legacy function - supports both old public system and new EdWorkspace system
     function hasWorkspaceAccess(workspace) {
       return isOwner(workspace.ownerId) ||
@@ -280,9 +303,18 @@ service cloud.firestore {
         isTeacher(resource.data.teacherCode)
       );
 
-      // Create/Update/Delete: only the teacher who owns the class
-      allow create, update, delete: if isAuthenticated() &&
-                                        request.auth.uid == request.resource.data.ownerId;
+      // Create: only the teacher who owns the class.
+      allow create: if isAuthenticated() &&
+                        request.auth.uid == request.resource.data.ownerId;
+
+      // Updates and deletes must be authorized by the existing owner. The
+      // ownerId is immutable so a caller cannot take over a class by writing
+      // their own UID into the replacement document.
+      allow update: if isAuthenticated() &&
+                       resource.data.ownerId == request.auth.uid &&
+                       request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isAuthenticated() &&
+                       resource.data.ownerId == request.auth.uid;
     }
 
     // Teacher profiles
@@ -333,8 +365,10 @@ service cloud.firestore {
     }
 
     match /comments/{commentId} {
-      // Read: anyone can read comments (comments are on public projects only)
-      allow read: if true;
+      // Public comments follow the owning project's current visibility. The
+      // author, owner, and equal co-owner retain access after a project is
+      // made private so moderation and private continuity still work.
+      allow read: if canReadComment(resource.data);
 
       // Create: authenticated users can comment on public projects
       allow create: if isAuthenticated() &&
@@ -412,9 +446,10 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Analytics and usage data - read-only for users, write for system
+    // Analytics and usage data is server-owned. It can contain cross-account
+    // activity and identifiers, so direct client reads are admin-only.
     match /analytics/{document=**} {
-      allow read: if isAuthenticated();
+      allow read: if isAccAdmin();
       allow write: if false; // Only server-side functions can write analytics
     }
 
@@ -424,9 +459,10 @@ service cloud.firestore {
       allow write: if false; // Only server-side logging
     }
 
-    // System configuration - read-only for authenticated users
+    // System configuration is server-owned and may contain operational
+    // settings. Never expose the namespace to ordinary authenticated clients.
     match /config/{configDoc} {
-      allow read: if isAuthenticated();
+      allow read: if isAccAdmin();
       allow write: if false; // Only admin functions can update config
     }
 

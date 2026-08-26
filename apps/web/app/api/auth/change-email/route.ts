@@ -1,15 +1,21 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyAuth } from "@/lib/auth";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
-interface ChangeEmailBody {
-  newEmail: string;
-}
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const changeEmailBodySchema = z.object({ newEmail: z.string() });
+
+function noStoreJson<T>(body: T, status?: number): NextResponse {
+  const headers = { "Cache-Control": "no-store" };
+  if (status === undefined) {
+    return NextResponse.json(body, { headers });
+  }
+  return NextResponse.json(body, { status, headers });
+}
 
 /**
  * POST /api/auth/change-email
@@ -34,36 +40,35 @@ export async function POST(request: Request) {
 
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json(
-      { error: "Incorrect current password." },
-      { status: 401 },
-    );
+    return noStoreJson({ error: "Incorrect current password." }, 401);
   }
 
   // Require recent re-authentication (within 5 minutes) — token's auth_time
   // is updated by reauthenticateWithCredential on the client.
   const FIVE_MIN = 5 * 60;
   const nowSec = Math.floor(Date.now() / 1000);
+  const authTime = z.number().safeParse(decoded.auth_time);
   if (
-    typeof decoded.auth_time !== "number" ||
-    nowSec - decoded.auth_time > FIVE_MIN
+    !authTime.success ||
+    nowSec - authTime.data > FIVE_MIN
   ) {
-    return NextResponse.json(
-      { error: "Incorrect current password." },
-      { status: 401 },
-    );
+    return noStoreJson({ error: "Incorrect current password." }, 401);
   }
 
-  let body: Partial<ChangeEmailBody>;
+  let submitted: unknown;
   try {
-    body = (await request.json()) as Partial<ChangeEmailBody>;
+    submitted = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+    return noStoreJson({ error: "Invalid body" }, 400);
   }
 
-  const newEmail = body.newEmail?.trim().toLowerCase() ?? "";
+  const parsed = changeEmailBodySchema.safeParse(submitted);
+  if (!parsed.success) {
+    return noStoreJson({ error: "Invalid email" }, 400);
+  }
+  const newEmail = parsed.data.newEmail.trim().toLowerCase();
   if (!newEmail || !EMAIL_RE.test(newEmail)) {
-    return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+    return noStoreJson({ error: "Invalid email" }, 400);
   }
 
   try {
@@ -79,20 +84,20 @@ export async function POST(request: Request) {
       logger.warn("Failed to generate verification link", verifyErr);
     }
 
-    return NextResponse.json({ ok: true });
+    return noStoreJson({ ok: true });
   } catch (err) {
-    const code = (err as { code?: string }).code;
+    const providerError = z
+      .object({ code: z.string().optional() })
+      .safeParse(err);
+    const code = providerError.success ? providerError.data.code : undefined;
     if (code === "auth/email-already-exists") {
       // Don't reveal whether the email exists — return ok.
-      return NextResponse.json({ ok: true });
+      return noStoreJson({ ok: true });
     }
     if (code === "auth/invalid-email") {
-      return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+      return noStoreJson({ error: "Invalid email" }, 400);
     }
     logger.error("change-email error", err);
-    return NextResponse.json(
-      { error: "Failed to update email" },
-      { status: 500 },
-    );
+    return noStoreJson({ error: "Failed to update email" }, 500);
   }
 }

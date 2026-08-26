@@ -6,6 +6,7 @@ import { verifyAuth } from "@/lib/auth";
 import { enforce } from "@/lib/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { NotificationPreference } from "@/types/domain";
+import { logger } from "@/utils/logger";
 
 const PreferencePatch = z.object({
   email: z
@@ -18,8 +19,98 @@ const PreferencePatch = z.object({
       alumniNetwork: z.boolean().optional(),
       marketing: z.boolean().optional(),
     })
+    .strict()
     .optional(),
-});
+}).strict();
+
+const StoredPreference = z
+  .object({
+    builderId: z.string().optional(),
+    email: z
+      .object({
+        transactional: z.boolean().optional(),
+        coachDrafts: z.boolean().optional(),
+        podActivity: z.boolean().optional(),
+        vouchRequests: z.boolean().optional(),
+        viewNotifications: z.boolean().optional(),
+        weeklyDigest: z.boolean().optional(),
+        alumniNetwork: z.boolean().optional(),
+        marketing: z.boolean().optional(),
+      })
+      .strict()
+      .optional(),
+    updatedAt: z.unknown().optional(),
+  })
+  .strict();
+
+type PreferencesResponse =
+  | { preferences: NotificationPreference }
+  | { error: string; code?: string; details?: z.ZodIssue[] };
+type StoredPreferenceValue = z.input<typeof StoredPreference> | undefined;
+type PreferenceUpdates = {
+  builderId: string;
+  updatedAt: ReturnType<typeof FieldValue.serverTimestamp>;
+  "email.transactional"?: boolean;
+  "email.coachDrafts"?: boolean;
+  "email.vouchRequests"?: boolean;
+  "email.viewNotifications"?: boolean;
+  "email.weeklyDigest"?: boolean;
+  "email.alumniNetwork"?: boolean;
+  "email.marketing"?: boolean;
+};
+
+function privateJson(body: PreferencesResponse, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
+
+function defaultPreferences(builderId: string): NotificationPreference {
+  return {
+    builderId,
+    email: {
+      transactional: true,
+      coachDrafts: true,
+      podActivity: false,
+      vouchRequests: true,
+      viewNotifications: true,
+      weeklyDigest: true,
+      alumniNetwork: false,
+      marketing: false,
+    },
+    updatedAt: new Date(),
+  };
+}
+
+function normalizePreferences(
+  builderId: string,
+  value: StoredPreferenceValue,
+): NotificationPreference {
+  const parsed = StoredPreference.safeParse(value);
+  if (!parsed.success) {
+    return defaultPreferences(builderId);
+  }
+
+  const email = parsed.data.email;
+  return {
+    builderId,
+    email: {
+      transactional: true,
+      coachDrafts: email?.coachDrafts ?? true,
+      podActivity: email?.podActivity ?? false,
+      vouchRequests: email?.vouchRequests ?? true,
+      viewNotifications: email?.viewNotifications ?? true,
+      weeklyDigest: email?.weeklyDigest ?? true,
+      alumniNetwork: email?.alumniNetwork ?? false,
+      marketing: email?.marketing ?? false,
+    },
+    updatedAt:
+      parsed.data.updatedAt instanceof Date
+        ? parsed.data.updatedAt
+        : new Date(),
+  };
+}
 
 /**
  * GET /api/builder/me/notifications
@@ -28,7 +119,7 @@ const PreferencePatch = z.object({
 export async function GET(request: Request) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return privateJson({ error: "Unauthorized" }, 401);
   }
   const rl = await enforce("api.read", decoded.uid);
   if (rl) {
@@ -40,28 +131,24 @@ export async function GET(request: Request) {
     .doc(decoded.uid)
     .collection("notificationPrefs")
     .doc("default");
-  const snap = await ref.get();
-
-  if (!snap.exists) {
-    // Return defaults
-    const defaults: NotificationPreference = {
-      builderId: decoded.uid,
-      email: {
-        transactional: true,
-        coachDrafts: true,
-        podActivity: false,
-        vouchRequests: true,
-        viewNotifications: true,
-        weeklyDigest: true,
-        alumniNetwork: false,
-        marketing: false,
-      },
-      updatedAt: new Date(),
-    };
-    return NextResponse.json({ preferences: defaults });
+  let snap;
+  try {
+    snap = await ref.get();
+  } catch (error) {
+    logger.error("Failed to load notification preferences", error);
+    return privateJson(
+      { error: "Failed to load notification preferences" },
+      500,
+    );
   }
 
-  return NextResponse.json({ preferences: snap.data() });
+  if (!snap.exists) {
+    return privateJson({ preferences: defaultPreferences(decoded.uid) });
+  }
+
+  return privateJson({
+    preferences: normalizePreferences(decoded.uid, snap.data()),
+  });
 }
 
 /**
@@ -71,7 +158,7 @@ export async function GET(request: Request) {
 export async function PATCH(request: Request) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return privateJson({ error: "Unauthorized" }, 401);
   }
   const rl = await enforce("api.write", decoded.uid);
   if (rl) {
@@ -81,13 +168,13 @@ export async function PATCH(request: Request) {
   const raw: unknown = await request.json().catch(() => null);
   const parsed = PreferencePatch.safeParse(raw);
   if (!parsed.success) {
-    return NextResponse.json(
+    return privateJson(
       {
         error: "Invalid preferences",
         code: "INVALID_PREFERENCES",
         details: parsed.error.issues,
       },
-      { status: 400 },
+      400,
     );
   }
 
@@ -101,21 +188,47 @@ export async function PATCH(request: Request) {
     .doc("default");
 
   // Build update object with dot notation for nested fields
-  const updates: Record<string, unknown> = {
+  const updates: PreferenceUpdates = {
     builderId: decoded.uid,
     updatedAt: FieldValue.serverTimestamp(),
   };
 
-  if (parsed.data.email) {
-    for (const [key, value] of Object.entries(parsed.data.email)) {
-      if (value !== undefined) {
-        updates[`email.${key}`] = value;
-      }
+  const email = parsed.data.email;
+  if (email) {
+    if (email.transactional !== undefined) {
+      updates["email.transactional"] = email.transactional;
+    }
+    if (email.coachDrafts !== undefined) {
+      updates["email.coachDrafts"] = email.coachDrafts;
+    }
+    if (email.vouchRequests !== undefined) {
+      updates["email.vouchRequests"] = email.vouchRequests;
+    }
+    if (email.viewNotifications !== undefined) {
+      updates["email.viewNotifications"] = email.viewNotifications;
+    }
+    if (email.weeklyDigest !== undefined) {
+      updates["email.weeklyDigest"] = email.weeklyDigest;
+    }
+    if (email.alumniNetwork !== undefined) {
+      updates["email.alumniNetwork"] = email.alumniNetwork;
+    }
+    if (email.marketing !== undefined) {
+      updates["email.marketing"] = email.marketing;
     }
   }
 
-  await ref.set(updates, { merge: true });
-
-  const updated = await ref.get();
-  return NextResponse.json({ preferences: updated.data() });
+  try {
+    await ref.set(updates, { merge: true });
+    const updated = await ref.get();
+    return privateJson({
+      preferences: normalizePreferences(decoded.uid, updated.data()),
+    });
+  } catch (error) {
+    logger.error("Failed to save notification preferences", error);
+    return privateJson(
+      { error: "Failed to save notification preferences" },
+      500,
+    );
+  }
 }

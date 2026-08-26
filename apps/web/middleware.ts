@@ -5,10 +5,7 @@ import { NextResponse } from "next/server";
 // SECURITY HEADERS
 // ============================================
 const SECURITY_HEADERS = {
-  // Prevent clickjacking attacks
-  ...(process.env.NODE_ENV === "development"
-    ? {}
-    : { "X-Frame-Options": "DENY" }),
+  "X-Frame-Options": "DENY",
   // Prevent MIME type sniffing
   "X-Content-Type-Options": "nosniff",
   // Enable XSS protection (legacy browsers)
@@ -117,9 +114,17 @@ export function middleware(request: NextRequest) {
   // URL REDIRECTS - Legacy routes → Clean unified IA
   // ============================================
 
+  const isDesignPath =
+    pathname === "/design" || pathname.startsWith("/design/");
+  // The design lab stays closed on the public production surface. CI and
+  // deploy E2E may opt in with this server-only flag to inspect the artifact
+  // that was just built; never expose it as a NEXT_PUBLIC_* variable.
+  const isDesignArtifactVerification =
+    process.env["BUFFALO_SERVER_ONLY_DESIGN_ARTIFACT_VERIFICATION"] === "1";
   if (
     process.env.NODE_ENV === "production" &&
-    (pathname === "/design" || pathname.startsWith("/design/"))
+    isDesignPath &&
+    !isDesignArtifactVerification
   ) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/", request.url), 307),
@@ -177,7 +182,7 @@ export function middleware(request: NextRequest) {
 
   if (pathname.startsWith("/programs/")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/programs", request.url), 307),
+      NextResponse.redirect(new URL("/open-cohort", request.url), 307),
     );
   }
 

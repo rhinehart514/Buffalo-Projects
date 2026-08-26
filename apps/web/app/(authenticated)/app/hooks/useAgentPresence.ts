@@ -17,9 +17,9 @@
  *    surfaced, never faked. If the bus is off server-side we close honestly and
  *    `connected` stays false.
  *
- * EventSource can't send an Authorization header, so we pass the Firebase ID
- * token as a query param (the route verifies it). We re-open when the token is
- * ready and tear down on unmount.
+ * EventSource can't send an Authorization header, so we first exchange the
+ * Firebase ID token for a short-lived same-origin HttpOnly cookie. The stream
+ * then reconnects without putting a bearer token in the URL.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -68,9 +68,14 @@ export function useAgentPresence({
       if (!token || cancelled) {
         return;
       }
-      source = new EventSource(
-        `/api/builder/presence?token=${encodeURIComponent(token)}`,
-      );
+      const handoff = await fetch("/api/builder/presence", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!handoff.ok || cancelled) {
+        return;
+      }
+      source = new EventSource("/api/builder/presence");
 
       source.addEventListener("ready", (e: MessageEvent) => {
         try {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyAuth } from "@/lib/auth";
 import {
@@ -7,20 +8,39 @@ import {
 } from "@/services/contributionAttributionService";
 import { logger } from "@/utils/logger";
 
+const createExternalProjectRefSchema = z.object({
+  title: z.string(),
+  description: z.string().optional(),
+  sourceUrl: z.string().optional(),
+  githubRepoUrl: z.string().optional(),
+  ownerEmail: z.string().optional(),
+  ownerName: z.string().optional(),
+});
+
+function noStoreJson<T>(body: T, status?: number) {
+  const init: ResponseInit = {
+    headers: { "Cache-Control": "private, no-store" },
+  };
+  if (status !== undefined) {
+    init.status = status;
+  }
+  return NextResponse.json(body, init);
+}
+
 export async function GET(request: Request) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return noStoreJson({ error: "Unauthorized" }, 401);
   }
 
   try {
     const externalProjectRefs = await getExternalProjectRefs(decoded.uid);
-    return NextResponse.json({ externalProjectRefs });
+    return noStoreJson({ externalProjectRefs });
   } catch (err) {
     logger.error("Failed to load external project refs:", err);
-    return NextResponse.json(
+    return noStoreJson(
       { error: "Could not load contributed project contexts." },
-      { status: 500 },
+      500,
     );
   }
 }
@@ -28,20 +48,23 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return noStoreJson({ error: "Unauthorized" }, 401);
   }
 
-  const body = (await request.json().catch(() => null)) as {
-    title?: string;
-    description?: string;
-    sourceUrl?: string;
-    githubRepoUrl?: string;
-    ownerEmail?: string;
-    ownerName?: string;
-  } | null;
-  const title = body?.title?.trim();
+  let parsedBody: unknown;
+  try {
+    parsedBody = await request.json();
+  } catch {
+    return noStoreJson({ error: "Invalid body" }, 400);
+  }
+  const bodyResult = createExternalProjectRefSchema.safeParse(parsedBody);
+  if (!bodyResult.success) {
+    return noStoreJson({ error: "Invalid body" }, 400);
+  }
+  const body = bodyResult.data;
+  const title = body.title.trim();
   if (!title) {
-    return NextResponse.json({ error: "title is required" }, { status: 400 });
+    return noStoreJson({ error: "title is required" }, 400);
   }
 
   try {
@@ -53,12 +76,12 @@ export async function POST(request: Request) {
       ownerEmail: body?.ownerEmail,
       ownerName: body?.ownerName,
     });
-    return NextResponse.json({ externalProjectRef }, { status: 201 });
+    return noStoreJson({ externalProjectRef }, 201);
   } catch (err) {
     logger.error("Failed to create external project ref:", err);
-    return NextResponse.json(
+    return noStoreJson(
       { error: "Could not save contributed project context." },
-      { status: 500 },
+      500,
     );
   }
 }

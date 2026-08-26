@@ -11,6 +11,7 @@ import {
   getBuilderProjects,
   getProjectById,
   getVouchesForBuilder,
+  isProjectVisibleOnBuilderPage,
 } from "@/services/domainService";
 import { getWorkEntries } from "@/services/workEntryService";
 import type { DiscoveryOrgType, Project } from "@/types/domain";
@@ -128,7 +129,7 @@ function projectEvidence(project: Project, vouchCount: number) {
 function isPublicProjectForBuilder(project: Project, builderId: string) {
   return (
     project.privacy === "public" &&
-    !(project.ownerPageHidden ?? []).includes(builderId)
+    isProjectVisibleOnBuilderPage(project, builderId)
   );
 }
 

@@ -371,8 +371,9 @@ export async function acceptInvite(
   const batch = adminDb.batch();
 
   if (kind === "co_owner") {
-    // Co-ownership grants equal edit rights and shows the project on the new
-    // owner's own record. The denormalized coOwnerIds array drives both the
+    // Co-ownership grants equal edit rights. Public page presence is a
+    // separate explicit opt-in and starts hidden. The denormalized coOwnerIds
+    // array drives both the
     // Firestore co-owner read/write rule and the collectionGroup query that
     // surfaces the project on their /b/[handle].
     const existingCoOwners =
@@ -382,6 +383,8 @@ export async function acceptInvite(
     }
     batch.update(projectRef, {
       coOwnerIds: FieldValue.arrayUnion(builderId),
+      ownerPageVisible: FieldValue.arrayRemove(builderId),
+      ownerPageHidden: FieldValue.arrayUnion(builderId),
     });
   } else {
     const collaborator: ProjectCollaborator = {
@@ -446,6 +449,7 @@ export async function removeCoOwner(
     .doc(projectId)
     .update({
       coOwnerIds: FieldValue.arrayRemove(targetUid),
+      ownerPageVisible: FieldValue.arrayRemove(targetUid),
       ownerPageHidden: FieldValue.arrayRemove(targetUid),
       [`ownerContributions.${targetUid}`]: FieldValue.delete(),
     });

@@ -138,7 +138,7 @@ export async function GET(request: NextRequest) {
       },
     );
     const tokenData = (await tokenRes.json()) as { access_token?: string };
-    if (!tokenData.access_token) {
+    if (!tokenRes.ok || !tokenData.access_token) {
       return NextResponse.redirect(
         landing({ github: "error", reason: "token_failed" }),
       );
@@ -162,6 +162,10 @@ export async function GET(request: NextRequest) {
         { headers },
       ),
     ]);
+
+    if (!userRes.ok || !reposRes.ok) {
+      throw new Error("GitHub profile or repository request failed");
+    }
 
     const githubUser = (await userRes.json()) as {
       login: string;

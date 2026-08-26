@@ -19,16 +19,34 @@ interface SystemLogEntry {
   context?: Record<string, unknown>;
 }
 
+const REDACTED = "[redacted]";
+const SENSITIVE_CONTEXT_KEY =
+  /token|secret|password|authorization|cookie|api.?key/i;
+
+function redactContext(context: NonNullable<SystemLogEntry["context"]>) {
+  const safeContext = { ...context };
+  for (const key of Object.keys(safeContext)) {
+    if (SENSITIVE_CONTEXT_KEY.test(key)) {
+      safeContext[key] = REDACTED;
+    }
+  }
+  return safeContext;
+}
+
 /**
  * Write a log entry to the systemLogs collection.
  * Fire-and-forget; errors are caught and logged locally.
  */
 async function writeSystemLog(entry: SystemLogEntry): Promise<void> {
   try {
-    await adminDb.collection("systemLogs").add({
+    const data = {
       ...entry,
       createdAt: FieldValue.serverTimestamp(),
-    });
+    };
+    if (entry.context) {
+      data.context = redactContext(entry.context);
+    }
+    await adminDb.collection("systemLogs").add(data);
   } catch (err) {
     // Don't throw — this is best-effort logging
     logger.error("systemLogger.write.failed", { entry, error: err });

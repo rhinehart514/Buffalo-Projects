@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s | Buffalo Projects",
   },
   description:
-    "Find useful local opportunities and move unfinished work forward through Buffalo Projects' free public utilities and planned Open Cohort.",
+    "Tell us what you are trying to make happen in Buffalo. Find what matters, work on it, and keep going. Buffalo Projects is free.",
   keywords: [
     "Buffalo AI community",
     "Buffalo AI meetup",
@@ -37,8 +37,13 @@ export const metadata: Metadata = {
   creator: "Buffalo Projects",
   publisher: "Buffalo Projects",
   icons: {
-    icon: [{ url: "/logo.png", type: "image/png", sizes: "1024x1024" }],
-    apple: [{ url: "/logo.png", type: "image/png", sizes: "1024x1024" }],
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32.png", type: "image/png", sizes: "32x32" },
+    ],
+    apple: [
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
   },
   formatDetection: {
     telephone: false,
@@ -50,7 +55,7 @@ export const metadata: Metadata = {
     siteName: "Buffalo Projects",
     title: "Buffalo Projects",
     description:
-      "Find useful local opportunities and move unfinished work forward through free public utilities and a planned Open Cohort.",
+      "Tell us what you are trying to make happen in Buffalo. Find what matters, work on it, and keep going. Buffalo Projects is free.",
     images: [
       {
         url: "/og-image.png",
@@ -64,7 +69,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Buffalo Projects",
     description:
-      "Find useful local opportunities and move unfinished work forward through free public utilities and a planned Open Cohort.",
+      "Tell us what you are trying to make happen in Buffalo. Find what matters, work on it, and keep going. Buffalo Projects is free.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },

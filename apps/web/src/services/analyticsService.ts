@@ -3,6 +3,12 @@ import type { PostHog } from "posthog-js";
 import { getAnalyticsConfig, isProduction } from "../utils/env";
 import { logger } from "../utils/logger";
 
+import {
+  ANALYTICS_CONSENT_KEY,
+  getStoredAnalyticsConsent,
+  type AnalyticsConsentState,
+} from "./analyticsConsent";
+
 type AnalyticsProperties = Record<string, unknown>;
 type TimingProperties = {
   category: string;
@@ -37,6 +43,18 @@ interface AnalyticsWindow extends Window {
   dataLayer?: unknown[];
   gtag?: GtagFunction;
   posthog?: PostHog;
+}
+
+/** Remove query and fragment values before a URL enters an analytics event. */
+function sanitizeAnalyticsUrl(value: string, baseUrl?: string): string {
+  try {
+    const url = new URL(value, baseUrl ?? "http://localhost");
+    return `${url.origin}${url.pathname || "/"}`;
+  } catch {
+    // A malformed absolute URL can still leave an invalid path fragment.
+    // Return a known-valid route so pageView() cannot throw while reporting.
+    return "/";
+  }
 }
 
 const analyticsWindow: AnalyticsWindow | undefined =
@@ -158,9 +176,12 @@ class AnalyticsService {
 
     posthog.init(config.posthogKey, {
       api_host: config.posthogHost,
-      capture_pageview: true,
-      capture_pageleave: true,
-      autocapture: true,
+      // Page views are emitted by pageView(), which strips query strings and
+      // fragments. Automatic capture would otherwise send Map search/item
+      // values through PostHog's $current_url properties.
+      capture_pageview: false,
+      capture_pageleave: false,
+      autocapture: false,
       session_recording: {
         maskTextSelector: ".sensitive-data",
       },
@@ -252,14 +273,21 @@ class AnalyticsService {
 
   // Track page view
   static pageView(path: string, title?: string) {
+    const currentOrigin =
+      typeof window !== "undefined" ? window.location.origin : undefined;
+    const safePath = sanitizeAnalyticsUrl(path, currentOrigin);
+    const safeReferrer =
+      typeof document !== "undefined" && document.referrer
+        ? sanitizeAnalyticsUrl(document.referrer, currentOrigin)
+        : undefined;
+
     this.track("page_view", {
-      page_location:
-        typeof window !== "undefined" ? window.location.href : undefined,
-      page_path: path,
+      page_location: safePath,
+      page_path: new URL(safePath, currentOrigin ?? "http://localhost")
+        .pathname,
       page_title:
         title || (typeof document !== "undefined" ? document.title : undefined),
-      page_referrer:
-        typeof document !== "undefined" ? document.referrer : undefined,
+      page_referrer: safeReferrer,
     });
   }
 
@@ -368,22 +396,8 @@ class AnalyticsService {
   }
 
   // Consent management
-  private static CONSENT_KEY = "buffalo-analytics-consent";
-
-  static getConsentState(): "granted" | "denied" | "unset" {
-    if (typeof window === "undefined") {
-      return "unset";
-    }
-
-    try {
-      const stored = localStorage.getItem(this.CONSENT_KEY);
-      if (stored === "granted" || stored === "denied") {
-        return stored;
-      }
-      return "unset";
-    } catch (_err) {
-      return "unset";
-    }
+  static getConsentState(): AnalyticsConsentState {
+    return getStoredAnalyticsConsent();
   }
 
   static setConsent(granted: boolean) {
@@ -392,7 +406,7 @@ class AnalyticsService {
     // Store consent state
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem(this.CONSENT_KEY, consentValue);
+        localStorage.setItem(ANALYTICS_CONSENT_KEY, consentValue);
       } catch (_err) {
         logger.warn("Failed to store consent state");
       }

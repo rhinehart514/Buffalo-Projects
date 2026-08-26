@@ -6,7 +6,7 @@ Buffalo Projects uses one visual foundation across several surface types. Each s
 
 The interface is built in six layers:
 
-1. **Identity**: the original rocket artwork in `apps/web/public/logo.png` and its reusable rendering component in `apps/web/src/components/public/BuffaloProjectsMark.tsx`
+1. **Identity**: the canonical rocket artwork in `apps/web/public/brand/buffalo-projects-rocket.svg` and its reusable rendering component in `apps/web/src/components/public/BuffaloProjectsMark.tsx`
 2. **Tokens**: generated primitive scales, semantic application roles, and the Buffalo public foundation
 3. **Behavior primitives**: buttons, inputs, dialogs, sheets, toggles, and other accessible controls in `apps/web/src/components/ui`
 4. **Composition primitives**: `Field`, `Rail`, `Frame`, `Viewport`, `Inspector`, `Inset`, and `Signal` for stable spatial relationships
@@ -19,14 +19,14 @@ Lower layers should remain stable while route compositions change. A new page sh
 
 The route groups deliberately use different shells:
 
-| Surface                 | Routes                                                        | Shell and behavior                                                                                                                              |
-| ----------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surface                 | Routes                                                        | Shell and behavior                                                                                                                                      |
+| ----------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Public Map              | `/`, `/jobs`, and `/events`                                   | Three separate pages in the `(map)` route group, each with its own URL, metadata, and default layer state, sharing one full-viewport spatial experience |
-| Public reading          | `/about`, `/open-cohort`, guides, reports, methodology, legal | Fixed public navigation, restrained footer, warm reading field, and route-owned editorial composition                                           |
-| Public detail           | `/jobs/[jobId]` and `/events/[eventId]`                        | Separate, indexable routes with utility navigation and focused source-attributed detail without adding a second product identity                 |
-| Authentication          | `/signin`, `/signup`, `/join`                                 | Focused account handoff with Buffalo Projects identity and no public-product dashboard chrome                                                   |
-| Authenticated workspace | `/app/*`                                                      | Inherited dark workspace register with its own persistent `WorkspaceShell`                                                                      |
-| Internal design lab     | `/design/*`                                                   | Non-indexed inspection and prototype surface. It can prove components and directions but cannot establish public product truth                  |
+| Public reading          | `/about`, `/open-cohort`, guides, reports, methodology, legal | Fixed public navigation, restrained footer, warm reading field, and route-owned editorial composition                                                   |
+| Public detail           | `/jobs/[jobId]` and `/events/[eventId]`                       | Separate, indexable routes with utility navigation and focused source-attributed detail without adding a second product identity                        |
+| Authentication          | `/signin`, `/signup`, `/join`                                 | Focused account handoff with Buffalo Projects identity and no public-product dashboard chrome                                                           |
+| Authenticated workspace | `/app/*`                                                      | Inherited dark workspace register with its own persistent `WorkspaceShell`                                                                              |
+| Internal design lab     | `/design/*`                                                   | Non-indexed inspection and prototype surface. It can prove components and directions but cannot establish public product truth                          |
 
 The Map front door and its `/jobs` and `/events` pages live in the dedicated `(map)` route group, so reading-page and utility navigation are never rendered around the spatial shell. Each page keeps its own URL, metadata, and default layer state while opening the same Map model. Focused Job and Event details stay in `(utilities)`.
 
@@ -66,7 +66,7 @@ Public identity and shared public chrome live in `apps/web/src/components/public
 
 The public foundation is active across shared navigation, the utility shell, public detail pages, and Open Cohort. Route-local layout utilities remain appropriate; raw shared palette values should not return where a semantic `--bp-*` role already owns the meaning.
 
-The authenticated workspace still uses its inherited dark evidence register. Do not restyle it to match the public Map until a current Project workflow earns that work. The internal design lab also contains rejected and exploratory directions; keep their status explicit.
+The authenticated workspace keeps its dark evidence register, but now inherits the same rocket identity, Buffalo cobalt signal, focus behavior, and precise Settle hover motion as the public product. It does not copy the public Map's warm field or spatial composition. The internal design lab also contains rejected and exploratory directions; keep their status explicit.
 
 ## Sources of truth
 

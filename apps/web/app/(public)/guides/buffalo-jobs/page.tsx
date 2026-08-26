@@ -62,6 +62,7 @@ function CollectionLinks({
 }
 
 export default function BuffaloJobsGuide() {
+  const reviewedAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt.slice(0, 10);
   const checked = new Intl.DateTimeFormat("en-US", {
     month: "long",
     day: "numeric",
@@ -74,7 +75,7 @@ export default function BuffaloJobsGuide() {
       answer={`Buffalo Projects currently indexes ${PUBLIC_JOBS.length.toLocaleString("en-US")} active openings from ${EMPLOYER_COLLECTIONS.length.toLocaleString("en-US")} employers and credited public sources. Search the free index, inspect known facts, and apply at the official source.`}
       path="/guides/buffalo-jobs"
       reviewed={checked}
-      reviewedAt="2026-08-14"
+      reviewedAt={reviewedAt}
       faqs={[
         {
           question: "Does Buffalo Projects accept job applications?",

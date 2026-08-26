@@ -4,12 +4,7 @@ export const PUBLIC_EVENTS = ROOMS.filter((room) => {
   if (/\b(?:archive|past|stale|inactive|closed)\b/i.test(room.status)) {
     return false;
   }
-  if (room.isRecurring) {
-    return true;
-  }
-  return Boolean(
-    room.startDate && room.startDate >= new Date().toISOString().slice(0, 10),
-  );
+  return eventUpcomingDate(room) !== null;
 }).sort((left, right) => {
   if (left.startDate && right.startDate) {
     return left.startDate.localeCompare(right.startDate);

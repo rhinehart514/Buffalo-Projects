@@ -32,7 +32,7 @@ export default function ConsentBanner({ className }: { className?: string }) {
 
     const currentConsent = AnalyticsService.getConsentState();
     setConsentState(currentConsent);
-    setVisible(currentConsent !== "granted");
+    setVisible(currentConsent === "unset");
   }, []);
 
   if (!analyticsEnabled || !visible) {
