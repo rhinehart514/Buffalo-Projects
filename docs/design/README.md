@@ -26,7 +26,7 @@ The route groups deliberately use different shells:
 | Public detail           | `/jobs/[jobId]` and `/events/[eventId]`                       | Separate, indexable routes with utility navigation and focused source-attributed detail without adding a second product identity                        |
 | Authentication          | `/signin`, `/signup`, `/join`                                 | Focused account handoff with Buffalo Projects identity and no public-product dashboard chrome                                                           |
 | Authenticated workspace | `/app/*`                                                      | Inherited dark workspace register with its own persistent `WorkspaceShell`                                                                              |
-| Internal design lab     | `/design/*`                                                   | Non-indexed inspection and prototype surface. It can prove components and directions but cannot establish public product truth                          |
+| Internal design lab     | `/design/*`                                                   | Non-indexed journey, state, and component proof surface. It can test behavior and directions but cannot establish public product truth                  |
 
 The Map front door and its `/jobs` and `/events` pages live in the dedicated `(map)` route group, so reading-page and utility navigation are never rendered around the spatial shell. Each page keeps its own URL, metadata, and default layer state while opening the same Map model. Focused Job and Event details stay in `(utilities)`.
 
@@ -62,11 +62,13 @@ Public identity and shared public chrome live in `apps/web/src/components/public
 - Mobile changes the composition instead of compressing the desktop arrangement
 - Generated images and boards can guide crop, tone, and hierarchy, but they cannot prove a real listing, venue, Session, or outcome
 
+Clash Display is the restrained display face; Geist Sans is the interface and reading face; Geist Mono is reserved for machine data and code. The checked-in `apps/web/app/fonts/ClashDisplay-Variable.woff2` is recorded under the Fontshare Free Font License for personal and commercial use. Geist is distributed under the SIL Open Font License 1.1.
+
 ## What remains transitional
 
 The public foundation is active across shared navigation, the utility shell, public detail pages, and Open Cohort. Route-local layout utilities remain appropriate; raw shared palette values should not return where a semantic `--bp-*` role already owns the meaning.
 
-The authenticated workspace keeps its dark evidence register, but now inherits the same rocket identity, Buffalo cobalt signal, focus behavior, and precise Settle hover motion as the public product. It does not copy the public Map's warm field or spatial composition. The internal design lab also contains rejected and exploratory directions; keep their status explicit.
+The authenticated workspace keeps its dark evidence register, but now inherits the same rocket identity, Buffalo cobalt signal, focus behavior, and precise Settle hover motion as the public product. It does not copy the public Map's warm field or spatial composition. The internal design lab leads with the Find, Inspect, Return, and Recover journeys and keeps the full component inventory as a secondary reference. It also contains rejected and exploratory directions; keep their status explicit.
 
 ## Sources of truth
 
@@ -74,7 +76,7 @@ Use these sources in order:
 
 1. Rendered behavior in the real journey
 2. Authored tokens, components, and route layouts
-3. `DESIGN.md` for active interface rules
+3. `context/TASTE.md` for project-specific judgment that implementation cannot establish
 4. This document for structural ownership
 5. Dated studies and generated boards for bounded reference
 

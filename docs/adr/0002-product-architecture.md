@@ -1,8 +1,10 @@
 # Organize Buffalo Projects around finding, making, and continuing
 
+**Status:** Accepted implementation boundary. Current product attention and strategy live in `STATE.md`; this decision does not override them.
+
 ## Decision
 
-`STATE.md` owns the company model and current evidence. Reachable production and external records own the current live edge. The areas in this decision describe internal responsibility and trust boundaries, not product lines or proof that one end-to-end journey works today.
+`STATE.md` owns current understanding and evidence. Reachable production and external records own the current live edge. The areas in this decision describe internal responsibility and trust boundaries, not product lines or proof that one end-to-end journey works today.
 
 Buffalo Projects has three connected responsibilities:
 
@@ -16,7 +18,7 @@ These abilities form one path, not three product lines. The code keeps three int
 | --- | --- | --- | --- |
 | Public information | Find and understand useful local information, then act at the real source | Source-attributed public facts, search, geographic truth, freshness, and source-owned continuations | None |
 | Incubator | Make meaningful progress with useful information, tools, working time, and people | Consented preparation, working rooms, participant communication, and promised follow-through | Registration requires only the information and consent needed to communicate and plan the room; it is not an account |
-| Projects | Continue work without reconstructing it, while controlling direction and visibility | Owner-controlled private continuity, collaboration, sharing, records, and approved connections | An account is introduced only when durable private continuity or collaboration makes it useful |
+| Projects | Continue work without reconstructing it, while controlling direction and visibility | Owner-controlled possession, portability, private continuity, collaboration, sharing, records, and approved connections | No account is required to create, possess, export, or continue a Project; scoped verification may be offered only when the owner chooses recovery, server synchronization, or protected sharing |
 
 Open Cohort is the first delivery format for the Incubator. It is not a fourth product module, a membership gate, or the identity of Buffalo Projects. A Session is a period of work, not a durable work object. **Project remains the only durable top-level work object.** A question, search, saved listing, registration, or Session does not become a Project automatically.
 
@@ -55,6 +57,14 @@ It owns public Jobs, Events, Places, Organizations as attributed sources, geogra
 
 Artificial intelligence may interpret, rank, summarize, and connect published information. It cannot create missing listing facts, make a source-owned decision, or turn the interface into an AI persona.
 
+#### Public verticals and the shared kernel
+
+Jobs and Events are independent vertical modules inside Public information. Each vertical owns its source acquisition, domain semantics, lifecycle, deduplication, publication gates, focused experience, and source-owned action. This lets Jobs become excellent at finding and acting on openings while Events becomes excellent at finding and acting on time-bound occurrences.
+
+The verticals share only facts that must remain coherent across them: stable Organization, Place, and Source identities; source attribution; and the shape and validation of a bounded source run. They do not share a generic record model merely because their records have similar fields. The Map, search, APIs, feeds, exports, and machine-readable descriptions are distribution adapters over published vertical records, not owners of those records.
+
+New public verticals such as Programs or Services require evidence that they have distinct source semantics, a real source-owned action, and sustained usefulness that cannot be expressed by deepening an existing vertical. Adding fields, routes, or records is not enough.
+
 ### Incubator
 
 The module accepts consented participant context and room constraints, then supports a useful Session and completes what Buffalo Projects promised afterward.
@@ -65,26 +75,26 @@ The Incubator may read public information and, with permission, relevant Project
 
 ### Projects
 
-The module accepts owner-approved context and actions and preserves a Project, its people, updates, contributions, sources, and results under explicit visibility and authority.
+The module accepts owner-approved context and actions and preserves a Project, its people, updates, contributions, sources, and results under explicit visibility and authority. A Project is its Project Owner's work, not a Buffalo Projects account record.
 
-It owns durable continuity, Project Owner and Collaborator authority, Project Updates, Results, invitations, sharing, and connections to existing work. The web workspace, CLI, and MCP are adapters at this seam. They are different ways to use Projects, not separate products.
+It owns possession, portability, durable continuity, Project Owner and Collaborator authority, Project Updates, Results, invitations, sharing, and connections to existing work. A person can create, keep, export, and continue a Project without an account. Device-local storage and a portable representation are the baseline; recovery, synchronization, and protected collaboration are optional capabilities introduced only when the owner chooses them. The web workspace, CLI, and MCP are adapters at this seam. They are different ways to use Projects, not separate products.
 
-Private is the default. Public and shared representations are deliberate projections, never consequences of adding a stored field. A Project may use a Job, Event, Place, source, or Session result as context without taking ownership of the underlying public record.
+Private is the default. Public and shared representations are deliberate projections with authority separate from the private working copy, never consequences of adding a stored field. A Project may use a Job, Event, Place, source, or Session result as context without taking ownership of the underlying public record. Temporary facilitator or collaborator access never transfers ownership and is revocable independently.
 
 ## Supporting capabilities
 
 The following capabilities remain underneath the three product modules:
 
-- **Identity and authorization** protect private continuity, collaboration, administration, and explicit sharing. They are introduced at the point of need, not at the public front door.
+- **Identity and authorization** protect recovery, server synchronization, protected collaboration, source stewardship, Session operations, administration, and explicit sharing. They are scoped to the authority being exercised and introduced at the point of need, not as a general participant account.
 - **AI and agent tools** interpret requests, prepare support, complete safe work, and help preserve continuity. People should experience the useful result, not an exposed orchestration system.
-- **Organizations** contribute source information, places, tools, funding, judgment, verification, or help. They remain attributed participants in workflows, not owners of people, Projects, ranking, or relationships. General organization accounts are not part of the accepted architecture until a real workflow earns them.
+- **Organizations** contribute source information, places, tools, funding, judgment, verification, or help. Anyone may suggest an evidenced correction without an account; representing an organization, connecting an official source, or delegating source authority requires proportionate verification. An Organization may own a Project representing its own work, but it does not gain ownership of a Person or their Project, ranking, or relationships by employing, funding, hosting, or helping them. General organization dashboards are not part of the accepted architecture until repeated stewardship work earns them.
 - **Operations** handle ingestion, review, communication, Session delivery, consent, follow-through, and administration. Internal operational state should stay behind the module that needs it.
 - **Shared packages and infrastructure** provide schemas, pure domain rules, storage, integrations, notifications, and interface primitives. They do not establish product commitments by existing.
 
 ## Canonical domain relationships
 
 ```text
-Person ──owns────────────> Project
+Project Owner ──owns──────> Project
 Person ──participates in─> Session
 Person ──may become──────> Collaborator ──contributes to──> Project
 
@@ -130,28 +140,28 @@ Public claims distinguish implemented capability, delivered Session, participant
 ## Consequences
 
 - Public navigation may expose the Map, its focused utilities, Open Cohort, and explanatory pages. It should not mirror internal packages, inherited route families, or agent capabilities.
-- The first-room operating workflow and follow-through are now more important than expanding the authenticated workspace.
 - The strongest bridge between modules is consented context: an ordinary description can move from the Map to Interest Registration, and later into a Project only through a deliberate owner action.
 - Public records remain source-owned and Projects remain person-owned. Linking them never transfers ownership.
-- Existing authenticated and developer capabilities stay maintained for their current users while their future Incubator role remains unclaimed.
+- Existing authenticated and developer capabilities stay maintained for their current users as compatibility. They do not define Project ownership or make an account the default continuation path.
 - Product evaluation should ask which accepted module gets deeper and which user result improves. If neither answer is clear, the work is probably infrastructure, an experiment, or residue.
 
 ## Rejected alternatives
 
 - **Map, Jobs, Events, Open Cohort, community, workspace, and developer tools as peer products.** This exposes implementation history and makes the mission harder to understand.
 - **The cohort as the main product.** A cohort is one delivery format and can change without changing the Incubator.
-- **Accounts and profiles as the common entry point.** Public usefulness and interest registration do not need durable identity.
+- **Accounts and profiles as the common entry point.** Public usefulness, interest registration, Project possession, and portable continuation do not need a general identity. Recovery and protected collaboration may use scoped verification without turning participation into membership.
 - **Every interaction becomes a Project.** This turns continuity into administrative work and weakens Project as a meaningful object.
 - **A generic incubator-management platform.** Applications, calendars, mentor directories, reporting, and dashboards optimize program administration rather than advancing Projects.
 - **AI as a visible product layer.** AI is valuable when it improves finding, making, or continuing; a separate AI surface adds machinery without a distinct user result.
-- **Organizations as tenants that own local relationships.** Organizations may contribute and verify, but people retain their work, identity, relationships, and choice.
+- **Organizations as tenants that own local relationships.** Organizations may contribute, verify, or own their own Projects, but people retain their work, identity, relationships, and choice.
 
 ## Implementation boundaries
 
 - Public information behavior belongs in `apps/web/src/map`, `apps/web/src/jobs`, `apps/web/src/events`, and `apps/web/src/organizations`.
+- Cross-vertical public identity and source-run contracts belong in `apps/web/src/publicData`. It remains free of remote I/O and domain-specific publication rules; verticals depend on it, never the reverse.
 - Active Open Cohort behavior belongs in `apps/web/src/incubator` and should grow only from observed Incubator work.
-- Authenticated Project routes and owner operations belong under `/api/builder/*`; public-safe projections remain under `/api/builders/*`.
+- Inherited authenticated Project routes and owner operations remain under `/api/builder/*`; public-safe projections remain under `/api/builders/*`. New accountless Project work starts from possession and portability rather than extending the account contract by default.
 - `apps/cli`, `apps/mcp`, and Project-related shared packages are adapters and infrastructure for Projects and possible facilitator use.
 - `apps/web/src/services` holds shared infrastructure and inherited behavior awaiting a clearer owner. New active behavior enters the module that owns its product meaning.
 
-This decision governs product placement and user-facing structure. `STATE.md` owns the company model and current evidence, `DESIGN.md` governs interface behavior, and more specific architecture decisions may govern technical choices inside an area.
+This decision governs product placement and user-facing structure. `STATE.md` owns current understanding and evidence, `context/TASTE.md` preserves project-specific interface judgment, rendered behavior and design-system sources own current implementation, and more specific architecture decisions may govern technical choices inside an area.

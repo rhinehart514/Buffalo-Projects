@@ -466,6 +466,7 @@ function requiredHostPolicy(
 export interface CollectorTextResponse {
   text: string;
   status: number;
+  headers: CollectorResponse["headers"];
 }
 
 export async function fetchTextWithStatus(
@@ -588,6 +589,7 @@ export async function fetchTextWithStatus(
     return {
       text: await readResponseText(response, maxResponseBytes),
       status: response.status,
+      headers: response.headers,
     };
   } catch (error) {
     if (error instanceof CollectorError) {

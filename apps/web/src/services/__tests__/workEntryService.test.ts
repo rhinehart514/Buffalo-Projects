@@ -7,6 +7,7 @@ const {
   mockWorkEntriesQuery,
   mockCollectionRef,
   mockDocRef,
+  resolveEditableProject,
 } = vi.hoisted(() => {
   const _mockFieldValue = {
     serverTimestamp: () => "SERVER_TIMESTAMP",
@@ -54,12 +55,15 @@ const {
     }),
   };
 
+  const _resolveEditableProject = vi.fn();
+
   return {
     mockAdminDb: _mockAdminDb,
     mockFieldValue: _mockFieldValue,
     mockWorkEntriesQuery: _mockQuery,
     mockCollectionRef: _mockCollectionRef,
     mockDocRef: _mockDocRef,
+    resolveEditableProject: _resolveEditableProject,
     setSnap: (s: any) => {
       _snap = s;
     },
@@ -82,13 +86,6 @@ vi.mock("@/services/normalizers/ids", () => ({
     `${builderId}-${source}-${ref}`,
 }));
 
-vi.mock("@/services/rawWorkEventService", () => ({
-  createRawWorkEventIdempotent: vi.fn(async () => ({
-    id: "raw-event-1",
-    created: true,
-  })),
-}));
-
 // Mock the presence bus — never touch real Upstash in unit tests. We assert on
 // whether the publish hook fires, not on Redis behaviour.
 vi.mock("@/lib/presenceBus", () => ({
@@ -96,7 +93,17 @@ vi.mock("@/lib/presenceBus", () => ({
 }));
 
 // ── Import under test ────────────────────────────────────────────────
-import {
+import * as projectService from "@/services/projectService";
+import * as rawWorkEventService from "@/services/rawWorkEventService";
+
+vi.spyOn(projectService, "resolveEditableProject").mockImplementation(
+  resolveEditableProject,
+);
+const createRawWorkEventIdempotent = vi
+  .spyOn(rawWorkEventService, "createRawWorkEventIdempotent")
+  .mockResolvedValue({ id: "raw-event-1", created: true });
+
+const {
   createWorkEntryIdempotent,
   createWorkEntriesFromCommits,
   createWorkEntriesFromReleases,
@@ -106,8 +113,7 @@ import {
   getWorkEntries,
   updateWorkEntry,
   deleteWorkEntry,
-} from "../workEntryService";
-import { createRawWorkEventIdempotent } from "@/services/rawWorkEventService";
+} = await import("../workEntryService");
 import { publishAgentWrite } from "@/lib/presenceBus";
 import type { Project } from "@/types/domain";
 
@@ -173,6 +179,7 @@ function makeVisibilityProject(
 describe("workEntryService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resolveEditableProject.mockResolvedValue({ storageOwnerId: "builder-1" });
     mockWorkEntriesQuery.get = async () => ({ docs: [], empty: true });
     mockDocRef.create.mockResolvedValue(undefined);
     mockCollectionRef.doc.mockImplementation(() => mockDocRef);
@@ -673,6 +680,19 @@ describe("workEntryService", () => {
       expect(createRawWorkEventIdempotent).not.toHaveBeenCalled();
     });
 
+    it("rejects a Project link the caller cannot edit before creating a raw event", async () => {
+      resolveEditableProject.mockResolvedValueOnce(null);
+
+      await expect(
+        createManualWorkEntry("builder-1", {
+          title: "Unauthorized project work",
+          projectId: "project-owned-by-someone-else",
+        }),
+      ).rejects.toThrow("Project not found or caller lacks edit authority");
+
+      expect(createRawWorkEventIdempotent).not.toHaveBeenCalled();
+    });
+
     it("stores an external contribution without touching a local Project", async () => {
       const { add, projectUpdate } = mockManualCollections();
 
@@ -1124,6 +1144,26 @@ describe("workEntryService", () => {
       expect(mockProjectUpdate).toHaveBeenCalledWith({
         lastActiveAt: "SERVER_TIMESTAMP",
       });
+    });
+
+    it("rejects changing a Project link the caller cannot edit before updating the entry", async () => {
+      resolveEditableProject.mockResolvedValueOnce(null);
+      const mockUpdate = vi.fn(async () => {});
+
+      mockAdminDb.collection = vi.fn(() => ({
+        doc: vi.fn(() => ({
+          collection: vi.fn(() => ({
+            doc: vi.fn(() => ({ update: mockUpdate })),
+          })),
+        })),
+      }));
+
+      await expect(
+        updateWorkEntry("builder-1", "entry-1", {
+          projectId: "project-owned-by-someone-else",
+        }),
+      ).rejects.toThrow("Project not found or caller lacks edit authority");
+      expect(mockUpdate).not.toHaveBeenCalled();
     });
 
     it("deletes only the requested work entry", async () => {

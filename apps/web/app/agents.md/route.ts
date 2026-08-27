@@ -1,3 +1,5 @@
+import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
+
 /**
  * Plain-markdown discovery entry point for agents.
  * Keep this limited to current public surfaces and published facts.
@@ -35,7 +37,7 @@ Treat the Open Cohort page as the source of truth for current cohort availabilit
 
 The \`/join\` and \`/app\` routes remain for existing invitations and signed-in accounts. Do not present them as the current public invitation.
 
-Published jobs and events have Buffalo Projects detail URLs for discovery. The jobs snapshot was refreshed August 24, 2026; one incomplete 43North scan retains its last known inventory. The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming.
+Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming.
 `;
 
 export function GET() {

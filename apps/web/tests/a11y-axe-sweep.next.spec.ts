@@ -28,9 +28,13 @@ async function waitForSettledSurface(page: Page, path: string) {
       break;
     case "/join":
       await expect(page).toHaveURL(/\/open-cohort$/);
-      await expect(page.locator('article[data-material="cohort"]')).toBeVisible();
       await expect(
-        page.getByRole("heading", { name: "Move it forward." }),
+        page.locator('article[data-material="cohort"]'),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("heading", {
+          name: "A free AI working room in Buffalo.",
+        }),
       ).toBeVisible();
       break;
     case "/design":
@@ -39,7 +43,7 @@ async function waitForSettledSurface(page: Page, path: string) {
       ).toBeVisible();
       await expect(
         page.getByRole("heading", {
-          name: "Inspect the system while it works.",
+          name: "Run the journeys that define the system.",
         }),
       ).toBeVisible();
       break;
@@ -113,16 +117,21 @@ test("a11y: design library conditional interaction states", async ({
   await page.goto("/design", { waitUntil: "networkidle" });
 
   await page.getByRole("tab", { name: "States", exact: true }).click();
-  await expect(page.getByRole("tab", { name: "States", exact: true })).toHaveAttribute(
-    "data-state",
-    "active",
-  );
+  await expect(
+    page.getByRole("tab", { name: "States", exact: true }),
+  ).toHaveAttribute("data-state", "active");
 
-  await page.getByRole("button", { name: "Loading", exact: true }).first().click();
+  await page
+    .getByRole("button", { name: "Loading", exact: true })
+    .first()
+    .click();
   await expect(page.locator('[data-tone="active"]')).toBeVisible();
   assertClean("/design (loading)", await scan(page, "/design"));
 
-  await page.getByRole("button", { name: "Error", exact: true }).first().click();
+  await page
+    .getByRole("button", { name: "Error", exact: true })
+    .first()
+    .click();
   await expect(page.locator('[data-tone="danger"]')).toBeVisible();
   assertClean("/design (error)", await scan(page, "/design"));
 

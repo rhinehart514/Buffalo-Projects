@@ -50,7 +50,10 @@ function requestRaw(method: "GET" | "POST", body?: string): Request {
     init.headers = { "content-type": "application/json" };
     init.body = body;
   }
-  return new Request("https://buffaloprojects.com/api/invites/invite-token", init);
+  return new Request(
+    "https://buffaloprojects.com/api/invites/invite-token",
+    init,
+  );
 }
 
 function request(body: InviteActionBody): Request {
@@ -63,6 +66,7 @@ const pendingInvite = () => ({
   inviterId: "inviter-1",
   inviteeEmail: "member@example.com",
   role: "co_owner",
+  kind: "co_owner",
   status: "pending",
   createdAt: new Date("2026-08-25T12:00:00.000Z"),
 });
@@ -72,15 +76,22 @@ describe("/api/invites/[token]", () => {
     vi.clearAllMocks();
     ipIdentifier.mockReturnValue("ip:test");
     enforce.mockResolvedValue(null);
-    verifyAuth.mockResolvedValue({ uid: "member-1", email: "member@example.com" });
+    verifyAuth.mockResolvedValue({
+      uid: "member-1",
+      email: "member@example.com",
+    });
     getInviteByToken.mockResolvedValue(pendingInvite());
     acceptInvite.mockResolvedValue({ success: true });
     declineInvite.mockResolvedValue({ success: true });
     getBuilder.mockResolvedValue({ name: "Inviter Name", handle: "inviter" });
     inviteDocGet.mockResolvedValue({
-      docs: [{ data: () => ({ ownerId: "owner-1", inviteToken: "invite-token" }) }],
+      docs: [
+        { data: () => ({ ownerId: "owner-1", inviteToken: "invite-token" }) },
+      ],
     });
-    projectDocGet.mockResolvedValue({ data: () => ({ title: "Shared project" }) });
+    projectDocGet.mockResolvedValue({
+      data: () => ({ title: "Shared project" }),
+    });
     collection.mockImplementation((name: string) => {
       if (name === "project_invites") {
         return {
@@ -96,7 +107,10 @@ describe("/api/invites/[token]", () => {
   });
 
   it("rate-limits public invite details before reading invitation data", async () => {
-    const limited = Response.json({ error: "Too many requests" }, { status: 429 });
+    const limited = Response.json(
+      { error: "Too many requests" },
+      { status: 429 },
+    );
     enforce.mockResolvedValueOnce(limited);
     const response = await GET(requestRaw("GET"), params);
 
@@ -113,6 +127,7 @@ describe("/api/invites/[token]", () => {
       invite: {
         id: "invite-1",
         role: "co_owner",
+        kind: "co_owner",
         status: "pending",
         createdAt: "2026-08-25T12:00:00.000Z",
       },
@@ -146,7 +161,9 @@ describe("/api/invites/[token]", () => {
   });
 
   it("validates JSON and action values without touching invitation state", async () => {
-    expect((await POST(requestRaw("POST", "not-json"), params)).status).toBe(400);
+    expect((await POST(requestRaw("POST", "not-json"), params)).status).toBe(
+      400,
+    );
     expect((await POST(request({}), params)).status).toBe(400);
     expect((await POST(request(null), params)).status).toBe(400);
     expect((await POST(request({ action: "retry" }), params)).status).toBe(400);
@@ -154,12 +171,18 @@ describe("/api/invites/[token]", () => {
   });
 
   it("rejects replayed, expired, and mismatched-email invitations", async () => {
-    getInviteByToken.mockResolvedValueOnce({ ...pendingInvite(), status: "accepted" });
+    getInviteByToken.mockResolvedValueOnce({
+      ...pendingInvite(),
+      status: "accepted",
+    });
     const replay = await POST(request({ action: "accept" }), params);
     expect(replay.status).toBe(400);
     expect(acceptInvite).not.toHaveBeenCalled();
 
-    getInviteByToken.mockResolvedValueOnce({ ...pendingInvite(), status: "expired" });
+    getInviteByToken.mockResolvedValueOnce({
+      ...pendingInvite(),
+      status: "expired",
+    });
     const expired = await POST(request({ action: "accept" }), params);
     expect(expired.status).toBe(400);
 
@@ -176,16 +199,25 @@ describe("/api/invites/[token]", () => {
     const accepted = await POST(request({ action: "accept" }), params);
     expect(accepted.status).toBe(200);
     expect(accepted.headers.get("cache-control")).toBe("private, no-store");
-    expect(await accepted.json()).toEqual({ success: true, action: "accepted" });
+    expect(await accepted.json()).toEqual({
+      success: true,
+      action: "accepted",
+    });
     expect(acceptInvite).toHaveBeenCalledWith("invite-1", "member-1");
 
     declineInvite.mockResolvedValueOnce({ success: true });
     const declined = await POST(request({ action: "decline" }), params);
     expect(declined.status).toBe(200);
-    expect(await declined.json()).toEqual({ success: true, action: "declined" });
+    expect(await declined.json()).toEqual({
+      success: true,
+      action: "declined",
+    });
     expect(declineInvite).toHaveBeenCalledWith("invite-1");
 
-    acceptInvite.mockResolvedValueOnce({ success: false, error: "Invite has expired" });
+    acceptInvite.mockResolvedValueOnce({
+      success: false,
+      error: "Invite has expired",
+    });
     const race = await POST(request({ action: "accept" }), params);
     expect(race.status).toBe(400);
     expect(await race.json()).toEqual({ error: "Invite has expired" });
@@ -196,7 +228,9 @@ describe("/api/invites/[token]", () => {
     const response = await POST(request({ action: "accept" }), params);
 
     expect(response.status).toBe(500);
-    expect(await response.json()).toEqual({ error: "Failed to process invite response" });
+    expect(await response.json()).toEqual({
+      error: "Failed to process invite response",
+    });
     expect(loggerError).toHaveBeenCalled();
   });
 });

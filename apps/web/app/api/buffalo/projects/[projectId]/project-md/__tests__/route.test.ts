@@ -132,6 +132,26 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
     );
   });
 
+  it.each(["public", "link"] as const)(
+    "preserves %s visibility because project.md/v0.1 has no privacy field",
+    async (privacy) => {
+      vi.mocked(getProject)
+        .mockResolvedValueOnce({ ...existingProject, privacy } as any)
+        .mockResolvedValueOnce({ ...existingProject, privacy } as any);
+
+      const response = await PUT(
+        request("PUT", {
+          markdown: "# Updated Kit\n\n## Summary\nStill public.",
+        }),
+        context,
+      );
+
+      expect(response.status).toBe(200);
+      const update = vi.mocked(updateProject).mock.calls[0]?.[2];
+      expect(update).not.toHaveProperty("privacy");
+    },
+  );
+
   it("refuses stale writes without force", async () => {
     const response = await PUT(
       request("PUT", {

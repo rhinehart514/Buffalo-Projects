@@ -4,6 +4,7 @@ import type { CollectorError } from "../http";
 import { collectGreenhouseJobs } from "../greenhouse";
 import { collectJsonLdJobs, extractJsonLdJobPostings } from "../jsonld";
 import { collectLeverJobs } from "../lever";
+import { collectConsiderJobsResult } from "../consider";
 import { collectWorkdayJobs, collectWorkdayJobsResult } from "../workday";
 import {
   greenhousePage,
@@ -317,6 +318,105 @@ describe("public jobs collectors", () => {
       httpStatus: 503,
       externalId: "R-39258",
     });
+  });
+
+  it("establishes the board session before collecting Consider jobs", async () => {
+    const calls: Array<{ url: string; init?: RequestInit }> = [];
+    const fetcher: CollectorFetcher = async (url, init) => {
+      calls.push({ url, init });
+      if (url === "https://jobs.43north.org/jobs") {
+        const html = `<script>window.serverInitialData = ${JSON.stringify({
+          csrfToken: "csrf-from-board",
+        })};</script>`;
+        const response = htmlResponse(html);
+        return {
+          ...response,
+          headers: {
+            get: (name: string) => {
+              if (name.toLowerCase() === "set-cookie") {
+                return "session=board-session; Path=/, session.sig=board-signature; Path=/";
+              }
+              return response.headers.get(name);
+            },
+          },
+        };
+      }
+      return jsonResponse({
+        total: 1,
+        jobs: [
+          {
+            applicationWindow: { status: "accepting" },
+            applyUrl: "https://jobs.ashbyhq.com/example/job-1",
+            companyName: "Example Portfolio Company",
+            jobId: "job-1",
+            jobTypes: [{ label: "Full-time" }],
+            locations: ["Buffalo, New York, United States"],
+            timeStamp: "2026-08-20T12:00:00.000Z",
+            title: "Software Engineer",
+            url: "https://jobs.ashbyhq.com/example/job-1",
+          },
+        ],
+        meta: { size: 1 },
+      });
+    };
+
+    const result = await collectConsiderJobsResult({}, { fetcher });
+
+    expect(calls).toHaveLength(2);
+    expect(calls[0]?.url).toBe("https://jobs.43north.org/jobs");
+    expect(calls[1]?.url).toBe(
+      "https://jobs.43north.org/api-boards/search-jobs/",
+    );
+    expect(calls[1]?.init?.headers).toMatchObject({
+      Cookie: "session=board-session; session.sig=board-signature",
+      "X-CSRF-Token": "csrf-from-board",
+    });
+    expect(result.jobs).toHaveLength(1);
+    expect(result.evidence).toMatchObject({
+      sourceTotal: 1,
+      acceptingCount: 1,
+    });
+  });
+
+  it("fails a board collection when the JSON request returns HTML", async () => {
+    let call = 0;
+    const result = await collectConsiderJobsResult(
+      {},
+      {
+        fetcher: async () => {
+          call += 1;
+          if (call === 1) {
+            const response = htmlResponse(
+              '<script>window.serverInitialData = {"csrfToken":"csrf"};</script>',
+            );
+            return {
+              ...response,
+              headers: {
+                get: (name: string) =>
+                  name.toLowerCase() === "set-cookie"
+                    ? "session=value; Path=/"
+                    : response.headers.get(name),
+              },
+            };
+          }
+          return htmlResponse(
+            "<!doctype html><html><title>Not Found</title></html>",
+          );
+        },
+      },
+    );
+
+    expect(result).toMatchObject({
+      status: "failed",
+      partial: true,
+      pagesFetched: 0,
+    });
+    expect(result.failures).toEqual([
+      expect.objectContaining({
+        kind: "listing",
+        code: "invalid_json",
+      }),
+    ]);
   });
 
   it("rejects advertised responses over the configured size limit", async () => {

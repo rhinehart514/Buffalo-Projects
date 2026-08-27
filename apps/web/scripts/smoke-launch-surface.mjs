@@ -22,10 +22,10 @@ const checks = [
     path: "/open-cohort",
     status: 200,
     includes: [
-      "Move it forward.",
+      "A free AI working room in Buffalo.",
       "planned for late September",
       "Interest is not a confirmed seat.",
-      "Register interest",
+      "Hear when the evening is set",
     ],
   },
   {

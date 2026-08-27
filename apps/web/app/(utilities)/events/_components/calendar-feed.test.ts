@@ -2,10 +2,22 @@ import { describe, expect, it } from "vitest";
 
 import { buildCalendarFeed } from "./calendar-feed";
 
-import { ROOMS } from "@/data/buffalo-events";
+import {
+  EVENTS_SOURCE_GENERATED_AT,
+  EVENT_SOURCE_RECORDS,
+} from "@/data/buffalo-events";
+import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 
 describe("buildCalendarFeed", () => {
-  const feed = buildCalendarFeed(ROOMS, "2026-08-10");
+  const events = buildPublishedEventsSnapshot(EVENT_SOURCE_RECORDS, {
+    generatedAt: EVENTS_SOURCE_GENERATED_AT,
+    today: "2026-08-10",
+  }).events;
+  const feed = buildCalendarFeed(
+    events,
+    "2026-08-10",
+    EVENTS_SOURCE_GENERATED_AT,
+  );
 
   it("publishes every verified dated event and excludes undated rooms", () => {
     expect(feed.match(/BEGIN:VEVENT/g)).toHaveLength(118);
@@ -21,6 +33,11 @@ describe("buildCalendarFeed", () => {
     expect(feed).toContain("DTEND;TZID=America/New_York:20260830T190000");
     expect(feed).toContain("Hosted by TechBuffalo\\nSource:");
     expect(feed).toContain("URL:https://luma.com/techbu-m4b5");
+  });
+
+  it("uses the authoritative event snapshot timestamp", () => {
+    expect(feed).toContain("DTSTAMP:20260826T171136Z");
+    expect(feed).not.toContain("DTSTAMP:20260810T120000Z");
   });
 
   it("uses an exclusive end date for all-day multi-day events", () => {

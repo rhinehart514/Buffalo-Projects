@@ -10,9 +10,13 @@ async function waitForSettledSurface(page: Page, path: string) {
       break;
     case "/join":
       await expect(page).toHaveURL(/\/open-cohort$/);
-      await expect(page.locator('article[data-material="cohort"]')).toBeVisible();
       await expect(
-        page.getByRole("heading", { name: "Move it forward." }),
+        page.locator('article[data-material="cohort"]'),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("heading", {
+          name: "A free AI working room in Buffalo.",
+        }),
       ).toBeVisible();
       break;
     case "/developers":
@@ -103,17 +107,12 @@ test.describe("Accessibility — Keyboard Navigation", () => {
     await expect(
       page.locator('[data-bp-map-shell][data-hydrated="true"]'),
     ).toBeVisible({ timeout: 15_000 });
-    const ask = page.getByRole("button", {
-      name: "Ask the Buffalo map",
-      exact: true,
-    });
-    await expect(ask).toBeVisible({ timeout: 15_000 });
-    await ask.click();
-    const search = page.getByRole("searchbox", {
-      name: "Search the Buffalo map",
-    });
-    await expect(search).toBeVisible();
-    await search.focus();
+    const firstLayer = page
+      .getByRole("navigation", { name: "Map layers" })
+      .getByRole("button")
+      .first();
+    await expect(firstLayer).toBeVisible({ timeout: 15_000 });
+    await firstLayer.focus();
 
     // Start from a stable current control, then prove the Map's tab order moves.
     const focusedTags: string[] = [

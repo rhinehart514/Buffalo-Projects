@@ -1,4 +1,8 @@
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import {
+  canonicalIdentityKey,
+  organizationIdentity,
+} from "@/publicData/identity";
 
 export const JOB_ORGANIZATION_CATALOG_VERSION = 1 as const;
 
@@ -20,28 +24,11 @@ export interface JobOrganizationCatalog {
 }
 
 export function canonicalOrganizationKey(value: string): string {
-  return value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
-function stableHash(value: string): string {
-  let hash = 2_166_136_261;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 16_777_619);
-  }
-  return (hash >>> 0).toString(36);
+  return canonicalIdentityKey(value);
 }
 
 export function jobOrganizationId(name: string): string {
-  const identity = canonicalOrganizationKey(name) || name;
-  const readable = identity.replace(/\s+/g, "-").slice(0, 52) || "organization";
-  return `organization:${readable}-${stableHash(identity)}`;
+  return organizationIdentity(name).id;
 }
 
 function employerName(job: PublishedJob): string | null {

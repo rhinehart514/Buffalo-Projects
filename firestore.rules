@@ -41,9 +41,7 @@ service cloud.firestore {
     function isPodLeadOf(podId) {
       return isAuthenticated() &&
              podId is string &&
-             podId in (request.auth.token.podLeadOf != null
-                       ? request.auth.token.podLeadOf
-                       : []);
+             podId in request.auth.token.get('podLeadOf', []);
     }
 
     function isPartnerUniversityOf(orgId) {
@@ -738,14 +736,38 @@ service cloud.firestore {
     }
 
     // Legacy top-level /pods/ and nested comments — retained for backward
-    // compatibility during the v1 data-model migration.
+    // compatibility during the v1 data-model migration. These records can
+    // contain private cohort/project discussion; authentication alone is not
+    // a membership grant. Keep the old surface usable only when the document
+    // itself proves an owner/member relationship (or an operator claim).
+    function canAccessLegacyPodData(podId, pod) {
+      return isAccAdmin() ||
+             isPodLeadOf(podId) ||
+             (isAuthenticated() && (
+               pod.get('ownerId', '') == request.auth.uid ||
+               pod.get('userId', '') == request.auth.uid ||
+               pod.get('creatorUid', '') == request.auth.uid ||
+               request.auth.uid in pod.get('memberIds', [])
+             ));
+    }
+
+    function canAccessLegacyPod(podId) {
+      return exists(/databases/$(database)/documents/pods/$(podId)) &&
+             canAccessLegacyPodData(
+               podId,
+               get(/databases/$(database)/documents/pods/$(podId)).data
+             );
+    }
+
     match /pods/{podId} {
-      allow read: if isAuthenticated();
+      allow read: if canAccessLegacyPodData(podId, resource.data);
       allow write: if false;
 
       match /comments/{commentId} {
-        allow read: if isAuthenticated();
-        allow create: if isAuthenticated();
+        allow read: if canAccessLegacyPod(podId);
+        allow create: if canAccessLegacyPod(podId) &&
+                      isAuthenticated() &&
+                      request.resource.data.userId == request.auth.uid;
         allow update, delete: if false;
       }
     }

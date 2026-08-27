@@ -24,7 +24,7 @@ import {
   Tablet,
   XCircle,
 } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 
 import styles from "./DesignLibrary.module.css";
@@ -34,7 +34,6 @@ import {
   Frame,
   Inspector,
   Rail,
-  Signal,
   Viewport,
 } from "@/components/composition/SystemComposition";
 import { Button } from "@/components/ui/Button";
@@ -62,7 +61,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-type ViewId = "specimen" | "tokens" | "composition" | "states" | "sources";
+type ViewId = "journeys" | "tokens" | "composition" | "states" | "sources";
 type DemoState =
   | "default"
   | "loading"
@@ -74,10 +73,10 @@ type DemoState =
 type Density = "compact" | "comfortable";
 type PreviewSize = "desktop" | "tablet" | "mobile";
 type Material = "public" | "workspace";
-type NodeId = "field" | "proof" | "continuity";
+type NodeId = "find" | "inspect" | "return" | "recover";
 
 const VIEWS = [
-  { id: "specimen", label: "Specimen", icon: MousePointer2 },
+  { id: "journeys", label: "Journeys", icon: MousePointer2 },
   { id: "tokens", label: "Tokens", icon: Layers3 },
   { id: "composition", label: "Composition", icon: LayoutPanelLeft },
   { id: "states", label: "States", icon: Activity },
@@ -87,59 +86,53 @@ const VIEWS = [
 const STATE_DETAILS = {
   default: {
     label: "Default",
-    title: "System ready for inspection",
+    title: "Published results are ready",
     detail:
-      "The specimen uses current repository product truth and labeled demonstration structure.",
-    recovery:
-      "Select a project fact or change the viewport to inspect its rules.",
+      "Jobs, Events, and Places retain their source and geographic limits.",
+    recovery: "Search, inspect, save, or continue to the official source.",
     icon: Check,
     tone: "neutral",
   },
   loading: {
     label: "Loading",
-    title: "Checking the current public facts",
-    detail:
-      "The structure remains stable while source-backed details are being resolved.",
-    recovery: "No action is required. Existing context remains readable.",
+    title: "Opening the local field",
+    detail: "The list structure stays stable while the Map prepares.",
+    recovery: "Published results remain readable while geography loads.",
     icon: LoaderCircle,
     tone: "active",
   },
   empty: {
     label: "Empty",
-    title: "No Open Cohort session is scheduled",
+    title: "No published result matches",
     detail:
-      "The first room is planned for late September, but the exact evening is not confirmed and no cohort is active. Empty is the honest current state.",
-    recovery:
-      "The public invitation may collect interest without implying a confirmed seat.",
+      "The current phrase and visible layers return no source-backed records.",
+    recovery: "Shorten the phrase, clear Saved, or turn on another layer.",
     icon: CircleDashed,
     tone: "neutral",
   },
   error: {
     label: "Error",
-    title: "Current details could not be checked",
-    detail: "The interface cannot confirm whether repository facts changed.",
-    recovery:
-      "Try the check again; do not substitute invented activity or stale claims.",
+    title: "Published results could not be checked",
+    detail: "The interface cannot confirm the current source-backed records.",
+    recovery: "Try again without substituting stale or invented results.",
     icon: XCircle,
     tone: "danger",
   },
   degraded: {
     label: "Degraded",
-    title: "Showing last verified product truth",
+    title: "The Map is unavailable",
     detail:
-      "Live verification is unavailable, but the source and its checked state stay visible.",
-    recovery:
-      "Treat the details as provisional until the repository source responds.",
+      "Every published result remains available in the synchronized list.",
+    recovery: "Inspect the list and continue to the official source.",
     icon: FileWarning,
     tone: "warning",
   },
   disabled: {
     label: "Disabled",
-    title: "This action is unavailable in the specimen",
+    title: "The official action is unavailable",
     detail:
-      "The workbench demonstrates behavior but does not submit public registrations.",
-    recovery:
-      "Use the live Open Cohort surface for an actual interest registration.",
+      "The source did not publish a usable application or registration path.",
+    recovery: "Keep the source visible and do not invent a replacement action.",
     icon: AlertTriangle,
     tone: "neutral",
   },
@@ -155,30 +148,38 @@ const STATE_DETAILS = {
   },
 } as const;
 
-const PROJECT_NODES = [
+const JOURNEY_NODES = [
   {
-    id: "field",
-    label: "What is visible now",
-    title: "Useful local signals",
+    id: "find",
+    label: "Find",
+    title: "Focus the local field",
     detail:
-      "Jobs routes people to source-owned openings. Events is attributed context. Open Cohort is planned, free, in person, and has no announced dates.",
-    status: "Current facts · mixed readiness",
+      "Search Jobs, Events, and Places without losing the visible layer or geographic context.",
+    status: "Query · layers · result count",
   },
   {
-    id: "proof",
-    label: "The next proof",
-    title: "One useful room",
+    id: "inspect",
+    label: "Inspect",
+    title: "Check what is known",
     detail:
-      "People attend, beginners participate, unfinished work moves forward, promised follow-through happens, and someone chooses to continue.",
-    status: "Evidence target · not yet achieved",
+      "Keep source, freshness, location precision, and official ownership beside the selected result.",
+    status: "Source · precision · freshness",
   },
   {
-    id: "continuity",
-    label: "Long-term direction",
-    title: "Projects keep moving",
+    id: "return",
+    label: "Return",
+    title: "Keep a useful result",
     detail:
-      "Software understands unfinished work, prepares support, coordinates people and tools, preserves continuity, completes safe follow-through, and shows whether a Project advanced.",
-    status: "Direction · not a current product claim",
+      "Save locally without an account, reopen the Saved view, and remove the record when it is no longer useful.",
+    status: "Local possession · visible retrieval",
+  },
+  {
+    id: "recover",
+    label: "Recover",
+    title: "Continue when a layer fails",
+    detail:
+      "Keep the list usable when the Map cannot load and give empty or error states one clear recovery.",
+    status: "Failure · recovery · retained context",
   },
 ] as const;
 
@@ -434,7 +435,7 @@ function ContextInspector({
   material: Material;
 }) {
   const node =
-    PROJECT_NODES.find((item) => item.id === selectedNode) ?? PROJECT_NODES[0];
+    JOURNEY_NODES.find((item) => item.id === selectedNode) ?? JOURNEY_NODES[0];
   const state = STATE_DETAILS[demoState];
   return (
     <div className={styles["inspectorContent"]}>
@@ -486,7 +487,7 @@ function ContextInspector({
   );
 }
 
-function ProjectSpecimen({
+function JourneySpecimen({
   demoState,
   selectedNode,
   onSelectNode,
@@ -501,21 +502,22 @@ function ProjectSpecimen({
     <div className={styles["specimen"]} data-demo-state={demoState}>
       <header className={styles["specimenHeader"]}>
         <div>
-          <p>Product direction · current facts separated from future claims</p>
-          <h2>Local capacity, visibly connected.</h2>
+          <h2>Find, inspect, act, and return.</h2>
+          <p>
+            The public system is coherent when source, precision, action, and
+            recovery stay visible through the whole path.
+          </p>
         </div>
-        <span className={styles["fixtureLabel"]}>
-          Direction study · not a public claim
-        </span>
+        <span className={styles["fixtureLabel"]}>Live behavior contract</span>
       </header>
       <ol
         className={styles["projectPath"]}
-        aria-label="Open Cohort progress model"
+        aria-label="Public product journeys"
       >
         <div className={styles["pathLine"]} aria-hidden="true">
           <span data-node={selectedNode} />
         </div>
-        {PROJECT_NODES.map((node, index) => (
+        {JOURNEY_NODES.map((node, index) => (
           <li key={node.id}>
             <RegistryButton
               type="button"
@@ -563,15 +565,14 @@ function ProjectSpecimen({
 }
 
 export function FoundationLibrary() {
-  const [view, setView] = useState<ViewId>("specimen");
+  const [view, setView] = useState<ViewId>("journeys");
   const [density, setDensity] = useState<Density>("compact");
   const [previewSize, setPreviewSize] = useState<PreviewSize>("desktop");
   const [material, setMaterial] = useState<Material>("public");
   const [demoState, setDemoState] = useState<DemoState>("default");
-  const [selectedNode, setSelectedNode] = useState<NodeId>("field");
+  const [selectedNode, setSelectedNode] = useState<NodeId>("find");
   const [query, setQuery] = useState("");
   const [glassEnabled, setGlassEnabled] = useState(true);
-  const currentViewIndex = VIEWS.findIndex((item) => item.id === view);
   const filteredReferences = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return normalized
@@ -609,28 +610,12 @@ export function FoundationLibrary() {
               <small>System workbench</small>
             </div>
           </div>
-          <Signal
-            className={styles["railSignal"]}
-            style={{ "--signal-index": currentViewIndex } as CSSProperties}
-            aria-hidden="true"
-          >
-            <span />
-          </Signal>
-          <div className={styles["railItems"]}>
-            {VIEWS.map(({ id, label, icon: Icon }) => (
-              <RegistryButton
-                key={id}
-                type="button"
-                variant="ghost"
-                className={styles["railItem"]}
-                data-selected={view === id}
-                aria-pressed={view === id}
-                onClick={() => setView(id)}
-              >
-                <Icon aria-hidden="true" />
-                <span>{label}</span>
-              </RegistryButton>
-            ))}
+          <div className={styles["railGrammar"]}>
+            <strong>Shared behavior</strong>
+            <span>Source</span>
+            <span>Precision</span>
+            <span>Action</span>
+            <span>Recovery</span>
           </div>
           <div className={styles["railStatus"]}>
             <span>
@@ -652,8 +637,9 @@ export function FoundationLibrary() {
           >
             <header className={styles["instrumentBar"]}>
               <div className={styles["routeTitle"]}>
-                <p>UI foundation</p>
-                <h1 id="workbench-title">Inspect the system while it works.</h1>
+                <h1 id="workbench-title">
+                  Run the journeys that define the system.
+                </h1>
               </div>
               <TabsList
                 className={styles["viewTabs"]}
@@ -783,22 +769,25 @@ export function FoundationLibrary() {
               className={styles["viewport"]}
               data-preview-size={previewSize}
             >
-              <TabsContent value="specimen" className={styles["tabContent"]}>
-                <ProjectSpecimen
+              <TabsContent value="journeys" className={styles["tabContent"]}>
+                <JourneySpecimen
                   demoState={demoState}
                   selectedNode={selectedNode}
                   onSelectNode={setSelectedNode}
                 />
-                <section
-                  aria-labelledby="component-inventory-title"
+                <details
+                  className={styles["inventoryDisclosure"]}
                   data-component-inventory
                 >
-                  <div className={styles["catalogHeader"]}>
+                  <summary className={styles["catalogHeader"]}>
                     <div>
-                      <p>Shared UI exports</p>
                       <h2 id="component-inventory-title">
-                        Every exported primitive has a documented home.
+                        Shared implementation inventory
                       </h2>
+                      <p>
+                        Secondary reference for maintainers, behind the journey
+                        proof.
+                      </p>
                     </div>
                     <code>
                       {COMPONENT_INVENTORY.reduce(
@@ -807,7 +796,7 @@ export function FoundationLibrary() {
                       )}{" "}
                       exports
                     </code>
-                  </div>
+                  </summary>
                   <div className={styles["primitiveLedger"]}>
                     {COMPONENT_INVENTORY.flatMap(({ category, names }) =>
                       names.map((name) => (
@@ -818,7 +807,7 @@ export function FoundationLibrary() {
                       )),
                     )}
                   </div>
-                </section>
+                </details>
               </TabsContent>
               <TabsContent value="tokens" className={styles["tabContent"]}>
                 <div className={styles["catalogHeader"]}>
@@ -908,7 +897,7 @@ export function FoundationLibrary() {
                       );
                     })}
                   </div>
-                  <ProjectSpecimen
+                  <JourneySpecimen
                     demoState={demoState}
                     selectedNode={selectedNode}
                     onSelectNode={setSelectedNode}

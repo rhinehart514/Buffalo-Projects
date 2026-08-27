@@ -1,6 +1,10 @@
 import type { NormalizedJobPosting } from "./types";
 
 import snapshotJson from "@/data/jobs-snapshot.json";
+import type {
+  SourceLedgerRun,
+  SourceLedgerRunStatus,
+} from "@/publicData/sourceLedger";
 
 export const JOBS_SNAPSHOT_SCHEMA_VERSION = 1 as const;
 
@@ -14,20 +18,8 @@ export type PublishedJob = NormalizedJobPosting & {
   evidenceBasis: JobEvidenceBasis;
 };
 
-export type JobSourceRunStatus = "healthy" | "retained" | "failed" | "not-run";
-
-export interface JobSourceRun {
-  sourceId: string;
-  organization: string;
-  collector: string;
-  status: JobSourceRunStatus;
-  attemptedAt: string | null;
-  lastSuccessfulAt: string | null;
-  observed: number;
-  published: number;
-  previous: number;
-  reason: string | null;
-}
+export type JobSourceRunStatus = SourceLedgerRunStatus;
+export type JobSourceRun = SourceLedgerRun;
 
 export interface JobsSnapshotCoverage {
   activePostingCount: number;

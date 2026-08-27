@@ -36,7 +36,7 @@ import {
 } from "./types";
 
 export const CONSIDER_JOBS_ENDPOINT =
-  "https://jobs.43north.org/api-boards/search-jobs";
+  "https://jobs.43north.org/api-boards/search-jobs/";
 export const CONSIDER_SOURCE_URL = "https://jobs.43north.org/jobs";
 export const CONSIDER_BOARD_ID = "forge-buffalo";
 export const CONSIDER_PARENT_SLUG = "forge-buffalo";
@@ -101,6 +101,96 @@ interface ConsiderPage {
 interface CanonicalDetailEvidence {
   verified: boolean;
   status: number;
+}
+
+interface ConsiderSession {
+  csrfToken: string;
+  cookie: string;
+}
+
+function serverInitialData(text: string): Record<string, unknown> {
+  const marker = "window.serverInitialData = ";
+  const markerIndex = text.indexOf(marker);
+  const scriptEnd = text.indexOf("</script>", markerIndex + marker.length);
+  if (markerIndex < 0 || scriptEnd < 0) {
+    throw new CollectorError(
+      "Consider board page did not expose serverInitialData",
+      "invalid_response",
+    );
+  }
+  const assignment = text
+    .slice(markerIndex + marker.length, scriptEnd)
+    .trim()
+    .replace(/;\s*$/, "");
+  try {
+    const parsed = recordValue(JSON.parse(assignment));
+    if (!parsed) {
+      throw new Error("value was not an object");
+    }
+    return parsed;
+  } catch (error) {
+    throw new CollectorError(
+      "Consider board page exposed invalid serverInitialData",
+      "invalid_response",
+      null,
+      error,
+    );
+  }
+}
+
+function splitSetCookieHeader(value: string): string[] {
+  return value.split(/,(?=\s*[^;,\s]+=)/g);
+}
+
+function considerSessionCookies(
+  headers: CollectorResponseHeaders | undefined,
+): string {
+  const values =
+    headers?.getSetCookie?.() ??
+    (headers?.get("set-cookie")
+      ? splitSetCookieHeader(headers.get("set-cookie") ?? "")
+      : []);
+  const cookies = values
+    .map((value) => value.split(";", 1)[0]?.trim() ?? "")
+    .filter((value) => /^(?:session|session\.sig)=/.test(value));
+  if (!cookies.some((value) => value.startsWith("session="))) {
+    throw new CollectorError(
+      "Consider board page did not establish a collector session",
+      "invalid_response",
+    );
+  }
+  return cookies.join("; ");
+}
+
+type CollectorResponseHeaders = NonNullable<
+  Awaited<ReturnType<typeof fetchTextWithStatus>>["headers"]
+>;
+
+async function establishConsiderSession(
+  sourceUrl: string,
+  options: CollectorFetchOptions,
+): Promise<ConsiderSession> {
+  const response = await fetchTextWithStatus(sourceUrl, {
+    ...options,
+    allowedHosts: ["jobs.43north.org"],
+    allowedHostRelation: "exact",
+    headers: {
+      Accept: "text/html, application/xhtml+xml",
+      ...options.headers,
+    },
+  });
+  const csrfToken = stringField(serverInitialData(response.text), "csrfToken");
+  if (!csrfToken) {
+    throw new CollectorError(
+      "Consider board page did not expose a CSRF token",
+      "invalid_response",
+      response.status,
+    );
+  }
+  return {
+    csrfToken,
+    cookie: considerSessionCookies(response.headers),
+  };
 }
 
 function finiteNumber(value: unknown): number | null {
@@ -516,6 +606,34 @@ export async function collectConsiderJobsResult(
   let hasMore = false;
   let truncated = false;
 
+  let session: ConsiderSession;
+  try {
+    session = await establishConsiderSession(
+      source.sourceUrl ?? CONSIDER_SOURCE_URL,
+      options,
+    );
+  } catch (error) {
+    failures.push(collectorFailure(error, "listing", source.sourceUrl));
+    const result = collectorResult(
+      jobs,
+      pagesFetched,
+      httpStatus,
+      detailFailures,
+      failures,
+      truncated,
+    );
+    result.evidence = {
+      sourceTotal,
+      acceptingCount,
+      canonicalDetailVerifiedCount,
+      freshnessUnknownCount: 0,
+      staleAcceptingCount,
+      partialReasons: [],
+      notes: [],
+    };
+    return result;
+  }
+
   for (let page = 0; page < maxPages && jobs.length < maxJobs; page += 1) {
     let parsed: ConsiderPage;
     try {
@@ -531,6 +649,8 @@ export async function collectConsiderJobsResult(
           headers: {
             Accept: "application/json",
             "Content-Type": "application/json",
+            Cookie: session.cookie,
+            "X-CSRF-Token": session.csrfToken,
             ...options.headers,
           },
           body: JSON.stringify({

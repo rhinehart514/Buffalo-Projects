@@ -110,7 +110,8 @@ export async function PUT(request: Request, context: RouteContext) {
     await updateProject(decoded.uid, projectId, {
       title: parsed.title,
       description: parsed.description,
-      privacy: parsed.privacy,
+      // project.md/v0.1 has no privacy field. Preserve the existing owner
+      // choice instead of silently privatizing public or link-shared pages.
       stage: parsed.stage,
       category: parsed.category,
       primarySkills: parsed.primarySkills,

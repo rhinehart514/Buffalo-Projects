@@ -251,7 +251,7 @@ async function resolvesToPublicAddress(url: URL): Promise<boolean> {
   }
 }
 
-async function fetchPublic(
+export async function fetchPublic(
   rawUrl: string,
   init: RequestInit,
 ): Promise<Response | null> {
@@ -312,7 +312,7 @@ function bytesFor(value: unknown): Uint8Array | null {
   return null;
 }
 
-async function readResponseText(
+export async function readResponseText(
   response: Response,
   maxBytes = MAX_ARTIFACT_RESPONSE_BYTES,
 ): Promise<string | null> {

@@ -1,147 +1,77 @@
-# Buffalo Projects state
+# State
 
-**Checked:** 2026-08-25
+**Checked:** 2026-08-27
 
-## 30-second state
+## Current understanding
 
-- **Belief:** Buffalo Projects can become free local help for making something happen in Buffalo and Western New York.
-- **Wedge:** Run one useful room at 469 Franklin and keep every bounded promise around it.
-- **Live core:** The public Map, Jobs, Events, guides, and source-owned action paths.
-- **Product loop:** Explain the aim, prepare useful work, return the choices, follow through, and preserve context only with permission.
-- **Pull:** Registrations and one organization conversation show attention, not repeated use or dependence.
-- **Protected lineage:** Accounts, private Projects, profiles, CLI, MCP, and integrations remain implemented but are not the current invitation.
-- **Parked bets:** Organization operating software and open-source meeting software.
-- **Next proof:** Carry the locally verified trust repairs into production, confirm and run the room, then show useful completed work, return, or referral.
+Buffalo Projects makes it easier to do things in Buffalo and Western New York.
 
-The free-local-help company is accepted direction, not a proven end-to-end product. Issue #33's narrower place-first direction remains an explicit conflict rather than silently becoming strategy.
+Its durable domain is owner-controlled progress through fragmented local systems. Buffalo Projects turns source-backed context into prepared, approved action, honest Attempt Receipts, verified Results, and optional continuity while the relevant Person, Organization, Source Owner, and Decision Owner keep their authority.
 
-## Current reality
+Products compile selected capabilities for a recurring workflow, audience, and distribution path. They do not define the company. Jobs, Events, the Map, Open Cohort, Projects, adapters, and future products belong together only when they deepen this engine and its evidence, trust, local action knowledge, distribution, or owner-controlled continuity.
 
-**Observed in production**
+Jobs and Events are the strongest public surfaces now. They are live, useful footholds, not predetermined boundaries of the product. Start where useful local information or opportunity exists but finding it, understanding it, or acting on it takes too much work.
 
-- The accountless Map, Jobs, Events, details, guides, About, methodology, legal pages, and Open Cohort Interest Registration are reachable.
-- The Map publishes source-attributed local information and returns applications and event decisions to the source that owns them.
-- Open Cohort gathers interest for a planned free room at 469 Franklin Makerspace. No Session, attendance, usefulness, return, Project result, or community outcome has been established.
-- Production disagrees about whether a late-September window has been announced: `/open-cohort` names it while About and the machine-readable descriptions say no dates are announced.
+Buffalo is also the environment for discovering what small teams with frontier intelligence can now make possible locally. The public experience should remain much simpler than the experimentation underneath it.
 
-**Observed locally**
+Open Cohort interest intake and the inherited authenticated Project system still exist. Neither currently defines the center of Buffalo Projects.
 
-- The worktree contains broader company copy, Map and brand work, refreshed Jobs data, a public Map MCP adapter, organization research, and inherited account changes. It is dirty and one commit behind `origin/main`.
-- Authenticated Projects, builder records, public profiles, invitations, vouches, CLI, MCP, integrations, analytics, and administration remain implemented lineage. They are not the current public invitation.
-- The confirmed equal-co-owner deletion, unauthenticated viewer identity, comment privacy, co-owner publication, token handoff, and email-ownership defects are contained and tested in the local worktree. That containment is not deployed proof.
+The public product is ahead of public understanding. People can use Jobs and Events, but Buffalo Projects itself does not yet have a strong, widely understood identity.
 
-**Not proved**
+The intended product structure is now modular beneath that simple public experience. Jobs and Events keep independent domain and publication behavior while sharing stable public identities, provenance, and source-run health. The Map, search, APIs, feeds, and external resource links distribute those records rather than owning competing copies. Incubator Sessions and Projects remain outside the public-source layer.
 
-- that a person completes a useful source-owned action because of the Map;
-- that a room occurs or helps someone make material progress;
-- that Buffalo Projects can receive a general request and complete useful work around it;
-- that people want permissioned continuity, return, or organization-side use;
-- that the model is sustainable, transferable, or ready to expand.
+People should not need a Buffalo Projects account to possess or continue a Project. The intended baseline is local possession and portable export, with scoped recovery, synchronization, or collaboration offered only when the owner chooses it. The current authenticated Project system does not yet implement that direction and remains compatibility lineage.
 
-## Current wedge
+## Attention
 
-Use one hosted room at 469 Franklin to test whether Buffalo Projects can turn an ordinary explanation into useful completed work and kept promises.
+Make Jobs and Events exceptionally useful and grow their awareness and use before assuming they need more surface area.
 
-The Map supports that test when current local information helps. It is also a useful standalone public surface. Open Cohort is the first room format, not the company category. Private Project continuity appears only when someone chooses it and the trust boundary is safe.
+Let new workflows, customer types, markets, services, and agent-operated work begin as bounded Probes. Promote one only after independent Attempts show a recurring burden, a meaningful external Result, an understood trust boundary, and repeatable use or distribution without founder reconstruction.
 
-## Pull and frontier leverage
+Take each module to market through the channel native to its real action: Jobs through search and existing job-seeker resources, Events through calendars and hosts, one confirmed Open Cohort Session through staged accountless registration, and source stewardship through corrections and organization-specific source-health receipts. Projects provide optional continuation after useful work; they are not a separate acquisition campaign.
 
-Interest registrations and one organization-side conversation show attention, not repeated pull. No person, participant, or organization has yet proved dependence, return, referral, or willingness to fund the work.
+Explore what agents can do beyond search: understand intent, research across fragmented sources, prepare work, maintain context, and help a person take the next step without taking over the decision.
 
-Frontier models can remove research, preparation, software, coordination, and follow-through burdens that previously required a staffed program or several disconnected services. The current test is whether Buffalo Projects can hide that machinery behind useful completed work without taking control from the person.
+Local information is fragmented across organizations and systems that were never designed to work together. The larger opportunity may not be another destination people browse. Agents can increasingly work across the underlying information and systems directly.
 
-## Product loop
+The Jobs corpus may support more than listings. Richer labor-market data could help explain employers, skills, occupations, and movement through Buffalo's labor market. Lightcast is worth investigating, but current evidence does not establish access, data quality, or product fit.
 
-```text
-person explains what they are trying to do
-  -> Buffalo Projects finds facts and prepares bounded work
-  -> the person makes the choices that remain theirs
-  -> Buffalo Projects completes accepted work and follow-through
-  -> approved context is available if the person chooses to continue
-```
+Buffalo Apply makes the move from finding a job to acting on it concrete. It is a separate MCP product and repository today. Whether it belongs inside Jobs, alongside it, or underneath it remains open.
 
-Only the public-information portion is live today. Interest intake is not delivery. Inherited software is not proof of continuity.
+## Evidence and uncertainty
 
-## GTM loop
+The expansion engine is accepted product and company architecture, not evidence that a new workflow, customer, market, distribution path, or business model works. Each still requires its own Attempts, Results, repetition, and market evidence.
 
-The current distribution is free local usefulness:
+### 2026-08-27 repository alignment audit
 
-1. Map, Jobs, Events, guides, and source-linked pages help a person now.
-2. A fitting person can register interest in the planned room.
-3. Useful work, completed follow-through, voluntary return, and referrals would create the next cycle.
+Five independent code audits covered public surfaces, Projects and work records, trust and permissions, adapters and shared packages, and repository-wide product coherence. The narrow public Map/Jobs/Events kernel is aligned: source owners retain authority, public records remain source-attributed, accountless adapters are read-only, and the public compilation excludes inherited account products and unearned probes.
 
-The first two steps exist. The third is a belief awaiting delivery evidence. Search traffic, registrations, record counts, and shipped software do not prove it.
+The audit repaired current boundary failures. Co-owned Projects now appear in the authenticated workspace; Project Markdown sync preserves the owner's visibility choice; work entries cannot attach to an unknown or unauthorized Project; invite responses disclose collaborator versus co-owner authority; legacy pod reads require actual pod authority; RSS fetches use the shared SSRF-safe path; public click analytics resolves canonical public records; MCP work logging requires explicit owner approval; repository scanning requires an approved safe root; CLI JSON scans are preview-only without `--yes`; public snapshot and calendar freshness now derive from published evidence; and stale or broken public links and machine claims were narrowed.
 
-## What compounds
+Implemented lineage remains quarantined rather than promoted. Organization Discovery and `/api/mcp`, Builder/Profile/Vouch routes, the stdio Project MCP, legacy Targets, Opportunity routing, and the uncompiled LiveTwin do not define the current public product or the durable company model. New workflows should not inherit their account, portfolio, ranking, outreach, or generic Opportunity assumptions by default.
 
-- current source relationships and provenance;
-- knowledge of how local actions are actually completed;
-- trusted, bounded contributions from people and organizations;
-- permissioned context that prevents repeated reconstruction;
-- proof of work completed, choices returned, and promises kept;
-- room and follow-through operating knowledge;
-- software earned from repeated burdens.
+Several migrations remain deliberately unresolved because they require a product or trust decision rather than a local patch: current Project comments and storage still depend on legacy workspace authorization; API keys remain broad account credentials; scheduled notifications do not yet claim before send; invite acceptance is not transactional; account deletion lacks a retryable tombstone; co-owned Projects do not yet have one canonical shared activity history; and the intended accountless or Organization-owned Project model is not implemented. Treat these as constraints before expanding the affected capability, not as evidence that a generic platform layer should be built now.
 
-These assets count only when they improve a later result.
+The local Jobs snapshot was generated on 2026-08-26 and contains 699 records from 11 healthy automated source runs, with no retained or failed source inventory. The local Events pipeline has 204 source records; as of 2026-08-26 it publishes 90 actionable records, omits 114 inactive records, and quarantines none. Its curated-record ingestion ledger now reports 175 independently attributable source runs, all accepted; 72 source identities contribute the currently actionable records. This is publication-pipeline health, not proof that 175 remote pages were fetched successfully on generation. Reachable production currently exposes the Map, Jobs, Events, Open Cohort, and machine-readable descriptions; these newer local snapshots are not evidence of deployment.
 
-## Strategic dispositions
+Jacob's supplied strategy draft says people are already using Jobs and Events. Durable project evidence does not yet record usage volume, repeat use, completed applications, event attendance, or dependence. Preserve that evidence gap instead of treating availability as adoption.
 
-| Branch | Disposition | Condition |
-| --- | --- | --- |
-| Public Map and source-owned actions | Core now | Keep accurate, current, accountless, and useful. |
-| 469 Franklin and Open Cohort | Current proof | Confirm and operate one useful room. |
-| Private Projects and accounts | Legacy under protection | Do not broaden invitation until trust defects are contained and continuity is wanted. |
-| Public Map MCP | Adapter | It may expose the same public information; it does not create a product line. |
-| Organization staff workflow | Parked bet | Resume only around a repeated task, explicit permission, human review, and reliance evidence. |
-| Open-source meeting software | Parked bet | Resume only after repeated hosted use exposes a burden worth removing. |
-| Profiles, vouches, matching, CLI, private MCP, and integrations | Maintained lineage | Preserve current users and safety without letting shipped scope set strategy. |
+Production and the local release candidate disagree about Open Cohort timing. Production says no dates are announced and no cohort is active. Local files say late September is the planning window while the exact evening remains unconfirmed. Neither establishes that a room occurred or produced an outcome.
 
-## Accepted boundaries
+Longer-term questions remain unresolved:
 
-- Everything Buffalo Projects provides to the person is free.
-- The Project Owner keeps their Project, identity, relationships, direction, choices, and credit.
-- Project is the only durable top-level work object.
-- Public facts stay attributed to the source that owns them.
-- Organizations keep authority over their openings, events, services, prices, applications, and decisions.
-- Private work stays private unless its owner explicitly shares it.
-- Money cannot buy participant information, ranking, endorsement, exclusivity, or control.
-- New software, organization capability, and expansion must be earned by repeated useful work.
+- How far should Buffalo Projects move from finding things toward doing things?
+- Which local workflows improve materially when an agent carries context across them?
+- What should Buffalo Projects own and what should remain open infrastructure?
+- Does repeated use reveal something substantially larger than the current product?
+- Which recurring actions earn a compiled Product rather than continued manual operation or an isolated Probe?
 
-## Contested and unknown
+## Boundaries
 
-- **Company center:** accepted direction says free local help; GitHub issue #33 explores the permanent hosted place as the primary product. Treat 469 as the operating wedge until use or Jacob resolves the larger identity.
-- **First room:** the permanent hosted home is accepted, but the exact evening, operating owner, capacity, access, equipment, conduct, cancellation, communication, and follow-through are not confirmed.
-- **Funding and institution:** participant access is free; funding model, legal form, delivery cost, and sustainable founder involvement remain unknown.
-- **Continuity:** private context may strengthen follow-through, but no participant has asked for or proved the current workspace model.
+Build useful public infrastructure and keep it free where possible. Current public surfaces describe free public utilities and a free planned room; the durable funding model remains undecided.
 
-## Next proof
+Trust matters more as the software becomes more capable. The person keeps authority over their work and consequential choices. Sources keep authority over their facts and source-owned actions. Private work remains private unless its owner deliberately shares it.
 
-1. Deploy and verify the locally contained trust defects before broadening account or Project use.
-2. Make one authorized production claim about the Open Cohort schedule.
-3. Confirm the first room's owner, date, access, capacity, equipment, conduct, cancellation, communication, and follow-through.
-4. Give a few people a bounded promise and complete it.
-5. Record the request, accepted help, work completed, choices returned, observed change, follow-through, and voluntary continuation.
-6. Use that evidence to keep, revise, or kill the room, continuity, organization, and software bets.
+Do not add categories to look comprehensive, turn experiments into permanent product surfaces before they earn a place, or optimize the product around an unproved business model.
 
-## Company map
-
-```mermaid
-flowchart LR
-    R["ordinary request"] --> F["current facts and prepared work"]
-    F --> C["person chooses"]
-    C --> W["accepted work and follow-through"]
-    W --> K["optional permissioned continuity"]
-    M["Map and public sources"] --> F
-    H["hosted room at 469"] --> W
-    K -. "not yet proved" .-> R
-```
-
-## Owners
-
-- `STATE.md` owns this company model, current evidence, bets, contradictions, and next proof.
-- `PUBLIC.md` owns how Buffalo Projects should be understood and what it may claim outwardly.
-- `DESIGN.md` owns active interface decisions.
-- `docs/adr` owns accepted architecture decisions; `docs/research` and `docs/gtm` are dated evidence and recommendations.
-- Reachable production and external source records own live public claims. Code and tests own local implementation claims.
-
-Update this file when accepted direction, evidence, a strategic disposition, a contradiction, or the next proof changes. Do not copy mutable inventories, agent activity, or speculative roadmaps into it.
+Keep the internal possibility space wider than the public product. Public language and navigation expose only what has earned a simple, accurate interpretation.

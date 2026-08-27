@@ -15,6 +15,7 @@ import {
   hostedProjectRepository,
   hostedReadConfig,
 } from "./hosted.js";
+import { realScanRoot, redactedRootLabel } from "./security.js";
 import {
   addProjectsInputSchema,
   authStatusInputSchema,
@@ -273,9 +274,21 @@ export const buffaloTools = {
   },
   "buffalo.scan_repo": {
     description:
-      "Scan one local codebase and propose the distinct projects worth adding to the builder's Buffalo page. Read-only. Detects coherent efforts; does NOT judge quality. cwd resolves from the cwd arg, BUFFALO_SCAN_CWD, or the server's working directory.",
+      "Scan one explicitly approved local codebase and propose the distinct projects worth adding to the builder's Buffalo page. Read-only. Detects coherent efforts; does NOT judge quality. Provide cwd or configure BUFFALO_SCAN_CWD; the server working directory is never used implicitly. Sensitive or filesystem-root paths are rejected.",
     handler: async (input: z.infer<typeof scanRepoInputSchema>) => {
-      const cwd = input.cwd ?? process.env["BUFFALO_SCAN_CWD"] ?? process.cwd();
+      const requestedCwd = input.cwd ?? process.env["BUFFALO_SCAN_CWD"];
+      if (!requestedCwd) {
+        throw new Error(
+          "buffalo.scan_repo requires an explicit cwd or BUFFALO_SCAN_CWD approved root; it will not scan the MCP server working directory implicitly.",
+        );
+      }
+      const scanRoot = realScanRoot(requestedCwd);
+      if (scanRoot.error) {
+        throw new Error(
+          `Cannot scan ${redactedRootLabel(scanRoot.path)}: ${scanRoot.error}`,
+        );
+      }
+      const cwd = scanRoot.path;
       let existingRepoUrls: string[] = [];
       let existingTitles: string[] = [];
       const remoteIgnoreKeys = await readRemoteIgnoreKeys(input);

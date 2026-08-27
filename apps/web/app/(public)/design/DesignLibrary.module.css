@@ -137,6 +137,28 @@
   font-size: var(--bp-size-caption);
 }
 
+.railGrammar {
+  display: grid;
+  align-content: center;
+  gap: 0.65rem;
+  padding: 1.5rem 0.35rem;
+  color: var(--bp-text-muted);
+}
+
+.railGrammar strong {
+  margin-bottom: 0.2rem;
+  color: var(--bp-text);
+  font-size: var(--bp-size-caption);
+  font-weight: 650;
+}
+
+.railGrammar span {
+  min-height: 2rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--bp-border);
+  font-size: 0.72rem;
+}
+
 .railItems {
   position: relative;
   display: grid;
@@ -462,7 +484,7 @@
 .projectPath {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 2.4rem 1.35rem 1.35rem;
   list-style: none;
@@ -475,7 +497,7 @@
 .pathLine {
   position: absolute;
   inset-block-start: 3.05rem;
-  inset-inline: calc(16.67% + 1.35rem) calc(16.67% + 1.35rem);
+  inset-inline: calc(12.5% + 1.35rem) calc(12.5% + 1.35rem);
   height: 1px;
   background: var(--bp-border-strong);
 }
@@ -484,7 +506,7 @@
   position: absolute;
   inset-block-start: -2px;
   inset-inline-start: 0;
-  width: 33%;
+  width: 25%;
   height: 5px;
   border-radius: 99px;
   background: var(--bp-signal-active);
@@ -492,11 +514,14 @@
   transition: transform var(--bp-motion-layer) var(--bp-ease-out);
 }
 
-.pathLine span[data-node="proof"] {
+.pathLine span[data-node="inspect"] {
   transform: translateX(100%);
 }
-.pathLine span[data-node="continuity"] {
+.pathLine span[data-node="return"] {
   transform: translateX(200%);
+}
+.pathLine span[data-node="recover"] {
+  transform: translateX(300%);
 }
 
 .projectNode {
@@ -677,6 +702,41 @@
   color: var(--bp-text-muted);
   font-family: var(--bp-type-data);
   font-size: var(--bp-size-caption);
+}
+
+.inventoryDisclosure {
+  max-width: 62rem;
+  margin: 1.25rem auto 0;
+  border-top: 1px solid var(--bp-border-strong);
+}
+
+.inventoryDisclosure > summary {
+  min-height: 4.75rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.85rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.inventoryDisclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.inventoryDisclosure > summary::after {
+  color: var(--bp-signal-ink);
+  content: "+";
+  font-size: 1.2rem;
+  font-weight: 400;
+  transition: transform var(--bp-motion-fast) var(--bp-ease-out);
+}
+
+.inventoryDisclosure[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+.inventoryDisclosure > .primitiveLedger {
+  padding-bottom: 1rem;
 }
 
 .tokenLedger,
@@ -1085,15 +1145,18 @@
     inset-block-start: 0;
     inset-inline-start: -2px;
     width: 5px;
-    height: 33%;
+    height: 25%;
     transform: translateY(0);
   }
 
-  .pathLine span[data-node="proof"] {
+  .pathLine span[data-node="inspect"] {
     transform: translateY(100%);
   }
-  .pathLine span[data-node="continuity"] {
+  .pathLine span[data-node="return"] {
     transform: translateY(200%);
+  }
+  .pathLine span[data-node="recover"] {
+    transform: translateY(300%);
   }
 
   .projectNode {
@@ -1149,62 +1212,23 @@
     padding: 0;
   }
   .identity div,
-  .railItem span,
+  .railGrammar,
   .railStatus {
     display: none;
-  }
-  .railItem {
-    justify-content: center;
-    padding: 0;
-  }
-  .railSignal {
-    inset-inline-start: 50%;
   }
 }
 
 @media (max-width: 720px) {
   .library {
     margin-block-start: -3.5rem;
+    padding-block-end: 0;
   }
   .systemRail {
-    display: block;
-    padding: 0.45rem 0.6rem;
-  }
-  .identity,
-  .railSignal,
-  .railStatus {
     display: none;
-  }
-  .railItems {
-    display: grid;
-    height: 100%;
-    grid-template-columns: repeat(5, 1fr);
-    align-content: stretch;
-    gap: 0.1rem;
-    padding: 0;
-  }
-  .railItem {
-    display: grid;
-    min-height: 3.5rem;
-    place-items: center;
-    align-content: center;
-    gap: 0.15rem;
-    padding: 0;
-    font-size: 0.59rem;
-  }
-  .railItem span {
-    display: block;
-  }
-  .railItem svg {
-    width: 0.95rem;
-    height: 0.95rem;
-  }
-  .railItem[data-selected="true"] {
-    background: transparent;
   }
   .workFrame,
   .workbenchTabs {
-    height: calc(100svh - 4.5rem);
+    height: 100svh;
   }
   .instrumentBar {
     gap: 0.75rem;

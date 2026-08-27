@@ -1,26 +1,38 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // ── Hoisted mocks ────────────────────────────────────────────────────
-const { mockCreate, mockFetch } = vi.hoisted(() => ({
-  mockCreate: vi.fn(),
-  mockFetch: vi.fn(),
-}));
-
-// Mock the (sibling-owned) write path so we test parse + normalize + the
-// idempotency key we hand it, not Firestore.
-vi.mock("@/services/workEntryService", () => ({
-  createWorkEntryIdempotent: mockCreate,
-}));
+const { mockCreate, mockFetch, mockFetchPublic, mockReadResponseText } =
+  vi.hoisted(() => ({
+    mockCreate: vi.fn(),
+    mockFetch: vi.fn(),
+    mockFetchPublic: vi.fn(),
+    mockReadResponseText: vi.fn(),
+  }));
 
 const originalFetch = global.fetch;
 
-import {
+import * as artifactParserService from "../artifactParserService";
+import * as workEntryService from "../workEntryService";
+
+vi.spyOn(artifactParserService, "fetchPublic").mockImplementation(
+  mockFetchPublic,
+);
+vi.spyOn(artifactParserService, "readResponseText").mockImplementation(
+  mockReadResponseText,
+);
+// Keep the sibling-owned write path behind its real service interface so this
+// suite exercises feed parsing and the idempotency payload without Firestore.
+vi.spyOn(workEntryService, "createWorkEntryIdempotent").mockImplementation(
+  mockCreate,
+);
+
+const {
   createDraftFromPost,
   parseFeed,
   parseFeedTitle,
   pollFeedForBuilder,
   validateFeedUrl,
-} from "../rssService";
+} = await import("../rssService");
 
 const RSS = `<?xml version="1.0"?>
 <rss version="2.0"><channel>
@@ -148,6 +160,12 @@ describe("rssService.pollFeedForBuilder", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     global.fetch = mockFetch;
+    mockFetchPublic.mockImplementation((url: string, init: RequestInit) =>
+      global.fetch(url, init),
+    );
+    mockReadResponseText.mockImplementation(
+      async (response: { text: () => Promise<string> }) => response.text(),
+    );
   });
   afterEach(() => {
     global.fetch = originalFetch;
@@ -180,5 +198,42 @@ describe("rssService.pollFeedForBuilder", () => {
     );
     expect(result).toEqual({ created: 0, posts: 0 });
     expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it("uses the guarded public fetch and bounded response reader", async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      text: async () => RSS,
+    });
+    mockCreate.mockResolvedValue({ id: "we_1", created: true });
+
+    await pollFeedForBuilder("builder-1", "https://jane.blog/feed");
+
+    expect(mockFetchPublic).toHaveBeenCalledWith(
+      "https://jane.blog/feed",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          "User-Agent": expect.any(String),
+        }),
+        signal: expect.any(AbortSignal),
+      }),
+    );
+    expect(mockReadResponseText).toHaveBeenCalledWith(
+      expect.objectContaining({ ok: true }),
+      1_000_000,
+    );
+  });
+
+  it("does not create drafts when guarded fetch rejects the feed", async () => {
+    mockFetchPublic.mockResolvedValue(null);
+
+    const result = await pollFeedForBuilder(
+      "builder-1",
+      "http://169.254.169.254/latest/meta-data",
+    );
+
+    expect(result).toEqual({ created: 0, posts: 0 });
+    expect(mockCreate).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 });

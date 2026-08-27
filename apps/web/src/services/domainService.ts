@@ -10,6 +10,7 @@ import {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { decryptField } from "@/lib/tokenEncryption";
 import { adminDb } from "@/services/firebaseAdmin";
 import { BUILDER_SERVER_SECRET_KEYS } from "@/types/domain";
 import type {
@@ -303,6 +304,16 @@ export async function getBuilderByHandle(
 // timestamps. Shared by the single-project and union queries below.
 function mapProjectSnap(snap: DocumentSnapshot, builderId: string): Project {
   const raw = snap.data() as Record<string, unknown>;
+  let description = raw["description"] as string | undefined;
+  if (raw["privacy"] === "encrypted" && description) {
+    try {
+      // Encrypted descriptions are keyed to the storage-home builder, which
+      // is also the path-derived id supplied to this mapper.
+      description = decryptField(description, builderId);
+    } catch (_err) {
+      description = "[encrypted — unable to decrypt]";
+    }
+  }
   const coOwnerIds = readStringArray(raw["coOwnerIds"]);
   const ownerPageVisible = readStringArray(raw["ownerPageVisible"]);
   const ownerPageHidden = readStringArray(raw["ownerPageHidden"]);
@@ -319,6 +330,7 @@ function mapProjectSnap(snap: DocumentSnapshot, builderId: string): Project {
     id: snap.id,
     builderId,
     ...raw,
+    ...(description !== undefined ? { description } : {}),
     coOwnerIds,
     ownerPageVisible,
     ownerPageHidden: Array.from(

@@ -90,7 +90,9 @@ describe("discoveryNotificationService", () => {
       ),
     });
     const html = mockSendMail.mock.calls[0]?.[0]?.html;
-    expect(html).toContain("Hello &lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt; &amp; welcome.");
+    expect(html).toContain(
+      "Hello &lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt; &amp; welcome.",
+    );
     expect(html).toContain("https://buffalo.example/app/settings#discovery");
   });
 
@@ -107,7 +109,7 @@ describe("discoveryNotificationService", () => {
     });
 
     expect(mockSendMail.mock.calls[0]?.[0]?.html).toContain(
-      "https://buffalobuilds.com/app/settings#discovery",
+      "https://buffaloprojects.com/app/settings#discovery",
     );
   });
 });

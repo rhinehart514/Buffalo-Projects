@@ -53,7 +53,10 @@ export interface CollectorResponse {
   statusText?: string;
   /** Final URL when the underlying fetch implementation exposes redirects. */
   url?: string;
-  headers?: { get(name: string): string | null };
+  headers?: {
+    get(name: string): string | null;
+    getSetCookie?(): string[];
+  };
   body?: unknown;
   text(): Promise<string>;
 }

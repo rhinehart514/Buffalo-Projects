@@ -6,6 +6,8 @@ import type {
 } from "./publishedSnapshot";
 import { normalizeSafeUrl } from "./urlSafety";
 
+import { validateSourceLedgerRuns } from "@/publicData/sourceLedger";
+
 export const MAX_RETAINED_SOURCE_AGE_MS = 14 * 24 * 60 * 60 * 1_000;
 
 export interface CollectedSourcePartition {
@@ -186,6 +188,51 @@ function sourceJobs(
   return jobs.filter((job) => job.sourceId === sourceId);
 }
 
+/**
+ * Build one health row for every source represented by published inventory or
+ * attempted in this refresh. An attempted source must remain observable even
+ * when it publishes zero records.
+ */
+export function assembleSourceRuns(
+  jobs: readonly PublishedJob[],
+  previousRuns: readonly JobSourceRun[],
+  attemptedRuns: ReadonlyMap<string, JobSourceRun>,
+): JobSourceRun[] {
+  const sourceIds = new Set(jobs.map((job) => job.sourceId));
+  for (const sourceId of attemptedRuns.keys()) {
+    sourceIds.add(sourceId);
+  }
+  const priorBySource = new Map(
+    previousRuns.map((run) => [run.sourceId, run] as const),
+  );
+
+  return [...sourceIds].sort().map((sourceId): JobSourceRun => {
+    const attempted = attemptedRuns.get(sourceId);
+    if (attempted) {
+      return attempted;
+    }
+    const prior = priorBySource.get(sourceId);
+    const publishedJobs = sourceJobs(jobs, sourceId);
+    const sourceJob = publishedJobs[0];
+    return {
+      sourceId,
+      organization:
+        prior?.organization ??
+        sourceJob?.source.organization ??
+        sourceJob?.employer ??
+        "Unknown source",
+      collector: prior?.collector ?? "unknown",
+      status: "not-run",
+      attemptedAt: null,
+      lastSuccessfulAt: prior?.lastSuccessfulAt ?? sourceJob?.checkedAt ?? null,
+      observed: prior?.observed ?? 0,
+      published: publishedJobs.length,
+      previous: publishedJobs.length,
+      reason: null,
+    };
+  });
+}
+
 function suspiciousIncrease(previous: number, next: number): boolean {
   return previous > 0 && next > previous * 4 && next - previous > 100;
 }
@@ -255,6 +302,9 @@ export function buildCoverage(
   sourceRuns: readonly JobSourceRun[],
 ): JobsSnapshotCoverage {
   const sourceIds = new Set(jobs.map((job) => job.sourceId));
+  for (const run of sourceRuns) {
+    sourceIds.add(run.sourceId);
+  }
   const retainedSourceIds = new Set(
     jobs
       .filter((job) => job.evidenceBasis === "retained-after-failure")
@@ -287,7 +337,7 @@ export function buildCoverage(
 export function validatePublishedSnapshot(
   snapshot: PublishedJobsSnapshot,
 ): string[] {
-  const errors: string[] = [];
+  const errors = validateSourceLedgerRuns(snapshot.sourceRuns);
   const schemaVersion: unknown = snapshot.schemaVersion;
   if (schemaVersion !== 1) {
     errors.push(`unsupported schemaVersion ${String(schemaVersion)}`);

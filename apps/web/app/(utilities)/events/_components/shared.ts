@@ -1,4 +1,4 @@
-import type { Room } from "@/data/buffalo-events";
+import type { EventSourceRecord } from "@/data/buffalo-events";
 
 export function todayIso(now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -13,7 +13,10 @@ export function todayIso(now = new Date()): string {
 }
 
 type CadenceBucket = "recurring" | "upcoming" | "past";
-export function cadenceBucket(room: Room, today: string): CadenceBucket {
+export function cadenceBucket(
+  room: EventSourceRecord,
+  today: string,
+): CadenceBucket {
   const isInactive = /\b(past|stale|inactive|closed)\b/i.test(room.status);
 
   if (isInactive) {

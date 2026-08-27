@@ -32,7 +32,10 @@
 // component constructs it at request time). Defaults are applied only INSIDE
 // functions, never at top-level module scope.
 
-import { ROOMS, type EcosystemGroupId, type Room } from "@/data/buffalo-events";
+import {
+  EVENT_SOURCE_RECORDS,
+  type EventSourceRecord,
+} from "@/data/buffalo-events";
 import {
   OPPORTUNITIES,
   defaultOpportunitySource,
@@ -104,24 +107,35 @@ export interface Opportunity {
  */
 export type Target = Opportunity;
 
-// ── Event → tag mapping ────────────────────────────────────────────────────
+// ── Event → source-bounded matching hints ──────────────────────────────────
 
-/**
- * Explicit tag list per ecosystem group. Events carry no skill tags of their
- * own, so the group is the only structured signal we can match on. Kept
- * deliberately broad — these are matching hints, not claims about any one room.
- */
-export const ECOSYSTEM_GROUP_TAGS: Record<EcosystemGroupId, string[]> = {
-  "project-producing": ["software", "hardware", "technical", "student"],
-  "student-founder-pipeline": ["student", "founder"],
-  "founder-build-room": ["founder", "early-founder"],
-  "capital-investor-room": ["founder", "early-founder", "capital"],
-  "incubator-support-infrastructure": ["founder", "early-founder", "any"],
-  "talent-hiring-surface": ["student", "technical", "any"],
-  "technical-community-room": ["software", "technical", "community"],
-  "recognition-story-surface": ["founder", "any", "community"],
-  "main-street-business-builder": ["operator", "civic", "small-business"],
-};
+function eventTags(event: EventSourceRecord): string[] {
+  const text = `${event.name} ${event.type} ${event.audience}`.toLowerCase();
+  const tags = new Set<string>();
+  if (/student|college|university|campus/.test(text)) {
+    tags.add("student");
+  }
+  if (/founder|startup|entrepreneur|pitch/.test(text)) {
+    tags.add("founder");
+  }
+  if (/invest|capital|funding|venture/.test(text)) {
+    tags.add("capital");
+  }
+  if (
+    /software|developer|coding|cyber|technical|technology|\bai\b/.test(text)
+  ) {
+    tags.add("software");
+    tags.add("technical");
+  }
+  if (/small business|main street|operator/.test(text)) {
+    tags.add("small-business");
+    tags.add("operator");
+  }
+  if (/community|meetup|network|coffee|happy hour/.test(text)) {
+    tags.add("community");
+  }
+  return [...tags];
+}
 
 /**
  * A status string reads as over when it begins with one of these prefixes. Such
@@ -205,7 +219,7 @@ export function toTargetFromOpportunity(
   };
 }
 
-/** Derive a coarse stage from a room's mapped tag set. */
+/** Derive a coarse stage from source-bounded event hints. */
 function stageFromTags(tags: string[]): TargetStage {
   const has = (t: string) => tags.includes(t);
   if (has("student") && !has("founder") && !has("early-founder")) {
@@ -222,14 +236,16 @@ function stageFromTags(tags: string[]): TargetStage {
 }
 
 /**
- * Room (event) → Target. Events have no geography field — the whole corpus is
- * Buffalo, so we set 'wny-local'. Tags come from the ecosystem-group record;
- * stage is derived from those tags. Temporal is from `startDate` vs the
+ * Event source record → legacy Target. Events have no geography field — the
+ * current directory is Buffalo-local. Temporal is from `startDate` vs the
  * caller-supplied `now`, falling back to 'rolling' for recurring rooms and
  * 'unknown' when there is neither a date nor recurrence.
  */
-export function toTargetFromRoom(room: Room, now: Date = new Date()): Target {
-  const tags = ECOSYSTEM_GROUP_TAGS[room.ecosystemGroup] ?? [];
+export function toTargetFromEvent(
+  room: EventSourceRecord,
+  now: Date = new Date(),
+): Target {
+  const tags = eventTags(room);
   const stage = stageFromTags(tags);
 
   let temporal: TargetTemporal;
@@ -269,28 +285,28 @@ export function toTargetFromRoom(room: Room, now: Date = new Date()): Target {
     lastVerified: null,
     sourceUrl: room.sourceUrl,
     temporal,
-    priority: room.priority,
+    priority: "P3",
     rawType: room.type,
     ...(room.venue ? { location: room.venue } : {}),
   };
 }
 
 /**
- * The full normalized supply: every opportunity plus every event room.
+ * The full normalized supply: every opportunity plus every event record.
  * Caller supplies `now` so temporal buckets are computed at request time.
  */
 export function allTargets(now: Date = new Date()): Target[] {
   return [
     ...OPPORTUNITIES.map((o) => toTargetFromOpportunity(o, now)),
-    ...ROOMS.map((r) => toTargetFromRoom(r, now)),
+    ...EVENT_SOURCE_RECORDS.map((event) => toTargetFromEvent(event, now)),
   ];
 }
 
 /**
  * Source-aware supply: pull opportunities from a pluggable `OpportunitySource`
  * (curated today, live ingestion later) instead of the hard-wired corpus, then
- * fold in the event rooms. Resilient by contract — if the source throws or is
- * unwired, opportunities degrade to [] and the event rooms still flow through,
+ * fold in the event records. Resilient by contract — if the source throws or is
+ * unwired, opportunities degrade to [] and the event records still flow through,
  * so a sparse/unavailable supply never breaks the routing surface.
  */
 export async function allTargetsFromSource(
@@ -300,7 +316,7 @@ export async function allTargetsFromSource(
   const opportunities = await source.getOpportunities().catch(() => []);
   return [
     ...opportunities.map((o) => toTargetFromOpportunity(o, now)),
-    ...ROOMS.map((r) => toTargetFromRoom(r, now)),
+    ...EVENT_SOURCE_RECORDS.map((event) => toTargetFromEvent(event, now)),
   ];
 }
 
@@ -759,9 +775,7 @@ export function deriveBuilderContext(
 }
 
 /**
- * Match against the supply using an EVENT's own ecosystem-group tags as the
- * context (the zero-builder path — e.g. an unauthenticated "what fits this
- * room" query). Returns [] if the event id is unknown.
+ * Match against the supply using hints stated by the event record itself.
  */
 export function matchForEvent(
   eventId: string,
@@ -775,16 +789,16 @@ export function matchForEvent(
 }
 
 /**
- * The match context implied by an event room's own ecosystem-group tags — the
- * zero-builder path ("what supply fits this room"). Returns null for an unknown
+ * The match context implied by an event's name, type, and audience — the
+ * zero-builder path. Returns null for an unknown
  * event id so callers can degrade to an empty result.
  */
 export function eventMatchContext(eventId: string): MatchContext | null {
-  const room = ROOMS.find((r) => r.id === eventId);
+  const room = EVENT_SOURCE_RECORDS.find((event) => event.id === eventId);
   if (!room) {
     return null;
   }
-  const tags = ECOSYSTEM_GROUP_TAGS[room.ecosystemGroup] ?? [];
+  const tags = eventTags(room);
   return {
     tags,
     stage: stageFromTags(tags),

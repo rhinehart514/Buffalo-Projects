@@ -43,7 +43,7 @@ export async function sendDiscoveryContactRequestEmail({
     html: `
       <p>${escapeHtml(orgName)} (${escapeHtml(orgType)}) found your work through Buffalo Discovery.</p>
       <p>${escapeHtml(message)}</p>
-      <p><a href="${process.env["NEXT_PUBLIC_APP_URL"] ?? "https://buffalobuilds.com"}/app/settings#discovery">Review the request</a></p>
+      <p><a href="${process.env["NEXT_PUBLIC_APP_URL"] ?? "https://buffaloprojects.com"}/app/settings#discovery">Review the request</a></p>
     `,
   });
 }

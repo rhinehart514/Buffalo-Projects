@@ -64,9 +64,8 @@
   text-align: left;
   -webkit-backdrop-filter: blur(18px) saturate(125%);
   backdrop-filter: blur(18px) saturate(125%);
-  animation: areaMarkerArrival var(--bp-motion-settle) var(--bp-ease-settle)
-    both;
-  animation-delay: calc(var(--area-index) * 24ms);
+  animation: areaMarkerArrival var(--bp-motion-exit) var(--bp-ease-out) both;
+  animation-delay: calc(var(--area-index) * 16ms);
   transition:
     opacity var(--bp-motion-state),
     border-color var(--bp-motion-fast),
@@ -129,7 +128,6 @@
   font-weight: 540;
 }
 
-.areaMarker:hover,
 .areaMarker:focus-visible,
 .areaMarker[data-hovered="true"] {
   z-index: 3;
@@ -150,7 +148,6 @@
   opacity: 0.58;
 }
 
-.areaMarker[data-close="true"]:hover,
 .areaMarker[data-close="true"]:focus-visible,
 .areaMarker[data-close="true"][data-selected="true"] {
   opacity: 1;
@@ -190,17 +187,16 @@
   place-items: center;
   border-radius: 50%;
   background: var(--bp-map-mark-artwork);
-  animation: markerArtworkArrival var(--bp-motion-settle) var(--bp-ease-settle)
-    both;
-  animation-delay: calc(var(--marker-index) * 34ms);
-  transition: transform var(--bp-motion-state) var(--bp-ease-out);
+  animation: markerArtworkArrival var(--bp-motion-exit) var(--bp-ease-out) both;
+  animation-delay: calc(var(--marker-index) * 16ms);
+  transition: transform var(--bp-motion-fast) var(--bp-ease-out);
 }
 
 .markerArtwork img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--bp-motion-state) var(--bp-ease-out);
+  transition: transform var(--bp-motion-fast) var(--bp-ease-out);
 }
 
 .markerInitials {
@@ -329,7 +325,6 @@
   line-height: 1;
 }
 
-.logoMarker:hover,
 .logoMarker:focus-visible,
 .logoMarker[data-hovered="true"] {
   z-index: 2;
@@ -338,13 +333,11 @@
   box-shadow: var(--bp-shadow-signal);
 }
 
-.logoMarker:hover .markerArtwork,
 .logoMarker:focus-visible .markerArtwork,
 .logoMarker[data-hovered="true"] .markerArtwork {
   transform: translateY(-2px) scale(1.03);
 }
 
-.logoMarker:hover .markerArtwork img,
 .logoMarker:focus-visible .markerArtwork img,
 .logoMarker[data-hovered="true"] .markerArtwork img {
   transform: scale(1.03);
@@ -360,7 +353,8 @@
 }
 
 .logoMarker[data-selected="true"] .markerArtwork {
-  animation: markerSelected var(--bp-motion-settle) var(--bp-ease-settle) both;
+  animation: none;
+  transform: scale(1.04);
 }
 
 .logoMarker[data-selected="true"]::before {
@@ -386,7 +380,6 @@
   border-color: var(--bp-signal-active);
   opacity: 0.3;
   transform: scale(1);
-  animation: markerHalo 3s var(--bp-ease-out) infinite;
 }
 
 .logoMarker[data-temporal-state="happening"]::after {
@@ -394,7 +387,7 @@
 }
 
 .logoMarker[data-selected="true"] .markerArtwork img {
-  transform: scale(1.08);
+  transform: scale(1.03);
 }
 
 .logoMarker:active {
@@ -405,36 +398,14 @@
   transform: scale(0.97);
 }
 
-@keyframes markerSelected {
-  from {
-    transform: scale(0.96);
-  }
-  to {
-    transform: scale(1.08);
-  }
-}
-
 @keyframes markerArtworkArrival {
   from {
     opacity: 0;
-    transform: translateY(0.65rem) scale(0.82);
+    transform: translateY(0.25rem) scale(0.95);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes markerHalo {
-  0%,
-  35% {
-    opacity: 0.34;
-    transform: scale(0.94);
-  }
-  78%,
-  100% {
-    opacity: 0;
-    transform: scale(1.38);
   }
 }
 
@@ -447,14 +418,36 @@
   }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .areaMarker:hover {
+    z-index: 3;
+    border-color: var(--bp-signal-active);
+    box-shadow: var(--bp-shadow-signal);
+  }
+
+  .areaMarker[data-close="true"]:hover {
+    opacity: 1;
+  }
+
+  .logoMarker:hover {
+    z-index: 2;
+    border-color: var(--bp-signal-active);
+    outline-color: var(--bp-map-mark-surface);
+    box-shadow: var(--bp-shadow-signal);
+  }
+
+  .logoMarker:hover .markerArtwork {
+    transform: translateY(-2px) scale(1.03);
+  }
+
+  .logoMarker:hover .markerArtwork img {
+    transform: scale(1.03);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .logoMarker {
     transition-duration: 0ms;
-    animation: none;
-  }
-
-  .logoMarker[data-selected="true"]::before,
-  .logoMarker[data-temporal-state]::before {
     animation: none;
   }
 

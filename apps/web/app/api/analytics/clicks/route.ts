@@ -6,7 +6,13 @@ import { CLICK_COUNTER_FIELDS, type ClickType } from "./types";
 
 import { verifyAuth } from "@/lib/auth";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import {
+  getBuilderByHandle,
+  getBuilderProjects,
+  isProjectVisibleOnBuilderPage,
+} from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
+import { resolveVisibleProjectIds } from "@/services/workEntryService";
 import { logger } from "@/utils/logger";
 
 // ── POST /api/analytics/clicks — public, no auth ────────────────────
@@ -29,8 +35,8 @@ const clickPayloadSchema = z.object({
     .min(1)
     .max(60)
     .transform((value) => value.toLowerCase()),
-  projectId: z.string().nullable().optional(),
-  channel: z.string().nullable().optional(),
+  projectId: z.string().trim().min(1).max(200).nullable().optional(),
+  channel: z.string().trim().max(60).nullable().optional(),
   projectTitle: z.string().nullable().optional(),
   targetUrl: z.string().nullable().optional(),
 });
@@ -64,10 +70,53 @@ export async function POST(request: Request) {
 
     const parsed = clickPayloadSchema.safeParse(submitted);
     if (!parsed.success) {
-      return NextResponse.json({ error: "Invalid click payload" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid click payload" },
+        { status: 400 },
+      );
     }
     const body = parsed.data;
-    const handle = body.handle;
+    const requestedHandle = body.handle;
+
+    // Click analytics is public, but its builder/project attribution is not
+    // caller-controlled. Resolve the public builder and project through the
+    // same visibility predicates used by public pages before recording any
+    // event or incrementing a counter.
+    const builder = await getBuilderByHandle(requestedHandle);
+    if (!builder) {
+      return NextResponse.json(
+        { error: "Invalid click target" },
+        { status: 400 },
+      );
+    }
+
+    const handle = builder.handle.trim().toLowerCase();
+    let project: Awaited<ReturnType<typeof getBuilderProjects>>[number] | null =
+      null;
+    if (body.projectId) {
+      const projects = await getBuilderProjects(builder.uid);
+      const visibleProjectIds = resolveVisibleProjectIds(builder.uid, projects);
+      project =
+        projects.find(
+          (candidate) =>
+            candidate.id === body.projectId &&
+            visibleProjectIds.has(candidate.id) &&
+            isProjectVisibleOnBuilderPage(candidate, builder.uid),
+        ) ?? null;
+      if (!project) {
+        return NextResponse.json(
+          { error: "Invalid click target" },
+          { status: 400 },
+        );
+      }
+    }
+
+    const canonicalTargetUrl =
+      project && body.type === "github"
+        ? (project.githubRepoUrl ?? null)
+        : project && (body.type === "demo" || body.type === "supporting")
+          ? (project.projectUrl ?? null)
+          : null;
 
     const now = new Date();
     const date = now.toISOString().split("T")[0]; // "YYYY-MM-DD"
@@ -76,28 +125,22 @@ export async function POST(request: Request) {
     await adminDb.collection("proof_clicks").add({
       type: body.type,
       handle,
-      projectId: body.projectId || null,
+      projectId: project?.id ?? null,
       channel: body.channel || null,
-      projectTitle: body.projectTitle || null,
-      targetUrl: body.targetUrl || null,
+      projectTitle: project?.title ?? null,
+      targetUrl: canonicalTargetUrl,
       date,
       clickedAt: FieldValue.serverTimestamp(),
     });
 
     // Increment counter on builder doc
-    const builderSnap = await adminDb
+    const field = CLICK_COUNTER_FIELDS[body.type];
+    await adminDb
       .collection("builders")
-      .where("handle", "==", handle)
-      .limit(1)
-      .get();
-
-    if (!builderSnap.empty) {
-      const builderDoc = builderSnap.docs[0]!;
-      const field = CLICK_COUNTER_FIELDS[body.type];
-      await builderDoc.ref.update({
+      .doc(builder.uid)
+      .update({
         [field]: FieldValue.increment(1),
       });
-    }
 
     return NextResponse.json({ ok: true });
   } catch (err) {

@@ -3,7 +3,6 @@
 import {
   ArrowRight,
   ArrowSquareOut,
-  ArrowUp,
   BookmarkSimple,
   Briefcase,
   Buildings,
@@ -13,6 +12,7 @@ import {
   Check,
   Compass,
   Info,
+  MagnifyingGlass,
   MapPin,
   MapTrifold,
   Sparkle,
@@ -30,7 +30,6 @@ import {
   useRef,
   useState,
 } from "react";
-import type { FormEvent } from "react";
 import type { RefObject } from "react";
 
 import {
@@ -46,12 +45,7 @@ import {
   readPublicMapView,
 } from "./publicMap";
 import styles from "./PublicMapShell.module.css";
-import {
-  type PublicSearchMatch,
-  type PublicSearchResponse,
-} from "./publicSearch";
 import type { PublicMapBounds, PublicMapItem, PublicMapLayer } from "./types";
-import { usePublicMapSearch } from "./usePublicMapSearch";
 import { useSavedMapItems } from "./useSavedMapItems";
 
 import {
@@ -61,15 +55,6 @@ import {
   Rail,
 } from "@/components/composition/SystemComposition";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-  InputGroupText,
-} from "@/components/ui/input-group";
-import { RegistryButton } from "@/components/ui/registry-button";
-
 const PublicMapCanvas = dynamic(
   () => import("./PublicMapCanvas").then((module) => module.PublicMapCanvas),
   { ssr: false },
@@ -133,7 +118,7 @@ function kindLabel(kind: PublicMapItem["kind"]): string {
     return "External event";
   }
   if (kind === "venue") {
-    return "Planned place";
+    return "Place";
   }
   return "Place";
 }
@@ -175,6 +160,16 @@ function emptyCopy(layers: readonly PublicMapLayer[]): string {
   return "Nothing on the map matches this search yet.";
 }
 
+function savedEmptyCopy(layers: readonly PublicMapLayer[]): string {
+  if (layers.length === 1 && layers[0] === "job") {
+    return "No saved openings in this view.";
+  }
+  if (layers.length === 1 && layers[0] === "event") {
+    return "No saved events in this view.";
+  }
+  return "Nothing saved in these layers yet.";
+}
+
 function eventScopeEmptyCopy(scope: EventTimeScope) {
   switch (scope) {
     case "now":
@@ -208,92 +203,6 @@ function resultsHeading(layers: readonly PublicMapLayer[]): string {
     return "What’s happening";
   }
   return "Buffalo right now";
-}
-
-function openCohortPath(query: string): string {
-  const description = query.trim().slice(0, 240);
-  if (!description) {
-    return "/open-cohort";
-  }
-  const params = new URLSearchParams({ from: "map", q: description });
-  return `/open-cohort?${params.toString()}#interest`;
-}
-
-function askResponseCopy(
-  status: "idle" | "searching" | "ready" | "error",
-  response: PublicSearchResponse | null,
-): string {
-  if (status === "searching") {
-    return "Looking across the published jobs, events, and places on this map…";
-  }
-  if (status === "error") {
-    return "The AI interpretation is unavailable, so these are the strongest local matches.";
-  }
-  if (!response) {
-    return "Ask about a job, event, place, or something you want to start. Results stay tied to their published sources.";
-  }
-  if (!response.matches.length) {
-    return response.goal === "make"
-      ? "The map can find possible support, but it cannot make this for you."
-      : "Nothing strong matches yet. Try a more specific follow-up.";
-  }
-  const interpretation = response.interpretation.trim().replace(/[.!?]+$/, "");
-  return `${interpretation}. Open a source before acting.`;
-}
-
-function AskResultRow({
-  item,
-  rank,
-  match,
-  active,
-  href,
-  onSelect,
-  onHover,
-}: {
-  item: PublicMapItem;
-  rank: number;
-  match?: PublicSearchMatch;
-  active: boolean;
-  href: string | null;
-  onSelect: () => void;
-  onHover: (hovered: boolean) => void;
-}) {
-  const detail = match?.why[0] ?? item.organization;
-  return (
-    <li className={styles["askResult"]} data-active={active || undefined}>
-      <button
-        type="button"
-        className={styles["askResultSelect"]}
-        onClick={onSelect}
-        onPointerEnter={() => onHover(true)}
-        onPointerLeave={() => onHover(false)}
-        onFocus={() => onHover(true)}
-        onBlur={() => onHover(false)}
-        aria-current={active ? "true" : undefined}
-        data-map-item-id={item.id}
-      >
-        <span className={styles["askResultRank"]} aria-hidden="true">
-          {rank}
-        </span>
-        <span className={styles["askResultCopy"]}>
-          <strong>{item.title}</strong>
-          <span>{detail}</span>
-        </span>
-      </button>
-      {href ? (
-        <Link
-          href={href}
-          target={href.startsWith("http") ? "_blank" : undefined}
-          rel={href.startsWith("http") ? "noreferrer" : undefined}
-          className={styles["askResultSource"]}
-          aria-label={`Open the source for ${item.title}`}
-          title="Open source"
-        >
-          <ArrowSquareOut aria-hidden />
-        </Link>
-      ) : null}
-    </li>
-  );
 }
 
 function canonicalMapPath(layers: readonly PublicMapLayer[]): string {
@@ -359,7 +268,6 @@ function prioritizeNearbyItems(
 function ResultRow({
   item,
   timePresentation,
-  searchMatch,
   active,
   saved,
   hovered,
@@ -369,7 +277,6 @@ function ResultRow({
 }: {
   item: PublicMapItem;
   timePresentation: EventTimePresentation | null;
-  searchMatch?: PublicSearchMatch;
   active: boolean;
   saved: boolean;
   hovered: boolean;
@@ -449,11 +356,6 @@ function ResultRow({
             {item.locationLabel}
             {hasOnlyAreaGeography ? <small>Approximate</small> : null}
           </span>
-          {searchMatch?.why[0] ? (
-            <span className={styles["resultReason"]}>
-              <Check aria-hidden weight="bold" /> {searchMatch.why[0]}
-            </span>
-          ) : null}
         </span>
       </button>
       <button
@@ -480,7 +382,6 @@ function Inspector({
   saved,
   onSave,
   onClose,
-  cohortHref,
   inspectorRef,
 }: {
   item: PublicMapItem;
@@ -491,7 +392,6 @@ function Inspector({
   saved: boolean;
   onSave: () => void;
   onClose: () => void;
-  cohortHref: string;
   inspectorRef: RefObject<HTMLElement | null>;
 }) {
   const geometries = itemMapGeometries(item);
@@ -611,10 +511,9 @@ function Inspector({
               : item.kind === "event"
                 ? "MEET"
                 : item.kind === "venue"
-                  ? "469"
+                  ? "PLACE"
                   : "MAKE"}
           </span>
-          {item.kind === "venue" ? <small>Franklin Street</small> : null}
         </div>
       )}
 
@@ -674,16 +573,6 @@ function Inspector({
         ) : null}
 
         <div className={styles["inspectorActions"]}>
-          {item.kind === "venue" ? (
-            <Link href={cohortHref} className={styles["primaryAction"]}>
-              <span>
-                {cohortHref.includes("from=map")
-                  ? "Bring this to Open Cohort"
-                  : "See the planned Open Cohort"}
-              </span>
-              <ArrowRight aria-hidden />
-            </Link>
-          ) : null}
           {item.sourceUrl ? (
             <a
               href={item.sourceUrl}
@@ -723,12 +612,10 @@ export function PublicMapShell({
       readPublicMapView(pathname, new URLSearchParams(searchParams.toString())),
     [pathname, searchParams],
   );
-  const [query, setQuery] = useState(initialView.query);
-  const [askDraft, setAskDraft] = useState("");
-  const [askOpen, setAskOpen] = useState(Boolean(initialView.query));
-  const [askTurns, setAskTurns] = useState<PublicSearchResponse[]>([]);
-  const deferredQuery = useDeferredValue(query);
   const [layers, setLayers] = useState<PublicMapLayer[]>(initialView.layers);
+  const [query, setQuery] = useState(initialView.query);
+  const deferredQuery = useDeferredValue(query);
+  const [savedOnly, setSavedOnly] = useState(false);
   const [eventTimeScope, setEventTimeScope] =
     useState<EventTimeScope>("upcoming");
   const [now, setNow] = useState(() => new Date(nowIso));
@@ -751,11 +638,6 @@ export function PublicMapShell({
   const inspectorRef = useRef<HTMLElement>(null);
   const selectionOriginRef = useRef<HTMLElement | null>(null);
   const { saved, toggle: toggleSaved } = useSavedMapItems();
-  const {
-    state: searchState,
-    search: runSearch,
-    reset: resetSearch,
-  } = usePublicMapSearch(items, initialView.query, initialView.layers);
   const handleMapReady = useCallback(() => setMapState("ready"), []);
   const handleMapUnavailable = useCallback(
     () => setMapState("unavailable"),
@@ -783,71 +665,13 @@ export function PublicMapShell({
     setDetailsOpen(Boolean(initialView.selectedId));
   }, [initialView.selectedId, selectedId]);
 
-  const activeSearchResponse =
-    searchState.response?.query === deferredQuery.trim() &&
-    searchState.response.layers.join(",") === layers.join(",")
-      ? searchState.response
-      : null;
-
-  useEffect(() => {
-    if (
-      !activeSearchResponse ||
-      (searchState.status !== "ready" && searchState.status !== "error")
-    ) {
-      return;
-    }
-    setAskTurns((current) => {
-      const previous = current.at(-1);
-      const next =
-        previous?.query === activeSearchResponse.query
-          ? [...current.slice(0, -1), activeSearchResponse]
-          : [...current, activeSearchResponse];
-      return next.slice(-4);
-    });
-  }, [activeSearchResponse, searchState.status]);
-  const offerOpenCohort = Boolean(activeSearchResponse?.goal === "make");
-  const mapCohortHref = openCohortPath(activeSearchResponse?.query ?? query);
-  const searchMatches = useMemo(
-    () =>
-      new Map(
-        (activeSearchResponse?.matches ?? []).map((match) => [match.id, match]),
-      ),
-    [activeSearchResponse],
-  );
   const matchedItems = useMemo(() => {
-    if (!activeSearchResponse) {
-      return filterPublicMapItems(items, { query: deferredQuery, layers });
-    }
-    const available = new Map(
-      filterPublicMapItems(items, { query: "", layers }).map((item) => [
-        item.id,
-        item,
-      ]),
-    );
-    return activeSearchResponse.matches.flatMap((match) => {
-      const item = available.get(match.id);
-      if (!item) {
-        return [];
-      }
-      if (!item.openings?.length || !match.matchingOpeningIds.length) {
-        return [item];
-      }
-      const matchingIds = new Set(match.matchingOpeningIds);
-      const openings = item.openings.filter((opening) =>
-        matchingIds.has(opening.id),
-      );
-      if (!openings.length) {
-        return [];
-      }
-      return [
-        {
-          ...item,
-          organization: `${openings.length.toLocaleString("en-US")} matching ${openings.length === 1 ? "role" : "roles"}`,
-          openings,
-        },
-      ];
+    const matches = filterPublicMapItems(items, {
+      query: deferredQuery,
+      layers,
     });
-  }, [activeSearchResponse, deferredQuery, items, layers]);
+    return savedOnly ? matches.filter((item) => saved.has(item.id)) : matches;
+  }, [deferredQuery, items, layers, saved, savedOnly]);
   const eventOnly = layers.length === 1 && layers[0] === "event";
   const placeOnly = layers.length === 1 && layers[0] === "place";
   const visibleItems = useMemo(
@@ -909,8 +733,7 @@ export function PublicMapShell({
           )
           .sort((left, right) => {
             const leftRank = left.presentation?.state === "happening" ? 0 : 1;
-            const rightRank =
-              right.presentation?.state === "happening" ? 0 : 1;
+            const rightRank = right.presentation?.state === "happening" ? 0 : 1;
             return (
               leftRank - rightRank ||
               (left.presentation?.startValue ?? 0) -
@@ -981,13 +804,13 @@ export function PublicMapShell({
         return;
       }
       const params = new URLSearchParams(window.location.search);
-      const nextQuery = next.query ?? query;
+      const nextQuery = next.query === undefined ? query : next.query;
       const nextLayers = next.layers ?? layers;
       const nextSelected =
         next.selectedId === undefined ? selectedId : next.selectedId;
       const nextPath = canonicalMapPath(nextLayers);
       if (nextQuery.trim()) {
-        params.set("q", nextQuery.trim());
+        params.set("q", nextQuery.trim().slice(0, 240));
       } else {
         params.delete("q");
       }
@@ -1014,10 +837,11 @@ export function PublicMapShell({
     [layers, query, selectedId],
   );
 
-  useEffect(() => {
-    const timeout = window.setTimeout(() => syncUrl({ query }), 220);
-    return () => window.clearTimeout(timeout);
-  }, [query, syncUrl]);
+  function updateQuery(value: string) {
+    const nextQuery = value.slice(0, 240);
+    setQuery(nextQuery);
+    syncUrl({ query: nextQuery });
+  }
 
   useEffect(() => {
     if (selectedId && !visibleItems.some((item) => item.id === selectedId)) {
@@ -1025,7 +849,7 @@ export function PublicMapShell({
       setSelectedId(null);
       syncUrl({ selectedId: null });
     }
-  }, [deferredQuery, layers, selectedId, syncUrl, visibleItems]);
+  }, [layers, selectedId, syncUrl, visibleItems]);
 
   const openDetails = useCallback(() => {
     if (!selectedId) {
@@ -1129,43 +953,6 @@ export function PublicMapShell({
       : [...layers, layer];
     setLayers(next);
     syncUrl({ layers: next });
-    if (query.trim()) {
-      void runSearch(query, next, askTurns);
-    }
-  }
-
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const nextQuery = askDraft.trim();
-    if (!nextQuery) {
-      return;
-    }
-    setQuery(nextQuery);
-    setAskDraft("");
-    setAskOpen(true);
-    void runSearch(nextQuery, layers, askTurns);
-  }
-
-  function changeQuery(nextQuery: string) {
-    setAskDraft(nextQuery);
-  }
-
-  function clearSearch() {
-    setQuery("");
-    setAskDraft("");
-    setAskTurns([]);
-    resetSearch();
-  }
-
-  function closeAsk() {
-    clearSearch();
-    setAskOpen(false);
-  }
-
-  function focusAskResult(id: string) {
-    setSelectedId(id);
-    setDetailsOpen(false);
-    syncUrl({ selectedId: id });
   }
 
   const renderResultRow = (item: PublicMapItem) => (
@@ -1173,7 +960,6 @@ export function PublicMapShell({
       key={item.id}
       item={item}
       timePresentation={eventTimePresentation(item, now)}
-      searchMatch={searchMatches.get(item.id)}
       active={item.id === selectedId}
       saved={saved.has(item.id)}
       hovered={hoveredId === item.id}
@@ -1196,7 +982,6 @@ export function PublicMapShell({
       <aside
         className={styles["workspacePanel"]}
         aria-label="Buffalo map workspace"
-        data-ask-open={askOpen || undefined}
       >
         <header className={styles["topbar"]}>
           <div className={styles["panelIdentity"]}>
@@ -1226,25 +1011,6 @@ export function PublicMapShell({
             </Link>
           </div>
         </header>
-
-        {askOpen ? null : (
-          <div className={styles["searchSurface"]}>
-            <button
-              type="button"
-              className={styles["askLauncher"]}
-              onClick={() => setAskOpen(true)}
-              aria-label="Ask the Buffalo map"
-            >
-              <span className={styles["askLauncherIcon"]} aria-hidden="true">
-                <Sparkle weight="fill" />
-              </span>
-              <span>
-                <strong>Ask the map</strong>
-              </span>
-              <ArrowRight aria-hidden />
-            </button>
-          </div>
-        )}
 
         <Rail
           as="nav"
@@ -1297,270 +1063,156 @@ export function PublicMapShell({
           id="map-results"
           aria-label="Local results"
           tabIndex={-1}
-          data-ask-open={askOpen || undefined}
         >
-          {askOpen ? (
-            <>
-              <header className={styles["askThreadHeader"]}>
-                <span>
-                  <Sparkle aria-hidden weight="fill" />
-                  Ask the map
-                </span>
-                <RegistryButton
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={closeAsk}
-                  aria-label="Close Ask and show all map results"
-                  title="Close Ask"
+          <>
+            {placeOnly ? null : (
+              <div className={styles["resultsHeading"]}>
+                <div>
+                  <h1>{resultsHeading(layers)}</h1>
+                  <span aria-live="polite">{resultCountLabel}</span>
+                  {nonSpatialCount ? (
+                    <small>
+                      {nonSpatialCount.toLocaleString("en-US")} online or
+                      non-spatial
+                    </small>
+                  ) : null}
+                </div>
+                <Link
+                  href="/open-cohort"
+                  className={styles["mobileCohortLink"]}
                 >
-                  <X aria-hidden />
-                </RegistryButton>
-              </header>
-
-              <div className={styles["askThreadScroll"]}>
-                {askTurns
-                  .filter((turn) => turn.query !== query)
-                  .map((turn, index) => (
-                    <article
-                      className={styles["askPreviousTurn"]}
-                      key={`${index}:${turn.query}`}
-                    >
-                      <strong>{turn.query}</strong>
-                      <span>{turn.interpretation}</span>
-                    </article>
-                  ))}
-
-                <article
-                  className={styles["askCurrentTurn"]}
-                  data-empty={!query || undefined}
-                >
-                  <span className={styles["askEyebrow"]}>Your question</span>
-                  <h1>
-                    {query || "What are you trying to make happen in Buffalo?"}
-                  </h1>
-                  {query ? (
-                    <div className={styles["askAnswer"]}>
-                      <span aria-hidden="true">
-                        <Sparkle weight="fill" />
-                      </span>
-                      <p
-                        aria-live="polite"
-                        aria-busy={searchState.status === "searching"}
-                      >
-                        {askResponseCopy(
-                          searchState.status,
-                          activeSearchResponse,
-                        )}
-                      </p>
-                    </div>
-                  ) : (
-                    <p>
-                      Ask in your own words. I’ll use published local sources
-                      and keep the map in view.
-                    </p>
-                  )}
-                </article>
-
-                {query && visibleResults.length ? (
-                  <ol
-                    className={styles["askResults"]}
-                    aria-label="Ranked results"
-                  >
-                    {visibleResults.slice(0, 8).map((item, index) => (
-                      <AskResultRow
-                        key={item.id}
-                        item={item}
-                        rank={index + 1}
-                        match={searchMatches.get(item.id)}
-                        active={item.id === selectedId}
-                        href={
-                          item.kind === "venue"
-                            ? mapCohortHref
-                            : (item.sourceUrl ?? item.detailPath)
-                        }
-                        onSelect={() => focusAskResult(item.id)}
-                        onHover={(hovered) =>
-                          setHoveredId(hovered ? item.id : null)
-                        }
-                      />
-                    ))}
-                  </ol>
-                ) : null}
-
-                {offerOpenCohort ? (
-                  <Link
-                    href={mapCohortHref}
-                    className={styles["askContinuation"]}
-                  >
-                    <span>
-                      <strong>Bring this question to Open Cohort</strong>
-                      <small>
-                        Your words stay editable before you decide whether to
-                        register interest.
-                      </small>
-                    </span>
-                    <ArrowRight aria-hidden />
-                  </Link>
-                ) : null}
+                  Open Cohort
+                  <ArrowRight aria-hidden />
+                </Link>
               </div>
-
+            )}
+            <div className={styles["discoveryBar"]}>
               <form
-                className={styles["askComposer"]}
-                onSubmit={submitSearch}
+                className={styles["searchField"]}
                 role="search"
+                onSubmit={(event) => event.preventDefault()}
               >
-                <InputGroup className={styles["askInputGroup"]}>
-                  <InputGroupAddon align="inline-start">
-                    <InputGroupText>
-                      <Sparkle aria-hidden weight="fill" />
-                    </InputGroupText>
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    id="public-map-search"
-                    value={askDraft}
-                    maxLength={240}
-                    role="searchbox"
-                    aria-label="Search the Buffalo map"
-                    onChange={(event) => changeQuery(event.target.value)}
-                    placeholder={
-                      query ? "Ask a follow-up" : "Ask the Buffalo map"
-                    }
-                    autoFocus={!query}
-                  />
-                  <InputGroupAddon align="inline-end">
-                    <InputGroupButton
-                      type="submit"
-                      size="icon-sm"
-                      className={styles["askSend"]}
-                      disabled={!askDraft.trim()}
-                      aria-label="Find matching results"
-                      title="Ask the map"
-                      data-search-submit
-                    >
-                      <ArrowUp aria-hidden />
-                    </InputGroupButton>
-                  </InputGroupAddon>
-                </InputGroup>
-                <small>
-                  Buffalo Projects summarizes published sources. Open the source
-                  before acting.
-                </small>
-              </form>
-            </>
-          ) : (
-            <>
-              {placeOnly ? null : (
-                <div className={styles["resultsHeading"]}>
-                  <div>
-                    <h1>{resultsHeading(layers)}</h1>
-                    <span aria-live="polite">{resultCountLabel}</span>
-                    {nonSpatialCount ? (
-                      <small>
-                        {nonSpatialCount.toLocaleString("en-US")} online or
-                        non-spatial
-                      </small>
-                    ) : null}
-                  </div>
-                  <Link
-                    href={mapCohortHref}
-                    className={styles["mobileCohortLink"]}
+                <MagnifyingGlass aria-hidden />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => updateQuery(event.target.value)}
+                  placeholder="Find a job, event, or place"
+                  aria-label="Search the Buffalo map"
+                  autoComplete="off"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    onClick={() => updateQuery("")}
+                    aria-label="Clear map search"
+                    title="Clear search"
                   >
-                    Open Cohort
-                    <ArrowRight aria-hidden />
-                  </Link>
-                </div>
-              )}
-              {eventOnly ? (
-                <div
-                  className={styles["eventTimeScopes"]}
-                  role="group"
-                  aria-label="Event time"
-                >
-                  {EVENT_TIME_SCOPES.map(({ id, label }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={eventTimeScope === id}
-                      onClick={() => setEventTimeScope(id)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-              <div
-                className={styles["mobileLayerRow"]}
-                id="mobile-map-layer-controls"
-                aria-label="Map layers"
-                data-active-count={layers.length}
+                    <X aria-hidden />
+                  </button>
+                ) : null}
+              </form>
+              <button
+                type="button"
+                className={styles["savedFilter"]}
+                aria-pressed={savedOnly}
+                onClick={() => setSavedOnly((current) => !current)}
               >
-                {LAYERS.map(({ id, label, icon: Icon }) => {
-                  const count = layerCounts[id];
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={layers.includes(id)}
-                      onClick={() => toggleLayer(id)}
-                    >
-                      <Icon
-                        aria-hidden
-                        weight={layers.includes(id) ? "fill" : "regular"}
-                      />
-                      <span>{label}</span>
-                      {count === null ? null : (
-                        <small>{count.toLocaleString("en-US")}</small>
-                      )}
-                    </button>
-                  );
-                })}
+                <BookmarkSimple
+                  aria-hidden
+                  weight={savedOnly ? "fill" : "regular"}
+                />
+                <span>Saved</span>
+                <small>{saved.size.toLocaleString("en-US")}</small>
+              </button>
+            </div>
+            {eventOnly ? (
+              <div
+                className={styles["eventTimeScopes"]}
+                role="group"
+                aria-label="Event time"
+              >
+                {EVENT_TIME_SCOPES.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={eventTimeScope === id}
+                    onClick={() => setEventTimeScope(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
-              {visibleResults.length ? (
-                <div className={styles["resultsList"]}>
-                  {eventOnly ? (
-                    eventResultGroups.map((group) => (
-                      <section
-                        key={group.id}
-                        className={styles["eventTimeGroup"]}
-                        aria-labelledby={`event-time-${group.id}`}
-                      >
-                        <header className={styles["eventTimeGroupHeading"]}>
-                          <h2 id={`event-time-${group.id}`}>{group.label}</h2>
-                          {group.detail ? <span>{group.detail}</span> : null}
-                        </header>
-                        <ol>{group.items.map(renderResultRow)}</ol>
-                      </section>
-                    ))
-                  ) : (
-                    <ol>{visibleResults.map(renderResultRow)}</ol>
-                  )}
-                </div>
-              ) : (
-                <div className={styles["emptyState"]}>
-                  <Compass aria-hidden weight="light" />
-                  <strong>
-                    {activeSearchResponse?.goal === "make"
-                      ? "The map can find support. It cannot make this for you."
-                      : activeSearchResponse
-                        ? "Nothing strong matches yet."
-                        : eventOnly
-                          ? eventScopeEmptyCopy(eventTimeScope).title
-                          : emptyCopy(layers)}
-                  </strong>
-                  <p>
-                    {activeSearchResponse?.goal === "make"
-                      ? "Check the source-backed results or bring the idea to the planned Open Cohort. You stay in charge of what it becomes."
-                      : activeSearchResponse
-                        ? "Try a more specific phrase or turn on another layer."
-                        : eventOnly
-                          ? eventScopeEmptyCopy(eventTimeScope).detail
-                          : "Try a broader phrase or turn on another layer."}
-                  </p>
-                </div>
-              )}
-            </>
-          )}
+            ) : null}
+            <div
+              className={styles["mobileLayerRow"]}
+              id="mobile-map-layer-controls"
+              aria-label="Map layers"
+              data-active-count={layers.length}
+            >
+              {LAYERS.map(({ id, label, icon: Icon }) => {
+                const count = layerCounts[id];
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={layers.includes(id)}
+                    onClick={() => toggleLayer(id)}
+                  >
+                    <Icon
+                      aria-hidden
+                      weight={layers.includes(id) ? "fill" : "regular"}
+                    />
+                    <span>{label}</span>
+                    {count === null ? null : (
+                      <small>{count.toLocaleString("en-US")}</small>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {visibleResults.length ? (
+              <div className={styles["resultsList"]}>
+                {eventOnly ? (
+                  eventResultGroups.map((group) => (
+                    <section
+                      key={group.id}
+                      className={styles["eventTimeGroup"]}
+                      aria-labelledby={`event-time-${group.id}`}
+                    >
+                      <header className={styles["eventTimeGroupHeading"]}>
+                        <h2 id={`event-time-${group.id}`}>{group.label}</h2>
+                        {group.detail ? <span>{group.detail}</span> : null}
+                      </header>
+                      <ol>{group.items.map(renderResultRow)}</ol>
+                    </section>
+                  ))
+                ) : (
+                  <ol>{visibleResults.map(renderResultRow)}</ol>
+                )}
+              </div>
+            ) : (
+              <div className={styles["emptyState"]}>
+                <Compass aria-hidden weight="light" />
+                <strong>
+                  {eventOnly
+                    ? eventScopeEmptyCopy(eventTimeScope).title
+                    : savedOnly
+                      ? savedEmptyCopy(layers)
+                      : emptyCopy(layers)}
+                </strong>
+                <p>
+                  {eventOnly
+                    ? eventScopeEmptyCopy(eventTimeScope).detail
+                    : savedOnly
+                      ? "Turn off Saved to return to every published result."
+                      : query
+                        ? "Try a shorter phrase or clear the search."
+                        : "Turn on another layer."}
+                </p>
+              </div>
+            )}
+          </>
         </section>
       </aside>
 
@@ -1597,11 +1249,11 @@ export function PublicMapShell({
         </div>
         <div className={styles["mapTools"]}>
           <Link
-            href={mapCohortHref}
+            href="/open-cohort"
             className={styles["mapRegion"]}
-            aria-label="Bring what you are trying to do"
+            aria-label="Bring unfinished AI work to Open Cohort"
           >
-            <span>Bring what you are trying to do</span>
+            <span>Bring unfinished AI work to Open Cohort</span>
             <ArrowRight aria-hidden />
           </Link>
           <Link
@@ -1655,7 +1307,6 @@ export function PublicMapShell({
           saved={saved.has(selected.id)}
           onSave={() => toggleSaved(selected.id)}
           onClose={closeInspector}
-          cohortHref={openCohortPath(query)}
           inspectorRef={inspectorRef}
         />
       ) : null}

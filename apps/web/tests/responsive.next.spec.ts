@@ -37,7 +37,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(box?.x).toBeLessThan(390);
   });
 
-  test("Map keeps search and the Open Cohort continuation reachable on mobile", async ({
+  test("Map keeps layers, results, and Open Cohort reachable on mobile", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -46,24 +46,24 @@ test.describe("Responsive — Mobile Viewport", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Ask the Buffalo map" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Ask the Buffalo map" }).click();
+    ).toHaveCount(0);
     await expect(
       page.getByRole("searchbox", { name: "Search the Buffalo map" }),
     ).toBeVisible();
-    const search = page.getByRole("searchbox", {
-      name: "Search the Buffalo map",
-    });
-    await search.fill("software");
-    await page.getByRole("button", { name: "Find matching results" }).click();
-    await expect(page.getByRole("heading", { name: "software" })).toBeVisible();
+    await expect(
+      page.locator("#mobile-map-layer-controls").getByRole("button").first(),
+    ).toBeVisible();
+    await expect(page.locator("[data-map-item-id]").first()).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Open Cohort", exact: true }),
+    ).toBeVisible();
   });
 
   test("join page stays usable on mobile", async ({ page }) => {
     await page.goto("/join", { waitUntil: "domcontentloaded" });
     expect(new URL(page.url()).pathname).toBe("/open-cohort");
     await expect(
-      page.getByRole("link", { name: "Register interest" }).first(),
+      page.getByRole("link", { name: "Hear when the evening is set" }).first(),
     ).toBeVisible();
 
     // No horizontal overflow

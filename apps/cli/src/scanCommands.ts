@@ -32,6 +32,12 @@ import {
 // by recency/activity only; you curate (use / skip / never). Chosen ones are
 // created link-only (publishing stays explicit).
 
+export function scanIsPreviewOnly(
+  options: Pick<CliOptions, "dryRun" | "json" | "yes">,
+): boolean {
+  return options.dryRun || (options.json && !options.yes);
+}
+
 function ignorePath(): string {
   return cwdPath(".buffalo", "ignore.json");
 }
@@ -530,9 +536,10 @@ export async function scanCommand(options: CliOptions): Promise<number> {
   const token = await readAuthToken(config);
   const baseUrl = loginBaseUrl(options, config);
   const host = baseUrl.replace(/\/+$/g, "");
-  // A dry run is a local preview, so it doesn't require auth; everything that
-  // touches the account (dedupe, never-list sync, creation) is token-gated.
-  if (!token && !options.dryRun) {
+  const previewOnly = scanIsPreviewOnly(options);
+  // A dry run, or JSON without explicit --yes, is a local preview, so it
+  // doesn't require auth; account writes remain token-gated.
+  if (!token && !previewOnly) {
     throw notConnectedError(baseUrl);
   }
 
@@ -580,7 +587,7 @@ export async function scanCommand(options: CliOptions): Promise<number> {
     return 0;
   }
 
-  if (options.dryRun) {
+  if (previewOnly) {
     if (options.json) {
       printJson({ ok: true, dryRun: true, ...result });
     } else {
@@ -592,7 +599,7 @@ export async function scanCommand(options: CliOptions): Promise<number> {
     return 0;
   }
 
-  // Past the dry-run gate, everything writes — require auth.
+  // Past the preview gate, everything writes — require auth.
   if (!token) {
     throw notConnectedError(baseUrl);
   }
@@ -607,7 +614,7 @@ export async function scanCommand(options: CliOptions): Promise<number> {
   let toNever: ScanCandidate[] = [];
 
   if (!interactive) {
-    // Non-TTY / --yes / --json: take every non-deduped candidate.
+    // Non-TTY / --yes: take every non-deduped candidate.
     toCreate = result.candidates.filter((c) => !c.dedupe);
   } else {
     clack.intro("buffalo scan");

@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { FORTY_THREE_NORTH_JOBS } from "../src/data/43north-jobs";
 import { BUFFALO_JOBS } from "../src/data/buffalo-jobs";
 import {
-  SUPPORTED_COLLECTOR_CONFIGS,
+  AUTOMATED_COLLECTOR_CONFIGS,
   type RuntimeCollectorConfig,
 } from "../src/jobs/collectorConfigs";
 import {
@@ -33,6 +33,7 @@ import type {
 } from "../src/jobs/publishedSnapshot";
 import {
   applyCollectedPartition,
+  assembleSourceRuns,
   buildCoverage,
   dedupePublishedJobs,
   pruneExpiredUnattemptedJobs,
@@ -437,9 +438,9 @@ async function mapConcurrent<T, R>(
 
 function sourceSelection(options: CliOptions): RuntimeCollectorConfig[] {
   if (!options.sourceId || options.sourceId === "all") {
-    return [...SUPPORTED_COLLECTOR_CONFIGS];
+    return [...AUTOMATED_COLLECTOR_CONFIGS];
   }
-  return SUPPORTED_COLLECTOR_CONFIGS.filter((config) =>
+  return AUTOMATED_COLLECTOR_CONFIGS.filter((config) =>
     [sourceIdFor(config), config.organization]
       .filter((value): value is string => Boolean(value))
       .some((value) => value.toLowerCase() === options.sourceId?.toLowerCase()),
@@ -556,34 +557,11 @@ async function main(): Promise<void> {
     .filter((job) => isPostingActiveAtRead(job, now))
     .map((job) => ({ ...job, description: null }));
 
-  const sourceIds = [...new Set(jobs.map((job) => job.sourceId))].sort();
-  const priorRuns = new Map(
-    baseline.sourceRuns.map((run) => [run.sourceId, run] as const),
+  const sourceRuns = assembleSourceRuns(
+    jobs,
+    baseline.sourceRuns,
+    attemptedRuns,
   );
-  const sourceRuns = sourceIds.map((sourceId): JobSourceRun => {
-    const attempted = attemptedRuns.get(sourceId);
-    if (attempted) {
-      return attempted;
-    }
-    const prior = priorRuns.get(sourceId);
-    const sourceJob = jobs.find((job) => job.sourceId === sourceId);
-    return {
-      sourceId,
-      organization:
-        prior?.organization ??
-        sourceJob?.source.organization ??
-        sourceJob?.employer ??
-        "Unknown source",
-      collector: prior?.collector ?? "unknown",
-      status: "not-run",
-      attemptedAt: null,
-      lastSuccessfulAt: prior?.lastSuccessfulAt ?? sourceJob?.checkedAt ?? null,
-      observed: prior?.observed ?? 0,
-      published: jobs.filter((job) => job.sourceId === sourceId).length,
-      previous: jobs.filter((job) => job.sourceId === sourceId).length,
-      reason: null,
-    };
-  });
   const candidate: PublishedJobsSnapshot = {
     schemaVersion: 1,
     generatedAt: attemptedAt,

@@ -241,32 +241,6 @@
   font-size: 14px;
 }
 
-.contextText button {
-  display: flex;
-  width: 100%;
-  min-height: 52px;
-  align-items: center;
-  gap: 10px;
-  padding: 0 16px;
-  border: 1px solid rgb(33 150 243 / 42%);
-  border-radius: 15px;
-  background: rgb(255 254 250 / 78%);
-  box-shadow: 0 8px 24px rgb(26 57 79 / 10%);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  backdrop-filter: blur(12px);
-}
-
-.contextText button svg:first-child {
-  color: var(--blue);
-}
-
-.contextText button svg:last-child {
-  margin-left: auto;
-}
-
 .layers {
   position: absolute;
   z-index: 2;
@@ -328,7 +302,11 @@
 .placePreview::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(247 245 239 / 94%) 0 34%, transparent 65%);
+  background: linear-gradient(
+    90deg,
+    rgb(247 245 239 / 94%) 0 34%,
+    transparent 65%
+  );
   content: "";
 }
 
@@ -413,7 +391,12 @@
 .cohortPreview::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent 25%, rgb(14 24 29 / 26%) 52%, rgb(14 24 29 / 92%) 100%);
+  background: linear-gradient(
+    90deg,
+    transparent 25%,
+    rgb(14 24 29 / 26%) 52%,
+    rgb(14 24 29 / 92%) 100%
+  );
   content: "";
 }
 
@@ -538,7 +521,11 @@
   }
 
   .placePreview::after {
-    background: linear-gradient(0deg, rgb(247 245 239 / 96%) 0 42%, transparent 75%);
+    background: linear-gradient(
+      0deg,
+      rgb(247 245 239 / 96%) 0 42%,
+      transparent 75%
+    );
   }
 
   .placeCard {
@@ -555,7 +542,11 @@
   }
 
   .cohortPreview::after {
-    background: linear-gradient(0deg, rgb(14 24 29 / 96%) 0 52%, transparent 88%);
+    background: linear-gradient(
+      0deg,
+      rgb(14 24 29 / 96%) 0 52%,
+      transparent 88%
+    );
   }
 
   .cohortCopy {

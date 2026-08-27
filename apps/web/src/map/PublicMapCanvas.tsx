@@ -539,7 +539,7 @@ export function PublicMapCanvas({
       element.dataset["hovered"] = "false";
       element.style.setProperty(
         "--marker-index",
-        String(Math.min(visibilityEntries.length, 9)),
+        String(Math.min(visibilityEntries.length, 6)),
       );
       const markerLabel = `${feature.properties.title} on map`;
       element.dataset["defaultLabel"] = markerLabel;
@@ -724,7 +724,10 @@ export function PublicMapCanvas({
       element.dataset["selected"] = "false";
       element.dataset["hovered"] = "false";
       element.dataset["large"] = String(group.members.length > 8);
-      element.style.setProperty("--area-index", String(groupIndex));
+      element.style.setProperty(
+        "--area-index",
+        String(Math.min(groupIndex, 6)),
+      );
       element.setAttribute(
         "aria-label",
         `${group.geometry.label}: ${summary}. ${identitySummary}. Approximate area.`,

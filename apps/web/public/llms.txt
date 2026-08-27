@@ -34,7 +34,6 @@ The Open Cohort page is the source of truth for current cohort availability. Do 
 `/join` and `/app` remain for existing invitations and signed-in accounts. They are not the current public invitation.
 
 Published jobs and events have Buffalo Projects detail URLs for discovery. The
-jobs snapshot was refreshed August 24, 2026; one incomplete 43North scan retains
-its last known inventory. The credited employer or event organizer remains
-final authority, missing facts stay unknown, and external events are not Buffalo
-Projects programming.
+jobs snapshot was generated August 26, 2026 from 11 healthy source runs. The
+credited employer or event organizer remains final authority, missing facts
+stay unknown, and external events are not Buffalo Projects programming.

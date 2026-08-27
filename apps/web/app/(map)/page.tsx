@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { PublicMapPage } from "@/map/PublicMapPage";
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 const TITLE = "Buffalo Projects | Make things happen in Buffalo";
 const DESCRIPTION =
-  "Explore source-attributed jobs, events, and useful places across Buffalo and Western New York. No account required.";
+  "Explore source-attributed jobs and events across Buffalo and Western New York, including the places connected to them. No account required.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -50,7 +51,7 @@ const jsonLd = {
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-US",
-      dateModified: "2026-08-24",
+      dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
     },
   ],
 };

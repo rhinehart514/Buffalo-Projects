@@ -9,7 +9,6 @@ vi.mock("@/lib/apiKeyAuth", () => ({
 }));
 
 vi.mock("@/services/projectService", () => ({
-  getProjects: vi.fn(),
   createProject: vi.fn(),
 }));
 
@@ -30,10 +29,13 @@ vi.mock("@/utils/slugGenerator", () => ({
   withRandomSuffix: vi.fn((value: string) => `${value}-abc123`),
 }));
 
-import { GET, POST } from "../route";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
-import { createProject, getProjects } from "@/services/projectService";
+import * as domainService from "@/services/domainService";
+import { createProject } from "@/services/projectService";
+
+const getBuilderProjects = vi.spyOn(domainService, "getBuilderProjects");
+const { GET, POST } = await import("../route");
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
 
@@ -63,7 +65,7 @@ describe("GET /api/builder/projects", () => {
   it("allows authenticated users to list projects", async () => {
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
     vi.mocked(verifyApiKey).mockResolvedValue(null);
-    vi.mocked(getProjects).mockResolvedValue([
+    vi.mocked(getBuilderProjects).mockResolvedValue([
       { id: "project-1", title: "Proof Profile" },
     ] as any);
 
@@ -74,7 +76,25 @@ describe("GET /api/builder/projects", () => {
     expect(data.projects).toEqual([
       { id: "project-1", title: "Proof Profile" },
     ]);
-    expect(getProjects).toHaveBeenCalledWith("builder-1");
+    expect(getBuilderProjects).toHaveBeenCalledWith("builder-1");
+  });
+
+  it("includes projects the caller co-owns", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilderProjects).mockResolvedValue([
+      { id: "owned-project", title: "Owned" },
+      { id: "shared-project", title: "Shared" },
+    ] as any);
+
+    const res = await GET(makeGetRequest());
+    const data = (await res.json()) as { projects: Array<{ id: string }> };
+
+    expect(res.status).toBe(200);
+    expect(data.projects.map((project) => project.id)).toEqual([
+      "owned-project",
+      "shared-project",
+    ]);
+    expect(getBuilderProjects).toHaveBeenCalledWith("builder-1");
   });
 
   it("returns 401 without auth or API key", async () => {

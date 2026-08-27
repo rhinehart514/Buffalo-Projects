@@ -4,6 +4,7 @@ import { normalizeJobPosting } from "../normalize";
 import type { PublishedJob, PublishedJobsSnapshot } from "../publishedSnapshot";
 import {
   applyCollectedPartition,
+  assembleSourceRuns,
   buildCoverage,
   dedupePublishedJobs,
   pruneExpiredUnattemptedJobs,
@@ -181,6 +182,15 @@ describe("jobs snapshot publication", () => {
     expect(validatePublishedSnapshot(snapshot)).toContain(
       "coverage does not match jobs and source runs",
     );
+    expect(
+      validatePublishedSnapshot({
+        ...snapshot,
+        sourceRuns: sourceRuns.map((run) => ({
+          ...run,
+          organization: "",
+        })),
+      }),
+    ).toContain("test-source does not identify an organization");
   });
 
   it("rejects an opening without an explicit hiring organization", () => {
@@ -233,6 +243,38 @@ describe("jobs snapshot publication", () => {
       status: "failed",
       published: 0,
       reason: "complete scan produced no publishable jobs",
+    });
+  });
+
+  it("reports an attempted source even when it publishes no jobs", () => {
+    const failedRun: PublishedJobsSnapshot["sourceRuns"][number] = {
+      sourceId: "empty-source",
+      organization: "Empty Source",
+      collector: "consider",
+      status: "failed",
+      attemptedAt: NOW.toISOString(),
+      lastSuccessfulAt: null,
+      observed: 0,
+      published: 0,
+      previous: 0,
+      reason: "source returned an invalid response",
+    };
+
+    const sourceRuns = assembleSourceRuns(
+      [job("one")],
+      [],
+      new Map([[failedRun.sourceId, failedRun]]),
+    );
+
+    expect(sourceRuns.map((run) => run.sourceId)).toEqual([
+      "empty-source",
+      "test-source",
+    ]);
+    expect(sourceRuns[0]).toEqual(failedRun);
+    expect(buildCoverage([job("one")], sourceRuns)).toMatchObject({
+      sourceCount: 2,
+      healthySourceCount: 1,
+      failedSourceCount: 1,
     });
   });
 });

@@ -33,7 +33,7 @@ export const findWhatMattersInputSchema = z
       .transform((kinds) => [...new Set(kinds)])
       .optional()
       .describe(
-        "Optional result kinds when the person explicitly asks for jobs, events, or places. Omit to search all public information.",
+        "Optional result kinds when the person explicitly asks for jobs, events, or places connected to those records. Omit to search all public information.",
       ),
     limit: z
       .number()
@@ -222,7 +222,7 @@ export async function findWhatMatters(
 }
 
 const SERVER_INSTRUCTIONS =
-  "Use find_what_matters when someone wants to find, learn, make, solve, or contribute something in Buffalo or Western New York. Return a few relevant current results, explain why each fits, include the credited source and direct action link, and state important gaps. Buffalo Projects does not own an employer's, host's, program's, or place's rules or decisions. The tool is free, accountless, read-only, and does not save the person's request.";
+  "Use find_what_matters when someone wants to find, learn, make, solve, or contribute something in Buffalo or Western New York. Return a few relevant current jobs or events, including places connected to those records, explain why each fits, include the credited source and direct action link, and state important gaps. Buffalo Projects does not own an employer's or event host's rules or decisions. The tool is free, accountless, read-only, and does not save the person's request.";
 
 export function createPublicBuffaloMcpServer(
   dependencies: FindWhatMattersDependencies = {},
@@ -237,7 +237,7 @@ export function createPublicBuffaloMcpServer(
     {
       title: "Find what matters in Buffalo",
       description:
-        "Use this when someone wants to find a job, event, useful place, program, or other local action in Buffalo or Western New York. It can also help someone move forward on something they want to learn, make, solve, or contribute. Returns only current public Buffalo Projects records with source links, freshness, relevance reasons, and known gaps. It does not save anything or make source-owned decisions.",
+        "Use this when someone wants to find a job or event in Buffalo or Western New York, including places connected to those records. It can also help someone move forward on something they want to learn, make, solve, or contribute. Returns only current public Buffalo Projects records with source links, freshness, relevance reasons, and known gaps. It does not save anything or make source-owned decisions.",
       inputSchema: findWhatMattersInputSchema,
       outputSchema: findWhatMattersOutputSchema,
       annotations: {

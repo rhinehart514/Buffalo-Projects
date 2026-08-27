@@ -1,7 +1,17 @@
-import type { Room } from "@/data/buffalo-events";
+import type { EventSourceRecord } from "@/data/buffalo-events";
 
 const CALENDAR_TIME_ZONE = "America/New_York";
-const FEED_STAMP = "20260810T120000Z";
+
+function feedTimestamp(generatedAt: string): string {
+  const timestamp = new Date(generatedAt);
+  if (Number.isNaN(timestamp.getTime())) {
+    throw new Error("Calendar feed requires a valid generatedAt timestamp");
+  }
+  return timestamp
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
+}
 
 function escapeText(value: string): string {
   return value
@@ -52,13 +62,13 @@ function timeParts(hourText: string, minuteText: string, meridiem: string) {
   return { hour, minute: Number(minuteText || "0") };
 }
 
-function calendarDates(room: Room): string[] {
+function calendarDates(room: EventSourceRecord): string[] {
   return [...room.dateOrCadence.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)].map(
     ([date]) => date,
   );
 }
 
-function calendarTiming(room: Room): string[] | null {
+function calendarTiming(room: EventSourceRecord): string[] | null {
   const [startDate, endDateFromText] = calendarDates(room);
   if (!startDate) {
     return null;
@@ -142,7 +152,7 @@ function calendarTiming(room: Room): string[] | null {
   ];
 }
 
-function eventLines(room: Room): string[] {
+function eventLines(room: EventSourceRecord, stamp: string): string[] {
   const timing = calendarTiming(room);
   if (!timing) {
     return [];
@@ -151,7 +161,7 @@ function eventLines(room: Room): string[] {
   return [
     "BEGIN:VEVENT",
     `UID:${room.id}@buffaloprojects.com`,
-    `DTSTAMP:${FEED_STAMP}`,
+    `DTSTAMP:${stamp}`,
     ...timing,
     `SUMMARY:${escapeText(room.name)}`,
     `DESCRIPTION:${escapeText(`Hosted by ${room.host}\nSource: ${room.sourceUrl}`)}`,
@@ -163,11 +173,13 @@ function eventLines(room: Room): string[] {
 }
 
 export function buildCalendarFeed(
-  rooms: readonly Room[],
+  rooms: readonly EventSourceRecord[],
   today: string,
+  generatedAt: string,
 ): string {
+  const stamp = feedTimestamp(generatedAt);
   const upcoming = rooms
-    .filter((room): room is Room & { startDate: string } =>
+    .filter((room): room is EventSourceRecord & { startDate: string } =>
       Boolean(room.startDate && room.startDate >= today),
     )
     .sort(
@@ -201,7 +213,7 @@ export function buildCalendarFeed(
     "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
     "END:STANDARD",
     "END:VTIMEZONE",
-    ...upcoming.flatMap(eventLines),
+    ...upcoming.flatMap((room) => eventLines(room, stamp)),
     "END:VCALENDAR",
   ];
 

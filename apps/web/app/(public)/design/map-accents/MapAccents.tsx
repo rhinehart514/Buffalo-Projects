@@ -59,10 +59,7 @@ function StudyHeader() {
 
 function Palette() {
   return (
-    <section
-      className={styles["palette"]}
-      aria-label="Proposed accent palette"
-    >
+    <section className={styles["palette"]} aria-label="Proposed accent palette">
       {palette.map((color) => (
         <div key={color.name}>
           <i className={color.className} />
@@ -102,15 +99,8 @@ function ContextBand() {
           <span>Buffalo / Western New York</span>
           <h3>Buffalo right now</h3>
           <p>644 jobs · 67 events · 32 places</p>
-          <button type="button">
-            <Sparkle aria-hidden weight="fill" /> Ask the map
-            <ArrowRight aria-hidden />
-          </button>
         </div>
-        <nav
-          className={styles["layers"]}
-          aria-label="Illustrative map layers"
-        >
+        <nav className={styles["layers"]} aria-label="Illustrative map layers">
           <span data-active="true">
             <Briefcase aria-hidden /> Jobs <small>644</small>
           </span>

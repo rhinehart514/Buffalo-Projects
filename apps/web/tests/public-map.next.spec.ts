@@ -25,7 +25,7 @@ test("the root map opens without an account and survives missing WebGL", async (
 
   await expect(
     page.getByRole("button", { name: "Ask the Buffalo map" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(page.getByText(/\d+ jobs/)).toBeVisible();
   const mapCanvas = page.locator(".maplibregl-canvas");
   const mapFallback = page.getByText("The map could not load.");
@@ -44,15 +44,9 @@ test("the root map opens without an account and survives missing WebGL", async (
     ).toBeLessThan(60);
   }
 
-  await page.getByRole("button", { name: "Ask the Buffalo map" }).click();
-  const search = page.getByRole("searchbox", {
-    name: "Search the Buffalo map",
-  });
-  await expect(search).toBeVisible();
-  await search.fill("software");
-  await page.getByRole("button", { name: "Find matching results" }).click();
-  await expect(page.getByRole("heading", { name: "software" })).toBeVisible();
-  await expect(page).toHaveURL(/q=software/);
+  await expect(
+    page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+  ).toHaveCount(0);
   expect(
     browserErrors.filter((message) => /worker|module script/i.test(message)),
   ).toEqual([]);
@@ -255,9 +249,7 @@ test("a multi-location organization marker opens the stable organization at that
   await expect(bonadioMarkers).toHaveCount(2);
   await bonadioMarkers.first().click();
 
-  await expect(page).toHaveURL(
-    /item=organization%3Athe-bonadio-group-1b0nfz1/,
-  );
+  await expect(page).toHaveURL(/item=organization%3Athe-bonadio-group-1b0nfz1/);
   await expect(
     page.getByRole("complementary", { name: "The Bonadio Group details" }),
   ).toBeVisible();

@@ -5,7 +5,7 @@ import {
   type LocalFieldItem,
 } from "./LocalFieldPrototype";
 
-import { ROOMS } from "@/data/buffalo-events";
+import { EVENT_SOURCE_RECORDS } from "@/data/buffalo-events";
 import { BUFFALO_JOBS } from "@/data/buffalo-jobs";
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ function requireJob(title: string) {
 }
 
 function requireEvent(id: string) {
-  const event = ROOMS.find((candidate) => candidate.id === id);
+  const event = EVENT_SOURCE_RECORDS.find((candidate) => candidate.id === id);
   if (!event) {
     throw new Error(`Prototype event fixture not found: ${id}`);
   }

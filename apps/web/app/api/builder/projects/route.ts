@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
-import { getProjects, createProject } from "@/services/projectService";
+import { getBuilderProjects } from "@/services/domainService";
+import { createProject } from "@/services/projectService";
 import { logger } from "@/utils/logger";
 import { createSlug, withRandomSuffix } from "@/utils/slugGenerator";
 
@@ -14,7 +15,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    const projects = await getProjects(decoded.uid);
+    // The authenticated workspace includes Projects the caller co-owns, not
+    // only Projects stored under their own Builder document. Public page
+    // presence remains a separate projection concern.
+    const projects = await getBuilderProjects(decoded.uid);
     return NextResponse.json({ projects });
   } catch (err) {
     logger.error("Error fetching projects:", err);

@@ -824,6 +824,10 @@ export const JOB_COLLECTOR_CONFIGS = ${lit(sortedConfigs)} satisfies readonly Ru
 
 export const COLLECTOR_CONFIGS = JOB_COLLECTOR_CONFIGS;
 export const SUPPORTED_COLLECTOR_CONFIGS = JOB_COLLECTOR_CONFIGS;
+/** Complete-inventory adapters safe for unattended replace-by-source refreshes. */
+export const AUTOMATED_COLLECTOR_CONFIGS = JOB_COLLECTOR_CONFIGS.filter(
+  (config) => config.adapter !== "jsonld",
+);
 
 export const UNSUPPORTED_JOB_COLLECTOR_METADATA = ${lit(sortedUnsupported)} satisfies readonly UnsupportedCollectorMetadata[];
 

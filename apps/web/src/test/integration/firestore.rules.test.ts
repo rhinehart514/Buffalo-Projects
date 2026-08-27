@@ -7,6 +7,7 @@ import {
 } from "@firebase/rules-unit-testing";
 import { readFile } from "node:fs/promises";
 import {
+  addDoc,
   collection,
   doc,
   getDoc,
@@ -677,5 +678,46 @@ describe("Firestore launch privacy rules", () => {
     await expect(
       assertSucceeds(getDoc(doc(adminDb, "config/runtime"))),
     ).resolves.toBeDefined();
+  });
+
+  it("scopes legacy pod reads and comments to explicit pod authority", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "pods/pod-1"), {
+        ownerId: "owner-1",
+        memberIds: ["member-1"],
+        privateNotes: "do not expose",
+      });
+      await setDoc(doc(ctx.firestore(), "pods/pod-1/comments/comment-1"), {
+        userId: "member-1",
+        content: "Member-only discussion",
+      });
+    });
+
+    const ownerDb = testEnv.authenticatedContext("owner-1").firestore();
+    const memberDb = testEnv.authenticatedContext("member-1").firestore();
+    const outsiderDb = testEnv.authenticatedContext("outsider").firestore();
+    const anonymousDb = testEnv.unauthenticatedContext().firestore();
+
+    await assertSucceeds(getDoc(doc(ownerDb, "pods/pod-1")));
+    await assertSucceeds(getDoc(doc(memberDb, "pods/pod-1")));
+    await assertFails(getDoc(doc(outsiderDb, "pods/pod-1")));
+    await assertFails(getDoc(doc(anonymousDb, "pods/pod-1")));
+
+    await assertSucceeds(
+      getDoc(doc(memberDb, "pods/pod-1/comments/comment-1")),
+    );
+    await assertFails(getDoc(doc(outsiderDb, "pods/pod-1/comments/comment-1")));
+    await assertFails(
+      addDoc(collection(outsiderDb, "pods/pod-1/comments"), {
+        userId: "outsider",
+        content: "Unauthorized comment",
+      }),
+    );
+    await assertSucceeds(
+      addDoc(collection(memberDb, "pods/pod-1/comments"), {
+        userId: "member-1",
+        content: "Authorized comment",
+      }),
+    );
   });
 });

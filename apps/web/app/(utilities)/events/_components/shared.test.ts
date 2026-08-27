@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { cadenceBucket, todayIso } from "./shared";
 
-import type { Room } from "@/data/buffalo-events";
+import type { EventSourceRecord } from "@/data/buffalo-events";
 
-function room(overrides: Partial<Room>): Room {
+function room(overrides: Partial<EventSourceRecord>): EventSourceRecord {
   return {
     id: "event",
     name: "Event",

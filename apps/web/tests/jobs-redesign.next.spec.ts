@@ -7,7 +7,9 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
   page.on("console", (message) => {
     if (message.type() === "error") {
       const source = message.location().url;
-      consoleErrors.push(source ? `${message.text()} (${source})` : message.text());
+      consoleErrors.push(
+        source ? `${message.text()} (${source})` : message.text(),
+      );
     }
   });
 
@@ -21,7 +23,7 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Ask the Buffalo map" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(
     page.getByRole("button", {
       name: /^(?:Hide Jobs|Jobs is the only visible layer)$/,
@@ -39,12 +41,6 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
       .or(page.getByText("The map could not load.")),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Ask the Buffalo map" }).click();
-  await page
-    .getByRole("searchbox", { name: "Search the Buffalo map" })
-    .fill("production supervisor");
-  await page.getByRole("button", { name: "Find matching results" }).click();
-  await expect(page).toHaveURL(/q=production\+supervisor/);
   const firstResult = page
     .locator("[data-map-item-id]", { hasText: "Moog" })
     .first();

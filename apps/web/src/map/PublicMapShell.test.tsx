@@ -441,150 +441,42 @@ describe("PublicMapShell", () => {
     ).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("uses an ordinary-language search to change the existing map and results", async () => {
+  it("completes the search, save, and return loop without an account", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          query: "a beginner event where I can build",
-          goal: "find",
-          layers: ["job", "event", "place"],
-          mode: "ai",
-          interpretation: "A beginner-friendly event for making something",
-          criteria: [
-            {
-              id: "beginner",
-              label: "Experience",
-              value: "Beginners welcome",
-              strength: "preferred",
-            },
-          ],
-          matches: [
-            {
-              id: "event:1",
-              score: 82,
-              why: ["The published audience welcomes learning or beginners"],
-              gaps: [],
-              matchingOpeningIds: [],
-            },
-          ],
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      ),
-    );
-    vi.stubGlobal("fetch", fetchMock);
-
     render(<PublicMapShell items={items} nowIso={nowIso} />);
-    expect(
-      screen.queryByRole("searchbox", { name: "Search the Buffalo map" }),
-    ).not.toBeInTheDocument();
-    await user.click(
-      screen.getByRole("button", { name: "Ask the Buffalo map" }),
-    );
-    expect(
-      screen.getByRole("heading", {
-        name: "What are you trying to make happen in Buffalo?",
-      }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/use published local sources and keep the map in view/i),
-    ).toBeInTheDocument();
-    const input = screen.getByRole("searchbox", {
+
+    const search = screen.getByRole("searchbox", {
       name: "Search the Buffalo map",
     });
-    expect(input.tagName).toBe("INPUT");
-    await user.type(input, "a beginner event where I can build");
-    await user.click(
-      screen.getByRole("button", { name: "Find matching results" }),
-    );
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/map/search",
-      expect.objectContaining({ method: "POST" }),
-    );
-    expect(
-      await screen.findByText(
-        "A beginner-friendly event for making something. Open a source before acting.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("The published audience welcomes learning or beginners"),
-    ).toBeInTheDocument();
+    await user.type(search, "Civic");
+    expect(document.querySelector('[data-map-item-id="job:1"]')).toBeVisible();
     expect(
       document.querySelector('[data-map-item-id="event:1"]'),
-    ).toBeInTheDocument();
-    expect(
-      document.querySelector('[data-map-item-id="job:1"]'),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Bring what you are trying to do" }),
-    ).toHaveAttribute(
-      "href",
-      "/open-cohort?from=map&q=a+beginner+event+where+I+can+build#interest",
-    );
+    expect(window.location.search).toContain("q=Civic");
 
     await user.click(
-      screen.getByRole("button", {
-        name: "Close Ask and show all map results",
+      screen.getByRole("button", { name: "Save Civic designer" }),
+    );
+    await user.click(screen.getByRole("button", { name: /Saved/ }));
+    expect(screen.getByRole("button", { name: /Saved/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Clear map search" }));
+    expect(window.location.search).not.toContain("q=");
+    expect(document.querySelector('[data-map-item-id="job:1"]')).toBeVisible();
+    expect(
+      document.querySelector('[data-map-item-id="event:1"]'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Ask the Buffalo map" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: "Bring unfinished AI work to Open Cohort",
       }),
-    );
-    expect(
-      screen.getByRole("button", { name: "Ask the Buffalo map" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("searchbox", { name: "Search the Buffalo map" }),
-    ).not.toBeInTheDocument();
-    expect(
-      document.querySelector('[data-map-item-id="job:1"]'),
-    ).toBeInTheDocument();
-
-    vi.unstubAllGlobals();
-  });
-
-  it("offers an editable Open Cohort continuation when a making request has no strong match", async () => {
-    const user = userEvent.setup();
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            query: "I want to learn AI and build an app",
-            goal: "make",
-            layers: ["job", "event", "place"],
-            mode: "ai",
-            interpretation: "Learning AI while building an app",
-            criteria: [],
-            matches: [],
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        ),
-      ),
-    );
-
-    render(<PublicMapShell items={items} nowIso={nowIso} />);
-    await user.click(
-      screen.getByRole("button", { name: "Ask the Buffalo map" }),
-    );
-    const input = screen.getByRole("searchbox", {
-      name: "Search the Buffalo map",
-    });
-    await user.type(input, "I want to learn AI and build an app");
-    await user.click(
-      screen.getByRole("button", { name: "Find matching results" }),
-    );
-
-    expect(
-      await screen.findByText(
-        "The map can find possible support, but it cannot make this for you.",
-      ),
-    ).toBeInTheDocument();
-    const continuation = screen.getByRole("link", {
-      name: /^Bring this question to Open Cohort/,
-    });
-    expect(continuation).toHaveAttribute(
-      "href",
-      "/open-cohort?from=map&q=I+want+to+learn+AI+and+build+an+app#interest",
-    );
-    expect(screen.getByText(/words stay editable/i)).toBeInTheDocument();
+    ).toHaveAttribute("href", "/open-cohort");
   });
 });

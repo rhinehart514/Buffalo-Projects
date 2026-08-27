@@ -18,7 +18,9 @@ test.describe("Navigation", () => {
       page.getByRole("button", { name: /Hide Jobs|Show Jobs/ }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Bring what you are trying to do" }),
+      page.getByRole("link", {
+        name: "Bring unfinished AI work to Open Cohort",
+      }),
     ).toBeVisible();
     await expect(
       page.getByRole("navigation", { name: "Buffalo Projects public tools" }),

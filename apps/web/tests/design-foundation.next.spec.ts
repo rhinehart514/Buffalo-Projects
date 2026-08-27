@@ -6,7 +6,7 @@ async function openWorkbench(page: Page) {
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Inspect the system while it works.",
+      name: "Run the journeys that define the system.",
     }),
   ).toBeVisible();
 }
@@ -21,11 +21,9 @@ test.describe("Buffalo Projects system workbench", () => {
       page.locator('[data-ui-foundation="buffalo-workbench"]'),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Local capacity, visibly connected." }),
+      page.getByRole("heading", { name: "Find, inspect, act, and return." }),
     ).toBeVisible();
-    await expect(
-      page.getByText("Direction study · not a public claim"),
-    ).toBeVisible();
+    await expect(page.getByText("Live behavior contract")).toBeVisible();
     await expect(
       page.getByRole("heading", {
         name: "Pill controls. Glass layers. Work in motion.",
@@ -43,12 +41,12 @@ test.describe("Buffalo Projects system workbench", () => {
 
     await page.getByRole("button", { name: "Loading", exact: true }).click();
     await expect(
-      page.getByText("Checking the current public facts", { exact: true }),
+      page.getByText("Opening the local field", { exact: true }),
     ).toBeVisible();
 
     await page.getByRole("button", { name: "Empty", exact: true }).click();
     await expect(
-      page.getByText("No Open Cohort session is scheduled", { exact: true }),
+      page.getByText("No published result matches", { exact: true }),
     ).toBeVisible();
 
     await page.getByRole("button", { name: "Error", exact: true }).click();

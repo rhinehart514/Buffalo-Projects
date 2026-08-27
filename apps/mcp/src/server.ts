@@ -49,17 +49,16 @@ import {
 import { buffaloTools } from "./tools.js";
 
 // Server-level instructions: surfaced to the connecting agent on initialize.
-// This is what closes the self-loop — every agent that connects is told to
-// READ the record at the start (memory) and WRITE real shipped work as it
-// happens (capture), so the loop turns without the builder asking.
+// Keep the record useful without allowing an agent to silently claim work for
+// the builder: reads are ambient context, while writes require approval.
 const SERVER_INSTRUCTIONS = [
-  "Buffalo Projects is this builder's self-filling work record — and your persistent memory of them across sessions.",
+  "Buffalo Projects can preserve this builder's private activity evidence across sessions.",
   "",
   "AT THE START of a coding or work session, call buffalo.list_work (and/or buffalo.get_work_summary) to load what this builder has already shipped. Build on their real history; do not start cold or redo work they've already solved.",
   "",
-  "AS YOU WORK, whenever the builder ships something real — a feature merged, a bug fixed, a release cut, a doc or decision made — call buffalo.log_work with a one-line summary of what THEY accomplished (their contribution and judgment, not raw diffs). Entries are private by default; the builder chooses what to make public.",
+  "WHEN the builder explicitly approves recording a shipped unit of work, call buffalo.log_work with a one-line summary of what THEY accomplished (their contribution and judgment, not raw diffs). Each WorkEntry is private activity evidence by default; the builder chooses what to make public.",
   "",
-  "Do not log trivial or in-progress steps, and never fabricate work — one honest entry per real shipped unit. This record is the source of truth that the builder, their future sessions, and other agents read.",
+  "Do not log trivial or in-progress steps, never fabricate work, and always ask for explicit owner approval before calling buffalo.log_work. A WorkEntry records reported activity; it does not prove an external Result.",
 ].join("\n");
 
 export function createBuffaloMcpServer(): McpServer {

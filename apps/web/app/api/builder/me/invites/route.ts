@@ -62,6 +62,9 @@ export async function GET(request: Request) {
           id: invite.id,
           projectId: invite.projectId,
           role: invite.role,
+          // Make the authority tier visible before acceptance. Older invite
+          // documents have no kind and are collaborators by definition.
+          kind: invite.kind ?? "collaborator",
           status: invite.status,
           inviteToken: invite.inviteToken,
           createdAt: invite.createdAt.toISOString(),

@@ -18,23 +18,15 @@ test.describe("Public Pages — Home", () => {
     const askButton = page.getByRole("button", {
       name: "Ask the Buffalo map",
     });
-    await expect(askButton).toBeVisible();
-    await askButton.click();
-    await expect(
-      page.getByRole("button", { name: "Ask the Buffalo map" }),
-    ).toBeVisible();
+    await expect(askButton).toHaveCount(0);
     await page.waitForLoadState("load");
-    await page.getByRole("button", { name: "Ask the Buffalo map" }).click();
     await expect(
       page.getByRole("searchbox", { name: "Search the Buffalo map" }),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        "Buffalo Projects summarizes published sources. Open the source before acting.",
-      ),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Bring what you are trying to do" }),
+      page.getByRole("link", {
+        name: "Bring unfinished AI work to Open Cohort",
+      }),
     ).toHaveAttribute("href", "/open-cohort");
     expect(errors).toEqual([]);
   });

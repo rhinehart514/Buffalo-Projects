@@ -1,8 +1,32 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { describe, expect, it } from "vitest";
+
+import {
+  PUBLIC_FOOTER_LINKS,
+  PUBLIC_UTILITY_LINKS,
+} from "@/components/public/publicNavigation";
+import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 
 import { GET as getAgentsGuide } from "../agents.md/route";
 import manifest from "../manifest";
 import sitemap from "../sitemap";
+
+const llmsText = readFileSync(
+  resolve(process.cwd(), "public/llms.txt"),
+  "utf8",
+);
+const homepageSource = readFileSync(
+  resolve(process.cwd(), "app/(map)/page.tsx"),
+  "utf8",
+);
+const machineManifest = JSON.parse(
+  readFileSync(
+    resolve(process.cwd(), "public/.well-known/buffalo.json"),
+    "utf8",
+  ),
+) as { current_status: { jobs: string } };
 
 describe("public discovery metadata", () => {
   it("indexes current utilities, guides, jobs, and events without noindex routes", () => {
@@ -49,6 +73,20 @@ describe("public discovery metadata", () => {
       true,
     );
     expect(entries.some((entry) => entry.url.includes("/b/"))).toBe(false);
+
+    // The public compilation must not grow by accidentally linking inherited
+    // account, builder, adapter, or probe route families from navigation or
+    // the sitemap. Those surfaces remain subordinate until their evidence
+    // gates are crossed.
+    const publicHrefs = [...PUBLIC_UTILITY_LINKS, ...PUBLIC_FOOTER_LINKS].map(
+      ({ href }) => href,
+    );
+    const inheritedRoute =
+      /^\/(?:app|join|b(?:\/|$)|api(?:\/|$)|mcp(?:\/|$)|developers(?:\/|$)|targets(?:\/|$)|opportunities(?:\/|$))/;
+    expect(publicHrefs.some((href) => inheritedRoute.test(href))).toBe(false);
+    expect(
+      entries.some((entry) => inheritedRoute.test(new URL(entry.url).pathname)),
+    ).toBe(false);
   });
 
   it("uses the public homepage and current discovery shortcuts", () => {
@@ -83,5 +121,21 @@ describe("public discovery metadata", () => {
     expect(body).toContain("free and in person at 469 Franklin Makerspace");
     expect(body).not.toMatch(/12 people|twice monthly|5–8 PM/i);
     expect(body).not.toMatch(/buffalo-projects-mcp|46 tools|weekly room/i);
+    expect(body).not.toMatch(
+      /https:\/\/buffaloprojects\.com\/(?:app|api\/mcp|api\/targets|api\/opportunities|b(?:\/|$))/i,
+    );
+  });
+
+  it("keeps public machine freshness tied to the published jobs snapshot", async () => {
+    const agentsText = await getAgentsGuide().text();
+    expect(agentsText).toContain(PUBLIC_JOBS_MACHINE_STATUS);
+    expect(llmsText.replace(/\s+/g, " ")).toContain(PUBLIC_JOBS_MACHINE_STATUS);
+    expect(machineManifest.current_status.jobs).toContain(
+      PUBLIC_JOBS_MACHINE_STATUS,
+    );
+    expect(homepageSource).toContain(
+      "dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt",
+    );
+    expect(homepageSource).toContain('from "@/jobs/publishedSnapshot"');
   });
 });

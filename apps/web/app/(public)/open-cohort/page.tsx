@@ -105,30 +105,20 @@ export default async function OpenCohortPage({
 
       <header className="mx-auto w-full max-w-[1180px] px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-20">
         <div data-bp-enter className="max-w-[900px]">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--bp-signal-ink)]">
-            Buffalo Projects Open Cohort
-          </p>
-          <h1 className="mt-5 text-[58px] font-semibold leading-[0.9] tracking-[-0.055em] sm:text-[82px] lg:text-[104px]">
-            Move it forward.
+          <h1 className="max-w-[860px] text-[52px] font-semibold leading-[0.94] tracking-[-0.04em] sm:text-[72px] lg:text-[88px]">
+            A free AI working room in Buffalo.
           </h1>
-          <p className="mt-6 max-w-[570px] text-[18px] leading-8 text-[var(--bp-text-muted)] sm:text-[20px]">
-            A free working room in Buffalo for learning and building with AI,
-            planned for late September. Beginners belong.
+          <p className="mt-7 max-w-[650px] text-[18px] leading-8 text-[var(--bp-text-muted)] sm:text-[20px]">
+            Open Cohort is planned for late September at 469 Franklin
+            Makerspace. Bring something you want to learn, build, or finish.
+            Beginners are welcome. The exact evening is not set yet.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-5">
-            <a
-              href="#interest"
-              className="bp-hover-control inline-flex min-h-11 items-center rounded-full bg-[var(--bp-blue)] px-6 text-sm font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] hover:bg-[var(--bp-signal-selected)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]"
-            >
-              Register interest
-            </a>
-            <Link
-              href="/?q=469%20Franklin%20Makerspace&item=venue%3A469-franklin"
-              className="text-[13px] font-medium text-[var(--bp-signal-ink)] underline decoration-[var(--bp-border-signal)] underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]"
-            >
-              See 469 Franklin on the map
-            </Link>
-          </div>
+          <a
+            href="#interest"
+            className="bp-hover-control mt-8 inline-flex min-h-11 items-center rounded-full bg-[var(--bp-blue)] px-6 text-sm font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] hover:bg-[var(--bp-signal-selected)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]"
+          >
+            Hear when the evening is set
+          </a>
         </div>
 
         <figure
@@ -166,10 +156,11 @@ export default async function OpenCohortPage({
 
         <dl
           data-bp-enter
-          className="grid border-t border-[var(--bp-border)] [--bp-enter-delay:140ms] sm:grid-cols-3"
+          className="grid border-t border-[var(--bp-border)] [--bp-enter-delay:140ms] sm:grid-cols-2 lg:grid-cols-4"
         >
           {[
-            ["When", "Late September, 5-8 PM"],
+            ["When", "Late September planning window"],
+            ["Time", "5–8 PM; exact evening not set"],
             ["Where", "469 Franklin, in person"],
             ["Cost", "Free"],
           ].map(([term, detail]) => (
@@ -195,38 +186,32 @@ export default async function OpenCohortPage({
           </p>
           <div className="mt-12 grid border-t border-[var(--bp-border)] sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["01", "Arrive", "Meet the room and name what you want to move."],
+              ["Arrive", "Meet the room and name what you want to move."],
               [
-                "02",
                 "Choose",
                 "Use your own work or start with a beginner-safe prompt.",
               ],
               [
-                "03",
                 "Make",
                 "Spend most of the evening working, with help when useful.",
               ],
               [
-                "04",
                 "Continue",
                 "Leave with a concrete next step and any promised follow-through.",
               ],
-            ].map(([number, title, detail]) => (
+            ].map(([title, detail]) => (
               <div
-                key={number}
+                key={title}
                 className="border-b border-[var(--bp-border)] py-6 sm:px-5 sm:first:pl-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
               >
-                <p className="font-mono text-[10px] text-[var(--bp-signal-ink)]">
-                  {number}
-                </p>
-                <h3 className="mt-3 text-[18px] font-semibold">{title}</h3>
+                <h3 className="text-[18px] font-semibold">{title}</h3>
                 <p className="mt-2 text-[14px] leading-6 text-[var(--bp-text-muted)]">
                   {detail}
                 </p>
               </div>
             ))}
           </div>
-          <p className="mt-10 border-l-2 border-[var(--bp-blue)] pl-5 text-[15px] leading-7 text-[var(--bp-text-muted)]">
+          <p className="mt-10 border-t border-[var(--bp-border)] pt-5 text-[15px] leading-7 text-[var(--bp-text-muted)]">
             No pitch night. No application. No paid funnel. Your work stays
             yours, and sharing it with the room is optional.
           </p>
@@ -256,7 +241,7 @@ export default async function OpenCohortPage({
               </Link>
             </nav>
           </div>
-          <div className="scroll-reveal border-t-4 border-[var(--bp-blue)] pt-8 lg:border-l-4 lg:border-t-0 lg:pl-10 lg:pt-0 [&_button[type=submit]]:bg-[var(--bp-blue)] [&_button[type=submit]]:text-[var(--bp-on-signal)] [&_button[type=submit]]:shadow-[var(--bp-shadow-signal)] [&_button[type=submit]]:hover:bg-[var(--bp-signal-selected)]">
+          <div className="scroll-reveal border-t border-[var(--bp-border)] pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0 [&_button[type=submit]]:bg-[var(--bp-blue)] [&_button[type=submit]]:text-[var(--bp-on-signal)] [&_button[type=submit]]:shadow-[var(--bp-shadow-signal)] [&_button[type=submit]]:hover:bg-[var(--bp-signal-selected)]">
             <CohortInterestForm
               source={fromMap ? "map" : "landing"}
               initialExploration={initialExploration}

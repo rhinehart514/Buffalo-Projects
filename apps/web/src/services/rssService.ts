@@ -25,6 +25,11 @@ import { createHash } from "crypto";
 import { FieldValue } from "firebase-admin/firestore";
 
 import { applyWriteTrust } from "@/lib/writeTrust";
+import {
+  fetchPublic,
+  MAX_ARTIFACT_RESPONSE_BYTES,
+  readResponseText,
+} from "@/services/artifactParserService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createWorkEntryIdempotent } from "@/services/workEntryService";
 
@@ -154,19 +159,18 @@ async function fetchFeed(feedUrl: string): Promise<string | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(feedUrl, {
+    const res = await fetchPublic(feedUrl, {
       headers: {
         "User-Agent": USER_AGENT,
         Accept:
           "application/rss+xml, application/atom+xml, application/xml, text/xml",
       },
       signal: controller.signal,
-      redirect: "follow",
     });
-    if (!res.ok) {
+    if (!res?.ok) {
       return null;
     }
-    return await res.text();
+    return await readResponseText(res, MAX_ARTIFACT_RESPONSE_BYTES);
   } catch {
     return null;
   } finally {

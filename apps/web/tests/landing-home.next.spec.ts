@@ -22,7 +22,7 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Move it forward.",
+        name: "A free AI working room in Buffalo.",
       }),
     ).toBeVisible();
     await expect(
@@ -31,7 +31,9 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(
       page.getByText("Late September plan.", { exact: false }),
     ).toBeVisible();
-    await expect(page.getByText("Beginners belong.").first()).toBeVisible();
+    await expect(
+      page.getByText("Beginners are welcome.", { exact: false }).first(),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", {
         level: 2,
@@ -63,7 +65,7 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(page.getByRole("link", { name: /apply/i })).toHaveCount(0);
   });
 
-  test("carries an editable making question to the canonical Open Cohort path", async ({
+  test("keeps a Map query in the Map instead of turning it into a Cohort promise", async ({
     page,
   }) => {
     await page.goto("/?q=prototype%20a%20neighborhood%20tool", {
@@ -72,17 +74,14 @@ test.describe("Buffalo Projects public journey", () => {
     });
 
     await expect(
-      page.getByRole("heading", {
-        name: "prototype a neighborhood tool",
+      page.getByRole("searchbox", {
+        name: "Search the Buffalo map",
       }),
-    ).toBeVisible();
+    ).toHaveValue("prototype a neighborhood tool");
     const handoff = page.getByRole("link", {
-      name: /^Bring this question to Open Cohort/,
+      name: "Bring unfinished AI work to Open Cohort",
     });
-    await expect(handoff).toHaveAttribute(
-      "href",
-      /\/open-cohort\?from=map&q=prototype\+a\+neighborhood\+tool#interest/,
-    );
+    await expect(handoff).toHaveAttribute("href", "/open-cohort");
   });
 
   test("keeps carried Map context editable and unsaved until explicit approval", async ({
@@ -198,7 +197,9 @@ test.describe("Buffalo Projects public journey", () => {
   test("uses the shared motion grammar for actions and disclosures", async ({
     page,
   }) => {
-    const action = page.getByRole("link", { name: "Register interest" });
+    const action = page.getByRole("link", {
+      name: "Hear when the evening is set",
+    });
     const transition = await action.evaluate((element) => {
       const style = getComputedStyle(element);
       return {
@@ -231,7 +232,7 @@ test.describe("In-person Open Cohort entry on mobile", () => {
       timeout: 45_000,
     });
     const primaryAction = page
-      .getByRole("link", { name: "Register interest" })
+      .getByRole("link", { name: "Hear when the evening is set" })
       .first();
     await expect(primaryAction).toBeVisible();
     await primaryAction.click();

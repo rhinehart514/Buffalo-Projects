@@ -10,6 +10,7 @@ import { publishAgentWrite } from "@/lib/presenceBus";
 import { applyWriteTrust, isAgentSourced } from "@/lib/writeTrust";
 import { adminDb } from "@/services/firebaseAdmin";
 import { workEntryId } from "@/services/normalizers/ids";
+import { resolveEditableProject } from "@/services/projectService";
 import { createRawWorkEventIdempotent } from "@/services/rawWorkEventService";
 import type {
   Project,
@@ -25,6 +26,22 @@ function workEntriesRef(builderId: string) {
     .collection("builders")
     .doc(builderId)
     .collection("workEntries");
+}
+
+/**
+ * Project links are owner-controlled references, not free-form labels. Keep
+ * the check at the service boundary so API, webhook, and adapter writers all
+ * share the same storage-owner/co-owner authorization rule.
+ */
+async function requireEditableProject(
+  builderId: string,
+  projectId: string,
+): Promise<{ storageOwnerId: string }> {
+  const resolution = await resolveEditableProject(projectId, builderId);
+  if (!resolution) {
+    throw new Error("Project not found or caller lacks edit authority");
+  }
+  return resolution;
 }
 
 function toDateKey(d: Date): string {
@@ -110,6 +127,9 @@ export async function createWorkEntryIdempotent(
     throw new Error(
       "A work entry cannot set both projectId and externalProjectRefId — it is owned to a Project XOR contributed to an ExternalProjectRef.",
     );
+  }
+  if (data.projectId) {
+    await requireEditableProject(builderId, data.projectId);
   }
   const id = workEntryId(builderId, data.source, sourceRef);
   const occurredAt = data.occurredAt ?? new Date();
@@ -403,12 +423,16 @@ export async function updateWorkEntry(
     updates["projectId"] = FieldValue.delete();
   }
 
+  const projectResolution = data.projectId
+    ? await requireEditableProject(builderId, data.projectId)
+    : undefined;
+
   await workEntriesRef(builderId).doc(entryId).update(updates);
 
   if (data.projectId) {
     await adminDb
       .collection("builders")
-      .doc(builderId)
+      .doc(projectResolution?.storageOwnerId ?? builderId)
       .collection("projects")
       .doc(data.projectId)
       .update({ lastActiveAt: FieldValue.serverTimestamp() });
@@ -468,6 +492,9 @@ export async function createManualWorkEntry(
       "A work entry cannot set both projectId and externalProjectRefId — it is owned to a Project XOR contributed to an ExternalProjectRef.",
     );
   }
+  const projectResolution = data.projectId
+    ? await requireEditableProject(builderId, data.projectId)
+    : undefined;
   const now = new Date();
   const occurredAt = data.occurredAt ?? now;
   const source = data.source ?? "manual";
@@ -542,7 +569,7 @@ export async function createManualWorkEntry(
   if (data.projectId) {
     const projectRef = adminDb
       .collection("builders")
-      .doc(builderId)
+      .doc(projectResolution?.storageOwnerId ?? builderId)
       .collection("projects")
       .doc(data.projectId);
     await projectRef.update({ lastActiveAt: FieldValue.serverTimestamp() });
