@@ -31,9 +31,6 @@ export function trimOrNull(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-/** A named alias makes the intent clear at call sites that normalize fields. */
-export const normalizeOptionalString = trimOrNull;
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -71,9 +68,6 @@ export function stableJobId(
 
   return sourcePart && externalPart ? `${sourcePart}:${externalPart}` : null;
 }
-
-export const createStableJobId = stableJobId;
-export const stableSourceExternalId = stableJobId;
 
 const HTML_ENTITY_REPLACEMENTS: Readonly<Record<string, string>> = {
   "&amp;": "&",
@@ -126,9 +120,6 @@ export function canonicalEmployer(value: unknown): string | null {
 
 export const canonicalizeTitle = canonicalTitle;
 export const canonicalizeEmployer = canonicalEmployer;
-export const titleFingerprint = canonicalTitle;
-export const employerFingerprint = canonicalEmployer;
-
 export function titleEmployerFingerprint(
   title: unknown,
   employer: unknown,
@@ -142,8 +133,6 @@ export function titleEmployerFingerprint(
 
   return `title:${titlePart ?? "unknown"}|employer:${employerPart ?? "unknown"}`;
 }
-
-export const canonicalTitleEmployerFingerprint = titleEmployerFingerprint;
 
 function normalizeWorkMode(value: unknown): WorkMode {
   switch (value) {
@@ -775,9 +764,6 @@ export function duplicateClusteringKey(
   ].join("|");
 }
 
-export const createDuplicateClusteringKey = duplicateClusteringKey;
-export const deterministicDuplicateClusteringKey = duplicateClusteringKey;
-
 /** Normalize a raw source record into the stable public index shape. */
 export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
   const source = normalizeJobSource(raw.source, raw.sourceId);
@@ -839,5 +825,3 @@ export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
     imageReviewState: image.reviewState,
   };
 }
-
-export const normalizePosting = normalizeJobPosting;

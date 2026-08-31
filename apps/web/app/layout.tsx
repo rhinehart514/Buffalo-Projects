@@ -12,8 +12,11 @@ import "@/styles/tokens.generated.css";
 import "@/styles/globals.css";
 import "@/styles/buffalo-foundation.css";
 import { ServiceWorkerRegistration } from "@/components/pwa";
-import { IN_PERSON_COHORT } from "@/incubator/openCohort";
+import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { BUFFALO_BRAND } from "@/tokens";
+
+const SITE_DESCRIPTION =
+  "Buffalo Projects helps people build more in Buffalo and Western New York. Browse free source-backed Jobs and Events, or register interest in a planned working room.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
@@ -21,16 +24,14 @@ export const metadata: Metadata = {
     default: "Buffalo Projects",
     template: "%s | Buffalo Projects",
   },
-  description:
-    "Tell us what you are trying to make happen in Buffalo. Find what matters, work on it, and keep going. Buffalo Projects is free.",
+  description: SITE_DESCRIPTION,
   keywords: [
-    "Buffalo AI community",
-    "Buffalo AI meetup",
-    "Buffalo AI cohort",
-    "learn AI in Buffalo",
-    "build with AI in Buffalo",
-    IN_PERSON_COHORT.place,
-    "Western New York",
+    "Buffalo jobs",
+    "Buffalo events",
+    "Western New York jobs",
+    "Western New York events",
+    "working room in Buffalo",
+    OPEN_COHORT_INTEREST.place,
     "Buffalo Projects Open Cohort",
   ],
   authors: [{ name: "Buffalo Projects" }],
@@ -54,8 +55,7 @@ export const metadata: Metadata = {
     url: "https://buffaloprojects.com",
     siteName: "Buffalo Projects",
     title: "Buffalo Projects",
-    description:
-      "Tell us what you are trying to make happen in Buffalo. Find what matters, work on it, and keep going. Buffalo Projects is free.",
+    description: SITE_DESCRIPTION,
     images: [
       {
         url: "/og-image.png",
@@ -68,8 +68,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Buffalo Projects",
-    description:
-      "Tell us what you are trying to make happen in Buffalo. Find what matters, work on it, and keep going. Buffalo Projects is free.",
+    description: SITE_DESCRIPTION,
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },

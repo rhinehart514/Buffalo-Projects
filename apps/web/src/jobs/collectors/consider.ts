@@ -833,6 +833,3 @@ export async function collectConsiderJobs(
     await collectConsiderJobsResult(config, options),
   );
 }
-
-export const collectConsider = collectConsiderJobs;
-export const collectConsiderResult = collectConsiderJobsResult;

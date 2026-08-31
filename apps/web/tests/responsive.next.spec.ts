@@ -12,7 +12,7 @@ test.describe("Responsive — Mobile Viewport", () => {
 
     // Current public continuation is accessible from the Map.
     await expect(
-      page.getByRole("link", { name: "Open Cohort", exact: true }),
+      page.getByRole("link", { name: "Free working room", exact: true }),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -37,7 +37,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(box?.x).toBeLessThan(390);
   });
 
-  test("Map keeps layers, results, and Open Cohort reachable on mobile", async ({
+  test("Map keeps layers, results, and the working room reachable on mobile", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -55,7 +55,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     ).toBeVisible();
     await expect(page.locator("[data-map-item-id]").first()).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Open Cohort", exact: true }),
+      page.getByRole("link", { name: "Free working room", exact: true }),
     ).toBeVisible();
   });
 
@@ -63,7 +63,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     await page.goto("/join", { waitUntil: "domcontentloaded" });
     expect(new URL(page.url()).pathname).toBe("/open-cohort");
     await expect(
-      page.getByRole("link", { name: "Hear when the evening is set" }).first(),
+      page.getByRole("link", { name: "Register interest" }).first(),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -82,7 +82,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     const primaryCta = page.getByRole("link", {
-      name: "Open Cohort",
+      name: "Free working room",
       exact: true,
     });
     const ctaBox = await primaryCta.boundingBox();

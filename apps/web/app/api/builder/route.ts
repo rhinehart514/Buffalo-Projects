@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
-import { createExternalProjectRef } from "@/services/contributionAttributionService";
-import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import {
   getBuilder,
   createBuilder,
@@ -236,36 +234,18 @@ interface ParsedArtifactPayload {
 async function createFirstWorkEntryFromArtifact(args: {
   builderId: string;
   projectId?: string;
-  externalProjectRefId?: string;
   artifact?: ParsedArtifactPayload;
   title: string;
   description?: string;
-  contributionStatus?: "owned" | "self_logged_external";
 }): Promise<Awaited<ReturnType<typeof createManualWorkEntry>>> {
   const artifact = args.artifact;
-  const rawInput = artifact?.rawInput?.trim();
   return createManualWorkEntry(args.builderId, {
     title: args.title.slice(0, 200),
     projectId: args.projectId,
-    externalProjectRefId: args.externalProjectRefId,
     annotation: args.description,
     visibility: "private",
-    rawEventSource: "artifact_parse",
-    rawTitle: args.title,
-    rawSummary: rawInput || args.description,
-    rawUrl: artifact?.sourceUrl,
-    providerData: {
-      artifact: {
-        type: artifact?.type,
-        title: artifact?.title,
-        description: artifact?.description,
-        sourceUrl: artifact?.sourceUrl,
-        metadata: artifact?.metadata,
-      },
-      rawInput,
-    },
+    ...(artifact?.sourceUrl ? { evidenceLinks: [artifact.sourceUrl] } : {}),
     extractionConfidence: artifact?.sourceUrl ? "high" : "medium",
-    contributionStatus: args.contributionStatus ?? "owned",
   });
 }
 
@@ -352,6 +332,22 @@ export async function POST(request: Request) {
       skipDefaultProject?: boolean;
     };
 
+    // The retired contributed-work flow never established owner acceptance.
+    // Fail closed so an old client cannot silently turn source-owned work into
+    // a Project and WorkEntry owned by the requesting account.
+    if (body.ownershipIntent === "contributed") {
+      return NextResponse.json(
+        { error: "Contributed-work onboarding is no longer available" },
+        { status: 410 },
+      );
+    }
+    if (body.ownershipIntent && body.ownershipIntent !== "owned") {
+      return NextResponse.json(
+        { error: "ownershipIntent must be owned" },
+        { status: 400 },
+      );
+    }
+
     const requestedHandle = body.handle?.trim()
       ? sanitizeHandle(body.handle)
       : undefined;
@@ -377,8 +373,6 @@ export async function POST(request: Request) {
     const mode: BuilderMode = "solo";
 
     const artifact = body.artifact;
-    const ownershipIntent =
-      body.ownershipIntent === "contributed" ? "contributed" : "owned";
     const artifactTitle = artifact?.title?.trim() ?? "";
     const artifactDescription = artifact?.description?.trim() ?? "";
     const artifactSourceUrl = artifact?.sourceUrl?.trim() ?? "";
@@ -427,31 +421,10 @@ export async function POST(request: Request) {
 
       let defaultProject: Awaited<ReturnType<typeof createProject>> | null =
         null;
-      let externalProjectRef: Awaited<
-        ReturnType<typeof createExternalProjectRef>
-      > | null = null;
       let firstWorkEntry: Awaited<
         ReturnType<typeof createManualWorkEntry>
       > | null = null;
-      if (ownershipIntent === "contributed") {
-        externalProjectRef = await createExternalProjectRef(decoded.uid, {
-          title: projectTitle || "Contributed work",
-          description: projectDescription,
-          sourceUrl: artifactSourceUrl,
-          githubRepoUrl:
-            artifactSourceUrl && artifact?.type === "github"
-              ? artifactSourceUrl
-              : undefined,
-        });
-        firstWorkEntry = await createFirstWorkEntryFromArtifact({
-          builderId: decoded.uid,
-          externalProjectRefId: externalProjectRef.id,
-          artifact,
-          title: projectTitle || externalProjectRef.title,
-          description: projectDescription,
-          contributionStatus: "self_logged_external",
-        });
-      } else if (!existing.defaultProjectId) {
+      if (!existing.defaultProjectId) {
         defaultProject = await createProject(decoded.uid, {
           title: projectTitle || "My Project",
           description: projectDescription,
@@ -487,7 +460,6 @@ export async function POST(request: Request) {
           ...updates,
         } as typeof existing),
         ...(defaultProject ? { defaultProject } : {}),
-        ...(externalProjectRef ? { externalProjectRef } : {}),
         ...(firstWorkEntry ? { firstWorkEntry } : {}),
       });
     }
@@ -527,51 +499,12 @@ export async function POST(request: Request) {
       ...(avatarUrl ? { avatarUrl } : {}),
     });
 
-    // Day-One funnel: account created. First node of the funnel — fired here so
-    // it covers every new-account path (account-first skipDefaultProject, owned,
-    // and contributed) before the branch-specific early returns below.
-    await recordDiscoveryEvent("account_created", {
-      builderId: decoded.uid,
-      handle: builder.handle ?? null,
-      track,
-      ...(builder.schoolName ? { school: builder.schoolName } : {}),
-    });
-
     // Account-first: stop after the builder + handle exist. The work step
     // creates each selected project itself (one default via this same POST with
     // an artifact, the rest via /api/builder/projects).
-    if (body.skipDefaultProject && ownershipIntent !== "contributed") {
+    if (body.skipDefaultProject) {
       return NextResponse.json(
         { builder: toClientSafeBuilder(builder) },
-        { status: 201 },
-      );
-    }
-
-    if (ownershipIntent === "contributed") {
-      const externalProjectRef = await createExternalProjectRef(decoded.uid, {
-        title: projectTitle || "Contributed work",
-        description: projectDescription,
-        sourceUrl: artifactSourceUrl,
-        githubRepoUrl:
-          artifactSourceUrl && artifact?.type === "github"
-            ? artifactSourceUrl
-            : undefined,
-      });
-      const firstWorkEntry = await createFirstWorkEntryFromArtifact({
-        builderId: decoded.uid,
-        externalProjectRefId: externalProjectRef.id,
-        artifact,
-        title: projectTitle || externalProjectRef.title,
-        description: projectDescription,
-        contributionStatus: "self_logged_external",
-      });
-
-      return NextResponse.json(
-        {
-          builder: toClientSafeBuilder(builder),
-          externalProjectRef,
-          firstWorkEntry,
-        },
         { status: 201 },
       );
     }
@@ -886,29 +819,11 @@ export async function PUT(request: Request) {
       updates["availability"] = v;
     }
 
-    // ── GitHub sync repos (string array of html_url) ────────────────
-    if ("githubSyncRepos" in body) {
-      if (!Array.isArray(body["githubSyncRepos"])) {
-        return NextResponse.json(
-          { error: "githubSyncRepos must be an array" },
-          { status: 400 },
-        );
-      }
-      updates["githubSyncRepos"] = (body["githubSyncRepos"] as unknown[])
-        .filter((s): s is string => typeof s === "string")
-        .map((s) => s.trim())
-        .filter((s) => s.length > 0 && s.length <= 500)
-        .slice(0, 200);
-    }
-
-    if ("githubAutoLog" in body) {
-      if (typeof body["githubAutoLog"] !== "boolean") {
-        return NextResponse.json(
-          { error: "githubAutoLog must be a boolean" },
-          { status: 400 },
-        );
-      }
-      updates["githubAutoLog"] = body["githubAutoLog"];
+    if ("githubSyncRepos" in body || "githubAutoLog" in body) {
+      return NextResponse.json(
+        { error: "Automatic GitHub sync settings are no longer available" },
+        { status: 410 },
+      );
     }
 
     // ── Open-to flags (hiring, collaboration, mentoring, feedback) ──

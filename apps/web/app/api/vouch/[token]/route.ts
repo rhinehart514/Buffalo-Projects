@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
-import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
+import { parseVouchTokenExpiry } from "@/lib/vouchTokenExpiry";
 import {
   getBuilder,
   getVouchByToken,
@@ -48,20 +48,8 @@ async function getTokenState(token: string): Promise<TokenState> {
     };
   }
 
-  const expiresAt = data["expiresAt"] as
-    | Date
-    | string
-    | number
-    | { toDate?: () => Date }
-    | undefined;
-  const expiresAtDate =
-    expiresAt instanceof Date
-      ? expiresAt
-      : typeof expiresAt === "string" || typeof expiresAt === "number"
-        ? new Date(expiresAt)
-        : expiresAt?.toDate?.();
-
-  if (expiresAtDate && expiresAtDate.getTime() <= Date.now()) {
+  const expiresAtDate = parseVouchTokenExpiry(data["expiresAt"]);
+  if (!expiresAtDate || expiresAtDate.getTime() <= Date.now()) {
     return { state: "expired", note };
   }
 
@@ -253,14 +241,6 @@ export async function POST(request: Request, { params }: Params) {
         { status: 400 },
       );
     }
-
-    // Day-One funnel: vouch completed (the validation loop closing). Fired only
-    // on a genuine redemption, never on the already-redeemed race branch above.
-    await recordDiscoveryEvent("vouch_completed", {
-      builderId: vouch.builderId,
-      vouchId: vouch.id,
-      ...(vouch.projectId ? { projectId: vouch.projectId } : {}),
-    });
 
     const builder = await getBuilder(vouch.builderId);
     const publicPageUrl = builder?.handle

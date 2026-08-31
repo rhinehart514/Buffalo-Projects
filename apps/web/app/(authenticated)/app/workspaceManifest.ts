@@ -5,9 +5,10 @@ import { BUFFALO_BRAND } from "@/tokens";
 /** Install metadata belongs to the inherited private workspace, not intake. */
 export function workspaceManifest(): MetadataRoute.Manifest {
   return {
-    name: "Buffalo Projects workspace",
+    name: "Your work — Buffalo Projects",
     short_name: "Buffalo Projects",
-    description: "Private workspace for Buffalo Projects builders.",
+    description:
+      "Keep private projects, shipped work, and public proof together.",
     start_url: "/app",
     display: "standalone",
     background_color: BUFFALO_BRAND.surface.primary,
@@ -48,8 +49,8 @@ export function workspaceManifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "Open workspace",
-        short_name: "Workspace",
+        name: "Open your work",
+        short_name: "Your work",
         url: "/app",
         icons: [{ src: "/icons/shortcut-projects.png", sizes: "96x96" }],
       },

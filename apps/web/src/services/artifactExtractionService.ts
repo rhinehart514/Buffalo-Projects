@@ -74,8 +74,8 @@ export interface FileExtractionInput {
 
 /**
  * Extract a single ParsedArtifact from an uploaded file via Gemini.
- * Throws if Gemini is not configured or the call fails — the caller decides
- * how to degrade (the join flow falls back to manual entry).
+ * Throws if Gemini is not configured or the call fails; the caller owns the
+ * visible error and any manual fallback.
  */
 export async function extractArtifactFromFile(
   input: FileExtractionInput,

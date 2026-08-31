@@ -247,10 +247,10 @@ export const emphasize: IntentToken = withResolve(
 export const MOTION = { enter, exit, move, settle, emphasize } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// THE FOUR GESTURES — the only sanctioned product motions.
+// THE THREE GESTURES — the only sanctioned product motions.
 //
 // These do NOT introduce new timing. They COMPOSE the five intent tokens
-// above into the four named feelings the product is allowed to express:
+// above into the three named feelings the product is allowed to express:
 //
 //   CATCH      work enters the record, lands, and settles with weight; the
 //              trust marker confirms blue then settles neutral. (Signature.)
@@ -260,9 +260,6 @@ export const MOTION = { enter, exit, move, settle, emphasize } as const;
 //   REVEAL     scattered pieces resolve into one record / a through-line; a
 //              real stat settles straight to its TRUE value (never counts up);
 //              one blue underline draws once. (See <Reveal/> + <ThroughLine/>.)
-//   PRESENCE   a single honest blue settle on a REAL write — never a pulse,
-//              never a loop. (See `presenceFlash`; AmbientField carries the rest.)
-//
 // Every gesture is transform + opacity (+ a one-shot color tween on the trust
 // marker only), spring/ease-out, interruptible, with a reduced-motion answer.
 // The feeling to protect: relief + pride — caught, at rest, seen. Not confetti.
@@ -338,35 +335,6 @@ const throughLineUnderlineReduced: Variants = {
   animate: { scaleX: 1, opacity: 1 },
 };
 
-/**
- * presenceFlash — a single honest blue settle on a REAL write. One shot: a
- * brief blue glow that fades to nothing. No pulse, no loop, no implied
- * activity. Trigger it only when a genuine state change lands.
- *   <m.span initial="initial" animate="flash" variants={presenceFlash.variants} />
- * For reduced motion, render the rested frame (opacity 0) — nothing flashes.
- */
-const presenceFlashTransition: Transition = {
-  duration: DURATION.settle,
-  ease: EASE.gentle,
-};
-export const presenceFlash = {
-  transition: presenceFlashTransition,
-  variants: {
-    initial: { opacity: 0 },
-    // rise quickly, settle back to rest — keyframed in one shot, never repeats.
-    flash: {
-      opacity: [0, 1, 0],
-      transition: { duration: 0.9, ease: EASE.gentle, times: [0, 0.25, 1] },
-    },
-  } satisfies Variants,
-  reduced: {
-    initial: { opacity: 0 },
-    flash: { opacity: 0 },
-  } satisfies Variants,
-  resolve: (prefersReduced: boolean) =>
-    prefersReduced ? presenceFlash.reduced : presenceFlash.variants,
-} as const;
-
 const catchToken: IntentToken = withResolve(
   catchLandTransition,
   catchVariants,
@@ -380,16 +348,14 @@ const revealToken: IntentToken = withResolve(
 );
 
 /**
- * GESTURES — the four sanctioned motions, composed from the intent tokens.
- * Reach for these (not raw springs) when building a surface, so the four
+ * GESTURES — the three sanctioned motions, composed from the intent tokens.
+ * Reach for these (not raw springs) when building a surface, so the three
  * feelings stay single-sourced and identical everywhere.
  *
  *   GESTURES.catch        IntentToken for a record entry landing + settling.
  *   GESTURES.catchTrustMarker  the blue→neutral marker arc that pairs with it.
  *   GESTURES.reveal       IntentToken for a stat/line resolving to rest.
  *   GESTURES.throughLineUnderline  the one blue underline that draws once.
- *   GESTURES.presenceFlash a single honest blue settle on a real write.
- *
  * Continuity is not here — it is a view-transition convention, not a framer
  * variant. See `lib/continuity.ts`.
  */
@@ -399,7 +365,6 @@ export const GESTURES = {
   reveal: revealToken,
   throughLineUnderline,
   throughLineUnderlineReduced,
-  presenceFlash,
   resolveThroughLineUnderline: (prefersReduced: boolean): Variants =>
     prefersReduced ? throughLineUnderlineReduced : throughLineUnderline,
 } as const;

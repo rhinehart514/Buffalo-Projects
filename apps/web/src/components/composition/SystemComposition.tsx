@@ -68,19 +68,3 @@ export function Viewport<T extends ElementType = "div">(
     <Primitive as={(props.as ?? "div") as T} primitive="viewport" {...props} />
   );
 }
-
-export function Inset<T extends ElementType = "div">(
-  props: PolymorphicProps<T>,
-) {
-  return (
-    <Primitive as={(props.as ?? "div") as T} primitive="inset" {...props} />
-  );
-}
-
-export function Signal<T extends ElementType = "div">(
-  props: PolymorphicProps<T>,
-) {
-  return (
-    <Primitive as={(props.as ?? "div") as T} primitive="signal" {...props} />
-  );
-}

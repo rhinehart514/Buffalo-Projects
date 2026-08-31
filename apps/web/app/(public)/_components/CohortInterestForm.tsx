@@ -24,7 +24,7 @@ const EVENING_OPTIONS = [
 }>;
 
 interface CohortInterestFormProps {
-  source?: "landing" | "calendar" | "map";
+  source?: "landing" | "map";
   initialExploration?: string;
 }
 
@@ -41,9 +41,6 @@ interface CohortInterestPostBody {
 }
 
 function endpointFor(source: CohortInterestFormProps["source"]): string {
-  if (source === "calendar") {
-    return "/api/cohort-interest/calendar";
-  }
   if (source === "map") {
     return "/api/cohort-interest/map";
   }
@@ -192,7 +189,8 @@ export function CohortInterestForm({
           </h3>
           <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-foreground-secondary">
             We sent a confirmation link to {email}. Your interest stays inactive
-            until you confirm that the address belongs to you.
+            until you confirm that the address belongs to you. Interest is not
+            an application, membership, invitation, or confirmed participation.
           </p>
         </div>
 
@@ -202,15 +200,16 @@ export function CohortInterestForm({
               Planning details saved.
             </h3>
             <p className="mt-2 max-w-[54ch] text-sm leading-relaxed text-foreground-secondary">
-              Thanks. We’ll use them to plan a room people can actually attend
-              and use.
+              Thanks. These details are saved with your interest while the room
+              is being planned. They do not reserve a place or confirm
+              participation.
             </p>
           </div>
         ) : (
           <form onSubmit={(event) => void handlePlanning(event)}>
             <div>
               <h3 className="text-lg font-semibold text-foreground">
-                Help plan the first room, if you want.
+                Share optional planning details.
               </h3>
               <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-foreground-secondary">
                 These answers are optional and private. We will use them only
@@ -244,7 +243,8 @@ export function CohortInterestForm({
                   Which weekday evenings usually work?
                 </legend>
                 <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">
-                  Choose any that may work. The planned session time is 5-8 PM.
+                  Choose any that may work. The evening and operating details
+                  are not confirmed.
                 </p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {EVENING_OPTIONS.map((option) => (
@@ -269,7 +269,7 @@ export function CohortInterestForm({
                 maxLength={280}
                 value={accessNeeds}
                 onChange={(event) => setAccessNeeds(event.target.value)}
-                placeholder="Access needs, arrival questions, equipment, or anything else"
+                placeholder="Access needs, arrival questions, or anything else that would help us plan"
                 className="min-h-24 resize-y"
                 helperText={`${accessNeeds.length}/280`}
               />
@@ -351,9 +351,14 @@ export function CohortInterestForm({
         required
         checked={communicationConsent}
         onCheckedChange={setCommunicationConsent}
-        label="Email me about the Buffalo Projects Open Cohort. I can unsubscribe at any time."
+        label="Email me about the planned working room. I can unsubscribe at any time."
         className="mt-5 text-foreground-secondary"
       />
+
+      <p className="mt-3 max-w-[58ch] text-xs leading-relaxed text-foreground-tertiary">
+        This is only a request for updates. It is not an application,
+        membership, invitation, or confirmed participation.
+      </p>
 
       <div className="sr-only" aria-hidden="true">
         <label htmlFor="cohort-company">Company</label>
@@ -384,7 +389,7 @@ export function CohortInterestForm({
         >
           {status === "submitting"
             ? "Requesting confirmation…"
-            : "Confirm by email"}
+            : "Email me a confirmation link"}
         </Button>
         <p className="text-xs leading-relaxed text-foreground-tertiary">
           We’ll send one email to verify this address first.

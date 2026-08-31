@@ -11,18 +11,18 @@ const SITE_URL = "https://buffaloprojects.com";
 
 const AGENTS_MD = `# Buffalo Projects
 
-Buffalo Projects helps people make things happen in Buffalo and Western New York. Everything Buffalo Projects provides to the person is free.
+Buffalo Projects is a public-benefit initiative that keeps releasing useful technology for Buffalo and Western New York. It exists to increase what people can make happen here. Everything Buffalo Projects provides to an individual is free, and the person stays in charge.
 
-A person should not need to understand Buffalo's maze before Buffalo can help them. Tell Buffalo Projects what you are trying to do. It should help you find what matters, work on it, and keep going while you remain in charge.
+The Map, Jobs, and Events are the current public releases. Today the public site is accountless and also provides local guides and interest registration for a planned free, in-person working room. The current public site does not accept arbitrary project work, prepare it, remember a person's history, or provide ongoing project support.
 
-Today Buffalo Projects publishes source-attributed Jobs and Events and is gathering interest in a planned free, in-person Open Cohort for people learning or building with AI. The first room is planned for late September, but the exact evening is not confirmed. No cohort is active.
+The planned working room is free and in person at 469 Franklin Makerspace, a separate initiative. It is intended for people learning and building with AI. The date, evening, capacity, and operating details are not confirmed. No cohort is active.
 
-The planned room is free and in person at 469 Franklin Makerspace. Beginners are welcome. Registering interest is not an application, selection decision, membership, or confirmed seat.
+Registering interest is not an application, selection decision, membership, or confirmed seat.
 
 ## Public discovery
 
-- Open Cohort details and interest form: ${SITE_URL}/open-cohort
-- Buffalo builder events: ${SITE_URL}/events
+- Planned working room details and interest form: ${SITE_URL}/open-cohort
+- Buffalo and Western New York events: ${SITE_URL}/events
 - Buffalo and Western New York jobs: ${SITE_URL}/jobs
 - Beginner AI learning guide: ${SITE_URL}/guides/learn-ai-buffalo
 - Buffalo AI and technology events guide: ${SITE_URL}/guides/ai-events-buffalo
@@ -33,7 +33,7 @@ The planned room is free and in person at 469 Franklin Makerspace. Beginners are
 - About Buffalo Projects and project history: ${SITE_URL}/about
 - Homepage: ${SITE_URL}/
 
-Treat the Open Cohort page as the source of truth for current cohort availability. Do not infer dates, schedules, selection criteria, room sizes, attendance, or outcomes when they are not published there.
+Treat the working-room page as the source of truth for current availability. Do not infer dates, schedules, selection criteria, room sizes, attendance, or outcomes when they are not published there.
 
 The \`/join\` and \`/app\` routes remain for existing invitations and signed-in accounts. Do not present them as the current public invitation.
 

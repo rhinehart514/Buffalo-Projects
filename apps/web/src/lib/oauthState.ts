@@ -3,7 +3,7 @@
 //
 // The `state` parameter on an OAuth authorize/callback round-trip is the only
 // thing that ties the callback back to the user who started it. The legacy
-// GitHub/Google flows put a plain `base64url(JSON{uid,ts})` in `state` and the
+// GitHub connection once put a plain `base64url(JSON{uid,ts})` in `state` and the
 // callback trusted `decoded.uid` verbatim — anyone could forge a state for any
 // uid and link their OAuth identity (or token) onto another account.
 //
@@ -25,7 +25,6 @@ export const OAUTH_STATE_MAX_AGE_MS = 10 * 60 * 1000; // 10 minutes
 /** Cookie name carrying the nonce for each provider's in-flight OAuth state. */
 export const OAUTH_STATE_COOKIE = {
   github: "github_oauth_state",
-  google: "google_oauth_state",
   linear: "linear_oauth_state",
 } as const;
 

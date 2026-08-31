@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const nextSteps = [
   {
     title: "Register interest",
-    detail: "Hear when the planned Open Cohort has a real schedule.",
+    detail: "Hear if the planned working room gets a real schedule.",
     href: "/open-cohort",
   },
   {
@@ -110,14 +110,13 @@ export default function NotFound() {
             This link does not go anywhere.
           </h1>
           <p className="mt-5 max-w-[56ch] text-[15px] leading-6 text-foreground-secondary [text-wrap:pretty] sm:text-[16px]">
-            Buffalo Projects helps people see what exists and move unfinished
-            work forward. Return to the current invitation or choose a public
-            utility below.
+            Return to the Buffalo map, browse current jobs and events, or read
+            about the planned working room.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" leftIcon={<Home size={18} />}>
-              <Link href="/">Back to landing</Link>
+              <Link href="/">Back to the map</Link>
             </Button>
             <Button
               asChild

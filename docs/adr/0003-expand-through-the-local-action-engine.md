@@ -1,6 +1,8 @@
 # Expand through the local action engine
 
-**Status:** Accepted company and product architecture boundary.
+**Status:** Accepted workflow and trust boundary; company-domain framing superseded by [ADR 0005](./0005-build-the-shared-intelligence-and-capability-layer.md).
+
+[ADR 0005](./0005-build-the-shared-intelligence-and-capability-layer.md) establishes the shared-Intelligence, Capability, Infrastructure, first-party product, and institutional strategy. [ADR 0006](./0006-use-buffalo-projects-native-company-grammar.md) establishes the current native company grammar. This decision continues to govern consequential owner-side workflows, permissions, Attempts, Receipts, evidence, and promotion. It does not require every Intelligence, research, or Infrastructure capability to fit the action engine or an existing Product.
 
 ## Context
 
@@ -10,11 +12,13 @@ The opposite failure is unlimited experimentation without a stable center. Cheap
 
 Buffalo Projects needs a stable engine that can generate and absorb new products while allowing unproved concepts to remain cheap probes.
 
-## Decision
+## Original decision and current scope
 
-The durable domain is **owner-controlled progress through fragmented local systems**.
+The original decision defined the durable company domain as **owner-controlled progress through fragmented local systems**. [ADR 0005](./0005-build-the-shared-intelligence-and-capability-layer.md) supersedes that company-level claim.
 
-Buffalo Projects makes it possible for a Person or Organization to reach a useful external next state with less searching, reconstruction, coordination, and avoidable failure. It does this by turning source-backed context into prepared, owner-approved Action, recording the Attempt honestly, completing promised Follow-through, and preserving continuity only when the Project Owner chooses it.
+The operative scope of this decision is now any product or workflow that prepares, authorizes, performs, records, or follows through on a consequential external Action for a Person or Organization. Within that scope, Buffalo Projects makes it possible to reach a useful external next state with less searching, reconstruction, coordination, and avoidable failure while preserving the relevant owners' authority.
+
+It does this by turning source-backed context into prepared, owner-approved Action, recording the Attempt honestly, completing promised Follow-through, and preserving continuity only when the Project Owner chooses it.
 
 Expansion still belongs to Buffalo Projects when it:
 
@@ -153,9 +157,9 @@ Authority is introduced at the point of need:
 - public and shared Projections remain separate from private Projects; and
 - access, consent, employment, funding, attendance, contribution, and payment never imply one another.
 
-## Generate expansion from the engine
+## Govern consequential workflow expansion
 
-The following are possibility spaces, not adopted products or markets.
+The following are possibility spaces for products and workflows inside this decision's consequential-action scope, not adopted products or markets. Intelligence, research, Infrastructure, and Capability work that does not prepare or perform an external Action follows ADRs 0005 and 0006 instead.
 
 | Expansion direction | Generated from the engine |
 | --- | --- |
@@ -168,11 +172,11 @@ The following are possibility spaces, not adopted products or markets.
 | Services becoming software | Operate a workflow manually first, then productize the repeated preparation, coordination, correction, or Follow-through burden |
 | Agent-operated work | Let bounded Operators monitor Sources, research requirements, prepare Work Products, perform reversible approved steps, wait on Decision Owners, and verify Receipts while consequential choices remain human-owned |
 
-New capabilities should first deepen an existing Product or Workflow. A new Product is justified when a recurring audience, trigger, Result, trust boundary, and distribution path need a coherent public expression. A new company is justified only when the durable domain, authority model, or compounding assets are genuinely different.
+Within this scope, new action capabilities should first deepen an existing Product or Workflow when that is the clearest route. A new Product is justified when a recurring audience, trigger, Result, trust boundary, and distribution path need a coherent public expression. Capability research outside this scope may begin independently under ADR 0005 and still requires real usefulness before public promotion.
 
 ## Probe and promotion model
 
-New concepts begin as Probes. A Probe may use temporary copy, manual operations, isolated code, a private workflow, a dated research or GTM record, or a reversible adapter. It should state:
+New consequential workflow concepts begin as Probes. Other Intelligence, Capability, and Infrastructure experiments follow ADRs 0005 and 0006; when they approach a permanent public Product or an external Action, the applicable evidence and trust gates here still apply. A Probe may use temporary copy, manual operations, isolated code, a private workflow, a dated research or GTM record, or a reversible adapter. It should state:
 
 - the real attempt and recognizable trigger;
 - the blocked outcome or burden being tested;
@@ -210,5 +214,5 @@ Implementation stays domain-specific until recurrence proves a shared abstractio
 - **One generic local-resource model.** Jobs, Events, permits, services, and Projects have different owners, lifecycles, Actions, and trust boundaries.
 - **Every request becomes a Project.** Many people need only a useful answer, record, or source-owned continuation.
 - **Every Probe becomes a module.** Cheap creation would accumulate permanent concepts, dependencies, navigation, and maintenance.
-- **A visible AI or agent platform.** Intelligence is a capability inside the engine; the public product is the useful Result and retained authority.
+- **A generic AI persona presented as the result.** Intelligence should remain attached to useful work and retained authority. ADRs 0005 and 0006 supersede the broader rejection of external Intelligence, Capability, and agent Infrastructure.
 - **Organizations as tenants over people.** Organizations may own their own work and Sources, but never acquire a Person's Project or private context by funding, hosting, employment, or distribution.

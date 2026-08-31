@@ -1,10 +1,7 @@
 import type { NormalizedJobPosting } from "./types";
 
 import snapshotJson from "@/data/jobs-snapshot.json";
-import type {
-  SourceLedgerRun,
-  SourceLedgerRunStatus,
-} from "@/publicData/sourceLedger";
+import type { SourceLedgerRun } from "@/publicData/sourceLedger";
 
 export const JOBS_SNAPSHOT_SCHEMA_VERSION = 1 as const;
 
@@ -18,7 +15,6 @@ export type PublishedJob = NormalizedJobPosting & {
   evidenceBasis: JobEvidenceBasis;
 };
 
-export type JobSourceRunStatus = SourceLedgerRunStatus;
 export type JobSourceRun = SourceLedgerRun;
 
 export interface JobsSnapshotCoverage {

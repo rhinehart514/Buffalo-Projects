@@ -49,14 +49,3 @@ export const FONT_SIZE_PAIRS = {
   "8xl": ["6rem", { lineHeight: "1" }], // 96px/96px
   "9xl": ["8rem", { lineHeight: "1" }], // 128px/128px
 } as const;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TYPE EXPORTS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export type FontFamily = keyof typeof FONT_FAMILIES;
-export type FontSize = keyof typeof FONT_SIZES;
-export type FontWeight = keyof typeof FONT_WEIGHTS;
-export type LineHeight = keyof typeof LINE_HEIGHTS;
-export type LetterSpacing = keyof typeof LETTER_SPACING;
-export type FontSizePair = keyof typeof FONT_SIZE_PAIRS;

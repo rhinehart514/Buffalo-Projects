@@ -524,7 +524,3 @@ export async function collectJsonLdJobs(
     await collectJsonLdJobsResult(config, options),
   );
 }
-
-export const collectJsonLd = collectJsonLdJobs;
-export const collectJsonLdResult = collectJsonLdJobsResult;
-export const extractJsonLd = extractJsonLdJobPostings;

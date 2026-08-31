@@ -7,11 +7,9 @@ import {
 } from "@buffalo/projectmd";
 import {
   projectSchema,
-  type Profile,
   type Project,
   type ProjectEvidence,
   type ProjectTemplateType,
-  type Vouch,
 } from "@buffalo/schema";
 
 // Hosted request failures fall into a few distinct buckets that each need a
@@ -83,32 +81,6 @@ export function hostedRequestError(
     status,
     `Could not ${action}: hosted request failed with HTTP ${status}.${suffix}`,
   );
-}
-
-export interface ProjectRepository {
-  listByBuilder(builderId: string): Promise<Project[]>;
-  getBySlug(builderHandle: string, slug: string): Promise<Project | null>;
-  save(project: Project): Promise<Project>;
-}
-
-export interface ProfileRepository {
-  getByHandle(handle: string): Promise<Profile | null>;
-  save(profile: Profile): Promise<Profile>;
-}
-
-export interface VouchRepository {
-  listForProject(projectId: string): Promise<Vouch[]>;
-}
-
-export interface DensityService {
-  score(project: Project): DensityReport;
-}
-
-export interface BuffaloServices {
-  projects: ProjectRepository;
-  profiles: ProfileRepository;
-  vouches: VouchRepository;
-  density: DensityService;
 }
 
 export type ProjectSyncStateName =

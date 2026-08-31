@@ -8,7 +8,6 @@
 
 "use client";
 
-import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { m, useReducedMotion } from "framer-motion";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
@@ -134,83 +133,6 @@ export function Card({
     >
       {children}
     </div>
-  );
-}
-
-export interface CardLinkProps
-  extends
-    Omit<ComponentPropsWithoutRef<"a">, "onDrag" | "onDragStart" | "onDragEnd">,
-    VariantProps<typeof cardVariants> {
-  selected?: boolean;
-  disabled?: boolean;
-  asChild?: boolean;
-}
-
-export function CardLink({
-  variant = "interactive",
-  padding = "sm",
-  radius = "lg",
-  selected,
-  disabled,
-  asChild = false,
-  className,
-  children,
-  ...props
-}: CardLinkProps) {
-  const Comp = asChild ? Slot : "a";
-
-  return (
-    <Comp
-      data-slot="card-link"
-      aria-disabled={disabled || undefined}
-      className={cn(
-        cardVariants({ variant, padding, radius, selected, disabled }),
-        "block no-underline focus-blue",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </Comp>
-  );
-}
-
-export interface CardButtonProps
-  extends
-    Omit<
-      ComponentPropsWithoutRef<"button">,
-      "onDrag" | "onDragStart" | "onDragEnd"
-    >,
-    VariantProps<typeof cardVariants> {
-  selected?: boolean;
-  disabled?: boolean;
-}
-
-export function CardButton({
-  variant = "interactive",
-  padding = "sm",
-  radius = "lg",
-  selected,
-  disabled,
-  type = "button",
-  className,
-  children,
-  ...props
-}: CardButtonProps) {
-  return (
-    <button
-      data-slot="card-button"
-      type={type}
-      disabled={disabled}
-      className={cn(
-        cardVariants({ variant, padding, radius, selected, disabled }),
-        "block w-full text-left focus-blue",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </button>
   );
 }
 

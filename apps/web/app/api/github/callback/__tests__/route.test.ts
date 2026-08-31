@@ -2,22 +2,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const {
-  fetchMock,
-  encryptToken,
-  recordDiscoveryEvent,
-  getBuilder,
-  updateBuilder,
-} = vi.hoisted(() => ({
-  fetchMock: vi.fn(),
-  encryptToken: vi.fn(),
-  recordDiscoveryEvent: vi.fn(),
-  getBuilder: vi.fn(),
-  updateBuilder: vi.fn(),
-}));
+const { fetchMock, encryptToken, getBuilder, updateBuilder } = vi.hoisted(
+  () => ({
+    fetchMock: vi.fn(),
+    encryptToken: vi.fn(),
+    getBuilder: vi.fn(),
+    updateBuilder: vi.fn(),
+  }),
+);
 
 vi.mock("@/lib/tokenEncryption", () => ({ encryptToken }));
-vi.mock("@/services/discoveryAnalyticsService", () => ({ recordDiscoveryEvent }));
 vi.mock("@/services/domainService", () => ({ getBuilder, updateBuilder }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 
@@ -53,7 +47,6 @@ describe("GET /api/github/callback", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://buffaloprojects.com");
     vi.stubGlobal("fetch", fetchMock);
     encryptToken.mockReturnValue("encrypted-token");
-    recordDiscoveryEvent.mockResolvedValue(undefined);
     updateBuilder.mockResolvedValue(undefined);
     getBuilder.mockResolvedValue({
       socialLinks: { linkedin: "https://linkedin.com/in/builder" },
@@ -73,22 +66,33 @@ describe("GET /api/github/callback", () => {
     expect(missing.headers.get("location")).toContain("reason=missing_params");
 
     const signed = signOAuthState({ uid: "builder-1" });
-    const forged = await GET(callbackRequest(`${signed.state}tampered`, signed.nonce));
+    const forged = await GET(
+      callbackRequest(`${signed.state}tampered`, signed.nonce),
+    );
     expect(forged.headers.get("location")).toContain("reason=invalid_state");
 
-    const wrongBrowser = await GET(callbackRequest(signed.state, "different-nonce"));
-    expect(wrongBrowser.headers.get("location")).toContain("reason=invalid_state");
+    const wrongBrowser = await GET(
+      callbackRequest(signed.state, "different-nonce"),
+    );
+    expect(wrongBrowser.headers.get("location")).toContain(
+      "reason=invalid_state",
+    );
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("redirects safely when OAuth is not configured or token exchange fails", async () => {
     vi.stubEnv("GITHUB_CLIENT_ID", "");
     const notConfigured = await GET(signedRequest());
-    expect(notConfigured.headers.get("location")).toContain("reason=not_configured");
+    expect(notConfigured.headers.get("location")).toContain(
+      "reason=not_configured",
+    );
     expect(fetchMock).not.toHaveBeenCalled();
 
     vi.stubEnv("GITHUB_CLIENT_ID", "github-client-id");
-    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ error: "bad_verification_code" }) });
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ error: "bad_verification_code" }),
+    });
     const failed = await GET(signedRequest());
     expect(failed.headers.get("location")).toContain("reason=token_failed");
     expect(updateBuilder).not.toHaveBeenCalled();
@@ -99,16 +103,25 @@ describe("GET /api/github/callback", () => {
       json: async () => ({ access_token: "must-not-be-accepted" }),
     });
     const rejectedToken = await GET(signedRequest());
-    expect(rejectedToken.headers.get("location")).toContain("reason=token_failed");
+    expect(rejectedToken.headers.get("location")).toContain(
+      "reason=token_failed",
+    );
     expect(updateBuilder).not.toHaveBeenCalled();
   });
 
   it("stores encrypted GitHub credentials and only safe public stats on success", async () => {
     fetchMock
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: "github-secret" }) })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ login: "octocat", avatar_url: "https://avatars.example/octocat", bio: "Builder" }),
+        json: async () => ({ access_token: "github-secret" }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          login: "octocat",
+          avatar_url: "https://avatars.example/octocat",
+          bio: "Builder",
+        }),
       })
       .mockResolvedValueOnce({
         ok: true,
@@ -123,8 +136,16 @@ describe("GET /api/github/callback", () => {
             updated_at: "2026-08-25T12:00:00.000Z",
             topics: ["web", "typescript"],
           },
-          { name: "fork", html_url: "https://github.com/octocat/fork", fork: true },
-          { name: "archived", html_url: "https://github.com/octocat/archived", archived: true },
+          {
+            name: "fork",
+            html_url: "https://github.com/octocat/fork",
+            fork: true,
+          },
+          {
+            name: "archived",
+            html_url: "https://github.com/octocat/archived",
+            archived: true,
+          },
         ],
       });
 
@@ -152,32 +173,45 @@ describe("GET /api/github/callback", () => {
         }),
       }),
     );
-    expect(JSON.stringify(updateBuilder.mock.calls[0]?.[1])).not.toContain("github-secret");
-    expect(recordDiscoveryEvent).toHaveBeenCalledWith("source_connected", {
-      builderId: "builder-1",
-      provider: "github",
-      githubUsername: "octocat",
-    });
+    expect(JSON.stringify(updateBuilder.mock.calls[0]?.[1])).not.toContain(
+      "github-secret",
+    );
   });
 
   it("does not write when the builder is missing or GitHub profile/repository fetch fails", async () => {
     fetchMock
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: "github-secret" }) })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ login: "octocat" }) })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ access_token: "github-secret" }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ login: "octocat" }),
+      })
       .mockResolvedValueOnce({ ok: true, json: async () => [] });
     getBuilder.mockResolvedValueOnce(null);
 
     const missingBuilder = await GET(signedRequest());
-    expect(missingBuilder.headers.get("location")).toContain("reason=builder_not_found");
+    expect(missingBuilder.headers.get("location")).toContain(
+      "reason=builder_not_found",
+    );
     expect(updateBuilder).not.toHaveBeenCalled();
 
     fetchMock.mockReset();
     fetchMock
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: "github-secret" }) })
-      .mockResolvedValueOnce({ ok: false, json: async () => ({ message: "rate limited" }) })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ access_token: "github-secret" }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        json: async () => ({ message: "rate limited" }),
+      })
       .mockResolvedValueOnce({ ok: true, json: async () => [] });
     const failedProfile = await GET(signedRequest());
-    expect(failedProfile.headers.get("location")).toContain("reason=fetch_failed");
+    expect(failedProfile.headers.get("location")).toContain(
+      "reason=fetch_failed",
+    );
     expect(updateBuilder).not.toHaveBeenCalled();
   });
 

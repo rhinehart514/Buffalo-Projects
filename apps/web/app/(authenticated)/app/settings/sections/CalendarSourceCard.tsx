@@ -28,14 +28,11 @@ async function authedFetch(input: string, init?: RequestInit) {
 interface CalendarStatus {
   connected: boolean;
   email: string | null;
-  configured: boolean;
 }
 
 /**
- * Google Calendar — the highest-value non-code self-fill source. Connect once
- * (OAuth); a daily poll reads recent events, classifies which look like real
- * work, and drafts those. Calendar events ALWAYS arrive as dismissible drafts
- * (never auto-published as work). Wired into Connections by `SourcesSection`.
+ * Compatibility control for owners who still have a stored Calendar token.
+ * New connections and automatic imports are paused; the owner can disconnect.
  */
 export function CalendarSourceCard({
   collapsible = false,
@@ -44,6 +41,7 @@ export function CalendarSourceCard({
   collapsible?: boolean;
 } = {}) {
   const [status, setStatus] = useState<CalendarStatus | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [working, setWorking] = useState(false);
   const [open, setOpen] = useState(!collapsible);
   const bodyId = useId();
@@ -56,37 +54,15 @@ export function CalendarSourceCard({
       }
       setStatus((await res.json()) as CalendarStatus);
     } catch {
-      // Leave null — the card renders its honest default.
+      // Leave null; no compatibility control is shown without saved state.
+    } finally {
+      setLoaded(true);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
-
-  const connect = async () => {
-    if (working) {
-      return;
-    }
-    setWorking(true);
-    try {
-      const res = await authedFetch("/api/google/connect", {
-        headers: { Accept: "application/json" },
-      });
-      if (!res.ok) {
-        toast.error("Calendar isn't configured yet");
-        return;
-      }
-      const data = (await res.json()) as { url?: string };
-      if (data.url) {
-        window.location.href = data.url;
-      }
-    } catch {
-      toast.error("Could not start Calendar connect");
-    } finally {
-      setWorking(false);
-    }
-  };
 
   const disconnect = async () => {
     if (working) {
@@ -112,6 +88,10 @@ export function CalendarSourceCard({
 
   const connected = Boolean(status?.connected);
 
+  if (!loaded || !connected) {
+    return null;
+  }
+
   const title = (
     <div className="flex min-w-0 items-center gap-2">
       <span className="text-foreground-secondary">
@@ -119,33 +99,30 @@ export function CalendarSourceCard({
       </span>
       <p className="text-[14px] font-medium text-foreground">Google Calendar</p>
       <span className="truncate text-[12px] text-foreground-secondary">
-        {connected ? (status?.email ?? "connected") : "work sessions → drafts"}
+        {status?.email ?? "saved connection"}
       </span>
-      {connected && (
-        <Badge variant="success" appearance="light" size="sm">
-          Connected
-        </Badge>
-      )}
+      <Badge variant="secondary" appearance="light" size="sm">
+        Import paused
+      </Badge>
     </div>
   );
 
   const action = (
     <Button
       type="button"
-      variant={connected ? "ghost" : "secondary"}
+      variant="ghost"
       size="md"
       disabled={working}
-      onClick={() => void (connected ? disconnect() : connect())}
+      onClick={() => void disconnect()}
     >
-      {working ? "Working…" : connected ? "Disconnect" : "Connect"}
+      {working ? "Working…" : "Disconnect"}
     </Button>
   );
 
   const detail = (
     <p className="text-[13px] leading-relaxed text-foreground-secondary">
-      {connected
-        ? "Events that look like real work arrive as drafts you keep or discard — never published automatically."
-        : "Connect once and work-shaped events arrive as drafts you keep or discard. Meetings are never published as work on their own."}
+      This saved connection is retained so you can disconnect it safely.
+      Automatic Calendar imports are paused.
     </p>
   );
 

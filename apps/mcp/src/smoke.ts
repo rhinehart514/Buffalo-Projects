@@ -289,7 +289,7 @@ const hostedServer = createServer(async (request, response) => {
     return;
   }
 
-  if (url.pathname === "/api/targets") {
+  if (url.pathname === "/api/opportunities") {
     response.end(
       JSON.stringify({
         matches: [

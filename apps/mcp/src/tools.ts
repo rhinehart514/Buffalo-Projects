@@ -268,7 +268,7 @@ export const buffaloTools = {
   },
   "buffalo.submit_matches": {
     description:
-      "Submit your reasoned matches (after buffalo.get_match_packet) so they surface in the builder's in-app Route inbox as agent-reasoned — richer than the keyword fallback. Each assessment is { opportunityId, why[], fit?, caveat? }. The server validates every opportunityId against the verified-open corpus: a fabricated or closed id is rejected, never surfaced. Stateless + idempotent. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+      "Validate your reasoned matches after buffalo.get_match_packet and return normalized, agent-attributed results immediately. Each assessment is { opportunityId, why[], fit?, caveat? }. The server checks every opportunityId against the verified-open corpus: a fabricated or closed id is rejected. Nothing is persisted. Stateless + idempotent. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
     handler: async (input: z.infer<typeof submitMatchesInputSchema>) =>
       submitAgentMatches(input),
   },

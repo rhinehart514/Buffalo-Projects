@@ -6,6 +6,7 @@ const sourcePaths = [
   "packages/core/src",
   "packages/density/src",
   "packages/projectmd/src",
+  "packages/project-client/src",
   "packages/scanner/src",
   "packages/schema/src",
   "packages/ui/src",
@@ -22,10 +23,22 @@ if (lint.status !== 0) {
   process.exit(lint.status ?? 1);
 }
 
-const shellScripts = ["scripts/sync-public-tools.sh"];
-for (const script of shellScripts) {
-  const check = spawnSync("bash", ["-n", script], { stdio: "inherit" });
-  if (check.status !== 0) {
-    process.exit(check.status ?? 1);
-  }
+const architectureTests = spawnSync(
+  "node",
+  ["--test", "scripts/check-architecture-boundaries.test.mjs"],
+  { stdio: "inherit" },
+);
+
+if (architectureTests.status !== 0) {
+  process.exit(architectureTests.status ?? 1);
+}
+
+const architecture = spawnSync(
+  "node",
+  ["scripts/check-architecture-boundaries.mjs"],
+  { stdio: "inherit" },
+);
+
+if (architecture.status !== 0) {
+  process.exit(architecture.status ?? 1);
 }

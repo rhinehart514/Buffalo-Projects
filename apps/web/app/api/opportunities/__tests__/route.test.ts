@@ -31,8 +31,8 @@ vi.mock("@/lib/auth", () => ({ verifyAuth }));
 vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
 vi.mock("@/services/domainService", () => ({ getBuilder, getBuilderProjects }));
 vi.mock("@/services/workEntryService", () => ({ getWorkEntries }));
-vi.mock("@/services/opportunitySupplyService", () => ({
-  composedOpportunitySource: { id: "test-source" },
+vi.mock("@/data/buffalo-opportunities", () => ({
+  CuratedOpportunitySource: { id: "test-source" },
 }));
 vi.mock("@/lib/targets", () => ({
   buildAgentMatchPacket,
@@ -77,12 +77,17 @@ describe("/api/opportunities", () => {
       record: { tags: ["technical"] },
       opportunities: [match.opportunity],
     });
-    validateAgentAssessments.mockResolvedValue({ matches: [match], rejected: [] });
+    validateAgentAssessments.mockResolvedValue({
+      matches: [match],
+      rejected: [],
+    });
   });
 
   it("matches an unauthenticated request from explicit inputs without exposing builder data", async () => {
     const response = await GET(
-      request("/api/opportunities?tags=technical,%20founder&stage=early-founder&geography=wny-local&limit=2"),
+      request(
+        "/api/opportunities?tags=technical,%20founder&stage=early-founder&geography=wny-local&limit=2",
+      ),
     );
     // SAFETY: this route always returns a matches array for a successful GET.
     const body = (await response.json()) as { matches: unknown[] };
@@ -90,7 +95,11 @@ describe("/api/opportunities", () => {
     expect(response.status).toBe(200);
     expect(body).toEqual({ matches: [match] });
     expect(matchTargetsFromSource).toHaveBeenCalledWith(
-      { tags: ["technical", "founder"], stage: "early-founder", geography: "wny-local" },
+      {
+        tags: ["technical", "founder"],
+        stage: "early-founder",
+        geography: "wny-local",
+      },
       expect.objectContaining({ limit: 2, source: { id: "test-source" } }),
     );
     expect(verifyApiKey).toHaveBeenCalled();
@@ -101,7 +110,9 @@ describe("/api/opportunities", () => {
   it("builds the authenticated inbox from the caller's own builder and projects", async () => {
     verifyAuth.mockResolvedValue({ uid: "builder-1" });
     getBuilder.mockResolvedValue({ uid: "builder-1", tags: ["technical"] });
-    getBuilderProjects.mockResolvedValue([{ id: "private-project", title: "Private" }]);
+    getBuilderProjects.mockResolvedValue([
+      { id: "private-project", title: "Private" },
+    ]);
 
     const response = await GET(request("/api/opportunities?limit=5"));
 
@@ -128,13 +139,21 @@ describe("/api/opportunities", () => {
     ];
     getWorkEntries.mockResolvedValue(entries);
 
-    const response = await GET(request("/api/opportunities?view=agent&limit=3"));
+    const response = await GET(
+      request("/api/opportunities?view=agent&limit=3"),
+    );
     expect(response.status).toBe(200);
     expect(getWorkEntries).toHaveBeenCalledWith("builder-1", { limit: 15 });
     expect(deriveAgentRecordSignal).toHaveBeenCalledWith(
       { uid: "builder-1", tags: ["technical"] },
       [],
-      [{ title: "Shipped feature", note: "Private note", sourceUrl: "https://github.com/example/repo" }],
+      [
+        {
+          title: "Shipped feature",
+          note: "Private note",
+          sourceUrl: "https://github.com/example/repo",
+        },
+      ],
     );
     expect(buildAgentMatchPacket).toHaveBeenCalledWith(
       { tags: ["technical"] },
@@ -143,7 +162,10 @@ describe("/api/opportunities", () => {
   });
 
   it("supports API-key authentication and degrades a missing builder to an empty inbox", async () => {
-    verifyApiKey.mockResolvedValue({ uid: "builder-1", email: "builder@example.com" });
+    verifyApiKey.mockResolvedValue({
+      uid: "builder-1",
+      email: "builder@example.com",
+    });
     getBuilder.mockResolvedValue(null);
 
     const response = await GET(request("/api/opportunities"));
@@ -204,7 +226,12 @@ describe("/api/opportunities", () => {
           assessments: [
             null,
             { opportunityId: "" },
-            { opportunityId: "opp-1", fit: "strong", why: ["Good fit", 42], caveat: "Check deadline" },
+            {
+              opportunityId: "opp-1",
+              fit: "strong",
+              why: ["Good fit", 42],
+              caveat: "Check deadline",
+            },
             { opportunityId: "opp-2", fit: "invented", why: "not-an-array" },
           ],
         }),
@@ -214,7 +241,12 @@ describe("/api/opportunities", () => {
     expect(response.status).toBe(200);
     expect(validateAgentAssessments).toHaveBeenCalledWith(
       [
-        { opportunityId: "opp-1", fit: "strong", why: ["Good fit"], caveat: "Check deadline" },
+        {
+          opportunityId: "opp-1",
+          fit: "strong",
+          why: ["Good fit"],
+          caveat: "Check deadline",
+        },
         { opportunityId: "opp-2", why: [] },
       ],
       expect.objectContaining({ source: { id: "test-source" } }),
@@ -222,7 +254,9 @@ describe("/api/opportunities", () => {
   });
 
   it("returns a safe error when the matching source unexpectedly fails", async () => {
-    matchTargetsFromSource.mockRejectedValueOnce(new Error("source unavailable"));
+    matchTargetsFromSource.mockRejectedValueOnce(
+      new Error("source unavailable"),
+    );
 
     const response = await GET(request("/api/opportunities?tags=technical"));
     expect(response.status).toBe(500);

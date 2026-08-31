@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+import { isPostingActiveAtRead } from "@/jobs/activeEvidence";
+import { getPublicJobs } from "@/jobs/publicIndex";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import type {
   CompensationPeriod,
   CompensationProvenance,
@@ -9,11 +12,6 @@ import type {
   SourceTier,
   WorkMode,
 } from "@/jobs/types";
-import {
-  isPostingActiveAtRead,
-  readPublishedJobSupply,
-  type JobSupplyReadMetadata,
-} from "@/services/jobSupplyService";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -490,22 +488,33 @@ function toPublicJob(posting: NormalizedJobPosting, checkedAt: string) {
 }
 
 function publicCoverage(
-  metadata: JobSupplyReadMetadata,
   activeCount: number,
   matchingCount: number,
   returnedCount: number,
 ) {
+  const coverage = PUBLISHED_JOBS_SNAPSHOT.coverage;
   return {
-    checkedAt: metadata.readAt,
-    cacheReadStatus: metadata.cacheReadStatus,
-    cacheError: metadata.cacheError ? "unavailable" : null,
-    cacheDocumentsRead: metadata.cacheDocumentsRead,
-    healthySourceCount: metadata.healthySourceCount,
-    quarantinedSourceCount: metadata.quarantinedSourceCount,
-    failedSourceCount: metadata.failedSourceCount,
-    staleSourceCount: metadata.staleSourceCount,
-    seedPostingCount: metadata.seedPostingCount,
-    cachedPostingCount: metadata.cachedPostingCount,
+    checkedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    dataSource: "published-snapshot" as const,
+    snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    sourceCount: coverage.sourceCount,
+    retainedSourceCount: coverage.retainedSourceCount,
+    sourceReportedPostingCount: coverage.sourceReportedPostingCount,
+    checkedPostingCount: coverage.checkedPostingCount,
+    retainedPostingCount: coverage.retainedPostingCount,
+    snapshotPostingCount: coverage.activePostingCount,
+    // Compatibility fields from the retired Firestore supply path. Keep the
+    // keys for existing clients, but do not pretend a cache was read or map a
+    // retained source to the unrelated quarantine concept.
+    cacheReadStatus: "not-applicable" as const,
+    cacheError: null,
+    cacheDocumentsRead: 0,
+    healthySourceCount: coverage.healthySourceCount,
+    quarantinedSourceCount: 0,
+    failedSourceCount: coverage.failedSourceCount,
+    staleSourceCount: 0,
+    seedPostingCount: 0,
+    cachedPostingCount: 0,
     activePostingCount: activeCount,
     matchingPostingCount: matchingCount,
     returnedPostingCount: returnedCount,
@@ -522,7 +531,7 @@ function errorResponse(message: string, status = 400) {
   );
 }
 
-export async function GET(request: Request) {
+export function GET(request: Request) {
   const now = new Date();
 
   let query: JobsQuery;
@@ -537,8 +546,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const supply = await readPublishedJobSupply({ now });
-    const activePostings = supply.postings.filter((posting) =>
+    const activePostings = getPublicJobs(now).filter((posting) =>
       isPublishableActive(posting, now),
     );
     const matchingPostings = activePostings
@@ -555,7 +563,7 @@ export async function GET(request: Request) {
     const page = afterCursor.slice(0, query.limit);
     const hasMore = afterCursor.length > page.length;
     const last = page.at(-1);
-    const checkedAt = supply.metadata.readAt;
+    const checkedAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt;
     const response = NextResponse.json({
       jobs: page.map((posting) =>
         toPublicJob(posting, posting.source.verifiedAt ?? checkedAt),
@@ -568,7 +576,6 @@ export async function GET(request: Request) {
         totalMatching: matchingPostings.length,
       },
       coverage: publicCoverage(
-        supply.metadata,
         activePostings.length,
         matchingPostings.length,
         page.length,

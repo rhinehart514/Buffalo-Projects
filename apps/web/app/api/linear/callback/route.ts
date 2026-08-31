@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
 import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/oauthState";
-import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import {
   exchangeLinearCode,
   fetchLinearViewer,
@@ -96,12 +95,6 @@ export async function GET(request: Request) {
         ? storeLinearWebhookLookup(uid, webhook.secret)
         : Promise.resolve(),
     ]);
-
-    await recordDiscoveryEvent("source_connected", {
-      builderId: uid,
-      provider: "linear",
-      webhookRegistered: Boolean(webhook),
-    });
 
     const successResponse = NextResponse.redirect(
       landing({

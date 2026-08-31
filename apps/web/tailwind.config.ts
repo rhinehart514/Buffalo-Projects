@@ -139,7 +139,7 @@ const config = {
       // Canonical column widths — name the two load-bearing measures so they
       // stop being per-page arbitrary values. `reading` (~1000px) is the calm
       // record/workspace column (/app, /b/[handle], project pages); `wow` is
-      // the 56rem synthesis/reveal column (/join). Use `max-w-reading` /
+      // the 56rem join content column. Use `max-w-reading` /
       // `max-w-wow` instead of `max-w-[1000px]` / `max-w-[56rem]`.
       maxWidth: {
         reading: "1000px",

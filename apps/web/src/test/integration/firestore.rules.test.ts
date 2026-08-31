@@ -310,7 +310,7 @@ describe("Firestore launch privacy rules", () => {
     ).resolves.toBeDefined();
   });
 
-  it("closes direct writes for feature requests, opportunities, and invites", async () => {
+  it("closes direct client access for feature requests, opportunities, and invites", async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), "feature-requests/request-1"), {
         userId: "builder-1",
@@ -358,7 +358,10 @@ describe("Firestore launch privacy rules", () => {
     ).resolves.toBeDefined();
 
     await expect(
-      assertSucceeds(getDoc(doc(anonDb, "opportunities/opportunity-1"))),
+      assertFails(getDoc(doc(anonDb, "opportunities/opportunity-1"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(getDoc(doc(adminDb, "opportunities/opportunity-1"))),
     ).resolves.toBeDefined();
     await expect(
       assertFails(

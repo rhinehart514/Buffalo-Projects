@@ -1,20 +1,5 @@
 import type { Project } from "@/types/domain";
 
-/**
- * The three curation tiers that drive the calm-register record layout. Set by
- * the synthesis session and the owner toolbar; read here to lay out both the
- * public record (`/b/[handle]`) and the tend-mode workspace (`/app`).
- *
- *  - `featured` — the ONE strongest project, rendered FLAT at the top.
- *  - `foreground` — the inspectable project grid, sorted by `order`.
- *  - `quiet` — the de-emphasized kept-quiet strip.
- *
- * Absence resolves to `foreground` (the project schema's default). Curation is
- * independent of `privacy`: a `quiet` project is still as public as its privacy
- * allows — quiet means de-emphasized, never hidden.
- */
-export type CurationTier = "featured" | "foreground" | "quiet";
-
 export interface CuratedProjects<
   P extends Pick<Project, "curation" | "order">,
 > {

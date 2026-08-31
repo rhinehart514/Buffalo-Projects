@@ -58,6 +58,8 @@ const FIELD_LINKED_COLLECTIONS: Array<{
   },
   { collection: "scheduledNotifications", fields: ["userId", "builderId"] },
   { collection: "proof_clicks", fields: ["builderId"] },
+  // Retired product collections stay here until a production retention/export
+  // migration confirms that no records remain.
   { collection: "page_views", fields: ["builderId"] },
   { collection: "pageViews", fields: ["builderId"] },
   { collection: "contribution_requests", fields: ["builderId", "requesterId"] },

@@ -8,6 +8,7 @@ const project: Project = {
   title: "<Signal Lantern>",
   description: "A private project preview.",
   privacy: "private",
+  order: 0,
   primarySkills: ["TypeScript"],
   proofStatements: ["A useful result was reviewed."],
   evidence: [

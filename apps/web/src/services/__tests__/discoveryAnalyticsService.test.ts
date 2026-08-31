@@ -24,7 +24,7 @@ vi.mock("@/utils/logger", () => ({
   },
 }));
 
-import { recordDiscoveryEvent } from "../discoveryAnalyticsService";
+import { recordDiscoveryMcpToolCall } from "../discoveryAnalyticsService";
 
 describe("discoveryAnalyticsService", () => {
   beforeEach(() => {
@@ -32,20 +32,15 @@ describe("discoveryAnalyticsService", () => {
     mockAdd.mockResolvedValue({ id: "event-1" });
   });
 
-  it("persists privacy-safe funnel fields with a server-owned timestamp", async () => {
+  it("persists only an authenticated MCP call receipt", async () => {
     await expect(
-      recordDiscoveryEvent("source_connected", {
-        builderId: "builder-1",
-        provider: "github",
-        webhookRegistered: true,
-      }),
+      recordDiscoveryMcpToolCall("org-1", "search_builders"),
     ).resolves.toBeUndefined();
 
     expect(mockAdd).toHaveBeenCalledWith({
-      event: "source_connected",
-      builderId: "builder-1",
-      provider: "github",
-      webhookRegistered: true,
+      event: "discovery_mcp_tool_called",
+      orgId: "org-1",
+      tool: "search_builders",
       createdAt: "SERVER_TIMESTAMP",
     });
   });
@@ -54,15 +49,15 @@ describe("discoveryAnalyticsService", () => {
     mockAdd.mockRejectedValueOnce(new Error("temporary firestore outage"));
 
     await expect(
-      recordDiscoveryEvent("project_published", {
-        builderId: "builder-1",
-        projectId: "project-1",
-        privacy: "public",
-      }),
+      recordDiscoveryMcpToolCall("org-1", "get_project"),
     ).resolves.toBeUndefined();
     expect(mockWarn).toHaveBeenCalledWith(
-      "Failed to record discovery analytics event",
-      { event: "project_published", error: "temporary firestore outage" },
+      "Failed to record Organization Discovery MCP call",
+      {
+        orgId: "org-1",
+        tool: "get_project",
+        error: "temporary firestore outage",
+      },
     );
   });
 
@@ -70,11 +65,11 @@ describe("discoveryAnalyticsService", () => {
     mockAdd.mockRejectedValueOnce("quota exceeded");
 
     await expect(
-      recordDiscoveryEvent("work_logged", { builderId: "builder-1" }),
+      recordDiscoveryMcpToolCall("org-1", "get_builder"),
     ).resolves.toBeUndefined();
     expect(mockWarn).toHaveBeenCalledWith(
-      "Failed to record discovery analytics event",
-      { event: "work_logged", error: "quota exceeded" },
+      "Failed to record Organization Discovery MCP call",
+      { orgId: "org-1", tool: "get_builder", error: "quota exceeded" },
     );
   });
 });

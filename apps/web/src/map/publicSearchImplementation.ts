@@ -629,10 +629,6 @@ function openingText(
   );
 }
 
-function labelValues(values: readonly string[]): string {
-  return values.map(formatSearchValue).join(", ");
-}
-
 function scoreOpening(
   opening: NonNullable<PublicMapItem["openings"]>[number],
   intent: PublicSearchIntent,
@@ -925,12 +921,6 @@ export function describeIntent(intent: PublicSearchIntent): string {
   return values.length
     ? `Searching ${values.join(", ")}`
     : `Searching published results for “${intent.query}”`;
-}
-
-export function summarizeCriteria(intent: PublicSearchIntent): string {
-  return intent.criteria.length
-    ? intent.criteria.map((criterion) => criterion.value).join(" · ")
-    : labelValues(intent.terms.slice(0, 4));
 }
 
 export function isLearningOrMakingRequest(rawQuery: string): boolean {

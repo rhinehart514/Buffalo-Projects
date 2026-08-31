@@ -1,6 +1,6 @@
 # Buffalo Projects
 
-Buffalo Projects makes useful things for people trying to do things in Buffalo and Western New York.
+Buffalo Projects is a public-benefit initiative building in Buffalo and Western New York. Read [`COMPANY.md`](COMPANY.md) for its durable meaning and public interpretation.
 
 Jobs and Events are live public products at [buffaloprojects.com](https://buffaloprojects.com). The repository also contains authenticated Projects and published adapters from earlier work. [Buffalo Apply](https://github.com/rhinehart514/buffalo-projects-tools) lives in a separate repository.
 
@@ -21,11 +21,6 @@ Install dependencies with `pnpm install`.
 
 ## Project memory
 
-- `STATE.md`: current understanding, uncertainty, and attention
-- `CONTEXT.md`: canonical domain language shared across products and probes
-- `context/PRODUCT.md`: what exists and its material boundaries
-- `context/HISTORY.md`: consequential causality the present cannot explain
-- `context/TASTE.md`: project judgment that materially changes what good means here
-- `AGENTS.md`: authority, exact local procedures, and trust boundaries
+Start with the [`context map`](context/README.md). It identifies every canonical owner and gives small reading paths for implementation, product direction, human-facing work, trust boundaries, public claims, and releases.
 
-The repository and live systems own current behavior. Accepted architecture lives in `docs/adr`; [ADR 0003](docs/adr/0003-expand-through-the-local-action-engine.md) defines how new products and probes relate to the durable company engine. Structural design ownership lives in `docs/design/README.md`; dated research and studies remain evidence. Strategy, roadmaps, ideation, coherence, and public narrative are views constructed for the work rather than permanent context files.
+The repository and live systems own current behavior. [`docs/adr`](docs/adr/README.md) indexes accepted architecture; [ADR 0005](docs/adr/0005-build-the-shared-intelligence-and-capability-layer.md) defines the shared-Intelligence, Capability, Infrastructure, first-party product, and institutional strategy, [ADR 0006](docs/adr/0006-use-buffalo-projects-native-company-grammar.md) defines the native company grammar, and [ADR 0003](docs/adr/0003-expand-through-the-local-action-engine.md) governs consequential workflows and their probes. Structural design ownership lives in [`docs/design/README.md`](docs/design/README.md). [`docs/research`](docs/research/README.md) indexes dated evidence without promoting it into project truth.

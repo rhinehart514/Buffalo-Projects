@@ -1,6 +1,6 @@
 # History
 
-## Before the public Map: Authenticated Projects
+## Before the public Map: authenticated Projects
 
 Buffalo Projects first accumulated authenticated Projects, builder records, profiles, invitations, vouches, administration, integrations, a CLI, and an MCP server. Those capabilities remain implemented for existing users. Their existence does not establish that they should define the future product.
 
@@ -52,14 +52,64 @@ Jobs and Events kept their independent source acquisition, record semantics, pub
 
 Jacob set the intended Project boundary more strongly: a person should not need a Buffalo Projects account to possess or continue a Project. Local possession and portable export became the baseline direction, with recovery, synchronization, and protected collaboration optional at the point of need. This changed intended architecture; it did not make the current authenticated workspace accountless or prove that the new continuation model works.
 
-The corresponding market structure treats Jobs and Events as acquisition surfaces, an Incubator Session as bounded delivery, Projects as optional retention, and organization verification as source stewardship. Programs, Services, general organization dashboards, broader geography, and a repeatable market loop remain unearned.
+The corresponding market structure treats Jobs and Events as public entry points, a working room as bounded delivery, Projects as optional continuation, and organization verification as source stewardship. Programs, Services, general organization dashboards, broader geography, and a repeatable market loop remain unearned.
 
-## 2026-08-27: Expansion moved beneath the current products
+## 2026-08-27: Company meaning was consolidated
 
-The prior architecture organized current responsibility around Public information, Incubator, and Projects. That structure made the current product coherent, but it did not fully explain why materially different future workflows, customer types, services, agent work, or markets should remain Buffalo Projects.
+Jacob clarified that Buffalo Projects exists to increase what people can make happen in Buffalo and Western New York, with building and making at the cultural center. Working rooms are the primary recurring format; cohorts are optional structure. 469 Franklin is separate and independently operated, while the first room remains planned rather than delivered.
 
-Jacob set a broader expansion requirement: find the durable company domain, model the stable engine, let new concepts begin as cheap probes, and keep the public interpretation narrower than the internal possibility space.
+Everything provided to an individual person should be free. Organization-side capability, payment, and a durable commercial model remain unproved. Buffalo Projects may cooperate with useful organizations and compete openly when a simpler, freer, or more capable alternative should exist, without manufacturing hostility.
 
-Buffalo Projects adopted owner-controlled progress through fragmented local systems as the durable domain. The stable engine now runs from source-backed context through prepared and authorized Action, external Attempt, Receipt or Result, promised Follow-through, and optional Project continuity. Products compile proven capabilities for recurring workflows and distribution paths; they do not define the company. New permanent objects, modules, markets, and public claims require recurring real-world evidence rather than implementation alone.
+The durable company meaning moved to `COMPANY.md`. The glossary was narrowed to authority, ownership, lifecycle, and trust distinctions. Current evidence remains in `STATE.md`, current behavior in `context/PRODUCT.md`, and voice and design judgment in `context/TASTE.md`.
 
-The repository audit recorded existing expansion-shaped code without promoting it: the public Map MCP remains a current Public information adapter; the stdio Project MCP, Builder/Profile/Vouch routes, and organization Discovery remain inherited compatibility; opportunity routing and the unconsumed LiveTwin remain bounded, uncompiled probes; and Targets remains a retiring compatibility alias. These surfaces must stay subordinate to the narrow public compilation until independent Attempts, Results, trust boundaries, and repeatable distribution earn a new decision.
+The repository audit retained legacy Builder/Profile/Vouch, organization Discovery, Opportunity, Target, LiveTwin, and adapter surfaces as compatibility or bounded experiments. Their presence does not promote them into current public products or company language.
+
+## 2026-08-28: Releases became the company structure and places remained independent
+
+Jacob set the intended company structure around repeated public technology releases rather than a fixed Map-led product suite, a working-room institution, or a copy of accelerator and workforce-program architecture. The desired public expectation is that Buffalo Projects will keep releasing unexpectedly useful technology for Buffalo.
+
+People may use a release directly or encounter it through a makerspace, library, school, business, workforce program, event, or another place they already trust. Those places and organizations remain independent. They own their invitations, access, programs, people, rules, and relationships. Buffalo Projects may provide technology or other agreed help without owning the space, running the surrounding institution, or turning participants into a Buffalo Projects community.
+
+This changed the earlier emphasis on a working room as the primary recurring company format. A host such as a makerspace may invite people to bring work and may use Buffalo Projects technology in that setting. That invitation belongs to the host, not Buffalo Projects generally. Partner relationships remain specific to an actual release or opportunity and do not imply a permanent network or transferred authority.
+
+The Map, Jobs, and Events remain current public releases. They do not define the permanent product map. Accounts remain optional implementation for private continuity when a particular release earns that need, never the condition for beginning or the public explanation of the company.
+
+## 2026-08-28: Seven territories became the internal product structure
+
+Jacob adopted Intelligence, Creation, Companies, Markets, Ownership, Places, and Network as the durable internal map for future product work. Companies sits at the center. The other territories describe the understanding, productive capability, demand, retained ownership, physical capability, and relationships that can make companies easier to create and strengthen.
+
+This resolved a gap in the release-led direction. Releases remain how Buffalo Projects proves itself in public, but they can now accumulate into a legible larger system without making today's Map, Jobs, Events, or proposed room define the future. The territories are not seven launched products, code modules, or public navigation. Current evidence is strongest in Intelligence, early in Creation, partial in Markets, and mostly open elsewhere.
+
+Jacob also clarified that Buffalo Projects may be a direct competitor to top-down institutional offerings. The intended difference is structural: give people useful capability without requiring entry into a program, preserve their ownership and consequential choices, and earn trust through working releases. Buffalo Projects may still cooperate with institutions where that produces a better result. Competition does not transfer institutional authority to Buffalo Projects or justify claims the product has not earned.
+
+## 2026-08-30: Intelligence, capability, and platform became the company center
+
+Jacob rejected using the current wedge, a Job-to-application sequence, the Companies-centered territory map, or the owner-controlled action engine as the strategic center of Buffalo Projects. Those structures had improved product discipline, but they still allowed current products and inherited market boundaries to determine the size and shape of the company.
+
+The intended company became a frontier public-benefit technology institution building the shared intelligence and capabilities for Buffalo's technology and builder ecosystem. Intelligence, Capability, Platform, and Products became the top-level layers. First-party products remain independently useful, but their company role also includes proving capabilities, creating direct distribution, revealing missing local knowledge, generating evaluations, and improving infrastructure that other builders and organizations can use.
+
+The seven territories remain historical evidence and may still help search the opportunity space. They no longer define the top-level decomposition, and Companies no longer has a privileged place in it. The local action engine remains the trust and execution boundary for consequential workflows; it no longer defines every intelligence, research, platform, or product possibility.
+
+Jacob also made the competitive posture explicit. TechBuffalo is a potential competitor in the surfaces where it contests ecosystem intelligence, talent and employer coordination, public distribution, institutional attention, or the technology narrative. The same rule applies to any organization maintaining a parallel coordination layer. Collaboration is conditional on strengthening Buffalo Projects' shared layer and independence, not presumed because organizations have compatible civic missions.
+
+The immediate product sequence was reopened. Job-to-application, company-demand response, a working room, and accountless Project continuity remain possible reference products or probes, but none owns the roadmap by inheritance. Buffalo Intelligence v0 became the next focus: use a portable description of what someone is building to produce a source-backed, continuously improving map of what in Buffalo could materially move it forward.
+
+This decision establishes direction, not current achievement. Buffalo Projects has not proved canonical ecosystem coverage, superior project-conditioned guidance, platform composition, institutional adoption, dependency, repeat use, or outcomes.
+
+## 2026-08-30: Buffalo Projects adopted its own native grammar
+
+Jacob kept the shared-Intelligence and Capability ambition but rejected `Platform` and `Products` as peer company nouns. Those words described a generic technology-company decomposition rather than the identity already present in Buffalo Projects.
+
+Buffalo, Projects, Builders, Intelligence, Capability, and Infrastructure became the privileged grammar. Frontier describes where Buffalo Projects looks; Capacity describes how much useful work Buffalo can accomplish; Advantage describes the consequence of compounding Intelligence, Capability, Infrastructure, trust, and repeated Project progress. Work, Opportunities, Commons, Network, Leverage, and Progress retained narrower supporting meanings. Opportunity remained an ordinary-language umbrella, not one universal record model.
+
+The first-party surface judgment sharpened with the language. `Make something`, `Find something`, and `Join something` became entrances into one intended product rather than separate products or permanent tabs. `Bring your organization` became a source-side contribution path. Action stays attached to the relevant path. Projects remain owner-controlled continuity underneath making and **Your work**, while Intelligence, Capability, and Infrastructure remain mostly invisible.
+
+This changed durable company and intended product language. It did not replace the reachable Map, ship Buffalo Intelligence v0, create canonical Intelligence, establish Infrastructure adoption, increase measured Capacity, or prove durable Advantage. The noindexed participation-modes design study remains an illustrative prototype.
+
+## 2026-08-30: The runtime was reduced to earned product boundaries
+
+A reachability and domain audit removed implementation that had survived as product fiction rather than current capability: LiveTwin, duplicate authenticated Project experiences, the old Jobs ledger and alternate Jobs UI, unused paid-model synthesis endpoints, generalized grant and proposal operations, speculative notification and presence machinery, an unwired GitHub event queue, a parallel raw-work ledger, a separate Metrics store, and unreachable design-study satellites. Projects now have one index and one owner-authorized editor, WorkEntry owns its own provenance and idempotency, and Jobs reads its published snapshot directly. The published CLI, MCP tools, and compatibility APIs remain adapters over live owners rather than independent domain models. Organization Discovery remains a published compatibility adapter, but it reads current owner consent and public data on demand instead of ranking people from an index maintained by canonical writes.
+
+The collapse did not delete stored customer or integration records. Legacy Calendar and RSS connections remain readable and removable, but new Calendar authorization is no longer offered. Any production webhook deregistration, credential cleanup, or stored-data retention decision remains separate operational work because repository reachability does not establish permission to destroy external state.
+
+Static and runtime reachability checks now fail when dead product code or dependencies return. This is an implementation boundary, not evidence that the remaining products have earned demand or that Buffalo Intelligence v0 has shipped.

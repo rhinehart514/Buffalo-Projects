@@ -28,6 +28,7 @@ export function JoinAccountStep({
   setHandleStatus,
   handleSuggestions,
   existingHandle,
+  signInHref,
   saving,
   onComplete,
 }: {
@@ -39,6 +40,7 @@ export function JoinAccountStep({
   setHandleStatus: (status: HandleStatus) => void;
   handleSuggestions?: string[];
   existingHandle?: string;
+  signInHref: string;
   saving: boolean;
   onComplete: () => void;
 }) {
@@ -211,7 +213,7 @@ export function JoinAccountStep({
       {!signedIn && (
         <p className="mt-5 text-center text-[12px] text-foreground-secondary">
           Already have an account?{" "}
-          <AuthTextLink href="/signin">Sign in</AuthTextLink>
+          <AuthTextLink href={signInHref}>Sign in</AuthTextLink>
         </p>
       )}
 

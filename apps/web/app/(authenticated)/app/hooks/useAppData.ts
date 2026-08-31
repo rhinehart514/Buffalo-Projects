@@ -4,13 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
-import type {
-  Builder,
-  Project,
-  Vouch,
-  WorkActivityHeatMapDay,
-  WorkEntry,
-} from "@/types/domain";
+import type { Builder, Project, WorkEntry } from "@/types/domain";
 
 type ViewState =
   | "loading"
@@ -19,41 +13,17 @@ type ViewState =
   | "ready"
   | "error";
 
-export function useAppData() {
+export function useAppData(projectId?: string) {
   const user = useAuthStore((state) => state.user);
   const authLoading = useAuthStore((state) => state.loading);
 
   const [viewState, setViewState] = useState<ViewState>("loading");
   const [builder, setBuilder] = useState<Builder | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
-  const [vouches, setVouches] = useState<Vouch[]>([]);
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
-  const [workHeatMap, setWorkHeatMap] = useState<WorkActivityHeatMapDay[]>([]);
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null,
   );
-  const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null);
-  const [refreshAgo, setRefreshAgo] = useState("");
-
-  // Update "time ago" label every 10 seconds
-  useEffect(() => {
-    if (!lastRefreshed) {
-      return;
-    }
-    const tick = () => {
-      const seconds = Math.floor((Date.now() - lastRefreshed.getTime()) / 1000);
-      if (seconds < 10) {
-        setRefreshAgo("Updated just now");
-      } else if (seconds < 60) {
-        setRefreshAgo(`Updated ${seconds}s ago`);
-      } else {
-        setRefreshAgo(`Updated ${Math.floor(seconds / 60)}m ago`);
-      }
-    };
-    tick();
-    const id = setInterval(tick, 10000);
-    return () => clearInterval(id);
-  }, [lastRefreshed]);
 
   const fetchData = useCallback(async () => {
     const controller = new AbortController();
@@ -72,21 +42,13 @@ export function useAppData() {
       const headers = { Authorization: `Bearer ${idToken}` };
       const signal = controller.signal;
 
-      const [
-        builderRes,
-        projectsRes,
-        vouchesRes,
-        workEntriesRes,
-        workEventsRes,
-      ] = await Promise.all([
+      const workEntriesUrl = projectId
+        ? `/api/builder/work-entries?projectId=${encodeURIComponent(projectId)}&limit=100`
+        : "/api/builder/work-entries?limit=50";
+      const [builderRes, projectsRes, workEntriesRes] = await Promise.all([
         fetch("/api/builder", { headers, signal }),
         fetch("/api/builder/projects", { headers, signal }).catch(() => null),
-        fetch("/api/builder/vouches", { headers, signal }).catch(() => null),
-        fetch("/api/builder/work-entries?limit=50", {
-          headers,
-          signal,
-        }).catch(() => null),
-        fetch("/api/builder/work-events?days=365", {
+        fetch(workEntriesUrl, {
           headers,
           signal,
         }).catch(() => null),
@@ -125,13 +87,6 @@ export function useAppData() {
         setProjects(projectsData.projects ?? []);
       }
 
-      if (vouchesRes?.ok) {
-        const vouchesData = (await vouchesRes.json()) as {
-          vouches: Vouch[];
-        };
-        setVouches(vouchesData.vouches ?? []);
-      }
-
       if (workEntriesRes?.ok) {
         const workEntriesData = (await workEntriesRes.json()) as {
           entries: WorkEntry[];
@@ -139,15 +94,7 @@ export function useAppData() {
         setWorkEntries(workEntriesData.entries ?? []);
       }
 
-      if (workEventsRes?.ok) {
-        const workEventsData = (await workEventsRes.json()) as {
-          heatMap: WorkActivityHeatMapDay[];
-        };
-        setWorkHeatMap(workEventsData.heatMap ?? []);
-      }
-
       setViewState("ready");
-      setLastRefreshed(new Date());
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         toast.error("The workspace took too long to load. Please try again.");
@@ -156,7 +103,7 @@ export function useAppData() {
     } finally {
       clearTimeout(timeout);
     }
-  }, []);
+  }, [projectId]);
 
   useEffect(() => {
     if (authLoading) {
@@ -190,13 +137,8 @@ export function useAppData() {
     viewState,
     setViewState,
     builder,
-    setBuilder,
     projects,
-    setProjects,
-    vouches,
     workEntries,
-    workHeatMap,
-    refreshAgo,
     fetchData,
   };
 }

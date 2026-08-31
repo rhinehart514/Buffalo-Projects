@@ -125,7 +125,6 @@ describe("FirebaseAuthService", () => {
       buffaloConnection: "student",
       entrepreneurshipExperience: "first_time",
       theme: "dark",
-      notificationsEnabled: true,
       isMentor: false,
     });
     expect(setDocCall[2]).toEqual({ merge: true });

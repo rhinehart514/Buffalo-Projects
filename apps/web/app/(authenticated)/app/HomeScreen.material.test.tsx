@@ -11,7 +11,6 @@ const navigationMocks = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => navigationMocks.searchParams,
-  useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
 }));
 
 vi.mock("./hooks/useAppData", () => ({
@@ -25,48 +24,14 @@ vi.mock("./components/NewProjectModal", () => ({
   },
 }));
 
-vi.mock("firebase/auth", () => ({
-  getAuth: () => ({
-    currentUser: {
-      getIdToken: vi.fn().mockResolvedValue("test-token"),
-    },
-  }),
-  // HomeScreen now pulls in useAuthStore → firebaseAuth, which subscribes via
-  // onAuthStateChanged at construction; provide a no-op unsubscribe.
-  onAuthStateChanged: vi.fn(() => vi.fn()),
-}));
-
 const mockedUseAppData = vi.mocked(useAppData);
 let fetchData: ReturnType<typeof vi.fn>;
 
-describe("App HomeScreen project-centric record", () => {
+describe("App HomeScreen Project index", () => {
   beforeEach(() => {
     fetchData = vi.fn();
     navigationMocks.searchParams = new URLSearchParams();
     navigationMocks.newProjectModal.mockClear();
-    // Drive the desktop layout so expand-in-place renders inline.
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn().mockImplementation((query: string) => ({
-        matches: true,
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    );
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() =>
-        Promise.resolve({
-          ok: true,
-          json: async () => ({ entry: { id: "entry-2" } }),
-        }),
-      ),
-    );
 
     mockedUseAppData.mockReturnValue({
       viewState: "ready",
@@ -82,7 +47,6 @@ describe("App HomeScreen project-centric record", () => {
         createdAt: new Date("2026-05-01T12:00:00Z"),
         lastActiveAt: new Date("2026-05-12T12:00:00Z"),
       },
-      setBuilder: vi.fn(),
       projects: [
         {
           id: "project-1",
@@ -95,7 +59,7 @@ describe("App HomeScreen project-centric record", () => {
           projectUrlStatus: "live",
           order: 0,
           createdAt: new Date("2026-05-01T12:00:00Z"),
-          lastActiveAt: new Date(),
+          lastActiveAt: new Date("2026-05-12T12:00:00Z"),
         },
         {
           id: "project-2",
@@ -106,11 +70,9 @@ describe("App HomeScreen project-centric record", () => {
           curation: "foreground",
           order: 1,
           createdAt: new Date("2026-05-03T12:00:00Z"),
-          lastActiveAt: new Date(),
+          lastActiveAt: new Date("2026-05-11T12:00:00Z"),
         },
       ],
-      setProjects: vi.fn(),
-      vouches: [],
       workEntries: [
         {
           id: "entry-1",
@@ -120,13 +82,12 @@ describe("App HomeScreen project-centric record", () => {
           title: "Shipped the source dock",
           annotation: "Added source health to the work record.",
           visibility: "public",
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          dateKey: "2026-05-12",
+          occurredAt: new Date("2026-05-12T12:00:00Z"),
+          createdAt: new Date("2026-05-12T12:00:00Z"),
         },
       ],
-      workHeatMap: [],
       fetchData,
-      refreshAgo: "Updated just now",
     });
   });
 
@@ -149,74 +110,42 @@ describe("App HomeScreen project-centric record", () => {
     );
   });
 
-  it("opens on the focal work, not a stat grid or a work-log stream", () => {
+  it("is a Project index with recent work, not a second editor", () => {
     render(<HomeScreen />);
 
-    // The studio opens on ONE monumental focal — the strongest project, as the
-    // featured RecordCard — not the old "Your record" header over a stat grid.
-    expect(screen.getByText("Featured work")).toBeInTheDocument();
-    // The focal is the explicitly-featured project, rendered as the focal title.
     expect(
-      screen.getByRole("heading", { level: 2, name: "Campus Launch Kit" }),
+      screen.getByRole("heading", { level: 1, name: "Your work" }),
     ).toBeInTheDocument();
-    // The identity ribbon names the builder, quietly, above the focal (the
-    // focal's owner provenance names them too, so allow more than one).
-    expect(screen.getAllByText("Jordan Builder").length).toBeGreaterThanOrEqual(
-      1,
-    );
-    // The foreground project still follows in the list below.
-    expect(screen.getByText("Side Experiment")).toBeInTheDocument();
-    // The focal is NOT rendered twice — it does not appear in the list's
-    // "Featured" slot below (that slot is dropped when the focal owns it).
-    expect(screen.queryByText("Featured")).not.toBeInTheDocument();
-    // The public-page link points at the builder's handle.
+    const campusLinks = screen.getAllByRole("link", {
+      name: /Campus Launch Kit/,
+    });
+    expect(campusLinks).toHaveLength(2);
     expect(
-      screen
-        .getAllByRole("link", { name: /Public page/i })
-        .some((link) => link.getAttribute("href") === "/b/jordan"),
+      campusLinks.every(
+        (link) => link.getAttribute("href") === "/app/project-1",
+      ),
     ).toBe(true);
-    expect(screen.queryByLabelText("Your cohort")).not.toBeInTheDocument();
-    expect(screen.queryByText(/application/i)).not.toBeInTheDocument();
-  });
-
-  it("expands a project in place into its detail panel", async () => {
-    render(<HomeScreen />);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /Expand Side Experiment/ }),
-    );
-
-    // The expanded detail panel surfaces its tending sections.
-    await waitFor(() => {
-      expect(screen.getByText("Work log")).toBeInTheDocument();
-    });
-    expect(screen.getByText("Visibility")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /Edit title & description/ }),
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: /Side Experiment/ }),
+    ).toHaveAttribute("href", "/app/project-2");
+    expect(screen.getByText("Shipped the source dock")).toBeInTheDocument();
+    expect(screen.getByText("Private")).toBeInTheDocument();
+    expect(screen.queryByText("Featured work")).not.toBeInTheDocument();
+    expect(screen.queryByText("Quick log")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Preview/ }),
+    ).not.toBeInTheDocument();
   });
 
-  it("logs a quick update from the demoted composer", async () => {
+  it("keeps Project creation on the index", async () => {
     render(<HomeScreen />);
 
-    fireEvent.focus(screen.getByLabelText("Log a quick update"));
-    fireEvent.change(screen.getByLabelText("Log a quick update"), {
-      target: { value: "Shipped the quick composer" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Add Project" }));
 
-    fireEvent.click(screen.getByRole("button", { name: /Log work/i }));
-
-    await waitFor(() => {
-      expect(fetch).toHaveBeenCalledWith(
-        "/api/builder/work-entries",
-        expect.objectContaining({
-          method: "POST",
-          headers: expect.objectContaining({
-            Authorization: "Bearer test-token",
-          }),
-        }),
-      );
-    });
-    expect(fetchData).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(navigationMocks.newProjectModal).toHaveBeenLastCalledWith(
+        expect.objectContaining({ open: true }),
+      ),
+    );
   });
 });

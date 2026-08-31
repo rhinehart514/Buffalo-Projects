@@ -59,6 +59,26 @@ function isExpired(invite: ProjectInvite): boolean {
   return Date.now() - invite.createdAt.getTime() > expiryMs;
 }
 
+async function refreshInviteExpiry(
+  inviteId: string,
+): Promise<ProjectInvite | null> {
+  const inviteRef = invitesRef().doc(inviteId);
+  return adminDb.runTransaction(async (transaction) => {
+    const inviteDoc = await transaction.get(inviteRef);
+    if (!inviteDoc.exists) {
+      return null;
+    }
+
+    const invite = toInvite(inviteDoc);
+    if (invite.status !== "pending" || !isExpired(invite)) {
+      return invite;
+    }
+
+    transaction.update(inviteRef, { status: "expired" });
+    return { ...invite, status: "expired" };
+  });
+}
+
 // ── Email ─────────────────────────────────────────────────────────────
 
 const escapeHtml = (value: string): string =>
@@ -305,8 +325,7 @@ export async function getInviteByToken(
 
   // Auto-expire
   if (invite.status === "pending" && isExpired(invite)) {
-    await invitesRef().doc(invite.id).update({ status: "expired" });
-    return { ...invite, status: "expired" };
+    return refreshInviteExpiry(invite.id);
   }
 
   return invite;
@@ -332,92 +351,105 @@ export async function acceptInvite(
   inviteId: string,
   builderId: string,
 ): Promise<{ success: boolean; error?: string }> {
-  const invite = await getInviteById(inviteId);
+  const inviteRef = invitesRef().doc(inviteId);
+  const result = await adminDb.runTransaction(async (transaction) => {
+    const inviteDoc = await transaction.get(inviteRef);
 
-  if (!invite) {
-    return { success: false, error: "Invite not found" };
-  }
-
-  if (invite.status !== "pending") {
-    return { success: false, error: `Invite already ${invite.status}` };
-  }
-
-  if (isExpired(invite)) {
-    await invitesRef().doc(inviteId).update({ status: "expired" });
-    return { success: false, error: "Invite has expired" };
-  }
-
-  // Get the project to find the owner
-  const inviteDoc = await invitesRef().doc(inviteId).get();
-  const ownerId = inviteDoc.data()?.["ownerId"] as string;
-
-  if (!ownerId) {
-    return { success: false, error: "Project owner not found" };
-  }
-
-  // Prevent self-invite acceptance
-  if (builderId === ownerId) {
-    return { success: false, error: "Cannot join your own project" };
-  }
-
-  const projectRef = projectsRef(ownerId).doc(invite.projectId);
-  const projectSnap = await projectRef.get();
-
-  if (!projectSnap.exists) {
-    return { success: false, error: "Project not found" };
-  }
-
-  const kind: ProjectInviteKind = invite.kind ?? "collaborator";
-  const batch = adminDb.batch();
-
-  if (kind === "co_owner") {
-    // Co-ownership grants equal edit rights. Public page presence is a
-    // separate explicit opt-in and starts hidden. The denormalized coOwnerIds
-    // array drives both the
-    // Firestore co-owner read/write rule and the collectionGroup query that
-    // surfaces the project on their /b/[handle].
-    const existingCoOwners =
-      (projectSnap.data()?.["coOwnerIds"] as string[]) || [];
-    if (existingCoOwners.includes(builderId)) {
-      return { success: false, error: "Already a co-owner of this project" };
+    if (!inviteDoc.exists) {
+      return { success: false as const, error: "Invite not found" };
     }
-    batch.update(projectRef, {
-      coOwnerIds: FieldValue.arrayUnion(builderId),
-      ownerPageVisible: FieldValue.arrayRemove(builderId),
-      ownerPageHidden: FieldValue.arrayUnion(builderId),
-    });
-  } else {
-    const collaborator: ProjectCollaborator = {
-      builderId,
-      role: invite.role,
-      joinedAt: new Date(),
-      invitedBy: invite.inviterId,
-    };
-    const existingCollaborators =
-      (projectSnap.data()?.["collaborators"] as ProjectCollaborator[]) || [];
-    if (existingCollaborators.some((c) => c.builderId === builderId)) {
+
+    const invite = toInvite(inviteDoc);
+    if (invite.status !== "pending") {
       return {
-        success: false,
-        error: "Already a collaborator on this project",
+        success: false as const,
+        error: `Invite already ${invite.status}`,
       };
     }
-    // `collaboratorIds` is the denormalized array the Firestore read rule
-    // checks (isProjectCollaborator). It MUST be kept in sync with
-    // `collaborators` or a newly-accepted collaborator can't actually read the
-    // project. (Latent bug: this array was previously never written.)
-    batch.update(projectRef, {
-      collaborators: [...existingCollaborators, collaborator],
-      collaboratorIds: FieldValue.arrayUnion(builderId),
-    });
-  }
 
-  batch.update(invitesRef().doc(inviteId), {
-    status: "accepted",
-    respondedAt: FieldValue.serverTimestamp(),
-    acceptedBy: builderId,
+    if (isExpired(invite)) {
+      transaction.update(inviteRef, { status: "expired" });
+      return { success: false as const, error: "Invite has expired" };
+    }
+
+    const ownerId = inviteDoc.data()?.["ownerId"] as string | undefined;
+    if (!ownerId) {
+      return { success: false as const, error: "Project owner not found" };
+    }
+
+    // An owner already has complete authority over their Project. Accepting
+    // their own invite would create a misleading second permission record.
+    if (builderId === ownerId) {
+      return {
+        success: false as const,
+        error: "Cannot join your own project",
+      };
+    }
+
+    const projectRef = projectsRef(ownerId).doc(invite.projectId);
+    const projectSnap = await transaction.get(projectRef);
+
+    if (!projectSnap.exists) {
+      return { success: false as const, error: "Project not found" };
+    }
+
+    const kind: ProjectInviteKind = invite.kind ?? "collaborator";
+    if (kind === "co_owner") {
+      // Co-ownership grants equal edit rights. Public page presence is a
+      // separate explicit opt-in and starts hidden. The denormalized
+      // coOwnerIds array drives both the Firestore co-owner read/write rule and
+      // the collectionGroup query that surfaces the project on their page.
+      const existingCoOwners =
+        (projectSnap.data()?.["coOwnerIds"] as string[]) || [];
+      if (existingCoOwners.includes(builderId)) {
+        return {
+          success: false as const,
+          error: "Already a co-owner of this project",
+        };
+      }
+      transaction.update(projectRef, {
+        coOwnerIds: FieldValue.arrayUnion(builderId),
+        ownerPageVisible: FieldValue.arrayRemove(builderId),
+        ownerPageHidden: FieldValue.arrayUnion(builderId),
+      });
+    } else {
+      const collaborator: ProjectCollaborator = {
+        builderId,
+        role: invite.role,
+        joinedAt: new Date(),
+        invitedBy: invite.inviterId,
+      };
+      const existingCollaborators =
+        (projectSnap.data()?.["collaborators"] as ProjectCollaborator[]) || [];
+      if (existingCollaborators.some((c) => c.builderId === builderId)) {
+        return {
+          success: false as const,
+          error: "Already a collaborator on this project",
+        };
+      }
+      // `collaboratorIds` is the denormalized array the Firestore read rule
+      // checks. Keep it in the same transaction as the full collaborator
+      // record so access can never be granted only halfway.
+      transaction.update(projectRef, {
+        collaborators: [...existingCollaborators, collaborator],
+        collaboratorIds: FieldValue.arrayUnion(builderId),
+      });
+    }
+
+    transaction.update(inviteRef, {
+      status: "accepted",
+      respondedAt: FieldValue.serverTimestamp(),
+      acceptedBy: builderId,
+    });
+
+    return { success: true as const, invite };
   });
 
-  await batch.commit();
+  if (!result.success) {
+    return result;
+  }
+
+  const { invite } = result;
 
   // Track invite accepted
   void trackInviteEvent({
@@ -461,20 +493,33 @@ export async function removeCoOwner(
 export async function declineInvite(
   inviteId: string,
 ): Promise<{ success: boolean; error?: string }> {
-  const invite = await getInviteById(inviteId);
+  const inviteRef = invitesRef().doc(inviteId);
+  const result = await adminDb.runTransaction(async (transaction) => {
+    const inviteDoc = await transaction.get(inviteRef);
+    if (!inviteDoc.exists) {
+      return { success: false as const, error: "Invite not found" };
+    }
 
-  if (!invite) {
-    return { success: false, error: "Invite not found" };
-  }
+    const invite = toInvite(inviteDoc);
+    if (invite.status !== "pending") {
+      return {
+        success: false as const,
+        error: `Invite already ${invite.status}`,
+      };
+    }
 
-  if (invite.status !== "pending") {
-    return { success: false, error: `Invite already ${invite.status}` };
-  }
-
-  await invitesRef().doc(inviteId).update({
-    status: "declined",
-    respondedAt: FieldValue.serverTimestamp(),
+    transaction.update(inviteRef, {
+      status: "declined",
+      respondedAt: FieldValue.serverTimestamp(),
+    });
+    return { success: true as const, invite };
   });
+
+  if (!result.success) {
+    return result;
+  }
+
+  const { invite } = result;
 
   // Track invite declined
   void trackInviteEvent({
@@ -522,7 +567,10 @@ export async function listPendingInvitesForUser(
   const valid: ProjectInvite[] = [];
   for (const invite of invites) {
     if (isExpired(invite)) {
-      void invitesRef().doc(invite.id).update({ status: "expired" });
+      const currentInvite = await refreshInviteExpiry(invite.id);
+      if (currentInvite?.status === "pending") {
+        valid.push(currentInvite);
+      }
     } else {
       valid.push(invite);
     }
@@ -538,35 +586,50 @@ export async function revokeInvite(
   inviteId: string,
   requesterId: string,
 ): Promise<{ success: boolean; error?: string }> {
-  const doc = await invitesRef().doc(inviteId).get();
+  const inviteRef = invitesRef().doc(inviteId);
+  const result = await adminDb.runTransaction(async (transaction) => {
+    const inviteDoc = await transaction.get(inviteRef);
+    if (!inviteDoc.exists) {
+      return { success: false as const, error: "Invite not found" };
+    }
 
-  if (!doc.exists) {
-    return { success: false, error: "Invite not found" };
+    const data = inviteDoc.data() ?? {};
+    const ownerId = data["ownerId"] as string;
+    const inviterId = data["inviterId"] as string;
+    const status = data["status"] as string;
+
+    // Only owner or inviter can revoke.
+    if (requesterId !== ownerId && requesterId !== inviterId) {
+      return {
+        success: false as const,
+        error: "Not authorized to revoke this invite",
+      };
+    }
+
+    if (status !== "pending") {
+      return {
+        success: false as const,
+        error: `Cannot revoke ${status} invite`,
+      };
+    }
+
+    transaction.delete(inviteRef);
+    return {
+      success: true as const,
+      inviteData: data as {
+        projectId?: string;
+        role?: ProjectRole;
+        inviteeEmail?: string;
+        inviterId?: string;
+      },
+    };
+  });
+
+  if (!result.success) {
+    return result;
   }
 
-  const data = doc.data() ?? {};
-  const ownerId = data["ownerId"] as string;
-  const inviterId = data["inviterId"] as string;
-  const status = data["status"] as string;
-
-  // Only owner or inviter can revoke
-  if (requesterId !== ownerId && requesterId !== inviterId) {
-    return { success: false, error: "Not authorized to revoke this invite" };
-  }
-
-  if (status !== "pending") {
-    return { success: false, error: `Cannot revoke ${status} invite` };
-  }
-
-  // Get invite details before deletion for tracking
-  const inviteData = data as {
-    projectId?: string;
-    role?: ProjectRole;
-    inviteeEmail?: string;
-    inviterId?: string;
-  };
-
-  await invitesRef().doc(inviteId).delete();
+  const { inviteData } = result;
 
   // Track invite revoked
   if (inviteData.projectId) {

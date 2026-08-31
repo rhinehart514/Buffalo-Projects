@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { metricId, workEntryId } from "../ids";
+import { workEntryId } from "../ids";
 
 describe("workEntryId", () => {
   it("is deterministic for same inputs", () => {
@@ -20,14 +20,5 @@ describe("workEntryId", () => {
     const id = workEntryId("b", "manual", "x");
     expect(id.startsWith("we_")).toBe(true);
     expect(id).toHaveLength(3 + 32);
-  });
-});
-
-describe("metricId", () => {
-  it("is deterministic + prefixed", () => {
-    const id = metricId("b1", "monthly_revenue", "2026-04");
-    expect(id.startsWith("m_")).toBe(true);
-    expect(metricId("b1", "monthly_revenue", "2026-04")).toBe(id);
-    expect(metricId("b1", "monthly_revenue", "2026-05")).not.toBe(id);
   });
 });

@@ -116,7 +116,6 @@ vi.mock("nanoid", () => ({
 import {
   getProjects,
   getProject,
-  getProjectByShareToken,
   resolveEditableProject,
   setOwnerProjectSettings,
   createProject,
@@ -237,6 +236,31 @@ describe("getProjects", () => {
 
     expect(result[0].description).toBe("[encrypted — unable to decrypt]");
   });
+
+  it("quarantines a malformed legacy row without hiding valid Projects", async () => {
+    const quarantine = vi.spyOn(console, "error").mockImplementation(() => {});
+    setSnap({
+      docs: [
+        makeProjectDoc("proj-valid-1", makeProjectData({ title: "Valid one" })),
+        makeProjectDoc(
+          "proj-malformed",
+          makeProjectData({ lastActiveAt: undefined }),
+        ),
+        makeProjectDoc("proj-valid-2", makeProjectData({ title: "Valid two" })),
+      ],
+      empty: false,
+    });
+
+    await expect(getProjects("builder-1")).resolves.toMatchObject([
+      { id: "proj-valid-1", title: "Valid one" },
+      { id: "proj-valid-2", title: "Valid two" },
+    ]);
+    expect(quarantine).toHaveBeenCalledWith(
+      "[projects] quarantined malformed persisted Project",
+      { projectId: "proj-malformed", field: "lastActiveAt" },
+    );
+    quarantine.mockRestore();
+  });
 });
 
 // =====================================================================
@@ -266,6 +290,41 @@ describe("getProject", () => {
       title: "My Project",
       privacy: "private",
     });
+  });
+
+  it("uses path identity rather than conflicting document identity", async () => {
+    setDocSnap({
+      exists: true,
+      id: "proj-path",
+      data: () =>
+        makeProjectData({
+          id: "forged-project-id",
+          builderId: "forged-builder-id",
+        }),
+    });
+
+    await expect(
+      getProject("builder-path", "proj-path"),
+    ).resolves.toMatchObject({
+      id: "proj-path",
+      builderId: "builder-path",
+    });
+  });
+
+  it("quarantines a Project with no stored recency instead of fabricating it", async () => {
+    const quarantine = vi.spyOn(console, "error").mockImplementation(() => {});
+    setDocSnap({
+      exists: true,
+      id: "proj-corrupt",
+      data: () => makeProjectData({ lastActiveAt: undefined }),
+    });
+
+    await expect(getProject("builder-1", "proj-corrupt")).resolves.toBeNull();
+    expect(quarantine).toHaveBeenCalledWith(
+      "[projects] quarantined malformed persisted Project",
+      { projectId: "proj-corrupt", field: "lastActiveAt" },
+    );
+    quarantine.mockRestore();
   });
 
   it("includes all project fields", async () => {
@@ -301,6 +360,32 @@ describe("getProject", () => {
     });
   });
 
+  it("strips retired Project keys while preserving live evidence bindings", async () => {
+    setDocSnap({
+      exists: true,
+      id: "proj-legacy",
+      data: () =>
+        makeProjectData({
+          applicationAssets: { resumeBullet: "Retired application copy" },
+          evidenceBindings: {
+            githubRepo: "builder/project",
+            customUrls: ["https://example.com/proof"],
+            squareCatalogCategory: "retired-category",
+            instagramHandle: "retired-handle",
+            substackUrl: "https://retired.example.com",
+          },
+        }),
+    });
+
+    const result = await getProject("builder-1", "proj-legacy");
+
+    expect(result).not.toHaveProperty("applicationAssets");
+    expect(result?.evidenceBindings).toEqual({
+      githubRepo: "builder/project",
+      customUrls: ["https://example.com/proof"],
+    });
+  });
+
   it("fails closed for malformed owner metadata", async () => {
     setDocSnap({
       exists: true,
@@ -322,50 +407,6 @@ describe("getProject", () => {
 });
 
 // =====================================================================
-// getProjectByShareToken
-// =====================================================================
-describe("getProjectByShareToken", () => {
-  it("returns null when no project with token", async () => {
-    setSnap({ docs: [], empty: true });
-
-    const result = await getProjectByShareToken("nonexistent-token");
-
-    expect(result).toBeNull();
-    expect(collectionGroupSpy).toHaveBeenCalledWith("projects");
-    expect(whereSpy).toHaveBeenCalledWith(
-      "shareToken",
-      "==",
-      "nonexistent-token",
-    );
-  });
-
-  it("returns project when found by share token", async () => {
-    setSnap({
-      docs: [
-        makeProjectDoc(
-          "proj-shared",
-          makeProjectData({
-            title: "Shared Project",
-            shareToken: "valid-token",
-            privacy: "link",
-          }),
-        ),
-      ],
-      empty: false,
-    });
-
-    const result = await getProjectByShareToken("valid-token");
-
-    expect(result).toMatchObject({
-      id: "proj-shared",
-      builderId: "builder-123",
-      title: "Shared Project",
-      shareToken: "valid-token",
-    });
-  });
-});
-
-// =====================================================================
 // createProject
 // =====================================================================
 describe("createProject", () => {
@@ -380,6 +421,7 @@ describe("createProject", () => {
       description: "",
       privacy: "private",
     });
+    expect(result).not.toHaveProperty("applicationAssets");
     expect(mockDocRef.set).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "New Project",
@@ -391,6 +433,9 @@ describe("createProject", () => {
         createdAt: "SERVER_TIMESTAMP",
         lastActiveAt: "SERVER_TIMESTAMP",
       }),
+    );
+    expect(mockDocRef.set.mock.calls[0]?.[0]).not.toHaveProperty(
+      "applicationAssets",
     );
   });
 
@@ -515,6 +560,22 @@ describe("updateProject", () => {
     );
   });
 
+  it("preserves the stored share token on a repeated link-mode update", async () => {
+    setDocSnap({
+      exists: true,
+      data: () => ({ privacy: "link", shareToken: "stored-token" }),
+    });
+
+    await updateProject("builder-1", "proj-1", { privacy: "link" });
+
+    expect(mockDocRef.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        privacy: "link",
+        shareToken: "stored-token",
+      }),
+    );
+  });
+
   it("clears share token when switching to private", async () => {
     await updateProject("builder-1", "proj-1", {
       privacy: "private",
@@ -536,6 +597,19 @@ describe("updateProject", () => {
     expect(mockDocRef.update).toHaveBeenCalledWith(
       expect.objectContaining({
         privacy: "encrypted",
+        shareToken: { _delete: true },
+      }),
+    );
+  });
+
+  it("clears share token when switching from link-only to public", async () => {
+    await updateProject("builder-1", "proj-1", {
+      privacy: "public",
+    });
+
+    expect(mockDocRef.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        privacy: "public",
         shareToken: { _delete: true },
       }),
     );
@@ -603,7 +677,7 @@ describe("resolveEditableProject", () => {
     setDocSnap({
       exists: true,
       id: "mock-project-id",
-      data: () => ({ privacy: "public", title: "Mine" }),
+      data: () => makeProjectData({ privacy: "public", title: "Mine" }),
     });
 
     const result = await resolveEditableProject("mock-project-id", "editor-1");
@@ -620,7 +694,7 @@ describe("resolveEditableProject", () => {
         {
           id: "project-1",
           ref: { parent: { parent: { id: "storage-1" } } },
-          data: () => ({ privacy: "public", title: "Shared" }),
+          data: () => makeProjectData({ privacy: "public", title: "Shared" }),
         },
       ],
       empty: false,

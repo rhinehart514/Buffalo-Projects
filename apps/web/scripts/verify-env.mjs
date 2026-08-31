@@ -241,7 +241,7 @@ function runVerification() {
   // Production-critical runtime vars fail only for real production deploys.
   // Next.js sets NODE_ENV=production for Vercel preview builds too, so use
   // VERCEL_ENV to avoid blocking disposable preview deployments on production-only
-  // cron/OAuth secrets that are intentionally scoped to production.
+  // server/OAuth secrets that are intentionally scoped to production.
   const isVercelPreview =
     process.env.VERCEL === "1" && process.env.VERCEL_ENV !== "production";
   const isProduction =
@@ -291,29 +291,6 @@ function runVerification() {
       {
         name: "SMTP_PASS",
         warning: "Open Cohort confirmation email delivery will be unavailable.",
-      },
-    ];
-
-    const OPTIONAL_INTEGRATION_VARS = [
-      {
-        name: "GITHUB_WEBHOOK_SECRET",
-        warning: "GitHub webhook evidence sync should stay disabled.",
-      },
-      {
-        name: "RESEND_WEBHOOK_SECRET",
-        warning: "Resend event webhooks should stay disabled.",
-      },
-      {
-        name: "INBOUND_EMAIL_SECRET",
-        warning: "Inbound email webhooks should stay disabled.",
-      },
-      {
-        name: "SQUARE_WEBHOOK_SIGNATURE_KEY",
-        warning: "Square webhooks should stay disabled.",
-      },
-      {
-        name: "TWILIO_AUTH_TOKEN",
-        warning: "Twilio webhook signature validation will fail.",
       },
     ];
 
@@ -382,17 +359,6 @@ function runVerification() {
       reportProductionError(
         "NEXT_PUBLIC_SITE_URL must point at the production origin.",
       );
-    }
-
-    console.log("\n🔌 Optional Integration Checks\n");
-
-    for (const { name, warning } of OPTIONAL_INTEGRATION_VARS) {
-      const value = process.env[name];
-      if (isPlaceholderValue(value)) {
-        console.log(`⚠️  Integration warning: ${name} is not set. ${warning}`);
-      } else {
-        reportSecretConfigured(name);
-      }
     }
 
     console.log("");

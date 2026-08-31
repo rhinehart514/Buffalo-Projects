@@ -10,13 +10,13 @@
 //     and (b) the freshness-stamped corpus, both handed to it through the MCP
 //     read tools. Its reasoning runs on the USER's inference ($0 to us) and is
 //     self-explaining ("this fits because…"), richer than tag overlap. The
-//     agent can hand a reasoned assessment back through `/api/targets` (POST),
+//     agent can hand a reasoned assessment back through `/api/opportunities` (POST),
 //     where `validateAgentAssessment` checks it against the verified-open
 //     corpus and normalizes it into an honest, agent-attributed `Match`.
-//   - FALLBACK matcher (the in-app, pre-agent path): `matchTargets` /
+//   - Deterministic matcher: `matchTargets` /
 //     `matchTargetsFromSource` below — the deterministic keyword matcher. It is
-//     the IN-APP FALLBACK shown before an external agent is connected, NOT the
-//     primary matcher. Its behavior is unchanged and fully test-covered.
+//     the lower-context fallback when an external agent is not doing the
+//     reasoning. Its behavior is deterministic and fully test-covered.
 //
 // Hard rules encoded here:
 //   - We NEVER score the QUALITY of a builder's work. The only "gap" we ever
@@ -92,7 +92,7 @@ export interface Opportunity {
   priority: string;
   /**
    * Raw kind text from the corpus (opportunity `type` or event `type`), kept so
-   * the inbox can present a coarse 'event'|'grant'|'program'|'hackathon'|'role'
+   * consumers can present a coarse 'event'|'grant'|'program'|'hackathon'|'role'
    * label without re-reading the source corpora.
    */
   rawType: string;
@@ -479,10 +479,9 @@ function scoreTarget(
  * whose status reads as over are forced past and sink below the live set.
  * `qualifies`/`gap` come only from the target's own stated bar.
  *
- * This is the IN-APP fallback used before the builder connects an external
- * agent. When an agent IS connected it reasons over the same corpus (handed to
- * it via the MCP read tools) and can produce richer, self-explaining matches;
- * this keyword path is what renders until then.
+ * This is the deterministic fallback. An external agent can instead reason
+ * over the same corpus through the MCP read tools and return richer,
+ * self-explaining matches to its caller.
  */
 export function matchTargets(
   ctx: MatchContext,
@@ -524,14 +523,12 @@ export function matchTargets(
   return matches;
 }
 
-// ── Inbox match shape ──────────────────────────────────────────────────────
+// ── Adapter match shape ────────────────────────────────────────────────────
 //
-// The hub "routing inbox" renders a "why you qualify" card per match. It does
-// not want the internal scoring/Target machinery — it wants a compact,
-// honest, presentation-ready record. `Match` is that record. Build it from a
-// `TargetMatch` via `toMatch`.
+// Public adapters do not need the internal scoring/Target machinery. `Match`
+// is the compact, honest response record built from a `TargetMatch`.
 
-/** Coarse, inbox-facing kind. Wider corpus types collapse into this set. */
+/** Coarse adapter-facing kind. Wider corpus types collapse into this set. */
 export type MatchOpportunityType =
   | "event"
   | "grant"
@@ -571,7 +568,7 @@ export interface Match {
 }
 
 /**
- * Collapse a raw corpus kind into the inbox's coarse type set. Hackathons keep
+ * Collapse a raw corpus kind into the adapter's coarse type set. Hackathons keep
  * their identity; every other event is 'event'; talent/job rooms and roles map
  * to 'role'; grants stay 'grant'; everything else opportunity-side that confers
  * money/space/mentorship reads as a 'program'.
@@ -661,7 +658,7 @@ function deriveFitBreakdown(
 }
 
 /**
- * Map a scored `TargetMatch` into the inbox `Match` shape. Reasons combine the
+ * Map a scored `TargetMatch` into the adapter `Match` shape. Reasons combine the
  * matcher's positive one-liners with any honest caveats from the fit
  * breakdown, so a partial match reads truthfully.
  */
@@ -698,8 +695,8 @@ export function toMatch(m: TargetMatch, ctx: MatchContext): Match {
 }
 
 /**
- * End-to-end inbox query: pull supply from a pluggable `OpportunitySource`,
- * match + rank against the builder context, and return ready-to-render `Match`
+ * End-to-end adapter query: pull supply from a pluggable `OpportunitySource`,
+ * match + rank against the builder context, and return presentation-safe `Match`
  * records (best fit first). Resilient: an unwired/throwing source degrades to
  * the event rooms only, never a throw.
  */
@@ -775,20 +772,6 @@ export function deriveBuilderContext(
 }
 
 /**
- * Match against the supply using hints stated by the event record itself.
- */
-export function matchForEvent(
-  eventId: string,
-  opts: MatchOptions & { now?: Date } = {},
-): TargetMatch[] {
-  const ctx = eventMatchContext(eventId);
-  if (!ctx) {
-    return [];
-  }
-  return matchTargets(ctx, opts);
-}
-
-/**
  * The match context implied by an event's name, type, and audience — the
  * zero-builder path. Returns null for an unknown
  * event id so callers can degrade to an empty result.
@@ -855,7 +838,7 @@ export interface AgentTargetSignal {
   name: string;
   host: string;
   blurb: string;
-  /** Coarse inbox-facing kind ('grant'|'program'|'event'|'hackathon'|'role'). */
+  /** Coarse adapter-facing kind ('grant'|'program'|'event'|'hackathon'|'role'). */
   type: MatchOpportunityType;
   /** The target's OWN stated skill/domain tags (quoted, never our judgment). */
   statedTags: string[];
@@ -1008,8 +991,8 @@ export async function buildAgentMatchPacket(
 // not persist agent assessments here: that would require a new Firestore
 // collection/field, which is out of this task's boundary. Instead, when the
 // agent hands back a reasoned match, we validate it against the verified-open
-// corpus and normalize it into the same honest `Match` shape the inbox already
-// renders — tagged agent-sourced. This keeps it $0, idempotent (a pure function
+// corpus and return the same honest `Match` shape directly to the caller,
+// tagged agent-sourced. This keeps it $0, idempotent (a pure function
 // of its input + the corpus), and honest (a fabricated or closed opportunityId
 // is rejected, never surfaced).
 
@@ -1028,11 +1011,11 @@ export interface AgentMatchAssessment {
   caveat?: string;
 }
 
-/** An agent assessment normalized into an inbox `Match`, tagged agent-sourced. */
+/** An agent assessment normalized into an adapter `Match`, tagged agent-sourced. */
 export interface AgentMatch extends Match {
   /** Always 'agent' — distinguishes this from a keyword-fallback match. */
   source: "agent";
-  /** Carried through so the inbox can label/order strong vs stretch fits. */
+  /** Carried through so a caller can label/order strong vs stretch fits. */
   fit: MatchFit & { agentFit: "strong" | "partial" | "stretch" };
 }
 

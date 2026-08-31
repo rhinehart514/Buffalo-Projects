@@ -32,8 +32,7 @@ vi.mock("@/services/domainService", () => ({
 const { mockGetWorkEntries } = vi.hoisted(() => ({
   mockGetWorkEntries: vi.fn(),
 }));
-vi.mock("@/services/workEntryService", () => ({
-  getWorkEntries: mockGetWorkEntries,
+vi.mock("@/projects/visibility", () => ({
   resolveVisibleProjectIds: (
     builderId: string,
     projects: Array<{
@@ -50,7 +49,9 @@ vi.mock("@/services/workEntryService", () => ({
         .filter(
           (p) =>
             (p.privacy === "public" ||
-              Boolean(token && p.shareToken === token)) &&
+              Boolean(
+                token && p.privacy === "link" && p.shareToken === token,
+              )) &&
             !(p.ownerPageHidden ?? []).includes(builderId) &&
             (p.builderId === builderId ||
               !(p.coOwnerIds ?? []).includes(builderId) ||
@@ -58,6 +59,17 @@ vi.mock("@/services/workEntryService", () => ({
         )
         .map((p) => p.id),
     ),
+  hasActiveProjectShareToken: (
+    project: { privacy?: string; shareToken?: string | null },
+    token?: string,
+  ) =>
+    Boolean(
+      token && project.privacy === "link" && project.shareToken === token,
+    ),
+}));
+
+vi.mock("@/services/workEntryService", () => ({
+  getWorkEntries: mockGetWorkEntries,
   getPublicWorkLog: async (
     builderId: string,
     opts: { visibleProjectIds: Set<string>; limit?: number },
@@ -167,18 +179,18 @@ describe("GET /b/[handle]/json", () => {
     expect(data.projects.map((p) => p.title)).toEqual(["Public Project"]);
   });
 
-  it("exposes only the private project matching a real share token", async () => {
+  it("exposes only the link-only project matching a real share token", async () => {
     vi.mocked(getBuilderProjects).mockResolvedValue([
       {
-        id: "private-project",
-        title: "Private Project",
-        privacy: "private",
+        id: "link-project",
+        title: "Link Project",
+        privacy: "link",
         shareToken: "real-token",
       },
       {
-        id: "other-private-project",
-        title: "Other Private Project",
-        privacy: "private",
+        id: "other-link-project",
+        title: "Other Link Project",
+        privacy: "link",
         shareToken: "other-token",
       },
     ] as any);
@@ -192,7 +204,29 @@ describe("GET /b/[handle]/json", () => {
     };
 
     expect(res.status).toBe(200);
-    expect(data.projects.map((p) => p.title)).toEqual(["Private Project"]);
+    expect(data.projects.map((p) => p.title)).toEqual(["Link Project"]);
+  });
+
+  it("does not revive a private project with its stale former token", async () => {
+    vi.mocked(getBuilderProjects).mockResolvedValue([
+      {
+        id: "private-project",
+        title: "Private Project",
+        privacy: "private",
+        shareToken: "stale-token",
+      },
+    ] as any);
+
+    const res = await GET(
+      new Request("https://buffalo.test/b/jordan/json?token=stale-token"),
+      params,
+    );
+    const data = (await res.json()) as {
+      projects: Array<{ title: string }>;
+    };
+
+    expect(res.status).toBe(200);
+    expect(data.projects).toEqual([]);
   });
 
   it("keeps link-only projects hidden unless their token is present", async () => {

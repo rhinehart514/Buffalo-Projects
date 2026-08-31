@@ -42,7 +42,7 @@ function formatDate(value: string | null): string {
 }
 
 function descriptionFor(job: NonNullable<ReturnType<typeof findPublicJob>>) {
-  return `${job.title} at ${employerName(job)} in ${locationName(job)}. Review source-checked facts and continue to the official listing from Buffalo Projects.`;
+  return `${job.title} at ${employerName(job)} in ${locationName(job)}. Review source-checked facts and continue to the credited application source.`;
 }
 
 export function generateStaticParams() {
@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url,
-      siteName: "Buffalo Projects Jobs",
+      siteName: "Buffalo Projects",
       type: "website",
       locale: "en_US",
     },
@@ -115,7 +115,6 @@ export default async function JobDetailPage({ params }: Props) {
           hiringOrganization: {
             "@type": "Organization",
             name: employer,
-            sameAs: job.source.sourceUrl ?? undefined,
           },
           jobLocation:
             job.location.city || job.location.region
@@ -249,7 +248,7 @@ export default async function JobDetailPage({ params }: Props) {
                 rel="noreferrer"
                 className={styles["primary"]}
               >
-                Apply at the official source ↗
+                Apply at source ↗
               </a>
             ) : null}
             <nav className={styles["links"]} aria-label="Related jobs">

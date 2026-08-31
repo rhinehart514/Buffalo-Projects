@@ -77,16 +77,6 @@ describe("buildWorkLog", () => {
     const [entry] = buildWorkLog([workEntry({ title: "A bare commit" })]);
     expect(entry?.title).toBe("A bare commit");
   });
-
-  it("carries contribution status from work entries", () => {
-    const [entry] = buildWorkLog([
-      workEntry({
-        title: "Built importer on a teammate project",
-        contributionStatus: "self_logged_external",
-      }),
-    ]);
-    expect(entry?.contributionStatus).toBe("self_logged_external");
-  });
 });
 
 // Regression: a work entry's occurredAt is a Firestore Timestamp on disk. The

@@ -39,16 +39,6 @@
   container: specimen / inline-size;
 }
 
-:where(.inset) {
-  max-width: var(--bp-measure-reading);
-  margin-inline: auto;
-}
-
-:where(.signal) {
-  position: relative;
-  color: var(--bp-signal-active);
-}
-
 @media (max-width: 1120px) {
   :where(.field) {
     grid-template-areas: "rail frame";

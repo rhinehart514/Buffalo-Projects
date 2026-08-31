@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const SECTIONS = [
   {
     heading: "What we collect",
-    body: "When you register interest in the Open Cohort, we collect your email address, optional planning answers, and the consent you give us to contact you. Existing account holders may also have a name, GitHub username, and content they previously created. We do not sell your data.",
+    body: "When you register interest in the planned working room at /open-cohort, we collect your email address, optional planning answers, and the consent you give us to contact you. Existing account holders may also have a name, GitHub username, and content they previously created. We do not sell your data.",
   },
   {
     heading: "How we use it",
@@ -22,7 +22,7 @@ const SECTIONS = [
   },
   {
     heading: "Third parties",
-    body: "OpenAI processes ordinary-language Map searches and some inherited account synthesis. Google Gemini processes files a person explicitly uploads for extraction. GitHub supports OAuth and sync, Resend delivers email, Vercel hosts the site, and Firebase provides storage and authentication. We do not send these providers data for advertising.",
+    body: "OpenAI processes ordinary-language Map searches. Google Gemini processes files a person explicitly uploads for extraction. GitHub supports OAuth and sync, Resend delivers email, Vercel hosts the site, and Firebase provides storage and authentication. We do not send these providers data for advertising.",
   },
   {
     heading: "Unsubscribing and deletion",

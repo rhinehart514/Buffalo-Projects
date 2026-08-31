@@ -305,8 +305,3 @@ export async function collectWorkdayJobs(
     await collectWorkdayJobsResult(config, options),
   );
 }
-
-export const collectWorkday = collectWorkdayJobs;
-export const collectWorkdayResult = collectWorkdayJobsResult;
-export const workdaySearchEndpoint = workdaySearchUrl;
-export const workdayDetailEndpointUrl = workdayDetailEndpoint;

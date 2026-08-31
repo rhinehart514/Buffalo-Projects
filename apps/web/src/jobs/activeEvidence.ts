@@ -212,8 +212,3 @@ export function isPostingActiveAtRead(
     ? dateKey(parsed.timestamp) >= dateKey(readAt.getTime())
     : parsed.timestamp > readAt.getTime();
 }
-
-export const isActiveEvidence = isPostingActiveAtRead;
-export const isActiveAtRead = isPostingActiveAtRead;
-export const hasActiveEvidence = isPostingActiveAtRead;
-export const parseDeadline = parseActiveDeadline;

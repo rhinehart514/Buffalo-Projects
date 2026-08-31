@@ -71,6 +71,19 @@ function cleanUrl(href: string): string {
   return href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 }
 
+function visibilityLabel(privacy: Project["privacy"]): string {
+  switch (privacy) {
+    case "public":
+      return "Public";
+    case "link":
+      return "Link-only";
+    case "encrypted":
+      return "Encrypted";
+    default:
+      return "Private";
+  }
+}
+
 function actorIcon(kind: LogActorKind, size = 14) {
   switch (kind) {
     case "github":
@@ -178,12 +191,17 @@ function RecordBlock({
 
 export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const router = useRouter();
-  const { viewState, builder, projects, workEntries, fetchData } = useAppData();
+  const { viewState, builder, projects, workEntries, fetchData } =
+    useAppData(projectId);
 
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const [draft, setDraft] = useState("");
   const [adding, setAdding] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [editingDetails, setEditingDetails] = useState(false);
+  const [draftTitle, setDraftTitle] = useState("");
+  const [draftDescription, setDraftDescription] = useState("");
+  const [savingDetails, setSavingDetails] = useState(false);
 
   // The rail's "Add to record" (in WorkspaceShell) focuses this composer via a
   // window event — decoupled, since the rail can't reach the page's ref.
@@ -193,7 +211,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     return () => window.removeEventListener("bp:focus-composer", focus);
   }, []);
 
-  // useAppData loads five APIs in parallel behind a 20s abort. On a cold dev
+  // useAppData loads the three workspace reads behind a 20s abort. On a cold dev
   // server (or a transient hiccup) that can trip into "error" once; retry a few
   // times before surfacing a dead end, so a momentary slow fetch doesn't strand
   // the page on a misleading "not found".
@@ -212,6 +230,14 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     [projects, projectId],
   );
 
+  useEffect(() => {
+    if (!project || editingDetails) {
+      return;
+    }
+    setDraftTitle(project.title);
+    setDraftDescription(project.description ?? "");
+  }, [editingDetails, project]);
+
   const entries = useMemo(
     () =>
       workEntries
@@ -223,6 +249,44 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
         ),
     [workEntries, projectId],
   );
+
+  const handleSaveDetails = useCallback(async () => {
+    const title = draftTitle.trim();
+    if (!project || !title || savingDetails) {
+      return;
+    }
+    setSavingDetails(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required");
+        return;
+      }
+      const res = await fetch(`/api/builder/projects/${project.id}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title,
+          description: draftDescription.trim(),
+        }),
+      });
+      if (!res.ok) {
+        toast.error("Could not save Project");
+        return;
+      }
+      toast.success("Project saved");
+      setEditingDetails(false);
+      emitProjectsChanged();
+      void fetchData();
+    } catch {
+      toast.error("Could not save Project");
+    } finally {
+      setSavingDetails(false);
+    }
+  }, [draftDescription, draftTitle, fetchData, project, savingDetails]);
 
   const handleAdd = useCallback(async () => {
     const text = draft.trim();
@@ -320,7 +384,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4">
         <p className="text-[15px] text-foreground-secondary">
-          {errored ? "Couldn’t load your workspace" : "Project not found"}
+          {errored ? "Couldn’t load this project" : "Project not found"}
         </p>
         <div className="flex gap-2">
           {errored ? (
@@ -336,7 +400,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             </Button>
           ) : null}
           <Button asChild variant="secondary" size="sm">
-            <Link href="/app">Back to workspace</Link>
+            <Link href="/app">Back to your work</Link>
           </Button>
         </div>
       </div>
@@ -406,13 +470,15 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
               <h1 className="text-[25px] font-semibold tracking-tight text-foreground">
                 {project.title}
               </h1>
-              <Link
-                href={`/app/${project.id}?edit=1`}
+              <button
+                type="button"
                 aria-label="Edit project"
+                aria-expanded={editingDetails}
+                onClick={() => setEditingDetails(true)}
                 className="grid size-7 place-items-center rounded-control text-foreground-tertiary transition-colors hover:bg-muted hover:text-foreground"
               >
                 <Pencil size={14} strokeWidth={1.8} />
-              </Link>
+              </button>
             </div>
             <div className="flex shrink-0 items-center gap-2.5">
               {lastUpdated ? (
@@ -437,6 +503,60 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
               </Button>
             </div>
           </div>
+
+          {editingDetails ? (
+            <section
+              aria-label="Edit Project details"
+              className="mt-5 rounded-card border border-border bg-surface-elevated/60 p-4"
+            >
+              <div className="grid gap-4">
+                <label className="grid gap-1.5 text-[12px] font-medium text-foreground-secondary">
+                  Project name
+                  <input
+                    value={draftTitle}
+                    onChange={(event) => setDraftTitle(event.target.value)}
+                    maxLength={120}
+                    className="min-h-10 rounded-input border border-border bg-background px-3 text-[14px] text-foreground outline-none transition-colors focus:border-border-hover"
+                  />
+                </label>
+                <label className="grid gap-1.5 text-[12px] font-medium text-foreground-secondary">
+                  Description
+                  <textarea
+                    value={draftDescription}
+                    onChange={(event) =>
+                      setDraftDescription(event.target.value)
+                    }
+                    maxLength={2000}
+                    rows={4}
+                    placeholder="What it does, what changed because of it."
+                    className="resize-y rounded-input border border-border bg-background px-3 py-2 text-[13.5px] leading-6 text-foreground outline-none transition-colors focus:border-border-hover"
+                  />
+                </label>
+              </div>
+              <div className="mt-4 flex gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setDraftTitle(project.title);
+                    setDraftDescription(project.description ?? "");
+                    setEditingDetails(false);
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={!draftTitle.trim() || savingDetails}
+                  onClick={() => void handleSaveDetails()}
+                >
+                  {savingDetails ? "Saving…" : "Save Project"}
+                </Button>
+              </div>
+            </section>
+          ) : null}
 
           {/* composer */}
           <div className="mt-5 rounded-card border border-border bg-surface-elevated/60 p-3 transition-colors focus-within:border-border-hover">
@@ -591,7 +711,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             </a>
           ) : (
             <span className="text-[11.5px] text-foreground-tertiary">
-              Draft
+              {visibilityLabel(project.privacy)}
             </span>
           )}
         </div>

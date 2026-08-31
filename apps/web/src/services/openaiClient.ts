@@ -1,7 +1,7 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // OPENAI CLIENT
 // Structured, non-persistent Responses API calls for Buffalo Projects.
-// Luna handles fast interpretation/checking; Terra handles deeper synthesis.
+// Luna handles fast interpretation and source checking.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import OpenAI from "openai";
@@ -13,8 +13,6 @@ import { logger } from "@/utils/logger";
 export const MODELS = {
   /** Fast, high-volume interpretation and source checks. */
   FAST: "gpt-5.6-luna",
-  /** Deeper identity synthesis where quality matters more than latency. */
-  STRONG: "gpt-5.6-terra",
 } as const;
 
 export type ModelId = (typeof MODELS)[keyof typeof MODELS];
@@ -143,9 +141,7 @@ export async function createMessage(
     input: opts.userMessage,
     store: false,
     max_output_tokens: opts.maxTokens ?? 2_048,
-    reasoning: {
-      effort: opts.model === MODELS.STRONG ? "medium" : "low",
-    },
+    reasoning: { effort: "low" },
     text: { format: { type: "json_object" } },
   });
   if (!response.output_text) {

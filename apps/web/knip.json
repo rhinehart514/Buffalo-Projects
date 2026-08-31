@@ -1,19 +1,27 @@
 {
   "$schema": "https://unpkg.com/knip@latest/schema.json",
   "entry": [
-    "src/**/*.{ts,tsx}",
+    "app/**/{layout,page,route,template,default,error,forbidden,loading,not-found,unauthorized}.{ts,tsx}",
+    "app/{manifest,robots,sitemap}.{ts,tsx}",
     "tests/**/*.ts",
     "vitest.rules.config.ts",
+    "src/test/server-only.ts",
+    "src/components/ui/index.ts",
     "bp-shot.mjs",
     "scripts/**/*.{ts,mjs}",
     "scripts/check-no-emoji-commit-msg.mjs"
   ],
-  "ignore": ["public/**"],
+  "project": [
+    "app/**/*.{ts,tsx}",
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.{ts,mjs}"
+  ],
+  "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
-    "@buffalo/density",
     "@buffalo/projectmd",
     "@buffalo/scanner",
-    "@buffalo/schema"
+    "@buffalo/schema",
+    "tw-animate-css"
   ],
   "rules": {
     "duplicates": "off"

@@ -553,6 +553,8 @@ describe("getProjectById", () => {
   it("returns a project by document id", async () => {
     mockDocRef.get = vi.fn(async () =>
       makeExistingDocSnap("project-1", {
+        id: "forged-project-id",
+        builderId: "forged-builder-id",
         title: "Proof Profile",
         description: "A project-backed proof profile.",
         privacy: "public",

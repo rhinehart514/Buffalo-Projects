@@ -8,10 +8,6 @@ vi.mock("@/services/linearService", () => ({
   storeLinearWebhookLookup: vi.fn(),
 }));
 
-vi.mock("@/services/discoveryAnalyticsService", () => ({
-  recordDiscoveryEvent: vi.fn(),
-}));
-
 vi.mock("@/utils/logger", () => ({
   logger: { error: vi.fn() },
 }));

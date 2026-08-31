@@ -10,20 +10,21 @@ vi.mock("@/lib/auth", () => ({ verifyAuth: vi.fn() }));
 vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey: vi.fn() }));
 vi.mock("@/services/workEntryService", () => ({
   createManualWorkEntry: vi.fn(),
+  getAuthorizedProjectWorkEntries: vi.fn(),
   getWorkEntries: vi.fn(),
 }));
 vi.mock("@/services/domainService", () => ({ getBuilder: vi.fn() }));
-vi.mock("@/services/discoveryAnalyticsService", () => ({
-  recordDiscoveryEvent: vi.fn(),
-}));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 
-import { POST } from "../route";
+import { GET, POST } from "../route";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
-import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import { getBuilder } from "@/services/domainService";
-import { createManualWorkEntry } from "@/services/workEntryService";
+import {
+  createManualWorkEntry,
+  getAuthorizedProjectWorkEntries,
+  getWorkEntries,
+} from "@/services/workEntryService";
 
 const builder = { uid: "builder-1", email: "builder@example.com" };
 
@@ -38,11 +39,80 @@ function request(
   });
 }
 
+function getRequest(query = "") {
+  return new Request(`http://localhost/api/builder/work-entries${query}`, {
+    headers: { Authorization: "Bearer fb-id-token" },
+  });
+}
+
 /** What source did the route decide to persist? */
 function persistedSource(): string | undefined {
   const call = vi.mocked(createManualWorkEntry).mock.calls[0];
   return call?.[1]?.source;
 }
+
+describe("GET /api/builder/work-entries — Project history", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(verifyAuth).mockResolvedValue(builder as never);
+  });
+
+  it("reads a bounded authorized co-owned history for a Project", async () => {
+    vi.mocked(getAuthorizedProjectWorkEntries).mockResolvedValue([
+      { id: "co-owner-entry" },
+    ] as never);
+
+    const res = await GET(getRequest("?projectId=project-1&limit=25"));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ entries: [{ id: "co-owner-entry" }] });
+    expect(getAuthorizedProjectWorkEntries).toHaveBeenCalledWith(
+      "builder-1",
+      "project-1",
+      { limit: 25 },
+    );
+    expect(getWorkEntries).not.toHaveBeenCalled();
+  });
+
+  it("does not disclose whether an inaccessible Project exists", async () => {
+    vi.mocked(getAuthorizedProjectWorkEntries).mockRejectedValue(
+      new Error("Project not found or caller lacks view authority"),
+    );
+
+    const res = await GET(getRequest("?projectId=private-project"));
+
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "Project not found" });
+  });
+
+  it("keeps the ordinary builder timeline scoped to the caller", async () => {
+    vi.mocked(getWorkEntries).mockResolvedValue([]);
+
+    const res = await GET(getRequest("?limit=10"));
+
+    expect(res.status).toBe(200);
+    expect(getWorkEntries).toHaveBeenCalledWith("builder-1", { limit: 10 });
+    expect(getAuthorizedProjectWorkEntries).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["", 50],
+    ["?limit=0", 1],
+    ["?limit=-9", 1],
+    ["?limit=nope", 50],
+    ["?limit=4.8", 4],
+    ["?limit=500", 100],
+  ])("normalizes %s to a bounded limit of %s", async (query, expected) => {
+    vi.mocked(getWorkEntries).mockResolvedValue([]);
+
+    const res = await GET(getRequest(query));
+
+    expect(res.status).toBe(200);
+    expect(getWorkEntries).toHaveBeenCalledWith("builder-1", {
+      limit: expected,
+    });
+  });
+});
 
 describe("POST /api/builder/work-entries — actor attribution", () => {
   beforeEach(() => {
@@ -51,7 +121,6 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
       id: "work-1",
     } as never);
     vi.mocked(getBuilder).mockResolvedValue({ handle: "ada" } as never);
-    vi.mocked(recordDiscoveryEvent).mockResolvedValue(undefined as never);
   });
 
   it("honors source 'cli' from an API-key (integration) caller", async () => {
@@ -64,10 +133,6 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
 
     expect(res.status).toBe(201);
     expect(persistedSource()).toBe("cli");
-    expect(recordDiscoveryEvent).toHaveBeenCalledWith(
-      "work_logged",
-      expect.objectContaining({ source: "cli", writer: "cli" }),
-    );
   });
 
   it("honors source 'mcp' from an API-key caller", async () => {
@@ -105,10 +170,6 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
     expect(res.status).toBe(201);
     expect(persistedSource()).toBe("manual");
     expect(verifyApiKey).not.toHaveBeenCalled();
-    expect(recordDiscoveryEvent).toHaveBeenCalledWith(
-      "work_logged",
-      expect.objectContaining({ source: "manual", writer: "session" }),
-    );
   });
 
   it("requires a title", async () => {
@@ -141,5 +202,36 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
 
     expect(res.status).toBe(400);
     expect(createManualWorkEntry).not.toHaveBeenCalled();
+  });
+
+  it("stores a valid source URL as WorkEntry evidence without a shadow event", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyApiKey).mockResolvedValue(builder as never);
+
+    const res = await POST(
+      request({
+        title: "Shipped",
+        source: "cli",
+        sourceUrl: "https://example.com/proof",
+        evidenceLinks: [
+          "https://example.com/other",
+          "https://example.com/proof",
+        ],
+      }),
+    );
+
+    expect(res.status).toBe(201);
+    expect(createManualWorkEntry).toHaveBeenCalledWith(
+      "builder-1",
+      expect.objectContaining({
+        evidenceLinks: [
+          "https://example.com/other",
+          "https://example.com/proof",
+        ],
+      }),
+    );
+    expect(
+      vi.mocked(createManualWorkEntry).mock.calls[0]?.[1],
+    ).not.toHaveProperty("providerData");
   });
 });

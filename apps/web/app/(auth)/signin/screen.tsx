@@ -145,7 +145,7 @@ export function SignInScreen() {
   const signUpHref =
     redirect && redirect.startsWith("/") && !redirect.startsWith("//")
       ? `/join?start=account&redirect=${encodeURIComponent(redirect)}`
-      : "/join";
+      : "/join?start=account";
   const signUpLabel = "Create account";
 
   return (

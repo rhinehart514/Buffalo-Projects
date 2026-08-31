@@ -116,7 +116,7 @@ async function targetsCommand(options: CliOptions): Promise<number> {
     }
   }
   const qs = query.toString();
-  const requestUrl = `${host}/api/targets${qs ? `?${qs}` : ""}`;
+  const requestUrl = `${host}/api/opportunities${qs ? `?${qs}` : ""}`;
 
   const response = await fetch(requestUrl, {
     headers: token ? { authorization: `Bearer ${token}` } : {},
@@ -126,7 +126,7 @@ async function targetsCommand(options: CliOptions): Promise<number> {
     const detail = await response.text().catch(() => "");
     throw hostedActionError(
       response,
-      "match your targets",
+      "match opportunities for you",
       baseUrl,
       detail || undefined,
     );

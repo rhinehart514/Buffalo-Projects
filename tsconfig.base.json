@@ -26,6 +26,7 @@
       "@buffalo/scanner": ["packages/scanner/src/index.ts"],
       "@buffalo/density": ["packages/density/src/index.ts"],
       "@buffalo/projectmd": ["packages/projectmd/src/index.ts"],
+      "@buffalo/project-client": ["packages/project-client/src/index.ts"],
       "@buffalo/schema": ["packages/schema/src/index.ts"],
       "@buffalo/ui": ["packages/ui/src/index.ts"]
     }

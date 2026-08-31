@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
+import { recordDiscoveryMcpToolCall } from "@/services/discoveryAnalyticsService";
 import {
   callDiscoveryMcpTool,
   discoveryMcpTools,
@@ -51,6 +51,8 @@ function jsonRpcError(
 export function GET() {
   return NextResponse.json({
     name: "Buffalo Discovery MCP",
+    mode: "read-only-compatibility",
+    canonicalWrites: false,
     tools: discoveryMcpTools,
   });
 }
@@ -114,10 +116,7 @@ export async function POST(request: Request) {
       body.method === "tools/call" ? body.params?.arguments : body.arguments;
     const result = await callDiscoveryMcpTool(identity, calledTool, args);
     await incrementDiscoveryOrgUsage(identity.orgId);
-    await recordDiscoveryEvent("discovery_mcp_tool_called", {
-      orgId: identity.orgId,
-      tool: calledTool,
-    });
+    await recordDiscoveryMcpToolCall(identity.orgId, calledTool);
 
     if (body.method === "tools/call") {
       return jsonRpcResult(body.id, {

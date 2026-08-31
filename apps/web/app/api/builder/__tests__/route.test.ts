@@ -38,14 +38,6 @@ vi.mock("@/services/workEntryService", () => ({
   }),
 }));
 
-vi.mock("@/services/contributionAttributionService", () => ({
-  createExternalProjectRef: vi.fn().mockResolvedValue({
-    id: "external-1",
-    title: "Contributed Launch Kit",
-    ownershipStatus: "unclaimed",
-  }),
-}));
-
 // Dynamic import of firebaseAdmin in the route (for check_application + workspace creation)
 const { mockWhere, mockLimit, mockGet, mockDoc, mockSet, mockAppCollection } =
   vi.hoisted(() => {
@@ -84,7 +76,6 @@ import {
   toClientSafeBuilder,
 } from "@/services/domainService";
 import { createProject } from "@/services/projectService";
-import { createExternalProjectRef } from "@/services/contributionAttributionService";
 import { createManualWorkEntry } from "@/services/workEntryService";
 
 const mockUser = { uid: "user-1", email: "test@example.com" };
@@ -298,7 +289,6 @@ describe("POST /api/builder", () => {
       expect.objectContaining({
         projectId: "proj-1",
         visibility: "private",
-        rawEventSource: "artifact_parse",
       }),
     );
   });
@@ -489,55 +479,6 @@ describe("POST /api/builder", () => {
     );
   });
 
-  it("creates contributed work as an external project ref without an owned project", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    vi.mocked(getBuilder).mockResolvedValue(null);
-    vi.mocked(createBuilder).mockResolvedValue({
-      uid: "user-1",
-      name: "contributor",
-      handle: "contributor",
-      tags: [],
-    } as any);
-
-    const res = await POST(
-      makePostRequest({
-        handle: "contributor",
-        ownershipIntent: "contributed",
-        artifact: {
-          type: "url",
-          title: "Campus Tool",
-          description: "I built the import flow.",
-          sourceUrl: "https://example.com/campus-tool",
-          rawInput: "I built the import flow for Campus Tool.",
-        },
-      }),
-    );
-    const data = await res.json();
-
-    expect(res.status).toBe(201);
-    expect(vi.mocked(createProject)).not.toHaveBeenCalled();
-    expect(vi.mocked(updateBuilder)).not.toHaveBeenCalledWith(
-      "user-1",
-      expect.objectContaining({ defaultProjectId: expect.any(String) }),
-    );
-    expect(vi.mocked(createExternalProjectRef)).toHaveBeenCalledWith(
-      "user-1",
-      expect.objectContaining({
-        title: "Campus Tool",
-        sourceUrl: "https://example.com/campus-tool",
-      }),
-    );
-    expect(vi.mocked(createManualWorkEntry)).toHaveBeenCalledWith(
-      "user-1",
-      expect.objectContaining({
-        externalProjectRefId: "external-1",
-        contributionStatus: "self_logged_external",
-        visibility: "private",
-      }),
-    );
-    expect(data.externalProjectRef.id).toBe("external-1");
-  });
-
   it("defaults track to builder when invalid", async () => {
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
@@ -553,6 +494,30 @@ describe("POST /api/builder", () => {
     expect(vi.mocked(createBuilder)).toHaveBeenCalledWith(
       expect.objectContaining({ track: "builder" }),
     );
+  });
+
+  it("fails closed for retired contributed-work onboarding", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+
+    const res = await POST(
+      makePostRequest({
+        handle: "contributor",
+        ownershipIntent: "contributed",
+        artifact: {
+          title: "Source-owned work",
+          sourceUrl: "https://example.com/source-owned",
+        },
+      }),
+    );
+
+    expect(res.status).toBe(410);
+    expect(await res.json()).toEqual({
+      error: "Contributed-work onboarding is no longer available",
+    });
+    expect(vi.mocked(getBuilder)).not.toHaveBeenCalled();
+    expect(vi.mocked(createBuilder)).not.toHaveBeenCalled();
+    expect(vi.mocked(createProject)).not.toHaveBeenCalled();
+    expect(vi.mocked(createManualWorkEntry)).not.toHaveBeenCalled();
   });
 
   it("returns 500 when createBuilder throws", async () => {

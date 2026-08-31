@@ -97,14 +97,3 @@ export const COLOR_PRIMITIVES = {
     inherit: "inherit",
   },
 } as const;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TYPE EXPORTS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export type ColorPrimitives = typeof COLOR_PRIMITIVES;
-export type NeutralScale = keyof typeof COLOR_PRIMITIVES.neutral;
-export type GreenScale = keyof typeof COLOR_PRIMITIVES.green;
-export type RedScale = keyof typeof COLOR_PRIMITIVES.red;
-export type OrangeScale = keyof typeof COLOR_PRIMITIVES.orange;
-export type AmberScale = keyof typeof COLOR_PRIMITIVES.amber;

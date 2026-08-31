@@ -48,8 +48,8 @@ export type WriteTrust = "keep" | "draft";
  * Future noisy nets (NOT built here; other agents add them and they inherit
  * "draft" automatically by being absent, but we name the intended ones so the
  * next agent's wiring is unambiguous):
- *   "calendar"  → draft  (highest noise; agent-classified, owner confirms)
- *   "rss"       → draft  (broad, lower-signal feed)
+ *   "calendar"  → draft  (legacy imported record; owner confirms)
+ *   "rss"       → draft  (legacy imported feed record; owner confirms)
  *   "webhook"   → draft  (universal inbound aggregator; untrusted by default)
  *
  * NOTE: those future values are NOT yet in `WorkEntrySource`. When a later
@@ -66,17 +66,10 @@ const SOURCE_TRUST: Record<WorkEntrySource, WriteTrust> = {
   mcp: "keep",
   manual: "keep",
   linear: "keep", // the builder's own connected Linear; clean, high-signal
-  rss: "draft", // broad, lower-signal feed — owner confirms
+  rss: "draft", // legacy imported feed record — owner confirms
   webhook: "draft", // universal inbound aggregator; untrusted by default
-  calendar: "draft", // highest noise; agent-classified, owner confirms
+  calendar: "draft", // legacy imported record — owner confirms
 };
-
-/** Sources written BY the builder's own agent/integration (presence + provenance). */
-const AGENT_SOURCED: ReadonlySet<WorkEntrySource> = new Set([
-  "agent",
-  "mcp",
-  "cli",
-]);
 
 /**
  * Resolve the trust tier for a source. Unknown / future sources fail closed to
@@ -84,14 +77,6 @@ const AGENT_SOURCED: ReadonlySet<WorkEntrySource> = new Set([
  */
 export function trustForSource(source: WorkEntrySource): WriteTrust {
   return SOURCE_TRUST[source] ?? "draft";
-}
-
-/** True when the write came from the builder's own agent / co-pilot / terminal. */
-export function isAgentSourced(
-  source: WorkEntrySource,
-  agentDrafted?: boolean,
-): boolean {
-  return AGENT_SOURCED.has(source) || agentDrafted === true;
 }
 
 export interface AppliedTrust {

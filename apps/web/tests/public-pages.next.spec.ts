@@ -25,7 +25,7 @@ test.describe("Public Pages — Home", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("link", {
-        name: "Bring unfinished AI work to Open Cohort",
+        name: "Bring real work to the free working room",
       }),
     ).toHaveAttribute("href", "/open-cohort");
     expect(errors).toEqual([]);
@@ -104,15 +104,20 @@ test.describe("Public Pages — About", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Make it easier to make things happen in Buffalo.",
+        name: "People should be able to build more in Buffalo.",
       }),
     ).toBeVisible();
     await expect(page.getByText("What exists today")).toBeVisible();
     await expect(
-      page.getByText(/The first planned room is for people/),
+      page.getByRole("heading", { name: "The working room is still a plan" }),
     ).toBeVisible();
     await expect(
-      page.getByText(/The Map is free.*rooms are free/),
+      page.getByText(
+        /Everything Buffalo Projects provides to an individual is free/,
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/does not accept arbitrary project work/),
     ).toBeVisible();
   });
 });

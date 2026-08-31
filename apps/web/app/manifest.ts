@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Buffalo Projects",
     short_name: "Buffalo Projects",
     description:
-      "Tell us what you are trying to make happen in Buffalo. Find what matters, work on it, and keep going. It is free.",
+      "Buffalo Projects helps people build more in Buffalo and Western New York. Browse free source-backed Jobs and Events, or register interest in a planned working room.",
     start_url: "/",
     display: "standalone",
     background_color: BUFFALO_BRAND.surface.primary,
@@ -48,20 +48,20 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "Buffalo Events",
+        name: "Events",
         short_name: "Events",
         url: "/events",
         icons: [{ src: "/icons/shortcut-log.png", sizes: "96x96" }],
       },
       {
-        name: "Buffalo Jobs",
+        name: "Jobs",
         short_name: "Jobs",
         url: "/jobs",
         icons: [{ src: "/icons/shortcut-log.png", sizes: "96x96" }],
       },
       {
-        name: "Buffalo Projects Open Cohort",
-        short_name: "Open Cohort",
+        name: "Working room",
+        short_name: "Working room",
         url: "/open-cohort",
         icons: [{ src: "/icons/shortcut-projects.png", sizes: "96x96" }],
       },

@@ -53,6 +53,8 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   { collection: "milestones", fields: ["builderId", "userId"] },
   { collection: "workEntries", fields: ["builderId", "userId"] },
   { collection: "rawWorkEvents", fields: ["builderId", "userId"] },
+  // Retired product collections stay in the ownership-deletion map until a
+  // production retention/export migration confirms that no records remain.
   { collection: "externalProjectRefs", fields: ["builderId", "userId"] },
   { collection: "vouches", fields: ["builderId"] },
   { collection: "vouchTokens", fields: ["builderId"] },
@@ -139,17 +141,33 @@ async function getProjectOwnershipRecords(
     docsByPath.set(document.ref.path, document);
   }
 
-  return [...docsByPath.values()].flatMap((document) => {
+  const records: ProjectOwnershipRecord[] = [];
+  const malformedProjectIds: string[] = [];
+  for (const document of docsByPath.values()) {
     const storageOwnerId = storageOwnerIdForProject(document.ref);
     if (!storageOwnerId) {
-      return [];
+      continue;
     }
-    const parsedCoOwnerIds = z.array(z.string()).safeParse(
-      document.get("coOwnerIds"),
-    );
-    const coOwnerIds = parsedCoOwnerIds.success ? parsedCoOwnerIds.data : [];
-    return [{ ref: document.ref, storageOwnerId, coOwnerIds }];
-  });
+    const rawCoOwnerIds = document.get("coOwnerIds");
+    const parsedCoOwnerIds =
+      rawCoOwnerIds === undefined
+        ? z.array(z.string()).safeParse([])
+        : z.array(z.string()).safeParse(rawCoOwnerIds);
+    if (!parsedCoOwnerIds.success) {
+      malformedProjectIds.push(projectIdForRef(document.ref));
+      continue;
+    }
+    records.push({
+      ref: document.ref,
+      storageOwnerId,
+      coOwnerIds: parsedCoOwnerIds.data,
+    });
+  }
+
+  if (malformedProjectIds.length > 0) {
+    throw new AccountDeletionOwnershipError(malformedProjectIds);
+  }
+  return records;
 }
 
 async function prepareProjectOwnership(

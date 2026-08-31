@@ -66,7 +66,7 @@ export function PublicShellNav() {
             href="/open-cohort"
             className={`bp-hover-control inline-flex min-h-11 shrink-0 items-center rounded-full bg-[var(--bp-signal-active)] px-4 text-xs font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] hover:bg-[var(--bp-signal-selected)] ${focusRing}`}
           >
-            Open Cohort
+            Working room
           </Link>
         </div>
       </nav>

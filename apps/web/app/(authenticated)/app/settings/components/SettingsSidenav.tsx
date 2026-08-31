@@ -9,7 +9,6 @@ export const SETTINGS_SECTIONS = [
   { id: "profile", label: "Identity" },
   { id: "sources", label: "Connections" },
   { id: "privacy", label: "Visibility" },
-  { id: "notifications", label: "Notifications" },
   { id: "danger", label: "Danger zone" },
 ] as const;
 

@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 
 import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/oauthState";
 import { encryptToken } from "@/lib/tokenEncryption";
-import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import { getBuilder, updateBuilder } from "@/services/domainService";
 import type { GitHubStats } from "@/types/domain";
 import { logger } from "@/utils/logger";
@@ -225,16 +224,6 @@ export async function GET(request: NextRequest) {
     }
 
     await updateBuilder(uid, updates);
-
-    // Activation-depth: a real source is now connected end-to-end. Fired after
-    // the builder write succeeds, before the success redirect. This is the only
-    // path that reaches a genuine `github=connected` state. Awaited per
-    // convention (self-catches, never throws).
-    await recordDiscoveryEvent("source_connected", {
-      builderId: uid,
-      provider: "github",
-      githubUsername: githubUser.login,
-    });
 
     const successResponse = NextResponse.redirect(
       landing({ github: "connected" }),

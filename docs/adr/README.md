@@ -1,0 +1,23 @@
+# Architecture decisions
+
+These records own accepted product and architecture boundaries. They do not prove implementation, deployment, use, or success.
+
+| ADR | Status | Scope |
+| --- | --- | --- |
+| [`0001`](0001-provider-neutral-map-stack.md) | Accepted | Keep the public Map provider-neutral. |
+| [`0002`](0002-product-architecture.md) | Accepted implementation boundary | Place current responsibilities in Public information, Incubator, and Projects around finding, making, and continuing. |
+| [`0003`](0003-expand-through-the-local-action-engine.md) | Accepted workflow and trust boundary; company-domain framing superseded | Govern consequential owner-side Actions, permissions, Attempts, Receipts, evidence, and promotion. |
+| [`0004`](0004-organize-future-products-by-seven-territories.md) | Superseded | Preserve the seven territories as a historical opportunity-search lens, not the company decomposition. |
+| [`0005`](0005-build-the-shared-intelligence-and-capability-layer.md) | Accepted strategic direction; company-layer vocabulary superseded | Build shared local Intelligence and Capability, reusable Infrastructure, strong first-party products, and independent distribution. |
+| [`0006`](0006-use-buffalo-projects-native-company-grammar.md) | Accepted company-language and product-model direction | Center Buffalo, Projects, Builders, Intelligence, Capability, and Infrastructure; distinguish Frontier, Capacity, and Advantage. |
+
+## Reading order
+
+- Read the decision that directly governs the work.
+- Read `0002` before changing a current top-level product or implementation boundary.
+- Read `0003` before adding a product or workflow that prepares or performs a consequential external Action, including its market, customer type, product noun, route family, shared abstraction, or agent-operated work.
+- Read `0005` for the shared-layer strategy, first-party product doctrine, institutional competition, openness, and compounding control points.
+- Read `0006` for current company structure, native product language, and the relationship among Buffalo, Projects, Builders, Intelligence, Capability, Infrastructure, Frontier, Capacity, and Advantage.
+- Read `0004` only when the history of the seven-territory model matters.
+
+If an accepted decision no longer fits, preserve it and add a superseding decision. Do not rewrite history to make the new direction look inevitable.

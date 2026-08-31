@@ -981,7 +981,7 @@ export function PublicMapShell({
 
       <aside
         className={styles["workspacePanel"]}
-        aria-label="Buffalo map workspace"
+        aria-label="Buffalo map controls and results"
       >
         <header className={styles["topbar"]}>
           <div className={styles["panelIdentity"]}>
@@ -1081,7 +1081,7 @@ export function PublicMapShell({
                   href="/open-cohort"
                   className={styles["mobileCohortLink"]}
                 >
-                  Open Cohort
+                  Free working room
                   <ArrowRight aria-hidden />
                 </Link>
               </div>
@@ -1251,9 +1251,9 @@ export function PublicMapShell({
           <Link
             href="/open-cohort"
             className={styles["mapRegion"]}
-            aria-label="Bring unfinished AI work to Open Cohort"
+            aria-label="Bring real work to the free working room"
           >
-            <span>Bring unfinished AI work to Open Cohort</span>
+            <span>Bring real work to the free working room</span>
             <ArrowRight aria-hidden />
           </Link>
           <Link

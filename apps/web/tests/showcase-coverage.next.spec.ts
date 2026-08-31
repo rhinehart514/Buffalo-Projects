@@ -28,47 +28,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BARREL_PATH = path.resolve(__dirname, "../src/components/ui/index.ts");
 
 /**
- * Value exports we deliberately do NOT require to appear on the showcase by
- * their own name. Every entry is an explicit, justified carve-out — never a
- * silent skip. Two kinds only:
- *
- *  1. CVA recipe factories — functions, not components; documented via the
- *     component that consumes them.
- *  2. Compound sub-parts — the `*.Sub` / `*Item` parts of a Radix-style
- *     namespaced primitive whose PARENT is on the showcase. The showcase
- *     documents `DropdownMenu` as one primitive; requiring each of its 11
- *     sub-part names as separate inventory tokens would be noise, not proof.
- *     The parent's presence is the contract.
- *
- * Anything NOT in this set is a real top-level primitive and MUST appear on
- * /design or the gate fails.
- */
-const NON_RENDERABLE_EXPORTS = new Set<string>([
-  // (1) CVA recipe factories
-  "cardVariants",
-  "badgeVariants",
-  "bentoTileVariants",
-  "displayVariants",
-  "railVariants",
-  // (2) DropdownMenu compound sub-parts — documented under `DropdownMenu`,
-  // which the showcase inventory lists.
-  "DropdownMenuCheckboxItem",
-  "DropdownMenuContent",
-  "DropdownMenuGroup",
-  "DropdownMenuItem",
-  "DropdownMenuPortal",
-  "DropdownMenuRadioGroup",
-  "DropdownMenuSeparator",
-  "DropdownMenuSub",
-  "DropdownMenuSubContent",
-  "DropdownMenuSubTrigger",
-  "DropdownMenuTrigger",
-]);
-
-/**
  * Parse the named *value* exports from the barrel. Strips `type X` exports
- * (types never render) and any explicit non-renderable carve-outs. Handles
- * both single-line and multi-line `export { ... } from "..."` blocks.
+ * (types never render). Handles both single-line and multi-line
+ * `export { ... } from "..."` blocks.
  */
 function parseBarrelValueExports(source: string): string[] {
   const names = new Set<string>();
@@ -89,7 +51,7 @@ function parseBarrelValueExports(source: string): string[] {
       names.add(name);
     }
   }
-  return [...names].filter((n) => !NON_RENDERABLE_EXPORTS.has(n));
+  return [...names];
 }
 
 test.describe("Showcase coverage — every primitive is documented", () => {
@@ -132,8 +94,7 @@ test.describe("Showcase coverage — every primitive is documented", () => {
         ? ""
         : `Primitives exported from ui/index.ts but missing from the /design showcase:\n` +
             missing.map((m) => `  - ${m}`).join("\n") +
-            `\n\nAdd each to the showcase (its ComponentInventorySection / a live demo), ` +
-            `or — if it is a non-renderable helper — add it to NON_RENDERABLE_EXPORTS in this spec with a justification.`,
+            `\n\nAdd each to the showcase inventory or remove it from the shared UI boundary.`,
     ).toEqual([]);
     expect(
       unexpected,

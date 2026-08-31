@@ -60,7 +60,7 @@ export function AccessBoundariesTab({
       title: "Admin operator",
       icon: <ShieldCheck size={18} strokeWidth={1.5} />,
       detail:
-        "Can review applications, moderate builders and vouches, inspect logs, and run operational jobs from this admin surface.",
+        "Can moderate builder and vouch records and inspect the logs exposed on this admin surface.",
     },
   ];
 

@@ -8,6 +8,7 @@ const baseProject: Project = {
   title: "A real project",
   description: "",
   privacy: "private",
+  order: 0,
   createdAt: new Date("2026-08-01T00:00:00Z"),
   lastActiveAt: new Date("2026-08-24T00:00:00Z"),
 };

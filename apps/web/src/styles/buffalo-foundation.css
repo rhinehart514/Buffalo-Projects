@@ -247,8 +247,9 @@
 .bp-hover-control:not(:disabled, [aria-disabled="true"]):active,
 .bp-hover-surface:not(:disabled, [aria-disabled="true"]):active {
   transform: translateY(0) scale(0.99);
-  transition-duration: var(--bp-motion-exit);
-  transition-timing-function: var(--bp-ease-exit);
+  /* Press feedback belongs to pointer-down. Snap to the pressed state now;
+     the base transition handles the quieter release back to rest. */
+  transition-duration: 0ms;
 }
 
 /* Open Cohort uses a cool daylight field so the venue drawing and sharp blue

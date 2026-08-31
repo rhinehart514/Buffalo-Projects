@@ -13,6 +13,7 @@ import {
 import { ProjectPage } from "./ProjectPage";
 
 import { resolvePrivacy } from "@/lib/privacy";
+import { hasActiveProjectShareToken } from "@/projects/visibility";
 import {
   getBuilderByHandle,
   getProjectById,
@@ -57,7 +58,7 @@ function hasProfileToken(builder: PublicBuilder, token?: string) {
 }
 
 function hasProjectToken(project: PublicProject, token?: string) {
-  return Boolean(token && project.shareToken === token);
+  return hasActiveProjectShareToken(project, token);
 }
 
 function canViewProjectPage({

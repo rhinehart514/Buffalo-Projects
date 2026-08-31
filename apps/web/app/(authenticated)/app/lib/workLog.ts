@@ -1,4 +1,4 @@
-import type { WorkEntry, WorkEntryContributionStatus } from "@/types/domain";
+import type { WorkEntry } from "@/types/domain";
 
 // The hub "work log" read-model: one stream over work entries. Post storage
 // convergence (WORK-SPEC §2.1) the work entry is the single stored shape;
@@ -22,7 +22,6 @@ export interface LogEntry {
   actor: LogActor;
   projectId?: string;
   visibility?: WorkEntry["visibility"];
-  contributionStatus?: WorkEntryContributionStatus;
   /** When > 1, this row summarizes a collapsed burst (e.g. "12 commits"). */
   count?: number;
 }
@@ -117,7 +116,6 @@ export function buildWorkLog(workEntries: WorkEntry[]): LogEntry[] {
       actor: describeActor(entry.source, entry.agentDrafted),
       projectId: entry.projectId,
       visibility: entry.visibility,
-      contributionStatus: entry.contributionStatus,
     }))
     .sort((a, b) => b.date.getTime() - a.date.getTime());
 }

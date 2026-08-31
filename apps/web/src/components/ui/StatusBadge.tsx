@@ -4,19 +4,9 @@
 
 "use client";
 
-import { m } from "framer-motion";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithoutRef } from "react";
 
-import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TELEMETRY TONE — the one status vocabulary
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-//
-// live / done = blue · building = amber · failed = red ·
-// queued / idle = neutral. Static dot only — no pulse; pulsing
-// pulsing affordances).
 
 export type TelemetryTone =
   | "live"
@@ -25,10 +15,6 @@ export type TelemetryTone =
   | "queued"
   | "failed"
   | "idle";
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// STATUS DOT — bare colored dot atom, typed to TelemetryTone
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 interface StatusDotProps extends ComponentPropsWithoutRef<"span"> {
   status: TelemetryTone;
@@ -69,17 +55,6 @@ export function StatusDot({
   );
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// STATUS GLYPH — the state drawn as a shape, not just a colored dot
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-//
-// The Linear status-glyph idiom: the SHAPE encodes the state (dashed ring =
-// queued, half-filled = building, ring+check = done, ring+× = failed, lit
-// disc = live, faint ring = idle). This de-generics the ubiquitous colored
-// dot AND satisfies "color is never the sole signal" — the glyph reads in a
-// dense list, in grayscale, and for colorblind viewers. Static SVG, tone via
-// `currentColor` (one rationed-blue / amber / red mapping). No motion.
-
 const GLYPH_COLORS: Record<TelemetryTone, string> = {
   live: "text-success",
   done: "text-success",
@@ -91,6 +66,7 @@ const GLYPH_COLORS: Record<TelemetryTone, string> = {
 
 const GLYPH_SIZES = { sm: "size-3", md: "size-3.5", lg: "size-4" };
 
+/** A static status shape that remains legible without color. */
 export function StatusGlyph({
   status,
   size = "md",
@@ -191,137 +167,5 @@ export function StatusGlyph({
         )}
       </svg>
     </span>
-  );
-}
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// STATUS TAG — CI/log-grade telemetry, dot-led
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-//
-// The open-source-ecosystem register: status reads like CI/deploy state,
-// not a decorative SaaS chip. Two emphasis levels:
-//
-//   - "calm" (default) — Vercel/Linear idiom: the dot carries the tone
-//     color, the label stays neutral. No border, no fill. Keeps blue/amber/
-//     red rationed so a real signal still reads loud in a dense list.
-//   - "pill" — the louder bordered/tinted pill, for places status must
-//     shout (a failed deploy, a standalone live marker).
-//
-// Static dot only — pulsing affordances imply activity that may not exist.
-
-interface StatusTagProps extends ComponentPropsWithoutRef<"span"> {
-  tone: TelemetryTone;
-  /** Chrome level: dot-led neutral (default) or louder tinted pill. */
-  emphasis?: "calm" | "pill";
-  /** Render value in monospace + tabular-nums (status codes, durations, hashes). */
-  mono?: boolean;
-  /** Show the leading state dot. Defaults to true. */
-  dot?: boolean;
-}
-
-const TELEMETRY_STYLES: Record<TelemetryTone, { pill: string; dot: string }> = {
-  live: {
-    pill: "border-success/30 bg-transparent text-success",
-    dot: "bg-success",
-  },
-  done: {
-    pill: "border-success/30 bg-transparent text-success",
-    dot: "bg-success",
-  },
-  building: {
-    pill: "border-warning/30 bg-transparent text-warning",
-    dot: "bg-warning",
-  },
-  queued: {
-    pill: "border-border bg-transparent text-foreground-secondary",
-    dot: "bg-foreground/35",
-  },
-  failed: {
-    pill: "border-destructive/30 bg-transparent text-destructive",
-    dot: "bg-destructive",
-  },
-  idle: {
-    pill: "border-border bg-transparent text-foreground-tertiary",
-    dot: "bg-foreground/25",
-  },
-};
-
-export function StatusTag({
-  tone,
-  emphasis = "calm",
-  mono = false,
-  dot = true,
-  className,
-  children,
-  ...props
-}: StatusTagProps) {
-  const styles = TELEMETRY_STYLES[tone];
-  const isPill = emphasis === "pill";
-
-  return (
-    <span
-      className={cn(
-        "inline-flex h-5 items-center gap-1.5 text-[11px] leading-none",
-        // Calm: neutral label, no chrome — the dot is the only chroma.
-        // Pill: bordered/tinted, the label takes the tone color.
-        isPill
-          ? cn("rounded-badge border px-2 font-semibold", styles.pill)
-          : "font-medium text-foreground-secondary",
-        mono && "font-mono tabular-nums tracking-tight",
-        className,
-      )}
-      {...props}
-    >
-      {dot ? <StatusGlyph status={tone} size="sm" /> : null}
-      {children}
-    </span>
-  );
-}
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// STAT BADGE — for stat cards with change indicator
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-interface StatBadgeProps extends Omit<
-  ComponentPropsWithoutRef<"span">,
-  "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart" | "onAnimationEnd"
-> {
-  value: string | number;
-  positive?: boolean;
-  icon?: ReactNode;
-  animated?: boolean;
-}
-
-export function StatBadge({
-  value,
-  positive = true,
-  icon,
-  animated = true,
-  className,
-  ...props
-}: StatBadgeProps) {
-  const Component = animated ? m.span : "span";
-
-  const animationProps = animated
-    ? {
-        initial: { opacity: 0, y: -4 },
-        animate: { opacity: 1, y: 0 },
-        transition: ANIMATIONS.enter.transition,
-      }
-    : {};
-
-  return (
-    <Component
-      className={cn(
-        "inline-flex items-center gap-1 text-xs font-medium",
-        positive ? "text-success" : "text-destructive",
-        className,
-      )}
-      {...animationProps}
-      {...props}
-    >
-      {icon}
-      {value}
-    </Component>
   );
 }

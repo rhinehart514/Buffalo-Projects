@@ -61,12 +61,6 @@ vi.mock("@/utils/logger", () => ({
   },
 }));
 
-// Route unit tests shouldn't exercise the real analytics Firestore write; mock
-// it to a no-op so the recordDiscoveryEvent side-effect can't affect status.
-vi.mock("@/services/discoveryAnalyticsService", () => ({
-  recordDiscoveryEvent: vi.fn(),
-}));
-
 import { GET, POST } from "../route";
 
 const params = { params: Promise.resolve({ token: "vouch-token" }) };
@@ -150,6 +144,25 @@ describe("/api/vouch/[token]", () => {
     expect(res.status).toBe(410);
     expect(body.reason).toBe("expired");
     expect(body.projectName).toBe("Launch Kit");
+  });
+
+  it("fails closed when the vouch token expiry is malformed", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockTokenGet.mockResolvedValue({
+      exists: true,
+      data: () => ({ expiresAt: "not-a-date" }),
+    });
+
+    const res = await GET(new Request("http://test.local"), params);
+    const body = (await res.json()) as { reason?: string };
+
+    expect(res.status).toBe(410);
+    expect(body.reason).toBe("expired");
   });
 
   it("blocks submission when the vouch token is expired", async () => {

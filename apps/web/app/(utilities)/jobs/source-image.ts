@@ -1,9 +1,16 @@
-import type { JobsSourceImage } from "./types";
-
 import {
   JOB_SOURCE_IMAGES,
   type JobSourceImageManifestEntry,
 } from "@/data/job-source-images";
+
+export interface JobsSourceImage {
+  localPath: string;
+  alt: string;
+  kind: string;
+  provenance: string;
+  sourceUrl: string;
+  uncertainty: string;
+}
 
 function organizationKey(value: string): string {
   return value

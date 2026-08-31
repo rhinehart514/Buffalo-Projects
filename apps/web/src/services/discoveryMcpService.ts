@@ -97,7 +97,12 @@ export const discoveryMcpTools = [
 ] as const;
 
 function orgTypeForDiscovery(identity: DiscoveryOrgIdentity): DiscoveryOrgType {
-  return identity.org.type === "other" ? "recruiter" : identity.org.type;
+  if (identity.org.type === "other") {
+    throw new Error(
+      "Organization type is not supported by this compatibility endpoint.",
+    );
+  }
+  return identity.org.type;
 }
 
 function evidenceSummary(project: { evidenceTypes?: string[] }): string {

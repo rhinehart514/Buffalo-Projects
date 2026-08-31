@@ -4,10 +4,7 @@
     "baseUrl": ".",
     "noEmit": true,
     "paths": {
-      "@/*": ["./src/*"],
-      "@buffalo/density": ["../../packages/density/src/index.ts"],
-      "@buffalo/projectmd": ["../../packages/projectmd/src/index.ts"],
-      "@buffalo/schema": ["../../packages/schema/src/index.ts"]
+      "@/*": ["./src/*"]
     }
   },
   "include": ["scripts/refresh-jobs.ts"]

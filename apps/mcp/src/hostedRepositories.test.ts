@@ -17,6 +17,13 @@ describe("MCP hosted project repository", () => {
               title: "Sparse project",
               description: null,
               privacy: null,
+              order: 2,
+              pageConfig: {
+                showMetrics: true,
+                showActivity: false,
+                showCanvas: false,
+                featuredMilestoneIds: [],
+              },
               createdAt: "2026-08-25T00:00:00.000Z",
               lastActiveAt: "2026-08-25T00:00:00.000Z",
             },
@@ -30,6 +37,11 @@ describe("MCP hosted project repository", () => {
       id: "project-1",
       title: "Sparse project",
       privacy: "private",
+      order: 2,
+      pageConfig: {
+        showMetrics: true,
+        showActivity: false,
+      },
     });
     expect(calls).toEqual([
       "https://buffaloprojects.com/api/builder/projects/project%20one",

@@ -93,7 +93,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
           </div>
         ) : (
           <p role="status" className="text-sm text-foreground-secondary">
-            Loading workspace…
+            Loading your work…
           </p>
         )}
       </main>

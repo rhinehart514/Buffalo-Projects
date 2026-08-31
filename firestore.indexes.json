@@ -201,20 +201,6 @@
       ]
     },
     {
-      "collectionGroup": "page_views",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "handle",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "date",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
       "collectionGroup": "builders",
       "queryScope": "COLLECTION",
       "fields": [
@@ -244,6 +230,29 @@
       ]
     },
     {
+      "collectionGroup": "builders",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "discovery.enabled", "order": "ASCENDING" },
+        {
+          "fieldPath": "discovery.allowedOrgTypes",
+          "arrayConfig": "CONTAINS"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "builders",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "handle", "order": "ASCENDING" },
+        { "fieldPath": "discovery.enabled", "order": "ASCENDING" },
+        {
+          "fieldPath": "discovery.allowedOrgTypes",
+          "arrayConfig": "CONTAINS"
+        }
+      ]
+    },
+    {
       "collectionGroup": "milestones",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
@@ -258,15 +267,6 @@
         { "fieldPath": "cohortId", "order": "ASCENDING" },
         { "fieldPath": "week", "order": "ASCENDING" },
         { "fieldPath": "publishedAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "metrics",
-      "queryScope": "COLLECTION_GROUP",
-      "fields": [
-        { "fieldPath": "builderId", "order": "ASCENDING" },
-        { "fieldPath": "label", "order": "ASCENDING" },
-        { "fieldPath": "recordedAt", "order": "DESCENDING" }
       ]
     },
     {
@@ -315,14 +315,6 @@
       ]
     },
     {
-      "collectionGroup": "opportunities",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "active", "order": "ASCENDING" },
-        { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
       "collectionGroup": "project_invites",
       "queryScope": "COLLECTION",
       "fields": [
@@ -337,23 +329,6 @@
       "fields": [
         { "fieldPath": "inviteeEmail", "order": "ASCENDING" },
         { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "notifications",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "userId", "order": "ASCENDING" },
-        { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "notifications",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "userId", "order": "ASCENDING" },
-        { "fieldPath": "read", "order": "ASCENDING" },
         { "fieldPath": "createdAt", "order": "DESCENDING" }
       ]
     },
@@ -382,37 +357,11 @@
       ]
     },
     {
-      "collectionGroup": "profile_view_aggregations",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "builderId", "order": "ASCENDING" },
-        { "fieldPath": "date", "order": "DESCENDING" }
-      ]
-    },
-    {
       "collectionGroup": "systemLogs",
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "category", "order": "ASCENDING" },
         { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "builderSearchIndex",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "discoveryEnabled", "order": "ASCENDING" },
-        { "fieldPath": "allowedOrgTypes", "arrayConfig": "CONTAINS" },
-        { "fieldPath": "proofDensityScore", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "builderSearchIndex",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "handle", "order": "ASCENDING" },
-        { "fieldPath": "discoveryEnabled", "order": "ASCENDING" },
-        { "fieldPath": "allowedOrgTypes", "arrayConfig": "CONTAINS" }
       ]
     },
     {

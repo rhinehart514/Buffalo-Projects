@@ -1,3 +1,4 @@
+import { projectSchema, projectUpdateInputSchema } from "@buffalo/schema";
 import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
@@ -29,7 +30,9 @@ export async function GET(request: Request, context: RouteContext) {
     if (!resolved) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
-    return NextResponse.json({ project: resolved.project });
+    return NextResponse.json({
+      project: projectSchema.parse(resolved.project),
+    });
   } catch (err) {
     logger.error("Error fetching project:", err);
     return NextResponse.json(
@@ -51,7 +54,6 @@ const ALLOWED_FIELDS = [
   "currentAsk",
   "proofStatements",
   "skillEvidence",
-  "applicationAssets",
   "projectUrl",
   "githubRepoUrl",
   "coverImageUrl",
@@ -81,7 +83,22 @@ export async function PUT(request: Request, context: RouteContext) {
     }
     const existing = resolved.project;
 
-    const body = (await request.json()) as Record<string, unknown>;
+    const parsedBody = projectUpdateInputSchema.safeParse(
+      await request.json().catch(() => undefined),
+    );
+    if (!parsedBody.success) {
+      return NextResponse.json(
+        {
+          error: "Invalid project update",
+          issues: parsedBody.error.issues.map((issue) => ({
+            path: issue.path.join("."),
+            message: issue.message,
+          })),
+        },
+        { status: 400 },
+      );
+    }
+    const body: Record<string, unknown> = parsedBody.data;
     const updates: Record<string, unknown> = {};
 
     for (const field of ALLOWED_FIELDS) {
@@ -147,19 +164,6 @@ export async function PUT(request: Request, context: RouteContext) {
           if (typeof eb["githubRepo"] === "string") {
             sanitized["githubRepo"] = eb["githubRepo"].trim().slice(0, 200);
           }
-          if (typeof eb["squareCatalogCategory"] === "string") {
-            sanitized["squareCatalogCategory"] = eb["squareCatalogCategory"]
-              .trim()
-              .slice(0, 200);
-          }
-          if (typeof eb["instagramHandle"] === "string") {
-            sanitized["instagramHandle"] = eb["instagramHandle"]
-              .trim()
-              .slice(0, 100);
-          }
-          if (typeof eb["substackUrl"] === "string") {
-            sanitized["substackUrl"] = eb["substackUrl"].trim().slice(0, 500);
-          }
           if (Array.isArray(eb["customUrls"])) {
             sanitized["customUrls"] = sanitizeEvidenceUrls(eb["customUrls"]);
           }
@@ -203,14 +207,6 @@ export async function PUT(request: Request, context: RouteContext) {
             }))
             .filter((item) => item.skill && item.evidence)
             .slice(0, 20);
-        } else if (field === "applicationAssets") {
-          if (typeof val !== "object" || val === null || Array.isArray(val)) {
-            return NextResponse.json(
-              { error: "applicationAssets must be an object" },
-              { status: 400 },
-            );
-          }
-          updates[field] = val;
         } else if (field === "slug" && typeof val === "string") {
           updates[field] = createSlug(val);
         } else if (typeof val === "string") {
@@ -220,12 +216,20 @@ export async function PUT(request: Request, context: RouteContext) {
     }
 
     if (Object.keys(updates).length === 0) {
-      return NextResponse.json({ project: existing });
+      return NextResponse.json({ project: projectSchema.parse(existing) });
     }
 
     await updateProject(resolved.storageOwnerId, projectId, updates);
     const updated = await getProject(resolved.storageOwnerId, projectId);
-    return NextResponse.json({ project: updated });
+    return NextResponse.json({
+      project: projectSchema.parse(updated),
+      // Link credentials are disclosed only in the authenticated response that
+      // explicitly requests link mode. Ordinary owner reads/lists and all
+      // public DTOs continue to project through projectSchema and omit it.
+      ...(updates["privacy"] === "link" && updated?.shareToken
+        ? { shareToken: updated.shareToken }
+        : {}),
+    });
   } catch (err) {
     logger.error("Error updating project:", err);
     return NextResponse.json(

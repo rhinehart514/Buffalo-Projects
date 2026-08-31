@@ -33,6 +33,9 @@ export function JoinScreen() {
     redirectParam?.startsWith("/") && !redirectParam.startsWith("//")
       ? redirectParam
       : null;
+  const signInHref = safeRedirect
+    ? `/signin?redirect=${encodeURIComponent(safeRedirect)}`
+    : "/signin";
 
   const user = useAuthStore((state) => state.user);
   const authLoading = useAuthStore((state) => state.loading);
@@ -204,6 +207,7 @@ export function JoinScreen() {
         setHandleStatus={setHandleStatus}
         handleSuggestions={handleSuggestions}
         existingHandle={existingBuilder?.handle ?? undefined}
+        signInHref={signInHref}
         saving={saving}
         onComplete={() => void finish()}
       />

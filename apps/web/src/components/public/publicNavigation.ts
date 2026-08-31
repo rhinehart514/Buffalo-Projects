@@ -5,7 +5,7 @@ export const PUBLIC_UTILITY_LINKS = [
 ] as const;
 
 export const PUBLIC_FOOTER_LINKS = [
-  { href: "/open-cohort", label: "Open Cohort" },
+  { href: "/open-cohort", label: "Working room" },
   { href: "/events", label: "Buffalo calendar" },
   { href: "/jobs", label: "Buffalo jobs" },
   { href: "/guides/learn-ai-buffalo", label: "Buffalo AI guide" },

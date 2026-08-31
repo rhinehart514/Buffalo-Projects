@@ -48,9 +48,11 @@ interface FakeRedemptionResult {
 function createHarness(overrides: Partial<VouchServiceDependencies> = {}) {
   const vouches = new Map<string, Vouch>();
   const tokens = new Map<string, Record<string, unknown>>();
-  const events: Array<{ name: string; data: Record<string, string> }> = [];
   const updates: Array<{ id: string; data: Record<string, unknown> }> = [];
-  const transactionUpdates: Array<{ ref: string; data: Record<string, unknown> }> = [];
+  const transactionUpdates: Array<{
+    ref: string;
+    data: Record<string, unknown>;
+  }> = [];
   let nextId = 1;
 
   const dependencies: VouchServiceDependencies = {
@@ -78,10 +80,13 @@ function createHarness(overrides: Partial<VouchServiceDependencies> = {}) {
           },
         }),
         updateVouch: (id, data) => transactionUpdates.push({ ref: id, data }),
-        updateToken: (token, data) => transactionUpdates.push({ ref: token, data }),
+        updateToken: (token, data) =>
+          transactionUpdates.push({ ref: token, data }),
       }),
     getCompletedForBuilder: async (builderId) =>
-      [...vouches.values()].filter((vouch) => vouch.builderId === builderId && vouch.completedAt),
+      [...vouches.values()].filter(
+        (vouch) => vouch.builderId === builderId && vouch.completedAt,
+      ),
     getBuilderVouches: async (builderId) =>
       [...vouches.values()]
         .filter((vouch) => vouch.builderId === builderId)
@@ -90,16 +95,12 @@ function createHarness(overrides: Partial<VouchServiceDependencies> = {}) {
       [...tokens.entries()]
         .filter(([, token]) => token["builderId"] === builderId)
         .map(([id, token]) => ({ id, data: () => token })),
-    recordDiscoveryEvent: async (name, data) => {
-      events.push({ name, data: { ...data } });
-    },
   };
 
   return {
     service: createVouchService({ ...dependencies, ...overrides }),
     vouches,
     tokens,
-    events,
     updates,
     transactionUpdates,
   };
@@ -126,7 +127,7 @@ describe("vouch service", () => {
     harness = createHarness();
   });
 
-  it("creates a pending vouch and records the request without exposing the token in analytics", async () => {
+  it("creates a pending vouch", async () => {
     const vouch = await harness.service.createVouch("builder-1", "project-1");
 
     expect(vouch).toMatchObject({
@@ -137,12 +138,6 @@ describe("vouch service", () => {
       completedAt: null,
     });
     expect(vouch.token).toBe("generated-token");
-    expect(harness.events).toEqual([
-      {
-        name: "vouch_requested",
-        data: { builderId: "builder-1", vouchId: "vouch-1", projectId: "project-1" },
-      },
-    ]);
   });
 
   it("returns null for an unknown token and completes a known token", async () => {
@@ -161,7 +156,10 @@ describe("vouch service", () => {
     await harness.service.completeVouch("token-1", submission);
 
     expect(harness.updates[0]).toEqual(
-      expect.objectContaining({ id: "vouch-1", data: expect.objectContaining(submission) }),
+      expect.objectContaining({
+        id: "vouch-1",
+        data: expect.objectContaining(submission),
+      }),
     );
   });
 
@@ -182,6 +180,24 @@ describe("vouch service", () => {
       name: "tokens linked to another vouch",
       vouchExists: true,
       tokenData: { vouchId: "other-vouch" },
+      reason: "invalid_token" as const,
+    },
+    {
+      name: "tokens missing an expiry",
+      vouchExists: true,
+      tokenData: { vouchId: "vouch-1" },
+      reason: "invalid_token" as const,
+    },
+    {
+      name: "tokens with malformed expiry data",
+      vouchExists: true,
+      tokenData: { vouchId: "vouch-1", expiresAt: "not-a-date" },
+      reason: "invalid_token" as const,
+    },
+    {
+      name: "tokens with invalid Date expiry data",
+      vouchExists: true,
+      tokenData: { vouchId: "vouch-1", expiresAt: new Date("invalid") },
       reason: "invalid_token" as const,
     },
     {
@@ -220,7 +236,9 @@ describe("vouch service", () => {
       harness.tokens.set("token-1", tokenData);
     }
 
-    await expect(harness.service.redeemVouch("token-1", "vouch-1", submission)).resolves.toEqual({
+    await expect(
+      harness.service.redeemVouch("token-1", "vouch-1", submission),
+    ).resolves.toEqual({
       ok: false,
       reason,
     });
@@ -230,18 +248,33 @@ describe("vouch service", () => {
   it("updates both vouch and token in one successful transaction", async () => {
     harness.vouches.set("vouch-1", completedVouch("vouch-1"));
     harness.vouches.get("vouch-1")!.completedAt = null;
-    harness.tokens.set("token-1", { vouchId: "vouch-1" });
+    harness.tokens.set("token-1", {
+      vouchId: "vouch-1",
+      expiresAt: new Date(Date.now() + 86_400_000),
+    });
 
-    await expect(harness.service.redeemVouch("token-1", "vouch-1", submission)).resolves.toEqual({
+    await expect(
+      harness.service.redeemVouch("token-1", "vouch-1", submission),
+    ).resolves.toEqual({
       ok: true,
     });
 
     expect(harness.transactionUpdates).toHaveLength(2);
     expect(harness.transactionUpdates[0]).toEqual(
-      expect.objectContaining({ ref: "vouch-1", data: expect.objectContaining({ authorName: "A witness" }) }),
+      expect.objectContaining({
+        ref: "vouch-1",
+        data: expect.objectContaining({ authorName: "A witness" }),
+      }),
     );
     expect(harness.transactionUpdates[1]).toEqual(
-      expect.objectContaining({ ref: "token-1", data: { redeemed: true, redeemedAt: expect.anything(), redeemedVouchId: "vouch-1" } }),
+      expect.objectContaining({
+        ref: "token-1",
+        data: {
+          redeemed: true,
+          redeemedAt: expect.anything(),
+          redeemedVouchId: "vouch-1",
+        },
+      }),
     );
   });
 
@@ -265,8 +298,14 @@ describe("vouch service", () => {
     harness.vouches.set("visible", completedVouch("visible", true));
     harness.vouches.set("hidden", completedVouch("hidden", false));
 
-    await expect(harness.service.getVouchesForBuilder("builder-1")).resolves.toHaveLength(1);
-    await expect(harness.service.getVouchesForBuilder("builder-1", { includeHidden: true })).resolves.toHaveLength(2);
+    await expect(
+      harness.service.getVouchesForBuilder("builder-1"),
+    ).resolves.toHaveLength(1);
+    await expect(
+      harness.service.getVouchesForBuilder("builder-1", {
+        includeHidden: true,
+      }),
+    ).resolves.toHaveLength(2);
   });
 
   it("joins owner notes, sorts completed before pending, and tolerates token-note failures", async () => {
@@ -282,9 +321,15 @@ describe("vouch service", () => {
       note: "Please speak to this work.",
     });
 
-    await expect(harness.service.listVouchesForBuilder("builder-1")).resolves.toEqual([
+    await expect(
+      harness.service.listVouchesForBuilder("builder-1"),
+    ).resolves.toEqual([
       expect.objectContaining({ id: "completed", status: "completed" }),
-      expect.objectContaining({ id: "pending", status: "pending", note: "Please speak to this work." }),
+      expect.objectContaining({
+        id: "pending",
+        status: "pending",
+        note: "Please speak to this work.",
+      }),
     ]);
   });
 
@@ -297,7 +342,9 @@ describe("vouch service", () => {
     failingNotes.vouches.set("pending", completedVouch("pending"));
     failingNotes.vouches.get("pending")!.completedAt = null;
 
-    await expect(failingNotes.service.listVouchesForBuilder("builder-1")).resolves.toEqual([
+    await expect(
+      failingNotes.service.listVouchesForBuilder("builder-1"),
+    ).resolves.toEqual([
       expect.objectContaining({ id: "pending", status: "pending", note: null }),
     ]);
   });
@@ -309,11 +356,15 @@ describe("vouch service", () => {
       },
     });
 
-    await expect(failingVouches.service.listVouchesForBuilder("builder-1")).resolves.toEqual([]);
+    await expect(
+      failingVouches.service.listVouchesForBuilder("builder-1"),
+    ).resolves.toEqual([]);
   });
 
   it("returns no owner summaries when the account has no vouch documents", async () => {
-    await expect(harness.service.listVouchesForBuilder("builder-1")).resolves.toEqual([]);
+    await expect(
+      harness.service.listVouchesForBuilder("builder-1"),
+    ).resolves.toEqual([]);
   });
 
   it("serializes timestamp-like and malformed dates without leaking raw values", async () => {
@@ -346,7 +397,9 @@ describe("vouch service", () => {
       ],
     });
 
-    await expect(serialized.service.listVouchesForBuilder("builder-1")).resolves.toEqual([
+    await expect(
+      serialized.service.listVouchesForBuilder("builder-1"),
+    ).resolves.toEqual([
       expect.objectContaining({
         id: "timestamped",
         status: "completed",
@@ -412,9 +465,15 @@ describe("vouch service", () => {
       async (
         callback: (transaction: {
           getAll: (...refs: FakeTransactionReference[]) => Promise<
-            Array<{ exists: boolean; data: () => { completedAt: Date | null; vouchId?: string } }>
+            Array<{
+              exists: boolean;
+              data: () => { completedAt: Date | null; vouchId?: string };
+            }>
           >;
-          update: (ref: FakeTransactionReference, data: FakeTransactionUpdate) => void;
+          update: (
+            ref: FakeTransactionReference,
+            data: FakeTransactionUpdate,
+          ) => void;
         }) => Promise<FakeRedemptionResult>,
       ) =>
         callback({
@@ -425,10 +484,17 @@ describe("vouch service", () => {
             },
             {
               exists: true,
-              data: () => ({ completedAt: null, vouchId: "default-vouch" }),
+              data: () => ({
+                completedAt: null,
+                vouchId: "default-vouch",
+                expiresAt: new Date("2099-01-01T00:00:00Z"),
+              }),
             },
           ],
-          update: (_ref: FakeTransactionReference, _data: FakeTransactionUpdate) => undefined,
+          update: (
+            _ref: FakeTransactionReference,
+            _data: FakeTransactionUpdate,
+          ) => undefined,
         }),
     );
     Object.defineProperty(adminDb, "collection", {
@@ -469,5 +535,4 @@ describe("vouch service", () => {
       });
     }
   });
-
 });

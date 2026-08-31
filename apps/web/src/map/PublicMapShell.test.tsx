@@ -475,7 +475,7 @@ describe("PublicMapShell", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", {
-        name: "Bring unfinished AI work to Open Cohort",
+        name: "Bring real work to the free working room",
       }),
     ).toHaveAttribute("href", "/open-cohort");
   });

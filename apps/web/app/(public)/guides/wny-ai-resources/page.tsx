@@ -19,7 +19,7 @@ export default function WnyAiResourcesGuide() {
     <GuidePage
       eyebrow="Buffalo AI guide / Regional resources"
       title={TITLE}
-      answer="Western New York residents can combine university AI programming, independently hosted meetups, regional technology organizations, current events, and the planned Buffalo Projects Open Cohort. Check each source for its current audience, dates, and requirements."
+      answer="Western New York residents can combine university AI programming, independently hosted meetups, regional technology organizations, current events, and the planned Buffalo Projects working room. Check each source for its current audience, dates, and requirements."
       path="/guides/wny-ai-resources"
       reviewed="August 24, 2026"
       reviewedAt="2026-08-24"
@@ -28,7 +28,7 @@ export default function WnyAiResourcesGuide() {
           question:
             "Where should a complete AI beginner start in Western New York?",
           answer:
-            "Start with a beginner-labeled event or register interest in the planned Buffalo Projects Open Cohort. Do not assume a technical meetup, university event, or professional program is beginner-oriented unless its organizer says so.",
+            "Start with a beginner-labeled event or register interest in the planned Buffalo Projects working room. Do not assume a technical meetup, university event, or professional program is beginner-oriented unless its organizer says so.",
         },
         {
           question: "Is Buffalo Projects an official regional AI authority?",
@@ -36,9 +36,9 @@ export default function WnyAiResourcesGuide() {
             "No. Buffalo Projects helps people make things happen in Buffalo and is gathering interest for a planned free working room. Universities, community organizations, and event hosts speak only for what they provide.",
         },
         {
-          question: "Are Buffalo Projects Open Cohort dates available?",
+          question: "Are Buffalo Projects working-room dates available?",
           answer:
-            "The first room is planned for late September at 469 Franklin Makerspace, but the exact evening is not confirmed and no cohort is active.",
+            "A late-September evening at 469 Franklin Makerspace is being explored, but the date and operating details are not confirmed and no room is active.",
         },
       ]}
       sources={[
@@ -60,7 +60,7 @@ export default function WnyAiResourcesGuide() {
         {
           label: "Buffalo Projects beginner AI guide",
           href: "/guides/learn-ai-buffalo",
-          note: "current Open Cohort status and independently hosted options",
+          note: "current working-room status and independently hosted options",
         },
         {
           label: "Buffalo Projects events calendar",

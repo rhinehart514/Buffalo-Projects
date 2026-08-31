@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderOpen, Settings } from "lucide-react";
+import { FolderOpen, Map, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -8,7 +8,8 @@ import type { ReactNode } from "react";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 
 const navItems = [
-  { href: "/app", label: "Projects", icon: FolderOpen },
+  { href: "/", label: "Map", icon: Map },
+  { href: "/app", label: "Your work", icon: FolderOpen },
   { href: "/app/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -20,8 +21,9 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
     <div className="flex h-dvh min-h-0 flex-col bg-background text-foreground">
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-surface px-4 md:px-6">
         <Link
-          href="/app"
+          href="/"
           data-brand-link
+          aria-label="Buffalo Projects home"
           className="focus-blue inline-flex min-h-11 items-center gap-2 rounded-control text-sm font-semibold"
         >
           <BuffaloProjectsMark className="size-7" />
@@ -31,9 +33,11 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         <nav aria-label="Workspace" className="flex items-center gap-1">
           {navItems.map(({ href, label, icon: Icon }) => {
             const active =
-              href === "/app"
-                ? !pathname.startsWith("/app/settings")
-                : pathname.startsWith(href);
+              href === "/"
+                ? false
+                : href === "/app"
+                  ? !pathname.startsWith("/app/settings")
+                  : pathname.startsWith(href);
             return (
               <Link
                 key={href}

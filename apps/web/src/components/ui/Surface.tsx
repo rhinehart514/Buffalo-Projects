@@ -3,7 +3,7 @@
  *
  * Hairline border on a content background; elevation steps come from a
  * stronger border, never a box-shadow or translucent material. `Card` is a Surface preset for a single
- * inspectable object; `PageShell` / `PageHeader` / `MetricTile` compose on it.
+ * inspectable object; `PageShell` and `PageHeader` compose on it.
  */
 
 import { cva, type VariantProps } from "class-variance-authority";
@@ -203,32 +203,5 @@ export function PageHeader({
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
-  );
-}
-
-interface MetricTileProps extends ComponentPropsWithoutRef<"div"> {
-  value: string | number;
-  label: string;
-}
-
-export function MetricTile({
-  value,
-  label,
-  className,
-  ...props
-}: MetricTileProps) {
-  return (
-    <Surface
-      variant="panel"
-      radius="md"
-      padding="md"
-      className={className}
-      {...props}
-    >
-      <p className="text-[24px] font-semibold leading-none text-foreground tabular-nums">
-        {value}
-      </p>
-      <p className="mt-1 text-[12px] text-foreground-secondary">{label}</p>
-    </Surface>
   );
 }

@@ -40,16 +40,29 @@ import {
   updateProject,
 } from "@/services/projectService";
 
+const projectDates = {
+  createdAt: new Date("2026-08-25T00:00:00.000Z"),
+  lastActiveAt: new Date("2026-08-25T00:00:00.000Z"),
+};
+
+function projectFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "project-1",
+    builderId: "builder-1",
+    title: "Launch Kit",
+    description: "",
+    privacy: "private",
+    order: 0,
+    ...projectDates,
+    ...overrides,
+  };
+}
+
 // Every equal owner resolves to an editable project whose writes land on the
 // storage-home builder. These routes now authorize via resolveEditableProject.
 function mockResolvedOwner() {
   vi.mocked(resolveEditableProject).mockResolvedValue({
-    project: {
-      id: "project-1",
-      builderId: "builder-1",
-      title: "Launch Kit",
-      privacy: "private",
-    },
+    project: projectFixture(),
     storageOwnerId: "builder-1",
     isStorageOwner: true,
   } as any);
@@ -75,19 +88,23 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
     mockResolvedOwner();
     // The post-update re-read returns the updated project.
-    vi.mocked(getProject).mockResolvedValue({
-      id: "project-1",
-      builderId: "builder-1",
-      title: "Launch Kit",
-      privacy: "link",
-    } as any);
+    vi.mocked(getProject).mockResolvedValue(
+      projectFixture({ privacy: "link" }) as any,
+    );
     vi.mocked(updateProject).mockResolvedValue(undefined);
   });
 
   it("updates project visibility and returns the updated project", async () => {
+    vi.mocked(getProject).mockResolvedValue(
+      projectFixture({
+        privacy: "link",
+        shareToken: "one-time-owner-token",
+      }) as any,
+    );
     const res = await PATCH(makePatchRequest({ privacy: "link" }), context);
     const data = (await res.json()) as {
       project?: { id: string; privacy: string };
+      shareToken?: string;
     };
 
     expect(res.status).toBe(200);
@@ -97,6 +114,24 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
     expect(data.project).toEqual(
       expect.objectContaining({ id: "project-1", privacy: "link" }),
     );
+    expect(data.project).not.toHaveProperty("shareToken");
+    expect(data.shareToken).toBe("one-time-owner-token");
+  });
+
+  it("does not reveal a stored link credential on ordinary owner reads", async () => {
+    vi.mocked(getProject).mockResolvedValue(
+      projectFixture({
+        privacy: "link",
+        shareToken: "server-only-token",
+      }) as any,
+    );
+
+    const res = await PATCH(makePatchRequest({ title: "Renamed" }), context);
+    const data = (await res.json()) as Record<string, unknown>;
+
+    expect(res.status).toBe(200);
+    expect(data).not.toHaveProperty("shareToken");
+    expect(data["project"]).not.toHaveProperty("shareToken");
   });
 
   it("rejects invalid visibility values", async () => {
@@ -104,9 +139,24 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
     const data = (await res.json()) as { error?: string };
 
     expect(res.status).toBe(400);
-    expect(data.error).toBe(
-      "privacy must be private, link, public, or encrypted",
-    );
+    expect(data.error).toBe("Invalid project update");
+    expect(updateProject).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { stage: "funded" },
+    { category: "platform" },
+    { projectUrl: "javascript:alert(1)" },
+    { applicationAssets: { resumeBullet: "Retired" } },
+    { evidenceBindings: { instagramHandle: "retired" } },
+    { ignoredField: "not persisted" },
+  ])("rejects invalid or unknown fields before persistence", async (body) => {
+    const res = await PATCH(makePatchRequest(body), context);
+    const data = (await res.json()) as { error?: string; issues?: unknown[] };
+
+    expect(res.status).toBe(400);
+    expect(data.error).toBe("Invalid project update");
+    expect(data.issues).not.toHaveLength(0);
     expect(updateProject).not.toHaveBeenCalled();
   });
 

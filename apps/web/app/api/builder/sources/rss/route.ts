@@ -2,13 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
-import {
-  addFeed,
-  listFeeds,
-  removeFeed,
-  validateFeedUrl,
-} from "@/services/rssService";
-import { logger } from "@/utils/logger";
+import { listFeeds, removeFeed } from "@/services/rssService";
 
 /**
  * GET /api/builder/sources/rss
@@ -26,59 +20,14 @@ export async function GET(request: Request) {
       id: f.id,
       feedUrl: f.feedUrl,
       title: f.title ?? null,
-      createdAt: f.createdAt.toISOString(),
+      createdAt: f.createdAt?.toISOString() ?? null,
     })),
   });
 }
 
 /**
- * POST /api/builder/sources/rss  { feedUrl }
- * Add a feed. The URL is validated at the boundary; the add is idempotent on
- * the normalized URL. Posts from this feed arrive later as drafts (write-trust).
- */
-export async function POST(request: Request) {
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
-  if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  let body: { feedUrl?: unknown };
-  try {
-    body = (await request.json()) as { feedUrl?: unknown };
-  } catch {
-    return NextResponse.json({ error: "Invalid body" }, { status: 400 });
-  }
-
-  const feedUrl = validateFeedUrl(
-    typeof body.feedUrl === "string" ? body.feedUrl : "",
-  );
-  if (!feedUrl) {
-    return NextResponse.json(
-      { error: "Enter a valid feed URL (http or https)." },
-      { status: 400 },
-    );
-  }
-
-  try {
-    const result = await addFeed(decoded.uid, feedUrl);
-    return NextResponse.json(
-      {
-        id: result.id,
-        feedUrl,
-        title: result.title ?? null,
-        created: result.created,
-      },
-      { status: result.created ? 201 : 200 },
-    );
-  } catch (err) {
-    logger.error("rss feed add failed", err);
-    return NextResponse.json({ error: "Could not add feed" }, { status: 500 });
-  }
-}
-
-/**
  * DELETE /api/builder/sources/rss?id=<feedId>
- * Remove a feed. Already-logged drafts are untouched.
+ * Remove a legacy saved feed. Historical work entries are untouched.
  */
 export async function DELETE(request: Request) {
   const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));

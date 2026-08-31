@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { resolvePrivacy } from "@/lib/privacy";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { isProjectPubliclyVisible } from "@/projects/visibility";
 import {
   getBuilderByHandle,
   getBuilderProjects,
@@ -18,10 +19,7 @@ function isProjectVisible(
   project: Awaited<ReturnType<typeof getBuilderProjects>>[number],
   token?: string,
 ) {
-  if (project.privacy === "public") {
-    return true;
-  }
-  return Boolean(token && project.shareToken === token);
+  return isProjectPubliclyVisible(project, token);
 }
 
 export async function GET(request: Request, { params }: Params) {

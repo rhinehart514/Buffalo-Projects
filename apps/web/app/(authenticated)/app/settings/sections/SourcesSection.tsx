@@ -151,10 +151,8 @@ export function SourcesSection({
   return (
     <SectionCard id="sources" title="Connections">
       <p className="text-[13px] leading-relaxed text-foreground-secondary">
-        Connect a source and your record fills itself as you ship — so the
-        Buffalo builder community, mentors, and recruiters see your work without
-        you maintaining anything. Start with GitHub or your AI co-pilot; add the
-        rest whenever you want.
+        Manage the connections that can write to or enrich your private work
+        record. Nothing is published without your action.
       </p>
 
       {/* ── GitHub — highest-value, lowest-friction for a new builder ── */}
@@ -165,7 +163,7 @@ export function SourcesSection({
               icon={<Github size={16} strokeWidth={1.7} />}
               name="GitHub"
               detail={
-                githubConnected ? `@${githubUsername}` : "commits → milestones"
+                githubConnected ? `@${githubUsername}` : "repository identity"
               }
               status={
                 githubConnected
@@ -175,8 +173,8 @@ export function SourcesSection({
             />
             <p className="mt-1 text-[13px] text-foreground-secondary">
               {githubConnected
-                ? "Commits and releases aggregate onto your projects automatically."
-                : "Connect once and commits + releases aggregate onto your projects automatically — the fastest way to start filling your record."}
+                ? "Repository identity imported. Reconnect to refresh its current metadata."
+                : "Connect GitHub to import repository identity and recent metadata."}
             </p>
           </div>
           <Button

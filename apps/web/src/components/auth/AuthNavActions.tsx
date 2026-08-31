@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -12,39 +12,46 @@ const focusRing =
 
 /**
  * The right-side actions for the auth-shell header. Reflects auth state: a
- * signed-in visitor gets "Open workspace". Mounted-gated to avoid an
+ * signed-in visitor gets "Your work". Mounted-gated to avoid an
  * SSR/client flash before the auth store hydrates.
  */
 export function AuthNavActions() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const user = useAuthStore((state) => state.user);
   const initialized = useAuthStore((state) => state.initialized);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const isAuthenticated = mounted && initialized && !!user;
   const isJoin = pathname.startsWith("/join");
+  const isSignIn = pathname.startsWith("/signin");
+  const redirect = searchParams.get("redirect");
+  const signInHref =
+    redirect && redirect.startsWith("/") && !redirect.startsWith("//")
+      ? `/signin?redirect=${encodeURIComponent(redirect)}`
+      : "/signin";
 
   if (isAuthenticated) {
     return (
       <Button asChild size="sm">
-        <Link href="/app">Open workspace</Link>
+        <Link href="/app">Your work</Link>
       </Button>
     );
   }
 
   return (
     <>
-      <Link
-        href="/signin"
-        className={`bp-hover-link ${isJoin ? "inline-flex" : "hidden sm:inline-flex"} text-sm text-foreground-secondary hover:text-foreground ${focusRing}`}
-      >
-        Sign in
-      </Link>
-      {!isJoin ? (
-        <Button asChild size="sm">
-          <Link href="/open-cohort">Open Cohort</Link>
-        </Button>
+      {!isSignIn ? (
+        <Link
+          href={signInHref}
+          className={`bp-hover-link ${isJoin ? "inline-flex" : "hidden sm:inline-flex"} text-sm text-foreground-secondary hover:text-foreground ${focusRing}`}
+        >
+          Sign in
+        </Link>
       ) : null}
+      <Button asChild size="sm" variant="secondary">
+        <Link href="/">Explore the map</Link>
+      </Button>
     </>
   );
 }

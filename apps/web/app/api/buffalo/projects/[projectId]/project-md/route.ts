@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { projectFromMarkdown, projectToMarkdown } from "@buffalo/projectmd";
+import { projectSchema } from "@buffalo/schema";
 import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
@@ -43,7 +44,7 @@ export async function GET(request: Request, context: RouteContext) {
     }
 
     return projectMarkdownResponse(
-      projectToMarkdown(project as never),
+      projectToMarkdown(projectSchema.parse(project)),
       projectId,
     );
   } catch (error) {
@@ -82,7 +83,7 @@ export async function PUT(request: Request, context: RouteContext) {
       );
     }
 
-    const currentMarkdown = projectToMarkdown(existing as never);
+    const currentMarkdown = projectToMarkdown(projectSchema.parse(existing));
     const currentHash = sha256(currentMarkdown);
     const lastPulledHash =
       typeof body.lastPulledHash === "string" ? body.lastPulledHash : null;
@@ -128,7 +129,7 @@ export async function PUT(request: Request, context: RouteContext) {
 
     const updated = await getProject(decoded.uid, projectId);
     const markdown = updated
-      ? projectToMarkdown(updated as never)
+      ? projectToMarkdown(projectSchema.parse(updated))
       : body.markdown;
 
     return projectMarkdownResponse(markdown, projectId);

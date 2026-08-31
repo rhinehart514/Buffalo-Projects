@@ -272,8 +272,3 @@ export async function collectGreenhouseJobs(
     await collectGreenhouseJobsResult(config, options),
   );
 }
-
-export const collectGreenhouse = collectGreenhouseJobs;
-export const collectGreenhouseResult = collectGreenhouseJobsResult;
-export const greenhouseJobsApiUrl = greenhouseListUrl;
-export const greenhouseJobDetailApiUrl = greenhouseDetailUrl;

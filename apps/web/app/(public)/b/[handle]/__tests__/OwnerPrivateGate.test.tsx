@@ -117,7 +117,7 @@ describe("OwnerPrivateGate", () => {
     expect(screen.queryByText("Not found content")).not.toBeInTheDocument();
     expect(screen.getByText("Only you can see this")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Open workspace" }),
+      screen.getByRole("link", { name: "Open your work" }),
     ).toHaveAttribute("href", "/app");
     expect(fetchMock).toHaveBeenCalledWith("/api/builder", {
       headers: { Authorization: "Bearer owner-token" },

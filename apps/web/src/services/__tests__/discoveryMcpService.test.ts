@@ -11,12 +11,15 @@ vi.mock("@/services/domainService", () => ({
   getProjectById: vi.fn(),
   getVouchesForBuilder: vi.fn(),
   isProjectVisibleOnBuilderPage: vi.fn(
-    (project: {
-      builderId?: string;
-      coOwnerIds?: string[];
-      ownerPageHidden?: string[];
-      ownerPageVisible?: string[];
-    }, builderId: string) =>
+    (
+      project: {
+        builderId?: string;
+        coOwnerIds?: string[];
+        ownerPageHidden?: string[];
+        ownerPageVisible?: string[];
+      },
+      builderId: string,
+    ) =>
       !(project.ownerPageHidden ?? []).includes(builderId) &&
       (project.builderId === builderId ||
         !(project.coOwnerIds ?? []).includes(builderId) ||
@@ -78,11 +81,29 @@ const publicProject = {
   coOwnerIds: ["co-owner-1"],
   ownerContributions: { "co-owner-1": "Design" },
   ownerPageHidden: [],
+  futurePrivateSentinel: {
+    secret: "new private fields must not inherit into discovery responses",
+  },
 } as const;
 
 describe("discovery MCP project responses", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("does not inherit recruiter consent for an unclassified organization", async () => {
+    await expect(
+      callDiscoveryMcpTool(
+        {
+          ...identity,
+          org: { ...identity.org, type: "other" },
+        },
+        "search_builders",
+        {},
+      ),
+    ).rejects.toThrow(
+      "Organization type is not supported by this compatibility endpoint.",
+    );
   });
 
   it("returns an allowlisted project without storage or sharing fields", async () => {
@@ -128,6 +149,10 @@ describe("discovery MCP project responses", () => {
     expect(result).not.toHaveProperty("coOwnerIds");
     expect(result).not.toHaveProperty("ownerContributions");
     expect(result).not.toHaveProperty("ownerPageHidden");
+    expect(result).not.toHaveProperty("futurePrivateSentinel");
+    expect(JSON.stringify(result)).not.toContain(
+      "new private fields must not inherit into discovery responses",
+    );
   });
 
   it("does not return a project hidden from the builder's public record", async () => {

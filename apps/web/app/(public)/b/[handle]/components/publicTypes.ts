@@ -1,21 +1,9 @@
-import type {
-  getBuilderByHandle,
-  getBuilderProjects,
-  getVouchesForBuilder,
-} from "@/services/domainService";
-import type { GitHubStats, WorkEntry } from "@/types/domain";
+import type { ProjectCuration } from "@buffalo/schema";
 
-export type PublicBuilder = NonNullable<
-  Awaited<ReturnType<typeof getBuilderByHandle>>
->;
+import type { GitHubStats, Track, WorkEntry } from "@/types/domain";
 
-export type PublicProject = Awaited<
-  ReturnType<typeof getBuilderProjects>
->[number];
-
-export type PublicVouch = Awaited<
-  ReturnType<typeof getVouchesForBuilder>
->[number];
+/** Visibility states that are permitted to cross the public projection seam. */
+export type PublicProjectVisibility = "public" | "link";
 
 /**
  * The deliberately public subset of a builder sent to a client component.
@@ -25,7 +13,7 @@ export type PublicVouch = Awaited<
 export interface PublicBuilderClient {
   name: string;
   handle: string;
-  track: PublicBuilder["track"];
+  track: Track;
   tags: string[];
   oneLiner?: string;
   bio?: string;
@@ -39,7 +27,7 @@ export interface PublicBuilderClient {
     website?: string;
   };
   /** Public evidence-oriented track label shown beside the builder name. */
-  evidenceTrack?: PublicBuilder["evidenceTrack"];
+  evidenceTrack?: "code" | "product" | "content" | "service" | "impact";
   /** Public GitHub ship signal, already scoped to visible projects. */
   githubUsername?: string;
   githubStats?: PublicGitHubStats;
@@ -69,13 +57,13 @@ export interface PublicProjectClient {
   slug?: string;
   title: string;
   description: string;
-  privacy: PublicProject["privacy"];
+  privacy: PublicProjectVisibility;
   primarySkills?: string[];
   currentAsk?: string;
   proofStatements?: string[];
   projectUrl?: string;
   githubRepoUrl?: string;
-  projectUrlStatus?: PublicProject["projectUrlStatus"];
+  projectUrlStatus?: "live" | "down" | "unknown";
   coverImageUrl?: string;
   metricLabel?: string;
   metricValue?: string;
@@ -84,7 +72,7 @@ export interface PublicProjectClient {
     customUrls?: string[];
   };
   order: number;
-  curation?: PublicProject["curation"];
+  curation?: ProjectCuration;
   lastActiveAt?: string;
 }
 

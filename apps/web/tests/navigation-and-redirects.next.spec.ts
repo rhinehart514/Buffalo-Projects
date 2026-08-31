@@ -19,7 +19,7 @@ test.describe("Navigation", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("link", {
-        name: "Bring unfinished AI work to Open Cohort",
+        name: "Bring real work to the free working room",
       }),
     ).toBeVisible();
     await expect(
@@ -96,7 +96,7 @@ test.describe("Legacy Redirects", () => {
     });
     await expect(
       page.getByRole("heading", { name: "Create your account" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15_000 });
   });
 
   test("/profile and /gallery end at sign in for anonymous visitors", async ({
@@ -146,6 +146,12 @@ test.describe("Auth Pages", () => {
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.locator("#password")).toBeVisible();
     await expect(page.getByRole("button", { name: /sign in/i })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Create account" }),
+    ).toHaveAttribute("href", "/join?start=account");
+    await expect(
+      page.getByRole("link", { name: "Explore the map" }),
+    ).toHaveAttribute("href", "/");
   });
 
   test("/signup preserves the existing-account creation handoff", async ({
@@ -176,7 +182,7 @@ test.describe("Mobile Navigation", () => {
       page.getByRole("link", { name: "Buffalo Projects map home" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Open Cohort", exact: true }),
+      page.getByRole("link", { name: "Free working room", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: /^Events/ }).last(),
@@ -190,9 +196,11 @@ test.describe("Mobile Navigation", () => {
   test("interest action reaches the accountless form", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    await page.getByRole("link", { name: "Open Cohort", exact: true }).click();
+    await page
+      .getByRole("link", { name: "Free working room", exact: true })
+      .click();
     await expect(
-      page.getByRole("button", { name: "Confirm by email" }),
+      page.getByRole("button", { name: "Email me a confirmation link" }),
     ).toBeVisible();
   });
 });

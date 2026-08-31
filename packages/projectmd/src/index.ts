@@ -816,6 +816,7 @@ export function projectFromMarkdown(
     skillEvidence,
     projectUrl,
     githubRepoUrl,
+    order: 0,
     evidence,
     milestones,
     evidenceBindings: {

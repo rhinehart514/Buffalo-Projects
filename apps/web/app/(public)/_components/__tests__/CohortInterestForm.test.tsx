@@ -43,10 +43,12 @@ describe("CohortInterestForm", () => {
     await user.type(screen.getByLabelText("Email"), "jacob@example.com");
     await user.click(
       screen.getByRole("checkbox", {
-        name: /Email me about the Buffalo Projects Open Cohort/i,
+        name: /Email me about the planned working room/i,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Confirm by email" }));
+    await user.click(
+      screen.getByRole("button", { name: "Email me a confirmation link" }),
+    );
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/cohort-interest/map", {
@@ -104,10 +106,12 @@ describe("CohortInterestForm", () => {
     await user.type(screen.getByLabelText("Email"), "jacob@example.com");
     await user.click(
       screen.getByRole("checkbox", {
-        name: /Email me about the Buffalo Projects Open Cohort/i,
+        name: /Email me about the planned working room/i,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Confirm by email" }));
+    await user.click(
+      screen.getByRole("button", { name: "Email me a confirmation link" }),
+    );
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/cohort-interest", {
@@ -174,10 +178,12 @@ describe("CohortInterestForm", () => {
     await user.type(screen.getByLabelText("Email"), "jacob@example.com");
     await user.click(
       screen.getByRole("checkbox", {
-        name: /Email me about the Buffalo Projects Open Cohort/i,
+        name: /Email me about the planned working room/i,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Confirm by email" }));
+    await user.click(
+      screen.getByRole("button", { name: "Email me a confirmation link" }),
+    );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Your answers are still here",
@@ -192,15 +198,17 @@ describe("CohortInterestForm", () => {
       .mockResolvedValueOnce(successResponse())
       .mockResolvedValueOnce(new Response(null, { status: 500 }));
 
-    render(<CohortInterestForm source="calendar" />);
+    render(<CohortInterestForm source="map" />);
 
     await user.type(screen.getByLabelText("Email"), "jacob@example.com");
     await user.click(
       screen.getByRole("checkbox", {
-        name: /Email me about the Buffalo Projects Open Cohort/i,
+        name: /Email me about the planned working room/i,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Confirm by email" }));
+    await user.click(
+      screen.getByRole("button", { name: "Email me a confirmation link" }),
+    );
     await screen.findByRole("heading", { name: "Check your email." });
 
     await user.click(
@@ -218,7 +226,7 @@ describe("CohortInterestForm", () => {
     ).toBeVisible();
     expect(global.fetch).toHaveBeenNthCalledWith(
       1,
-      "/api/cohort-interest/calendar",
+      "/api/cohort-interest/map",
       expect.anything(),
     );
   });

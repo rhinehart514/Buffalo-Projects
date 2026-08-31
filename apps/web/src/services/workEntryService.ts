@@ -4,19 +4,21 @@
 // Storage: builders/{uid}/workEntries/{entryId}
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+import { workEntrySchema } from "@buffalo/schema";
 import { FieldValue } from "firebase-admin/firestore";
 
-import { publishAgentWrite } from "@/lib/presenceBus";
-import { applyWriteTrust, isAgentSourced } from "@/lib/writeTrust";
+import { applyWriteTrust } from "@/lib/writeTrust";
+import {
+  PersistedRecordError,
+  requirePersistedDate,
+} from "@/projects/persistence";
+import { resolveVisibleProjectIds } from "@/projects/visibility";
 import { adminDb } from "@/services/firebaseAdmin";
 import { workEntryId } from "@/services/normalizers/ids";
 import { resolveEditableProject } from "@/services/projectService";
-import { createRawWorkEventIdempotent } from "@/services/rawWorkEventService";
 import type {
   Project,
-  RawWorkEventSource,
   WorkEntry,
-  WorkEntryContributionStatus,
   WorkEntryExtractionConfidence,
   WorkEntrySource,
 } from "@/types/domain";
@@ -70,43 +72,62 @@ function matchProject(
   )?.id;
 }
 
-function rawSourceForWorkEntry(source: WorkEntrySource): RawWorkEventSource {
-  if (source === "github_commit") {
-    return "github_commit";
-  }
-  if (source === "github_release") {
-    return "github_release";
-  }
-  if (source === "cli") {
-    return "cli_push";
-  }
-  if (source === "mcp" || source === "agent") {
-    return "mcp_call";
-  }
-  return "manual";
-}
-
-function rawSourceRefForManualEntry(
-  source: WorkEntrySource,
-  data: { title: string; projectId?: string; sourceRef?: string },
-  now: Date,
-): string {
-  if (data.sourceRef?.trim()) {
-    return data.sourceRef.trim();
-  }
-  const minute = Math.floor(now.getTime() / 60_000);
-  return `${source}:${data.projectId ?? "unlinked"}:${data.title.trim()}:${minute}`;
-}
-
-function hydrateWorkEntry(id: string, raw: Record<string, unknown>): WorkEntry {
-  const occurredAt = raw["occurredAt"] as { toDate?: () => Date } | undefined;
-  const createdAt = raw["createdAt"] as { toDate?: () => Date } | undefined;
-  return {
+function hydrateWorkEntry(
+  builderId: string,
+  id: string,
+  raw: Record<string, unknown>,
+): WorkEntry {
+  const record = `WorkEntry ${builderId}/${id}`;
+  const occurredAt = requirePersistedDate(
+    raw["occurredAt"],
+    record,
+    "occurredAt",
+  );
+  const createdAt = requirePersistedDate(raw["createdAt"], record, "createdAt");
+  const canonicalRaw = { ...raw };
+  // These keys belonged to the retired contribution/external-project model.
+  // Ignore them explicitly so legacy documents remain readable without
+  // allowing the old concepts back into the canonical WorkEntry contract.
+  delete canonicalRaw["externalProjectRefId"];
+  delete canonicalRaw["contributionRequestId"];
+  delete canonicalRaw["contributionStatus"];
+  const parsed = workEntrySchema.safeParse({
+    ...canonicalRaw,
+    // Firestore path identity is authoritative over denormalized document data.
     id,
-    ...raw,
-    occurredAt: occurredAt?.toDate?.() ?? new Date(),
-    createdAt: createdAt?.toDate?.() ?? new Date(),
-  } as WorkEntry;
+    builderId,
+    occurredAt,
+    createdAt,
+  });
+  if (!parsed.success) {
+    throw new PersistedRecordError(
+      record,
+      "record",
+      parsed.error.issues
+        .map((issue) => `${issue.path.join(".") || "value"}: ${issue.message}`)
+        .join("; "),
+    );
+  }
+  return parsed.data;
+}
+
+function safeHydrateWorkEntry(
+  builderId: string,
+  id: string,
+  raw: Record<string, unknown>,
+): WorkEntry | null {
+  try {
+    return hydrateWorkEntry(builderId, id, raw);
+  } catch (error) {
+    if (!(error instanceof PersistedRecordError)) {
+      throw error;
+    }
+    console.error("[work-entries] quarantined malformed persisted WorkEntry", {
+      entryId: id,
+      field: error.field,
+    });
+    return null;
+  }
 }
 
 // ── Idempotent creation (canonical for v1 evidence ingestion) ────
@@ -121,13 +142,6 @@ export async function createWorkEntryIdempotent(
   sourceRef: string,
   data: Omit<WorkEntry, "id" | "builderId" | "dateKey" | "createdAt">,
 ): Promise<{ id: string; created: boolean }> {
-  // Ownership invariant (see createManualWorkEntry): Project XOR
-  // ExternalProjectRef, never both.
-  if (data.projectId && data.externalProjectRefId) {
-    throw new Error(
-      "A work entry cannot set both projectId and externalProjectRefId — it is owned to a Project XOR contributed to an ExternalProjectRef.",
-    );
-  }
   if (data.projectId) {
     await requireEditableProject(builderId, data.projectId);
   }
@@ -145,6 +159,11 @@ export async function createWorkEntryIdempotent(
     occurredAt,
     createdAt: FieldValue.serverTimestamp(),
   };
+  Object.keys(payload).forEach((key) => {
+    if (payload[key] === undefined) {
+      delete payload[key];
+    }
+  });
   try {
     await workEntriesRef(builderId).doc(id).create(payload);
     return { id, created: true };
@@ -197,27 +216,9 @@ export async function createWorkEntriesFromCommits(
       continue;
     }
     const title = (commit.message || "").split("\n")[0]!.slice(0, 120);
-    const rawEvent = await createRawWorkEventIdempotent(builderId, {
-      source: "github_commit",
-      sourceRef: commit.sha,
-      projectId: matchProject(repoUrl, projects),
-      rawTitle: title,
-      rawSummary: commit.message,
-      rawUrl: repoUrl,
-      occurredAt,
-      extractionStatus: "extracted",
-      providerData: {
-        repo: commit.repo,
-        repoUrl,
-        sha: commit.sha,
-        message: commit.message,
-      },
-    });
-
     const result = await createWorkEntryIdempotent(builderId, commit.sha, {
       source: "github_commit",
       projectId: matchProject(repoUrl, projects),
-      rawEventIds: [rawEvent.id],
       githubData: {
         sha: commit.sha.slice(0, 7),
         repoName: commit.repo,
@@ -226,6 +227,7 @@ export async function createWorkEntriesFromCommits(
       },
       title,
       visibility: "private",
+      sourceRef: commit.sha,
       occurredAt,
     });
     if (result.created) {
@@ -273,27 +275,10 @@ export async function createWorkEntriesFromReleases(
       continue;
     }
     const title = release.name || `Release ${release.tag}`;
-    const rawEvent = await createRawWorkEventIdempotent(builderId, {
-      source: "github_release",
-      sourceRef: `${release.repo}:${release.tag}`,
-      projectId: matchProject(repoUrl, projects),
-      rawTitle: title,
-      rawUrl: repoUrl,
-      occurredAt,
-      extractionStatus: "extracted",
-      providerData: {
-        repo: release.repo,
-        repoUrl,
-        tag: release.tag,
-        name: release.name,
-      },
-    });
-
     const sourceRef = `${release.repo}:${release.tag}`;
     const result = await createWorkEntryIdempotent(builderId, sourceRef, {
       source: "github_release",
       projectId: matchProject(repoUrl, projects),
-      rawEventIds: [rawEvent.id],
       githubData: {
         repoName: release.repo,
         repoUrl,
@@ -302,6 +287,7 @@ export async function createWorkEntriesFromReleases(
       },
       title,
       visibility: "private",
+      sourceRef,
       occurredAt,
     });
     if (result.created) {
@@ -331,22 +317,7 @@ export async function createWorkEntriesFromReleases(
  * THEIR own record is always dropped. This is the single project-visibility
  * predicate the public surfaces share.
  */
-export function resolveVisibleProjectIds(
-  builderId: string,
-  projects: Project[],
-  token?: string,
-): Set<string> {
-  return new Set(
-    projects
-      .filter((p) => {
-        const visible =
-          p.privacy === "public" || Boolean(token && p.shareToken === token);
-        const hiddenByOwner = (p.ownerPageHidden ?? []).includes(builderId);
-        return visible && !hiddenByOwner;
-      })
-      .map((p) => p.id),
-  );
-}
+export { resolveVisibleProjectIds } from "@/projects/visibility";
 
 /**
  * The public work-log read-model — the ONE authoritative public reader.
@@ -396,14 +367,79 @@ export async function getWorkEntries(
   if (opts?.projectId) {
     q = q.where("projectId", "==", opts.projectId);
   }
-  if (opts?.limit) {
-    q = q.limit(opts.limit);
+  if (opts?.limit !== undefined) {
+    q = q.limit(boundedHistoryLimit(opts.limit));
   }
 
   const snap = await q.get();
-  return snap.docs.map((d) =>
-    hydrateWorkEntry(d.id, d.data() as Record<string, unknown>),
+  return snap.docs.flatMap((document) => {
+    const entry = safeHydrateWorkEntry(
+      builderId,
+      document.id,
+      document.data() as Record<string, unknown>,
+    );
+    return entry ? [entry] : [];
+  });
+}
+
+/**
+ * Read one authorized co-owned Project history without moving existing data.
+ *
+ * Work entries remain stored under the builder who logged them. A project
+ * query against only the viewer's subcollection therefore hides work logged
+ * by the storage owner, co-owners, and collaborators. This read model first
+ * authorizes the viewer against the canonical Project, then unions every
+ * authorized contributor partition. Private entries remain visible only to
+ * the builder who logged them; another participant's entries join the shared
+ * history only when that participant deliberately marked the entry public.
+ * Reads are always bounded to protect the participant fan-out.
+ */
+function boundedHistoryLimit(value: number | undefined): number {
+  if (value === undefined || !Number.isFinite(value)) {
+    return 50;
+  }
+  return Math.min(100, Math.max(1, Math.trunc(value)));
+}
+
+export async function getAuthorizedProjectWorkEntries(
+  viewerUid: string,
+  projectId: string,
+  opts?: { limit?: number },
+): Promise<WorkEntry[]> {
+  const limit = boundedHistoryLimit(opts?.limit);
+  const resolution = await resolveEditableProject(projectId, viewerUid);
+  if (!resolution) {
+    throw new Error("Project not found or caller lacks view authority");
+  }
+
+  const contributorIds = Array.from(
+    new Set([
+      resolution.storageOwnerId,
+      ...(resolution.project.coOwnerIds ?? []),
+      ...(resolution.project.collaboratorIds ?? []),
+    ]),
   );
+  const partitions = await Promise.all(
+    contributorIds.map((contributorId) =>
+      getWorkEntries(contributorId, {
+        projectId,
+        limit,
+        ...(contributorId === viewerUid ? {} : { publicOnly: true }),
+      }),
+    ),
+  );
+
+  const seen = new Set<string>();
+  const history = partitions.flat().filter((entry) => {
+    const canonicalRef = `${entry.builderId}/${entry.id}`;
+    if (seen.has(canonicalRef)) {
+      return false;
+    }
+    seen.add(canonicalRef);
+    return true;
+  });
+  history.sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime());
+  return history.slice(0, limit);
 }
 
 // ── Update / delete ───────────────────────────────────────────────
@@ -458,14 +494,6 @@ export async function createManualWorkEntry(
     source?: WorkEntrySource;
     visibility?: "public" | "private";
     sourceRef?: string;
-    rawEventSource?: RawWorkEventSource;
-    rawTitle?: string;
-    rawSummary?: string;
-    rawUrl?: string;
-    providerData?: Record<string, unknown>;
-    externalProjectRefId?: string;
-    contributionRequestId?: string;
-    contributionStatus?: WorkEntryContributionStatus;
     extractionConfidence?: WorkEntryExtractionConfidence;
     // Milestone-grade narrative + evidence (storage convergence): a work entry
     // MAY carry a shipped/learned/next reflection, a headline metric, and
@@ -483,87 +511,80 @@ export async function createManualWorkEntry(
     occurredAt?: Date;
   },
 ): Promise<WorkEntry> {
-  // Ownership invariant (mirrors the schema's superRefine, enforced here as
-  // defense in depth at the write path): an entry is EITHER owned to one of the
-  // builder's own Projects (`projectId`) XOR contributed to an
-  // ExternalProjectRef (`externalProjectRefId`) — never both.
-  if (data.projectId && data.externalProjectRefId) {
-    throw new Error(
-      "A work entry cannot set both projectId and externalProjectRefId — it is owned to a Project XOR contributed to an ExternalProjectRef.",
-    );
-  }
   const projectResolution = data.projectId
     ? await requireEditableProject(builderId, data.projectId)
     : undefined;
   const now = new Date();
   const occurredAt = data.occurredAt ?? now;
   const source = data.source ?? "manual";
+  const sourceRef = data.sourceRef?.trim() || undefined;
   // Write-trust by source (single policy, src/lib/writeTrust.ts): high-trust
   // sources (own GitHub / own agent / cli / mcp / hand-typed) keep their
   // requested visibility; future noisy nets (calendar/rss/webhook) fail closed
   // to a private, agent-drafted review draft. No schema change — trust rides on
   // visibility + agentDrafted, the existing draft→kept|discarded affordance.
   const trust = applyWriteTrust(source, data.visibility, data.agentDrafted);
-  const rawEvent = await createRawWorkEventIdempotent(builderId, {
-    source: data.rawEventSource ?? rawSourceForWorkEntry(source),
-    sourceRef: rawSourceRefForManualEntry(source, data, now),
-    projectId: data.projectId,
-    externalProjectRefId: data.externalProjectRefId,
-    contributionRequestId: data.contributionRequestId,
-    rawTitle: data.rawTitle ?? data.title,
-    rawSummary: data.rawSummary ?? data.annotation,
-    rawUrl: data.rawUrl,
-    providerData: data.providerData,
-    occurredAt,
-    extractionStatus: "extracted",
-  });
-
-  if (!rawEvent.created) {
-    const existing = await workEntriesRef(builderId)
-      .where("rawEventIds", "array-contains", rawEvent.id)
-      .limit(1)
-      .get();
-    if (!existing.empty) {
-      const doc = existing.docs[0]!;
-      return hydrateWorkEntry(doc.id, doc.data() as Record<string, unknown>);
-    }
-  }
-
-  const entry: Omit<WorkEntry, "id"> = {
-    builderId,
+  const entryData: Omit<
+    WorkEntry,
+    "id" | "builderId" | "dateKey" | "createdAt"
+  > = {
     source,
     projectId: data.projectId,
-    rawEventIds: [rawEvent.id],
-    externalProjectRefId: data.externalProjectRefId,
-    contributionRequestId: data.contributionRequestId,
-    contributionStatus: data.contributionStatus ?? "owned",
     extractionConfidence: data.extractionConfidence ?? "medium",
     title: data.title,
     annotation: data.annotation,
     visibility: trust.visibility,
-    dateKey: toDateKey(occurredAt),
     narrative: data.narrative,
     metric: data.metric,
     evidenceLinks: data.evidenceLinks,
     photoUrls: data.photoUrls,
-    sourceRef: data.sourceRef,
+    sourceRef,
     agentDrafted: trust.agentDrafted,
     occurredAt,
+  };
+
+  const entry: Omit<WorkEntry, "id"> = {
+    builderId,
+    ...entryData,
+    dateKey: toDateKey(occurredAt),
     createdAt: now,
   };
 
-  // Strip undefined fields — Firestore rejects them.
-  const payload: Record<string, unknown> = {
-    ...entry,
-    occurredAt,
-    createdAt: FieldValue.serverTimestamp(),
-  };
-  Object.keys(payload).forEach((k) => {
-    if (payload[k] === undefined) {
-      delete payload[k];
+  let entryId: string;
+  if (sourceRef) {
+    const result = await createWorkEntryIdempotent(
+      builderId,
+      sourceRef,
+      entryData,
+    );
+    entryId = result.id;
+    if (!result.created) {
+      const existing = await workEntriesRef(builderId).doc(entryId).get();
+      if (!existing.exists) {
+        throw new Error("Idempotent WorkEntry was not found after duplicate");
+      }
+      return hydrateWorkEntry(
+        builderId,
+        entryId,
+        existing.data() as Record<string, unknown>,
+      );
     }
-  });
-  const ref = await workEntriesRef(builderId).add(payload);
+  } else {
+    // Hand-entered updates without a provider operation id are intentional
+    // distinct records, even when their text happens to match.
+    const payload: Record<string, unknown> = {
+      ...entry,
+      occurredAt,
+      createdAt: FieldValue.serverTimestamp(),
+    };
+    Object.keys(payload).forEach((key) => {
+      if (payload[key] === undefined) {
+        delete payload[key];
+      }
+    });
+    const ref = await workEntriesRef(builderId).add(payload);
+    entryId = ref.id;
+  }
 
   // Update project lastActiveAt when entry is linked to a project
   if (data.projectId) {
@@ -575,21 +596,5 @@ export async function createManualWorkEntry(
     await projectRef.update({ lastActiveAt: FieldValue.serverTimestamp() });
   }
 
-  // Ambient agent presence (the moat surface): publish ONLY on a real, brand-new
-  // agent-sourced write. This point is past the idempotent no-op early return
-  // above (a duplicate `rawEvent` returns the existing entry and never reaches
-  // here), so we never fire on a no-op. We also gate on `isAgentSourced` so a
-  // human "manual" edit publishes nothing — presence means an agent really
-  // wrote, never a person hand-editing. Honest: no event = no agent activity.
-  if (isAgentSourced(source, trust.agentDrafted)) {
-    await publishAgentWrite(builderId, {
-      ...(data.projectId ? { projectId: data.projectId } : {}),
-      entryId: ref.id,
-      title: data.title,
-      source,
-      at: now.getTime(),
-    });
-  }
-
-  return { id: ref.id, ...entry };
+  return { id: entryId, ...entry };
 }

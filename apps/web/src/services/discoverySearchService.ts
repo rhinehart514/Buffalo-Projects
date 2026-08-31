@@ -1,10 +1,7 @@
-import { FieldValue, type DocumentData } from "firebase-admin/firestore";
-import { z } from "zod";
-
 import {
-  getBuilder,
   getBuilderProjects,
   getVouchesForBuilder,
+  isProjectVisibleOnBuilderPage,
 } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createMessage, extractJson, MODELS } from "@/services/openaiClient";
@@ -19,14 +16,6 @@ import type {
 import { BUFFALO_SCHOOL_LABELS } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
-const DISCOVERY_ORG_TYPES = [
-  "recruiter",
-  "accelerator",
-  "investor",
-  "grant",
-  "mentor",
-] as const satisfies readonly DiscoveryOrgType[];
-
 export type DiscoveryProjectStage =
   | "idea"
   | "building"
@@ -40,86 +29,11 @@ const DISCOVERY_PROJECT_STAGES = [
   "scaling",
 ] as const satisfies readonly DiscoveryProjectStage[];
 
-const discoveryOrgTypeSchema = z.enum([
-  "recruiter",
-  "accelerator",
-  "investor",
-  "grant",
-  "mentor",
-]);
-const discoveryProjectStageSchema = z.enum([
-  "idea",
-  "building",
-  "launched",
-  "scaling",
-]);
-const buffaloSchoolSchema = z.enum([
-  "ub",
-  "buff-state",
-  "canisius",
-  "dyouville",
-  "daemen",
-  "hilbert",
-  "niagara",
-  "trocaire",
-  "ecc",
-  "bryant-stratton",
-  "other",
-]);
-const searchIndexProjectSchema = z.object({
-  id: z.string(),
-  slug: z.string().nullable().optional(),
-  title: z.string(),
-  stage: discoveryProjectStageSchema.nullable().optional(),
-  description: z.string().nullable().optional(),
-  skills: z.array(z.string()),
-  evidenceTypes: z.array(z.string()),
-});
-const searchableFieldsSchema = z.object({
-  skills: z.boolean(),
-  school: z.boolean(),
-  location: z.boolean(),
-  graduationYear: z.boolean(),
-  metrics: z.boolean(),
-});
-const searchIndexCandidateSchema = z.object({
-  handle: z.string(),
-  name: z.string(),
-  oneLiner: z.string().nullable().optional(),
-  avatarUrl: z.string().nullable().optional(),
-  school: z.string().nullable().optional(),
-  schoolSlug: buffaloSchoolSchema.nullable().optional(),
-  region: z.enum(["wny", "other"]).nullable().optional(),
-  major: z.string().nullable().optional(),
-  graduationYear: z.number().nullable().optional(),
-  location: z.string().nullable().optional(),
-  skills: z.array(z.string()),
-  targetRoles: z.array(z.string()).optional(),
-  projectStages: z.array(discoveryProjectStageSchema),
-  evidenceTypes: z.array(z.string()),
-  discoveryEnabled: z.boolean().optional(),
-  allowedOrgTypes: z.array(discoveryOrgTypeSchema).optional(),
-  searchableFields: searchableFieldsSchema.optional(),
-  projectCount: z.number().optional(),
-  publicProjectCount: z.number(),
-  vouchCount: z.number(),
-  proofDensityScore: z.number(),
-  searchableText: z.string().optional(),
-  projects: z.array(searchIndexProjectSchema),
-});
-const defaultSearchableFields: BuilderDiscoverySettings["searchableFields"] = {
-  skills: true,
-  school: true,
-  location: true,
-  graduationYear: true,
-  metrics: false,
-};
-
 export interface DiscoveryParsedFilters {
   skills?: string[];
   graduationYear?: number;
   location?: string;
-  /** Free-text school filter (matches `BuilderSearchIndexDoc.school`). */
+  /** Free-text school filter (matches the current public projection). */
   school?: string;
   /** Canonical Buffalo-area school slug. Used by `/at/[school]`. */
   schoolSlug?: BuffaloSchool;
@@ -132,7 +46,7 @@ export interface DiscoveryParsedFilters {
   hasLiveDemo?: boolean;
 }
 
-export interface BuilderSearchIndexDoc {
+interface DiscoveryBuilderProjection {
   builderId: string;
   handle: string;
   name: string;
@@ -144,20 +58,13 @@ export interface BuilderSearchIndexDoc {
   schoolSlug?: BuffaloSchool | null;
   /** Builder-anchored region; "wny" for greater-Buffalo. */
   region?: "wny" | "other" | null;
-  major?: string | null;
   graduationYear?: number | null;
   location?: string | null;
   skills: string[];
-  targetRoles: string[];
   projectStages: DiscoveryProjectStage[];
   evidenceTypes: string[];
-  discoveryEnabled: boolean;
-  allowedOrgTypes: DiscoveryOrgType[];
-  searchableFields: BuilderDiscoverySettings["searchableFields"];
-  projectCount: number;
   publicProjectCount: number;
   vouchCount: number;
-  proofDensityScore: number;
   searchableText: string;
   projects: Array<{
     id: string;
@@ -168,8 +75,6 @@ export interface BuilderSearchIndexDoc {
     skills: string[];
     evidenceTypes: string[];
   }>;
-  lastActiveAt?: Date | null;
-  updatedAt?: Date | null;
 }
 
 export interface SearchBuildersInput extends DiscoveryParsedFilters {
@@ -195,10 +100,9 @@ export interface DiscoverySearchResult {
     skills: string[];
     projectCount: number;
     vouchCount: number;
-    proofDensityScore: number;
     matchReasons: string[];
     evidenceTypes: string[];
-    projects: BuilderSearchIndexDoc["projects"];
+    projects: DiscoveryBuilderProjection["projects"];
   }>;
   parsedFilters: DiscoveryParsedFilters;
 }
@@ -213,20 +117,6 @@ function uniq(values: Array<string | undefined | null>): string[] {
         .map((value) => value.trim().toLowerCase()),
     ),
   );
-}
-
-function toDate(value: unknown): Date | null {
-  if (value instanceof Date) {
-    return value;
-  }
-  if (value && typeof value === "object" && "toDate" in value) {
-    return (value as { toDate: () => Date }).toDate();
-  }
-  if (typeof value === "string" || typeof value === "number") {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? null : date;
-  }
-  return null;
 }
 
 export function parseDiscoveryQueryHeuristic(
@@ -387,74 +277,9 @@ function normalizeParsedFilters(
   };
 }
 
-function parseSearchIndexDoc(
-  builderId: string,
-  value: DocumentData,
-): BuilderSearchIndexDoc | null {
-  const parsed = searchIndexCandidateSchema.safeParse(value);
-  if (!parsed.success) {
-    return null;
-  }
-  const index = parsed.data;
-  return {
-    builderId,
-    handle: index.handle,
-    name: index.name,
-    oneLiner: index.oneLiner ?? null,
-    avatarUrl: index.avatarUrl ?? null,
-    school: index.school ?? null,
-    schoolSlug: index.schoolSlug ?? null,
-    region: index.region ?? null,
-    major: index.major ?? null,
-    graduationYear: index.graduationYear ?? null,
-    location: index.location ?? null,
-    skills: index.skills,
-    targetRoles: index.targetRoles ?? [],
-    projectStages: index.projectStages,
-    evidenceTypes: index.evidenceTypes,
-    discoveryEnabled: index.discoveryEnabled ?? false,
-    allowedOrgTypes: index.allowedOrgTypes ?? [],
-    searchableFields: index.searchableFields ?? defaultSearchableFields,
-    projectCount: index.projectCount ?? index.publicProjectCount,
-    publicProjectCount: index.publicProjectCount,
-    vouchCount: index.vouchCount,
-    proofDensityScore: index.proofDensityScore,
-    searchableText: index.searchableText ?? `${index.name} ${index.handle}`,
-    projects: index.projects,
-  };
-}
-
-function getProjectEvidenceTypes(project: Project): string[] {
-  const evidenceTypes: string[] = [];
-  if (project.githubRepoUrl || project.evidenceBindings?.githubRepo) {
-    evidenceTypes.push("github");
-  }
-  if (project.projectUrl || project.projectUrlStatus === "live") {
-    evidenceTypes.push("liveDemo");
-  }
-  if (project.metricLabel || project.metricValue) {
-    const metricText =
-      `${project.metricLabel ?? ""} ${project.metricValue ?? ""}`.toLowerCase();
-    if (metricText.includes("revenue") || metricText.includes("$")) {
-      evidenceTypes.push("revenue");
-    }
-    if (metricText.includes("user") || metricText.includes("customer")) {
-      evidenceTypes.push("users");
-    }
-    evidenceTypes.push("metrics");
-  }
-  if (project.proofStatements?.length) {
-    evidenceTypes.push("proofStatement");
-  }
-  return Array.from(new Set(evidenceTypes));
-}
-
 function normalizeProjectStage(
   stage: Project["stage"],
 ): DiscoveryProjectStage | null {
-  if (!stage) {
-    return null;
-  }
   if (stage === "launching" || stage === "testing") {
     return "launched";
   }
@@ -467,98 +292,111 @@ function normalizeProjectStage(
   return null;
 }
 
-function calculateProofDensity(projects: Project[], vouches: Vouch[]): number {
-  const publicProjects = projects.filter(
-    (project) => project.privacy === "public",
-  );
-  const githubCount = projects.filter(
-    (project) => project.githubRepoUrl || project.evidenceBindings?.githubRepo,
-  ).length;
-  const liveCount = projects.filter(
-    (project) => project.projectUrl || project.projectUrlStatus === "live",
-  ).length;
-  const statementCount = projects.reduce(
-    (sum, project) => sum + (project.proofStatements?.length ?? 0),
-    0,
-  );
-
-  return (
-    publicProjects.length * 8 +
-    githubCount * 6 +
-    liveCount * 6 +
-    Math.min(vouches.length, 10) * 5 +
-    Math.min(statementCount, 12) * 2
-  );
+function projectEvidenceTypes(
+  project: Project,
+  includeMetrics: boolean,
+): string[] {
+  const evidence: string[] = [];
+  if (project.githubRepoUrl || project.evidenceBindings?.githubRepo) {
+    evidence.push("github");
+  }
+  if (project.projectUrl || project.projectUrlStatus === "live") {
+    evidence.push("liveDemo");
+  }
+  if (project.proofStatements?.length) {
+    evidence.push("proofStatement");
+  }
+  if (includeMetrics && (project.metricLabel || project.metricValue)) {
+    const metric =
+      `${project.metricLabel ?? ""} ${project.metricValue ?? ""}`.toLowerCase();
+    evidence.push("metrics");
+    if (metric.includes("revenue") || metric.includes("$")) {
+      evidence.push("revenue");
+    }
+    if (metric.includes("user") || metric.includes("customer")) {
+      evidence.push("users");
+    }
+  }
+  return Array.from(new Set(evidence));
 }
 
-export function buildBuilderSearchIndexDoc(
+function currentDiscoverySettings(
+  builder: Builder,
+  orgType: DiscoveryOrgType,
+): BuilderDiscoverySettings | null {
+  const discovery = builder.discovery;
+  return discovery?.enabled === true &&
+    Array.isArray(discovery.allowedOrgTypes) &&
+    discovery.searchableFields &&
+    typeof builder.handle === "string" &&
+    typeof builder.name === "string" &&
+    discovery.allowedOrgTypes.includes(orgType)
+    ? discovery
+    : null;
+}
+
+function buildCurrentDiscoveryProjection(
   builder: Builder,
   projects: Project[],
   vouches: Vouch[],
-): BuilderSearchIndexDoc {
-  const discovery = builder.discovery ?? {
-    enabled: false,
-    allowedOrgTypes: ["recruiter", "accelerator"],
-    searchableFields: {
-      skills: true,
-      school: true,
-      location: true,
-      graduationYear: true,
-      metrics: false,
-    },
-  };
+  orgType: DiscoveryOrgType,
+): DiscoveryBuilderProjection | null {
+  const discovery = currentDiscoverySettings(builder, orgType);
+  if (!discovery) {
+    return null;
+  }
+
   const publicProjects = projects.filter(
-    (project) => project.privacy === "public",
+    (project) =>
+      project.privacy === "public" &&
+      isProjectVisibleOnBuilderPage(project, builder.uid),
   );
-  const indexedProjects = publicProjects.map((project) => {
-    const evidenceTypes = getProjectEvidenceTypes(project);
-    return {
-      id: project.id,
-      slug: project.slug ?? null,
-      title: project.title,
-      stage: normalizeProjectStage(project.stage),
-      description: project.description,
-      skills: uniq([...(project.primarySkills ?? []), project.category]),
-      evidenceTypes,
-    };
-  });
-  const skills = uniq([
-    ...(builder.tags ?? []),
-    ...(builder.targetRoles ?? []),
-    ...(builder.aiTools ?? []),
-    ...indexedProjects.flatMap((project) => project.skills),
-  ]);
+  const indexedProjects = publicProjects.map((project) => ({
+    id: project.id,
+    slug: project.slug ?? null,
+    title: project.title,
+    stage: normalizeProjectStage(project.stage),
+    description: project.description,
+    skills: uniq([...(project.primarySkills ?? []), project.category]),
+    evidenceTypes: projectEvidenceTypes(
+      project,
+      discovery.searchableFields.metrics,
+    ),
+  }));
+  const skills = discovery.searchableFields.skills
+    ? uniq([
+        ...(builder.tags ?? []),
+        ...(builder.targetRoles ?? []),
+        ...(builder.aiTools ?? []),
+        ...indexedProjects.flatMap((project) => project.skills),
+      ])
+    : [];
   const evidenceTypes = Array.from(
     new Set([
       ...indexedProjects.flatMap((project) => project.evidenceTypes),
       ...(vouches.length ? ["vouch"] : []),
     ]),
   );
-  const projectStages = Array.from(
-    new Set(
-      indexedProjects
-        .map((project) => project.stage)
-        .filter((stage): stage is DiscoveryProjectStage => Boolean(stage)),
-    ),
-  );
-  const schoolLabel =
+  const school =
     builder.schoolName ??
-    (builder.school ? BUFFALO_SCHOOL_LABELS[builder.school] : undefined);
-  const locationLabel =
-    builder.location?.city ??
-    (builder as unknown as { location?: string }).location;
-  const searchableParts = [
+    (builder.school ? BUFFALO_SCHOOL_LABELS[builder.school] : null);
+  const location = builder.location?.city ?? null;
+  const searchableText = [
     builder.name,
     builder.handle,
     builder.oneLiner,
     builder.bio,
-    discovery.searchableFields.school ? schoolLabel : undefined,
-    builder.major,
-    discovery.searchableFields.location ? locationLabel : undefined,
-    discovery.searchableFields.skills ? skills.join(" ") : undefined,
-    indexedProjects.map((project) => project.title).join(" "),
-    indexedProjects.map((project) => project.description).join(" "),
-  ];
+    discovery.searchableFields.school ? school : null,
+    discovery.searchableFields.location ? location : null,
+    discovery.searchableFields.skills ? skills.join(" ") : null,
+    ...indexedProjects.flatMap((project) => [
+      project.title,
+      project.description,
+    ]),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
 
   return {
     builderId: builder.uid,
@@ -566,78 +404,64 @@ export function buildBuilderSearchIndexDoc(
     name: builder.name,
     oneLiner: builder.oneLiner ?? builder.bio ?? null,
     avatarUrl: builder.avatarUrl ?? null,
-    school: discovery.searchableFields.school ? (schoolLabel ?? null) : null,
+    school: discovery.searchableFields.school ? school : null,
     schoolSlug: discovery.searchableFields.school
       ? (builder.school ?? null)
       : null,
-    region: builder.location?.region ?? null,
-    major: builder.major ?? null,
+    region: discovery.searchableFields.location
+      ? (builder.location?.region ?? null)
+      : null,
     graduationYear: discovery.searchableFields.graduationYear
       ? (builder.gradYear ?? null)
       : null,
-    location: discovery.searchableFields.location
-      ? (locationLabel ?? null)
-      : null,
-    skills: discovery.searchableFields.skills ? skills : [],
-    targetRoles: builder.targetRoles ?? [],
-    projectStages,
-    evidenceTypes,
-    discoveryEnabled: discovery.enabled,
-    allowedOrgTypes: discovery.allowedOrgTypes.filter((type) =>
-      DISCOVERY_ORG_TYPES.includes(type),
+    location: discovery.searchableFields.location ? location : null,
+    skills,
+    projectStages: Array.from(
+      new Set(
+        indexedProjects
+          .map((project) => project.stage)
+          .filter((stage): stage is DiscoveryProjectStage => Boolean(stage)),
+      ),
     ),
-    searchableFields: discovery.searchableFields,
-    projectCount: projects.length,
+    evidenceTypes,
     publicProjectCount: publicProjects.length,
     vouchCount: vouches.length,
-    proofDensityScore: calculateProofDensity(projects, vouches),
-    searchableText: searchableParts.filter(Boolean).join(" ").toLowerCase(),
+    searchableText,
     projects: indexedProjects.slice(0, 6),
-    lastActiveAt: toDate(builder.lastActiveAt) ?? null,
-    updatedAt: new Date(),
   };
 }
 
-async function reindexBuilderForDiscovery(
-  builderId: string,
-): Promise<BuilderSearchIndexDoc | null> {
-  const builder = await getBuilder(builderId);
-  if (!builder) {
-    await adminDb.collection("builderSearchIndex").doc(builderId).delete();
+/**
+ * Build the compatibility response from current owner-controlled data. The
+ * authenticated MCP never maintains a second canonical builder projection.
+ */
+async function loadCurrentDiscoveryProjection(
+  builder: Builder,
+  orgType: DiscoveryOrgType,
+): Promise<DiscoveryBuilderProjection | null> {
+  const builderId = builder.uid;
+  if (!currentDiscoverySettings(builder, orgType)) {
     return null;
   }
-  const [projects, vouches] = await Promise.all([
-    getBuilderProjects(builderId).catch(() => []),
-    getVouchesForBuilder(builderId).catch(() => []),
-  ]);
-  const indexDoc = buildBuilderSearchIndexDoc(builder, projects, vouches);
-  await adminDb
-    .collection("builderSearchIndex")
-    .doc(builderId)
-    .set(
-      {
-        ...indexDoc,
-        updatedAt: FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
-  return indexDoc;
-}
-
-export async function safeReindexBuilderForDiscovery(
-  builderId: string,
-): Promise<void> {
   try {
-    await reindexBuilderForDiscovery(builderId);
+    const [projects, vouches] = await Promise.all([
+      getBuilderProjects(builderId),
+      getVouchesForBuilder(builderId),
+    ]);
+    return buildCurrentDiscoveryProjection(builder, projects, vouches, orgType);
   } catch (err) {
-    logger.warn("Failed to update builderSearchIndex", {
+    logger.warn("Failed to read Organization Discovery compatibility data", {
       builderId,
       error: err instanceof Error ? err.message : String(err),
     });
+    return null;
   }
 }
 
-function matchesText(index: BuilderSearchIndexDoc, query?: string): boolean {
+function matchesText(
+  index: DiscoveryBuilderProjection,
+  query?: string,
+): boolean {
   if (!query?.trim()) {
     return true;
   }
@@ -649,7 +473,7 @@ function matchesText(index: BuilderSearchIndexDoc, query?: string): boolean {
 }
 
 function getMatchReasons(
-  index: BuilderSearchIndexDoc,
+  index: DiscoveryBuilderProjection,
   filters: DiscoveryParsedFilters,
 ): string[] {
   const reasons: string[] = [];
@@ -683,13 +507,13 @@ function getMatchReasons(
     reasons.push(`${index.publicProjectCount} public projects`);
   }
   if (!reasons.length) {
-    reasons.push("Matched query text and proof density");
+    reasons.push("Matched current consented profile data");
   }
   return reasons.slice(0, 4);
 }
 
 function matchesFilters(
-  index: BuilderSearchIndexDoc,
+  index: DiscoveryBuilderProjection,
   filters: DiscoveryParsedFilters,
 ): boolean {
   if (
@@ -760,20 +584,26 @@ export async function searchBuildersForDiscovery(
   const orgType = input.orgType ?? "recruiter";
 
   const query = adminDb
-    .collection("builderSearchIndex")
-    .where("discoveryEnabled", "==", true)
-    .where("allowedOrgTypes", "array-contains", orgType);
+    .collection("builders")
+    .where("discovery.enabled", "==", true)
+    .where("discovery.allowedOrgTypes", "array-contains", orgType);
 
   const snap = await query.limit(300).get();
-  const indexes = snap.docs.flatMap((doc) => {
-    const index = parseSearchIndexDoc(doc.id, doc.data());
-    return index ? [index] : [];
-  });
+  const indexes = (
+    await Promise.all(
+      snap.docs.map((doc) =>
+        loadCurrentDiscoveryProjection(
+          { uid: doc.id, ...doc.data() } as Builder,
+          orgType,
+        ),
+      ),
+    )
+  ).filter((index): index is DiscoveryBuilderProjection => index !== null);
 
   const filtered = indexes
     .filter((index) => matchesText(index, input.query))
     .filter((index) => matchesFilters(index, parsedFilters))
-    .sort((a, b) => b.proofDensityScore - a.proofDensityScore);
+    .sort((a, b) => a.handle.localeCompare(b.handle));
 
   return {
     total: filtered.length,
@@ -792,7 +622,6 @@ export async function searchBuildersForDiscovery(
       skills: index.skills.slice(0, 12),
       projectCount: index.publicProjectCount,
       vouchCount: index.vouchCount,
-      proofDensityScore: index.proofDensityScore,
       matchReasons: getMatchReasons(index, parsedFilters),
       evidenceTypes: index.evidenceTypes,
       projects: index.projects,
@@ -810,10 +639,10 @@ export async function getDiscoveryBuilderProfileByHandle(
   }
 
   const snap = await adminDb
-    .collection("builderSearchIndex")
+    .collection("builders")
     .where("handle", "==", normalizedHandle)
-    .where("discoveryEnabled", "==", true)
-    .where("allowedOrgTypes", "array-contains", orgType)
+    .where("discovery.enabled", "==", true)
+    .where("discovery.allowedOrgTypes", "array-contains", orgType)
     .limit(1)
     .get();
 
@@ -822,8 +651,11 @@ export async function getDiscoveryBuilderProfileByHandle(
   }
 
   const doc = snap.docs[0]!;
-  const index = parseSearchIndexDoc(doc.id, doc.data());
-  if (!index) {
+  const index = await loadCurrentDiscoveryProjection(
+    { uid: doc.id, ...doc.data() } as Builder,
+    orgType,
+  );
+  if (!index || index.handle.trim().toLowerCase() !== normalizedHandle) {
     return null;
   }
   return {
@@ -840,7 +672,6 @@ export async function getDiscoveryBuilderProfileByHandle(
     skills: index.skills.slice(0, 12),
     projectCount: index.publicProjectCount,
     vouchCount: index.vouchCount,
-    proofDensityScore: index.proofDensityScore,
     matchReasons: ["Consented to discovery for your organization type"],
     evidenceTypes: index.evidenceTypes,
     projects: index.projects,

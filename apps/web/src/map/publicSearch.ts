@@ -5,7 +5,6 @@ export {
   isLearningOrMakingRequest,
   normalizePublicSearchIntent,
   rankPublicMapItems,
-  summarizeCriteria,
   type PublicSearchCriterion,
   type PublicSearchConversationTurn,
   type PublicSearchIntent,

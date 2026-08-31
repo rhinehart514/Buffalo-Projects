@@ -1,0 +1,84 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { verifyAuth, verifyApiKey, listFeeds, removeFeed } = vi.hoisted(() => ({
+  verifyAuth: vi.fn(),
+  verifyApiKey: vi.fn(),
+  listFeeds: vi.fn(),
+  removeFeed: vi.fn(),
+}));
+
+vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
+vi.mock("@/services/rssService", () => ({ listFeeds, removeFeed }));
+
+import { DELETE, GET } from "../route";
+
+describe("RSS saved-feed compatibility route", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    verifyAuth.mockResolvedValue({ uid: "builder-1" });
+    verifyApiKey.mockResolvedValue(null);
+    removeFeed.mockResolvedValue(undefined);
+  });
+
+  it("lists saved feeds for owner inspection", async () => {
+    listFeeds.mockResolvedValue([
+      {
+        id: "rss-1",
+        feedUrl: "https://example.com/feed.xml",
+        title: "Example",
+        createdAt: new Date("2026-08-01T12:00:00.000Z"),
+      },
+      {
+        id: "rss-legacy",
+        feedUrl: "https://legacy.example/feed.xml",
+        createdAt: null,
+      },
+    ]);
+
+    const response = await GET(
+      new Request("https://buffaloprojects.com/api/builder/sources/rss"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      feeds: [
+        {
+          id: "rss-1",
+          feedUrl: "https://example.com/feed.xml",
+          title: "Example",
+          createdAt: "2026-08-01T12:00:00.000Z",
+        },
+        {
+          id: "rss-legacy",
+          feedUrl: "https://legacy.example/feed.xml",
+          title: null,
+          createdAt: null,
+        },
+      ],
+    });
+  });
+
+  it("lets the owner remove a saved feed", async () => {
+    const response = await DELETE(
+      new Request(
+        "https://buffaloprojects.com/api/builder/sources/rss?id=rss-1",
+        { method: "DELETE" },
+      ),
+    );
+
+    expect(response.status).toBe(200);
+    expect(removeFeed).toHaveBeenCalledWith("builder-1", "rss-1");
+  });
+
+  it("requires authentication", async () => {
+    verifyAuth.mockResolvedValue(null);
+
+    const response = await GET(
+      new Request("https://buffaloprojects.com/api/builder/sources/rss"),
+    );
+
+    expect(response.status).toBe(401);
+    expect(listFeeds).not.toHaveBeenCalled();
+  });
+});

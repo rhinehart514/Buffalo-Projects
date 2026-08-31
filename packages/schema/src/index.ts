@@ -2,6 +2,14 @@ import { z } from "zod";
 
 export * from "./cohortInterest";
 
+const httpUrlSchema = z
+  .string()
+  .trim()
+  .url()
+  .refine((value) => /^https?:\/\//i.test(value), {
+    message: "URL must use http or https",
+  });
+
 export const projectCategorySchema = z.enum([
   "software",
   "startup",
@@ -53,54 +61,6 @@ export const workEntrySourceSchema = z.enum([
   "linear",
 ]);
 
-export const rawWorkEventSourceSchema = z.enum([
-  "github_push",
-  "github_commit",
-  "github_release",
-  "mcp_call",
-  "cli_push",
-  "manual",
-  "artifact_parse",
-]);
-
-export const rawWorkEventExtractionStatusSchema = z.enum([
-  "pending",
-  "extracted",
-  "ignored",
-  "needs_review",
-]);
-
-export const workEntryContributionStatusSchema = z.enum([
-  "owned",
-  "self_logged_external",
-  "owner_requested",
-  "owner_email_verified",
-  "owner_claimed_project",
-  "contribution_confirmed",
-  "declined",
-  "expired",
-  "revoked",
-]);
-
-export const rawWorkEventSchema = z.object({
-  id: z.string().min(1),
-  builderId: z.string().min(1),
-  source: rawWorkEventSourceSchema,
-  sourceRef: z.string().min(1),
-  occurredAt: z.coerce.date(),
-  dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  projectId: z.string().optional(),
-  externalProjectRefId: z.string().optional(),
-  contributionRequestId: z.string().optional(),
-  rawTitle: z.string().optional(),
-  rawSummary: z.string().optional(),
-  rawUrl: z.string().url().optional(),
-  providerData: z.record(z.string(), z.unknown()).optional(),
-  extractionStatus: rawWorkEventExtractionStatusSchema,
-  visibility: z.literal("private"),
-  createdAt: z.coerce.date(),
-});
-
 export const workEntryVisibilitySchema = z.enum(["public", "private"]);
 
 export const workEntryExtractionConfidenceSchema = z.enum([
@@ -137,46 +97,30 @@ export const workEntryGithubDataSchema = z.object({
 // record's timeline. Milestones fold in via the optional narrative/metric/
 // evidence fields; nothing required was added, so plain log entries written
 // before convergence stay valid.
-export const workEntrySchema = z
-  .object({
-    id: z.string().min(1),
-    builderId: z.string().min(1),
-    projectId: z.string().optional(),
-    rawEventIds: z.array(z.string()).optional(),
-    externalProjectRefId: z.string().optional(),
-    contributionRequestId: z.string().optional(),
-    contributionStatus: workEntryContributionStatusSchema.optional(),
-    extractionConfidence: workEntryExtractionConfidenceSchema.optional(),
-    source: workEntrySourceSchema,
-    githubData: workEntryGithubDataSchema.optional(),
-    annotation: z.string().optional(),
-    title: z.string(),
-    visibility: workEntryVisibilitySchema,
-    dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    narrative: workEntryNarrativeSchema.optional(),
-    metric: workEntryMetricSchema.optional(),
-    evidenceLinks: z.array(z.string()).optional(),
-    photoUrls: z.array(z.string()).optional(),
-    sourceRef: z.string().optional(),
-    agentDrafted: z.boolean().optional(),
-    editDiffPct: z.number().optional(),
-    occurredAt: z.coerce.date(),
-    createdAt: z.coerce.date(),
-  })
-  // Ownership invariant: an entry is EITHER owned
-  // to one of the builder's own Projects (`projectId`) XOR contributed to an
-  // ExternalProjectRef (`externalProjectRefId`) — never both. Neither is valid
-  // (an unlinked manual log line). Both-set is the only invalid case.
-  .superRefine((entry, ctx) => {
-    if (entry.projectId && entry.externalProjectRefId) {
-      ctx.addIssue({
-        code: "custom",
-        message:
-          "A work entry is owned to a Project XOR contributed to an ExternalProjectRef — it cannot set both projectId and externalProjectRefId.",
-        path: ["externalProjectRefId"],
-      });
-    }
-  });
+export const workEntrySchema = z.object({
+  id: z.string().min(1),
+  builderId: z.string().min(1),
+  projectId: z.string().optional(),
+  // Read compatibility for WorkEntries written by the retired raw-event
+  // pipeline. New writers use source/sourceRef directly.
+  rawEventIds: z.array(z.string()).optional(),
+  extractionConfidence: workEntryExtractionConfidenceSchema.optional(),
+  source: workEntrySourceSchema,
+  githubData: workEntryGithubDataSchema.optional(),
+  annotation: z.string().optional(),
+  title: z.string(),
+  visibility: workEntryVisibilitySchema,
+  dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  narrative: workEntryNarrativeSchema.optional(),
+  metric: workEntryMetricSchema.optional(),
+  evidenceLinks: z.array(z.string()).optional(),
+  photoUrls: z.array(z.string()).optional(),
+  sourceRef: z.string().optional(),
+  agentDrafted: z.boolean().optional(),
+  editDiffPct: z.number().optional(),
+  occurredAt: z.coerce.date(),
+  createdAt: z.coerce.date(),
+});
 
 export const projectRoleSchema = z.enum([
   "lead",
@@ -195,6 +139,28 @@ export const projectTemplateTypeSchema = z.enum([
   "hackathon",
   "generic",
 ]);
+
+export const projectCurationSchema = z.enum([
+  "featured",
+  "foreground",
+  "quiet",
+]);
+
+export const projectUrlStatusSchema = z.enum(["live", "down", "unknown"]);
+
+export const projectCollaboratorSchema = z.object({
+  builderId: z.string().min(1),
+  role: projectRoleSchema,
+  joinedAt: z.coerce.date(),
+  invitedBy: z.string().min(1),
+});
+
+export const projectPageConfigSchema = z.object({
+  showMetrics: z.boolean(),
+  showActivity: z.boolean(),
+  showCanvas: z.boolean(),
+  featuredMilestoneIds: z.array(z.string()),
+});
 
 export const skillEvidenceSchema = z.object({
   skill: z.string().min(1),
@@ -232,48 +198,128 @@ export const projectMilestoneSchema = z.object({
   date: z.string().min(1),
 });
 
-export const evidenceBindingsSchema = z.object({
-  githubRepo: z.string().optional(),
-  squareCatalogCategory: z.string().optional(),
-  instagramHandle: z.string().optional(),
-  substackUrl: z.string().url().optional(),
-  customUrls: z.array(z.string().url()).optional(),
-});
+export const evidenceBindingsSchema = z
+  .object({
+    githubRepo: z.string().optional(),
+    customUrls: z.array(httpUrlSchema).optional(),
+  })
+  .strict();
+
+function optionalFromNull<T extends z.ZodType>(schema: T) {
+  return z.preprocess(
+    (value) => (value === null ? undefined : value),
+    schema.optional(),
+  );
+}
 
 export const projectSchema = z.object({
   id: z.string().min(1),
   builderId: z.string().min(1),
-  slug: z.string().optional(),
+  slug: optionalFromNull(z.string()),
   title: z.string().min(1),
-  description: z.string().default(""),
-  templateType: projectTemplateTypeSchema.optional(),
-  privacy: projectPrivacySchema.default("private"),
-  stage: projectStageSchema.optional(),
-  category: projectCategorySchema.optional(),
-  primarySkills: z.array(z.string().min(1)).optional(),
-  currentAsk: z.string().optional(),
-  proofStatements: z.array(z.string().min(1)).optional(),
-  skillEvidence: z.array(skillEvidenceSchema).optional(),
-  projectUrl: z.string().url().optional(),
-  githubRepoUrl: z.string().url().optional(),
-  coverImageUrl: z.string().url().optional(),
-  metricLabel: z.string().optional(),
-  metricValue: z.string().optional(),
-  evidence: z.array(projectEvidenceSchema).optional(),
-  milestones: z.array(projectMilestoneSchema).optional(),
-  evidenceBindings: evidenceBindingsSchema.optional(),
+  description: z.preprocess(
+    (value) => (value === null ? undefined : value),
+    z.string().default(""),
+  ),
+  templateType: optionalFromNull(projectTemplateTypeSchema),
+  privacy: z.preprocess(
+    (value) => (value === null ? undefined : value),
+    projectPrivacySchema.default("private"),
+  ),
+  stage: optionalFromNull(projectStageSchema),
+  builderRole: optionalFromNull(z.string()),
+  category: optionalFromNull(projectCategorySchema),
+  primarySkills: optionalFromNull(z.array(z.string().min(1))),
+  currentAsk: optionalFromNull(z.string()),
+  proofStatements: optionalFromNull(z.array(z.string().min(1))),
+  skillEvidence: optionalFromNull(z.array(skillEvidenceSchema)),
+  projectUrl: optionalFromNull(httpUrlSchema),
+  githubRepoUrl: optionalFromNull(httpUrlSchema),
+  projectUrlStatus: optionalFromNull(projectUrlStatusSchema),
+  coverImageUrl: optionalFromNull(httpUrlSchema),
+  metricLabel: optionalFromNull(z.string()),
+  metricValue: optionalFromNull(z.string()),
+  order: z.preprocess(
+    (value) => (value === null ? undefined : value),
+    z.number().nonnegative().default(0),
+  ),
+  evidence: optionalFromNull(z.array(projectEvidenceSchema)),
+  milestones: optionalFromNull(z.array(projectMilestoneSchema)),
+  evidenceBindings: optionalFromNull(evidenceBindingsSchema),
+  pageConfig: optionalFromNull(projectPageConfigSchema),
   // Ownership: builderId is the storage home; coOwnerIds are equal co-owners.
-  collaboratorIds: z.array(z.string()).optional(),
-  coOwnerIds: z.array(z.string()).optional(),
-  ownerContributions: z.record(z.string(), z.string()).optional(),
-  ownerPageHidden: z.array(z.string()).optional(),
-  ownerPageVisible: z.array(z.string()).optional(),
+  collaborators: optionalFromNull(z.array(projectCollaboratorSchema)),
+  collaboratorIds: optionalFromNull(z.array(z.string())),
+  coOwnerIds: optionalFromNull(z.array(z.string())),
+  ownerContributions: optionalFromNull(z.record(z.string(), z.string())),
+  ownerPageHidden: optionalFromNull(z.array(z.string())),
+  ownerPageVisible: optionalFromNull(z.array(z.string())),
   // Curation placement from the synthesis session / owner toolbar. Drives the
   // calm-register record layout (featured → foreground grid → quiet strip).
   // Independent of privacy; rank within a tier is `order`.
-  curation: z.enum(["featured", "foreground", "quiet"]).optional(),
+  curation: optionalFromNull(projectCurationSchema),
+  openRoles: optionalFromNull(z.array(projectRoleSchema)),
   createdAt: z.coerce.date(),
   lastActiveAt: z.coerce.date(),
+});
+
+const trimmedString = (maximum: number) =>
+  z.string().trim().min(1).max(maximum);
+const optionalTrimmedString = (maximum: number) =>
+  z.string().trim().max(maximum).optional();
+
+export const projectCreateInputSchema = z
+  .object({
+    title: trimmedString(500),
+    description: optionalTrimmedString(2000),
+    privacy: projectPrivacySchema.default("private"),
+    slug: optionalTrimmedString(500),
+    stage: projectStageSchema.optional(),
+    builderRole: optionalTrimmedString(500),
+    category: projectCategorySchema.optional(),
+    primarySkills: z.array(trimmedString(80)).max(8).optional(),
+    proofStatements: z.array(trimmedString(240)).max(4).optional(),
+    currentAsk: optionalTrimmedString(500),
+    projectUrl: httpUrlSchema.optional(),
+    githubRepoUrl: httpUrlSchema.optional(),
+    coverImageUrl: httpUrlSchema.optional(),
+    openRoles: z.array(projectRoleSchema).max(5).optional(),
+    evidenceBindings: z
+      .object({ customUrls: z.array(z.unknown()).optional() })
+      .strict()
+      .optional(),
+    curation: projectCurationSchema.optional(),
+    order: z.number().nonnegative().optional(),
+  })
+  .strict();
+
+export const projectUpdateInputSchema = z
+  .object({
+    slug: z.string().trim().max(500).optional(),
+    title: trimmedString(500).optional(),
+    description: z.string().trim().max(2000).optional(),
+    privacy: projectPrivacySchema.optional(),
+    stage: projectStageSchema.optional(),
+    builderRole: z.string().trim().max(500).optional(),
+    category: projectCategorySchema.optional(),
+    primarySkills: z.array(trimmedString(160)).max(12).optional(),
+    currentAsk: z.string().trim().max(500).optional(),
+    proofStatements: z.array(trimmedString(160)).max(12).optional(),
+    skillEvidence: z.array(skillEvidenceSchema).max(20).optional(),
+    projectUrl: httpUrlSchema.optional(),
+    githubRepoUrl: httpUrlSchema.optional(),
+    coverImageUrl: httpUrlSchema.optional(),
+    metricLabel: z.string().trim().max(500).optional(),
+    metricValue: z.string().trim().max(500).optional(),
+    order: z.number().nonnegative().optional(),
+    curation: projectCurationSchema.optional(),
+    evidenceBindings: evidenceBindingsSchema.optional(),
+  })
+  .strict();
+
+export const projectResponseSchema = z.object({ project: projectSchema });
+export const projectsResponseSchema = z.object({
+  projects: z.array(projectSchema),
 });
 
 export const projectJsonSchema = z.toJSONSchema(projectSchema, {
@@ -327,14 +373,6 @@ export type ProjectCategory = z.infer<typeof projectCategorySchema>;
 export type ProjectStage = z.infer<typeof projectStageSchema>;
 export type ProjectPrivacy = z.infer<typeof projectPrivacySchema>;
 export type WorkEntrySource = z.infer<typeof workEntrySourceSchema>;
-export type RawWorkEventSource = z.infer<typeof rawWorkEventSourceSchema>;
-export type RawWorkEvent = z.infer<typeof rawWorkEventSchema>;
-export type RawWorkEventExtractionStatus = z.infer<
-  typeof rawWorkEventExtractionStatusSchema
->;
-export type WorkEntryContributionStatus = z.infer<
-  typeof workEntryContributionStatusSchema
->;
 export type WorkEntryExtractionConfidence = z.infer<
   typeof workEntryExtractionConfidenceSchema
 >;
@@ -345,6 +383,10 @@ export type WorkEntryGithubData = z.infer<typeof workEntryGithubDataSchema>;
 export type WorkEntry = z.infer<typeof workEntrySchema>;
 export type ProjectRole = z.infer<typeof projectRoleSchema>;
 export type ProjectTemplateType = z.infer<typeof projectTemplateTypeSchema>;
+export type ProjectCuration = z.infer<typeof projectCurationSchema>;
+export type ProjectUrlStatus = z.infer<typeof projectUrlStatusSchema>;
+export type ProjectCollaborator = z.infer<typeof projectCollaboratorSchema>;
+export type ProjectPageConfig = z.infer<typeof projectPageConfigSchema>;
 export type SkillEvidence = z.infer<typeof skillEvidenceSchema>;
 export type ProjectEvidence = z.infer<typeof projectEvidenceSchema>;
 export type ProjectMilestone = z.infer<typeof projectMilestoneSchema>;

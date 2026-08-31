@@ -109,14 +109,3 @@ export const Z_INDEX = {
   toast: 1080,
   max: 9999,
 } as const;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TYPE EXPORTS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export type BorderRadius = keyof typeof BORDER_RADIUS;
-export type BoxShadow = keyof typeof BOX_SHADOW;
-export type Opacity = keyof typeof OPACITY;
-export type OpacityRole = keyof typeof OPACITY_ROLE;
-export type BorderWidth = keyof typeof BORDER_WIDTH;
-export type ZIndex = keyof typeof Z_INDEX;

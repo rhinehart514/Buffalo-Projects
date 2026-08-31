@@ -80,47 +80,6 @@ export const leverPage = [
   },
 ];
 
-export function considerJob(
-  overrides: Record<string, unknown> = {},
-): Record<string, unknown> {
-  const jobId =
-    typeof overrides["jobId"] === "string" ? overrides["jobId"] : "consider-1";
-  return {
-    applicationWindow: { status: "accepting" },
-    applyUrl: `https://jobs.43north.org/jobs/example/${jobId}`,
-    companyDomain: "example-portfolio.test",
-    companyId: "Example Portfolio",
-    companyName: "Example Portfolio",
-    companySlug: "example-portfolio",
-    locations: ["Buffalo, NY, USA"],
-    salary: {
-      period: { label: "Year", value: "year" },
-      minValue: 70000,
-      maxValue: 95000,
-      currency: { label: "USD", value: "USD" },
-    },
-    timeStamp: "2026-08-10T00:00:00Z",
-    title: "Example Portfolio Engineer",
-    url: `https://jobs.43north.org/jobs/example/${jobId}`,
-    jobId,
-    remote: false,
-    hybrid: false,
-    ...overrides,
-  };
-}
-
-export function considerPage(
-  jobs: Record<string, unknown>[],
-  total: number,
-  sequence?: string,
-): Record<string, unknown> {
-  return {
-    total,
-    jobs,
-    meta: sequence ? { size: jobs.length, sequence } : { size: jobs.length },
-  };
-}
-
 export const jsonLdHtml = `<!doctype html>
 <html><head>
 <script type="application/ld+json">

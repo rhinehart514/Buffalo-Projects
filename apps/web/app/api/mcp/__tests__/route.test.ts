@@ -17,7 +17,7 @@ vi.mock("@/services/discoveryMcpService", () => ({
 }));
 
 vi.mock("@/services/discoveryAnalyticsService", () => ({
-  recordDiscoveryEvent: vi.fn().mockResolvedValue(undefined),
+  recordDiscoveryMcpToolCall: vi.fn().mockResolvedValue(undefined),
 }));
 
 import { GET, POST } from "../route";
@@ -59,6 +59,17 @@ describe("/api/mcp", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(verifyDiscoveryOrgRequest).mockResolvedValue(identity);
+  });
+
+  it("advertises its read-only compatibility boundary", async () => {
+    const res = GET();
+    const data = await res.json();
+
+    expect(data).toMatchObject({
+      name: "Buffalo Discovery MCP",
+      mode: "read-only-compatibility",
+      canonicalWrites: false,
+    });
   });
 
   it("lists discovery tools", async () => {

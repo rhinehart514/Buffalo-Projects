@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { resolvePrivacy } from "@/lib/privacy";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { isProjectPubliclyVisible } from "@/projects/visibility";
 import {
   getBuilderByHandle,
   getBuilderProjects,
@@ -17,10 +18,7 @@ function isProjectVisible(
   project: Awaited<ReturnType<typeof getBuilderProjects>>[number],
   token?: string,
 ) {
-  if (project.privacy === "public") {
-    return true;
-  }
-  return Boolean(token && project.shareToken === token);
+  return isProjectPubliclyVisible(project, token);
 }
 
 function hasVisibleProjectScope(
@@ -64,9 +62,7 @@ export async function GET(request: Request, { params }: Params) {
   const visibleProjectIds = new Set(
     projects
       .filter((project) => isProjectVisible(project, shareToken))
-      .filter(
-        (project) => isProjectVisibleOnBuilderPage(project, builder.uid),
-      )
+      .filter((project) => isProjectVisibleOnBuilderPage(project, builder.uid))
       .map((project) => project.id),
   );
 

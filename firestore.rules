@@ -427,23 +427,6 @@ service cloud.firestore {
                       );
     }
 
-    match /notifications/{notificationId} {
-      allow read: if isAuthenticated() &&
-                      resource.data.userId == request.auth.uid;
-
-      // Notifications are emitted by trusted server code. A client may read
-      // its own notifications and mark them read, but may not forge delivery
-      // records for another user.
-      allow create: if false;
-
-      allow update: if isAuthenticated() &&
-                        resource.data.userId == request.auth.uid &&
-                        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt']) &&
-                        request.resource.data.read == true;
-
-      allow delete: if false;
-    }
-
     // Analytics and usage data is server-owned. It can contain cross-account
     // activity and identifiers, so direct client reads are admin-only.
     match /analytics/{document=**} {
@@ -462,16 +445,6 @@ service cloud.firestore {
     match /config/{configDoc} {
       allow read: if isAccAdmin();
       allow write: if false; // Only admin functions can update config
-    }
-
-    // Notifications - users can read their own
-    match /notifications/{userId}/messages/{messageId} {
-      allow read: if isAuthenticated() && request.auth.uid == userId;
-      allow update: if isAuthenticated() &&
-                        request.auth.uid == userId &&
-                        // Only allow marking as read
-                        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readAt']);
-      allow write: if false; // Created by cloud functions
     }
 
     // Feature Requests - server-only intake and administration
@@ -543,13 +516,12 @@ service cloud.firestore {
                             'school', 'major', 'tags', 'seekingTypes',
                             'socialLinks', 'privacy', 'sectionOrder', 'theme',
                             'gradYear', 'targetRoles', 'aiTools',
-                            'availability', 'githubSyncRepos', 'githubAutoLog',
+                            'availability',
                             'openTo', 'showInDirectory', 'logVisible',
                             'discovery', 'timezone', 'location',
                             'lifecycleStatus', 'mode', 'areasOfInterest',
                             'skills', 'buffaloConnection',
-                            'entrepreneurshipExperience', 'emailNotifications',
-                            'notificationsEnabled'
+                            'entrepreneurshipExperience'
                           ])) ||
                        isAccAdmin();
       allow delete: if isAccAdmin();
@@ -575,18 +547,26 @@ service cloud.firestore {
                  request.auth.uid in resource.data.get('coOwnerIds', []);
         }
 
+        function hasCanonicalEvidenceBindingsUpdate() {
+          return !request.resource.data.diff(resource.data).affectedKeys()
+                    .hasAny(['evidenceBindings']) ||
+                 (request.resource.data.get('evidenceBindings', {}) is map &&
+                  request.resource.data.get('evidenceBindings', {}).keys()
+                    .hasOnly(['githubRepo', 'customUrls']));
+        }
+
         allow read: if isSelf(uid) ||
                        isAccAdmin() ||
                        isProjectCollaborator() ||
                        isProjectCoOwner();
         allow update: if ((isSelf(uid) || isProjectCoOwner()) &&
+                          hasCanonicalEvidenceBindingsUpdate() &&
                           request.resource.data.diff(resource.data).affectedKeys()
                             .hasOnly([
-                              'slug', 'title', 'description', 'privacy',
+                              'slug', 'title', 'description',
                               'stage', 'builderRole', 'category',
                               'primarySkills', 'currentAsk',
-                              'proofStatements', 'skillEvidence',
-                              'applicationAssets', 'projectUrl',
+                              'proofStatements', 'skillEvidence', 'projectUrl',
                               'githubRepoUrl', 'coverImageUrl',
                               'metricLabel', 'metricValue', 'order',
                               'curation', 'evidenceBindings'
@@ -626,33 +606,21 @@ service cloud.firestore {
         allow write: if false;
       }
 
-      // Raw source events and contributed-project contexts are private owner
-      // substrate. Public pages and anonymous clients must never read them.
+      // Retired raw source events remain stored only for retention/account
+      // deletion compatibility. No browser client can read or mutate them.
       match /rawWorkEvents/{eventId} {
-        allow read: if isSelf(uid) || isAccAdmin();
-        allow write: if false;
+        allow read, write: if false;
       }
 
-      match /externalProjectRefs/{refId} {
-        allow read: if isSelf(uid) || isAccAdmin();
-        allow write: if false;
-      }
-
-      // Metrics are public only through server-side record projections.
+      // The retired Metrics product remains stored only until an explicit
+      // retention decision. No browser client can use it as an active model.
       match /metrics/{metricId} {
-        allow read: if isSelf(uid) || isAccAdmin();
-        allow write: if false;
+        allow read, write: if false;
       }
 
       // Evidence sources hold encrypted OAuth tokens — never client-readable.
       match /evidenceSources/{sourceId} {
         allow read, write: if false;
-      }
-
-      // Notification preferences: builder owns; admin SDK for bulk defaults.
-      match /notificationPrefs/{docId} {
-        allow read, update: if isSelf(uid) || isAccAdmin();
-        allow create, delete: if false;
       }
 
       // Saved opportunities: bookmarks owned by the builder.
@@ -661,15 +629,12 @@ service cloud.firestore {
       }
     }
 
-    // ── Opportunities ───────────────────────────────────────────
+    // ── Legacy opportunity documents ───────────────────────────
     match /opportunities/{opportunityId} {
-      // Active opportunities readable by anyone (public feed)
-      allow read: if true;
-      // The public feed is source-owned and ingested by trusted server code.
-      // Direct client creates/updates would let callers publish or rewrite
-      // unattributed listings.
-      allow create, update: if false;
-      allow delete: if isAccAdmin();
+      // The canonical public boundary is the source-attributed
+      // /api/opportunities projection. Existing documents are retained for a
+      // later data decision, but no browser client may bypass that boundary.
+      allow read, write: if false;
     }
 
     // ── Opportunity Clicks ──────────────────────────────────────
@@ -810,15 +775,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    match /page_views/{viewId} {
-      allow read, write: if false;
-    }
-
     match /proof_clicks/{clickId} {
-      allow read, write: if false;
-    }
-
-    match /contribution_requests/{requestId} {
       allow read, write: if false;
     }
 
@@ -857,20 +814,8 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // ── Webhook + inbound logs (server-only) ────────────────────
-    match /webhookDeliveries/{deliveryId} {
-      allow read: if isAccAdmin();
-      allow write: if false;
-    }
-
+    // ── Inbound logs (server-only) ──────────────────────────────
     match /inboundMessages/{messageId} {
-      allow read: if isAccAdmin();
-      allow write: if false;
-    }
-
-    // ── Job queue (server-only) ─────────────────────────────────
-    // Written by admin SDK, drained by /api/cron/process-queue.
-    match /jobs/{jobId} {
       allow read: if isAccAdmin();
       allow write: if false;
     }
@@ -923,23 +868,6 @@ service cloud.firestore {
     // Written by /api/admin/crons/[name]/run and read by admins via
     // /api/admin/crons for last-run timestamps.
     match /cronRuns/{runId} {
-      allow read: if isAccAdmin();
-      allow write: if false;
-    }
-
-    // ── Profile View Aggregations ──────────────────────────────
-    // Daily aggregations of profile views for notification throttling.
-    // Written by admin SDK (views API); builders can read their own.
-    match /profile_view_aggregations/{aggregationId} {
-      allow read: if isAuthenticated() &&
-                     resource.data.builderId == request.auth.uid;
-      allow write: if false;
-    }
-
-    // ── View Notification Log ───────────────────────────────────
-    // Tracks when view notification emails were sent (for rate limiting).
-    // Server-only writes via admin SDK.
-    match /view_notification_log/{logId} {
       allow read: if isAccAdmin();
       allow write: if false;
     }

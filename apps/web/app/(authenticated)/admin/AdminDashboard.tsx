@@ -213,15 +213,7 @@ export function AdminDashboard() {
           eyebrow="Operations"
           title="Admin"
           className="mb-8"
-          description={
-            <span className="inline-flex items-center gap-2 text-[13px] text-foreground-secondary">
-              <span
-                aria-hidden
-                className="inline-block size-2 rounded-full bg-success"
-              />
-              <span>Platform operational</span>
-            </span>
-          }
+          description="Account and cohort operations"
         />
       }
     >

@@ -26,7 +26,11 @@ const machineManifest = JSON.parse(
     resolve(process.cwd(), "public/.well-known/buffalo.json"),
     "utf8",
   ),
-) as { current_status: { jobs: string } };
+) as {
+  description: string;
+  current_status: { jobs: string; open_cohort: string };
+  trust_boundaries: string[];
+};
 
 describe("public discovery metadata", () => {
   it("indexes current utilities, guides, jobs, and events without noindex routes", () => {
@@ -103,6 +107,11 @@ describe("public discovery metadata", () => {
       "/jobs",
       "/open-cohort",
     ]);
+    expect(metadata.shortcuts?.map((shortcut) => shortcut.name)).toEqual([
+      "Events",
+      "Jobs",
+      "Working room",
+    ]);
     expect(metadata.description).not.toMatch(/record|MCP/i);
   });
 
@@ -123,6 +132,34 @@ describe("public discovery metadata", () => {
     expect(body).not.toMatch(/buffalo-projects-mcp|46 tools|weekly room/i);
     expect(body).not.toMatch(
       /https:\/\/buffaloprojects\.com\/(?:app|api\/mcp|api\/targets|api\/opportunities|b(?:\/|$))/i,
+    );
+  });
+
+  it("keeps public descriptions honest about the current boundary", async () => {
+    const agentsText = await getAgentsGuide().text();
+    const machineText = [
+      agentsText,
+      llmsText,
+      machineManifest.description,
+      machineManifest.current_status.open_cohort,
+      ...machineManifest.trust_boundaries,
+    ].join(" ");
+
+    expect(machineText).toContain(
+      "Buffalo Projects is a public-benefit initiative that keeps releasing useful technology",
+    );
+    expect(machineText).toContain(
+      "The Map, Jobs, and Events are the current public releases",
+    );
+    expect(machineText).toContain(
+      "Everything Buffalo Projects provides to an individual is free",
+    );
+    expect(machineText).toContain("469 Franklin Makerspace");
+    expect(machineText).toContain("a separate initiative");
+    expect(machineText).toContain("operating details are not confirmed");
+    expect(machineText).toContain("does not accept arbitrary project work");
+    expect(machineText).not.toMatch(
+      /Tell Buffalo Projects what you are trying to do.*keep going/i,
     );
   });
 

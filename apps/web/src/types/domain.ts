@@ -3,7 +3,6 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // Shape of the inherited entities. Services, tests, and rules own behavior.
 // Naming-debt fields kept because consumers still depend on them:
-//   - email.coachDrafts                (api/builder/me/notifications)
 //   - Builder.evidenceTrack            (api/builders/[handle])
 // Rename in a focused session that rewrites consumers too.
 
@@ -114,13 +113,6 @@ export const BUFFALO_SCHOOL_SLUGS = Object.keys(
   BUFFALO_SCHOOL_LABELS,
 ) as BuffaloSchool[];
 
-export function isBuffaloSchool(value: unknown): value is BuffaloSchool {
-  return (
-    typeof value === "string" &&
-    (BUFFALO_SCHOOL_SLUGS as readonly string[]).includes(value)
-  );
-}
-
 export type DiscoveryOrgType =
   | "recruiter"
   | "accelerator"
@@ -165,15 +157,6 @@ export interface Project {
     evidence: string;
     source?: "manual" | "github" | "milestone" | "vouch" | "metric";
   }>;
-  applicationAssets?: {
-    resumeBullet?: string;
-    linkedinDescription?: string;
-    internshipParagraph?: string;
-    grantSummary?: string;
-    founderProgramBlurb?: string;
-    coldEmailSnippet?: string;
-    interviewTalkingPoints?: string[];
-  };
   projectUrl?: string;
   githubRepoUrl?: string;
   projectUrlStatus?: "live" | "down" | "unknown";
@@ -220,7 +203,7 @@ export interface Project {
    */
   ownerPageVisible?: string[];
   /**
-   * Curation placement from the synthesis session / owner toolbar. Drives the
+   * Curation placement from the owner toolbar. Drives the
    * calm-register record layout: `featured` = the single strongest project
    * rendered flat at the top of `/b/[handle]`; `foreground` = the inspectable
    * project grid; `quiet` = the de-emphasized kept-quiet strip. Absence =
@@ -426,12 +409,7 @@ export interface Builder extends BuilderServerSecrets {
   projectUrlStatus?: "live" | "down" | "unknown";
   projectUrlLastChecked?: Date;
   projectScreenshotUrl?: string;
-  profileViews?: number;
   githubStats?: GitHubStats;
-  /** Selected repo html_urls to sync (commits → work entries). */
-  githubSyncRepos?: string[];
-  /** Whether GitHub sync should create work log entries automatically. */
-  githubAutoLog?: boolean;
   /** Derived flag, safe for client: whether an API key exists. NOT a secret. */
   hasApiKey?: boolean;
   // LinkedIn integration (beyond auth — profile enrichment)
@@ -457,11 +435,9 @@ export interface Builder extends BuilderServerSecrets {
 
 // ── Work Entries ──────────────────────────────────────────────────
 // The WorkEntry family is single-sourced in `@buffalo/schema` (Zod is the
-// authoritative home). The schema encodes invariants prose used to carry:
-// the dateKey `^\d{4}-\d{2}-\d{2}$` format, the WorkEntrySource union, and
-// the ownership rule (an entry is owned to a Project XOR contributed to an
-// ExternalProjectRef — both-set is rejected by `workEntrySchema`). The loose
-// interfaces that used to live here were deleted; these re-exports preserve
+// authoritative home). The schema owns the dateKey
+// `^\d{4}-\d{2}-\d{2}$` format and WorkEntrySource union. The loose interfaces
+// that used to live here were deleted; these re-exports preserve
 // `@/types/domain` as the import surface the app already uses.
 //
 // "mcp" | "cli" | "agent" are integration writers (a builder's AI co-pilot or
@@ -470,78 +446,12 @@ export interface Builder extends BuilderServerSecrets {
 export type {
   WorkEntry,
   WorkEntrySource,
-  WorkEntryContributionStatus,
   WorkEntryExtractionConfidence,
   WorkEntryVisibility,
   WorkEntryNarrative,
   WorkEntryMetric,
   WorkEntryGithubData,
-  RawWorkEvent,
-  RawWorkEventSource,
-  RawWorkEventExtractionStatus,
 } from "@buffalo/schema";
-
-export interface WorkActivityHeatMapDay {
-  dateKey: string;
-  total: number;
-  sources: {
-    github: number;
-    mcp: number;
-    cli: number;
-    manual: number;
-    artifact: number;
-  };
-}
-
-export interface ExternalProjectRef {
-  id: string;
-  builderId: string;
-  title: string;
-  description?: string;
-  sourceUrl?: string;
-  githubRepoUrl?: string;
-  ownerEmail?: string;
-  ownerName?: string;
-  canonicalOwnerId?: string;
-  canonicalProjectId?: string;
-  ownershipStatus:
-    | "unclaimed"
-    | "owner_requested"
-    | "owner_email_verified"
-    | "owner_claimed_project"
-    | "declined"
-    | "expired";
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface ContributionRequest {
-  id: string;
-  requesterId: string;
-  externalProjectRefId: string;
-  workEntryIds: string[];
-  ownerEmail: string;
-  ownerName?: string;
-  tokenHash: string;
-  tokenExpiresAt: Date;
-  status:
-    | "draft"
-    | "owner_requested"
-    | "owner_email_verified"
-    | "owner_claimed_project"
-    | "contribution_confirmed"
-    | "declined"
-    | "expired"
-    | "revoked";
-  canonicalOwnerId?: string;
-  canonicalProjectId?: string;
-  confirmedRole?: ProjectRole;
-  declinedReason?: string;
-  createdAt: Date;
-  updatedAt: Date;
-  requestedAt?: Date;
-  reviewedAt?: Date;
-}
 
 // The orphaned `ProofSuggestion` type family was deleted here — its runtime was
 // already gone and nothing imported the types.
@@ -566,137 +476,6 @@ export type OrgType =
   | "government";
 
 export type OrgStatus = "pending" | "approved" | "active";
-
-export interface Organization {
-  id: string;
-  name: string;
-  slug: string; // URL-safe identifier
-  type?: OrgType;
-  logoUrl?: string;
-  websiteUrl?: string;
-  contactEmail?: string;
-  contactName?: string;
-  linkedinUrl?: string;
-  description?: string;
-  howToWork?: string;
-  status?: OrgStatus;
-  memberUids: string[];
-  createdBy: string;
-  createdAt: Date;
-}
-
-// ── Metric (subcollection: builders/{uid}/metrics/{id}) ──────────────
-
-export type MetricLabel =
-  | "monthly_revenue"
-  | "followers"
-  | "subscribers"
-  | "orders"
-  | "reviews"
-  | "rating"
-  | "users"
-  | "mrr"
-  | "custom";
-
-export type MetricUnit = "usd" | "count" | "percent" | "rating";
-
-export type MetricSource = "manual";
-
-export interface Metric {
-  id: string;
-  builderId: string;
-  projectId?: string;
-  label: MetricLabel;
-  /** Set when label === 'custom'. */
-  customLabel?: string;
-  value: number;
-  unit: MetricUnit;
-  source: MetricSource;
-  recordedAt: Date;
-  /** For range metrics (e.g. monthly revenue). */
-  periodStart?: Date;
-  periodEnd?: Date;
-  sourceRef?: string;
-}
-
-// ── WebhookDelivery (top-level: webhookDeliveries/{id}) ──────────────
-
-export type WebhookProvider = "github";
-
-export type WebhookProcessedStatus = "ok" | "skipped" | "failed";
-
-export interface WebhookDelivery {
-  /** `${provider}_${providerEventId}` for idempotency. */
-  id: string;
-  provider: WebhookProvider;
-  providerEventId: string;
-  receivedAt: Date;
-  signatureValid: boolean;
-  /** Firebase Storage path for large payloads. */
-  bodyStoragePath?: string;
-  /** Small payloads inline. */
-  bodyInline?: Record<string, unknown>;
-  processedAt?: Date;
-  processedStatus?: WebhookProcessedStatus;
-  processError?: string;
-  createdMilestoneIds?: string[];
-  createdWorkEntryIds?: string[];
-}
-
-// ── Notifications ───────────────────────────────────────────────────
-
-export type NotificationType = "comment" | "mention" | "intro" | "view";
-
-export interface Notification {
-  id: string;
-  userId: string;
-  projectId: string;
-  projectSlug?: string;
-  projectName?: string;
-  type: NotificationType;
-  actorId: string;
-  actorName: string;
-  actorAvatarUrl?: string;
-  message: string;
-  read: boolean;
-  createdAt: string;
-  readAt?: string;
-  link?: string;
-}
-
-// ── NotificationPreference ──────────────────────────────────────────
-
-export interface NotificationPreference {
-  builderId: string;
-  email: {
-    /** Password resets, invites — always true in UI. */
-    transactional: boolean;
-    coachDrafts: boolean;
-    podActivity: boolean;
-    vouchRequests: boolean;
-    viewNotifications: boolean;
-    weeklyDigest: boolean;
-    alumniNetwork: boolean;
-    /** Opportunity match alerts. */
-    opportunityMatches?: boolean;
-    /** Marketing / product updates. */
-    marketing?: boolean;
-  };
-  updatedAt: Date;
-}
-
-// ── VouchToken (top-level: vouchTokens/{token}) ──────────────────────
-
-export interface VouchToken {
-  /** The opaque token string. Used as doc ID. */
-  token: string;
-  builderId: string;
-  /** When the vouch was generated/shared. */
-  createdAt: Date;
-  /** If redeemed, the resulting vouch doc id. */
-  redeemedVouchId?: string;
-  redeemedAt?: Date;
-}
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // LEGACY / AUTH TYPES
@@ -725,8 +504,6 @@ export interface User {
   skills?: string[];
   socialLinks?: SocialLink[];
   theme?: "dark" | "light";
-  notificationsEnabled?: boolean;
   isMentor?: boolean;
-  emailNotifications?: boolean;
   onboardingCompleted?: boolean;
 }

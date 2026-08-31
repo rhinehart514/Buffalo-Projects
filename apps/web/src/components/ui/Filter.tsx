@@ -97,44 +97,4 @@ export function Filter({
 // FILTER GROUP — horizontal list of filters
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-interface FilterOption {
-  value: string;
-  label: string;
-}
-
-interface FilterGroupProps extends Omit<
-  ComponentPropsWithoutRef<"div">,
-  "onChange"
-> {
-  options: FilterOption[];
-  value: string;
-  onValueChange: (value: string) => void;
-}
-
-export function FilterGroup({
-  options,
-  value,
-  onValueChange,
-  className,
-  ...props
-}: FilterGroupProps) {
-  return (
-    <div
-      role="group"
-      className={cn("flex flex-wrap gap-2", className)}
-      {...props}
-    >
-      {options.map((option) => (
-        <Filter
-          key={option.value}
-          active={value === option.value}
-          onClick={() => onValueChange(option.value)}
-        >
-          {option.label}
-        </Filter>
-      ))}
-    </div>
-  );
-}
-
 export { filterVariants };

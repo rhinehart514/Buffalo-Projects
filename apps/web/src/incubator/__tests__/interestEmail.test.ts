@@ -1,20 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { sendMail, renderTemplate, generateToken } = vi.hoisted(() => ({
-  sendMail: vi.fn(),
-  renderTemplate: vi.fn(() => ({
-    subject: "subject",
-    html: "<p>body</p>",
-    text: "body",
-  })),
-  generateToken: vi.fn(() => "signed-token"),
-}));
+const { sendMail, renderCohortInterestEmail, generateToken } = vi.hoisted(
+  () => ({
+    sendMail: vi.fn(),
+    renderCohortInterestEmail: vi.fn(() => ({
+      subject: "subject",
+      html: "<p>body</p>",
+      text: "body",
+    })),
+    generateToken: vi.fn(() => "signed-token"),
+  }),
+);
 
 vi.mock("@/services/emailTransport", () => ({
   SMTP_FROM: "Buffalo <hello@example.com>",
   transporter: { sendMail },
 }));
-vi.mock("@/services/notifications/templates", () => ({ renderTemplate }));
+vi.mock("@/incubator/interestEmailTemplates", () => ({
+  renderCohortInterestEmail,
+}));
 vi.mock("@/incubator/interestConfirmationToken", () => ({
   generateCohortInterestConfirmationToken: generateToken,
 }));
@@ -48,9 +52,8 @@ describe("cohort interest notification service", () => {
 
     expect(result).toEqual({ sent: true });
     expect(generateToken).toHaveBeenCalledWith("ci_1");
-    expect(renderTemplate).toHaveBeenCalledWith(
+    expect(renderCohortInterestEmail).toHaveBeenCalledWith(
       "cohort.interestVerify",
-      "email",
       {
         confirmUrl:
           "https://buffaloprojects.com/api/cohort-interest/confirm/signed-token",

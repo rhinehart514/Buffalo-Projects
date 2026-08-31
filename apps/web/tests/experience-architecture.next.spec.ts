@@ -18,13 +18,13 @@ test.describe("Buffalo Projects experience architecture", () => {
 
     await page
       .getByRole("link", {
-        name: "Bring unfinished AI work to Open Cohort",
+        name: "Bring real work to the free working room",
       })
       .click();
     await expect(page).toHaveURL(/\/open-cohort$/, { timeout: 15_000 });
     await expect(
       page.getByRole("heading", {
-        name: "A free AI working room in Buffalo.",
+        name: "A free working room in Buffalo.",
       }),
     ).toBeVisible({ timeout: 15_000 });
     await expect(
@@ -38,14 +38,14 @@ test.describe("Buffalo Projects experience architecture", () => {
     await expect(page).toHaveURL(/\/about$/, { timeout: 15_000 });
     await expect(
       page.getByRole("heading", {
-        name: "Make it easier to make things happen in Buffalo.",
+        name: "People should be able to build more in Buffalo.",
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Explore the map" }),
     ).toHaveAttribute("href", "/");
     await expect(
-      page.getByRole("link", { name: "See Open Cohort" }),
+      page.getByRole("link", { name: "See the planned working room" }),
     ).toHaveAttribute("href", "/open-cohort");
   });
 

@@ -1198,8 +1198,7 @@ export function extractBodyTextFromHtml(
 /**
  * Fetch a personal/company URL and read its readable body. LinkedIn degrades
  * honestly. Never throws — returns a flagged result the caller can act on
- * (the synthesis flow turns the body into another RawItem; the LinkedIn flag
- * prompts the builder to paste their headline/about).
+ * (the LinkedIn flag prompts the builder to paste their headline/about).
  */
 export async function readSiteBody(rawUrl: string): Promise<SiteBodyRead> {
   const parsed = isValidUrl(rawUrl);

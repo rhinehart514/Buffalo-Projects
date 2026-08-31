@@ -158,7 +158,7 @@ export function OwnerPrivateGate({ children }: { children: ReactNode }) {
             Publish record
           </Button>
           <Button asChild variant="secondary" size="md">
-            <a href="/app">Open workspace</a>
+            <a href="/app">Open your work</a>
           </Button>
           <Button asChild variant="ghost" size="md">
             <a href="/app/settings">Visibility settings</a>

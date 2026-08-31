@@ -15,12 +15,6 @@ import { auth, db, requireFirebaseAuth, requireFirestore } from "./firebase";
 
 import type { User } from "@/types/domain";
 
-export interface AuthState {
-  user: User | null;
-  loading: boolean;
-  error: string | null;
-}
-
 export type { User };
 
 /**
@@ -165,9 +159,7 @@ class FirebaseAuthService {
           entrepreneurshipExperience: profile.entrepreneurshipExperience,
         }),
         theme: "dark",
-        notificationsEnabled: true,
         isMentor: false,
-        emailNotifications: true,
         onboardingCompleted: false,
         subscriptionTier: "free",
         subscriptionStatus: "active",

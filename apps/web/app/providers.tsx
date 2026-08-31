@@ -7,7 +7,6 @@ import type { ReactNode } from "react";
 
 import AccessibilityProvider from "@/components/AccessibilityProvider";
 import ConsentBanner from "@/components/common/ConsentBanner";
-import { LenisProvider } from "@/components/LenisProvider";
 import { LazyMotionProvider, MotionProvider } from "@/components/motion";
 import { Toaster } from "@/components/ui/Toaster";
 import { useAuthStore } from "@/stores/authStore";
@@ -36,11 +35,9 @@ export function Providers({ children }: ProvidersProps) {
         <AccessibilityProvider>
           <LazyMotionProvider>
             <MotionProvider>
-              <LenisProvider>
-                <ConsentBanner />
-                {children}
-                <Toaster />
-              </LenisProvider>
+              <ConsentBanner />
+              {children}
+              <Toaster />
             </MotionProvider>
           </LazyMotionProvider>
         </AccessibilityProvider>

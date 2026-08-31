@@ -1,7 +1,9 @@
 import { generateCohortInterestConfirmationToken } from "@/incubator/interestConfirmationToken";
+import {
+  renderCohortInterestEmail,
+  type CohortInterestEmailTemplate,
+} from "@/incubator/interestEmailTemplates";
 import { SMTP_FROM, transporter } from "@/services/emailTransport";
-import { renderTemplate } from "@/services/notifications/templates";
-import type { TemplateKey } from "@/services/notifications/types";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -21,7 +23,7 @@ function canSendEmail(): boolean {
 
 async function send(
   email: string,
-  template: TemplateKey,
+  template: CohortInterestEmailTemplate,
   data: Record<string, unknown>,
 ): Promise<CohortInterestEmailResult> {
   if (!canSendEmail()) {
@@ -29,7 +31,7 @@ async function send(
     return { sent: false, error: "smtp_not_configured" };
   }
 
-  const rendered = renderTemplate(template, "email", data);
+  const rendered = renderCohortInterestEmail(template, data);
   try {
     await transporter.sendMail({
       from: SMTP_FROM,

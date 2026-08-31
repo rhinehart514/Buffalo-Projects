@@ -1,12 +1,12 @@
 {
   "name": "Buffalo Projects",
-  "description": "Tell Buffalo Projects what you are trying to make happen. Find what matters, work on it, and keep going. It is free.",
+  "description": "Buffalo Projects is a public-benefit initiative that keeps releasing useful technology for Buffalo and Western New York. The Map, Jobs, and Events are its current public releases. Everything it provides to an individual is free, and the person stays in charge.",
   "version": "2",
   "site": "https://buffaloprojects.com",
   "current_status": {
-    "open_cohort": "Interest intake for a planned free, in-person Open Cohort. The first room is planned for late September, but the exact evening is not confirmed. No cohort is active.",
-    "jobs": "Source-attributed Buffalo and Western New York jobs. The jobs snapshot was generated August 26, 2026 from 11 healthy source runs.",
-    "events": "Independently attributed Buffalo and Western New York event listings. Confirm current details with the named organizer.",
+    "open_cohort": "Interest intake for a planned free, in-person working room at 469 Franklin Makerspace, a separate initiative. It is intended for people learning and building with AI. The date, evening, capacity, and operating details are not confirmed. No cohort is active.",
+    "jobs": "Free, source-attributed Buffalo and Western New York Jobs on the public Map. The jobs snapshot was generated August 26, 2026 from 11 healthy source runs.",
+    "events": "Free, independently attributed Buffalo and Western New York Events on the public Map. Confirm current details with the named organizer.",
     "outcomes": "No attendance, usefulness, return, placement, or community outcome is claimed."
   },
   "current_actions": {
@@ -16,10 +16,13 @@
     "read_about": "https://buffaloprojects.com/about"
   },
   "trust_boundaries": [
+    "Everything Buffalo Projects provides to an individual is free, and the person stays in charge.",
     "Jobs and events belong to their credited sources.",
     "Interest registration is not an application, selection, membership, or confirmed seat.",
     "Participant work remains private unless its owner chooses to share it.",
-    "Inherited developer tools are not required for Open Cohort participation."
+    "469 Franklin Makerspace is a separate initiative from Buffalo Projects.",
+    "The current public site does not accept arbitrary project work, prepare it, remember a person's history, or provide ongoing project support.",
+    "Inherited developer tools are not required for participation in the planned working room."
   ],
   "inherited_developer_capabilities": {
     "status": "Implemented lineage for existing account holders and developers; not the current public offer.",

@@ -183,7 +183,7 @@ export async function fetchVelocityBuilder(
 }
 
 /**
- * GET the hosted /api/targets endpoint for the connected builder. When authed
+ * GET the hosted /api/opportunities endpoint for the connected builder. When authed
  * with a Bearer token the route derives the match context from the builder's
  * own record and returns ranked Buffalo targets (events, grants, programs); it
  * also accepts optional tags/stage/geography/limit overrides. Shared by
@@ -209,7 +209,7 @@ export async function fetchTargets(
   }
   const query = params.toString();
   const response = await fetch(
-    `${baseUrl.replace(/\/+$/g, "")}/api/targets${query ? `?${query}` : ""}`,
+    `${baseUrl.replace(/\/+$/g, "")}/api/opportunities${query ? `?${query}` : ""}`,
     { headers: { authorization: `Bearer ${token}` } },
   );
   if (!response.ok) {
@@ -227,7 +227,7 @@ export async function fetchTargets(
 }
 
 /**
- * GET the rich agent-reasoning packet (`/api/targets?view=agent`): the
+ * GET the rich agent-reasoning packet (`/api/opportunities?view=agent`): the
  * builder's record signal (tags, stage, recent shipped work) + the LIVE Buffalo
  * corpus, each row carrying freshness (lastVerified, effective status) and the
  * why-axes (domain / stage / geography / timing). This is what lets the
@@ -243,7 +243,7 @@ export async function fetchAgentMatchPacket(
     params.set("limit", String(input.limit));
   }
   const response = await fetch(
-    `${baseUrl.replace(/\/+$/g, "")}/api/targets?${params.toString()}`,
+    `${baseUrl.replace(/\/+$/g, "")}/api/opportunities?${params.toString()}`,
     { headers: { authorization: `Bearer ${token}` } },
   );
   if (!response.ok) {
@@ -263,24 +263,27 @@ export async function fetchAgentMatchPacket(
 }
 
 /**
- * POST the agent's reasoned matches back (`/api/targets`). The server validates
+ * POST the agent's reasoned matches back (`/api/opportunities`). The server validates
  * each against the verified-open corpus (a fabricated or closed opportunityId
- * is rejected) and returns agent-sourced `Match` records the in-app inbox can
- * render. Stateless + idempotent — nothing is persisted; the agent's reasoning
- * is honestly attributed as agent-sourced.
+ * is rejected) and returns normalized agent-sourced `Match` records directly.
+ * Stateless + idempotent — nothing is persisted; the agent's reasoning is
+ * honestly attributed as agent-sourced.
  */
 export async function submitAgentMatches(
   input: z.infer<typeof submitMatchesInputSchema>,
 ) {
   const { baseUrl, token } = hostedReadConfig(input);
-  const response = await fetch(`${baseUrl.replace(/\/+$/g, "")}/api/targets`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${token}`,
+  const response = await fetch(
+    `${baseUrl.replace(/\/+$/g, "")}/api/opportunities`,
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ assessments: input.assessments }),
     },
-    body: JSON.stringify({ assessments: input.assessments }),
-  });
+  );
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
     throw hostedRequestError(

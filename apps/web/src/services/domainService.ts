@@ -3,14 +3,9 @@
 // Firebase CRUD for builders, projects, milestones, vouches, and applications
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import {
-  FieldValue,
-  type DocumentSnapshot,
-  type QuerySnapshot,
-} from "firebase-admin/firestore";
-import { z } from "zod";
+import { FieldValue, type QuerySnapshot } from "firebase-admin/firestore";
 
-import { decryptField } from "@/lib/tokenEncryption";
+import { isProjectVisibleOnBuilderPage } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 import { BUILDER_SERVER_SECRET_KEYS } from "@/types/domain";
 import type {
@@ -25,14 +20,13 @@ import type {
   BuilderRole,
 } from "@/types/domain";
 
+export {
+  getBuilderProjects,
+  getProjectById,
+  isProjectVisibleOnBuilderPage,
+} from "@/projects/repository";
+
 // ── Helpers ─────────────────────────────────────────────────────────
-
-const stringArraySchema = z.array(z.string());
-
-function readStringArray(value: unknown): string[] {
-  const parsed = stringArraySchema.safeParse(value);
-  return parsed.success ? parsed.data : [];
-}
 
 function getTimestamp(d: unknown): number {
   if (d instanceof Date) {
@@ -65,9 +59,8 @@ function stripSensitiveFields(builder: Builder): Builder {
 /**
  * Project a builder for an authenticated browser client.
  *
- * Builder documents also carry provider credentials that are intentionally
- * untyped in the shared domain interface (Linear and Google Calendar). Keep
- * this projection as an allowlist so those fields, and future provider
+ * Builder documents also carry provider credentials. Keep this projection as
+ * an allowlist so those fields, and future provider
  * credentials, cannot leak merely because a Firestore document gained a new
  * property. `shareToken` is an access credential too: server-side profile
  * readers may use it, but browser clients never need it.
@@ -116,10 +109,7 @@ export function toClientSafeBuilder(builder: Builder): ClientSafeBuilder {
     "projectUrlStatus",
     "projectUrlLastChecked",
     "projectScreenshotUrl",
-    "profileViews",
     "githubStats",
-    "githubSyncRepos",
-    "githubAutoLog",
     "hasApiKey",
     "linkedinProfile",
     "evidenceTrack",
@@ -299,146 +289,6 @@ export async function getBuilderByHandle(
   return null;
 }
 
-// Map a project document snapshot to a Project, stamping the storage-home
-// builderId (path-derived, NOT read from the doc) and converting Firestore
-// timestamps. Shared by the single-project and union queries below.
-function mapProjectSnap(snap: DocumentSnapshot, builderId: string): Project {
-  const raw = snap.data() as Record<string, unknown>;
-  let description = raw["description"] as string | undefined;
-  if (raw["privacy"] === "encrypted" && description) {
-    try {
-      // Encrypted descriptions are keyed to the storage-home builder, which
-      // is also the path-derived id supplied to this mapper.
-      description = decryptField(description, builderId);
-    } catch (_err) {
-      description = "[encrypted — unable to decrypt]";
-    }
-  }
-  const coOwnerIds = readStringArray(raw["coOwnerIds"]);
-  const ownerPageVisible = readStringArray(raw["ownerPageVisible"]);
-  const ownerPageHidden = readStringArray(raw["ownerPageHidden"]);
-  const failClosedCoOwners = coOwnerIds.filter(
-    (uid) => !ownerPageVisible.includes(uid),
-  );
-  const createdAtField = raw["createdAt"] as
-    | { toDate?: () => Date }
-    | undefined;
-  const lastActiveField = raw["lastActiveAt"] as
-    | { toDate?: () => Date }
-    | undefined;
-  return {
-    id: snap.id,
-    builderId,
-    ...raw,
-    ...(description !== undefined ? { description } : {}),
-    coOwnerIds,
-    ownerPageVisible,
-    ownerPageHidden: Array.from(
-      new Set([...ownerPageHidden, ...failClosedCoOwners]),
-    ),
-    createdAt: createdAtField?.toDate?.() ?? new Date(),
-    lastActiveAt: lastActiveField?.toDate?.() ?? new Date(),
-  } as Project;
-}
-
-type ProjectPagePresence = Pick<
-  Project,
-  "builderId" | "coOwnerIds" | "ownerPageHidden" | "ownerPageVisible"
->;
-
-export function isProjectVisibleOnBuilderPage(
-  project: ProjectPagePresence,
-  builderId: string,
-): boolean {
-  if ((project.ownerPageHidden ?? []).includes(builderId)) {
-    return false;
-  }
-  if (project.builderId === builderId) {
-    return true;
-  }
-  if (!(project.coOwnerIds ?? []).includes(builderId)) {
-    return true;
-  }
-  return (project.ownerPageVisible ?? []).includes(builderId);
-}
-
-export async function getProjectById(
-  builderId: string,
-  projectId: string,
-): Promise<Project | null> {
-  const projects = adminDb
-    .collection("builders")
-    .doc(builderId)
-    .collection("projects");
-
-  let snap = await projects.doc(projectId).get();
-  if (!snap.exists) {
-    const slugSnap = await projects
-      .where("slug", "==", projectId)
-      .limit(1)
-      .get();
-    snap = slugSnap.docs[0] ?? snap;
-  }
-
-  if (snap.exists) {
-    return mapProjectSnap(snap, builderId);
-  }
-
-  // Not in this builder's own projects — they may CO-OWN a project stored
-  // under another builder. Resolve it so a co-owned project is reachable at
-  // /b/[co-owner-handle]/[project]. A builder co-owns few projects; matching
-  // by id or slug in memory is cheap.
-  const coOwned = await adminDb
-    .collectionGroup("projects")
-    .where("coOwnerIds", "array-contains", builderId)
-    .get();
-  const match = coOwned.docs.find(
-    (d) => d.id === projectId || d.data()?.["slug"] === projectId,
-  );
-  if (match) {
-    return mapProjectSnap(match, match.ref.parent.parent?.id ?? "");
-  }
-  return null;
-}
-
-// Returns every project that belongs on this builder's record: the projects
-// they own (their own subcollection) PLUS projects they co-own (stored under
-// another builder, found via the coOwnerIds collectionGroup index). The
-// co-owned set is what lets one shared project appear on every co-owner's
-// /b/[handle]. NOTE: this returns ALL co-owned projects regardless of the
-// per-owner page-presence flag — public serializers apply the explicit
-// page-presence predicate themselves; the owner's own workspace must still
-// see every one.
-export async function getBuilderProjects(
-  builderId: string,
-): Promise<Project[]> {
-  const [ownSnap, coOwnedSnap] = await Promise.all([
-    adminDb
-      .collection("builders")
-      .doc(builderId)
-      .collection("projects")
-      .orderBy("order", "asc")
-      .get(),
-    adminDb
-      .collectionGroup("projects")
-      .where("coOwnerIds", "array-contains", builderId)
-      .get(),
-  ]);
-
-  const own = ownSnap.docs.map((d) => mapProjectSnap(d, builderId));
-  const seen = new Set(own.map((p) => p.id));
-  const coOwned = coOwnedSnap.docs
-    // A co-owner is never their own storage home, so these never overlap with
-    // `own` — the guard is belt-and-suspenders.
-    .filter((d) => !seen.has(d.id))
-    .map((d) => mapProjectSnap(d, d.ref.parent.parent?.id ?? builderId))
-    .sort((a, b) => b.lastActiveAt.getTime() - a.lastActiveAt.getTime());
-
-  // Own projects keep their explicit order; shared (co-owned) projects follow,
-  // most-recently-active first.
-  return [...own, ...coOwned];
-}
-
 export interface ProjectOwnerCredit {
   uid: string;
   handle: string | null;
@@ -612,29 +462,6 @@ export async function updateBuilder(
       ...data,
       lastActiveAt: FieldValue.serverTimestamp(),
     });
-
-  if (shouldRefreshDiscoveryIndex(data)) {
-    const { safeReindexBuilderForDiscovery } =
-      await import("@/services/discoverySearchService");
-    await safeReindexBuilderForDiscovery(uid);
-  }
-}
-
-function shouldRefreshDiscoveryIndex(data: Partial<Builder>): boolean {
-  return [
-    "name",
-    "handle",
-    "oneLiner",
-    "bio",
-    "school",
-    "major",
-    "gradYear",
-    "tags",
-    "targetRoles",
-    "aiTools",
-    "avatarUrl",
-    "discovery",
-  ].some((key) => key in data);
 }
 
 export async function listBuilders(cohort?: string): Promise<Builder[]> {

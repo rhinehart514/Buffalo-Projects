@@ -35,7 +35,6 @@ describe("public builder page client serialization", () => {
         skillLevel: "new",
       },
       cachedStandoutScore: 99,
-      profileViews: 42,
       githubStats: {
         commitActivity: [1],
         languages: { TypeScript: 1 },
@@ -83,9 +82,6 @@ describe("public builder page client serialization", () => {
         description: "A deliberate public description.",
         privacy: "link",
         shareToken: "project-secret",
-        applicationAssets: {
-          resumeBullet: "private resume bullet",
-        },
         collaborators: [
           {
             builderId: "collaborator-1",
@@ -134,7 +130,6 @@ describe("public builder page client serialization", () => {
     expect(builder.githubStats).not.toHaveProperty("discoveryScore");
     expect(projects[0]).not.toHaveProperty("shareToken");
     expect(projects[0]).not.toHaveProperty("builderId");
-    expect(projects[0]).not.toHaveProperty("applicationAssets");
     expect(projects[0]).not.toHaveProperty("collaborators");
     expect(projects[0]).not.toHaveProperty("collaboratorIds");
     expect(projects[0]).not.toHaveProperty("coOwnerIds");
@@ -154,7 +149,6 @@ describe("public builder page client serialization", () => {
     expect(serializedPayload).not.toContain("profile-secret");
     expect(serializedPayload).not.toContain("project-secret");
     expect(serializedPayload).not.toContain("vouch-secret");
-    expect(serializedPayload).not.toContain("private resume bullet");
     expect(serializedPayload).not.toContain("private contribution");
     expect(serializedPayload).not.toContain("collaborator-1");
     expect(serializedPayload).not.toContain("discoveryScore");
@@ -168,11 +162,13 @@ describe("public builder page client serialization", () => {
       title: "Public Project",
       description: "A public description.",
       privacy: "public",
-      applicationAssets: { grantSummary: "private grant summary" },
       collaborators: [],
       collaboratorIds: ["private-collaborator"],
       ownerContributions: { "builder-1": "private owner note" },
       shareToken: "private-project-token",
+      futurePrivateSentinel: {
+        secret: "a newly added private field must never cross this boundary",
+      },
       order: 0,
       createdAt: new Date("2026-05-01T12:00:00.000Z"),
       lastActiveAt: new Date("2026-05-01T12:00:00.000Z"),
@@ -189,7 +185,6 @@ describe("public builder page client serialization", () => {
         dateKey: "2026-05-01",
         occurredAt: new Date("2026-05-01T12:00:00.000Z"),
         createdAt: new Date("2026-05-01T12:00:00.000Z"),
-        contributionRequestId: "private-request",
         extractionConfidence: "high",
       },
     ] as any);
@@ -208,15 +203,32 @@ describe("public builder page client serialization", () => {
     });
 
     expect(project).not.toHaveProperty("builderId");
-    expect(project).not.toHaveProperty("applicationAssets");
     expect(project).not.toHaveProperty("collaboratorIds");
     expect(project).not.toHaveProperty("ownerContributions");
     expect(project).not.toHaveProperty("shareToken");
+    expect(project).not.toHaveProperty("futurePrivateSentinel");
+    expect(Object.keys(project).sort()).toEqual(
+      ["description", "id", "lastActiveAt", "order", "privacy", "title"].sort(),
+    );
     expect(workEntries[0]).not.toHaveProperty("builderId");
-    expect(workEntries[0]).not.toHaveProperty("contributionRequestId");
     expect(githubActivity?.commits[0]).not.toHaveProperty("privateScore");
     expect(
       JSON.stringify({ project, workEntries, githubActivity }),
     ).not.toContain("private");
+  });
+
+  it("fails closed when a private project reaches the public serializer", () => {
+    expect(() =>
+      toPublicClientProject({
+        id: "private-project",
+        builderId: "builder-1",
+        title: "Private Project",
+        description: "This must not be projected.",
+        privacy: "private",
+        order: 0,
+        createdAt: new Date("2026-05-01T12:00:00.000Z"),
+        lastActiveAt: new Date("2026-05-01T12:00:00.000Z"),
+      }),
+    ).toThrow("Cannot serialize a private project for a public client.");
   });
 });

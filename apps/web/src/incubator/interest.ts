@@ -276,9 +276,6 @@ export async function unsubscribeCohortInterest(id: string): Promise<boolean> {
   });
 }
 
-/** Alias matching admin/manage-email language; removal is always reversible. */
-export const removeCohortInterest = unsubscribeCohortInterest;
-
 export async function resubscribeCohortInterest(
   input: CohortInterestSubmission,
   source: CohortInterestSource = "open_cohorts_landing",

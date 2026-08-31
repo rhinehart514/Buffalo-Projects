@@ -1,3 +1,8 @@
+import {
+  projectCreateInputSchema,
+  projectSchema,
+  projectsResponseSchema,
+} from "@buffalo/schema";
 import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
@@ -19,7 +24,7 @@ export async function GET(request: Request) {
     // only Projects stored under their own Builder document. Public page
     // presence remains a separate projection concern.
     const projects = await getBuilderProjects(decoded.uid);
-    return NextResponse.json({ projects });
+    return NextResponse.json(projectsResponseSchema.parse({ projects }));
   } catch (err) {
     logger.error("Error fetching projects:", err);
     return NextResponse.json(
@@ -39,107 +44,58 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = (await request.json()) as {
-      title?: string;
-      description?: string;
-      privacy?: string;
-      slug?: string;
-      stage?: string;
-      builderRole?: string;
-      category?: string;
-      primarySkills?: string[];
-      proofStatements?: string[];
-      currentAsk?: string;
-      projectUrl?: string;
-      githubRepoUrl?: string;
-      coverImageUrl?: string;
-      openRoles?: string[];
-      evidenceBindings?: {
-        customUrls?: string[];
-      };
-      // Synthesis-session curation placement + intra-tier rank: the join flow
-      // writes these so the calm-register record renders featured/foreground/
-      // quiet straight from create (no follow-up PUT).
-      curation?: string;
-      order?: number;
-    };
-
-    if (!body.title?.trim()) {
-      return NextResponse.json({ error: "title is required" }, { status: 400 });
-    }
-
-    if (body.title.length > 500) {
+    const parsedBody = projectCreateInputSchema.safeParse(
+      await request.json().catch(() => undefined),
+    );
+    if (!parsedBody.success) {
       return NextResponse.json(
-        { error: "title must be under 500 characters" },
+        {
+          error: "Invalid project data",
+          issues: parsedBody.error.issues.map((issue) => ({
+            path: issue.path.join("."),
+            message: issue.message,
+          })),
+        },
         { status: 400 },
       );
     }
+    const body = parsedBody.data;
 
-    if (body.description && body.description.length > 2000) {
-      return NextResponse.json(
-        { error: "description must be under 2000 characters" },
-        { status: 400 },
-      );
-    }
-
-    const validPrivacy = ["private", "link", "public", "encrypted"];
-    const privacy =
-      body.privacy && validPrivacy.includes(body.privacy)
-        ? (body.privacy as "private" | "link" | "public" | "encrypted")
-        : "private";
-
-    // Validate openRoles if provided
-    const validRoles = ["lead", "developer", "designer", "business", "other"];
-    const openRoles = body.openRoles?.filter((r) => validRoles.includes(r));
-    const proofStatements = Array.isArray(body.proofStatements)
-      ? body.proofStatements
-          .filter(
-            (statement): statement is string => typeof statement === "string",
-          )
-          .map((statement) => statement.trim().slice(0, 240))
-          .filter(Boolean)
-          .slice(0, 4)
-      : [];
     const customUrls = sanitizeEvidenceUrls(
       body.evidenceBindings?.customUrls,
       10,
     );
-    const validCuration = ["featured", "foreground", "quiet"];
-    const curation =
-      body.curation && validCuration.includes(body.curation)
-        ? (body.curation as "featured" | "foreground" | "quiet")
-        : undefined;
-    const order =
-      typeof body.order === "number" && body.order >= 0
-        ? body.order
-        : undefined;
     const project = await createProject(decoded.uid, {
-      title: body.title.trim(),
-      description: body.description?.trim(),
+      title: body.title,
+      description: body.description,
       slug: withRandomSuffix(createSlug(body.slug || body.title)),
-      stage: body.stage as never,
+      stage: body.stage,
       builderRole: body.builderRole,
-      category: body.category as never,
-      primarySkills: Array.isArray(body.primarySkills)
-        ? body.primarySkills
-            .filter((skill): skill is string => typeof skill === "string")
-            .map((skill) => skill.trim().slice(0, 80))
-            .filter(Boolean)
-            .slice(0, 8)
-        : [],
-      proofStatements,
-      currentAsk: body.currentAsk?.trim(),
-      privacy,
-      projectUrl: body.projectUrl?.trim(),
-      githubRepoUrl: body.githubRepoUrl?.trim(),
-      coverImageUrl: body.coverImageUrl?.trim(),
-      openRoles,
+      category: body.category,
+      primarySkills: body.primarySkills ?? [],
+      proofStatements: body.proofStatements ?? [],
+      currentAsk: body.currentAsk,
+      privacy: body.privacy,
+      projectUrl: body.projectUrl,
+      githubRepoUrl: body.githubRepoUrl,
+      coverImageUrl: body.coverImageUrl,
+      openRoles: body.openRoles,
       evidenceBindings: customUrls.length > 0 ? { customUrls } : {},
-      ...(curation ? { curation } : {}),
-      ...(order !== undefined ? { order } : {}),
+      ...(body.curation ? { curation: body.curation } : {}),
+      ...(body.order !== undefined ? { order: body.order } : {}),
     });
 
-    return NextResponse.json({ project }, { status: 201 });
+    return NextResponse.json(
+      {
+        project: projectSchema.parse(project),
+        // Creation is the one owner-only response that reveals a new link
+        // credential. It is never included in later list/read projections.
+        ...(project.privacy === "link" && project.shareToken
+          ? { shareToken: project.shareToken }
+          : {}),
+      },
+      { status: 201 },
+    );
   } catch (err) {
     logger.error("Error creating project:", err);
     return NextResponse.json(

@@ -22,14 +22,14 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "A free AI working room in Buffalo.",
+        name: "A free working room in Buffalo.",
       }),
     ).toBeVisible();
     await expect(
       page.getByText("469 Franklin Makerspace", { exact: false }).first(),
     ).toBeVisible();
     await expect(
-      page.getByText("Late September plan.", { exact: false }),
+      page.getByText("Independent participating space.", { exact: false }),
     ).toBeVisible();
     await expect(
       page.getByText("Beginners are welcome.", { exact: false }).first(),
@@ -37,7 +37,7 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "Come with something unfinished. Leave with it moved.",
+        name: "Bring real work. Work beside others. Make progress.",
       }),
     ).toBeVisible();
     await expect(
@@ -46,9 +46,7 @@ test.describe("Buffalo Projects public journey", () => {
         name: "Questions before you register.",
       }),
     ).toBeVisible();
-    await expect(
-      page.getByText("Is the Open Cohort active now?"),
-    ).toBeVisible();
+    await expect(page.getByText("Is the room scheduled yet?")).toBeVisible();
     expect(
       await page.locator('script[type="application/ld+json"]').textContent(),
     ).toContain("FAQPage");
@@ -57,7 +55,7 @@ test.describe("Buffalo Projects public journey", () => {
       page.getByRole("textbox", { name: "Email", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Confirm by email" }),
+      page.getByRole("button", { name: "Email me a confirmation link" }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Explore the Buffalo map" }),
@@ -79,7 +77,7 @@ test.describe("Buffalo Projects public journey", () => {
       }),
     ).toHaveValue("prototype a neighborhood tool");
     const handoff = page.getByRole("link", {
-      name: "Bring unfinished AI work to Open Cohort",
+      name: "Bring real work to the free working room",
     });
     await expect(handoff).toHaveAttribute("href", "/open-cohort");
   });
@@ -113,10 +111,12 @@ test.describe("Buffalo Projects public journey", () => {
       .fill("map@example.com");
     await page
       .getByRole("checkbox", {
-        name: /Email me about the Buffalo Projects Open Cohort/,
+        name: /Email me about the planned working room/,
       })
       .check();
-    await page.getByRole("button", { name: "Confirm by email" }).click();
+    await page
+      .getByRole("button", { name: "Email me a confirmation link" })
+      .click();
 
     await expect(
       page.getByRole("heading", { name: "Check your email." }),
@@ -198,7 +198,7 @@ test.describe("Buffalo Projects public journey", () => {
     page,
   }) => {
     const action = page.getByRole("link", {
-      name: "Hear when the evening is set",
+      name: "Register interest",
     });
     const transition = await action.evaluate((element) => {
       const style = getComputedStyle(element);
@@ -211,7 +211,7 @@ test.describe("Buffalo Projects public journey", () => {
     expect(transition.timing).toContain("cubic-bezier(0, 0, 0.58, 1)");
 
     const disclosure = page.locator("details").filter({
-      hasText: "What is the Buffalo Projects Open Cohort?",
+      hasText: "What is the working room?",
     });
     await disclosure.locator("summary").click();
     await expect(
@@ -232,13 +232,13 @@ test.describe("In-person Open Cohort entry on mobile", () => {
       timeout: 45_000,
     });
     const primaryAction = page
-      .getByRole("link", { name: "Hear when the evening is set" })
+      .getByRole("link", { name: "Register interest" })
       .first();
     await expect(primaryAction).toBeVisible();
     await primaryAction.click();
     await expect(page.locator("#interest")).toBeInViewport();
     await expect(
-      page.getByRole("button", { name: "Confirm by email" }),
+      page.getByRole("button", { name: "Email me a confirmation link" }),
     ).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

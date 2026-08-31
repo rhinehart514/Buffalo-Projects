@@ -1,32 +1,28 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockWhere, mockLimit, mockGet, mockCollection, mockDoc } = vi.hoisted(() => {
+const { mockWhere, mockLimit, mockGet, mockCollection } = vi.hoisted(() => {
   const mockWhere = vi.fn().mockReturnThis();
   const mockLimit = vi.fn().mockReturnThis();
   const mockGet = vi.fn();
-  const mockDoc = {
-    set: vi.fn(),
-    delete: vi.fn(),
-  };
   const mockCollection = vi.fn().mockReturnValue({
     where: mockWhere,
     limit: mockLimit,
     get: mockGet,
-    doc: vi.fn().mockReturnValue(mockDoc),
   });
-  return { mockWhere, mockLimit, mockGet, mockCollection, mockDoc };
+  return { mockWhere, mockLimit, mockGet, mockCollection };
 });
 
 vi.mock("@/services/firebaseAdmin", () => ({
-  adminDb: {
-    collection: mockCollection,
-  },
+  adminDb: { collection: mockCollection },
 }));
 
 vi.mock("@/services/domainService", () => ({
-  getBuilder: vi.fn(),
   getBuilderProjects: vi.fn(),
   getVouchesForBuilder: vi.fn(),
+  isProjectVisibleOnBuilderPage: vi.fn(
+    (project: { ownerPageHidden?: string[] }, builderId: string) =>
+      !(project.ownerPageHidden ?? []).includes(builderId),
+  ),
 }));
 
 vi.mock("@/services/openaiClient", () => ({
@@ -35,121 +31,93 @@ vi.mock("@/services/openaiClient", () => ({
   extractJson: vi.fn((content: string) => JSON.parse(content)),
 }));
 
+vi.mock("@/utils/logger", () => ({
+  logger: { warn: vi.fn() },
+}));
+
 import {
-  buildBuilderSearchIndexDoc,
-  parseDiscoveryQueryHeuristic,
-  safeReindexBuilderForDiscovery,
-  searchBuildersForDiscovery,
-  getDiscoveryBuilderProfileByHandle,
-} from "@/services/discoverySearchService";
-import {
-  getBuilder,
   getBuilderProjects,
   getVouchesForBuilder,
 } from "@/services/domainService";
-import type { Builder, Project } from "@/types/domain";
-import type { BuilderSearchIndexDoc } from "@/services/discoverySearchService";
+import {
+  getDiscoveryBuilderProfileByHandle,
+  parseDiscoveryQueryHeuristic,
+  searchBuildersForDiscovery,
+} from "@/services/discoverySearchService";
 
-function makeIndexedBuilder(
-  overrides: Partial<BuilderSearchIndexDoc> = {},
-): BuilderSearchIndexDoc {
+function currentBuilder(id: string, overrides: Record<string, unknown> = {}) {
   return {
-    builderId: "builder-1",
-    handle: "jane",
-    name: "Jane",
-    oneLiner: "Builder",
+    uid: id,
+    handle: id === "builder-2" ? "sam" : "jane",
+    name: id === "builder-2" ? "Sam" : "Jane",
+    oneLiner: "Building useful things",
+    bio: "Public builder profile",
     avatarUrl: null,
-    school: "University at Buffalo",
-    schoolSlug: "ub",
-    region: "wny",
+    school: "ub",
+    schoolName: "University at Buffalo",
     major: "Computer Science",
-    graduationYear: 2027,
-    location: "Buffalo",
-    skills: ["react", "typescript"],
-    targetRoles: ["founder"],
-    projectStages: ["launched"],
-    evidenceTypes: ["github", "liveDemo", "vouch"],
-    discoveryEnabled: true,
-    allowedOrgTypes: ["accelerator"],
-    searchableFields: {
-      skills: true,
-      school: true,
-      location: true,
-      graduationYear: true,
-      metrics: false,
+    gradYear: 2027,
+    location: { city: "Buffalo", region: "wny" },
+    tags: ["React"],
+    targetRoles: ["Founder"],
+    aiTools: [],
+    discovery: {
+      enabled: true,
+      allowedOrgTypes: ["accelerator"],
+      searchableFields: {
+        skills: true,
+        school: true,
+        location: true,
+        graduationYear: true,
+        metrics: true,
+      },
     },
-    projectCount: 2,
-    publicProjectCount: 2,
-    vouchCount: 3,
-    proofDensityScore: 50,
-    searchableText: "jane react github buffalo",
-    projects: [],
-    lastActiveAt: new Date("2026-08-20"),
-    updatedAt: new Date("2026-08-20"),
     ...overrides,
   };
 }
 
-describe("discoverySearchService", () => {
+function currentProjects(builderId: string) {
+  return [
+    {
+      id: `${builderId}-project-1`,
+      builderId,
+      title: "Public launch tool",
+      description: "A shipped product for founders.",
+      privacy: "public",
+      stage: "launching",
+      primarySkills: ["TypeScript"],
+      githubRepoUrl: "https://github.com/acme/tool",
+      projectUrl: "https://example.com",
+      metricLabel: "Users",
+      metricValue: "100",
+    },
+    {
+      id: `${builderId}-project-2`,
+      builderId,
+      title: "Second public project",
+      description: "Another public Project.",
+      privacy: "public",
+      stage: "building",
+      primarySkills: ["React"],
+    },
+  ];
+}
+
+function currentVouches(builderId: string) {
+  return [1, 2, 3].map((n) => ({ id: `${builderId}-vouch-${n}` }));
+}
+
+describe("discoverySearchService compatibility boundary", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockWhere.mockReturnThis();
     mockLimit.mockReturnThis();
-    mockDoc.set.mockResolvedValue(undefined);
-    mockDoc.delete.mockResolvedValue(undefined);
-  });
-
-  it("builds a consent-aware search index document", () => {
-    const builder = {
-      uid: "builder-1",
-      handle: "jane",
-      name: "Jane",
-      email: "jane@example.com",
-      track: "builder",
-      role: "builder",
-      mode: "solo",
-      tags: ["React"],
-      targetRoles: ["Founder"],
-      privacy: "public",
-      discovery: {
-        enabled: true,
-        allowedOrgTypes: ["accelerator"],
-        searchableFields: {
-          skills: true,
-          school: false,
-          location: true,
-          graduationYear: true,
-          metrics: false,
-        },
-      },
-      createdAt: new Date(),
-      lastActiveAt: new Date(),
-    } satisfies Builder;
-    const projects = [
-      {
-        id: "project-1",
-        builderId: "builder-1",
-        title: "AI launch tool",
-        description: "A shipped product for founders.",
-        privacy: "public",
-        stage: "launching",
-        primarySkills: ["AI", "TypeScript"],
-        githubRepoUrl: "https://github.com/acme/tool",
-        projectUrl: "https://example.com",
-        order: 0,
-        createdAt: new Date(),
-        lastActiveAt: new Date(),
-      },
-    ] satisfies Project[];
-
-    const doc = buildBuilderSearchIndexDoc(builder, projects, []);
-
-    expect(doc.discoveryEnabled).toBe(true);
-    expect(doc.allowedOrgTypes).toEqual(["accelerator"]);
-    expect(doc.school).toBeNull();
-    expect(doc.skills).toEqual(["react", "founder", "ai", "typescript"]);
-    expect(doc.projectStages).toEqual(["launched"]);
-    expect(doc.evidenceTypes).toEqual(["github", "liveDemo"]);
+    vi.mocked(getBuilderProjects).mockImplementation(
+      async (id) => currentProjects(id) as never,
+    );
+    vi.mocked(getVouchesForBuilder).mockImplementation(
+      async (id) => currentVouches(id) as never,
+    );
   });
 
   it("parses common natural language filters without AI", () => {
@@ -163,12 +131,12 @@ describe("discoverySearchService", () => {
     expect(filters.evidenceTypes).toEqual(["github", "users"]);
   });
 
-  it("parses minimum counts, location, demos, and duplicate evidence terms", () => {
-    const filters = parseDiscoveryQueryHeuristic(
-      "at least 3 vouches and at least 2 projects in Buffalo with a live demo, sales, and references",
-    );
-
-    expect(filters).toMatchObject({
+  it("parses minimum counts, location, demos, and evidence terms", () => {
+    expect(
+      parseDiscoveryQueryHeuristic(
+        "at least 3 vouches and at least 2 projects in Buffalo with a live demo, sales, and references",
+      ),
+    ).toMatchObject({
       minVouches: 3,
       minProjects: 2,
       location: "buffalo",
@@ -177,149 +145,114 @@ describe("discoverySearchService", () => {
     });
   });
 
-  it("indexes only public projects and respects field-level discovery consent", () => {
-    const builder = {
-      uid: "builder-1",
-      handle: "jane",
-      name: "Jane",
-      email: "jane@example.com",
-      track: "builder",
-      role: "builder",
-      mode: "solo",
-      tags: ["React"],
-      targetRoles: ["Founder"],
-      schoolName: "University at Buffalo",
-      location: { city: "Buffalo", region: "wny" },
-      privacy: "public",
-      discovery: {
-        enabled: true,
-        allowedOrgTypes: ["recruiter"],
-        searchableFields: {
-          skills: false,
-          school: false,
-          location: false,
-          graduationYear: false,
-          metrics: false,
-        },
-      },
-      createdAt: new Date(),
-      lastActiveAt: new Date(),
-    } satisfies Builder;
-    const projects = [
-      {
-        id: "public-project",
-        builderId: "builder-1",
-        title: "Public",
-        description: "Visible project",
-        privacy: "public",
-        projectUrlStatus: "live",
-        metricLabel: "Users",
-        metricValue: "100",
-        order: 0,
-        createdAt: new Date(),
-        lastActiveAt: new Date(),
-      },
-      {
-        id: "private-project",
-        builderId: "builder-1",
-        title: "Private",
-        description: "Must not enter the index",
-        privacy: "private",
-        order: 1,
-        createdAt: new Date(),
-        lastActiveAt: new Date(),
-      },
-    ] satisfies Project[];
-
-    const doc = buildBuilderSearchIndexDoc(builder, projects, []);
-
-    expect(doc.publicProjectCount).toBe(1);
-    expect(doc.projects.map((project) => project.id)).toEqual([
-      "public-project",
-    ]);
-    expect(doc.skills).toEqual([]);
-    expect(doc.school).toBeNull();
-    expect(doc.location).toBeNull();
-    expect(doc.graduationYear).toBeNull();
-  });
-
-  it("searches indexed builders by org consent and proof density", async () => {
+  it("queries current consent and projects only current public data", async () => {
     mockGet.mockResolvedValue({
       docs: [
         {
           id: "builder-1",
           data: () => ({
-            builderId: "builder-1",
-            handle: "jane",
-            name: "Jane",
-            skills: ["react", "typescript"],
-            projectStages: ["launched"],
-            evidenceTypes: ["github", "vouch"],
-            discoveryEnabled: true,
-            allowedOrgTypes: ["accelerator"],
-            searchableFields: {
-              skills: true,
-              school: true,
-              location: true,
-              graduationYear: true,
-              metrics: false,
-            },
-            publicProjectCount: 2,
-            projectCount: 2,
-            vouchCount: 3,
-            proofDensityScore: 50,
-            searchableText: "jane react github",
-            projects: [],
+            ...currentBuilder("builder-1"),
+            stalePrivateData: true,
           }),
+        },
+      ],
+    });
+    vi.mocked(getBuilderProjects).mockResolvedValue([
+      ...currentProjects("builder-1"),
+      {
+        id: "private-project",
+        builderId: "builder-1",
+        title: "Private Project",
+        description: "Must not be projected",
+        privacy: "private",
+      },
+    ] as never);
+
+    const result = await searchBuildersForDiscovery({
+      orgType: "accelerator",
+      skills: ["react"],
+      evidenceTypes: ["github"],
+    });
+
+    expect(mockCollection).toHaveBeenCalledWith("builders");
+    expect(mockWhere).toHaveBeenCalledWith("discovery.enabled", "==", true);
+    expect(mockWhere).toHaveBeenCalledWith(
+      "discovery.allowedOrgTypes",
+      "array-contains",
+      "accelerator",
+    );
+    expect(result.total).toBe(1);
+    expect(result.builders[0]?.projects).toHaveLength(2);
+    expect(JSON.stringify(result)).not.toContain("Private Project");
+    expect(JSON.stringify(result)).not.toContain("stalePrivateData");
+  });
+
+  it("fails closed when current consent is removed or a field is hidden", async () => {
+    mockGet.mockResolvedValue({
+      docs: [
+        {
+          id: "opted-out",
+          data: () =>
+            currentBuilder("opted-out", {
+              discovery: {
+                ...currentBuilder("opted-out").discovery,
+                enabled: false,
+              },
+            }),
+        },
+        {
+          id: "field-limited",
+          data: () =>
+            currentBuilder("field-limited", {
+              handle: "limited",
+              discovery: {
+                ...currentBuilder("field-limited").discovery,
+                searchableFields: {
+                  skills: false,
+                  school: false,
+                  location: false,
+                  graduationYear: false,
+                  metrics: false,
+                },
+              },
+            }),
         },
       ],
     });
 
     const result = await searchBuildersForDiscovery({
-      query: "react github",
       orgType: "accelerator",
-      skills: ["react"],
-      evidenceTypes: ["github"],
-      limit: 5,
     });
 
-    expect(mockCollection).toHaveBeenCalledWith("builderSearchIndex");
-    expect(mockWhere).toHaveBeenCalledWith("discoveryEnabled", "==", true);
-    expect(mockWhere).toHaveBeenCalledWith(
-      "allowedOrgTypes",
-      "array-contains",
-      "accelerator",
-    );
     expect(result.total).toBe(1);
-    expect(result.builders[0]?.handle).toBe("jane");
-    expect(result.builders[0]?.matchReasons).toContain(
-      "Matched skills from projects and profile",
-    );
+    expect(result.builders[0]).toMatchObject({
+      handle: "limited",
+      school: null,
+      region: null,
+      location: null,
+      graduationYear: null,
+      skills: [],
+    });
+    expect(result.builders[0]?.evidenceTypes).not.toContain("users");
+
+    const locationFiltered = await searchBuildersForDiscovery({
+      orgType: "accelerator",
+      region: "wny",
+    });
+    expect(locationFiltered.total).toBe(0);
   });
 
-  it("combines filters, ranks by proof density, and paginates results", async () => {
+  it("filters current data, uses deterministic ordering, and paginates", async () => {
     mockGet.mockResolvedValue({
       docs: [
-        { id: "builder-1", data: () => makeIndexedBuilder({ proofDensityScore: 80 }) },
+        { id: "builder-2", data: () => currentBuilder("builder-2") },
+        { id: "builder-1", data: () => currentBuilder("builder-1") },
         {
-          id: "builder-2",
+          id: "elsewhere",
           data: () =>
-            makeIndexedBuilder({
-              builderId: "builder-2",
-              handle: "sam",
-              name: "Sam",
-              proofDensityScore: 60,
-              vouchCount: 4,
-            }),
-        },
-        {
-          id: "builder-3",
-          data: () =>
-            makeIndexedBuilder({
-              builderId: "builder-3",
+            currentBuilder("elsewhere", {
               handle: "alex",
-              region: "other",
-              proofDensityScore: 100,
+              location: { city: "Albany", region: "other" },
             }),
         },
       ],
@@ -345,85 +278,31 @@ describe("discoverySearchService", () => {
     expect(result.total).toBe(2);
     expect(result.builders).toHaveLength(1);
     expect(result.builders[0]?.handle).toBe("sam");
-    expect(result.builders[0]?.matchReasons).toEqual([
-      "Matched skills from projects and profile",
-      "Graduates 2027",
-      "Has projects at the requested stage",
-      "Has requested evidence signals",
-    ]);
     expect(mockLimit).toHaveBeenCalledWith(300);
   });
 
-  it("skips malformed indexed documents instead of throwing", async () => {
-    mockGet.mockResolvedValue({
-      docs: [
-        {
-          id: "malformed",
-          data: () => ({ handle: "broken", name: "Broken", skills: null }),
-        },
-        { id: "valid", data: () => makeIndexedBuilder({ builderId: "valid" }) },
-      ],
-    });
-
-    const result = await searchBuildersForDiscovery({});
-
-    expect(result.total).toBe(1);
-    expect(result.builders[0]?.id).toBe("valid");
-  });
-
-  it("returns a consented profile and rejects empty or malformed profiles", async () => {
+  it("returns only a profile matching the builder's current handle and consent", async () => {
     await expect(getDiscoveryBuilderProfileByHandle("   ")).resolves.toBeNull();
 
     mockGet.mockResolvedValueOnce({
       empty: false,
-      docs: [{ id: "broken", data: () => ({ handle: "broken" }) }],
-    });
-    await expect(getDiscoveryBuilderProfileByHandle("broken")).resolves.toBeNull();
-
-    mockGet.mockResolvedValueOnce({
-      empty: false,
-      docs: [{ id: "builder-1", data: () => makeIndexedBuilder() }],
+      docs: [{ id: "builder-1", data: () => currentBuilder("builder-1") }],
     });
     await expect(
       getDiscoveryBuilderProfileByHandle(" Jane ", "accelerator"),
     ).resolves.toMatchObject({ id: "builder-1", handle: "jane" });
-  });
 
-  it("deletes an index for a missing builder", async () => {
-    vi.mocked(getBuilder).mockResolvedValueOnce(null);
-
-    await expect(safeReindexBuilderForDiscovery("missing")).resolves.toBeUndefined();
-
-    expect(mockDoc.delete).toHaveBeenCalledTimes(1);
-    expect(getBuilderProjects).not.toHaveBeenCalled();
-  });
-
-  it("writes a rebuilt index and tolerates database failures", async () => {
-    const builder = {
-      uid: "builder-1",
-      handle: "jane",
-      name: "Jane",
-      email: "jane@example.com",
-      track: "builder",
-      role: "builder",
-      mode: "solo",
-      tags: [],
-      targetRoles: [],
-      privacy: "public",
-      createdAt: new Date(),
-      lastActiveAt: new Date(),
-    } satisfies Builder;
-    vi.mocked(getBuilder).mockResolvedValue(builder);
-    vi.mocked(getBuilderProjects).mockResolvedValue([]);
-    vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
-
-    await expect(safeReindexBuilderForDiscovery("builder-1")).resolves.toBeUndefined();
-    expect(mockDoc.set).toHaveBeenCalledWith(
-      expect.objectContaining({ builderId: "builder-1" }),
-      { merge: true },
-    );
-
-    mockDoc.set.mockRejectedValueOnce(new Error("Firestore unavailable"));
-    await expect(safeReindexBuilderForDiscovery("builder-1")).resolves.toBeUndefined();
+    mockGet.mockResolvedValueOnce({
+      empty: false,
+      docs: [
+        {
+          id: "builder-1",
+          data: () => currentBuilder("builder-1", { handle: "renamed" }),
+        },
+      ],
+    });
+    await expect(
+      getDiscoveryBuilderProfileByHandle("jane", "accelerator"),
+    ).resolves.toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 
 import { OG_THEME } from "@/lib/ogTheme";
 import { resolvePrivacy } from "@/lib/privacy";
+import { hasActiveProjectShareToken } from "@/projects/visibility";
 import { getBuilderByHandle, getProjectById } from "@/services/domainService";
 import type { ProjectPrivacy } from "@/types/domain";
 import { getSiteUrl } from "@/utils/env";
@@ -29,7 +30,7 @@ function hasProfileToken(builder: PublicBuilder, token?: string) {
 }
 
 function hasProjectToken(project: PublicProject, token?: string) {
-  return Boolean(token && project.shareToken === token);
+  return hasActiveProjectShareToken(project, token);
 }
 
 function canViewProjectOg({

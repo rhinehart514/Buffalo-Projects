@@ -1,13 +1,32 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockReadJobSupply, mockIsPostingActiveAtRead } = vi.hoisted(() => ({
-  mockReadJobSupply: vi.fn(),
+const { mockGetPublicJobs, mockIsPostingActiveAtRead } = vi.hoisted(() => ({
+  mockGetPublicJobs: vi.fn(),
   mockIsPostingActiveAtRead: vi.fn(),
 }));
 
-vi.mock("@/services/jobSupplyService", () => ({
-  readPublishedJobSupply: mockReadJobSupply,
+vi.mock("@/jobs/activeEvidence", () => ({
   isPostingActiveAtRead: mockIsPostingActiveAtRead,
+}));
+
+vi.mock("@/jobs/publicIndex", () => ({
+  getPublicJobs: mockGetPublicJobs,
+}));
+
+vi.mock("@/jobs/publishedSnapshot", () => ({
+  PUBLISHED_JOBS_SNAPSHOT: {
+    generatedAt: "2026-08-10T12:00:00.000Z",
+    coverage: {
+      activePostingCount: 7,
+      sourceReportedPostingCount: 4,
+      checkedPostingCount: 1,
+      retainedPostingCount: 2,
+      sourceCount: 3,
+      healthySourceCount: 1,
+      retainedSourceCount: 2,
+      failedSourceCount: 0,
+    },
+  },
 }));
 
 import { normalizeJobPosting } from "@/jobs/normalize";
@@ -25,19 +44,6 @@ const BASE_SOURCE: RawJobSource = {
   geography: "Buffalo, NY",
   platform: "Test ATS",
   verifiedAt: "2026-08-10",
-};
-
-const BASE_METADATA = {
-  readAt: READ_AT,
-  cacheReadStatus: "healthy" as const,
-  cacheError: null,
-  cacheDocumentsRead: 1,
-  healthySourceCount: 1,
-  quarantinedSourceCount: 0,
-  failedSourceCount: 0,
-  staleSourceCount: 0,
-  seedPostingCount: 1,
-  cachedPostingCount: 0,
 };
 
 function makePosting(
@@ -73,13 +79,7 @@ function makePosting(
 }
 
 function setSupply(postings: ReturnType<typeof makePosting>[]) {
-  mockReadJobSupply.mockResolvedValue({
-    postings,
-    metadata: {
-      ...BASE_METADATA,
-      seedPostingCount: postings.length,
-    },
-  });
+  mockGetPublicJobs.mockReturnValue(postings);
 }
 
 function setActiveGate() {
@@ -203,14 +203,23 @@ describe("GET /api/jobs", () => {
     expect(body.jobs[0].location).not.toHaveProperty("postalCode");
     expect(body.coverage).toMatchObject({
       checkedAt: READ_AT,
+      dataSource: "published-snapshot",
+      snapshotGeneratedAt: READ_AT,
+      sourceCount: 3,
       healthySourceCount: 1,
+      retainedSourceCount: 2,
+      sourceReportedPostingCount: 4,
+      checkedPostingCount: 1,
+      retainedPostingCount: 2,
+      snapshotPostingCount: 7,
+      cacheReadStatus: "not-applicable",
+      quarantinedSourceCount: 0,
+      seedPostingCount: 0,
       activePostingCount: 3,
       matchingPostingCount: 1,
       returnedPostingCount: 1,
     });
-    expect(mockReadJobSupply).toHaveBeenCalledWith(
-      expect.objectContaining({ now: expect.any(Date) }),
-    );
+    expect(mockGetPublicJobs).toHaveBeenCalledWith(expect.any(Date));
   });
 
   it("excludes expired and stale postings even when the supply result contains them", async () => {
@@ -326,6 +335,6 @@ describe("GET /api/jobs", () => {
       const response = await GET(request(query));
       expect(response.status, query).toBe(400);
     }
-    expect(mockReadJobSupply).not.toHaveBeenCalled();
+    expect(mockGetPublicJobs).not.toHaveBeenCalled();
   });
 });

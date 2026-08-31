@@ -16,7 +16,6 @@ import { AccountSection } from "./sections/AccountSection";
 import { DangerSection } from "./sections/DangerSection";
 import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 import { IdentitySection } from "./sections/IdentitySection";
-import { NotificationsSection } from "./sections/NotificationsSection";
 import { PrivacySection } from "./sections/PrivacySection";
 import { SourcesSection } from "./sections/SourcesSection";
 
@@ -25,7 +24,7 @@ import { PageHeader, PageShell } from "@/components/ui/Surface";
 import { ANIMATIONS } from "@/lib/animations";
 import { resolvePrivacy } from "@/lib/privacy";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder, NotificationPreference } from "@/types/domain";
+import type { Builder } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 // ─── Helpers ─────────────────────────────────────────────────────────
@@ -102,11 +101,6 @@ export default function SettingsPage() {
   const [logVisible, setLogVisible] = useState(true);
   const [vouchPolicy, setVouchPolicy] = useState<VouchPolicy>("anyone");
 
-  // Notifications (immediate save)
-  const [vouchReceived, setVouchReceived] = useState(true);
-  const [pageViewed, setPageViewed] = useState(true);
-  const [marketing, setMarketing] = useState(false);
-
   // Danger zone — typed-handle confirm
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -116,7 +110,7 @@ export default function SettingsPage() {
     const github = searchParams.get("github");
     const linkedin = searchParams.get("linkedin");
     if (github === "connected") {
-      toast.success("GitHub connected. Your tags and activity will auto-sync.");
+      toast.success("GitHub connected. Repository metadata imported.");
     } else if (github === "error") {
       const reason = searchParams.get("reason") || "unknown";
       toast.error(`GitHub connection failed: ${reason.replace(/_/g, " ")}`);
@@ -175,22 +169,6 @@ export default function SettingsPage() {
         if (data.builder) {
           setOriginalBuilder(data.builder);
           populateForm(data.builder);
-        }
-        // Load notification preferences
-        const notifRes = await fetch("/api/builder/me/notifications", {
-          headers: { Authorization: `Bearer ${token}` },
-          signal: controller.signal,
-        });
-        if (notifRes.ok) {
-          const notifData = (await notifRes.json()) as {
-            preferences: NotificationPreference;
-          };
-          const prefs = notifData.preferences?.email;
-          if (prefs) {
-            setVouchReceived(prefs.vouchRequests ?? true);
-            setPageViewed(prefs.viewNotifications ?? true);
-            setMarketing(prefs.marketing ?? false);
-          }
         }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
@@ -255,33 +233,6 @@ export default function SettingsPage() {
         }
       } catch (err) {
         logger.error("Settings save parse error", err);
-      }
-      return true;
-    },
-    [],
-  );
-
-  // Persist notification preferences
-  const persistNotifPrefs = useCallback(
-    async (
-      patch: Partial<NotificationPreference["email"]>,
-    ): Promise<boolean> => {
-      const token = await getIdToken();
-      if (!token) {
-        toast.error("Not authenticated.");
-        return false;
-      }
-      const res = await fetch("/api/builder/me/notifications", {
-        method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email: patch }),
-      });
-      if (!res.ok) {
-        toast.error("Failed to save notification preference.");
-        return false;
       }
       return true;
     },
@@ -469,7 +420,7 @@ export default function SettingsPage() {
     }
   };
 
-  // Privacy / notification toggles save immediately
+  // Privacy toggles save immediately
   const onVisibilityChange = (next: Visibility) => {
     setVisibility(next);
     void persistBuilder({
@@ -507,44 +458,6 @@ export default function SettingsPage() {
         toast.success("Vouch policy updated.");
       } else {
         setVouchPolicy(previous);
-      }
-    });
-  };
-
-  type NotifKey = "vouchReceived" | "pageViewed" | "weeklyDigest" | "marketing";
-
-  const notifKeyToApiField: Record<
-    NotifKey,
-    keyof NotificationPreference["email"]
-  > = {
-    vouchReceived: "vouchRequests",
-    pageViewed: "viewNotifications",
-    weeklyDigest: "weeklyDigest",
-    marketing: "marketing",
-  };
-
-  const notifSetters: Record<NotifKey, (v: boolean) => void> = {
-    vouchReceived: setVouchReceived,
-    pageViewed: setPageViewed,
-    // weeklyDigest is no longer surfaced in the UI (cron is deferred), but
-    // the backend field stays so server-side writes can still toggle it.
-    weeklyDigest: () => {
-      /* no-op */
-    },
-    marketing: setMarketing,
-  };
-
-  const onNotifChange = (key: NotifKey, next: boolean) => {
-    const setter = notifSetters[key];
-    const apiField = notifKeyToApiField[key];
-    // Optimistic update
-    setter(next);
-    void persistNotifPrefs({ [apiField]: next }).then((ok) => {
-      if (ok) {
-        toast.success("Notification preference updated.");
-      } else {
-        // Rollback on failure
-        setter(!next);
       }
     });
   };
@@ -649,7 +562,7 @@ export default function SettingsPage() {
         <PageHeader
           eyebrow="Settings"
           title="Account and page settings."
-          description="Edit the basics: account, identity, visibility, and notifications."
+          description="Edit the basics: account, identity, connections, and visibility."
           className="mb-8"
           actions={
             <>
@@ -776,15 +689,6 @@ export default function SettingsPage() {
                     onVisibilityChange={onVisibilityChange}
                     onLogVisibilityChange={onLogVisibilityChange}
                     onVouchPolicyChange={onVouchPolicyChange}
-                  />
-                </div>
-
-                <div hidden={active !== "notifications"}>
-                  <NotificationsSection
-                    vouchReceived={vouchReceived}
-                    pageViewed={pageViewed}
-                    marketing={marketing}
-                    onNotifChange={onNotifChange}
                   />
                 </div>
 

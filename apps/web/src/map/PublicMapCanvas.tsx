@@ -228,7 +228,7 @@ function createSelectionPopup(
         ? "View jobs"
         : item.kind === "event"
           ? "View event"
-          : "View Open Cohort";
+          : "View working room";
   action.addEventListener("click", (event) => {
     event.stopPropagation();
     onOpenDetails();

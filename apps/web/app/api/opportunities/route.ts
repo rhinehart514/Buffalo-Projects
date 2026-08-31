@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { CuratedOpportunitySource } from "@/data/buffalo-opportunities";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import {
@@ -15,7 +16,6 @@ import {
   type MatchContext,
 } from "@/lib/targets";
 import { getBuilder, getBuilderProjects } from "@/services/domainService";
-import { composedOpportunitySource } from "@/services/opportunitySupplyService";
 import { getWorkEntries } from "@/services/workEntryService";
 import { logger } from "@/utils/logger";
 
@@ -33,27 +33,29 @@ function parseLimit(raw: string | null): number | undefined {
 }
 
 /**
- * Opportunity routing for the hub routing inbox AND the agent-as-matcher path.
+ * Contained Opportunity compatibility query for published adapters and bounded
+ * source-specific matching experiments.
  * (Canonical path: `/api/opportunities`. The old `/api/targets` is a thin alias
  * that re-exports these handlers for one release.)
  *
  * Two views, selected by `?view=`:
- *   - DEFAULT (`view` absent/anything else) → the in-app FALLBACK matcher. The
+ *   - DEFAULT (`view` absent/anything else) → the deterministic matcher. The
  *     deterministic keyword matcher derives a context from the builder's record
  *     (or `eventId` / explicit `tags`/`stage`/`geography`) and returns
  *     `{ matches: Match[] }` — best fit first, each with a "why you" breakdown.
  *     This is what renders before a builder connects their own agent.
  *   - `view=agent` (authed only) → the rich reasoning PACKET for the builder's
  *     own external agent to reason over: their record signal (tags, stage,
- *     recent shipped work) + the LIVE corpus with freshness + why-axes. The
- *     agent — not our scorer — is the primary matcher; this hands it the signal.
+ *     recent shipped work) + the currently actionable curated corpus with
+ *     freshness + why-axes. The agent — not our scorer — is the primary
+ *     matcher; this hands it the signal.
  *
- * Supply comes from the pluggable `OpportunitySource` (curated corpus today,
- * live ingestion later). The current Date is constructed HERE at request time
- * so temporal buckets never read a stale module-load clock.
+ * Supply is the committed, source-attributed curated corpus. There is no live
+ * ingestion pipeline. The current Date is constructed HERE at request time so
+ * temporal buckets never read a stale module-load clock.
  *
- * Resilience: a sparse builder, a missing Firestore index, or an unavailable
- * supply source must degrade to a partial/empty result — never a 500.
+ * Resilience: a sparse builder or a missing Firestore index must degrade to a
+ * partial/empty result — never a 500.
  */
 export async function GET(request: Request) {
   const now = new Date();
@@ -66,8 +68,7 @@ export async function GET(request: Request) {
       (await verifyAuth(request)) ?? (await verifyApiKey(request));
 
     if (decoded) {
-      // A missing builder profile is an empty inbox, not an error: the routing
-      // surface should render its empty state rather than 404.
+      // A missing builder profile is an empty result, not an error.
       const builder = await getBuilder(decoded.uid).catch(() => null);
       if (!builder) {
         return view === "agent"
@@ -80,7 +81,7 @@ export async function GET(request: Request) {
                   projectCount: 0,
                   recentWork: [],
                 },
-                { now, limit, source: composedOpportunitySource },
+                { now, limit, source: CuratedOpportunitySource },
               ),
             )
           : NextResponse.json({ matches: [] as Match[] });
@@ -109,7 +110,7 @@ export async function GET(request: Request) {
         const packet = await buildAgentMatchPacket(record, {
           now,
           limit,
-          source: composedOpportunitySource,
+          source: CuratedOpportunitySource,
         });
         return NextResponse.json(packet);
       }
@@ -118,7 +119,7 @@ export async function GET(request: Request) {
       const matches = await matchTargetsFromSource(ctx, {
         now,
         limit,
-        source: composedOpportunitySource,
+        source: CuratedOpportunitySource,
       });
       return NextResponse.json({ matches });
     }
@@ -131,7 +132,7 @@ export async function GET(request: Request) {
         ? await matchTargetsFromSource(eventCtx, {
             now,
             limit,
-            source: composedOpportunitySource,
+            source: CuratedOpportunitySource,
           })
         : [];
       return NextResponse.json({ matches });
@@ -157,7 +158,7 @@ export async function GET(request: Request) {
     const matches = await matchTargetsFromSource(ctx, {
       now,
       limit,
-      source: composedOpportunitySource,
+      source: CuratedOpportunitySource,
     });
     return NextResponse.json({ matches });
   } catch (err) {
@@ -215,9 +216,9 @@ function parseAssessments(raw: unknown): AgentMatchAssessment[] {
  * We do NOT persist anything (no new stored shape): we VALIDATE each assessment
  * against the verified-open corpus — a fabricated or closed `opportunityId` is
  * rejected, never surfaced — and normalize the survivors into agent-sourced
- * `Match` records the inbox can render as richer than keyword ones. Same input
- * + same corpus → same output. Auth is required so an anonymous caller can't
- * inject matches.
+ * `Match` records returned directly to that caller. Same input + same corpus →
+ * same output. Auth is required so an anonymous caller cannot validate
+ * assessments against someone else's record.
  */
 export async function POST(request: Request) {
   const now = new Date();
@@ -242,7 +243,7 @@ export async function POST(request: Request) {
 
     const result = await validateAgentAssessments(assessments, {
       now,
-      source: composedOpportunitySource,
+      source: CuratedOpportunitySource,
     });
     return NextResponse.json(result);
   } catch (err) {

@@ -5,9 +5,9 @@ import Link from "next/link";
 import { CohortInterestForm } from "../_components/CohortInterestForm";
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE = "Open Cohort in Buffalo | Buffalo Projects";
+const TITLE = "A free working room in Buffalo | Buffalo Projects";
 const DESCRIPTION =
-  "Register interest in a planned free, in-person Open Cohort working room in late September at 469 Franklin Makerspace in Buffalo. Beginners are welcome; the exact evening will follow participant availability.";
+  "Register interest in a planned free, in-person working room in Buffalo. Bring real work, work beside others, and make progress. The evening, operating details, and participation are not confirmed.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects Open Cohort",
+        alt: "A free working room in Buffalo from Buffalo Projects",
       },
     ],
     type: "website",
@@ -37,26 +37,26 @@ export const metadata: Metadata = {
   },
 };
 
-const cohortQuestions = [
+const workingRoomQuestions = [
   {
-    question: "What is the Buffalo Projects Open Cohort?",
+    question: "What is the working room?",
     answer:
-      "Open Cohort is a planned free, in-person room in Buffalo where people can learn and build with AI alongside one another. It is not a course, accelerator, application process, or paid funnel.",
+      "It is a planned free, in-person room in Buffalo for people who want to bring real work, work beside others, and make progress. Beginners are welcome. It is not a course, accelerator, application process, or paid funnel.",
   },
   {
-    question: "Is the Open Cohort active now?",
+    question: "Is the room scheduled yet?",
     answer:
-      "Not yet. The first working room is planned for late September at 469 Franklin Makerspace. Buffalo Projects is gathering weekday availability before confirming the exact evening.",
+      "Not yet. Buffalo Projects is exploring a late-September evening with 469 Franklin Makerspace, an independent participating space. The exact evening and operating details are not confirmed.",
   },
   {
     question: "Can complete beginners participate?",
     answer:
-      "Yes. Beginners belong. No coding experience, startup, finished project, GitHub account, or professional title is required.",
+      "Yes. Beginners are welcome. No coding experience, startup, finished project, GitHub account, or professional title is required.",
   },
   {
-    question: "Does registering interest confirm a seat?",
+    question: "Does registering interest confirm participation?",
     answer:
-      "No. Interest registration is not an application, membership, invitation, selection decision, or confirmed seat. It lets Buffalo Projects share the schedule when the room is ready.",
+      "No. Interest is not an application, membership, invitation, selection decision, or confirmed participation. It only lets Buffalo Projects contact you if a room is scheduled.",
   },
 ] as const;
 
@@ -78,7 +78,7 @@ const jsonLd = {
       "@type": "FAQPage",
       "@id": `${SITE_URL}/open-cohort#faq`,
       url: `${SITE_URL}/open-cohort`,
-      mainEntity: cohortQuestions.map(({ question, answer }) => ({
+      mainEntity: workingRoomQuestions.map(({ question, answer }) => ({
         "@type": "Question",
         name: question,
         acceptedAnswer: { "@type": "Answer", text: answer },
@@ -106,18 +106,20 @@ export default async function OpenCohortPage({
       <header className="mx-auto w-full max-w-[1180px] px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-20">
         <div data-bp-enter className="max-w-[900px]">
           <h1 className="max-w-[860px] text-[52px] font-semibold leading-[0.94] tracking-[-0.04em] sm:text-[72px] lg:text-[88px]">
-            A free AI working room in Buffalo.
+            A free working room in Buffalo.
           </h1>
           <p className="mt-7 max-w-[650px] text-[18px] leading-8 text-[var(--bp-text-muted)] sm:text-[20px]">
-            Open Cohort is planned for late September at 469 Franklin
-            Makerspace. Bring something you want to learn, build, or finish.
-            Beginners are welcome. The exact evening is not set yet.
+            We are planning a free evening for people who want to bring
+            something real, work beside others, and make progress. We are
+            exploring a late-September evening with 469 Franklin Makerspace, an
+            independent participating space. The exact evening and operating
+            details are not confirmed.
           </p>
           <a
             href="#interest"
             className="bp-hover-control mt-8 inline-flex min-h-11 items-center rounded-full bg-[var(--bp-blue)] px-6 text-sm font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] hover:bg-[var(--bp-signal-selected)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]"
           >
-            Hear when the evening is set
+            Register interest
           </a>
         </div>
 
@@ -141,7 +143,8 @@ export default async function OpenCohortPage({
                 469 Franklin Makerspace
               </p>
               <p className="mt-1 text-[13px] text-[var(--bp-text-muted)]">
-                Late September plan. Exact evening after we hear what works.
+                Independent participating space. This is not Buffalo Projects
+                headquarters or an owned venue.
               </p>
             </div>
             <Image
@@ -159,10 +162,10 @@ export default async function OpenCohortPage({
           className="grid border-t border-[var(--bp-border)] [--bp-enter-delay:140ms] sm:grid-cols-2 lg:grid-cols-4"
         >
           {[
-            ["When", "Late September planning window"],
-            ["Time", "5–8 PM; exact evening not set"],
-            ["Where", "469 Franklin, in person"],
-            ["Cost", "Free"],
+            ["When", "Late September is being explored"],
+            ["Time", "Not confirmed"],
+            ["Where", "469 Franklin, independently operated"],
+            ["Cost", "Free for people"],
           ].map(([term, detail]) => (
             <div key={term} className="py-4 sm:pr-8">
               <dt className="text-[11px] font-medium text-[var(--bp-text-faint)]">
@@ -177,28 +180,23 @@ export default async function OpenCohortPage({
       <section className="border-t border-[var(--bp-border)]">
         <div className="scroll-reveal mx-auto w-full max-w-[1180px] px-5 py-16 sm:px-8 sm:py-24">
           <h2 className="max-w-[820px] text-[40px] font-semibold leading-[1] tracking-[-0.045em] sm:text-[58px]">
-            Come with something unfinished. Leave with it moved.
+            Bring real work. Work beside others. Make progress.
           </h2>
           <p className="mt-6 max-w-[650px] text-[17px] leading-8 text-[var(--bp-text-muted)]">
-            Bring a question, an idea, or a Project already in motion. If you do
-            not have one yet, we will help you start. This is a working session,
-            not an evening of presentations.
+            Bring a question, an idea, a Project already in motion, or something
+            you are trying to finish. Beginners are welcome. This is a planned
+            working room, not a presentation, class, membership community, or
+            promise of an outcome.
           </p>
           <div className="mt-12 grid border-t border-[var(--bp-border)] sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["Arrive", "Meet the room and name what you want to move."],
+              ["Bring", "Bring a question, idea, or unfinished piece of work."],
               [
-                "Choose",
-                "Use your own work or start with a beginner-safe prompt.",
+                "Work",
+                "Work beside other people building something of their own.",
               ],
-              [
-                "Make",
-                "Spend most of the evening working, with help when useful.",
-              ],
-              [
-                "Continue",
-                "Leave with a concrete next step and any promised follow-through.",
-              ],
+              ["Share", "Share context or ask for help only when you choose."],
+              ["Keep", "Take your work and whatever comes next with you."],
             ].map(([title, detail]) => (
               <div
                 key={title}
@@ -212,8 +210,10 @@ export default async function OpenCohortPage({
             ))}
           </div>
           <p className="mt-10 border-t border-[var(--bp-border)] pt-5 text-[15px] leading-7 text-[var(--bp-text-muted)]">
-            No pitch night. No application. No paid funnel. Your work stays
-            yours, and sharing it with the room is optional.
+            No pitch night. No application. No membership. No paid funnel. Your
+            work stays yours, and sharing it with the room is optional. This
+            interest form does not confirm that a room will run or that you can
+            participate.
           </p>
         </div>
       </section>
@@ -225,12 +225,12 @@ export default async function OpenCohortPage({
         <div className="mx-auto grid w-full max-w-[1180px] gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(280px,.72fr)_minmax(0,1fr)] lg:gap-24">
           <div className="scroll-reveal">
             <h2 className="max-w-[480px] text-[40px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[54px]">
-              Hear when the room is ready.
+              Tell us which evening might work.
             </h2>
             <p className="mt-6 max-w-[44ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
-              Tell us which weekday evenings usually work. We will use that to
-              choose the late-September evening, then contact everyone who
-              registered. Interest is not a confirmed seat.
+              Share a weekday evening that could work. We are using this to
+              decide whether and when to schedule the room. The date, operating
+              details, and participation are not confirmed.
             </p>
             <nav className="mt-8 flex flex-col items-start gap-4 text-[13px] text-[var(--bp-signal-ink)]">
               <Link className="underline underline-offset-4" href="/">
@@ -256,7 +256,7 @@ export default async function OpenCohortPage({
             Questions before you register.
           </h2>
           <div className="mt-8 border-t border-[var(--bp-border)]">
-            {cohortQuestions.map(({ question, answer }) => (
+            {workingRoomQuestions.map(({ question, answer }) => (
               <details
                 key={question}
                 className="group border-b border-[var(--bp-border)]"

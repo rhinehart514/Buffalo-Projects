@@ -342,9 +342,7 @@ export function SmartProjectInput({
       return;
     }
     if (list.length > 1) {
-      toast.info(
-        "One at a time here — added the first. Bulk import lives in the join flow.",
-      );
+      toast.info("Add one file at a time. The first file was selected.");
     }
     void ingestFile(list[0]!);
   };

@@ -34,7 +34,10 @@ describe("CLI hosted project repositories", () => {
       updatedAt: undefined,
     });
     await expect(
-      repository.write("# Updated", { force: true, lastPulledHash: "old-hash" }),
+      repository.write("# Updated", {
+        force: true,
+        lastPulledHash: "old-hash",
+      }),
     ).resolves.toMatchObject({ hash: "next-hash" });
 
     expect(calls[0]?.url).toBe(
@@ -65,6 +68,13 @@ describe("CLI hosted project repositories", () => {
               title: "Sparse project",
               description: null,
               privacy: null,
+              order: 3,
+              builderRole: "Builder",
+              applicationAssets: {
+                resumeBullet: "Built the hosted project.",
+              },
+              shareToken: "server-only-share-credential",
+              openRoles: ["designer"],
               createdAt: "2026-08-25T00:00:00.000Z",
               lastActiveAt: "2026-08-25T00:00:00.000Z",
             },
@@ -78,9 +88,19 @@ describe("CLI hosted project repositories", () => {
       fetchImpl,
     });
 
-    await expect(repository.list()).resolves.toMatchObject([
-      { id: "project-1", title: "Sparse project", privacy: "private" },
+    const projects = await repository.list();
+    expect(projects).toMatchObject([
+      {
+        id: "project-1",
+        title: "Sparse project",
+        privacy: "private",
+        order: 3,
+        builderRole: "Builder",
+        openRoles: ["designer"],
+      },
     ]);
+    expect(projects[0]).not.toHaveProperty("applicationAssets");
+    expect(projects[0]).not.toHaveProperty("shareToken");
     await expect(repository.get("missing")).resolves.toBeNull();
   });
 
@@ -150,5 +170,15 @@ describe("CLI hosted project repositories", () => {
     await expect(malformedRead.read()).rejects.toThrow(
       "Hosted sync response did not include markdown and hash.",
     );
+
+    const malformedProjectList = createHttpProjectReadRepository({
+      baseUrl: "https://buffaloprojects.com",
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ project: [] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+    });
+    await expect(malformedProjectList.list()).rejects.toThrow();
   });
 });

@@ -93,23 +93,10 @@ function makeBuilder(overrides: Partial<Builder> = {}): Builder {
 
 interface FetchOptions {
   builderPutResponses?: Response[];
-  notificationPatchResponse?: Response;
   deleteResponse?: Response;
 }
 
-function setupFetch(
-  builderResponse: Response,
-  notificationResponse = Response.json({
-    preferences: {
-      email: {
-        vouchRequests: true,
-        viewNotifications: false,
-        marketing: true,
-      },
-    },
-  }),
-  options: FetchOptions = {},
-) {
+function setupFetch(builderResponse: Response, options: FetchOptions = {}) {
   let builderPutIndex = 0;
   const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const url = input.toString();
@@ -122,14 +109,6 @@ function setupFetch(
     }
     if (url === "/api/builder" && !init?.method) {
       return Promise.resolve(builderResponse);
-    }
-    if (url === "/api/builder/me/notifications" && !init?.method) {
-      return Promise.resolve(notificationResponse);
-    }
-    if (url === "/api/builder/me/notifications" && init?.method === "PATCH") {
-      return Promise.resolve(
-        options.notificationPatchResponse ?? Response.json({}),
-      );
     }
     if (url === "/api/builder/me" && init?.method === "DELETE") {
       return Promise.resolve(options.deleteResponse ?? Response.json({}));
@@ -145,11 +124,7 @@ function renderLoadedSettings(options: FetchOptions = {}) {
   mockAuth.currentUser = {
     getIdToken: vi.fn(async () => "settings-token"),
   };
-  return setupFetch(
-    Response.json({ builder: makeBuilder() }),
-    undefined,
-    options,
-  );
+  return setupFetch(Response.json({ builder: makeBuilder() }), options);
 }
 
 describe("SettingsPage", () => {
@@ -192,7 +167,7 @@ describe("SettingsPage", () => {
     );
   });
 
-  it("hydrates the builder, notification preferences, and section navigation", async () => {
+  it("hydrates the builder and section navigation", async () => {
     const builder = makeBuilder();
     const authUser = makeUser();
     settingsMocks.user = authUser;
@@ -219,14 +194,6 @@ describe("SettingsPage", () => {
         headers: { Authorization: "Bearer settings-token" },
       }),
     );
-    expect(fetchMock).toHaveBeenNthCalledWith(
-      2,
-      "/api/builder/me/notifications",
-      expect.objectContaining({
-        headers: { Authorization: "Bearer settings-token" },
-      }),
-    );
-
     await userEvent
       .setup()
       .click(screen.getByRole("button", { name: "Visibility" }));
@@ -413,7 +380,7 @@ describe("SettingsPage", () => {
     expect(settingsMocks.toastSuccess).toHaveBeenCalledWith("Identity saved.");
   });
 
-  it("persists privacy and notification choices with optimistic controls", async () => {
+  it("persists privacy choices with optimistic controls", async () => {
     const user = userEvent.setup();
     const fetchMock = renderLoadedSettings();
 
@@ -443,21 +410,6 @@ describe("SettingsPage", () => {
         method: "PUT",
         body: JSON.stringify({ logVisible: false }),
       }),
-    );
-
-    await user.click(screen.getByRole("button", { name: "Notifications" }));
-    await user.click(screen.getByRole("switch", { name: "Marketing emails" }));
-    await waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith(
-        "/api/builder/me/notifications",
-        expect.objectContaining({
-          method: "PATCH",
-          body: JSON.stringify({ email: { marketing: false } }),
-        }),
-      ),
-    );
-    expect(settingsMocks.toastSuccess).toHaveBeenCalledWith(
-      "Notification preference updated.",
     );
   });
 
@@ -537,13 +489,12 @@ describe("SettingsPage", () => {
 
   it("rolls back failed immediate settings saves and keeps the failure visible", async () => {
     const user = userEvent.setup();
-    const fetchMock = renderLoadedSettings({
+    renderLoadedSettings({
       builderPutResponses: [
         new Response(null, { status: 409 }),
         new Response(null, { status: 500 }),
         new Response("not-json", { status: 200 }),
       ],
-      notificationPatchResponse: new Response(null, { status: 500 }),
     });
 
     render(<SettingsPage />);
@@ -567,20 +518,6 @@ describe("SettingsPage", () => {
     );
     expect(settingsMocks.toastSuccess).toHaveBeenCalledWith(
       "Vouch policy updated.",
-    );
-
-    await user.click(screen.getByRole("button", { name: "Notifications" }));
-    const marketing = screen.getByRole("switch", { name: "Marketing emails" });
-    await user.click(marketing);
-    await waitFor(() =>
-      expect(settingsMocks.toastError).toHaveBeenCalledWith(
-        "Failed to save notification preference.",
-      ),
-    );
-    expect(marketing).toHaveAttribute("aria-checked", "true");
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/builder/me/notifications",
-      expect.objectContaining({ method: "PATCH" }),
     );
   });
 
@@ -624,7 +561,7 @@ describe("SettingsPage", () => {
     ).toBeInTheDocument();
     await waitFor(() =>
       expect(settingsMocks.toastSuccess).toHaveBeenCalledWith(
-        "GitHub connected. Your tags and activity will auto-sync.",
+        "GitHub connected. Repository metadata imported.",
       ),
     );
   });

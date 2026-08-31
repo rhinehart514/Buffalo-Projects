@@ -77,58 +77,8 @@ export const BUFFALO_BRAND = {
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BRAND USAGE GUIDELINES
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-/**
- * Buffalo Projects Brand Guidelines
- *
- * SURFACES:
- * - Prefer semantic surface tokens for project objects, rails, and panels.
- * - Use opaque semantic surface steps for layering and inspection.
- * - Keep corner radius consistent across shells, panels, rows, and controls.
- *
- * BLUE ACCENT — TECHNICAL, NOT LOUD:
- * - Buffalo blue is used for primary actions and focus
- * - Active states use restrained blue backgrounds and borders
- * - Avoid saturated color as a large surface fill
- *
- * TEXT HIERARCHY:
- * - Primary: #F5F5F5 (near white)
- * - Secondary: #A3A3A3 (muted)
- * - Tertiary: #737373 (de-emphasized)
- *
- * ACCESSIBILITY:
- * - All text meets WCAG AA standards (4.5:1 contrast)
- * - Focus states use a high-contrast Buffalo blue ring
- * - Interactive elements minimum 44px touch target
- */
-export const BRAND_GUIDELINES = {
-  name: "Buffalo Projects",
-  primaryColor: BUFFALO_BRAND.accent.primary,
-  theme: "evidence-workspace",
-  typography: "Geist Sans",
-  contrast: "WCAG AA minimum (4.5:1)",
-  accessibility: "WCAG 2.1 Level AA compliant",
-} as const;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CONVENIENCE EXPORTS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const BUFFALO_ACCENT = BUFFALO_BRAND.accent.primary;
-export const BUFFALO_SURFACE = BUFFALO_BRAND.surface.primary;
-export const BUFFALO_TEXT = BUFFALO_BRAND.text;
 export const BUFFALO_BLUE = "#2196F3";
-export const BUFFALO_DARK = BUFFALO_BRAND.surface.primary;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TYPE EXPORTS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export type BuffaloBrand = typeof BUFFALO_BRAND;
-export type BuffaloAccent = keyof typeof BUFFALO_BRAND.accent;
-export type BuffaloSurface = keyof typeof BUFFALO_BRAND.surface;
-export type BuffaloText = keyof typeof BUFFALO_BRAND.text;
-export type BuffaloBorder = keyof typeof BUFFALO_BRAND.border;
-export type BuffaloStatus = keyof typeof BUFFALO_BRAND.status;

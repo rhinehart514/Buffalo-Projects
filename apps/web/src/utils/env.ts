@@ -359,26 +359,6 @@ export function getAnalyticsConfig() {
 }
 
 /**
- * Get error tracking configuration
- */
-export function getErrorTrackingConfig() {
-  return {
-    enabled: getEnvVar("NEXT_PUBLIC_ENABLE_ERROR_TRACKING") === "true",
-    sentryDsn: getEnvVar("NEXT_PUBLIC_SENTRY_DSN") || "",
-    environment: getEnvVar("NEXT_PUBLIC_SENTRY_ENVIRONMENT") || "development",
-    tracesSampleRate: parseFloat(
-      getEnvVar("NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE") || "0.1",
-    ),
-    replaySampleRate: parseFloat(
-      getEnvVar("NEXT_PUBLIC_SENTRY_REPLAY_SAMPLE_RATE") || "0.0",
-    ),
-    replayErrorSampleRate: parseFloat(
-      getEnvVar("NEXT_PUBLIC_SENTRY_REPLAY_ERROR_SAMPLE_RATE") || "1.0",
-    ),
-  };
-}
-
-/**
  * Resolve the canonical site URL for building absolute links.
  * Falls back to production domain when no environment override is present.
  */

@@ -13,11 +13,3 @@ export const collectorRegistry = {
 } as const;
 
 export type CollectorName = keyof typeof collectorRegistry;
-
-export function getCollector(
-  name: CollectorName,
-): (typeof collectorRegistry)[CollectorName] {
-  return collectorRegistry[name];
-}
-
-export const COLLECTORS = collectorRegistry;

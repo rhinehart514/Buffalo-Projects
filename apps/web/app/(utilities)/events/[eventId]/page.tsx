@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url,
-      siteName: "Buffalo Events",
+      siteName: "Buffalo Projects",
       type: "website",
       locale: "en_US",
       images: event.imagePath ? [event.imagePath] : undefined,

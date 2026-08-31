@@ -38,6 +38,23 @@ const getBuilderProjects = vi.spyOn(domainService, "getBuilderProjects");
 const { GET, POST } = await import("../route");
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
+const projectDates = {
+  createdAt: new Date("2026-08-25T00:00:00.000Z"),
+  lastActiveAt: new Date("2026-08-25T00:00:00.000Z"),
+};
+
+function projectFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "project-1",
+    builderId: "builder-1",
+    title: "Proof Profile",
+    description: "",
+    privacy: "private",
+    order: 0,
+    ...projectDates,
+    ...overrides,
+  };
+}
 
 function makeGetRequest() {
   return new Request("http://localhost/api/builder/projects", {
@@ -65,16 +82,19 @@ describe("GET /api/builder/projects", () => {
   it("allows authenticated users to list projects", async () => {
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
     vi.mocked(verifyApiKey).mockResolvedValue(null);
-    vi.mocked(getBuilderProjects).mockResolvedValue([
-      { id: "project-1", title: "Proof Profile" },
-    ] as any);
+    vi.mocked(getBuilderProjects).mockResolvedValue([projectFixture()] as any);
 
     const res = await GET(makeGetRequest());
     const data = (await res.json()) as { projects: Array<{ id: string }> };
 
     expect(res.status).toBe(200);
     expect(data.projects).toEqual([
-      { id: "project-1", title: "Proof Profile" },
+      expect.objectContaining({
+        id: "project-1",
+        builderId: "builder-1",
+        title: "Proof Profile",
+        privacy: "private",
+      }),
     ]);
     expect(getBuilderProjects).toHaveBeenCalledWith("builder-1");
   });
@@ -82,8 +102,8 @@ describe("GET /api/builder/projects", () => {
   it("includes projects the caller co-owns", async () => {
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilderProjects).mockResolvedValue([
-      { id: "owned-project", title: "Owned" },
-      { id: "shared-project", title: "Shared" },
+      projectFixture({ id: "owned-project", title: "Owned" }),
+      projectFixture({ id: "shared-project", title: "Shared" }),
     ] as any);
 
     const res = await GET(makeGetRequest());
@@ -95,6 +115,21 @@ describe("GET /api/builder/projects", () => {
       "shared-project",
     ]);
     expect(getBuilderProjects).toHaveBeenCalledWith("builder-1");
+  });
+
+  it("does not expose project share credentials in owner adapter responses", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilderProjects).mockResolvedValue([
+      projectFixture({ shareToken: "server-only-share-credential" }),
+    ] as any);
+
+    const res = await GET(makeGetRequest());
+    const data = (await res.json()) as {
+      projects: Array<Record<string, unknown>>;
+    };
+
+    expect(res.status).toBe(200);
+    expect(data.projects[0]).not.toHaveProperty("shareToken");
   });
 
   it("returns 401 without auth or API key", async () => {
@@ -111,12 +146,9 @@ describe("POST /api/builder/projects", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    vi.mocked(createProject).mockResolvedValue({
-      id: "project-1",
-      title: "Proof Profile",
-      slug: "proof-profile-abc123",
-      privacy: "private",
-    } as any);
+    vi.mocked(createProject).mockResolvedValue(
+      projectFixture({ slug: "proof-profile-abc123" }) as any,
+    );
   });
 
   it("creates a private project with a generated slug by default", async () => {
@@ -157,6 +189,27 @@ describe("POST /api/builder/projects", () => {
     );
   });
 
+  it("returns a new link credential only in the owner creation response", async () => {
+    vi.mocked(createProject).mockResolvedValue(
+      projectFixture({
+        privacy: "link",
+        shareToken: "new-owner-share-token",
+      }) as any,
+    );
+
+    const res = await POST(
+      makePostRequest({ title: "Shared draft", privacy: "link" }),
+    );
+    const data = (await res.json()) as {
+      project: Record<string, unknown>;
+      shareToken?: string;
+    };
+
+    expect(res.status).toBe(201);
+    expect(data.project).not.toHaveProperty("shareToken");
+    expect(data.shareToken).toBe("new-owner-share-token");
+  });
+
   it("preserves supporting evidence URLs when creating a project page", async () => {
     const res = await POST(
       makePostRequest({
@@ -191,7 +244,29 @@ describe("POST /api/builder/projects", () => {
     const data = (await res.json()) as { error?: string };
 
     expect(res.status).toBe(400);
-    expect(data.error).toBe("title is required");
+    expect(data.error).toBe("Invalid project data");
+    expect(createProject).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { title: "Bad stage", stage: "funded" },
+    { title: "Bad category", category: "platform" },
+    { title: "Bad URL", projectUrl: "javascript:alert(1)" },
+    {
+      title: "Retired application packet",
+      applicationAssets: { resumeBullet: "Retired" },
+    },
+    {
+      title: "Retired commerce binding",
+      evidenceBindings: { squareCatalogCategory: "retired" },
+    },
+  ])("rejects invalid contract values before persistence", async (body) => {
+    const res = await POST(makePostRequest(body));
+    const data = (await res.json()) as { error?: string; issues?: unknown[] };
+
+    expect(res.status).toBe(400);
+    expect(data.error).toBe("Invalid project data");
+    expect(data.issues).not.toHaveLength(0);
     expect(createProject).not.toHaveBeenCalled();
   });
 

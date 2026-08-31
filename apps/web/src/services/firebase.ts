@@ -1,6 +1,6 @@
 import type { Analytics } from "firebase/analytics";
 import { getAnalytics, isSupported } from "firebase/analytics";
-import type { FirebaseApp, FirebaseOptions } from "firebase/app";
+import type { FirebaseOptions } from "firebase/app";
 import { initializeApp } from "firebase/app";
 import type { Auth } from "firebase/auth";
 import { getAuth, connectAuthEmulator } from "firebase/auth";
@@ -113,7 +113,6 @@ const validateFirebaseConfig = () => {
 
 const shouldInitializeFirebase = validateFirebaseConfig() || useEmulator;
 
-let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;
 let storage: FirebaseStorage | null = null;
@@ -121,7 +120,6 @@ let analytics: Analytics | null = null;
 
 if (shouldInitializeFirebase) {
   const initializedApp = initializeApp(firebaseConfig);
-  app = initializedApp;
 
   auth = getAuth(initializedApp);
 
@@ -212,13 +210,6 @@ if (shouldInitializeFirebase) {
 
 export const isFirebaseConfigured = shouldInitializeFirebase;
 
-export function requireFirebaseApp(): FirebaseApp {
-  if (!app) {
-    throw new Error("Firebase app has not been initialized");
-  }
-  return app;
-}
-
 export function requireFirebaseAuth(): Auth {
   if (!auth) {
     throw new Error("Firebase Auth has not been initialized");
@@ -233,13 +224,4 @@ export function requireFirestore(): Firestore {
   return db;
 }
 
-export function requireFirebaseStorage(): FirebaseStorage {
-  if (!storage) {
-    throw new Error("Firebase Storage has not been initialized");
-  }
-  return storage;
-}
-
 export { analytics, auth, db, storage };
-
-export default app;

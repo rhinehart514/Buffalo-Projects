@@ -2,14 +2,25 @@ import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
-import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import { getBuilder } from "@/services/domainService";
 import {
   getWorkEntries,
+  getAuthorizedProjectWorkEntries,
   createManualWorkEntry,
 } from "@/services/workEntryService";
 import type { WorkEntrySource } from "@/types/domain";
 import { logger } from "@/utils/logger";
+
+function parseLimit(value: string | null): number {
+  if (value === null || value.trim() === "") {
+    return 50;
+  }
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) {
+    return 50;
+  }
+  return Math.min(100, Math.max(1, Math.trunc(parsed)));
+}
 
 /**
  * GET /api/builder/work-entries
@@ -22,11 +33,24 @@ export async function GET(request: Request) {
   }
 
   const url = new URL(request.url);
-  const limit = Math.min(parseInt(url.searchParams.get("limit") ?? "50"), 100);
+  const limit = parseLimit(url.searchParams.get("limit"));
   const projectId = url.searchParams.get("projectId") ?? undefined;
 
-  const entries = await getWorkEntries(decoded.uid, { limit, projectId });
-  return NextResponse.json({ entries });
+  try {
+    const entries = projectId
+      ? await getAuthorizedProjectWorkEntries(decoded.uid, projectId, { limit })
+      : await getWorkEntries(decoded.uid, { limit });
+    return NextResponse.json({ entries });
+  } catch (error) {
+    if (
+      projectId &&
+      error instanceof Error &&
+      error.message === "Project not found or caller lacks view authority"
+    ) {
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    }
+    throw error;
+  }
 }
 
 /**
@@ -126,6 +150,9 @@ export async function POST(request: Request) {
       );
     }
   }
+  const attributedEvidenceLinks = Array.from(
+    new Set([...(evidenceLinks ?? []), ...(sourceUrl ? [sourceUrl] : [])]),
+  );
 
   try {
     const entry = await createManualWorkEntry(decoded.uid, {
@@ -135,33 +162,18 @@ export async function POST(request: Request) {
       source,
       visibility: body.visibility === "public" ? "public" : "private",
       sourceRef: body.operationId,
-      rawUrl: sourceUrl,
       ...(narrative ? { narrative } : {}),
       ...(metric ? { metric } : {}),
-      ...(evidenceLinks ? { evidenceLinks } : {}),
+      ...(attributedEvidenceLinks.length > 0
+        ? { evidenceLinks: attributedEvidenceLinks }
+        : {}),
       ...(photoUrls ? { photoUrls } : {}),
-      providerData: {
-        writer: session ? "session" : source,
-        sourceUrl,
-      },
     });
 
     // Return the builder's handle so terminal/agent callers (CLI, MCP) can
     // echo the live page URL — "logged · live at /b/<handle>" — instead of a
     // bare success. The page is the payoff; surface where it landed.
     const builder = await getBuilder(decoded.uid);
-
-    // Activation-depth: a work entry landed. Fired after the write succeeds so
-    // retention beyond the core funnel is visible. `source` distinguishes a
-    // builder typing it (manual) from an integration writing on their behalf
-    // (mcp/cli/agent). Awaited per convention (self-catches, never throws).
-    await recordDiscoveryEvent("work_logged", {
-      builderId: decoded.uid,
-      ...(body.projectId ? { projectId: body.projectId } : {}),
-      source,
-      writer: session ? "session" : source,
-      ...(builder?.handle ? { handle: builder.handle } : {}),
-    });
 
     return NextResponse.json(
       { entry, handle: builder?.handle ?? null },

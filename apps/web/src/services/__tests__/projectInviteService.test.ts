@@ -5,6 +5,8 @@ const {
   mockFieldValue,
   mockDocRef,
   mockBatch,
+  mockTransaction,
+  runTransactionSpy,
   collectionSpy,
   collectionGroupSpy,
   whereSpy,
@@ -35,6 +37,19 @@ const {
     update: vi.fn(),
     commit: vi.fn(async () => {}),
   };
+
+  const _mockTransaction = {
+    get: vi.fn(
+      async <T>(ref: { get: () => Promise<T> }): Promise<T> => ref.get(),
+    ),
+    update: vi.fn(),
+    delete: vi.fn(),
+  };
+  const _runTransactionSpy = vi.fn(
+    async <T>(
+      callback: (transaction: typeof _mockTransaction) => T | Promise<T>,
+    ): Promise<T> => callback(_mockTransaction),
+  );
 
   // Shared mutable snap that get() returns — tests set this via setSnap
   let _snap: any = { docs: [], empty: true };
@@ -90,6 +105,8 @@ const {
     mockFieldValue: _mockFieldValue,
     mockDocRef: _mockDocRef,
     mockBatch: _mockBatch,
+    mockTransaction: _mockTransaction,
+    runTransactionSpy: _runTransactionSpy,
     collectionSpy: _collectionSpy,
     collectionGroupSpy: _collectionGroupSpy,
     whereSpy: _whereSpy,
@@ -116,6 +133,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
     collection: collectionSpy,
     collectionGroup: collectionGroupSpy,
     batch: () => mockBatch,
+    runTransaction: runTransactionSpy,
   },
 }));
 
@@ -183,8 +201,67 @@ function makePendingInvite(overrides: Record<string, any> = {}) {
   };
 }
 
+function useSerializedInviteTransactions() {
+  let inviteExists = true;
+  let storedStatus = "pending";
+  let transactionQueue: Promise<unknown> = Promise.resolve();
+
+  runTransactionSpy.mockImplementation((callback) => {
+    const operation = transactionQueue.then(async () => {
+      let readCount = 0;
+      const writes: Record<string, unknown>[] = [];
+      const transaction = {
+        get: vi.fn(async () => {
+          readCount += 1;
+          if (readCount === 1) {
+            return {
+              exists: inviteExists,
+              id: "invite-1",
+              data: () =>
+                makePendingInvite({
+                  ownerId: "owner-1",
+                  status: storedStatus,
+                }),
+            };
+          }
+
+          return {
+            exists: true,
+            id: "project-1",
+            data: () => ({ collaborators: [] }),
+          };
+        }),
+        update: vi.fn(
+          (_ref: unknown, data: Record<string, unknown>) =>
+            void writes.push(data),
+        ),
+        delete: vi.fn(() => {
+          inviteExists = false;
+        }),
+      };
+
+      const result = await callback(transaction);
+      for (const write of writes) {
+        if (typeof write["status"] === "string") {
+          storedStatus = write["status"];
+        }
+      }
+      return result;
+    });
+
+    transactionQueue = operation.then(
+      () => undefined,
+      () => undefined,
+    );
+    return operation;
+  });
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
+  runTransactionSpy.mockImplementation(async (callback) =>
+    callback(mockTransaction),
+  );
   setSnap({ docs: [], empty: true });
   setDocSnap({ exists: false, data: () => ({}) });
   resetDocGet();
@@ -306,11 +383,18 @@ describe("getInviteByToken", () => {
       docs: [makeDocSnap("invite-expired", inviteData)],
       empty: false,
     });
+    setDocSnap({
+      exists: true,
+      id: "invite-expired",
+      data: () => inviteData,
+    });
 
     const result = await getInviteByToken("old-token");
 
     expect(result?.status).toBe("expired");
-    expect(mockDocRef.update).toHaveBeenCalledWith({ status: "expired" });
+    expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
+      status: "expired",
+    });
   });
 });
 
@@ -403,7 +487,9 @@ describe("acceptInvite", () => {
     const result = await acceptInvite("invite-1", "builder-1");
 
     expect(result).toEqual({ success: false, error: "Invite has expired" });
-    expect(mockDocRef.update).toHaveBeenCalledWith({ status: "expired" });
+    expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
+      status: "expired",
+    });
   });
 
   it("fails when builder tries to join their own project", async () => {
@@ -443,18 +529,28 @@ describe("acceptInvite", () => {
         id: "invite-1",
         data: () => makePendingInvite({ ownerId: "owner-1" }),
       })
-      .mockResolvedValueOnce({
-        exists: true,
-        id: "invite-1",
-        data: () => makePendingInvite({ ownerId: "owner-1" }),
-      })
       .mockResolvedValueOnce({ exists: false });
 
     await expect(acceptInvite("invite-1", "builder-1")).resolves.toEqual({
       success: false,
       error: "Project not found",
     });
-    expect(mockBatch.commit).not.toHaveBeenCalled();
+    expect(mockTransaction.update).not.toHaveBeenCalled();
+  });
+
+  it("allows only one accepter to consume the same invite", async () => {
+    useSerializedInviteTransactions();
+
+    const results = await Promise.all([
+      acceptInvite("invite-1", "builder-1"),
+      acceptInvite("invite-1", "builder-2"),
+    ]);
+
+    expect(results).toEqual([
+      { success: true },
+      { success: false, error: "Invite already accepted" },
+    ]);
+    expect(runTransactionSpy).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -475,7 +571,7 @@ describe("acceptInvite co-ownership", () => {
     const result = await acceptInvite("invite-1", "builder-1");
 
     expect(result).toEqual({ success: true });
-    expect(mockBatch.update).toHaveBeenCalledWith(
+    expect(mockTransaction.update).toHaveBeenCalledWith(
       mockDocRef,
       expect.objectContaining({
         coOwnerIds: { _arrayUnion: ["builder-1"] },
@@ -483,8 +579,14 @@ describe("acceptInvite co-ownership", () => {
         ownerPageHidden: { _arrayUnion: ["builder-1"] },
       }),
     );
+    expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
+      status: "accepted",
+      respondedAt: "SERVER_TIMESTAMP",
+      acceptedBy: "builder-1",
+    });
+    expect(mockBatch.commit).not.toHaveBeenCalled();
     // Must NOT write the collaborators array for a co-owner.
-    const wroteCollaborators = mockBatch.update.mock.calls.some(
+    const wroteCollaborators = mockTransaction.update.mock.calls.some(
       (call: any[]) =>
         call[1] &&
         Object.prototype.hasOwnProperty.call(call[1], "collaborators"),
@@ -522,7 +624,7 @@ describe("acceptInvite co-ownership", () => {
     const result = await acceptInvite("invite-1", "builder-1");
 
     expect(result).toEqual({ success: true });
-    expect(mockBatch.update).toHaveBeenCalledWith(
+    expect(mockTransaction.update).toHaveBeenCalledWith(
       mockDocRef,
       expect.objectContaining({
         collaboratorIds: { _arrayUnion: ["builder-1"] },
@@ -545,7 +647,7 @@ describe("acceptInvite co-ownership", () => {
       success: false,
       error: "Already a collaborator on this project",
     });
-    expect(mockBatch.commit).not.toHaveBeenCalled();
+    expect(mockTransaction.update).not.toHaveBeenCalled();
   });
 });
 
@@ -604,10 +706,38 @@ describe("declineInvite", () => {
     const result = await declineInvite("invite-1");
 
     expect(result).toEqual({ success: true });
-    expect(mockDocRef.update).toHaveBeenCalledWith({
+    expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
       status: "declined",
       respondedAt: "SERVER_TIMESTAMP",
     });
+  });
+
+  it("allows only one concurrent decline to consume an invite", async () => {
+    useSerializedInviteTransactions();
+
+    const results = await Promise.all([
+      declineInvite("invite-1"),
+      declineInvite("invite-1"),
+    ]);
+
+    expect(results).toEqual([
+      { success: true },
+      { success: false, error: "Invite already declined" },
+    ]);
+  });
+
+  it("cannot overwrite an acceptance with a stale decline", async () => {
+    useSerializedInviteTransactions();
+
+    const results = await Promise.all([
+      acceptInvite("invite-1", "builder-1"),
+      declineInvite("invite-1"),
+    ]);
+
+    expect(results).toEqual([
+      { success: true },
+      { success: false, error: "Invite already accepted" },
+    ]);
   });
 });
 
@@ -636,7 +766,6 @@ describe("listProjectInvites", () => {
       ],
       empty: false,
     });
-
     const result = await listProjectInvites("project-1");
 
     expect(result).toHaveLength(2);
@@ -666,7 +795,9 @@ describe("listProjectInvites", () => {
 
   it("uses safe defaults when a stored invite is malformed", async () => {
     setSnap({
-      docs: [makeDocSnap("inv-malformed", { inviteeEmail: "person@example.com" })],
+      docs: [
+        makeDocSnap("inv-malformed", { inviteeEmail: "person@example.com" }),
+      ],
       empty: false,
     });
 
@@ -729,12 +860,19 @@ describe("listPendingInvitesForUser", () => {
       ],
       empty: false,
     });
+    setDocSnap({
+      exists: true,
+      id: "inv-expired",
+      data: () => makePendingInvite({ createdAt: { toDate: () => oldDate } }),
+    });
 
     const result = await listPendingInvitesForUser("test@example.com");
 
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe("inv-valid");
-    expect(mockDocRef.update).toHaveBeenCalledWith({ status: "expired" });
+    expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
+      status: "expired",
+    });
   });
 });
 
@@ -801,7 +939,7 @@ describe("revokeInvite", () => {
     const result = await revokeInvite("invite-1", "owner-1");
 
     expect(result).toEqual({ success: true });
-    expect(mockDocRef.delete).toHaveBeenCalled();
+    expect(mockTransaction.delete).toHaveBeenCalledWith(mockDocRef);
   });
 
   it("successfully revokes when requester is inviter", async () => {
@@ -819,6 +957,34 @@ describe("revokeInvite", () => {
     const result = await revokeInvite("invite-1", "inviter-1");
 
     expect(result).toEqual({ success: true });
-    expect(mockDocRef.delete).toHaveBeenCalled();
+    expect(mockTransaction.delete).toHaveBeenCalledWith(mockDocRef);
+  });
+
+  it("allows only one concurrent revoke to consume an invite", async () => {
+    useSerializedInviteTransactions();
+
+    const results = await Promise.all([
+      revokeInvite("invite-1", "owner-1"),
+      revokeInvite("invite-1", "owner-1"),
+    ]);
+
+    expect(results).toEqual([
+      { success: true },
+      { success: false, error: "Invite not found" },
+    ]);
+  });
+
+  it("cannot erase the receipt for an accepted invite", async () => {
+    useSerializedInviteTransactions();
+
+    const results = await Promise.all([
+      acceptInvite("invite-1", "builder-1"),
+      revokeInvite("invite-1", "owner-1"),
+    ]);
+
+    expect(results).toEqual([
+      { success: true },
+      { success: false, error: "Cannot revoke accepted invite" },
+    ]);
   });
 });

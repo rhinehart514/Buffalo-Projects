@@ -726,10 +726,9 @@ export const OPPORTUNITIES: Opportunity[] = [
 
 // ── Pluggable supply ───────────────────────────────────────────────────────
 //
-// The matcher and the routing inbox should not import the raw OPPORTUNITIES
-// array directly — they go through an OpportunitySource so the supply can be
-// swapped (curated corpus today, live ingestion later) without touching match
-// logic. Async by contract so a future network/DB source drops in unchanged.
+// Matching reads through an OpportunitySource so source-specific experiments
+// can inject an explicit bounded corpus without changing the matching rules.
+// The shipping default remains the committed curated corpus below.
 
 export interface OpportunitySource {
   /** Stable identifier for logging / provenance. */
@@ -752,29 +751,7 @@ export const CuratedOpportunitySource: OpportunitySource = {
 };
 
 /**
- * Seam for a FUTURE live ingestion source. Real sources plug in here once
- * wired — e.g. Luma event pages, Devpost hackathon galleries, public grant /
- * fellowship application pages — each normalized into the `Opportunity` shape
- * above with a truthful `status` and a real `sourceUrl`.
- *
- * It is INTENTIONALLY empty. We do not fabricate opportunities to fill it: an
- * unwired live source returns [] (so callers degrade cleanly) rather than
- * inventing supply. Flip `getOpportunities` to a real fetch when ingestion is
- * built; until then it contributes nothing.
- */
-export const LiveOpportunitySource: OpportunitySource = {
-  id: "live-unwired",
-  getOpportunities() {
-    // Not yet wired. No live ingestion exists, so there is nothing real to
-    // return — and we never invent listings. Returns [] by design.
-    return Promise.resolve([]);
-  },
-};
-
-/**
- * The supply the app uses today. Compose multiple sources here once the live
- * source is wired (e.g. concat curated + live, dedupe by id). For now it is the
- * curated corpus alone.
+ * The supply the compatibility query uses today.
  */
 export const defaultOpportunitySource: OpportunitySource =
   CuratedOpportunitySource;

@@ -60,26 +60,6 @@ export interface JobCollectorConfigMetadata {
   sourceFiles: readonly string[];
 }
 
-export const JOB_COLLECTOR_CONFIG_METADATA = {
-  generatedAt: "2026-08-10",
-  p0Count: 35,
-  supportedCount: 18,
-  unsupportedCount: 18,
-  pendingUnsupportedCount: 1,
-  supportedAdapters: [
-    "workday-cxs",
-    "greenhouse-board-api",
-    "lever-postings-api",
-    "jsonld",
-  ],
-  sourceFiles: [
-    "wave4-p0-collector-configs.json",
-    "wave3-canonical-source-registry.json",
-    "wave5-source-taxonomy.json",
-    "wave11-43north.json",
-  ],
-} satisfies JobCollectorConfigMetadata;
-
 export const JOB_COLLECTOR_CONFIGS = [
   {
     adapter: "jsonld",
@@ -693,8 +673,6 @@ export const JOB_COLLECTOR_CONFIGS = [
   },
 ] satisfies readonly RuntimeCollectorConfig[];
 
-export const COLLECTOR_CONFIGS = JOB_COLLECTOR_CONFIGS;
-export const SUPPORTED_COLLECTOR_CONFIGS = JOB_COLLECTOR_CONFIGS;
 /** Complete-inventory adapters safe for unattended replace-by-source refreshes. */
 export const AUTOMATED_COLLECTOR_CONFIGS = JOB_COLLECTOR_CONFIGS.filter(
   (config) => config.adapter !== "jsonld",
@@ -948,12 +926,3 @@ export const UNSUPPORTED_JOB_COLLECTOR_METADATA = [
       "No runtime collector implements the P0 adapter ubjobs-html-atom; the source is retained here rather than silently dropped.",
   },
 ] satisfies readonly UnsupportedCollectorMetadata[];
-
-export const UNSUPPORTED_COLLECTOR_METADATA =
-  UNSUPPORTED_JOB_COLLECTOR_METADATA;
-
-export const JOB_COLLECTOR_CONFIG_BY_SOURCE_ID: Readonly<
-  Record<string, RuntimeCollectorConfig>
-> = Object.fromEntries(
-  JOB_COLLECTOR_CONFIGS.map((config) => [config.canonicalSourceId, config]),
-);

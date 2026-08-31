@@ -22675,13 +22675,3 @@ export const FORTY_THREE_NORTH_JOBS = [
     sourceReportedActive: true,
   },
 ] satisfies readonly FortyThreeNorthJob[];
-
-export const FORTY_THREE_NORTH_METADATA = {
-  source: "43North",
-  sourceUrl: "https://jobs.43north.org/jobs",
-  checkedAt: "2026-08-10T21:12:04.505Z",
-  statusBasis: "applicationWindow.status=accepting at the source",
-  independentlyVerified: false,
-  postingCount: 278,
-  pagesFetched: 6,
-} as const;

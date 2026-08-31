@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
+import {
+  hasActiveProjectShareToken,
+  resolveVisibleProjectIds,
+} from "@/projects/visibility";
 import type { ProjectOwnerCredit } from "@/services/domainService";
 import type {
   Builder,
@@ -43,8 +47,12 @@ function projectPageUrl(
   project: Project,
   token?: string,
 ) {
+  const routeToken =
+    project.privacy === "public" || hasActiveProjectShareToken(project, token)
+      ? token
+      : undefined;
   return `${siteUrl}/b/${handle}/${projectPath(project)}${
-    token ? `?token=${encodeURIComponent(token)}` : ""
+    routeToken ? `?token=${encodeURIComponent(routeToken)}` : ""
   }`;
 }
 
@@ -372,8 +380,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     getProjectOwnerCredits,
     isProjectVisibleOnBuilderPage,
   } = await import("@/services/domainService");
-  const { getPublicWorkLog, resolveVisibleProjectIds } =
-    await import("@/services/workEntryService");
+  const { getPublicWorkLog } = await import("@/services/workEntryService");
 
   const { handle } = await params;
   const url = new URL(request.url);

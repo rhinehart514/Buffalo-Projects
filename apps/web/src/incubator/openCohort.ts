@@ -1,10 +1,10 @@
-/** Published planning facts. The room remains unconfirmed until an exact date is announced. */
-export const IN_PERSON_COHORT = {
-  name: "Buffalo Projects Open Cohort",
+/** Public planning facts for the proposed first free working room. */
+export const OPEN_COHORT_INTEREST = {
+  name: "Planned free working room",
   area: "Buffalo",
   place: "469 Franklin Makerspace",
   cost: "Free",
-  time: "5–8 PM",
-  planningWindow: "Late September 2026",
-  status: "Interest intake open; no cohort is active",
+  time: "Not confirmed",
+  planningWindow: "Late September 2026 is being explored",
+  status: "Interest intake open; no room is scheduled",
 } as const;

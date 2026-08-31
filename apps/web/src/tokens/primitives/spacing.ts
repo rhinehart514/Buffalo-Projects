@@ -102,10 +102,4 @@ export const SPACING_SCALE = {
   96: 96, // 384px
 } as const;
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TYPE EXPORTS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export type SpacingPrimitives = typeof SPACING_PRIMITIVES;
 export type SpacingScale = keyof typeof SPACING_SCALE;
-export type SpacingValue = (typeof SPACING_PRIMITIVES.rem)[SpacingScale];

@@ -26,12 +26,9 @@ import { cn } from "@/lib/utils";
  *   (Radix's `align` / `sideOffset` move onto the Positioner)
  * - Radix `Item`        → `Menu.Item`           (`onSelect` → `onClick`)
  * - Radix `CheckboxItem`→ `Menu.CheckboxItem` + `Menu.CheckboxItemIndicator`
- * - Radix `Sub`         → `Menu.SubmenuRoot`
  * - Radix `SubTrigger`  → `Menu.SubmenuTrigger`
  * - Radix `SubContent`  → `Menu.Portal` + `Menu.Positioner` + `Menu.Popup`
  * - Radix `Separator`   → `Menu.Separator`
- * - Radix `Group`       → `Menu.Group`
- * - Radix `RadioGroup`  → `Menu.RadioGroup`
  *
  * Styling selectors are rewired from Radix's `data-[state=open|closed]`
  * to Base UI's `data-[starting-style]` / `data-[ending-style]` so the dark,
@@ -39,9 +36,6 @@ import { cn } from "@/lib/utils";
  */
 
 const DropdownMenu = MenuPrimitive.Root;
-const DropdownMenuGroup = MenuPrimitive.Group;
-const DropdownMenuRadioGroup = MenuPrimitive.RadioGroup;
-const DropdownMenuSub = MenuPrimitive.SubmenuRoot;
 
 // Radix exposed a standalone Portal part; Base UI portals each surface
 // internally (Content renders its own Portal). Kept as a transparent
@@ -231,12 +225,9 @@ export {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuPortal,
-  DropdownMenuRadioGroup,
   DropdownMenuSeparator,
-  DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,

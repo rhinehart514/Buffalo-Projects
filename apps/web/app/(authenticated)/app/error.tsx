@@ -15,7 +15,7 @@ export default function AppError({
       onRetry={reset}
       title="Something went wrong"
       description={
-        error.message || "The workspace couldn't load. Please try again."
+        error.message || "Your work couldn't load. Please try again."
       }
     />
   );

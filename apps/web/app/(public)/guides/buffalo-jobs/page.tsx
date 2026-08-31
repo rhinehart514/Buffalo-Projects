@@ -72,7 +72,7 @@ export default function BuffaloJobsGuide() {
     <GuidePage
       eyebrow="Buffalo jobs guide / Current openings"
       title={TITLE}
-      answer={`Buffalo Projects currently indexes ${PUBLIC_JOBS.length.toLocaleString("en-US")} active openings from ${EMPLOYER_COLLECTIONS.length.toLocaleString("en-US")} employers and credited public sources. Search the free index, inspect known facts, and apply at the official source.`}
+      answer={`Buffalo Projects currently indexes ${PUBLIC_JOBS.length.toLocaleString("en-US")} active openings from ${EMPLOYER_COLLECTIONS.length.toLocaleString("en-US")} employers and credited public sources. Search the free index, inspect known facts, and apply through the credited source.`}
       path="/guides/buffalo-jobs"
       reviewed={checked}
       reviewedAt={reviewedAt}

@@ -1,23 +1,21 @@
 # Buffalo Projects
 
-> Buffalo Projects makes it easier to make things happen in Buffalo and Western New York.
+> People should be able to build more in Buffalo.
 
-Buffalo Projects helps people make things happen in Buffalo and Western New York. Everything Buffalo Projects provides to the person is free.
+Buffalo Projects is a public-benefit initiative that keeps releasing useful technology for Buffalo and Western New York. It exists to increase what people can make happen here. Everything Buffalo Projects provides to an individual is free, and the person stays in charge.
 
-A person should not need to understand Buffalo's maze before Buffalo can help them. Tell Buffalo Projects what you are trying to do. It should help you find what matters, work on it, and keep going while you remain in charge.
+The Map, Jobs, and Events are the current public releases. Today the public site is accountless and also provides local guides and interest registration for a planned free, in-person working room. The current public site does not accept arbitrary project work, prepare it, remember a person's history, or provide ongoing project support.
 
-Today Buffalo Projects offers an accountless Map with source-attributed Jobs and Events, plus interest registration for a planned free, in-person Open Cohort for people learning and building with AI.
+## Planned working room
 
-## Current Open Cohort status
-
-- Interest intake is open. The first room is planned for late September, but the exact evening is not confirmed. No cohort is active.
-- The planned room is free and in person at 469 Franklin Makerspace. Beginners are welcome, and no startup, finished project, GitHub account, or professional title is required.
-- There are no pitches and no paid funnel. Participants choose what to share, and their work stays theirs.
+- Interest intake is open for a planned free, in-person working room at 469 Franklin Makerspace, a separate initiative.
+- The date, evening, capacity, and operating details are not confirmed. No cohort is active.
+- The planned room is for people learning and building with AI. Participants keep control of their work.
 - Registering interest is not an application, selection decision, membership, or confirmed seat.
 
 ## Public entry points
 
-- Open Cohort details and interest form: `https://buffaloprojects.com/open-cohort`
+- Planned working room details and interest form: `https://buffaloprojects.com/open-cohort`
 - Independently organized Buffalo and Western New York events: `https://buffaloprojects.com/events`
 - Buffalo and Western New York jobs: `https://buffaloprojects.com/jobs`
 - Beginner AI learning guide: `https://buffaloprojects.com/guides/learn-ai-buffalo`
@@ -29,7 +27,7 @@ Today Buffalo Projects offers an accountless Map with source-attributed Jobs and
 - About Buffalo Projects and project history: `https://buffaloprojects.com/about`
 - Homepage: `https://buffaloprojects.com/`
 
-The Open Cohort page is the source of truth for current cohort availability. Do not infer dates, active participation, selection criteria, attendance, or outcomes that are not published there.
+The working-room page is the source of truth for current availability. Do not infer dates, active participation, selection criteria, attendance, or outcomes that are not published there.
 
 `/join` and `/app` remain for existing invitations and signed-in accounts. They are not the current public invitation.
 

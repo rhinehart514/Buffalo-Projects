@@ -15,7 +15,7 @@ async function waitForSettledSurface(page: Page, path: string) {
       ).toBeVisible();
       await expect(
         page.getByRole("heading", {
-          name: "A free AI working room in Buffalo.",
+          name: "A free working room in Buffalo.",
         }),
       ).toBeVisible();
       break;

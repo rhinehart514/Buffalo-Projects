@@ -51,7 +51,7 @@ export function createCohortInterestConfirmationHandlers(
         expired
           ? "Submit your email again to request a new confirmation."
           : "No cohort interest was activated.",
-        `<a href="${dependencies.siteUrl}/open-cohort" style="color:#075dff">Return to Open Cohort</a>`,
+        `<a href="${dependencies.siteUrl}/open-cohort" style="color:#075dff">Return to the working room</a>`,
       ),
       { status: expired ? 410 : 400, headers: responseHeaders },
     );
@@ -65,8 +65,8 @@ export function createCohortInterestConfirmationHandlers(
     }
     return new NextResponse(
       page(
-        "Confirm Open Cohort interest?",
-        "Confirm that you own this email address and want Open Cohort event communications.",
+        "Confirm working-room interest?",
+        "Confirm that you own this email address and want updates about this planned working room.",
         `<form method="post" action="/api/cohort-interest/confirm/${encodeURIComponent(token)}"><button type="submit" style="border:1px solid #101a2b;background:#101a2b;color:#fff;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer">Confirm my interest</button></form>`,
       ),
       { status: 200, headers: responseHeaders },
@@ -86,7 +86,7 @@ export function createCohortInterestConfirmationHandlers(
           page(
             "Interest was not activated",
             "This request is no longer pending. Submit your email again if you still want to register.",
-            `<a href="${dependencies.siteUrl}/open-cohort" style="color:#075dff">Return to Open Cohort</a>`,
+            `<a href="${dependencies.siteUrl}/open-cohort" style="color:#075dff">Return to the working room</a>`,
           ),
           { status: 409, headers: responseHeaders },
         );
@@ -94,7 +94,7 @@ export function createCohortInterestConfirmationHandlers(
       return new NextResponse(
         page(
           "Interest confirmed",
-          "Your email is verified. We will contact you only about Open Cohort event details and next steps.",
+          "Your email is verified. We will contact you only about this planned working room and its next steps.",
           `<a href="${dependencies.siteUrl}" style="color:#075dff">Return to Buffalo Projects</a>`,
         ),
         { status: 200, headers: responseHeaders },

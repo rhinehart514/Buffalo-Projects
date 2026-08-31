@@ -3,7 +3,6 @@ import { createHash, randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
-import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -37,14 +36,6 @@ export async function POST(request: Request) {
 
     // Store only the hash
     await builderRef.update({ apiKeyHash });
-
-    // Activation-depth: builder minted an MCP/CLI key — the intent to wire a
-    // real connection. Fired after the hash is stored, before the plaintext key
-    // is returned. The key value is NEVER logged. Awaited per convention
-    // (self-catches, never throws).
-    await recordDiscoveryEvent("api_key_generated", {
-      builderId: decoded.uid,
-    });
 
     return NextResponse.json(
       { apiKey },

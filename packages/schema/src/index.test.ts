@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   cohortInterestSchema,
   cohortInterestSubmissionSchema,
+  projectCreateInputSchema,
+  projectResponseSchema,
   projectSchema,
+  projectUpdateInputSchema,
+  projectsResponseSchema,
   workEntrySchema,
 } from "./index";
 
@@ -23,21 +27,41 @@ describe("shared schemas", () => {
     ).toThrow();
   });
 
-  it("keeps work-entry ownership mutually exclusive", () => {
-    const entry = {
+  it("strips retired contribution ownership keys from WorkEntries", () => {
+    const parsed = workEntrySchema.parse({
       id: "entry-1",
       builderId: "builder-1",
-      source: "manual" as const,
+      source: "manual",
       title: "Shipped a fix",
-      visibility: "private" as const,
+      visibility: "private",
       dateKey: "2026-08-25",
       occurredAt: new Date("2026-08-25"),
       createdAt: new Date("2026-08-25"),
       projectId: "project-1",
       externalProjectRefId: "external-1",
-    };
+      contributionRequestId: "request-1",
+      contributionStatus: "owner_requested",
+    });
 
-    expect(workEntrySchema.safeParse(entry).success).toBe(false);
+    expect(parsed).not.toHaveProperty("externalProjectRefId");
+    expect(parsed).not.toHaveProperty("contributionRequestId");
+    expect(parsed).not.toHaveProperty("contributionStatus");
+  });
+
+  it("keeps legacy raw-event references readable on stored WorkEntries", () => {
+    const parsed = workEntrySchema.parse({
+      id: "entry-legacy",
+      builderId: "builder-1",
+      source: "manual",
+      title: "Legacy stored work",
+      visibility: "private",
+      dateKey: "2026-08-25",
+      rawEventIds: ["rwe_retained"],
+      occurredAt: new Date("2026-08-25"),
+      createdAt: new Date("2026-08-25"),
+    });
+
+    expect(parsed.rawEventIds).toEqual(["rwe_retained"]);
   });
 
   it("defaults project privacy to private and rejects invalid URLs", () => {
@@ -60,6 +84,89 @@ describe("shared schemas", () => {
         lastActiveAt: new Date(),
       }).privacy,
     ).toBe("private");
+  });
+
+  it("normalizes legacy fields while omitting server-only credentials", () => {
+    const parsed = projectSchema.parse({
+      id: "project-1",
+      builderId: "builder-1",
+      title: "Compatibility project",
+      description: null,
+      privacy: null,
+      stage: null,
+      order: null,
+      shareToken: "server-only-share-credential",
+      builderRole: "Builder",
+      applicationAssets: { resumeBullet: "Built the first release." },
+      pageConfig: {
+        showMetrics: true,
+        showActivity: true,
+        showCanvas: false,
+        featuredMilestoneIds: ["milestone-1"],
+      },
+      collaborators: [
+        {
+          builderId: "builder-2",
+          role: "developer",
+          joinedAt: "2026-08-25T00:00:00.000Z",
+          invitedBy: "builder-1",
+        },
+      ],
+      openRoles: ["designer"],
+      createdAt: "2026-08-25T00:00:00.000Z",
+      lastActiveAt: "2026-08-26T00:00:00.000Z",
+    });
+
+    expect(parsed).toMatchObject({
+      description: "",
+      privacy: "private",
+      order: 0,
+      builderRole: "Builder",
+      openRoles: ["designer"],
+    });
+    expect(parsed).not.toHaveProperty("shareToken");
+    expect(parsed).not.toHaveProperty("applicationAssets");
+    expect(parsed.stage).toBeUndefined();
+    expect(parsed.collaborators?.[0]?.joinedAt).toBeInstanceOf(Date);
+  });
+
+  it("uses the same project contract for API responses and writes", () => {
+    const project = {
+      id: "project-1",
+      builderId: "builder-1",
+      title: "Contract project",
+      createdAt: "2026-08-25T00:00:00.000Z",
+      lastActiveAt: "2026-08-26T00:00:00.000Z",
+    };
+
+    expect(projectResponseSchema.parse({ project }).project.order).toBe(0);
+    expect(
+      projectsResponseSchema.parse({ projects: [project] }).projects,
+    ).toHaveLength(1);
+    expect(
+      projectCreateInputSchema.safeParse({
+        title: "Invalid stage",
+        stage: "funded",
+      }).success,
+    ).toBe(false);
+    expect(
+      projectUpdateInputSchema.safeParse({
+        projectUrl: "javascript:alert(1)",
+      }).success,
+    ).toBe(false);
+    expect(
+      projectUpdateInputSchema.safeParse({ unknownProjectField: true }).success,
+    ).toBe(false);
+    expect(
+      projectUpdateInputSchema.safeParse({
+        applicationAssets: { resumeBullet: "Retired" },
+      }).success,
+    ).toBe(false);
+    expect(
+      projectUpdateInputSchema.safeParse({
+        evidenceBindings: { instagramHandle: "retired" },
+      }).success,
+    ).toBe(false);
   });
 
   it("strips contact fields from unsubscribed rows", () => {

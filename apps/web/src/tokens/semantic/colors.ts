@@ -186,14 +186,3 @@ export const OVERLAY = {
   medium: "rgba(0, 0, 0, 0.6)",
   heavy: "rgba(0, 0, 0, 0.8)",
 } as const;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TYPE EXPORTS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export type BackgroundColor = typeof BACKGROUND;
-export type TextColor = typeof TEXT;
-export type BorderColor = typeof BORDER;
-export type IconColor = typeof ICON;
-export type OverlayColor = typeof OVERLAY;
-export type PublicEditorialColor = typeof PUBLIC_EDITORIAL;

@@ -23,9 +23,15 @@ vi.mock("@/services/linearService", () => ({
   verifyLinearSignature: verifySignature,
   normalizeLinearWebhook: normalize,
 }));
-vi.mock("@/services/domainService", () => ({ getBuilderProjects: getProjects }));
-vi.mock("@/services/workEntryService", () => ({ createManualWorkEntry: createEntry }));
-vi.mock("@/utils/logger", () => ({ logger: { warn: vi.fn(), error: vi.fn() } }));
+vi.mock("@/services/domainService", () => ({
+  getBuilderProjects: getProjects,
+}));
+vi.mock("@/services/workEntryService", () => ({
+  createManualWorkEntry: createEntry,
+}));
+vi.mock("@/utils/logger", () => ({
+  logger: { warn: vi.fn(), error: vi.fn() },
+}));
 
 import { POST } from "../route";
 
@@ -85,7 +91,10 @@ describe("POST /api/linear/webhook", () => {
     findOwner.mockResolvedValueOnce(null);
     const unknown = await POST(jsonRequest(payload));
     expect(unknown.status).toBe(200);
-    expect(await unknown.json()).toEqual({ ok: true, ignored: "unknown_webhook" });
+    expect(await unknown.json()).toEqual({
+      ok: true,
+      ignored: "unknown_webhook",
+    });
 
     openSecret.mockReturnValueOnce(null);
     const unavailable = await POST(jsonRequest(payload));
@@ -100,7 +109,11 @@ describe("POST /api/linear/webhook", () => {
     const response = await POST(jsonRequest(payload));
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ error: "Bad signature" });
-    expect(verifySignature).toHaveBeenCalledWith(JSON.stringify(payload), "linear-signature", "linear-secret");
+    expect(verifySignature).toHaveBeenCalledWith(
+      JSON.stringify(payload),
+      "linear-signature",
+      "linear-secret",
+    );
     expect(normalize).not.toHaveBeenCalled();
   });
 
@@ -123,13 +136,9 @@ describe("POST /api/linear/webhook", () => {
       source: "linear",
       sourceRef: "linear:issue:issue-1",
       projectId: "project-1",
-      rawUrl: "https://linear.app/issue-1",
+      evidenceLinks: ["https://linear.app/issue-1"],
       visibility: "private",
       occurredAt: new Date("2026-08-25T12:00:00.000Z"),
-      providerData: {
-        linearIssueUrl: "https://linear.app/issue-1",
-        linearProjectName: "Launch",
-      },
     });
   });
 

@@ -1,16 +1,24 @@
 import type {
-  PublicBuilder,
   PublicBuilderClient,
   PublicGitHubActivity,
   PublicGitHubStats,
-  PublicProject,
   PublicProjectClient,
-  PublicVouch,
   PublicVouchClient,
   PublicWorkEntryClient,
 } from "./publicTypes";
 
+import type {
+  getBuilderByHandle,
+  getBuilderProjects,
+  getVouchesForBuilder,
+} from "@/services/domainService";
 import type { GitHubStats, WorkEntry } from "@/types/domain";
+
+type BuilderRecord = NonNullable<
+  Awaited<ReturnType<typeof getBuilderByHandle>>
+>;
+type ProjectRecord = Awaited<ReturnType<typeof getBuilderProjects>>[number];
+type VouchRecord = Awaited<ReturnType<typeof getVouchesForBuilder>>[number];
 
 // ── Serialization ───────────────────────────────────────────────────
 
@@ -65,7 +73,7 @@ function toPublicClientGitHubStats(stats: GitHubStats): PublicGitHubStats {
 }
 
 export function toPublicClientBuilder(
-  builder: PublicBuilder,
+  builder: BuilderRecord,
   options?: { githubStats?: GitHubStats | null },
 ): PublicBuilderClient {
   const stats =
@@ -125,8 +133,12 @@ export function toPublicClientBuilder(
 }
 
 export function toPublicClientProject(
-  project: PublicProject,
+  project: ProjectRecord,
 ): PublicProjectClient {
+  if (project.privacy !== "public" && project.privacy !== "link") {
+    throw new Error("Cannot serialize a private project for a public client.");
+  }
+
   const clientProject: PublicProjectClient = {
     id: project.id,
     title: project.title,
@@ -187,13 +199,13 @@ export function toPublicClientProject(
 }
 
 export function toPublicClientProjects(
-  projects: PublicProject[],
+  projects: ProjectRecord[],
 ): PublicProjectClient[] {
   return projects.map(toPublicClientProject);
 }
 
 export function toPublicClientVouches(
-  vouches: PublicVouch[],
+  vouches: VouchRecord[],
 ): PublicVouchClient[] {
   return vouches.map((vouch) => ({
     id: vouch.id,
@@ -261,7 +273,7 @@ export function hasVisibleProjectScope(
   return !projectId || visibleProjectIds.has(projectId);
 }
 
-export function isProfileShareToken(builder: PublicBuilder, token?: string) {
+export function isProfileShareToken(builder: BuilderRecord, token?: string) {
   return Boolean(
     token && builder.privacy === "link" && builder.shareToken === token,
   );
@@ -346,7 +358,7 @@ export function formatDisplayName(name: string): string {
 
 // ── Content helpers ─────────────────────────────────────────────────
 
-export function getContactLink(builder: PublicBuilder) {
+export function getContactLink(builder: BuilderRecord) {
   const links = builder.socialLinks;
   if (links?.linkedin) {
     return { href: links.linkedin, label: "Contact on LinkedIn" };

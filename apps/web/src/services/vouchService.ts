@@ -9,7 +9,7 @@ import {
   type UpdateData,
 } from "firebase-admin/firestore";
 
-import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
+import { parseVouchTokenExpiry } from "@/lib/vouchTokenExpiry";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Vouch } from "@/types/domain";
 
@@ -88,7 +88,6 @@ export interface VouchServiceDependencies {
   getCompletedForBuilder: (builderId: string) => Promise<Vouch[]>;
   getBuilderVouches: (builderId: string) => Promise<VouchDocument[]>;
   getBuilderTokenNotes: (builderId: string) => Promise<VouchDocument[]>;
-  recordDiscoveryEvent: typeof recordDiscoveryEvent;
 }
 
 const defaultVouchDependencies: VouchServiceDependencies = {
@@ -169,7 +168,6 @@ const defaultVouchDependencies: VouchServiceDependencies = {
       .get();
     return snap.docs.map((d) => ({ id: d.id, data: () => d.data() }));
   },
-  recordDiscoveryEvent,
 };
 
 function submissionUpdates(data: VouchSubmission): VouchUpdates {
@@ -211,11 +209,6 @@ export function createVouchService(
       completedAt: null,
     };
     const id = await dependencies.addVouch(vouch);
-    await dependencies.recordDiscoveryEvent("vouch_requested", {
-      builderId,
-      vouchId: id,
-      ...(projectId ? { projectId } : {}),
-    });
     return { id, ...vouch };
   }
 
@@ -251,18 +244,7 @@ export function createVouchService(
         return { ok: false, reason: "invalid_token" };
       }
       const tokenData = tokenSnapshot.data();
-      const { expiresAt } = tokenData;
-      const expiresAtDate =
-        expiresAt instanceof Date
-          ? expiresAt
-          : isTimestampLike(expiresAt)
-            ? expiresAt.toDate()
-            : undefined;
-      const invalidToken =
-        tokenData["vouchId"] !== vouchId ||
-        Boolean(tokenData["revokedAt"]) ||
-        Boolean(expiresAtDate && expiresAtDate.getTime() <= Date.now());
-      if (invalidToken) {
+      if (tokenData["vouchId"] !== vouchId || Boolean(tokenData["revokedAt"])) {
         return { ok: false, reason: "invalid_token" };
       }
       const alreadyRedeemed =
@@ -271,6 +253,10 @@ export function createVouchService(
         Boolean(tokenData["redeemedVouchId"]);
       if (alreadyRedeemed) {
         return { ok: false, reason: "already_redeemed" };
+      }
+      const expiresAtDate = parseVouchTokenExpiry(tokenData["expiresAt"]);
+      if (!expiresAtDate || expiresAtDate.getTime() <= Date.now()) {
+        return { ok: false, reason: "invalid_token" };
       }
       transaction.updateVouch(vouchId, {
         ...submissionUpdates(data),

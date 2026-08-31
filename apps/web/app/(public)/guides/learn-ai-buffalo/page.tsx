@@ -18,7 +18,7 @@ const faqs = [
   {
     question: "Is there a free in-person AI group for beginners in Buffalo?",
     answer:
-      "Buffalo Projects is gathering interest in a planned free, in-person Open Cohort at 469 Franklin Makerspace. Beginners are welcome. The first room is planned for late September, but the exact evening is not confirmed and no cohort is active yet.",
+      "Buffalo Projects is gathering interest in a planned free, in-person working room at 469 Franklin Makerspace. Beginners are welcome. A late-September evening is being explored, but the date and operating details are not confirmed and no room is active.",
   },
   {
     question: "Do I need coding experience to register interest?",
@@ -37,16 +37,16 @@ export default function LearnAiBuffaloGuide() {
     <GuidePage
       eyebrow="Buffalo AI guide / Beginner learning"
       title={TITLE}
-      answer="A beginner in Buffalo can register interest in the planned free Buffalo Projects Open Cohort, follow independently hosted AI meetups, and check University at Buffalo AI events. The first room is planned for late September, but the exact evening is not confirmed."
+      answer="A beginner in Buffalo can register interest in the planned free Buffalo Projects working room, follow independently hosted AI meetups, and check University at Buffalo AI events. A late-September evening is being explored, but the date and operating details are not confirmed."
       path="/guides/learn-ai-buffalo"
       reviewed="August 24, 2026"
       reviewedAt="2026-08-24"
       faqs={faqs}
       sources={[
         {
-          label: "Buffalo Projects Open Cohort interest",
+          label: "Buffalo Projects working room interest",
           href: "/open-cohort",
-          note: "planned free room; late-September window, exact evening unconfirmed",
+          note: "planned free room; date and operating details unconfirmed",
         },
         {
           label: "Buffalo and WNY events calendar",

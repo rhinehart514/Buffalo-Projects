@@ -42,6 +42,7 @@
     "@buffalo/scanner": "workspace:*",
     "@buffalo/density": "workspace:*",
     "@buffalo/projectmd": "workspace:*",
+    "@buffalo/project-client": "workspace:*",
     "@buffalo/schema": "workspace:*",
     "@buffalo/ui": "workspace:*",
     "@types/node": "^22.19.15",

@@ -28,7 +28,7 @@ type FakeCollection = {
     docs: Array<{
       ref: FakeRef;
       data: () => FakeDocumentData;
-        get: (field: string) => string[] | number | undefined;
+      get: (field: string) => string[] | number | undefined;
     }>;
   }>;
   listDocuments: () => Promise<FakeRef[]>;
@@ -98,7 +98,9 @@ const {
             name === "projects"
               ? projectDocs().filter(({ data }) => {
                   const coOwnerIds = data().coOwnerIds;
-                  return Array.isArray(coOwnerIds) && coOwnerIds.includes(value);
+                  return (
+                    Array.isArray(coOwnerIds) && coOwnerIds.includes(value)
+                  );
                 })
               : (linkedDocuments.get(`${name}.${field}`) ?? []).map((ref) => ({
                   ref,
@@ -327,7 +329,7 @@ describe("deleteAccountData", () => {
     setProjectDocuments([
       {
         path: "builders/builder-1/projects/malformed-project",
-        data: { coOwnerIds: 42 },
+        data: { coOwnerIds: ["another-owner", 42] },
       },
     ]);
     setBuilderChildren([
@@ -341,10 +343,14 @@ describe("deleteAccountData", () => {
 
     await expect(
       deleteAccountData("builder-1", "builder-one", listStorageFiles),
-    ).resolves.toMatchObject({ firestoreDocumentsDeleted: expect.any(Number) });
-    expect(deletedPaths).toContain(
-      "builders/builder-1/projects/malformed-project",
+    ).rejects.toEqual(
+      expect.objectContaining({
+        code: "ACCOUNT_DELETION_OWNERSHIP_TRANSFER_REQUIRED",
+        projectIds: ["malformed-project"],
+      }),
     );
+    expect(deletedPaths).toEqual([]);
+    expect(deletedStoragePaths).toEqual([]);
   });
 
   it("does not start Firestore cleanup when storage cleanup fails", async () => {
