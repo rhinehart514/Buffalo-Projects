@@ -364,6 +364,10 @@ describe("SettingsPage", () => {
     await waitFor(() =>
       expect(screen.getByRole("heading", { name: "Identity" })).toBeVisible(),
     );
+    expect(screen.queryByText("Track")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("What kind of work do you ship?"),
+    ).not.toBeInTheDocument();
     const nameInput = screen.getByLabelText("Name");
     await user.clear(nameInput);
     await user.type(nameInput, "Jordan Updated");
@@ -373,7 +377,12 @@ describe("SettingsPage", () => {
         "/api/builder",
         expect.objectContaining({
           method: "PUT",
-          body: expect.stringContaining('"name":"Jordan Updated"'),
+          body: JSON.stringify({
+            name: "Jordan Updated",
+            oneLiner: "Turns local questions into useful work.",
+            avatarUrl: "",
+            tags: ["React", "Buffalo"],
+          }),
         }),
       ),
     );

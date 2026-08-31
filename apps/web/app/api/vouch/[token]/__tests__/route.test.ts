@@ -79,6 +79,7 @@ describe("/api/vouch/[token]", () => {
     mockTokenGet.mockResolvedValue({
       exists: true,
       data: () => ({
+        vouchId: "vouch-1",
         note: "Witness for Launch Kit: shipped the onboarding prototype",
         expiresAt: { toDate: () => new Date(Date.now() + 86_400_000) },
       }),
@@ -131,6 +132,7 @@ describe("/api/vouch/[token]", () => {
     mockTokenGet.mockResolvedValue({
       exists: true,
       data: () => ({
+        vouchId: "vouch-1",
         expiresAt: { toDate: () => new Date(Date.now() - 1_000) },
       }),
     });
@@ -155,7 +157,7 @@ describe("/api/vouch/[token]", () => {
     });
     mockTokenGet.mockResolvedValue({
       exists: true,
-      data: () => ({ expiresAt: "not-a-date" }),
+      data: () => ({ vouchId: "vouch-1", expiresAt: "not-a-date" }),
     });
 
     const res = await GET(new Request("http://test.local"), params);
@@ -163,6 +165,28 @@ describe("/api/vouch/[token]", () => {
 
     expect(res.status).toBe(410);
     expect(body.reason).toBe("expired");
+  });
+
+  it("fails closed when the token document belongs to another vouch", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockTokenGet.mockResolvedValue({
+      exists: true,
+      data: () => ({
+        vouchId: "another-vouch",
+        expiresAt: { toDate: () => new Date(Date.now() + 86_400_000) },
+      }),
+    });
+
+    const res = await GET(new Request("http://test.local"), params);
+    const body = (await res.json()) as { reason?: string };
+
+    expect(res.status).toBe(404);
+    expect(body.reason).toBe("missing");
   });
 
   it("blocks submission when the vouch token is expired", async () => {
@@ -175,6 +199,7 @@ describe("/api/vouch/[token]", () => {
     mockTokenGet.mockResolvedValue({
       exists: true,
       data: () => ({
+        vouchId: "vouch-1",
         expiresAt: { toDate: () => new Date(Date.now() - 1_000) },
       }),
     });
@@ -210,6 +235,7 @@ describe("/api/vouch/[token]", () => {
     mockTokenGet.mockResolvedValue({
       exists: true,
       data: () => ({
+        vouchId: "vouch-1",
         revokedAt: { toDate: () => new Date() },
         redeemed: true,
       }),

@@ -88,10 +88,6 @@ export default function SettingsPage() {
   // Profile
   const [name, setName] = useState("");
   const [oneLiner, setOneLiner] = useState("");
-  const [track, setTrack] = useState<"builder" | "impact">("builder");
-  const [evidenceTrack, setEvidenceTrack] = useState<
-    "code" | "product" | "content" | "service" | "impact"
-  >("code");
   const [skills, setSkills] = useState<string[]>([]);
   const [skillDraft, setSkillDraft] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
@@ -126,9 +122,6 @@ export default function SettingsPage() {
     setAvatarUrl(b.avatarUrl ?? "");
     setOneLiner(b.oneLiner ?? b.bio ?? "");
     setSkills(b.tags ?? []);
-    if (b.evidenceTrack) {
-      setEvidenceTrack(b.evidenceTrack);
-    }
     setLinkedinConnected(Boolean(b.socialLinks?.linkedin));
     const privacy = resolvePrivacy(b.privacy, readLegacyProfilePublic(b));
     setVisibility(
@@ -409,8 +402,6 @@ export default function SettingsPage() {
         oneLiner: oneLiner.trim(),
         avatarUrl: avatarUrl.trim(),
         tags: skills,
-        track,
-        evidenceTrack,
       });
       if (ok) {
         toast.success("Identity saved.");
@@ -657,10 +648,6 @@ export default function SettingsPage() {
                     setName={setName}
                     oneLiner={oneLiner}
                     setOneLiner={setOneLiner}
-                    track={track}
-                    setTrack={setTrack}
-                    evidenceTrack={evidenceTrack}
-                    setEvidenceTrack={setEvidenceTrack}
                     skills={skills}
                     setSkills={setSkills}
                     skillDraft={skillDraft}

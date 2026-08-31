@@ -34,6 +34,7 @@ vi.mock("@/services/workEntryService", () => ({
 import { getDiscoveryBuilderProfileByHandle } from "@/services/discoverySearchService";
 import {
   getBuilder,
+  getBuilderProjects,
   getProjectById,
   getVouchesForBuilder,
 } from "@/services/domainService";
@@ -104,6 +105,41 @@ describe("discovery MCP project responses", () => {
     ).rejects.toThrow(
       "Organization type is not supported by this compatibility endpoint.",
     );
+  });
+
+  it("returns only the consented discovery projection for a builder", async () => {
+    vi.mocked(getDiscoveryBuilderProfileByHandle).mockResolvedValue({
+      id: "builder-1",
+      handle: "alice",
+      name: "Alice",
+      oneLiner: "Consented summary",
+      school: null,
+      graduationYear: null,
+      location: null,
+      skills: [],
+    } as never);
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "builder-1",
+      bio: "Private long bio",
+      major: "Private major",
+    } as never);
+    vi.mocked(getBuilderProjects).mockResolvedValue([publicProject] as never);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
+
+    const result = await callDiscoveryMcpTool(identity, "get_builder", {
+      handle: "alice",
+    });
+
+    expect(result).toMatchObject({
+      id: "builder-1",
+      bio: "Consented summary",
+      school: null,
+      location: null,
+      skills: [],
+    });
+    expect(result).not.toHaveProperty("major");
+    expect(JSON.stringify(result)).not.toContain("Private long bio");
+    expect(getBuilder).not.toHaveBeenCalled();
   });
 
   it("returns an allowlisted project without storage or sharing fields", async () => {

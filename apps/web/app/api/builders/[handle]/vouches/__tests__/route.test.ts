@@ -9,12 +9,15 @@ vi.mock("@/services/domainService", () => ({
   getBuilderProjects: vi.fn(),
   getVouchesForBuilder: vi.fn(),
   isProjectVisibleOnBuilderPage: vi.fn(
-    (project: {
-      builderId?: string;
-      coOwnerIds?: string[];
-      ownerPageHidden?: string[];
-      ownerPageVisible?: string[];
-    }, builderId: string) =>
+    (
+      project: {
+        builderId?: string;
+        coOwnerIds?: string[];
+        ownerPageHidden?: string[];
+        ownerPageVisible?: string[];
+      },
+      builderId: string,
+    ) =>
       !(project.ownerPageHidden ?? []).includes(builderId) &&
       (project.builderId === builderId ||
         !(project.coOwnerIds ?? []).includes(builderId) ||
@@ -144,5 +147,42 @@ describe("GET /api/builders/[handle]/vouches", () => {
       "public-project-vouch",
       "link-project-vouch",
     ]);
+  });
+
+  it("does not expose private-project vouches with a stale former token", async () => {
+    vi.mocked(getBuilderProjects).mockResolvedValue([
+      {
+        id: "private-project",
+        title: "Must Stay Private",
+        privacy: "private",
+        shareToken: "stale-token",
+      },
+    ] as any);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([
+      {
+        id: "profile-vouch",
+        builderId: "builder-1",
+        authorName: "Mentor",
+        text: "General proof.",
+        completedAt,
+      },
+      {
+        id: "private-project-vouch",
+        builderId: "builder-1",
+        projectId: "private-project",
+        authorName: "Private Reviewer",
+        text: "Must not leak.",
+        completedAt,
+      },
+    ] as any);
+
+    const res = await GET(
+      request("http://localhost/api/builders/jordan/vouches?token=stale-token"),
+      params,
+    );
+    const data = (await res.json()) as { vouches: Array<{ id: string }> };
+
+    expect(res.status).toBe(200);
+    expect(data.vouches.map((vouch) => vouch.id)).toEqual(["profile-vouch"]);
   });
 });

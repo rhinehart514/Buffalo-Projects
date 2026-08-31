@@ -46,6 +46,7 @@ const LEGACY_TARGET_ENDPOINT_FILES = new Set([
 ]);
 
 const RETIRED_PRODUCT_PATHS = [
+  /^apps\/web\/app\/api\/admin\/counts\//u,
   /^apps\/web\/app\/api\/artifacts\/synthesis\//u,
   /^apps\/web\/app\/api\/builder\/me\/metrics\//u,
   /^apps\/web\/app\/api\/builder\/(?:presence|work-events)\//u,
@@ -56,6 +57,7 @@ const RETIRED_PRODUCT_PATHS = [
 ];
 
 const RETIRED_ENDPOINTS = [
+  "/api/admin/counts",
   "/api/artifacts/synthesis",
   "/api/builder/me/metrics",
   "/api/builder/presence",

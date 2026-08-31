@@ -8,12 +8,15 @@ vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
   getBuilderProjects: vi.fn(),
   isProjectVisibleOnBuilderPage: vi.fn(
-    (project: {
-      builderId?: string;
-      coOwnerIds?: string[];
-      ownerPageHidden?: string[];
-      ownerPageVisible?: string[];
-    }, builderId: string) =>
+    (
+      project: {
+        builderId?: string;
+        coOwnerIds?: string[];
+        ownerPageHidden?: string[];
+        ownerPageVisible?: string[];
+      },
+      builderId: string,
+    ) =>
       !(project.ownerPageHidden ?? []).includes(builderId) &&
       (project.builderId === builderId ||
         !(project.coOwnerIds ?? []).includes(builderId) ||
@@ -117,6 +120,26 @@ describe("GET /api/builders/[handle]", () => {
       "Public Project",
       "Link Project",
     ]);
+  });
+
+  it("does not expose a private project with its stale former token", async () => {
+    vi.mocked(getBuilderProjects).mockResolvedValue([
+      {
+        id: "private-project",
+        title: "Must Stay Private",
+        privacy: "private",
+        shareToken: "stale-token",
+      },
+    ] as any);
+
+    const res = await GET(
+      request("http://localhost/api/builders/jordan?token=stale-token"),
+      params,
+    );
+    const data = (await res.json()) as { projects: unknown[] };
+
+    expect(res.status).toBe(200);
+    expect(data.projects).toEqual([]);
   });
 
   it("filters GitHub stats to repos attached to visible projects", async () => {

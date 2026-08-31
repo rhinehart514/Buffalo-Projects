@@ -22,13 +22,19 @@ type TokenState =
   | { state: "revoked"; note?: string }
   | { state: "redeemed"; note?: string; redeemedVouchId?: string };
 
-async function getTokenState(token: string): Promise<TokenState> {
+async function getTokenState(
+  token: string,
+  expectedVouchId: string,
+): Promise<TokenState> {
   const snap = await adminDb.collection("vouchTokens").doc(token).get();
   if (!snap.exists) {
     return { state: "missing" };
   }
 
   const data = snap.data() as Record<string, unknown>;
+  if (data["vouchId"] !== expectedVouchId) {
+    return { state: "missing" };
+  }
   const note =
     typeof data["note"] === "string" && data["note"].trim().length > 0
       ? data["note"].trim()
@@ -81,7 +87,7 @@ export async function GET(request: Request, { params }: Params) {
     const publicPageUrl = builder?.handle
       ? `/b/${builder.handle}${vouch.projectId ? `/${vouch.projectId}` : ""}`
       : null;
-    const tokenState = await getTokenState(token);
+    const tokenState = await getTokenState(token, vouch.id);
     const witnessNote =
       tokenState.state === "missing" ? null : (tokenState.note ?? null);
     if (tokenState.state === "missing") {
@@ -153,7 +159,7 @@ export async function POST(request: Request, { params }: Params) {
       );
     }
 
-    const tokenState = await getTokenState(token);
+    const tokenState = await getTokenState(token, vouch.id);
     if (tokenState.state === "missing") {
       return NextResponse.json(
         { error: "This vouch link is no longer active", reason: "missing" },

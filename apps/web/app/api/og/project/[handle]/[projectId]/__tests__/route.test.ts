@@ -96,6 +96,23 @@ describe("GET /api/og/project/[handle]/[projectId]", () => {
     expect(text).toContain("Jordan Builder");
   });
 
+  it("does not render a private project with its stale former token", async () => {
+    vi.mocked(getProjectById).mockResolvedValue({
+      id: "project-1",
+      title: "Must Stay Private",
+      description: "Never disclose this.",
+      privacy: "private",
+      shareToken: "stale-token",
+    } as any);
+
+    const text = await ogText(
+      "https://buffalo.test/api/og/project/jordan/project-1?token=stale-token",
+    );
+
+    expect(text).toContain("Buffalo Projects");
+    expect(text).not.toContain("Must Stay Private");
+  });
+
   it("keeps legacy profiles with no privacy fields private", async () => {
     vi.mocked(getBuilderByHandle).mockResolvedValue({
       uid: "builder-1",

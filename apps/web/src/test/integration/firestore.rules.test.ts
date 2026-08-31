@@ -281,11 +281,46 @@ describe("Firestore launch privacy rules", () => {
         { merge: true },
       ),
     );
+    await assertSucceeds(
+      setDoc(
+        projectRef,
+        {
+          evidenceBindings: {
+            githubRepo: "builder/project",
+            customUrls: ["https://example.com/proof"],
+          },
+        },
+        { merge: true },
+      ),
+    );
 
     await expect(
       assertFails(
         setDoc(projectRef, { shareToken: "forged-token" }, { merge: true }),
       ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(
+          projectRef,
+          { applicationAssets: { resumeBullet: "Retired" } },
+          { merge: true },
+        ),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(
+          projectRef,
+          { evidenceBindings: { instagramHandle: "retired" } },
+          { merge: true },
+        ),
+      ),
+    ).resolves.toBeDefined();
+    // Privacy transitions are server-owned so leaving link mode can clear the
+    // credential atomically; direct clients cannot retain a stale token.
+    await expect(
+      assertFails(setDoc(projectRef, { privacy: "private" }, { merge: true })),
     ).resolves.toBeDefined();
     await expect(
       assertFails(

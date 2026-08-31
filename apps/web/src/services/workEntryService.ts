@@ -12,7 +12,6 @@ import {
   PersistedRecordError,
   requirePersistedDate,
 } from "@/projects/persistence";
-import { resolveVisibleProjectIds } from "@/projects/visibility";
 import { adminDb } from "@/services/firebaseAdmin";
 import { workEntryId } from "@/services/normalizers/ids";
 import { resolveEditableProject } from "@/services/projectService";
@@ -312,10 +311,10 @@ export async function createWorkEntriesFromReleases(
 
 /**
  * Resolve which of a builder's projects are visible to a public reader holding
- * an optional share `token`. A project shows if it is public, or its
- * `shareToken` matches the supplied token; a project the owner has hidden from
- * THEIR own record is always dropped. This is the single project-visibility
- * predicate the public surfaces share.
+ * an optional share `token`. A project shows if it is public, or it is
+ * link-only and its `shareToken` matches the supplied token; a project the
+ * owner has hidden from THEIR own record is always dropped. This is the single
+ * project-visibility predicate the public surfaces share.
  */
 export { resolveVisibleProjectIds } from "@/projects/visibility";
 

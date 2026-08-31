@@ -73,7 +73,7 @@ export const discoveryMcpTools = [
   },
   {
     name: "get_builder",
-    description: "Get full profile and public projects for a builder.",
+    description: "Get a consented discovery profile and public projects.",
     inputSchema: {
       type: "object",
       required: ["handle"],
@@ -217,8 +217,7 @@ export async function callDiscoveryMcpTool(
       throw new Error("Builder not found or not discoverable for this org.");
     }
 
-    const [builder, projects, vouches] = await Promise.all([
-      getBuilder(profile.id),
+    const [projects, vouches] = await Promise.all([
       getBuilderProjects(profile.id),
       getVouchesForBuilder(profile.id),
     ]);
@@ -230,9 +229,8 @@ export async function callDiscoveryMcpTool(
       id: profile.id,
       handle: profile.handle,
       name: profile.name,
-      bio: builder?.bio ?? profile.oneLiner,
+      bio: profile.oneLiner,
       school: profile.school,
-      major: builder?.major,
       graduationYear: profile.graduationYear,
       location: profile.location,
       skills: profile.skills,

@@ -15,7 +15,7 @@ vi.mock("@/utils/env", () => ({
   isDevelopment: vi.fn(() => false),
 }));
 
-import { generateMetadata } from "../page";
+import ProjectDetailPage, { generateMetadata } from "../page";
 import { getBuilderByHandle, getProjectById } from "@/services/domainService";
 
 const baseProps = {
@@ -72,6 +72,31 @@ describe("project page metadata", () => {
     expect((metadata.openGraph?.images as string[])?.[0]).toBe(
       "https://buffalo.test/api/og/project/jordan/project-1?token=real-token",
     );
+  });
+
+  it("does not revive private metadata or content with a stale former token", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-1",
+      name: "Jordan Builder",
+      handle: "jordan",
+      privacy: "public",
+    } as any);
+    vi.mocked(getProjectById).mockResolvedValue({
+      id: "project-stale",
+      title: "Must Stay Private",
+      description: "Never disclose this.",
+      privacy: "private",
+      shareToken: "stale-token",
+    } as any);
+    const props = {
+      params: Promise.resolve({ handle: "jordan", project: "project-stale" }),
+      searchParams: Promise.resolve({ token: "stale-token" }),
+    };
+
+    const metadata = await generateMetadata(props);
+
+    expect(metadata.title).toBe("Project Not Found — Buffalo Projects");
+    await expect(ProjectDetailPage(props)).rejects.toThrow();
   });
 
   it("does not expose public project metadata when the profile is private", async () => {
