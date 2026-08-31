@@ -14,7 +14,7 @@ import { logger } from "@/utils/logger";
  * once at mint, so this manages a secret and should not accept the api key).
  */
 export async function GET(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
  * once — the old token stops working. Posts to this URL arrive as drafts.
  */
 export async function POST(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

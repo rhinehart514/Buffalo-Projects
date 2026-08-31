@@ -1,12 +1,4 @@
-import {
-  Ban,
-  KeyRound,
-  LockKeyhole,
-  Trash2,
-  UserCheck,
-  Users,
-} from "lucide-react";
-import { toast } from "sonner";
+import { Ban, KeyRound, LockKeyhole, Trash2, Users } from "lucide-react";
 
 import {
   IconAction,
@@ -115,11 +107,6 @@ export function UsersTab({
                       </td>
                       <td className="py-3 pr-0">
                         <div className="flex items-center justify-end gap-1">
-                          <IconAction
-                            label={`Impersonate ${b.name}`}
-                            onClick={() => toast("Impersonation not yet wired")}
-                            icon={<UserCheck size={16} strokeWidth={1.5} />}
-                          />
                           <IconAction
                             label={
                               b.status === "suspended"

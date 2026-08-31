@@ -44,8 +44,9 @@ Read:
 3. [`context/PRODUCT.md`](PRODUCT.md)
 4. [`ADR 0005`](../docs/adr/0005-build-the-shared-intelligence-and-capability-layer.md) for the accepted shared-Intelligence, Capability, Infrastructure, first-party product, and institutional strategy
 5. [`ADR 0006`](../docs/adr/0006-use-buffalo-projects-native-company-grammar.md) for the current native company grammar and product model
-6. [`context/HISTORY.md`](HISTORY.md) when prior direction could affect the interpretation
-7. the narrow research route in [`docs/research/README.md`](../docs/research/README.md)
+6. [`ADR 0007`](../docs/adr/0007-compile-deep-modules-through-shared-capability-and-surface-runtimes.md) for deep domain modules, shared Capability contracts, authored surface families, and distribution composition
+7. [`context/HISTORY.md`](HISTORY.md) when prior direction could affect the interpretation
+8. the narrow research route in [`docs/research/README.md`](../docs/research/README.md)
 
 Research can challenge direction. It does not change `COMPANY.md`, `STATE.md`, or an ADR without an explicit decision.
 

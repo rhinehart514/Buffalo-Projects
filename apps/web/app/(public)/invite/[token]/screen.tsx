@@ -17,7 +17,7 @@ import {
   CardTitle,
 } from "@/components/ui/Card";
 import { auth } from "@/services/firebase";
-import type { ProjectInvite, Project, Builder } from "@/types/domain";
+import type { Project, ProjectInviteKind, ProjectRole } from "@/types/domain";
 
 const ROLE_LABELS: Record<string, string> = {
   lead: "Lead",
@@ -29,9 +29,9 @@ const ROLE_LABELS: Record<string, string> = {
 
 interface InviteScreenProps {
   token: string;
-  invite: ProjectInvite;
+  invite: { role: ProjectRole; kind: ProjectInviteKind };
   project: Pick<Project, "id" | "title" | "description">;
-  inviter: Pick<Builder, "uid" | "name" | "avatarUrl">;
+  inviter: { name: string; avatarUrl?: string };
 }
 
 export function InviteScreen({
@@ -44,6 +44,7 @@ export function InviteScreen({
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const [responding, setResponding] = useState(false);
 
+  const isCoOwner = invite.kind === "co_owner";
   const roleLabel = ROLE_LABELS[invite.role] ?? "Team member";
 
   useEffect(() => {
@@ -85,7 +86,7 @@ export function InviteScreen({
 
         if (accept) {
           toast.success("Welcome to the team");
-          router.push(`/app/projects/${project.id}`);
+          router.push(isCoOwner ? `/app/${project.id}` : "/app");
         } else {
           toast.success("Invite declined");
           router.push("/app");
@@ -96,7 +97,7 @@ export function InviteScreen({
         setResponding(false);
       }
     },
-    [token, project.id, router],
+    [token, project.id, router, isCoOwner],
   );
 
   return (
@@ -131,21 +132,25 @@ export function InviteScreen({
                   {inviter.name}
                 </span>
                 <span className="font-sans text-[13px] text-foreground-secondary">
-                  Invited you to a project
+                  {isCoOwner
+                    ? "Invited you to co-own a Project"
+                    : "Invited you to a Project"}
                 </span>
               </div>
             </div>
 
             <div className="flex flex-col gap-2">
               <Badge variant="secondary" appearance="light" size="sm">
-                Project invite
+                {isCoOwner ? "Co-owner invite" : "Collaborator invite"}
               </Badge>
               <CardTitle as="h1" className="text-[22px] leading-tight">
                 {inviter.name} invited you to {project.title}
               </CardTitle>
               <CardDescription>
                 {project.description ||
-                  `Join as ${roleLabel.toLowerCase()} and help ship this.`}
+                  (isCoOwner
+                    ? "Join with equal Project editing rights."
+                    : `Join as ${roleLabel.toLowerCase()}.`)}
               </CardDescription>
             </div>
           </CardHeader>
@@ -181,7 +186,11 @@ export function InviteScreen({
                 isLoading={responding}
                 disabled={responding}
               >
-                {isLoggedIn ? "Accept invite" : "Sign up & accept"}
+                {isLoggedIn
+                  ? isCoOwner
+                    ? "Accept as co-owner"
+                    : "Accept invite"
+                  : "Sign up & accept"}
               </Button>
 
               {isLoggedIn ? (
@@ -207,7 +216,7 @@ export function InviteScreen({
         </Card>
 
         <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
-          Buffalo Projects · Invite links expire after 7 days
+          Buffalo Projects · Invite links expire
         </p>
       </div>
     </div>

@@ -23,7 +23,7 @@ vi.mock("@/services/linearService", () => ({
   verifyLinearSignature: verifySignature,
   normalizeLinearWebhook: normalize,
 }));
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/projects/repository", () => ({
   getBuilderProjects: getProjects,
 }));
 vi.mock("@/services/workEntryService", () => ({

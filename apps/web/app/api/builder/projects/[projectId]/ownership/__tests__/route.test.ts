@@ -50,6 +50,21 @@ function request(body: OwnershipBody): Request {
   return requestRaw(JSON.stringify(body));
 }
 
+function project(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "project-1",
+    builderId: "owner-1",
+    title: "Shared project",
+    description: "Private owner context",
+    privacy: "link",
+    createdAt: new Date("2026-08-01T00:00:00.000Z"),
+    lastActiveAt: new Date("2026-08-02T00:00:00.000Z"),
+    shareToken: "server-only-share-token",
+    serverOnlySentinel: "must-not-leak",
+    ...overrides,
+  };
+}
+
 describe("PATCH /api/builder/projects/[projectId]/ownership", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -58,14 +73,10 @@ describe("PATCH /api/builder/projects/[projectId]/ownership", () => {
     resolveEditableProject.mockResolvedValue({
       storageOwnerId: "owner-1",
       isStorageOwner: false,
-      project: { id: "project-1", title: "Shared project" },
+      project: project(),
     });
     setOwnerProjectSettings.mockResolvedValue(undefined);
-    getProject.mockResolvedValue({
-      id: "project-1",
-      title: "Shared project",
-      ownerSettings: { hidden: true },
-    });
+    getProject.mockResolvedValue(project({ ownerPageHidden: ["co-1"] }));
   });
 
   it("rejects callers without a user or API-key identity", async () => {
@@ -88,7 +99,12 @@ describe("PATCH /api/builder/projects/[projectId]/ownership", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
-    expect(await response.json()).toEqual({ project: expect.objectContaining({ id: "project-1" }) });
+    const body = await response.json();
+    expect(body).toEqual({
+      project: expect.objectContaining({ id: "project-1" }),
+    });
+    expect(body.project).not.toHaveProperty("shareToken");
+    expect(body.project).not.toHaveProperty("serverOnlySentinel");
     expect(setOwnerProjectSettings).toHaveBeenCalledWith(
       "owner-1",
       "project-1",
@@ -101,18 +117,32 @@ describe("PATCH /api/builder/projects/[projectId]/ownership", () => {
   it("validates malformed JSON, null bodies, and field types before persistence", async () => {
     expect((await PATCH(requestRaw("not-json"), params)).status).toBe(400);
     expect((await PATCH(requestRaw("null"), params)).status).toBe(400);
-    expect((await PATCH(request({ contribution: 42 }), params)).status).toBe(400);
+    expect((await PATCH(request({ contribution: 42 }), params)).status).toBe(
+      400,
+    );
     expect((await PATCH(request({ hidden: "yes" }), params)).status).toBe(400);
     expect(setOwnerProjectSettings).not.toHaveBeenCalled();
   });
 
-  it("returns the existing project for an empty update without writing", async () => {
+  it("returns an owner a projected Project for an empty update", async () => {
+    verifyAuth.mockResolvedValueOnce({
+      uid: "owner-1",
+      email: "owner@example.com",
+    });
+    resolveEditableProject.mockResolvedValueOnce({
+      storageOwnerId: "owner-1",
+      isStorageOwner: true,
+      project: project(),
+    });
     const response = await PATCH(request({}), params);
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({
-      project: { id: "project-1", title: "Shared project" },
-    });
+    const body = await response.json();
+    expect(body.project).toEqual(
+      expect.objectContaining({ id: "project-1", title: "Shared project" }),
+    );
+    expect(body.project).not.toHaveProperty("shareToken");
+    expect(body.project).not.toHaveProperty("serverOnlySentinel");
     expect(setOwnerProjectSettings).not.toHaveBeenCalled();
     expect(getProject).not.toHaveBeenCalled();
   });
@@ -125,12 +155,16 @@ describe("PATCH /api/builder/projects/[projectId]/ownership", () => {
     resolveEditableProject.mockResolvedValueOnce({
       storageOwnerId: "owner-1",
       isStorageOwner: true,
-      project: { id: "project-1" },
+      project: project(),
     });
-    setOwnerProjectSettings.mockRejectedValueOnce(new Error("database internals"));
+    setOwnerProjectSettings.mockRejectedValueOnce(
+      new Error("database internals"),
+    );
     const failed = await PATCH(request({ hidden: false }), params);
     expect(failed.status).toBe(500);
-    expect(await failed.json()).toEqual({ error: "Failed to update co-ownership settings" });
+    expect(await failed.json()).toEqual({
+      error: "Failed to update co-ownership settings",
+    });
     expect(loggerError).toHaveBeenCalled();
   });
 

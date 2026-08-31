@@ -2,28 +2,28 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   verifyAdminMock,
-  getBuilderMock,
-  updateMock,
-  updateUserMock,
-  revokeMock,
+  suspendBuilderAccountMock,
+  reactivateBuilderAccountMock,
+  LifecycleError,
 } = vi.hoisted(() => ({
   verifyAdminMock: vi.fn(),
-  getBuilderMock: vi.fn(),
-  updateMock: vi.fn(),
-  updateUserMock: vi.fn(),
-  revokeMock: vi.fn(),
+  suspendBuilderAccountMock: vi.fn(),
+  reactivateBuilderAccountMock: vi.fn(),
+  LifecycleError: class BuilderAccountLifecycleError extends Error {
+    constructor(
+      readonly code: "BUILDER_NOT_FOUND" | "INVALID_TRANSITION",
+      message: string,
+    ) {
+      super(message);
+    }
+  },
 }));
 
 vi.mock("@/lib/adminAuth", () => ({ verifyAdmin: verifyAdminMock }));
-vi.mock("@/services/domainService", () => ({ getBuilder: getBuilderMock }));
-vi.mock("@/services/firebaseAdmin", () => ({
-  adminAuth: {
-    updateUser: updateUserMock,
-    revokeRefreshTokens: revokeMock,
-  },
-  adminDb: {
-    collection: vi.fn(() => ({ doc: vi.fn(() => ({ update: updateMock })) })),
-  },
+vi.mock("@/services/builderAccountLifecycleService", () => ({
+  BuilderAccountLifecycleError: LifecycleError,
+  suspendBuilderAccount: suspendBuilderAccountMock,
+  reactivateBuilderAccount: reactivateBuilderAccountMock,
 }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 
@@ -43,42 +43,60 @@ describe("POST /api/admin/builders/[uid]/suspend", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     verifyAdminMock.mockResolvedValue(admin);
-    getBuilderMock.mockResolvedValue({ uid: "builder-1" });
-    updateUserMock.mockResolvedValue(undefined);
-    revokeMock.mockResolvedValue(undefined);
-    updateMock.mockResolvedValue(undefined);
+    suspendBuilderAccountMock.mockResolvedValue(undefined);
+    reactivateBuilderAccountMock.mockResolvedValue(undefined);
   });
 
-  it("revokes a stored API key when suspending a builder", async () => {
+  it("delegates suspension to the transactional account lifecycle owner", async () => {
     const response = await POST(request(true), {
       params: Promise.resolve({ uid: "builder-1" }),
     });
 
     expect(response.status).toBe(200);
-    expect(updateUserMock).toHaveBeenCalledWith("builder-1", {
-      disabled: true,
-    });
-    expect(revokeMock).toHaveBeenCalledWith("builder-1");
-    expect(updateMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        status: "suspended",
-        apiKeyHash: expect.anything(),
-      }),
+    expect(suspendBuilderAccountMock).toHaveBeenCalledWith(
+      "builder-1",
+      "admin-1",
     );
+    expect(reactivateBuilderAccountMock).not.toHaveBeenCalled();
   });
 
-  it("does not revoke a credential while reactivating a builder", async () => {
+  it("delegates reactivation to the guarded account lifecycle owner", async () => {
     const response = await POST(request(false), {
       params: Promise.resolve({ uid: "builder-1" }),
     });
 
     expect(response.status).toBe(200);
-    expect(updateUserMock).toHaveBeenCalledWith("builder-1", {
-      disabled: false,
-    });
-    expect(revokeMock).not.toHaveBeenCalled();
-    expect(updateMock).toHaveBeenCalledWith(
-      expect.not.objectContaining({ apiKeyHash: expect.anything() }),
+    expect(reactivateBuilderAccountMock).toHaveBeenCalledWith("builder-1");
+    expect(suspendBuilderAccountMock).not.toHaveBeenCalled();
+  });
+
+  it.each(["deleted", "deleting"])(
+    "returns 409 instead of reviving a %s Builder",
+    async (status) => {
+      reactivateBuilderAccountMock.mockRejectedValueOnce(
+        new LifecycleError(
+          "INVALID_TRANSITION",
+          `Builder account cannot transition from ${status} to active`,
+        ),
+      );
+
+      const response = await POST(request(false), {
+        params: Promise.resolve({ uid: "builder-1" }),
+      });
+
+      expect(response.status).toBe(409);
+    },
+  );
+
+  it("returns 404 for a missing Builder", async () => {
+    suspendBuilderAccountMock.mockRejectedValueOnce(
+      new LifecycleError("BUILDER_NOT_FOUND", "Builder not found"),
     );
+
+    const response = await POST(request(true), {
+      params: Promise.resolve({ uid: "builder-1" }),
+    });
+
+    expect(response.status).toBe(404);
   });
 });

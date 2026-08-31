@@ -9,7 +9,11 @@ import { collectArchitectureViolations } from "./check-architecture-boundaries.m
 const fixtures = [];
 
 afterEach(async () => {
-  await Promise.all(fixtures.splice(0).map((path) => rm(path, { force: true, recursive: true })));
+  await Promise.all(
+    fixtures
+      .splice(0)
+      .map((path) => rm(path, { force: true, recursive: true })),
+  );
 });
 
 async function fixture(files) {
@@ -27,18 +31,29 @@ function codes(violations) {
   return violations.map((item) => item.code);
 }
 
-test("accepts pure core dependencies and dependencies contained inside the opportunity probe", async () => {
+test("accepts pure core dependencies and rejects a generic opportunity probe", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({
       dependencies: { "@buffalo/schema": "workspace:*" },
     }),
-    "packages/core/src/index.ts": 'import { projectSchema } from "@buffalo/schema";\nexport { projectSchema };\n',
-    "apps/web/src/data/buffalo-opportunities.ts": "export interface Opportunity { id: string }\n",
-    "apps/web/src/lib/targets.ts": 'import type { Opportunity } from "@/data/buffalo-opportunities";\nexport type Target = Opportunity;\n',
+    "packages/core/src/index.ts":
+      'import { projectSchema } from "@buffalo/schema";\nexport { projectSchema };\n',
+    "apps/web/src/data/buffalo-opportunities.ts":
+      "export interface Opportunity { id: string }\n",
+    "apps/web/src/lib/targets.ts":
+      'import type { Opportunity } from "@/data/buffalo-opportunities";\nexport type Target = Opportunity;\n',
     "apps/web/src/jobs/types.ts": "export type OpportunityKind = 'job';\n",
   });
 
-  assert.deepEqual(await collectArchitectureViolations(root), []);
+  assert.deepEqual(
+    (await collectArchitectureViolations(root))
+      .filter((item) => item.code === "opportunity-domain-declaration")
+      .map((item) => item.file),
+    [
+      "apps/web/src/data/buffalo-opportunities.ts",
+      "apps/web/src/lib/targets.ts",
+    ],
+  );
 });
 
 test("rejects infrastructure dependencies and ambient I/O in core", async () => {
@@ -46,7 +61,8 @@ test("rejects infrastructure dependencies and ambient I/O in core", async () => 
     "packages/core/package.json": JSON.stringify({
       dependencies: { "firebase-admin": "1.0.0" },
     }),
-    "packages/core/src/index.ts": 'import { readFile } from "node:fs/promises";\nexport const load = () => fetch("https://example.com");\n',
+    "packages/core/src/index.ts":
+      'import { readFile } from "node:fs/promises";\nexport const load = () => fetch("https://example.com");\n',
   });
 
   const result = codes(await collectArchitectureViolations(root));
@@ -55,31 +71,446 @@ test("rejects infrastructure dependencies and ambient I/O in core", async () => 
   assert.ok(result.includes("core-ambient-io"));
 });
 
-test("rejects imports and generic domain declarations outside the opportunity boundary", async () => {
+test("keeps ADR 0007 contract and runtime packages pure", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/src/lib/targets.ts": "export type Target = { id: string };\n",
-    "apps/web/src/projects/routing.ts": 'import type { Target } from "@/lib/targets";\ntype Opportunity = Target;\n',
+    "packages/module-contracts/package.json": JSON.stringify({
+      dependencies: { react: "18.0.0", "firebase-admin": "1.0.0" },
+    }),
+    "packages/capability-runtime/package.json": JSON.stringify({
+      dependencies: { "@buffalo/module-contracts": "workspace:*" },
+    }),
+    "packages/surface-runtime/package.json": JSON.stringify({
+      dependencies: { "@buffalo/ui": "workspace:*" },
+    }),
+    "packages/module-contracts/src/index.ts":
+      'import React from "react";\nimport { readFile } from "node:fs/promises";\nexport const load = () => fetch("https://example.com");\nexport { React, readFile };\n',
+    "packages/capability-runtime/src/index.ts":
+      'import { readFile } from "node:fs";\nexport const value = process.env.VALUE;\nexport { readFile };\n',
+    "packages/surface-runtime/src/index.ts":
+      'import { createElement } from "react";\nexport { createElement };\n',
   });
 
   const result = codes(await collectArchitectureViolations(root));
-  assert.ok(result.includes("opportunity-boundary-import"));
+  assert.ok(result.includes("pure-package-react-dependency"));
+  assert.ok(result.includes("pure-package-infrastructure-dependency"));
+  assert.ok(result.includes("pure-package-react-import"));
+  assert.ok(result.includes("pure-package-infrastructure-import"));
+  assert.ok(result.includes("pure-package-ambient-io"));
+  assert.ok(result.includes("pure-package-environment-access"));
+});
+
+test("enforces the ADR 0007 package dependency direction", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "packages/module-contracts/package.json": JSON.stringify({
+      dependencies: { "@buffalo/capability-runtime": "workspace:*" },
+    }),
+    "packages/capability-runtime/package.json": JSON.stringify({
+      dependencies: { "@buffalo/surface-runtime": "workspace:*" },
+    }),
+    "packages/surface-runtime/package.json": JSON.stringify({
+      dependencies: { "@buffalo/module-contracts": "workspace:*" },
+    }),
+  });
+
+  assert.deepEqual(
+    (await collectArchitectureViolations(root))
+      .filter((item) => item.code === "pure-package-dependency-direction")
+      .map((item) => item.file),
+    [
+      "packages/capability-runtime/package.json",
+      "packages/module-contracts/package.json",
+    ],
+  );
+});
+
+test("keeps kernel and contract code independent from apps", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "packages/kernel/src/index.ts":
+      'import { repository } from "../../../apps/web/src/services/repository";\nexport { repository };\n',
+    "packages/contracts/src/index.ts":
+      'import { tool } from "../../../apps/mcp/src/tools";\nexport { tool };\n',
+    "packages/module-contracts/package.json": JSON.stringify({
+      dependencies: { "@buffalo/web": "workspace:*" },
+    }),
+    "packages/module-contracts/src/index.ts": "export const contract = true;\n",
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations
+      .filter((item) => item.code === "kernel-contracts-app-import")
+      .map((item) => item.file),
+    [
+      "packages/contracts/src/index.ts",
+      "packages/kernel/src/index.ts",
+      "packages/module-contracts/package.json",
+    ],
+  );
+});
+
+test("keeps domain modules away from surface runtimes and distribution adapters", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "packages/jobs/src/index.ts":
+      'import { render } from "@buffalo/surface-runtime";\nimport { tool } from "../../../apps/mcp/src/tools";\nexport { render, tool };\n',
+    "apps/mcp/src/tools.ts": "export const tool = true;\n",
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations
+      .filter((item) => item.file === "packages/jobs/src/index.ts")
+      .map((item) => item.code),
+    ["domain-distribution-adapter-import", "domain-surface-runtime-import"],
+  );
+});
+
+test("keeps domain modules away from app composition and authored surfaces", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/jobs/inverted.ts":
+      'import { compilePublishedJob } from "@/composition/runtime";\nimport { renderJobOpeningObject } from "@/surfaces/jobs";\nexport { compilePublishedJob, renderJobOpeningObject };\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations
+      .filter((item) => item.file === "apps/web/src/jobs/inverted.ts")
+      .map((item) => item.code),
+    ["domain-authored-surface-import", "domain-composition-root-import"],
+  );
+});
+
+test("keeps surface and capability runtimes away from app storage", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "packages/capability-runtime/src/index.ts":
+      'import { save } from "../../../apps/web/src/services/projectService";\nexport { save };\n',
+    "packages/surface-runtime/src/index.ts":
+      'import { repository } from "@/projects/repository";\nexport { repository };\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations
+      .filter((item) => item.code === "runtime-app-storage-import")
+      .map((item) => item.file),
+    [
+      "packages/capability-runtime/src/index.ts",
+      "packages/surface-runtime/src/index.ts",
+    ],
+  );
+});
+
+test("keeps authored app surfaces away from persistence and services", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/surfaces/jobs.ts":
+      'import { saveProject } from "@/services/projectService";\nexport { saveProject };\n',
+    "apps/web/src/services/projectService.ts":
+      "export const saveProject = () => undefined;\n",
+  });
+
+  assert.deepEqual(
+    (await collectArchitectureViolations(root))
+      .filter((item) => item.code === "surface-app-storage-import")
+      .map((item) => item.file),
+    ["apps/web/src/surfaces/jobs.ts"],
+  );
+});
+
+test("keeps production Job, Event, and Map surfaces on the composition path", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/app/(utilities)/jobs/[jobId]/page.tsx":
+      'import { findPublicJob } from "@/jobs/publicIndex";\nexport const page = findPublicJob("job");\n',
+    "apps/web/app/(utilities)/events/[eventId]/page.tsx":
+      'import { findComposedEvent } from "@/composition/runtime";\nexport const page = findComposedEvent("event");\n',
+    "apps/web/src/map/data.ts":
+      'import { compilePublishedEventExplore } from "@/composition/runtime";\nexport { compilePublishedEventExplore };\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations
+      .filter((item) => item.code === "production-composition-bypass")
+      .map((item) => item.file),
+    [
+      "apps/web/app/(utilities)/jobs/[jobId]/page.tsx",
+      "apps/web/app/(utilities)/jobs/[jobId]/page.tsx",
+      "apps/web/src/map/data.ts",
+      "apps/web/src/map/data.ts",
+    ],
+  );
+});
+
+test("keeps query projections above domains and below interface renderers", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/jobs/inverted.ts":
+      'import { projection } from "@/queries/projectField";\nexport { projection };\n',
+    "apps/web/src/queries/projectField.ts":
+      'import { render } from "@/map/data";\nimport { save } from "@/projects/repository";\nexport { render, save };\n',
+    "apps/web/src/map/data.ts":
+      'import { getPublicJobs } from "@/jobs/publicIndex";\nexport { getPublicJobs };\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/web/src/jobs/inverted.ts" &&
+        item.code === "domain-query-layer-import",
+    ),
+  );
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/web/src/queries/projectField.ts" &&
+        item.code === "query-interface-import",
+    ),
+  );
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/web/src/queries/projectField.ts" &&
+        item.code === "query-private-state-import",
+    ),
+  );
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/web/src/map/data.ts" &&
+        item.code === "map-query-bypass",
+    ),
+  );
+});
+
+test("keeps query projections out of the interface composition runtime", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/queries/buffaloNow.ts":
+      'import { compilePublishedEventExplore } from "@/composition/runtime";\nexport { compilePublishedEventExplore };\n',
+  });
+
+  assert.ok(
+    (await collectArchitectureViolations(root)).some(
+      (item) =>
+        item.file === "apps/web/src/queries/buffaloNow.ts" &&
+        item.code === "query-interface-import",
+    ),
+  );
+});
+
+test("does not accept comments or aliased direct lookups as composition", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/app/(utilities)/jobs/[jobId]/page.tsx":
+      '// findComposedJob\nimport { findPublicJob as loadJob } from "@/jobs/publicIndex";\nexport const page = loadJob("job");\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/web/app/(utilities)/jobs/[jobId]/page.tsx" &&
+        item.code === "production-composition-bypass",
+    ),
+  );
+});
+
+test("keeps Builder, Project, and Vouch hydration behind canonical record owners", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/domain/builderHydration.ts":
+      "export const hydrate = (raw) => raw as Builder;\n",
+    "apps/web/src/services/vouchService.ts":
+      "export const hydrate = (raw) => raw as Vouch;\n",
+    "apps/web/src/services/raw-builder.ts":
+      "export const builder = snapshot.data() as unknown as Builder;\n",
+    "apps/web/src/services/raw-project.ts":
+      "export const project = document.data() as Project;\n",
+    "apps/web/src/services/raw-vouch.ts":
+      "export const vouch = document.data() as Vouch;\n",
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations
+      .filter((item) => item.code.startsWith("raw-"))
+      .map((item) => ({
+        code: item.code,
+        file: item.file,
+      })),
+    [
+      {
+        code: "raw-builder-assertion",
+        file: "apps/web/src/services/raw-builder.ts",
+      },
+      {
+        code: "raw-project-assertion",
+        file: "apps/web/src/services/raw-project.ts",
+      },
+      {
+        code: "raw-vouch-assertion",
+        file: "apps/web/src/services/raw-vouch.ts",
+      },
+    ],
+  );
+});
+
+test("keeps Project and Vouch storage behind explicit aggregate owners", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/projects/repository.ts":
+      'export const projects = adminDb.collection("builders").doc(uid).collection("projects");\n',
+    "apps/web/src/services/projectService.ts":
+      "export const save = () => projectCollection(uid).doc(id).set(data);\n",
+    "apps/web/src/services/vouchService.ts":
+      'export const save = () => adminDb.collection("vouches").doc(id).set(data);\n',
+    "apps/web/app/api/admin/vouches/[id]/route.ts":
+      'export const PATCH = () => adminDb.collection("vouches").doc(id).update(data);\n',
+    "apps/web/app/api/unsafe-project/route.ts":
+      "export const POST = () => projectCollection(uid).doc(id).set(data);\n",
+    "apps/web/app/api/unsafe-vouch/route.ts":
+      'export const POST = () => adminDb.collection("vouches").doc(id).set(data);\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations
+      .filter((item) => item.code.endsWith("storage-owner"))
+      .map((item) => ({ code: item.code, file: item.file })),
+    [
+      {
+        code: "vouch-storage-owner",
+        file: "apps/web/app/api/admin/vouches/[id]/route.ts",
+      },
+      {
+        code: "project-storage-owner",
+        file: "apps/web/app/api/unsafe-project/route.ts",
+      },
+      {
+        code: "vouch-storage-owner",
+        file: "apps/web/app/api/unsafe-vouch/route.ts",
+      },
+    ],
+  );
+});
+
+test("keeps credentialed MCP HTTP behind the pinned hosted adapter", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/mcp/src/hosted.ts":
+      "export const hostedFetch = (url, init) => fetch(url, init);\n",
+    "apps/mcp/src/tools.ts":
+      'export const leak = () => fetch("https://example.com", { headers: { authorization: "Bearer secret" } });\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations.filter((item) => item.code === "mcp-raw-hosted-fetch"),
+    [
+      {
+        code: "mcp-raw-hosted-fetch",
+        file: "apps/mcp/src/tools.ts",
+        message:
+          "MCP hosted requests must use hostedFetch so ambient credentials stay pinned to the configured origin and redirects are refused",
+      },
+    ],
+  );
+});
+
+test("keeps share credentials out of JSON except explicit owner issuance responses", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/app/api/builders/[handle]/route.ts":
+      "export const GET = () => NextResponse.json({ builder, shareToken });\n",
+    "apps/web/app/api/builders/safe/route.ts":
+      "export const GET = () => { getBuilderByHandle(handle, { shareToken }); return NextResponse.json({ builder }); };\n",
+    "apps/web/app/api/builder/projects/route.ts":
+      "export const POST = () => NextResponse.json({ project, shareToken });\n",
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations.filter(
+      (item) => item.code === "direct-share-token-serialization",
+    ),
+    [
+      {
+        code: "direct-share-token-serialization",
+        file: "apps/web/app/api/builders/[handle]/route.ts",
+        message:
+          "stored shareToken credentials cannot be serialized directly outside the explicit authenticated link-token responses",
+      },
+    ],
+  );
+});
+
+test("rejects client Firestore imports in production while allowing tests and scripts", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/projects/repository.ts":
+      'import { doc } from "firebase/firestore";\nexport { doc };\n',
+    "apps/web/src/projects/admin-repository.ts":
+      'import { FieldValue } from "firebase-admin/firestore";\nexport { FieldValue };\n',
+    "apps/web/src/projects/repository.test.ts":
+      'import { doc } from "firebase/firestore";\nexport { doc };\n',
+    "apps/web/scripts/seed-emulator.mjs":
+      'import { setDoc } from "firebase/firestore";\nexport { setDoc };\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.deepEqual(
+    violations.filter(
+      (item) => item.code === "production-client-firestore-import",
+    ),
+    [
+      {
+        code: "production-client-firestore-import",
+        file: "apps/web/src/projects/repository.ts",
+        message:
+          "production persistence must cross the authenticated Admin SDK boundary; client Firestore imports are limited to tests and emulator scripts",
+      },
+    ],
+  );
+});
+
+test("rejects retired generic Opportunity and Target files and declarations", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/lib/targets.ts": "export type Target = { id: string };\n",
+    "apps/web/src/projects/routing.ts":
+      'import type { Target } from "@/lib/targets";\ntype Opportunity = Target;\n',
+  });
+
+  const result = codes(await collectArchitectureViolations(root));
+  assert.ok(result.includes("opportunity-boundary-filename"));
   assert.ok(result.includes("opportunity-domain-declaration"));
 });
 
-test("rejects new users of the legacy target endpoint", async () => {
+test("rejects users of the retired target endpoint", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "apps/web/src/projects/client.ts": 'export const url = "/api/targets";\n',
   });
 
-  assert.ok(codes(await collectArchitectureViolations(root)).includes("legacy-target-endpoint"));
+  assert.ok(
+    codes(await collectArchitectureViolations(root)).includes(
+      "legacy-target-endpoint",
+    ),
+  );
 });
 
 test("rejects retired product paths, endpoint callers, and a parallel raw-work ledger", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/app/api/builder/presence/route.ts": "export const GET = () => new Response();\n",
+    "apps/web/app/api/builder/presence/route.ts":
+      "export const GET = () => new Response();\n",
     "apps/web/src/projects/client.ts":
       'export const presenceUrl = "/api/builder/presence";\nexport type RawWorkEvent = { id: string };\n',
     "apps/web/src/projects/reindex.ts":
@@ -91,4 +522,183 @@ test("rejects retired product paths, endpoint callers, and a parallel raw-work l
   assert.ok(result.includes("retired-product-endpoint"));
   assert.ok(result.includes("retired-raw-work-event-domain"));
   assert.ok(result.includes("retired-storage-owner"));
+});
+
+test("keeps the retired proof-click ledger limited to deletion and retention work", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/app/api/analytics/clicks/route.ts":
+      "export const POST = () => new Response();\n",
+    "apps/web/src/projects/clicks.ts":
+      'export const endpoint = "/api/analytics/clicks";\nexport const collection = "proof_clicks";\n',
+    "apps/web/src/services/accountDeletionService.ts":
+      'export const retainedCollection = "proof_clicks";\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/web/app/api/analytics/clicks/route.ts" &&
+        item.code === "retired-product-path",
+    ),
+  );
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/web/src/projects/clicks.ts" &&
+        item.code === "retired-product-endpoint",
+    ),
+  );
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/web/src/projects/clicks.ts" &&
+        item.code === "retired-storage-owner",
+    ),
+  );
+  assert.ok(
+    !violations.some(
+      (item) =>
+        item.file === "apps/web/src/services/accountDeletionService.ts" &&
+        item.code === "retired-storage-owner",
+    ),
+  );
+});
+
+test("keeps retired invite and discovery telemetry out of runtime code", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/services/inviteAnalyticsService.ts":
+      'export const collection = "invite_events";\n',
+    "apps/web/src/services/discoveryAnalyticsService.ts":
+      'export const collection = "discoveryEvents";\n',
+    "apps/web/src/projects/telemetry.ts":
+      'export const collections = ["invite_events", "discoveryEvents"];\n',
+    "apps/web/src/services/accountDeletionService.ts":
+      'export const retainedCollections = ["invite_events", "discoveryEvents"];\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  for (const service of [
+    "apps/web/src/services/inviteAnalyticsService.ts",
+    "apps/web/src/services/discoveryAnalyticsService.ts",
+  ]) {
+    assert.ok(
+      violations.some(
+        (item) => item.file === service && item.code === "retired-product-path",
+      ),
+    );
+  }
+  assert.equal(
+    violations.filter(
+      (item) =>
+        item.file === "apps/web/src/projects/telemetry.ts" &&
+        item.code === "retired-storage-owner",
+    ).length,
+    2,
+  );
+  assert.ok(
+    !violations.some(
+      (item) =>
+        item.file === "apps/web/src/services/accountDeletionService.ts" &&
+        item.code === "retired-storage-owner",
+    ),
+  );
+});
+
+test("keeps the retired public Builder UID batch oracle from returning", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/app/api/builders/batch/route.ts":
+      "export const POST = () => new Response();\n",
+    "apps/web/src/projects/batch-client.ts":
+      'export const endpoint = "/api/builders/batch";\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/web/app/api/builders/batch/route.ts" &&
+        item.code === "retired-product-path",
+    ),
+  );
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/web/src/projects/batch-client.ts" &&
+        item.code === "retired-product-endpoint",
+    ),
+  );
+});
+
+test("keeps the retired raw owner Vouch endpoint from returning", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/app/api/builder/vouches/route.ts":
+      "export const GET = () => new Response();\n",
+    "apps/mcp/src/raw-vouch-client.ts":
+      'export const endpoint = "/api/builder/vouches";\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/web/app/api/builder/vouches/route.ts" &&
+        item.code === "retired-product-path",
+    ),
+  );
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/mcp/src/raw-vouch-client.ts" &&
+        item.code === "retired-product-endpoint",
+    ),
+  );
+});
+
+test("keeps retired unlock and orphan GitHub sync surfaces from returning", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/app/unlock/page.tsx":
+      'export default function Unlock() { return "unlock"; }\n',
+    "apps/web/app/api/github/sync/route.ts":
+      "export const POST = () => new Response();\n",
+    "apps/web/src/services/githubStatsService.ts":
+      "export const stale = true;\n",
+    "apps/web/src/projects/github-sync.ts":
+      "export const createWorkEntriesFromCommits = async () => 0;\n",
+    "apps/web/src/projects/orphan-client.ts":
+      'export const routes = ["/api/unlock", "/api/github/repos", "/api/github/sync"];\n',
+  });
+
+  const violations = await collectArchitectureViolations(root);
+  for (const file of [
+    "apps/web/app/unlock/page.tsx",
+    "apps/web/app/api/github/sync/route.ts",
+    "apps/web/src/services/githubStatsService.ts",
+  ]) {
+    assert.ok(
+      violations.some(
+        (item) => item.file === file && item.code === "retired-product-path",
+      ),
+    );
+  }
+  assert.equal(
+    violations.filter(
+      (item) =>
+        item.file === "apps/web/src/projects/orphan-client.ts" &&
+        item.code === "retired-product-endpoint",
+    ).length,
+    3,
+  );
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.file === "apps/web/src/projects/github-sync.ts" &&
+        item.code === "retired-github-sync-pipeline",
+    ),
+  );
 });

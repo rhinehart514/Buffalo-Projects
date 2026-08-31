@@ -44,6 +44,7 @@ const {
   setLinkedDocuments,
   setBuilderChildren,
   setProjectDocuments,
+  setBatchFailure,
   listStorageFiles,
 } = vi.hoisted(() => {
   const deletedPaths: string[] = [];
@@ -55,6 +56,9 @@ const {
   const rootRefs = new Map<string, FakeRef>();
   const builderChildren: FakeCollection[] = [];
   const projectDocuments = new Map<string, FakeDocumentData>();
+  let batchCommitCount = 0;
+  let batchFailureAt: number | null = null;
+  let batchFailureConsumed = false;
 
   const makeRef = (path: string, data: FakeDocumentData = {}): FakeRef => {
     const ref: FakeRef = {
@@ -128,15 +132,31 @@ const {
       return collection;
     },
     collectionGroup: (name: string) => makeCollection(name),
-    batch: () => ({
-      delete: (ref: FakeRef) => {
-        deletedPaths.push(ref.path);
-      },
-      update: (ref: FakeRef, data: FakeUpdateData) => {
-        updatedProjects.push({ path: ref.path, data });
-      },
-      commit: async () => undefined,
-    }),
+    batch: () => {
+      const pendingDeletes: string[] = [];
+      const pendingUpdates: Array<{ path: string; data: FakeUpdateData }> = [];
+      return {
+        delete: (ref: FakeRef) => {
+          pendingDeletes.push(ref.path);
+        },
+        update: (ref: FakeRef, data: FakeUpdateData) => {
+          pendingUpdates.push({ path: ref.path, data });
+        },
+        commit: async () => {
+          batchCommitCount += 1;
+          if (
+            !batchFailureConsumed &&
+            batchFailureAt !== null &&
+            batchCommitCount === batchFailureAt
+          ) {
+            batchFailureConsumed = true;
+            throw new Error(`batch ${batchCommitCount} failed`);
+          }
+          deletedPaths.push(...pendingDeletes);
+          updatedProjects.push(...pendingUpdates);
+        },
+      };
+    },
   };
 
   const listStorageFiles = async (prefix: string) => {
@@ -173,6 +193,11 @@ const {
         projectDocuments.set(document.path, document.data);
       }
     },
+    setBatchFailure: (commitNumber: number | null) => {
+      batchCommitCount = 0;
+      batchFailureAt = commitNumber;
+      batchFailureConsumed = false;
+    },
     listStorageFiles,
     makeRef,
   };
@@ -200,6 +225,7 @@ describe("deleteAccountData", () => {
     storagePrefixes.splice(0, storagePrefixes.length);
     queryCalls.splice(0, queryCalls.length);
     updatedProjects.splice(0, updatedProjects.length);
+    setBatchFailure(null);
     setProjectDocuments([]);
     setBuilderChildren([
       childCollection("builders/builder-1/projects", [
@@ -212,6 +238,12 @@ describe("deleteAccountData", () => {
   });
 
   it("removes account trees and explicit UID links without touching unrelated records", async () => {
+    setLinkedDocuments("handleIndex.uid", [
+      {
+        path: "handleIndex/builder-one",
+        listCollections: async () => [],
+      },
+    ]);
     setLinkedDocuments("vouches.builderId", [
       { path: "vouches/owned-vouch", listCollections: async () => [] },
     ]);
@@ -224,6 +256,12 @@ describe("deleteAccountData", () => {
     setLinkedDocuments("contribution_requests.requesterId", [
       {
         path: "contribution_requests/owned-request",
+        listCollections: async () => [],
+      },
+    ]);
+    setLinkedDocuments("applications.claimedByUid", [
+      {
+        path: "applications/claimed-application",
         listCollections: async () => [],
       },
     ]);
@@ -241,6 +279,7 @@ describe("deleteAccountData", () => {
         "vouchTokens/owned-token",
         "project_invites/owned-invite",
         "contribution_requests/owned-request",
+        "applications/claimed-application",
       ]),
     );
     expect(deletedPaths).not.toContain("vouches/unrelated-vouch");
@@ -254,6 +293,26 @@ describe("deleteAccountData", () => {
       "evidence/builder-1/",
       "temp_uploads/builder-1/",
     ]);
+  });
+
+  it("does not delete a canonical handle reservation owned by another Builder", async () => {
+    setLinkedDocuments("handleIndex.uid", [
+      {
+        path: "handleIndex/legacy-duplicate-owned-alias",
+        listCollections: async () => [],
+      },
+    ]);
+
+    await deleteAccountData(
+      "builder-1",
+      "canonical-handle-owned-by-builder-2",
+      listStorageFiles,
+    );
+
+    expect(deletedPaths).toContain("handleIndex/legacy-duplicate-owned-alias");
+    expect(deletedPaths).not.toContain(
+      "handleIndex/canonical-handle-owned-by-builder-2",
+    );
   });
 
   it("queries the current token, invite, contribution, and notification ownership links", async () => {
@@ -271,6 +330,7 @@ describe("deleteAccountData", () => {
         "notifications.userId",
         "notificationDeliveries.recipientBuilderId",
         "scheduledNotifications.recipientBuilderId",
+        "applications.claimedByUid",
       ]),
     );
   });
@@ -317,7 +377,7 @@ describe("deleteAccountData", () => {
       deleteAccountData("builder-1", "builder-one", listStorageFiles),
     ).rejects.toEqual(
       expect.objectContaining({
-        code: "ACCOUNT_DELETION_OWNERSHIP_TRANSFER_REQUIRED",
+        code: "ACCOUNT_DELETION_SHARED_PROJECTS",
         projectIds: ["shared-project"],
       }),
     );
@@ -345,7 +405,7 @@ describe("deleteAccountData", () => {
       deleteAccountData("builder-1", "builder-one", listStorageFiles),
     ).rejects.toEqual(
       expect.objectContaining({
-        code: "ACCOUNT_DELETION_OWNERSHIP_TRANSFER_REQUIRED",
+        code: "ACCOUNT_DELETION_SHARED_PROJECTS",
         projectIds: ["malformed-project"],
       }),
     );
@@ -363,5 +423,33 @@ describe("deleteAccountData", () => {
     ).rejects.toThrow("storage unavailable");
     expect(deletedPaths).toEqual([]);
     expect(updatedProjects).toEqual([]);
+  });
+
+  it("converges when retrying after the second Firestore batch fails", async () => {
+    const linkedRefs = Array.from({ length: 510 }, (_, index) => ({
+      path: `vouches/owned-${index}`,
+      listCollections: async () => [],
+    }));
+    setLinkedDocuments("vouches.builderId", linkedRefs);
+    setBatchFailure(2);
+
+    await expect(
+      deleteAccountData("builder-1", "builder-one", listStorageFiles),
+    ).rejects.toThrow("batch 2 failed");
+    expect(new Set(deletedPaths).size).toBe(500);
+
+    setBatchFailure(null);
+    await expect(
+      deleteAccountData("builder-1", "builder-one", listStorageFiles),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        firestoreDocumentsDeleted: expect.any(Number),
+      }),
+    );
+
+    const finalPaths = new Set(deletedPaths);
+    expect(linkedRefs.every((ref) => finalPaths.has(ref.path))).toBe(true);
+    expect(finalPaths.has("builders/builder-1")).toBe(true);
+    expect(finalPaths.has("vouches/owned-509")).toBe(true);
   });
 });

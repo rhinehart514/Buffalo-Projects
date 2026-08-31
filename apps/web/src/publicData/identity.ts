@@ -16,6 +16,11 @@ export interface SourceIdentity {
   canonicalUrl: string;
 }
 
+/** Evidence boundary used to keep an unreviewed identity local to its source. */
+export interface PublicIdentityEvidence {
+  sourceId: string;
+}
+
 export interface OrganizationIdentityRegistryEntry {
   /** Durable operator-chosen key. It must not change when the display name does. */
   key: string;
@@ -147,6 +152,7 @@ export const PUBLIC_IDENTITY_REGISTRY = createPublicIdentityRegistry({
 
 export function organizationIdentity(
   name: string,
+  evidence: PublicIdentityEvidence,
   registry: PublicIdentityRegistry = PUBLIC_IDENTITY_REGISTRY,
 ): OrganizationIdentity {
   const normalizedName = name.trim();
@@ -162,14 +168,19 @@ export function organizationIdentity(
       name: registered.name,
     };
   }
+  const sourceId = evidence.sourceId.trim();
+  if (!sourceId) {
+    throw new Error("Provisional organization identity requires a source id");
+  }
   return {
-    id: stableEntityId("organization", normalizedName),
+    id: stableEntityId("organization", `${sourceId} ${normalizedName}`),
     name: normalizedName,
   };
 }
 
 export function placeIdentity(
   label: string,
+  evidence: PublicIdentityEvidence,
   registry: PublicIdentityRegistry = PUBLIC_IDENTITY_REGISTRY,
 ): PlaceIdentity {
   const normalizedLabel = label.trim();
@@ -183,8 +194,12 @@ export function placeIdentity(
       label: registered.label,
     };
   }
+  const sourceId = evidence.sourceId.trim();
+  if (!sourceId) {
+    throw new Error("Provisional place identity requires a source id");
+  }
   return {
-    id: stableEntityId("place", normalizedLabel),
+    id: stableEntityId("place", `${sourceId} ${normalizedLabel}`),
     label: normalizedLabel,
   };
 }
@@ -212,19 +227,29 @@ export function sourceIdentity(
   sourceUrl: string,
   registry: PublicIdentityRegistry = PUBLIC_IDENTITY_REGISTRY,
 ): SourceIdentity {
-  const owner = organizationIdentity(ownerName, registry);
+  const owner = ownerName.trim();
+  if (!owner) {
+    throw new Error("Source identity requires an owner name");
+  }
   const canonicalUrl = canonicalSourceUrl(sourceUrl);
+  const reviewedOwner = registry.organizations.get(canonicalIdentityKey(owner));
   const registered = registry.sources.get(canonicalUrl);
   if (registered) {
+    const registeredOwner = registry.organizations.get(
+      canonicalIdentityKey(registered.ownerName),
+    );
     return {
       id: stableEntityId("source", registered.key),
-      ownerName: organizationIdentity(registered.ownerName, registry).name,
+      ownerName: registeredOwner?.name ?? registered.ownerName.trim(),
       canonicalUrl: canonicalSourceUrl(registered.canonicalUrl),
     };
   }
   return {
-    id: stableEntityId("source", `${owner.id} ${canonicalUrl}`),
-    ownerName: owner.name,
+    id: stableEntityId(
+      "source",
+      `${reviewedOwner?.key ?? owner} ${canonicalUrl}`,
+    ),
+    ownerName: reviewedOwner?.name ?? owner,
     canonicalUrl,
   };
 }

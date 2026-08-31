@@ -83,7 +83,10 @@ const maplibreMock = vi.hoisted(() => {
     }
 
     addSource(id: string, options: MapSourceOptions): this {
-      if (id === "buffalo-planning-neighborhoods" && MapMock.throwNeighborhood) {
+      if (
+        id === "buffalo-planning-neighborhoods" &&
+        MapMock.throwNeighborhood
+      ) {
         throw new Error("neighborhood source unavailable");
       }
       this.sources.set(id, new GeoJSONSourceMock(options));
@@ -144,7 +147,11 @@ const maplibreMock = vi.hoisted(() => {
       return MapMock.projectOutside ? { x: 0, y: 0 } : { x: 400, y: 260 };
     }
 
-    on(event: string, layerOrListener: string | Listener, maybeListener?: Listener): this {
+    on(
+      event: string,
+      layerOrListener: string | Listener,
+      maybeListener?: Listener,
+    ): this {
       const key = maybeListener ? `${event}:${String(layerOrListener)}` : event;
       // SAFETY: the overload without a layer always supplies the listener in this position.
       const listener = maybeListener ?? (layerOrListener as Listener);
@@ -165,7 +172,11 @@ const maplibreMock = vi.hoisted(() => {
       return this.on(event, onceListener);
     }
 
-    off(event: string, layerOrListener: string | Listener, maybeListener?: Listener): this {
+    off(
+      event: string,
+      layerOrListener: string | Listener,
+      maybeListener?: Listener,
+    ): this {
       const key = maybeListener ? `${event}:${String(layerOrListener)}` : event;
       // SAFETY: the overload without a layer always supplies the listener in this position.
       const listener = maybeListener ?? (layerOrListener as Listener);
@@ -395,7 +406,9 @@ const items: PublicMapItem[] = [
   },
 ];
 
-function renderCanvas(overrides: Partial<React.ComponentProps<typeof PublicMapCanvas>> = {}) {
+function renderCanvas(
+  overrides: Partial<React.ComponentProps<typeof PublicMapCanvas>> = {},
+) {
   const props = {
     items,
     temporalFocus: null,
@@ -508,7 +521,9 @@ describe("PublicMapCanvas", () => {
     expect(screen.getByText("Civic designer")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "View jobs" }));
     expect(props.onOpenDetails).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole("button", { name: "Clear map selection" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Clear map selection" }),
+    );
     expect(props.onClearSelection).toHaveBeenCalledOnce();
 
     act(() => {
@@ -531,7 +546,9 @@ describe("PublicMapCanvas", () => {
       });
     });
     expect(props.onHover).toHaveBeenCalledWith("job:1");
-    expect(screen.getByText("Civic designer - 469 Franklin Street")).toBeInTheDocument();
+    expect(
+      screen.getByText("Civic designer - 469 Franklin Street"),
+    ).toBeInTheDocument();
     act(() => map.emit("mouseleave:address-opportunities"));
     expect(map.getCanvas().style.cursor).toBe("");
 
@@ -547,6 +564,67 @@ describe("PublicMapCanvas", () => {
       zoom: 14.5,
       duration: 420,
     });
+  });
+
+  it("reconciles filtered markers by stable identity without rebuilding retained controls", () => {
+    const { props, rerender } = renderCanvas();
+    const map = maplibreMock.Map.instances[0];
+    if (!map) {
+      throw new Error("MapLibre was not initialized");
+    }
+    act(() => map.emit("style.load"));
+
+    const retainedElement = screen.getByRole("button", {
+      name: "Civic designer on map",
+    });
+    const retainedMarker = maplibreMock.Marker.instances.find(
+      (marker) => marker.element === retainedElement,
+    );
+    const markerCount = maplibreMock.Marker.instances.length;
+    if (!retainedMarker) {
+      throw new Error("Expected the retained marker instance");
+    }
+
+    rerender(<PublicMapCanvas {...props} items={[items[0]!, items[2]!]} />);
+
+    expect(screen.getByRole("button", { name: "Civic designer on map" })).toBe(
+      retainedElement,
+    );
+    expect(retainedMarker.remove).not.toHaveBeenCalled();
+    expect(maplibreMock.Marker.instances).toHaveLength(markerCount);
+    expect(
+      screen.queryByRole("button", {
+        name: /Allentown area:.*Approximate area/,
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("updates a retained area marker in place when its visible members change", () => {
+    const { props, rerender } = renderCanvas();
+    const map = maplibreMock.Map.instances[0];
+    if (!map) {
+      throw new Error("MapLibre was not initialized");
+    }
+    act(() => map.emit("style.load"));
+
+    const retainedElement = screen.getByRole("button", {
+      name: /Allentown area:.*Approximate area/,
+    });
+    const retainedMarker = maplibreMock.Marker.instances.find(
+      (marker) => marker.element === retainedElement,
+    );
+    if (!retainedMarker) {
+      throw new Error("Expected the retained area marker instance");
+    }
+
+    rerender(<PublicMapCanvas {...props} items={[items[1]!]} />);
+
+    expect(
+      screen.getByRole("button", {
+        name: /Allentown area: 1 event.*Approximate area/,
+      }),
+    ).toBe(retainedElement);
+    expect(retainedMarker.remove).not.toHaveBeenCalled();
   });
 
   it("reports unsupported WebGL and constructor failures without leaving a map behind", () => {
@@ -567,7 +645,8 @@ describe("PublicMapCanvas", () => {
 
   it("uses narrow reduced-motion framing and resets temporal marker state", () => {
     vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
-      matches: query.includes("max-width") || query.includes("prefers-reduced-motion"),
+      matches:
+        query.includes("max-width") || query.includes("prefers-reduced-motion"),
       media: query,
       onchange: null,
       addListener: vi.fn(),
@@ -608,10 +687,12 @@ describe("PublicMapCanvas", () => {
       name: "Civic designer on map. Now · 30m left",
     });
     expect(jobMarker).toHaveAttribute("data-temporal-state", "happening");
-    rerender(<PublicMapCanvas {...props} selectedId={null} temporalFocus={null} />);
-    expect(screen.getByRole("button", { name: "Civic designer on map" })).not.toHaveAttribute(
-      "data-temporal-state",
+    rerender(
+      <PublicMapCanvas {...props} selectedId={null} temporalFocus={null} />,
     );
+    expect(
+      screen.getByRole("button", { name: "Civic designer on map" }),
+    ).not.toHaveAttribute("data-temporal-state");
   });
 
   it("preserves map availability when neighborhood geography fails and hides edge markers", () => {
@@ -629,18 +710,15 @@ describe("PublicMapCanvas", () => {
       expect.any(Error),
     );
     expect(props.onReady).toHaveBeenCalledOnce();
-    expect(screen.getByRole("button", { name: "Civic designer on map" })).toHaveAttribute(
-      "data-edge-hidden",
-      "true",
-    );
-    expect(screen.getByRole("button", { name: "Civic designer on map" })).toHaveAttribute(
-      "tabindex",
-      "-1",
-    );
-    expect(screen.getByRole("button", { name: /Allentown area:.*Approximate area/ })).toHaveAttribute(
-      "data-edge-hidden",
-      "true",
-    );
+    expect(
+      screen.getByRole("button", { name: "Civic designer on map" }),
+    ).toHaveAttribute("data-edge-hidden", "true");
+    expect(
+      screen.getByRole("button", { name: "Civic designer on map" }),
+    ).toHaveAttribute("tabindex", "-1");
+    expect(
+      screen.getByRole("button", { name: /Allentown area:.*Approximate area/ }),
+    ).toHaveAttribute("data-edge-hidden", "true");
 
     act(() => {
       map.emit("click:clusters", { features: [] });

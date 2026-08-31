@@ -93,7 +93,7 @@ Durable company meaning and public interpretation live in [`COMPANY.md`](../COMP
 
 ## Product expression
 
-- Let the company have a precise internal grammar without turning it into interface chrome. `Make something`, `Find something`, and `Join something` are ordinary entrances; Intelligence, Capability, Infrastructure, Frontier, Capacity, and Advantage are not matching tabs.
+- Let the company have a precise internal grammar without turning it into interface chrome. Ask what the person is trying to move before requiring them to classify it; `Make something`, `Find something`, and `Join something` may provide examples without becoming required modes or matching tabs. Intelligence, Capability, Infrastructure, Frontier, Capacity, and Advantage remain underneath the experience.
 - Attach action to the useful Job, Event, Project need, program, source, or other path. Do not create an `Act` destination that makes people move the same context into another product surface.
 - Treat `Bring your organization` as a source-side contribution and authority path, visually subordinate to the three individual modes until repeated organization work earns more surface. Keep public-source suggestions distinct from verified Organization-controlled changes.
 - Say “what you’re making” before continuity exists. Promote it to `Your Project` only when its owner chooses to keep and continue it.
@@ -107,6 +107,7 @@ Durable company meaning and public interpretation live in [`COMPANY.md`](../COMP
 - Keep the company mark as the way back to Buffalo Projects. Let each release own its task navigation; do not make one release's controls look like the permanent company map.
 - Ask for identity only when it protects, restores, shares, or carries forward work the person already values. Account creation and sign-in must preserve the intended return destination.
 - Call the private continuation surface **Your work** in the interface. Projects are the things inside it; `workspace` may remain an implementation term but should not be the person's required vocabulary.
+- A return should begin with what changed and the strongest current move. Do not make someone reconstruct the original search or land them on an activity dashboard. `Working`, `stuck`, and `moved forward` are enough to change the next answer without converting progress into engagement theater.
 - Use progressive controls and one clear next action. Avoid floating control piles and explanatory copy that compensates for an unclear product.
 - Let route groups own the composition they need. The Map is spatial; reading pages, authentication, the inherited workspace, and the design lab should not be forced through one universal shell.
 - Mobile changes the composition instead of compressing a desktop rail, viewport, and inspector into a phone.

@@ -35,15 +35,28 @@ describe("project markdown contract", () => {
     const markdown = appendMilestoneMarkdown(
       appendEvidenceMarkdown(
         "# Signal Lantern\n\n## Summary\nA clear local tool.\n\n## Evidence\n- Add a demo, repo, screenshot, doc, or metric.\n\n## Milestones\n- 2026-08-20 - Started.\n",
-        { source: "https://github.com/example/signal-lantern", caption: "Source" },
+        {
+          source: "https://github.com/example/signal-lantern",
+          caption: "Source",
+        },
       ),
-      { title: "First useful run", date: "2026-08-25", note: "Reviewed locally" },
+      {
+        title: "First useful run",
+        date: "2026-08-25",
+        note: "Reviewed locally",
+      },
     );
-    const project = projectFromMarkdown(markdown, { now: new Date("2026-08-25") });
+    const project = projectFromMarkdown(markdown, {
+      now: new Date("2026-08-25"),
+    });
     const rendered = projectToMarkdown(project);
 
-    expect(project.githubRepoUrl).toBe("https://github.com/example/signal-lantern");
-    expect(markdown).toContain("- 2026-08-25 - First useful run: Reviewed locally");
+    expect(project.githubRepoUrl).toBe(
+      "https://github.com/example/signal-lantern",
+    );
+    expect(markdown).toContain(
+      "- 2026-08-25 - First useful run: Reviewed locally",
+    );
     expect(rendered).toContain("https://github.com/example/signal-lantern");
     expect(rendered).not.toContain("builderId");
   });
@@ -52,9 +65,9 @@ describe("project markdown contract", () => {
     expect(
       projectMdFileName({ id: "one", slug: "Signal Lantern", title: "Other" }),
     ).toBe("signal-lantern.project.md");
-    expect(
-      projectMdFileName({ id: "fallback-id", slug: "", title: "" }),
-    ).toBe("fallback-id.project.md");
+    expect(projectMdFileName({ id: "fallback-id", slug: "", title: "" })).toBe(
+      "fallback-id.project.md",
+    );
     expect(projectMdFileName({ id: "", slug: "", title: "" })).toBe(
       "project-page.project.md",
     );
@@ -139,7 +152,10 @@ describe("project markdown contract", () => {
       "file",
     ]);
     expect(parsed.milestones).toEqual([
-      expect.objectContaining({ date: "2026-08-24", title: "Archive launched" }),
+      expect.objectContaining({
+        date: "2026-08-24",
+        title: "Archive launched",
+      }),
       expect.objectContaining({ date: "", title: "Interview guide reviewed" }),
     ]);
     expect(parsed.skillEvidence).toEqual([
@@ -156,7 +172,9 @@ describe("project markdown contract", () => {
     ["An AI workflow used an agent prompt.", "ai-workflow", "planning"],
     ["The React app was deployed.", "software", "launching"],
   ])("infers %s as category %s and stage %s", (summary, category, stage) => {
-    const parsed = projectFromMarkdown(`# Field note\n\n## Summary\n${summary}`);
+    const parsed = projectFromMarkdown(
+      `# Field note\n\n## Summary\n${summary}`,
+    );
 
     expect(parsed.category).toBe(category);
     expect(parsed.stage).toBe(stage);
@@ -195,13 +213,19 @@ describe("project markdown contract", () => {
         projectUrl: "https://example.com/archive",
         proofStatements: ["The archive is searchable."],
         skillEvidence: [
-          { skill: "Research", evidence: "Twelve interviews", source: "manual" },
+          {
+            skill: "Research",
+            evidence: "Twelve interviews",
+            source: "manual",
+          },
         ],
       },
       "https://buffaloprojects.com/b/jacob/archive",
     );
 
-    expect(markdown).toContain("Repository: https://github.com/example/archive");
+    expect(markdown).toContain(
+      "Repository: https://github.com/example/archive",
+    );
     expect(markdown).toContain("Supporting source: https://example.com/source");
     expect(markdown.match(/https:\/\/example\.com\/source/g)).toHaveLength(1);
     expect(markdown).not.toContain("not a URL");
@@ -210,6 +234,38 @@ describe("project markdown contract", () => {
     );
     expect(markdown).toContain("2026-08-25 - Second review");
     expect(markdown).toContain("Research: Twelve interviews");
+  });
+
+  it("round-trips skill order exactly and preserves evidence source", () => {
+    const project = projectFromMarkdown(
+      "# Signal Lantern\n\n## Summary\nA local project.",
+      { now: new Date("2026-08-25T00:00:00Z") },
+    );
+    const first = projectToMarkdown({
+      ...project,
+      primarySkills: ["React", "Research"],
+      skillEvidence: [
+        {
+          skill: "Research",
+          evidence: "Twelve interviews",
+          source: "github",
+        },
+      ],
+    });
+    const parsed = projectFromMarkdown(first, {
+      now: new Date("2026-08-25T00:00:00Z"),
+    });
+    const second = projectToMarkdown(parsed);
+
+    expect(second).toBe(first);
+    expect(parsed.primarySkills).toEqual(["React", "Research"]);
+    expect(parsed.skillEvidence).toEqual([
+      {
+        skill: "Research",
+        evidence: "Twelve interviews",
+        source: "github",
+      },
+    ]);
   });
 
   it("returns useful line hints and appends into missing or populated sections", () => {

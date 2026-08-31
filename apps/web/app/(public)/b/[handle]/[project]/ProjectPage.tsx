@@ -32,8 +32,8 @@ function publicProofVisibility(
 interface Props {
   builder: PublicBuilderClient;
   project: PublicProjectClient;
-  vouches: PublicVouchClient[];
-  workEntries: PublicWorkEntryClient[];
+  vouches: readonly PublicVouchClient[];
+  workEntries: readonly PublicWorkEntryClient[];
   handle: string;
   builderHref: string | null;
   gitHubActivity?: PublicGitHubActivity | null;

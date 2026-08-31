@@ -1,28 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
-import { adminDb } from "@/services/firebaseAdmin";
+import { checkBuilderHandleAvailability } from "@/services/builderIdentityService";
 import { logger } from "@/utils/logger";
-
-const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
-
-const RESERVED_HANDLES = new Set([
-  "admin",
-  "api",
-  "dashboard",
-  "settings",
-  "join",
-  "apply",
-  "signin",
-  "signup",
-  "program",
-  "opportunities",
-  "cohorts",
-  "about",
-  "help",
-  "support",
-  "buffalo",
-]);
 
 export async function GET(request: Request) {
   const limited = await enforce(
@@ -34,7 +14,7 @@ export async function GET(request: Request) {
   }
 
   const url = new URL(request.url);
-  const handle = url.searchParams.get("handle")?.trim().toLowerCase() ?? "";
+  const handle = url.searchParams.get("handle") ?? "";
 
   if (!handle) {
     return NextResponse.json(
@@ -43,29 +23,12 @@ export async function GET(request: Request) {
     );
   }
 
-  if (!HANDLE_REGEX.test(handle)) {
-    return NextResponse.json({
-      available: false,
-      error:
-        "Must be 3-30 characters, lowercase letters, numbers, and hyphens only",
-    });
-  }
-
-  if (RESERVED_HANDLES.has(handle)) {
-    return NextResponse.json({
-      available: false,
-      error: "This handle is reserved",
-    });
-  }
-
   try {
-    const snap = await adminDb
-      .collection("builders")
-      .where("handle", "==", handle)
-      .limit(1)
-      .get();
-
-    return NextResponse.json({ available: snap.empty });
+    const result = await checkBuilderHandleAvailability(handle);
+    return NextResponse.json({
+      available: result.available,
+      ...("error" in result && result.error ? { error: result.error } : {}),
+    });
   } catch (err) {
     logger.error("Error checking handle:", err);
     return NextResponse.json(

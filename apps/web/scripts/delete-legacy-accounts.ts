@@ -52,14 +52,16 @@ const FIELD_LINKED_COLLECTIONS: Array<{
     collection: "project_invites",
     fields: ["ownerId", "inviterId", "inviteeId", "acceptedBy"],
   },
+  // Retired telemetry collections stay here until a production
+  // retention/export migration confirms that no records remain.
+  { collection: "invite_events", fields: ["inviterId", "inviteeId"] },
   {
     collection: "notificationDeliveries",
     fields: ["userId", "builderId", "actorId"],
   },
   { collection: "scheduledNotifications", fields: ["userId", "builderId"] },
   { collection: "proof_clicks", fields: ["builderId"] },
-  // Retired product collections stay here until a production retention/export
-  // migration confirms that no records remain.
+  // Other retired product collections stay here until the same decision.
   { collection: "page_views", fields: ["builderId"] },
   { collection: "pageViews", fields: ["builderId"] },
   { collection: "contribution_requests", fields: ["builderId", "requesterId"] },

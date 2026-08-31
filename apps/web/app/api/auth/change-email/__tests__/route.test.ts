@@ -1,20 +1,31 @@
 // oxlint-disable anti-slop/no-module-mocking -- auth route tests isolate Firebase and rate-limit boundaries.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { verifyAuth, enforceApiRateLimit, updateUser, generateEmailVerificationLink } =
-  vi.hoisted(() => ({
-    verifyAuth: vi.fn(),
-    enforceApiRateLimit: vi.fn(),
-    updateUser: vi.fn(),
-    generateEmailVerificationLink: vi.fn(),
-  }));
+const {
+  verifyAuth,
+  enforceApiRateLimit,
+  updateUser,
+  generateEmailVerificationLink,
+  syncBuilderEmailFromAuth,
+} = vi.hoisted(() => ({
+  verifyAuth: vi.fn(),
+  enforceApiRateLimit: vi.fn(),
+  updateUser: vi.fn(),
+  generateEmailVerificationLink: vi.fn(),
+  syncBuilderEmailFromAuth: vi.fn(),
+}));
 
 vi.mock("@/lib/auth", () => ({ verifyAuth }));
 vi.mock("@/middleware/rateLimit", () => ({ enforceApiRateLimit }));
+vi.mock("@/services/builderIdentityService", () => ({
+  syncBuilderEmailFromAuth,
+}));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { updateUser, generateEmailVerificationLink },
 }));
-vi.mock("@/utils/logger", () => ({ logger: { warn: vi.fn(), error: vi.fn() } }));
+vi.mock("@/utils/logger", () => ({
+  logger: { warn: vi.fn(), error: vi.fn() },
+}));
 
 import { POST } from "../route";
 
@@ -29,14 +40,21 @@ function request(body: EmailInput): Request {
 }
 
 describe("POST /api/auth/change-email", () => {
-  const recentAuth = () => ({ uid: "builder-1", auth_time: Math.floor(Date.now() / 1000) - 30 });
+  const recentAuth = () => ({
+    uid: "builder-1",
+    email: "old@example.com",
+    auth_time: Math.floor(Date.now() / 1000) - 30,
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
     enforceApiRateLimit.mockResolvedValue({ allowed: true });
     verifyAuth.mockResolvedValue(recentAuth());
     updateUser.mockResolvedValue(undefined);
-    generateEmailVerificationLink.mockResolvedValue("https://example.com/verify");
+    syncBuilderEmailFromAuth.mockResolvedValue(undefined);
+    generateEmailVerificationLink.mockResolvedValue(
+      "https://example.com/verify",
+    );
   });
 
   afterEach(() => {
@@ -44,8 +62,14 @@ describe("POST /api/auth/change-email", () => {
   });
 
   it("rate-limits before authentication and Firebase writes", async () => {
-    const limited = Response.json({ error: "Too many requests" }, { status: 429 });
-    enforceApiRateLimit.mockResolvedValueOnce({ allowed: false, response: limited });
+    const limited = Response.json(
+      { error: "Too many requests" },
+      { status: 429 },
+    );
+    enforceApiRateLimit.mockResolvedValueOnce({
+      allowed: false,
+      response: limited,
+    });
 
     const response = await POST(request({ newEmail: "new@example.com" }));
     expect(response.status).toBe(429);
@@ -57,23 +81,35 @@ describe("POST /api/auth/change-email", () => {
     verifyAuth.mockResolvedValueOnce(null);
     const missing = await POST(request({ newEmail: "new@example.com" }));
     expect(missing.status).toBe(401);
-    expect(await missing.json()).toEqual({ error: "Incorrect current password." });
+    expect(await missing.json()).toEqual({
+      error: "Incorrect current password.",
+    });
 
-    verifyAuth.mockResolvedValueOnce({ uid: "builder-1", auth_time: Math.floor(Date.now() / 1000) - 301 });
+    verifyAuth.mockResolvedValueOnce({
+      uid: "builder-1",
+      auth_time: Math.floor(Date.now() / 1000) - 301,
+    });
     const stale = await POST(request({ newEmail: "new@example.com" }));
     expect(stale.status).toBe(401);
-    expect(await stale.json()).toEqual({ error: "Incorrect current password." });
+    expect(await stale.json()).toEqual({
+      error: "Incorrect current password.",
+    });
     expect(updateUser).not.toHaveBeenCalled();
   });
 
   it("validates malformed JSON, null bodies, and invalid email values", async () => {
-    const invalidJson = new Request("https://buffaloprojects.com/api/auth/change-email", {
-      method: "POST",
-      body: "not-json",
-    });
+    const invalidJson = new Request(
+      "https://buffaloprojects.com/api/auth/change-email",
+      {
+        method: "POST",
+        body: "not-json",
+      },
+    );
     expect((await POST(invalidJson)).status).toBe(400);
     expect((await POST(request(null))).status).toBe(400);
-    expect((await POST(request({ newEmail: "not-an-email" }))).status).toBe(400);
+    expect((await POST(request({ newEmail: "not-an-email" }))).status).toBe(
+      400,
+    );
     expect((await POST(request({ newEmail: 42 }))).status).toBe(400);
     expect(updateUser).not.toHaveBeenCalled();
   });
@@ -89,8 +125,32 @@ describe("POST /api/auth/change-email", () => {
       email: "new@example.com",
       emailVerified: false,
     });
-    expect(generateEmailVerificationLink).toHaveBeenCalledWith("new@example.com");
+    expect(generateEmailVerificationLink).toHaveBeenCalledWith(
+      "new@example.com",
+    );
+    expect(syncBuilderEmailFromAuth).toHaveBeenCalledWith(
+      "builder-1",
+      "new@example.com",
+    );
     expect(JSON.stringify(body)).not.toContain("token");
+  });
+
+  it("rolls Auth back when the Builder-owned email cannot be synchronized", async () => {
+    syncBuilderEmailFromAuth.mockRejectedValueOnce(
+      new Error("Firestore unavailable"),
+    );
+
+    const response = await POST(request({ newEmail: "new@example.com" }));
+
+    expect(response.status).toBe(500);
+    expect(updateUser).toHaveBeenNthCalledWith(1, "builder-1", {
+      email: "new@example.com",
+      emailVerified: false,
+    });
+    expect(updateUser).toHaveBeenNthCalledWith(2, "builder-1", {
+      email: "old@example.com",
+    });
+    expect(generateEmailVerificationLink).not.toHaveBeenCalled();
   });
 
   it("hides email collisions and maps provider validation errors safely", async () => {
@@ -106,7 +166,9 @@ describe("POST /api/auth/change-email", () => {
   });
 
   it("continues after verification-link failure and hides unrelated provider errors", async () => {
-    generateEmailVerificationLink.mockRejectedValueOnce(new Error("link token"));
+    generateEmailVerificationLink.mockRejectedValueOnce(
+      new Error("link token"),
+    );
     const verified = await POST(request({ newEmail: "new@example.com" }));
     expect(verified.status).toBe(200);
 

@@ -4,9 +4,11 @@ import { NextResponse } from "next/server";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
+import { ProjectLifecycleConflictError } from "@/projects/errors";
 import {
   getProject,
   resolveEditableProject,
+  resolveReadableProject,
   updateProject,
   deleteProject,
 } from "@/services/projectService";
@@ -18,15 +20,19 @@ interface RouteContext {
 }
 
 export async function GET(request: Request, context: RouteContext) {
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  const decoded =
+    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const { projectId } = await context.params;
-    // Storage owner OR any co-owner may read.
-    const resolved = await resolveEditableProject(projectId, decoded.uid);
+    // Owners, co-owners, and collaborators read through this server
+    // projection. Raw Project documents may contain a share credential and
+    // are never browser-readable by collaborators.
+    const resolved = await resolveReadableProject(projectId, decoded.uid);
     if (!resolved) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
@@ -59,6 +65,7 @@ const ALLOWED_FIELDS = [
   "coverImageUrl",
   "metricLabel",
   "metricValue",
+  "openRoles",
   "order",
   "curation",
   "evidenceBindings",
@@ -66,7 +73,9 @@ const ALLOWED_FIELDS = [
 
 export async function PUT(request: Request, context: RouteContext) {
   // Owner-scoped update: session (web) or API key (CLI/MCP enrichment).
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  const decoded =
+    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -168,6 +177,8 @@ export async function PUT(request: Request, context: RouteContext) {
             sanitized["customUrls"] = sanitizeEvidenceUrls(eb["customUrls"]);
           }
           updates[field] = sanitized;
+        } else if (field === "openRoles") {
+          updates[field] = val;
         } else if (field === "primarySkills" || field === "proofStatements") {
           if (!Array.isArray(val)) {
             return NextResponse.json(
@@ -219,7 +230,12 @@ export async function PUT(request: Request, context: RouteContext) {
       return NextResponse.json({ project: projectSchema.parse(existing) });
     }
 
-    await updateProject(resolved.storageOwnerId, projectId, updates);
+    await updateProject(
+      resolved.storageOwnerId,
+      projectId,
+      decoded.uid,
+      updates,
+    );
     const updated = await getProject(resolved.storageOwnerId, projectId);
     return NextResponse.json({
       project: projectSchema.parse(updated),
@@ -231,6 +247,9 @@ export async function PUT(request: Request, context: RouteContext) {
         : {}),
     });
   } catch (err) {
+    if (err instanceof ProjectLifecycleConflictError) {
+      return NextResponse.json({ error: err.message }, { status: 409 });
+    }
     logger.error("Error updating project:", err);
     return NextResponse.json(
       { error: "Failed to update project" },
@@ -243,7 +262,7 @@ export async function PUT(request: Request, context: RouteContext) {
 export { PUT as PATCH };
 
 export async function DELETE(request: Request, context: RouteContext) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -267,9 +286,12 @@ export async function DELETE(request: Request, context: RouteContext) {
       );
     }
 
-    await deleteProject(resolved.storageOwnerId, projectId);
+    await deleteProject(resolved.storageOwnerId, projectId, decoded.uid);
     return NextResponse.json({ success: true });
   } catch (err) {
+    if (err instanceof ProjectLifecycleConflictError) {
+      return NextResponse.json({ error: err.message }, { status: 409 });
+    }
     logger.error("Error deleting project:", err);
     return NextResponse.json(
       { error: "Failed to delete project" },

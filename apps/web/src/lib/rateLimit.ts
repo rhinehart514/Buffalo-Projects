@@ -25,19 +25,17 @@ export type RateLimitClass =
   | "api.vouch-read-public" // 60/hour per IP
   | "api.vouch-public" //   5/hour per IP (vouch submit)
   | "api.handle-check-public" // 90/min per IP
-  | "api.artifact-parse-public" // 60/min per IP
+  | "api.artifact-parse" // 60/min per authenticated Builder uid
   | "api.extract-public" // 10/hour per IP (paid LLM file extraction)
   | "api.map-search-public" // 60/hour per IP (AI interpretation)
   | "api.map-search-ai-day" // 5/day per IP AI budget
-  | "api.analytics-public-min" // 60/min per IP
-  | "api.analytics-public-day" // 1000/day per IP
   | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
   | "api.admin"; //         60/min per uid
 
 interface ClassConfig {
   limit: number;
   window: Duration;
-  windowSeconds: number; // same value as `window`, for fail-open defaults
+  windowSeconds: number;
 }
 
 const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
@@ -52,7 +50,7 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   },
   "api.vouch-public": { limit: 5, window: "3600 s", windowSeconds: 3600 },
   "api.handle-check-public": { limit: 90, window: "60 s", windowSeconds: 60 },
-  "api.artifact-parse-public": {
+  "api.artifact-parse": {
     limit: 60,
     window: "60 s",
     windowSeconds: 60,
@@ -68,20 +66,9 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "86400 s",
     windowSeconds: 86400,
   },
-  "api.analytics-public-min": {
-    limit: 60,
-    window: "60 s",
-    windowSeconds: 60,
-  },
-  "api.analytics-public-day": {
-    limit: 1000,
-    window: "86400 s",
-    windowSeconds: 86400,
-  },
-  // Sized for a shared campus NAT, same reasoning as the events capture above:
-  // a hackathon cohort adding themselves from one IP shouldn't get throttled,
-  // while a scripted flood still hits the ceiling. App-level dedup (email as
-  // doc id) keeps repeats from polluting the list regardless.
+  // Sized for a shared campus NAT: a roomful of people registering from one IP
+  // should not be throttled, while a scripted flood still hits the ceiling.
+  // App-level email deduplication keeps repeats from polluting the list.
   "api.cohort-interest-public": {
     limit: 60,
     window: "3600 s",
@@ -105,6 +92,73 @@ function getRedis(): Redis | null {
 }
 
 const limiterCache = new Map<RateLimitClass, Ratelimit | null>();
+
+/**
+ * Public routes that create state or invoke a paid model cannot become
+ * unlimited just because the distributed limiter is unavailable.
+ */
+const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
+  "api.vouch-public",
+  "api.extract-public",
+  "api.map-search-public",
+  "api.map-search-ai-day",
+  "api.cohort-interest-public",
+]);
+
+interface LocalWindow {
+  count: number;
+  resetEpochMs: number;
+}
+
+const LOCAL_WINDOW_CAPACITY = 10_000;
+const localWindows = new Map<string, LocalWindow>();
+
+function localFallback(
+  cls: RateLimitClass,
+  identifier: string,
+  now = Date.now(),
+): RateLimitOutcome {
+  const cfg = CLASS_CONFIG[cls];
+  const key = `${cls}:${identifier}`;
+  const current = localWindows.get(key);
+
+  if (!current || current.resetEpochMs <= now) {
+    if (localWindows.size >= LOCAL_WINDOW_CAPACITY) {
+      for (const [candidateKey, window] of localWindows) {
+        if (window.resetEpochMs <= now) {
+          localWindows.delete(candidateKey);
+        }
+      }
+      if (localWindows.size >= LOCAL_WINDOW_CAPACITY) {
+        const oldestKey = localWindows.keys().next().value;
+        if (oldestKey) {
+          localWindows.delete(oldestKey);
+        }
+      }
+    }
+    const resetEpochMs = now + cfg.windowSeconds * 1000;
+    localWindows.set(key, { count: 1, resetEpochMs });
+    return {
+      allowed: true,
+      limit: cfg.limit,
+      remaining: Math.max(0, cfg.limit - 1),
+      resetEpochMs,
+      retryAfterSeconds: 0,
+    };
+  }
+
+  current.count += 1;
+  const allowed = current.count <= cfg.limit;
+  return {
+    allowed,
+    limit: cfg.limit,
+    remaining: Math.max(0, cfg.limit - current.count),
+    resetEpochMs: current.resetEpochMs,
+    retryAfterSeconds: allowed
+      ? 0
+      : Math.max(1, Math.ceil((current.resetEpochMs - now) / 1000)),
+  };
+}
 
 export function getLimiter(cls: RateLimitClass): Ratelimit | null {
   if (limiterCache.has(cls)) {
@@ -132,12 +186,15 @@ export interface RateLimitOutcome {
   remaining: number;
   resetEpochMs: number;
   retryAfterSeconds: number;
+  unavailable?: boolean;
 }
 
 /**
- * Check the limiter for a class + identifier. If Upstash is unconfigured
- * the call is allowed (fail-open is explicit — the middleware-level
- * limiter is the safety net in dev).
+ * Check the limiter for a class + identifier. Ordinary authenticated reads
+ * and writes keep their middleware safety net when Upstash is absent. Public
+ * paid or side-effecting work uses a bounded process-local budget in
+ * development and during a runtime outage; a production deployment missing
+ * distributed limiter configuration fails closed.
  */
 export async function checkRateLimit(
   cls: RateLimitClass,
@@ -146,6 +203,19 @@ export async function checkRateLimit(
   const limiter = getLimiter(cls);
   const cfg = CLASS_CONFIG[cls];
   if (!limiter) {
+    if (LOCALLY_BOUNDED_PUBLIC_CLASSES.has(cls)) {
+      if (process.env.NODE_ENV === "production") {
+        return {
+          allowed: false,
+          limit: cfg.limit,
+          remaining: 0,
+          resetEpochMs: Date.now() + cfg.windowSeconds * 1000,
+          retryAfterSeconds: Math.max(1, cfg.windowSeconds),
+          unavailable: true,
+        };
+      }
+      return localFallback(cls, identifier);
+    }
     return {
       allowed: true,
       limit: cfg.limit,
@@ -167,7 +237,14 @@ export async function checkRateLimit(
       ),
     };
   } catch (err) {
-    logger.warn(`rate limiter ${cls} errored; allowing request`, err);
+    if (LOCALLY_BOUNDED_PUBLIC_CLASSES.has(cls)) {
+      logger.warn(`rate limiter ${cls} errored; using local budget`, err);
+      return localFallback(cls, identifier);
+    }
+    logger.warn(
+      `rate limiter ${cls} errored; allowing authenticated request`,
+      err,
+    );
     return {
       allowed: true,
       limit: cfg.limit,
@@ -190,6 +267,19 @@ export async function enforce(
   const outcome = await checkRateLimit(cls, identifier);
   if (outcome.allowed) {
     return null;
+  }
+  if (outcome.unavailable) {
+    return NextResponse.json(
+      {
+        error: "Request protection is temporarily unavailable",
+        code: "RATE_LIMIT_UNAVAILABLE",
+        retryAfter: outcome.retryAfterSeconds,
+      },
+      {
+        status: 503,
+        headers: { "Retry-After": String(outcome.retryAfterSeconds) },
+      },
+    );
   }
   return NextResponse.json(
     {

@@ -17,12 +17,19 @@ vi.mock("@/services/firebaseAdmin", () => ({
 }));
 
 vi.mock("@/services/domainService", () => ({
+  getBuilderByHandle: vi.fn(),
+}));
+
+vi.mock("@/projects/repository", () => ({
   getBuilderProjects: vi.fn(),
-  getVouchesForBuilder: vi.fn(),
   isProjectVisibleOnBuilderPage: vi.fn(
     (project: { ownerPageHidden?: string[] }, builderId: string) =>
       !(project.ownerPageHidden ?? []).includes(builderId),
   ),
+}));
+
+vi.mock("@/services/vouchService", () => ({
+  getVouchesForBuilder: vi.fn(),
 }));
 
 vi.mock("@/services/openaiClient", () => ({
@@ -35,10 +42,9 @@ vi.mock("@/utils/logger", () => ({
   logger: { warn: vi.fn() },
 }));
 
-import {
-  getBuilderProjects,
-  getVouchesForBuilder,
-} from "@/services/domainService";
+import { getBuilderProjects } from "@/projects/repository";
+import { getBuilderByHandle } from "@/services/domainService";
+import { getVouchesForBuilder } from "@/services/vouchService";
 import {
   getDiscoveryBuilderProfileByHandle,
   parseDiscoveryQueryHeuristic,
@@ -166,6 +172,28 @@ describe("discoverySearchService compatibility boundary", () => {
         description: "Must not be projected",
         privacy: "private",
       },
+      {
+        id: "link-project",
+        builderId: "builder-1",
+        title: "Link Project",
+        description: "Must not be projected",
+        privacy: "link",
+      },
+      {
+        id: "owner-hidden-project",
+        builderId: "builder-1",
+        title: "Owner-hidden Project",
+        description: "Must not be projected",
+        privacy: "public",
+        ownerPageHidden: ["builder-1"],
+      },
+    ] as never);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([
+      { id: "builder-vouch" },
+      { id: "public-vouch", projectId: "builder-1-project-1" },
+      { id: "private-vouch", projectId: "private-project" },
+      { id: "link-vouch", projectId: "link-project" },
+      { id: "hidden-vouch", projectId: "owner-hidden-project" },
     ] as never);
 
     const result = await searchBuildersForDiscovery({
@@ -183,7 +211,11 @@ describe("discoverySearchService compatibility boundary", () => {
     );
     expect(result.total).toBe(1);
     expect(result.builders[0]?.projects).toHaveLength(2);
+    expect(result.builders[0]?.vouchCount).toBe(2);
+    expect(result.builders[0]?.evidenceTypes).toContain("vouch");
     expect(JSON.stringify(result)).not.toContain("Private Project");
+    expect(JSON.stringify(result)).not.toContain("Link Project");
+    expect(JSON.stringify(result)).not.toContain("Owner-hidden Project");
     expect(JSON.stringify(result)).not.toContain("stalePrivateData");
   });
 
@@ -242,6 +274,26 @@ describe("discoverySearchService compatibility boundary", () => {
     expect(locationFiltered.total).toBe(0);
   });
 
+  it.each(["suspended", "deleted", "disabled"])(
+    "excludes an explicitly %s Builder even when discovery consent remains enabled",
+    async (status) => {
+      mockGet.mockResolvedValue({
+        docs: [
+          {
+            id: "revoked-builder",
+            data: () => currentBuilder("revoked-builder", { status }),
+          },
+        ],
+      });
+
+      await expect(
+        searchBuildersForDiscovery({ orgType: "accelerator" }),
+      ).resolves.toMatchObject({ total: 0, builders: [] });
+      expect(getBuilderProjects).not.toHaveBeenCalled();
+      expect(getVouchesForBuilder).not.toHaveBeenCalled();
+    },
+  );
+
   it("filters current data, uses deterministic ordering, and paginates", async () => {
     mockGet.mockResolvedValue({
       docs: [
@@ -284,23 +336,19 @@ describe("discoverySearchService compatibility boundary", () => {
   it("returns only a profile matching the builder's current handle and consent", async () => {
     await expect(getDiscoveryBuilderProfileByHandle("   ")).resolves.toBeNull();
 
-    mockGet.mockResolvedValueOnce({
-      empty: false,
-      docs: [{ id: "builder-1", data: () => currentBuilder("builder-1") }],
-    });
+    vi.mocked(getBuilderByHandle).mockResolvedValueOnce(
+      currentBuilder("builder-1") as never,
+    );
     await expect(
       getDiscoveryBuilderProfileByHandle(" Jane ", "accelerator"),
     ).resolves.toMatchObject({ id: "builder-1", handle: "jane" });
-
-    mockGet.mockResolvedValueOnce({
-      empty: false,
-      docs: [
-        {
-          id: "builder-1",
-          data: () => currentBuilder("builder-1", { handle: "renamed" }),
-        },
-      ],
+    expect(getBuilderByHandle).toHaveBeenCalledWith("jane", {
+      includePrivate: true,
     });
+
+    vi.mocked(getBuilderByHandle).mockResolvedValueOnce(
+      currentBuilder("builder-1", { handle: "renamed" }) as never,
+    );
     await expect(
       getDiscoveryBuilderProfileByHandle("jane", "accelerator"),
     ).resolves.toBeNull();

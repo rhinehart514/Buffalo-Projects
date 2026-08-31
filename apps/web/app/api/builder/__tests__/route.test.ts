@@ -1,14 +1,35 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { ZodError } from "zod";
+
+const { BuilderIdentityError, changeBuilderHandle, changeBuilderPrivacy } =
+  vi.hoisted(() => ({
+    BuilderIdentityError: class BuilderIdentityError extends Error {
+      constructor(
+        readonly code: string,
+        message: string,
+      ) {
+        super(message);
+      }
+    },
+    changeBuilderHandle: vi.fn(),
+    changeBuilderPrivacy: vi.fn(),
+  }));
 
 // Mock dependencies before importing the route
 vi.mock("@/lib/auth", () => ({
   verifyAuth: vi.fn(),
 }));
 
+vi.mock("@/services/builderIdentityService", () => ({
+  BuilderIdentityError,
+  changeBuilderHandle,
+  changeBuilderPrivacy,
+}));
+
 vi.mock("@/services/domainService", () => ({
   getBuilder: vi.fn(),
   createBuilder: vi.fn(),
-  updateBuilder: vi.fn(),
+  patchBuilder: vi.fn(),
   toClientSafeBuilder: vi.fn((builder: Record<string, unknown>) => {
     const {
       githubAccessToken: _githubAccessToken,
@@ -24,9 +45,10 @@ vi.mock("@/services/domainService", () => ({
 }));
 
 vi.mock("@/services/projectService", () => ({
-  createProject: vi
+  ensureOnboardingDefaultProject: vi
     .fn()
     .mockResolvedValue({ id: "proj-1", title: "My Project" }),
+  validateProjectCreateInput: vi.fn((input: Record<string, unknown>) => input),
   updateProject: vi.fn().mockResolvedValue(undefined),
 }));
 
@@ -72,10 +94,13 @@ import { verifyAuth } from "@/lib/auth";
 import {
   getBuilder,
   createBuilder,
-  updateBuilder,
+  patchBuilder,
   toClientSafeBuilder,
 } from "@/services/domainService";
-import { createProject } from "@/services/projectService";
+import {
+  ensureOnboardingDefaultProject,
+  validateProjectCreateInput,
+} from "@/services/projectService";
 import { createManualWorkEntry } from "@/services/workEntryService";
 
 const mockUser = { uid: "user-1", email: "test@example.com" };
@@ -116,6 +141,12 @@ describe("GET /api/builder", () => {
     mockWhere.mockReturnThis();
     mockLimit.mockReturnThis();
     mockGet.mockResolvedValue({ empty: true, docs: [] });
+    changeBuilderHandle.mockImplementation(async (_uid, handle) => ({
+      handle,
+    }));
+    changeBuilderPrivacy.mockImplementation(async (_uid, privacy) => ({
+      privacy,
+    }));
   });
 
   it("returns 401 when not authenticated", async () => {
@@ -237,6 +268,22 @@ describe("POST /api/builder", () => {
     // Reset workspace creation mocks
     mockSet.mockResolvedValue(undefined);
     mockDoc.mockReturnValue({ set: mockSet });
+    vi.mocked(ensureOnboardingDefaultProject).mockResolvedValue({
+      id: "proj-1",
+      title: "My Project",
+    } as any);
+    vi.mocked(createManualWorkEntry).mockResolvedValue({
+      id: "entry-1",
+      title: "Launch Kit",
+      visibility: "private",
+    } as any);
+    vi.mocked(patchBuilder).mockResolvedValue(undefined);
+    changeBuilderHandle.mockImplementation(async (_uid, handle) => ({
+      handle,
+    }));
+    changeBuilderPrivacy.mockImplementation(async (_uid, privacy) => ({
+      privacy,
+    }));
   });
 
   it("returns 401 when not authenticated", async () => {
@@ -257,7 +304,7 @@ describe("POST /api/builder", () => {
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
     vi.mocked(createBuilder).mockResolvedValue(created as any);
-    vi.mocked(updateBuilder).mockResolvedValue(undefined);
+    vi.mocked(patchBuilder).mockResolvedValue(undefined);
 
     const res = await POST(makePostRequest({ name: "Jane", track: "builder" }));
     const data = await res.json();
@@ -278,7 +325,7 @@ describe("POST /api/builder", () => {
       }),
     );
     // Verify default project was linked to builder
-    expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith(
+    expect(vi.mocked(patchBuilder)).toHaveBeenCalledWith(
       "user-1",
       expect.objectContaining({
         defaultProjectId: "proj-1",
@@ -320,7 +367,7 @@ describe("POST /api/builder", () => {
     };
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(existing as any);
-    vi.mocked(updateBuilder).mockResolvedValue(undefined);
+    vi.mocked(patchBuilder).mockResolvedValue(undefined);
 
     const res = await POST(
       makePostRequest({
@@ -337,7 +384,7 @@ describe("POST /api/builder", () => {
 
     expect(res.status).toBe(200);
     expect(vi.mocked(createBuilder)).not.toHaveBeenCalled();
-    expect(vi.mocked(createProject)).toHaveBeenCalledWith(
+    expect(vi.mocked(ensureOnboardingDefaultProject)).toHaveBeenCalledWith(
       "user-1",
       expect.objectContaining({
         title: "Legacy Launch",
@@ -346,10 +393,13 @@ describe("POST /api/builder", () => {
         githubRepoUrl: "https://github.com/acme/legacy-launch",
       }),
     );
-    expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith("user-1", {
-      handle: "legacy-builder",
+    expect(vi.mocked(patchBuilder)).toHaveBeenCalledWith("user-1", {
       defaultProjectId: "proj-1",
     });
+    expect(changeBuilderHandle).toHaveBeenCalledWith(
+      "user-1",
+      "legacy-builder",
+    );
     expect(data.builder).toEqual({
       ...existing,
       handle: "legacy-builder",
@@ -360,6 +410,107 @@ describe("POST /api/builder", () => {
       id: "proj-1",
       title: "My Project",
     });
+  });
+
+  it("reuses the reserved Project and WorkEntry identity after a post-Project failure", async () => {
+    const createdBuilder = {
+      uid: "user-1",
+      name: "Jane",
+      handle: "jane",
+      track: "builder",
+      tags: [],
+    };
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(createdBuilder as any);
+    vi.mocked(createBuilder).mockResolvedValue(createdBuilder as any);
+    vi.mocked(ensureOnboardingDefaultProject).mockResolvedValue({
+      id: "onboarding-default",
+      title: "Launch",
+    } as any);
+    vi.mocked(createManualWorkEntry)
+      .mockRejectedValueOnce(new Error("work write failed"))
+      .mockResolvedValueOnce({
+        id: "onboarding-entry",
+        title: "Launch",
+      } as any);
+    vi.mocked(patchBuilder).mockResolvedValue(undefined);
+    const input = {
+      name: "Jane",
+      artifact: { type: "website", title: "Launch" },
+    };
+
+    const failed = await POST(makePostRequest(input));
+    const retried = await POST(makePostRequest(input));
+
+    expect(failed.status).toBe(500);
+    expect(retried.status).toBe(200);
+    expect(ensureOnboardingDefaultProject).toHaveBeenCalledTimes(2);
+    expect(
+      vi
+        .mocked(ensureOnboardingDefaultProject)
+        .mock.calls.map(([, project]) => project.title),
+    ).toEqual(["Launch", "Launch"]);
+    expect(createManualWorkEntry).toHaveBeenCalledTimes(2);
+    expect(
+      new Set(
+        vi
+          .mocked(createManualWorkEntry)
+          .mock.calls.map(([, entry]) => entry.sourceRef),
+      ),
+    ).toEqual(new Set(["builder-onboarding:onboarding-default"]));
+    expect(patchBuilder).toHaveBeenCalledTimes(1);
+    expect(patchBuilder).toHaveBeenCalledWith("user-1", {
+      defaultProjectId: "onboarding-default",
+    });
+  });
+
+  it("repairs the default pointer without duplicating Project or WorkEntry after a patch failure", async () => {
+    const createdBuilder = {
+      uid: "user-1",
+      name: "Jane",
+      handle: "jane",
+      track: "builder",
+      tags: [],
+    };
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(createdBuilder as any);
+    vi.mocked(createBuilder).mockResolvedValue(createdBuilder as any);
+    vi.mocked(ensureOnboardingDefaultProject).mockResolvedValue({
+      id: "onboarding-default",
+      title: "Launch",
+    } as any);
+    vi.mocked(createManualWorkEntry).mockResolvedValue({
+      id: "onboarding-entry",
+      title: "Launch",
+    } as any);
+    vi.mocked(patchBuilder)
+      .mockRejectedValueOnce(new Error("pointer write failed"))
+      .mockResolvedValueOnce(undefined);
+    const input = {
+      name: "Jane",
+      artifact: { type: "website", title: "Launch" },
+    };
+
+    const failed = await POST(makePostRequest(input));
+    const retried = await POST(makePostRequest(input));
+    const body = await retried.json();
+
+    expect(failed.status).toBe(500);
+    expect(retried.status).toBe(200);
+    expect(ensureOnboardingDefaultProject).toHaveBeenCalledTimes(2);
+    expect(
+      new Set(
+        vi
+          .mocked(createManualWorkEntry)
+          .mock.calls.map(([, entry]) => entry.sourceRef),
+      ),
+    ).toEqual(new Set(["builder-onboarding:onboarding-default"]));
+    expect(patchBuilder).toHaveBeenCalledTimes(2);
+    expect(body.builder.defaultProjectId).toBe("onboarding-default");
   });
 
   it("returns 400 when name is missing", async () => {
@@ -394,6 +545,93 @@ describe("POST /api/builder", () => {
     expect(data.error).toBe("Field too long");
   });
 
+  it.each([
+    ["sourceUrl", "javascript:alert(1)"],
+    ["imageUrl", "data:image/png;base64,secret"],
+  ])(
+    "returns a truthful 400 before onboarding when artifact %s is malformed",
+    async (field, value) => {
+      vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+      vi.mocked(getBuilder).mockResolvedValue(
+        field === "imageUrl"
+          ? ({ uid: "user-1", handle: "jane" } as any)
+          : null,
+      );
+      vi.mocked(validateProjectCreateInput).mockImplementationOnce(() => {
+        throw new ZodError([
+          {
+            code: "custom",
+            path: [field],
+            message: "URL must use http or https",
+          },
+        ]);
+      });
+
+      const response = await POST(
+        makePostRequest({
+          name: "Jane",
+          artifact: {
+            type: "website",
+            title: "Unsafe artifact",
+            [field]: value,
+          },
+        }),
+      );
+
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toMatchObject({
+        error: "Invalid project data",
+      });
+      expect(createBuilder).not.toHaveBeenCalled();
+      expect(ensureOnboardingDefaultProject).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    "javascript:alert(1)",
+    "data:image/png;base64,unsafe",
+    "not a url",
+    42,
+  ])(
+    "rejects an unsafe Builder avatar before onboarding: %s",
+    async (avatarUrl) => {
+      vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+      vi.mocked(getBuilder).mockResolvedValue(null);
+
+      const response = await POST(makePostRequest({ name: "Jane", avatarUrl }));
+
+      expect(response.status).toBe(400);
+      expect(createBuilder).not.toHaveBeenCalled();
+      expect(ensureOnboardingDefaultProject).not.toHaveBeenCalled();
+    },
+  );
+
+  it("trims a valid Builder avatar before creation", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+    vi.mocked(createBuilder).mockResolvedValue({
+      uid: "user-1",
+      name: "Jane",
+      handle: "jane",
+      tags: [],
+    } as any);
+
+    const response = await POST(
+      makePostRequest({
+        name: "Jane",
+        avatarUrl: " https://images.example.com/jane.png ",
+        skipDefaultProject: true,
+      }),
+    );
+
+    expect(response.status).toBe(201);
+    expect(createBuilder).toHaveBeenCalledWith(
+      expect.objectContaining({
+        avatarUrl: "https://images.example.com/jane.png",
+      }),
+    );
+  });
+
   it("returns 400 when projectDescription exceeds 2000 chars", async () => {
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
@@ -415,7 +653,7 @@ describe("POST /api/builder", () => {
       handle: "jane",
       tags: [],
     } as any);
-    vi.mocked(updateBuilder).mockResolvedValue(undefined);
+    vi.mocked(patchBuilder).mockResolvedValue(undefined);
 
     const tags = Array.from({ length: 15 }, (_, i) => `  Tag${i}  `);
     await POST(makePostRequest({ name: "Jane", tags }));
@@ -439,7 +677,7 @@ describe("POST /api/builder", () => {
       handle: "launch-kit",
       tags: [],
     } as any);
-    vi.mocked(updateBuilder).mockResolvedValue(undefined);
+    vi.mocked(patchBuilder).mockResolvedValue(undefined);
 
     const res = await POST(
       makePostRequest({
@@ -457,7 +695,7 @@ describe("POST /api/builder", () => {
 
     expect(res.status).toBe(201);
     expect(data.defaultProject.id).toBe("proj-1");
-    expect(vi.mocked(createProject)).toHaveBeenCalledWith(
+    expect(vi.mocked(ensureOnboardingDefaultProject)).toHaveBeenCalledWith(
       "user-1",
       expect.objectContaining({
         title: "Launch Kit",
@@ -467,7 +705,7 @@ describe("POST /api/builder", () => {
         primarySkills: ["launch", "ai", "portfolio"],
       }),
     );
-    expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith("user-1", {
+    expect(vi.mocked(patchBuilder)).toHaveBeenCalledWith("user-1", {
       defaultProjectId: "proj-1",
     });
     expect(vi.mocked(createManualWorkEntry)).toHaveBeenCalledWith(
@@ -487,7 +725,7 @@ describe("POST /api/builder", () => {
       handle: "jane",
       tags: [],
     } as any);
-    vi.mocked(updateBuilder).mockResolvedValue(undefined);
+    vi.mocked(patchBuilder).mockResolvedValue(undefined);
 
     await POST(makePostRequest({ name: "Jane", track: "unknown" }));
 
@@ -516,7 +754,7 @@ describe("POST /api/builder", () => {
     });
     expect(vi.mocked(getBuilder)).not.toHaveBeenCalled();
     expect(vi.mocked(createBuilder)).not.toHaveBeenCalled();
-    expect(vi.mocked(createProject)).not.toHaveBeenCalled();
+    expect(vi.mocked(ensureOnboardingDefaultProject)).not.toHaveBeenCalled();
     expect(vi.mocked(createManualWorkEntry)).not.toHaveBeenCalled();
   });
 
@@ -539,6 +777,12 @@ describe("PUT /api/builder", () => {
     mockWhere.mockReturnThis();
     mockLimit.mockReturnThis();
     mockGet.mockResolvedValue({ empty: true, docs: [] });
+    changeBuilderHandle.mockImplementation(async (_uid, handle) => ({
+      handle,
+    }));
+    changeBuilderPrivacy.mockImplementation(async (_uid, privacy) => ({
+      privacy,
+    }));
   });
 
   it("updates discovery preferences", async () => {
@@ -576,7 +820,7 @@ describe("PUT /api/builder", () => {
           },
         },
       } as any);
-    vi.mocked(updateBuilder).mockResolvedValue(undefined);
+    vi.mocked(patchBuilder).mockResolvedValue(undefined);
 
     const res = await PUT(
       makePutRequest({
@@ -592,7 +836,7 @@ describe("PUT /api/builder", () => {
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith("user-1", {
+    expect(vi.mocked(patchBuilder)).toHaveBeenCalledWith("user-1", {
       discovery: {
         enabled: true,
         allowedOrgTypes: ["accelerator", "mentor"],
@@ -606,6 +850,83 @@ describe("PUT /api/builder", () => {
       },
     });
     expect(data.builder.discovery.enabled).toBe(true);
+  });
+
+  it.each([
+    ["projectUrl", "javascript:alert(1)"],
+    ["githubRepoUrl", "data:text/html,unsafe"],
+    ["avatarUrl", "not a url"],
+  ])("rejects unsafe %s with 400 before persistence", async (field, value) => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "user-1",
+      handle: "jane",
+      name: "Jane",
+    } as any);
+
+    const response = await PUT(makePutRequest({ [field]: value }));
+
+    expect(response.status).toBe(400);
+    expect(patchBuilder).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    null,
+    { website: "javascript:alert(1)" },
+    { website: 42 },
+    { mastodon: "https://social.example/@jane" },
+  ])("rejects malformed or unsafe social links: %j", async (socialLinks) => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "user-1",
+      handle: "jane",
+      name: "Jane",
+    } as any);
+
+    const response = await PUT(makePutRequest({ socialLinks }));
+
+    expect(response.status).toBe(400);
+    expect(patchBuilder).not.toHaveBeenCalled();
+  });
+
+  it("normalizes valid web URLs and preserves explicit URL clears", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder)
+      .mockResolvedValueOnce({
+        uid: "user-1",
+        handle: "jane",
+        name: "Jane",
+      } as any)
+      .mockResolvedValueOnce({
+        uid: "user-1",
+        handle: "jane",
+        name: "Jane",
+        projectUrl: "https://example.com/project",
+      } as any);
+    vi.mocked(patchBuilder).mockResolvedValue(undefined);
+
+    const response = await PUT(
+      makePutRequest({
+        projectUrl: " https://example.com/project ",
+        githubRepoUrl: "",
+        avatarUrl: "http://images.example.com/jane.png",
+        socialLinks: {
+          website: " https://example.com ",
+          github: "",
+        },
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(patchBuilder).toHaveBeenCalledWith("user-1", {
+      projectUrl: "https://example.com/project",
+      githubRepoUrl: "",
+      avatarUrl: "http://images.example.com/jane.png",
+      socialLinks: {
+        website: "https://example.com",
+        github: "",
+      },
+    });
   });
 
   it("rejects invalid discovery fields", async () => {
@@ -631,6 +952,45 @@ describe("PUT /api/builder", () => {
     expect(data.error).toBe(
       "discovery.searchableFields.skills must be a boolean",
     );
-    expect(vi.mocked(updateBuilder)).not.toHaveBeenCalled();
+    expect(vi.mocked(patchBuilder)).not.toHaveBeenCalled();
+  });
+
+  it("rejects mixed identity and profile writes before persisting anything", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "user-1",
+      handle: "jane",
+      name: "Jane",
+    } as any);
+
+    const res = await PUT(
+      makePutRequest({ handle: "new-jane", name: "Changed anyway" }),
+    );
+
+    expect(res.status).toBe(400);
+    expect(vi.mocked(patchBuilder)).not.toHaveBeenCalled();
+    expect(changeBuilderHandle).not.toHaveBeenCalled();
+    expect(changeBuilderPrivacy).not.toHaveBeenCalled();
+  });
+
+  it("routes compatibility handle changes through the transactional owner", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder)
+      .mockResolvedValueOnce({
+        uid: "user-1",
+        handle: "jane",
+        name: "Jane",
+      } as any)
+      .mockResolvedValueOnce({
+        uid: "user-1",
+        handle: "new-jane",
+        name: "Jane",
+      } as any);
+
+    const res = await PUT(makePutRequest({ handle: "new-jane" }));
+
+    expect(res.status).toBe(200);
+    expect(changeBuilderHandle).toHaveBeenCalledWith("user-1", "new-jane");
+    expect(vi.mocked(patchBuilder)).not.toHaveBeenCalled();
   });
 });

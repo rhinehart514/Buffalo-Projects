@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
 import { Upload } from "@/icons";
+import { getIdToken } from "@/lib/getIdToken";
 import { detectSource } from "@/lib/sourceDetection";
 import { cn } from "@/lib/utils";
 import type { ParsedArtifact } from "@/services/artifactParserService";
@@ -31,11 +32,6 @@ const PDF_TYPE = "application/pdf";
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 type Busy = null | { label: string };
-
-async function getIdToken(): Promise<string | null> {
-  const { getAuth } = await import("firebase/auth");
-  return (await getAuth().currentUser?.getIdToken()) ?? null;
-}
 
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -158,9 +154,18 @@ export function SmartProjectInput({
     }
     setBusy({ label: "Reading…" });
     try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required.");
+        setBusy(null);
+        return;
+      }
       const res = await fetch("/api/artifacts/parse", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ input: input.slice(0, 4096) }),
       });
       if (!res.ok) {
@@ -317,9 +322,18 @@ export function SmartProjectInput({
         setBusy(null);
         return;
       }
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required.");
+        setBusy(null);
+        return;
+      }
       const res = await fetch("/api/artifacts/parse", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ input: text.slice(0, 4096) }),
       });
       if (!res.ok) {

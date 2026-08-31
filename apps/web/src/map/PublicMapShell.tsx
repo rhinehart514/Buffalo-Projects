@@ -16,6 +16,7 @@ import {
   MapPin,
   MapTrifold,
   Sparkle,
+  SquaresFour,
   X,
 } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
@@ -40,12 +41,19 @@ import {
   type EventTimeScope,
 } from "./eventPresentation";
 import {
-  filterPublicMapItems,
-  publicMapItemLayers,
-  readPublicMapView,
-} from "./publicMap";
+  filterPublicMapFieldItems,
+  isPublicMapObjectInspectorProjection,
+  type PublicMapFieldProjection,
+  type PublicMapObjectInspectorProjection,
+} from "./projections";
+import { publicMapItemLayers, readPublicMapView } from "./publicMap";
 import styles from "./PublicMapShell.module.css";
-import type { PublicMapBounds, PublicMapItem, PublicMapLayer } from "./types";
+import type {
+  PublicMapBounds,
+  PublicMapFieldItem,
+  PublicMapItem,
+  PublicMapLayer,
+} from "./types";
 import { useSavedMapItems } from "./useSavedMapItems";
 
 import {
@@ -65,7 +73,7 @@ const LAYERS: ReadonlyArray<{
   label: string;
   icon: typeof Briefcase;
 }> = [
-  { id: "job", label: "Jobs", icon: Briefcase },
+  { id: "job", label: "Work", icon: Briefcase },
   { id: "event", label: "Events", icon: CalendarDots },
   { id: "place", label: "Places", icon: Buildings },
 ];
@@ -80,14 +88,16 @@ const EVENT_TIME_SCOPES: ReadonlyArray<{
   { id: "week", label: "This week" },
 ];
 
-function itemMapGeometries(item: PublicMapItem) {
+function itemMapGeometries(
+  item: Pick<PublicMapFieldItem, "geometry" | "mapPlacements">,
+) {
   if (item.mapPlacements?.length) {
     return item.mapPlacements.map((placement) => placement.geometry);
   }
   return item.geometry ? [item.geometry] : [];
 }
 
-function mapSectionKey(item: PublicMapItem): string {
+function mapSectionKey(item: PublicMapFieldItem): string {
   const geometries = itemMapGeometries(item);
   if (geometries.length !== 1) {
     return item.id;
@@ -99,7 +109,7 @@ function mapSectionKey(item: PublicMapItem): string {
     : `address:${longitude.toFixed(5)}:${latitude.toFixed(5)}`;
 }
 
-function shuffledIds(items: readonly PublicMapItem[]): string[] {
+function shuffledIds(items: readonly PublicMapFieldItem[]): string[] {
   const ids = items.map((item) => item.id);
   for (let index = ids.length - 1; index > 0; index -= 1) {
     const random = new Uint32Array(1);
@@ -110,7 +120,7 @@ function shuffledIds(items: readonly PublicMapItem[]): string[] {
   return ids;
 }
 
-function kindLabel(kind: PublicMapItem["kind"]): string {
+function kindLabel(kind: PublicMapFieldItem["kind"]): string {
   if (kind === "job") {
     return "Job";
   }
@@ -123,8 +133,11 @@ function kindLabel(kind: PublicMapItem["kind"]): string {
   return "Place";
 }
 
-function itemKindLabel(item: PublicMapItem): string {
-  return item.kind === "job" && item.openings ? "Hiring" : kindLabel(item.kind);
+function itemKindLabel(item: PublicMapFieldItem | PublicMapItem): string {
+  if (item.objectType === "organization") {
+    return "Hiring organization";
+  }
+  return item.kind === "job" ? "Hiring" : kindLabel(item.kind);
 }
 
 function formatInspectorFact(value: string): string {
@@ -216,7 +229,7 @@ function canonicalMapPath(layers: readonly PublicMapLayer[]): string {
 }
 
 function isInsideBounds(
-  item: PublicMapItem,
+  item: PublicMapFieldItem,
   bounds: PublicMapBounds | null,
 ): boolean {
   if (!bounds) {
@@ -236,9 +249,9 @@ function isInsideBounds(
 }
 
 function prioritizeNearbyItems(
-  items: readonly PublicMapItem[],
-): PublicMapItem[] {
-  const rank = (item: PublicMapItem): number => {
+  items: readonly PublicMapFieldItem[],
+): PublicMapFieldItem[] {
+  const rank = (item: PublicMapFieldItem): number => {
     const hasAddress = itemMapGeometries(item).some(
       (geometry) => geometry.precision === "address",
     );
@@ -275,7 +288,7 @@ function ResultRow({
   onSave,
   onHover,
 }: {
-  item: PublicMapItem;
+  item: PublicMapFieldItem;
   timePresentation: EventTimePresentation | null;
   active: boolean;
   saved: boolean;
@@ -411,6 +424,10 @@ function Inspector({
     placementCount > 1
       ? `${placementCount} mapped ${item.kind === "job" ? "job geographies" : "locations"}`
       : (primaryGeometry?.label ?? item.locationLabel);
+  const sourceSummary =
+    item.sources && item.sources.length > 1
+      ? `${item.sources.length.toLocaleString("en-US")} credited sources`
+      : item.sourceName;
   const locationDetails = (
     <>
       <MapPin
@@ -420,7 +437,7 @@ function Inspector({
       <span>
         <strong>{locationName}</strong>
         <small>
-          {precision} <span aria-hidden>·</span> {item.sourceName}
+          {precision} <span aria-hidden>·</span> {sourceSummary}
         </small>
       </span>
       {item.detailPath && !item.openings ? <ArrowRight aria-hidden /> : null}
@@ -572,6 +589,36 @@ function Inspector({
           </section>
         ) : null}
 
+        {item.sources && item.sources.length > 1 ? (
+          <section
+            className={styles["openingPreview"]}
+            aria-label="Credited sources"
+          >
+            <div className={styles["openingPreviewHeading"]}>
+              <strong>Credited sources</strong>
+              <span>{item.sources.length.toLocaleString("en-US")}</span>
+            </div>
+            <ul>
+              {item.sources.map((source) => (
+                <li key={source.id}>
+                  {source.url ? (
+                    <a href={source.url} target="_blank" rel="noreferrer">
+                      <span>
+                        <strong>{source.name}</strong>
+                      </span>
+                      <ArrowSquareOut aria-hidden />
+                    </a>
+                  ) : (
+                    <span>
+                      <strong>{source.name}</strong>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <div className={styles["inspectorActions"]}>
           {item.sourceUrl ? (
             <a
@@ -598,12 +645,15 @@ function Inspector({
 }
 
 export function PublicMapShell({
-  items,
+  field,
   nowIso = new Date().toISOString(),
+  liveClock = false,
 }: {
-  items: readonly PublicMapItem[];
+  field: PublicMapFieldProjection;
   nowIso?: string;
+  liveClock?: boolean;
 }) {
+  const items = field.data.items;
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [hydrated, setHydrated] = useState(false);
@@ -625,6 +675,15 @@ export function PublicMapShell({
   const [detailsOpen, setDetailsOpen] = useState(
     Boolean(initialView.selectedId),
   );
+  const [inspectorProjection, setInspectorProjection] =
+    useState<PublicMapObjectInspectorProjection | null>(null);
+  const [inspectorState, setInspectorState] = useState<
+    "idle" | "loading" | "error"
+  >("idle");
+  const [inspectorRetry, setInspectorRetry] = useState(0);
+  const inspectorCacheRef = useRef(
+    new Map<string, PublicMapObjectInspectorProjection>(),
+  );
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [viewportBounds, setViewportBounds] = useState<PublicMapBounds | null>(
     null,
@@ -636,6 +695,7 @@ export function PublicMapShell({
     new Map(),
   );
   const inspectorRef = useRef<HTMLElement>(null);
+  const composerRef = useRef<HTMLInputElement>(null);
   const selectionOriginRef = useRef<HTMLElement | null>(null);
   const { saved, toggle: toggleSaved } = useSavedMapItems();
   const handleMapReady = useCallback(() => setMapState("ready"), []);
@@ -649,9 +709,23 @@ export function PublicMapShell({
   }, []);
 
   useEffect(() => {
+    const focusComposer = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        composerRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", focusComposer);
+    return () => document.removeEventListener("keydown", focusComposer);
+  }, []);
+
+  useEffect(() => {
+    if (liveClock) {
+      setNow(new Date());
+    }
     const interval = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [liveClock]);
 
   useEffect(() => {
     setRandomOrder(new Map(shuffledIds(items).map((id, index) => [id, index])));
@@ -665,15 +739,64 @@ export function PublicMapShell({
     setDetailsOpen(Boolean(initialView.selectedId));
   }, [initialView.selectedId, selectedId]);
 
+  useEffect(() => {
+    if (!selectedId || !detailsOpen) {
+      setInspectorProjection(null);
+      setInspectorState("idle");
+      return;
+    }
+    const cached = inspectorCacheRef.current.get(selectedId);
+    if (cached) {
+      setInspectorProjection(cached);
+      setInspectorState("idle");
+      return;
+    }
+
+    const controller = new AbortController();
+    setInspectorProjection(null);
+    setInspectorState("loading");
+    void fetch(`/api/map/objects/${encodeURIComponent(selectedId)}`, {
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error("Object Inspector unavailable");
+        }
+        const value: unknown = await response.json();
+        if (
+          !isPublicMapObjectInspectorProjection(value) ||
+          value.data.item.id !== selectedId
+        ) {
+          throw new Error("Invalid Object Inspector projection");
+        }
+        inspectorCacheRef.current.set(selectedId, value);
+        setInspectorProjection(value);
+        setInspectorState("idle");
+      })
+      .catch((error) => {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        setInspectorState("error");
+      });
+    return () => controller.abort();
+  }, [detailsOpen, inspectorRetry, selectedId]);
+
+  useEffect(() => {
+    if (detailsOpen && inspectorProjection?.data.item.id === selectedId) {
+      inspectorRef.current?.focus({ preventScroll: true });
+    }
+  }, [detailsOpen, inspectorProjection, selectedId]);
+
   const matchedItems = useMemo(() => {
-    const matches = filterPublicMapItems(items, {
+    const matches = filterPublicMapFieldItems(items, {
       query: deferredQuery,
       layers,
     });
     return savedOnly ? matches.filter((item) => saved.has(item.id)) : matches;
   }, [deferredQuery, items, layers, saved, savedOnly]);
   const eventOnly = layers.length === 1 && layers[0] === "event";
-  const placeOnly = layers.length === 1 && layers[0] === "place";
   const visibleItems = useMemo(
     () =>
       eventOnly
@@ -743,12 +866,11 @@ export function PublicMapShell({
       : null;
 
     return {
-      nearbyItems: nearby,
       visibleResults: results,
       eventResultGroups: eventOnly ? groupEventResults(results, now) : [],
       temporalFocus: focus,
       openingCount: resultItems.reduce(
-        (total, item) => total + (item.openings?.length ?? 0),
+        (total, item) => total + (item.kind === "job" ? item.recordCount : 0),
         0,
       ),
       eventCount: resultItems.filter((item) => item.kind === "event").length,
@@ -763,8 +885,7 @@ export function PublicMapShell({
   const layerCounts = useMemo(
     () => ({
       job: items.reduce(
-        (total, item) =>
-          total + (item.kind === "job" ? (item.openings?.length ?? 0) : 0),
+        (total, item) => total + (item.kind === "job" ? item.recordCount : 0),
         0,
       ),
       event: items.filter((item) => item.kind === "event").length,
@@ -945,17 +1066,19 @@ export function PublicMapShell({
     }
   }
 
-  function toggleLayer(layer: PublicMapLayer) {
-    const next = layers.includes(layer)
-      ? layers.length === 1
-        ? layers
-        : layers.filter((candidate) => candidate !== layer)
-      : [...layers, layer];
+  function showLayer(layer: PublicMapLayer) {
+    const next = [layer];
     setLayers(next);
     syncUrl({ layers: next });
   }
 
-  const renderResultRow = (item: PublicMapItem) => (
+  function showAllLayers() {
+    const next = LAYERS.map(({ id }) => id);
+    setLayers(next);
+    syncUrl({ layers: next });
+  }
+
+  const renderResultRow = (item: PublicMapFieldItem) => (
     <ResultRow
       key={item.id}
       item={item}
@@ -979,85 +1102,78 @@ export function PublicMapShell({
         Skip to results
       </a>
 
+      <header className={styles["topbar"]}>
+        <Link
+          href="/"
+          data-brand-link
+          className={styles["brand"]}
+          aria-label="Buffalo Projects map home"
+        >
+          <BuffaloProjectsMark />
+          <span>BUFFALO PROJECTS</span>
+        </Link>
+
+        <form
+          className={styles["globalComposer"]}
+          role="search"
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <MagnifyingGlass aria-hidden />
+          <input
+            ref={composerRef}
+            type="search"
+            value={query}
+            onChange={(event) => updateQuery(event.target.value)}
+            placeholder="What are you looking for in Buffalo?"
+            aria-label="Search the Buffalo map"
+            autoComplete="off"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => updateQuery("")}
+              aria-label="Clear map search"
+              title="Clear search"
+            >
+              <X aria-hidden />
+            </button>
+          ) : (
+            <kbd aria-hidden>⌘ K</kbd>
+          )}
+        </form>
+
+        <div className={styles["frameActions"]}>
+          <button
+            type="button"
+            className={styles["frameSaved"]}
+            aria-pressed={savedOnly}
+            aria-label={`Saved, ${saved.size.toLocaleString("en-US")} items`}
+            onClick={() => setSavedOnly((current) => !current)}
+          >
+            <BookmarkSimple
+              aria-hidden
+              weight={savedOnly ? "fill" : "regular"}
+            />
+            <span>Saved</span>
+            {saved.size ? (
+              <small>{saved.size.toLocaleString("en-US")}</small>
+            ) : null}
+          </button>
+          <Link
+            href="/methodology/jobs-and-events"
+            className={styles["panelInfo"]}
+            title="Source methodology"
+            aria-label="Source methodology"
+          >
+            <Info aria-hidden />
+          </Link>
+        </div>
+      </header>
+
       <aside
         className={styles["workspacePanel"]}
         aria-label="Buffalo map controls and results"
       >
-        <header className={styles["topbar"]}>
-          <div className={styles["panelIdentity"]}>
-            <Link
-              href="/"
-              data-brand-link
-              className={styles["brand"]}
-              aria-label="Buffalo Projects map home"
-            >
-              <BuffaloProjectsMark />
-              <span>BUFFALO PROJECTS</span>
-            </Link>
-            <div className={styles["cityIdentity"]}>
-              <span>
-                <MapPin aria-hidden weight="fill" /> Buffalo / Western New York
-              </span>
-            </div>
-          </div>
-          <div className={styles["panelActions"]}>
-            <Link
-              href="/methodology/jobs-and-events"
-              className={styles["panelInfo"]}
-              title="Source methodology"
-              aria-label="Source methodology"
-            >
-              <Info aria-hidden />
-            </Link>
-          </div>
-        </header>
-
-        <Rail
-          as="nav"
-          id="map-layer-controls"
-          className={styles["navRail"]}
-          aria-label="Map layers"
-          data-active-count={layers.length}
-        >
-          <div className={styles["navRailTop"]}>
-            {LAYERS.map(({ id, label, icon: Icon }) => {
-              const active = layers.includes(id);
-              const onlyVisibleLayer = active && layers.length === 1;
-              const count = layerCounts[id];
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={active}
-                  aria-disabled={onlyVisibleLayer || undefined}
-                  aria-label={
-                    onlyVisibleLayer
-                      ? `${label} is the only visible layer`
-                      : `${active ? "Hide" : "Show"} ${label}`
-                  }
-                  data-layer-state={
-                    onlyVisibleLayer ? "solo" : active ? "on" : "off"
-                  }
-                  title={
-                    onlyVisibleLayer
-                      ? `${label} is the only visible layer`
-                      : `${active ? "Hide" : "Show"} ${label}`
-                  }
-                  onClick={() => toggleLayer(id)}
-                >
-                  <Icon aria-hidden weight={active ? "fill" : "regular"} />
-                  <span className={styles["layerLabel"]}>{label}</span>
-                  {count === null ? null : (
-                    <span className={styles["layerCount"]}>
-                      {count.toLocaleString("en-US")}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </Rail>
-
         <section
           className={styles["resultsRail"]}
           id="map-results"
@@ -1065,67 +1181,81 @@ export function PublicMapShell({
           tabIndex={-1}
         >
           <>
-            {placeOnly ? null : (
-              <div className={styles["resultsHeading"]}>
-                <div>
-                  <h1>{resultsHeading(layers)}</h1>
-                  <span aria-live="polite">{resultCountLabel}</span>
-                  {nonSpatialCount ? (
-                    <small>
-                      {nonSpatialCount.toLocaleString("en-US")} online or
-                      non-spatial
-                    </small>
-                  ) : null}
-                </div>
-                <Link
-                  href="/open-cohort"
-                  className={styles["mobileCohortLink"]}
-                >
-                  Free working room
-                  <ArrowRight aria-hidden />
-                </Link>
-              </div>
-            )}
-            <div className={styles["discoveryBar"]}>
-              <form
-                className={styles["searchField"]}
-                role="search"
-                onSubmit={(event) => event.preventDefault()}
-              >
-                <MagnifyingGlass aria-hidden />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => updateQuery(event.target.value)}
-                  placeholder="Find a job, event, or place"
-                  aria-label="Search the Buffalo map"
-                  autoComplete="off"
-                />
-                {query ? (
-                  <button
-                    type="button"
-                    onClick={() => updateQuery("")}
-                    aria-label="Clear map search"
-                    title="Clear search"
-                  >
-                    <X aria-hidden />
-                  </button>
+            <div className={styles["resultsHeading"]}>
+              <div>
+                <span className={styles["liveLabel"]}>
+                  <i aria-hidden /> Live
+                </span>
+                <h1>{resultsHeading(layers)}</h1>
+                <span aria-live="polite">{resultCountLabel}</span>
+                {nonSpatialCount ? (
+                  <small>
+                    {nonSpatialCount.toLocaleString("en-US")} online or
+                    non-spatial
+                  </small>
                 ) : null}
-              </form>
-              <button
-                type="button"
-                className={styles["savedFilter"]}
-                aria-pressed={savedOnly}
-                onClick={() => setSavedOnly((current) => !current)}
-              >
-                <BookmarkSimple
-                  aria-hidden
-                  weight={savedOnly ? "fill" : "regular"}
-                />
-                <span>Saved</span>
-                <small>{saved.size.toLocaleString("en-US")}</small>
-              </button>
+              </div>
             </div>
+            <Rail
+              as="nav"
+              id="map-layer-controls"
+              className={styles["navRail"]}
+              aria-label="Map lenses"
+              data-active-count={layers.length}
+            >
+              <div className={styles["navRailTop"]}>
+                <button
+                  type="button"
+                  aria-pressed={layers.length === LAYERS.length}
+                  aria-label="Show all results"
+                  onClick={showAllLayers}
+                >
+                  <SquaresFour
+                    aria-hidden
+                    weight={
+                      layers.length === LAYERS.length ? "fill" : "regular"
+                    }
+                  />
+                  <span className={styles["layerLabel"]}>All</span>
+                </button>
+                {LAYERS.map(({ id, label, icon: Icon }) => {
+                  const active = layers.includes(id);
+                  const onlyVisibleLayer = active && layers.length === 1;
+                  const count = layerCounts[id];
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={onlyVisibleLayer}
+                      aria-disabled={onlyVisibleLayer || undefined}
+                      aria-label={
+                        onlyVisibleLayer
+                          ? `${label} is the current lens`
+                          : `Show ${label}`
+                      }
+                      data-layer-state={onlyVisibleLayer ? "solo" : "off"}
+                      title={
+                        onlyVisibleLayer
+                          ? `${label} is the current lens`
+                          : `Show ${label}`
+                      }
+                      onClick={() => showLayer(id)}
+                    >
+                      <Icon
+                        aria-hidden
+                        weight={onlyVisibleLayer ? "fill" : "regular"}
+                      />
+                      <span className={styles["layerLabel"]}>{label}</span>
+                      {count === null ? null : (
+                        <span className={styles["layerCount"]}>
+                          {count.toLocaleString("en-US")}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </Rail>
             {eventOnly ? (
               <div
                 className={styles["eventTimeScopes"]}
@@ -1150,18 +1280,33 @@ export function PublicMapShell({
               aria-label="Map layers"
               data-active-count={layers.length}
             >
+              <button
+                type="button"
+                aria-pressed={layers.length === LAYERS.length}
+                onClick={showAllLayers}
+              >
+                <SquaresFour
+                  aria-hidden
+                  weight={layers.length === LAYERS.length ? "fill" : "regular"}
+                />
+                <span>All</span>
+              </button>
               {LAYERS.map(({ id, label, icon: Icon }) => {
                 const count = layerCounts[id];
                 return (
                   <button
                     key={id}
                     type="button"
-                    aria-pressed={layers.includes(id)}
-                    onClick={() => toggleLayer(id)}
+                    aria-pressed={layers.length === 1 && layers.includes(id)}
+                    onClick={() => showLayer(id)}
                   >
                     <Icon
                       aria-hidden
-                      weight={layers.includes(id) ? "fill" : "regular"}
+                      weight={
+                        layers.length === 1 && layers.includes(id)
+                          ? "fill"
+                          : "regular"
+                      }
                     />
                     <span>{label}</span>
                     {count === null ? null : (
@@ -1256,14 +1401,6 @@ export function PublicMapShell({
             <span>Bring real work to the free working room</span>
             <ArrowRight aria-hidden />
           </Link>
-          <Link
-            href="/methodology/jobs-and-events"
-            className={styles["mapToolButton"]}
-            aria-label="Source methodology"
-            title="Source methodology"
-          >
-            <Info aria-hidden />
-          </Link>
           <button
             type="button"
             className={styles["mapToolButton"]}
@@ -1297,18 +1434,57 @@ export function PublicMapShell({
       </Frame>
 
       {selected && detailsOpen ? (
-        <Inspector
-          key={selected.id}
-          item={selected}
-          groupPosition={Math.max(selectedGroupPosition, 0)}
-          groupCount={selectedGroup.length}
-          onPrevious={() => moveWithinSelectedGroup(-1)}
-          onNext={() => moveWithinSelectedGroup(1)}
-          saved={saved.has(selected.id)}
-          onSave={() => toggleSaved(selected.id)}
-          onClose={closeInspector}
-          inspectorRef={inspectorRef}
-        />
+        inspectorProjection?.data.item.id === selected.id ? (
+          <Inspector
+            key={selected.id}
+            item={inspectorProjection.data.item}
+            groupPosition={Math.max(selectedGroupPosition, 0)}
+            groupCount={selectedGroup.length}
+            onPrevious={() => moveWithinSelectedGroup(-1)}
+            onNext={() => moveWithinSelectedGroup(1)}
+            saved={saved.has(selected.id)}
+            onSave={() => toggleSaved(selected.id)}
+            onClose={closeInspector}
+            inspectorRef={inspectorRef}
+          />
+        ) : (
+          <SystemInspector
+            ref={inspectorRef}
+            className={styles["inspector"]}
+            data-bp-map-inspector
+            aria-label={`${selected.title} details`}
+            tabIndex={-1}
+          >
+            <div className={styles["inspectorTopline"]}>
+              <span>{itemKindLabel(selected)}</span>
+              <button
+                type="button"
+                onClick={closeInspector}
+                aria-label="Close details"
+                title="Close details"
+              >
+                <X aria-hidden />
+              </button>
+            </div>
+            <div className={styles["inspectorBody"]}>
+              <h2>{selected.title}</h2>
+              {inspectorState === "error" ? (
+                <>
+                  <p role="alert">Details could not be loaded.</p>
+                  <button
+                    type="button"
+                    className={styles["primaryAction"]}
+                    onClick={() => setInspectorRetry((value) => value + 1)}
+                  >
+                    Try again
+                  </button>
+                </>
+              ) : (
+                <p role="status">Loading source-backed details…</p>
+              )}
+            </div>
+          </SystemInspector>
+        )
       ) : null}
     </Field>
   );

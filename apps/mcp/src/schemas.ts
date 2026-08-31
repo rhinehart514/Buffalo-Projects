@@ -33,10 +33,10 @@ export const previewWorkEntryInputSchema = z.object({
   date: z.string().optional(),
 });
 
-export const hostedReadInputSchema = z.object({
-  baseUrl: z.string().url().optional(),
-  token: z.string().optional(),
-});
+// Hosted credentials and origin are server configuration, never model input.
+// This prevents a tool call from pairing an ambient session/env bearer with a
+// model-selected destination and exfiltrating the credential.
+export const hostedReadInputSchema = z.object({});
 
 export const authStatusInputSchema = hostedReadInputSchema.extend({
   verify: z.boolean().optional(),
@@ -44,31 +44,6 @@ export const authStatusInputSchema = hostedReadInputSchema.extend({
 
 export const getProjectInputSchema = hostedReadInputSchema.extend({
   projectId: z.string().min(1),
-});
-
-export const matchTargetsInputSchema = hostedReadInputSchema.extend({
-  tags: z.string().min(1).optional(),
-  stage: z.enum(["student", "early-founder", "any"]).optional(),
-  geography: z.enum(["wny-local", "ny-state", "national"]).optional(),
-  limit: z.number().int().min(1).max(50).optional(),
-});
-
-export const matchPacketInputSchema = hostedReadInputSchema.extend({
-  limit: z.number().int().min(1).max(50).optional(),
-});
-
-export const submitMatchesInputSchema = hostedReadInputSchema.extend({
-  assessments: z
-    .array(
-      z.object({
-        opportunityId: z.string().min(1),
-        why: z.array(z.string().min(1)).min(1).max(8),
-        fit: z.enum(["strong", "partial", "stretch"]).optional(),
-        caveat: z.string().max(280).optional(),
-      }),
-    )
-    .min(1)
-    .max(25),
 });
 
 export const saveWorkInputSchema = hostedReadInputSchema.extend({

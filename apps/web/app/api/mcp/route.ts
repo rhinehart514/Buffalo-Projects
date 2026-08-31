@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { recordDiscoveryMcpToolCall } from "@/services/discoveryAnalyticsService";
 import {
   callDiscoveryMcpTool,
   discoveryMcpTools,
 } from "@/services/discoveryMcpService";
 import {
-  incrementDiscoveryOrgUsage,
+  reserveDiscoveryOrgQuery,
   verifyDiscoveryOrgRequest,
 } from "@/services/discoveryOrgService";
 import { logger } from "@/utils/logger";
@@ -102,8 +101,11 @@ export async function POST(request: Request) {
       return jsonRpcError(body.id, -32601, "Unsupported MCP method");
     }
 
-    // Billable tool calls are quota-gated; initialize/tools/list are not.
-    if (identity.org.queryCount >= identity.org.queryLimit) {
+    // Billable tool calls reserve quota atomically; initialize/tools/list are
+    // not billable. Re-reading in the transaction prevents concurrent calls
+    // from all consuming the last available slot.
+    const reservation = await reserveDiscoveryOrgQuery(identity.orgId);
+    if (!reservation.ok && reservation.reason === "quota-exceeded") {
       return jsonRpcError(
         body.id,
         -32002,
@@ -111,12 +113,13 @@ export async function POST(request: Request) {
         429,
       );
     }
+    if (!reservation.ok) {
+      return jsonRpcError(body.id, -32001, "Unauthorized", 401);
+    }
 
     const args =
       body.method === "tools/call" ? body.params?.arguments : body.arguments;
     const result = await callDiscoveryMcpTool(identity, calledTool, args);
-    await incrementDiscoveryOrgUsage(identity.orgId);
-    await recordDiscoveryMcpToolCall(identity.orgId, calledTool);
 
     if (body.method === "tools/call") {
       return jsonRpcResult(body.id, {
@@ -132,11 +135,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ result });
   } catch (err) {
     logger.error("Discovery MCP request failed:", err);
-    return jsonRpcError(
-      body.id,
-      -32603,
-      err instanceof Error ? err.message : "MCP tool failed",
-      500,
-    );
+    return jsonRpcError(body.id, -32603, "MCP tool failed", 500);
   }
 }

@@ -4,8 +4,18 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { CliOptions } from "./cliOptions.js";
-import { notConnectedError, ok, printJson, printUsageError } from "./cliOutput.js";
-import { cwdPath, loginBaseUrl, readAuthToken, readConfig } from "./cliWorkspace.js";
+import {
+  notConnectedError,
+  ok,
+  printJson,
+  printUsageError,
+} from "./cliOutput.js";
+import {
+  cwdPath,
+  loginBaseUrl,
+  readAuthToken,
+  readConfig,
+} from "./cliWorkspace.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -171,8 +181,12 @@ export async function recallCommand(
   const max = options.limit && options.limit > 0 ? options.limit : 8;
   const matches = all
     .map((entry) => {
-      const hay = `${entry.title ?? ""} ${entry.annotation ?? ""}`.toLowerCase();
-      const score = terms.reduce((sum, t) => (hay.includes(t) ? sum + 1 : sum), 0);
+      const hay =
+        `${entry.title ?? ""} ${entry.annotation ?? ""}`.toLowerCase();
+      const score = terms.reduce(
+        (sum, t) => (hay.includes(t) ? sum + 1 : sum),
+        0,
+      );
       return { entry, score };
     })
     .filter((m) => m.score > 0)
@@ -180,7 +194,11 @@ export async function recallCommand(
     .slice(0, max);
 
   if (options.json) {
-    printJson({ ok: true, query: trimmed, matches: matches.map((m) => m.entry) });
+    printJson({
+      ok: true,
+      query: trimmed,
+      matches: matches.map((m) => m.entry),
+    });
     return 0;
   }
   if (!matches.length) {
@@ -211,11 +229,11 @@ function sessionMarkerPath(): string {
 async function readSessionCommits(
   sinceSha: string | undefined,
 ): Promise<{ sha: string; subject: string }[]> {
-  // First run (no marker): log only HEAD — historical commits are GitHub-sync's
-  // job, not the session capture's. Incremental: everything since the marker,
-  // capped. (Note: a bare `-1` must NOT be combined with --max-count, which
-  // would override it and backlog the whole recent history.)
-  const args = sinceSha ? [`${sinceSha}..HEAD`, "--max-count=50"] : ["-1"];
+  // First run (no marker): log only HEAD. Session capture never backfills a
+  // repository's history. Incremental reads the whole range so the caller can
+  // select the oldest contiguous batch; `--max-count` here would select the
+  // newest commits and permanently skip an older backlog when advancing.
+  const args = sinceSha ? [`${sinceSha}..HEAD`] : ["-1"];
   try {
     const { stdout } = await execFileAsync(
       "git",
@@ -264,9 +282,11 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
     return 0;
   }
 
-  // Oldest-first so the record reads in chronological order.
-  const ordered = [...commits].reverse();
+  // Oldest-first so the record reads in chronological order. Cap only after
+  // reversing: the marker must represent a contiguous prefix after lastSha.
+  const ordered = [...commits].reverse().slice(0, 50);
   let logged = 0;
+  let lastSuccessfulSha: string | undefined;
   for (const commit of ordered) {
     try {
       const res = await fetch(
@@ -286,21 +306,24 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
           }),
         },
       );
-      if (res.ok) {
-        logged += 1;
+      if (!res.ok) {
+        break;
       }
+      logged += 1;
+      lastSuccessfulSha = commit.sha;
     } catch {
-      // Best-effort: one failed entry must not abort the session capture.
+      // Stop at the first gap. operationId makes the successful prefix safe to
+      // retry if marker persistence also fails.
+      break;
     }
   }
 
-  const head = commits[0]?.sha;
-  if (head) {
+  if (lastSuccessfulSha) {
     try {
       await mkdir(dirname(sessionMarkerPath()), { recursive: true });
       await writeFile(
         sessionMarkerPath(),
-        JSON.stringify({ lastSha: head }),
+        JSON.stringify({ lastSha: lastSuccessfulSha }),
         "utf8",
       );
     } catch {
@@ -408,9 +431,7 @@ async function installHooks(options: CliOptions): Promise<number> {
     `Claude Code settings: ${path}`,
     "SessionStart → your record is injected as memory",
     "Stop → this session's commits log themselves",
-    ...(gitInstalled
-      ? ["git post-commit → commits log on every commit"]
-      : []),
+    ...(gitInstalled ? ["git post-commit → commits log on every commit"] : []),
     "Restart your Claude Code session to activate.",
   ]);
   return 0;

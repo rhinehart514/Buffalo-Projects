@@ -4,7 +4,8 @@ import { z } from "zod";
 
 import { JobCollectionPage } from "./JobCollectionPage";
 
-import { INDEXABLE_CITY_COLLECTIONS } from "@/jobs/publicIndex";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { getJobCollectionProjection } from "@/queries/jobCollections";
 
 const structuredDataSchema = z.object({
   "@graph": z.array(
@@ -17,19 +18,23 @@ const structuredDataSchema = z.object({
 
 describe("JobCollectionPage", () => {
   it("turns a current collection into a fact-rich, connected search page", () => {
-    const collection = INDEXABLE_CITY_COLLECTIONS.at(-1);
-    expect(collection).toBeDefined();
-    if (!collection) {
-      return;
+    const projection = getJobCollectionProjection(
+      "location",
+      "buffalo",
+      getBuffaloNowProjection("2026-08-24", "2026-08-24T18:00:00.000Z"),
+    );
+    expect(projection).not.toBeNull();
+    if (!projection) {
+      throw new Error("Expected the Buffalo collection projection");
     }
+    const collection = projection.data.collection;
 
     const { container } = render(
       <JobCollectionPage
         eyebrow="Buffalo Projects / Jobs / Location"
         title={`Jobs in ${collection.label}`}
         description={`Current openings in ${collection.label}.`}
-        jobs={collection.jobs}
-        kind="location"
+        projection={projection}
         canonicalPath={`/jobs/location/${collection.slug}`}
       />,
     );
@@ -56,7 +61,7 @@ describe("JobCollectionPage", () => {
       "ItemList",
     ]);
     expect(structuredData["@graph"][1]?.numberOfItems).toBe(
-      collection.jobs.length,
+      projection.data.jobs.length,
     );
   });
 });

@@ -1,11 +1,9 @@
 import { ImageResponse } from "next/og";
 
 import { OG_THEME } from "@/lib/ogTheme";
-import {
-  getBuilderByHandle,
-  getBuilderProjects,
-  getVouchesForBuilder,
-} from "@/services/domainService";
+import { getBuilderProjects } from "@/projects/repository";
+import { getBuilderByHandle } from "@/services/domainService";
+import { getVouchesForBuilder } from "@/services/vouchService";
 import { getSiteUrl } from "@/utils/env";
 
 export const revalidate = 3600;

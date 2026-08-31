@@ -12,7 +12,7 @@ import styles from "./PublicMapCanvas.module.css";
 import type {
   PublicMapBounds,
   PublicMapGeometry,
-  PublicMapItem,
+  PublicMapFieldItem,
   PublicMapTemporalFocus,
 } from "./types";
 
@@ -198,7 +198,7 @@ function addBuffaloGeography(map: MapLibreMap): void {
 
 function createSelectionPopup(
   map: MapLibreMap,
-  item: PublicMapItem,
+  item: PublicMapFieldItem,
   geometry: PublicMapGeometry,
   onOpenDetails: () => void,
   onClearSelection: () => void,
@@ -294,7 +294,9 @@ function mapGeometryLocationKey(geometry: PublicMapGeometry): string {
   ].join(":");
 }
 
-function itemGeometries(item: PublicMapItem | undefined): PublicMapGeometry[] {
+function itemGeometries(
+  item: PublicMapFieldItem | undefined,
+): PublicMapGeometry[] {
   if (!item) {
     return [];
   }
@@ -307,7 +309,7 @@ function itemGeometries(item: PublicMapItem | undefined): PublicMapGeometry[] {
 interface MapAreaGroup {
   key: string;
   geometry: PublicMapGeometry;
-  members: Array<{ item: PublicMapItem; count: number }>;
+  members: Array<{ item: PublicMapFieldItem; count: number }>;
   jobCount: number;
   eventCount: number;
 }
@@ -317,7 +319,9 @@ interface MapAreaGroup {
  * still reveal the organizations and events it contains instead of becoming
  * an anonymous count bubble.
  */
-function buildMapAreaGroups(items: readonly PublicMapItem[]): MapAreaGroup[] {
+function buildMapAreaGroups(
+  items: readonly PublicMapFieldItem[],
+): MapAreaGroup[] {
   const groups = new Map<string, MapAreaGroup>();
 
   for (const item of items) {
@@ -327,7 +331,7 @@ function buildMapAreaGroups(items: readonly PublicMapItem[]): MapAreaGroup[] {
         ? [
             {
               geometry: item.geometry,
-              count: item.openings?.length ?? 1,
+              count: item.recordCount,
             },
           ]
         : [];
@@ -361,7 +365,7 @@ function buildMapAreaGroups(items: readonly PublicMapItem[]): MapAreaGroup[] {
   return [...groups.values()];
 }
 
-function markerInitials(item: PublicMapItem): string {
+function markerInitials(item: PublicMapFieldItem): string {
   const name = item.kind === "job" ? item.title : item.organization;
   return (
     name
@@ -385,6 +389,75 @@ function randomMemberId(group: MapAreaGroup): string | null {
   );
 }
 
+function updateAreaMarkerContent(
+  element: HTMLButtonElement,
+  group: MapAreaGroup,
+  groupIndex: number,
+): void {
+  const identities = document.createElement("span");
+  const copy = document.createElement("span");
+  const primary = document.createElement("strong");
+  const secondary = document.createElement("small");
+  const jobOrganizations = group.members.filter(
+    ({ item }) => item.kind === "job",
+  ).length;
+  const summary = [
+    group.jobCount
+      ? `${group.jobCount.toLocaleString("en-US")} ${group.jobCount === 1 ? "job" : "jobs"}`
+      : null,
+    group.eventCount
+      ? `${group.eventCount.toLocaleString("en-US")} ${group.eventCount === 1 ? "event" : "events"}`
+      : null,
+  ]
+    .filter((value): value is string => Boolean(value))
+    .join(" · ");
+  const identitySummary = [
+    jobOrganizations
+      ? `${jobOrganizations.toLocaleString("en-US")} ${jobOrganizations === 1 ? "organization" : "organizations"}`
+      : null,
+    group.eventCount
+      ? `${group.eventCount.toLocaleString("en-US")} event series`
+      : null,
+  ]
+    .filter((value): value is string => Boolean(value))
+    .join(" · ");
+  const visualMembers = [...group.members]
+    .sort(
+      (left, right) =>
+        Number(Boolean(right.item.markerImage)) -
+          Number(Boolean(left.item.markerImage)) ||
+        left.item.title.localeCompare(right.item.title),
+    )
+    .slice(0, 3);
+
+  element.dataset["large"] = String(group.members.length > 8);
+  element.style.setProperty("--area-index", String(Math.min(groupIndex, 6)));
+  element.setAttribute(
+    "aria-label",
+    `${group.geometry.label}: ${summary}. ${identitySummary}. Approximate area.`,
+  );
+  identities.className = styles["areaIdentities"] ?? "";
+  identities.setAttribute("aria-hidden", "true");
+  for (const { item } of visualMembers) {
+    const identity = document.createElement("span");
+    if (item.markerImage) {
+      const image = document.createElement("img");
+      image.src = item.markerImage.src;
+      image.alt = "";
+      image.decoding = "async";
+      identity.append(image);
+    } else {
+      identity.textContent = markerInitials(item);
+    }
+    identities.append(identity);
+  }
+  copy.className = styles["areaCopy"] ?? "";
+  primary.textContent = summary;
+  secondary.textContent = identitySummary || group.geometry.label;
+  copy.append(primary, secondary);
+  element.replaceChildren(identities, copy);
+}
+
 export function PublicMapCanvas({
   items,
   temporalFocus,
@@ -398,7 +471,7 @@ export function PublicMapCanvas({
   onUnavailable,
   onViewportChange,
 }: {
-  items: readonly PublicMapItem[];
+  items: readonly PublicMapFieldItem[];
   temporalFocus: PublicMapTemporalFocus | null;
   selectedId: string | null;
   hoveredId: string | null;
@@ -417,9 +490,28 @@ export function PublicMapCanvas({
     itemId: string;
     geometry: PublicMapGeometry;
   } | null>(null);
-  const logoMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const logoMarkersRef = useRef(
+    new Map<
+      string,
+      {
+        marker: maplibregl.Marker;
+        element: HTMLButtonElement;
+        coordinates: readonly [number, number];
+        persistent: boolean;
+      }
+    >(),
+  );
   const logoMarkerElementsRef = useRef(new Map<string, HTMLButtonElement>());
-  const areaMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const areaMarkersRef = useRef(
+    new Map<
+      string,
+      {
+        marker: maplibregl.Marker;
+        element: HTMLButtonElement;
+        coordinates: readonly [number, number];
+      }
+    >(),
+  );
   const areaMarkerElementsRef = useRef(new Map<string, HTMLButtonElement>());
   const [styleReady, setStyleReady] = useState(false);
   const itemsRef = useRef(items);
@@ -438,6 +530,7 @@ export function PublicMapCanvas({
     [items],
   );
   const areaGroups = useMemo(() => buildMapAreaGroups(items), [items]);
+  const areaGroupsByKeyRef = useRef(new Map<string, MapAreaGroup>());
   const dataRef = useRef(featureCollections);
 
   useEffect(() => {
@@ -491,10 +584,6 @@ export function PublicMapCanvas({
     if (!map || !styleReady) {
       return;
     }
-    logoMarkersRef.current.forEach((marker) => marker.remove());
-    logoMarkersRef.current = [];
-    const markerElements = new Map<string, HTMLButtonElement>();
-    logoMarkerElementsRef.current = markerElements;
     const sourceByImageId = new Map(
       items.flatMap((item) =>
         item.markerImage
@@ -507,24 +596,12 @@ export function PublicMapCanvas({
           : [],
       ),
     );
-    const visibilityEntries: Array<{
-      element: HTMLButtonElement;
-      persistent: boolean;
-      coordinates: readonly [number, number];
-    }> = [];
+    const desiredKeys = new Set<string>();
     for (const feature of [
       ...logoFeatureCollections.opportunities.features,
       ...logoFeatureCollections.anchors.features,
     ]) {
-      const imageSource = sourceByImageId.get(feature.properties.markerImage);
-      const element = document.createElement("button");
-      const artwork = document.createElement("span");
-      const signal = document.createElement("span");
-      const timeLabel = document.createElement("span");
-      element.type = "button";
-      element.className = styles["logoMarker"] ?? "";
-      element.dataset["mapItemId"] = feature.properties.id;
-      element.dataset["locationKey"] = [
+      const locationKey = [
         feature.properties.precision,
         feature.geometry.coordinates[0].toFixed(5),
         feature.geometry.coordinates[1].toFixed(5),
@@ -532,6 +609,27 @@ export function PublicMapCanvas({
           ? feature.properties.locationLabel
           : "",
       ].join(":");
+      const markerKey = `${feature.properties.id}:${locationKey}`;
+      desiredKeys.add(markerKey);
+      const imageSource = sourceByImageId.get(feature.properties.markerImage);
+      const current = logoMarkersRef.current.get(markerKey);
+      if (current) {
+        current.coordinates = feature.geometry.coordinates;
+        current.persistent = feature.properties.kind === "venue";
+        current.marker.setLngLat([...feature.geometry.coordinates] as [
+          number,
+          number,
+        ]);
+        continue;
+      }
+      const element = document.createElement("button");
+      const artwork = document.createElement("span");
+      const signal = document.createElement("span");
+      const timeLabel = document.createElement("span");
+      element.type = "button";
+      element.className = styles["logoMarker"] ?? "";
+      element.dataset["mapItemId"] = feature.properties.id;
+      element.dataset["locationKey"] = locationKey;
       element.dataset["kind"] = feature.properties.kind;
       element.dataset["precision"] = feature.properties.precision;
       element.dataset["selected"] =
@@ -539,7 +637,7 @@ export function PublicMapCanvas({
       element.dataset["hovered"] = "false";
       element.style.setProperty(
         "--marker-index",
-        String(Math.min(visibilityEntries.length, 6)),
+        String(Math.min(logoMarkersRef.current.size, 6)),
       );
       const markerLabel = `${feature.properties.title} on map`;
       element.dataset["defaultLabel"] = markerLabel;
@@ -605,20 +703,35 @@ export function PublicMapCanvas({
       const marker = new maplibregl.Marker({ element, anchor: "center" })
         .setLngLat([...feature.geometry.coordinates] as [number, number])
         .addTo(map);
-      logoMarkersRef.current.push(marker);
-      markerElements.set(feature.id, element);
-      visibilityEntries.push({
+      logoMarkersRef.current.set(markerKey, {
+        marker,
         element,
         coordinates: feature.geometry.coordinates,
         persistent: feature.properties.kind === "venue",
       });
+      logoMarkerElementsRef.current.set(markerKey, element);
+    }
+
+    for (const [key, entry] of logoMarkersRef.current) {
+      if (!desiredKeys.has(key)) {
+        entry.marker.remove();
+        logoMarkersRef.current.delete(key);
+        logoMarkerElementsRef.current.delete(key);
+      }
+    }
+  }, [items, logoFeatureCollections, styleReady]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !styleReady) {
+      return;
     }
     const syncVisibility = () => {
       const showOpportunities = map.getZoom() > 10;
-      visibilityEntries.forEach(({ element, persistent, coordinates }) => {
-        element.hidden = !persistent && !showOpportunities;
-        keepMarkerInsideMapFrame(map, element, coordinates);
-      });
+      for (const entry of logoMarkersRef.current.values()) {
+        entry.element.hidden = !entry.persistent && !showOpportunities;
+        keepMarkerInsideMapFrame(map, entry.element, entry.coordinates);
+      }
     };
     syncVisibility();
     map.on("zoom", syncVisibility);
@@ -628,11 +741,8 @@ export function PublicMapCanvas({
       map.off("zoom", syncVisibility);
       map.off("moveend", syncVisibility);
       map.off("resize", syncVisibility);
-      logoMarkersRef.current.forEach((marker) => marker.remove());
-      logoMarkersRef.current = [];
-      markerElements.clear();
     };
-  }, [items, logoFeatureCollections, styleReady]);
+  }, [logoFeatureCollections, styleReady]);
 
   useEffect(() => {
     for (const element of logoMarkerElementsRef.current.values()) {
@@ -675,101 +785,52 @@ export function PublicMapCanvas({
       return;
     }
 
-    areaMarkersRef.current.forEach((marker) => marker.remove());
-    areaMarkersRef.current = [];
-    const markerElements = new Map<string, HTMLButtonElement>();
-    areaMarkerElementsRef.current = markerElements;
+    areaGroupsByKeyRef.current = new Map(
+      areaGroups.map((group) => [group.key, group]),
+    );
+    const desiredKeys = new Set(areaGroups.map((group) => group.key));
 
     for (const [groupIndex, group] of areaGroups.entries()) {
+      const current = areaMarkersRef.current.get(group.key);
+      if (current) {
+        current.coordinates = group.geometry.coordinates;
+        current.marker.setLngLat({
+          lng: group.geometry.coordinates[0],
+          lat: group.geometry.coordinates[1],
+        });
+        updateAreaMarkerContent(current.element, group, groupIndex);
+        continue;
+      }
       const element = document.createElement("button");
-      const identities = document.createElement("span");
-      const copy = document.createElement("span");
-      const primary = document.createElement("strong");
-      const secondary = document.createElement("small");
-      const jobOrganizations = group.members.filter(
-        ({ item }) => item.kind === "job",
-      ).length;
-      const summary = [
-        group.jobCount
-          ? `${group.jobCount.toLocaleString("en-US")} ${group.jobCount === 1 ? "job" : "jobs"}`
-          : null,
-        group.eventCount
-          ? `${group.eventCount.toLocaleString("en-US")} ${group.eventCount === 1 ? "event" : "events"}`
-          : null,
-      ]
-        .filter((value): value is string => Boolean(value))
-        .join(" · ");
-      const identitySummary = [
-        jobOrganizations
-          ? `${jobOrganizations.toLocaleString("en-US")} ${jobOrganizations === 1 ? "organization" : "organizations"}`
-          : null,
-        group.eventCount
-          ? `${group.eventCount.toLocaleString("en-US")} event ${group.eventCount === 1 ? "series" : "series"}`
-          : null,
-      ]
-        .filter((value): value is string => Boolean(value))
-        .join(" · ");
-      const visualMembers = [...group.members]
-        .sort(
-          (left, right) =>
-            Number(Boolean(right.item.markerImage)) -
-              Number(Boolean(left.item.markerImage)) ||
-            left.item.title.localeCompare(right.item.title),
-        )
-        .slice(0, 3);
-
       element.type = "button";
       element.className = styles["areaMarker"] ?? "";
       element.dataset["areaKey"] = group.key;
       element.dataset["selected"] = "false";
       element.dataset["hovered"] = "false";
-      element.dataset["large"] = String(group.members.length > 8);
-      element.style.setProperty(
-        "--area-index",
-        String(Math.min(groupIndex, 6)),
-      );
-      element.setAttribute(
-        "aria-label",
-        `${group.geometry.label}: ${summary}. ${identitySummary}. Approximate area.`,
-      );
-      identities.className = styles["areaIdentities"] ?? "";
-      identities.setAttribute("aria-hidden", "true");
-      for (const { item } of visualMembers) {
-        const identity = document.createElement("span");
-        if (item.markerImage) {
-          const image = document.createElement("img");
-          image.src = item.markerImage.src;
-          image.alt = "";
-          image.decoding = "async";
-          identity.append(image);
-        } else {
-          identity.textContent = markerInitials(item);
-        }
-        identities.append(identity);
-      }
-      copy.className = styles["areaCopy"] ?? "";
-      primary.textContent = summary;
-      secondary.textContent = identitySummary || group.geometry.label;
-      copy.append(primary, secondary);
-      element.append(identities, copy);
+      updateAreaMarkerContent(element, group, groupIndex);
       element.addEventListener("click", (event) => {
         event.stopPropagation();
-        const id = randomMemberId(group);
+        const currentGroup = areaGroupsByKeyRef.current.get(group.key);
+        const id = currentGroup ? randomMemberId(currentGroup) : null;
         if (id) {
           selectedPlacementRef.current = {
             itemId: id,
-            geometry: group.geometry,
+            geometry: currentGroup?.geometry ?? group.geometry,
           };
           selectRef.current(id);
         }
       });
       element.addEventListener("mouseenter", () => {
-        const id = group.members[0]?.item.id ?? null;
+        const id =
+          areaGroupsByKeyRef.current.get(group.key)?.members[0]?.item.id ??
+          null;
         hoverRef.current(id);
       });
       element.addEventListener("mouseleave", () => hoverRef.current(null));
       element.addEventListener("focus", () => {
-        const id = group.members[0]?.item.id ?? null;
+        const id =
+          areaGroupsByKeyRef.current.get(group.key)?.members[0]?.item.id ??
+          null;
         hoverRef.current(id);
       });
       element.addEventListener("blur", () => hoverRef.current(null));
@@ -778,18 +839,27 @@ export function PublicMapCanvas({
       const marker = new maplibregl.Marker({ element, anchor: "center" })
         .setLngLat({ lng: longitude, lat: latitude })
         .addTo(map);
-      areaMarkersRef.current.push(marker);
-      markerElements.set(group.key, element);
+      areaMarkersRef.current.set(group.key, {
+        marker,
+        element,
+        coordinates: group.geometry.coordinates,
+      });
+      areaMarkerElementsRef.current.set(group.key, element);
+    }
+
+    for (const [key, entry] of areaMarkersRef.current) {
+      if (!desiredKeys.has(key)) {
+        entry.marker.remove();
+        areaMarkersRef.current.delete(key);
+        areaMarkerElementsRef.current.delete(key);
+      }
     }
 
     const syncZoomTreatment = () => {
       const close = map.getZoom() >= 13.6;
-      for (const [key, element] of markerElements) {
-        element.dataset["close"] = String(close);
-        const group = areaGroups.find((candidate) => candidate.key === key);
-        if (group) {
-          keepMarkerInsideMapFrame(map, element, group.geometry.coordinates);
-        }
+      for (const entry of areaMarkersRef.current.values()) {
+        entry.element.dataset["close"] = String(close);
+        keepMarkerInsideMapFrame(map, entry.element, entry.coordinates);
       }
     };
     syncZoomTreatment();
@@ -801,11 +871,24 @@ export function PublicMapCanvas({
       map.off("zoom", syncZoomTreatment);
       map.off("moveend", syncZoomTreatment);
       map.off("resize", syncZoomTreatment);
-      areaMarkersRef.current.forEach((marker) => marker.remove());
-      areaMarkersRef.current = [];
-      markerElements.clear();
     };
   }, [areaGroups, styleReady]);
+
+  useEffect(
+    () => () => {
+      for (const entry of logoMarkersRef.current.values()) {
+        entry.marker.remove();
+      }
+      logoMarkersRef.current.clear();
+      logoMarkerElementsRef.current.clear();
+      for (const entry of areaMarkersRef.current.values()) {
+        entry.marker.remove();
+      }
+      areaMarkersRef.current.clear();
+      areaMarkerElementsRef.current.clear();
+    },
+    [],
+  );
 
   useEffect(() => {
     const itemsById = new Map(items.map((item) => [item.id, item]));

@@ -6,6 +6,9 @@ vi.mock("@/middleware/rateLimit", () => ({
 
 vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
+}));
+
+vi.mock("@/projects/repository", () => ({
   getBuilderProjects: vi.fn(),
   isProjectVisibleOnBuilderPage: vi.fn(
     (
@@ -25,10 +28,8 @@ vi.mock("@/services/domainService", () => ({
 }));
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import {
-  getBuilderByHandle,
-  getBuilderProjects,
-} from "@/services/domainService";
+import { getBuilderProjects } from "@/projects/repository";
+import { getBuilderByHandle } from "@/services/domainService";
 import { GET } from "../route";
 
 const params = { params: Promise.resolve({ handle: "jordan" }) };

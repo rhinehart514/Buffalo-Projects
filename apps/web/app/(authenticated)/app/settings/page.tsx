@@ -2,6 +2,7 @@
 
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { ExternalLink, Home } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -12,31 +13,31 @@ import {
   SettingsSidenav,
   type SettingsSectionId,
 } from "./components/SettingsSidenav";
-import { AccountSection } from "./sections/AccountSection";
+import {
+  AccountSection,
+  type EmailChangeRequest,
+  type PasswordChangeRequest,
+} from "./sections/AccountSection";
 import { DangerSection } from "./sections/DangerSection";
 import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 import { IdentitySection } from "./sections/IdentitySection";
 import { PrivacySection } from "./sections/PrivacySection";
-import { SourcesSection } from "./sections/SourcesSection";
 
 import { Button } from "@/components/ui/Button";
 import { PageHeader, PageShell } from "@/components/ui/Surface";
+import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { ANIMATIONS } from "@/lib/animations";
-import { resolvePrivacy } from "@/lib/privacy";
+import { getIdToken } from "@/lib/getIdToken";
+import { emitBuilderChanged } from "@/lib/projectEvents";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
-// ─── Helpers ─────────────────────────────────────────────────────────
+const SourcesSection = dynamic(() =>
+  import("./sections/SourcesSection").then((module) => module.SourcesSection),
+);
 
-async function getIdToken(): Promise<string | null> {
-  const { getAuth } = await import("firebase/auth");
-  const currentUser = getAuth().currentUser;
-  if (!currentUser) {
-    return null;
-  }
-  return currentUser.getIdToken();
-}
+// ─── Helpers ─────────────────────────────────────────────────────────
 
 // ─── Page ────────────────────────────────────────────────────────────
 
@@ -63,26 +64,9 @@ export default function SettingsPage() {
   const [active, setActive] = useState<SettingsSectionId>("account");
 
   const [loading, setLoading] = useState(true);
-  const [savingAccount, setSavingAccount] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [originalBuilder, setOriginalBuilder] = useState<Builder | null>(null);
 
-  // Account
-  const [emailEdit, setEmailEdit] = useState(false);
-  const [newEmail, setNewEmail] = useState("");
-  const [confirmEmail, setConfirmEmail] = useState("");
-  const [emailCurrentPwd, setEmailCurrentPwd] = useState("");
-  const [emailError, setEmailError] = useState<string | null>(null);
-  const [savingEmail, setSavingEmail] = useState(false);
-  const [pwdEdit, setPwdEdit] = useState(false);
-  const [currentPwd, setCurrentPwd] = useState("");
-  const [newPwd, setNewPwd] = useState("");
-  const [confirmPwd, setConfirmPwd] = useState("");
-  const [pwdError, setPwdError] = useState<string | null>(null);
-  const [savingPwd, setSavingPwd] = useState(false);
-  const [handleEdit, setHandleEdit] = useState(false);
-  const [handle, setHandle] = useState("");
-  const [linkedinConnected, setLinkedinConnected] = useState(false);
   const [connectingGithub, setConnectingGithub] = useState(false);
 
   // Profile
@@ -104,26 +88,23 @@ export default function SettingsPage() {
   // ── Toast on GitHub redirect callback (preserve existing flow) ──
   useEffect(() => {
     const github = searchParams.get("github");
-    const linkedin = searchParams.get("linkedin");
     if (github === "connected") {
       toast.success("GitHub connected. Repository metadata imported.");
     } else if (github === "error") {
       const reason = searchParams.get("reason") || "unknown";
       toast.error(`GitHub connection failed: ${reason.replace(/_/g, " ")}`);
     }
-    if (linkedin === "not_configured") {
-      toast.error("LinkedIn connection is not available in this environment.");
-    }
   }, [searchParams]);
 
   const populateForm = useCallback((b: Builder) => {
-    setHandle(b.handle ?? "");
     setName(b.name ?? "");
     setAvatarUrl(b.avatarUrl ?? "");
     setOneLiner(b.oneLiner ?? b.bio ?? "");
     setSkills(b.tags ?? []);
-    setLinkedinConnected(Boolean(b.socialLinks?.linkedin));
-    const privacy = resolvePrivacy(b.privacy, readLegacyProfilePublic(b));
+    const privacy = resolveBuilderPrivacy(
+      b.privacy,
+      readLegacyProfilePublic(b),
+    );
     setVisibility(
       privacy === "link" ? "link" : privacy === "public" ? "public" : "private",
     );
@@ -224,6 +205,7 @@ export default function SettingsPage() {
         if (data.builder) {
           setOriginalBuilder(data.builder);
         }
+        emitBuilderChanged();
       } catch (err) {
         logger.error("Settings save parse error", err);
       }
@@ -232,20 +214,12 @@ export default function SettingsPage() {
     [],
   );
 
-  // Account dirty (handle only — email/password have their own submit buttons)
-  const accountDirty = handle !== (originalBuilder?.handle ?? "");
-
-  const handleSaveAccount = async () => {
-    setSavingAccount(true);
-    try {
-      const ok = await persistBuilder({ handle: handle.trim() });
-      if (ok) {
-        toast.success("Account changes saved.");
-        setHandleEdit(false);
-      }
-    } finally {
-      setSavingAccount(false);
+  const handleSaveAccount = async (handle: string): Promise<boolean> => {
+    const ok = await persistBuilder({ handle });
+    if (ok) {
+      toast.success("Account changes saved.");
     }
+    return ok;
   };
 
   const handleGitHubConnect = async () => {
@@ -296,102 +270,60 @@ export default function SettingsPage() {
     }
   };
 
-  const handleChangeEmail = async () => {
-    setEmailError(null);
-    if (!newEmail || newEmail !== confirmEmail) {
-      setEmailError("Emails do not match.");
-      return;
+  const handleChangeEmail = async ({
+    newEmail,
+    currentPassword,
+  }: EmailChangeRequest): Promise<string | null> => {
+    const token = await reauthAndGetToken(currentPassword);
+    if (!token) {
+      return "Incorrect current password.";
     }
-    if (!emailCurrentPwd) {
-      setEmailError("Enter your current password.");
-      return;
+    const res = await fetch("/api/auth/change-email", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ newEmail }),
+    });
+    if (res.status === 401) {
+      return "Incorrect current password.";
     }
-    setSavingEmail(true);
-    try {
-      const token = await reauthAndGetToken(emailCurrentPwd);
-      if (!token) {
-        setEmailError("Incorrect current password.");
-        return;
-      }
-      const res = await fetch("/api/auth/change-email", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ newEmail: newEmail.trim().toLowerCase() }),
-      });
-      if (res.status === 401) {
-        setEmailError("Incorrect current password.");
-        return;
-      }
-      if (!res.ok) {
-        setEmailError("Failed to update email.");
-        return;
-      }
-      toast.success("Email updated");
-      setEmailEdit(false);
-      setNewEmail("");
-      setConfirmEmail("");
-      setEmailCurrentPwd("");
-    } finally {
-      setSavingEmail(false);
+    if (!res.ok) {
+      return "Failed to update email.";
     }
+    toast.success("Email updated");
+    setOriginalBuilder((builder) =>
+      builder ? { ...builder, email: newEmail } : builder,
+    );
+    emitBuilderChanged();
+    return null;
   };
 
-  const handleChangePassword = async () => {
-    setPwdError(null);
-    if (newPwd !== confirmPwd) {
-      setPwdError("Passwords do not match.");
-      return;
+  const handleChangePassword = async ({
+    newPassword,
+    currentPassword,
+  }: PasswordChangeRequest): Promise<string | null> => {
+    const token = await reauthAndGetToken(currentPassword);
+    if (!token) {
+      return "Incorrect current password.";
     }
-    if (newPwd.length < 8) {
-      setPwdError("Password must be at least 8 characters.");
-      return;
+    const res = await fetch("/api/auth/change-password", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ newPassword }),
+    });
+    if (res.status === 401) {
+      return "Incorrect current password.";
     }
-    if (!/[A-Z]/.test(newPwd)) {
-      setPwdError("Password must contain an uppercase letter.");
-      return;
+    if (!res.ok) {
+      return "Failed to update password.";
     }
-    if (!/[0-9]/.test(newPwd)) {
-      setPwdError("Password must contain a number.");
-      return;
-    }
-    if (!currentPwd) {
-      setPwdError("Enter your current password.");
-      return;
-    }
-    setSavingPwd(true);
-    try {
-      const token = await reauthAndGetToken(currentPwd);
-      if (!token) {
-        setPwdError("Incorrect current password.");
-        return;
-      }
-      const res = await fetch("/api/auth/change-password", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ newPassword: newPwd }),
-      });
-      if (res.status === 401) {
-        setPwdError("Incorrect current password.");
-        return;
-      }
-      if (!res.ok) {
-        setPwdError("Failed to update password.");
-        return;
-      }
-      toast.success("Password updated");
-      setPwdEdit(false);
-      setCurrentPwd("");
-      setNewPwd("");
-      setConfirmPwd("");
-    } finally {
-      setSavingPwd(false);
-    }
+    toast.success("Password updated");
+    return null;
   };
 
   const handleSaveProfile = async () => {
@@ -587,61 +519,17 @@ export default function SettingsPage() {
                 animate="animate"
                 exit="exit"
               >
-                <div hidden={active !== "account"}>
+                {active === "account" ? (
                   <AccountSection
-                    userEmail={user?.email}
-                    emailEdit={emailEdit}
-                    setEmailEdit={setEmailEdit}
-                    newEmail={newEmail}
-                    setNewEmail={setNewEmail}
-                    confirmEmail={confirmEmail}
-                    setConfirmEmail={setConfirmEmail}
-                    emailCurrentPwd={emailCurrentPwd}
-                    setEmailCurrentPwd={setEmailCurrentPwd}
-                    emailError={emailError}
-                    savingEmail={savingEmail}
-                    onChangeEmail={() => void handleChangeEmail()}
-                    pwdEdit={pwdEdit}
-                    setPwdEdit={setPwdEdit}
-                    currentPwd={currentPwd}
-                    setCurrentPwd={setCurrentPwd}
-                    newPwd={newPwd}
-                    setNewPwd={setNewPwd}
-                    confirmPwd={confirmPwd}
-                    setConfirmPwd={setConfirmPwd}
-                    pwdError={pwdError}
-                    savingPwd={savingPwd}
-                    onChangePassword={() => void handleChangePassword()}
-                    handleEdit={handleEdit}
-                    setHandleEdit={setHandleEdit}
-                    handle={handle}
-                    setHandle={setHandle}
-                    linkedinConnected={linkedinConnected}
-                    onLinkedInToggle={() => {
-                      void (async () => {
-                        if (linkedinConnected) {
-                          const ok = await persistBuilder({
-                            socialLinks: {
-                              ...(originalBuilder?.socialLinks ?? {}),
-                              linkedin: "",
-                            },
-                          });
-                          if (ok) {
-                            setLinkedinConnected(false);
-                            toast.success("LinkedIn disconnected.");
-                          }
-                        } else {
-                          window.location.href = "/api/auth/linkedin";
-                        }
-                      })();
-                    }}
-                    accountDirty={accountDirty}
-                    savingAccount={savingAccount}
-                    onSaveAccount={() => void handleSaveAccount()}
+                    userEmail={originalBuilder?.email ?? user?.email}
+                    initialHandle={originalBuilder.handle ?? ""}
+                    onChangeEmail={handleChangeEmail}
+                    onChangePassword={handleChangePassword}
+                    onSaveHandle={handleSaveAccount}
                   />
-                </div>
+                ) : null}
 
-                <div hidden={active !== "profile"}>
+                {active === "profile" ? (
                   <IdentitySection
                     userId={user?.uid ?? ""}
                     name={name}
@@ -657,18 +545,18 @@ export default function SettingsPage() {
                     savingProfile={savingProfile}
                     onSaveProfile={() => void handleSaveProfile()}
                   />
-                </div>
+                ) : null}
 
-                <div hidden={active !== "sources"}>
+                {active === "sources" ? (
                   <SourcesSection
                     connectingGithub={connectingGithub}
                     onConnectGithub={() => void handleGitHubConnect()}
                     githubUsername={originalBuilder.githubUsername}
                     hasApiKey={originalBuilder.hasApiKey}
                   />
-                </div>
+                ) : null}
 
-                <div hidden={active !== "privacy"}>
+                {active === "privacy" ? (
                   <PrivacySection
                     visibility={visibility}
                     logVisible={logVisible}
@@ -677,11 +565,11 @@ export default function SettingsPage() {
                     onLogVisibilityChange={onLogVisibilityChange}
                     onVouchPolicyChange={onVouchPolicyChange}
                   />
-                </div>
+                ) : null}
 
-                <div hidden={active !== "danger"}>
+                {active === "danger" ? (
                   <DangerSection onDelete={() => setDeleteOpen(true)} />
-                </div>
+                ) : null}
               </m.div>
             </AnimatePresence>
           </div>

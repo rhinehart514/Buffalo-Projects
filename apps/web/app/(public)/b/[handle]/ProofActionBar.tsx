@@ -8,18 +8,12 @@
  * cluster of six chips that gave none of them visual priority.
  */
 
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { useCallback, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/Button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/Card";
+import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,7 +23,6 @@ import {
 import { MaterialLayer } from "@/components/ui/MaterialLayer";
 import { Surface } from "@/components/ui/Surface";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
-import { trackClick } from "@/lib/trackClick";
 
 interface ContactLink {
   href: string;
@@ -43,10 +36,6 @@ interface ProofActionBarProps {
   profileUrl: string;
   /** Resolved contact channel, if the builder published one. */
   contactLink: ContactLink | null;
-  /** Builder handle — required so share/contact clicks attribute to the record. */
-  handle: string;
-  /** Project id when this bar sits on a project page; omitted on the profile bar. */
-  projectId?: string;
   /** Visual emphasis. `hero` = full-width primary on small screens. */
   density?: "hero" | "compact";
 }
@@ -80,28 +69,21 @@ export function ProofActionBar({
   name,
   profileUrl,
   contactLink,
-  handle,
-  projectId,
   density = "hero",
 }: ProofActionBarProps) {
   const [qrOpen, setQrOpen] = useState(false);
   const [qrSrc, setQrSrc] = useState<string | null>(null);
 
-  // Every share/contact path funnels through these handlers, so a single
-  // trackClick per handler covers both the dropdown items and the primary
-  // copy button. Fire-and-forget — never blocks the clipboard/window action.
   const handleCopyLink = useCallback(async () => {
-    trackClick({ type: "share", handle, projectId, targetUrl: profileUrl });
     const ok = await copyText(profileUrl);
     if (ok) {
       toast.success("Profile link copied");
     } else {
       toast.error("Couldn't copy link");
     }
-  }, [profileUrl, handle, projectId]);
+  }, [profileUrl]);
 
   const handleCopyAsApplication = useCallback(async () => {
-    trackClick({ type: "share", handle, projectId, targetUrl: profileUrl });
     const snippet = `${profileUrl}`;
     const ok = await copyText(snippet);
     if (ok) {
@@ -109,20 +91,18 @@ export function ProofActionBar({
     } else {
       toast.error("Couldn't copy snippet");
     }
-  }, [profileUrl, handle, projectId]);
+  }, [profileUrl]);
 
   const handleLinkedInShare = useCallback(() => {
-    trackClick({ type: "share", handle, projectId, channel: "linkedin" });
     const url = encodeURIComponent(profileUrl);
     window.open(
       `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
       "_blank",
       "noopener,noreferrer,width=600,height=600",
     );
-  }, [profileUrl, handle, projectId]);
+  }, [profileUrl]);
 
   const handleXShare = useCallback(() => {
-    trackClick({ type: "share", handle, projectId, channel: "x" });
     const url = encodeURIComponent(profileUrl);
     const text = encodeURIComponent(
       "Check out my project-backed profile on Buffalo Projects.",
@@ -132,19 +112,7 @@ export function ProofActionBar({
       "_blank",
       "noopener,noreferrer,width=600,height=400",
     );
-  }, [profileUrl, handle, projectId]);
-
-  const handleContactClick = useCallback(() => {
-    if (!contactLink) {
-      return;
-    }
-    trackClick({
-      type: "contact",
-      handle,
-      projectId,
-      targetUrl: contactLink.href,
-    });
-  }, [contactLink, handle, projectId]);
+  }, [profileUrl]);
 
   // Lazy-load qrcode only when the modal opens.
   useEffect(() => {
@@ -176,24 +144,6 @@ export function ProofActionBar({
     };
   }, [qrOpen, qrSrc, profileUrl]);
 
-  // Close on Escape + lock scroll while the QR modal is open.
-  useEffect(() => {
-    if (!qrOpen) {
-      return;
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setQrOpen(false);
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [qrOpen]);
-
   // Note: Button's `asChild` renders via Radix Slot and skips the
   // leftIcon/rightIcon slots, so when the primary is an anchor we render
   // the icon inline inside the child.
@@ -203,12 +153,7 @@ export function ProofActionBar({
       size={density === "hero" ? "md" : "sm"}
       block={density === "hero"}
     >
-      <a
-        href={contactLink.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={handleContactClick}
-      >
+      <a href={contactLink.href} target="_blank" rel="noopener noreferrer">
         <span>{contactLink.label}</span>
         <Send aria-hidden />
       </a>
@@ -225,7 +170,6 @@ export function ProofActionBar({
   );
 
   const displayUrl = profileUrl.replace(/^https?:\/\//, "");
-  const qrPortalTarget = typeof document !== "undefined" ? document.body : null;
   const containerClass =
     density === "hero"
       ? "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
@@ -266,20 +210,23 @@ export function ProofActionBar({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Button
-          variant="secondary"
-          size={density === "hero" ? "icon" : "icon-sm"}
-          aria-label="Show QR code"
-          onClick={() => setQrOpen(true)}
-        >
-          <QrCode aria-hidden />
-        </Button>
+        <DialogPrimitive.Trigger
+          render={
+            <Button
+              variant="secondary"
+              size={density === "hero" ? "icon" : "icon-sm"}
+              aria-label="Show QR code"
+            >
+              <QrCode aria-hidden />
+            </Button>
+          }
+        />
       </div>
     </div>
   );
 
   return (
-    <>
+    <DialogPrimitive.Root open={qrOpen} onOpenChange={setQrOpen}>
       {density === "hero" ? (
         <MaterialLayer
           tone="strong"
@@ -291,29 +238,19 @@ export function ProofActionBar({
         controls
       )}
 
-      {qrOpen && qrPortalTarget
-        ? createPortal(
-            <div
-              className="fixed inset-0 z-[70] flex items-center justify-center bg-background/85 px-4"
-              onClick={(e) => {
-                if (e.target === e.currentTarget) {
-                  setQrOpen(false);
-                }
-              }}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="proof-qr-title"
-              aria-describedby="proof-qr-description"
-            >
-              <Card
-                variant="panel"
-                padding="lg"
-                radius="xl"
-                className="relative w-full max-w-sm text-center"
-              >
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Backdrop className="fixed inset-0 z-[70] bg-background/85" />
+        <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[70] w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 focus:outline-hidden">
+          <Card
+            variant="panel"
+            padding="lg"
+            radius="xl"
+            className="relative w-full text-center"
+          >
+            <DialogPrimitive.Close
+              render={
                 <Button
                   type="button"
-                  onClick={() => setQrOpen(false)}
                   aria-label="Close QR code"
                   variant="ghost"
                   size="icon-sm"
@@ -321,51 +258,48 @@ export function ProofActionBar({
                 >
                   <X strokeWidth={1.5} aria-hidden />
                 </Button>
-                <CardHeader className="mx-auto mb-5 max-w-[17rem] items-center pr-8">
-                  <CardTitle id="proof-qr-title" className="text-base">
-                    Share {name}&apos;s profile
-                  </CardTitle>
-                  <CardDescription
-                    id="proof-qr-description"
-                    className="text-[13px]"
+              }
+            />
+            <CardHeader className="mx-auto mb-5 max-w-[17rem] items-center pr-8">
+              <DialogPrimitive.Title className="text-base font-semibold">
+                Share {name}&apos;s profile
+              </DialogPrimitive.Title>
+              <DialogPrimitive.Description className="text-[13px] text-foreground-secondary">
+                Scan to open this work page.
+              </DialogPrimitive.Description>
+            </CardHeader>
+            <CardContent className="items-center">
+              <div className="mb-5 flex justify-center">
+                {qrSrc ? (
+                  // Data-URL output from `qrcode`. next/image cannot
+                  // optimize an in-memory data URL, so a plain <img> is
+                  // correct here.
+                  <img
+                    src={qrSrc}
+                    alt={`QR code linking to ${name}'s profile`}
+                    width={256}
+                    height={256}
+                    className="rounded-card border border-border"
+                  />
+                ) : (
+                  <Surface
+                    aria-label="Generating QR code"
+                    variant="accent"
+                    radius="lg"
+                    padding="none"
+                    className="flex size-64 items-center justify-center text-xs text-foreground-secondary"
                   >
-                    Scan to open this work page.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="items-center">
-                  <div className="mb-5 flex justify-center">
-                    {qrSrc ? (
-                      // Data-URL output from `qrcode`. next/image cannot
-                      // optimize an in-memory data URL, so a plain <img> is
-                      // correct here.
-                      <img
-                        src={qrSrc}
-                        alt={`QR code linking to ${name}'s profile`}
-                        width={256}
-                        height={256}
-                        className="rounded-card border border-border"
-                      />
-                    ) : (
-                      <Surface
-                        aria-label="Generating QR code"
-                        variant="accent"
-                        radius="lg"
-                        padding="none"
-                        className="flex size-64 items-center justify-center text-xs text-foreground-secondary"
-                      >
-                        Generating QR
-                      </Surface>
-                    )}
-                  </div>
-                  <p className="font-mono text-xs text-foreground/40">
-                    {displayUrl}
-                  </p>
-                </CardContent>
-              </Card>
-            </div>,
-            qrPortalTarget,
-          )
-        : null}
-    </>
+                    Generating QR
+                  </Surface>
+                )}
+              </div>
+              <p className="font-mono text-xs text-foreground/40">
+                {displayUrl}
+              </p>
+            </CardContent>
+          </Card>
+        </DialogPrimitive.Popup>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }

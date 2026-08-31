@@ -9,7 +9,8 @@ import styles from "./ParticipationModes.module.css";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 
 type ModeId = "make" | "find" | "join" | "organization";
-type Stage = "start" | "research" | "result";
+type Stage = "start" | "research" | "result" | "work";
+type WorkState = "ready" | "working" | "stuck" | "finished";
 
 interface ModeDefinition {
   id: ModeId;
@@ -39,6 +40,14 @@ interface ResultFixture {
   moves: readonly LocalPath[];
   paths: readonly LocalPath[];
   changed: string;
+}
+
+interface SavedWork {
+  modeId: Exclude<ModeId, "organization">;
+  input: string;
+  addedIds: readonly string[];
+  refreshed: boolean;
+  state: WorkState;
 }
 
 const PERSONAL_MODES: readonly ModeDefinition[] = [
@@ -72,6 +81,8 @@ const PERSONAL_MODES: readonly ModeDefinition[] = [
       "I can contribute product design for a few hours each week. I want to help a local team doing practical public-interest work.",
   },
 ] as const;
+
+const DEFAULT_MODE = PERSONAL_MODES[0]!;
 
 const ORGANIZATION_MODE: ModeDefinition = {
   id: "organization",
@@ -546,14 +557,18 @@ export function ParticipationModes() {
   const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
   const [retentionOpen, setRetentionOpen] = useState(false);
   const [currentKept, setCurrentKept] = useState(false);
-  const [hasSavedWork, setHasSavedWork] = useState(false);
+  const [savedWork, setSavedWork] = useState<SavedWork | null>(null);
   const [refreshed, setRefreshed] = useState(false);
   const [addedIds, setAddedIds] = useState<Set<string>>(() => new Set());
   const [status, setStatus] = useState("");
   const continuationTriggerRef = useRef<HTMLButtonElement>(null);
 
   const mode = modeId ? getMode(modeId) : null;
+  const personalMode =
+    modeId && modeId !== "organization" ? (mode ?? DEFAULT_MODE) : DEFAULT_MODE;
   const fixture = modeId ? FIXTURES[modeId] : null;
+  const savedMode = savedWork ? getMode(savedWork.modeId) : null;
+  const savedFixture = savedWork ? FIXTURES[savedWork.modeId] : null;
   const isOrganization = modeId === "organization";
   const contextLabel =
     modeId === "make" && currentKept ? "Your Project" : fixture?.contextLabel;
@@ -596,7 +611,7 @@ export function ParticipationModes() {
     setStatus("");
   };
 
-  const useExample = () => {
+  const fillExample = () => {
     if (mode) {
       setInput(mode.sample);
     }
@@ -654,91 +669,179 @@ export function ParticipationModes() {
     window.setTimeout(() => continuationTriggerRef.current?.focus(), 0);
   };
 
+  const openSavedWork = () => {
+    if (!savedWork || !savedMode || !savedFixture) {
+      return;
+    }
+    setModeId(savedWork.modeId);
+    setInput(savedWork.input);
+    setAddedIds(new Set(savedWork.addedIds));
+    setRefreshed(savedWork.refreshed);
+    setCurrentKept(true);
+    setSelectedPathId(savedFixture.moves[0]?.id ?? "");
+    setStage("result");
+  };
+
+  const updateSavedWorkState = (state: WorkState) => {
+    setSavedWork((current) => (current ? { ...current, state } : current));
+  };
+
   if (stage === "start") {
     return (
       <main className={`bp-system ${styles["shell"]}`} data-participation-study>
         <header className={styles["startHeader"]}>
           <Wordmark />
           <Link className={styles["studyLink"]} href="/design">
-            Interface study · example records
+            Continuation study · example records
           </Link>
         </header>
 
         <section className={styles["startField"]} aria-labelledby="start-title">
           <div className={styles["startQuestion"]}>
             <p>Buffalo and Western New York</p>
-            <h1 id="start-title">What are you trying to do in Buffalo?</h1>
+            <h1 id="start-title">
+              {isOrganization
+                ? "Connect what your organization makes possible."
+                : "What are you trying to do in Buffalo?"}
+            </h1>
             <span>
-              Start with your intent. We will bring the relevant local paths and
-              next actions into one place.
+              {isOrganization
+                ? "Add one current source. Buffalo Projects can carry its openings, events, programs, tools, spaces, and requests into the places where they are useful."
+                : "Tell us what you want to move. We will work out whether the useful path is a person, opening, event, place, program, tool, or something else."}
             </span>
-          </div>
-
-          <div className={styles["modeList"]}>
-            {PERSONAL_MODES.map((candidate, index) => {
-              const selected = modeId === candidate.id;
-              return (
-                <div className={styles["modeEntry"]} key={candidate.id}>
-                  <button
-                    aria-expanded={selected}
-                    aria-pressed={selected}
-                    className={styles["modeButton"]}
-                    data-selected={selected}
-                    onClick={() => chooseMode(candidate.id)}
-                    type="button"
-                  >
-                    <span className={styles["modeIndex"]}>
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className={styles["modeCopy"]}>
-                      <strong>{candidate.label}</strong>
-                      <span>{candidate.description}</span>
-                    </span>
-                    <span className={styles["modeArrow"]} aria-hidden="true">
-                      {selected ? "↓" : "→"}
-                    </span>
-                  </button>
-                  {selected ? (
-                    <Intake
-                      input={input}
-                      mode={candidate}
-                      onInput={setInput}
-                      onPrepare={prepareResult}
-                      onUseExample={useExample}
-                    />
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-
-          <div className={styles["organizationEntry"]}>
-            <p>Represent an organization?</p>
-            <button
-              aria-expanded={modeId === "organization"}
-              aria-pressed={modeId === "organization"}
-              className={styles["organizationButton"]}
-              data-selected={modeId === "organization"}
-              onClick={() => chooseMode("organization")}
-              type="button"
-            >
-              <span>
-                <strong>{ORGANIZATION_MODE.label}</strong>
-                <small>{ORGANIZATION_MODE.description}</small>
-              </span>
-              <span aria-hidden="true">
-                {modeId === "organization" ? "↓" : "→"}
-              </span>
-            </button>
-            {modeId === "organization" ? (
-              <Intake
-                input={input}
-                mode={ORGANIZATION_MODE}
-                onInput={setInput}
-                onPrepare={prepareResult}
-                onUseExample={useExample}
-              />
+            {!isOrganization && savedWork && savedFixture ? (
+              <button
+                className={styles["returnCard"]}
+                onClick={() => setStage("work")}
+                type="button"
+              >
+                <span>
+                  <small>Continue what you started</small>
+                  <strong>{savedFixture.title}</strong>
+                  <b>{savedFixture.changed}</b>
+                </span>
+                <i aria-hidden="true">→</i>
+              </button>
             ) : null}
+          </div>
+
+          <div className={styles["startEntry"]}>
+            <div className={styles["entrySwitch"]} aria-label="Choose a path">
+              <button
+                aria-pressed={!isOrganization}
+                data-selected={!isOrganization}
+                onClick={() => chooseMode("make")}
+                type="button"
+              >
+                <span>For people</span>
+                <strong>Get something done</strong>
+              </button>
+              <button
+                aria-pressed={isOrganization}
+                data-selected={isOrganization}
+                onClick={() => chooseMode("organization")}
+                type="button"
+              >
+                <span>For organizations</span>
+                <strong>Connect what you offer</strong>
+              </button>
+            </div>
+
+            {isOrganization ? (
+              <div className={styles["organizationIntegration"]}>
+                <div className={styles["unifiedHeading"]}>
+                  <span>Start with one source</span>
+                  <small>No integration project required</small>
+                </div>
+                <Intake
+                  input={input}
+                  mode={ORGANIZATION_MODE}
+                  onInput={setInput}
+                  onPrepare={prepareResult}
+                  onUseExample={fillExample}
+                />
+                <div className={styles["connectionLevels"]}>
+                  <p>
+                    Buffalo Projects can begin at the level you already have
+                  </p>
+                  <ol>
+                    <li>
+                      <span>01</span>
+                      <div>
+                        <strong>Public page</strong>
+                        <small>
+                          We observe it and keep every claim tied to the source.
+                        </small>
+                      </div>
+                    </li>
+                    <li>
+                      <span>02</span>
+                      <div>
+                        <strong>Feed or calendar</strong>
+                        <small>
+                          Changes stay current without another dashboard.
+                        </small>
+                      </div>
+                    </li>
+                    <li>
+                      <span>03</span>
+                      <div>
+                        <strong>API or agent</strong>
+                        <small>
+                          Your system can publish and receive structured
+                          actions.
+                        </small>
+                      </div>
+                    </li>
+                  </ol>
+                </div>
+              </div>
+            ) : (
+              <div className={styles["unifiedEntry"]}>
+                <div className={styles["unifiedHeading"]}>
+                  <span>Start with the work</span>
+                  <small>No account required</small>
+                </div>
+                <Intake
+                  input={input}
+                  mode={personalMode}
+                  onInput={(value) => {
+                    if (!modeId) {
+                      setModeId("make");
+                    }
+                    setInput(value);
+                  }}
+                  onPrepare={prepareResult}
+                  onUseExample={() => {
+                    if (!modeId) {
+                      chooseMode("make");
+                      setInput(DEFAULT_MODE.sample);
+                      return;
+                    }
+                    fillExample();
+                  }}
+                  unified
+                />
+                <div className={styles["exampleRoutes"]}>
+                  <span>Or start from an example</span>
+                  <div>
+                    {PERSONAL_MODES.map((candidate) => (
+                      <button
+                        key={candidate.id}
+                        onClick={() => {
+                          chooseMode(candidate.id);
+                          setInput(candidate.sample);
+                        }}
+                        type="button"
+                      >
+                        <strong>{candidate.label}</strong>
+                        <small>{candidate.description}</small>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -747,6 +850,133 @@ export function ParticipationModes() {
           <span>Your work stays yours.</span>
           <span>Sources keep their authority.</span>
         </footer>
+      </main>
+    );
+  }
+
+  if (stage === "work" && savedWork && savedMode && savedFixture) {
+    const activeMove =
+      [...savedFixture.moves, ...savedFixture.paths].find((path) =>
+        savedWork.addedIds.includes(path.id),
+      ) ?? savedFixture.moves[0];
+
+    return (
+      <main className={`bp-system ${styles["shell"]}`} data-participation-study>
+        <header className={styles["fieldHeader"]}>
+          <button
+            aria-label="Buffalo Projects home"
+            className={styles["brandButton"]}
+            onClick={() => setStage("start")}
+            type="button"
+          >
+            <Wordmark compact />
+          </button>
+          <div className={styles["fieldHeaderActions"]}>
+            <span>Your work · private prototype</span>
+            <button
+              className={styles["headerAction"]}
+              onClick={() => setStage("start")}
+              type="button"
+            >
+              Start something else
+            </button>
+          </div>
+        </header>
+
+        <section className={styles["workHeading"]}>
+          <div>
+            <p>Your active work</p>
+            <h1>{savedFixture.title}</h1>
+            <blockquote>{savedWork.input}</blockquote>
+          </div>
+          <div className={styles["workHeadingActions"]}>
+            <span>Kept for seven days in this example</span>
+            <button onClick={openSavedWork} type="button">
+              Open the current brief <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </section>
+
+        <div className={styles["workLayout"]}>
+          <section className={styles["activeMove"]}>
+            <div className={styles["sectionHeading"]}>
+              <h2 className={styles["sectionTitle"]}>Move this now</h2>
+              <span>One next step, not another feed</span>
+            </div>
+            {activeMove ? (
+              <div className={styles["activeMoveBody"]}>
+                <span>{activeMove.kind}</span>
+                <h3>{activeMove.title}</h3>
+                <p>{activeMove.why}</p>
+                <div>
+                  <button
+                    onClick={() => updateSavedWorkState("working")}
+                    type="button"
+                  >
+                    {activeMove.action}
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                  <button onClick={openSavedWork} type="button">
+                    See the evidence
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </section>
+
+          <aside className={styles["returnRail"]}>
+            <section className={styles["changePanel"]}>
+              <p>Since your first brief</p>
+              <strong>{savedFixture.changed}</strong>
+              <span>
+                A return should begin with the delta, not make you reconstruct
+                the original search.
+              </span>
+              <button
+                onClick={() => {
+                  setSavedWork((current) =>
+                    current ? { ...current, refreshed: true } : current,
+                  );
+                  openSavedWork();
+                  setRefreshed(true);
+                }}
+                type="button"
+              >
+                Review what changed <span aria-hidden="true">↻</span>
+              </button>
+            </section>
+
+            <section className={styles["workState"]}>
+              <p>Where is this now?</p>
+              <div>
+                {(
+                  [
+                    ["working", "I’m working on it"],
+                    ["stuck", "I’m stuck"],
+                    ["finished", "This moved forward"],
+                  ] as const
+                ).map(([state, label]) => (
+                  <button
+                    aria-pressed={savedWork.state === state}
+                    data-selected={savedWork.state === state}
+                    key={state}
+                    onClick={() => updateSavedWorkState(state)}
+                    type="button"
+                  >
+                    {label}
+                    <span aria-hidden="true">
+                      {savedWork.state === state ? "✓" : "→"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <small>
+                This is the smallest useful feedback loop: progress changes the
+                next answer; it is not an engagement score.
+              </small>
+            </section>
+          </aside>
+        </div>
       </main>
     );
   }
@@ -833,8 +1063,12 @@ export function ParticipationModes() {
           >
             New
           </button>
-          {hasSavedWork ? (
-            <button className={styles["headerAction"]} type="button">
+          {savedWork ? (
+            <button
+              className={styles["headerAction"]}
+              onClick={() => setStage("work")}
+              type="button"
+            >
               Your work
             </button>
           ) : null}
@@ -931,7 +1165,7 @@ export function ParticipationModes() {
                 ref={continuationTriggerRef}
                 type="button"
               >
-                {currentKept ? "Change continuation" : "Continue this work"}
+                {currentKept ? "Change continuation" : "Keep this moving"}
               </button>
             </div>
           )}
@@ -1140,7 +1374,7 @@ export function ParticipationModes() {
               </DialogPrimitive.Close>
               <p>Private continuation</p>
               <DialogPrimitive.Title>
-                What should Buffalo Projects keep?
+                How should this continue?
               </DialogPrimitive.Title>
               <DialogPrimitive.Description
                 className={styles["dialogDescription"]}
@@ -1170,18 +1404,29 @@ export function ParticipationModes() {
                 <button
                   onClick={() => {
                     setCurrentKept(true);
-                    setHasSavedWork(true);
+                    if (modeId && modeId !== "organization") {
+                      setSavedWork({
+                        modeId,
+                        input,
+                        addedIds: [...addedIds],
+                        refreshed,
+                        state: "ready",
+                      });
+                    }
                     closeRetention();
-                    setStatus("Prototype choice only. No data was saved.");
+                    setStage("work");
                   }}
                   type="button"
                 >
                   <strong>
                     {modeId === "make"
-                      ? "Continue as a private Project for seven days"
-                      : "Keep this result for seven days"}
+                      ? "Keep this Project active for seven days"
+                      : "Keep this work active for seven days"}
                   </strong>
-                  <span>Allow one refresh, then delete the private copy.</span>
+                  <span>
+                    Return to changes and the next move, then delete the private
+                    copy.
+                  </span>
                   <i aria-hidden="true">→</i>
                 </button>
               </div>
@@ -1203,12 +1448,14 @@ function Intake({
   onInput,
   onPrepare,
   onUseExample,
+  unified = false,
 }: {
   mode: ModeDefinition;
   input: string;
   onInput: (value: string) => void;
   onPrepare: () => void;
   onUseExample: () => void;
+  unified?: boolean;
 }) {
   return (
     <form
@@ -1219,12 +1466,18 @@ function Intake({
       }}
     >
       <div className={styles["intakeIntro"]}>
-        <p>{mode.prompt}</p>
+        <p>
+          {unified
+            ? "Describe the result you want, what is already true, and where you are stuck."
+            : mode.prompt}
+        </p>
         <button onClick={onUseExample} type="button">
           Use the example
         </button>
       </div>
-      <label htmlFor={`participation-${mode.id}`}>{mode.inputLabel}</label>
+      <label htmlFor={`participation-${mode.id}`}>
+        {unified ? "What are you trying to move forward?" : mode.inputLabel}
+      </label>
       <textarea
         autoFocus
         id={`participation-${mode.id}`}

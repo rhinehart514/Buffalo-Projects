@@ -2,8 +2,11 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/oauthState";
-import { encryptToken } from "@/lib/tokenEncryption";
-import { getBuilder, updateBuilder } from "@/services/domainService";
+import {
+  type BuilderPatch,
+  getBuilder,
+  patchBuilder,
+} from "@/services/domainService";
 import type { GitHubStats } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
@@ -150,20 +153,15 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // Fetch GitHub profile + repos, update builder
+  // Fetch the authenticated profile, then read repository summaries from the
+  // public user endpoint. The OAuth credential is never sent to the repository
+  // request and cannot authorize private repository access.
   try {
-    const headers = { Authorization: `Bearer ${accessToken}` };
-
-    const [userRes, reposRes] = await Promise.all([
-      fetch("https://api.github.com/user", { headers }),
-      fetch(
-        "https://api.github.com/user/repos?sort=pushed&per_page=10&type=owner",
-        { headers },
-      ),
-    ]);
-
-    if (!userRes.ok || !reposRes.ok) {
-      throw new Error("GitHub profile or repository request failed");
+    const userRes = await fetch("https://api.github.com/user", {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!userRes.ok) {
+      throw new Error("GitHub profile request failed");
     }
 
     const githubUser = (await userRes.json()) as {
@@ -171,24 +169,27 @@ export async function GET(request: NextRequest) {
       avatar_url?: string;
       bio?: string;
     };
+    if (!githubUser.login) {
+      throw new Error("GitHub profile did not include a login");
+    }
+    const reposRes = await fetch(
+      `https://api.github.com/users/${encodeURIComponent(githubUser.login)}/repos?sort=pushed&per_page=10&type=owner`,
+      { headers: { Accept: "application/vnd.github+json" } },
+    );
+    if (!reposRes.ok) {
+      throw new Error("GitHub public repository request failed");
+    }
     const repos = (await reposRes.json()) as GitHubRepoSummary[];
 
-    const builder = (await getBuilder(uid)) as {
-      socialLinks?: Record<string, string>;
-      avatarUrl?: string;
-      bio?: string;
-      githubRepoUrl?: string;
-      tags?: string[];
-    } | null;
+    const builder = await getBuilder(uid);
     if (!builder) {
       return NextResponse.redirect(
         landing({ github: "error", reason: "builder_not_found" }),
       );
     }
 
-    const updates: Record<string, unknown> = {
+    const updates: BuilderPatch = {
       githubUsername: githubUser.login,
-      githubAccessToken: encryptToken(accessToken),
       socialLinks: {
         ...builder.socialLinks,
         github: `https://github.com/${githubUser.login}`,
@@ -223,7 +224,7 @@ export async function GET(request: NextRequest) {
       updates["githubStats"] = buildFastGitHubStats(repos);
     }
 
-    await updateBuilder(uid, updates);
+    await patchBuilder(uid, updates);
 
     const successResponse = NextResponse.redirect(
       landing({ github: "connected" }),

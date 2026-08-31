@@ -1,29 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const {
-  verifyAdminMock,
-  getBuilderMock,
-  updateMock,
-  updateUserMock,
-  revokeMock,
-} = vi.hoisted(() => ({
-  verifyAdminMock: vi.fn(),
-  getBuilderMock: vi.fn(),
-  updateMock: vi.fn(),
-  updateUserMock: vi.fn(),
-  revokeMock: vi.fn(),
-}));
+const { verifyAdminMock, softDeleteBuilderAccountMock, LifecycleError } =
+  vi.hoisted(() => ({
+    verifyAdminMock: vi.fn(),
+    softDeleteBuilderAccountMock: vi.fn(),
+    LifecycleError: class BuilderAccountLifecycleError extends Error {
+      constructor(
+        readonly code: "BUILDER_NOT_FOUND" | "INVALID_TRANSITION",
+        message: string,
+      ) {
+        super(message);
+      }
+    },
+  }));
 
 vi.mock("@/lib/adminAuth", () => ({ verifyAdmin: verifyAdminMock }));
-vi.mock("@/services/domainService", () => ({ getBuilder: getBuilderMock }));
-vi.mock("@/services/firebaseAdmin", () => ({
-  adminAuth: {
-    updateUser: updateUserMock,
-    revokeRefreshTokens: revokeMock,
-  },
-  adminDb: {
-    collection: vi.fn(() => ({ doc: vi.fn(() => ({ update: updateMock })) })),
-  },
+vi.mock("@/services/builderAccountLifecycleService", () => ({
+  BuilderAccountLifecycleError: LifecycleError,
+  softDeleteBuilderAccount: softDeleteBuilderAccountMock,
 }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 
@@ -41,27 +35,45 @@ describe("DELETE /api/admin/builders/[uid]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     verifyAdminMock.mockResolvedValue(admin);
-    getBuilderMock.mockResolvedValue({ uid: "builder-1" });
-    updateUserMock.mockResolvedValue(undefined);
-    revokeMock.mockResolvedValue(undefined);
-    updateMock.mockResolvedValue(undefined);
+    softDeleteBuilderAccountMock.mockResolvedValue(undefined);
   });
 
-  it("revokes a stored API key when soft-deleting a builder", async () => {
+  it("delegates soft deletion to the status-first lifecycle owner", async () => {
     const response = await DELETE(request(), {
       params: Promise.resolve({ uid: "builder-1" }),
     });
 
     expect(response.status).toBe(200);
-    expect(updateUserMock).toHaveBeenCalledWith("builder-1", {
-      disabled: true,
-    });
-    expect(revokeMock).toHaveBeenCalledWith("builder-1");
-    expect(updateMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        status: "deleted",
-        apiKeyHash: expect.anything(),
-      }),
+    expect(softDeleteBuilderAccountMock).toHaveBeenCalledWith(
+      "builder-1",
+      "admin-1",
     );
+  });
+
+  it("does not replace an in-progress owner deletion lifecycle", async () => {
+    softDeleteBuilderAccountMock.mockRejectedValueOnce(
+      new LifecycleError(
+        "INVALID_TRANSITION",
+        "Builder account cannot transition from deleting to deleted",
+      ),
+    );
+
+    const response = await DELETE(request(), {
+      params: Promise.resolve({ uid: "builder-1" }),
+    });
+
+    expect(response.status).toBe(409);
+  });
+
+  it("returns 404 for a missing Builder", async () => {
+    softDeleteBuilderAccountMock.mockRejectedValueOnce(
+      new LifecycleError("BUILDER_NOT_FOUND", "Builder not found"),
+    );
+
+    const response = await DELETE(request(), {
+      params: Promise.resolve({ uid: "builder-1" }),
+    });
+
+    expect(response.status).toBe(404);
   });
 });

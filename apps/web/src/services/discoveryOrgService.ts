@@ -64,12 +64,36 @@ export async function verifyDiscoveryOrgRequest(
   };
 }
 
-export async function incrementDiscoveryOrgUsage(orgId: string): Promise<void> {
-  await adminDb
-    .collection("orgs")
-    .doc(orgId)
-    .update({
-      queryCount: FieldValue.increment(1),
+export type DiscoveryOrgQueryReservation =
+  | { ok: true }
+  | { ok: false; reason: "quota-exceeded" | "unavailable" };
+
+/**
+ * Reserve quota before a discovery tool runs. The read and increment share one
+ * Firestore transaction so concurrent calls cannot all consume the final slot.
+ */
+export async function reserveDiscoveryOrgQuery(
+  orgId: string,
+): Promise<DiscoveryOrgQueryReservation> {
+  const orgRef = adminDb.collection("orgs").doc(orgId);
+  return adminDb.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(orgRef);
+    if (!snapshot.exists) {
+      return { ok: false, reason: "unavailable" };
+    }
+
+    const org = toDiscoveryOrg(snapshot.data() ?? {});
+    if (!isDiscoveryOrgActive(org)) {
+      return { ok: false, reason: "unavailable" };
+    }
+    if (org.queryCount >= org.queryLimit) {
+      return { ok: false, reason: "quota-exceeded" };
+    }
+
+    transaction.update(orgRef, {
+      queryCount: org.queryCount + 1,
       updatedAt: FieldValue.serverTimestamp(),
     });
+    return { ok: true };
+  });
 }

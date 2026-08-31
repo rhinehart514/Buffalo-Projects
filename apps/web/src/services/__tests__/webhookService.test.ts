@@ -99,7 +99,10 @@ describe("webhookService.builderIdForWebhookToken (auth)", () => {
   it("looks up by hashed token and returns the builder id", async () => {
     const token = "wh_deadbeef";
     const hash = createHash("sha256").update(token).digest("hex");
-    mockGet.mockResolvedValue({ empty: false, docs: [{ id: "builder-9" }] });
+    mockGet.mockResolvedValue({
+      empty: false,
+      docs: [{ id: "builder-9", data: () => ({ status: "active" }) }],
+    });
 
     const uid = await builderIdForWebhookToken(token);
     expect(uid).toBe("builder-9");
@@ -110,6 +113,17 @@ describe("webhookService.builderIdForWebhookToken (auth)", () => {
     mockGet.mockResolvedValue({ empty: true, docs: [] });
     expect(await builderIdForWebhookToken("wh_nobody")).toBeNull();
   });
+
+  it.each(["suspended", "deleted", "disabled"])(
+    "rejects a matching token for a %s builder",
+    async (status) => {
+      mockGet.mockResolvedValue({
+        empty: false,
+        docs: [{ id: "builder-9", data: () => ({ status }) }],
+      });
+      expect(await builderIdForWebhookToken("wh_disabled")).toBeNull();
+    },
+  );
 });
 
 describe("webhookService.createDraftFromInbound (write-trust + idempotency)", () => {

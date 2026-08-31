@@ -118,8 +118,6 @@ export function canonicalEmployer(value: unknown): string | null {
   return canonicalizeText(value);
 }
 
-export const canonicalizeTitle = canonicalTitle;
-export const canonicalizeEmployer = canonicalEmployer;
 export function titleEmployerFingerprint(
   title: unknown,
   employer: unknown,

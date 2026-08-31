@@ -4,17 +4,20 @@ import {
   projectsResponseSchema,
 } from "@buffalo/schema";
 import { NextResponse } from "next/server";
+import { ZodError } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
-import { getBuilderProjects } from "@/services/domainService";
+import { getBuilderProjects } from "@/projects/repository";
 import { createProject } from "@/services/projectService";
 import { logger } from "@/utils/logger";
 import { createSlug, withRandomSuffix } from "@/utils/slugGenerator";
 
 export async function GET(request: Request) {
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  const decoded =
+    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -38,7 +41,9 @@ export async function POST(request: Request) {
   // Owner-scoped: a session is the builder in the web app; an API key is the
   // CLI/MCP acting on the builder's behalf (e.g. `buffalo scan`). Either may
   // create projects for their own account.
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  const decoded =
+    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -97,6 +102,12 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (err) {
+    if (err instanceof ZodError) {
+      return NextResponse.json(
+        { error: "Invalid project data" },
+        { status: 400 },
+      );
+    }
     logger.error("Error creating project:", err);
     return NextResponse.json(
       { error: "Failed to create project" },

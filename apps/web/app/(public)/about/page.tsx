@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { serializeJsonLd } from "@/lib/jsonLd";
+
 const SITE_URL = "https://buffaloprojects.com";
 const ABOUT_DESCRIPTION =
   "Buffalo Projects helps people build more in Buffalo and Western New York. Browse free source-backed Jobs and Events, or register interest in a planned working room.";
@@ -28,7 +30,7 @@ export default function AboutPage() {
     <article className="bp-system mx-auto w-full max-w-[1180px] bg-[var(--bp-field)] px-5 pb-20 pt-10 text-[var(--bp-text)] [box-shadow:0_0_0_100vmax_var(--bp-field)] [clip-path:inset(0_-100vmax)] sm:px-8 sm:pb-28 sm:pt-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <header className="grid gap-8 border-t-4 border-[var(--bp-signal-active)] pt-8 lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-20">
         <div>

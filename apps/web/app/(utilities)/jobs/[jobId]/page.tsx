@@ -5,22 +5,13 @@ import { notFound } from "next/navigation";
 import { sourceImageFor } from "../source-image";
 
 import styles from "@/components/public/PublicDetail.module.css";
-import {
-  applicationUrl,
-  collectionSlug,
-  employerName,
-  findPublicJob,
-  formatCompensation,
-  formatJobValue,
-  jobPath,
-  isIndexableJob,
-  jobSlug,
-  locationName,
-  publicCityName,
-  PUBLIC_JOBS,
-} from "@/jobs/publicIndex";
+import { findComposedJob } from "@/composition/runtime";
+import { serializeJsonLd } from "@/lib/jsonLd";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 const SITE_URL = "https://buffaloprojects.com";
+
+export const dynamicParams = false;
 
 interface Props {
   params: Promise<{ jobId: string }>;
@@ -41,28 +32,36 @@ function formatDate(value: string | null): string {
   }).format(parsed);
 }
 
-function descriptionFor(job: NonNullable<ReturnType<typeof findPublicJob>>) {
-  return `${job.title} at ${employerName(job)} in ${locationName(job)}. Review source-checked facts and continue to the credited application source.`;
+function descriptionFor(
+  view: NonNullable<ReturnType<typeof findComposedJob>>["view"],
+) {
+  return `${view.title} at ${view.employer} in ${view.location}. Review source-checked facts and continue to the credited application source.`;
 }
 
 export function generateStaticParams() {
-  return PUBLIC_JOBS.map((job) => ({ jobId: jobSlug(job) }));
+  return getBuffaloNowProjection().data.jobs.map((job) => ({
+    jobId: job.detailPath.split("/").at(-1) ?? job.id,
+  }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { jobId } = await params;
-  const job = findPublicJob(jobId);
-  if (!job) {
-    return { title: "Opening not found" };
+  const composed = findComposedJob(jobId);
+  if (!composed) {
+    return {
+      title: "Opening not found",
+      robots: { index: false, follow: false },
+    };
   }
-  const title = `${job.title} at ${employerName(job)}`;
-  const description = descriptionFor(job);
-  const url = `${SITE_URL}${jobPath(job)}`;
+  const { view } = composed;
+  const title = `${view.title} at ${view.employer}`;
+  const description = descriptionFor(view);
+  const url = `${SITE_URL}${view.detailPath}`;
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    robots: { index: isIndexableJob(job), follow: true },
+    robots: { index: view.indexable, follow: true },
     openGraph: {
       title,
       description,
@@ -77,15 +76,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function JobDetailPage({ params }: Props) {
   const { jobId } = await params;
-  const job = findPublicJob(jobId);
-  if (!job) {
+  const composed = findComposedJob(jobId);
+  if (!composed) {
     notFound();
   }
+  const { view: compiledJob } = composed;
 
-  const employer = employerName(job);
-  const publicCity = publicCityName(job);
-  const applyAt = applicationUrl(job);
-  const pageUrl = `${SITE_URL}${jobPath(job)}`;
+  const employer = compiledJob.employer;
+  const applyAt = compiledJob.continuationUrl;
+  const pageUrl = `${SITE_URL}${compiledJob.detailPath}`;
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -96,36 +95,40 @@ export default async function JobDetailPage({ params }: Props) {
         name: "Buffalo and WNY jobs",
         item: `${SITE_URL}/jobs`,
       },
-      { "@type": "ListItem", position: 2, name: job.title, item: pageUrl },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: compiledJob.title,
+        item: pageUrl,
+      },
     ],
   };
   const jobPostingSchema =
-    job.description && job.description.trim().length >= 80
+    compiledJob.description && compiledJob.description.trim().length >= 80
       ? {
           "@context": "https://schema.org",
           "@type": "JobPosting",
-          title: job.title,
-          description: job.description,
-          datePosted: job.postedAt ?? undefined,
-          validThrough: job.deadline ?? undefined,
+          title: compiledJob.title,
+          description: compiledJob.description,
+          datePosted: compiledJob.postedAt ?? undefined,
+          validThrough: compiledJob.deadline ?? undefined,
           employmentType:
-            job.employmentType === "unknown"
+            compiledJob.employmentType === "Unknown"
               ? undefined
-              : job.employmentType.toUpperCase(),
+              : compiledJob.employmentType.toUpperCase().replaceAll(" ", "_"),
           hiringOrganization: {
             "@type": "Organization",
             name: employer,
           },
           jobLocation:
-            job.location.city || job.location.region
+            compiledJob.city || compiledJob.region
               ? {
                   "@type": "Place",
                   address: {
                     "@type": "PostalAddress",
-                    addressLocality: job.location.city ?? undefined,
-                    addressRegion: job.location.region ?? undefined,
-                    postalCode: job.location.postalCode ?? undefined,
-                    addressCountry: job.location.country ?? "US",
+                    addressLocality: compiledJob.city ?? undefined,
+                    addressRegion: compiledJob.region ?? undefined,
+                    addressCountry: compiledJob.country ?? "US",
                   },
                 }
               : undefined,
@@ -135,31 +138,35 @@ export default async function JobDetailPage({ params }: Props) {
 
   const facts = [
     ["Employer", employer],
-    ["Location", locationName(job)],
-    ["Compensation", formatCompensation(job)],
-    ["Employment type", formatJobValue(job.employmentType)],
-    ["Work mode", formatJobValue(job.workMode)],
-    ["Sector", formatJobValue(job.sector)],
-    ["Posted", formatDate(job.postedAt)],
-    ["Deadline", formatDate(job.deadline)],
-    ["Last checked", formatDate(job.checkedAt)],
+    ["Location", compiledJob.location],
+    ["Compensation", compiledJob.compensation],
+    ["Employment type", compiledJob.employmentType],
+    ["Work mode", compiledJob.workMode],
+    ["Sector", compiledJob.sector],
+    ["Posted", formatDate(compiledJob.postedAt)],
+    ["Deadline", formatDate(compiledJob.deadline)],
+    ["Last checked", formatDate(compiledJob.checkedAt)],
   ] as const;
   const confirmedFacts = facts.filter(([, value]) => value !== "Not listed");
   const missingFacts = facts
     .filter(([, value]) => value === "Not listed")
     .map(([label]) => label.toLowerCase());
-  const sourceImage = sourceImageFor(job.sourceId, employer);
+  const sourceImage = sourceImageFor(compiledJob.sourceId, employer);
 
   return (
     <main className={styles["page"]}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbSchema),
+        }}
       />
       {jobPostingSchema ? (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingSchema) }}
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(jobPostingSchema),
+          }}
         />
       ) : null}
       <div className={styles["wrap"]}>
@@ -171,12 +178,12 @@ export default async function JobDetailPage({ params }: Props) {
             <p className={styles["eyebrow"]}>Source-checked opening</p>
             <h1
               className={styles["title"]}
-              data-long-title={(job.title ?? "").length > 52 || undefined}
+              data-long-title={compiledJob.title.length > 52 || undefined}
             >
-              {job.title}
+              {compiledJob.title}
             </h1>
             <p className={styles["subtitle"]}>
-              {employer} · {locationName(job)}
+              {employer} · {compiledJob.location}
             </p>
             <p className={styles["summary"]}>
               This source currently confirms {confirmedFacts.length} practical
@@ -186,7 +193,7 @@ export default async function JobDetailPage({ params }: Props) {
                 .map(([label]) => label.toLowerCase())
                 .join(", ")}
               . Buffalo Projects checked the listing on{" "}
-              {formatDate(job.checkedAt)}.
+              {formatDate(compiledJob.checkedAt)}.
             </p>
           </header>
           <div
@@ -252,24 +259,15 @@ export default async function JobDetailPage({ params }: Props) {
               </a>
             ) : null}
             <nav className={styles["links"]} aria-label="Related jobs">
-              <Link
-                href={`/jobs/employer/${collectionSlug(employer)}`}
-                className="focus-blue"
-              >
+              <Link href={compiledJob.employerPath} className="focus-blue">
                 Jobs at {employer}
               </Link>
-              <Link
-                href={`/jobs/sector/${collectionSlug(job.sector)}`}
-                className="focus-blue"
-              >
-                {formatJobValue(job.sector)} jobs
+              <Link href={compiledJob.sectorPath} className="focus-blue">
+                {compiledJob.sector} jobs
               </Link>
-              {publicCity ? (
-                <Link
-                  href={`/jobs/location/${collectionSlug(publicCity)}`}
-                  className="focus-blue"
-                >
-                  Jobs in {publicCity}
+              {compiledJob.locationPath && compiledJob.city ? (
+                <Link href={compiledJob.locationPath} className="focus-blue">
+                  Jobs in {compiledJob.city}
                 </Link>
               ) : null}
               <Link href="/jobs" className="focus-blue">

@@ -12,7 +12,7 @@ import {
  * Initiates GitHub OAuth flow. Redirects the user to GitHub's authorization page.
  */
 export async function GET(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -50,7 +50,10 @@ export async function GET(request: Request) {
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
-    scope: "read:user repo",
+    // Repository summaries come from GitHub's public user endpoint. The OAuth
+    // token only needs profile read authority and never receives private-repo
+    // access.
+    scope: "read:user",
     state,
   });
 

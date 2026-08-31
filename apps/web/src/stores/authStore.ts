@@ -33,7 +33,6 @@ interface AuthState {
     },
   ) => Promise<void>;
   signOut: () => Promise<void>;
-  updateProfile: (updates: Partial<User>) => Promise<void>;
   setBuilderHandle: (handle: string) => void;
   setBuilderMode: (mode: BuilderMode) => void;
   setMentorMode: (on: boolean) => void;
@@ -210,20 +209,6 @@ const createAuthStore = () => {
       } catch (error: unknown) {
         const message =
           error instanceof Error ? error.message : "Sign out failed";
-        set({ loading: false, error: message });
-        throw error;
-      }
-    },
-
-    updateProfile: async (updates) => {
-      try {
-        set({ loading: true, error: null });
-        requireFirebase();
-        const user = await authService.updateUserProfile(updates);
-        set({ user, loading: false });
-      } catch (error: unknown) {
-        const message =
-          error instanceof Error ? error.message : "Profile update failed";
         set({ loading: false, error: message });
         throw error;
       }

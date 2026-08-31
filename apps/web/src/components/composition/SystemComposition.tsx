@@ -1,5 +1,9 @@
-import { forwardRef } from "react";
-import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
+import type {
+  ComponentPropsWithoutRef,
+  ElementType,
+  ReactNode,
+  Ref,
+} from "react";
 
 import styles from "./SystemComposition.module.css";
 
@@ -50,16 +54,18 @@ export function Frame<T extends ElementType = "section">(
   );
 }
 
-export const Inspector = forwardRef<
-  HTMLElement,
-  ComponentPropsWithoutRef<"aside">
->(function Inspector({ children, className, ...props }, ref) {
+export function Inspector({
+  children,
+  className,
+  ref,
+  ...props
+}: ComponentPropsWithoutRef<"aside"> & { ref?: Ref<HTMLElement> }) {
   return (
     <aside ref={ref} className={cn(styles["inspector"], className)} {...props}>
       {children}
     </aside>
   );
-});
+}
 
 export function Viewport<T extends ElementType = "div">(
   props: PolymorphicProps<T>,

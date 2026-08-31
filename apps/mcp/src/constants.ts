@@ -9,13 +9,13 @@ export const buffaloMcpPackage = {
 
 export const profileCardResourceUri = "ui://buffalo-projects/profile-card.html";
 
-export const opportunityBoundary = {
+export const accountCapabilityBoundary = {
   currentState:
-    "Buffalo Projects provides read-only routing: it matches a builder against a public, aggregated corpus of Buffalo events and opportunities (grants, programs, fellowships, competitions) and surfaces what fits plus the gap to each target's own stated eligibility. It does NOT host opportunity supply, run a two-sided marketplace, make referrals, or guarantee access to mentors, recruiters, sponsors, grants, internships, or customers.",
+    "Buffalo MCP can read and update owner-controlled Projects and WorkEntries only through the connected Builder account and its existing authority.",
   whatExists:
-    "The MCP captures and organizes builder-side work signals (projects, work entries, evidence links, velocity summaries, resume-style briefs, vouch requests) and routes the builder to fitting public Buffalo opportunities — either via deterministic matching (buffalo.match_opportunities) or by handing the builder's own agent a rich reasoning packet to match and validate (buffalo.get_match_packet / buffalo.submit_matches).",
+    "The MCP can inspect approved local roots, prepare Project and evidence views, and perform explicit owner-authorized writes through the hosted account boundary.",
   futureUse:
-    "Matching is discovery over public supply that already exists, not a seeded or guaranteed opportunity system; access, referrals, and placement are not provided.",
+    "Builder-side evidence does not establish access, eligibility, referrals, external Results, or authority over source-owned Jobs, Events, services, and decisions.",
 } as const;
 
 export const buffaloResources = {

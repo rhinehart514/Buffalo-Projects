@@ -22,11 +22,11 @@ const SECTIONS = [
   },
   {
     heading: "Third parties",
-    body: "OpenAI processes ordinary-language Map searches. Google Gemini processes files a person explicitly uploads for extraction. GitHub supports OAuth and sync, Resend delivers email, Vercel hosts the site, and Firebase provides storage and authentication. We do not send these providers data for advertising.",
+    body: "OpenAI processes ordinary-language Map searches. Google Gemini processes files a person explicitly uploads for extraction. GitHub supports an owner-authorized, one-time profile and repository metadata import. The configured SMTP provider delivers email, Vercel hosts the site, and Firebase provides authentication and data storage. We do not send these providers data for advertising.",
   },
   {
     heading: "Unsubscribing and deletion",
-    body: "Every cohort email includes a removal link. Removing cohort interest deletes the email address, optional answers, and consent fields from the interest record while retaining an opaque suppression record. Existing account holders can delete their account and its data from Settings > Danger Zone.",
+    body: "Every cohort email includes a removal link. Removing cohort interest deletes the email address, optional answers, and consent fields from the interest record while retaining an opaque suppression record. Existing account holders can request account deletion from Settings > Danger Zone. If a shared Project still uses the account as its storage home, deletion pauses rather than erasing another owner's work.",
   },
   {
     heading: "Contact",
@@ -38,8 +38,8 @@ export default function PrivacyPage() {
   return (
     <PublicLegalPage
       title="Privacy Policy"
-      updatedAt="2026-08-19"
-      updatedLabel="August 19, 2026"
+      updatedAt="2026-08-30"
+      updatedLabel="August 30, 2026"
       sections={SECTIONS}
     />
   );

@@ -22,8 +22,6 @@ export function usage(): string {
     "  buffalo log-session [--project <id>] [--json]     (log this session's commits)",
     "  buffalo hooks install|uninstall [--global] [--git] [--json]  (self-loop)",
     "  buffalo export mentor-update|profile-draft|json [--json]",
-    "  buffalo targets [--tags <a,b>] [--event <id>] [--json]",
-    "  buffalo aim <targetId> [--json]",
     "  buffalo scan [--days <n>] [--dry-run] [--yes] [--json]",
     "  buffalo capture [--days <n>] [--accept <id,id|all>] [--json]",
     "  buffalo diff [--remote <path>] [--json]",

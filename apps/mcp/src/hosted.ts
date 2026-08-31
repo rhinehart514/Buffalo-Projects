@@ -7,13 +7,13 @@ import {
   resolveToken,
   tokenSource,
 } from "./context.js";
-import { opportunityBoundary } from "./constants.js";
+import { accountCapabilityBoundary } from "./constants.js";
 import { createHttpProjectReadRepository } from "./hostedRepositories.js";
-import { authStatusInputSchema, hostedReadInputSchema } from "./schemas.js";
+import { authStatusInputSchema } from "./schemas.js";
 
-export function hostedReadConfig(input: z.infer<typeof hostedReadInputSchema>) {
-  const baseUrl = resolveBaseUrl(input.baseUrl);
-  const token = resolveToken(input.token);
+export function hostedReadConfig() {
+  const baseUrl = resolveBaseUrl();
+  const token = resolveToken();
 
   if (!token) {
     throw new Error(
@@ -22,7 +22,7 @@ export function hostedReadConfig(input: z.infer<typeof hostedReadInputSchema>) {
         "Run buffalo.auth_status for setup instructions, or set BUFFALO_TOKEN=bp_... in this MCP server's environment.",
         `Create an API key from ${baseUrl.replace(/\/+$/g, "")}/app/settings.`,
         "Local read-only tools such as buffalo.find_projects and buffalo.build_resume_brief work without login.",
-        opportunityBoundary.currentState,
+        accountCapabilityBoundary.currentState,
       ].join(" "),
     );
   }
@@ -31,12 +31,12 @@ export function hostedReadConfig(input: z.infer<typeof hostedReadInputSchema>) {
 }
 
 export async function authStatus(input: z.infer<typeof authStatusInputSchema>) {
-  const baseUrl = resolveBaseUrl(input.baseUrl);
-  const token = resolveToken(input.token);
-  const tokenSourceValue = tokenSource(input.token);
+  const baseUrl = resolveBaseUrl();
+  const token = resolveToken();
+  const tokenSourceValue = tokenSource();
   const host = baseUrl.replace(/\/+$/g, "");
   const instructions = authInstructions(host);
-  const capabilityBoundary = opportunityBoundary;
+  const capabilityBoundary = accountCapabilityBoundary;
 
   if (!token) {
     return {
@@ -48,7 +48,8 @@ export async function authStatus(input: z.infer<typeof authStatusInputSchema>) {
       hostedTools: "needs-token",
       verification: {
         checked: false,
-        reason: "No BUFFALO_TOKEN or input token was provided.",
+        reason:
+          "No configured BUFFALO_TOKEN or HTTP session token was provided.",
       },
       instructions,
       capabilityBoundary,
@@ -127,17 +128,54 @@ export async function authStatus(input: z.infer<typeof authStatusInputSchema>) {
   }
 }
 
-export function hostedProjectRepository(
-  input: z.infer<typeof hostedReadInputSchema>,
-) {
-  return createHttpProjectReadRepository(hostedReadConfig(input));
+export function hostedProjectRepository() {
+  const config = hostedReadConfig();
+  return createHttpProjectReadRepository({
+    ...config,
+    fetchImpl: (request, init) =>
+      fetch(request, { ...init, redirect: "error" }),
+  });
 }
 
-export function maybeHostedReadConfig(
-  input: z.infer<typeof hostedReadInputSchema>,
-) {
+/**
+ * Send one authenticated request only to the configured Buffalo origin.
+ * Redirects are refused so the bearer never follows a response to another
+ * destination, even if an upstream deployment is misconfigured.
+ */
+export async function hostedFetch(
+  path: string,
+  init: RequestInit = {},
+): Promise<Response> {
+  const { baseUrl, token } = hostedReadConfig();
+  const configured = new URL(baseUrl);
+  if (
+    (configured.protocol !== "https:" && configured.protocol !== "http:") ||
+    configured.username ||
+    configured.password
+  ) {
+    throw new Error(
+      "BUFFALO_BASE_URL must be an HTTP(S) origin without credentials.",
+    );
+  }
+  const target = new URL(path, `${configured.origin}/`);
+  if (target.origin !== configured.origin) {
+    throw new Error(
+      "Hosted request path escaped the configured Buffalo origin.",
+    );
+  }
+
+  const headers = new Headers(init.headers);
+  headers.set("authorization", `Bearer ${token}`);
+  return fetch(target, {
+    ...init,
+    headers,
+    redirect: "error",
+  });
+}
+
+export function maybeHostedReadConfig() {
   try {
-    return hostedReadConfig(input);
+    return hostedReadConfig();
   } catch {
     return null;
   }

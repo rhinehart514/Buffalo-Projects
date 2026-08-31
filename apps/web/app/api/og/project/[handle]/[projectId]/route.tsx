@@ -1,23 +1,30 @@
 import { ImageResponse } from "next/og";
 
+import {
+  resolveBuilderPrivacy,
+  type BuilderPrivacy,
+} from "@/domain/builderPrivacy";
 import { OG_THEME } from "@/lib/ogTheme";
-import { resolvePrivacy } from "@/lib/privacy";
+import {
+  getProjectById,
+  isProjectVisibleOnBuilderPage,
+} from "@/projects/repository";
 import { hasActiveProjectShareToken } from "@/projects/visibility";
-import { getBuilderByHandle, getProjectById } from "@/services/domainService";
-import type { ProjectPrivacy } from "@/types/domain";
+import { getBuilderByHandle } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
-export const revalidate = 3600;
-
 const baseUrl = getSiteUrl();
+const PRIVATE_CACHE_CONTROL = "private, no-store";
+const PUBLIC_CACHE_CONTROL =
+  "public, s-maxage=86400, stale-while-revalidate=43200";
 
 type PublicBuilder = NonNullable<
   Awaited<ReturnType<typeof getBuilderByHandle>>
 >;
 type PublicProject = NonNullable<Awaited<ReturnType<typeof getProjectById>>>;
 
-function profilePrivacyOf(builder: PublicBuilder): ProjectPrivacy {
-  return resolvePrivacy(
+function profilePrivacyOf(builder: PublicBuilder): BuilderPrivacy {
+  return resolveBuilderPrivacy(
     builder.privacy,
     (builder as unknown as { profilePublic?: boolean }).profilePublic,
   );
@@ -65,7 +72,9 @@ export async function GET(
   { params }: { params: Promise<{ handle: string; projectId: string }> },
 ): Promise<ImageResponse> {
   const { handle, projectId } = await params;
-  const token = new URL(request.url).searchParams.get("token") ?? undefined;
+  const requestUrl = new URL(request.url);
+  const hasTokenParameter = requestUrl.searchParams.has("token");
+  const token = requestUrl.searchParams.get("token") ?? undefined;
 
   const fallback = () =>
     new ImageResponse(
@@ -93,7 +102,11 @@ export async function GET(
           Project
         </span>
       </div>,
-      { width: 1200, height: 630 },
+      {
+        width: 1200,
+        height: 630,
+        headers: { "Cache-Control": PRIVATE_CACHE_CONTROL },
+      },
     );
 
   if (!handle || !projectId) {
@@ -107,9 +120,18 @@ export async function GET(
     }
 
     const project = await getProjectById(builder.uid, projectId);
-    if (!project || !canViewProjectOg({ builder, project, token })) {
+    if (
+      !project ||
+      !isProjectVisibleOnBuilderPage(project, builder.uid) ||
+      !canViewProjectOg({ builder, project, token })
+    ) {
       return fallback();
     }
+
+    const publiclyCacheable =
+      !hasTokenParameter &&
+      profilePrivacyOf(builder) === "public" &&
+      project.privacy === "public";
 
     return new ImageResponse(
       <div
@@ -238,8 +260,9 @@ export async function GET(
         width: 1200,
         height: 630,
         headers: {
-          "Cache-Control":
-            "public, s-maxage=86400, stale-while-revalidate=43200",
+          "Cache-Control": publiclyCacheable
+            ? PUBLIC_CACHE_CONTROL
+            : PRIVATE_CACHE_CONTROL,
         },
       },
     );

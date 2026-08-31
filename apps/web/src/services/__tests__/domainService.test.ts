@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BuilderHydrationError } from "@/domain/builderHydration";
 import type { Builder, Project } from "@/types/domain";
 
 type MockData = Record<string, unknown>;
@@ -51,6 +52,8 @@ const {
   _getSpy,
   setSnap,
   setSnaps,
+  createBuilderWithReservedHandle,
+  runTransactionSpy,
 } = vi.hoisted(() => {
   const _mockFieldValue = {
     serverTimestamp: () => "SERVER_TIMESTAMP",
@@ -97,6 +100,20 @@ const {
   };
 
   const _collectionSpy = vi.fn((..._args: unknown[]) => _q);
+  const _transaction = {
+    get: vi.fn(
+      async (ref: MockDocumentReference): Promise<MockDocumentSnapshot> =>
+        ref.get(),
+    ),
+    update: vi.fn(
+      async (ref: MockDocumentReference, data: unknown): Promise<void> =>
+        ref.update(data),
+    ),
+  };
+  const _runTransactionSpy = vi.fn(
+    async <T>(callback: (transaction: typeof _transaction) => Promise<T>) =>
+      callback(_transaction),
+  );
 
   return {
     mockFieldValue: _mockFieldValue,
@@ -112,6 +129,8 @@ const {
     setSnaps: (snaps: Array<MockQuerySnapshot | Error>) => {
       _snapQueue = [...snaps];
     },
+    createBuilderWithReservedHandle: vi.fn(async () => undefined),
+    runTransactionSpy: _runTransactionSpy,
   };
 });
 
@@ -122,29 +141,30 @@ vi.mock("firebase-admin/firestore", () => ({
 vi.mock("@/services/firebaseAdmin", () => ({
   adminDb: {
     collection: collectionSpy,
+    runTransaction: runTransactionSpy,
     collectionGroup: (..._args: unknown[]) => ({
       where: whereSpy,
       get: _getSpy,
     }),
   },
 }));
+vi.mock("@/services/builderIdentityService", () => ({
+  createBuilderWithReservedHandle,
+}));
 
 // ── Import under test ────────────────────────────────────────────────
 import {
-  getBuilder,
-  getBuilderRaw,
-  getBuilderWithToken,
-  getBuilderSummaries,
-  getBuilderByHandle,
   getProjectById,
   getBuilderProjects,
+  isProjectVisibleOnBuilderPage,
+} from "@/projects/repository";
+import {
+  getBuilder,
+  getBuilderByHandle,
   createBuilder,
-  updateBuilder,
+  patchBuilder,
   listBuilders,
   listPublicBuilders,
-  listActiveBuilders,
-  dedupeProjectsByCanonicalRef,
-  isProjectVisibleOnBuilderPage,
   getProjectOwnerCredits,
   toClientSafeBuilder,
 } from "../domainService";
@@ -180,6 +200,12 @@ describe("co-owner public page presence", () => {
 
   it("fails closed when a co-owner has not explicitly published", () => {
     expect(isProjectVisibleOnBuilderPage(sharedProject, "co-owner")).toBe(
+      false,
+    );
+  });
+
+  it("does not publish a Project on an unrelated Builder page", () => {
+    expect(isProjectVisibleOnBuilderPage(sharedProject, "stranger")).toBe(
       false,
     );
   });
@@ -225,6 +251,49 @@ describe("co-owner public page presence", () => {
       }),
     ).resolves.toHaveLength(2);
   });
+
+  it.each([
+    ["suspended", { status: "suspended" }],
+    ["deleted", { status: "deleted" }],
+    ["disabled status", { status: "disabled" }],
+    ["legacy disabled flag", { disabled: true }],
+  ])(
+    "omits a published co-owner and contribution after %s revocation",
+    async (_label, revokedState) => {
+      let readIndex = 0;
+      mockDocRef.get = vi.fn(async () => {
+        const isStorageOwner = readIndex++ === 0;
+        return {
+          exists: true,
+          id: isStorageOwner ? "storage-owner" : "co-owner",
+          data: () =>
+            isStorageOwner
+              ? { name: "Active Owner", handle: "active-owner" }
+              : {
+                  name: "Revoked Co-owner",
+                  handle: "revoked-co-owner",
+                  ...revokedState,
+                },
+        };
+      });
+
+      await expect(
+        getProjectOwnerCredits({
+          ...sharedProject,
+          ownerPageVisible: ["co-owner"],
+          ownerContributions: {
+            "co-owner": "Should no longer be public",
+          },
+        }),
+      ).resolves.toEqual([
+        expect.objectContaining({
+          uid: "storage-owner",
+          handle: "active-owner",
+          isStorageOwner: true,
+        }),
+      ]);
+    },
+  );
 });
 
 beforeEach(() => {
@@ -252,7 +321,7 @@ describe("getBuilder", () => {
     }));
 
     const result = await getBuilder("uid-1");
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       uid: "uid-1",
       name: "Alice",
       track: "builder",
@@ -267,6 +336,18 @@ describe("getBuilder", () => {
     expect(result).toBeNull();
   });
 
+  it("fails closed instead of treating a malformed stored Builder as missing", async () => {
+    mockDocRef.get = vi.fn(async () => ({
+      exists: true,
+      id: "malformed-owner",
+      data: () => ({ name: 42, tags: "not-an-array" }),
+    }));
+
+    await expect(getBuilder("malformed-owner")).rejects.toBeInstanceOf(
+      BuilderHydrationError,
+    );
+  });
+
   it("keeps provider ciphertext server-only while exposing API-key presence", async () => {
     const raw = {
       name: "Alice",
@@ -276,6 +357,7 @@ describe("getBuilder", () => {
       linearAccessToken: "linear-ciphertext",
       linearWebhookSecret: "linear-webhook-ciphertext",
       googleCalendarRefreshToken: "calendar-ciphertext",
+      webhookTokenHash: "webhook-token-hash",
       linearWorkspaceName: "Acme",
       unknownCredential: "future-ciphertext",
     };
@@ -296,10 +378,8 @@ describe("getBuilder", () => {
     expect(clientRead).not.toHaveProperty("linearAccessToken");
     expect(clientRead).not.toHaveProperty("linearWebhookSecret");
     expect(clientRead).not.toHaveProperty("googleCalendarRefreshToken");
-
-    const serverRead = await getBuilderRaw("uid-1");
-    expect(serverRead).toMatchObject(raw);
-    await expect(getBuilderWithToken("uid-1")).resolves.toMatchObject(raw);
+    expect(clientRead).not.toHaveProperty("webhookTokenHash");
+    expect(clientRead).not.toHaveProperty("unknownCredential");
   });
 
   it("normalizes a legacy free-text school without exposing the old field", async () => {
@@ -317,7 +397,7 @@ describe("getBuilder", () => {
     expect(result?.school).toBeUndefined();
   });
 
-  it("projects a raw builder through an explicit client-safe allowlist", () => {
+  it("projects through an explicit browser allowlist and keeps the share token server-only", () => {
     const rawBuilder: Builder & Record<string, unknown> = {
       uid: "uid-1",
       name: "Alice",
@@ -333,6 +413,7 @@ describe("getBuilder", () => {
       linearAccessToken: "linear-ciphertext",
       linearWebhookSecret: "linear-webhook-ciphertext",
       googleCalendarRefreshToken: "calendar-ciphertext",
+      webhookTokenHash: "webhook-token-hash",
       shareToken: "profile-token",
       linearWorkspaceName: "Acme",
       unknownCredential: "future-ciphertext",
@@ -352,47 +433,10 @@ describe("getBuilder", () => {
     expect(projected).not.toHaveProperty("linearAccessToken");
     expect(projected).not.toHaveProperty("linearWebhookSecret");
     expect(projected).not.toHaveProperty("googleCalendarRefreshToken");
+    expect(projected).not.toHaveProperty("webhookTokenHash");
     expect(projected).not.toHaveProperty("shareToken");
     expect(projected).not.toHaveProperty("linearWorkspaceName");
     expect(projected).not.toHaveProperty("unknownCredential");
-  });
-
-  it("returns null-filled summaries for missing builders without exposing extra fields", async () => {
-    mockDocRef.get = vi
-      .fn()
-      .mockResolvedValueOnce({
-        exists: true,
-        id: "builder-a",
-        data: () => ({
-          name: "Builder A",
-          handle: "builder-a",
-          location: "Buffalo",
-          oneLiner: "Makes useful things.",
-          apiKeyHash: "secret",
-        }),
-      })
-      .mockResolvedValueOnce({ exists: false });
-
-    await expect(
-      getBuilderSummaries(["builder-a", "", "builder-a", "builder-b"]),
-    ).resolves.toEqual({
-      "builder-a": {
-        builderId: "builder-a",
-        name: "Builder A",
-        handle: "builder-a",
-        avatarUrl: null,
-        location: "Buffalo",
-        oneLiner: "Makes useful things.",
-      },
-      "builder-b": {
-        builderId: "builder-b",
-        name: null,
-        handle: null,
-        avatarUrl: null,
-        location: null,
-        oneLiner: null,
-      },
-    });
   });
 });
 
@@ -400,6 +444,74 @@ describe("getBuilder", () => {
 // getBuilderByHandle
 // =====================================================================
 describe("getBuilderByHandle", () => {
+  it("uses the authoritative handle index instead of an arbitrary duplicate", async () => {
+    mockDocRef.get = vi
+      .fn()
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ uid: "indexed-owner" }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        id: "indexed-owner",
+        data: () => ({
+          name: "Indexed Owner",
+          handle: "bob",
+          privacy: "public",
+        }),
+      });
+    setSnap({
+      empty: false,
+      docs: [
+        makeDocSnap("legacy-duplicate", {
+          name: "Legacy Duplicate",
+          handle: "bob",
+          privacy: "public",
+        }),
+      ],
+    });
+
+    await expect(getBuilderByHandle("bob")).resolves.toMatchObject({
+      uid: "indexed-owner",
+      name: "Indexed Owner",
+    });
+    expect(whereSpy).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when the indexed Builder no longer owns the handle", async () => {
+    mockDocRef.get = vi
+      .fn()
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ uid: "indexed-owner" }),
+      })
+      .mockResolvedValueOnce({
+        exists: true,
+        id: "indexed-owner",
+        data: () => ({
+          name: "Indexed Owner",
+          handle: "different-handle",
+          privacy: "public",
+        }),
+      });
+
+    await expect(getBuilderByHandle("bob")).resolves.toBeNull();
+    expect(whereSpy).not.toHaveBeenCalled();
+  });
+
+  it("fails closed for ambiguous legacy duplicates without an index", async () => {
+    setSnap({
+      empty: false,
+      docs: [
+        makeDocSnap("legacy-a", { handle: "bob", privacy: "public" }),
+        makeDocSnap("legacy-b", { handle: "bob", privacy: "public" }),
+      ],
+    });
+
+    await expect(getBuilderByHandle("bob")).resolves.toBeNull();
+    expect(wasCalledWith(limitSpy, 2)).toBe(true);
+  });
+
   it("returns builder when handle matches a public profile", async () => {
     setSnap({
       empty: false,
@@ -409,7 +521,7 @@ describe("getBuilderByHandle", () => {
     });
 
     const result = await getBuilderByHandle("bob");
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       uid: "uid-2",
       name: "Bob",
       handle: "bob",
@@ -417,6 +529,40 @@ describe("getBuilderByHandle", () => {
       hasApiKey: false,
     });
     expect(wasCalledWith(whereSpy, "handle", "==", "bob")).toBe(true);
+  });
+
+  it("uses the document id for public composition even when stored uid is forged", async () => {
+    setSnap({
+      empty: false,
+      docs: [
+        makeDocSnap("path-owner", {
+          uid: "forged-owner",
+          name: "Path Owner",
+          handle: "path-owner",
+          privacy: "public",
+        }),
+      ],
+    });
+
+    await expect(getBuilderByHandle("path-owner")).resolves.toMatchObject({
+      uid: "path-owner",
+      handle: "path-owner",
+    });
+  });
+
+  it("returns no public Builder for a malformed matching document", async () => {
+    setSnap({
+      empty: false,
+      docs: [
+        makeDocSnap("malformed-owner", {
+          name: 42,
+          handle: "malformed-owner",
+          privacy: "public",
+        }),
+      ],
+    });
+
+    await expect(getBuilderByHandle("malformed-owner")).resolves.toBeNull();
   });
 
   it("returns builder for legacy profilePublic:true profiles", async () => {
@@ -432,11 +578,11 @@ describe("getBuilderByHandle", () => {
     });
 
     const result = await getBuilderByHandle("bob2");
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       uid: "uid-2b",
       name: "Bob2",
       handle: "bob2",
-      profilePublic: true,
+      privacy: "public",
       hasApiKey: false,
     });
   });
@@ -458,7 +604,7 @@ describe("getBuilderByHandle", () => {
       shareToken: "profile-token",
     });
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       uid: "uid-link",
       name: "Link Builder",
       handle: "link-builder",
@@ -516,6 +662,26 @@ describe("getBuilderByHandle", () => {
     expect(result).toBeNull();
   });
 
+  it.each(["suspended", "deleted", "disabled", "deleting"])(
+    "does not return a %s Builder even to includePrivate callers",
+    async (status) => {
+      setSnap({
+        empty: false,
+        docs: [
+          makeDocSnap("uid-disabled", {
+            handle: "disabled-builder",
+            privacy: "public",
+            status,
+          }),
+        ],
+      });
+
+      await expect(
+        getBuilderByHandle("disabled-builder", { includePrivate: true }),
+      ).resolves.toBeNull();
+    },
+  );
+
   it("allows owner-scoped callers to include private profiles explicitly", async () => {
     setSnap({
       empty: false,
@@ -530,7 +696,7 @@ describe("getBuilderByHandle", () => {
 
     const result = await getBuilderByHandle("priv", { includePrivate: true });
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       uid: "uid-priv",
       name: "Private",
       handle: "priv",
@@ -602,6 +768,7 @@ describe("getProjectById", () => {
   });
 
   it("resolves a co-owned project by canonical storage owner and fails closed on malformed arrays", async () => {
+    const quarantine = vi.spyOn(console, "error").mockImplementation(() => {});
     mockDocRef.get = vi.fn(async () => ({ exists: false }));
     setSnap({
       empty: false,
@@ -622,12 +789,12 @@ describe("getProjectById", () => {
 
     const result = await getProjectById("co-owner", "shared-project");
 
-    expect(result).toMatchObject({
-      id: "shared-project",
-      builderId: "storage-owner",
-      coOwnerIds: [],
-      ownerPageHidden: [],
-    });
+    expect(result).toBeNull();
+    expect(quarantine).toHaveBeenCalledWith(
+      "[projects] quarantined malformed persisted Project",
+      { projectId: "shared-project", field: "coOwnerIds" },
+    );
+    quarantine.mockRestore();
   });
 
   it("returns null when a co-owner lookup finds no matching project", async () => {
@@ -695,7 +862,7 @@ describe("createBuilder", () => {
     expect(result.handle).toBe("test");
   });
 
-  it("defaults to solo mode when no podId", async () => {
+  it("defaults to solo mode", async () => {
     const result = await createBuilder({
       uid: "uid-5",
       name: "Solo Sam",
@@ -703,7 +870,6 @@ describe("createBuilder", () => {
       track: "builder",
     });
     expect(result.mode).toBe("solo");
-    expect(result).not.toHaveProperty("podId");
   });
 
   it("respects explicit mode override", async () => {
@@ -742,28 +908,63 @@ describe("createBuilder", () => {
     expect(result.seekingTypes).toEqual(["mentorship"]);
   });
 
-  it("calls adminDb.set with FieldValue.serverTimestamp", async () => {
+  it("delegates atomic Builder creation and handle reservation", async () => {
     await createBuilder({
       uid: "uid-10",
       name: "Timestamp Tom",
       email: "tom@example.com",
       track: "builder",
     });
-    expect(mockDocRef.set).toHaveBeenCalledWith(
+    expect(createBuilderWithReservedHandle).toHaveBeenCalledWith(
+      "uid-10",
+      "timestamp-tom",
       expect.objectContaining({
-        createdAt: "SERVER_TIMESTAMP",
-        lastActiveAt: "SERVER_TIMESTAMP",
+        name: "Timestamp Tom",
+        privacy: "private",
       }),
+      undefined,
     );
+  });
+
+  it("normalizes a valid avatar URL and rejects unsafe creation before reserving a handle", async () => {
+    createBuilderWithReservedHandle.mockClear();
+
+    const builder = await createBuilder({
+      uid: "uid-avatar",
+      name: "Avatar Alice",
+      email: "alice@example.com",
+      track: "builder",
+      avatarUrl: " https://images.example.com/alice.png ",
+    });
+
+    expect(builder.avatarUrl).toBe("https://images.example.com/alice.png");
+    await expect(
+      createBuilder({
+        uid: "uid-unsafe-avatar",
+        name: "Unsafe Alice",
+        email: "unsafe@example.com",
+        track: "builder",
+        avatarUrl: "data:image/svg+xml,unsafe",
+      }),
+    ).rejects.toThrow("avatarUrl must be an absolute http(s) URL");
+    expect(createBuilderWithReservedHandle).toHaveBeenCalledTimes(1);
   });
 });
 
 // =====================================================================
-// updateBuilder
+// patchBuilder
 // =====================================================================
-describe("updateBuilder", () => {
+describe("patchBuilder", () => {
+  beforeEach(() => {
+    mockDocRef.get = vi.fn(async () => ({
+      exists: true,
+      id: "uid-1",
+      data: () => ({ status: "active" }),
+    }));
+  });
+
   it("calls update with data and serverTimestamp for lastActiveAt", async () => {
-    await updateBuilder("uid-1", { name: "Updated" });
+    await patchBuilder("uid-1", { name: "Updated" });
     expect(mockDocRef.update).toHaveBeenCalledWith(
       expect.objectContaining({
         name: "Updated",
@@ -771,26 +972,125 @@ describe("updateBuilder", () => {
       }),
     );
   });
+
+  it.each([
+    "uid",
+    "handle",
+    "email",
+    "privacy",
+    "role",
+    "status",
+    "hasApiKey",
+    "shareToken",
+    "lastActiveAt",
+    "apiKeyHash",
+    "webhookTokenHash",
+    "githubAccessToken",
+  ])("rejects forbidden field %s before writing", async (field) => {
+    await expect(
+      patchBuilder("uid-1", { [field]: "FORBIDDEN_SENTINEL" } as never),
+    ).rejects.toThrow(`Unsupported Builder patch fields: ${field}`);
+    expect(mockDocRef.update).not.toHaveBeenCalled();
+  });
+
+  it("normalizes safe URL patches and preserves explicit empty clears", async () => {
+    await patchBuilder("uid-1", {
+      projectUrl: " https://example.com/project ",
+      githubRepoUrl: "",
+      avatarUrl: "http://images.example.com/avatar.png",
+      socialLinks: {
+        website: " https://example.com ",
+        github: "",
+      },
+    });
+
+    expect(mockDocRef.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        projectUrl: "https://example.com/project",
+        githubRepoUrl: "",
+        avatarUrl: "http://images.example.com/avatar.png",
+        socialLinks: {
+          website: "https://example.com",
+          github: "",
+        },
+      }),
+    );
+  });
+
+  it.each([
+    ["projectUrl", "javascript:alert(1)"],
+    ["githubRepoUrl", "data:text/html,unsafe"],
+    ["avatarUrl", "not a url"],
+  ])("rejects unsafe %s patches before writing", async (field, value) => {
+    await expect(
+      patchBuilder("uid-1", { [field]: value } as never),
+    ).rejects.toThrow(`${field} must be an absolute http(s) URL`);
+    expect(mockDocRef.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects unsafe, malformed, or unknown social URL fields before writing", async () => {
+    await expect(
+      patchBuilder("uid-1", {
+        socialLinks: { website: "javascript:alert(1)" },
+      }),
+    ).rejects.toThrow("socialLinks.website must be an absolute http(s) URL");
+    await expect(
+      patchBuilder("uid-1", {
+        socialLinks: { website: 42 } as never,
+      }),
+    ).rejects.toThrow("socialLinks.website must be an absolute http(s) URL");
+    await expect(
+      patchBuilder("uid-1", {
+        socialLinks: { mastodon: "https://social.example/@alice" } as never,
+      }),
+    ).rejects.toThrow("Unsupported Builder social link fields: mastodon");
+    expect(mockDocRef.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects unsafe GitHub stat repo URLs before writing", async () => {
+    await expect(
+      patchBuilder("uid-1", {
+        githubStats: {
+          topRepos: [{ url: "javascript:alert(1)" }],
+        } as never,
+      }),
+    ).rejects.toThrow(
+      "githubStats.topRepos[0].url must be an absolute http(s) URL",
+    );
+    expect(mockDocRef.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects a write after account deletion has entered its lifecycle barrier", async () => {
+    mockDocRef.get = vi.fn(async () => ({
+      exists: true,
+      id: "uid-1",
+      data: () => ({ status: "deleting" }),
+    }));
+
+    await expect(patchBuilder("uid-1", { name: "Too late" })).rejects.toThrow(
+      "Builder is not available for writes",
+    );
+    expect(mockDocRef.update).not.toHaveBeenCalled();
+  });
 });
 
 // =====================================================================
 // listBuilders
 // =====================================================================
 describe("listBuilders", () => {
-  it("lists all builders when no cohort filter", async () => {
+  it("lists all builders", async () => {
     setSnap({
       docs: [makeDocSnap("a", { name: "A" }), makeDocSnap("b", { name: "B" })],
     });
     const result = await listBuilders();
     expect(result).toHaveLength(2);
-    expect(result[0]).toEqual({ uid: "a", name: "A", hasApiKey: false });
+    expect(result[0]).toMatchObject({ uid: "a", name: "A", hasApiKey: false });
   });
 
-  it("filters by cohort when provided", async () => {
-    setSnap({ docs: [makeDocSnap("c", { name: "C" })] });
-    const result = await listBuilders("spring-2026");
-    expect(result).toHaveLength(1);
-    expect(wasCalledWith(whereSpy, "cohort", "==", "spring-2026")).toBe(true);
+  it("surfaces malformed admin rows instead of returning unchecked data", async () => {
+    setSnap({ docs: [makeDocSnap("bad", { name: false })] });
+
+    await expect(listBuilders()).rejects.toBeInstanceOf(BuilderHydrationError);
   });
 });
 
@@ -810,6 +1110,43 @@ describe("listPublicBuilders", () => {
     expect(wasCalledWith(limitSpy, 100)).toBe(true);
     // Same doc returned from both queries, should be deduplicated
     expect(result).toHaveLength(1);
+  });
+
+  it("filters suspended Builders from public query results", async () => {
+    setSnap({
+      docs: [
+        makeDocSnap("active", { name: "Active", status: "active" }),
+        makeDocSnap("suspended", {
+          name: "Suspended",
+          status: "suspended",
+        }),
+      ],
+    });
+
+    await expect(listPublicBuilders()).resolves.toMatchObject([
+      { uid: "active" },
+    ]);
+  });
+
+  it("quarantines malformed public rows while preserving valid siblings", async () => {
+    setSnap({
+      docs: [
+        makeDocSnap("malformed", {
+          name: { unexpected: true },
+          handle: "malformed",
+          privacy: "public",
+        }),
+        makeDocSnap("valid", {
+          name: "Valid",
+          handle: "valid",
+          privacy: "public",
+        }),
+      ],
+    });
+
+    await expect(listPublicBuilders()).resolves.toMatchObject([
+      { uid: "valid", handle: "valid" },
+    ]);
   });
 
   it("falls back when the ordered public query needs a missing index and sorts mixed timestamp shapes", async () => {
@@ -846,58 +1183,5 @@ describe("listPublicBuilders", () => {
       { uid: "date" },
       { uid: "number" },
     ]);
-  });
-});
-
-describe("listActiveBuilders", () => {
-  it("returns only the safe builder projection from the activity query", async () => {
-    setSnap({
-      docs: [
-        makeDocSnap("active-builder", {
-          name: "Active",
-          lastActiveAt: new Date("2026-08-25"),
-          apiKeyHash: "secret",
-        }),
-      ],
-    });
-
-    await expect(listActiveBuilders()).resolves.toEqual([
-      {
-        uid: "active-builder",
-        name: "Active",
-        lastActiveAt: new Date("2026-08-25"),
-        hasApiKey: true,
-      },
-    ]);
-    expect(wasCalledWith(whereSpy, "lastActiveAt", ">=")).toBe(true);
-  });
-});
-
-// =====================================================================
-// dedupeProjectsByCanonicalRef (co-ownership count-once rule)
-// =====================================================================
-describe("dedupeProjectsByCanonicalRef", () => {
-  const make = (builderId: string, id: string): Project =>
-    ({ builderId, id }) as Project;
-
-  it("keeps a co-owned project once even if it appears for several owners", () => {
-    // The same canonical project (storage-1/p1) surfaced for two co-owners,
-    // plus each owner's own solo project.
-    const projects = [
-      make("storage-1", "p1"),
-      make("storage-1", "solo-a"),
-      make("storage-1", "p1"), // duplicate of the shared project
-      make("storage-2", "solo-b"),
-    ];
-
-    const unique = dedupeProjectsByCanonicalRef(projects);
-
-    expect(unique).toHaveLength(3);
-    expect(unique.filter((p) => p.id === "p1")).toHaveLength(1);
-  });
-
-  it("treats same id under different storage owners as distinct", () => {
-    const projects = [make("storage-1", "p1"), make("storage-2", "p1")];
-    expect(dedupeProjectsByCanonicalRef(projects)).toHaveLength(2);
   });
 });

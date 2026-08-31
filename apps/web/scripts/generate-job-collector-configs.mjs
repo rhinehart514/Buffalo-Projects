@@ -5,8 +5,8 @@
  *
  * The generated module contains only deterministic data and type imports. It
  * never reads the filesystem or performs network work at runtime. P0 research
- * records whose adapter is not implemented stay visible in an explicit
- * unsupported/manual metadata list.
+ * records whose adapter is not implemented remain validated by generation but
+ * are not emitted into the runtime module.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -143,11 +143,6 @@ const requireHttpsUrl = (value, label, { allowTemplate = false } = {}) => {
     fail(`${label} is not a valid HTTPS URL: ${raw}`);
   }
   return raw;
-};
-
-const optionalString = (value, label) => {
-  if (value === null || value === undefined) return null;
-  return requireString(value, label);
 };
 
 const assertArray = (value, label) => {
@@ -522,7 +517,7 @@ const supportedConfig = (record, canonicalSource, mapping) => {
     record.listingEndpoint,
     `P0 ${record.sourceId} listingEndpoint`,
   );
-  const detail = validateDetailEndpoint(
+  validateDetailEndpoint(
     record.detailEndpoint,
     `P0 ${record.sourceId} detailEndpoint`,
   );
@@ -733,7 +728,6 @@ assertUnique(
 );
 
 const lit = (value) => JSON.stringify(value, null, 2);
-const generatedAt = verifiedAt;
 const configSourceFiles = [
   "wave4-p0-collector-configs.json",
   "wave3-canonical-source-registry.json",
@@ -751,12 +745,6 @@ import type {
   LeverCollectorConfig,
   WorkdayCollectorConfig,
 } from "./collectors/types";
-
-export type SupportedCollectorAdapter =
-  | "workday-cxs"
-  | "greenhouse-board-api"
-  | "lever-postings-api"
-  | "jsonld";
 
 export type RuntimeCollectorConfig =
   | (WorkdayCollectorConfig & {
@@ -780,66 +768,17 @@ export type RuntimeCollectorConfig =
       pagination: { type: string; parameters: readonly string[] };
     });
 
-export interface UnsupportedCollectorMetadata {
-  sourceId: string;
-  canonicalSourceId: string;
-  organization: string;
-  sourceUrl: string;
-  adapter: string;
-  priority: string;
-  automationReadiness: string;
-  testedAt: string;
-  status: "unsupported" | "manual";
-  reason: string;
-}
-
-export interface JobCollectorConfigMetadata {
-  generatedAt: string;
-  p0Count: number;
-  supportedCount: number;
-  unsupportedCount: number;
-  pendingUnsupportedCount: number;
-  supportedAdapters: readonly SupportedCollectorAdapter[];
-  sourceFiles: readonly string[];
-}
-
-export const JOB_COLLECTOR_CONFIG_METADATA = ${lit({
-  generatedAt,
-  p0Count: p0.p0.length,
-  supportedCount: sortedConfigs.length,
-  unsupportedCount: sortedUnsupported.length,
-  pendingUnsupportedCount: sortedUnsupported.filter(
-    (record) => record.sourceId === overlaySourceId,
-  ).length,
-  supportedAdapters: [
-    "workday-cxs",
-    "greenhouse-board-api",
-    "lever-postings-api",
-    "jsonld",
-  ],
-  sourceFiles: configSourceFiles,
-})} satisfies JobCollectorConfigMetadata;
-
 export const JOB_COLLECTOR_CONFIGS = ${lit(sortedConfigs)} satisfies readonly RuntimeCollectorConfig[];
 
-export const COLLECTOR_CONFIGS = JOB_COLLECTOR_CONFIGS;
-export const SUPPORTED_COLLECTOR_CONFIGS = JOB_COLLECTOR_CONFIGS;
 /** Complete-inventory adapters safe for unattended replace-by-source refreshes. */
 export const AUTOMATED_COLLECTOR_CONFIGS = JOB_COLLECTOR_CONFIGS.filter(
   (config) => config.adapter !== "jsonld",
 );
-
-export const UNSUPPORTED_JOB_COLLECTOR_METADATA = ${lit(sortedUnsupported)} satisfies readonly UnsupportedCollectorMetadata[];
-
-export const UNSUPPORTED_COLLECTOR_METADATA = UNSUPPORTED_JOB_COLLECTOR_METADATA;
-
-export const JOB_COLLECTOR_CONFIG_BY_SOURCE_ID: Readonly<Record<string, RuntimeCollectorConfig>> =
-  Object.fromEntries(JOB_COLLECTOR_CONFIGS.map((config) => [config.canonicalSourceId, config]));
 `;
 
 mkdirSync(dirname(OUT_PATH), { recursive: true });
 writeFileSync(OUT_PATH, fileBody, "utf8");
 
 console.log(
-  `Generated ${sortedConfigs.length} supported collector configs and ${sortedUnsupported.length} explicit unsupported/manual records -> ${OUT_PATH}`,
+  `Generated ${sortedConfigs.length} supported collector configs; validated ${sortedUnsupported.length} unsupported/manual records -> ${OUT_PATH}`,
 );

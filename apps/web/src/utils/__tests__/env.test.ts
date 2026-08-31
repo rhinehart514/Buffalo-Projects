@@ -19,10 +19,6 @@ describe("env utilities", () => {
     delete process.env["NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID"];
     delete process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"];
     delete process.env["VITE_FIREBASE_API_KEY"];
-    delete process.env["EMAIL_PROVIDER"];
-    delete process.env["EMAIL_API_KEY"];
-    delete process.env["EMAIL_FROM_ADDRESS"];
-    delete process.env["EMAIL_FROM_NAME"];
     delete process.env["UPSTASH_REDIS_REST_URL"];
     delete process.env["UPSTASH_REDIS_REST_TOKEN"];
     delete process.env["RATE_LIMIT_PREFIX"];
@@ -293,50 +289,12 @@ describe("env utilities", () => {
       const firebaseSection = issues.find((i) => i.section === "Firebase");
       expect(firebaseSection).toBeDefined();
     });
-
-    it("reports Email issues when EMAIL_PROVIDER is set but incomplete", async () => {
-      process.env["EMAIL_PROVIDER"] = "resend";
-      const { validateEnvironment } = await import("@/utils/env");
-      const issues = validateEnvironment();
-      const emailSection = issues.find((i) => i.section === "Email");
-      expect(emailSection).toBeDefined();
-    });
   });
 
   describe("getGeminiApiKey", () => {
     it("returns empty string (deprecated)", async () => {
       const { getGeminiApiKey } = await import("@/utils/env");
       expect(getGeminiApiKey()).toBe("");
-    });
-  });
-
-  describe("getEmailConfig", () => {
-    it("returns defaults when no env vars", async () => {
-      const { getEmailConfig } = await import("@/utils/env");
-      const config = getEmailConfig();
-      expect(config.provider).toBe("");
-      expect(config.fromName).toBe("Buffalo Projects");
-    });
-
-    it("lowercases provider", async () => {
-      process.env["EMAIL_PROVIDER"] = "Resend";
-      const { getEmailConfig } = await import("@/utils/env");
-      expect(getEmailConfig().provider).toBe("resend");
-    });
-  });
-
-  describe("isEmailConfigured", () => {
-    it("returns false when nothing set", async () => {
-      const { isEmailConfigured } = await import("@/utils/env");
-      expect(isEmailConfigured()).toBe(false);
-    });
-
-    it("returns true when all required fields set", async () => {
-      process.env["EMAIL_PROVIDER"] = "resend";
-      process.env["EMAIL_API_KEY"] = "key123";
-      process.env["EMAIL_FROM_ADDRESS"] = "test@example.com";
-      const { isEmailConfigured } = await import("@/utils/env");
-      expect(isEmailConfigured()).toBe(true);
     });
   });
 });

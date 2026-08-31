@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 
-import { resolvePrivacy } from "@/lib/privacy";
+import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
+import { toIsoDate } from "@/lib/toIsoDate";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { isProjectPubliclyVisible } from "@/projects/visibility";
 import {
-  getBuilderByHandle,
   getBuilderProjects,
-  getVouchesForBuilder,
   isProjectVisibleOnBuilderPage,
-} from "@/services/domainService";
+} from "@/projects/repository";
+import { isProjectPubliclyVisible } from "@/projects/visibility";
+import { getBuilderByHandle } from "@/services/domainService";
+import { getVouchesForBuilder } from "@/services/vouchService";
 
 interface Params {
   params: Promise<{ handle: string }>;
@@ -43,7 +44,7 @@ export async function GET(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Builder not found" }, { status: 404 });
   }
 
-  const privacy = resolvePrivacy(
+  const privacy = resolveBuilderPrivacy(
     builder.privacy,
     (builder as unknown as { profilePublic?: boolean }).profilePublic,
   );
@@ -75,10 +76,7 @@ export async function GET(request: Request, { params }: Params) {
       authorName: v.authorName,
       authorRole: v.authorRole,
       text: v.text,
-      completedAt:
-        v.completedAt instanceof Date
-          ? v.completedAt.toISOString()
-          : v.completedAt,
+      completedAt: toIsoDate(v.completedAt),
     }));
 
   return NextResponse.json({ vouches: publicVouches });

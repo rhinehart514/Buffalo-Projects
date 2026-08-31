@@ -10,6 +10,7 @@ These records own accepted product and architecture boundaries. They do not prov
 | [`0004`](0004-organize-future-products-by-seven-territories.md) | Superseded | Preserve the seven territories as a historical opportunity-search lens, not the company decomposition. |
 | [`0005`](0005-build-the-shared-intelligence-and-capability-layer.md) | Accepted strategic direction; company-layer vocabulary superseded | Build shared local Intelligence and Capability, reusable Infrastructure, strong first-party products, and independent distribution. |
 | [`0006`](0006-use-buffalo-projects-native-company-grammar.md) | Accepted company-language and product-model direction | Center Buffalo, Projects, Builders, Intelligence, Capability, and Infrastructure; distinguish Frontier, Capacity, and Advantage. |
+| [`0007`](0007-compile-deep-modules-through-shared-capability-and-surface-runtimes.md) | Accepted technical and product-surface direction | Compose deep domain modules through versioned shared Capability and authored surface contracts without flattening domain semantics or multiplying permanent surfaces. |
 
 ## Reading order
 
@@ -18,6 +19,7 @@ These records own accepted product and architecture boundaries. They do not prov
 - Read `0003` before adding a product or workflow that prepares or performs a consequential external Action, including its market, customer type, product noun, route family, shared abstraction, or agent-operated work.
 - Read `0005` for the shared-layer strategy, first-party product doctrine, institutional competition, openness, and compounding control points.
 - Read `0006` for current company structure, native product language, and the relationship among Buffalo, Projects, Builders, Intelligence, Capability, Infrastructure, Frontier, Capacity, and Advantage.
+- Read `0007` before adding a domain module, cross-domain Capability, renderer family, watch, surface runtime, or distribution composition contract.
 - Read `0004` only when the history of the seven-territory model matters.
 
 If an accepted decision no longer fits, preserve it and add a superseding decision. Do not rewrite history to make the new direction look inevitable.

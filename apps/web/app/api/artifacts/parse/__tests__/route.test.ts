@@ -10,6 +10,14 @@ vi.mock("node:dns/promises", () => ({
   lookup: mockLookup,
 }));
 
+vi.mock("@/lib/pinnedHttpFetch", () => ({
+  fetchPinnedHttp: mockFetch,
+}));
+
+vi.mock("@/lib/auth", () => ({
+  verifyAuth: vi.fn().mockResolvedValue({ uid: "builder-1" }),
+}));
+
 vi.mock("@/lib/rateLimit", () => ({
   enforce: vi.fn().mockResolvedValue(null),
   ipIdentifier: vi.fn().mockReturnValue("test-ip"),
@@ -20,6 +28,7 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { POST } from "../route";
+import { verifyAuth } from "@/lib/auth";
 
 const originalFetch = global.fetch;
 
@@ -38,6 +47,16 @@ describe("POST /api/artifacts/parse", () => {
     mockLookup.mockReset();
     mockLookup.mockResolvedValue([{ address: "93.184.216.34", family: 4 }]);
     global.fetch = mockFetch;
+  });
+
+  it("requires an authenticated Builder before parsing", async () => {
+    vi.mocked(verifyAuth).mockResolvedValueOnce(null);
+
+    const response = await POST(request("https://example.com"));
+
+    expect(response.status).toBe(401);
+    expect(mockLookup).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   afterEach(() => {

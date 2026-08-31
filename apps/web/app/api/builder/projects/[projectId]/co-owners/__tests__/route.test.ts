@@ -29,7 +29,10 @@ function request(uid?: string): Request {
 describe("DELETE /api/builder/projects/[projectId]/co-owners", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    verifyAuth.mockResolvedValue({ uid: "owner-1", email: "owner@example.com" });
+    verifyAuth.mockResolvedValue({
+      uid: "owner-1",
+      email: "owner@example.com",
+    });
     resolveEditableProject.mockResolvedValue({
       storageOwnerId: "owner-1",
       isStorageOwner: true,
@@ -86,11 +89,21 @@ describe("DELETE /api/builder/projects/[projectId]/co-owners", () => {
     expect(leaving.status).toBe(200);
     expect(await leaving.json()).toEqual({ success: true });
     expect(leaving.headers.get("cache-control")).toBe("private, no-store");
-    expect(removeCoOwner).toHaveBeenCalledWith("owner-1", "project-1", "co-1");
+    expect(removeCoOwner).toHaveBeenCalledWith(
+      "owner-1",
+      "project-1",
+      "co-1",
+      "co-1",
+    );
 
     const removed = await DELETE(request("co-2"), params);
     expect(removed.status).toBe(200);
-    expect(removeCoOwner).toHaveBeenLastCalledWith("owner-1", "project-1", "co-2");
+    expect(removeCoOwner).toHaveBeenLastCalledWith(
+      "owner-1",
+      "project-1",
+      "owner-1",
+      "co-2",
+    );
   });
 
   it("returns a safe response when membership persistence fails", async () => {

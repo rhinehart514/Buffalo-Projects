@@ -36,9 +36,10 @@ The intended direction is one Buffalo Projects product organized around a person
 
 ```text
 Buffalo Projects
-├── Make something
-├── Find something
-├── Join something
+├── Describe what you are trying to move
+│   ├── Make something             optional example
+│   ├── Find something             optional example
+│   └── Join something             optional example
 └── Bring your organization    source-side contribution path
 
 Result
@@ -49,12 +50,18 @@ Result
 └── the legitimate next action
 
 Your work                      only after chosen continuation
-└── owner-controlled Projects and saved results
+└── active owner-controlled Projects
+    ├── what changed
+    ├── one current move
+    ├── source-backed paths and evidence
+    └── working / stuck / moved forward
 ```
 
-`Make`, `Find`, and `Join` are entrances into one capability, not permanent product silos. `Bring your organization` is subordinate because it introduces source contribution and authority rather than another consumer mode. Anyone may suggest a public source without representing its Organization; identity and proportionate authority are required before Buffalo Projects accepts an Organization-controlled change. `Act` is not a destination; the next action belongs to each relevant path. Jobs, Events, Organizations, programs, funding, tools, spaces, and public Project needs remain source-specific modules within a result. Opportunity is the ordinary-language umbrella, not a shared schema that collapses their authority or lifecycle.
+`Make`, `Find`, and `Join` are optional ways to understand the invitation, not classification the person must perform before Buffalo Projects can help. `Bring your organization` is subordinate because it introduces source contribution and authority rather than another consumer mode. Anyone may suggest a public source without representing its Organization; identity and proportionate authority are required before Buffalo Projects accepts an Organization-controlled change. `Act` is not a destination; the next action belongs to each relevant path. Jobs, Events, Organizations, programs, funding, tools, spaces, and public Project needs remain source-specific modules within a result. Opportunity is the ordinary-language umbrella, not a shared schema that collapses their authority or lifecycle.
 
 A Project is quiet, portable continuity underneath `Make`. A loose idea, search, or first `Make` request is not a Project automatically. “What you’re making” becomes an owner-controlled Project only when the person deliberately chooses continuity. The first result may export as a Buffalo Project Brief; the Brief is a dated Work Product, not a new durable object or company noun. `Your work` appears only after someone chooses retention, recovery, synchronization, or collaboration.
+
+For a returning person, `Your work` begins with the delta and the next useful move—not a dashboard, archive, activity feed, or repeated intake. The smallest progress response is `working`, `stuck`, or `moved forward`. That response may change the next Brief under the owner's permission; it is not evidence of success by itself and should not become an engagement mechanic.
 
 This surface is intended direction, not current behavior. Reachable production remains the Map, Jobs, Events, source-owned continuations, and the planned working-room interest path. The noindexed `/design/participation-modes` route is an illustrative study only.
 
@@ -81,6 +88,7 @@ Product language is direct, ordinary, and specific. Technology is expressed thro
 - Repository snapshots and publication pipelines provide current local Jobs and Events data with source provenance and health boundaries.
 - Buffalo Apply demonstrates local-first application preparation but does not establish public integration or completed applicant outcomes.
 - A first working room remains planned rather than delivered.
+- Jacob reports current users with weak retention; the repository does not yet contain enough cohort or Project-progress evidence to locate or quantify the failure.
 - The repository does not yet establish broad product adoption, completed application outcomes, repeat Project continuation, organization payment, company creation, or Network effects.
 
 ## Product Principles

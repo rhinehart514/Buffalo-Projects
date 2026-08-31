@@ -16,6 +16,8 @@ export interface ApplicationData {
   submittedAt?: { _seconds?: number; toDate?: () => Date } | Date | string;
   inviteClaimId?: string | null;
   inviteClaimedAt?: { _seconds?: number; toDate?: () => Date } | Date | string;
+  claimedByUid?: string;
+  inviteToken?: string;
 }
 
 type InviteClaimResult =

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Timestamp } from "firebase-admin/firestore";
 
 vi.mock("@/middleware/rateLimit", () => ({
   enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
@@ -6,8 +7,11 @@ vi.mock("@/middleware/rateLimit", () => ({
 
 vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
+}));
+
+// oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical persistence boundary.
+vi.mock("@/projects/repository", () => ({
   getBuilderProjects: vi.fn(),
-  getVouchesForBuilder: vi.fn(),
   isProjectVisibleOnBuilderPage: vi.fn(
     (
       project: {
@@ -25,12 +29,15 @@ vi.mock("@/services/domainService", () => ({
   ),
 }));
 
+// oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.
+vi.mock("@/services/vouchService", () => ({
+  getVouchesForBuilder: vi.fn(),
+}));
+
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import {
-  getBuilderByHandle,
-  getBuilderProjects,
-  getVouchesForBuilder,
-} from "@/services/domainService";
+import { getBuilderProjects } from "@/projects/repository";
+import { getBuilderByHandle } from "@/services/domainService";
+import { getVouchesForBuilder } from "@/services/vouchService";
 import { GET } from "../route";
 
 const params = { params: Promise.resolve({ handle: "jordan" }) };
@@ -130,6 +137,49 @@ describe("GET /api/builders/[handle]/vouches", () => {
       "profile-vouch",
       "public-project-vouch",
     ]);
+  });
+
+  it("serializes SDK timestamps as ISO strings and malformed values as null", async () => {
+    vi.mocked(getBuilderProjects).mockResolvedValue([]);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([
+      {
+        id: "timestamp-vouch",
+        authorName: "Mentor",
+        authorRole: "Coach",
+        text: "Observed the work.",
+        completedAt: Timestamp.fromDate(completedAt),
+      },
+      {
+        id: "malformed-vouch",
+        authorName: "Reviewer",
+        authorRole: null,
+        text: "Malformed persistence must not leak.",
+        completedAt: {
+          _seconds: 123,
+          _nanoseconds: 456,
+          toDate: () => {
+            throw new Error("invalid timestamp");
+          },
+        },
+      },
+    ] as any);
+
+    const response = await GET(request(), params);
+    const body = (await response.json()) as {
+      vouches: Array<{ id: string; completedAt: string | null }>;
+    };
+
+    expect(body.vouches).toEqual([
+      expect.objectContaining({
+        id: "timestamp-vouch",
+        completedAt: completedAt.toISOString(),
+      }),
+      expect.objectContaining({
+        id: "malformed-vouch",
+        completedAt: null,
+      }),
+    ]);
+    expect(JSON.stringify(body)).not.toMatch(/_seconds|_nanoseconds/);
   });
 
   it("includes a link-only project's vouches when the exact project token is present", async () => {

@@ -11,11 +11,15 @@ vi.mock("node:dns/promises", () => ({
   lookup: mockLookup,
 }));
 
+vi.mock("@/lib/pinnedHttpFetch", () => ({
+  fetchPinnedHttp: mockFetch,
+}));
+
 // Save original fetch
 const originalFetch = global.fetch;
 
 // ── Import under test ────────────────────────────────────────────────
-import { parseArtifact } from "../artifactParserService";
+import { fetchPublic, parseArtifact } from "../artifactParserService";
 
 // ── Tests ────────────────────────────────────────────────────────────
 describe("artifactParserService", () => {
@@ -242,6 +246,27 @@ describe("artifactParserService", () => {
       expect(mockFetch).not.toHaveBeenCalled();
     });
 
+    it("pins the validated address so a later DNS answer cannot rebind the connection", async () => {
+      mockLookup
+        .mockResolvedValueOnce([{ address: "93.184.216.34", family: 4 }])
+        .mockResolvedValueOnce([{ address: "169.254.169.254", family: 4 }]);
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => "<html><title>Pinned public page</title></html>",
+      });
+
+      const result = await parseArtifact("https://rebind.example/page");
+
+      expect(result.title).toBe("Pinned public page");
+      expect(mockLookup).toHaveBeenCalledTimes(1);
+      expect(mockFetch).toHaveBeenCalledWith(
+        "https://rebind.example/page",
+        expect.objectContaining({
+          resolvedAddress: { address: "93.184.216.34", family: 4 },
+        }),
+      );
+    });
+
     it("validates each redirect destination before following it", async () => {
       mockFetch
         .mockResolvedValueOnce({
@@ -287,6 +312,38 @@ describe("artifactParserService", () => {
         "https://example.com/start",
         expect.objectContaining({ redirect: "manual" }),
       );
+    });
+
+    it("does not forward credentials across an origin-changing redirect", async () => {
+      mockFetch
+        .mockResolvedValueOnce({
+          ok: false,
+          status: 302,
+          headers: new Headers({ location: "https://other.example/final" }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+        });
+
+      await fetchPublic("https://example.com/start", {
+        headers: {
+          Authorization: "Bearer private-token",
+          Cookie: "session=private",
+          "Proxy-Authorization": "Basic private-proxy-token",
+        },
+      });
+
+      const firstHeaders = new Headers(mockFetch.mock.calls[0]?.[1]?.headers);
+      const secondHeaders = new Headers(mockFetch.mock.calls[1]?.[1]?.headers);
+      expect(firstHeaders.get("authorization")).toBe("Bearer private-token");
+      expect(firstHeaders.get("cookie")).toBe("session=private");
+      expect(firstHeaders.get("proxy-authorization")).toBe(
+        "Basic private-proxy-token",
+      );
+      for (const name of ["authorization", "cookie", "proxy-authorization"]) {
+        expect(secondHeaders.has(name)).toBe(false);
+      }
     });
 
     it("does not parse an HTML response beyond the response-size cap", async () => {

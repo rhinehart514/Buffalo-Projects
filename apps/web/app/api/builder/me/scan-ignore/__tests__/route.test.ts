@@ -1,0 +1,76 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { verifyApiKey, verifyAuth, getBuilder, patchBuilder } = vi.hoisted(
+  () => ({
+    verifyApiKey: vi.fn(),
+    verifyAuth: vi.fn(),
+    getBuilder: vi.fn(),
+    patchBuilder: vi.fn(),
+  }),
+);
+
+vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
+vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/services/domainService", () => ({ getBuilder, patchBuilder }));
+vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
+
+import { GET, PUT } from "../route";
+
+describe("/api/builder/me/scan-ignore", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    verifyAuth.mockResolvedValue({ uid: "builder-1" });
+    verifyApiKey.mockResolvedValue(null);
+    patchBuilder.mockResolvedValue(undefined);
+  });
+
+  it("returns only the owner's stored scan-ignore keys", async () => {
+    getBuilder.mockResolvedValue({ scanIgnoreKeys: ["env:secret"] });
+
+    const response = await GET(
+      new Request("https://buffaloprojects.com/api/builder/me/scan-ignore"),
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ keys: ["env:secret"] });
+    expect(getBuilder).toHaveBeenCalledWith("builder-1");
+  });
+
+  it("sanitizes and merges keys through the allowlisted Builder patch owner", async () => {
+    getBuilder.mockResolvedValue({ scanIgnoreKeys: ["existing", "same"] });
+
+    const response = await PUT(
+      new Request("https://buffaloprojects.com/api/builder/me/scan-ignore", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          keys: [" same ", "new-key", "", null, "new-key"],
+        }),
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      keys: ["existing", "same", "new-key"],
+    });
+    expect(patchBuilder).toHaveBeenCalledWith("builder-1", {
+      scanIgnoreKeys: ["existing", "same", "new-key"],
+    });
+  });
+
+  it("does not read or write without owner authentication", async () => {
+    verifyAuth.mockResolvedValue(null);
+    verifyApiKey.mockResolvedValue(null);
+
+    const response = await PUT(
+      new Request("https://buffaloprojects.com/api/builder/me/scan-ignore", {
+        method: "PUT",
+        body: JSON.stringify({ keys: ["private"] }),
+      }),
+    );
+
+    expect(response.status).toBe(401);
+    expect(getBuilder).not.toHaveBeenCalled();
+    expect(patchBuilder).not.toHaveBeenCalled();
+  });
+});

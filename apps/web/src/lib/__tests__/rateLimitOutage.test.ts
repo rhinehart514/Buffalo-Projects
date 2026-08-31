@@ -1,0 +1,57 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { loggerWarn, remoteLimit } = vi.hoisted(() => ({
+  loggerWarn: vi.fn(),
+  remoteLimit: vi.fn(async () => {
+    throw new Error("Upstash unavailable");
+  }),
+}));
+
+vi.mock("@upstash/ratelimit", () => ({
+  Ratelimit: class MockRatelimit {
+    static slidingWindow() {
+      return {};
+    }
+
+    limit = remoteLimit;
+  },
+}));
+
+vi.mock("@upstash/redis", () => ({
+  Redis: class MockRedis {},
+}));
+
+vi.mock("@/utils/env", () => ({
+  getRateLimitConfig: () => ({
+    enabled: true,
+    redisUrl: "https://redis.example",
+    redisToken: "redis-token",
+  }),
+}));
+
+vi.mock("@/utils/logger", () => ({
+  logger: { warn: loggerWarn, info: vi.fn() },
+}));
+
+import { checkRateLimit } from "../rateLimit";
+
+describe("checkRateLimit during a distributed limiter outage", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("uses a bounded local budget instead of allowing an unlimited paid workload", async () => {
+    const identifier = "ip:outage-budget";
+
+    for (let request = 0; request < 10; request += 1) {
+      await expect(
+        checkRateLimit("api.extract-public", identifier),
+      ).resolves.toMatchObject({ allowed: true, limit: 10 });
+    }
+    await expect(
+      checkRateLimit("api.extract-public", identifier),
+    ).resolves.toMatchObject({ allowed: false, remaining: 0 });
+    expect(remoteLimit).toHaveBeenCalledTimes(11);
+    expect(loggerWarn).toHaveBeenCalled();
+  });
+});

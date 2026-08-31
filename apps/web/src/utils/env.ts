@@ -34,13 +34,6 @@ const firebaseEmulatorDefaults: FirebaseClientConfig = {
   measurementId: "",
 };
 
-const emailConfigSchema = z.object({
-  provider: z.string().min(1),
-  apiKey: z.string().min(1),
-  fromEmail: z.string().email(),
-  fromName: z.string().min(1),
-});
-
 const rateLimitConfigSchema = z.object({
   enabled: z.boolean(),
   redisUrl: z.string().optional(),
@@ -114,8 +107,6 @@ const getInlinedNextPublicEnvValue = (key: string): EnvPrimitive => {
       return process.env["NEXT_PUBLIC_POSTHOG_HOST"];
     case "NEXT_PUBLIC_FIREBASE_EMULATOR":
       return process.env.NEXT_PUBLIC_FIREBASE_EMULATOR;
-    case "NEXT_PUBLIC_FIRESTORE_EMULATOR_HOST":
-      return process.env["NEXT_PUBLIC_FIRESTORE_EMULATOR_HOST"];
     default:
       return undefined;
   }
@@ -368,29 +359,6 @@ export function getSiteUrl(): string {
   return raw.replace(/\/+$/, "") || fallback;
 }
 
-export function getEmailConfig() {
-  const provider = getEnvVar("EMAIL_PROVIDER") || "";
-  const apiKey = getEnvVar("EMAIL_API_KEY") || "";
-  const fromEmail = getEnvVar("EMAIL_FROM_ADDRESS") || "";
-  const fromName = getEnvVar("EMAIL_FROM_NAME") || "Buffalo Projects";
-
-  return {
-    provider: provider.toLowerCase(),
-    apiKey,
-    fromEmail,
-    fromName,
-  };
-}
-
-export function isEmailConfigured(): boolean {
-  const config = getEmailConfig();
-  return (
-    Boolean(config.provider) &&
-    Boolean(config.apiKey) &&
-    Boolean(config.fromEmail)
-  );
-}
-
 export function getRateLimitConfig() {
   const redisUrl = getEnvVar("UPSTASH_REDIS_REST_URL") || "";
   const redisToken = getEnvVar("UPSTASH_REDIS_REST_TOKEN") || "";
@@ -473,15 +441,6 @@ export function validateFirebaseConfig() {
 }
 
 /**
- * Validate email configuration with Zod
- * Returns validation result without throwing errors
- */
-export function validateEmailConfig() {
-  const config = getEmailConfig();
-  return emailConfigSchema.safeParse(config);
-}
-
-/**
  * Validate rate limit configuration with Zod
  * Returns validation result without throwing errors
  */
@@ -507,19 +466,6 @@ export function validateEnvironment(): { section: string; errors: string[] }[] {
       issues.push({
         section: "Firebase",
         errors: firebaseResult.error.issues.map(
-          (e) => `${e.path.join(".")}: ${e.message}`,
-        ),
-      });
-    }
-  }
-
-  // Only validate email if EMAIL_PROVIDER is set
-  if (getEnvVar("EMAIL_PROVIDER")) {
-    const emailResult = validateEmailConfig();
-    if (!emailResult.success) {
-      issues.push({
-        section: "Email",
-        errors: emailResult.error.issues.map(
           (e) => `${e.path.join(".")}: ${e.message}`,
         ),
       });

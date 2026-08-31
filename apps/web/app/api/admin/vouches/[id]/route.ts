@@ -1,8 +1,7 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
-import { adminDb } from "@/services/firebaseAdmin";
+import { setVouchVisibility } from "@/services/vouchService";
 import { logger } from "@/utils/logger";
 
 /**
@@ -33,20 +32,17 @@ export async function PATCH(
       );
     }
 
-    const ref = adminDb.collection("vouches").doc(id);
-    const snap = await ref.get();
-    if (!snap.exists) {
+    const updated = await setVouchVisibility({
+      id,
+      visible: body.visible,
+      moderatorId: admin.uid,
+    });
+    if (!updated) {
       return NextResponse.json(
         { ok: false, error: "Vouch not found" },
         { status: 404 },
       );
     }
-
-    await ref.update({
-      visible: body.visible,
-      visibilityUpdatedAt: FieldValue.serverTimestamp(),
-      visibilityUpdatedBy: admin.uid,
-    });
 
     return NextResponse.json({
       ok: true,

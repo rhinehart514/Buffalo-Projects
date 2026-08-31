@@ -6,7 +6,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 export {
   buffaloMcpPackage,
   buffaloResources,
-  opportunityBoundary,
+  accountCapabilityBoundary,
   profileCardResourceUri,
 } from "./constants.js";
 export {

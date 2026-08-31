@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buffaloLocalClock, parseLocalEventTiming } from "./eventTiming";
+import { parseLocalEventTiming } from "./eventTiming";
 
 describe("parseLocalEventTiming", () => {
   it("extracts a same-day Buffalo-local time range", () => {
@@ -49,15 +49,6 @@ describe("parseLocalEventTiming", () => {
       endDate: "2026-10-09",
       startMinutes: null,
       endMinutes: null,
-    });
-  });
-});
-
-describe("buffaloLocalClock", () => {
-  it("projects an instant into Buffalo local time", () => {
-    expect(buffaloLocalClock(new Date("2026-08-18T20:22:00Z"))).toEqual({
-      date: "2026-08-18",
-      minutes: 16 * 60 + 22,
     });
   });
 });

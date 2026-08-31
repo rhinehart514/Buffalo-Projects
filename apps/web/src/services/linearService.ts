@@ -16,14 +16,15 @@
 // fields on the builder Firestore doc — `linearAccessToken` (encrypted),
 // `linearConnectedAt`, `linearWebhookId`, `linearWebhookSecret` (encrypted),
 // `linearWorkspaceId`. We read/write the raw doc directly here rather than
-// through the typed `updateBuilder(Partial<Builder>)`, so no field is added
-// to the shared `Builder` interface in domain.ts. (See FINAL REPORT.)
+// through the ordinary Builder profile patch, so integration credentials
+// cannot cross that allowlisted write boundary.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 
 import { FieldValue } from "firebase-admin/firestore";
 
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { decryptToken, encryptToken } from "@/lib/tokenEncryption";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -127,7 +128,13 @@ export async function findBuilderByLinearWebhookId(
     return null;
   }
   const doc = snap.docs[0]!;
-  const data = doc.data() as LinearCredentials;
+  const data = doc.data() as LinearCredentials & {
+    status?: unknown;
+    disabled?: unknown;
+  };
+  if (isBuilderAccountDisabled(data)) {
+    return null;
+  }
   return {
     builderId: doc.id,
     creds: {

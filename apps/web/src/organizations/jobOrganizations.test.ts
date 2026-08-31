@@ -48,11 +48,11 @@ describe("job organization catalog", () => {
     );
 
     expect(first.organizations[0]).toMatchObject({
-      id: jobOrganizationId("Example Works"),
+      id: jobOrganizationId("Example Works", "source-1"),
       activeOpeningCount: 2,
     });
     expect(second.organizations[0]).toMatchObject({
-      id: jobOrganizationId("Example Works"),
+      id: jobOrganizationId("Example Works", "source-1"),
       activeOpeningCount: 0,
       firstSeenAt: "2026-08-17T12:00:00.000Z",
       lastSeenAt: "2026-08-17T12:00:00.000Z",
@@ -92,7 +92,7 @@ describe("job organization catalog", () => {
 
     expect(catalog.organizations).toEqual([
       expect.objectContaining({
-        id: jobOrganizationId("Example Works"),
+        id: jobOrganizationId("Example Works", "source-1"),
         name: "Example Works",
       }),
     ]);

@@ -2,12 +2,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
+  getProjectOwnerCredits: vi.fn(async () => []),
+}));
+
+// oxlint-disable-next-line anti-slop/no-module-mocking -- The page test isolates the canonical persistence boundary.
+vi.mock("@/projects/repository", () => ({
   getBuilderProjects: vi.fn(),
+  getProjectById: vi.fn(),
+  isProjectVisibleOnBuilderPage: vi.fn(() => true),
+}));
+
+// oxlint-disable-next-line anti-slop/no-module-mocking -- The page test isolates the canonical Vouch boundary.
+vi.mock("@/services/vouchService", () => ({
   getVouchesForBuilder: vi.fn(),
 }));
 
 vi.mock("@/services/workEntryService", () => ({
+  getPublicWorkLog: vi.fn(),
   getWorkEntries: vi.fn(),
+  resolveVisibleProjectIds: vi.fn(() => new Set()),
 }));
 
 vi.mock("@/utils/env", () => ({
@@ -24,12 +37,16 @@ vi.mock("@/utils/env", () => ({
   isFirebaseEmulatorEnabled: vi.fn(() => false),
 }));
 
-import { generateMetadata } from "../page";
+import BuilderProofPage, { generateMetadata } from "../page";
+import { getBuilderProjects } from "@/projects/repository";
 import { getBuilderByHandle } from "@/services/domainService";
+import { getVouchesForBuilder } from "@/services/vouchService";
+import { getPublicWorkLog } from "@/services/workEntryService";
 
 describe("builder project page metadata", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(getPublicWorkLog).mockResolvedValue([]);
   });
 
   it("does not bypass public privacy checks for metadata", async () => {
@@ -74,5 +91,51 @@ describe("builder project page metadata", () => {
     expect(metadata.alternates?.types?.["application/json"]).toBe(
       "https://buffalo.test/b/jordan/json?token=profile-token",
     );
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+
+  it("propagates a public work-log outage instead of rendering valid emptiness", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-outage",
+      name: "Outage Builder",
+      handle: "outage-builder",
+      privacy: "public",
+      tags: [],
+    } as any);
+    vi.mocked(getBuilderProjects).mockResolvedValue([]);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
+    vi.mocked(getPublicWorkLog).mockRejectedValue(
+      new Error("work log unavailable"),
+    );
+
+    await expect(
+      BuilderProofPage({
+        params: Promise.resolve({ handle: "outage-builder" }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).rejects.toThrow("Public Builder record is temporarily unavailable");
+  });
+
+  it("propagates an aggregate outage instead of rendering an empty record", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-project-outage",
+      name: "Project Outage Builder",
+      handle: "project-outage-builder",
+      privacy: "public",
+      tags: [],
+    } as any);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
+    vi.mocked(getBuilderProjects).mockRejectedValue(
+      new Error("projects unavailable"),
+    );
+
+    await expect(
+      BuilderProofPage({
+        params: Promise.resolve({ handle: "project-outage-builder" }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).rejects.toThrow("Public Builder record is temporarily unavailable");
+
+    expect(getPublicWorkLog).not.toHaveBeenCalled();
   });
 });

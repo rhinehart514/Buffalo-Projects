@@ -16,14 +16,8 @@ import {
   AUTOMATED_COLLECTOR_CONFIGS,
   type RuntimeCollectorConfig,
 } from "../src/jobs/collectorConfigs";
-import {
-  collectConsiderJobsResult,
-  collectGreenhouseJobsResult,
-  collectJsonLdJobsResult,
-  collectLeverJobsResult,
-  collectWorkdayJobsResult,
-  type CollectorResult,
-} from "../src/jobs/collectors";
+import { collectConsiderJobsResult } from "../src/jobs/collectors";
+import { collectConfiguredSource } from "../src/jobs/acquisition";
 import { isPostingActiveAtRead } from "../src/jobs/activeEvidence";
 import { normalizeJobPosting } from "../src/jobs/normalize";
 import type {
@@ -62,7 +56,6 @@ const organizationSnapshotPath = join(
 const reportPath = join(appRoot, "artifacts", "jobs-refresh-report.json");
 const FORTY_THREE_NORTH_SOURCE_ID = "43north-jobs-43north-org-jobs";
 const MAX_CONCURRENCY = 4;
-const SOURCE_TIMEOUT_MS = 45_000;
 
 const LOCAL_SOURCE_IDS = new Set([
   "buffalo-pumps-itt-recruiting-paylocity-com-recruiting-jobs-all-39024931-7f4c-4385-888c-69353e7de833-buffalo-pumps",
@@ -260,25 +253,6 @@ function isWnyPosting(
       .filter(Boolean)
       .join(" "),
   );
-}
-
-async function collectConfiguredSource(
-  config: RuntimeCollectorConfig,
-): Promise<CollectorResult> {
-  const options = {
-    timeoutMs: SOURCE_TIMEOUT_MS,
-    maxResponseBytes: 8_000_000,
-  };
-  switch (config.adapter) {
-    case "workday-cxs":
-      return await collectWorkdayJobsResult(config, options);
-    case "greenhouse-board-api":
-      return await collectGreenhouseJobsResult(config, options);
-    case "lever-postings-api":
-      return await collectLeverJobsResult(config, options);
-    case "jsonld":
-      return await collectJsonLdJobsResult(config, options);
-  }
 }
 
 function normalizedPublishedJobs(

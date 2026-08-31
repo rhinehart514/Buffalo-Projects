@@ -3,27 +3,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   mockApiKey,
-  mockCreateVouch,
-  mockDocGet,
-  mockDocSet,
-  mockDocUpdate,
-  mockGetProject,
+  mockIssueVouchToken,
+  mockListOwnerVouchTokens,
+  mockResolveEditableProject,
   mockListGet,
   mockAuth,
   mockCollection,
 } = vi.hoisted(() => {
-  const mockDocSet = vi.fn();
-  const mockDocGet = vi.fn();
-  const mockDocUpdate = vi.fn();
   const mockListGet = vi.fn();
   const mockCollection = vi.fn((name: string) => {
     if (name === "vouchTokens") {
       return {
-        doc: vi.fn(() => ({
-          get: mockDocGet,
-          set: mockDocSet,
-          update: mockDocUpdate,
-        })),
         where: vi.fn().mockReturnThis(),
         orderBy: vi.fn().mockReturnThis(),
         limit: vi.fn().mockReturnThis(),
@@ -36,20 +26,14 @@ const {
     mockApiKey: vi.fn(),
     mockAuth: vi.fn(),
     mockCollection,
-    mockCreateVouch: vi.fn(),
-    mockDocGet,
-    mockDocSet,
-    mockDocUpdate,
-    mockGetProject: vi.fn(),
+    mockIssueVouchToken: vi.fn(),
+    mockListOwnerVouchTokens: vi.fn(),
+    mockResolveEditableProject: vi.fn(),
     mockListGet,
   };
 });
 
-vi.mock("firebase-admin/firestore", () => ({
-  FieldValue: {
-    serverTimestamp: vi.fn(() => "server-timestamp"),
-  },
-}));
+vi.mock("nanoid", () => ({ nanoid: vi.fn(() => "vouch-token") }));
 
 vi.mock("@/lib/auth", () => ({
   verifyAuth: mockAuth,
@@ -59,8 +43,9 @@ vi.mock("@/lib/apiKeyAuth", () => ({
   verifyApiKey: mockApiKey,
 }));
 
-vi.mock("@/services/domainService", () => ({
-  createVouch: mockCreateVouch,
+vi.mock("@/services/vouchService", () => ({
+  issueVouchToken: mockIssueVouchToken,
+  listOwnerVouchTokens: mockListOwnerVouchTokens,
 }));
 
 vi.mock("@/services/firebaseAdmin", () => ({
@@ -70,7 +55,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
 }));
 
 vi.mock("@/services/projectService", () => ({
-  getProject: mockGetProject,
+  resolveEditableProject: mockResolveEditableProject,
 }));
 
 vi.mock("@/utils/env", () => ({
@@ -113,18 +98,61 @@ describe("POST /api/builder/me/vouch-tokens", () => {
     vi.clearAllMocks();
     mockAuth.mockResolvedValue(mockUser);
     mockApiKey.mockResolvedValue(null);
-    mockGetProject.mockResolvedValue({
-      id: "project-1",
-      builderId: "builder-1",
+    mockResolveEditableProject.mockResolvedValue({
+      project: { id: "project-1", builderId: "builder-1" },
+      storageOwnerId: "builder-1",
+      isStorageOwner: true,
     });
-    mockCreateVouch.mockResolvedValue({
-      id: "vouch-1",
-      token: "vouch-token",
-    });
+    mockIssueVouchToken.mockResolvedValue({ vouchId: "vouch-1" });
     mockListGet.mockResolvedValue({ docs: [] });
-    mockDocGet.mockResolvedValue({ exists: false, data: () => undefined });
-    mockDocSet.mockResolvedValue(undefined);
-    mockDocUpdate.mockResolvedValue(undefined);
+    mockListOwnerVouchTokens.mockImplementation(async () => {
+      const snapshot = await mockListGet();
+      return snapshot.docs.flatMap(
+        (document: { id: string; data: () => Record<string, unknown> }) => {
+          const data = document.data();
+          if (
+            data["builderId"] !== mockUser.uid ||
+            typeof data["token"] !== "string"
+          ) {
+            return [];
+          }
+          if (data["note"] !== undefined && typeof data["note"] !== "string") {
+            return [];
+          }
+          const toIso = (value: unknown) => {
+            if (!value || typeof value !== "object" || !("toDate" in value)) {
+              return null;
+            }
+            try {
+              const date = (value as { toDate: () => Date }).toDate();
+              return date.toISOString();
+            } catch {
+              return null;
+            }
+          };
+          const revokedAt = toIso(data["revokedAt"]);
+          return [
+            {
+              id: document.id,
+              token: data["token"],
+              projectId:
+                typeof data["projectId"] === "string"
+                  ? data["projectId"]
+                  : null,
+              note: typeof data["note"] === "string" ? data["note"] : null,
+              createdAt: toIso(data["createdAt"]),
+              expiresAt: toIso(data["expiresAt"]),
+              redeemed:
+                !revokedAt &&
+                (data["redeemed"] === true || Boolean(data["redeemedVouchId"])),
+              redeemedAt: toIso(data["redeemedAt"]),
+              revoked: Boolean(revokedAt),
+              revokedAt,
+            },
+          ];
+        },
+      );
+    });
   });
 
   it("creates a project vouch token with the canonical site URL", async () => {
@@ -138,24 +166,67 @@ describe("POST /api/builder/me/vouch-tokens", () => {
         url: "https://buffaloprojects.com/vouch/vouch-token",
       }),
     );
-    expect(mockCreateVouch).toHaveBeenCalledWith("builder-1", "project-1");
-    expect(mockDocSet).toHaveBeenCalledWith(
+    expect(mockIssueVouchToken).toHaveBeenCalledWith(
       expect.objectContaining({
-        token: "vouch-token",
         builderId: "builder-1",
-        projectId: "project-1",
-        vouchId: "vouch-1",
+        project: { id: "project-1", storageOwnerId: "builder-1" },
+        token: "vouch-token",
+        note: "Review this",
       }),
+    );
+    expect(mockResolveEditableProject).toHaveBeenCalledWith(
+      "project-1",
+      "builder-1",
     );
   });
 
   it("rejects unknown project ids", async () => {
-    mockGetProject.mockResolvedValue(null);
+    mockResolveEditableProject.mockResolvedValue(null);
 
     const res = await POST(makeRequest({ projectId: "missing-project" }));
     expect(res.status).toBe(404);
     await expect(res.json()).resolves.toEqual({ error: "Project not found" });
-    expect(mockCreateVouch).not.toHaveBeenCalled();
+    expect(mockIssueVouchToken).not.toHaveBeenCalled();
+  });
+
+  it("lets a co-owner request a vouch for the canonical shared Project", async () => {
+    mockAuth.mockResolvedValue({ uid: "co-owner", email: "co@example.com" });
+    mockResolveEditableProject.mockResolvedValue({
+      project: { id: "canonical-project", builderId: "storage-owner" },
+      storageOwnerId: "storage-owner",
+      isStorageOwner: false,
+    });
+
+    const response = await POST(
+      makeRequest({ projectId: "shared-project", note: "Review my work" }),
+    );
+
+    expect(response.status).toBe(201);
+    expect(mockResolveEditableProject).toHaveBeenCalledWith(
+      "shared-project",
+      "co-owner",
+    );
+    expect(mockIssueVouchToken).toHaveBeenCalledWith(
+      expect.objectContaining({
+        builderId: "co-owner",
+        project: {
+          id: "canonical-project",
+          storageOwnerId: "storage-owner",
+        },
+        note: "Review my work",
+      }),
+    );
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(body).not.toHaveProperty("storageOwnerId");
+  });
+
+  it("does not grant project authority to a collaborator or stranger", async () => {
+    mockResolveEditableProject.mockResolvedValue(null);
+
+    const response = await POST(makeRequest({ projectId: "private-project" }));
+
+    expect(response.status).toBe(404);
+    expect(mockIssueVouchToken).not.toHaveBeenCalled();
   });
 
   it("allows MCP API keys to create vouch tokens", async () => {
@@ -172,17 +243,49 @@ describe("POST /api/builder/me/vouch-tokens", () => {
         url: "https://buffaloprojects.com/vouch/vouch-token",
       }),
     );
-    expect(mockCreateVouch).toHaveBeenCalledWith("builder-1", "project-1");
+    expect(mockIssueVouchToken).toHaveBeenCalledWith(
+      expect.objectContaining({
+        builderId: "builder-1",
+        project: { id: "project-1", storageOwnerId: "builder-1" },
+      }),
+    );
+  });
+
+  it("fails closed when Project authority changes before atomic issuance", async () => {
+    mockIssueVouchToken.mockResolvedValueOnce(null);
+
+    const response = await POST(makeRequest({ projectId: "project-1" }));
+
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toEqual({
+      error: "Project not found",
+    });
+  });
+
+  it("fails closed when Builder authority changes before projectless issuance", async () => {
+    mockIssueVouchToken.mockResolvedValueOnce(null);
+
+    const response = await POST(makeRequest({}));
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({
+      error: "Vouch request unavailable",
+    });
   });
 
   it("requires either session or API-key ownership", async () => {
     mockAuth.mockResolvedValue(null);
     mockApiKey.mockResolvedValue(null);
 
-    const response = await POST(makeRequest({}));
+    const request = makeRequest({});
+    const response = await POST(request);
 
     expect(response.status).toBe(401);
-    expect(mockCreateVouch).not.toHaveBeenCalled();
+    expect(mockAuth).toHaveBeenCalledWith(request, {
+      requireBuilder: true,
+    });
+    expect(mockIssueVouchToken).not.toHaveBeenCalled();
+    expect(mockResolveEditableProject).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -195,7 +298,7 @@ describe("POST /api/builder/me/vouch-tokens", () => {
     const response = await POST(makeRawRequest(body));
 
     expect(response.status).toBe(400);
-    expect(mockCreateVouch).not.toHaveBeenCalled();
+    expect(mockIssueVouchToken).not.toHaveBeenCalled();
   });
 
   it("lists only owner tokens, normalizes timestamps, and disables caching", async () => {
@@ -219,6 +322,19 @@ describe("POST /api/builder/me/vouch-tokens", () => {
           data: () => ({ builderId: "builder-2", token: "secret-token" }),
         },
         {
+          id: "token-revoked",
+          data: () => ({
+            builderId: "builder-1",
+            token: "revoked-token",
+            createdAt: { toDate: () => createdAt },
+            expiresAt: { toDate: () => expiresAt },
+            revokedAt: { toDate: () => createdAt },
+            // Legacy cancellations also set this flag. Revocation remains the
+            // canonical terminal state in the owner projection.
+            redeemed: true,
+          }),
+        },
+        {
           id: "token-malformed",
           data: () => ({ builderId: "builder-1", token: 42 }),
         },
@@ -228,7 +344,11 @@ describe("POST /api/builder/me/vouch-tokens", () => {
             builderId: "builder-1",
             token: "safe-token",
             note: 42,
-            createdAt: { toDate: () => { throw new Error("bad timestamp"); } },
+            createdAt: {
+              toDate: () => {
+                throw new Error("bad timestamp");
+              },
+            },
           }),
         },
       ],
@@ -250,6 +370,20 @@ describe("POST /api/builder/me/vouch-tokens", () => {
           expiresAt: expiresAt.toISOString(),
           redeemed: true,
           redeemedAt: null,
+          revoked: false,
+          revokedAt: null,
+        },
+        {
+          id: "token-revoked",
+          token: "revoked-token",
+          projectId: null,
+          note: null,
+          createdAt: createdAt.toISOString(),
+          expiresAt: expiresAt.toISOString(),
+          redeemed: false,
+          redeemedAt: null,
+          revoked: true,
+          revokedAt: createdAt.toISOString(),
         },
       ],
     });
@@ -269,17 +403,14 @@ describe("POST /api/builder/me/vouch-tokens", () => {
     });
   });
 
-  it("returns generic failures from vouch creation and persistence", async () => {
-    mockCreateVouch.mockRejectedValueOnce(new Error("create failed"));
-    const createResponse = await POST(makeRequest({}));
-    expect(createResponse.status).toBe(500);
+  it("returns one generic failure when the atomic issuance commit fails", async () => {
+    mockIssueVouchToken.mockRejectedValueOnce(new Error("commit failed"));
 
-    mockCreateVouch.mockResolvedValueOnce({ id: "vouch-1", token: "token-1" });
-    mockDocSet.mockRejectedValueOnce(new Error("write failed"));
-    const writeResponse = await POST(makeRequest({}));
-    expect(writeResponse.status).toBe(500);
-    await expect(writeResponse.json()).resolves.toEqual({
-      error: "Failed to save vouch token",
+    const response = await POST(makeRequest({}));
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
+      error: "Failed to create vouch token",
     });
   });
 });

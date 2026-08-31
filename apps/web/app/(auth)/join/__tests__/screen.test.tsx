@@ -5,6 +5,7 @@ import type * as ReactTypes from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { JoinScreen } from "../screen";
+import { metadata } from "../page";
 
 const navigationMocks = vi.hoisted(() => ({
   push: vi.fn(),
@@ -87,6 +88,12 @@ describe("JoinScreen", () => {
     authMocks.signUp.mockReset();
     authMocks.signUp.mockResolvedValue(undefined);
     global.fetch = buildFetch();
+  });
+
+  it("composes one branded browser title", () => {
+    expect(metadata.title).toEqual({
+      absolute: "Account handoff • Buffalo Projects",
+    });
   });
 
   it("keeps account handoffs independent from cohort interest", async () => {

@@ -1,8 +1,5 @@
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import {
-  canonicalIdentityKey,
-  organizationIdentity,
-} from "@/publicData/identity";
+import { organizationIdentity } from "@/publicData/identity";
 
 export const JOB_ORGANIZATION_CATALOG_VERSION = 1 as const;
 
@@ -23,12 +20,8 @@ export interface JobOrganizationCatalog {
   organizations: readonly JobOrganizationRecord[];
 }
 
-export function canonicalOrganizationKey(value: string): string {
-  return canonicalIdentityKey(value);
-}
-
-export function jobOrganizationId(name: string): string {
-  return organizationIdentity(name).id;
+export function jobOrganizationId(name: string, sourceId: string): string {
+  return organizationIdentity(name, { sourceId }).id;
 }
 
 function employerName(job: PublishedJob): string | null {
@@ -67,7 +60,7 @@ export function buildJobOrganizationCatalog(
         `Job ${job.id ?? job.externalId ?? "unknown"} does not identify a hiring organization`,
       );
     }
-    const id = jobOrganizationId(name);
+    const id = jobOrganizationId(name, job.sourceId);
     const active = activeById.get(id);
     if (active) {
       active.push(job);

@@ -6,6 +6,10 @@ import {
 import { getStorage } from "firebase-admin/storage";
 import { z } from "zod";
 
+import {
+  isBuilderAccountDeleting,
+  isBuilderAccountDisabled,
+} from "@/domain/builderStatus";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /**
@@ -32,6 +36,89 @@ const ACCOUNT_STORAGE_PREFIXES = [
   "temp_uploads",
 ] as const;
 
+const ACCOUNT_DELETION_OPERATIONS = "accountDeletionOperations";
+const accountDeletionIntentSchema = z.object({
+  uid: z.string().min(1),
+  confirmedHandle: z.string().min(1),
+});
+
+export type AccountDeletionIntent = z.infer<typeof accountDeletionIntentSchema>;
+
+function accountDeletionOperationRef(uid: string) {
+  return adminDb.collection(ACCOUNT_DELETION_OPERATIONS).doc(uid);
+}
+
+/** Persist retry authority outside the Builder tree before cleanup starts. */
+export async function beginAccountDeletion(
+  uid: string,
+  confirmedHandle: string,
+): Promise<AccountDeletionIntent> {
+  const intent = accountDeletionIntentSchema.parse({
+    uid,
+    confirmedHandle: confirmedHandle.trim(),
+  });
+  const builderRef = adminDb.collection("builders").doc(uid);
+  const operationRef = accountDeletionOperationRef(uid);
+  await adminDb.runTransaction(async (transaction) => {
+    const [builder, ownedProjects] = await Promise.all([
+      transaction.get(builderRef),
+      transaction.get(builderRef.collection("projects")),
+    ]);
+    if (!builder.exists) {
+      throw new Error("Builder disappeared before deletion began");
+    }
+    const data = builder.data() ?? {};
+    if (
+      typeof data["handle"] !== "string" ||
+      data["handle"] !== intent.confirmedHandle
+    ) {
+      throw new Error("Builder handle changed before deletion began");
+    }
+    if (isBuilderAccountDisabled(data) && !isBuilderAccountDeleting(data)) {
+      throw new Error("Disabled Builder cannot begin account deletion");
+    }
+
+    const blockingProjectIds = blockingStorageOwnedProjectIds(
+      ownedProjects.docs,
+    );
+    if (blockingProjectIds.length > 0) {
+      throw new AccountDeletionOwnershipError(blockingProjectIds);
+    }
+
+    transaction.set(operationRef, {
+      ...intent,
+      requestedAt: FieldValue.serverTimestamp(),
+    });
+    if (!isBuilderAccountDeleting(data)) {
+      transaction.update(builderRef, {
+        status: "deleting",
+        deletionStartedAt: FieldValue.serverTimestamp(),
+      });
+    }
+  });
+  return intent;
+}
+
+/** A missing Builder may resume deletion only with this server-owned marker. */
+export async function getAccountDeletionIntent(
+  uid: string,
+): Promise<AccountDeletionIntent | null> {
+  const snapshot = await accountDeletionOperationRef(uid).get();
+  if (!snapshot.exists) {
+    return null;
+  }
+  const parsed = accountDeletionIntentSchema.safeParse(snapshot.data());
+  if (!parsed.success || parsed.data.uid !== uid) {
+    throw new Error("Malformed account deletion operation");
+  }
+  return parsed.data;
+}
+
+/** Remove retry authority only after Firebase Auth reached terminal deletion. */
+export async function completeAccountDeletion(uid: string): Promise<void> {
+  await accountDeletionOperationRef(uid).delete();
+}
+
 /**
  * Legacy and current top-level collections that store an account id in a
  * field. Keep this list explicit: deleting a document because a user's id
@@ -53,6 +140,9 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   { collection: "milestones", fields: ["builderId", "userId"] },
   { collection: "workEntries", fields: ["builderId", "userId"] },
   { collection: "rawWorkEvents", fields: ["builderId", "userId"] },
+  // Claimed invite applications are linked at account creation so their
+  // remaining lifecycle receipt leaves with the account that claimed them.
+  { collection: "applications", fields: ["claimedByUid"] },
   // Retired product collections stay in the ownership-deletion map until a
   // production retention/export migration confirms that no records remain.
   { collection: "externalProjectRefs", fields: ["builderId", "userId"] },
@@ -66,6 +156,8 @@ const ACCOUNT_LINKS: ReadonlyArray<{
     collection: "projectInvites",
     fields: ["ownerId", "inviterId", "inviteeId", "acceptedBy"],
   },
+  // Retired product and telemetry collections stay in the ownership-deletion
+  // map until a production retention/export migration confirms no records remain.
   { collection: "contribution_requests", fields: ["requesterId", "builderId"] },
   { collection: "invite_events", fields: ["inviterId", "inviteeId"] },
   { collection: "discoveryEvents", fields: ["builderId"] },
@@ -89,23 +181,40 @@ const ACCOUNT_LINKS: ReadonlyArray<{
 ] as const;
 
 type DeleteCandidate = DocumentReference;
-type StorageFile = { delete(): Promise<unknown> };
+type StorageFile = { delete(): Promise<void | [object]> };
 type ListStorageFiles = (prefix: string) => Promise<StorageFile[]>;
 
-export const ACCOUNT_DELETION_OWNERSHIP_TRANSFER_CODE =
-  "ACCOUNT_DELETION_OWNERSHIP_TRANSFER_REQUIRED" as const;
+export const ACCOUNT_DELETION_SHARED_PROJECTS_CODE =
+  "ACCOUNT_DELETION_SHARED_PROJECTS" as const;
 
 export class AccountDeletionOwnershipError extends Error {
-  readonly code = ACCOUNT_DELETION_OWNERSHIP_TRANSFER_CODE;
+  readonly code = ACCOUNT_DELETION_SHARED_PROJECTS_CODE;
   readonly projectIds: string[];
 
   constructor(projectIds: string[]) {
     super(
-      "Account deletion is paused because one or more shared Projects still use this account as their storage owner.",
+      "Remove every co-owner from your shared Projects before deleting your account.",
     );
     this.name = "AccountDeletionOwnershipError";
     this.projectIds = projectIds;
   }
+}
+
+function blockingStorageOwnedProjectIds(
+  documents: readonly QueryDocumentSnapshot[],
+): string[] {
+  const blockingProjectIds: string[] = [];
+  for (const document of documents) {
+    const rawCoOwnerIds: unknown = document.get("coOwnerIds");
+    const parsedCoOwnerIds =
+      rawCoOwnerIds === undefined
+        ? z.array(z.string()).safeParse([])
+        : z.array(z.string()).safeParse(rawCoOwnerIds);
+    if (!parsedCoOwnerIds.success || parsedCoOwnerIds.data.length > 0) {
+      blockingProjectIds.push(projectIdForRef(document.ref));
+    }
+  }
+  return blockingProjectIds;
 }
 
 type ProjectOwnershipRecord = {
@@ -148,7 +257,7 @@ async function getProjectOwnershipRecords(
     if (!storageOwnerId) {
       continue;
     }
-    const rawCoOwnerIds = document.get("coOwnerIds");
+    const rawCoOwnerIds: unknown = document.get("coOwnerIds");
     const parsedCoOwnerIds =
       rawCoOwnerIds === undefined
         ? z.array(z.string()).safeParse([])
@@ -260,17 +369,14 @@ async function queryLinkedDocuments(
 
 async function collectHandleIndexDocuments(
   uid: string,
-  handle: string | undefined,
 ): Promise<DeleteCandidate[]> {
   const refs: DeleteCandidate[] = [];
   const handleIndex = adminDb.collection("handleIndex");
 
-  if (handle?.trim()) {
-    refs.push(handleIndex.doc(handle.trim()));
-  }
-
   // Current writes use `uid`; older deployments used one of these names.
-  // Query all known forms so a handle alias cannot survive account deletion.
+  // Ownership fields, never the deleting Builder's denormalized handle, decide
+  // what can be removed. A legacy duplicate may share the canonical owner's
+  // handle and must not be able to delete that owner's reservation.
   for (const field of ["uid", "builderId", "userId"] as const) {
     const snapshot = await handleIndex.where(field, "==", uid).get();
     refs.push(...snapshot.docs.map((document) => document.ref));
@@ -285,7 +391,7 @@ async function collectHandleIndexDocuments(
  */
 export async function deleteAccountData(
   uid: string,
-  handle?: string,
+  _confirmedHandle?: string,
   listStorageFiles: ListStorageFiles = listAccountStorageFiles,
 ): Promise<{
   firestoreDocumentsDeleted: number;
@@ -309,7 +415,7 @@ export async function deleteAccountData(
   ];
 
   const [handleRefs, linkedRefs] = await Promise.all([
-    collectHandleIndexDocuments(uid, handle),
+    collectHandleIndexDocuments(uid),
     Promise.all(
       ACCOUNT_LINKS.flatMap(({ collection, fields }) =>
         fields.map((field) => queryLinkedDocuments(collection, field, uid)),

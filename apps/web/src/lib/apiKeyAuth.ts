@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /**
@@ -15,17 +16,6 @@ interface StoredBuilderAuthState {
   email?: unknown;
   status?: unknown;
   disabled?: unknown;
-}
-
-function cannotAuthenticate(data: StoredBuilderAuthState): boolean {
-  const status =
-    typeof data.status === "string" ? data.status.toLowerCase() : "";
-  return (
-    data.disabled === true ||
-    status === "suspended" ||
-    status === "deleted" ||
-    status === "disabled"
-  );
 }
 
 /**
@@ -59,7 +49,7 @@ export async function verifyApiKey(
 
     const doc = snap.docs[0]!;
     const data = doc.data() as StoredBuilderAuthState;
-    if (cannotAuthenticate(data)) {
+    if (isBuilderAccountDisabled(data)) {
       return null;
     }
 

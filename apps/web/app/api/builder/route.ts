@@ -1,15 +1,30 @@
 import { NextResponse } from "next/server";
+import { ZodError } from "zod";
 
+import type { BuilderPrivacy } from "@/domain/builderPrivacy";
+import {
+  BuilderUrlValidationError,
+  normalizeBuilderUrlPatch,
+  normalizeBuilderWebUrl,
+} from "@/domain/builderUrlSafety";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import {
+  BuilderIdentityError,
+  changeBuilderHandle,
+  changeBuilderPrivacy,
+} from "@/services/builderIdentityService";
+import {
+  type BuilderPatch,
   getBuilder,
   createBuilder,
+  patchBuilder,
   toClientSafeBuilder,
-  updateBuilder,
 } from "@/services/domainService";
-import { adminDb } from "@/services/firebaseAdmin";
-import { createProject } from "@/services/projectService";
+import {
+  ensureOnboardingDefaultProject,
+  validateProjectCreateInput,
+} from "@/services/projectService";
 import { createManualWorkEntry } from "@/services/workEntryService";
 import type {
   AITool,
@@ -60,25 +75,6 @@ const DISCOVERY_SEARCHABLE_FIELDS = [
   "graduationYear",
   "metrics",
 ] as const satisfies readonly (keyof BuilderDiscoverySettings["searchableFields"])[];
-const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
-const RESERVED_HANDLES = new Set([
-  "admin",
-  "api",
-  "dashboard",
-  "settings",
-  "join",
-  "apply",
-  "signin",
-  "signup",
-  "program",
-  "opportunities",
-  "cohorts",
-  "about",
-  "help",
-  "support",
-  "buffalo",
-]);
-
 function sanitizeHandle(raw: string): string {
   return raw
     .trim()
@@ -189,36 +185,6 @@ function sanitizeDiscoverySettings(
   };
 }
 
-async function ensureHandleAvailable(
-  handle: string,
-  currentUid: string,
-): Promise<NextResponse | null> {
-  if (!HANDLE_REGEX.test(handle)) {
-    return NextResponse.json(
-      {
-        error:
-          "handle must be 3-30 characters, lowercase alphanumeric and hyphens only",
-      },
-      { status: 400 },
-    );
-  }
-  if (RESERVED_HANDLES.has(handle)) {
-    return NextResponse.json({ error: "Handle is reserved" }, { status: 400 });
-  }
-  const snap = await adminDb
-    .collection("builders")
-    .where("handle", "==", handle)
-    .limit(1)
-    .get();
-  if (!snap.empty && snap.docs[0]!.id !== currentUid) {
-    return NextResponse.json(
-      { error: "Handle is already taken" },
-      { status: 409 },
-    );
-  }
-  return null;
-}
-
 interface ParsedArtifactPayload {
   type?: string;
   title?: string;
@@ -244,6 +210,7 @@ async function createFirstWorkEntryFromArtifact(args: {
     projectId: args.projectId,
     annotation: args.description,
     visibility: "private",
+    sourceRef: `builder-onboarding:${args.projectId ?? "unscoped"}`,
     ...(artifact?.sourceUrl ? { evidenceLinks: [artifact.sourceUrl] } : {}),
     extractionConfidence: artifact?.sourceUrl ? "high" : "medium",
   });
@@ -313,8 +280,6 @@ export async function POST(request: Request) {
       artifact?: ParsedArtifactPayload;
       track?: string;
       mode?: string;
-      podId?: string;
-      cohort?: string;
       tags?: string[];
       seekingTypes?: string[];
       school?: string;
@@ -351,15 +316,6 @@ export async function POST(request: Request) {
     const requestedHandle = body.handle?.trim()
       ? sanitizeHandle(body.handle)
       : undefined;
-    if (requestedHandle) {
-      const handleError = await ensureHandleAvailable(
-        requestedHandle,
-        decoded.uid,
-      );
-      if (handleError) {
-        return handleError;
-      }
-    }
 
     const MAX_LEN = 500;
     if (
@@ -376,6 +332,7 @@ export async function POST(request: Request) {
     const artifactTitle = artifact?.title?.trim() ?? "";
     const artifactDescription = artifact?.description?.trim() ?? "";
     const artifactSourceUrl = artifact?.sourceUrl?.trim() ?? "";
+    const artifactImageUrl = artifact?.imageUrl?.trim() ?? "";
     const projectTitle = body.projectTitle?.trim() || artifactTitle;
     const projectDescription =
       body.projectDescription?.trim() || artifactDescription || undefined;
@@ -384,6 +341,22 @@ export async function POST(request: Request) {
       .map((t) => t.trim().toLowerCase())
       .filter((t) => t.length > 0)
       .slice(0, 5);
+    const defaultProjectInput = () =>
+      validateProjectCreateInput({
+        title: projectTitle || "My Project",
+        description: projectDescription,
+        privacy: "private",
+        projectUrl:
+          artifactSourceUrl && artifact?.type !== "github"
+            ? artifactSourceUrl
+            : undefined,
+        githubRepoUrl:
+          artifactSourceUrl && artifact?.type === "github"
+            ? artifactSourceUrl
+            : undefined,
+        coverImageUrl: artifactImageUrl || undefined,
+        primarySkills: artifactTopics.length ? artifactTopics : undefined,
+      });
 
     const aiTools = (body.aiTools ?? [])
       .filter((t): t is AITool => AI_TOOL_VALUES.includes(t as AITool))
@@ -398,7 +371,9 @@ export async function POST(request: Request) {
       .map((r) => r.trim())
       .slice(0, 5);
     const avatarUrl =
-      typeof body.avatarUrl === "string" ? body.avatarUrl.trim() : "";
+      body.avatarUrl === undefined
+        ? ""
+        : normalizeBuilderWebUrl("avatarUrl", body.avatarUrl);
 
     const existing = await getBuilder(decoded.uid);
     if (existing) {
@@ -411,35 +386,29 @@ export async function POST(request: Request) {
         );
       }
 
-      const updates: Record<string, unknown> = {};
+      const pendingExistingDefaultProject = existing.defaultProjectId
+        ? null
+        : defaultProjectInput();
+
+      const updates: BuilderPatch = {};
       if (requestedHandle && requestedHandle !== existingHandle) {
-        updates["handle"] = requestedHandle;
+        await changeBuilderHandle(decoded.uid, requestedHandle);
       }
       if (avatarUrl && !existing.avatarUrl) {
         updates["avatarUrl"] = avatarUrl;
       }
 
-      let defaultProject: Awaited<ReturnType<typeof createProject>> | null =
-        null;
+      let defaultProject: Awaited<
+        ReturnType<typeof ensureOnboardingDefaultProject>
+      > | null = null;
       let firstWorkEntry: Awaited<
         ReturnType<typeof createManualWorkEntry>
       > | null = null;
-      if (!existing.defaultProjectId) {
-        defaultProject = await createProject(decoded.uid, {
-          title: projectTitle || "My Project",
-          description: projectDescription,
-          privacy: "private",
-          projectUrl:
-            artifactSourceUrl && artifact?.type !== "github"
-              ? artifactSourceUrl
-              : undefined,
-          githubRepoUrl:
-            artifactSourceUrl && artifact?.type === "github"
-              ? artifactSourceUrl
-              : undefined,
-          coverImageUrl: artifact?.imageUrl,
-          primarySkills: artifactTopics.length ? artifactTopics : undefined,
-        });
+      if (pendingExistingDefaultProject) {
+        defaultProject = await ensureOnboardingDefaultProject(
+          decoded.uid,
+          pendingExistingDefaultProject,
+        );
         updates["defaultProjectId"] = defaultProject.id;
         firstWorkEntry = await createFirstWorkEntryFromArtifact({
           builderId: decoded.uid,
@@ -451,13 +420,14 @@ export async function POST(request: Request) {
       }
 
       if (Object.keys(updates).length > 0) {
-        await updateBuilder(decoded.uid, updates);
+        await patchBuilder(decoded.uid, updates);
       }
 
       return NextResponse.json({
         builder: toClientSafeBuilder({
           ...existing,
           ...updates,
+          handle: effectiveHandle,
         } as typeof existing),
         ...(defaultProject ? { defaultProject } : {}),
         ...(firstWorkEntry ? { firstWorkEntry } : {}),
@@ -474,6 +444,12 @@ export async function POST(request: Request) {
       decoded.email?.split("@")[0] ||
       "Builder";
     const builderName = body.name?.trim() || fallbackName;
+
+    // Validate the Project before creating a new Builder so malformed
+    // artifact metadata cannot leave a half-finished account behind.
+    const pendingDefaultProject = body.skipDefaultProject
+      ? null
+      : defaultProjectInput();
 
     const builder = await createBuilder({
       uid: decoded.uid,
@@ -509,21 +485,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const defaultProject = await createProject(decoded.uid, {
-      title: projectTitle || "My Project",
-      description: projectDescription,
-      privacy: "private",
-      projectUrl:
-        artifactSourceUrl && artifact?.type !== "github"
-          ? artifactSourceUrl
-          : undefined,
-      githubRepoUrl:
-        artifactSourceUrl && artifact?.type === "github"
-          ? artifactSourceUrl
-          : undefined,
-      coverImageUrl: artifact?.imageUrl,
-      primarySkills: artifactTopics.length ? artifactTopics : undefined,
-    });
+    const defaultProject = await ensureOnboardingDefaultProject(
+      decoded.uid,
+      pendingDefaultProject!,
+    );
     const firstWorkEntry = await createFirstWorkEntryFromArtifact({
       builderId: decoded.uid,
       projectId: defaultProject.id,
@@ -531,13 +496,37 @@ export async function POST(request: Request) {
       title: projectTitle || defaultProject.title,
       description: projectDescription,
     });
-    await updateBuilder(decoded.uid, { defaultProjectId: defaultProject.id });
+    await patchBuilder(decoded.uid, { defaultProjectId: defaultProject.id });
 
     return NextResponse.json(
       { builder: toClientSafeBuilder(builder), defaultProject, firstWorkEntry },
       { status: 201 },
     );
   } catch (err) {
+    if (err instanceof BuilderUrlValidationError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
+    if (err instanceof ZodError) {
+      return NextResponse.json(
+        {
+          error: "Invalid project data",
+          issues: err.issues.map((issue) => ({
+            path: issue.path.join("."),
+            message: issue.message,
+          })),
+        },
+        { status: 400 },
+      );
+    }
+    if (err instanceof BuilderIdentityError) {
+      const status =
+        err.code === "HANDLE_TAKEN"
+          ? 409
+          : err.code === "BUILDER_EXISTS"
+            ? 409
+            : 400;
+      return NextResponse.json({ error: err.message }, { status });
+    }
     logger.error("Error creating builder:", err);
     return NextResponse.json(
       { error: "Failed to create builder profile" },
@@ -558,12 +547,11 @@ const ALLOWED_STRING_FIELDS = [
   "avatarUrl",
   "metricLabel",
   "metricValue",
-  "school",
   "major",
 ] as const;
 
 export async function PUT(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -578,7 +566,9 @@ export async function PUT(request: Request) {
     }
 
     const body = (await request.json()) as Record<string, unknown>;
-    const updates: Record<string, unknown> = {};
+    const updates: BuilderPatch = {};
+    let requestedHandle: string | undefined;
+    let requestedPrivacy: BuilderPrivacy | undefined;
 
     // ── String fields ───────────────────────────────────────────────
     for (const field of ALLOWED_STRING_FIELDS) {
@@ -598,12 +588,36 @@ export async function PUT(request: Request) {
               { status: 400 },
             );
           }
-          updates[field] = trimmed;
+          updates[field] =
+            field === "projectUrl" ||
+            field === "githubRepoUrl" ||
+            field === "avatarUrl"
+              ? normalizeBuilderWebUrl(field, trimmed)
+              : trimmed;
         }
       }
     }
 
-    // ── Handle (with uniqueness check) ──────────────────────────────
+    // The compatibility API accepts `school`, but free-text affiliation is
+    // canonically stored as `schoolName`; `school` is the BuffaloSchool enum.
+    if ("school" in body && body["school"] !== undefined) {
+      if (typeof body["school"] !== "string") {
+        return NextResponse.json(
+          { error: "school must be a string" },
+          { status: 400 },
+        );
+      }
+      const schoolName = body["school"].trim();
+      if (schoolName.length > 500) {
+        return NextResponse.json(
+          { error: "school must be under 500 characters" },
+          { status: 400 },
+        );
+      }
+      updates["schoolName"] = schoolName;
+    }
+
+    // ── Handle ──────────────────────────────────────────────────────
     if ("handle" in body && body["handle"] !== undefined) {
       if (typeof body["handle"] !== "string") {
         return NextResponse.json(
@@ -611,30 +625,7 @@ export async function PUT(request: Request) {
           { status: 400 },
         );
       }
-      const handle = sanitizeHandle(body["handle"]);
-      if (!HANDLE_REGEX.test(handle)) {
-        return NextResponse.json(
-          {
-            error:
-              "handle must be 3-30 characters, lowercase alphanumeric and hyphens only",
-          },
-          { status: 400 },
-        );
-      }
-      if (handle !== existing.handle) {
-        const snap = await adminDb
-          .collection("builders")
-          .where("handle", "==", handle)
-          .limit(1)
-          .get();
-        if (!snap.empty && snap.docs[0]!.id !== decoded.uid) {
-          return NextResponse.json(
-            { error: "Handle is already taken" },
-            { status: 409 },
-          );
-        }
-        updates["handle"] = handle;
-      }
+      requestedHandle = body["handle"];
     }
 
     // ── Tags (string array, max 10) ─────────────────────────────────
@@ -670,6 +661,7 @@ export async function PUT(request: Request) {
     // ── Social links (object) ───────────────────────────────────────
     if ("socialLinks" in body && body["socialLinks"] !== undefined) {
       if (
+        !body["socialLinks"] ||
         typeof body["socialLinks"] !== "object" ||
         Array.isArray(body["socialLinks"])
       ) {
@@ -680,85 +672,62 @@ export async function PUT(request: Request) {
       }
       const raw = body["socialLinks"] as Record<string, unknown>;
       const allowed = ["twitter", "linkedin", "github", "website"] as const;
-      const links: Record<string, string> = {};
-      for (const key of allowed) {
-        if (key in raw) {
-          const v = raw[key];
-          if (typeof v === "string") {
-            links[key] = v.trim().slice(0, 500);
-          }
-        }
+      const unsupportedKeys = Object.keys(raw).filter(
+        (key) => !allowed.includes(key as (typeof allowed)[number]),
+      );
+      if (unsupportedKeys.length > 0) {
+        return NextResponse.json(
+          {
+            error: `Unsupported socialLinks fields: ${unsupportedKeys.join(", ")}`,
+          },
+          { status: 400 },
+        );
       }
-      updates["socialLinks"] = links;
+      updates["socialLinks"] = normalizeBuilderUrlPatch({ socialLinks: raw })[
+        "socialLinks"
+      ] as BuilderPatch["socialLinks"];
     }
 
     // ── Privacy ────────────────────────────────────────────────────────
     if ("privacy" in body || "profilePublic" in body) {
       const validPrivacy = ["private", "link", "public"] as const;
-      const requestedPrivacy = body["privacy"];
+      const privacyValue = body["privacy"];
 
       if (
-        typeof requestedPrivacy === "string" &&
-        validPrivacy.includes(requestedPrivacy as (typeof validPrivacy)[number])
+        typeof privacyValue === "string" &&
+        validPrivacy.includes(privacyValue as (typeof validPrivacy)[number])
       ) {
-        updates["privacy"] = requestedPrivacy;
-
-        // Auto-generate share token for link-sharing if not already set
-        if (requestedPrivacy === "link" && !existing.shareToken) {
-          const { generateShareToken } = await import("@/lib/privacy");
-          updates["shareToken"] = generateShareToken();
-        }
+        requestedPrivacy = privacyValue as BuilderPrivacy;
       } else if ("profilePublic" in body) {
         // Legacy boolean support - convert to privacy field
-        const isPublic = body["profilePublic"] === true;
-        updates["privacy"] = isPublic ? "public" : "private";
-      }
-    }
-
-    // ── Section order ────────────────────────────────────────────────
-    if ("sectionOrder" in body) {
-      if (!Array.isArray(body["sectionOrder"])) {
+        if (typeof body["profilePublic"] !== "boolean") {
+          return NextResponse.json(
+            { error: "profilePublic must be a boolean" },
+            { status: 400 },
+          );
+        }
+        requestedPrivacy = body["profilePublic"] ? "public" : "private";
+      } else {
         return NextResponse.json(
-          { error: "sectionOrder must be an array" },
+          { error: "privacy must be one of: private, link, public" },
           { status: 400 },
         );
       }
-      const validSections = [
-        "languages",
-        "top-repos",
-        "projects",
-        "vouches",
-        "journey",
-        "github-activity",
-        "metrics",
-        "opportunities",
-      ];
-      const order = (body["sectionOrder"] as unknown[]).filter(
-        (s): s is string => {
-          if (typeof s !== "string") {
-            return false;
-          }
-          // Allow both "section" and "-section" (hidden marker)
-          const id = s.startsWith("-") ? s.slice(1) : s;
-          return validSections.includes(id);
-        },
-      );
-      updates["sectionOrder"] = order;
     }
 
     // ── Curated public-record theme ──────────────────────────────────
     if ("theme" in body) {
-      const validThemes = ["midnight", "graphite", "indigo"];
+      const validThemes = ["midnight", "graphite", "indigo"] as const;
       if (
         typeof body["theme"] !== "string" ||
-        !validThemes.includes(body["theme"])
+        !validThemes.includes(body["theme"] as (typeof validThemes)[number])
       ) {
         return NextResponse.json(
           { error: "theme must be one of: midnight, graphite, indigo" },
           { status: 400 },
         );
       }
-      updates["theme"] = body["theme"];
+      updates["theme"] = body["theme"] as (typeof validThemes)[number];
     }
 
     // ── Student identity fields ────────────────────────────────────
@@ -816,7 +785,7 @@ export async function PUT(request: Request) {
           { status: 400 },
         );
       }
-      updates["availability"] = v;
+      updates["availability"] = v as Availability;
     }
 
     if ("githubSyncRepos" in body || "githubAutoLog" in body) {
@@ -878,24 +847,56 @@ export async function PUT(request: Request) {
       updates["discovery"] = discovery;
     }
 
-    // ── Metric timestamp ────────────────────────────────────────────
+    const identityTransitionCount =
+      Number(requestedHandle !== undefined) +
+      Number(requestedPrivacy !== undefined);
     if (
-      updates["metricLabel"] !== undefined ||
-      updates["metricValue"] !== undefined
+      identityTransitionCount > 1 ||
+      (identityTransitionCount === 1 && Object.keys(updates).length > 0)
     ) {
-      updates["metricUpdatedAt"] = new Date();
+      return NextResponse.json(
+        {
+          error:
+            "Handle and privacy transitions must be submitted separately from other profile changes",
+        },
+        { status: 400 },
+      );
     }
 
-    if (Object.keys(updates).length === 0) {
+    if (
+      Object.keys(updates).length === 0 &&
+      requestedHandle === undefined &&
+      requestedPrivacy === undefined
+    ) {
       return NextResponse.json({ builder: toClientSafeBuilder(existing) });
     }
 
-    await updateBuilder(decoded.uid, updates);
+    if (Object.keys(updates).length > 0) {
+      await patchBuilder(decoded.uid, updates);
+    } else if (requestedHandle !== undefined) {
+      await changeBuilderHandle(decoded.uid, requestedHandle);
+    } else if (requestedPrivacy !== undefined) {
+      await changeBuilderPrivacy(decoded.uid, requestedPrivacy);
+    }
     const updated = await getBuilder(decoded.uid);
     return NextResponse.json({
       builder: updated ? toClientSafeBuilder(updated) : null,
     });
   } catch (err) {
+    if (err instanceof BuilderUrlValidationError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
+    if (err instanceof BuilderIdentityError) {
+      const status =
+        err.code === "BUILDER_NOT_FOUND"
+          ? 404
+          : err.code === "HANDLE_TAKEN"
+            ? 409
+            : err.code === "HANDLE_RATE_LIMITED"
+              ? 429
+              : 400;
+      return NextResponse.json({ error: err.message }, { status });
+    }
     logger.error("Error updating builder:", err);
     return NextResponse.json(
       { error: "Failed to update builder profile" },

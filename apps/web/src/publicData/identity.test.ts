@@ -9,16 +9,22 @@ import {
 } from "./identity";
 
 describe("public data identities", () => {
-  it("keeps one organization identity across harmless name variations", () => {
+  it("keeps provisional identities isolated to the source that observed them", () => {
     expect(canonicalIdentityKey("M&T Bank")).toBe(
       canonicalIdentityKey("M and T Bank"),
     );
-    expect(organizationIdentity("M&T Bank").id).toBe(
-      organizationIdentity("M and T Bank").id,
+    expect(
+      organizationIdentity("M&T Bank", { sourceId: "source:one" }).id,
+    ).toBe(organizationIdentity("M and T Bank", { sourceId: "source:one" }).id);
+    expect(
+      organizationIdentity("Acme", { sourceId: "source:one" }).id,
+    ).not.toBe(organizationIdentity("Acme", { sourceId: "source:two" }).id);
+    expect(placeIdentity("Main Hall", { sourceId: "source:one" }).id).not.toBe(
+      placeIdentity("Main Hall", { sourceId: "source:two" }).id,
     );
-    expect(organizationIdentity("UBHacking")).toEqual(
-      organizationIdentity("UB Hacking"),
-    );
+    expect(
+      organizationIdentity("UBHacking", { sourceId: "source:one" }),
+    ).toEqual(organizationIdentity("UB Hacking", { sourceId: "source:two" }));
   });
 
   it("keeps sources and places in distinct identity namespaces", () => {
@@ -26,7 +32,9 @@ describe("public data identities", () => {
       "TechBuffalo",
       "https://www.techbuffalo.org/events?utm_source=directory",
     );
-    const place = placeIdentity("TechBuffalo, Buffalo, NY");
+    const place = placeIdentity("TechBuffalo, Buffalo, NY", {
+      sourceId: source.id,
+    });
 
     expect(source).toMatchObject({
       ownerName: "TechBuffalo",
@@ -63,11 +71,23 @@ describe("public data identities", () => {
       ],
     });
 
-    expect(organizationIdentity("Tech Buffalo", registry)).toEqual(
-      organizationIdentity("TechBuffalo", registry),
+    expect(
+      organizationIdentity(
+        "Tech Buffalo",
+        { sourceId: "source:old" },
+        registry,
+      ),
+    ).toEqual(
+      organizationIdentity("TechBuffalo", { sourceId: "source:new" }, registry),
     );
-    expect(placeIdentity("469 Franklin St.", registry)).toEqual(
-      placeIdentity("469 Franklin Street", registry),
+    expect(
+      placeIdentity("469 Franklin St.", { sourceId: "source:old" }, registry),
+    ).toEqual(
+      placeIdentity(
+        "469 Franklin Street",
+        { sourceId: "source:new" },
+        registry,
+      ),
     );
     expect(
       sourceIdentity(

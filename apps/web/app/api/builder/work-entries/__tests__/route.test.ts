@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type * as WorkEntryService from "@/services/workEntryService";
+
 // The whole point of this route is *attribution*: a Firebase session is the
 // builder typing it themselves (source "manual"); a bp_ API key is an
 // integration — the MCP server or CLI — logging on the builder's behalf
@@ -8,7 +10,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/auth", () => ({ verifyAuth: vi.fn() }));
 vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey: vi.fn() }));
-vi.mock("@/services/workEntryService", () => ({
+vi.mock("@/services/workEntryService", async (importOriginal) => ({
+  ...(await importOriginal<typeof WorkEntryService>()),
   createManualWorkEntry: vi.fn(),
   getAuthorizedProjectWorkEntries: vi.fn(),
   getWorkEntries: vi.fn(),
@@ -186,9 +189,13 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
     vi.mocked(verifyAuth).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(null);
 
-    const res = await POST(request({ title: "Nope", source: "cli" }));
+    const orphanRequest = request({ title: "Nope", source: "cli" });
+    const res = await POST(orphanRequest);
 
     expect(res.status).toBe(401);
+    expect(verifyAuth).toHaveBeenCalledWith(orphanRequest, {
+      requireBuilder: true,
+    });
     expect(createManualWorkEntry).not.toHaveBeenCalled();
   });
 
@@ -199,6 +206,24 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
     const res = await POST(
       request({ title: "Shipped", source: "cli", sourceUrl: "not a url" }),
     );
+
+    expect(res.status).toBe(400);
+    expect(createManualWorkEntry).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["non-http evidence", { evidenceLinks: ["javascript:alert(1)"] }],
+    ["non-http photo", { photoUrls: ["ftp://example.com/photo.jpg"] }],
+    [
+      "non-numeric metric",
+      { metric: { label: "Revenue", value: "lots", unit: "usd" } },
+    ],
+    ["oversized title", { title: "x".repeat(201) }],
+  ])("rejects %s before calling the write service", async (_case, fields) => {
+    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyApiKey).mockResolvedValue(builder as never);
+
+    const res = await POST(request({ title: "Shipped", ...fields }));
 
     expect(res.status).toBe(400);
     expect(createManualWorkEntry).not.toHaveBeenCalled();

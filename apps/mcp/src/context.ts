@@ -26,31 +26,27 @@ export function contextBaseUrl(): string | undefined {
   return hostedRequestContext.getStore()?.baseUrl;
 }
 
-export function resolveToken(
-  inputToken?: string | undefined,
-): string | undefined {
-  return inputToken ?? contextToken() ?? process.env["BUFFALO_TOKEN"];
+export function resolveToken(): string | undefined {
+  return contextToken() ?? process.env["BUFFALO_TOKEN"];
 }
 
-export function resolveBaseUrl(inputBaseUrl?: string | undefined): string {
+export function resolveBaseUrl(): string {
   return (
-    inputBaseUrl ??
     contextBaseUrl() ??
     process.env["BUFFALO_BASE_URL"] ??
     defaultHostedBaseUrl
   );
 }
 
-export function tokenSource(
-  inputToken?: string | undefined,
-): "input" | "http-session" | "env:BUFFALO_TOKEN" | null {
-  return inputToken
-    ? "input"
-    : contextToken()
-      ? "http-session"
-      : process.env["BUFFALO_TOKEN"]
-        ? "env:BUFFALO_TOKEN"
-        : null;
+export function tokenSource():
+  | "http-session"
+  | "env:BUFFALO_TOKEN"
+  | null {
+  return contextToken()
+    ? "http-session"
+    : process.env["BUFFALO_TOKEN"]
+      ? "env:BUFFALO_TOKEN"
+      : null;
 }
 
 export function authInstructions(baseUrl: string) {

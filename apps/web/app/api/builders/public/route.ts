@@ -3,11 +3,11 @@ import { NextResponse } from "next/server";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   getBuilderProjects,
-  getVouchesForBuilder,
   isProjectVisibleOnBuilderPage,
-  listPublicBuilders,
-} from "@/services/domainService";
+} from "@/projects/repository";
+import { listPublicBuilders } from "@/services/domainService";
 import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
+import { getVouchesForBuilder } from "@/services/vouchService";
 import {
   getWorkEntries,
   resolveVisibleProjectIds,
@@ -21,6 +21,19 @@ function publicProjectHref(
   return `/b/${handle}/${project.slug || project.id}`;
 }
 
+function unavailableResponse() {
+  return NextResponse.json(
+    { error: "Public builder directory is temporarily unavailable" },
+    {
+      status: 503,
+      headers: {
+        "Cache-Control": "private, no-store",
+        "Retry-After": "30",
+      },
+    },
+  );
+}
+
 export async function GET(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
   if (!rateLimit.allowed && rateLimit.response) {
@@ -32,11 +45,9 @@ export async function GET(request: Request) {
     const summaries = await Promise.all(
       builders.slice(0, 24).map(async (builder) => {
         const [projects, workEntries, vouches] = await Promise.all([
-          getBuilderProjects(builder.uid).catch(() => []),
-          getWorkEntries(builder.uid, { publicOnly: true, limit: 20 }).catch(
-            () => [],
-          ),
-          getVouchesForBuilder(builder.uid).catch(() => []),
+          getBuilderProjects(builder.uid),
+          getWorkEntries(builder.uid, { publicOnly: true, limit: 20 }),
+          getVouchesForBuilder(builder.uid),
         ]);
         // The /builders/public list is an anonymous reader with no share
         // token, so visibility resolves through the single chokepoint with
@@ -96,9 +107,6 @@ export async function GET(request: Request) {
     });
   } catch (err) {
     logger.error("Error fetching public builders:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch builders" },
-      { status: 500 },
-    );
+    return unavailableResponse();
   }
 }

@@ -42,7 +42,15 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          // Chromium disables software WebGL in some headless environments.
+          // Make Map tests exercise MapLibre instead of silently taking the
+          // deliberately tested no-WebGL recovery path.
+          args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+        },
+      },
     },
     {
       name: "chrome-installed",

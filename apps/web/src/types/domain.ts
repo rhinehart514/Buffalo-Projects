@@ -16,23 +16,24 @@ export type {
   ProjectRole,
   ProjectStage,
   ProjectCategory,
+  ProjectCollaborator,
 } from "@buffalo/schema";
 
 // Imported locally too (not just re-exported) because the interfaces below
 // reference these unions directly.
-import type {
-  ProjectPrivacy,
-  ProjectRole,
-  ProjectStage,
-  ProjectCategory,
-} from "@buffalo/schema";
+import type { Project as SchemaProject, ProjectRole } from "@buffalo/schema";
 
-export interface ProjectCollaborator {
-  builderId: string;
-  role: ProjectRole;
-  joinedAt: Date;
-  invitedBy: string;
-}
+import type { BuilderPrivacy } from "@/domain/builderPrivacy";
+import type { BuilderAccountStatus } from "@/domain/builderStatus";
+
+export type { BuilderPrivacy } from "@/domain/builderPrivacy";
+
+/**
+ * The canonical Project shape is inferred from `@buffalo/schema`. Firestore's
+ * server-side record may additionally carry a link credential; public and
+ * authenticated DTOs project through `projectSchema` and omit it.
+ */
+export type Project = SchemaProject & { shareToken?: string };
 
 export type ProjectInviteStatus =
   | "pending"
@@ -50,6 +51,8 @@ export type ProjectInviteKind = "collaborator" | "co_owner";
 export interface ProjectInvite {
   id: string;
   projectId: string;
+  /** Storage-home Builder whose Project this invite can grant access to. */
+  ownerId: string;
   inviterId: string;
   inviteeEmail?: string;
   inviteToken?: string;
@@ -93,8 +96,6 @@ export interface BuilderLocation {
   region: "wny" | "other";
 }
 
-export type BuilderLifecycleStatus = "student" | "alumni" | "non-student";
-
 export const BUFFALO_SCHOOL_LABELS: Record<BuffaloSchool, string> = {
   ub: "University at Buffalo",
   "buff-state": "SUNY Buffalo State",
@@ -108,10 +109,6 @@ export const BUFFALO_SCHOOL_LABELS: Record<BuffaloSchool, string> = {
   "bryant-stratton": "Bryant & Stratton",
   other: "Other / Outside Buffalo",
 };
-
-export const BUFFALO_SCHOOL_SLUGS = Object.keys(
-  BUFFALO_SCHOOL_LABELS,
-) as BuffaloSchool[];
 
 export type DiscoveryOrgType =
   | "recruiter"
@@ -131,91 +128,6 @@ export interface BuilderDiscoverySettings {
     metrics: boolean;
   };
   lastIndexedAt?: Date;
-}
-
-// ProjectStage and ProjectCategory are re-exported from `@buffalo/schema` at
-// the top of this file (single-sourced enums).
-
-// ── Project (subcollection: builders/{uid}/projects/{projectId}) ────
-
-export interface Project {
-  id: string;
-  builderId: string;
-  slug?: string;
-  title: string;
-  description: string;
-  privacy: ProjectPrivacy;
-  shareToken?: string; // nanoid(21) for link-sharing
-  stage?: ProjectStage;
-  builderRole?: string;
-  category?: ProjectCategory;
-  primarySkills?: string[];
-  currentAsk?: string;
-  proofStatements?: string[];
-  skillEvidence?: Array<{
-    skill: string;
-    evidence: string;
-    source?: "manual" | "github" | "milestone" | "vouch" | "metric";
-  }>;
-  projectUrl?: string;
-  githubRepoUrl?: string;
-  projectUrlStatus?: "live" | "down" | "unknown";
-  coverImageUrl?: string;
-  metricLabel?: string;
-  metricValue?: string;
-  order: number;
-  /** Which external sources feed evidence into THIS project. */
-  evidenceBindings?: {
-    githubRepo?: string; // "user/repo"
-    customUrls?: string[];
-  };
-  /** Page-section visibility overrides on /b/[handle]/p/[slug]. */
-  pageConfig?: {
-    showMetrics: boolean;
-    showActivity: boolean;
-    showCanvas: boolean;
-    featuredMilestoneIds: string[];
-  };
-  /** Project collaborators (beyond the owner). */
-  collaborators?: ProjectCollaborator[];
-  /** Denormalized collaborator UIDs for Firestore rule checks. */
-  collaboratorIds?: string[];
-  /**
-   * Equal co-owners beyond the storage-home builder (`builderId`). Co-owners
-   * have equal content-edit rights and show the project on their own
-   * /b/[handle]. Does NOT include `builderId`. Denormalized flat id array so
-   * Firestore rules and the collectionGroup `array-contains` query that
-   * surfaces the project on a co-owner's page can use it.
-   */
-  coOwnerIds?: string[];
-  /** Per-owner credit blurb, keyed by uid (covers builderId + every coOwnerId). */
-  ownerContributions?: Record<string, string>;
-  /**
-   * Uids (any owner, incl. `builderId`) who have hidden this project from
-   * THEIR OWN public /b/[handle]. This remains for backwards compatibility
-   * with the original hide control and never changes `privacy`.
-   */
-  ownerPageHidden?: string[];
-  /**
-   * Co-owner UIDs who explicitly opted into showing this project on their own
-   * public /b/[handle]. Co-owner page presence is fail-closed: absence is
-   * private, even when ownerPageHidden is absent.
-   */
-  ownerPageVisible?: string[];
-  /**
-   * Curation placement from the owner toolbar. Drives the
-   * calm-register record layout: `featured` = the single strongest project
-   * rendered flat at the top of `/b/[handle]`; `foreground` = the inspectable
-   * project grid; `quiet` = the de-emphasized kept-quiet strip. Absence =
-   * `foreground`. Independent of `privacy` — a `quiet` project is still as
-   * public as its `privacy` allows; quiet means de-emphasized, not hidden.
-   * Rank WITHIN a tier is the existing `order` field.
-   */
-  curation?: "featured" | "foreground" | "quiet";
-  /** Roles the project owner is looking to fill. */
-  openRoles?: ProjectRole[];
-  createdAt: Date;
-  lastActiveAt: Date;
 }
 
 export interface ProofVisibilitySummary {
@@ -297,10 +209,10 @@ export type AITool =
  * Server-only secret fields on a Builder. Segregated into their own interface
  * so they are NEVER interleaved with public profile fields and a public
  * serializer cannot leak them by accident. `BUILDER_SERVER_SECRET_KEYS` is the
- * single source of truth for "what must be stripped"; `toPublicBuilder` /
- * `stripSensitiveFields` strip exactly these keys, and `PublicBuilder` is the
- * Builder shape with them removed at the type level. Adding a secret here
- * (and to the key tuple) is all it takes to keep it off every public surface.
+ * single source of truth for "what must be stripped"; ordinary Builder reads
+ * remove exactly these keys, and `BuilderReadModel` removes them at the type
+ * level. Adding a secret here (and to the key tuple) keeps it out of that read
+ * model. HTTP responses still use an explicit field allowlist.
  */
 export interface BuilderServerSecrets {
   /** Encrypted GitHub OAuth access token. Server-only — never serialize. */
@@ -313,6 +225,8 @@ export interface BuilderServerSecrets {
   linearWebhookSecret?: string;
   /** Encrypted Google Calendar OAuth refresh token. Server-only — never serialize. */
   googleCalendarRefreshToken?: string;
+  /** Hash of the inbound webhook token. Server-only — never serialize. */
+  webhookTokenHash?: string;
 }
 
 /** The exact secret keys a public serializer must strip. Single-sourced. */
@@ -322,21 +236,74 @@ export const BUILDER_SERVER_SECRET_KEYS = [
   "linearAccessToken",
   "linearWebhookSecret",
   "googleCalendarRefreshToken",
+  "webhookTokenHash",
 ] as const satisfies ReadonlyArray<keyof BuilderServerSecrets>;
 
-/** A Builder with every server-only secret removed — safe to send to clients. */
-export type PublicBuilder = Omit<
+/**
+ * Ordinary server-side Builder read with provider credentials removed.
+ * HTTP boundaries must still use a purpose-built DTO: this shape contains
+ * private profile data and may contain the link-sharing token.
+ */
+export type BuilderReadModel = Omit<
   Builder,
   (typeof BUILDER_SERVER_SECRET_KEYS)[number]
 >;
 
 /**
- * Fields allowed in the authenticated builder response. This is deliberately
- * an allowlist rather than a spread of the Firestore document: integrations
- * store a few intentionally untyped fields on the builder document, and a
- * new provider credential must not become client data by accident.
+ * Exact fields allowed in the authenticated browser's Builder response.
+ * Integrations store intentionally untyped fields on the Builder document;
+ * a new stored field must not become browser data by accident.
  */
-export type ClientSafeBuilder = Omit<PublicBuilder, "shareToken">;
+export const CLIENT_SAFE_BUILDER_KEYS = [
+  "uid",
+  "name",
+  "handle",
+  "email",
+  "track",
+  "role",
+  "mode",
+  "scanIgnoreKeys",
+  "schoolName",
+  "school",
+  "location",
+  "major",
+  "gradYear",
+  "targetRoles",
+  "aiTools",
+  "availability",
+  "timezone",
+  "status",
+  "tags",
+  "seekingTypes",
+  "projectUrl",
+  "avatarUrl",
+  "bio",
+  "socialLinks",
+  "privacy",
+  "showInDirectory",
+  "discovery",
+  "logVisible",
+  "theme",
+  "defaultProjectId",
+  "oneLiner",
+  "metricLabel",
+  "metricValue",
+  "githubUsername",
+  "githubRepoUrl",
+  "projectUrlStatus",
+  "githubStats",
+  "hasApiKey",
+  "linkedinProfile",
+  "evidenceTrack",
+  "openTo",
+  "createdAt",
+  "lastActiveAt",
+] as const satisfies ReadonlyArray<keyof BuilderReadModel>;
+
+export type ClientSafeBuilder = Pick<
+  BuilderReadModel,
+  (typeof CLIENT_SAFE_BUILDER_KEYS)[number]
+>;
 
 export interface Builder extends BuilderServerSecrets {
   uid: string;
@@ -367,8 +334,6 @@ export interface Builder extends BuilderServerSecrets {
   school?: BuffaloSchool;
   /** Greater-Buffalo location anchor for `/in/buffalo` directory. */
   location?: BuilderLocation;
-  /** Where the builder sits in the school-to-work arc. */
-  lifecycleStatus?: BuilderLifecycleStatus;
   major?: string;
   gradYear?: number;
   targetRoles?: string[];
@@ -376,7 +341,7 @@ export interface Builder extends BuilderServerSecrets {
   availability?: Availability;
   /** IANA timezone used for scheduling and reminders. */
   timezone?: string;
-  status?: "active" | "completed";
+  status?: BuilderAccountStatus;
   tags: string[];
   seekingTypes?: string[];
   projectUrl?: string;
@@ -388,14 +353,13 @@ export interface Builder extends BuilderServerSecrets {
     github?: string;
     website?: string;
   };
-  privacy: ProjectPrivacy;
+  privacy: BuilderPrivacy;
   /** Allow public profile discovery outside direct links. Defaults to true. */
   showInDirectory?: boolean;
   /** Builder-controlled AI-native discovery preferences for org search. */
   discovery?: BuilderDiscoverySettings;
   /** Show work log on the public page. Defaults to true. */
   logVisible?: boolean;
-  sectionOrder?: string[];
   /** Curated public-record theme. See constants/profileThemes.ts. */
   theme?: "midnight" | "graphite" | "indigo";
   shareToken?: string;
@@ -403,12 +367,9 @@ export interface Builder extends BuilderServerSecrets {
   oneLiner?: string;
   metricLabel?: string;
   metricValue?: string;
-  metricUpdatedAt?: Date;
   githubUsername?: string;
   githubRepoUrl?: string;
   projectUrlStatus?: "live" | "down" | "unknown";
-  projectUrlLastChecked?: Date;
-  projectScreenshotUrl?: string;
   githubStats?: GitHubStats;
   /** Derived flag, safe for client: whether an API key exists. NOT a secret. */
   hasApiKey?: boolean;
@@ -418,12 +379,10 @@ export interface Builder extends BuilderServerSecrets {
   evidenceTrack?: "code" | "product" | "content" | "service" | "impact";
   /** Builder-maintained availability. */
   openTo?: Array<"hiring" | "collab" | "mentoring" | "feedback">;
-  /** Cached standout score for decay detection. Updated by score-decay cron. */
-  cachedStandoutScore?: number;
-  /** Last time we notified this builder about score decay. */
-  scoreDecayedAt?: Date;
-  createdAt: Date;
-  lastActiveAt: Date;
+  /** Optional on inherited records; persistence hydration normalizes when present. */
+  createdAt?: Date;
+  /** Optional on inherited records; never fabricate activity for missing data. */
+  lastActiveAt?: Date;
 }
 
 // The legacy `Milestone` interface and its `Comment` companion were deleted
@@ -464,29 +423,11 @@ export type {
 
 export type { Vouch } from "@buffalo/schema";
 
-// ── Organizations ───────────────────────────────────────────────────
-
-export type OrgType =
-  | "accelerator"
-  | "vc"
-  | "employer"
-  | "university"
-  | "nonprofit"
-  | "community"
-  | "government";
-
-export type OrgStatus = "pending" | "approved" | "active";
-
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // LEGACY / AUTH TYPES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 // ── Auth User (Firebase Auth state, distinct from Builder entity) ───
-
-export interface SocialLink {
-  platform: string;
-  url: string;
-}
 
 export interface User {
   uid: string;
@@ -494,16 +435,4 @@ export interface User {
   displayName: string | null;
   photoURL: string | null;
   emailVerified: boolean;
-  createdAt?: string;
-  lastLoginAt?: string;
-  firstName?: string;
-  lastName?: string;
-  bio?: string;
-  buffaloConnection?: string;
-  areasOfInterest?: string[];
-  skills?: string[];
-  socialLinks?: SocialLink[];
-  theme?: "dark" | "light";
-  isMentor?: boolean;
-  onboardingCompleted?: boolean;
 }

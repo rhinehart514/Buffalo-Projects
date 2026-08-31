@@ -13,7 +13,6 @@ const mocks = vi.hoisted(() => ({
   signIn: vi.fn(),
   signOut: vi.fn(),
   register: vi.fn(),
-  updateUserProfile: vi.fn(),
   onAuthStateChange: vi.fn(),
   isFirebaseConfigured: true,
 }));
@@ -24,7 +23,6 @@ vi.mock("@/services/firebaseAuth", () => ({
     signIn: (...a: unknown[]) => mocks.signIn(...a),
     signOut: (...a: unknown[]) => mocks.signOut(...a),
     register: (...a: unknown[]) => mocks.register(...a),
-    updateUserProfile: (...a: unknown[]) => mocks.updateUserProfile(...a),
     onAuthStateChange: (cb: (u: unknown) => void) =>
       mocks.onAuthStateChange(cb),
   },
@@ -217,27 +215,6 @@ describe("authStore", () => {
       "Network error",
     );
     expect(useAuthStore.getState().error).toBe("Network error");
-  });
-
-  // ─── Update Profile ─────────────────────────────────────────────
-
-  it("updates profile and persists", async () => {
-    mocks.updateUserProfile.mockResolvedValueOnce({
-      ...mockUser,
-      displayName: "New Name",
-    });
-    await useAuthStore.getState().updateProfile({ displayName: "New Name" });
-    expect(useAuthStore.getState().user?.displayName).toBe("New Name");
-  });
-
-  it("sets error on profile update failure", async () => {
-    mocks.updateUserProfile.mockRejectedValueOnce(
-      new Error("No authenticated user"),
-    );
-    await expect(
-      useAuthStore.getState().updateProfile({ displayName: "X" }),
-    ).rejects.toThrow("No authenticated user");
-    expect(useAuthStore.getState().error).toBe("No authenticated user");
   });
 
   // ─── Clear Error ────────────────────────────────────────────────

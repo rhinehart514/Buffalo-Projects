@@ -5,32 +5,18 @@ import { cache } from "react";
 import {
   formatDisplayName,
   getContactLink,
-  getProfileJsonUrl,
-  getProfileUrl,
-  hasVisibleProjectScope,
-  isProfileShareToken,
-  toPublicClientBuilder,
-  toPublicClientProjects,
-  toPublicClientVouches,
-  withPublicLookupTimeout,
 } from "./components/builderPageHelpers";
-import type { PublicProjectClient } from "./components/publicTypes";
 import { RecordBento } from "./components/RecordBento";
 import { OwnerToolbar } from "./OwnerToolbar";
 import { ProofActionBar } from "./ProofActionBar";
 
+import {
+  resolvePublicBuilderRecord,
+  type PublicBuilderRecordProjection,
+} from "@/composition/publicBuilderReads";
 import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
 import { curateProjects } from "@/lib/curation";
-import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
-import {
-  getBuilderByHandle,
-  getBuilderProjects,
-  getVouchesForBuilder,
-} from "@/services/domainService";
-import {
-  getPublicWorkLog,
-  resolveVisibleProjectIds,
-} from "@/services/workEntryService";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -38,8 +24,14 @@ interface Props {
   searchParams: Promise<{ token?: string }>;
 }
 
-const getCachedBuilder = cache((handle: string, token?: string) =>
-  withPublicLookupTimeout(getBuilderByHandle(handle, { shareToken: token })),
+const getCachedBuilder = cache(
+  (handle: string, token: string | undefined, mode: "identity" | "full") =>
+    resolvePublicBuilderRecord({
+      handle,
+      ...(token ? { token } : {}),
+      siteUrl: getSiteUrl(),
+      mode,
+    }),
 );
 
 const NOT_FOUND_METADATA = {
@@ -53,27 +45,18 @@ export async function generateMetadata({
 }: Props): Promise<Metadata> {
   const { handle } = await params;
   const { token } = await searchParams;
-  let builder: Awaited<ReturnType<typeof getBuilderByHandle>> = null;
-
-  try {
-    builder = await getCachedBuilder(handle, token);
-  } catch (_err) {
+  const result = await getCachedBuilder(handle, token, "identity");
+  if (result.status !== "found") {
     return NOT_FOUND_METADATA;
   }
-
-  if (!builder) {
-    // Override the root index directive before the page body calls notFound().
-    // A streamed App Router response may already have sent a 200 shell, so
-    // the final metadata and semantic surface carry the crawler contract.
-    return NOT_FOUND_METADATA;
-  }
+  const projection = result.value;
+  const { builder } = projection;
 
   const displayName = formatDisplayName(builder.name);
   const description = builder.oneLiner || undefined;
 
   const siteUrl = getSiteUrl();
-  const profileToken = isProfileShareToken(builder, token) ? token : undefined;
-  const profileUrl = getProfileUrl(siteUrl, handle, profileToken);
+  const profileUrl = projection.profileUrl;
 
   return {
     // The root layout applies a "%s | Buffalo Projects" title template, so the
@@ -84,7 +67,7 @@ export async function generateMetadata({
     description,
     alternates: {
       types: {
-        "application/json": getProfileJsonUrl(siteUrl, handle, profileToken),
+        "application/json": projection.jsonUrl,
       },
     },
     openGraph: {
@@ -99,6 +82,9 @@ export async function generateMetadata({
       description,
       images: [`${siteUrl}/api/og/builder/${handle}`],
     },
+    ...(projection.cacheScope === "private"
+      ? { robots: { index: false, follow: false } }
+      : {}),
   };
 }
 
@@ -114,36 +100,20 @@ export default async function BuilderProofPage({
   // stale module-load clock.
   const now = new Date();
 
-  let builder: Awaited<ReturnType<typeof getBuilderByHandle>> = null;
-
-  try {
-    builder = await getCachedBuilder(handle, token);
-  } catch (_err) {
-    notFound();
-  }
-
-  if (!builder) {
+  const result = await getCachedBuilder(handle, token, "full");
+  if (result.status === "not-found") {
     // The segment's not-found boundary renders the standard 404 UI and, for
     // the record's owner only (client-detected), swaps in the private-state
     // panel with the explicit publish action.
     notFound();
   }
-
-  let vouches: Awaited<ReturnType<typeof getVouchesForBuilder>> = [];
-  let projects: Awaited<ReturnType<typeof getBuilderProjects>> = [];
-
-  try {
-    [vouches, projects] = await Promise.all([
-      getVouchesForBuilder(builder.uid),
-      getBuilderProjects(builder.uid),
-    ]);
-  } catch (_err) {
-    // Firestore indexes may not be ready yet — degrade gracefully
+  if (result.status === "unavailable") {
+    throw new Error("Public Builder record is temporarily unavailable");
   }
-
-  const siteUrl = getSiteUrl();
-  const profileToken = isProfileShareToken(builder, token) ? token : undefined;
-  const profileUrl = getProfileUrl(siteUrl, handle, profileToken);
+  const projection = result.value as PublicBuilderRecordProjection;
+  const { builder, projects, vouches, workEntries } = projection;
+  const profileToken = projection.profileToken;
+  const profileUrl = projection.profileUrl;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -157,44 +127,15 @@ export default async function BuilderProofPage({
     },
     potentialAction: {
       "@type": "ReadAction",
-      target: getProfileJsonUrl(siteUrl, handle, profileToken),
+      target: projection.jsonUrl,
       encodingFormat: "application/json",
     },
   };
 
-  // Public-visibility rule (single source: resolveVisibleProjectIds) — public
-  // projects plus the exact shared-token project, minus any co-owned project
-  // this builder has hidden from THEIR own record. Presence is per-owner:
-  // hiding here never affects a co-owner's page.
-  const visibleProjectIds = resolveVisibleProjectIds(
-    builder.uid,
-    projects,
-    token,
-  );
-  const visibleProjects = projects.filter((p) => visibleProjectIds.has(p.id));
-  // The single public-visibility chokepoint: one timeline of public work
-  // entries, scoped to visible projects and sorted newest-first. The rule lives
-  // in workEntryService.getPublicWorkLog and is applied nowhere else.
-  const workLog = await getPublicWorkLog(builder.uid, {
-    visibleProjectIds,
-    limit: 50,
-  });
   // Bare (non-narrative) entries drive the cadence tile — auto-logged work,
   // not milestones.
-  const visibleWorkEntries = workLog.filter((entry) => !entry.narrative);
-  const visibleVouches = vouches.filter((vouch) =>
-    hasVisibleProjectScope(vouch.projectId, visibleProjectIds),
-  );
-  const visibleGithubStats = filterGithubStatsToVisibleProjects(
-    builder.githubStats,
-    visibleProjects,
-  );
-  const clientBuilder = toPublicClientBuilder(builder, {
-    githubStats: visibleGithubStats,
-  });
+  const visibleWorkEntries = workEntries.filter((entry) => !entry.narrative);
   const contactLink = getContactLink(builder);
-  const clientVisibleProjects: PublicProjectClient[] =
-    toPublicClientProjects(visibleProjects);
 
   // ── Curation tiers ───────────────────────────────────────────────
   // The record reads by curation, not raw order: the strongest project leads
@@ -205,7 +146,7 @@ export default async function BuilderProofPage({
     featured: curatedFeatured,
     foreground: foregroundProjects,
     quiet: quietProjects,
-  } = curateProjects(clientVisibleProjects);
+  } = curateProjects(projects);
   const featuredProject = curatedFeatured ?? foregroundProjects[0] ?? null;
   // Every other project becomes its own tile — never the featured one twice.
   const otherProjects = [...foregroundProjects, ...quietProjects].filter(
@@ -216,16 +157,16 @@ export default async function BuilderProofPage({
   // the in-page footer band are chrome that must not out-mass an empty record —
   // suppress the sticky bar and the duplicate footer when there is nothing to
   // share yet (the global site footer still renders).
-  const hasFeaturedWork = visibleProjects.length > 0;
+  const hasFeaturedWork = projects.length > 0;
 
   const pageContent = (
     <div
-      data-profile-theme={builder.theme ?? DEFAULT_PROFILE_THEME}
+      data-profile-theme={projection.theme ?? DEFAULT_PROFILE_THEME}
       className="min-h-screen bg-background"
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       {/* The public-layout <main> already adds pt-14 to clear the floating
           nav; a second large top pad here pushed identity below the fold on
@@ -238,16 +179,16 @@ export default async function BuilderProofPage({
                 links, and the rest of the work. Each tile is gated on real
                 data; a sparse record renders a smaller, honest wall. */}
           <RecordBento
-            builder={clientBuilder}
+            builder={builder}
             handle={handle}
             token={profileToken}
             featuredProject={featuredProject}
             otherProjects={otherProjects}
-            vouches={toPublicClientVouches(visibleVouches)}
-            projectCount={visibleProjects.length}
-            vouchCount={visibleVouches.length}
+            vouches={vouches}
+            projectCount={projects.length}
+            vouchCount={vouches.length}
             workEntryCount={visibleWorkEntries.length}
-            githubStats={clientBuilder.githubStats}
+            githubStats={builder.githubStats}
             nowMs={now.getTime()}
           />
         </div>
@@ -261,7 +202,6 @@ export default async function BuilderProofPage({
             name={builder.name}
             profileUrl={profileUrl}
             contactLink={contactLink}
-            handle={handle}
             density="hero"
           />
         ) : contactLink ? (
@@ -270,14 +210,13 @@ export default async function BuilderProofPage({
               name={builder.name}
               profileUrl={profileUrl}
               contactLink={contactLink}
-              handle={handle}
               density="compact"
             />
           </div>
         ) : null}
       </div>
 
-      <OwnerToolbar handle={handle} privacy={builder.privacy} />
+      <OwnerToolbar handle={handle} privacy={projection.privacy} />
     </div>
   );
 

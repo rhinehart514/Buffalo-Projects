@@ -1,17 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// With no Upstash env configured, getRedis() returns null and getLimiter()
-// returns null — enforce() is fail-open. That's the primary code path we
-// cover here. Real Upstash behavior is integration-tested elsewhere.
-vi.mock("@/utils/env", () => ({
-  getRateLimitConfig: () => ({
+const { rateLimitConfig } = vi.hoisted(() => ({
+  rateLimitConfig: {
     enabled: false,
     redisUrl: "",
     redisToken: "",
     prefix: "bp::rl",
     limit: 60,
     windowMs: 60_000,
-  }),
+  },
+}));
+
+vi.mock("@/utils/env", () => ({
+  getRateLimitConfig: () => rateLimitConfig,
 }));
 
 vi.mock("@/utils/logger", () => ({
@@ -63,9 +64,6 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
 
   it("uses tighter limits for public database write surfaces", async () => {
     await expect(
-      checkRateLimit("api.analytics-public-min", "ip:1.2.3.4"),
-    ).resolves.toMatchObject({ allowed: true, limit: 60 });
-    await expect(
       checkRateLimit("api.vouch-public", "ip:1.2.3.4"),
     ).resolves.toMatchObject({ allowed: true, limit: 5 });
     await expect(
@@ -78,12 +76,54 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
       checkRateLimit("api.map-search-ai-day", "ip:1.2.3.4"),
     ).resolves.toMatchObject({ allowed: true, limit: 100 });
   });
+
+  it("bounds a costly public endpoint locally when Upstash is unavailable in development", async () => {
+    const identifier = "ip:bounded-development";
+
+    for (let request = 0; request < 10; request += 1) {
+      await expect(
+        checkRateLimit("api.extract-public", identifier),
+      ).resolves.toMatchObject({ allowed: true, limit: 10 });
+    }
+    await expect(
+      checkRateLimit("api.extract-public", identifier),
+    ).resolves.toMatchObject({ allowed: false, limit: 10, remaining: 0 });
+  });
+
+  it("fails closed for costly public endpoints when distributed limiting is unconfigured in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+
+    await expect(
+      checkRateLimit("api.extract-public", "ip:production-unconfigured"),
+    ).resolves.toMatchObject({
+      allowed: false,
+      remaining: 0,
+      unavailable: true,
+    });
+
+    vi.unstubAllEnvs();
+  });
 });
 
 describe("enforce", () => {
   it("returns null when the request is allowed", async () => {
     const res = await enforce("api.write", "uid-1");
     expect(res).toBeNull();
+  });
+
+  it("reports limiter unavailability separately from an exhausted quota", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+
+    const response = await enforce(
+      "api.cohort-interest-public",
+      "ip:production-unconfigured-response",
+    );
+
+    expect(response?.status).toBe(503);
+    await expect(response?.json()).resolves.toMatchObject({
+      code: "RATE_LIMIT_UNAVAILABLE",
+    });
+    vi.unstubAllEnvs();
   });
 });
 

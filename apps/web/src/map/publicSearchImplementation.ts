@@ -621,7 +621,7 @@ function openingText(
       opening.title,
       opening.description ?? "",
       opening.locationLabel,
-      opening.opportunityKind,
+      opening.openingKind ?? opening.opportunityKind,
       opening.sector,
       opening.workMode,
       opening.employmentType,

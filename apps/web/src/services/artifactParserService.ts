@@ -1,11 +1,16 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // ARTIFACT PARSER SERVICE
 // Parses a raw input string (URL, GitHub repo, Notion, social, plain text)
-// into a structured artifact descriptor. No auth required — public fetch only.
+// into a structured artifact descriptor for an authenticated Builder. Every
+// remote hop is public-address validated and pinned before connecting.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { lookup } from "node:dns/promises";
 
+import {
+  fetchPinnedHttp,
+  type ResolvedPublicAddress,
+} from "@/lib/pinnedHttpFetch";
 import type { ProjectCategory } from "@/types/domain";
 
 const FETCH_TIMEOUT_MS = 8_000;
@@ -220,12 +225,17 @@ function isSafeResolvedAddress(address: string): boolean {
   return false;
 }
 
-/** Resolve DNS names before connecting and fail closed on errors or timeouts. */
-async function resolvesToPublicAddress(url: URL): Promise<boolean> {
+/** Resolve and validate the exact address that the HTTP connection will use. */
+async function resolvePublicAddresses(
+  url: URL,
+): Promise<ResolvedPublicAddress[] | null> {
   const hostname = normalizedHostname(url);
   // Literal IPs have already been fully classified by isSafeRemoteUrl.
-  if (parseIPv4(hostname) || hostname.includes(":")) {
-    return true;
+  if (parseIPv4(hostname)) {
+    return [{ address: hostname, family: 4 }];
+  }
+  if (hostname.includes(":")) {
+    return [{ address: hostname, family: 6 }];
   }
 
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -239,16 +249,41 @@ async function resolvesToPublicAddress(url: URL): Promise<boolean> {
       timeout,
     ]);
     if (!addresses || addresses.length === 0) {
-      return false;
+      return null;
     }
-    return addresses.every(({ address }) => isSafeResolvedAddress(address));
+    if (!addresses.every(({ address }) => isSafeResolvedAddress(address))) {
+      return null;
+    }
+    return addresses.flatMap(({ address, family }) =>
+      family === 4 || family === 6 ? [{ address, family }] : [],
+    );
   } catch {
-    return false;
+    return null;
   } finally {
     if (timer) {
       clearTimeout(timer);
     }
   }
+}
+
+const CREDENTIAL_HEADERS = [
+  "authorization",
+  "cookie",
+  "proxy-authorization",
+] as const;
+
+function headersForRedirect(
+  headers: HeadersInit | undefined,
+  from: URL,
+  to: URL,
+): Headers {
+  const next = new Headers(headers);
+  if (from.origin !== to.origin) {
+    for (const name of CREDENTIAL_HEADERS) {
+      next.delete(name);
+    }
+  }
+  return next;
 }
 
 export async function fetchPublic(
@@ -262,19 +297,23 @@ export async function fetchPublic(
     return null;
   }
 
+  let requestInit = init;
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects += 1) {
-    if (
-      !isSafeRemoteUrl(current) ||
-      !(await resolvesToPublicAddress(current))
-    ) {
+    if (!isSafeRemoteUrl(current)) {
+      return null;
+    }
+    const addresses = await resolvePublicAddresses(current);
+    const resolvedAddress = addresses?.[0];
+    if (!resolvedAddress) {
       return null;
     }
 
     let response: Response;
     try {
-      response = await fetch(current.toString(), {
-        ...init,
+      response = await fetchPinnedHttp(current.toString(), {
+        ...requestInit,
         redirect: "manual",
+        resolvedAddress,
       });
     } catch {
       return null;
@@ -290,7 +329,12 @@ export async function fetchPublic(
     }
 
     try {
-      current = new URL(location, current);
+      const next = new URL(location, current);
+      requestInit = {
+        ...requestInit,
+        headers: headersForRedirect(requestInit.headers, current, next),
+      };
+      current = next;
     } catch {
       return null;
     }
@@ -1087,215 +1131,4 @@ function titleFromUrl(rawUrl: string): string {
   } catch {
     return rawUrl;
   }
-}
-
-// ─── Site Body Read (senior "point at a site" path) ──────────────────
-// The senior path aims at a personal/company URL and builds the record with
-// the company as the trunk. For that we need the page's readable BODY, not just
-// OG tags. We fetch the HTML, strip nav/script/style chrome, and
-// return the main text (regex-based chrome stripping, matching the OG/Devpost
-// parsing idiom already in this file). LinkedIn blocks scraping, so we detect
-// it and degrade honestly to a "paste your headline/about" prompt rather than
-// hammer it.
-
-const MAX_BODY_TEXT = 8_000;
-
-export interface SiteBodyRead {
-  url: string;
-  /** Page title (from <title> / og:title) when available. */
-  title: string;
-  /** OG/meta description when available. */
-  description: string;
-  /** Readable main-content text, nav/script/style stripped. */
-  bodyText: string;
-  /** True when LinkedIn was detected — body could not be read; prompt the user. */
-  linkedinFallback: boolean;
-  /** True when we got real readable body text. */
-  enriched: boolean;
-}
-
-function isLinkedInUrl(url: URL): boolean {
-  const host = url.hostname.toLowerCase().replace(/^www\./, "");
-  return host === "linkedin.com" || host.endsWith(".linkedin.com");
-}
-
-/** Collapse whitespace and drop empty lines from extracted body text. */
-function normalizeBodyText(text: string): string {
-  return text
-    .replace(/[\t\f\r ]+/g, " ")
-    .replace(/\n{3,}/g, "\n\n")
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .join("\n")
-    .trim()
-    .slice(0, MAX_BODY_TEXT);
-}
-
-// Block-level elements whose removal collapses chrome (nav/header/footer/etc.)
-// and inline scripts/styles. Regex-based to match the existing OG/Devpost
-// parsing idiom in this file — no DOM dependency.
-const CHROME_BLOCKS = [
-  "script",
-  "style",
-  "noscript",
-  "nav",
-  "header",
-  "footer",
-  "aside",
-  "form",
-  "svg",
-  "template",
-  "head",
-];
-
-function stripChrome(html: string): string {
-  let out = html;
-  for (const tag of CHROME_BLOCKS) {
-    out = out.replace(
-      new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, "gi"),
-      " ",
-    );
-  }
-  // Drop HTML comments and any remaining tags, then decode the few common
-  // entities so the readable text isn't littered with markup.
-  return out
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&quot;/gi, '"');
-}
-
-/**
- * Extract readable main text + title/description from an HTML document. Strips
- * non-content chrome (script/style/nav/header/footer/aside/form). Prefers a
- * <main> region when present. Exported for unit testing without a live fetch.
- */
-export function extractBodyTextFromHtml(
-  html: string,
-  fallbackUrl: string,
-): { title: string; description: string; bodyText: string } {
-  const og = extractOgFromHtml(html, fallbackUrl);
-
-  // Prefer the page's <main> region; fall back to <body>, then the whole doc.
-  const mainBlock =
-    /<main\b[^>]*>([\s\S]*?)<\/main>/i.exec(html)?.[1] ??
-    /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(html)?.[1] ??
-    html;
-  const bodyText = normalizeBodyText(stripChrome(mainBlock));
-
-  return {
-    title: og.title === fallbackUrl ? "" : og.title,
-    description: og.description,
-    bodyText,
-  };
-}
-
-/**
- * Fetch a personal/company URL and read its readable body. LinkedIn degrades
- * honestly. Never throws — returns a flagged result the caller can act on
- * (the LinkedIn flag prompts the builder to paste their headline/about).
- */
-export async function readSiteBody(rawUrl: string): Promise<SiteBodyRead> {
-  const parsed = isValidUrl(rawUrl);
-  if (!parsed) {
-    return {
-      url: rawUrl,
-      title: "",
-      description: "",
-      bodyText: "",
-      linkedinFallback: false,
-      enriched: false,
-    };
-  }
-
-  if (isLinkedInUrl(parsed)) {
-    // LinkedIn blocks scraping (we've already hit its edges). Don't hammer it —
-    // degrade to a prompt for the builder to paste their headline/about.
-    return {
-      url: rawUrl,
-      title: "",
-      description: "",
-      bodyText: "",
-      linkedinFallback: true,
-      enriched: false,
-    };
-  }
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const res = await fetchPublic(rawUrl, {
-      headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
-      signal: controller.signal,
-    });
-    if (!res || !res.ok) {
-      return {
-        url: rawUrl,
-        title: "",
-        description: "",
-        bodyText: "",
-        linkedinFallback: false,
-        enriched: false,
-      };
-    }
-    const html = await readResponseText(res);
-    if (html === null) {
-      return {
-        url: rawUrl,
-        title: "",
-        description: "",
-        bodyText: "",
-        linkedinFallback: false,
-        enriched: false,
-      };
-    }
-    const { title, description, bodyText } = extractBodyTextFromHtml(
-      html,
-      rawUrl,
-    );
-    return {
-      url: rawUrl,
-      title,
-      description,
-      bodyText,
-      linkedinFallback: false,
-      enriched: bodyText.length > 0,
-    };
-  } catch {
-    return {
-      url: rawUrl,
-      title: "",
-      description: "",
-      bodyText: "",
-      linkedinFallback: false,
-      enriched: false,
-    };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-/**
- * Turn a successful site-body read into a ParsedArtifact, so the senior path's
- * company page feeds the SAME clustering input as everything else (company site
- * → one trunk cluster). Returns null when the read was empty/LinkedIn-blocked.
- */
-export function siteBodyToArtifact(read: SiteBodyRead): ParsedArtifact | null {
-  if (!read.enriched) {
-    return null;
-  }
-  const title = (read.title || titleFromUrl(read.url)).slice(0, 120);
-  const description = (read.description || read.bodyText).slice(0, 600);
-  return {
-    type: "url",
-    title,
-    description,
-    sourceUrl: read.url,
-    enriched: true,
-  };
 }

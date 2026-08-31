@@ -70,6 +70,7 @@ export function DeleteAccountDialog({
             </DialogPrimitive.Description>
             <Input
               type="text"
+              aria-label={`Type ${builderHandle} to confirm account deletion`}
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
               placeholder={builderHandle || "your-handle"}

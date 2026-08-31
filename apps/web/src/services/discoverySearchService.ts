@@ -1,13 +1,19 @@
 import {
+  BuilderHydrationError,
+  hydrateBuilderDocument,
+} from "@/domain/builderHydration";
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import {
   getBuilderProjects,
-  getVouchesForBuilder,
   isProjectVisibleOnBuilderPage,
-} from "@/services/domainService";
+} from "@/projects/repository";
+import { getBuilderByHandle } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createMessage, extractJson, MODELS } from "@/services/openaiClient";
+import { getVouchesForBuilder } from "@/services/vouchService";
 import type {
-  Builder,
   BuilderDiscoverySettings,
+  BuilderReadModel,
   BuffaloSchool,
   DiscoveryOrgType,
   Project,
@@ -75,6 +81,21 @@ interface DiscoveryBuilderProjection {
     skills: string[];
     evidenceTypes: string[];
   }>;
+}
+
+/**
+ * Discovery may use builder-level vouches and vouches attached to a Project
+ * the builder currently publishes on their record. A vouch never inherits
+ * visibility merely because the Builder opted into organization discovery.
+ */
+export function filterVouchesToDiscoveryScope(
+  vouches: Vouch[],
+  publicProjects: Project[],
+): Vouch[] {
+  const publicProjectIds = new Set(publicProjects.map((project) => project.id));
+  return vouches.filter(
+    (vouch) => !vouch.projectId || publicProjectIds.has(vouch.projectId),
+  );
 }
 
 export interface SearchBuildersInput extends DiscoveryParsedFilters {
@@ -321,9 +342,12 @@ function projectEvidenceTypes(
 }
 
 function currentDiscoverySettings(
-  builder: Builder,
+  builder: BuilderReadModel,
   orgType: DiscoveryOrgType,
 ): BuilderDiscoverySettings | null {
+  if (isBuilderAccountDisabled(builder)) {
+    return null;
+  }
   const discovery = builder.discovery;
   return discovery?.enabled === true &&
     Array.isArray(discovery.allowedOrgTypes) &&
@@ -336,7 +360,7 @@ function currentDiscoverySettings(
 }
 
 function buildCurrentDiscoveryProjection(
-  builder: Builder,
+  builder: BuilderReadModel,
   projects: Project[],
   vouches: Vouch[],
   orgType: DiscoveryOrgType,
@@ -350,6 +374,10 @@ function buildCurrentDiscoveryProjection(
     (project) =>
       project.privacy === "public" &&
       isProjectVisibleOnBuilderPage(project, builder.uid),
+  );
+  const discoverableVouches = filterVouchesToDiscoveryScope(
+    vouches,
+    publicProjects,
   );
   const indexedProjects = publicProjects.map((project) => ({
     id: project.id,
@@ -374,7 +402,7 @@ function buildCurrentDiscoveryProjection(
   const evidenceTypes = Array.from(
     new Set([
       ...indexedProjects.flatMap((project) => project.evidenceTypes),
-      ...(vouches.length ? ["vouch"] : []),
+      ...(discoverableVouches.length ? ["vouch"] : []),
     ]),
   );
   const school =
@@ -425,7 +453,7 @@ function buildCurrentDiscoveryProjection(
     ),
     evidenceTypes,
     publicProjectCount: publicProjects.length,
-    vouchCount: vouches.length,
+    vouchCount: discoverableVouches.length,
     searchableText,
     projects: indexedProjects.slice(0, 6),
   };
@@ -436,7 +464,7 @@ function buildCurrentDiscoveryProjection(
  * authenticated MCP never maintains a second canonical builder projection.
  */
 async function loadCurrentDiscoveryProjection(
-  builder: Builder,
+  builder: BuilderReadModel,
   orgType: DiscoveryOrgType,
 ): Promise<DiscoveryBuilderProjection | null> {
   const builderId = builder.uid;
@@ -591,12 +619,19 @@ export async function searchBuildersForDiscovery(
   const snap = await query.limit(300).get();
   const indexes = (
     await Promise.all(
-      snap.docs.map((doc) =>
-        loadCurrentDiscoveryProjection(
-          { uid: doc.id, ...doc.data() } as Builder,
-          orgType,
-        ),
-      ),
+      snap.docs.map(async (doc) => {
+        try {
+          return await loadCurrentDiscoveryProjection(
+            hydrateBuilderDocument(doc.id, doc.data()),
+            orgType,
+          );
+        } catch (error) {
+          if (error instanceof BuilderHydrationError) {
+            return null;
+          }
+          throw error;
+        }
+      }),
     )
   ).filter((index): index is DiscoveryBuilderProjection => index !== null);
 
@@ -638,23 +673,16 @@ export async function getDiscoveryBuilderProfileByHandle(
     return null;
   }
 
-  const snap = await adminDb
-    .collection("builders")
-    .where("handle", "==", normalizedHandle)
-    .where("discovery.enabled", "==", true)
-    .where("discovery.allowedOrgTypes", "array-contains", orgType)
-    .limit(1)
-    .get();
-
-  if (snap.empty) {
+  // Public-handle identity is resolved by the same handleIndex authority as
+  // every other handle surface. Discovery consent is projected only after the
+  // canonical UID has been selected.
+  const builder = await getBuilderByHandle(normalizedHandle, {
+    includePrivate: true,
+  });
+  if (!builder) {
     return null;
   }
-
-  const doc = snap.docs[0]!;
-  const index = await loadCurrentDiscoveryProjection(
-    { uid: doc.id, ...doc.data() } as Builder,
-    orgType,
-  );
+  const index = await loadCurrentDiscoveryProjection(builder, orgType);
   if (!index || index.handle.trim().toLowerCase() !== normalizedHandle) {
     return null;
   }

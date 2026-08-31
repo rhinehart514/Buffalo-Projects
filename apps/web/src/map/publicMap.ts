@@ -6,59 +6,14 @@ import type {
   PublicMapView,
 } from "./types";
 
-import { parseLocalEventTiming } from "@/events/eventTiming";
-import {
-  canonicalOrganizationKey,
-  jobOrganizationId,
-} from "@/organizations/jobOrganizations";
+import type {
+  BuffaloNowEvent as PublicMapEventInput,
+  BuffaloNowJob as PublicMapJobInput,
+} from "@/queries/buffaloNow";
 
-export interface PublicMapJobInput {
-  id: string;
-  title: string;
-  description?: string | null;
-  employer: string;
-  location: string | null;
-  pay: string | null;
-  deadline: string | null;
-  applicationUrl: string | null;
-  sourceUrl: string | null;
-  sourceName: string;
-  checkedAt: string;
-  detailPath: string;
-  image: { localPath: string; alt: string; sourceUrl: string } | null;
-  markerImage?: { localPath: string; alt: string; sourceUrl: string } | null;
-  employerPath: string;
-  opportunityKind?: string;
-  sector?: string;
-  workMode?: string;
-  employmentType?: string;
-  annualMinimumPay?: number | null;
-}
-
-export interface PublicMapEventInput {
-  id: string;
-  seriesKey?: string;
-  name: string;
-  host: string;
-  venue: string;
-  audience: string;
-  type: string;
-  dateOrCadence: string;
-  startDate: string | null;
-  upcomingDate?: string | null;
-  isRecurring: boolean;
-  status: string;
-  sourceUrl: string;
-  detailPath: string;
-  imagePath: string | null;
-  imageAlt: string | null;
-  imageSourceUrl: string | null;
-}
-
-interface PublicMapBuildInput {
+export interface PublicMapBuildInput {
   jobs: readonly PublicMapJobInput[];
   events: readonly PublicMapEventInput[];
-  today: string;
 }
 
 const ALL_LAYERS: PublicMapLayer[] = ["job", "event", "place"];
@@ -926,9 +881,25 @@ function buildJobOrganization(
   const checkedAt = [...ordered]
     .map((job) => job.checkedAt)
     .sort((left, right) => right.localeCompare(left))[0]!;
+  const sources = [
+    ...new Map(
+      ordered.map((job) => [
+        job.sourceId ?? job.sourceName,
+        {
+          id: job.sourceId ?? job.sourceName,
+          name: job.sourceName,
+          url: job.sourceUrl,
+        },
+      ]),
+    ).values(),
+  ].sort(
+    (left, right) =>
+      left.name.localeCompare(right.name) || left.id.localeCompare(right.id),
+  );
   return {
-    id: jobOrganizationId(primary.employer),
+    id: primary.organizationId,
     kind: "job",
+    objectType: "organization",
     layers: hasVerifiedPlace ? ["job", "place"] : ["job"],
     title: primary.employer,
     organization: `${openingCount.toLocaleString("en-US")} open ${openingCount === 1 ? "role" : "roles"}`,
@@ -940,6 +911,7 @@ function buildJobOrganization(
     ],
     sourceName: primary.sourceName,
     sourceUrl: null,
+    sources,
     detailPath: primary.employerPath,
     image: primary.image
       ? {
@@ -969,6 +941,7 @@ function buildJobOrganization(
       compensation: job.pay,
       deadline: job.deadline,
       freshnessLabel: formatCheckedAt(job.checkedAt),
+      openingKind: job.openingKind ?? job.opportunityKind ?? "unknown",
       opportunityKind: job.opportunityKind ?? "unknown",
       sector: job.sector ?? "unknown",
       workMode: job.workMode ?? "unknown",
@@ -987,7 +960,7 @@ function collapseJobsByOrganization(
 ): PublicMapItem[] {
   const organizations = new Map<string, PublicMapJobInput[]>();
   for (const job of jobs) {
-    const identity = canonicalOrganizationKey(job.employer) || job.employer;
+    const identity = job.organizationId;
     const existing = organizations.get(identity);
     if (existing) {
       existing.push(job);
@@ -1006,6 +979,7 @@ function buildEvent(event: PublicMapEventInput): PublicMapItem {
   return {
     id: `event:${event.id}`,
     kind: "event",
+    objectType: "event",
     title: event.name,
     organization: `Hosted by ${event.host}`,
     summary: `${event.type}. For ${event.audience}.`,
@@ -1013,6 +987,7 @@ function buildEvent(event: PublicMapEventInput): PublicMapItem {
     facts: [event.dateOrCadence, event.venue],
     sourceName: event.host,
     sourceUrl: event.sourceUrl,
+    sources: [{ id: event.sourceId, name: event.host, url: event.sourceUrl }],
     detailPath: event.detailPath,
     image:
       event.imagePath && event.imageAlt
@@ -1031,7 +1006,7 @@ function buildEvent(event: PublicMapEventInput): PublicMapItem {
           }
         : null,
     date,
-    eventTiming: parseLocalEventTiming(event.dateOrCadence, date),
+    eventTiming: event.timing,
     freshnessLabel: event.isRecurring
       ? "Recurring event"
       : "Host-published event",
@@ -1135,18 +1110,9 @@ function collapseEventOccurrences(
 export function buildPublicMapItems({
   jobs,
   events,
-  today,
 }: PublicMapBuildInput): PublicMapItem[] {
-  const currentEvents = events.filter(
-    (event) =>
-      !/\b(?:archive|past|stale|inactive|closed)\b/i.test(event.status) &&
-      (event.isRecurring ||
-        ((event.upcomingDate === undefined
-          ? event.startDate
-          : event.upcomingDate) ?? "") >= today),
-  );
   return [
-    ...collapseEventOccurrences(currentEvents),
+    ...collapseEventOccurrences(events),
     ...collapseJobsByOrganization(jobs),
   ];
 }
@@ -1186,7 +1152,7 @@ export function filterPublicMapItems(
 }
 
 export function publicMapItemLayers(
-  item: PublicMapItem,
+  item: Pick<PublicMapItem, "kind" | "layers">,
 ): readonly PublicMapLayer[] {
   if (item.layers) {
     return item.layers;

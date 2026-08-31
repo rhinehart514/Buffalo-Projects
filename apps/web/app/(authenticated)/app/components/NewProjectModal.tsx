@@ -1,6 +1,8 @@
 "use client";
 
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 import { SmartProjectInput } from "@/components/SmartProjectInput";
 import { Button } from "@/components/ui/Button";
@@ -10,9 +12,8 @@ interface NewProjectModalProps {
   open: boolean;
   onClose: () => void;
   onCreated: () => void;
-  /** Kept for caller compatibility — the smart box handles photos natively. */
-  initialMode?: "url" | "photo";
   initialValue?: string;
+  finalFocus?: HTMLElement | null;
 }
 
 /**
@@ -26,65 +27,76 @@ export function NewProjectModal({
   onClose,
   onCreated,
   initialValue,
+  finalFocus,
 }: NewProjectModalProps) {
-  if (!open) {
-    return null;
-  }
+  const wasOpenRef = useRef(open);
+
+  useEffect(() => {
+    if (wasOpenRef.current && !open) {
+      finalFocus?.focus();
+    }
+    wasOpenRef.current = open;
+  }, [finalFocus, open]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) {
+    <DialogPrimitive.Root
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
           onClose();
         }
       }}
     >
-      <Surface
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="new-project-title"
-        variant="raised"
-        radius="lg"
-        padding="none"
-        className="animate-in w-full max-w-[520px]"
-      >
-        <div className="flex items-start justify-between border-b border-border px-5 py-4">
-          <div>
-            <p className="eyebrow">Project</p>
-            <h2
-              id="new-project-title"
-              className="mt-1 text-[17px] font-semibold text-foreground"
-            >
-              Add work
-            </h2>
-          </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={onClose}
-            aria-label="Close modal"
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/80" />
+        <DialogPrimitive.Popup
+          finalFocus={() => finalFocus ?? null}
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2 focus:outline-hidden"
+        >
+          <Surface
+            variant="raised"
+            radius="lg"
+            padding="none"
+            className="animate-in w-full"
           >
-            <X size={18} strokeWidth={1.8} />
-          </Button>
-        </div>
+            <div className="flex items-start justify-between border-b border-border px-5 py-4">
+              <div>
+                <p className="eyebrow">Project</p>
+                <DialogPrimitive.Title className="mt-1 text-[17px] font-semibold text-foreground">
+                  Add work
+                </DialogPrimitive.Title>
+              </div>
+              <DialogPrimitive.Close
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Close modal"
+                  >
+                    <X size={18} strokeWidth={1.8} />
+                  </Button>
+                }
+              />
+            </div>
 
-        <div className="px-5 py-5">
-          <SmartProjectInput
-            autoFocus
-            initialValue={initialValue}
-            onCreated={() => {
-              onCreated();
-              onClose();
-            }}
-          />
-          <p className="mt-4 text-[11.5px] leading-4 text-foreground-tertiary">
-            It saves privately the moment it&apos;s added — open it to adjust
-            the name, links, or anything else.
-          </p>
-        </div>
-      </Surface>
-    </div>
+            <div className="px-5 py-5">
+              <SmartProjectInput
+                autoFocus
+                initialValue={initialValue}
+                onCreated={() => {
+                  onCreated();
+                  onClose();
+                }}
+              />
+              <DialogPrimitive.Description className="mt-4 text-[11.5px] leading-4 text-foreground-tertiary">
+                It saves privately the moment it&apos;s added — open it to
+                adjust the name, links, or anything else.
+              </DialogPrimitive.Description>
+            </div>
+          </Surface>
+        </DialogPrimitive.Popup>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }

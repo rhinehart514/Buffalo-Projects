@@ -82,6 +82,11 @@ export interface EditableProjectResolution {
   isStorageOwner: boolean;
 }
 
+export interface ReadableProjectResolution extends EditableProjectResolution {
+  /** Collaborators may inspect the Project, but cannot mutate Project content. */
+  access: "owner" | "co_owner" | "collaborator";
+}
+
 /** Resolve equal-owner editing without changing the inherited route contract. */
 export async function resolveEditableProject(
   projectId: string,
@@ -109,6 +114,46 @@ export async function resolveEditableProject(
     project,
     storageOwnerId,
     isStorageOwner: false,
+  };
+}
+
+/**
+ * Resolve authenticated Project reads through the server boundary.
+ *
+ * Project documents can contain `shareToken`, so collaborators never read the
+ * raw Firestore document. The authenticated Project API uses this resolver and
+ * then serializes with `projectSchema`, which omits the credential.
+ */
+export async function resolveReadableProject(
+  projectId: string,
+  viewerUid: string,
+): Promise<ReadableProjectResolution | null> {
+  const editable = await resolveEditableProject(projectId, viewerUid);
+  if (editable) {
+    return {
+      ...editable,
+      access: editable.isStorageOwner ? "owner" : "co_owner",
+    };
+  }
+
+  const collaborated = await adminDb
+    .collectionGroup("projects")
+    .where("collaboratorIds", "array-contains", viewerUid)
+    .get();
+  const match = collaborated.docs.find((doc) => doc.id === projectId);
+  const storageOwnerId = match?.ref.parent.parent?.id;
+  if (!match || !storageOwnerId) {
+    return null;
+  }
+  const project = safeProjectFromSnapshot(match, storageOwnerId);
+  if (!project) {
+    return null;
+  }
+  return {
+    project,
+    storageOwnerId,
+    isStorageOwner: false,
+    access: "collaborator",
   };
 }
 
@@ -203,7 +248,7 @@ export function isProjectVisibleOnBuilderPage(
     return true;
   }
   if (!(project.coOwnerIds ?? []).includes(builderId)) {
-    return true;
+    return false;
   }
   return (project.ownerPageVisible ?? []).includes(builderId);
 }

@@ -30,6 +30,10 @@ The route groups deliberately use different shells:
 
 The Map front door and its `/jobs` and `/events` pages live in the dedicated `(map)` route group, so reading-page and utility navigation are never rendered around the spatial shell. Each page keeps its own URL, metadata, and default layer state while opening the same Map model. Focused Job and Event details stay in `(utilities)`.
 
+## Current interaction prototype
+
+The standalone Project Field Start surface was retired after implementation because it created the wrong front door. `/field` redirects to the public Map. Its bounded compiler and Brief contracts remain capability work rather than a promoted destination.
+
 ## Token ownership
 
 Token ownership follows this order:

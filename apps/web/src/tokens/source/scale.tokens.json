@@ -1,5 +1,5 @@
 {
-  "$description": "Non-color scale primitives (W3C DTCG). Compiled by scripts/build-tokens.mjs into src/tokens/generated/scales.ts (GENERATED_SCALES), consumed by primitives/{motion,typography,spacing,effects}.ts AND tailwind.config.ts — killing the duration/easing/radius duplication. Composite objects (SPRING / MOTION / TRANSITION / KEYFRAMES / FONT_SIZE_PAIRS) stay hand-authored and consume these. Values mirror the prior hand-authored scales exactly (no visual change). This is the token pipeline source alongside color.tokens.json.",
+  "$description": "Non-color scale primitives (W3C DTCG). Compiled by scripts/build-tokens.mjs into src/tokens/generated/scales.ts (GENERATED_SCALES) and the generated CSS token targets. Tailwind consumes the generated TypeScript scales directly. Values mirror the prior authored scales exactly. This is the token pipeline source alongside color.tokens.json.",
 
   "duration": {
     "$type": "duration",
@@ -138,7 +138,7 @@
 
   "radius": {
     "$type": "dimension",
-    "$description": "Named radius scale (effects.ts BORDER_RADIUS). The semantic --radius-* CSS vars in globals.css stay separate until the v4 @theme pass.",
+    "$description": "Named radius scale. The semantic --radius-* CSS vars in globals.css stay separate until the v4 @theme pass.",
     "none": { "$value": "0" },
     "sm": { "$value": "0.125rem" },
     "DEFAULT": { "$value": "0.25rem" },

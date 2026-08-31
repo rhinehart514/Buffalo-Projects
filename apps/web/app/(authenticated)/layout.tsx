@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { Providers } from "../providers";
 
-import { MobileCommandBar, SidebarDock } from "@/components/sidebar-dock";
+import { AuthenticatedNavigation } from "@/components/sidebar-dock";
 import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -119,8 +119,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <SidebarDock />
-      <MobileCommandBar />
+      <AuthenticatedNavigation />
       <main id="main-content" className="min-h-dvh md:pl-72">
         {children}
       </main>

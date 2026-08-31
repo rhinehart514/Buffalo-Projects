@@ -1,3 +1,4 @@
+import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import {
@@ -8,6 +9,8 @@ import {
 import { isInviteExpired } from "./inviteExpiry";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { BuilderIdentityError } from "@/services/builderIdentityService";
+import { createBuilder } from "@/services/domainService";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -154,38 +157,59 @@ export async function POST(request: Request) {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "");
-      const handleSnap = await adminDb
-        .collection("builders")
-        .where("handle", "==", handle)
-        .limit(1)
-        .get();
-      if (!handleSnap.empty) {
-        handle = `${handle}-${Date.now().toString(36).slice(-4)}`;
+      if (handle.length < 3) {
+        handle = `builder-${Date.now().toString(36).slice(-4)}`;
       }
 
-      const batch = adminDb.batch();
-
-      batch.set(adminDb.collection("builders").doc(userRecord.uid), {
-        uid: userRecord.uid,
-        name: appData.name,
-        handle,
-        email: normalizedEmail,
-        track,
-        role: "builder",
-        status: "active",
-        tags: track === "builder" ? ["startup"] : ["operations", "automation"],
-        privacy: "private",
-        createdAt: new Date(),
-        lastActiveAt: new Date(),
-      });
-
-      batch.update(appDoc.ref, {
-        inviteStatus: "claimed",
-        inviteClaimId: null,
-        inviteClaimedAt: new Date(),
-      });
-
-      await batch.commit();
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const candidate =
+          attempt === 0
+            ? handle
+            : `${handle.slice(0, 25)}-${Date.now().toString(36).slice(-4)}${attempt}`;
+        try {
+          await createBuilder(
+            {
+              uid: userRecord.uid,
+              name: appData.name,
+              handle: candidate,
+              email: normalizedEmail,
+              track,
+              role: "builder",
+              mode: "solo",
+              tags:
+                track === "builder"
+                  ? ["startup"]
+                  : ["operations", "automation"],
+            },
+            {
+              ref: appDoc.ref,
+              data: {
+                inviteStatus: "claimed",
+                inviteClaimId: null,
+                inviteClaimedAt: new Date(),
+                claimedByUid: userRecord.uid,
+                email: FieldValue.delete(),
+                name: FieldValue.delete(),
+                track: FieldValue.delete(),
+                podId: FieldValue.delete(),
+                whatToBuild: FieldValue.delete(),
+                startupStatus: FieldValue.delete(),
+                inviteToken: FieldValue.delete(),
+              },
+            },
+          );
+          break;
+        } catch (error) {
+          if (
+            error instanceof BuilderIdentityError &&
+            error.code === "HANDLE_TAKEN" &&
+            attempt < 2
+          ) {
+            continue;
+          }
+          throw error;
+        }
+      }
     } catch (batchErr) {
       // Any failure after claiming must release the claim and remove the
       // partially-created Auth account so the invite can be retried safely.
@@ -202,7 +226,7 @@ export async function POST(request: Request) {
 
     const customToken = await adminAuth.createCustomToken(userRecord.uid);
 
-    return noStoreJson({ customToken, uid: userRecord.uid });
+    return noStoreJson({ customToken });
   } catch (err) {
     logger.error("Join error:", err);
     return NextResponse.json(

@@ -1,18 +1,20 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import {
+  builderPrivacySchema,
+  type BuilderPrivacy,
+} from "@/domain/builderPrivacy";
 import { verifyAuth } from "@/lib/auth";
-import { generateShareToken } from "@/lib/privacy";
-import { getBuilder, updateBuilder } from "@/services/domainService";
-import type { Builder } from "@/types/domain";
+import {
+  BuilderIdentityError,
+  changeBuilderPrivacy,
+} from "@/services/builderIdentityService";
 import { logger } from "@/utils/logger";
 
-const VALID_PRIVACY = ["private", "link", "public"] as const;
-const PrivacyRequest = z
-  .object({ privacy: z.enum(VALID_PRIVACY) })
-  .strict();
+const PrivacyRequest = z.object({ privacy: builderPrivacySchema }).strict();
 type PrivacySuccess = {
-  privacy: (typeof VALID_PRIVACY)[number];
+  privacy: BuilderPrivacy;
   shareToken?: string;
 };
 type PrivacyResponseBody = { error: string } | PrivacySuccess;
@@ -25,20 +27,9 @@ function privateJson(body: PrivacyResponseBody, status = 200) {
 }
 
 export async function POST(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);
-  }
-
-  let builder: Awaited<ReturnType<typeof getBuilder>>;
-  try {
-    builder = await getBuilder(decoded.uid);
-  } catch (error) {
-    logger.error("Failed to read builder privacy", error);
-    return privateJson({ error: "Failed to read privacy" }, 500);
-  }
-  if (!builder) {
-    return privateJson({ error: "Builder profile not found" }, 404);
   }
 
   // SAFETY: request JSON is immediately validated by PrivacyRequest.safeParse below.
@@ -51,28 +42,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const updates: Partial<Builder> = {
-    privacy: parsed.data.privacy,
-  };
-
-  let shareToken: string | undefined;
-  if (parsed.data.privacy === "link" && !builder["shareToken"]) {
-    shareToken = generateShareToken();
-    updates["shareToken"] = shareToken;
-  } else if (parsed.data.privacy === "link") {
-    shareToken = builder["shareToken"];
-  }
-
   try {
-    await updateBuilder(decoded.uid, updates);
+    return privateJson(
+      await changeBuilderPrivacy(decoded.uid, parsed.data.privacy),
+    );
   } catch (error) {
+    if (
+      error instanceof BuilderIdentityError &&
+      error.code === "BUILDER_NOT_FOUND"
+    ) {
+      return privateJson({ error: error.message }, 404);
+    }
     logger.error("Failed to update builder privacy", error);
     return privateJson({ error: "Failed to update privacy" }, 500);
   }
-
-  const response: PrivacySuccess = { privacy: parsed.data.privacy };
-  if (shareToken) {
-    response.shareToken = shareToken;
-  }
-  return privateJson(response);
 }

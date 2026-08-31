@@ -2,38 +2,29 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import {
-  EMPLOYER_COLLECTIONS,
-  formatJobValue,
-  PUBLIC_JOBS,
-  SECTOR_COLLECTIONS,
-} from "@/jobs/publicIndex";
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+  formatPublicJobValue,
+  readPublicJobPublication,
+} from "@/composition/publicJobReads";
+import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
 const REPORT_URL = `${SITE_URL}/reports/buffalo-jobs-august-2026`;
-const payCount = PUBLIC_JOBS.filter((job) => job.compensation).length;
-const knownWorkMode = PUBLIC_JOBS.filter(
-  (job) => job.workMode !== "unknown",
-).length;
-const knownEmploymentType = PUBLIC_JOBS.filter(
-  (job) => job.employmentType !== "unknown",
-).length;
-const sourceCount = new Set(PUBLIC_JOBS.map((job) => job.sourceId)).size;
+const publication = readPublicJobPublication();
 
 export const metadata: Metadata = {
   title: { absolute: "Buffalo and WNY jobs snapshot — August 2026" },
-  description: `An original, source-attributed analysis of ${PUBLIC_JOBS.length} current openings across Buffalo and Western New York, including employer concentration and data coverage.`,
+  description: `An original, source-attributed analysis of ${publication.openingCount} current openings across Buffalo and Western New York, including employer concentration and data coverage.`,
   alternates: { canonical: REPORT_URL },
   openGraph: {
     title: "Buffalo and WNY jobs snapshot — August 2026",
-    description: `${PUBLIC_JOBS.length} current openings across ${EMPLOYER_COLLECTIONS.length} employers and ${sourceCount} source inventories.`,
+    description: `${publication.openingCount} current openings across ${publication.employerCount} employers and ${publication.sourceCount} source inventories.`,
     url: REPORT_URL,
     type: "article",
   },
 };
 
 function percentage(value: number): string {
-  return `${((value / PUBLIC_JOBS.length) * 100).toFixed(1)}%`;
+  return `${((value / publication.openingCount) * 100).toFixed(1)}%`;
 }
 
 export default function BuffaloJobsReport() {
@@ -41,7 +32,7 @@ export default function BuffaloJobsReport() {
     month: "long",
     day: "numeric",
     year: "numeric",
-  }).format(new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt));
+  }).format(new Date(publication.generatedAt));
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -49,15 +40,15 @@ export default function BuffaloJobsReport() {
         "@type": "Article",
         headline: "Buffalo and WNY jobs snapshot — August 2026",
         datePublished: "2026-08-14",
-        dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+        dateModified: publication.generatedAt,
         url: REPORT_URL,
         author: { "@id": `${SITE_URL}/#organization` },
       },
       {
         "@type": "Dataset",
         name: "Buffalo and Western New York current job openings, August 2026",
-        description: `${PUBLIC_JOBS.length} source-attributed current openings from ${sourceCount} source inventories.`,
-        dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+        description: `${publication.openingCount} source-attributed current openings from ${publication.sourceCount} source inventories.`,
+        dateModified: publication.generatedAt,
         creator: { "@id": `${SITE_URL}/#organization` },
         distribution: {
           "@type": "DataDownload",
@@ -72,7 +63,7 @@ export default function BuffaloJobsReport() {
     <article className="bp-system mx-auto w-full max-w-[1180px] bg-[var(--bp-field)] px-5 pb-20 pt-10 text-[var(--bp-text)] [box-shadow:0_0_0_100vmax_var(--bp-field)] [clip-path:inset(0_-100vmax)] sm:px-8 sm:pb-28 sm:pt-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <header className="border-t-4 border-[var(--bp-signal-active)] pt-8">
         <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--bp-text-faint)]">
@@ -82,9 +73,11 @@ export default function BuffaloJobsReport() {
           Buffalo and WNY jobs snapshot
         </h1>
         <p className="mt-7 max-w-[68ch] border-l-2 border-[var(--bp-signal-active)] pl-5 text-[18px] leading-8 text-[var(--bp-text)] sm:text-[20px]">
-          Buffalo Projects found {PUBLIC_JOBS.length.toLocaleString("en-US")}{" "}
-          current openings across {EMPLOYER_COLLECTIONS.length} employers and{" "}
-          {sourceCount} credited source inventories in its {published} snapshot.
+          Buffalo Projects found{" "}
+          {publication.openingCount.toLocaleString("en-US")} current openings
+          across {publication.employerCount} employers and{" "}
+          {publication.sourceCount} credited source inventories in its{" "}
+          {published} snapshot.
         </p>
         <a
           className="focus-blue mt-7 inline-flex min-h-11 items-center border border-[var(--bp-border-strong)] px-4 text-[12px] text-[var(--bp-text)] hover:border-[var(--bp-signal-active)] hover:text-[var(--bp-signal-selected)]"
@@ -99,10 +92,10 @@ export default function BuffaloJobsReport() {
         aria-label="Snapshot totals"
       >
         {[
-          [PUBLIC_JOBS.length, "current openings"],
-          [EMPLOYER_COLLECTIONS.length, "employers"],
-          [sourceCount, "source inventories"],
-          [percentage(payCount), "with published pay"],
+          [publication.openingCount, "current openings"],
+          [publication.employerCount, "employers"],
+          [publication.sourceCount, "source inventories"],
+          [percentage(publication.payCount), "with published pay"],
         ].map(([value, label]) => (
           <div key={label} className="bg-[var(--bp-field-secondary)] p-5">
             <p className="text-[30px] font-semibold tracking-[-0.04em] text-[var(--bp-text)]">
@@ -126,23 +119,25 @@ export default function BuffaloJobsReport() {
             hiring in the regional economy.
           </p>
           <ol className="mt-6 border-t border-border">
-            {EMPLOYER_COLLECTIONS.slice(0, 10).map((employer, index) => (
-              <li
-                key={employer.slug}
-                className="grid grid-cols-[40px_1fr_auto] gap-4 border-b border-border py-3"
-              >
-                <span className="font-mono text-[10px] text-foreground-tertiary">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <Link
-                  className="focus-blue text-[var(--bp-text)] underline decoration-transparent underline-offset-4 hover:text-[var(--bp-signal-selected)] hover:decoration-[var(--bp-signal-active)]"
-                  href={`/jobs/employer/${employer.slug}`}
+            {publication.employerCollections
+              .slice(0, 10)
+              .map((employer, index) => (
+                <li
+                  key={employer.slug}
+                  className="grid grid-cols-[40px_1fr_auto] gap-4 border-b border-border py-3"
                 >
-                  {employer.label}
-                </Link>
-                <span className="text-foreground">{employer.jobs.length}</span>
-              </li>
-            ))}
+                  <span className="font-mono text-[10px] text-foreground-tertiary">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <Link
+                    className="focus-blue text-[var(--bp-text)] underline decoration-transparent underline-offset-4 hover:text-[var(--bp-signal-selected)] hover:decoration-[var(--bp-signal-active)]"
+                    href={`/jobs/employer/${employer.slug}`}
+                  >
+                    {employer.label}
+                  </Link>
+                  <span className="text-foreground">{employer.count}</span>
+                </li>
+              ))}
           </ol>
         </section>
 
@@ -151,17 +146,17 @@ export default function BuffaloJobsReport() {
             Manufacturing, technology, and healthcare lead
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            {SECTOR_COLLECTIONS.slice(0, 6).map((sector) => (
+            {publication.sectorCollections.slice(0, 6).map((sector) => (
               <Link
                 key={sector.slug}
                 href={`/jobs/sector/${sector.slug}`}
                 className="focus-blue border border-[var(--bp-border)] bg-[var(--bp-surface)] p-5 hover:border-[var(--bp-signal-active)]"
               >
                 <span className="block text-[24px] font-semibold text-foreground">
-                  {sector.jobs.length}
+                  {sector.count}
                 </span>
                 <span className="mt-1 block text-[12px] text-foreground-secondary">
-                  {formatJobValue(sector.label)}
+                  {formatPublicJobValue(sector.label)}
                 </span>
               </Link>
             ))}
@@ -173,11 +168,13 @@ export default function BuffaloJobsReport() {
             Published details are incomplete
           </h2>
           <p className="mt-4">
-            Pay appeared in {payCount} listings ({percentage(payCount)}). Work
-            mode was known for {knownWorkMode} ({percentage(knownWorkMode)}),
-            and employment type was known for {knownEmploymentType} (
-            {percentage(knownEmploymentType)}). Buffalo Projects leaves the rest
-            unknown instead of estimating.
+            Pay appeared in {publication.payCount} listings (
+            {percentage(publication.payCount)}). Work mode was known for{" "}
+            {publication.knownWorkMode} ({percentage(publication.knownWorkMode)}
+            ), and employment type was known for{" "}
+            {publication.knownEmploymentType} (
+            {percentage(publication.knownEmploymentType)}). Buffalo Projects
+            leaves the rest unknown instead of estimating.
           </p>
         </section>
 

@@ -1,62 +1,59 @@
 import { NextResponse } from "next/server";
 
-import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import {
-  hasActiveProjectShareToken,
-  resolveVisibleProjectIds,
-} from "@/projects/visibility";
-import type { ProjectOwnerCredit } from "@/services/domainService";
+  resolvePublicBuilderRecord,
+  type PublicBuilderRecordProjection,
+  type PublicOwnerCredit,
+} from "@/composition/publicBuilderReads";
 import type {
-  Builder,
-  GitHubStats,
-  Project,
-  Vouch,
-  WorkEntry,
-} from "@/types/domain";
+  PublicBuilderClient,
+  PublicGitHubStats,
+  PublicProjectClient,
+  PublicVouchClient,
+  PublicWorkEntryClient,
+} from "@/composition/publicBuilderTypes";
+import { toIsoDate as toIso } from "@/lib/toIsoDate";
 import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
 const SCHEMA_VERSION = "2026-06-01";
+const PUBLIC_CACHE_CONTROL = "public, s-maxage=300, stale-while-revalidate=600";
+const PRIVATE_CACHE_CONTROL = "private, no-store";
+
+function unavailableResponse(error: string) {
+  return NextResponse.json(
+    { error },
+    {
+      status: 503,
+      headers: {
+        "Cache-Control": PRIVATE_CACHE_CONTROL,
+        "Retry-After": "30",
+      },
+    },
+  );
+}
 
 interface RouteParams {
   params: Promise<{ handle: string }>;
 }
 
-function hasVisibleProjectScope(
-  projectId: string | undefined,
-  visibleProjectIds: Set<string>,
-) {
-  return !projectId || visibleProjectIds.has(projectId);
-}
-
-function toIso(value: Date | string | undefined | null) {
-  if (!value) {
-    return null;
-  }
-  const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
-}
-
-function projectPath(project: Project) {
+function projectPath(project: PublicProjectClient) {
   return encodeURIComponent(project.slug || project.id);
 }
 
 function projectPageUrl(
   siteUrl: string,
   handle: string,
-  project: Project,
+  project: PublicProjectClient,
   token?: string,
 ) {
-  const routeToken =
-    project.privacy === "public" || hasActiveProjectShareToken(project, token)
-      ? token
-      : undefined;
+  const routeToken = project.privacy === "link" ? token : undefined;
   return `${siteUrl}/b/${handle}/${projectPath(project)}${
     routeToken ? `?token=${encodeURIComponent(routeToken)}` : ""
   }`;
 }
 
-function actorForSource(source: WorkEntry["source"]) {
+function actorForSource(source: PublicWorkEntryClient["source"]) {
   switch (source) {
     case "github_commit":
     case "github_release":
@@ -71,7 +68,7 @@ function actorForSource(source: WorkEntry["source"]) {
   }
 }
 
-function trustForSource(source: WorkEntry["source"]) {
+function trustForSource(source: PublicWorkEntryClient["source"]) {
   switch (source) {
     case "github_commit":
     case "github_release":
@@ -95,7 +92,7 @@ function safeUrls(urls: string[] | undefined) {
     .slice(0, 10);
 }
 
-function publicSocialLinks(links: Builder["socialLinks"]) {
+function publicSocialLinks(links: PublicBuilderClient["socialLinks"]) {
   if (!links) {
     return {};
   }
@@ -107,7 +104,7 @@ function publicSocialLinks(links: Builder["socialLinks"]) {
   };
 }
 
-function publicGithubStats(stats: GitHubStats | null) {
+function publicGithubStats(stats: PublicGitHubStats | null) {
   if (!stats) {
     return null;
   }
@@ -143,9 +140,9 @@ function publicGithubStats(stats: GitHubStats | null) {
 }
 
 function evidenceForProject(
-  project: Project,
-  projectVouches: Vouch[],
-  projectWorkEntries: WorkEntry[],
+  project: PublicProjectClient,
+  projectVouches: readonly PublicVouchClient[],
+  projectWorkEntries: readonly PublicWorkEntryClient[],
 ) {
   const supportingUrls = safeUrls(project.evidenceBindings?.customUrls);
   return [
@@ -194,9 +191,9 @@ function evidenceForProject(
 }
 
 function scoreProject(
-  project: Project,
-  vouches: Vouch[],
-  entries: WorkEntry[],
+  project: PublicProjectClient,
+  vouches: readonly PublicVouchClient[],
+  entries: readonly PublicWorkEntryClient[],
 ) {
   return (
     (project.projectUrl ? 2 : 0) +
@@ -209,7 +206,7 @@ function scoreProject(
   );
 }
 
-function visibleProjectLabel(project: Project) {
+function visibleProjectLabel(project: PublicProjectClient) {
   return project.privacy === "public" ? "public" : "token_visible";
 }
 
@@ -222,11 +219,11 @@ function buildProjectPacket({
   handle,
   token,
 }: {
-  project: Project;
-  projectVouches: Vouch[];
-  projectWorkEntries: WorkEntry[];
+  project: PublicProjectClient;
+  projectVouches: readonly PublicVouchClient[];
+  projectWorkEntries: readonly PublicWorkEntryClient[];
   /** All owners (storage home + co-owners) when the project is co-owned. */
-  ownerCredits?: ProjectOwnerCredit[];
+  ownerCredits?: readonly PublicOwnerCredit[];
   siteUrl: string;
   handle: string;
   token?: string;
@@ -263,8 +260,8 @@ function buildProjectPacket({
           owners: ownerCredits.map((c) => ({
             handle: c.handle,
             name: c.name,
-            role: c.isStorageOwner ? "owner" : "co_owner",
-            contribution: c.contribution ?? null,
+            role: c.role,
+            contribution: c.contribution,
           })),
         }
       : {}),
@@ -281,10 +278,10 @@ function buildAgentBrief({
   handle,
   token,
 }: {
-  builder: Builder;
-  projects: Project[];
-  workEntries: WorkEntry[];
-  vouches: Vouch[];
+  builder: PublicBuilderClient;
+  projects: readonly PublicProjectClient[];
+  workEntries: readonly PublicWorkEntryClient[];
+  vouches: readonly PublicVouchClient[];
   hiddenProjectCount: number;
   siteUrl: string;
   handle: string;
@@ -373,85 +370,41 @@ function buildAgentBrief({
 }
 
 export async function GET(request: Request, { params }: RouteParams) {
-  const {
-    getBuilderByHandle,
-    getBuilderProjects,
-    getVouchesForBuilder,
-    getProjectOwnerCredits,
-    isProjectVisibleOnBuilderPage,
-  } = await import("@/services/domainService");
-  const { getPublicWorkLog } = await import("@/services/workEntryService");
-
   const { handle } = await params;
   const url = new URL(request.url);
   const token = url.searchParams.get("token") ?? undefined;
-
-  const builder = await getBuilderByHandle(handle, { shareToken: token });
-
-  if (!builder) {
-    return NextResponse.json({ error: "Builder not found" }, { status: 404 });
-  }
-
-  // Parallel fetch — same data the HTML page loads. Each enrichment read
-  // degrades to empty on failure: the agent contract's only essential read is
-  // the builder identity (resolved above). A missing Firestore index or a
-  // transient read on projects/vouches must NOT 500 the whole twin — unlike
-  // the React page, this Route Handler has no streaming fallback, so an
-  // uncaught throw here becomes a hard 500 for every agent and crawler.
-  const [projects, vouches] = await Promise.all([
-    getBuilderProjects(builder.uid).catch(() => [] as Project[]),
-    getVouchesForBuilder(builder.uid).catch(() => [] as Vouch[]),
-  ]);
-
-  // Public-visibility rule (single source: resolveVisibleProjectIds) — public
-  // projects plus the exact shared-token project, minus owner-hidden ones.
-  const visibleProjectIds = new Set(
-    [...resolveVisibleProjectIds(builder.uid, projects, token)].filter((id) => {
-      const project = projects.find((candidate) => candidate.id === id);
-      return project
-        ? isProjectVisibleOnBuilderPage(project, builder.uid)
-        : false;
-    }),
-  );
-  const visibleProjects = projects.filter((p) => visibleProjectIds.has(p.id));
-
-  // The single public work-log chokepoint: public entries scoped to visible
-  // projects, newest-first. The same function the HTML record page reads.
-  const visibleWorkEntries = await getPublicWorkLog(builder.uid, {
-    visibleProjectIds,
-    limit: 50,
-  });
-
-  // Resolve owner credits ONLY for co-owned projects (rare) so an agent can
-  // see who co-built each shared project; single-owner projects skip the
-  // per-builder reads entirely.
-  const ownerCreditsById = new Map<string, ProjectOwnerCredit[]>();
-  await Promise.all(
-    visibleProjects
-      .filter((p) => (p.coOwnerIds?.length ?? 0) > 0)
-      .map(async (p) => {
-        const credits = await getProjectOwnerCredits(p).catch(() => []);
-        if (credits.length > 0) {
-          ownerCreditsById.set(p.id, credits);
-        }
-      }),
-  );
-  const visibleVouches = vouches.filter((vouch) =>
-    hasVisibleProjectScope(vouch.projectId, visibleProjectIds),
-  );
-  const visibleGithubStats = filterGithubStatsToVisibleProjects(
-    builder.githubStats,
-    visibleProjects,
-  );
-
   const siteUrl = getSiteUrl();
-  const profileUrl = `${siteUrl}/b/${handle}${
-    token ? `?token=${encodeURIComponent(token)}` : ""
-  }`;
-  const jsonUrl = `${siteUrl}/b/${handle}/json${
-    token ? `?token=${encodeURIComponent(token)}` : ""
-  }`;
-  const hiddenProjectCount = projects.length - visibleProjects.length;
+  const result = await resolvePublicBuilderRecord({
+    handle,
+    ...(token ? { token } : {}),
+    siteUrl,
+    mode: "full",
+  });
+  if (result.status === "not-found") {
+    return NextResponse.json(
+      { error: "Builder not found" },
+      {
+        status: 404,
+        headers: { "Cache-Control": PRIVATE_CACHE_CONTROL },
+      },
+    );
+  }
+  if (result.status === "unavailable") {
+    return unavailableResponse("Public record is temporarily unavailable");
+  }
+  const projection = result.value as PublicBuilderRecordProjection;
+  const {
+    builder,
+    projects: visibleProjects,
+    vouches: visibleVouches,
+    workEntries: visibleWorkEntries,
+    ownerCreditsByProject,
+    hiddenProjectCount,
+    profileUrl,
+    jsonUrl,
+    agentIdentity,
+  } = projection;
+  const visibleGithubStats = builder.githubStats ?? null;
   const completedVisibleVouches = visibleVouches.filter((v) => v.completedAt);
   const projectPackets = visibleProjects.map((project) =>
     buildProjectPacket({
@@ -462,7 +415,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       projectWorkEntries: visibleWorkEntries.filter(
         (entry) => entry.projectId === project.id,
       ),
-      ownerCredits: ownerCreditsById.get(project.id),
+      ownerCredits: ownerCreditsByProject[project.id],
       siteUrl,
       handle,
       token,
@@ -505,14 +458,11 @@ export async function GET(request: Request, { params }: RouteParams) {
       bio: builder.bio ?? null,
       track: builder.track,
       tags: builder.tags ?? [],
-      seekingTypes: builder.seekingTypes ?? [],
+      seekingTypes: agentIdentity.seekingTypes,
       socialLinks: publicSocialLinks(builder.socialLinks),
-      metric:
-        builder.metricLabel && builder.metricValue
-          ? { label: builder.metricLabel, value: builder.metricValue }
-          : null,
+      metric: agentIdentity.metric,
       lastActiveAt: toIso(builder.lastActiveAt),
-      createdAt: toIso(builder.createdAt),
+      createdAt: agentIdentity.createdAt,
       links: {
         html: profileUrl,
         json: jsonUrl,
@@ -558,11 +508,6 @@ export async function GET(request: Request, { params }: RouteParams) {
         requiresBuilderToken: true,
         purpose: "Builder-authorized agents can scan projects and write work.",
       },
-      hostedDiscoveryMcp: {
-        url: `${siteUrl}/api/mcp`,
-        requiresOrgToken: true,
-        purpose: "Authorized org discovery tools; not the builder-write MCP.",
-      },
       llms: `${siteUrl}/llms.txt`,
       developerDocs: `${siteUrl}/developers`,
     },
@@ -571,13 +516,11 @@ export async function GET(request: Request, { params }: RouteParams) {
     handle: builder.handle,
     track: builder.track,
     tags: builder.tags,
-    seekingTypes: builder.seekingTypes ?? [],
+    seekingTypes: agentIdentity.seekingTypes,
     socialLinks: publicSocialLinks(builder.socialLinks),
-    ...(builder.metricLabel && {
-      metric: { label: builder.metricLabel, value: builder.metricValue },
-    }),
+    ...(agentIdentity.metric ? { metric: agentIdentity.metric } : {}),
     lastActiveAt: toIso(builder.lastActiveAt),
-    createdAt: toIso(builder.createdAt),
+    createdAt: agentIdentity.createdAt,
 
     // ── Verification signals ──────────────────────────────────────
     github: visibleGithubStats
@@ -674,7 +617,10 @@ export async function GET(request: Request, { params }: RouteParams) {
 
   return NextResponse.json(credential, {
     headers: {
-      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+      "Cache-Control":
+        projection.cacheScope === "public"
+          ? PUBLIC_CACHE_CONTROL
+          : PRIVATE_CACHE_CONTROL,
     },
   });
 }

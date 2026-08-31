@@ -4,15 +4,10 @@ import Link from "next/link";
 import { GuidePage } from "../_components/GuidePage";
 
 import {
-  EMPLOYER_COLLECTIONS,
-  formatJobValue,
-  INDEXABLE_CITY_COLLECTIONS,
-  INDEXABLE_EMPLOYER_COLLECTIONS,
-  INDEXABLE_SECTOR_COLLECTIONS,
-  type JobCollection,
-  PUBLIC_JOBS,
-} from "@/jobs/publicIndex";
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+  formatPublicJobValue,
+  readPublicJobPublication,
+  type PublicJobCollectionSummary,
+} from "@/composition/publicJobReads";
 
 const TITLE = "How to find current jobs across Buffalo and Western New York";
 const DESCRIPTION =
@@ -34,7 +29,7 @@ function CollectionLinks({
 }: {
   title: string;
   route: "employer" | "location" | "sector";
-  collections: readonly JobCollection[];
+  collections: readonly PublicJobCollectionSummary[];
   formatLabel?: (label: string) => string;
 }) {
   return (
@@ -52,7 +47,7 @@ function CollectionLinks({
               {formatLabel(collection.label)}
             </Link>{" "}
             <span className="text-[11px] text-[var(--bp-text-faint)]">
-              {collection.jobs.length.toLocaleString("en-US")}
+              {collection.count.toLocaleString("en-US")}
             </span>
           </li>
         ))}
@@ -62,17 +57,18 @@ function CollectionLinks({
 }
 
 export default function BuffaloJobsGuide() {
-  const reviewedAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt.slice(0, 10);
+  const publication = readPublicJobPublication();
+  const reviewedAt = publication.generatedAt.slice(0, 10);
   const checked = new Intl.DateTimeFormat("en-US", {
     month: "long",
     day: "numeric",
     year: "numeric",
-  }).format(new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt));
+  }).format(new Date(publication.generatedAt));
   return (
     <GuidePage
       eyebrow="Buffalo jobs guide / Current openings"
       title={TITLE}
-      answer={`Buffalo Projects currently indexes ${PUBLIC_JOBS.length.toLocaleString("en-US")} active openings from ${EMPLOYER_COLLECTIONS.length.toLocaleString("en-US")} employers and credited public sources. Search the free index, inspect known facts, and apply through the credited source.`}
+      answer={`Buffalo Projects currently indexes ${publication.openingCount.toLocaleString("en-US")} active openings from ${publication.employerCount.toLocaleString("en-US")} employers and credited public sources. Search the free index, inspect known facts, and apply through the credited source.`}
       path="/guides/buffalo-jobs"
       reviewed={checked}
       reviewedAt={reviewedAt}
@@ -99,10 +95,10 @@ export default function BuffaloJobsGuide() {
           href: "/jobs",
           note: "current index with source and freshness information",
         },
-        ...EMPLOYER_COLLECTIONS.slice(0, 5).map((employer) => ({
+        ...publication.employerCollections.slice(0, 5).map((employer) => ({
           label: `Jobs at ${employer.label}`,
           href: `/jobs/employer/${employer.slug}`,
-          note: `${employer.jobs.length} current source-attributed opening${employer.jobs.length === 1 ? "" : "s"}`,
+          note: `${employer.count} current source-attributed opening${employer.count === 1 ? "" : "s"}`,
         })),
       ]}
     >
@@ -133,18 +129,18 @@ export default function BuffaloJobsGuide() {
           <CollectionLinks
             title="By employer"
             route="employer"
-            collections={INDEXABLE_EMPLOYER_COLLECTIONS}
+            collections={publication.indexableEmployerCollections}
           />
           <CollectionLinks
             title="By place"
             route="location"
-            collections={INDEXABLE_CITY_COLLECTIONS}
+            collections={publication.indexableCityCollections}
           />
           <CollectionLinks
             title="By field"
             route="sector"
-            collections={INDEXABLE_SECTOR_COLLECTIONS}
-            formatLabel={formatJobValue}
+            collections={publication.indexableSectorCollections}
+            formatLabel={formatPublicJobValue}
           />
         </div>
       </section>

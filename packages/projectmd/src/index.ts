@@ -556,6 +556,30 @@ function evidenceUrls(sections: Map<string, string[]>): string[] {
   );
 }
 
+function labeledEvidenceUrls(
+  sections: Map<string, string[]>,
+  label: string,
+): string[] {
+  const prefix = `${label.toLowerCase()}:`;
+  return sectionBullets(sections, ["evidence"]).flatMap((line) => {
+    if (!line.toLowerCase().startsWith(prefix)) {
+      return [];
+    }
+    const url = firstUrl(line);
+    return url ? [url] : [];
+  });
+}
+
+function explicitEvidenceUrls(sections: Map<string, string[]>): string[] {
+  return sectionBullets(sections, ["evidence"]).flatMap((line) => {
+    if (!/^evidence\s+[a-z-]+:/i.test(line)) {
+      return [];
+    }
+    const url = firstUrl(line);
+    return url ? [url] : [];
+  });
+}
+
 function inferEvidenceType(source: string): ProjectEvidence["type"] {
   const lower = source.toLowerCase();
 
@@ -581,18 +605,32 @@ function inferEvidenceType(source: string): ProjectEvidence["type"] {
 function sectionEvidence(sections: Map<string, string[]>): ProjectEvidence[] {
   return sectionBullets(sections, ["evidence"])
     .filter((line) => !isPlaceholder(line))
+    .filter((line) => !line.includes("<!-- project-field -->"))
     .map((line, index) => {
-      const url = firstUrl(line);
-      const source = url ?? line;
+      const explicit =
+        /^evidence\s+(screenshot|repo|demo|loom|pdf|doc|metric|link|file):\s*(.+)$/i.exec(
+          line,
+        );
+      const content = explicit?.[2] ?? line;
+      const url = firstUrl(content);
+      const source = url ?? content.split(/\s+—\s+/)[0]?.trim() ?? content;
+      const trailingCaption = content
+        .split(/\s+—\s+/)
+        .slice(1)
+        .join(" — ");
 
       return {
         id: `evidence-${index + 1}`,
-        type: inferEvidenceType(source),
+        type: explicit
+          ? (explicit[1]!.toLowerCase() as ProjectEvidence["type"])
+          : inferEvidenceType(source),
         source,
-        caption: stripInlineMarkdown(line.replace(source, "")).replace(
-          /^[:\s\-\u2014]+/,
-          "",
-        ),
+        caption:
+          trailingCaption ||
+          stripInlineMarkdown(content.replace(source, "")).replace(
+            /^[:\s\-\u2014]+/,
+            "",
+          ),
       };
     })
     .filter((item) => item.source.length > 0);
@@ -601,17 +639,25 @@ function sectionEvidence(sections: Map<string, string[]>): ProjectEvidence[] {
 function sectionMilestones(
   sections: Map<string, string[]>,
 ): ProjectMilestone[] {
-  return sectionBullets(sections, ["milestones", "timeline"]).map(
-    (line, index) => {
+  return sectionBullets(sections, ["milestones", "timeline"])
+    .filter((line) => !isPlaceholder(line))
+    .map((line, index) => {
       const dateMatch = /^(\d{4}-\d{2}-\d{2})\s+[-:]\s+(.+)$/.exec(line);
 
+      const remainder = dateMatch?.[2] ?? line;
+      const noteSeparator = remainder.indexOf(": ");
       return {
         id: `milestone-${index + 1}`,
         date: dateMatch?.[1] ?? "",
-        title: dateMatch?.[2] ?? line,
+        title:
+          noteSeparator >= 0
+            ? remainder.slice(0, noteSeparator).trim()
+            : remainder,
+        ...(noteSeparator >= 0
+          ? { note: remainder.slice(noteSeparator + 2).trim() }
+          : {}),
       };
-    },
-  );
+    });
 }
 
 function sectionSkillEvidence(
@@ -622,14 +668,35 @@ function sectionSkillEvidence(
     ...(sections.get("skills demonstrated") ?? []),
   ];
   const evidence: SkillEvidence[] = [];
+  const sourceMarker =
+    /\s*<!--\s*skill-evidence-source:(manual|github|milestone|vouch|metric)\s*-->\s*$/i;
 
   for (const line of lines) {
     const trimmed = line.trim();
-    if (!trimmed.startsWith("|") || /^[-|\s]+$/.test(trimmed)) {
+    const sourceMatch = sourceMarker.exec(trimmed);
+    const source =
+      (sourceMatch?.[1]?.toLowerCase() as SkillEvidence["source"]) ?? "manual";
+    const withoutSource = trimmed.replace(sourceMarker, "");
+    if (!trimmed.startsWith("|")) {
+      const bullet = stripInlineMarkdown(withoutSource.replace(/^[-*]\s+/, ""));
+      const separator = bullet.indexOf(":");
+      if (separator > 0) {
+        const skill = bullet.slice(0, separator).trim();
+        const proof = bullet.slice(separator + 1).trim();
+        if (skill && proof && !isPlaceholder(bullet)) {
+          evidence.push({ skill, evidence: proof, source });
+        }
+      }
+      continue;
+    }
+    if (/^[-|\s]+$/.test(trimmed)) {
       continue;
     }
 
-    const cells = trimmed.split("|").map(stripInlineMarkdown).filter(Boolean);
+    const cells = withoutSource
+      .split("|")
+      .map(stripInlineMarkdown)
+      .filter(Boolean);
     const [skill, proof] = cells;
 
     if (
@@ -644,7 +711,7 @@ function sectionSkillEvidence(
     evidence.push({
       skill,
       evidence: proof,
-      source: "manual",
+      source,
     });
   }
 
@@ -685,6 +752,16 @@ function buffaloMetadataValue(
   return line?.split(":").slice(1).join(":").trim() || undefined;
 }
 
+function hasBuffaloMetadataKey(markdown: string, key: string): boolean {
+  const block = /<!--\s*buffalo([\s\S]*?)buffalo\s*-->/i.exec(markdown)?.[1];
+  return Boolean(
+    block
+      ?.split(/\r?\n/)
+      .map((value) => value.trim().toLowerCase())
+      .some((value) => value.startsWith(`${key.toLowerCase()}:`)),
+  );
+}
+
 function withoutBuffaloMetadata(markdown: string): string {
   return markdown.replace(/<!--\s*buffalo[\s\S]*?buffalo\s*-->/gi, "");
 }
@@ -718,7 +795,7 @@ function evidenceLines(project: Project, href?: string | null): string[] {
       return;
     }
     seen.add(cleaned);
-    lines.push(bullet(`${label}: ${cleaned}`));
+    lines.push(bullet(`${label}: ${cleaned} <!-- project-field -->`));
   };
 
   addLine("Live work", project.projectUrl);
@@ -727,6 +804,18 @@ function evidenceLines(project: Project, href?: string | null): string[] {
 
   for (const url of unique(project.evidenceBindings?.customUrls ?? [])) {
     addLine("Supporting source", url);
+  }
+
+  for (const item of project.evidence ?? []) {
+    const source = compact(item.source);
+    if (!source) {
+      continue;
+    }
+    lines.push(
+      bullet(
+        `Evidence ${item.type}: ${source}${item.caption ? ` — ${compact(item.caption)}` : ""}`,
+      ),
+    );
   }
 
   addLine("Buffalo project page", href);
@@ -764,25 +853,44 @@ export function projectFromMarkdown(
       " — ",
     )[0] ?? "Untitled project";
   const title = compact(parsedTitle) || "Untitled project";
-  const description =
-    sectionText(sections, ["summary", "one-liner"]) ||
-    sectionText(sections, ["profile headline"]) ||
-    "Add a direct summary of what this project does.";
   const proofStatements = sectionBullets(sections, [
     "what this shows",
     "proof",
     "outcomes",
-  ]);
+  ]).filter((value) => !isPlaceholder(value));
   const primarySkills = sectionBullets(sections, [
     "skills demonstrated",
     "skills backed by evidence",
-  ]).map((line) => line.split("|")[0]?.trim() ?? line);
+  ])
+    .filter((value) => !isPlaceholder(value))
+    .filter((value) => !value.includes(":"))
+    .map((line) => line.split(/[|:]/)[0]?.trim() ?? line);
   const skillEvidence = sectionSkillEvidence(sections);
   const urls = evidenceUrls(sections);
   const evidence = sectionEvidence(sections);
   const milestones = sectionMilestones(sections);
-  const githubRepoUrl = urls.find((url) => url.includes("github.com"));
-  const projectUrl = urls.find((url) => !url.includes("github.com"));
+  const githubRepoUrl =
+    labeledEvidenceUrls(sections, "project repository")[0] ??
+    labeledEvidenceUrls(sections, "repository")[0] ??
+    urls.find((url) => url.includes("github.com"));
+  const projectUrl =
+    labeledEvidenceUrls(sections, "project url")[0] ??
+    labeledEvidenceUrls(sections, "live work")[0] ??
+    urls.find(
+      (url) =>
+        !url.includes("github.com") &&
+        !labeledEvidenceUrls(sections, "project cover").includes(url) &&
+        !labeledEvidenceUrls(sections, "visual source").includes(url) &&
+        !labeledEvidenceUrls(sections, "project supporting source").includes(
+          url,
+        ) &&
+        !labeledEvidenceUrls(sections, "supporting source").includes(url) &&
+        !explicitEvidenceUrls(sections).includes(url) &&
+        !labeledEvidenceUrls(sections, "buffalo project page").includes(url),
+    );
+  const coverImageUrl =
+    labeledEvidenceUrls(sections, "project cover")[0] ??
+    labeledEvidenceUrls(sections, "visual source")[0];
   const parsedTemplateType = projectTemplateTypeSchema.safeParse(
     buffaloMetadataValue(markdown, "template"),
   );
@@ -791,38 +899,66 @@ export function projectFromMarkdown(
   );
   const category = parsedCategory.success
     ? parsedCategory.data
-    : inferCategory(contentMarkdown);
-  const stage = inferStage(contentMarkdown);
+    : hasBuffaloMetadataKey(markdown, "category")
+      ? undefined
+      : inferCategory(contentMarkdown);
+  const parsedStage = projectStageSchema.safeParse(
+    buffaloMetadataValue(markdown, "stage"),
+  );
+  const stage = parsedStage.success
+    ? parsedStage.data
+    : hasBuffaloMetadataKey(markdown, "stage")
+      ? undefined
+      : inferStage(contentMarkdown);
   const now = options.now ?? new Date();
+  const parsedDescription =
+    sectionText(sections, ["summary", "one-liner"]) ||
+    sectionText(sections, ["profile headline"]);
+  const currentAsk = sectionText(sections, ["current ask", "share use case"]);
 
   return {
     id: options.id ?? (slugify(title) || "local-project"),
     builderId: options.builderId ?? "local-builder",
     slug: slugify(title),
     title,
-    description,
+    description: isPlaceholder(parsedDescription) ? "" : parsedDescription,
     templateType: parsedTemplateType.success
       ? parsedTemplateType.data
       : undefined,
     privacy: "private",
-    stage: projectStageSchema.parse(stage),
+    stage: stage ? projectStageSchema.parse(stage) : undefined,
     category: category ? projectCategorySchema.parse(category) : undefined,
     primarySkills: unique([
       ...primarySkills,
       ...skillEvidence.map((item) => item.skill),
     ]),
-    currentAsk: sectionText(sections, ["current ask", "share use case"]),
+    currentAsk: isPlaceholder(currentAsk) ? undefined : currentAsk,
     proofStatements,
     skillEvidence,
     projectUrl,
     githubRepoUrl,
+    coverImageUrl,
     order: 0,
     evidence,
     milestones,
     evidenceBindings: {
-      customUrls: urls.filter(
-        (url) => url !== projectUrl && url !== githubRepoUrl,
-      ),
+      ...(buffaloMetadataValue(markdown, "github-binding")
+        ? { githubRepo: buffaloMetadataValue(markdown, "github-binding") }
+        : {}),
+      customUrls: unique([
+        ...labeledEvidenceUrls(sections, "project supporting source"),
+        ...labeledEvidenceUrls(sections, "supporting source"),
+        ...urls.filter(
+          (url) =>
+            url !== projectUrl &&
+            url !== githubRepoUrl &&
+            url !== coverImageUrl &&
+            !explicitEvidenceUrls(sections).includes(url) &&
+            !labeledEvidenceUrls(sections, "buffalo project page").includes(
+              url,
+            ),
+        ),
+      ]),
     },
     createdAt: now,
     lastActiveAt: now,
@@ -834,9 +970,17 @@ export function projectToMarkdown(
   href?: string | null,
 ): string {
   const evidence = evidenceLines(project, href);
-  const skills = project.skillEvidence?.length
-    ? project.skillEvidence.map((item) => `${item.skill}: ${item.evidence}`)
-    : (project.primarySkills ?? []);
+  const skills = unique([
+    ...(project.skillEvidence ?? []).map(
+      (item) =>
+        `${item.skill}: ${item.evidence}${
+          item.source && item.source !== "manual"
+            ? ` <!-- skill-evidence-source:${item.source} -->`
+            : ""
+        }`,
+    ),
+    ...(project.primarySkills ?? []),
+  ]);
 
   return [
     `# ${compact(project.title) || "Project page"}`,
@@ -872,6 +1016,16 @@ export function projectToMarkdown(
     "## Current ask",
     compact(project.currentAsk) ||
       "Add the next action you want from a reviewer.",
+    "",
+    "<!-- buffalo",
+    project.templateType ? `template: ${project.templateType}` : "template:",
+    project.category ? `category: ${project.category}` : "category:",
+    project.stage ? `stage: ${project.stage}` : "stage:",
+    project.evidenceBindings?.githubRepo
+      ? `github-binding: ${project.evidenceBindings.githubRepo}`
+      : "github-binding:",
+    "schema: project.md/v0.1",
+    "buffalo -->",
     "",
   ].join("\n");
 }
