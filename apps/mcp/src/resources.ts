@@ -1,11 +1,15 @@
 import { densityRubric } from "@buffalo/density";
-import {
-  examplesForTemplate,
-  projectTemplates,
-} from "@buffalo/projectmd";
+import { examplesForTemplate, projectTemplates } from "@buffalo/projectmd";
 import { projectJsonSchema } from "@buffalo/schema";
 
-export function readBuffaloResource(uri: string): unknown {
+export type BuffaloResource =
+  | typeof projectJsonSchema
+  | typeof densityRubric
+  | (typeof projectTemplates)[keyof typeof projectTemplates]
+  | ReturnType<typeof examplesForTemplate>
+  | null;
+
+export function readBuffaloResource(uri: string): BuffaloResource {
   if (uri === "buffalo://schema/project") {
     return projectJsonSchema;
   }
@@ -35,15 +39,15 @@ export function readBuffaloResource(uri: string): unknown {
 
 export const buffaloPrompts = {
   "buffalo:onboarding":
-    "Check buffalo.auth_status first. If hosted tools are not verified, explain that local project discovery still works and guide the builder to run buffalo login for CLI or add BUFFALO_TOKEN to the buffalo-projects-mcp config for MCP writes. Be explicit that Buffalo Projects routes builders to a public corpus of Buffalo opportunities (discovery via buffalo.match_opportunities) but has no seeded marketplace, hosted opportunity supply, referrals, or guaranteed opportunities.",
+    "Check buffalo.auth_status first. If hosted tools are not verified, explain that local Project discovery still works and guide the Builder to run buffalo login for CLI or add BUFFALO_TOKEN to the buffalo-projects-mcp config for MCP writes.",
   "buffalo:first-run-inventory":
     "Ask the builder which local roots are approved to scan, run buffalo.find_projects, show the redacted preview, and only create link-only projects they approve.",
   "buffalo:first-work-record":
     "Turn one approved repo into a private Buffalo work-record preview. Scan the repo, summarize what it is, show recent work, source signals, missing evidence/proof gaps, next best proof, and a privacy receipt. Do not save or publish anything until the builder approves a specific hosted write.",
   "buffalo:resume-brief":
-    "Build a resume-quality brief from approved local project metadata. Synthesize strengths, project highlights, and skills without dumping raw files. This is builder-side evidence preparation only; opportunity routing lives in buffalo.match_opportunities, not here.",
+    "Build a resume-quality brief from approved local Project metadata. Synthesize strengths, Project highlights, and skills without dumping raw files. This is Builder-side evidence preparation only.",
   "buffalo:evidence-graph":
-    "Build the builder-side evidence graph from approved local metadata. Connect projects, skills, claims, evidence, and proof gaps; this is builder-side only — opportunity routing lives in buffalo.match_opportunities, not in this graph.",
+    "Build the Builder-side evidence graph from approved local metadata. Connect Projects, skills, claims, evidence, and proof gaps without inferring access, eligibility, or external Results.",
   "buffalo:intake":
     "Guide a student from rough notes to a Buffalo project draft. Ask for evidence before polish.",
   "buffalo:post-hackathon":

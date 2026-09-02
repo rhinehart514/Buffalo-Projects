@@ -4,14 +4,6 @@ import type { FirebaseOptions } from "firebase/app";
 import { initializeApp } from "firebase/app";
 import type { Auth } from "firebase/auth";
 import { getAuth, connectAuthEmulator } from "firebase/auth";
-import type { Firestore } from "firebase/firestore";
-import {
-  initializeFirestore,
-  getFirestore,
-  connectFirestoreEmulator,
-  persistentLocalCache,
-  persistentMultipleTabManager,
-} from "firebase/firestore";
 import type { FirebaseStorage } from "firebase/storage";
 import { getStorage, connectStorageEmulator } from "firebase/storage";
 
@@ -114,7 +106,6 @@ const validateFirebaseConfig = () => {
 const shouldInitializeFirebase = validateFirebaseConfig() || useEmulator;
 
 let auth: Auth | null = null;
-let db: Firestore | null = null;
 let storage: FirebaseStorage | null = null;
 let analytics: Analytics | null = null;
 
@@ -123,44 +114,15 @@ if (shouldInitializeFirebase) {
 
   auth = getAuth(initializedApp);
 
-  // Use modern persistent local cache API (browser-only)
-  // Falls back to getFirestore for Node.js/SSR environments
-  if (typeof window !== "undefined" && !useEmulator) {
-    try {
-      db = initializeFirestore(initializedApp, {
-        localCache: persistentLocalCache({
-          tabManager: persistentMultipleTabManager(),
-        }),
-      });
-    } catch (error) {
-      logger.warn(
-        "Failed to initialize persistent cache, using standard Firestore:",
-        error,
-      );
-      db = getFirestore(initializedApp);
-    }
-  } else {
-    db = getFirestore(initializedApp);
-  }
-
   storage = getStorage(initializedApp);
 
   if (useEmulator) {
-    const firestoreEmulatorHost =
-      getEnvVar("NEXT_PUBLIC_FIRESTORE_EMULATOR_HOST") ?? "localhost:8180";
-    const [firestoreHost = "localhost", firestorePort = "8180"] =
-      firestoreEmulatorHost.split(":");
     try {
       connectAuthEmulator(
         auth,
         process.env["FIREBASE_AUTH_EMULATOR_URL"] || "http://localhost:9099",
         { disableWarnings: true },
       );
-    } catch {
-      // no-op
-    }
-    try {
-      connectFirestoreEmulator(db, firestoreHost, Number(firestorePort));
     } catch {
       // no-op
     }
@@ -203,7 +165,6 @@ if (shouldInitializeFirebase) {
   logger.warn("Running without Firebase. Using local storage only.");
 
   auth = null;
-  db = null;
   storage = null;
   analytics = null;
 }
@@ -217,11 +178,4 @@ export function requireFirebaseAuth(): Auth {
   return auth;
 }
 
-export function requireFirestore(): Firestore {
-  if (!db) {
-    throw new Error("Firebase Firestore has not been initialized");
-  }
-  return db;
-}
-
-export { analytics, auth, db, storage };
+export { analytics, auth, storage };

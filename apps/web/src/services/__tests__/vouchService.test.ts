@@ -1,15 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Timestamp } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
 
 import {
   createVouchService,
   type VouchServiceDependencies,
+  hydrateVouch,
   isPublicVouch,
   getVouchByToken,
   getVouchesForBuilder,
+  issueVouchToken,
   listVouchesForBuilder,
   redeemVouch,
+  revokeVouchToken,
 } from "../vouchService";
 import type { Vouch } from "@/types/domain";
 
@@ -29,7 +33,7 @@ interface FakeTransactionReference {
 
 interface FakeTransactionUpdate {
   authorName?: string;
-  authorRole?: string;
+  authorRole?: string | null;
   text?: string;
   relationship?: string;
   contribution?: string;
@@ -38,35 +42,34 @@ interface FakeTransactionUpdate {
   redeemed?: boolean;
   redeemedAt?: Date | null;
   redeemedVouchId?: string;
+  revokedAt?: Date | null;
 }
 
 interface FakeRedemptionResult {
   ok: boolean;
-  reason?: "already_redeemed" | "invalid_token";
+  reason?:
+    | "already_redeemed"
+    | "invalid_submission"
+    | "invalid_token"
+    | "not_found"
+    | "not_authorized";
 }
 
 function createHarness(overrides: Partial<VouchServiceDependencies> = {}) {
   const vouches = new Map<string, Vouch>();
   const tokens = new Map<string, Record<string, unknown>>();
-  const updates: Array<{ id: string; data: Record<string, unknown> }> = [];
+  const builders = new Map<string, Record<string, unknown>>([
+    ["builder-1", { status: "active" }],
+  ]);
   const transactionUpdates: Array<{
     ref: string;
     data: Record<string, unknown>;
   }> = [];
-  let nextId = 1;
+  const transactionDeletes: string[] = [];
 
   const dependencies: VouchServiceDependencies = {
-    randomUUID: () => "generated-token",
-    addVouch: async (vouch) => {
-      const id = `vouch-${nextId++}`;
-      vouches.set(id, { id, ...vouch });
-      return id;
-    },
     findByToken: async (token) =>
       [...vouches.values()].find((vouch) => vouch.token === token) ?? null,
-    updateVouch: async (id, data) => {
-      updates.push({ id, data });
-    },
     runTransaction: async (callback) =>
       callback({
         getStates: async (vouchId, token) => ({
@@ -79,18 +82,29 @@ function createHarness(overrides: Partial<VouchServiceDependencies> = {}) {
             data: () => tokens.get(token) ?? {},
           },
         }),
+        getBuilder: async (builderId) => ({
+          exists: builders.has(builderId),
+          data: () => builders.get(builderId) ?? {},
+        }),
+        getToken: async (token) => ({
+          exists: tokens.has(token),
+          data: () => tokens.get(token) ?? {},
+        }),
+        getVouch: async (vouchId) => ({
+          exists: vouches.has(vouchId),
+          data: () => vouches.get(vouchId) ?? {},
+        }),
         updateVouch: (id, data) => transactionUpdates.push({ ref: id, data }),
         updateToken: (token, data) =>
           transactionUpdates.push({ ref: token, data }),
+        deleteVouch: (vouchId) => transactionDeletes.push(vouchId),
       }),
     getCompletedForBuilder: async (builderId) =>
       [...vouches.values()].filter(
         (vouch) => vouch.builderId === builderId && vouch.completedAt,
       ),
     getBuilderVouches: async (builderId) =>
-      [...vouches.values()]
-        .filter((vouch) => vouch.builderId === builderId)
-        .map((vouch) => ({ id: vouch.id, data: () => vouch })),
+      [...vouches.values()].filter((vouch) => vouch.builderId === builderId),
     getBuilderTokenNotes: async (builderId) =>
       [...tokens.entries()]
         .filter(([, token]) => token["builderId"] === builderId)
@@ -101,8 +115,9 @@ function createHarness(overrides: Partial<VouchServiceDependencies> = {}) {
     service: createVouchService({ ...dependencies, ...overrides }),
     vouches,
     tokens,
-    updates,
+    builders,
     transactionUpdates,
+    transactionDeletes,
   };
 }
 
@@ -127,47 +142,30 @@ describe("vouch service", () => {
     harness = createHarness();
   });
 
-  it("creates a pending vouch", async () => {
-    const vouch = await harness.service.createVouch("builder-1", "project-1");
-
-    expect(vouch).toMatchObject({
-      id: "vouch-1",
-      builderId: "builder-1",
-      projectId: "project-1",
-      authorName: null,
-      completedAt: null,
-    });
-    expect(vouch.token).toBe("generated-token");
-  });
-
-  it("returns null for an unknown token and completes a known token", async () => {
+  it("returns null for an unknown token", async () => {
     expect(await harness.service.getVouchByToken("missing")).toBeNull();
-    harness.vouches.set("vouch-1", {
-      id: "vouch-1",
-      builderId: "builder-1",
-      token: "token-1",
-      authorName: null,
-      authorRole: null,
-      text: null,
-      createdAt: new Date(),
-      completedAt: null,
-    });
-
-    await harness.service.completeVouch("token-1", submission);
-
-    expect(harness.updates[0]).toEqual(
-      expect.objectContaining({
-        id: "vouch-1",
-        data: expect.objectContaining(submission),
-      }),
-    );
   });
 
-  it("rejects completion when the token no longer resolves to a vouch", async () => {
-    await expect(
-      harness.service.completeVouch("missing", submission),
-    ).rejects.toThrow("Vouch not found");
-  });
+  it.each([
+    ["authorName", "x".repeat(101)],
+    ["authorRole", "x".repeat(101)],
+    ["relationship", "x".repeat(101)],
+    ["contribution", "x".repeat(201)],
+    ["outcome", "x".repeat(301)],
+    ["text", "x".repeat(601)],
+  ])(
+    "rejects an oversized %s before opening a transaction",
+    async (field, value) => {
+      await expect(
+        harness.service.redeemVouch("token-1", "vouch-1", {
+          ...submission,
+          [field]: value,
+        }),
+      ).resolves.toEqual({ ok: false, reason: "invalid_submission" });
+      expect(harness.transactionUpdates).toHaveLength(0);
+      expect(harness.transactionDeletes).toHaveLength(0);
+    },
+  );
 
   it.each([
     {
@@ -231,9 +229,13 @@ describe("vouch service", () => {
     if (vouchExists) {
       harness.vouches.set("vouch-1", completedVouch("vouch-1"));
       harness.vouches.get("vouch-1")!.completedAt = null;
+      harness.vouches.get("vouch-1")!.token = "token-1";
     }
     if (tokenData) {
-      harness.tokens.set("token-1", tokenData);
+      harness.tokens.set("token-1", {
+        builderId: "builder-1",
+        ...tokenData,
+      });
     }
 
     await expect(
@@ -248,8 +250,12 @@ describe("vouch service", () => {
   it("updates both vouch and token in one successful transaction", async () => {
     harness.vouches.set("vouch-1", completedVouch("vouch-1"));
     harness.vouches.get("vouch-1")!.completedAt = null;
+    harness.vouches.get("vouch-1")!.token = "token-1";
+    harness.vouches.get("vouch-1")!.projectId = "project-1";
     harness.tokens.set("token-1", {
+      builderId: "builder-1",
       vouchId: "vouch-1",
+      projectId: "project-1",
       expiresAt: new Date(Date.now() + 86_400_000),
     });
 
@@ -278,15 +284,322 @@ describe("vouch service", () => {
     );
   });
 
+  it("persists an omitted witness role as canonical null", async () => {
+    harness.vouches.set("vouch-1", completedVouch("vouch-1"));
+    harness.vouches.get("vouch-1")!.completedAt = null;
+    harness.vouches.get("vouch-1")!.token = "token-1";
+    harness.tokens.set("token-1", {
+      builderId: "builder-1",
+      vouchId: "vouch-1",
+      expiresAt: new Date(Date.now() + 86_400_000),
+    });
+
+    await expect(
+      harness.service.redeemVouch("token-1", "vouch-1", {
+        ...submission,
+        authorRole: null,
+      }),
+    ).resolves.toEqual({ ok: true });
+
+    expect(harness.transactionUpdates[0]).toEqual(
+      expect.objectContaining({
+        ref: "vouch-1",
+        data: expect.objectContaining({ authorRole: null }),
+      }),
+    );
+  });
+
+  it.each(["suspended", "deleted", "disabled"])(
+    "does not consume a token or write witness data for a %s Builder",
+    async (status) => {
+      harness.vouches.set("vouch-1", completedVouch("vouch-1"));
+      harness.vouches.get("vouch-1")!.completedAt = null;
+      harness.vouches.get("vouch-1")!.token = "token-1";
+      harness.tokens.set("token-1", {
+        builderId: "builder-1",
+        vouchId: "vouch-1",
+        expiresAt: new Date(Date.now() + 86_400_000),
+      });
+      harness.builders.set("builder-1", { status });
+
+      await expect(
+        harness.service.redeemVouch("token-1", "vouch-1", submission),
+      ).resolves.toEqual({ ok: false, reason: "invalid_token" });
+      expect(harness.transactionUpdates).toHaveLength(0);
+    },
+  );
+
+  it("fails closed when the target Builder record is missing", async () => {
+    harness.vouches.set("vouch-1", completedVouch("vouch-1"));
+    harness.vouches.get("vouch-1")!.completedAt = null;
+    harness.vouches.get("vouch-1")!.token = "token-1";
+    harness.tokens.set("token-1", {
+      builderId: "builder-1",
+      vouchId: "vouch-1",
+      expiresAt: new Date(Date.now() + 86_400_000),
+    });
+    harness.builders.delete("builder-1");
+
+    await expect(
+      harness.service.redeemVouch("token-1", "vouch-1", submission),
+    ).resolves.toEqual({ ok: false, reason: "invalid_token" });
+    expect(harness.transactionUpdates).toHaveLength(0);
+  });
+
   it("does not redeem a vouch that is already completed", async () => {
     harness.vouches.set("vouch-1", completedVouch("vouch-1"));
-    harness.tokens.set("token-1", { vouchId: "vouch-1" });
+    harness.vouches.get("vouch-1")!.token = "token-1";
+    harness.tokens.set("token-1", {
+      builderId: "builder-1",
+      vouchId: "vouch-1",
+    });
 
     await expect(
       harness.service.redeemVouch("token-1", "vouch-1", submission),
     ).resolves.toEqual({ ok: false, reason: "already_redeemed" });
     expect(harness.transactionUpdates).toHaveLength(0);
   });
+
+  it.each([
+    {
+      name: "a Vouch token mismatch",
+      vouch: { token: "other-token" },
+      token: {},
+    },
+    {
+      name: "a token Builder mismatch",
+      vouch: {},
+      token: { builderId: "builder-2" },
+    },
+    {
+      name: "a Project present only on the Vouch",
+      vouch: { projectId: "project-1" },
+      token: {},
+    },
+    {
+      name: "a Project present only on the token",
+      vouch: {},
+      token: { projectId: "project-1" },
+    },
+    {
+      name: "different Project ids",
+      vouch: { projectId: "project-1" },
+      token: { projectId: "project-2" },
+    },
+  ])(
+    "rejects cross-pair corruption from $name without writes",
+    async ({ vouch, token }) => {
+      const pending = completedVouch("vouch-1");
+      pending.completedAt = null;
+      pending.token = "token-1";
+      Object.assign(pending, vouch);
+      harness.vouches.set(pending.id, pending);
+      harness.tokens.set("token-1", {
+        builderId: "builder-1",
+        vouchId: pending.id,
+        expiresAt: new Date(Date.now() + 86_400_000),
+        ...token,
+      });
+
+      await expect(
+        harness.service.redeemVouch("token-1", pending.id, submission),
+      ).resolves.toEqual({ ok: false, reason: "invalid_token" });
+      expect(harness.transactionUpdates).toHaveLength(0);
+      expect(harness.transactionDeletes).toHaveLength(0);
+    },
+  );
+
+  it("atomically revokes an owned token and removes its pending Vouch", async () => {
+    const pending = completedVouch("vouch-1");
+    pending.completedAt = null;
+    harness.vouches.set(pending.id, pending);
+    harness.tokens.set(pending.token, {
+      builderId: "builder-1",
+      token: pending.token,
+      vouchId: pending.id,
+      expiresAt: new Date(Date.now() + 86_400_000),
+    });
+
+    await expect(
+      harness.service.revokeVouchToken("builder-1", pending.token),
+    ).resolves.toEqual({ ok: true });
+
+    expect(harness.transactionDeletes).toEqual([pending.id]);
+    expect(harness.transactionUpdates).toEqual([
+      {
+        ref: pending.token,
+        data: { revokedAt: expect.anything() },
+      },
+    ]);
+  });
+
+  it("cleans up a legacy revoked pending Vouch without rewriting revokedAt", async () => {
+    const pending = completedVouch("legacy-pending");
+    pending.completedAt = null;
+    harness.vouches.set(pending.id, pending);
+    harness.tokens.set(pending.token, {
+      builderId: "builder-1",
+      token: pending.token,
+      vouchId: pending.id,
+      revokedAt: new Date("2026-08-20T00:00:00Z"),
+      redeemed: true,
+    });
+
+    await expect(
+      harness.service.revokeVouchToken("builder-1", pending.token),
+    ).resolves.toEqual({ ok: true });
+
+    expect(harness.transactionDeletes).toEqual([pending.id]);
+    expect(harness.transactionUpdates).toHaveLength(0);
+  });
+
+  it("makes repeated revocation idempotent after the pending Vouch is gone", async () => {
+    harness.tokens.set("revoked-token", {
+      builderId: "builder-1",
+      token: "revoked-token",
+      vouchId: "removed-vouch",
+      revokedAt: new Date("2026-08-20T00:00:00Z"),
+    });
+
+    await expect(
+      harness.service.revokeVouchToken("builder-1", "revoked-token"),
+    ).resolves.toEqual({ ok: true });
+
+    expect(harness.transactionDeletes).toHaveLength(0);
+    expect(harness.transactionUpdates).toHaveLength(0);
+  });
+
+  it("preserves a completed attestation when redemption wins the race", async () => {
+    const completed = completedVouch("completed-first");
+    harness.vouches.set(completed.id, completed);
+    harness.tokens.set(completed.token, {
+      builderId: "builder-1",
+      token: completed.token,
+      vouchId: completed.id,
+      redeemed: true,
+      redeemedVouchId: completed.id,
+    });
+
+    await expect(
+      harness.service.revokeVouchToken("builder-1", completed.token),
+    ).resolves.toEqual({ ok: true });
+
+    expect(harness.transactionDeletes).toHaveLength(0);
+    expect(harness.transactionUpdates).toHaveLength(0);
+    expect(harness.vouches.get(completed.id)).toBe(completed);
+  });
+
+  it("makes cancellation the only terminal state when revocation wins the race", async () => {
+    const pending = completedVouch("cancelled-first");
+    pending.completedAt = null;
+    harness.vouches.set(pending.id, pending);
+    harness.tokens.set(pending.token, {
+      builderId: "builder-1",
+      token: pending.token,
+      vouchId: pending.id,
+      expiresAt: new Date(Date.now() + 86_400_000),
+    });
+
+    await expect(
+      harness.service.revokeVouchToken("builder-1", pending.token),
+    ).resolves.toEqual({ ok: true });
+
+    // Apply the committed cancellation before representing the transaction
+    // retry that Firestore performs for a concurrent redemption.
+    harness.vouches.delete(pending.id);
+    harness.tokens.get(pending.token)!["revokedAt"] = new Date();
+    await expect(
+      harness.service.redeemVouch(pending.token, pending.id, submission),
+    ).resolves.toEqual({ ok: false, reason: "invalid_token" });
+  });
+
+  it.each([
+    {
+      name: "a foreign owner",
+      token: {
+        builderId: "builder-2",
+        vouchId: "vouch-1",
+      },
+      includeVouch: true,
+    },
+    {
+      name: "a missing linked Vouch id",
+      token: { builderId: "builder-1" },
+      includeVouch: false,
+    },
+    {
+      name: "a non-reciprocal Vouch link",
+      token: {
+        builderId: "builder-1",
+        vouchId: "vouch-1",
+      },
+      includeVouch: true,
+      wrongToken: true,
+    },
+  ])(
+    "never mutates records for $name",
+    async ({ token, includeVouch, wrongToken }) => {
+      if (includeVouch) {
+        const pending = completedVouch("vouch-1");
+        pending.completedAt = null;
+        if (!wrongToken) {
+          pending.token = "token-1";
+        }
+        harness.vouches.set(pending.id, pending);
+      }
+      harness.tokens.set("token-1", token);
+
+      await expect(
+        harness.service.revokeVouchToken("builder-1", "token-1"),
+      ).resolves.toEqual({ ok: false, reason: "not_authorized" });
+      expect(harness.transactionDeletes).toHaveLength(0);
+      expect(harness.transactionUpdates).toHaveLength(0);
+    },
+  );
+
+  it.each([
+    {
+      name: "a mismatched stored token value",
+      vouch: {},
+      token: { token: "other-token" },
+    },
+    {
+      name: "a Project present only on the Vouch",
+      vouch: { projectId: "project-1" },
+      token: {},
+    },
+    {
+      name: "a Project present only on the token",
+      vouch: {},
+      token: { projectId: "project-1" },
+    },
+    {
+      name: "different Project ids",
+      vouch: { projectId: "project-1" },
+      token: { projectId: "project-2" },
+    },
+  ])(
+    "quarantines $name during revocation without writes",
+    async ({ vouch, token }) => {
+      const pending = completedVouch("vouch-1");
+      pending.completedAt = null;
+      pending.token = "token-1";
+      Object.assign(pending, vouch);
+      harness.vouches.set(pending.id, pending);
+      harness.tokens.set("token-1", {
+        builderId: "builder-1",
+        token: "token-1",
+        vouchId: pending.id,
+        ...token,
+      });
+
+      await expect(
+        harness.service.revokeVouchToken("builder-1", "token-1"),
+      ).resolves.toEqual({ ok: false, reason: "not_authorized" });
+      expect(harness.transactionDeletes).toHaveLength(0);
+      expect(harness.transactionUpdates).toHaveLength(0);
+    },
+  );
 
   it("treats only explicit false as hidden for public records", () => {
     expect(isPublicVouch(completedVouch("hidden", false))).toBe(false);
@@ -308,17 +621,34 @@ describe("vouch service", () => {
     ).resolves.toHaveLength(2);
   });
 
-  it("joins owner notes, sorts completed before pending, and tolerates token-note failures", async () => {
+  it("distinguishes a genuine zero completed count from storage failure", async () => {
+    await expect(
+      harness.service.countCompletedVouchesForBuilder("builder-1"),
+    ).resolves.toBe(0);
+
+    const unavailable = createHarness({
+      getCompletedForBuilder: async () => {
+        throw new Error("Firestore unavailable");
+      },
+    });
+    await expect(
+      unavailable.service.countCompletedVouchesForBuilder("builder-1"),
+    ).rejects.toThrow("Firestore unavailable");
+  });
+
+  it("joins owner notes and sorts completed before live pending requests", async () => {
     const pending = completedVouch("pending");
     pending.completedAt = null;
     pending.createdAt = new Date("2026-08-24T12:00:00Z");
     const completed = completedVouch("completed");
     harness.vouches.set("pending", pending);
     harness.vouches.set("completed", completed);
-    harness.tokens.set("token-1", {
+    harness.tokens.set(pending.token, {
       builderId: "builder-1",
+      token: pending.token,
       vouchId: "pending",
       note: "Please speak to this work.",
+      expiresAt: new Date(Date.now() + 86_400_000),
     });
 
     await expect(
@@ -333,7 +663,7 @@ describe("vouch service", () => {
     ]);
   });
 
-  it("keeps owner summaries available when token-note reads fail", async () => {
+  it("keeps completed summaries but fails pending requests closed when token reads fail", async () => {
     const failingNotes = createHarness({
       getBuilderTokenNotes: async () => {
         throw new Error("token notes unavailable");
@@ -341,13 +671,46 @@ describe("vouch service", () => {
     });
     failingNotes.vouches.set("pending", completedVouch("pending"));
     failingNotes.vouches.get("pending")!.completedAt = null;
+    failingNotes.vouches.set("completed", completedVouch("completed"));
 
     await expect(
       failingNotes.service.listVouchesForBuilder("builder-1"),
     ).resolves.toEqual([
-      expect.objectContaining({ id: "pending", status: "pending", note: null }),
+      expect.objectContaining({ id: "completed", status: "completed" }),
     ]);
   });
+
+  it.each([
+    {
+      name: "revoked",
+      tokenState: { revokedAt: new Date(), redeemed: true },
+    },
+    {
+      name: "expired",
+      tokenState: { expiresAt: new Date(0) },
+    },
+    {
+      name: "redeemed",
+      tokenState: { redeemed: true, redeemedVouchId: "pending" },
+    },
+  ])(
+    "excludes $name request shells from owner summaries",
+    async ({ tokenState }) => {
+      const pending = completedVouch("pending");
+      pending.completedAt = null;
+      harness.vouches.set(pending.id, pending);
+      harness.tokens.set(pending.token, {
+        builderId: "builder-1",
+        token: pending.token,
+        vouchId: pending.id,
+        ...tokenState,
+      });
+
+      await expect(
+        harness.service.listVouchesForBuilder("builder-1"),
+      ).resolves.toEqual([]);
+    },
+  );
 
   it("returns an empty owner summary when the vouch read fails", async () => {
     const failingVouches = createHarness({
@@ -367,58 +730,285 @@ describe("vouch service", () => {
     ).resolves.toEqual([]);
   });
 
-  it("serializes timestamp-like and malformed dates without leaking raw values", async () => {
-    const serialized = createHarness({
-      getBuilderVouches: async () => [
-        {
-          id: "timestamped",
-          data: () => ({
-            createdAt: { toDate: () => new Date("2026-08-20T00:00:00Z") },
-            completedAt: { toDate: () => new Date("2026-08-21T00:00:00Z") },
-            authorName: "Witness",
-          }),
-        },
-        {
-          id: "broken",
-          data: () => ({
-            createdAt: {
-              toDate: () => {
-                throw new Error("bad timestamp");
-              },
-            },
-            completedAt: "not-a-date",
-            authorName: " ",
-          }),
-        },
-        {
-          id: "boolean-date",
-          data: () => ({ completedAt: true }),
-        },
-      ],
+  it("hydrates Firestore timestamps into canonical Dates and drops unknown fields", () => {
+    const vouch = hydrateVouch("timestamped", {
+      builderId: "builder-1",
+      token: "token-1",
+      authorName: "Witness",
+      authorRole: "Mentor",
+      text: "Observed the work.",
+      createdAt: Timestamp.fromDate(new Date("2026-08-20T00:00:00Z")),
+      completedAt: Timestamp.fromDate(new Date("2026-08-21T00:00:00Z")),
+      privateToken: "must-not-survive-hydration",
     });
 
-    await expect(
-      serialized.service.listVouchesForBuilder("builder-1"),
-    ).resolves.toEqual([
-      expect.objectContaining({
-        id: "timestamped",
-        status: "completed",
-        requestedAt: "2026-08-20T00:00:00.000Z",
-        completedAt: "2026-08-21T00:00:00.000Z",
+    expect(vouch.createdAt).toEqual(new Date("2026-08-20T00:00:00Z"));
+    expect(vouch.completedAt).toEqual(new Date("2026-08-21T00:00:00Z"));
+    expect(vouch).not.toHaveProperty("privateToken");
+  });
+
+  it("normalizes legacy pending witness fields to canonical null", () => {
+    expect(
+      hydrateVouch("legacy-pending", {
+        builderId: "builder-1",
+        token: "token-1",
+        createdAt: "2026-08-20T00:00:00Z",
       }),
-      expect.objectContaining({
-        id: "broken",
-        status: "pending",
-        requestedAt: null,
-        completedAt: null,
-        authorName: null,
-      }),
-      expect.objectContaining({
-        id: "boolean-date",
-        status: "pending",
-        completedAt: null,
-      }),
-    ]);
+    ).toMatchObject({
+      authorName: null,
+      authorRole: null,
+      text: null,
+      completedAt: null,
+    });
+  });
+
+  it.each([
+    ["a missing builder", { token: "token", createdAt: new Date() }],
+    [
+      "a malformed required timestamp",
+      {
+        builderId: "builder-1",
+        token: "token",
+        createdAt: {
+          toDate: () => {
+            throw new Error("bad timestamp");
+          },
+        },
+      },
+    ],
+    [
+      "a malformed completion timestamp",
+      {
+        builderId: "builder-1",
+        token: "token",
+        createdAt: new Date(),
+        completedAt: { _seconds: 1, _nanoseconds: 2 },
+      },
+    ],
+    [
+      "a malformed witness field",
+      {
+        builderId: "builder-1",
+        token: "token",
+        authorName: 42,
+        createdAt: new Date(),
+      },
+    ],
+  ])("fails closed for persisted Vouches with %s", (_label, raw) => {
+    expect(() => hydrateVouch("malformed", raw)).toThrow(
+      /Invalid persisted Vouch/,
+    );
+  });
+
+  it("atomically issues a projectless Vouch request", async () => {
+    const originalCollection = adminDb.collection.bind(adminDb);
+    const originalRunTransaction = adminDb.runTransaction.bind(adminDb);
+    const vouchRef = { collection: "vouches", id: "vouch-atomic" };
+    const tokenRef = { collection: "vouchTokens", id: "token-atomic" };
+    const builderRef = { collection: "builders", id: "co-owner" };
+    const collectionSpy = vi.fn((name: string) => {
+      if (name === "vouches") {
+        return { doc: () => vouchRef };
+      }
+      if (name === "vouchTokens") {
+        return { doc: () => tokenRef };
+      }
+      return { doc: () => builderRef };
+    });
+    const create = vi.fn();
+    let builderStatus = "active";
+    const runTransaction = vi.fn(
+      async <Result>(
+        callback: (transaction: {
+          get: () => Promise<{
+            exists: boolean;
+            data: () => Record<string, unknown>;
+          }>;
+          create: typeof create;
+        }) => Promise<Result>,
+      ): Promise<Result> =>
+        callback({
+          get: async () => ({
+            exists: true,
+            data: () => ({ status: builderStatus }),
+          }),
+          create,
+        }),
+    );
+    Object.defineProperty(adminDb, "collection", {
+      configurable: true,
+      value: collectionSpy,
+    });
+    Object.defineProperty(adminDb, "runTransaction", {
+      configurable: true,
+      value: runTransaction,
+    });
+
+    try {
+      await expect(
+        issueVouchToken({
+          builderId: "co-owner",
+          token: "token-atomic",
+          note: "Review this",
+          expiresAt: new Date("2026-09-30T00:00:00Z"),
+        }),
+      ).resolves.toEqual({ vouchId: "vouch-atomic" });
+
+      expect(runTransaction).toHaveBeenCalledOnce();
+      expect(create).toHaveBeenCalledTimes(2);
+      expect(create).toHaveBeenNthCalledWith(
+        1,
+        vouchRef,
+        expect.objectContaining({
+          builderId: "co-owner",
+          token: "token-atomic",
+          completedAt: null,
+        }),
+      );
+      expect(create).toHaveBeenNthCalledWith(
+        2,
+        tokenRef,
+        expect.objectContaining({
+          builderId: "co-owner",
+          token: "token-atomic",
+          vouchId: "vouch-atomic",
+          redeemed: false,
+        }),
+      );
+      expect(create.mock.calls[0]?.[1]).not.toHaveProperty("projectId");
+      expect(create.mock.calls[1]?.[1]).not.toHaveProperty("projectId");
+
+      create.mockClear();
+      builderStatus = "suspended";
+      await expect(
+        issueVouchToken({
+          builderId: "co-owner",
+          token: "token-atomic",
+          expiresAt: new Date("2026-09-30T00:00:00Z"),
+        }),
+      ).resolves.toBeNull();
+      expect(create).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(adminDb, "collection", {
+        configurable: true,
+        value: originalCollection,
+      });
+      Object.defineProperty(adminDb, "runTransaction", {
+        configurable: true,
+        value: originalRunTransaction,
+      });
+    }
+  });
+
+  it("transactionally rechecks Project authority before issuing a linked request", async () => {
+    const originalCollection = adminDb.collection.bind(adminDb);
+    const originalRunTransaction = adminDb.runTransaction.bind(adminDb);
+    const vouchRef = { collection: "vouches", id: "vouch-project" };
+    const tokenRef = { collection: "vouchTokens", id: "token-project" };
+    const projectRef = {
+      collection: "projects",
+      id: "canonical-project",
+      storageOwnerId: "storage-owner",
+    };
+    const collectionSpy = vi.fn((name: string) => {
+      if (name === "vouches") {
+        return { doc: () => vouchRef };
+      }
+      if (name === "vouchTokens") {
+        return { doc: () => tokenRef };
+      }
+      return {
+        doc: (storageOwnerId: string) => ({
+          id: storageOwnerId,
+          collection: () => ({
+            doc: (id: string) => ({ ...projectRef, id, storageOwnerId }),
+          }),
+        }),
+      };
+    });
+    let coOwnerIds = ["co-owner"];
+    const create = vi.fn();
+    const runTransaction = vi.fn(
+      async <Result>(
+        callback: (transaction: {
+          get: (ref: typeof projectRef) => Promise<{
+            exists: boolean;
+            id: string;
+            data: () => Record<string, unknown>;
+          }>;
+          create: typeof create;
+        }) => Promise<Result>,
+      ): Promise<Result> =>
+        callback({
+          get: async (ref) =>
+            ref.id === "co-owner"
+              ? {
+                  exists: true,
+                  id: ref.id,
+                  data: () => ({ status: "active" }),
+                }
+              : {
+                  exists: true,
+                  id: ref.id,
+                  data: () => ({
+                    title: "Canonical Project",
+                    description: "",
+                    privacy: "private",
+                    order: 0,
+                    coOwnerIds,
+                    createdAt: new Date("2026-08-20T00:00:00Z"),
+                    lastActiveAt: new Date("2026-08-21T00:00:00Z"),
+                  }),
+                },
+          create,
+        }),
+    );
+    Object.defineProperty(adminDb, "collection", {
+      configurable: true,
+      value: collectionSpy,
+    });
+    Object.defineProperty(adminDb, "runTransaction", {
+      configurable: true,
+      value: runTransaction,
+    });
+
+    const issuance = {
+      builderId: "co-owner",
+      project: {
+        id: "canonical-project",
+        storageOwnerId: "storage-owner",
+      },
+      token: "token-project",
+      expiresAt: new Date("2026-09-30T00:00:00Z"),
+    };
+    try {
+      await expect(issueVouchToken(issuance)).resolves.toEqual({
+        vouchId: "vouch-project",
+      });
+      expect(create).toHaveBeenCalledTimes(2);
+      expect(create).toHaveBeenNthCalledWith(
+        1,
+        vouchRef,
+        expect.objectContaining({
+          builderId: "co-owner",
+          projectId: "canonical-project",
+        }),
+      );
+
+      create.mockClear();
+      coOwnerIds = [];
+      await expect(issueVouchToken(issuance)).resolves.toBeNull();
+      expect(create).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(adminDb, "collection", {
+        configurable: true,
+        value: originalCollection,
+      });
+      Object.defineProperty(adminDb, "runTransaction", {
+        configurable: true,
+        value: originalRunTransaction,
+      });
+    }
   });
 
   it("covers the default Firestore adapters through a narrow in-memory collection seam", async () => {
@@ -428,10 +1018,23 @@ describe("vouch service", () => {
         data: () => ({
           builderId: "builder-1",
           token: "token-1",
-          createdAt: new Date("2026-08-20T00:00:00Z"),
-          completedAt: new Date("2026-08-21T00:00:00Z"),
+          createdAt: {
+            toDate: () => new Date("2026-08-20T00:00:00Z"),
+          },
+          completedAt: {
+            toDate: () => new Date("2026-08-21T00:00:00Z"),
+          },
           authorName: "Witness",
           privateToken: "must-not-be-returned",
+        }),
+      },
+      {
+        id: "malformed-vouch",
+        data: () => ({
+          builderId: "builder-1",
+          token: "token-broken",
+          createdAt: { _seconds: 1, _nanoseconds: 2 },
+          completedAt: { _seconds: 3, _nanoseconds: 4 },
         }),
       },
     ];
@@ -461,6 +1064,7 @@ describe("vouch service", () => {
       return query;
     };
     const collectionSpy = vi.fn(collection);
+    const transactionDelete = vi.fn();
     const runTransactionSpy = vi.fn(
       async (
         callback: (transaction: {
@@ -470,31 +1074,69 @@ describe("vouch service", () => {
               data: () => { completedAt: Date | null; vouchId?: string };
             }>
           >;
+          get: (ref: FakeTransactionReference) => Promise<{
+            exists: boolean;
+            data: () => Record<string, unknown>;
+          }>;
           update: (
             ref: FakeTransactionReference,
             data: FakeTransactionUpdate,
           ) => void;
+          delete: (ref: FakeTransactionReference) => void;
         }) => Promise<FakeRedemptionResult>,
       ) =>
         callback({
           getAll: async (..._refs: FakeTransactionReference[]) => [
             {
               exists: true,
-              data: () => ({ completedAt: null, vouchId: undefined }),
+              data: () => ({
+                builderId: "builder-1",
+                token: "token-1",
+                completedAt: null,
+                vouchId: undefined,
+              }),
             },
             {
               exists: true,
               data: () => ({
+                builderId: "builder-1",
                 completedAt: null,
                 vouchId: "default-vouch",
                 expiresAt: new Date("2099-01-01T00:00:00Z"),
               }),
             },
           ],
+          get: async (ref: FakeTransactionReference) => {
+            if (ref.collection === "builders") {
+              return {
+                exists: true,
+                data: () => ({ status: "active" }),
+              };
+            }
+            if (ref.collection === "vouchTokens") {
+              return {
+                exists: true,
+                data: () => ({
+                  builderId: "builder-1",
+                  token: "token-1",
+                  vouchId: "default-vouch",
+                }),
+              };
+            }
+            return {
+              exists: true,
+              data: () => ({
+                builderId: "builder-1",
+                token: "token-1",
+                completedAt: null,
+              }),
+            };
+          },
           update: (
             _ref: FakeTransactionReference,
             _data: FakeTransactionUpdate,
           ) => undefined,
+          delete: transactionDelete,
         }),
     );
     Object.defineProperty(adminDb, "collection", {
@@ -516,7 +1158,11 @@ describe("vouch service", () => {
       ]);
       expect(collectionSpy).toHaveBeenCalledWith("vouches");
       expect(collectionSpy).toHaveBeenCalledWith("vouchTokens");
-      await expect(getVouchesForBuilder("builder-1")).resolves.toHaveLength(1);
+      const publicVouches = await getVouchesForBuilder("builder-1");
+      expect(publicVouches).toHaveLength(1);
+      expect(publicVouches[0]?.createdAt).toBeInstanceOf(Date);
+      expect(publicVouches[0]?.completedAt).toBeInstanceOf(Date);
+      expect(publicVouches[0]).not.toHaveProperty("privateToken");
       await expect(getVouchByToken("token-1")).resolves.toMatchObject({
         id: "default-vouch",
         token: "token-1",
@@ -524,6 +1170,13 @@ describe("vouch service", () => {
       await expect(
         redeemVouch("token-1", "default-vouch", submission),
       ).resolves.toEqual({ ok: true });
+      await expect(revokeVouchToken("builder-1", "token-1")).resolves.toEqual({
+        ok: true,
+      });
+      expect(transactionDelete).toHaveBeenCalledWith({
+        collection: "vouches",
+        id: "default-vouch",
+      });
     } finally {
       Object.defineProperty(adminDb, "collection", {
         configurable: true,

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
-import { PUBLIC_JOBS, jobPath } from "@/jobs/publicIndex";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { PublicMapPage } from "@/map/PublicMapPage";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 export const revalidate = 3600;
 
@@ -26,17 +27,19 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+const jobsProjection = getBuffaloNowProjection();
+
 const ITEM_LIST_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   name: TITLE,
   description: DESCRIPTION,
-  numberOfItems: PUBLIC_JOBS.length,
-  itemListElement: PUBLIC_JOBS.slice(0, 50).map((job, index) => ({
+  numberOfItems: jobsProjection.data.jobs.length,
+  itemListElement: jobsProjection.data.jobs.slice(0, 50).map((job, index) => ({
     "@type": "ListItem",
     position: index + 1,
     name: job.title,
-    url: `${SITE_URL}${jobPath(job)}`,
+    url: `${SITE_URL}${job.detailPath}`,
   })),
 };
 
@@ -45,7 +48,9 @@ export default function JobsMapPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(ITEM_LIST_JSON_LD) }}
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(ITEM_LIST_JSON_LD),
+        }}
       />
       <PublicMapPage />
     </>

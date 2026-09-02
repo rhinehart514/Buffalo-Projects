@@ -4,16 +4,13 @@ import {
   Bot,
   ChevronLeft,
   ChevronRight,
-  FileText,
+  FolderOpen,
   Github,
-  ImagePlus,
-  Link2,
   PenLine,
   Pencil,
-  Sparkles,
   Terminal,
-  type LucideIcon,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -29,17 +26,14 @@ import { toast } from "sonner";
 import { useAppData } from "../hooks/useAppData";
 import { describeActor, type LogActorKind } from "../lib/workLog";
 
-import { PixelDuskCover } from "./PixelDuskCover";
-
 import { Button } from "@/components/ui/Button";
+import { compilePrivateProjectWork } from "@/composition/privateWork";
 import { getIdToken } from "@/lib/getIdToken";
 import { emitProjectsChanged } from "@/lib/projectEvents";
-import type { Project, WorkEntry } from "@/types/domain";
+import type { ProjectWorkEntry, ProjectWorkProject } from "@/queries/yourWork";
 
-// This screen is the CONTENT of the interior workspace — the center detail +
-// the project record. The persistent chrome (icon rail, project list, dusk
-// theme, ambient wash) lives in WorkspaceShell (app/layout.tsx), so the page
-// only renders what's specific to one project.
+// This authored Work surface renders one compiled, Project-scoped read. The
+// app layout owns persistent navigation; this component owns Project content.
 
 // ─── helpers ──────────────────────────────────────────────────────────
 
@@ -71,7 +65,7 @@ function cleanUrl(href: string): string {
   return href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 }
 
-function visibilityLabel(privacy: Project["privacy"]): string {
+function visibilityLabel(privacy: ProjectWorkProject["privacy"]): string {
   switch (privacy) {
     case "public":
       return "Public";
@@ -102,15 +96,14 @@ interface EvidenceItem {
   tag: string;
   label: string;
   meta: string;
-  seed: string;
   href?: string;
 }
 
 // Evidence is real: the project's own links + its most recent source-backed
 // builds. Never fabricated — an empty project simply shows fewer cards.
 function deriveEvidence(
-  project: Project,
-  entries: WorkEntry[],
+  project: ProjectWorkProject,
+  entries: readonly ProjectWorkEntry[],
 ): EvidenceItem[] {
   const items: EvidenceItem[] = [];
   if (project.projectUrl) {
@@ -119,7 +112,6 @@ function deriveEvidence(
       tag: "Live",
       label: "Live site",
       meta: cleanUrl(project.projectUrl),
-      seed: `${project.id}-live`,
       href: project.projectUrl,
     });
   }
@@ -129,7 +121,6 @@ function deriveEvidence(
       tag: "Repo",
       label: "Repository",
       meta: cleanUrl(project.githubRepoUrl),
-      seed: `${project.id}-repo`,
       href: project.githubRepoUrl,
     });
   }
@@ -138,7 +129,7 @@ function deriveEvidence(
       (e) =>
         e.source === "github_release" ||
         e.source === "github_commit" ||
-        Boolean(e.evidenceLinks?.length),
+        e.evidenceLinks.length > 0,
     )
     .slice(0, 4 - items.length);
   for (const e of sourced) {
@@ -151,9 +142,8 @@ function deriveEvidence(
           ? "Commit"
           : "Link",
       label: e.title || "Build",
-      meta: timeAgo(e.occurredAt ?? e.createdAt),
-      seed: `${project.id}-${e.id}`,
-      ...(e.evidenceLinks?.[0] ? { href: e.evidenceLinks[0] } : {}),
+      meta: timeAgo(e.occurredAt),
+      ...(e.evidenceLinks[0] ? { href: e.evidenceLinks[0] } : {}),
     });
   }
   return items.slice(0, 4);
@@ -162,11 +152,9 @@ function deriveEvidence(
 function RecordBlock({
   label,
   children,
-  coming,
 }: {
   label: string;
   children: ReactNode;
-  coming?: boolean;
 }) {
   return (
     <div>
@@ -174,11 +162,6 @@ function RecordBlock({
         <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
           {label}
         </span>
-        {coming ? (
-          <span className="rounded-badge border border-border px-1.5 py-0.5 text-[8.5px] font-medium uppercase tracking-[0.12em] text-foreground-tertiary">
-            Soon
-          </span>
-        ) : null}
       </div>
       <div className="text-[12.5px] leading-[1.55] text-foreground-secondary">
         {children}
@@ -194,7 +177,6 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const { viewState, builder, projects, workEntries, fetchData } =
     useAppData(projectId);
 
-  const composerRef = useRef<HTMLTextAreaElement>(null);
   const [draft, setDraft] = useState("");
   const [adding, setAdding] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -202,14 +184,6 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const [draftTitle, setDraftTitle] = useState("");
   const [draftDescription, setDraftDescription] = useState("");
   const [savingDetails, setSavingDetails] = useState(false);
-
-  // The rail's "Add to record" (in WorkspaceShell) focuses this composer via a
-  // window event — decoupled, since the rail can't reach the page's ref.
-  useEffect(() => {
-    const focus = () => composerRef.current?.focus();
-    window.addEventListener("bp:focus-composer", focus);
-    return () => window.removeEventListener("bp:focus-composer", focus);
-  }, []);
 
   // useAppData loads the three workspace reads behind a 20s abort. On a cold dev
   // server (or a transient hiccup) that can trip into "error" once; retry a few
@@ -238,7 +212,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     setDraftDescription(project.description ?? "");
   }, [editingDetails, project]);
 
-  const entries = useMemo(
+  const projectEntries = useMemo(
     () =>
       workEntries
         .filter((e) => e.projectId === projectId)
@@ -248,6 +222,19 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             new Date(a.occurredAt ?? a.createdAt).getTime(),
         ),
     [workEntries, projectId],
+  );
+
+  const compiledWork = useMemo(
+    () =>
+      builder && project
+        ? compilePrivateProjectWork({
+            viewerId: builder.uid,
+            project,
+            projects,
+            entries: projectEntries,
+          })
+        : null,
+    [builder, project, projectEntries, projects],
   );
 
   const handleSaveDetails = useCallback(async () => {
@@ -354,18 +341,6 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     }
   }, [project, publishing, fetchData]);
 
-  const orderedProjects = useMemo(
-    () => [...projects].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
-    [projects],
-  );
-  const activeIndex = orderedProjects.findIndex((p) => p.id === projectId);
-  const go = (delta: number) => {
-    const next = orderedProjects[activeIndex + delta];
-    if (next) {
-      router.push(`/app/${next.id}`);
-    }
-  };
-
   // ── loading / missing (fills the content slot; the shell supplies chrome) ──
   const retrying = viewState === "error" && retryRef.current < 4;
   if (
@@ -379,7 +354,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       </div>
     );
   }
-  if (!project) {
+  if (!project || !compiledWork?.ok) {
     const errored = viewState === "error";
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4">
@@ -407,21 +382,22 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     );
   }
 
-  const isPublic = project.privacy === "public";
-  const lastUpdated = entries[0]?.occurredAt ?? entries[0]?.createdAt ?? null;
-  const evidence = deriveEvidence(project, entries);
+  const { entries, project: projectView, siblings } = compiledWork.view;
+  const activeIndex = siblings.findIndex(({ id }) => id === projectId);
+  const go = (delta: number) => {
+    const next = siblings[activeIndex + delta];
+    if (next) {
+      router.push(`/app/${next.id}`);
+    }
+  };
+  const isPublic = projectView.privacy === "public";
+  const lastUpdated = entries[0]?.occurredAt ?? null;
+  const evidence = deriveEvidence(projectView, entries);
   const previewHref =
     isPublic && builder?.handle
-      ? `/b/${builder.handle}/${project.slug ?? project.id}`
+      ? `/b/${builder.handle}/${projectView.slug ?? projectView.id}`
       : null;
-  const shipped = project.proofStatements?.filter(Boolean) ?? [];
-
-  const composerActions: Array<{ icon: LucideIcon; label: string }> = [
-    { icon: Link2, label: "Link" },
-    { icon: FileText, label: "File" },
-    { icon: ImagePlus, label: "Screenshot" },
-    { icon: PenLine, label: "Describe" },
-  ];
+  const shipped = projectView.proofStatements;
 
   return (
     <div className="flex min-h-0 flex-1">
@@ -435,7 +411,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             </Link>
             <span aria-hidden>/</span>
             <span className="font-medium text-foreground-secondary">
-              {project.title}
+              {projectView.title}
             </span>
           </div>
           <div className="flex items-center gap-1.5 text-foreground-tertiary">
@@ -449,12 +425,12 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
               <ChevronLeft size={15} />
             </button>
             <span className="text-[11px] tabular-nums">
-              {activeIndex + 1} / {orderedProjects.length}
+              {activeIndex + 1} / {siblings.length}
             </span>
             <button
               type="button"
               onClick={() => go(1)}
-              disabled={activeIndex >= orderedProjects.length - 1}
+              disabled={activeIndex >= siblings.length - 1}
               aria-label="Next project"
               className="grid size-6 place-items-center rounded-control transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
             >
@@ -468,17 +444,19 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-2">
               <h1 className="text-[25px] font-semibold tracking-tight text-foreground">
-                {project.title}
+                {projectView.title}
               </h1>
-              <button
-                type="button"
-                aria-label="Edit project"
-                aria-expanded={editingDetails}
-                onClick={() => setEditingDetails(true)}
-                className="grid size-7 place-items-center rounded-control text-foreground-tertiary transition-colors hover:bg-muted hover:text-foreground"
-              >
-                <Pencil size={14} strokeWidth={1.8} />
-              </button>
+              {projectView.canEdit ? (
+                <button
+                  type="button"
+                  aria-label="Edit project"
+                  aria-expanded={editingDetails}
+                  onClick={() => setEditingDetails(true)}
+                  className="grid size-7 place-items-center rounded-control text-foreground-tertiary transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <Pencil size={14} strokeWidth={1.8} />
+                </button>
+              ) : null}
             </div>
             <div className="flex shrink-0 items-center gap-2.5">
               {lastUpdated ? (
@@ -486,21 +464,23 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                   Saved {timeAgo(lastUpdated)}
                 </span>
               ) : null}
-              <Button
-                type="button"
-                size="sm"
-                variant={isPublic ? "secondary" : "primary"}
-                disabled={publishing}
-                onClick={() => void handlePublish()}
-              >
-                {isPublic
-                  ? publishing
-                    ? "Updating…"
-                    : "Published"
-                  : publishing
-                    ? "Publishing…"
-                    : "Publish"}
-              </Button>
+              {projectView.canEdit ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={isPublic ? "secondary" : "primary"}
+                  disabled={publishing}
+                  onClick={() => void handlePublish()}
+                >
+                  {isPublic
+                    ? publishing
+                      ? "Updating…"
+                      : "Published"
+                    : publishing
+                      ? "Publishing…"
+                      : "Publish"}
+                </Button>
+              ) : null}
             </div>
           </div>
 
@@ -558,45 +538,37 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             </section>
           ) : null}
 
-          {/* composer */}
-          <div className="mt-5 rounded-card border border-border bg-surface-elevated/60 p-3 transition-colors focus-within:border-border-hover">
-            <textarea
-              ref={composerRef}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                  void handleAdd();
-                }
-              }}
-              rows={2}
-              placeholder="Add a link, file, screenshot, or describe what you shipped…"
-              className="w-full resize-none bg-transparent px-1 text-[13.5px] leading-relaxed text-foreground outline-none placeholder:text-foreground-tertiary"
-            />
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1">
-                {composerActions.map(({ icon: Icon, label }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => composerRef.current?.focus()}
-                    className="flex items-center gap-1.5 rounded-control px-2 py-1.5 text-[12px] font-medium text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
-                  >
-                    <Icon size={14} strokeWidth={1.8} />
-                    <span className="hidden sm:inline">{label}</span>
-                  </button>
-                ))}
+          {projectView.canEdit ? (
+            <div className="mt-5 rounded-card border border-border bg-surface-elevated/60 p-3 transition-colors focus-within:border-border-hover">
+              <textarea
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                    void handleAdd();
+                  }
+                }}
+                rows={2}
+                placeholder="Describe what changed or add a source link…"
+                className="w-full resize-none bg-transparent px-1 text-[13.5px] leading-relaxed text-foreground outline-none placeholder:text-foreground-tertiary"
+              />
+              <div className="mt-2 flex justify-end">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={!draft.trim() || adding}
+                  onClick={() => void handleAdd()}
+                >
+                  {adding ? "Adding…" : "Add to record"}
+                </Button>
               </div>
-              <Button
-                type="button"
-                size="sm"
-                disabled={!draft.trim() || adding}
-                onClick={() => void handleAdd()}
-              >
-                {adding ? "Adding…" : "Add to record"}
-              </Button>
             </div>
-          </div>
+          ) : (
+            <p className="mt-5 rounded-card border border-border bg-surface-elevated/40 px-4 py-3 text-[12.5px] text-foreground-secondary">
+              You can read this Project. A Project Owner or co-owner controls
+              changes and publication.
+            </p>
+          )}
 
           {/* evidence */}
           {evidence.length > 0 ? (
@@ -610,24 +582,19 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
               <div className="grid grid-cols-2 gap-3">
                 {evidence.map((item) => {
                   const card = (
-                    <>
-                      <span className="block h-[88px] w-full overflow-hidden">
-                        <PixelDuskCover seed={item.seed} resolution={96} />
-                      </span>
-                      <span className="flex items-start justify-between gap-2 p-2.5">
-                        <span className="min-w-0">
-                          <span className="block truncate text-[12.5px] font-medium text-foreground">
-                            {item.label}
-                          </span>
-                          <span className="mt-0.5 block truncate text-[11px] text-foreground-tertiary">
-                            {item.meta}
-                          </span>
+                    <span className="flex items-start justify-between gap-2 p-3">
+                      <span className="min-w-0">
+                        <span className="block truncate text-[12.5px] font-medium text-foreground">
+                          {item.label}
                         </span>
-                        <span className="shrink-0 rounded-badge border border-border px-1.5 py-0.5 text-[9.5px] font-medium uppercase tracking-wide text-foreground-secondary">
-                          {item.tag}
+                        <span className="mt-0.5 block truncate text-[11px] text-foreground-tertiary">
+                          {item.meta}
                         </span>
                       </span>
-                    </>
+                      <span className="shrink-0 rounded-badge border border-border px-1.5 py-0.5 text-[9.5px] font-medium uppercase tracking-wide text-foreground-secondary">
+                        {item.tag}
+                      </span>
+                    </span>
                   );
                   return item.href ? (
                     <a
@@ -675,14 +642,14 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[13px] leading-snug text-foreground">
-                          {e.title || e.githubData?.message || "Update"}
+                          {e.title || e.githubMessage || "Update"}
                         </span>
                         <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-foreground-tertiary">
                           <span className="font-medium text-foreground-secondary">
                             {actor.label}
                           </span>
                           <span aria-hidden>·</span>
-                          <span>{timeAgo(e.occurredAt ?? e.createdAt)}</span>
+                          <span>{timeAgo(e.occurredAt)}</span>
                         </span>
                       </span>
                     </li>
@@ -711,27 +678,35 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             </a>
           ) : (
             <span className="text-[11.5px] text-foreground-tertiary">
-              {visibilityLabel(project.privacy)}
+              {visibilityLabel(projectView.privacy)}
             </span>
           )}
         </div>
 
         <div className="px-5 pb-6">
-          {/* hero */}
-          <div className="aspect-[16/10] w-full overflow-hidden rounded-card ring-1 ring-inset ring-border">
-            <PixelDuskCover
-              seed={project.id}
-              src={project.coverImageUrl}
-              resolution={132}
-            />
-          </div>
+          {projectView.coverImageUrl ? (
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-card ring-1 ring-inset ring-border">
+              <Image
+                src={projectView.coverImageUrl}
+                alt=""
+                fill
+                sizes="326px"
+                unoptimized
+                className="object-cover"
+              />
+            </div>
+          ) : (
+            <div className="grid aspect-[16/7] w-full place-items-center rounded-card border border-border bg-muted text-foreground-tertiary">
+              <FolderOpen size={24} strokeWidth={1.5} aria-hidden />
+            </div>
+          )}
 
           <h3 className="mt-3.5 text-[16px] font-semibold tracking-tight text-foreground">
-            {project.title}
+            {projectView.title}
           </h3>
-          {project.description ? (
+          {projectView.description ? (
             <p className="mt-1.5 text-[12.5px] leading-[1.55] text-foreground-secondary">
-              {project.description}
+              {projectView.description}
             </p>
           ) : null}
 
@@ -749,55 +724,22 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
               </RecordBlock>
             ) : null}
 
-            {project.currentAsk ? (
-              <RecordBlock label="What can wait">
-                {project.currentAsk}
+            {projectView.currentAsk ? (
+              <RecordBlock label="Current ask">
+                {projectView.currentAsk}
               </RecordBlock>
             ) : null}
 
-            {project.metricLabel && project.metricValue ? (
+            {projectView.metricLabel && projectView.metricValue ? (
               <RecordBlock label="Why it matters">
                 <span className="text-[15px] font-semibold text-foreground">
-                  {project.metricValue}
+                  {projectView.metricValue}
                 </span>{" "}
                 <span className="text-foreground-tertiary">
-                  {project.metricLabel.toLowerCase()}
+                  {projectView.metricLabel.toLowerCase()}
                 </span>
               </RecordBlock>
-            ) : (
-              <RecordBlock label="Why it matters" coming>
-                Add a metric in edit and it anchors the record here.
-              </RecordBlock>
-            )}
-          </div>
-
-          {/* share */}
-          <div className="mt-5 rounded-card border border-success/20 bg-success/[0.06] p-3.5">
-            <div className="flex items-center gap-2">
-              <Sparkles size={14} strokeWidth={1.8} className="text-success" />
-              <span className="text-[12.5px] font-semibold text-foreground">
-                Share when ready
-              </span>
-            </div>
-            <p className="mt-1.5 text-[11.5px] leading-[1.5] text-foreground-secondary">
-              Send your record to a mentor, a recruiter, or someone who saw the
-              work — your vouches travel with it.
-            </p>
-            <div className="mt-2.5 flex gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant={isPublic ? "secondary" : "primary"}
-                disabled={publishing}
-                onClick={() => void handlePublish()}
-                className="flex-1"
-              >
-                {isPublic ? "Published" : "Publish"}
-              </Button>
-              <Button asChild size="sm" variant="secondary" className="flex-1">
-                <Link href="/app/settings">Request vouch</Link>
-              </Button>
-            </div>
+            ) : null}
           </div>
         </div>
       </aside>

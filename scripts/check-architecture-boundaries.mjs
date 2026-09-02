@@ -1,10 +1,9 @@
 import { builtinModules } from "node:module";
 import { readdir, readFile } from "node:fs/promises";
-import { dirname, extname, join, resolve, sep } from "node:path";
+import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const SOURCE_EXTENSIONS = new Set([".js", ".cjs", ".mjs", ".ts", ".tsx"]);
-const RESOLVABLE_EXTENSIONS = ["", ".ts", ".tsx", ".js", ".mjs", ".cjs"];
 
 const CORE_ALLOWED_DEPENDENCIES = new Set([
   "@buffalo/density",
@@ -17,55 +16,272 @@ const NODE_BUILTINS = new Set([
   ...builtinModules.map((name) => `node:${name}`),
 ]);
 
+const ADR_0007_PURE_PACKAGES = new Map([
+  ["@buffalo/module-contracts", "packages/module-contracts"],
+  ["@buffalo/projection-contracts", "packages/projection-contracts"],
+  ["@buffalo/capability-runtime", "packages/capability-runtime"],
+  ["@buffalo/surface-runtime", "packages/surface-runtime"],
+]);
+
+const ADR_0007_ALLOWED_PACKAGE_DEPENDENCIES = new Map([
+  ["@buffalo/module-contracts", new Set()],
+  ["@buffalo/projection-contracts", new Set()],
+  ["@buffalo/capability-runtime", new Set(["@buffalo/module-contracts"])],
+  ["@buffalo/surface-runtime", new Set(["@buffalo/module-contracts"])],
+]);
+
+const ADR_0007_PRODUCTION_COMPOSITION = new Map([
+  [
+    "apps/web/app/(utilities)/jobs/[jobId]/page.tsx",
+    {
+      required: ["findComposedJob"],
+      forbidden: ["compileBuffaloSurface("],
+      forbiddenImports: [
+        { from: "@/jobs/publicIndex", names: ["findPublicJob"] },
+      ],
+    },
+  ],
+  [
+    "apps/web/app/(utilities)/events/[eventId]/page.tsx",
+    {
+      required: ["findComposedEvent"],
+      forbidden: ["compileBuffaloSurface("],
+      forbiddenImports: [
+        { from: "@/events/publicIndex", names: ["findPublicEvent"] },
+      ],
+    },
+  ],
+  [
+    "apps/web/src/map/data.ts",
+    {
+      from: "@/queries/buffaloNow",
+      required: ["getBuffaloNowProjection"],
+      forbidden: ["compileBuffaloSurface("],
+      forbiddenImports: [
+        {
+          from: "@/composition/runtime",
+          names: ["compilePublishedJobExplore", "compilePublishedEventExplore"],
+        },
+        { from: "@/jobs/publicIndex", names: ["getPublicJobs"] },
+        { from: "@/events/publicIndex", names: ["PUBLIC_EVENTS"] },
+      ],
+    },
+  ],
+  [
+    "apps/web/app/(map)/jobs/page.tsx",
+    { from: "@/queries/buffaloNow", required: ["getBuffaloNowProjection"], forbidden: ["compileBuffaloSurface("] },
+  ],
+  [
+    "apps/web/app/(map)/events/page.tsx",
+    { from: "@/queries/buffaloNow", required: ["getBuffaloNowProjection"], forbidden: ["compileBuffaloSurface("] },
+  ],
+  [
+    "apps/web/app/(utilities)/jobs/employer/[employer]/page.tsx",
+    { from: "@/queries/jobCollections", required: ["getJobCollectionProjection"], forbidden: ["getPublicJobs("] },
+  ],
+  [
+    "apps/web/app/(utilities)/jobs/location/[location]/page.tsx",
+    { from: "@/queries/jobCollections", required: ["getJobCollectionProjection"], forbidden: ["getPublicJobs("] },
+  ],
+  [
+    "apps/web/app/(utilities)/jobs/sector/[sector]/page.tsx",
+    { from: "@/queries/jobCollections", required: ["getJobCollectionProjection"], forbidden: ["getPublicJobs("] },
+  ],
+  [
+    "apps/web/app/api/project-field/route.ts",
+    { from: "@/composition/projectField", required: ["getProjectFieldCapabilityCatalog"], forbidden: ["PUBLIC_JOBS", "PUBLIC_EVENTS"] },
+  ],
+  [
+    "apps/web/app/(authenticated)/app/HomeScreen.tsx",
+    { from: "@/composition/privateWork", required: ["composePrivateWorkIndex"], forbidden: ["compileBuffaloSurface("] },
+  ],
+  [
+    "apps/web/app/(authenticated)/app/components/ProjectWorkspace.tsx",
+    { from: "@/composition/privateWork", required: ["compilePrivateProjectWork"], forbidden: ["compileBuffaloSurface("] },
+  ],
+  [
+    "apps/web/app/(public)/b/[handle]/page.tsx",
+    { from: "@/composition/publicBuilderReads", required: ["resolvePublicBuilderRecord"], forbidden: ["getBuilderByHandle(", "getBuilderProjects("] },
+  ],
+  [
+    "apps/web/app/(public)/b/[handle]/[project]/page.tsx",
+    { from: "@/composition/publicBuilderReads", required: ["resolvePublicProjectRecord"], forbidden: ["getBuilderByHandle(", "getProjectById("] },
+  ],
+  [
+    "apps/web/app/(public)/b/[handle]/json/route.ts",
+    { from: "@/composition/publicBuilderReads", required: ["resolvePublicBuilderRecord"], forbidden: ["getBuilderByHandle(", "getBuilderProjects("] },
+  ],
+]);
+
+const APP_PACKAGE_SPECIFIER_PATTERNS = [
+  /^(?:@buffalo\/(?:web|cli|mcp)|buffalo-projects(?:-mcp)?)(?:\/|$)/u,
+];
+
+const REACT_SPECIFIER_PATTERN =
+  /^(?:react|react-dom|@types\/react|@types\/react-dom|@buffalo\/ui)(?:\/|$)/u;
+
+// These packages either own a runtime, persistence, transport, or framework
+// boundary. Pure contracts and runtimes may depend on other pure packages,
+// but must not pull one of these implementation boundaries inward.
+const INFRASTRUCTURE_SPECIFIER_PATTERNS = [
+  /^(?:@firebase|firebase|firebase-admin)(?:\/|$)/u,
+  /^(?:@next|next)(?:\/|$)/u,
+  /^(?:@vercel|@google-cloud|@aws-sdk|@azure|@supabase)(?:\/|$)/u,
+  /^(?:axios|express|fastify|hono|koa|socket\.io|undici|ws)(?:\/|$)/u,
+  /^(?:@prisma|prisma|drizzle-orm|knex|mongodb|mongoose|mysql2|pg|redis|sequelize|typeorm|ioredis)(?:\/|$)/u,
+];
+
+const KERNEL_CONTRACT_PATH_PATTERNS = [
+  /^packages\/(?:core|kernel|contracts|module-contracts|projection-contracts|schema)(?:\/|$)/u,
+  /^packages\/[^/]+\/src\/(?:kernel|contracts)(?:\/|$)/u,
+];
+
+const DOMAIN_PACKAGE_EXCLUSIONS = new Set([
+  "packages/core",
+  "packages/density",
+  "packages/module-contracts",
+  "packages/projection-contracts",
+  "packages/capability-runtime",
+  "packages/surface-runtime",
+  "packages/kernel",
+  "packages/contracts",
+  "packages/project-client",
+  "packages/projectmd",
+  "packages/scanner",
+  "packages/schema",
+  "packages/ui",
+]);
+
+const DOMAIN_SOURCE_PATH_PATTERNS = [
+  /^apps\/web\/src\/(?:domain|domains|modules|jobs|events|procurement|permits|funding|training|places?|organizations?)(?:\/|$)/u,
+  /^packages\/(?:modules|domains)\/[^/]+\/(?:src\/)?/u,
+];
+
+const DISTRIBUTION_ADAPTER_PATH_PATTERNS = [
+  /^apps\/(?:cli|mcp)(?:\/|$)/u,
+  /^apps\/web\/app(?:\/|$)/u,
+  /^apps\/web\/src\/(?:adapters?|distribution(?:-adapters?)?)(?:\/|$)/u,
+];
+
+const APP_STORAGE_PATH_PATTERNS = [
+  /^apps\/(?:web|cli|mcp)\/src\/(?:services|projects|stores|storage|persistence|repositories?|database|db|data)(?:\/|\.|$)/u,
+  /^apps\/web\/src\/lib\/(?:firebase|firestore|storage|persistence|repositories?|database|db)(?:\/|\.|$)/u,
+  /^apps\/web\/app\/api(?:\/|$)/u,
+];
+
 const CORE_IO_GLOBALS = [
   ["core-ambient-io", /\bfetch\s*\(/u, "fetch"],
   ["core-ambient-io", /\bWebSocket\s*\(/u, "WebSocket"],
   ["core-ambient-io", /\bXMLHttpRequest\s*\(/u, "XMLHttpRequest"],
   ["core-ambient-io", /\bEventSource\s*\(/u, "EventSource"],
   ["core-environment-access", /\bprocess\s*\.\s*env\b/u, "process.env"],
-  ["core-ambient-io", /\b(?:localStorage|sessionStorage|indexedDB|caches)\b/u, "browser storage"],
+  [
+    "core-ambient-io",
+    /\b(?:localStorage|sessionStorage|indexedDB|caches)\b/u,
+    "browser storage",
+  ],
   ["core-environment-access", /\b(?:Deno|Bun)\s*\./u, "runtime environment"],
 ];
 
-const OPPORTUNITY_BOUNDARY_PATTERNS = [
-  /^apps\/web\/app\/api\/opportunities\//u,
-  /^apps\/web\/app\/api\/targets\//u,
-  /^apps\/web\/scripts\/generate-opportunities-data\.mjs$/u,
-  /^apps\/web\/src\/data\/buffalo-opportunities\.ts$/u,
-  /^apps\/web\/src\/lib\/opportunityFreshness\.ts$/u,
-  /^apps\/web\/src\/lib\/targets\.ts$/u,
-  /^apps\/web\/src\/lib\/__tests__\/(?:opportunityFreshness|targets)\.test\.ts$/u,
-];
-
-const LEGACY_TARGET_ENDPOINT_FILES = new Set([
-  "apps/web/app/api/opportunities/route.ts",
-  "apps/web/app/api/targets/__tests__/route.test.ts",
-  "apps/web/app/api/targets/route.ts",
-  "apps/web/scripts/assert-launch-surface.mjs",
-  "apps/web/src/lib/targets.ts",
-]);
-
 const RETIRED_PRODUCT_PATHS = [
+  /^apps\/web\/app\/api\/analytics\/clicks\//u,
   /^apps\/web\/app\/api\/admin\/counts\//u,
   /^apps\/web\/app\/api\/artifacts\/synthesis\//u,
   /^apps\/web\/app\/api\/builder\/me\/metrics\//u,
+  /^apps\/web\/app\/api\/builder\/vouches\//u,
   /^apps\/web\/app\/api\/builder\/(?:presence|work-events)\//u,
+  /^apps\/web\/app\/api\/builders\/batch\//u,
+  /^apps\/web\/app\/api\/github\/(?:repos|sync)\//u,
   /^apps\/web\/app\/api\/og\/synthesis\//u,
+  /^apps\/web\/app\/api\/unlock\//u,
+  /^apps\/web\/app\/unlock\//u,
   /^apps\/web\/src\/lib\/(?:presenceBus|synthesisInput)\.ts$/u,
-  /^apps\/web\/src\/services\/(?:rawWorkEventService|synthesisService)\.ts$/u,
+  /^apps\/web\/src\/lib\/trackClick\.ts$/u,
+  /^apps\/web\/src\/services\/(?:discoveryAnalyticsService|githubStatsService|inviteAnalyticsService|rawWorkEventService|synthesisService)\.ts$/u,
   /^apps\/web\/src\/types\/synthesis\.ts$/u,
 ];
 
 const RETIRED_ENDPOINTS = [
+  "/api/analytics/clicks",
   "/api/admin/counts",
   "/api/artifacts/synthesis",
   "/api/builder/me/metrics",
+  "/api/builder/vouches",
   "/api/builder/presence",
   "/api/builder/work-events",
+  "/api/builders/batch",
+  "/api/github/repos",
+  "/api/github/sync",
   "/api/og/synthesis",
+  "/api/unlock",
 ];
 
+const RETIRED_GITHUB_SYNC_PATTERN =
+  /\b(?:createWorkEntriesFromCommits|createWorkEntriesFromReleases|fetchGitHubStats)\b/u;
+
+const CANONICAL_RECORD_ASSERTION_OWNERS = new Map([
+  ["Builder", new Set(["apps/web/src/domain/builderHydration.ts"])],
+  [
+    "Project",
+    new Set([
+      "apps/web/src/projects/persistence.ts",
+      "apps/web/src/projects/repository.ts",
+    ]),
+  ],
+  ["Vouch", new Set(["apps/web/src/services/vouchService.ts"])],
+]);
+
+const PROJECT_STORAGE_OWNERS = new Set([
+  "apps/web/src/projects/repository.ts",
+  "apps/web/src/services/accountDeletionService.ts",
+  "apps/web/src/services/projectInviteService.ts",
+  "apps/web/src/services/projectService.ts",
+  "apps/web/src/services/vouchService.ts",
+  "apps/web/src/services/workEntryService.ts",
+]);
+
+const VOUCH_STORAGE_OWNERS = new Set([
+  "apps/web/src/services/vouchService.ts",
+]);
+
+const MCP_RAW_FETCH_OWNERS = new Set([
+  "apps/mcp/src/hosted.ts",
+  "apps/mcp/src/smoke.ts",
+]);
+
+// These authenticated owner endpoints intentionally return a newly issued
+// link credential as a sibling of their already-redacted domain object. No
+// other JSON response may serialize the stored credential directly.
+const LINK_TOKEN_RESPONSE_ALLOWLIST = new Set([
+  "apps/web/app/api/builder/me/privacy/route.ts",
+  "apps/web/app/api/builder/projects/[projectId]/route.ts",
+  "apps/web/app/api/builder/projects/route.ts",
+]);
+
 const RETIRED_STORAGE_REFERENCES = new Map([
+  [
+    "discoveryEvents",
+    new Set([
+      "apps/web/src/services/__tests__/accountDeletionService.test.ts",
+      "apps/web/src/services/accountDeletionService.ts",
+    ]),
+  ],
+  [
+    "invite_events",
+    new Set([
+      "apps/web/scripts/delete-legacy-accounts.ts",
+      "apps/web/src/services/__tests__/accountDeletionService.test.ts",
+      "apps/web/src/services/accountDeletionService.ts",
+    ]),
+  ],
+  [
+    "proof_clicks",
+    new Set([
+      "apps/web/scripts/delete-legacy-accounts.ts",
+      "apps/web/src/services/__tests__/accountDeletionService.test.ts",
+      "apps/web/src/services/accountDeletionService.ts",
+    ]),
+  ],
   [
     "builderSearchIndex",
     new Set([
@@ -124,7 +340,8 @@ async function sourceFiles(root, directory) {
 
 export function extractModuleSpecifiers(source) {
   const specifiers = new Set();
-  const staticImport = /\b(?:import|export)\s+(?:type\s+)?(?:[^"'`;]*?\s+from\s*)?["']([^"']+)["']/gu;
+  const staticImport =
+    /\b(?:import|export)\s+(?:type\s+)?(?:[^"'`;]*?\s+from\s*)?["']([^"']+)["']/gu;
   const callImport = /\b(?:import|require)\s*\(\s*["']([^"']+)["']\s*\)/gu;
 
   for (const pattern of [staticImport, callImport]) {
@@ -137,35 +354,205 @@ export function extractModuleSpecifiers(source) {
   return [...specifiers];
 }
 
-function isOpportunityBoundaryFile(path) {
-  return OPPORTUNITY_BOUNDARY_PATTERNS.some((pattern) => pattern.test(path));
+function namedImportsFrom(source, specifier) {
+  const names = new Set();
+  const namedImport =
+    /^[\t ]*import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/gmu;
+  for (const match of source.matchAll(namedImport)) {
+    if (match[2] !== specifier) continue;
+    for (const binding of (match[1] ?? "").split(",")) {
+      const imported = binding
+        .trim()
+        .replace(/^type\s+/u, "")
+        .split(/\s+as\s+/u)[0];
+      if (imported) names.add(imported);
+    }
+  }
+  return names;
 }
 
-function resolveLocalSpecifier(importer, specifier, fileSet) {
+function isTestOrScriptFile(path) {
+  return (
+    path.includes("/scripts/") ||
+    path.includes("/__tests__/") ||
+    path.includes("/src/test/") ||
+    /\.(?:test|spec)\.[^.]+$/u.test(path)
+  );
+}
+
+function isProductionSourceFile(path) {
+  return !isTestOrScriptFile(path);
+}
+
+function isUnderPath(path, directory) {
+  return path === directory || path.startsWith(`${directory}/`);
+}
+
+function matchesPackageSpecifier(specifier, packageName) {
+  return specifier === packageName || specifier.startsWith(`${packageName}/`);
+}
+
+function isAppPackageSpecifier(specifier) {
+  return APP_PACKAGE_SPECIFIER_PATTERNS.some((pattern) =>
+    pattern.test(specifier),
+  );
+}
+
+function isReactSpecifier(specifier) {
+  return REACT_SPECIFIER_PATTERN.test(specifier);
+}
+
+function isInfrastructureSpecifier(specifier) {
+  return (
+    NODE_BUILTINS.has(specifier) ||
+    INFRASTRUCTURE_SPECIFIER_PATTERNS.some((pattern) => pattern.test(specifier))
+  );
+}
+
+function isKernelOrContractsFile(path) {
+  return KERNEL_CONTRACT_PATH_PATTERNS.some((pattern) => pattern.test(path));
+}
+
+function isKernelOrContractsPackageDirectory(directory) {
+  return (
+    directory !== null &&
+    KERNEL_CONTRACT_PATH_PATTERNS.some((pattern) =>
+      pattern.test(`${directory}/src/index.ts`),
+    )
+  );
+}
+
+function packageDirectory(path) {
+  const nestedMatch = /^packages\/(modules|domains)\/([^/]+)(?:\/|$)/u.exec(
+    path,
+  );
+  if (nestedMatch) {
+    return `packages/${nestedMatch[1]}/${nestedMatch[2]}`;
+  }
+  const match = /^packages\/([^/]+)(?:\/|$)/u.exec(path);
+  return match ? `packages/${match[1]}` : null;
+}
+
+function isDomainModuleFile(path) {
+  if (isTestOrScriptFile(path)) {
+    return false;
+  }
+
+  if (DOMAIN_SOURCE_PATH_PATTERNS.some((pattern) => pattern.test(path))) {
+    return true;
+  }
+
+  const directory = packageDirectory(path);
+  return (
+    directory !== null &&
+    !DOMAIN_PACKAGE_EXCLUSIONS.has(directory) &&
+    isUnderPath(path, `${directory}/src`)
+  );
+}
+
+function isDistributionAdapterPath(path) {
+  return DISTRIBUTION_ADAPTER_PATH_PATTERNS.some((pattern) =>
+    pattern.test(path),
+  );
+}
+
+function isAppStoragePath(path) {
+  return APP_STORAGE_PATH_PATTERNS.some((pattern) => pattern.test(path));
+}
+
+function resolveImportPath(root, importer, specifier) {
   let base;
   if (specifier.startsWith("@/")) {
-    base = `apps/web/src/${specifier.slice(2)}`;
+    base = join("apps/web/src", specifier.slice(2));
   } else if (specifier.startsWith(".")) {
-    base = normalizePath(join(dirname(importer), specifier));
+    base = join(dirname(importer), specifier);
   } else {
     return null;
   }
 
-  for (const extension of RESOLVABLE_EXTENSIONS) {
-    const candidate = `${base}${extension}`;
-    if (fileSet.has(candidate)) {
-      return candidate;
-    }
-    const indexCandidate = `${base}/index${extension || ".ts"}`;
-    if (fileSet.has(indexCandidate)) {
-      return indexCandidate;
-    }
-  }
-  return null;
+  return normalizePath(relative(root, resolve(root, base)));
 }
 
 function violation(code, file, message) {
   return { code, file, message };
+}
+
+function jsonSerializationArguments(source) {
+  const argumentsList = [];
+  const callPattern =
+    /\b(?:(?:NextResponse|Response)\s*\.\s*json|JSON\s*\.\s*stringify)\s*\(/gu;
+
+  for (const match of source.matchAll(callPattern)) {
+    let depth = 1;
+    let index = (match.index ?? 0) + match[0].length;
+    const start = index;
+    let quote = null;
+    let escaped = false;
+    let lineComment = false;
+    let blockComment = false;
+
+    for (; index < source.length; index += 1) {
+      const character = source[index];
+      const next = source[index + 1];
+
+      if (lineComment) {
+        if (character === "\n") {
+          lineComment = false;
+        }
+        continue;
+      }
+      if (blockComment) {
+        if (character === "*" && next === "/") {
+          blockComment = false;
+          index += 1;
+        }
+        continue;
+      }
+      if (quote) {
+        if (escaped) {
+          escaped = false;
+        } else if (character === "\\") {
+          escaped = true;
+        } else if (character === quote) {
+          quote = null;
+        }
+        continue;
+      }
+      if (character === "/" && next === "/") {
+        lineComment = true;
+        index += 1;
+        continue;
+      }
+      if (character === "/" && next === "*") {
+        blockComment = true;
+        index += 1;
+        continue;
+      }
+      if (character === '"' || character === "'" || character === "`") {
+        quote = character;
+        continue;
+      }
+      if (character === "(") {
+        depth += 1;
+      } else if (character === ")") {
+        depth -= 1;
+        if (depth === 0) {
+          argumentsList.push(source.slice(start, index));
+          break;
+        }
+      }
+    }
+  }
+
+  return argumentsList;
+}
+
+function directlySerializesShareToken(source) {
+  const directProperty =
+    /(?:^|[,{]\s*)(?:["']shareToken["']|shareToken)\s*(?::|,|\})/u;
+  return jsonSerializationArguments(source).some((value) =>
+    directProperty.test(value),
+  );
 }
 
 async function checkCore(root, files) {
@@ -176,7 +563,11 @@ async function checkCore(root, files) {
     packageJson = JSON.parse(await readFile(join(root, packagePath), "utf8"));
   } catch (error) {
     violations.push(
-      violation("core-package-json", packagePath, `could not read package manifest: ${error.message}`),
+      violation(
+        "core-package-json",
+        packagePath,
+        `could not read package manifest: ${error.message}`,
+      ),
     );
     return violations;
   }
@@ -203,7 +594,10 @@ async function checkCore(root, files) {
       if (specifier.startsWith(".")) {
         continue;
       }
-      if (NODE_BUILTINS.has(specifier) || !CORE_ALLOWED_DEPENDENCIES.has(specifier)) {
+      if (
+        NODE_BUILTINS.has(specifier) ||
+        !CORE_ALLOWED_DEPENDENCIES.has(specifier)
+      ) {
         violations.push(
           violation(
             "core-infrastructure-import",
@@ -217,8 +611,500 @@ async function checkCore(root, files) {
     for (const [code, pattern, label] of CORE_IO_GLOBALS) {
       if (pattern.test(source)) {
         violations.push(
-          violation(code, file, `@buffalo/core cannot access ${label}; pass pure data into the domain instead`),
+          violation(
+            code,
+            file,
+            `@buffalo/core cannot access ${label}; pass pure data into the domain instead`,
+          ),
         );
+      }
+    }
+  }
+
+  return violations;
+}
+
+function purePackageFiles(files, directory) {
+  return files.filter((file) => isUnderPath(file, directory));
+}
+
+function packageDependencies(packageJson) {
+  return [
+    "dependencies",
+    "optionalDependencies",
+    "peerDependencies",
+    "devDependencies",
+  ].flatMap((field) => Object.keys(packageJson?.[field] ?? {}));
+}
+
+function isDomainPackageDirectory(directory) {
+  return directory !== null && !DOMAIN_PACKAGE_EXCLUSIONS.has(directory);
+}
+
+function importedPathForSpecifier(root, importer, specifier) {
+  return resolveImportPath(root, importer, specifier);
+}
+
+function purePackageViolation(code, packageName, file, detail) {
+  return violation(code, file, `${packageName} must remain pure: ${detail}`);
+}
+
+function kernelContractsAppViolation(file, imported) {
+  return violation(
+    "kernel-contracts-app-import",
+    file,
+    `kernel and contract code cannot import application code; found ${imported}`,
+  );
+}
+
+function domainBoundaryViolation(code, file, imported) {
+  return violation(
+    code,
+    file,
+    `domain modules cannot import ${imported}; compose through contracts and the application composition root`,
+  );
+}
+
+function runtimeStorageViolation(file, imported) {
+  return violation(
+    "runtime-app-storage-import",
+    file,
+    `surface and capability runtimes cannot reach application storage or adapters; found ${imported}`,
+  );
+}
+
+function surfaceStorageViolation(file, imported) {
+  return violation(
+    "surface-app-storage-import",
+    file,
+    `authored surfaces cannot reach application storage or services; receive normalized behavior through composition contracts instead of ${imported}`,
+  );
+}
+
+function queryBoundaryViolation(code, file, imported) {
+  return violation(
+    code,
+    file,
+    `query projections cannot depend on interface renderers, distribution adapters, or private application state; found ${imported}`,
+  );
+}
+
+function isQueryLayerFile(path) {
+  return isUnderPath(path, "apps/web/src/queries") && !isTestOrScriptFile(path);
+}
+
+function isMapRendererFile(path) {
+  return isUnderPath(path, "apps/web/src/map") && !isTestOrScriptFile(path);
+}
+
+async function checkAdr0007Boundaries(root, files) {
+  const violations = [];
+
+  for (const [packageName, directory] of ADR_0007_PURE_PACKAGES) {
+    const packagePath = `${directory}/package.json`;
+    let packageJson = null;
+    try {
+      packageJson = JSON.parse(await readFile(join(root, packagePath), "utf8"));
+    } catch (error) {
+      if (!error || error.code !== "ENOENT") {
+        violations.push(
+          violation(
+            "pure-package-json",
+            packagePath,
+            `could not read ${packageName} manifest: ${error.message}`,
+          ),
+        );
+      }
+    }
+
+    for (const dependency of packageDependencies(packageJson)) {
+      const allowedWorkspaceDependencies =
+        ADR_0007_ALLOWED_PACKAGE_DEPENDENCIES.get(packageName) ?? new Set();
+      if (
+        dependency.startsWith("@buffalo/") &&
+        !allowedWorkspaceDependencies.has(dependency)
+      ) {
+        violations.push(
+          purePackageViolation(
+            "pure-package-dependency-direction",
+            packageName,
+            packagePath,
+            `workspace dependency ${dependency} points against the ADR 0007 dependency direction`,
+          ),
+        );
+      }
+      if (isReactSpecifier(dependency)) {
+        violations.push(
+          purePackageViolation(
+            "pure-package-react-dependency",
+            packageName,
+            packagePath,
+            `React dependency ${dependency} is not allowed`,
+          ),
+        );
+      } else if (isInfrastructureSpecifier(dependency)) {
+        violations.push(
+          purePackageViolation(
+            "pure-package-infrastructure-dependency",
+            packageName,
+            packagePath,
+            `infrastructure dependency ${dependency} is not allowed`,
+          ),
+        );
+      } else if (isAppPackageSpecifier(dependency)) {
+        if (isKernelOrContractsFile(directory)) {
+          violations.push(kernelContractsAppViolation(packagePath, dependency));
+        } else {
+          violations.push(runtimeStorageViolation(packagePath, dependency));
+        }
+      }
+    }
+
+    for (const file of purePackageFiles(files, directory)) {
+      if (isTestOrScriptFile(file)) {
+        continue;
+      }
+      const source = await readFile(join(root, file), "utf8");
+
+      for (const [code, pattern, label] of CORE_IO_GLOBALS) {
+        if (pattern.test(source)) {
+          violations.push(
+            purePackageViolation(
+              code === "core-environment-access"
+                ? "pure-package-environment-access"
+                : "pure-package-ambient-io",
+              packageName,
+              file,
+              `ambient access to ${label} is not allowed; pass explicit data or an injected capability`,
+            ),
+          );
+        }
+      }
+
+      for (const specifier of extractModuleSpecifiers(source)) {
+        const importedPath = importedPathForSpecifier(root, file, specifier);
+
+        if (isReactSpecifier(specifier)) {
+          violations.push(
+            purePackageViolation(
+              "pure-package-react-import",
+              packageName,
+              file,
+              `React import ${specifier} is not allowed`,
+            ),
+          );
+        } else if (isInfrastructureSpecifier(specifier)) {
+          violations.push(
+            purePackageViolation(
+              "pure-package-infrastructure-import",
+              packageName,
+              file,
+              `infrastructure import ${specifier} is not allowed`,
+            ),
+          );
+        }
+
+        if (isKernelOrContractsFile(file)) {
+          if (
+            (importedPath && isUnderPath(importedPath, "apps")) ||
+            isAppPackageSpecifier(specifier)
+          ) {
+            violations.push(
+              kernelContractsAppViolation(file, importedPath ?? specifier),
+            );
+          }
+        }
+
+        if (
+          importedPath &&
+          isAppStoragePath(importedPath) &&
+          (packageName === "@buffalo/capability-runtime" ||
+            packageName === "@buffalo/surface-runtime")
+        ) {
+          violations.push(runtimeStorageViolation(file, importedPath));
+        }
+        if (
+          isAppPackageSpecifier(specifier) &&
+          (packageName === "@buffalo/capability-runtime" ||
+            packageName === "@buffalo/surface-runtime")
+        ) {
+          violations.push(runtimeStorageViolation(file, specifier));
+        }
+      }
+    }
+  }
+
+  for (const file of files) {
+    if (!isProductionSourceFile(file)) {
+      continue;
+    }
+    const source = await readFile(join(root, file), "utf8");
+
+    if (isKernelOrContractsFile(file)) {
+      for (const specifier of extractModuleSpecifiers(source)) {
+        const importedPath = importedPathForSpecifier(root, file, specifier);
+        if (
+          (importedPath && isUnderPath(importedPath, "apps")) ||
+          isAppPackageSpecifier(specifier)
+        ) {
+          violations.push(
+            kernelContractsAppViolation(file, importedPath ?? specifier),
+          );
+        }
+      }
+    }
+
+    if (isUnderPath(file, "apps/web/src/surfaces")) {
+      for (const specifier of extractModuleSpecifiers(source)) {
+        const importedPath = importedPathForSpecifier(root, file, specifier);
+        if (importedPath && isAppStoragePath(importedPath)) {
+          violations.push(surfaceStorageViolation(file, importedPath));
+        }
+      }
+    }
+
+    if (isQueryLayerFile(file)) {
+      for (const specifier of extractModuleSpecifiers(source)) {
+        const importedPath = importedPathForSpecifier(root, file, specifier);
+        if (!importedPath) continue;
+        if (
+          isUnderPath(importedPath, "apps/web/src/map") ||
+          isUnderPath(importedPath, "apps/web/src/surfaces") ||
+          importedPath === "apps/web/src/composition/runtime.ts" ||
+          specifier === "@/composition/runtime" ||
+          isDistributionAdapterPath(importedPath)
+        ) {
+          violations.push(
+            queryBoundaryViolation(
+              "query-interface-import",
+              file,
+              importedPath,
+            ),
+          );
+        }
+        if (
+          isUnderPath(importedPath, "apps/web/src/services") ||
+          isUnderPath(importedPath, "apps/web/src/projects") ||
+          isUnderPath(importedPath, "apps/web/src/stores") ||
+          isUnderPath(importedPath, "apps/web/app/api")
+        ) {
+          violations.push(
+            queryBoundaryViolation(
+              "query-private-state-import",
+              file,
+              importedPath,
+            ),
+          );
+        }
+      }
+    }
+
+    if (isMapRendererFile(file)) {
+      for (const specifier of extractModuleSpecifiers(source)) {
+        const importedPath = importedPathForSpecifier(root, file, specifier);
+        if (
+          importedPath &&
+          (isDomainModuleFile(importedPath) ||
+            isUnderPath(importedPath, "apps/web/src/composition"))
+        ) {
+          violations.push(
+            violation(
+              "map-query-bypass",
+              file,
+              `Map is a renderer over query projections and cannot import ${importedPath}`,
+            ),
+          );
+        }
+      }
+    }
+
+    if (!isDomainModuleFile(file)) {
+      continue;
+    }
+
+    for (const specifier of extractModuleSpecifiers(source)) {
+      const importedPath = importedPathForSpecifier(root, file, specifier);
+      const importsSurfaceRuntime =
+        matchesPackageSpecifier(specifier, "@buffalo/surface-runtime") ||
+        (importedPath && isUnderPath(importedPath, "packages/surface-runtime"));
+      if (importsSurfaceRuntime) {
+        violations.push(
+          domainBoundaryViolation(
+            "domain-surface-runtime-import",
+            file,
+            importedPath ?? specifier,
+          ),
+        );
+      }
+
+      const importsCompositionRoot =
+        (importedPath &&
+          isUnderPath(importedPath, "apps/web/src/composition")) ||
+        specifier === "@/composition" ||
+        specifier.startsWith("@/composition/");
+      if (importsCompositionRoot) {
+        violations.push(
+          domainBoundaryViolation(
+            "domain-composition-root-import",
+            file,
+            importedPath ?? specifier,
+          ),
+        );
+      }
+
+      const importsAuthoredSurface =
+        (importedPath && isUnderPath(importedPath, "apps/web/src/surfaces")) ||
+        specifier === "@/surfaces" ||
+        specifier.startsWith("@/surfaces/");
+      if (importsAuthoredSurface) {
+        violations.push(
+          domainBoundaryViolation(
+            "domain-authored-surface-import",
+            file,
+            importedPath ?? specifier,
+          ),
+        );
+      }
+
+      const importsQueryLayer =
+        (importedPath && isUnderPath(importedPath, "apps/web/src/queries")) ||
+        specifier === "@/queries" ||
+        specifier.startsWith("@/queries/");
+      if (importsQueryLayer) {
+        violations.push(
+          domainBoundaryViolation(
+            "domain-query-layer-import",
+            file,
+            importedPath ?? specifier,
+          ),
+        );
+      }
+
+      const importsDistributionAdapter =
+        (importedPath && isDistributionAdapterPath(importedPath)) ||
+        isAppPackageSpecifier(specifier);
+      if (importsDistributionAdapter) {
+        violations.push(
+          domainBoundaryViolation(
+            "domain-distribution-adapter-import",
+            file,
+            importedPath ?? specifier,
+          ),
+        );
+      }
+    }
+  }
+
+  for (const [file, contract] of ADR_0007_PRODUCTION_COMPOSITION) {
+    if (!files.includes(file)) {
+      continue;
+    }
+    const source = await readFile(join(root, file), "utf8");
+    const compositionImports = namedImportsFrom(
+      source,
+      contract.from ?? "@/composition/runtime",
+    );
+    for (const required of contract.required) {
+      if (!compositionImports.has(required)) {
+        violations.push(
+          violation(
+            "production-composition-bypass",
+            file,
+            `production surface must use ${required} from ${contract.from ?? "the Buffalo composition root"}`,
+          ),
+        );
+      }
+    }
+    for (const forbidden of contract.forbidden) {
+      if (source.includes(forbidden)) {
+        violations.push(
+          violation(
+            "production-composition-bypass",
+            file,
+            `production surface cannot bypass the Buffalo composition root with ${forbidden}`,
+          ),
+        );
+      }
+    }
+    for (const forbiddenImport of contract.forbiddenImports ?? []) {
+      const importedNames = namedImportsFrom(source, forbiddenImport.from);
+      for (const name of forbiddenImport.names) {
+        if (importedNames.has(name)) {
+          violations.push(
+            violation(
+              "production-composition-bypass",
+              file,
+              `production surface cannot import ${name} from ${forbiddenImport.from}`,
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  // A package manifest is checked above only for the three ADR 0007 pure
+  // packages. Domain package dependencies still need the same directional
+  // guard, even when the source has no direct import yet.
+  const domainPackageDirectories = new Set(
+    files
+      .map((file) => packageDirectory(file))
+      .filter((directory) => isDomainPackageDirectory(directory)),
+  );
+  for (const packageDir of domainPackageDirectories) {
+    const packagePath = `${packageDir}/package.json`;
+    try {
+      const packageJson = JSON.parse(
+        await readFile(join(root, packagePath), "utf8"),
+      );
+      for (const dependency of packageDependencies(packageJson)) {
+        if (matchesPackageSpecifier(dependency, "@buffalo/surface-runtime")) {
+          violations.push(
+            domainBoundaryViolation(
+              "domain-surface-runtime-import",
+              packagePath,
+              dependency,
+            ),
+          );
+        }
+        if (isAppPackageSpecifier(dependency)) {
+          violations.push(
+            domainBoundaryViolation(
+              "domain-distribution-adapter-import",
+              packagePath,
+              dependency,
+            ),
+          );
+        }
+      }
+    } catch (error) {
+      if (!error || error.code !== "ENOENT") {
+        throw error;
+      }
+    }
+  }
+
+  const kernelContractPackageDirectories = new Set(
+    files
+      .map((file) => packageDirectory(file))
+      .filter((directory) => isKernelOrContractsPackageDirectory(directory)),
+  );
+  for (const packageDir of kernelContractPackageDirectories) {
+    if (ADR_0007_PURE_PACKAGES.has(`@buffalo/${packageDir.split("/").pop()}`)) {
+      continue;
+    }
+    const packagePath = `${packageDir}/package.json`;
+    try {
+      const packageJson = JSON.parse(
+        await readFile(join(root, packagePath), "utf8"),
+      );
+      for (const dependency of packageDependencies(packageJson)) {
+        if (isAppPackageSpecifier(dependency)) {
+          violations.push(kernelContractsAppViolation(packagePath, dependency));
+        }
+      }
+    } catch (error) {
+      if (!error || error.code !== "ENOENT") {
+        throw error;
       }
     }
   }
@@ -228,26 +1114,27 @@ async function checkCore(root, files) {
 
 async function checkOpportunityContainment(root, files) {
   const violations = [];
-  const fileSet = new Set(files);
 
   for (const file of files) {
     const source = await readFile(join(root, file), "utf8");
-    const inBoundary = isOpportunityBoundaryFile(file);
 
     if (
-      /(?:^|\/)[^/]*(?:opportunit(?:y|ies)|targets?)[^/]*\.(?:[cm]?js|tsx?)$/iu.test(file) &&
-      !inBoundary
+      /(?:^|\/)[^/]*(?:opportunit(?:y|ies)|targets?)[^/]*\.(?:[cm]?js|tsx?)$/iu.test(
+        file,
+      )
     ) {
       violations.push(
         violation(
           "opportunity-boundary-filename",
           file,
-          "Opportunity/Target compatibility code must stay in the explicit bounded-probe files",
+          "generic Opportunity/Target compatibility files are retired; use a specific domain owner",
         ),
       );
     }
 
-    if (!inBoundary && /\b(?:interface|type|class|enum)\s+(?:Opportunity|Target)\b/u.test(source)) {
+    if (
+      /\b(?:interface|type|class|enum)\s+(?:Opportunity|Target)\b/u.test(source)
+    ) {
       violations.push(
         violation(
           "opportunity-domain-declaration",
@@ -257,28 +1144,38 @@ async function checkOpportunityContainment(root, files) {
       );
     }
 
-    if (source.includes("/api/targets") && !LEGACY_TARGET_ENDPOINT_FILES.has(file)) {
+    if (source.includes("/api/targets")) {
       violations.push(
         violation(
           "legacy-target-endpoint",
           file,
-          "new callers must use /api/opportunities; /api/targets is a contained compatibility alias",
+          "the retired /api/targets compatibility endpoint cannot return",
         ),
       );
     }
+  }
 
-    if (inBoundary) {
+  return violations;
+}
+
+async function checkPersistenceBoundary(root, files) {
+  const violations = [];
+
+  for (const file of files) {
+    if (isTestOrScriptFile(file)) {
       continue;
     }
-
+    const source = await readFile(join(root, file), "utf8");
     for (const specifier of extractModuleSpecifiers(source)) {
-      const importedFile = resolveLocalSpecifier(file, specifier, fileSet);
-      if (importedFile && isOpportunityBoundaryFile(importedFile)) {
+      if (
+        specifier === "firebase/firestore" ||
+        specifier.startsWith("firebase/firestore/")
+      ) {
         violations.push(
           violation(
-            "opportunity-boundary-import",
+            "production-client-firestore-import",
             file,
-            `canonical code cannot depend on bounded Opportunity/Target module ${importedFile}`,
+            "production persistence must cross the authenticated Admin SDK boundary; client Firestore imports are limited to tests and emulator scripts",
           ),
         );
       }
@@ -337,6 +1234,101 @@ async function checkRetiredProductSurfaces(root, files) {
         ),
       );
     }
+
+    if (RETIRED_GITHUB_SYNC_PATTERN.test(source)) {
+      violations.push(
+        violation(
+          "retired-github-sync-pipeline",
+          file,
+          "GitHub OAuth connect owns the current metadata import; the uncalled manual sync pipeline cannot return without a new product decision",
+        ),
+      );
+    }
+  }
+
+  return violations;
+}
+
+async function checkCanonicalRecordBoundaries(root, files) {
+  const violations = [];
+
+  for (const file of files) {
+    if (isTestOrScriptFile(file)) {
+      continue;
+    }
+    const source = await readFile(join(root, file), "utf8");
+
+    for (const [record, owners] of CANONICAL_RECORD_ASSERTION_OWNERS) {
+      if (owners.has(file)) {
+        continue;
+      }
+      const rawAssertion = new RegExp(
+        `\\bas\\s+(?:unknown\\s+as\\s+)?${record}\\b`,
+        "u",
+      );
+      if (rawAssertion.test(source)) {
+        violations.push(
+          violation(
+            `raw-${record.toLowerCase()}-assertion`,
+            file,
+            `${record} records must be hydrated by their canonical persistence-boundary owner, not asserted from raw data`,
+          ),
+        );
+      }
+    }
+
+    if (
+      !LINK_TOKEN_RESPONSE_ALLOWLIST.has(file) &&
+      directlySerializesShareToken(source)
+    ) {
+      violations.push(
+        violation(
+          "direct-share-token-serialization",
+          file,
+          "stored shareToken credentials cannot be serialized directly outside the explicit authenticated link-token responses",
+        ),
+      );
+    }
+
+    const touchesProjectStorage =
+      /\bprojectCollection\s*\(/u.test(source) ||
+      /\.collection\s*\(\s*["']projects["']\s*\)/u.test(source);
+    if (touchesProjectStorage && !PROJECT_STORAGE_OWNERS.has(file)) {
+      violations.push(
+        violation(
+          "project-storage-owner",
+          file,
+          "Project subcollection access must stay in the canonical repository or an explicit aggregate mutation/deletion service",
+        ),
+      );
+    }
+
+    if (
+      /\.collection\s*\(\s*["']vouches["']\s*\)/u.test(source) &&
+      !VOUCH_STORAGE_OWNERS.has(file)
+    ) {
+      violations.push(
+        violation(
+          "vouch-storage-owner",
+          file,
+          "Vouch storage access must stay in vouchService or the explicit admin moderation routes",
+        ),
+      );
+    }
+
+    if (
+      file.startsWith("apps/mcp/src/") &&
+      /\bfetch\s*\(/u.test(source) &&
+      !MCP_RAW_FETCH_OWNERS.has(file)
+    ) {
+      violations.push(
+        violation(
+          "mcp-raw-hosted-fetch",
+          file,
+          "MCP hosted requests must use hostedFetch so ambient credentials stay pinned to the configured origin and redirects are refused",
+        ),
+      );
+    }
   }
 
   return violations;
@@ -350,9 +1342,14 @@ export async function collectArchitectureViolations(root = process.cwd()) {
   ].sort();
   return [
     ...(await checkCore(absoluteRoot, files)),
+    ...(await checkAdr0007Boundaries(absoluteRoot, files)),
+    ...(await checkPersistenceBoundary(absoluteRoot, files)),
+    ...(await checkCanonicalRecordBoundaries(absoluteRoot, files)),
     ...(await checkOpportunityContainment(absoluteRoot, files)),
     ...(await checkRetiredProductSurfaces(absoluteRoot, files)),
-  ].sort((a, b) => a.file.localeCompare(b.file) || a.code.localeCompare(b.code));
+  ].sort(
+    (a, b) => a.file.localeCompare(b.file) || a.code.localeCompare(b.code),
+  );
 }
 
 export async function runArchitectureCheck(root = process.cwd()) {
@@ -368,7 +1365,9 @@ export async function runArchitectureCheck(root = process.cwd()) {
   return 1;
 }
 
-const invokedPath = process.argv[1] ? pathToFileURL(resolve(process.argv[1])).href : null;
+const invokedPath = process.argv[1]
+  ? pathToFileURL(resolve(process.argv[1])).href
+  : null;
 if (invokedPath === import.meta.url) {
   process.exitCode = await runArchitectureCheck(process.cwd());
 }

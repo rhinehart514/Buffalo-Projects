@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { verifyAuth } from "@/lib/auth";
+import { enforce } from "@/lib/rateLimit";
 import { parseArtifact } from "@/services/artifactParserService";
 import { logger } from "@/utils/logger";
 
@@ -8,13 +9,15 @@ import { logger } from "@/utils/logger";
  * POST /api/artifacts/parse
  * Body: { input: string }
  * Returns a structured ParsedArtifact descriptor.
- * No auth required — caller controls what they submit.
+ * Authenticated Builder utility — caller controls what they submit.
  */
 export async function POST(request: Request) {
-  const limited = await enforce(
-    "api.artifact-parse-public",
-    ipIdentifier(request),
-  );
+  const decoded = await verifyAuth(request);
+  if (!decoded) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const limited = await enforce("api.artifact-parse", decoded.uid);
   if (limited) {
     return limited;
   }

@@ -2,19 +2,22 @@ import { createHash } from "node:crypto";
 import { discoverProjectRoots, scanCodebase } from "@buffalo/scanner";
 import { z } from "zod";
 
-import { hostedProjectRepository, maybeHostedReadConfig } from "./hosted.js";
+import {
+  hostedFetch,
+  hostedProjectRepository,
+  maybeHostedReadConfig,
+} from "./hosted.js";
 import {
   normalizeHostUrl,
   realScanRoot,
   redactedRootLabel,
   sourceKeyForRoot,
 } from "./security.js";
-import { opportunityBoundary } from "./constants.js";
+import { accountCapabilityBoundary } from "./constants.js";
 import {
   buildEvidenceGraphInputSchema,
   buildResumeBriefInputSchema,
   findProjectsInputSchema,
-  hostedReadInputSchema,
   previewProjectWritesInputSchema,
   refreshProjectsInputSchema,
 } from "./schemas.js";
@@ -27,18 +30,12 @@ function projectLikeDirs(root: string): string[] {
   return found.length > 0 ? found : [root];
 }
 
-export async function readRemoteIgnoreKeys(
-  input: z.infer<typeof hostedReadInputSchema>,
-): Promise<string[]> {
-  const config = maybeHostedReadConfig(input);
-  if (!config) {
+export async function readRemoteIgnoreKeys(): Promise<string[]> {
+  if (!maybeHostedReadConfig()) {
     return [];
   }
   try {
-    const response = await fetch(
-      `${config.baseUrl.replace(/\/+$/g, "")}/api/builder/me/scan-ignore`,
-      { headers: { authorization: `Bearer ${config.token}` } },
-    );
+    const response = await hostedFetch("/api/builder/me/scan-ignore");
     if (!response.ok) {
       return [];
     }
@@ -97,11 +94,9 @@ function audienceFrame(
   return audience ?? "general";
 }
 
-async function existingProjectSignals(
-  input: z.infer<typeof hostedReadInputSchema>,
-) {
+async function existingProjectSignals() {
   try {
-    const projects = await hostedProjectRepository(input).list();
+    const projects = await hostedProjectRepository().list();
     return {
       projects,
       existingRepoUrls: projects
@@ -133,12 +128,11 @@ export async function findMachineProjects(
   const allowedRoots = resolved
     .filter((root) => !root.error)
     .map((root) => root.path);
-  const remoteIgnoreKeys = await readRemoteIgnoreKeys(input);
+  const remoteIgnoreKeys = await readRemoteIgnoreKeys();
   const ignoreKeys = [
     ...new Set([...(input.ignoreKeys ?? []), ...remoteIgnoreKeys]),
   ];
-  const { existingRepoUrls, existingTitles } =
-    await existingProjectSignals(input);
+  const { existingRepoUrls, existingTitles } = await existingProjectSignals();
 
   const scans = [];
   for (const root of allowedRoots) {
@@ -338,7 +332,7 @@ export async function buildResumeBrief(
       writePolicy:
         "This tool is read-only. Use buffalo.preview_project_writes before any project creation.",
     },
-    capabilityBoundary: opportunityBoundary,
+    capabilityBoundary: accountCapabilityBoundary,
     synthesis: {
       role: "You are turning raw local signal into a builder's resume/proof bullets.",
       instruction:
@@ -679,7 +673,7 @@ export async function buildEvidenceGraph(
       writePolicy:
         "This tool is read-only. Use buffalo.preview_project_writes and explicit builder approval before creating or updating projects.",
     },
-    capabilityBoundary: opportunityBoundary,
+    capabilityBoundary: accountCapabilityBoundary,
     nextStep:
       "Review the graph with the builder, resolve high-severity proof gaps, then add approved projects or work entries.",
   };
@@ -698,7 +692,7 @@ function joinForBrief(items: string[]): string {
 export async function refreshProjectSuggestions(
   input: z.infer<typeof refreshProjectsInputSchema>,
 ) {
-  const { projects } = await existingProjectSignals(input);
+  const { projects } = await existingProjectSignals();
   const targetProjects = input.projectId
     ? projects.filter((project) => project.id === input.projectId)
     : projects;

@@ -3,43 +3,53 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import styles from "@/components/public/PublicDetail.module.css";
-import {
-  eventPath,
-  eventUpcomingDate,
-  findPublicEvent,
-  PUBLIC_EVENTS,
-} from "@/events/publicIndex";
+import { findComposedEvent } from "@/composition/runtime";
+import { serializeJsonLd } from "@/lib/jsonLd";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 const SITE_URL = "https://buffaloprojects.com";
+
+export const dynamicParams = false;
 
 interface Props {
   params: Promise<{ eventId: string }>;
 }
 
 function eventDescription(
-  event: NonNullable<ReturnType<typeof findPublicEvent>>,
+  view: NonNullable<ReturnType<typeof findComposedEvent>>["view"],
 ) {
-  return `${event.name}, hosted by ${event.host}. ${event.dateOrCadence}. ${event.venue}. Check the credited organizer source for final details.`;
+  return `${view.name}, hosted by ${view.host}. ${view.dateOrCadence}. ${view.venue}. Check the credited organizer source for final details.`;
 }
 
 export function generateStaticParams() {
-  return PUBLIC_EVENTS.map((event) => ({ eventId: event.id }));
+  return getBuffaloNowProjection().data.events.map((event) => ({
+    eventId: event.id,
+  }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { eventId } = await params;
-  const event = findPublicEvent(eventId);
-  if (!event) {
-    return { title: "Event not found" };
+  const composed = findComposedEvent(eventId);
+  if (!composed) {
+    return {
+      title: "Event not found",
+      robots: { index: false, follow: false },
+    };
   }
-  const title = `${event.name} — Buffalo and WNY events`;
-  const description = eventDescription(event);
-  const url = `${SITE_URL}${eventPath(event)}`;
+  const { view } = composed;
+  const title = `${view.name} — Buffalo and WNY events`;
+  const description = eventDescription(view);
+  const url = `${SITE_URL}${view.detailPath}`;
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    robots: { index: eventUpcomingDate(event) !== null, follow: true },
+    robots: {
+      index: view.occurrenceDates.some(
+        (date) => date >= new Date().toISOString().slice(0, 10),
+      ),
+      follow: true,
+    },
     openGraph: {
       title,
       description,
@@ -47,25 +57,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "Buffalo Projects",
       type: "website",
       locale: "en_US",
-      images: event.imagePath ? [event.imagePath] : undefined,
+      images: view.imagePath ? [view.imagePath] : undefined,
     },
     twitter: {
-      card: event.imagePath ? "summary_large_image" : "summary",
+      card: view.imagePath ? "summary_large_image" : "summary",
       title,
       description,
-      images: event.imagePath ? [event.imagePath] : undefined,
+      images: view.imagePath ? [view.imagePath] : undefined,
     },
   };
 }
 
 export default async function EventDetailPage({ params }: Props) {
   const { eventId } = await params;
-  const event = findPublicEvent(eventId);
-  if (!event) {
+  const composed = findComposedEvent(eventId);
+  if (!composed) {
     notFound();
   }
-  const pageUrl = `${SITE_URL}${eventPath(event)}`;
-  const upcomingDate = eventUpcomingDate(event);
+  const { view } = composed;
+  const sourceContinuationUrl = view.continuationUrl ?? view.sourceUrl;
+  const pageUrl = `${SITE_URL}${view.detailPath}`;
+  const today = new Date().toISOString().slice(0, 10);
+  const upcomingDate =
+    view.occurrenceDates.find((date) => date >= today) ?? null;
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -73,8 +87,8 @@ export default async function EventDetailPage({ params }: Props) {
         "@type": "WebPage",
         "@id": `${pageUrl}#webpage`,
         url: pageUrl,
-        name: event.name,
-        description: eventDescription(event),
+        name: view.name,
+        description: eventDescription(view),
         inLanguage: "en-US",
       },
       ...(upcomingDate
@@ -82,25 +96,25 @@ export default async function EventDetailPage({ params }: Props) {
             {
               "@type": "Event",
               "@id": `${pageUrl}#event`,
-              name: event.name,
-              description: `${event.type} for ${event.audience}, hosted by ${event.host}.`,
+              name: view.name,
+              description: `${view.type} for ${view.audience}, hosted by ${view.host}.`,
               startDate: upcomingDate,
               eventStatus: "https://schema.org/EventScheduled",
-              eventAttendanceMode: event.venue.toLowerCase().includes("online")
+              eventAttendanceMode: view.venue.toLowerCase().includes("online")
                 ? "https://schema.org/OnlineEventAttendanceMode"
                 : "https://schema.org/OfflineEventAttendanceMode",
               location: {
                 "@type": "Place",
-                name: event.venue,
+                name: view.venue,
               },
               organizer: {
                 "@type": "Organization",
-                name: event.host,
-                url: event.sourceUrl,
+                name: view.host,
+                url: sourceContinuationUrl,
               },
-              url: event.sourceUrl,
-              image: event.imagePath
-                ? [`${SITE_URL}${event.imagePath}`]
+              url: sourceContinuationUrl,
+              image: view.imagePath
+                ? [`${SITE_URL}${view.imagePath}`]
                 : undefined,
             },
           ]
@@ -117,7 +131,7 @@ export default async function EventDetailPage({ params }: Props) {
           {
             "@type": "ListItem",
             position: 2,
-            name: event.name,
+            name: view.name,
             item: pageUrl,
           },
         ],
@@ -126,19 +140,19 @@ export default async function EventDetailPage({ params }: Props) {
   };
 
   const facts = [
-    ["Host", event.host],
-    ["Date or cadence", event.dateOrCadence],
-    ["Venue", event.venue],
-    ["Audience", event.audience],
-    ["Type", event.type],
-    ["Status", event.status],
+    ["Host", view.host],
+    ["Date or cadence", view.dateOrCadence],
+    ["Venue", view.venue],
+    ["Audience", view.audience],
+    ["Type", view.type],
+    ["Status", view.status],
   ] as const;
 
   return (
     <main className={styles["page"]}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <div className={styles["wrap"]}>
         <Link href="/events" className={styles["back"]}>
@@ -149,12 +163,12 @@ export default async function EventDetailPage({ params }: Props) {
             <p className={styles["eyebrow"]}>Independently hosted event</p>
             <h1
               className={styles["title"]}
-              data-long-title={event.name.length > 52 || undefined}
+              data-long-title={view.name.length > 52 || undefined}
             >
-              {event.name}
+              {view.name}
             </h1>
             <p className={styles["subtitle"]}>
-              Hosted by {event.host} · {event.dateOrCadence}
+              Hosted by {view.host} · {view.dateOrCadence}
             </p>
             <p className={styles["summary"]}>
               Buffalo Projects makes this event easier to find. The organizer
@@ -164,13 +178,13 @@ export default async function EventDetailPage({ params }: Props) {
           </header>
           <div
             className={`${styles["card"]} ${styles["media"]}`}
-            data-contain={event.imagePath ? "false" : "true"}
+            data-contain={view.imagePath ? "false" : "true"}
           >
-            {event.imagePath ? (
-              <img src={event.imagePath} alt={event.imageAlt ?? ""} />
+            {view.imagePath ? (
+              <img src={view.imagePath} alt={view.imageAlt ?? ""} />
             ) : (
               <div className={styles["monogram"]}>
-                {event.host.slice(0, 2).toUpperCase()}
+                {view.host.slice(0, 2).toUpperCase()}
               </div>
             )}
           </div>
@@ -204,12 +218,12 @@ export default async function EventDetailPage({ params }: Props) {
               The credited source remains final authority for this event.
             </p>
             <a
-              href={event.sourceUrl}
+              href={sourceContinuationUrl}
               target="_blank"
               rel="noreferrer"
               className={styles["primary"]}
             >
-              Open {event.host} ↗
+              Open {view.host} ↗
             </a>
             <Link href="/events" className={styles["secondary"]}>
               Browse all events

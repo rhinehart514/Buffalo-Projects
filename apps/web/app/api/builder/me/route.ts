@@ -3,14 +3,17 @@ import { NextResponse } from "next/server";
 import { verifyAuth } from "@/lib/auth";
 import {
   AccountDeletionOwnershipError,
+  beginAccountDeletion,
+  completeAccountDeletion,
   deleteAccountData,
+  getAccountDeletionIntent,
 } from "@/services/accountDeletionService";
 import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
 import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -24,36 +27,49 @@ export async function GET(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { allowDeleting: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const builder = await getBuilder(decoded.uid);
-  if (!builder) {
-    return NextResponse.json(
-      { error: "Builder profile not found" },
-      { status: 404 },
-    );
-  }
-
   const confirmHeader = request.headers.get("X-Confirm-Delete");
-  if (confirmHeader !== builder.handle) {
-    return NextResponse.json(
-      {
-        error: "Deletion requires X-Confirm-Delete header matching your handle",
-      },
-      { status: 400 },
-    );
-  }
 
   try {
+    const builder = await getBuilder(decoded.uid);
+    if (builder && confirmHeader !== builder.handle) {
+      return NextResponse.json(
+        {
+          error:
+            "Deletion requires X-Confirm-Delete header matching your handle",
+        },
+        { status: 400 },
+      );
+    }
+    const intent = builder
+      ? await beginAccountDeletion(decoded.uid, builder.handle)
+      : await getAccountDeletionIntent(decoded.uid);
+    if (!intent) {
+      return NextResponse.json(
+        { error: "Builder profile not found" },
+        { status: 404 },
+      );
+    }
+    if (confirmHeader !== intent.confirmedHandle) {
+      return NextResponse.json(
+        {
+          error:
+            "Deletion requires X-Confirm-Delete header matching your handle",
+        },
+        { status: 400 },
+      );
+    }
+
     // Collect and delete every account-owned Firestore record before touching
     // Auth. If collection discovery or a batch commit fails, Auth remains
     // intact and the caller receives a retryable 500.
     const { firestoreDocumentsDeleted } = await deleteAccountData(
       decoded.uid,
-      builder.handle,
+      intent.confirmedHandle,
     );
 
     // Delete Firebase Auth user
@@ -74,9 +90,11 @@ export async function DELETE(request: Request) {
       }
     }
 
+    await completeAccountDeletion(decoded.uid);
+
     logger.info("Account deleted", {
       uid: decoded.uid,
-      handle: builder.handle,
+      handle: intent.confirmedHandle,
       firestoreDocumentsDeleted,
     });
 
@@ -86,8 +104,8 @@ export async function DELETE(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Account deletion is paused until shared Project ownership is transferred.",
-          code: "ACCOUNT_DELETION_OWNERSHIP_TRANSFER_REQUIRED",
+            "Remove all co-owners from these Projects before deleting your account.",
+          code: "ACCOUNT_DELETION_SHARED_PROJECTS",
           projectIds: err.projectIds,
         },
         { status: 409 },

@@ -1,133 +1,103 @@
+import { defineQueryProjection } from "@buffalo/projection-contracts";
+
+import {
+  projectPublicMapFieldItem,
+  type PublicMapFieldProjection,
+  type PublicMapObjectInspectorProjection,
+} from "./projections";
 import { buildPublicMapItems } from "./publicMap";
 import type { PublicMapItem } from "./types";
 
-import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import {
-  PUBLIC_EVENTS,
-  eventPath,
-  eventSeriesKey,
-  eventUpcomingDate,
-} from "@/events/publicIndex";
-import {
-  applicationUrl,
-  collectionSlug,
-  employerName,
-  formatCompensation,
-  getPublicJobs,
-  jobPath,
-  locationName,
-} from "@/jobs/publicIndex";
+  getBuffaloNowProjection,
+  type BuffaloNowProjection,
+} from "@/queries/buffaloNow";
 
-const JOB_MARKER_IMAGE_BY_SOURCE = new Map<
-  string,
-  (typeof JOB_SOURCE_IMAGES)[number]
->(
-  JOB_SOURCE_IMAGES.filter((image) =>
-    /(?:logo|mark|wordmark|favicon|icon)/i.test(image.kind),
-  ).map((image) => [image.sourceId, image]),
-);
-
-type VerifiedJobBrand = {
-  marker: { localPath: string; alt: string; sourceUrl: string };
-  image: { localPath: string; alt: string; sourceUrl: string };
-};
-
-const VERIFIED_JOB_BRAND_BY_EMPLOYER: ReadonlyMap<string, VerifiedJobBrand> =
-  new Map([
-    [
-      "Tapecon",
-      {
-        marker: {
-          localPath: "/jobs/brands/tapecon-mark.png",
-          alt: "Tapecon mark",
-          sourceUrl: "https://www.tapecon.com/",
-        },
-        image: {
-          localPath: "/jobs/brands/tapecon.png",
-          alt: "Tapecon logo",
-          sourceUrl: "https://www.tapecon.com/",
-        },
-      },
-    ],
-    [
-      "Odoo",
-      {
-        marker: {
-          localPath: "/jobs/brands/odoo-mark.png",
-          alt: "Odoo mark",
-          sourceUrl: "https://www.odoo.com/page/brand-assets",
-        },
-        image: {
-          localPath: "/jobs/brands/odoo.png",
-          alt: "Odoo logo",
-          sourceUrl: "https://www.odoo.com/page/brand-assets",
-        },
-      },
-    ],
-  ]);
+/** Render a Buffalo Now read model as the accountless geographic surface. */
+export function renderBuffaloNowMap(
+  projection: BuffaloNowProjection,
+): PublicMapItem[] {
+  return buildPublicMapItems({
+    jobs: projection.data.jobs,
+    events: projection.data.events,
+  });
+}
 
 /** Build the compact, public-safe payload consumed by the accountless map. */
 export function getPublicMapItems(
   today = new Date().toISOString().slice(0, 10),
 ): PublicMapItem[] {
-  return buildPublicMapItems({
-    today,
-    jobs: getPublicJobs(today).map((job) => {
-      const employer = employerName(job);
-      const verifiedBrand = VERIFIED_JOB_BRAND_BY_EMPLOYER.get(employer);
-      const sourceImage = JOB_MARKER_IMAGE_BY_SOURCE.get(job.sourceId);
-      return {
-        id: job.id ?? `${job.sourceId}:${job.title}`,
-        title: job.title ?? "Untitled opening",
-        description: job.description,
-        employer,
-        location: locationName(job),
-        pay:
-          formatCompensation(job) === "Not listed"
-            ? null
-            : formatCompensation(job),
-        deadline: job.deadline,
-        applicationUrl: applicationUrl(job),
-        sourceUrl: job.source.sourceUrl,
-        sourceName: job.source.organization ?? employer,
-        checkedAt: job.checkedAt,
-        detailPath: jobPath(job),
-        employerPath: `/jobs/employer/${collectionSlug(employer)}`,
-        image: verifiedBrand?.image ?? null,
-        markerImage:
-          verifiedBrand?.marker ??
-          (sourceImage
-            ? {
-                localPath: sourceImage.localPath,
-                alt: `${employer} mark`,
-                sourceUrl: sourceImage.imageSourceUrl,
-              }
-            : null),
-        opportunityKind: job.opportunityKind,
-        sector: job.sector,
-        workMode: job.workMode,
-        employmentType: job.employmentType,
-        annualMinimumPay: job.compensation?.annualMin ?? null,
-      };
-    }),
-    events: PUBLIC_EVENTS.map((event) => ({
-      id: event.id,
-      seriesKey: eventSeriesKey(event),
-      name: event.name,
-      host: event.host,
-      venue: event.venue,
-      audience: event.audience,
-      type: event.type,
-      dateOrCadence: event.dateOrCadence,
-      startDate: event.startDate,
-      upcomingDate: eventUpcomingDate(event, today),
-      isRecurring: event.isRecurring,
-      status: event.status,
-      sourceUrl: event.sourceUrl,
-      detailPath: eventPath(event),
-      imagePath: event.imagePath,
-      imageAlt: event.imageAlt,
-      imageSourceUrl: event.imageSourceUrl,
-    })),
+  return renderBuffaloNowMap(getBuffaloNowProjection(today));
+}
+
+/** Compile the compact public field sent across the initial RSC boundary. */
+export function getPublicMapFieldProjection(
+  today = new Date().toISOString().slice(0, 10),
+  generatedAt = new Date().toISOString(),
+): PublicMapFieldProjection {
+  const buffaloNow = getBuffaloNowProjection(today, generatedAt);
+  const items = renderBuffaloNowMap(buffaloNow).map(projectPublicMapFieldItem);
+  return defineQueryProjection({
+    contractVersion: "1.0.0",
+    id: "public.buffalo-field",
+    kind: "buffalo-field",
+    version: "1.0.0",
+    generatedAt,
+    scope: { kind: "public" },
+    evidence: buffaloNow.evidence,
+    data: {
+      asOf: today,
+      counts: {
+        jobs: items.reduce(
+          (total, item) => total + (item.kind === "job" ? item.recordCount : 0),
+          0,
+        ),
+        events: items.filter((item) => item.kind === "event").length,
+        places: items.filter((item) => item.layers?.includes("place")).length,
+      },
+      items,
+    },
+  });
+}
+
+/** Resolve one already-public Map identity into its full Inspector read model. */
+export function getPublicMapObjectInspectorProjection(
+  itemId: string,
+  today = new Date().toISOString().slice(0, 10),
+  generatedAt = new Date().toISOString(),
+): PublicMapObjectInspectorProjection | null {
+  const buffaloNow = getBuffaloNowProjection(today, generatedAt);
+  const item = renderBuffaloNowMap(buffaloNow).find(
+    (candidate) => candidate.id === itemId,
+  );
+  if (!item) {
+    return null;
+  }
+
+  const sourceIds = new Set(
+    item.kind === "event"
+      ? buffaloNow.data.events
+          .filter((event) => `event:${event.id}` === item.id)
+          .map((event) => event.sourceId)
+      : buffaloNow.data.jobs
+          .filter((job) => job.organizationId === item.id)
+          .map((job) => job.sourceId),
+  );
+  const evidence = buffaloNow.evidence.filter((entry) =>
+    sourceIds.has(entry.sourceId),
+  );
+  if (evidence.length === 0) {
+    return null;
+  }
+
+  return defineQueryProjection({
+    contractVersion: "1.0.0",
+    id: "public.object-inspector",
+    kind: "object-inspector",
+    version: "1.0.0",
+    generatedAt,
+    scope: { kind: "public" },
+    evidence,
+    data: { item },
   });
 }

@@ -1,4 +1,16 @@
-import type { PublicMapItem, PublicMapItemKind } from "./types";
+import type {
+  PublicMapFieldItem,
+  PublicMapItem,
+  PublicMapItemKind,
+} from "./types";
+
+type PublicMapGeometryItem = PublicMapFieldItem | PublicMapItem;
+
+function representedRecordCount(item: PublicMapGeometryItem): number {
+  return "recordCount" in item
+    ? item.recordCount
+    : (item.openings?.length ?? 1);
+}
 
 export interface PublicMapPointProperties {
   id: string;
@@ -53,11 +65,11 @@ export function publicMapMarkerImageId(source: string): string {
 }
 
 function pointFeature(
-  item: PublicMapItem,
+  item: PublicMapGeometryItem,
   selectedId: string | null,
   hoveredId: string | null,
   geometry = item.geometry,
-  count = item.openings?.length ?? 1,
+  count = representedRecordCount(item),
   featureId = item.id,
 ): PublicMapPointFeature | null {
   if (!geometry) {
@@ -99,7 +111,7 @@ function pointFeature(
 }
 
 function pointFeatures(
-  item: PublicMapItem,
+  item: PublicMapGeometryItem,
   selectedId: string | null,
   hoveredId: string | null,
 ): PublicMapPointFeature[] {
@@ -149,7 +161,7 @@ function aggregateAreaGroup(
 }
 
 export function buildPublicMapFeatureCollections(
-  items: readonly PublicMapItem[],
+  items: readonly PublicMapGeometryItem[],
   selectedId: string | null,
   hoveredId: string | null = null,
 ): PublicMapFeatureCollections {

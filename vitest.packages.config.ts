@@ -7,12 +7,16 @@ export default defineConfig({
   root,
   resolve: {
     alias: {
+      "@buffalo/capability-runtime": `${root}packages/capability-runtime/src/index.ts`,
       "@buffalo/core": `${root}packages/core/src/index.ts`,
       "@buffalo/density": `${root}packages/density/src/index.ts`,
       "@buffalo/projectmd": `${root}packages/projectmd/src/index.ts`,
       "@buffalo/project-client": `${root}packages/project-client/src/index.ts`,
+      "@buffalo/module-contracts": `${root}packages/module-contracts/src/index.ts`,
+      "@buffalo/projection-contracts": `${root}packages/projection-contracts/src/index.ts`,
       "@buffalo/scanner": `${root}packages/scanner/src/index.ts`,
       "@buffalo/schema": `${root}packages/schema/src/index.ts`,
+      "@buffalo/surface-runtime": `${root}packages/surface-runtime/src/index.ts`,
       "@buffalo/ui": `${root}packages/ui/src/index.ts`,
     },
   },

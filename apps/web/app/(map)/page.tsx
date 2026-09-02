@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { PublicMapPage } from "@/map/PublicMapPage";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -100,7 +101,7 @@ export default function PublicMapLandingPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <PublicMapPage />
     </>

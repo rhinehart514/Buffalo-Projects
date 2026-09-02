@@ -49,33 +49,40 @@ test.describe("Searchable public inventory", () => {
     page,
   }) => {
     await page.goto("/jobs", {
-      waitUntil: "domcontentloaded",
+      waitUntil: "networkidle",
     });
     await expect(page.locator("[data-bp-map-shell]")).toHaveAttribute(
       "data-hydrated",
       "true",
     );
-    const result = page
-      .locator("[data-map-item-id]", { hasText: "Tapecon" })
-      .first();
+    const result = page.locator('[data-map-item-id^="organization:"]').first();
     await expect(result).toBeVisible();
     await result.click();
-    const inspector = page.getByRole("complementary", {
-      name: "Tapecon details",
-    });
+    const inspector = page.locator("[data-bp-map-inspector]");
     await expect(inspector).toBeVisible();
-    const detailLink = inspector.getByRole("link", {
-      name: /1st Shift Production Supervisor/,
+    const currentOpenings = inspector.getByRole("region", {
+      name: "Current openings",
     });
-    await expect(detailLink).toBeVisible();
+    await expect(currentOpenings).toBeVisible({ timeout: 20_000 });
+    const detailLink = currentOpenings.getByRole("link").first();
+    await expect(detailLink).toBeVisible({ timeout: 20_000 });
+    const detailPath = await detailLink.getAttribute("href");
+    const openingTitle = (
+      await detailLink.locator("strong").first().innerText()
+    ).trim();
+    expect(detailPath).toMatch(/^\/jobs\/[a-z0-9-]+$/);
+    expect(openingTitle.length).toBeGreaterThan(0);
     await detailLink.click();
 
-    await expect(page).toHaveURL(/\/jobs\/[a-z0-9-]+$/);
+    await expect(page).toHaveURL(new RegExp(`${detailPath}$`));
+    await expect(
+      page.getByRole("heading", { level: 1, name: openingTitle }),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Known facts" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /Apply at the official source/i }),
+      page.getByRole("link", { name: /Apply at source/i }),
     ).toHaveAttribute("target", "_blank");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
@@ -95,23 +102,29 @@ test.describe("Searchable public inventory", () => {
       "data-hydrated",
       "true",
     );
-    const eventName = "APEX Accelerator Overview Presentation";
-    const result = page.locator('[data-map-item-id^="event:"]', {
-      hasText: eventName,
-    });
+    const result = page.locator('[data-map-item-id^="event:"]').first();
     await expect(result).toBeVisible();
+    const eventId = await result.getAttribute("data-map-item-id");
+    const eventName = (
+      await result.locator("strong").first().innerText()
+    ).trim();
+    expect(eventId).toMatch(/^event:[a-z0-9-]+$/);
+    expect(eventName.length).toBeGreaterThan(0);
     await result.click();
     const inspector = page.getByRole("complementary", {
       name: new RegExp(`${eventName}.*details`),
     });
     await expect(inspector).toBeVisible();
-    const detailLink = inspector
-      .getByRole("link", { name: /View verified details for/i })
-      .first();
-    await expect(detailLink).toBeVisible();
+    const detailLink = inspector.locator('a[href^="/events/"]').first();
+    await expect(detailLink).toBeVisible({ timeout: 20_000 });
+    const detailPath = await detailLink.getAttribute("href");
+    expect(detailPath).toBe(`/events/${eventId!.slice(6)}`);
     await detailLink.click();
 
-    await expect(page).toHaveURL(/\/events\/[a-z0-9-]+$/);
+    await expect(page).toHaveURL(new RegExp(`${detailPath}$`));
+    await expect(
+      page.getByRole("heading", { level: 1, name: eventName }),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Event details" }),
     ).toBeVisible();
@@ -133,7 +146,7 @@ test.describe("Searchable public inventory", () => {
       "beginners",
     );
     await expect(
-      page.getByText(/planned for late September.*exact evening/i).first(),
+      page.getByText(/date and operating details are not confirmed/i).first(),
     ).toBeVisible();
     expect(
       await page.locator('script[type="application/ld+json"]').textContent(),
@@ -147,6 +160,75 @@ test.describe("Searchable public inventory", () => {
     expect(sitemap).toMatch(/\/events\/[a-z0-9-]+/);
     expect(sitemap).not.toContain("/jobs/hiring-beta");
     expect((sitemap.match(/<loc>/g) ?? []).length).toBeGreaterThan(500);
+  });
+
+  test("dynamic Job and Event misses keep the public 404 boundary", async ({
+    page,
+  }) => {
+    for (const path of [
+      "/jobs/record-that-does-not-exist-e2e",
+      "/events/record-that-does-not-exist-e2e",
+    ]) {
+      const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(response?.status()).toBeLessThan(500);
+      await expect(
+        page.getByRole("heading", {
+          level: 1,
+          name: "This link does not go anywhere.",
+        }),
+      ).toBeVisible();
+      const robotsDirectives = await page
+        .locator('meta[name="robots"]')
+        .evaluateAll((elements) =>
+          elements.map((element) => element.getAttribute("content") ?? ""),
+        );
+      expect(robotsDirectives.length).toBeGreaterThan(0);
+      expect(
+        robotsDirectives.every((directive) =>
+          directive
+            .split(",")
+            .map((part) => part.trim().toLowerCase())
+            .includes("noindex"),
+        ),
+      ).toBe(true);
+    }
+  });
+
+  test("opens a current location collection and continues to its Job", async ({
+    page,
+    request,
+  }) => {
+    const sitemapResponse = await request.get("/sitemap.xml");
+    expect(sitemapResponse.ok()).toBe(true);
+    const sitemap = await sitemapResponse.text();
+    const locationUrl = sitemap.match(
+      /https:\/\/buffaloprojects\.com\/jobs\/location\/[a-z0-9-]+/,
+    )?.[0];
+    expect(locationUrl).toBeTruthy();
+    const locationPath = new URL(locationUrl!).pathname;
+
+    await page.goto(locationPath, { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("heading", { level: 1, name: /^Jobs in / }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "What the current sources show" }),
+    ).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      locationUrl!,
+    );
+
+    const collection = page.getByRole("list", { name: /^Jobs in / });
+    const firstJob = collection.locator('a[href^="/jobs/"]').first();
+    await expect(firstJob).toBeVisible();
+    const detailPath = await firstJob.getAttribute("href");
+    expect(detailPath).toMatch(/^\/jobs\/[a-z0-9-]+$/);
+    await firstJob.click();
+    await expect(page).toHaveURL(new RegExp(`${detailPath}$`));
+    await expect(
+      page.getByRole("heading", { name: "Known facts" }),
+    ).toBeVisible();
   });
 });
 

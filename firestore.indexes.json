@@ -1,222 +1,18 @@
 {
   "indexes": [
     {
-      "collectionGroup": "comments",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "projectId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "createdAt",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "workspaces",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "ownerId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "lastModified",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "workspaces",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "isPublic",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "lastModified",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "workspaces",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "isPublic",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "publishedAt",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "workspaces",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "category",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "lastModified",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "workspaces",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "classCode",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "lastModified",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "workspaces",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "slug",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "isPublic",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
       "collectionGroup": "vouches",
       "queryScope": "COLLECTION",
       "fields": [
-        {
-          "fieldPath": "builderId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "completedAt",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "submissions",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "builderId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "week",
-          "order": "ASCENDING"
-        }
+        { "fieldPath": "builderId", "order": "ASCENDING" },
+        { "fieldPath": "completedAt", "order": "DESCENDING" }
       ]
     },
     {
       "collectionGroup": "builders",
       "queryScope": "COLLECTION",
       "fields": [
-        {
-          "fieldPath": "profilePublic",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "lastActiveAt",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "builders",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "privacy",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "lastActiveAt",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "submissions",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "podId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "week",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "submissions",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "podId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "week",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "submittedAt",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "applications",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "status",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "createdAt",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "builders",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "privacy", "order": "ASCENDING" },
-        { "fieldPath": "chapterId", "order": "ASCENDING" },
-        { "fieldPath": "school", "order": "ASCENDING" },
-        { "fieldPath": "__name__", "order": "ASCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "builders",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "privacy", "order": "ASCENDING" },
-        { "fieldPath": "chapterId", "order": "ASCENDING" },
-        { "fieldPath": "mode", "order": "ASCENDING" },
+        { "fieldPath": "profilePublic", "order": "ASCENDING" },
         { "fieldPath": "lastActiveAt", "order": "DESCENDING" }
       ]
     },
@@ -224,8 +20,7 @@
       "collectionGroup": "builders",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "chapterId", "order": "ASCENDING" },
-        { "fieldPath": "alumniOf", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "privacy", "order": "ASCENDING" },
         { "fieldPath": "lastActiveAt", "order": "DESCENDING" }
       ]
     },
@@ -253,99 +48,12 @@
       ]
     },
     {
-      "collectionGroup": "milestones",
-      "queryScope": "COLLECTION_GROUP",
-      "fields": [
-        { "fieldPath": "builderId", "order": "ASCENDING" },
-        { "fieldPath": "publishedAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "milestones",
-      "queryScope": "COLLECTION_GROUP",
-      "fields": [
-        { "fieldPath": "cohortId", "order": "ASCENDING" },
-        { "fieldPath": "week", "order": "ASCENDING" },
-        { "fieldPath": "publishedAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "agentActions",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "agentType", "order": "ASCENDING" },
-        { "fieldPath": "invokedFor.builderId", "order": "ASCENDING" },
-        { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "agentActions",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "agentType", "order": "ASCENDING" },
-        { "fieldPath": "invokedFor.cohortId", "order": "ASCENDING" },
-        { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "employerMatches",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "partnerId", "order": "ASCENDING" },
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "sponsors",
-      "queryScope": "COLLECTION_GROUP",
-      "fields": [
-        { "fieldPath": "chapterId", "order": "ASCENDING" },
-        { "fieldPath": "stage", "order": "ASCENDING" },
-        { "fieldPath": "lastTouch", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "verifierFlags",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "chapterId", "order": "ASCENDING" },
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "project_invites",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "projectId", "order": "ASCENDING" },
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
       "collectionGroup": "project_invites",
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "inviteeEmail", "order": "ASCENDING" },
         { "fieldPath": "status", "order": "ASCENDING" },
         { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "memberships",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "appliedAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "memberships",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "cohortId", "order": "ASCENDING" },
-        { "fieldPath": "status", "order": "ASCENDING" }
       ]
     },
     {
@@ -365,40 +73,7 @@
       ]
     },
     {
-      "collectionGroup": "searchQueries",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "orgId", "order": "ASCENDING" },
-        { "fieldPath": "saved", "order": "ASCENDING" },
-        { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "savedBuilders",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "orgId", "order": "ASCENDING" },
-        { "fieldPath": "savedAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "contactRequests",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "orgId", "order": "ASCENDING" },
-        { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "contactRequests",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "builderId", "order": "ASCENDING" },
-        { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "searchImpressions",
+      "collectionGroup": "vouchTokens",
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "builderId", "order": "ASCENDING" },
@@ -424,6 +99,13 @@
     }
   ],
   "fieldOverrides": [
+    {
+      "collectionGroup": "projects",
+      "fieldPath": "collaboratorIds",
+      "indexes": [
+        { "arrayConfig": "CONTAINS", "queryScope": "COLLECTION_GROUP" }
+      ]
+    },
     {
       "collectionGroup": "projects",
       "fieldPath": "coOwnerIds",

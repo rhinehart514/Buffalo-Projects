@@ -2,7 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
-import type { Dispatch, SetStateAction } from "react";
+import { useEffect, useState } from "react";
 
 import {
   SectionCard,
@@ -13,91 +13,143 @@ import {
 
 import { Button } from "@/components/ui/Button";
 
-interface AccountSectionProps {
-  userEmail: string | null | undefined;
-
-  // Email edit
-  emailEdit: boolean;
-  setEmailEdit: Dispatch<SetStateAction<boolean>>;
+export interface EmailChangeRequest {
   newEmail: string;
-  setNewEmail: Dispatch<SetStateAction<string>>;
-  confirmEmail: string;
-  setConfirmEmail: Dispatch<SetStateAction<string>>;
-  emailCurrentPwd: string;
-  setEmailCurrentPwd: Dispatch<SetStateAction<string>>;
-  emailError: string | null;
-  savingEmail: boolean;
-  onChangeEmail: () => void;
-
-  // Password edit
-  pwdEdit: boolean;
-  setPwdEdit: Dispatch<SetStateAction<boolean>>;
-  currentPwd: string;
-  setCurrentPwd: Dispatch<SetStateAction<string>>;
-  newPwd: string;
-  setNewPwd: Dispatch<SetStateAction<string>>;
-  confirmPwd: string;
-  setConfirmPwd: Dispatch<SetStateAction<string>>;
-  pwdError: string | null;
-  savingPwd: boolean;
-  onChangePassword: () => void;
-
-  // Handle edit
-  handleEdit: boolean;
-  setHandleEdit: Dispatch<SetStateAction<boolean>>;
-  handle: string;
-  setHandle: Dispatch<SetStateAction<string>>;
-
-  // LinkedIn
-  linkedinConnected: boolean;
-  onLinkedInToggle: () => void;
-
-  // Save bar
-  accountDirty: boolean;
-  savingAccount: boolean;
-  onSaveAccount: () => void;
+  currentPassword: string;
 }
 
-export function AccountSection(props: AccountSectionProps) {
-  const {
-    userEmail,
-    emailEdit,
-    setEmailEdit,
-    newEmail,
-    setNewEmail,
-    confirmEmail,
-    setConfirmEmail,
-    emailCurrentPwd,
-    setEmailCurrentPwd,
-    emailError,
-    savingEmail,
-    onChangeEmail,
-    pwdEdit,
-    setPwdEdit,
-    currentPwd,
-    setCurrentPwd,
-    newPwd,
-    setNewPwd,
-    confirmPwd,
-    setConfirmPwd,
-    pwdError,
-    savingPwd,
-    onChangePassword,
-    handleEdit,
-    setHandleEdit,
-    handle,
-    setHandle,
-    linkedinConnected,
-    onLinkedInToggle,
-    accountDirty,
-    savingAccount,
-    onSaveAccount,
-  } = props;
+export interface PasswordChangeRequest {
+  newPassword: string;
+  currentPassword: string;
+}
+
+interface AccountSectionProps {
+  userEmail: string | null | undefined;
+  initialHandle: string;
+  onChangeEmail: (request: EmailChangeRequest) => Promise<string | null>;
+  onChangePassword: (request: PasswordChangeRequest) => Promise<string | null>;
+  onSaveHandle: (handle: string) => Promise<boolean>;
+}
+
+export function AccountSection({
+  userEmail,
+  initialHandle,
+  onChangeEmail,
+  onChangePassword,
+  onSaveHandle,
+}: AccountSectionProps) {
+  const [emailEdit, setEmailEdit] = useState(false);
+  const [newEmail, setNewEmail] = useState("");
+  const [confirmEmail, setConfirmEmail] = useState("");
+  const [emailCurrentPwd, setEmailCurrentPwd] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [savingEmail, setSavingEmail] = useState(false);
+  const [pwdEdit, setPwdEdit] = useState(false);
+  const [currentPwd, setCurrentPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [confirmPwd, setConfirmPwd] = useState("");
+  const [pwdError, setPwdError] = useState<string | null>(null);
+  const [savingPwd, setSavingPwd] = useState(false);
+  const [handleEdit, setHandleEdit] = useState(false);
+  const [handle, setHandle] = useState(initialHandle);
+  const [savedHandle, setSavedHandle] = useState(initialHandle);
+  const [savingAccount, setSavingAccount] = useState(false);
+
+  useEffect(() => {
+    if (!handleEdit) {
+      setHandle(initialHandle);
+      setSavedHandle(initialHandle);
+    }
+  }, [handleEdit, initialHandle]);
+
   const normalizedHandle = handle.trim();
+  const accountDirty = handle !== savedHandle;
+
+  async function submitEmail() {
+    setEmailError(null);
+    if (!newEmail || newEmail !== confirmEmail) {
+      setEmailError("Emails do not match.");
+      return;
+    }
+    if (!emailCurrentPwd) {
+      setEmailError("Enter your current password.");
+      return;
+    }
+    setSavingEmail(true);
+    try {
+      const error = await onChangeEmail({
+        newEmail: newEmail.trim().toLowerCase(),
+        currentPassword: emailCurrentPwd,
+      });
+      if (error) {
+        setEmailError(error);
+        return;
+      }
+      setEmailEdit(false);
+      setNewEmail("");
+      setConfirmEmail("");
+      setEmailCurrentPwd("");
+    } finally {
+      setSavingEmail(false);
+    }
+  }
+
+  async function submitPassword() {
+    setPwdError(null);
+    if (newPwd !== confirmPwd) {
+      setPwdError("Passwords do not match.");
+      return;
+    }
+    if (newPwd.length < 8) {
+      setPwdError("Password must be at least 8 characters.");
+      return;
+    }
+    if (!/[A-Z]/.test(newPwd)) {
+      setPwdError("Password must contain an uppercase letter.");
+      return;
+    }
+    if (!/[0-9]/.test(newPwd)) {
+      setPwdError("Password must contain a number.");
+      return;
+    }
+    if (!currentPwd) {
+      setPwdError("Enter your current password.");
+      return;
+    }
+    setSavingPwd(true);
+    try {
+      const error = await onChangePassword({
+        newPassword: newPwd,
+        currentPassword: currentPwd,
+      });
+      if (error) {
+        setPwdError(error);
+        return;
+      }
+      setPwdEdit(false);
+      setCurrentPwd("");
+      setNewPwd("");
+      setConfirmPwd("");
+    } finally {
+      setSavingPwd(false);
+    }
+  }
+
+  async function submitHandle() {
+    setSavingAccount(true);
+    try {
+      if (await onSaveHandle(normalizedHandle)) {
+        setHandle(normalizedHandle);
+        setSavedHandle(normalizedHandle);
+        setHandleEdit(false);
+      }
+    } finally {
+      setSavingAccount(false);
+    }
+  }
 
   return (
     <SectionCard id="account" title="Account">
-      {/* Email */}
       <SettingsRow>
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -108,15 +160,16 @@ export function AccountSection(props: AccountSectionProps) {
               {userEmail ?? "—"}
             </p>
           </div>
-          <SettingsInlineAction onClick={() => setEmailEdit((v) => !v)}>
+          <SettingsInlineAction onClick={() => setEmailEdit((value) => !value)}>
             {emailEdit ? "Cancel" : "Change"}
           </SettingsInlineAction>
         </div>
-        {emailEdit && (
+        {emailEdit ? (
           <div className="mt-3 flex flex-col gap-2">
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               <SettingsInput
                 id="settings-new-email"
+                ariaLabel="New email"
                 type="email"
                 value={newEmail}
                 onChange={setNewEmail}
@@ -124,6 +177,7 @@ export function AccountSection(props: AccountSectionProps) {
               />
               <SettingsInput
                 id="settings-confirm-email"
+                ariaLabel="Confirm new email"
                 type="email"
                 value={confirmEmail}
                 onChange={setConfirmEmail}
@@ -132,19 +186,20 @@ export function AccountSection(props: AccountSectionProps) {
             </div>
             <SettingsInput
               id="settings-email-current-pwd"
+              ariaLabel="Current password for email change"
               type="password"
               value={emailCurrentPwd}
               onChange={setEmailCurrentPwd}
               placeholder="Current password"
             />
-            {emailError && (
+            {emailError ? (
               <p className="text-[12px] text-destructive">{emailError}</p>
-            )}
+            ) : null}
             <div className="flex justify-end">
               <Button
                 type="button"
                 disabled={savingEmail}
-                onClick={onChangeEmail}
+                onClick={() => void submitEmail()}
                 variant="secondary"
                 size="md"
               >
@@ -152,10 +207,9 @@ export function AccountSection(props: AccountSectionProps) {
               </Button>
             </div>
           </div>
-        )}
+        ) : null}
       </SettingsRow>
 
-      {/* Password */}
       <SettingsRow>
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -164,15 +218,16 @@ export function AccountSection(props: AccountSectionProps) {
             </p>
             <p className="mt-1 text-[14px] text-foreground">••••••••••</p>
           </div>
-          <SettingsInlineAction onClick={() => setPwdEdit((v) => !v)}>
+          <SettingsInlineAction onClick={() => setPwdEdit((value) => !value)}>
             {pwdEdit ? "Cancel" : "Update password"}
           </SettingsInlineAction>
         </div>
-        {pwdEdit && (
+        {pwdEdit ? (
           <div className="mt-3 flex flex-col gap-2">
             <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
               <SettingsInput
                 id="settings-current-pwd"
+                ariaLabel="Current password"
                 type="password"
                 value={currentPwd}
                 onChange={setCurrentPwd}
@@ -180,6 +235,7 @@ export function AccountSection(props: AccountSectionProps) {
               />
               <SettingsInput
                 id="settings-new-pwd"
+                ariaLabel="New password"
                 type="password"
                 value={newPwd}
                 onChange={setNewPwd}
@@ -187,6 +243,7 @@ export function AccountSection(props: AccountSectionProps) {
               />
               <SettingsInput
                 id="settings-confirm-pwd"
+                ariaLabel="Confirm new password"
                 type="password"
                 value={confirmPwd}
                 onChange={setConfirmPwd}
@@ -196,14 +253,14 @@ export function AccountSection(props: AccountSectionProps) {
             <p className="text-[12px] text-foreground-secondary">
               8+ characters, 1 uppercase, 1 number.
             </p>
-            {pwdError && (
+            {pwdError ? (
               <p className="text-[12px] text-destructive">{pwdError}</p>
-            )}
+            ) : null}
             <div className="flex justify-end">
               <Button
                 type="button"
                 disabled={savingPwd}
-                onClick={onChangePassword}
+                onClick={() => void submitPassword()}
                 variant="secondary"
                 size="md"
               >
@@ -211,10 +268,9 @@ export function AccountSection(props: AccountSectionProps) {
               </Button>
             </div>
           </div>
-        )}
+        ) : null}
       </SettingsRow>
 
-      {/* Handle */}
       <SettingsRow>
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -226,7 +282,7 @@ export function AccountSection(props: AccountSectionProps) {
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            {normalizedHandle && (
+            {normalizedHandle ? (
               <Button
                 asChild
                 variant="secondary"
@@ -235,52 +291,38 @@ export function AccountSection(props: AccountSectionProps) {
               >
                 <Link href={`/b/${normalizedHandle}`}>Open page</Link>
               </Button>
-            )}
-            <SettingsInlineAction onClick={() => setHandleEdit((v) => !v)}>
+            ) : null}
+            <SettingsInlineAction
+              onClick={() => setHandleEdit((value) => !value)}
+            >
               {handleEdit ? "Cancel" : "Change"}
             </SettingsInlineAction>
           </div>
         </div>
-        {handleEdit && (
+        {handleEdit ? (
           <div className="mt-3 flex items-center gap-3">
             <SettingsInput
               id="settings-handle"
+              ariaLabel="Handle"
               value={handle}
               onChange={setHandle}
               placeholder="handle"
             />
             <span
-              className={`inline-block size-2 rounded-full ${
-                handle.length >= 3 ? "bg-success" : "bg-warning"
-              }`}
+              className={`inline-block size-2 rounded-full ${handle.length >= 3 ? "bg-success" : "bg-warning"}`}
               aria-label={
                 handle.length >= 3 ? "Handle valid" : "Handle too short"
               }
             />
           </div>
-        )}
-      </SettingsRow>
-
-      {/* LinkedIn */}
-      <SettingsRow className="flex items-center justify-between gap-4">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <span
-            className={`inline-block size-2 rounded-full ${
-              linkedinConnected ? "bg-success" : "bg-foreground-secondary"
-            }`}
-          />
-          <p className="text-[14px] text-foreground">LinkedIn</p>
-        </div>
-        <SettingsInlineAction onClick={onLinkedInToggle}>
-          {linkedinConnected ? "Disconnect" : "Connect"}
-        </SettingsInlineAction>
+        ) : null}
       </SettingsRow>
 
       <div className="flex justify-end pt-1">
         <Button
           type="button"
           disabled={!accountDirty || savingAccount}
-          onClick={onSaveAccount}
+          onClick={() => void submitHandle()}
           variant="secondary"
           size="lg"
         >

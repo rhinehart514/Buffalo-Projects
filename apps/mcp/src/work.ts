@@ -1,16 +1,9 @@
 import { createHash } from "node:crypto";
-import { hostedRequestError } from "@buffalo/core";
 import { z } from "zod";
 
-import { hostedReadConfig, maybeHostedReadConfig } from "./hosted.js";
+import { hostedFetch, maybeHostedReadConfig } from "./hosted.js";
 import { localDateString } from "./format.js";
-import {
-  matchPacketInputSchema,
-  matchTargetsInputSchema,
-  saveWorkInputSchema,
-  submitMatchesInputSchema,
-  hostedReadInputSchema,
-} from "./schemas.js";
+import { saveWorkInputSchema } from "./schemas.js";
 
 export function stableWorkOperationId(
   input: z.infer<typeof saveWorkInputSchema>,
@@ -114,19 +107,16 @@ export function summarizeVelocity(
  * without identity. Only fields that actually exist are included — the
  * profile card renders missing fields as nothing.
  */
-export async function fetchVelocityBuilder(
-  input: z.infer<typeof hostedReadInputSchema>,
-) {
-  const config = maybeHostedReadConfig(input);
+export async function fetchVelocityBuilder() {
+  const config = maybeHostedReadConfig();
   if (!config) {
     return null;
   }
   const host = config.baseUrl.replace(/\/+$/g, "");
-  const headers = { authorization: `Bearer ${config.token}` };
   try {
     const [meResponse, vouchesResponse] = await Promise.all([
-      fetch(`${host}/api/builder/me`, { headers }),
-      fetch(`${host}/api/builder/vouches`, { headers }),
+      hostedFetch("/api/builder/me"),
+      hostedFetch("/api/builder/me/vouches?view=count"),
     ]);
     if (!meResponse.ok) {
       return null;
@@ -148,9 +138,13 @@ export async function fetchVelocityBuilder(
     const headline = text(me.builder.oneLiner);
     let vouchCount: number | undefined;
     if (vouchesResponse.ok) {
-      const data = (await vouchesResponse.json()) as { vouches?: unknown };
-      if (Array.isArray(data.vouches)) {
-        vouchCount = data.vouches.length;
+      const data = (await vouchesResponse.json()) as { count?: unknown };
+      if (
+        typeof data.count === "number" &&
+        Number.isInteger(data.count) &&
+        data.count >= 0
+      ) {
+        vouchCount = data.count;
       }
     }
     if (!name && !handle && !headline && vouchCount === undefined) {
@@ -180,120 +174,4 @@ export async function fetchVelocityBuilder(
   } catch {
     return null;
   }
-}
-
-/**
- * GET the hosted /api/opportunities endpoint for the connected builder. When authed
- * with a Bearer token the route derives the match context from the builder's
- * own record and returns ranked Buffalo targets (events, grants, programs); it
- * also accepts optional tags/stage/geography/limit overrides. Shared by
- * buffalo.match_opportunities and its deprecated buffalo.match_targets alias
- * so the canonical verb and the alias never drift on how opportunities are read.
- */
-export async function fetchTargets(
-  input: z.infer<typeof matchTargetsInputSchema>,
-) {
-  const { baseUrl, token } = hostedReadConfig(input);
-  const params = new URLSearchParams();
-  if (input.tags) {
-    params.set("tags", input.tags);
-  }
-  if (input.stage) {
-    params.set("stage", input.stage);
-  }
-  if (input.geography) {
-    params.set("geography", input.geography);
-  }
-  if (input.limit !== undefined) {
-    params.set("limit", String(input.limit));
-  }
-  const query = params.toString();
-  const response = await fetch(
-    `${baseUrl.replace(/\/+$/g, "")}/api/opportunities${query ? `?${query}` : ""}`,
-    { headers: { authorization: `Bearer ${token}` } },
-  );
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw hostedRequestError(
-      response,
-      "match Buffalo targets for your record",
-      detail || undefined,
-    );
-  }
-  const data = (await response.json()) as {
-    matches?: Array<Record<string, unknown>>;
-  };
-  return Array.isArray(data.matches) ? data.matches : [];
-}
-
-/**
- * GET the rich agent-reasoning packet (`/api/opportunities?view=agent`): the
- * builder's record signal (tags, stage, recent shipped work) + the LIVE Buffalo
- * corpus, each row carrying freshness (lastVerified, effective status) and the
- * why-axes (domain / stage / geography / timing). This is what lets the
- * builder's OWN agent reason about fit richly and self-explainingly, instead of
- * leaning on the in-app keyword fallback.
- */
-export async function fetchAgentMatchPacket(
-  input: z.infer<typeof matchPacketInputSchema>,
-) {
-  const { baseUrl, token } = hostedReadConfig(input);
-  const params = new URLSearchParams({ view: "agent" });
-  if (input.limit !== undefined) {
-    params.set("limit", String(input.limit));
-  }
-  const response = await fetch(
-    `${baseUrl.replace(/\/+$/g, "")}/api/opportunities?${params.toString()}`,
-    { headers: { authorization: `Bearer ${token}` } },
-  );
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw hostedRequestError(
-      response,
-      "read the Buffalo matching packet for your record",
-      detail || undefined,
-    );
-  }
-  return (await response.json()) as {
-    record?: unknown;
-    targets?: unknown[];
-    instruction?: string;
-    honesty?: string[];
-  };
-}
-
-/**
- * POST the agent's reasoned matches back (`/api/opportunities`). The server validates
- * each against the verified-open corpus (a fabricated or closed opportunityId
- * is rejected) and returns normalized agent-sourced `Match` records directly.
- * Stateless + idempotent — nothing is persisted; the agent's reasoning is
- * honestly attributed as agent-sourced.
- */
-export async function submitAgentMatches(
-  input: z.infer<typeof submitMatchesInputSchema>,
-) {
-  const { baseUrl, token } = hostedReadConfig(input);
-  const response = await fetch(
-    `${baseUrl.replace(/\/+$/g, "")}/api/opportunities`,
-    {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ assessments: input.assessments }),
-    },
-  );
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw hostedRequestError(
-      response,
-      "submit your reasoned Buffalo matches",
-      detail || undefined,
-    );
-  }
-  return (await response.json()) as {
-    matches?: Array<Record<string, unknown>>;
-    rejected?: Array<{ opportunityId: string; reason: string }>;
-  };
 }

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { GuidePage } from "../_components/GuidePage";
 
+import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
+
 const TITLE = "Where beginners can learn AI with other people in Buffalo";
 const DESCRIPTION =
   "A dated guide to beginner-friendly, in-person AI learning options and independently hosted AI communities in Buffalo and Western New York.";
@@ -17,8 +19,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     question: "Is there a free in-person AI group for beginners in Buffalo?",
-    answer:
-      "Buffalo Projects is gathering interest in a planned free, in-person working room at 469 Franklin Makerspace. Beginners are welcome. A late-September evening is being explored, but the date and operating details are not confirmed and no room is active.",
+    answer: `Buffalo Projects is gathering interest in a planned free, in-person working room at ${OPEN_COHORT_INTEREST.place}. Beginners are welcome. ${OPEN_COHORT_INTEREST.planningWindow}, but the date and operating details are not confirmed and no room is active.`,
   },
   {
     question: "Do I need coding experience to register interest?",
@@ -37,7 +38,7 @@ export default function LearnAiBuffaloGuide() {
     <GuidePage
       eyebrow="Buffalo AI guide / Beginner learning"
       title={TITLE}
-      answer="A beginner in Buffalo can register interest in the planned free Buffalo Projects working room, follow independently hosted AI meetups, and check University at Buffalo AI events. A late-September evening is being explored, but the date and operating details are not confirmed."
+      answer={`A beginner in Buffalo can register interest in the planned free Buffalo Projects working room, follow independently hosted AI meetups, and check University at Buffalo AI events. ${OPEN_COHORT_INTEREST.planningWindow}, but the date and operating details are not confirmed.`}
       path="/guides/learn-ai-buffalo"
       reviewed="August 24, 2026"
       reviewedAt="2026-08-24"

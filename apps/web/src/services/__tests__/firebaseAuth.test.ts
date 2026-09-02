@@ -18,14 +18,9 @@ const mocks = vi.hoisted(() => {
     updateProfile: vi.fn(),
     sendPasswordResetEmail: vi.fn(),
     onAuthStateChanged: vi.fn(),
-    doc: vi.fn(),
-    setDoc: vi.fn(),
-    getDoc: vi.fn(),
-    serverTimestamp: vi.fn(() => "mock-timestamp"),
     mockAuth: {
       currentUser: mockFirebaseUser,
     } as any,
-    mockDb: { type: "firestore" } as any,
   };
 });
 
@@ -39,19 +34,9 @@ vi.mock("firebase/auth", () => ({
   getAuth: vi.fn(() => mocks.mockAuth),
 }));
 
-vi.mock("firebase/firestore", () => ({
-  doc: mocks.doc,
-  setDoc: mocks.setDoc,
-  getDoc: mocks.getDoc,
-  serverTimestamp: mocks.serverTimestamp,
-  getFirestore: vi.fn(() => mocks.mockDb),
-}));
-
 vi.mock("../firebase", () => ({
   auth: mocks.mockAuth,
-  db: mocks.mockDb,
   requireFirebaseAuth: () => mocks.mockAuth,
-  requireFirestore: () => mocks.mockDb,
 }));
 
 vi.mock("../../utils/logger", () => ({
@@ -69,23 +54,12 @@ import { authService } from "../firebaseAuth";
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.mockAuth.currentUser = mocks.mockFirebaseUser;
-
-  // Default: getDoc returns basic profile data
-  mocks.getDoc.mockResolvedValue({
-    data: () => ({
-      displayName: "Test User",
-      email: "test@example.com",
-    }),
-  });
-
-  // Default: setDoc succeeds
-  mocks.setDoc.mockResolvedValue(undefined);
 });
 
 describe("FirebaseAuthService", () => {
   // ─── Register ───────────────────────────────────────────────────
 
-  it("registers a new user, sets profile, and creates Firestore doc", async () => {
+  it("registers a new Auth user without creating a duplicate profile document", async () => {
     mocks.createUserWithEmailAndPassword.mockResolvedValue({
       user: mocks.mockFirebaseUser,
     });
@@ -113,21 +87,6 @@ describe("FirebaseAuthService", () => {
     expect(mocks.updateProfile).toHaveBeenCalledWith(mocks.mockFirebaseUser, {
       displayName: "Jane Doe",
     });
-
-    // Writes user profile to Firestore
-    expect(mocks.setDoc).toHaveBeenCalled();
-    const setDocCall = mocks.setDoc.mock.calls[0];
-    expect(setDocCall[1]).toMatchObject({
-      email: "test@example.com",
-      displayName: "Jane Doe",
-      firstName: "Jane",
-      lastName: "Doe",
-      buffaloConnection: "student",
-      entrepreneurshipExperience: "first_time",
-      theme: "dark",
-      isMentor: false,
-    });
-    expect(setDocCall[2]).toEqual({ merge: true });
 
     // Returns user object
     expect(result.uid).toBe("fb-uid-123");
@@ -161,7 +120,7 @@ describe("FirebaseAuthService", () => {
 
   // ─── Sign In ────────────────────────────────────────────────────
 
-  it("signs in and updates lastLoginAt", async () => {
+  it("signs in without mutating a duplicate profile document", async () => {
     mocks.signInWithEmailAndPassword.mockResolvedValue({
       user: mocks.mockFirebaseUser,
     });
@@ -173,12 +132,6 @@ describe("FirebaseAuthService", () => {
       "test@example.com",
       "password123",
     );
-
-    // Updates lastLoginAt in Firestore
-    expect(mocks.setDoc).toHaveBeenCalled();
-    const setDocCall = mocks.setDoc.mock.calls[0];
-    expect(setDocCall[1]).toMatchObject({ lastLoginAt: "mock-timestamp" });
-    expect(setDocCall[2]).toEqual({ merge: true });
 
     expect(result.uid).toBe("fb-uid-123");
   });
@@ -204,47 +157,6 @@ describe("FirebaseAuthService", () => {
       mocks.mockAuth,
       "test@example.com",
     );
-  });
-
-  // ─── Update Profile ─────────────────────────────────────────────
-
-  it("updates user profile in Firebase Auth and Firestore", async () => {
-    mocks.updateProfile.mockResolvedValue(undefined);
-
-    const result = await authService.updateUserProfile({
-      displayName: "New Name",
-    });
-
-    // Updates Firebase Auth profile
-    expect(mocks.updateProfile).toHaveBeenCalledWith(mocks.mockFirebaseUser, {
-      displayName: "New Name",
-    });
-
-    // Updates Firestore
-    expect(mocks.setDoc).toHaveBeenCalled();
-    const call = mocks.setDoc.mock.calls[0];
-    expect(call[1]).toMatchObject({
-      displayName: "New Name",
-      updatedAt: "mock-timestamp",
-    });
-
-    expect(result.uid).toBe("fb-uid-123");
-  });
-
-  it("throws when no authenticated user for updateProfile", async () => {
-    mocks.mockAuth.currentUser = null;
-
-    await expect(
-      authService.updateUserProfile({ displayName: "X" }),
-    ).rejects.toThrow("No authenticated user");
-  });
-
-  it("skips Firebase Auth update when displayName not in updates", async () => {
-    await authService.updateUserProfile({ bio: "New bio" } as any);
-
-    expect(mocks.updateProfile).not.toHaveBeenCalled();
-    // But still writes to Firestore
-    expect(mocks.setDoc).toHaveBeenCalled();
   });
 
   // ─── Error Mapping ──────────────────────────────────────────────

@@ -1,45 +1,116 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // ── Hoisted mocks ────────────────────────────────────────────────────
-const { mockAdminAuth, mockAdminDb, mockDocRef, mockFetch, _mockCookiesGet } =
-  vi.hoisted(() => {
-    const _mockUserRecord = {
-      uid: "test-uid-123",
-      email: "test@example.com",
-      displayName: "Test User",
-      photoURL: null,
-    };
+const {
+  mockAdminAuth,
+  mockAdminDb,
+  mockDocRef,
+  mockBuilderDocRef,
+  mockDeletionDocRef,
+  mockFetch,
+  _mockCookiesGet,
+} = vi.hoisted(() => {
+  const _mockUserRecord = {
+    uid: "test-uid-123",
+    email: "test@example.com",
+    displayName: "Test User",
+    photoURL: null,
+  };
 
-    const _mockAdminAuth = {
-      getUserByEmail: vi.fn(async () => _mockUserRecord),
-      createUser: vi.fn(async () => _mockUserRecord),
-      updateUser: vi.fn(async () => _mockUserRecord),
-      createCustomToken: vi.fn(async () => "mock-custom-token"),
-    };
+  const _mockAdminAuth = {
+    getUserByEmail: vi.fn(async () => _mockUserRecord),
+    getUser: vi.fn(async () => ({ ..._mockUserRecord, disabled: false })),
+    createUser: vi.fn(async () => _mockUserRecord),
+    deleteUser: vi.fn(async () => undefined),
+    updateUser: vi.fn(async () => _mockUserRecord),
+    createCustomToken: vi.fn(async () => "mock-custom-token"),
+  };
 
-    const _mockDocRef = {
-      get: vi.fn(async () => ({
-        exists: false,
-        data: () => ({}),
-      })),
-      set: vi.fn(async () => {}),
-    };
+  const _mockDocRef = {
+    get: vi.fn(async () => ({
+      exists: true,
+      data: () => ({ linkedinSub: "linkedin-sub-123" }),
+    })),
+    set: vi.fn(async (_data?: unknown, _options?: unknown) => {}),
+    update: vi.fn(async (_data?: unknown) => {}),
+  };
+  const _mockBuilderDocRef = {
+    get: vi.fn(async () => ({
+      exists: true,
+      data: () => ({ status: "active", avatarUrl: null }),
+    })),
+    update: vi.fn(async (_data?: unknown) => {}),
+  };
+  const _mockDeletionDocRef = {
+    get: vi.fn(async () => ({
+      exists: false,
+      data: () => undefined,
+    })),
+  };
+  type MockTransactionSnapshot =
+    | Awaited<ReturnType<typeof _mockDocRef.get>>
+    | Awaited<ReturnType<typeof _mockBuilderDocRef.get>>
+    | Awaited<ReturnType<typeof _mockDeletionDocRef.get>>;
 
-    const _mockAdminDb = {
-      collection: vi.fn(() => ({
-        doc: vi.fn(() => _mockDocRef),
-      })),
-    };
+  const _mockAdminDb = {
+    collection: vi.fn((collectionName: string) => ({
+      doc: vi.fn(() =>
+        collectionName === "builders"
+          ? _mockBuilderDocRef
+          : collectionName === "accountDeletionOperations"
+            ? _mockDeletionDocRef
+            : _mockDocRef,
+      ),
+    })),
+    runTransaction: vi.fn(
+      async <Result>(
+        callback: (transaction: {
+          get: (
+            ref:
+              | typeof _mockDocRef
+              | typeof _mockBuilderDocRef
+              | typeof _mockDeletionDocRef,
+          ) => Promise<MockTransactionSnapshot>;
+          set: (
+            ref: typeof _mockDocRef,
+            data: unknown,
+            options: unknown,
+          ) => void;
+          update: (
+            ref: typeof _mockDocRef | typeof _mockBuilderDocRef,
+            data: unknown,
+          ) => void;
+        }) => Promise<Result>,
+      ): Promise<Result> => {
+        const pending: Array<() => Promise<void>> = [];
+        const result = await callback({
+          get: (ref) => ref.get(),
+          set: (ref, data, options) => {
+            pending.push(() => ref.set(data, options));
+          },
+          update: (ref, data) => {
+            pending.push(() => ref.update(data));
+          },
+        });
+        for (const write of pending) {
+          await write();
+        }
+        return result;
+      },
+    ),
+  };
 
-    return {
-      mockAdminAuth: _mockAdminAuth,
-      mockAdminDb: _mockAdminDb,
-      mockUserRecord: _mockUserRecord,
-      mockDocRef: _mockDocRef,
-      mockFetch: vi.fn(),
-      _mockCookiesGet: vi.fn(),
-    };
-  });
+  return {
+    mockAdminAuth: _mockAdminAuth,
+    mockAdminDb: _mockAdminDb,
+    mockUserRecord: _mockUserRecord,
+    mockDocRef: _mockDocRef,
+    mockBuilderDocRef: _mockBuilderDocRef,
+    mockDeletionDocRef: _mockDeletionDocRef,
+    mockFetch: vi.fn(),
+    _mockCookiesGet: vi.fn(),
+  };
+});
 
 vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: mockAdminAuth,
@@ -272,7 +343,9 @@ describe("GET /api/auth/linkedin/callback", () => {
   it("creates new user when email not found in Firebase", async () => {
     mockSuccessfulTokenExchange();
     mockAdminAuth.getUserByEmail.mockRejectedValueOnce(
-      Object.assign(new Error("User not found"), { code: "auth/user-not-found" }),
+      Object.assign(new Error("User not found"), {
+        code: "auth/user-not-found",
+      }),
     );
 
     const request = createMockRequest(
@@ -288,8 +361,40 @@ describe("GET /api/auth/linkedin/callback", () => {
         displayName: "Test User",
       }),
     );
+    expect(mockDocRef.set).toHaveBeenCalledWith(
+      { linkedinSub: "linkedin-sub-123" },
+      { merge: true },
+    );
+    for (const [payload] of mockDocRef.set.mock.calls) {
+      expect(payload).not.toHaveProperty("displayName");
+      expect(payload).not.toHaveProperty("firstName");
+      expect(payload).not.toHaveProperty("subscriptionTier");
+    }
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain("/linkedin-complete");
+  });
+
+  it("removes a newly created Auth user when provider binding persistence fails", async () => {
+    mockSuccessfulTokenExchange();
+    mockAdminAuth.getUserByEmail.mockRejectedValueOnce(
+      Object.assign(new Error("User not found"), {
+        code: "auth/user-not-found",
+      }),
+    );
+    mockDocRef.set.mockRejectedValueOnce(new Error("Firestore unavailable"));
+
+    const response = await GET(
+      createMockRequest(
+        { code: "valid-code", state: "valid-state" },
+        "valid-state",
+      ),
+    );
+
+    expect(mockAdminAuth.deleteUser).toHaveBeenCalledWith("test-uid-123");
+    expect(response.headers.get("set-cookie") ?? "").not.toContain(
+      "linkedin_firebase_handoff=",
+    );
+    expect(response.headers.get("location")).toContain("signin?error=");
   });
 
   it("updates existing user profile on successful sign-in", async () => {
@@ -319,6 +424,9 @@ describe("GET /api/auth/linkedin/callback", () => {
         photoURL: "https://example.com/photo.jpg",
       }),
     );
+    expect(mockDocRef.update).toHaveBeenCalledWith({
+      linkedinSub: "linkedin-sub-123",
+    });
     expect(response.status).toBe(307);
   });
 
@@ -342,13 +450,11 @@ describe("GET /api/auth/linkedin/callback", () => {
       ),
     );
 
-    expect(response.headers.get("location")).toContain(
-      "already%20registered",
-    );
+    expect(response.headers.get("location")).toContain("already%20registered");
     expect(mockAdminAuth.createCustomToken).not.toHaveBeenCalled();
   });
 
-  it("backfills the builder avatar from LinkedIn when missing", async () => {
+  it("fails closed when deletion starts after the initial identity read", async () => {
     mockSuccessfulTokenExchange();
     mockDocRef.get
       .mockResolvedValueOnce({
@@ -357,8 +463,97 @@ describe("GET /api/auth/linkedin/callback", () => {
       })
       .mockResolvedValueOnce({
         exists: true,
-        data: () => ({ avatarUrl: null }),
+        data: () => ({ linkedinSub: "linkedin-sub-123" }),
       });
+    mockBuilderDocRef.get.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ status: "deleting", avatarUrl: null }),
+    });
+
+    const response = await GET(
+      createMockRequest(
+        { code: "valid-code", state: "valid-state" },
+        "valid-state",
+      ),
+    );
+
+    expect(response.headers.get("location")).toContain("signin?error=");
+    expect(response.headers.get("set-cookie") ?? "").not.toContain(
+      "linkedin_firebase_handoff=",
+    );
+    expect(mockAdminAuth.createCustomToken).not.toHaveBeenCalled();
+    expect(mockDocRef.set).not.toHaveBeenCalled();
+    expect(mockBuilderDocRef.update).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when a deletion operation exists despite an active Builder snapshot", async () => {
+    mockSuccessfulTokenExchange();
+    mockDeletionDocRef.get.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ uid: "test-uid-123", confirmHandle: "test" }),
+    });
+
+    const response = await GET(
+      createMockRequest(
+        { code: "valid-code", state: "valid-state" },
+        "valid-state",
+      ),
+    );
+
+    expect(response.headers.get("location")).toContain("signin?error=");
+    expect(mockAdminAuth.createCustomToken).not.toHaveBeenCalled();
+    expect(mockDocRef.update).not.toHaveBeenCalled();
+    expect(mockBuilderDocRef.update).not.toHaveBeenCalled();
+  });
+
+  it("rechecks Firebase Auth disabled state before minting a token", async () => {
+    mockSuccessfulTokenExchange();
+    mockAdminAuth.getUser.mockResolvedValueOnce({
+      uid: "test-uid-123",
+      email: "test@example.com",
+      displayName: "Test User",
+      photoURL: null,
+      disabled: true,
+    });
+
+    const response = await GET(
+      createMockRequest(
+        { code: "valid-code", state: "valid-state" },
+        "valid-state",
+      ),
+    );
+
+    expect(response.headers.get("location")).toContain("signin?error=");
+    expect(mockAdminAuth.createCustomToken).not.toHaveBeenCalled();
+    expect(mockDocRef.update).not.toHaveBeenCalled();
+    expect(mockBuilderDocRef.update).not.toHaveBeenCalled();
+  });
+
+  it("does not mint a token for an existing Auth user whose Builder disappeared", async () => {
+    mockSuccessfulTokenExchange();
+    mockBuilderDocRef.get.mockResolvedValueOnce({
+      exists: false,
+      data: () => undefined,
+    });
+
+    const response = await GET(
+      createMockRequest(
+        { code: "valid-code", state: "valid-state" },
+        "valid-state",
+      ),
+    );
+
+    expect(response.headers.get("location")).toContain("signin?error=");
+    expect(mockAdminAuth.createCustomToken).not.toHaveBeenCalled();
+    expect(mockDocRef.set).not.toHaveBeenCalled();
+  });
+
+  it("backfills the builder avatar from LinkedIn when missing", async () => {
+    mockSuccessfulTokenExchange();
+    mockBuilderDocRef.get.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ status: "active", avatarUrl: null }),
+    });
 
     const request = createMockRequest(
       { code: "valid-code", state: "valid-state" },
@@ -367,24 +562,21 @@ describe("GET /api/auth/linkedin/callback", () => {
 
     const response = await GET(request);
 
-    expect(mockDocRef.set).toHaveBeenCalledWith(
-      { avatarUrl: "https://example.com/photo.jpg" },
-      { merge: true },
-    );
+    expect(mockBuilderDocRef.update).toHaveBeenCalledWith({
+      avatarUrl: "https://example.com/photo.jpg",
+    });
     expect(response.status).toBe(307);
   });
 
   it("does not overwrite an existing builder avatar with LinkedIn", async () => {
     mockSuccessfulTokenExchange();
-    mockDocRef.get
-      .mockResolvedValueOnce({
-        exists: true,
-        data: () => ({ linkedinSub: "linkedin-sub-123" }),
-      })
-      .mockResolvedValueOnce({
-        exists: true,
-        data: () => ({ avatarUrl: "https://example.com/custom-avatar.jpg" }),
-      });
+    mockBuilderDocRef.get.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        status: "active",
+        avatarUrl: "https://example.com/custom-avatar.jpg",
+      }),
+    });
 
     const request = createMockRequest(
       { code: "valid-code", state: "valid-state" },
@@ -393,8 +585,51 @@ describe("GET /api/auth/linkedin/callback", () => {
 
     const response = await GET(request);
 
+    expect(mockBuilderDocRef.update).not.toHaveBeenCalledWith({
+      avatarUrl: "https://example.com/photo.jpg",
+    });
+    expect(response.status).toBe(307);
+  });
+
+  it("does not persist a non-web LinkedIn picture URL", async () => {
+    mockFetch.mockImplementation((url: string) => {
+      if (url.includes("accessToken")) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            access_token: "mock-access-token",
+            expires_in: 3600,
+          }),
+        });
+      }
+      if (url.includes("userinfo")) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            sub: "linkedin-sub-123",
+            name: "Test User",
+            email: "test@example.com",
+            email_verified: true,
+            picture: "javascript:alert(1)",
+          }),
+        });
+      }
+      return Promise.reject(new Error("Unknown URL"));
+    });
+    mockDocRef.get.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ linkedinSub: "linkedin-sub-123" }),
+    });
+
+    const response = await GET(
+      createMockRequest(
+        { code: "valid-code", state: "valid-state" },
+        "valid-state",
+      ),
+    );
+
     expect(mockDocRef.set).not.toHaveBeenCalledWith(
-      { avatarUrl: "https://example.com/photo.jpg" },
+      { avatarUrl: "javascript:alert(1)" },
       { merge: true },
     );
     expect(response.status).toBe(307);

@@ -1,12 +1,22 @@
 import { createHash } from "node:crypto";
 
 import { projectFromMarkdown, projectToMarkdown } from "@buffalo/projectmd";
-import { projectSchema } from "@buffalo/schema";
+import {
+  projectSchema,
+  type ProjectEvidence,
+  type ProjectMilestone,
+} from "@buffalo/schema";
 import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
-import { getProject, updateProject } from "@/services/projectService";
+import { ProjectWriteConflictError } from "@/projects/errors";
+import {
+  getProject,
+  resolveEditableProject,
+  resolveReadableProject,
+  updateProject,
+} from "@/services/projectService";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {
@@ -18,7 +28,10 @@ function sha256(value: string): string {
 }
 
 async function verifyProjectSyncRequest(request: Request) {
-  return (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  return (
+    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyApiKey(request))
+  );
 }
 
 function projectMarkdownResponse(markdown: string, projectId: string) {
@@ -26,6 +39,68 @@ function projectMarkdownResponse(markdown: string, projectId: string) {
     markdown,
     hash: sha256(markdown),
     url: `/api/buffalo/projects/${encodeURIComponent(projectId)}/project-md`,
+  });
+}
+
+function reconcileStableIds<T extends { id?: string }>(
+  parsed: T[],
+  existing: T[],
+  prefix: string,
+  isSameRecord: (left: T, right: T) => boolean,
+): Array<{
+  item: T;
+  previous?: T;
+  id: string;
+}> {
+  const matchedExisting = new Map<number, number>();
+  const usedExisting = new Set<number>();
+
+  // Preserve identity only for a semantic match. Positional reuse can make a
+  // replacement inherit a deleted record's provenance or milestone links.
+  parsed.forEach((item, parsedIndex) => {
+    const existingIndex = existing.findIndex(
+      (candidate, index) =>
+        !usedExisting.has(index) && isSameRecord(item, candidate),
+    );
+    if (existingIndex >= 0) {
+      matchedExisting.set(parsedIndex, existingIndex);
+      usedExisting.add(existingIndex);
+    }
+  });
+
+  const reservedIds = new Set(
+    existing.flatMap((item) => (item.id ? [item.id] : [])),
+  );
+  const assignedIds = new Set<string>();
+  let nextId = 1;
+  const allocateId = (preferred?: string) => {
+    if (
+      preferred &&
+      !reservedIds.has(preferred) &&
+      !assignedIds.has(preferred)
+    ) {
+      return preferred;
+    }
+    while (
+      reservedIds.has(`${prefix}-${nextId}`) ||
+      assignedIds.has(`${prefix}-${nextId}`)
+    ) {
+      nextId += 1;
+    }
+    const id = `${prefix}-${nextId}`;
+    nextId += 1;
+    return id;
+  };
+
+  return parsed.map((item, parsedIndex) => {
+    const existingIndex = matchedExisting.get(parsedIndex);
+    const previous =
+      existingIndex === undefined ? undefined : existing[existingIndex];
+    const reusableId =
+      previous?.id && !assignedIds.has(previous.id) ? previous.id : undefined;
+    const id = reusableId ?? allocateId(item.id);
+    assignedIds.add(id);
+    return { item, previous, id };
   });
 }
 
@@ -37,14 +112,14 @@ export async function GET(request: Request, context: RouteContext) {
 
   try {
     const { projectId } = await context.params;
-    const project = await getProject(decoded.uid, projectId);
+    const resolved = await resolveReadableProject(projectId, decoded.uid);
 
-    if (!project) {
+    if (!resolved) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
     return projectMarkdownResponse(
-      projectToMarkdown(projectSchema.parse(project)),
+      projectToMarkdown(projectSchema.parse(resolved.project)),
       projectId,
     );
   } catch (error) {
@@ -64,11 +139,12 @@ export async function PUT(request: Request, context: RouteContext) {
 
   try {
     const { projectId } = await context.params;
-    const existing = await getProject(decoded.uid, projectId);
+    const resolved = await resolveEditableProject(projectId, decoded.uid);
 
-    if (!existing) {
+    if (!resolved) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
+    const existing = resolved.project;
 
     const body = (await request.json()) as {
       markdown?: unknown;
@@ -103,34 +179,127 @@ export async function PUT(request: Request, context: RouteContext) {
       );
     }
 
-    const parsed = projectFromMarkdown(body.markdown, {
-      id: projectId,
-      builderId: decoded.uid,
-    });
+    const parsedResult = projectSchema.safeParse(
+      projectFromMarkdown(body.markdown, {
+        id: projectId,
+        builderId: resolved.storageOwnerId,
+      }),
+    );
+    if (!parsedResult.success) {
+      return NextResponse.json(
+        {
+          error: "Invalid project.md",
+          issues: parsedResult.error.issues.map((issue) => ({
+            path: issue.path.join("."),
+            message: issue.message,
+          })),
+        },
+        { status: 400 },
+      );
+    }
+    const parsed = parsedResult.data;
 
-    await updateProject(decoded.uid, projectId, {
-      title: parsed.title,
-      description: parsed.description,
-      // project.md/v0.1 has no privacy field. Preserve the existing owner
-      // choice instead of silently privatizing public or link-shared pages.
-      stage: parsed.stage,
-      category: parsed.category,
-      primarySkills: parsed.primarySkills,
-      currentAsk: parsed.currentAsk,
-      proofStatements: parsed.proofStatements,
-      skillEvidence: parsed.skillEvidence,
-      projectUrl: parsed.projectUrl,
-      githubRepoUrl: parsed.githubRepoUrl,
-      coverImageUrl: parsed.coverImageUrl,
-      metricLabel: parsed.metricLabel,
-      metricValue: parsed.metricValue,
-      evidenceBindings: parsed.evidenceBindings,
-    });
+    const milestones = reconcileStableIds<ProjectMilestone>(
+      parsed.milestones ?? [],
+      existing.milestones ?? [],
+      "milestone",
+      (left, right) =>
+        left.date === right.date &&
+        left.title === right.title &&
+        left.note === right.note,
+    ).map(({ item, id }) => ({ ...item, id }));
+    const currentMilestoneIds = new Set(
+      milestones.flatMap((milestone) => (milestone.id ? [milestone.id] : [])),
+    );
+    const evidence = reconcileStableIds<ProjectEvidence>(
+      parsed.evidence ?? [],
+      existing.evidence ?? [],
+      "evidence",
+      (left, right) => left.source === right.source,
+    ).map(({ item, previous, id }) =>
+      previous
+        ? {
+            ...item,
+            id,
+            ...(previous.milestoneId &&
+            currentMilestoneIds.has(previous.milestoneId)
+              ? { milestoneId: previous.milestoneId }
+              : {}),
+            createdAt: previous.createdAt,
+          }
+        : { ...item, id },
+    );
 
-    const updated = await getProject(decoded.uid, projectId);
-    const markdown = updated
-      ? projectToMarkdown(projectSchema.parse(updated))
-      : body.markdown;
+    const clearableFields = [
+      "templateType",
+      "stage",
+      "category",
+      "currentAsk",
+      "projectUrl",
+      "githubRepoUrl",
+      "coverImageUrl",
+    ] as const;
+    const deleteFields = clearableFields.filter(
+      (field) => parsed[field] === undefined,
+    );
+
+    try {
+      await updateProject(
+        resolved.storageOwnerId,
+        projectId,
+        decoded.uid,
+        {
+          title: parsed.title,
+          description: parsed.description,
+          // project.md/v0.1 has no privacy field. Preserve the existing owner
+          // choice instead of silently privatizing public or link-shared pages.
+          templateType: parsed.templateType,
+          stage: parsed.stage,
+          category: parsed.category,
+          primarySkills: parsed.primarySkills,
+          currentAsk: parsed.currentAsk,
+          proofStatements: parsed.proofStatements,
+          skillEvidence: parsed.skillEvidence,
+          projectUrl: parsed.projectUrl,
+          githubRepoUrl: parsed.githubRepoUrl,
+          coverImageUrl: parsed.coverImageUrl,
+          evidence,
+          milestones,
+          evidenceBindings: parsed.evidenceBindings,
+        },
+        {
+          deleteFields,
+          ...(lastPulledHash && body.force !== true
+            ? { expectedProject: existing }
+            : {}),
+        },
+      );
+    } catch (error) {
+      if (!(error instanceof ProjectWriteConflictError)) {
+        throw error;
+      }
+      const latest = await getProject(resolved.storageOwnerId, projectId);
+      if (!latest) {
+        throw error;
+      }
+      const latestMarkdown = projectToMarkdown(projectSchema.parse(latest));
+      return NextResponse.json(
+        {
+          error:
+            "Remote project.md changed since last pull. Re-run with force to overwrite deliberately.",
+          hash: sha256(latestMarkdown),
+        },
+        { status: 409 },
+      );
+    }
+
+    const updated = await getProject(resolved.storageOwnerId, projectId);
+    if (!updated) {
+      throw new Error(
+        "Updated Project could not be read from its storage home",
+      );
+    }
+    const markdown = projectToMarkdown(projectSchema.parse(updated));
 
     return projectMarkdownResponse(markdown, projectId);
   } catch (error) {

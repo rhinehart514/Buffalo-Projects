@@ -9,7 +9,9 @@ import { listFeeds, removeFeed } from "@/services/rssService";
  * List the authenticated builder's RSS/Atom feeds.
  */
 export async function GET(request: Request) {
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  const decoded =
+    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -30,7 +32,9 @@ export async function GET(request: Request) {
  * Remove a legacy saved feed. Historical work entries are untouched.
  */
 export async function DELETE(request: Request) {
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  const decoded =
+    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

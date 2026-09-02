@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { JoinScreen } from "./screen";
 
 export const metadata: Metadata = {
-  title: "Account handoff • Buffalo Projects",
+  title: { absolute: "Account handoff • Buffalo Projects" },
   description:
     "Complete an existing Buffalo Projects invite or account handoff.",
   robots: {

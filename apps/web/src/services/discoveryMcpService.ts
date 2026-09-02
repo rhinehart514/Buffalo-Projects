@@ -1,18 +1,19 @@
 import { z } from "zod";
 
+import {
+  getBuilderProjects,
+  getProjectById,
+  isProjectVisibleOnBuilderPage,
+} from "@/projects/repository";
 import type { DiscoveryOrgIdentity } from "@/services/discoveryOrgService";
 import {
+  filterVouchesToDiscoveryScope,
   getDiscoveryBuilderProfileByHandle,
   searchBuildersForDiscovery,
   type DiscoveryProjectStage,
 } from "@/services/discoverySearchService";
-import {
-  getBuilder,
-  getBuilderProjects,
-  getProjectById,
-  getVouchesForBuilder,
-  isProjectVisibleOnBuilderPage,
-} from "@/services/domainService";
+import { getBuilder } from "@/services/domainService";
+import { getVouchesForBuilder } from "@/services/vouchService";
 import { getWorkEntries } from "@/services/workEntryService";
 import type { DiscoveryOrgType, Project } from "@/types/domain";
 
@@ -41,10 +42,18 @@ const getBuilderInputSchema = z.object({
   handle: z.string().min(1),
 });
 
-const getProjectInputSchema = z.object({
-  builderId: z.string().min(1),
-  projectId: z.string().min(1),
-});
+const getProjectInputSchema = z
+  .object({
+    handle: z.string().min(1).optional(),
+    // Compatibility for already-issued clients. New tool descriptions and
+    // responses use the public handle and never disclose this storage id.
+    builderId: z.string().min(1).optional(),
+    projectId: z.string().min(1),
+  })
+  .refine((input) => input.handle || input.builderId, {
+    message: "handle is required",
+    path: ["handle"],
+  });
 
 export const discoveryMcpTools = [
   {
@@ -87,9 +96,18 @@ export const discoveryMcpTools = [
     description: "Get full details for a specific public project.",
     inputSchema: {
       type: "object",
-      required: ["builderId", "projectId"],
+      required: ["projectId"],
+      anyOf: [{ required: ["handle"] }, { required: ["builderId"] }],
       properties: {
-        builderId: { type: "string" },
+        handle: {
+          type: "string",
+          description: "Public Builder handle returned by discovery search.",
+        },
+        builderId: {
+          type: "string",
+          description:
+            "Deprecated compatibility input. Use the public Builder handle.",
+        },
         projectId: { type: "string" },
       },
     },
@@ -112,16 +130,7 @@ function evidenceSummary(project: { evidenceTypes?: string[] }): string {
 }
 
 function projectEvidence(project: Project, vouchCount: number) {
-  return {
-    ...(project.githubRepoUrl ? { githubUrl: project.githubRepoUrl } : {}),
-    ...(project.projectUrl ? { liveUrl: project.projectUrl } : {}),
-    ...(project.metricValue || project.metricLabel
-      ? {
-          metric: [project.metricLabel, project.metricValue]
-            .filter(Boolean)
-            .join(": "),
-        }
-      : {}),
+  const evidence: Record<string, string | number | boolean> = {
     revenue: Boolean(
       `${project.metricLabel ?? ""} ${project.metricValue ?? ""}`
         .toLowerCase()
@@ -129,6 +138,18 @@ function projectEvidence(project: Project, vouchCount: number) {
     ),
     vouches: vouchCount,
   };
+  if (project.githubRepoUrl) {
+    evidence["githubUrl"] = project.githubRepoUrl;
+  }
+  if (project.projectUrl) {
+    evidence["liveUrl"] = project.projectUrl;
+  }
+  if (project.metricValue || project.metricLabel) {
+    evidence["metric"] = [project.metricLabel, project.metricValue]
+      .filter(Boolean)
+      .join(": ");
+  }
+  return evidence;
 }
 
 function isPublicProjectForBuilder(project: Project, builderId: string) {
@@ -145,28 +166,37 @@ function isPublicProjectForBuilder(project: Project, builderId: string) {
  * deliberate projection instead of spreading the Firestore-backed Project.
  */
 function publicProjectPayload(project: Project) {
-  return {
+  const payload: Record<string, unknown> = {
     id: project.id,
-    ...(project.slug ? { slug: project.slug } : {}),
     title: project.title,
     description: project.description,
-    ...(project.stage ? { stage: project.stage } : {}),
-    ...(project.category ? { category: project.category } : {}),
     skills: project.primarySkills ?? [],
-    ...(project.currentAsk ? { currentAsk: project.currentAsk } : {}),
-    ...(project.proofStatements?.length
-      ? { proofStatements: project.proofStatements }
-      : {}),
-    ...(project.projectUrl ? { projectUrl: project.projectUrl } : {}),
-    ...(project.githubRepoUrl ? { githubRepoUrl: project.githubRepoUrl } : {}),
-    ...(project.projectUrlStatus
-      ? { projectUrlStatus: project.projectUrlStatus }
-      : {}),
-    ...(project.coverImageUrl ? { coverImageUrl: project.coverImageUrl } : {}),
-    ...(project.metricLabel ? { metricLabel: project.metricLabel } : {}),
-    ...(project.metricValue ? { metricValue: project.metricValue } : {}),
-    ...(project.openRoles?.length ? { openRoles: project.openRoles } : {}),
   };
+  const optionalFields = [
+    "slug",
+    "stage",
+    "category",
+    "currentAsk",
+    "projectUrl",
+    "githubRepoUrl",
+    "projectUrlStatus",
+    "coverImageUrl",
+    "metricLabel",
+    "metricValue",
+  ] as const;
+  for (const field of optionalFields) {
+    const value = project[field];
+    if (value) {
+      payload[field] = value;
+    }
+  }
+  if (project.proofStatements?.length) {
+    payload["proofStatements"] = project.proofStatements;
+  }
+  if (project.openRoles?.length) {
+    payload["openRoles"] = project.openRoles;
+  }
+  return payload;
 }
 
 export async function callDiscoveryMcpTool(
@@ -186,7 +216,6 @@ export async function callDiscoveryMcpTool(
     return {
       total: results.total,
       builders: results.builders.map((builder) => ({
-        id: builder.id,
         handle: builder.handle,
         name: builder.name,
         school: builder.school,
@@ -224,9 +253,12 @@ export async function callDiscoveryMcpTool(
     const publicProjects = projects.filter((project) =>
       isPublicProjectForBuilder(project, profile.id),
     );
+    const publicVouches = filterVouchesToDiscoveryScope(
+      vouches,
+      publicProjects,
+    );
 
     return {
-      id: profile.id,
       handle: profile.handle,
       name: profile.name,
       bio: profile.oneLiner,
@@ -235,7 +267,7 @@ export async function callDiscoveryMcpTool(
       location: profile.location,
       skills: profile.skills,
       projects: publicProjects.map((project) => {
-        const projectVouches = vouches.filter(
+        const projectVouches = publicVouches.filter(
           (vouch) => vouch.projectId === project.id,
         );
         return {
@@ -243,7 +275,7 @@ export async function callDiscoveryMcpTool(
           evidence: projectEvidence(project, projectVouches.length),
         };
       }),
-      vouches: vouches.map((vouch) => ({
+      vouches: publicVouches.map((vouch) => ({
         relationship: vouch.relationship,
         contribution: vouch.contribution,
         outcome: vouch.outcome,
@@ -253,30 +285,38 @@ export async function callDiscoveryMcpTool(
 
   if (name === "get_project") {
     const input = getProjectInputSchema.parse(args ?? {});
-    const project = await getProjectById(input.builderId, input.projectId);
-    if (!project || !isPublicProjectForBuilder(project, input.builderId)) {
+    let profile = input.handle
+      ? await getDiscoveryBuilderProfileByHandle(input.handle, orgType)
+      : null;
+
+    // Preserve already-issued clients without keeping the raw storage id in
+    // the advertised contract or any response. The id is resolved immediately
+    // back to the Builder's current public handle and current consent.
+    if (!profile && input.builderId) {
+      const legacyBuilder = await getBuilder(input.builderId);
+      if (legacyBuilder?.handle) {
+        const legacyProfile = await getDiscoveryBuilderProfileByHandle(
+          legacyBuilder.handle,
+          orgType,
+        );
+        profile = legacyProfile?.id === input.builderId ? legacyProfile : null;
+      }
+    }
+    if (!profile) {
+      throw new Error("Builder not found or not discoverable for this org.");
+    }
+
+    const project = await getProjectById(profile.id, input.projectId);
+    if (!project || !isPublicProjectForBuilder(project, profile.id)) {
       throw new Error("Project not found or not public.");
     }
 
-    const builder = await getBuilder(input.builderId);
-    if (!builder?.handle) {
-      throw new Error("Builder not found.");
-    }
-
-    const profile = await getDiscoveryBuilderProfileByHandle(
-      builder.handle,
-      orgType,
-    );
-    if (!profile) {
-      throw new Error("Builder not discoverable for this org.");
-    }
-
     const [workEntries, vouches] = await Promise.all([
-      getWorkEntries(input.builderId, {
+      getWorkEntries(profile.id, {
         projectId: project.id,
         publicOnly: true,
       }),
-      getVouchesForBuilder(input.builderId),
+      getVouchesForBuilder(profile.id),
     ]);
     const projectVouches = vouches.filter(
       (vouch) => vouch.projectId === project.id,

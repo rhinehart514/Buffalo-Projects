@@ -1,6 +1,9 @@
-import type { LocalEventTiming } from "@/events/eventTiming";
+import type { BuffaloNowEvent } from "@/queries/buffaloNow";
+
+type LocalEventTiming = BuffaloNowEvent["timing"];
 
 export type PublicMapItemKind = "job" | "event" | "venue";
+export type PublicMapObjectType = "organization" | "event" | "place";
 export type PublicMapPrecision = "address" | "area";
 export type PublicMapLayer = "job" | "event" | "place";
 
@@ -29,11 +32,19 @@ export interface PublicMapOpening {
   compensation: string | null;
   deadline: string | null;
   freshnessLabel: string;
-  opportunityKind: string;
+  openingKind?: string;
+  /** @deprecated Compatibility for existing Map search and API consumers. */
+  opportunityKind?: string;
   sector: string;
   workMode: string;
   employmentType: string;
   annualMinimumPay: number | null;
+}
+
+export interface PublicMapSource {
+  id: string;
+  name: string;
+  url: string | null;
 }
 
 export interface PublicMapPlacement {
@@ -42,9 +53,33 @@ export interface PublicMapPlacement {
   count: number;
 }
 
+/** Compact, public-safe record used by the initial Map field and results rail. */
+export interface PublicMapFieldItem {
+  id: string;
+  kind: PublicMapItemKind;
+  /** Domain object represented by this renderer item; `kind` remains the layer key. */
+  objectType?: PublicMapObjectType;
+  layers?: readonly PublicMapLayer[];
+  title: string;
+  organization: string;
+  locationLabel: string;
+  markerImage: PublicMapImage | null;
+  date: string | null;
+  eventTiming?: LocalEventTiming;
+  eventDateLabel: string | null;
+  geometry: PublicMapGeometry | null;
+  mapPlacements?: readonly PublicMapPlacement[];
+  /** Number of current domain records represented by this field identity. */
+  recordCount: number;
+  /** Precompiled public facts used by accountless field filtering. */
+  searchText: string;
+}
+
 export interface PublicMapItem {
   id: string;
   kind: PublicMapItemKind;
+  /** Domain object represented by this renderer item; `kind` remains the layer key. */
+  objectType?: PublicMapObjectType;
   /** Layers that can surface this record without duplicating its map identity. */
   layers?: readonly PublicMapLayer[];
   title: string;
@@ -54,12 +89,14 @@ export interface PublicMapItem {
   facts: readonly string[];
   sourceName: string;
   sourceUrl: string | null;
+  /** Every credited source supporting this object, including aggregate records. */
+  sources?: readonly PublicMapSource[];
   detailPath: string | null;
   image: PublicMapImage | null;
   markerImage: PublicMapImage | null;
   date: string | null;
   /** Buffalo-local host-published timing when the source provides a date. */
-  eventTiming?: LocalEventTiming | null;
+  eventTiming?: LocalEventTiming;
   freshnessLabel: string;
   geometry: PublicMapGeometry | null;
   /** Truthful map positions for one identity that is active in several places. */

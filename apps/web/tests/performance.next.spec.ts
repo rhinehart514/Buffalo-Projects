@@ -20,35 +20,13 @@ test.describe("Performance — page load times", () => {
 });
 
 test.describe("Performance — image optimization", () => {
-  test("Below-fold images use lazy loading", async ({ page }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+  test("the non-priority venue mark is lazy loaded", async ({ page }) => {
+    await page.goto("/open-cohort", { waitUntil: "domcontentloaded" });
 
-    // Get all images on the page
-    const images = page.locator("img");
-    const count = await images.count();
-
-    if (count === 0) {
-      // No images — test is not applicable
-      return;
-    }
-
-    // Check that at least some images below the fold have loading="lazy"
-    // We check all images and verify none are eagerly loaded below the viewport
-    const viewportHeight = page.viewportSize()?.height ?? 720;
-
-    for (let i = 0; i < count; i++) {
-      const img = images.nth(i);
-      const box = await img.boundingBox();
-      if (box && box.y > viewportHeight) {
-        // This image is below the fold — should be lazy loaded
-        const loading = await img.getAttribute("loading");
-        // Next.js Image component handles this automatically, but raw <img> should have it
-        // Allow both "lazy" and null (Next.js handles it via JS)
-        if (loading !== null) {
-          expect(loading).toBe("lazy");
-        }
-      }
-    }
+    const venueMark = page.locator('img[alt="469 Franklin"]');
+    await expect(venueMark).toHaveCount(1);
+    await expect(venueMark).toHaveAttribute("loading", "lazy");
+    await expect(venueMark).not.toHaveAttribute("fetchpriority", "high");
   });
 });
 

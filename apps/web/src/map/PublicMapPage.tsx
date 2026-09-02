@@ -1,6 +1,6 @@
 import localFont from "next/font/local";
 
-import { getPublicMapItems } from "./data";
+import { getPublicMapFieldProjection } from "./data";
 import { PublicMapShell } from "./PublicMapShell";
 
 const clashDisplay = localFont({
@@ -13,8 +13,9 @@ export function PublicMapPage() {
   return (
     <div className={clashDisplay.variable}>
       <PublicMapShell
-        items={getPublicMapItems()}
+        field={getPublicMapFieldProjection()}
         nowIso={new Date().toISOString()}
+        liveClock
       />
     </div>
   );

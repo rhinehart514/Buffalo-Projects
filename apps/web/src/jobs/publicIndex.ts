@@ -143,6 +143,20 @@ export function locationName(job: PublishedJob): string {
   return job.location.display ?? job.location.original ?? "Location not listed";
 }
 
+/**
+ * Public-safe location label for shared surfaces and distribution adapters.
+ * Street addresses and postal codes remain outside compiled public payloads.
+ */
+export function publicLocationName(job: PublishedJob): string {
+  const parts = [publicCityName(job), job.location.region, job.location.country]
+    .filter((part): part is string => Boolean(part))
+    .filter((part, index, values) => values.indexOf(part) === index);
+  if (parts.length > 0) {
+    return parts.join(", ");
+  }
+  return job.workMode === "remote" ? "Remote" : "Location not listed";
+}
+
 export function applicationUrl(job: PublishedJob): string | null {
   return job.applicationUrl ?? job.url ?? job.source.sourceUrl;
 }
@@ -252,10 +266,3 @@ export const INDEXABLE_CITY_COLLECTIONS = CITY_COLLECTIONS.filter(
 export const INDEXABLE_SECTOR_COLLECTIONS = SECTOR_COLLECTIONS.filter(
   isIndexableCollection,
 );
-
-export function findCollection(
-  collections: readonly JobCollection[],
-  slug: string,
-): JobCollection | null {
-  return collections.find((collection) => collection.slug === slug) ?? null;
-}

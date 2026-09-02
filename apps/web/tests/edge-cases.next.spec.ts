@@ -110,17 +110,18 @@ test.describe("Edge Cases — Mobile Viewport", () => {
 });
 
 test.describe("Edge Cases — Images and Links", () => {
-  test("all images have alt text on home page", async ({ page }) => {
-    await page.goto("/");
+  test("all Open Cohort images expose alternative text", async ({ page }) => {
+    await page.goto("/open-cohort");
     await page.waitForLoadState("networkidle");
 
     const images = page.locator("img");
     const count = await images.count();
+    expect(count).toBeGreaterThanOrEqual(2);
 
     for (let i = 0; i < count; i++) {
       const alt = await images.nth(i).getAttribute("alt");
       expect(alt).not.toBeNull();
-      // alt can be empty string for decorative images, but must be present
+      expect(alt?.trim()).not.toBe("");
     }
   });
 

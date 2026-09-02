@@ -4,39 +4,19 @@ const {
   verifyAuth,
   enforce,
   listPendingInvitesForUser,
-  getBuilder,
-  inviteDocGet,
-  projectDocGet,
+  resolvePendingInviteView,
 } = vi.hoisted(() => ({
   verifyAuth: vi.fn(),
   enforce: vi.fn(),
   listPendingInvitesForUser: vi.fn(),
-  getBuilder: vi.fn(),
-  inviteDocGet: vi.fn(),
-  projectDocGet: vi.fn(),
+  resolvePendingInviteView: vi.fn(),
 }));
 
 vi.mock("@/lib/auth", () => ({ verifyAuth }));
 vi.mock("@/lib/rateLimit", () => ({ enforce }));
 vi.mock("@/services/projectInviteService", () => ({
   listPendingInvitesForUser,
-}));
-vi.mock("@/services/domainService", () => ({ getBuilder }));
-vi.mock("@/services/firebaseAdmin", () => ({
-  adminDb: {
-    collection: vi.fn((name: string) => {
-      if (name === "project_invites") {
-        return { doc: vi.fn(() => ({ get: inviteDocGet })) };
-      }
-      return {
-        doc: vi.fn(() => ({
-          collection: vi.fn(() => ({
-            doc: vi.fn(() => ({ get: projectDocGet })),
-          })),
-        })),
-      };
-    }),
-  },
+  resolvePendingInviteView,
 }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 
@@ -54,6 +34,7 @@ describe("GET /api/builder/me/invites", () => {
       {
         id: "invite-1",
         projectId: "project-1",
+        ownerId: "owner-1",
         inviterId: "owner-1",
         role: "lead",
         kind: "co_owner",
@@ -62,11 +43,14 @@ describe("GET /api/builder/me/invites", () => {
         createdAt: new Date("2026-08-25T12:00:00.000Z"),
       },
     ]);
-    inviteDocGet.mockResolvedValue({ data: () => ({ ownerId: "owner-1" }) });
-    projectDocGet.mockResolvedValue({
-      data: () => ({ title: "Shared project" }),
+    resolvePendingInviteView.mockResolvedValue({
+      project: {
+        id: "project-1",
+        title: "Shared project",
+        description: "",
+      },
+      inviter: { name: "Owner Name" },
     });
-    getBuilder.mockResolvedValue({ name: "Owner Name", handle: "owner" });
   });
 
   it("includes the authority kind before acceptance", async () => {
@@ -85,5 +69,16 @@ describe("GET /api/builder/me/invites", () => {
         }),
       ],
     });
+  });
+
+  it("filters an invite whose owner or delegated inviter lost authority", async () => {
+    resolvePendingInviteView.mockResolvedValueOnce(null);
+
+    const response = await GET(
+      new Request("http://localhost/api/builder/me/invites"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ invites: [] });
   });
 });

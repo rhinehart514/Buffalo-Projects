@@ -230,23 +230,22 @@ test.describe("Accessibility — Form Labels", () => {
 });
 
 test.describe("Accessibility — Skip Link", () => {
-  test("skip-to-content link exists and becomes visible on focus", async ({
+  test("the Map skip link reveals on focus and moves focus to results", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    // The skip link should exist in DOM
-    const skipLink = page.locator('a[href="#main-content"]');
-    const count = await skipLink.count();
+    const skipLink = page.locator('a[href="#map-results"]');
+    const results = page.locator("#map-results");
+    await expect(skipLink).toHaveCount(1);
+    await expect(results).toHaveCount(1);
 
-    if (count > 0) {
-      // Tab to it — it should be the first focusable element
-      await page.keyboard.press("Tab");
+    await skipLink.focus();
+    await expect(skipLink).toBeFocused();
+    await expect(skipLink).toBeVisible();
+    await page.keyboard.press("Enter");
 
-      // Check if it becomes visible on focus
-      const isVisible = await skipLink.first().isVisible();
-      // The link uses sr-only + focus:not-sr-only pattern
-      expect(isVisible).toBeTruthy();
-    }
+    await expect(page).toHaveURL(/#map-results$/);
+    await expect(results).toBeFocused();
   });
 });

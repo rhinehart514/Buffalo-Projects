@@ -1,10 +1,36 @@
-import type { PublicMapItem } from "./types";
+import type { PublicMapFieldItem, PublicMapItem } from "./types";
 
-import {
-  addLocalDays,
-  buffaloLocalClock,
-  localMinuteValue,
-} from "@/events/eventTiming";
+type PublicMapTemporalItem = PublicMapFieldItem | PublicMapItem;
+
+const BUFFALO_TIME_ZONE = "America/New_York";
+
+function addLocalDays(date: string, days: number): string {
+  const value = new Date(`${date}T12:00:00Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
+}
+
+function buffaloLocalClock(now: Date): { date: string; minutes: number } {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: BUFFALO_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((candidate) => candidate.type === type)?.value ?? "";
+  return {
+    date: `${part("year")}-${part("month")}-${part("day")}`,
+    minutes: Number(part("hour")) * 60 + Number(part("minute")),
+  };
+}
+
+function localMinuteValue(date: string, minutes: number): number {
+  return Math.floor(Date.parse(`${date}T00:00:00Z`) / 60_000) + minutes;
+}
 
 export type EventTimeScope = "upcoming" | "now" | "today" | "week";
 export type EventTemporalState =
@@ -26,11 +52,13 @@ export interface EventTimePresentation {
   countdownProgress: number;
 }
 
-export interface EventResultGroup {
+export interface EventResultGroup<
+  TItem extends PublicMapTemporalItem = PublicMapTemporalItem,
+> {
   id: EventTemporalState;
   label: string;
   detail: string | null;
-  items: PublicMapItem[];
+  items: TItem[];
 }
 
 const GROUP_DETAILS: ReadonlyArray<{
@@ -89,7 +117,7 @@ function dateDistance(date: string, today: string): number {
 }
 
 export function eventTimePresentation(
-  item: PublicMapItem,
+  item: PublicMapTemporalItem,
   now: Date,
 ): EventTimePresentation | null {
   if (item.kind !== "event") {
@@ -100,7 +128,10 @@ export function eventTimePresentation(
   if (!timing) {
     return {
       state: "undated",
-      exactLabel: item.facts[0] ?? "Date not announced",
+      exactLabel:
+        "eventDateLabel" in item
+          ? (item.eventDateLabel ?? "Date not announced")
+          : (item.facts[0] ?? "Date not announced"),
       relativeLabel: null,
       markerLabel: null,
       startValue: Number.MAX_SAFE_INTEGER,
@@ -180,7 +211,7 @@ export function eventTimePresentation(
 }
 
 export function matchesEventTimeScope(
-  item: PublicMapItem,
+  item: PublicMapTemporalItem,
   scope: EventTimeScope,
   now: Date,
 ): boolean {
@@ -210,11 +241,11 @@ export function matchesEventTimeScope(
   );
 }
 
-export function groupEventResults(
-  items: readonly PublicMapItem[],
+export function groupEventResults<TItem extends PublicMapTemporalItem>(
+  items: readonly TItem[],
   now: Date,
-): EventResultGroup[] {
-  const grouped = new Map<EventTemporalState, PublicMapItem[]>();
+): EventResultGroup<TItem>[] {
+  const grouped = new Map<EventTemporalState, TItem[]>();
   for (const item of items) {
     const presentation = eventTimePresentation(item, now);
     if (!presentation) {

@@ -6,21 +6,32 @@ vi.mock("@/middleware/rateLimit", () => ({
 }));
 
 vi.mock("@/services/domainService", () => ({
-  getBuilderProjects: vi.fn().mockResolvedValue([]),
-  getVouchesForBuilder: vi.fn().mockResolvedValue([]),
   listPublicBuilders: vi.fn(),
+}));
+
+// oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical persistence boundary.
+vi.mock("@/projects/repository", () => ({
+  getBuilderProjects: vi.fn().mockResolvedValue([]),
   isProjectVisibleOnBuilderPage: vi.fn(
-    (project: {
-      builderId?: string;
-      coOwnerIds?: string[];
-      ownerPageHidden?: string[];
-      ownerPageVisible?: string[];
-    }, builderId: string) =>
+    (
+      project: {
+        builderId?: string;
+        coOwnerIds?: string[];
+        ownerPageHidden?: string[];
+        ownerPageVisible?: string[];
+      },
+      builderId: string,
+    ) =>
       !(project.ownerPageHidden ?? []).includes(builderId) &&
       (project.builderId === builderId ||
         !(project.coOwnerIds ?? []).includes(builderId) ||
         (project.ownerPageVisible ?? []).includes(builderId)),
   ),
+}));
+
+// oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.
+vi.mock("@/services/vouchService", () => ({
+  getVouchesForBuilder: vi.fn().mockResolvedValue([]),
 }));
 
 vi.mock("@/services/workEntryService", async () => {
@@ -36,10 +47,10 @@ vi.mock("@/services/workEntryService", async () => {
 });
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import {
-  getBuilderProjects,
-  listPublicBuilders,
-} from "@/services/domainService";
+import { getBuilderProjects } from "@/projects/repository";
+import { listPublicBuilders } from "@/services/domainService";
+import { getVouchesForBuilder } from "@/services/vouchService";
+import { getWorkEntries } from "@/services/workEntryService";
 import { GET } from "../route";
 
 function makeGetRequest(): Request {
@@ -52,6 +63,10 @@ describe("GET /api/builders/public", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true } as any);
+    vi.mocked(listPublicBuilders).mockResolvedValue([]);
+    vi.mocked(getBuilderProjects).mockResolvedValue([]);
+    vi.mocked(getWorkEntries).mockResolvedValue([]);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
   });
 
   it("returns rate limit response when rate limited", async () => {
@@ -69,6 +84,8 @@ describe("GET /api/builders/public", () => {
   });
 
   it("returns public builder data with only safe fields", async () => {
+    const projectedAvatarUrl =
+      "https://firebasestorage.googleapis.com/v0/b/demo-buffalo/o/profile_images%2Fu1%2Favatar.png?alt=media&token=projected-download-token";
     vi.mocked(getBuilderProjects).mockImplementation(async (uid) => {
       if (uid !== "u1") {
         return [];
@@ -105,7 +122,7 @@ describe("GET /api/builders/public", () => {
         oneLiner: "Building AI tools",
         track: "builder",
         tags: ["ai"],
-        avatarUrl: "https://img.com/alice.jpg",
+        avatarUrl: projectedAvatarUrl,
         mode: "cohort",
         secretField: "should-not-appear",
       },
@@ -135,7 +152,7 @@ describe("GET /api/builders/public", () => {
       oneLiner: "Building AI tools",
       track: "builder",
       tags: ["ai"],
-      avatarUrl: "https://img.com/alice.jpg",
+      avatarUrl: projectedAvatarUrl,
       mode: "cohort",
       projects: [
         {
@@ -149,7 +166,7 @@ describe("GET /api/builders/public", () => {
         handle: "alice",
         name: "Alice",
         oneLiner: "Building AI tools",
-        avatarUrl: "https://img.com/alice.jpg",
+        avatarUrl: projectedAvatarUrl,
         projectCount: 1,
         updateCount: 0,
         vouchCount: 0,
@@ -177,11 +194,91 @@ describe("GET /api/builders/public", () => {
     expect(data.count).toBe(0);
   });
 
-  it("returns 500 when service throws", async () => {
+  it("keeps a real Builder with no public Projects as a genuine empty directory", async () => {
+    vi.mocked(listPublicBuilders).mockResolvedValue([
+      {
+        uid: "u1",
+        handle: "alice",
+        name: "Alice",
+        track: "builder",
+        tags: [],
+        mode: "solo",
+      },
+    ] as any);
+
+    const response = await GET(makeGetRequest());
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ builders: [], count: 0 });
+    expect(getBuilderProjects).toHaveBeenCalledWith("u1");
+    expect(getWorkEntries).toHaveBeenCalledWith("u1", {
+      publicOnly: true,
+      limit: 20,
+    });
+    expect(getVouchesForBuilder).toHaveBeenCalledWith("u1");
+  });
+
+  it.each([
+    [
+      "Project",
+      () =>
+        vi
+          .mocked(getBuilderProjects)
+          .mockRejectedValueOnce(new Error("projects unavailable")),
+    ],
+    [
+      "WorkEntry",
+      () =>
+        vi
+          .mocked(getWorkEntries)
+          .mockRejectedValueOnce(new Error("work unavailable")),
+    ],
+    [
+      "Vouch",
+      () =>
+        vi
+          .mocked(getVouchesForBuilder)
+          .mockRejectedValueOnce(new Error("vouches unavailable")),
+    ],
+  ])(
+    "returns explicit unavailability when one Builder's %s aggregate fails",
+    async (_aggregate, failRead) => {
+      vi.mocked(listPublicBuilders).mockResolvedValue([
+        {
+          uid: "u1",
+          handle: "alice",
+          name: "Alice",
+          track: "builder",
+          tags: [],
+          mode: "solo",
+        },
+      ] as any);
+      failRead();
+
+      const response = await GET(makeGetRequest());
+      const body = await response.json();
+
+      expect(response.status).toBe(503);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.headers.get("retry-after")).toBe("30");
+      expect(body).toEqual({
+        error: "Public builder directory is temporarily unavailable",
+      });
+      expect(body).not.toHaveProperty("builders");
+      expect(body).not.toHaveProperty("count");
+    },
+  );
+
+  it("returns explicit unavailability when the Builder directory read fails", async () => {
     vi.mocked(listPublicBuilders).mockRejectedValue(new Error("DB error"));
 
-    const res = await GET(makeGetRequest());
-    expect(res.status).toBe(500);
-    expect((await res.json()).error).toBe("Failed to fetch builders");
+    const response = await GET(makeGetRequest());
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("retry-after")).toBe("30");
+    await expect(response.json()).resolves.toEqual({
+      error: "Public builder directory is temporarily unavailable",
+    });
   });
 });

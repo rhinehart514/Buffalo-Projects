@@ -103,8 +103,8 @@ assert(
   "build_resume_brief returns privacy policy",
 );
 assert(
-  resumeBrief.capabilityBoundary.currentState.includes("two-sided marketplace"),
-  "build_resume_brief states the opportunity boundary",
+  resumeBrief.capabilityBoundary.currentState.includes("owner-controlled"),
+  "build_resume_brief states the account authority boundary",
 );
 const evidenceGraph = await buffaloTools[
   "buffalo.build_evidence_graph"
@@ -121,15 +121,11 @@ assert(
   "build_evidence_graph returns evidence",
 );
 assert(
-  evidenceGraph.capabilityBoundary.currentState.includes(
-    "two-sided marketplace",
-  ),
-  "build_evidence_graph states the opportunity boundary",
+  evidenceGraph.capabilityBoundary.currentState.includes("owner-controlled"),
+  "build_evidence_graph states the account authority boundary",
 );
 const unauthenticatedStatus = await buffaloTools["buffalo.auth_status"].handler(
-  {
-    baseUrl: "https://buffaloprojects.com",
-  },
+  {},
 );
 assert(
   unauthenticatedStatus.localTools === "ready",
@@ -141,9 +137,9 @@ assert(
 );
 assert(
   unauthenticatedStatus.capabilityBoundary.currentState.includes(
-    "two-sided marketplace",
+    "owner-controlled",
   ),
-  "auth_status states the opportunity boundary",
+  "auth_status states the account authority boundary",
 );
 
 const hostedProject = {
@@ -269,10 +265,11 @@ const hostedServer = createServer(async (request, response) => {
     return;
   }
 
-  if (url.pathname === "/api/builder/vouches") {
-    response.end(
-      JSON.stringify({ vouches: [{ id: "vouch-1" }, { id: "vouch-2" }] }),
-    );
+  if (
+    url.pathname === "/api/builder/me/vouches" &&
+    url.searchParams.get("view") === "count"
+  ) {
+    response.end(JSON.stringify({ count: 2 }));
     return;
   }
 
@@ -284,26 +281,6 @@ const hostedServer = createServer(async (request, response) => {
         token: "vouch-smoke",
         url: "https://buffaloprojects.com/vouch/vouch-smoke",
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-      }),
-    );
-    return;
-  }
-
-  if (url.pathname === "/api/opportunities") {
-    response.end(
-      JSON.stringify({
-        matches: [
-          {
-            target: {
-              id: "grant-1",
-              name: "Buffalo Builder Grant",
-              kind: "opportunity",
-              status: "open",
-            },
-            reasons: ["Matches your stage and Buffalo geography."],
-            gap: null,
-          },
-        ],
       }),
     );
     return;
@@ -336,27 +313,19 @@ const hostedBaseUrl = await new Promise<string>((resolve) => {
     resolve(`http://127.0.0.1:${address.port}`);
   });
 });
-const authenticatedStatus = await buffaloTools["buffalo.auth_status"].handler({
-  baseUrl: hostedBaseUrl,
-  token: "bp_smoke",
-});
-const listed = await buffaloTools["buffalo.list_projects"].handler({
-  baseUrl: hostedBaseUrl,
-  token: "bp_smoke",
-});
+process.env["BUFFALO_BASE_URL"] = hostedBaseUrl;
+process.env["BUFFALO_TOKEN"] = "bp_smoke";
+const authenticatedStatus = await buffaloTools["buffalo.auth_status"].handler(
+  {},
+);
+const listed = await buffaloTools["buffalo.list_projects"].handler({});
 const fetched = await buffaloTools["buffalo.get_project"].handler({
-  baseUrl: hostedBaseUrl,
-  token: "bp_smoke",
   projectId: "project-1",
 });
 const added = await buffaloTools["buffalo.add_projects"].handler({
-  baseUrl: hostedBaseUrl,
-  token: "bp_smoke",
   projects: [{ title: "Lab Inventory", description: "A scanned project." }],
 });
 const savedWork = await buffaloTools["buffalo.save_work"].handler({
-  baseUrl: hostedBaseUrl,
-  token: "bp_smoke",
   projectId: "project-1",
   title: "Shipped MCP smoke path",
   note: "The agent captured a concrete work entry.",
@@ -364,49 +333,25 @@ const savedWork = await buffaloTools["buffalo.save_work"].handler({
   visibility: "private",
 });
 const listedWork = await buffaloTools["buffalo.list_work"].handler({
-  baseUrl: hostedBaseUrl,
-  token: "bp_smoke",
   projectId: "project-1",
   source: "mcp",
 });
 const velocity = await buffaloTools["buffalo.get_work_summary"].handler({
-  baseUrl: hostedBaseUrl,
-  token: "bp_smoke",
   projectId: "project-1",
   days: 7,
 });
 const vouch = await buffaloTools["buffalo.request_vouch"].handler({
-  baseUrl: hostedBaseUrl,
-  token: "bp_smoke",
   projectId: "project-1",
   note: "Please validate this work.",
   expiresInDays: 7,
 });
 const refresh = await buffaloTools["buffalo.refresh_projects"].handler({
-  baseUrl: hostedBaseUrl,
-  token: "bp_smoke",
   roots: [process.cwd()],
   maxCandidates: 10,
 });
 const ignored = await buffaloTools["buffalo.ignore_projects"].handler({
-  baseUrl: hostedBaseUrl,
-  token: "bp_smoke",
   keys: [inventory.candidates[0]!.sourceKey],
 });
-const matchedOpportunities = await buffaloTools[
-  "buffalo.match_opportunities"
-].handler({
-  baseUrl: hostedBaseUrl,
-  token: "bp_smoke",
-  stage: "student",
-});
-// Deprecated alias still routes to the same corpus for one release.
-const matchedTargets = await buffaloTools["buffalo.match_targets"].handler({
-  baseUrl: hostedBaseUrl,
-  token: "bp_smoke",
-  stage: "student",
-});
-
 // ── MCP Apps (SEP-1865) wire-format checks ──────────────────────────
 // Run a real client against the real server in-process and verify what an
 // MCP Apps host (Claude/ChatGPT) would see: the tool advertises its ui://
@@ -426,6 +371,15 @@ const velocityTool = listedTools.tools.find(
   (tool) => tool.name === "buffalo.get_work_summary",
 );
 assert(velocityTool, "buffalo.get_work_summary is listed");
+const velocityInputProperties = (
+  velocityTool.inputSchema as {
+    properties?: Record<string, unknown>;
+  }
+).properties;
+assert(
+  !velocityInputProperties?.["baseUrl"] && !velocityInputProperties?.["token"],
+  "hosted tool schemas do not expose credential or destination overrides",
+);
 const velocityToolUi = velocityTool._meta?.["ui"] as
   | { resourceUri?: string }
   | undefined;
@@ -485,7 +439,7 @@ assert(
 
 const appsVelocityResult = await appsClient.callTool({
   name: "buffalo.get_work_summary",
-  arguments: { baseUrl: hostedBaseUrl, token: "bp_smoke", days: 7 },
+  arguments: { days: 7 },
 });
 const appsVelocity = appsVelocityResult.structuredContent as {
   totalEntries?: number;
@@ -603,7 +557,7 @@ const httpListText = Array.isArray(httpListProjects.content)
   : "";
 assert(
   httpListText.includes("project(s) on your Buffalo page") ||
-    httpListText.includes("\"projects\""),
+    httpListText.includes('"projects"'),
   "HTTP transport forwards the per-request builder token to the hosted API",
 );
 
@@ -622,7 +576,7 @@ const httpAuthText = Array.isArray(httpAuthStatus.content)
       .join("\n")
   : "";
 assert(
-  httpAuthText.includes("\"tokenSource\": \"http-session\""),
+  httpAuthText.includes('"tokenSource": "http-session"'),
   "HTTP transport auth_status attributes the token to the HTTP session",
 );
 
@@ -667,8 +621,14 @@ assert(
   "save_work sends sourceUrl",
 );
 assert(listedWork.count === 1, "list_work filters by source");
-assert(velocity.totalEntries === 2, "get_work_summary counts recent work entries");
-assert(velocity.bySource["github"] === 1, "get_work_summary buckets GitHub work");
+assert(
+  velocity.totalEntries === 2,
+  "get_work_summary counts recent work entries",
+);
+assert(
+  velocity.bySource["github"] === 1,
+  "get_work_summary buckets GitHub work",
+);
 assert(vouch.token === "vouch-smoke", "request_vouch returned token");
 assert(
   vouchPayload["projectId"] === "project-1",
@@ -679,17 +639,6 @@ assert(
   ignored.keys.includes(inventory.candidates[0]!.sourceKey),
   "ignore_projects returned ignored key",
 );
-assert(
-  matchedOpportunities.count === 1 &&
-    matchedOpportunities.matches[0]?.["target"] !== undefined,
-  "match_opportunities routes the builder to hosted opportunities",
-);
-assert(
-  matchedTargets.count === 1 &&
-    matchedTargets.matches[0]?.["target"] !== undefined,
-  "match_targets alias still routes to the same corpus",
-);
-
 assert(
   readBuffaloResource("buffalo://schema/project"),
   "schema resource is readable",
@@ -719,8 +668,6 @@ console.log(
       tools: Object.keys(buffaloTools),
       prompts: Object.keys(buffaloPrompts),
       suggestions: suggestions.length,
-      matchedOpportunities: matchedOpportunities.count,
-      matchedTargets: matchedTargets.count,
       hostedProjects: listed.projects.length,
       hostedWorkEntries: listedWork.count,
       velocityEntries: velocity.totalEntries,

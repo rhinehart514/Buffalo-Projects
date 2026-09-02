@@ -12,6 +12,7 @@ import { z } from "zod";
 import { localDateString } from "./format.js";
 import {
   authStatus,
+  hostedFetch,
   hostedProjectRepository,
   hostedReadConfig,
 } from "./hosted.js";
@@ -26,15 +27,12 @@ import {
   hostedReadInputSchema,
   ignoreProjectsInputSchema,
   listWorkInputSchema,
-  matchPacketInputSchema,
-  matchTargetsInputSchema,
   previewProjectWritesInputSchema,
   previewWorkEntryInputSchema,
   refreshProjectsInputSchema,
   requestVouchInputSchema,
   saveWorkInputSchema,
   scanRepoInputSchema,
-  submitMatchesInputSchema,
   updateProjectInputSchema,
   workSummaryInputSchema,
 } from "./schemas.js";
@@ -47,25 +45,22 @@ import {
   refreshProjectSuggestions,
 } from "./discovery.js";
 import {
-  fetchAgentMatchPacket,
-  fetchTargets,
   fetchVelocityBuilder,
   stableWorkOperationId,
   sourceBucket,
-  submitAgentMatches,
   summarizeVelocity,
 } from "./work.js";
 
 export const buffaloTools = {
   "buffalo.auth_status": {
     description:
-      "Check whether Buffalo MCP has a connected builder account for hosted reads/writes, return setup instructions, and state the current capability boundary: routing/matching against a public Buffalo opportunity corpus exists (buffalo.match_opportunities), but there is no seeded marketplace, hosted supply, referrals, or guaranteed opportunities.",
+      "Check whether Buffalo MCP has a connected Builder account for owner-authorized Project and WorkEntry reads and writes, and return setup instructions without exposing credentials to model input.",
     handler: (input: z.infer<typeof authStatusInputSchema>) =>
       authStatus(input),
   },
   "buffalo.draft_project": {
     description:
-      "Create a structured Buffalo project draft from a conversational description and optional context.",
+      "Create a structured Buffalo Project draft from a conversational description and optional context. The draft is not a persisted Project or WorkEntry.",
     handler: (input: DraftProjectInput) => draftProject(input),
   },
   "buffalo.suggest_evidence": {
@@ -86,28 +81,24 @@ export const buffaloTools = {
   },
   "buffalo.log_work": {
     description:
-      "Log a real shipped unit of work to the builder's Buffalo record as it happens — a feature merged, bug fixed, release cut, doc or decision made. Pass a one-line summary of what the BUILDER accomplished (their contribution, not raw diffs). Entries are private by default. Idempotent (safe to retry). Do not log trivial or in-progress steps. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+      "Log a real shipped unit of work as a WorkEntry in the Builder's Buffalo record — a feature merged, bug fixed, release cut, document, or decision. Pass a one-line summary of what the Builder accomplished (their contribution, not raw diffs). WorkEntries are private by default and may be attached to one authorized Project. Idempotent (safe to retry). Do not log trivial or in-progress steps. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof saveWorkInputSchema>) => {
-      const { baseUrl, token } = hostedReadConfig(input);
-      const response = await fetch(
-        `${baseUrl.replace(/\/+$/g, "")}/api/builder/work-entries`,
-        {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            title: input.title,
-            annotation: input.note,
-            projectId: input.projectId,
-            source: "mcp",
-            operationId: stableWorkOperationId(input),
-            sourceUrl: input.sourceUrl,
-            visibility: input.visibility,
-          }),
+      const { baseUrl } = hostedReadConfig();
+      const response = await hostedFetch("/api/builder/work-entries", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
         },
-      );
+        body: JSON.stringify({
+          title: input.title,
+          annotation: input.note,
+          projectId: input.projectId,
+          source: "mcp",
+          operationId: stableWorkOperationId(input),
+          sourceUrl: input.sourceUrl,
+          visibility: input.visibility,
+        }),
+      });
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
         throw hostedRequestError(
@@ -120,7 +111,7 @@ export const buffaloTools = {
         entry: unknown;
         handle?: string | null;
       };
-      const host = baseUrl.replace(/^https?:\/\//, "").replace(/\/+$/g, "");
+      const host = baseUrl.replace(/\/+$/g, "");
       return {
         entry: data.entry,
         handle: data.handle ?? null,
@@ -135,23 +126,21 @@ export const buffaloTools = {
    */
   "buffalo.save_work": {
     description:
-      "Deprecated alias of buffalo.log_work — use buffalo.log_work. Logs a real shipped unit of work to the builder's Buffalo record. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+      "Deprecated compatibility alias of buffalo.log_work. Logs one approved WorkEntry to the Builder's Buffalo record. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof saveWorkInputSchema>) =>
       buffaloTools["buffalo.log_work"].handler(input),
   },
   "buffalo.list_work": {
     description:
-      "Read the builder's recent work log — your memory of what they've already shipped. Call this at the START of a session to build on their real history (and to recall whether they've solved something before) instead of starting cold.",
+      "Read the Builder's recent private WorkEntries. Call this at the start of a session to build on their reported history instead of starting cold. A WorkEntry records activity; it does not prove an external Result.",
     handler: async (input: z.infer<typeof listWorkInputSchema>) => {
-      const { baseUrl, token } = hostedReadConfig(input);
       const params = new URLSearchParams();
       params.set("limit", String(input.limit ?? 50));
       if (input.projectId) {
         params.set("projectId", input.projectId);
       }
-      const response = await fetch(
-        `${baseUrl.replace(/\/+$/g, "")}/api/builder/work-entries?${params.toString()}`,
-        { headers: { authorization: `Bearer ${token}` } },
+      const response = await hostedFetch(
+        `/api/builder/work-entries?${params.toString()}`,
       );
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
@@ -181,7 +170,7 @@ export const buffaloTools = {
           ...input,
           limit: 100,
         }),
-        fetchVelocityBuilder(input),
+        fetchVelocityBuilder(),
       ]);
       const summary = summarizeVelocity(
         listed.entries as Array<Record<string, unknown>>,
@@ -194,22 +183,17 @@ export const buffaloTools = {
     description:
       "Create a vouch request link for the authenticated builder or a specific project. Use after meaningful work is logged and the builder wants external validation.",
     handler: async (input: z.infer<typeof requestVouchInputSchema>) => {
-      const { baseUrl, token } = hostedReadConfig(input);
-      const response = await fetch(
-        `${baseUrl.replace(/\/+$/g, "")}/api/builder/me/vouch-tokens`,
-        {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            projectId: input.projectId,
-            note: input.note,
-            expiresInDays: input.expiresInDays,
-          }),
+      const response = await hostedFetch("/api/builder/me/vouch-tokens", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
         },
-      );
+        body: JSON.stringify({
+          projectId: input.projectId,
+          note: input.note,
+          expiresInDays: input.expiresInDays,
+        }),
+      });
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
         throw hostedRequestError(
@@ -227,50 +211,17 @@ export const buffaloTools = {
   },
   "buffalo.list_projects": {
     description:
-      "Read the authenticated student's Buffalo projects from the hosted API. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
-    handler: async (input: z.infer<typeof hostedReadInputSchema>) => ({
-      projects: await hostedProjectRepository(input).list(),
+      "Read the connected Builder's authorized Projects from the hosted API. Requires a server-configured Buffalo account connection.",
+    handler: async (_input: z.infer<typeof hostedReadInputSchema>) => ({
+      projects: await hostedProjectRepository().list(),
     }),
   },
   "buffalo.get_project": {
     description:
-      "Read one authenticated Buffalo project by ID from the hosted API. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+      "Read one Project by ID through the connected Builder's existing authority. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof getProjectInputSchema>) => ({
-      project: await hostedProjectRepository(input).get(input.projectId),
+      project: await hostedProjectRepository().get(input.projectId),
     }),
-  },
-  "buffalo.match_opportunities": {
-    description:
-      "Route the connected builder to the Buffalo opportunities and events that fit their record, using the in-app keyword FALLBACK matcher. This is the single opportunity-listing verb: it returns the full ranked corpus — grants, programs, hackathons, fellowships, and recurring rooms — with the reasons each fits and any gap to its own stated bar (never a quality score of the builder). For RICHER reasoning, call buffalo.get_match_packet and reason about fit yourself, then submit your matches with buffalo.submit_matches. Optionally narrow with tags, stage, or geography. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
-    handler: async (input: z.infer<typeof matchTargetsInputSchema>) => {
-      const matches = await fetchTargets(input);
-      return { matches, count: matches.length };
-    },
-  },
-  /**
-   * @deprecated Use buffalo.match_opportunities. "target" is retired from the
-   * verb surface (ubiquitous-language: "opportunity" is canonical). This thin
-   * alias delegates for one release so existing agents calling match_targets
-   * don't break. The redundant list_opportunities verb was folded in here —
-   * match_opportunities is now the one opportunity-listing verb.
-   */
-  "buffalo.match_targets": {
-    description:
-      "Deprecated alias of buffalo.match_opportunities — use buffalo.match_opportunities. Routes the connected builder to fitting Buffalo opportunities and events. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
-    handler: async (input: z.infer<typeof matchTargetsInputSchema>) =>
-      buffaloTools["buffalo.match_opportunities"].handler(input),
-  },
-  "buffalo.get_match_packet": {
-    description:
-      "YOU are the builder's matcher. Read the rich reasoning packet — the builder's own record signal (tags, stage, geography, recent shipped work) plus every currently-OPEN Buffalo target with freshness (lastVerified, effective status) and its why-axes (domain / stage / geography / timing). Reason about which targets genuinely fit THIS builder and why, beyond tag overlap. Only the listed targets exist and all are verified-open — never invent an opportunity, deadline, or eligibility, and never present a closed target as open. After reasoning, submit your picks with buffalo.submit_matches. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
-    handler: async (input: z.infer<typeof matchPacketInputSchema>) =>
-      fetchAgentMatchPacket(input),
-  },
-  "buffalo.submit_matches": {
-    description:
-      "Validate your reasoned matches after buffalo.get_match_packet and return normalized, agent-attributed results immediately. Each assessment is { opportunityId, why[], fit?, caveat? }. The server checks every opportunityId against the verified-open corpus: a fabricated or closed id is rejected. Nothing is persisted. Stateless + idempotent. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
-    handler: async (input: z.infer<typeof submitMatchesInputSchema>) =>
-      submitAgentMatches(input),
   },
   "buffalo.scan_repo": {
     description:
@@ -291,9 +242,9 @@ export const buffaloTools = {
       const cwd = scanRoot.path;
       let existingRepoUrls: string[] = [];
       let existingTitles: string[] = [];
-      const remoteIgnoreKeys = await readRemoteIgnoreKeys(input);
+      const remoteIgnoreKeys = await readRemoteIgnoreKeys();
       try {
-        const projects = await hostedProjectRepository(input).list();
+        const projects = await hostedProjectRepository().list();
         existingRepoUrls = projects
           .map((p) => p.githubRepoUrl)
           .filter((u): u is string => Boolean(u));
@@ -339,26 +290,21 @@ export const buffaloTools = {
   },
   "buffalo.build_evidence_graph": {
     description:
-      "Build the builder-side evidence graph from approved local metadata: projects, skills, claims, evidence, confidence, and proof gaps. Read-only builder-side evidence; opportunity routing lives in buffalo.match_opportunities, not in this graph.",
+      "Build the Builder-side evidence graph from approved local metadata: Projects, skills, claims, evidence, confidence, and proof gaps. Read-only; it does not infer access to Jobs, Events, funding, or other source-owned paths.",
     handler: (input: z.infer<typeof buildEvidenceGraphInputSchema>) =>
       buildEvidenceGraph(input),
   },
   "buffalo.ignore_projects": {
     description:
-      "Add candidate source keys to the builder's remote never-list so they do not reappear in future MCP or CLI scans. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+      "Add candidate source keys to the builder's remote never-list so they do not reappear in future MCP or CLI scans. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof ignoreProjectsInputSchema>) => {
-      const { baseUrl, token } = hostedReadConfig(input);
-      const response = await fetch(
-        `${baseUrl.replace(/\/+$/g, "")}/api/builder/me/scan-ignore`,
-        {
-          method: "PUT",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ keys: input.keys }),
+      const response = await hostedFetch("/api/builder/me/scan-ignore", {
+        method: "PUT",
+        headers: {
+          "content-type": "application/json",
         },
-      );
+        body: JSON.stringify({ keys: input.keys }),
+      });
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
         throw hostedRequestError(
@@ -372,17 +318,16 @@ export const buffaloTools = {
   },
   "buffalo.add_projects": {
     description:
-      "Persist chosen scan candidates as link-only Buffalo projects (publishing stays explicit). Accepts free-form title/description so the co-pilot can refine the scan output. Returns new project IDs and the workspace URL to finish + publish each. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+      "Persist chosen scan candidates as link-only Buffalo projects (publishing stays explicit). Accepts free-form title/description so the co-pilot can refine the scan output. Returns new project IDs and the workspace URL to finish + publish each. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof addProjectsInputSchema>) => {
-      const { baseUrl, token } = hostedReadConfig(input);
+      const { baseUrl } = hostedReadConfig();
       const host = baseUrl.replace(/\/+$/g, "");
       const created: { title: string; projectId: string; url: string }[] = [];
       for (const project of input.projects) {
-        const response = await fetch(`${host}/api/builder/projects`, {
+        const response = await hostedFetch("/api/builder/projects", {
           method: "POST",
           headers: {
             "content-type": "application/json",
-            authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
             title: project.title,
@@ -415,10 +360,8 @@ export const buffaloTools = {
   },
   "buffalo.update_project": {
     description:
-      "Add builder-provided detail to an existing Buffalo project — description, skills, current ask, proof statements, evidence links, repo URL. Nothing is scored or gated. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+      "Add builder-provided detail to an existing Buffalo project — description, skills, current ask, proof statements, evidence links, repo URL. Nothing is scored or gated. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof updateProjectInputSchema>) => {
-      const { baseUrl, token } = hostedReadConfig(input);
-      const host = baseUrl.replace(/\/+$/g, "");
       const body: Record<string, unknown> = {};
       if (input.description !== undefined) {
         body["description"] = input.description;
@@ -438,13 +381,12 @@ export const buffaloTools = {
       if (input.evidenceUrls) {
         body["evidenceBindings"] = { customUrls: input.evidenceUrls };
       }
-      const response = await fetch(
-        `${host}/api/builder/projects/${input.projectId}`,
+      const response = await hostedFetch(
+        `/api/builder/projects/${encodeURIComponent(input.projectId)}`,
         {
           method: "PATCH",
           headers: {
             "content-type": "application/json",
-            authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(body),
         },

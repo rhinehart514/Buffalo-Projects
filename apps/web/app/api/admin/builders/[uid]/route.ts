@@ -1,9 +1,10 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
-import { getBuilder } from "@/services/domainService";
-import { adminAuth, adminDb } from "@/services/firebaseAdmin";
+import {
+  BuilderAccountLifecycleError,
+  softDeleteBuilderAccount,
+} from "@/services/builderAccountLifecycleService";
 import { logger } from "@/utils/logger";
 
 /**
@@ -27,33 +28,17 @@ export async function DELETE(
   const { uid } = await params;
 
   try {
-    const builder = await getBuilder(uid);
-    if (!builder) {
-      return NextResponse.json(
-        { ok: false, error: "Builder not found" },
-        { status: 404 },
-      );
-    }
-
-    // Revoke access: disable the Auth user and revoke refresh tokens so a
-    // soft-deleted builder can no longer authenticate or ride an existing
-    // session (verifyAuth checks revocation).
-    await adminAuth.updateUser(uid, { disabled: true });
-    await adminAuth.revokeRefreshTokens(uid);
-
-    // Use raw adminDb for admin-only status values not in Builder type
-    await adminDb.collection("builders").doc(uid).update({
-      status: "deleted",
-      deletedAt: FieldValue.serverTimestamp(),
-      deletedBy: admin.uid,
-      apiKeyHash: FieldValue.delete(),
-    });
+    await softDeleteBuilderAccount(uid, admin.uid);
 
     return NextResponse.json({
       ok: true,
       data: { uid, status: "deleted" },
     });
   } catch (err) {
+    if (err instanceof BuilderAccountLifecycleError) {
+      const status = err.code === "BUILDER_NOT_FOUND" ? 404 : 409;
+      return NextResponse.json({ ok: false, error: err.message }, { status });
+    }
     logger.error("Error soft-deleting builder:", err);
     return NextResponse.json(
       { ok: false, error: "Failed to delete builder" },

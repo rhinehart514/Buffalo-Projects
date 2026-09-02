@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { verifyAuth } from "@/lib/auth";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { syncBuilderEmailFromAuth } from "@/services/builderIdentityService";
 import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     return rateLimit.response;
   }
 
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return noStoreJson({ error: "Incorrect current password." }, 401);
   }
@@ -48,10 +49,7 @@ export async function POST(request: Request) {
   const FIVE_MIN = 5 * 60;
   const nowSec = Math.floor(Date.now() / 1000);
   const authTime = z.number().safeParse(decoded.auth_time);
-  if (
-    !authTime.success ||
-    nowSec - authTime.data > FIVE_MIN
-  ) {
+  if (!authTime.success || nowSec - authTime.data > FIVE_MIN) {
     return noStoreJson({ error: "Incorrect current password." }, 401);
   }
 
@@ -76,6 +74,23 @@ export async function POST(request: Request) {
       email: newEmail,
       emailVerified: false,
     });
+
+    try {
+      await syncBuilderEmailFromAuth(decoded.uid, newEmail);
+    } catch (syncError) {
+      const previousEmail = decoded.email?.trim().toLowerCase();
+      if (previousEmail) {
+        await adminAuth
+          .updateUser(decoded.uid, { email: previousEmail })
+          .catch((rollbackError) => {
+            logger.error("Failed to roll back Auth email after Builder sync", {
+              syncError,
+              rollbackError: rollbackError as unknown,
+            });
+          });
+      }
+      throw syncError;
+    }
 
     // Send verification email via the Admin SDK action link.
     try {

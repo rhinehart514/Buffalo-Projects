@@ -68,8 +68,8 @@ interface RecordBentoProps {
   token?: string;
   featuredProject: PublicProjectClient | null;
   /** Foreground + quiet projects beyond the featured one. */
-  otherProjects: PublicProjectClient[];
-  vouches: PublicVouchClient[];
+  otherProjects: readonly PublicProjectClient[];
+  vouches: readonly PublicVouchClient[];
   projectCount: number;
   vouchCount: number;
   workEntryCount: number;
@@ -515,7 +515,7 @@ function LinksTile({ links }: { links: LinkTileData[] }) {
 // VOUCH LEDGER — named witnesses as the canonical proof ledger
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-function VouchLedger({ vouches }: { vouches: PublicVouchClient[] }) {
+function VouchLedger({ vouches }: { vouches: readonly PublicVouchClient[] }) {
   const groups: ProofLedgerGroup[] = [
     {
       key: "vouches",

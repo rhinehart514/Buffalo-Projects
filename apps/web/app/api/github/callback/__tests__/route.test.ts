@@ -2,17 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const { fetchMock, encryptToken, getBuilder, updateBuilder } = vi.hoisted(
-  () => ({
-    fetchMock: vi.fn(),
-    encryptToken: vi.fn(),
-    getBuilder: vi.fn(),
-    updateBuilder: vi.fn(),
-  }),
-);
+const { fetchMock, getBuilder, patchBuilder } = vi.hoisted(() => ({
+  fetchMock: vi.fn(),
+  getBuilder: vi.fn(),
+  patchBuilder: vi.fn(),
+}));
 
-vi.mock("@/lib/tokenEncryption", () => ({ encryptToken }));
-vi.mock("@/services/domainService", () => ({ getBuilder, updateBuilder }));
+vi.mock("@/services/domainService", () => ({ getBuilder, patchBuilder }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 
 import { GET } from "../route";
@@ -41,13 +37,13 @@ function signedRequest(returnTo?: string): NextRequest {
 describe("GET /api/github/callback", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    fetchMock.mockReset();
     vi.stubEnv("OAUTH_STATE_SECRET", "oauth-state-secret");
     vi.stubEnv("GITHUB_CLIENT_ID", "github-client-id");
     vi.stubEnv("GITHUB_CLIENT_SECRET", "github-client-secret");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://buffaloprojects.com");
     vi.stubGlobal("fetch", fetchMock);
-    encryptToken.mockReturnValue("encrypted-token");
-    updateBuilder.mockResolvedValue(undefined);
+    patchBuilder.mockResolvedValue(undefined);
     getBuilder.mockResolvedValue({
       socialLinks: { linkedin: "https://linkedin.com/in/builder" },
       tags: ["existing"],
@@ -95,7 +91,7 @@ describe("GET /api/github/callback", () => {
     });
     const failed = await GET(signedRequest());
     expect(failed.headers.get("location")).toContain("reason=token_failed");
-    expect(updateBuilder).not.toHaveBeenCalled();
+    expect(patchBuilder).not.toHaveBeenCalled();
 
     fetchMock.mockReset();
     fetchMock.mockResolvedValueOnce({
@@ -106,10 +102,10 @@ describe("GET /api/github/callback", () => {
     expect(rejectedToken.headers.get("location")).toContain(
       "reason=token_failed",
     );
-    expect(updateBuilder).not.toHaveBeenCalled();
+    expect(patchBuilder).not.toHaveBeenCalled();
   });
 
-  it("stores encrypted GitHub credentials and only safe public stats on success", async () => {
+  it("stores only GitHub profile data and public stats on success", async () => {
     fetchMock
       .mockResolvedValueOnce({
         ok: true,
@@ -157,12 +153,10 @@ describe("GET /api/github/callback", () => {
     expect(response.headers.get("set-cookie")).toContain(
       `${OAUTH_STATE_COOKIE.github}=; Path=/; Max-Age=0`,
     );
-    expect(encryptToken).toHaveBeenCalledWith("github-secret");
-    expect(updateBuilder).toHaveBeenCalledWith(
+    expect(patchBuilder).toHaveBeenCalledWith(
       "builder-1",
       expect.objectContaining({
         githubUsername: "octocat",
-        githubAccessToken: "encrypted-token",
         githubRepoUrl: "https://github.com/octocat/active-repo",
         tags: ["existing", "typescript", "web"],
         githubStats: expect.objectContaining({
@@ -173,9 +167,18 @@ describe("GET /api/github/callback", () => {
         }),
       }),
     );
-    expect(JSON.stringify(updateBuilder.mock.calls[0]?.[1])).not.toContain(
+    expect(patchBuilder.mock.calls[0]?.[1]).not.toHaveProperty(
+      "githubAccessToken",
+    );
+    expect(JSON.stringify(patchBuilder.mock.calls[0]?.[1])).not.toContain(
       "github-secret",
     );
+    expect(fetchMock.mock.calls[2]?.[0]).toBe(
+      "https://api.github.com/users/octocat/repos?sort=pushed&per_page=10&type=owner",
+    );
+    expect(fetchMock.mock.calls[2]?.[1]).toEqual({
+      headers: { Accept: "application/vnd.github+json" },
+    });
   });
 
   it("does not write when the builder is missing or GitHub profile/repository fetch fails", async () => {
@@ -195,7 +198,7 @@ describe("GET /api/github/callback", () => {
     expect(missingBuilder.headers.get("location")).toContain(
       "reason=builder_not_found",
     );
-    expect(updateBuilder).not.toHaveBeenCalled();
+    expect(patchBuilder).not.toHaveBeenCalled();
 
     fetchMock.mockReset();
     fetchMock
@@ -212,7 +215,7 @@ describe("GET /api/github/callback", () => {
     expect(failedProfile.headers.get("location")).toContain(
       "reason=fetch_failed",
     );
-    expect(updateBuilder).not.toHaveBeenCalled();
+    expect(patchBuilder).not.toHaveBeenCalled();
   });
 
   it("redirects upstream network errors without exposing provider details", async () => {
@@ -220,6 +223,6 @@ describe("GET /api/github/callback", () => {
     const response = await GET(signedRequest());
     expect(response.headers.get("location")).toContain("reason=token_error");
     expect(response.headers.get("location")).not.toContain("network outage");
-    expect(updateBuilder).not.toHaveBeenCalled();
+    expect(patchBuilder).not.toHaveBeenCalled();
   });
 });

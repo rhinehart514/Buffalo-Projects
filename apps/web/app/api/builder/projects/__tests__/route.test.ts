@@ -31,10 +31,10 @@ vi.mock("@/utils/slugGenerator", () => ({
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
-import * as domainService from "@/services/domainService";
+import * as projectRepository from "@/projects/repository";
 import { createProject } from "@/services/projectService";
 
-const getBuilderProjects = vi.spyOn(domainService, "getBuilderProjects");
+const getBuilderProjects = vi.spyOn(projectRepository, "getBuilderProjects");
 const { GET, POST } = await import("../route");
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
@@ -273,9 +273,13 @@ describe("POST /api/builder/projects", () => {
   it("returns 401 when unauthenticated", async () => {
     vi.mocked(verifyAuth).mockResolvedValue(null);
 
-    const res = await POST(makePostRequest({ title: "Proof Profile" }));
+    const request = makePostRequest({ title: "Proof Profile" });
+    const res = await POST(request);
 
     expect(res.status).toBe(401);
+    expect(verifyAuth).toHaveBeenCalledWith(request, {
+      requireBuilder: true,
+    });
     expect(createProject).not.toHaveBeenCalled();
   });
 });

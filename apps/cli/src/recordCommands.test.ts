@@ -1,0 +1,144 @@
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { parseOptions } from "./cliOptions";
+import { logSessionCommand } from "./recordCommands";
+
+describe.sequential("logSessionCommand marker ownership", () => {
+  const originalCwd = process.cwd();
+  const originalFetch = globalThis.fetch;
+  const originalToken = process.env["BUFFALO_TOKEN"];
+  const originalConfigHome = process.env["BUFFALO_CONFIG_HOME"];
+  let root = "";
+  let baseSha = "";
+  let commitShas: string[] = [];
+
+  function git(...args: string[]): string {
+    return execFileSync("git", args, {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+  }
+
+  async function commit(subject: string): Promise<string> {
+    await writeFile(join(root, "work.txt"), `${subject}\n`, { flag: "a" });
+    git("add", "work.txt");
+    git("commit", "-q", "-m", subject);
+    return git("rev-parse", "HEAD");
+  }
+
+  async function markerSha(): Promise<string> {
+    const raw = await readFile(join(root, ".buffalo", "session.json"), "utf8");
+    return (JSON.parse(raw) as { lastSha: string }).lastSha;
+  }
+
+  function requestBodies(fetchMock: ReturnType<typeof vi.fn>) {
+    return fetchMock.mock.calls.map(
+      ([, init]) =>
+        JSON.parse(String((init as RequestInit | undefined)?.body)) as {
+          operationId: string;
+          title: string;
+        },
+    );
+  }
+
+  beforeEach(async () => {
+    root = await mkdtemp(join(tmpdir(), "buffalo-cli-session-"));
+    process.chdir(root);
+    process.env["BUFFALO_TOKEN"] = "bp_test";
+    process.env["BUFFALO_CONFIG_HOME"] = root;
+    git("init", "-q");
+    git("config", "user.email", "cli-test@example.com");
+    git("config", "user.name", "CLI Test");
+    baseSha = await commit("base");
+    await mkdir(join(root, ".buffalo"), { recursive: true });
+    await writeFile(
+      join(root, ".buffalo", "session.json"),
+      JSON.stringify({ lastSha: baseSha }),
+    );
+    commitShas = [
+      await commit("oldest commit"),
+      await commit("middle commit"),
+      await commit("newest commit"),
+    ];
+  });
+
+  afterEach(async () => {
+    process.chdir(originalCwd);
+    globalThis.fetch = originalFetch;
+    if (originalToken === undefined) {
+      delete process.env["BUFFALO_TOKEN"];
+    } else {
+      process.env["BUFFALO_TOKEN"] = originalToken;
+    }
+    if (originalConfigHome === undefined) {
+      delete process.env["BUFFALO_CONFIG_HOME"];
+    } else {
+      process.env["BUFFALO_CONFIG_HOME"] = originalConfigHome;
+    }
+    await rm(root, { recursive: true, force: true });
+  });
+
+  it("stops on a middle non-ok response and advances only through the successful prefix", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 201 }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response(null, { status: 201 }));
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    await expect(logSessionCommand(parseOptions(["--quiet"]))).resolves.toBe(0);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(requestBodies(fetchMock).map((body) => body.operationId)).toEqual([
+      `commit:${commitShas[0]}`,
+      `commit:${commitShas[1]}`,
+    ]);
+    await expect(markerSha()).resolves.toBe(commitShas[0]);
+  });
+
+  it("does not move the marker when the first write fails", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 503 }));
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    await expect(logSessionCommand(parseOptions(["--quiet"]))).resolves.toBe(0);
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    await expect(markerSha()).resolves.toBe(baseSha);
+  });
+
+  it("stops on a thrown fetch and preserves the last contiguous success", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 201 }))
+      .mockRejectedValueOnce(new Error("network down"));
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    await expect(logSessionCommand(parseOptions(["--quiet"]))).resolves.toBe(0);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await expect(markerSha()).resolves.toBe(commitShas[0]);
+  });
+
+  it("posts every commit oldest-first and advances to HEAD after full success", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 201 }));
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    await expect(logSessionCommand(parseOptions(["--quiet"]))).resolves.toBe(0);
+
+    expect(requestBodies(fetchMock)).toMatchObject([
+      { operationId: `commit:${commitShas[0]}`, title: "oldest commit" },
+      { operationId: `commit:${commitShas[1]}`, title: "middle commit" },
+      { operationId: `commit:${commitShas[2]}`, title: "newest commit" },
+    ]);
+    await expect(markerSha()).resolves.toBe(commitShas[2]);
+  });
+});

@@ -84,6 +84,7 @@ function eventSeriesId(record: EventSourceRecord): string {
 
 function eventPlace(
   venue: string,
+  sourceId: string,
   registry: PublicIdentityRegistry,
 ): PlaceIdentity | null {
   const label = venue.trim();
@@ -94,7 +95,7 @@ function eventPlace(
   ) {
     return null;
   }
-  return placeIdentity(label, registry);
+  return placeIdentity(label, { sourceId }, registry);
 }
 
 export function normalizeEventRecord(
@@ -109,6 +110,7 @@ export function normalizeEventRecord(
   const host = required(record.host, "a source owner");
   const sourceUrl = required(record.sourceUrl, "an official source URL");
   const dates = occurrenceDates(record.dateOrCadence);
+  const source = sourceIdentity(host, sourceUrl, registry);
   return {
     ...record,
     id,
@@ -118,9 +120,9 @@ export function normalizeEventRecord(
     checkedAt,
     occurrenceDates: dates,
     seriesId: eventSeriesId(record),
-    source: sourceIdentity(host, sourceUrl, registry),
-    organization: organizationIdentity(host, registry),
-    place: eventPlace(record.venue, registry),
+    source,
+    organization: organizationIdentity(host, { sourceId: source.id }, registry),
+    place: eventPlace(record.venue, source.id, registry),
   };
 }
 

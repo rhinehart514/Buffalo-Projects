@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { GuidePage } from "../_components/GuidePage";
 
+import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
+
 const TITLE = "Western New York AI learning and community resources";
 const DESCRIPTION =
   "A source-linked starting point for Buffalo and Western New York AI learning, events, communities, jobs, and beginner participation.";
@@ -37,8 +39,7 @@ export default function WnyAiResourcesGuide() {
         },
         {
           question: "Are Buffalo Projects working-room dates available?",
-          answer:
-            "A late-September evening at 469 Franklin Makerspace is being explored, but the date and operating details are not confirmed and no room is active.",
+          answer: `${OPEN_COHORT_INTEREST.planningWindow} at ${OPEN_COHORT_INTEREST.place}, but the date and operating details are not confirmed and no room is active.`,
         },
       ]}
       sources={[

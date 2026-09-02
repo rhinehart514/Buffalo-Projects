@@ -21,7 +21,7 @@ function byOrder(a: { order?: number }, b: { order?: number }): number {
  * rest fall back into foreground so nothing is silently dropped.
  */
 export function curateProjects<P extends Pick<Project, "curation" | "order">>(
-  projects: P[],
+  projects: readonly P[],
 ): CuratedProjects<P> {
   const sorted = [...projects].sort(byOrder);
 

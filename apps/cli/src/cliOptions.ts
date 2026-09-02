@@ -13,8 +13,6 @@ export interface CliOptions {
   from?: string;
   accept?: string;
   project?: string;
-  tags?: string;
-  event?: string;
   push: boolean;
   dryRun: boolean;
   yes: boolean;
@@ -34,7 +32,6 @@ export interface BuffaloConfig {
   /** Legacy fallback for early local builds. */
   token?: string;
   syncBaseUrl?: string;
-  aimedTargetId?: string;
 }
 
 export function optionValue(argv: string[], name: string): string | undefined {
@@ -83,8 +80,6 @@ export function parseOptions(argv: string[]): CliOptions {
     from: optionValue(argv, "--from"),
     accept: optionValue(argv, "--accept"),
     project: optionValue(argv, "--project"),
-    tags: optionValue(argv, "--tags"),
-    event: optionValue(argv, "--event"),
     push: argv.includes("--push"),
     dryRun: argv.includes("--dry-run"),
     yes: argv.includes("--yes"),
@@ -151,8 +146,6 @@ export function parseConfigToml(value: string): BuffaloConfig {
       config.token = rawValue;
     } else if (key === "syncBaseUrl") {
       config.syncBaseUrl = rawValue;
-    } else if (key === "aimedTargetId") {
-      config.aimedTargetId = rawValue;
     }
   }
 

@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
@@ -42,6 +44,23 @@ jobs:
 
       - name: Run deep release gate
         run: pnpm check:deep
+
+      - name: Enforce changed-file coverage
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE_SHA: ${{ github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            coverage_base_sha="$PR_BASE_SHA"
+          elif [[ -n "$PUSH_BASE_SHA" && ! "$PUSH_BASE_SHA" =~ ^0+$ ]]; then
+            coverage_base_sha="$PUSH_BASE_SHA"
+          else
+            coverage_base_sha="$(git rev-parse HEAD^)"
+          fi
+          COVERAGE_BASE_SHA="$coverage_base_sha" pnpm test:coverage:changed
 
       - name: Build production bundle
         env:

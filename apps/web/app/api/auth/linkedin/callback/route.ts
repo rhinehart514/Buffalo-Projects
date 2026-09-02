@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { readLegacyBuilderWebUrl } from "@/domain/builderUrlSafety";
 import {
   LINKEDIN_HANDOFF_COOKIE,
   linkedinHandoffCookieOptions,
@@ -22,25 +24,70 @@ interface LinkedInUserInfo {
   locale?: string;
 }
 
-async function syncLinkedInPictureToBuilder(
+async function finalizeLinkedInSignIn(
   uid: string,
+  linkedinSub: string,
   picture: string | undefined,
+  authUpdates: { displayName?: string; photoURL?: string },
+  createdFirebaseUser: boolean,
 ) {
-  const linkedinPicture = picture?.trim();
-  if (!linkedinPicture) {
-    return;
-  }
-
+  const linkedinPicture = readLegacyBuilderWebUrl(picture);
+  const userRef = adminDb.collection("users").doc(uid);
   const builderRef = adminDb.collection("builders").doc(uid);
-  const builderSnap = await builderRef.get();
-  if (!builderSnap.exists) {
-    return;
-  }
+  const deletionRef = adminDb.collection("accountDeletionOperations").doc(uid);
 
-  const builder = builderSnap.data() as { avatarUrl?: string | null };
-  if (!builder.avatarUrl) {
-    await builderRef.set({ avatarUrl: linkedinPicture }, { merge: true });
-  }
+  return adminDb.runTransaction(async (transaction) => {
+    const [bindingSnap, builderSnap, deletionSnap] = await Promise.all([
+      transaction.get(userRef),
+      transaction.get(builderRef),
+      transaction.get(deletionRef),
+    ]);
+    const binding = bindingSnap.data() as { linkedinSub?: unknown } | undefined;
+    if (
+      (!createdFirebaseUser &&
+        (!bindingSnap.exists || binding?.linkedinSub !== linkedinSub)) ||
+      (createdFirebaseUser &&
+        binding?.linkedinSub !== undefined &&
+        binding.linkedinSub !== linkedinSub)
+    ) {
+      throw new Error("LinkedIn provider binding changed during callback");
+    }
+
+    // Existing accounts must still own an active Builder at the final write
+    // boundary. A newly created Auth user is the one legitimate exception: its
+    // Builder is created by onboarding after this handoff.
+    if (
+      deletionSnap.exists ||
+      (!builderSnap.exists && !createdFirebaseUser) ||
+      (builderSnap.exists && isBuilderAccountDisabled(builderSnap.data() ?? {}))
+    ) {
+      throw new Error("Builder is not available for LinkedIn sign-in");
+    }
+
+    // These Auth calls happen before the Firestore transaction commits. If
+    // deletion marks the Builder while either call is in flight, Firestore
+    // retries and observes the revoked lifecycle state; no token is handed off.
+    if (Object.keys(authUpdates).length > 0) {
+      await adminAuth.updateUser(uid, authUpdates);
+    }
+    const currentAuthUser = await adminAuth.getUser(uid);
+    if (currentAuthUser.disabled) {
+      throw new Error("Firebase Auth user is disabled");
+    }
+    const customToken = await adminAuth.createCustomToken(uid);
+
+    if (createdFirebaseUser) {
+      transaction.set(userRef, { linkedinSub }, { merge: true });
+    } else {
+      transaction.update(userRef, { linkedinSub });
+    }
+    const builder = builderSnap.data() as { avatarUrl?: unknown } | undefined;
+    if (builderSnap.exists && linkedinPicture && !builder?.avatarUrl) {
+      transaction.update(builderRef, { avatarUrl: linkedinPicture });
+    }
+
+    return customToken;
+  });
 }
 
 /**
@@ -149,6 +196,8 @@ export async function GET(request: NextRequest) {
 
     // ── 4. Find or create Firebase user ───────────────────────────────
     let firebaseUser;
+    let createdFirebaseUser = false;
+    const authUpdates: { displayName?: string; photoURL?: string } = {};
     try {
       // Try to find existing user by email
       firebaseUser = await adminAuth.getUserByEmail(normalizedEmail);
@@ -172,15 +221,11 @@ export async function GET(request: NextRequest) {
       }
 
       // Update display name and photo if they've changed on LinkedIn
-      const updates: { displayName?: string; photoURL?: string } = {};
       if (profile.name && firebaseUser.displayName !== profile.name) {
-        updates.displayName = profile.name;
+        authUpdates.displayName = profile.name;
       }
       if (profile.picture && firebaseUser.photoURL !== profile.picture) {
-        updates.photoURL = profile.picture;
-      }
-      if (Object.keys(updates).length > 0) {
-        await adminAuth.updateUser(firebaseUser.uid, updates);
+        authUpdates.photoURL = profile.picture;
       }
     } catch (err) {
       const errorCode =
@@ -199,49 +244,35 @@ export async function GET(request: NextRequest) {
         displayName: profile.name || undefined,
         photoURL: profile.picture || undefined,
       });
-
-      // Create Firestore user profile (mirrors signup flow)
-      await adminDb
-        .collection("users")
-        .doc(firebaseUser.uid)
-        .set(
-          {
-            email: normalizedEmail,
-            displayName: profile.name || "",
-            firstName: profile.given_name || "",
-            lastName: profile.family_name || "",
-            photoURL: profile.picture || null,
-            linkedinSub: profile.sub,
-            theme: "dark",
-            isMentor: false,
-            onboardingCompleted: false,
-            subscriptionTier: "free",
-            subscriptionStatus: "active",
-            areasOfInterest: [],
-            createdAt: new Date(),
-            lastLoginAt: new Date(),
-          },
-          { merge: true },
-        );
+      createdFirebaseUser = true;
     }
 
-    // Always update LinkedIn-specific data in Firestore
-    await adminDb
-      .collection("users")
-      .doc(firebaseUser.uid)
-      .set(
-        {
-          linkedinSub: profile.sub,
-          linkedinPicture: profile.picture || null,
-          lastLoginAt: new Date(),
-        },
-        { merge: true },
+    // This row is only an authentication binding. Firebase Auth owns provider
+    // name/email/photo; Builder owns the product profile after onboarding. The
+    // binding, optional avatar update, and token mint share one final lifecycle
+    // check so a stale callback cannot cross an account-deletion transition.
+    let customToken: string;
+    try {
+      customToken = await finalizeLinkedInSignIn(
+        firebaseUser.uid,
+        profile.sub,
+        profile.picture,
+        authUpdates,
+        createdFirebaseUser,
       );
+    } catch (bindingError) {
+      if (createdFirebaseUser) {
+        await adminAuth.deleteUser(firebaseUser.uid).catch((cleanupError) => {
+          logger.error("Failed to remove unbound LinkedIn Auth user", {
+            bindingError,
+            cleanupError: cleanupError as unknown,
+          });
+        });
+      }
+      throw bindingError;
+    }
 
-    await syncLinkedInPictureToBuilder(firebaseUser.uid, profile.picture);
-
-    // ── 5. Generate Firebase custom token ─────────────────────────────
-    const customToken = await adminAuth.createCustomToken(firebaseUser.uid);
+    // The token was minted inside the lifecycle transaction above.
 
     // ── 6. Redirect without putting credentials in the URL ───────────
     const response = NextResponse.redirect(`${siteUrl}/linkedin-complete`);

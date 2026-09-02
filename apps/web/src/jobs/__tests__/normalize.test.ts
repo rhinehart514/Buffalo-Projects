@@ -1,6 +1,6 @@
 import {
-  canonicalizeEmployer,
-  canonicalizeTitle,
+  canonicalEmployer,
+  canonicalTitle,
   duplicateClusteringKey,
   normalizeCompensation,
   normalizeJobPosting,
@@ -166,10 +166,10 @@ describe("job normalization", () => {
   });
 
   it("canonicalizes title/employer and clusters copies deterministically", () => {
-    expect(canonicalizeTitle("  Assistant Professor, Biology! ")).toBe(
+    expect(canonicalTitle("  Assistant Professor, Biology! ")).toBe(
       "assistant professor biology",
     );
-    expect(canonicalizeEmployer("Érie Community College & Foundation")).toBe(
+    expect(canonicalEmployer("Érie Community College & Foundation")).toBe(
       "erie community college and foundation",
     );
 

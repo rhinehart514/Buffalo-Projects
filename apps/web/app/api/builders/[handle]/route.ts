@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
 
-import { resolvePrivacy } from "@/lib/privacy";
+import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import {
+  getBuilderProjects,
+  isProjectVisibleOnBuilderPage,
+} from "@/projects/repository";
 import { isProjectPubliclyVisible } from "@/projects/visibility";
 import {
   getBuilderByHandle,
-  getBuilderProjects,
   getProjectOwnerCredits,
-  isProjectVisibleOnBuilderPage,
 } from "@/services/domainService";
 
 interface Params {
@@ -37,7 +39,7 @@ export async function GET(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Builder not found" }, { status: 404 });
   }
 
-  const privacy = resolvePrivacy(
+  const privacy = resolveBuilderPrivacy(
     builder.privacy,
     (builder as unknown as { profilePublic?: boolean }).profilePublic,
   );
@@ -89,7 +91,6 @@ export async function GET(request: Request, { params }: Params) {
     targetRoles: builder.targetRoles ?? [],
     aiTools: builder.aiTools ?? [],
     availability: builder.availability ?? null,
-    sectionOrder: builder.sectionOrder ?? null,
     githubUsername: builder.githubUsername ?? null,
     githubStats: publicGithubStats,
     projectUrl: builder.projectUrl ?? null,

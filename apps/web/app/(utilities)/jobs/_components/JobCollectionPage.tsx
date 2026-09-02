@@ -1,32 +1,9 @@
 import Link from "next/link";
 
-import {
-  applicationUrl,
-  employerName,
-  formatCompensation,
-  formatJobValue,
-  INDEXABLE_CITY_COLLECTIONS,
-  INDEXABLE_EMPLOYER_COLLECTIONS,
-  INDEXABLE_SECTOR_COLLECTIONS,
-  jobPath,
-  locationName,
-} from "@/jobs/publicIndex";
-import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import { serializeJsonLd } from "@/lib/jsonLd";
+import type { JobCollectionProjection } from "@/queries/jobCollections";
 
 const SITE_URL = "https://buffaloprojects.com";
-
-type JobCollectionKind = "employer" | "location" | "sector";
-
-interface RelatedLink {
-  href: string;
-  label: string;
-  count: number;
-}
-
-interface RelatedGroup {
-  title: string;
-  links: RelatedLink[];
-}
 
 function formatCheckedAt(value: string): string {
   const parsed = new Date(value);
@@ -40,120 +17,40 @@ function formatCheckedAt(value: string): string {
   }).format(parsed);
 }
 
-function intersectingCollections(
-  jobs: readonly PublishedJob[],
-  collections: ReadonlyArray<{
-    slug: string;
-    label: string;
-    jobs: PublishedJob[];
-  }>,
-  route: "employer" | "location" | "sector",
-  formatLabel: (label: string) => string = (label) => label,
-): RelatedLink[] {
-  const paths = new Set(jobs.map(jobPath));
-
-  return collections
-    .map((collection) => ({
-      href: `/jobs/${route}/${collection.slug}`,
-      label: formatLabel(collection.label),
-      count: collection.jobs.filter((job) => paths.has(jobPath(job))).length,
-    }))
-    .filter((collection) => collection.count > 0)
-    .sort(
-      (left, right) =>
-        right.count - left.count || left.label.localeCompare(right.label),
-    )
-    .slice(0, 8);
-}
-
-function relatedGroups(
-  kind: JobCollectionKind,
-  jobs: readonly PublishedJob[],
-): RelatedGroup[] {
-  const employers = intersectingCollections(
-    jobs,
-    INDEXABLE_EMPLOYER_COLLECTIONS,
-    "employer",
-  );
-  const locations = intersectingCollections(
-    jobs,
-    INDEXABLE_CITY_COLLECTIONS,
-    "location",
-  );
-  const sectors = intersectingCollections(
-    jobs,
-    INDEXABLE_SECTOR_COLLECTIONS,
-    "sector",
-    formatJobValue,
-  );
-
-  if (kind === "employer") {
-    return [
-      { title: "Places represented", links: locations },
-      { title: "Fields represented", links: sectors },
-    ].filter((group) => group.links.length > 0);
-  }
-  if (kind === "location") {
-    return [
-      { title: "Employers hiring here", links: employers },
-      { title: "Fields represented", links: sectors },
-    ].filter((group) => group.links.length > 0);
-  }
-  return [
-    { title: "Employers hiring", links: employers },
-    { title: "Places represented", links: locations },
-  ].filter((group) => group.links.length > 0);
-}
-
 export function JobCollectionPage({
   eyebrow,
   title,
   description,
-  jobs,
-  kind,
+  projection,
   canonicalPath,
 }: {
   eyebrow: string;
   title: string;
   description: string;
-  jobs: readonly PublishedJob[];
-  kind: JobCollectionKind;
+  projection: JobCollectionProjection;
   canonicalPath: string;
 }) {
+  const { jobs, facts, relatedGroups: groups } = projection.data;
   const orderedJobs = [...jobs].sort(
     (left, right) =>
-      employerName(left).localeCompare(employerName(right)) ||
-      (left.title ?? "").localeCompare(right.title ?? ""),
+      left.employer.localeCompare(right.employer) ||
+      left.title.localeCompare(right.title),
   );
-  const employers = new Set(jobs.map(employerName));
-  const locations = new Set(
-    jobs
-      .map(locationName)
-      .filter((location) => location !== "Location not listed"),
-  );
-  const sectors = new Set(jobs.map((job) => job.sector));
-  const sources = new Set(jobs.map((job) => job.sourceId));
-  const compensationCount = jobs.filter((job) => job.compensation).length;
-  const latestCheck = jobs
-    .map((job) => job.checkedAt)
-    .filter((value): value is string => Boolean(value))
-    .sort()
-    .at(-1);
-  const groups = relatedGroups(kind, jobs);
+  const kind = projection.data.collection.kind;
   const scopeFacts =
     kind === "employer"
       ? [
-          ["Published locations", locations.size],
-          ["Fields represented", sectors.size],
+          ["Published locations", facts.locations],
+          ["Fields represented", facts.sectors],
         ]
       : kind === "location"
         ? [
-            ["Employers hiring", employers.size],
-            ["Fields represented", sectors.size],
+            ["Employers hiring", facts.employers],
+            ["Fields represented", facts.sectors],
           ]
         : [
-            ["Employers hiring", employers.size],
-            ["Published locations", locations.size],
+            ["Employers hiring", facts.employers],
+            ["Published locations", facts.locations],
           ];
   const pageUrl = `${SITE_URL}${canonicalPath}`;
   const structuredData = {
@@ -177,12 +74,12 @@ export function JobCollectionPage({
         description,
         url: pageUrl,
         numberOfItems: orderedJobs.length,
-        dateModified: latestCheck,
+        dateModified: facts.latestCheck,
         itemListElement: orderedJobs.slice(0, 100).map((job, index) => ({
           "@type": "ListItem",
           position: index + 1,
-          name: `${job.title} at ${employerName(job)}`,
-          url: `${SITE_URL}${jobPath(job)}`,
+          name: `${job.title} at ${job.employer}`,
+          url: `${SITE_URL}${job.detailPath}`,
         })),
       },
     ],
@@ -192,7 +89,9 @@ export function JobCollectionPage({
     <main className="bp-system min-h-screen bg-[var(--bp-field)] text-[var(--bp-text)]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(structuredData),
+        }}
       />
       <header className="border-b border-[var(--bp-border)]">
         <div className="mx-auto w-full max-w-[1180px] border-t-4 border-[var(--bp-signal-active)] px-5 py-10 sm:px-8 sm:py-16">
@@ -232,7 +131,7 @@ export function JobCollectionPage({
             {[
               ["Current openings", jobs.length],
               ...scopeFacts,
-              ["Listings with pay", compensationCount],
+              ["Listings with pay", facts.listingsWithPay],
             ].map(([label, value]) => (
               <div
                 key={label}
@@ -248,10 +147,10 @@ export function JobCollectionPage({
             ))}
           </dl>
           <p className="mt-4 text-[11px] leading-5 text-[var(--bp-text-muted)]">
-            {sources.size.toLocaleString("en-US")} credited source
-            {sources.size === 1 ? "" : "s"}
-            {latestCheck
-              ? ` · Most recently checked ${formatCheckedAt(latestCheck)}`
+            {facts.sources.toLocaleString("en-US")} credited source
+            {facts.sources === 1 ? "" : "s"}
+            {facts.latestCheck
+              ? ` · Most recently checked ${formatCheckedAt(facts.latestCheck)}`
               : ""}
           </p>
         </section>
@@ -294,25 +193,25 @@ export function JobCollectionPage({
           aria-label={title}
         >
           {orderedJobs.map((job) => {
-            const applyAt = applicationUrl(job);
+            const applyAt = job.applicationUrl;
             return (
               <li
-                key={jobPath(job)}
+                key={job.detailPath}
                 className="grid gap-3 border-b border-[var(--bp-border)] py-5 sm:grid-cols-[minmax(0,1.5fr)_minmax(160px,0.7fr)_auto] sm:items-center sm:gap-6"
               >
                 <div className="min-w-0">
                   <Link
-                    href={jobPath(job)}
+                    href={job.detailPath}
                     className="focus-blue text-[14px] font-semibold text-[var(--bp-text)] underline decoration-transparent underline-offset-4 hover:text-[var(--bp-signal-ink)] hover:decoration-[var(--bp-signal-active)]"
                   >
                     {job.title}
                   </Link>
                   <p className="mt-1 text-[11px] leading-5 text-[var(--bp-text-muted)]">
-                    {employerName(job)} · {locationName(job)}
+                    {job.employer} · {job.location}
                   </p>
                 </div>
                 <p className="text-[11px] text-[var(--bp-text-muted)]">
-                  {formatCompensation(job)}
+                  {job.pay ?? "Not listed"}
                 </p>
                 {applyAt ? (
                   <a

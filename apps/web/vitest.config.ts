@@ -18,6 +18,14 @@ export default defineConfig(({ mode }) => {
       alias: {
         "@": path.resolve(__dirname, "./src"),
         "server-only": path.resolve(__dirname, "./src/test/server-only.ts"),
+        "@buffalo/capability-runtime": path.resolve(
+          __dirname,
+          "../../packages/capability-runtime/src/index.ts",
+        ),
+        "@buffalo/module-contracts": path.resolve(
+          __dirname,
+          "../../packages/module-contracts/src/index.ts",
+        ),
         "@buffalo/scanner": path.resolve(
           __dirname,
           "../../packages/scanner/src/index.ts",
@@ -30,9 +38,17 @@ export default defineConfig(({ mode }) => {
           __dirname,
           "../../packages/projectmd/src/index.ts",
         ),
+        "@buffalo/projection-contracts": path.resolve(
+          __dirname,
+          "../../packages/projection-contracts/src/index.ts",
+        ),
         "@buffalo/schema": path.resolve(
           __dirname,
           "../../packages/schema/src/index.ts",
+        ),
+        "@buffalo/surface-runtime": path.resolve(
+          __dirname,
+          "../../packages/surface-runtime/src/index.ts",
         ),
       },
     },
@@ -77,6 +93,7 @@ export default defineConfig(({ mode }) => {
           "**/test/**",
           "**/*.config.*",
           "**/types/**",
+          "**/*Types.ts",
           "**/*.d.ts",
           "**/*.stories.tsx",
           "**/*.stories.ts",
@@ -89,6 +106,10 @@ export default defineConfig(({ mode }) => {
           "**/__tests__/**",
           // Generated supply snapshots are data fixtures, not executable behavior.
           "src/data/43north-jobs.ts",
+          "src/data/buffalo-jobs.ts",
+          "src/tokens/generated/scales.ts",
+          // Local screenshot utility; browser behavior is verified separately.
+          "bp-shot.mjs",
           // Barrel/re-export files (zero logic, just re-exports)
           "src/services/database/index.ts",
           "src/services/database/_helpers.ts",

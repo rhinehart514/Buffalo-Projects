@@ -101,7 +101,13 @@
   --bp-space-5: 1.5rem;
   --bp-space-6: 2rem;
   --bp-space-7: 3rem;
+  /* Opt-in editorial rhythm. These roles create confident spatial hierarchy
+     without turning every route into the same page template. */
+  --bp-layout-gutter: clamp(1rem, 3vw, 4rem);
+  --bp-layout-section: clamp(4rem, 9vw, 9rem);
+  --bp-layout-gap: clamp(1.5rem, 4vw, 4rem);
   --bp-measure-reading: 68ch;
+  --bp-measure-statement: 18ch;
   --bp-rail-width: 13.5rem;
   --bp-inspector-width: 19rem;
 
@@ -111,6 +117,7 @@
   --bp-type-interface: var(--font-geist-sans), sans-serif;
   --bp-type-data: var(--font-geist-mono), monospace;
   --bp-size-display: clamp(2rem, 3.4vw, 3rem);
+  --bp-size-statement: clamp(2.625rem, 6vw, 4.75rem);
   --bp-size-headline: clamp(1.4rem, 2.2vw, 2rem);
   --bp-size-title: 1.0625rem;
   --bp-size-body: 0.875rem;

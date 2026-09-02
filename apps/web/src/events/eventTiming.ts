@@ -1,15 +1,8 @@
-export const BUFFALO_TIME_ZONE = "America/New_York";
-
 export interface LocalEventTiming {
   startDate: string;
   endDate: string;
   startMinutes: number | null;
   endMinutes: number | null;
-}
-
-export interface BuffaloLocalClock {
-  date: string;
-  minutes: number;
 }
 
 function timeParts(
@@ -104,30 +97,4 @@ export function parseLocalEventTiming(
   }
 
   return { startDate, endDate, startMinutes, endMinutes };
-}
-
-export function buffaloLocalClock(now: Date): BuffaloLocalClock {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: BUFFALO_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(now);
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((candidate) => candidate.type === type)?.value ?? "";
-  return {
-    date: `${part("year")}-${part("month")}-${part("day")}`,
-    minutes: Number(part("hour")) * 60 + Number(part("minute")),
-  };
-}
-
-export function localMinuteValue(date: string, minutes: number): number {
-  return Math.floor(Date.parse(`${date}T00:00:00Z`) / 60_000) + minutes;
-}
-
-export function addLocalDays(date: string, days: number): string {
-  return addDays(date, days);
 }

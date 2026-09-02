@@ -59,7 +59,7 @@ function sessionIdFromRequest(req: IncomingMessage): string | undefined {
   return Array.isArray(header) ? header[0] : header;
 }
 
-async function readJsonBody(req: IncomingMessage): Promise<unknown> {
+async function readJsonBody(req: IncomingMessage): Promise<object | undefined> {
   const chunks: Buffer[] = [];
   for await (const chunk of req) {
     chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
@@ -67,7 +67,11 @@ async function readJsonBody(req: IncomingMessage): Promise<unknown> {
   if (chunks.length === 0) {
     return undefined;
   }
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  if (!parsed || typeof parsed !== "object") {
+    throw new SyntaxError("MCP request body must be a JSON object or batch");
+  }
+  return parsed;
 }
 
 function writeJson(
@@ -207,6 +211,59 @@ async function handleMcpRequest(
   );
 }
 
+interface BuffaloHttpRequestListenerDependencies {
+  handleMcp?: (req: IncomingMessage, res: ServerResponse) => Promise<void>;
+  logError?: (message: string, error: unknown) => void;
+}
+
+function logStandaloneMcpError(message: string, error: unknown): void {
+  // eslint-disable-next-line no-console
+  console.error(message, error);
+}
+
+/**
+ * Build the standalone adapter's HTTP boundary.
+ *
+ * The injected handler keeps transport tests at the real HTTP response seam.
+ * Production failures are logged locally, while the client receives a fixed
+ * message that cannot disclose upstream responses, credentials, or storage.
+ */
+export function createBuffaloHttpRequestListener({
+  handleMcp = handleMcpRequest,
+  logError = logStandaloneMcpError,
+}: BuffaloHttpRequestListenerDependencies = {}) {
+  return (req: IncomingMessage, res: ServerResponse): void => {
+    const url = new URL(
+      req.url ?? "/",
+      `http://${req.headers.host ?? "localhost"}`,
+    );
+
+    if (url.pathname === HEALTH_PATH && req.method === "GET") {
+      writeJson(res, 200, {
+        ok: true,
+        server: buffaloMcpPackage.name,
+        transport: "streamable-http",
+        activeSessions: sessions.size,
+      });
+      return;
+    }
+
+    if (url.pathname === MCP_PATH) {
+      void handleMcp(req, res).catch((error) => {
+        logError("Standalone MCP request failed:", error);
+        if (!res.headersSent) {
+          jsonRpcError(res, 500, -32603, "MCP request failed.");
+        } else {
+          res.end();
+        }
+      });
+      return;
+    }
+
+    jsonRpcError(res, 404, -32601, "Not found.");
+  };
+}
+
 /**
  * Start the Streamable-HTTP MCP server.
  *
@@ -225,37 +282,7 @@ export async function runHttpServer(): Promise<Server> {
   const port = Number.parseInt(process.env["PORT"] ?? "3334", 10);
   const host = process.env["HOST"] ?? "127.0.0.1";
 
-  const httpServer = createServer((req, res) => {
-    const url = new URL(req.url ?? "/", `http://${req.headers.host ?? host}`);
-
-    if (url.pathname === HEALTH_PATH && req.method === "GET") {
-      writeJson(res, 200, {
-        ok: true,
-        server: buffaloMcpPackage.name,
-        transport: "streamable-http",
-        activeSessions: sessions.size,
-      });
-      return;
-    }
-
-    if (url.pathname === MCP_PATH) {
-      void handleMcpRequest(req, res).catch((error) => {
-        if (!res.headersSent) {
-          jsonRpcError(
-            res,
-            500,
-            -32603,
-            error instanceof Error ? error.message : "MCP request failed.",
-          );
-        } else {
-          res.end();
-        }
-      });
-      return;
-    }
-
-    jsonRpcError(res, 404, -32601, "Not found.");
-  });
+  const httpServer = createServer(createBuffaloHttpRequestListener());
 
   await new Promise<void>((resolve) => {
     httpServer.listen(port, host, resolve);

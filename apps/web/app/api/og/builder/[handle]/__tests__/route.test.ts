@@ -14,7 +14,13 @@ vi.mock("next/og", () => ({
 
 vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
+}));
+
+vi.mock("@/projects/repository", () => ({
   getBuilderProjects: vi.fn(),
+}));
+
+vi.mock("@/services/vouchService", () => ({
   getVouchesForBuilder: vi.fn(),
 }));
 
@@ -22,11 +28,9 @@ vi.mock("@/utils/env", () => ({
   getSiteUrl: vi.fn(() => "https://buffalo.test"),
 }));
 
-import {
-  getBuilderByHandle,
-  getBuilderProjects,
-  getVouchesForBuilder,
-} from "@/services/domainService";
+import { getBuilderProjects } from "@/projects/repository";
+import { getBuilderByHandle } from "@/services/domainService";
+import { getVouchesForBuilder } from "@/services/vouchService";
 import { GET } from "../route";
 
 const params = {

@@ -4,65 +4,72 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import {
+  vouchSchema,
+  vouchSubmissionSchema,
+  type VouchSubmission,
+} from "@buffalo/schema";
+import {
   FieldValue,
   type DocumentData,
   type UpdateData,
 } from "firebase-admin/firestore";
 
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { parseVouchTokenExpiry } from "@/lib/vouchTokenExpiry";
+import {
+  PersistedRecordError,
+  requirePersistedDate,
+} from "@/projects/persistence";
+import { projectCollection, projectFromSnapshot } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Vouch } from "@/types/domain";
 
-type VouchFieldValue =
-  | Date
-  | TimestampLike
-  | string
-  | number
-  | boolean
-  | null
-  | undefined;
-interface VouchFields {
-  [key: string]: VouchFieldValue;
-  authorName?: VouchFieldValue;
-  authorRole?: VouchFieldValue;
-  completedAt?: VouchFieldValue;
-  contribution?: VouchFieldValue;
-  createdAt?: VouchFieldValue;
-  expiresAt?: VouchFieldValue;
-  note?: VouchFieldValue;
-  outcome?: VouchFieldValue;
-  projectId?: VouchFieldValue;
-  redeemed?: VouchFieldValue;
-  redeemedVouchId?: VouchFieldValue;
-  relationship?: VouchFieldValue;
-  revokedAt?: VouchFieldValue;
-  text?: VouchFieldValue;
-  vouchId?: VouchFieldValue;
-}
+type VouchFields = Record<string, unknown>;
 type VouchUpdates = UpdateData<DocumentData>;
 type VouchSnapshot = { exists: boolean; data: () => VouchFields };
-type VouchDocument = { id: string; data: () => VouchFields };
-type VouchSubmission = {
-  authorName: string;
-  authorRole: string;
-  text: string;
-  relationship?: string;
-  contribution?: string;
-  outcome?: string;
-};
+type VouchTokenDocument = { id: string; data: () => VouchFields };
 type RedemptionResult =
   | { ok: true }
-  | { ok: false; reason: "already_redeemed" | "invalid_token" };
+  | {
+      ok: false;
+      reason: "already_redeemed" | "invalid_submission" | "invalid_token";
+    };
+type RevocationResult =
+  | { ok: true }
+  | { ok: false; reason: "not_found" | "not_authorized" };
 
-type TimestampLike = { toDate: () => Date };
+export type VouchTokenState =
+  | { state: "missing" }
+  | { state: "active"; note?: string }
+  | { state: "expired"; note?: string }
+  | { state: "revoked"; note?: string }
+  | { state: "redeemed"; note?: string; redeemedVouchId?: string };
 
-function isTimestampLike(value: VouchFieldValue): value is TimestampLike {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "toDate" in value &&
-    typeof value.toDate === "function"
-  );
+export interface OwnerVouchToken {
+  readonly id: string;
+  readonly token: string | null;
+  readonly projectId: string | null;
+  readonly note: string | null;
+  readonly createdAt: string | null;
+  readonly expiresAt: string | null;
+  readonly redeemed: boolean;
+  readonly redeemedAt: string | null;
+  readonly revoked: boolean;
+  readonly revokedAt: string | null;
+}
+
+export interface ModeratedVouch {
+  readonly id: string;
+  readonly builderId: string | null;
+  readonly authorName: string | null;
+  readonly authorRole: string | null;
+  readonly text: string | null;
+  readonly relationship: string | null;
+  readonly contribution: string | null;
+  readonly outcome: string | null;
+  readonly visible: boolean;
+  readonly createdAt: string | null;
+  readonly completedAt: string | null;
 }
 
 interface VouchTransaction {
@@ -73,32 +80,72 @@ interface VouchTransaction {
     vouch: VouchSnapshot;
     token: VouchSnapshot;
   }>;
+  getBuilder: (builderId: string) => Promise<VouchSnapshot>;
+  getToken: (token: string) => Promise<VouchSnapshot>;
+  getVouch: (vouchId: string) => Promise<VouchSnapshot>;
   updateVouch: (vouchId: string, updates: VouchUpdates) => void;
   updateToken: (token: string, updates: VouchUpdates) => void;
+  deleteVouch: (vouchId: string) => void;
 }
 
 export interface VouchServiceDependencies {
-  randomUUID: () => string;
-  addVouch: (vouch: Omit<Vouch, "id">) => Promise<string>;
   findByToken: (token: string) => Promise<Vouch | null>;
-  updateVouch: (vouchId: string, updates: VouchUpdates) => Promise<void>;
   runTransaction: <T>(
     callback: (transaction: VouchTransaction) => Promise<T>,
   ) => Promise<T>;
   getCompletedForBuilder: (builderId: string) => Promise<Vouch[]>;
-  getBuilderVouches: (builderId: string) => Promise<VouchDocument[]>;
-  getBuilderTokenNotes: (builderId: string) => Promise<VouchDocument[]>;
+  getBuilderVouches: (builderId: string) => Promise<Vouch[]>;
+  getBuilderTokenNotes: (builderId: string) => Promise<VouchTokenDocument[]>;
+}
+
+/** Hydrate one Firestore Vouch through an allowlisted, strict domain shape. */
+export function hydrateVouch(id: string, raw: Record<string, unknown>): Vouch {
+  const record = `Vouch ${id}`;
+  const completedAt =
+    raw["completedAt"] === undefined || raw["completedAt"] === null
+      ? null
+      : requirePersistedDate(raw["completedAt"], record, "completedAt");
+  const parsed = vouchSchema.safeParse({
+    id,
+    builderId: raw["builderId"],
+    projectId: raw["projectId"],
+    token: raw["token"],
+    // Missing witness fields are canonical null on legacy pending records.
+    authorName: raw["authorName"] ?? null,
+    authorRole: raw["authorRole"] ?? null,
+    text: raw["text"] ?? null,
+    relationship: raw["relationship"],
+    contribution: raw["contribution"],
+    outcome: raw["outcome"],
+    createdAt: requirePersistedDate(raw["createdAt"], record, "createdAt"),
+    completedAt,
+    visible: raw["visible"],
+  });
+  if (!parsed.success) {
+    throw new PersistedRecordError(
+      record,
+      parsed.error.issues[0]?.path.join(".") || "record",
+      parsed.error.issues[0]?.message ?? "failed canonical Vouch validation",
+    );
+  }
+  return parsed.data;
+}
+
+function safeHydrateVouch(
+  id: string,
+  raw: Record<string, unknown>,
+): Vouch | null {
+  try {
+    return hydrateVouch(id, raw);
+  } catch (error) {
+    if (error instanceof PersistedRecordError) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 const defaultVouchDependencies: VouchServiceDependencies = {
-  randomUUID: () => globalThis.crypto.randomUUID(),
-  addVouch: async (vouch) => {
-    const ref = await adminDb.collection("vouches").add({
-      ...vouch,
-      createdAt: FieldValue.serverTimestamp(),
-    });
-    return ref.id;
-  },
   findByToken: async (token) => {
     const snap = await adminDb
       .collection("vouches")
@@ -109,10 +156,7 @@ const defaultVouchDependencies: VouchServiceDependencies = {
       return null;
     }
     const d = snap.docs[0]!;
-    return { id: d.id, ...d.data() } as Vouch;
-  },
-  updateVouch: async (vouchId, updates) => {
-    await adminDb.collection("vouches").doc(vouchId).update(updates);
+    return safeHydrateVouch(d.id, d.data());
   },
   runTransaction: async (callback) =>
     adminDb.runTransaction(async (txn) => {
@@ -136,11 +180,41 @@ const defaultVouchDependencies: VouchServiceDependencies = {
             },
           };
         },
+        getBuilder: async (builderId) => {
+          const builder = await txn.get(
+            adminDb.collection("builders").doc(builderId),
+          );
+          return {
+            exists: builder.exists,
+            data: () => builder.data() ?? {},
+          };
+        },
+        getToken: async (token) => {
+          const tokenDoc = await txn.get(
+            adminDb.collection("vouchTokens").doc(token),
+          );
+          return {
+            exists: tokenDoc.exists,
+            data: () => tokenDoc.data() ?? {},
+          };
+        },
+        getVouch: async (vouchId) => {
+          const vouch = await txn.get(
+            adminDb.collection("vouches").doc(vouchId),
+          );
+          return {
+            exists: vouch.exists,
+            data: () => vouch.data() ?? {},
+          };
+        },
         updateVouch: (vouchId, updates) => {
           txn.update(adminDb.collection("vouches").doc(vouchId), updates);
         },
         updateToken: (token, updates) => {
           txn.update(adminDb.collection("vouchTokens").doc(token), updates);
+        },
+        deleteVouch: (vouchId) => {
+          txn.delete(adminDb.collection("vouches").doc(vouchId));
         },
       };
       return callback(transaction);
@@ -152,14 +226,20 @@ const defaultVouchDependencies: VouchServiceDependencies = {
       .where("completedAt", "!=", null)
       .orderBy("completedAt", "desc")
       .get();
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Vouch);
+    return snap.docs.flatMap((d) => {
+      const vouch = safeHydrateVouch(d.id, d.data());
+      return vouch ? [vouch] : [];
+    });
   },
   getBuilderVouches: async (builderId) => {
     const snap = await adminDb
       .collection("vouches")
       .where("builderId", "==", builderId)
       .get();
-    return snap.docs.map((d) => ({ id: d.id, data: () => d.data() }));
+    return snap.docs.flatMap((d) => {
+      const vouch = safeHydrateVouch(d.id, d.data());
+      return vouch ? [vouch] : [];
+    });
   },
   getBuilderTokenNotes: async (builderId) => {
     const snap = await adminDb
@@ -186,6 +266,114 @@ export function isPublicVouch(vouch: Vouch): boolean {
   return vouch.visible !== false;
 }
 
+/** One reciprocal identity check shared by preview and transactional writes. */
+export function isCanonicalVouchTokenPair(
+  token: string,
+  vouch: {
+    id: string;
+    builderId: string;
+    projectId?: unknown;
+    token: unknown;
+  },
+  tokenData: Record<string, unknown>,
+): boolean {
+  return (
+    vouch.token === token &&
+    tokenData["vouchId"] === vouch.id &&
+    tokenData["builderId"] === vouch.builderId &&
+    (tokenData["token"] === undefined || tokenData["token"] === token) &&
+    optionalPairIdsAgree(vouch.projectId, tokenData["projectId"])
+  );
+}
+
+export interface VouchTokenIssuance {
+  builderId: string;
+  token: string;
+  expiresAt: Date;
+  project?: { id: string; storageOwnerId: string };
+  note?: string;
+}
+
+/**
+ * Create the pending Vouch and its bearer token in one Firestore commit.
+ * Neither document becomes visible if either create fails.
+ */
+export async function issueVouchToken(
+  issuance: VouchTokenIssuance,
+): Promise<{ vouchId: string } | null> {
+  const vouchRef = adminDb.collection("vouches").doc();
+  const tokenRef = adminDb.collection("vouchTokens").doc(issuance.token);
+  const createdAt = FieldValue.serverTimestamp();
+  const vouchData = {
+    builderId: issuance.builderId,
+    ...(issuance.project ? { projectId: issuance.project.id } : {}),
+    token: issuance.token,
+    authorName: null,
+    authorRole: null,
+    text: null,
+    createdAt,
+    completedAt: null,
+  };
+  const tokenData = {
+    token: issuance.token,
+    builderId: issuance.builderId,
+    ...(issuance.project ? { projectId: issuance.project.id } : {}),
+    vouchId: vouchRef.id,
+    createdAt,
+    expiresAt: issuance.expiresAt,
+    redeemed: false,
+    ...(issuance.note ? { note: issuance.note } : {}),
+  };
+
+  const projectScope = issuance.project;
+  return adminDb.runTransaction(async (transaction) => {
+    const builderSnapshot = await transaction.get(
+      adminDb.collection("builders").doc(issuance.builderId),
+    );
+    const builderData = builderSnapshot.data() ?? {};
+    if (
+      !builderSnapshot.exists ||
+      isBuilderAccountDisabled({
+        status: builderData["status"],
+        disabled: builderData["disabled"],
+      })
+    ) {
+      return null;
+    }
+
+    if (projectScope) {
+      const projectSnapshot = await transaction.get(
+        projectCollection(projectScope.storageOwnerId).doc(projectScope.id),
+      );
+      if (!projectSnapshot.exists) {
+        return null;
+      }
+      let project;
+      try {
+        project = projectFromSnapshot(
+          projectSnapshot,
+          projectScope.storageOwnerId,
+        );
+      } catch (error) {
+        if (error instanceof PersistedRecordError) {
+          return null;
+        }
+        throw error;
+      }
+      const isCurrentOwner =
+        issuance.builderId === projectScope.storageOwnerId ||
+        (project.coOwnerIds ?? []).includes(issuance.builderId);
+      if (!isCurrentOwner) {
+        return null;
+      }
+    }
+
+    transaction.create(vouchRef, vouchData);
+    transaction.create(tokenRef, tokenData);
+    return { vouchId: vouchRef.id };
+  });
+}
+
 export function createVouchService(
   overrides: Partial<VouchServiceDependencies> = {},
 ) {
@@ -194,40 +382,8 @@ export function createVouchService(
     ...overrides,
   };
 
-  async function createVouch(
-    builderId: string,
-    projectId?: string,
-  ): Promise<Vouch> {
-    const vouch: Omit<Vouch, "id"> = {
-      builderId,
-      ...(projectId ? { projectId } : {}),
-      token: dependencies.randomUUID(),
-      authorName: null,
-      authorRole: null,
-      text: null,
-      createdAt: new Date(),
-      completedAt: null,
-    };
-    const id = await dependencies.addVouch(vouch);
-    return { id, ...vouch };
-  }
-
   async function getVouchByToken(token: string): Promise<Vouch | null> {
     return dependencies.findByToken(token);
-  }
-
-  async function completeVouch(
-    token: string,
-    data: VouchSubmission,
-  ): Promise<void> {
-    const vouch = await getVouchByToken(token);
-    if (!vouch) {
-      throw new Error("Vouch not found");
-    }
-    await dependencies.updateVouch(vouch.id, {
-      ...submissionUpdates(data),
-      completedAt: FieldValue.serverTimestamp(),
-    });
   }
 
   async function redeemVouch(
@@ -235,6 +391,10 @@ export function createVouchService(
     vouchId: string,
     data: VouchSubmission,
   ): Promise<RedemptionResult> {
+    const submission = vouchSubmissionSchema.safeParse(data);
+    if (!submission.success) {
+      return { ok: false, reason: "invalid_submission" };
+    }
     return dependencies.runTransaction(async (transaction) => {
       const { vouch, token: tokenSnapshot } = await transaction.getStates(
         vouchId,
@@ -243,12 +403,42 @@ export function createVouchService(
       if (!vouch.exists || !tokenSnapshot.exists) {
         return { ok: false, reason: "invalid_token" };
       }
+      const vouchData = vouch.data();
+      const builderId = vouchData["builderId"];
+      if (typeof builderId !== "string" || !builderId) {
+        return { ok: false, reason: "invalid_token" };
+      }
       const tokenData = tokenSnapshot.data();
-      if (tokenData["vouchId"] !== vouchId || Boolean(tokenData["revokedAt"])) {
+      if (
+        !isCanonicalVouchTokenPair(
+          token,
+          {
+            id: vouchId,
+            builderId,
+            token: vouchData["token"],
+            projectId: vouchData["projectId"],
+          },
+          tokenData,
+        )
+      ) {
+        return { ok: false, reason: "invalid_token" };
+      }
+      const builder = await transaction.getBuilder(builderId);
+      const builderData = builder.data();
+      if (
+        !builder.exists ||
+        isBuilderAccountDisabled({
+          status: builderData["status"],
+          disabled: builderData["disabled"],
+        })
+      ) {
+        return { ok: false, reason: "invalid_token" };
+      }
+      if (tokenData["revokedAt"]) {
         return { ok: false, reason: "invalid_token" };
       }
       const alreadyRedeemed =
-        Boolean(vouch.data()["completedAt"]) ||
+        Boolean(vouchData["completedAt"]) ||
         tokenData["redeemed"] === true ||
         Boolean(tokenData["redeemedVouchId"]);
       if (alreadyRedeemed) {
@@ -259,7 +449,7 @@ export function createVouchService(
         return { ok: false, reason: "invalid_token" };
       }
       transaction.updateVouch(vouchId, {
-        ...submissionUpdates(data),
+        ...submissionUpdates(submission.data),
         completedAt: FieldValue.serverTimestamp(),
       });
       transaction.updateToken(token, {
@@ -267,6 +457,82 @@ export function createVouchService(
         redeemedAt: FieldValue.serverTimestamp(),
         redeemedVouchId: vouchId,
       });
+      return { ok: true };
+    });
+  }
+
+  /**
+   * Revoke one owned bearer token and cancel its pending Vouch atomically.
+   * A completed attestation is historical evidence and is never deleted.
+   */
+  async function revokeVouchToken(
+    builderId: string,
+    token: string,
+  ): Promise<RevocationResult> {
+    return dependencies.runTransaction(async (transaction) => {
+      const tokenSnapshot = await transaction.getToken(token);
+      if (!tokenSnapshot.exists) {
+        return { ok: false, reason: "not_found" };
+      }
+
+      const tokenData = tokenSnapshot.data();
+      if (tokenData["builderId"] !== builderId) {
+        return { ok: false, reason: "not_authorized" };
+      }
+
+      const vouchId = asString(tokenData["vouchId"]);
+      if (!vouchId) {
+        return { ok: false, reason: "not_authorized" };
+      }
+
+      const vouchSnapshot = await transaction.getVouch(vouchId);
+      if (!vouchSnapshot.exists) {
+        if (!tokenData["revokedAt"] && tokenData["redeemed"] !== true) {
+          transaction.updateToken(token, {
+            revokedAt: FieldValue.serverTimestamp(),
+          });
+        }
+        return { ok: true };
+      }
+
+      const vouchData = vouchSnapshot.data();
+      const vouchBuilderId = asString(vouchData["builderId"]);
+      if (
+        vouchBuilderId !== builderId ||
+        !isCanonicalVouchTokenPair(
+          token,
+          {
+            id: vouchId,
+            builderId: vouchBuilderId,
+            projectId: vouchData["projectId"],
+            token: vouchData["token"],
+          },
+          tokenData,
+        )
+      ) {
+        return { ok: false, reason: "not_authorized" };
+      }
+
+      // Redemption and revocation are competing terminal transitions. If
+      // redemption committed first, preserve it without adding a contradictory
+      // revocation marker. Firestore retries this transaction on either
+      // document changing, so the race always converges to one terminal state.
+      if (
+        vouchData["completedAt"] ||
+        (!tokenData["revokedAt"] &&
+          (tokenData["redeemed"] === true || tokenData["redeemedVouchId"]))
+      ) {
+        return { ok: true };
+      }
+
+      transaction.deleteVouch(vouchId);
+      // Repeated revocation still removes pending shells left by the legacy
+      // token-only route, but never changes the first revocation timestamp.
+      if (!tokenData["revokedAt"]) {
+        transaction.updateToken(token, {
+          revokedAt: FieldValue.serverTimestamp(),
+        });
+      }
       return { ok: true };
     });
   }
@@ -279,6 +545,13 @@ export function createVouchService(
     return options?.includeHidden ? vouches : vouches.filter(isPublicVouch);
   }
 
+  /** Owner-facing completed total. Storage failures deliberately propagate. */
+  async function countCompletedVouchesForBuilder(
+    builderId: string,
+  ): Promise<number> {
+    return (await dependencies.getCompletedForBuilder(builderId)).length;
+  }
+
   async function listVouchesForBuilder(
     builderId: string,
   ): Promise<BuilderVouchSummary[]> {
@@ -287,38 +560,63 @@ export function createVouchService(
       if (documents.length === 0) {
         return [];
       }
-      const noteByVouchId = new Map<string, string>();
+      const tokenByVouchId = new Map<
+        string,
+        { token: string; note: string | null; active: boolean }
+      >();
       try {
         for (const token of await dependencies.getBuilderTokenNotes(
           builderId,
         )) {
           const data = token.data();
+          if (data["builderId"] !== builderId) {
+            continue;
+          }
           const vouchId = asString(data["vouchId"]);
           const note = asString(data["note"]);
-          if (vouchId && note) {
-            noteByVouchId.set(vouchId, note);
+          const storedToken = asString(data["token"]);
+          if (vouchId && (!storedToken || storedToken === token.id)) {
+            const expiresAt = parseVouchTokenExpiry(data["expiresAt"]);
+            tokenByVouchId.set(vouchId, {
+              token: token.id,
+              note,
+              active:
+                !data["revokedAt"] &&
+                data["redeemed"] !== true &&
+                !data["redeemedVouchId"] &&
+                Boolean(expiresAt && expiresAt.getTime() > Date.now()),
+            });
           }
         }
       } catch {
-        // Notes are optional; a token read failure must not hide owner vouches.
+        // Completed attestations remain available. Pending requests fail
+        // closed unless their live bearer token can be verified below.
       }
-      const summaries = documents.map((document) => {
-        const data = document.data();
-        const completedAt = toIso(data["completedAt"]);
-        return {
-          id: document.id,
-          projectId: asString(data["projectId"]),
-          status: completedAt ? "completed" : "pending",
-          requestedAt: toIso(data["createdAt"]),
-          completedAt,
-          note: noteByVouchId.get(document.id) ?? null,
-          authorName: asString(data["authorName"]),
-          authorRole: asString(data["authorRole"]),
-          relationship: asString(data["relationship"]),
-          contribution: asString(data["contribution"]),
-          outcome: asString(data["outcome"]),
-          text: asString(data["text"]),
-        } satisfies BuilderVouchSummary;
+      const summaries = documents.flatMap((vouch): BuilderVouchSummary[] => {
+        const completedAt = vouch.completedAt?.toISOString() ?? null;
+        const tokenState = tokenByVouchId.get(vouch.id);
+        if (
+          !completedAt &&
+          (!tokenState?.active || tokenState.token !== vouch.token)
+        ) {
+          return [];
+        }
+        return [
+          {
+            id: vouch.id,
+            projectId: vouch.projectId ?? null,
+            status: completedAt ? "completed" : "pending",
+            requestedAt: vouch.createdAt.toISOString(),
+            completedAt,
+            note: tokenState?.note ?? null,
+            authorName: vouch.authorName,
+            authorRole: vouch.authorRole,
+            relationship: vouch.relationship ?? null,
+            contribution: vouch.contribution ?? null,
+            outcome: vouch.outcome ?? null,
+            text: vouch.text,
+          },
+        ];
       });
       return summaries.sort((a, b) => {
         if (a.status !== b.status) {
@@ -334,11 +632,11 @@ export function createVouchService(
   }
 
   return {
-    createVouch,
     getVouchByToken,
-    completeVouch,
     redeemVouch,
+    revokeVouchToken,
     getVouchesForBuilder,
+    countCompletedVouchesForBuilder,
     listVouchesForBuilder,
   };
 }
@@ -358,36 +656,203 @@ export interface BuilderVouchSummary {
   text: string | null;
 }
 
-function toIso(value: VouchFieldValue): string | null {
-  if (!value) {
-    return null;
-  }
-  if (value instanceof Date) {
-    return value.toISOString();
-  }
-  if (isTimestampLike(value)) {
-    try {
-      return value.toDate().toISOString();
-    } catch {
-      return null;
-    }
-  }
-  if (typeof value === "string" || typeof value === "number") {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? null : date.toISOString();
-  }
-  return null;
+function recordData(value: unknown): Record<string, unknown> | null {
+  return typeof value === "object" && value !== null
+    ? (value as Record<string, unknown>)
+    : null;
 }
 
-function asString(value: VouchFieldValue): string | null {
+function timestampToIso(value: unknown): string | null {
+  if (typeof value === "string") {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+  }
+  const object = recordData(value);
+  if (!object || typeof object["toDate"] !== "function") {
+    return null;
+  }
+  try {
+    const date = (value as { toDate(): unknown }).toDate();
+    return date instanceof Date && !Number.isNaN(date.getTime())
+      ? date.toISOString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Resolve bearer-token lifecycle state without exposing token storage to routes. */
+export async function getVouchTokenState(
+  token: string,
+  vouch: Pick<Vouch, "id" | "builderId" | "projectId" | "token">,
+): Promise<VouchTokenState> {
+  const snapshot = await adminDb.collection("vouchTokens").doc(token).get();
+  if (!snapshot.exists) {
+    return { state: "missing" };
+  }
+  const data = snapshot.data() ?? {};
+  if (!isCanonicalVouchTokenPair(token, vouch, data)) {
+    return { state: "missing" };
+  }
+  const note = asString(data["note"]) ?? undefined;
+  const redeemedVouchId = asString(data["redeemedVouchId"]);
+  if (data["revokedAt"]) {
+    return { state: "revoked", ...(note ? { note } : {}) };
+  }
+  if (data["redeemed"] === true || redeemedVouchId) {
+    return {
+      state: "redeemed",
+      ...(note ? { note } : {}),
+      ...(redeemedVouchId ? { redeemedVouchId } : {}),
+    };
+  }
+  const expiresAt = parseVouchTokenExpiry(data["expiresAt"]);
+  if (!expiresAt || expiresAt.getTime() <= Date.now()) {
+    return { state: "expired", ...(note ? { note } : {}) };
+  }
+  return { state: "active", ...(note ? { note } : {}) };
+}
+
+/** Owner-safe token history. Malformed or cross-owner documents fail closed. */
+export async function listOwnerVouchTokens(
+  builderId: string,
+  limit = 50,
+): Promise<readonly OwnerVouchToken[]> {
+  const snapshot = await adminDb
+    .collection("vouchTokens")
+    .where("builderId", "==", builderId)
+    .orderBy("createdAt", "desc")
+    .limit(limit)
+    .get();
+  return snapshot.docs.flatMap((document): OwnerVouchToken[] => {
+    const data = document.data();
+    if (data["builderId"] !== builderId) {
+      return [];
+    }
+    const optionalStringFields = ["token", "projectId", "note"] as const;
+    if (
+      optionalStringFields.some(
+        (field) => data[field] !== undefined && typeof data[field] !== "string",
+      ) ||
+      ["createdAt", "expiresAt", "redeemedAt", "revokedAt"].some(
+        (field) =>
+          data[field] !== undefined &&
+          data[field] !== null &&
+          timestampToIso(data[field]) === null,
+      ) ||
+      (data["redeemed"] !== undefined &&
+        typeof data["redeemed"] !== "boolean") ||
+      (data["redeemedVouchId"] !== undefined &&
+        typeof data["redeemedVouchId"] !== "string")
+    ) {
+      return [];
+    }
+    const revokedAt = timestampToIso(data["revokedAt"]);
+    const redeemedAt = timestampToIso(data["redeemedAt"]);
+    return [
+      {
+        id: document.id,
+        token: asString(data["token"]),
+        projectId: asString(data["projectId"]),
+        note: asString(data["note"]),
+        createdAt: timestampToIso(data["createdAt"]),
+        expiresAt: timestampToIso(data["expiresAt"]),
+        redeemed:
+          !revokedAt &&
+          (data["redeemed"] === true || Boolean(data["redeemedVouchId"])),
+        redeemedAt,
+        revoked: Boolean(revokedAt),
+        revokedAt,
+      },
+    ];
+  });
+}
+
+/** Admin read model; routes may join public Builder labels but never read Vouch storage. */
+export async function listVouchesForModeration(
+  input: {
+    readonly cursor?: string;
+    readonly limit?: number;
+  } = {},
+): Promise<{
+  readonly vouches: readonly ModeratedVouch[];
+  readonly nextCursor: string | null;
+}> {
+  const limit = input.limit ?? 50;
+  let query = adminDb
+    .collection("vouches")
+    .orderBy("createdAt", "desc")
+    .limit(limit + 1);
+  if (input.cursor) {
+    const cursor = new Date(input.cursor);
+    if (!Number.isNaN(cursor.getTime())) {
+      query = query.startAfter(cursor);
+    }
+  }
+  const snapshot = await query.get();
+  const page = snapshot.docs.slice(0, limit);
+  const hasMore = snapshot.docs.length > limit;
+  const vouches = page.map((document): ModeratedVouch => {
+    const data = document.data();
+    return {
+      id: document.id,
+      builderId: asString(data["builderId"]),
+      authorName: asString(data["authorName"]),
+      authorRole: asString(data["authorRole"]),
+      text: asString(data["text"]),
+      relationship: asString(data["relationship"]),
+      contribution: asString(data["contribution"]),
+      outcome: asString(data["outcome"]),
+      visible: data["visible"] !== false,
+      createdAt: timestampToIso(data["createdAt"]),
+      completedAt: timestampToIso(data["completedAt"]),
+    };
+  });
+  return {
+    vouches,
+    nextCursor: hasMore ? (vouches.at(-1)?.createdAt ?? null) : null,
+  };
+}
+
+export async function setVouchVisibility(input: {
+  readonly id: string;
+  readonly visible: boolean;
+  readonly moderatorId: string;
+}): Promise<boolean> {
+  const reference = adminDb.collection("vouches").doc(input.id);
+  const snapshot = await reference.get();
+  if (!snapshot.exists) {
+    return false;
+  }
+  await reference.update({
+    visible: input.visible,
+    visibilityUpdatedAt: FieldValue.serverTimestamp(),
+    visibilityUpdatedBy: input.moderatorId,
+  });
+  return true;
+}
+
+function asString(value: unknown): string | null {
   return typeof value === "string" && value.trim().length > 0 ? value : null;
+}
+
+function optionalPairIdsAgree(left: unknown, right: unknown): boolean {
+  const leftPresent = left !== undefined && left !== null;
+  const rightPresent = right !== undefined && right !== null;
+  if (!leftPresent && !rightPresent) {
+    return true;
+  }
+  const leftId = asString(left);
+  const rightId = asString(right);
+  return leftPresent && rightPresent && leftId !== null && leftId === rightId;
 }
 
 const defaultVouchService = createVouchService();
 
-export const createVouch = defaultVouchService.createVouch;
 export const getVouchByToken = defaultVouchService.getVouchByToken;
-export const completeVouch = defaultVouchService.completeVouch;
 export const redeemVouch = defaultVouchService.redeemVouch;
+export const revokeVouchToken = defaultVouchService.revokeVouchToken;
 export const getVouchesForBuilder = defaultVouchService.getVouchesForBuilder;
+export const countCompletedVouchesForBuilder =
+  defaultVouchService.countCompletedVouchesForBuilder;
 export const listVouchesForBuilder = defaultVouchService.listVouchesForBuilder;

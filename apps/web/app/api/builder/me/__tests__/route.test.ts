@@ -13,7 +13,10 @@ vi.mock("@/services/domainService", () => ({
 }));
 
 vi.mock("@/services/accountDeletionService", () => ({
+  beginAccountDeletion: vi.fn(),
+  completeAccountDeletion: vi.fn(),
   deleteAccountData: vi.fn(),
+  getAccountDeletionIntent: vi.fn(),
   AccountDeletionOwnershipError: class extends Error {
     readonly projectIds: string[];
 
@@ -32,7 +35,12 @@ vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { deleteUser: mockDeleteUser },
 }));
 
-import { deleteAccountData } from "@/services/accountDeletionService";
+import {
+  beginAccountDeletion,
+  completeAccountDeletion,
+  deleteAccountData,
+  getAccountDeletionIntent,
+} from "@/services/accountDeletionService";
 import { verifyAuth } from "@/lib/auth";
 import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
 import { DELETE, GET } from "../route";
@@ -53,6 +61,11 @@ describe("DELETE /api/builder/me", () => {
     vi.clearAllMocks();
     vi.mocked(verifyAuth).mockResolvedValue(decoded as never);
     vi.mocked(getBuilder).mockResolvedValue(builder as never);
+    vi.mocked(beginAccountDeletion).mockImplementation(
+      async (uid, confirmedHandle) => ({ uid, confirmedHandle }),
+    );
+    vi.mocked(getAccountDeletionIntent).mockResolvedValue(null);
+    vi.mocked(completeAccountDeletion).mockResolvedValue(undefined);
     vi.mocked(deleteAccountData).mockResolvedValue({
       firestoreDocumentsDeleted: 12,
     });
@@ -91,6 +104,7 @@ describe("DELETE /api/builder/me", () => {
     expect(
       vi.mocked(deleteAccountData).mock.invocationCallOrder[0],
     ).toBeLessThan(mockDeleteUser.mock.invocationCallOrder[0]!);
+    expect(completeAccountDeletion).toHaveBeenCalledWith("builder-1");
   });
 
   it("does not delete Auth or claim success when Firestore cleanup fails", async () => {
@@ -114,23 +128,86 @@ describe("DELETE /api/builder/me", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ success: true });
+    expect(completeAccountDeletion).toHaveBeenCalledWith("builder-1");
   });
 
-  it("returns a structured refusal when shared Project ownership needs transfer", async () => {
-    vi.mocked(deleteAccountData).mockRejectedValueOnce(
-      new AccountDeletionOwnershipError(["shared-project"]),
-    );
+  it("does not let an arbitrary missing-Builder account start deletion", async () => {
+    vi.mocked(getBuilder).mockResolvedValueOnce(null);
 
     const response = await DELETE(makeRequest("builder-one"));
 
-    expect(response.status).toBe(409);
-    await expect(response.json()).resolves.toEqual({
+    expect(response.status).toBe(404);
+    expect(deleteAccountData).not.toHaveBeenCalled();
+    expect(mockDeleteUser).not.toHaveBeenCalled();
+  });
+
+  it("resumes from the durable intent after an Auth deletion failure", async () => {
+    vi.mocked(getBuilder)
+      .mockResolvedValueOnce(builder as never)
+      .mockResolvedValueOnce(null);
+    vi.mocked(getAccountDeletionIntent).mockResolvedValue({
+      uid: "builder-1",
+      confirmedHandle: "builder-one",
+    });
+    mockDeleteUser
+      .mockRejectedValueOnce(new Error("Auth temporarily unavailable"))
+      .mockResolvedValueOnce(undefined);
+
+    const failed = await DELETE(makeRequest("builder-one"));
+    const retried = await DELETE(makeRequest("builder-one"));
+
+    expect(failed.status).toBe(500);
+    expect(retried.status).toBe(200);
+    expect(beginAccountDeletion).toHaveBeenCalledTimes(1);
+    expect(deleteAccountData).toHaveBeenCalledTimes(2);
+    expect(mockDeleteUser).toHaveBeenCalledTimes(2);
+    expect(completeAccountDeletion).toHaveBeenCalledTimes(1);
+  });
+
+  it("resumes all cleanup after a partial Firestore batch failure", async () => {
+    vi.mocked(getBuilder)
+      .mockResolvedValueOnce(builder as never)
+      .mockResolvedValueOnce(null);
+    vi.mocked(getAccountDeletionIntent).mockResolvedValue({
+      uid: "builder-1",
+      confirmedHandle: "builder-one",
+    });
+    vi.mocked(deleteAccountData)
+      .mockRejectedValueOnce(new Error("second batch failed"))
+      .mockResolvedValueOnce({
+        firestoreDocumentsDeleted: 12,
+        storageFilesDeleted: 0,
+      });
+
+    const failed = await DELETE(makeRequest("builder-one"));
+    const retried = await DELETE(makeRequest("builder-one"));
+
+    expect(failed.status).toBe(500);
+    expect(retried.status).toBe(200);
+    expect(deleteAccountData).toHaveBeenCalledTimes(2);
+    expect(mockDeleteUser).toHaveBeenCalledTimes(1);
+    expect(completeAccountDeletion).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves deletion unstarted until co-owners are removed, then permits retry", async () => {
+    vi.mocked(beginAccountDeletion).mockRejectedValueOnce(
+      new AccountDeletionOwnershipError(["shared-project"]),
+    );
+
+    const blocked = await DELETE(makeRequest("builder-one"));
+    const retried = await DELETE(makeRequest("builder-one"));
+
+    expect(blocked.status).toBe(409);
+    await expect(blocked.json()).resolves.toEqual({
       error:
-        "Account deletion is paused until shared Project ownership is transferred.",
-      code: "ACCOUNT_DELETION_OWNERSHIP_TRANSFER_REQUIRED",
+        "Remove all co-owners from these Projects before deleting your account.",
+      code: "ACCOUNT_DELETION_SHARED_PROJECTS",
       projectIds: ["shared-project"],
     });
-    expect(mockDeleteUser).not.toHaveBeenCalled();
+    expect(retried.status).toBe(200);
+    expect(beginAccountDeletion).toHaveBeenCalledTimes(2);
+    expect(deleteAccountData).toHaveBeenCalledTimes(1);
+    expect(mockDeleteUser).toHaveBeenCalledTimes(1);
   });
 });
 

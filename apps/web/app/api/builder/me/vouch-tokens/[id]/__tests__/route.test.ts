@@ -1,22 +1,15 @@
-// oxlint-disable anti-slop/no-module-mocking -- isolate auth ownership and token revocation persistence.
+// oxlint-disable anti-slop/no-module-mocking -- isolate owner auth and canonical lifecycle service mapping.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { docGet, docUpdate, verifyAuth } = vi.hoisted(() => ({
-  docGet: vi.fn(),
-  docUpdate: vi.fn(),
+const { revokeVouchToken, verifyApiKey, verifyAuth } = vi.hoisted(() => ({
+  revokeVouchToken: vi.fn(),
+  verifyApiKey: vi.fn(),
   verifyAuth: vi.fn(),
 }));
 
-const doc = { get: docGet, update: docUpdate };
-const collection = { doc: vi.fn(() => doc) };
-
-vi.mock("firebase-admin/firestore", () => ({
-  FieldValue: { serverTimestamp: () => "SERVER_TIMESTAMP" },
-}));
 vi.mock("@/lib/auth", () => ({ verifyAuth }));
-vi.mock("@/services/firebaseAdmin", () => ({
-  adminDb: { collection: vi.fn(() => collection) },
-}));
+vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
+vi.mock("@/services/vouchService", () => ({ revokeVouchToken }));
 
 import { DELETE } from "../route";
 
@@ -36,73 +29,71 @@ describe("DELETE /api/builder/me/vouch-tokens/[id]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     verifyAuth.mockResolvedValue(decoded);
-    docGet.mockResolvedValue({
-      exists: true,
-      data: () => ({ builderId: "builder-1" }),
-    });
-    docUpdate.mockResolvedValue(undefined);
+    verifyApiKey.mockResolvedValue(null);
+    revokeVouchToken.mockResolvedValue({ ok: true });
   });
 
-  it("requires authentication before reading the token", async () => {
+  it("requires session or API-key ownership before cancellation", async () => {
     verifyAuth.mockResolvedValue(null);
+    verifyApiKey.mockResolvedValue(null);
 
     const response = await DELETE(request(), context());
 
     expect(response.status).toBe(401);
-    expect(docGet).not.toHaveBeenCalled();
+    expect(revokeVouchToken).not.toHaveBeenCalled();
   });
 
-  it("returns not found without attempting a write", async () => {
-    docGet.mockResolvedValue({ exists: false, data: () => undefined });
+  it("allows the same API-key authority used to issue a request", async () => {
+    verifyAuth.mockResolvedValue(null);
+    verifyApiKey.mockResolvedValue(decoded);
 
-    const response = await DELETE(request(), context("missing"));
-
-    expect(response.status).toBe(404);
-    await expect(response.json()).resolves.toEqual({ error: "Token not found" });
-    expect(docUpdate).not.toHaveBeenCalled();
-  });
-
-  it("enforces token ownership and rejects malformed stored records", async () => {
-    docGet.mockResolvedValueOnce({
-      exists: true,
-      data: () => ({ builderId: "builder-2" }),
-    });
-    const foreign = await DELETE(request(), context("foreign"));
-    expect(foreign.status).toBe(403);
-
-    docGet.mockResolvedValueOnce({ exists: true, data: () => ({ builderId: 42 }) });
-    const malformed = await DELETE(request(), context("malformed"));
-    expect(malformed.status).toBe(403);
-    expect(docUpdate).not.toHaveBeenCalled();
-  });
-
-  it("revokes an owned token idempotently and disables caching", async () => {
     const response = await DELETE(request(), context());
 
     expect(response.status).toBe(204);
-    expect(response.headers.get("cache-control")).toBe("private, no-store");
-    expect(docUpdate).toHaveBeenCalledWith({
-      revokedAt: "SERVER_TIMESTAMP",
-      redeemed: true,
-    });
+    expect(revokeVouchToken).toHaveBeenCalledWith("builder-1", "token-1");
   });
 
-  it("returns generic errors for read and revoke failures", async () => {
-    docGet.mockRejectedValueOnce(new Error("read failed"));
-    const readFailure = await DELETE(request(), context());
-    expect(readFailure.status).toBe(500);
-    await expect(readFailure.json()).resolves.toEqual({
-      error: "Failed to load vouch token",
-    });
+  it.each([
+    {
+      result: { ok: false, reason: "not_found" },
+      status: 404,
+      body: { error: "Token not found" },
+    },
+    {
+      result: { ok: false, reason: "not_authorized" },
+      status: 403,
+      body: { error: "Not authorized" },
+    },
+  ])(
+    "maps $result.reason without exposing stored state",
+    async ({ result, status, body }) => {
+      revokeVouchToken.mockResolvedValueOnce(result);
 
-    docGet.mockResolvedValueOnce({
-      exists: true,
-      data: () => ({ builderId: "builder-1" }),
-    });
-    docUpdate.mockRejectedValueOnce(new Error("write failed"));
-    const writeFailure = await DELETE(request(), context());
-    expect(writeFailure.status).toBe(500);
-    await expect(writeFailure.json()).resolves.toEqual({
+      const response = await DELETE(request(), context());
+
+      expect(response.status).toBe(status);
+      await expect(response.json()).resolves.toEqual(body);
+    },
+  );
+
+  it("returns idempotent success and disables caching", async () => {
+    const first = await DELETE(request(), context());
+    const repeated = await DELETE(request(), context());
+
+    expect(first.status).toBe(204);
+    expect(repeated.status).toBe(204);
+    expect(first.headers.get("cache-control")).toBe("private, no-store");
+    expect(revokeVouchToken).toHaveBeenCalledTimes(2);
+    expect(revokeVouchToken).toHaveBeenNthCalledWith(1, "builder-1", "token-1");
+  });
+
+  it("returns one generic error when the atomic cancellation fails", async () => {
+    revokeVouchToken.mockRejectedValueOnce(new Error("transaction failed"));
+
+    const response = await DELETE(request(), context());
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
       error: "Failed to revoke vouch token",
     });
   });

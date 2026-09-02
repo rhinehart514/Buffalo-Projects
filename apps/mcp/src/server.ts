@@ -32,15 +32,12 @@ import {
   hostedReadInputSchema,
   ignoreProjectsInputSchema,
   listWorkInputSchema,
-  matchPacketInputSchema,
-  matchTargetsInputSchema,
   previewProjectWritesInputSchema,
   previewWorkEntryInputSchema,
   refreshProjectsInputSchema,
   requestVouchInputSchema,
   saveWorkInputSchema,
   scanRepoInputSchema,
-  submitMatchesInputSchema,
   suggestEvidenceInputSchema,
   templateTypeSchema,
   updateProjectInputSchema,
@@ -52,11 +49,11 @@ import { buffaloTools } from "./tools.js";
 // Keep the record useful without allowing an agent to silently claim work for
 // the builder: reads are ambient context, while writes require approval.
 const SERVER_INSTRUCTIONS = [
-  "Buffalo Projects can preserve this builder's private activity evidence across sessions.",
+  "Buffalo Projects can preserve this Builder's private WorkEntry evidence across sessions.",
   "",
   "AT THE START of a coding or work session, call buffalo.list_work (and/or buffalo.get_work_summary) to load what this builder has already shipped. Build on their real history; do not start cold or redo work they've already solved.",
   "",
-  "WHEN the builder explicitly approves recording a shipped unit of work, call buffalo.log_work with a one-line summary of what THEY accomplished (their contribution and judgment, not raw diffs). Each WorkEntry is private activity evidence by default; the builder chooses what to make public.",
+  "WHEN the Builder explicitly approves recording a shipped unit of work, call buffalo.log_work with a one-line summary of what THEY accomplished (their contribution and judgment, not raw diffs). Each WorkEntry is private activity evidence by default; the Builder chooses what to make public.",
   "",
   "Do not log trivial or in-progress steps, never fabricate work, and always ask for explicit owner approval before calling buffalo.log_work. A WorkEntry records reported activity; it does not prove an external Result.",
 ].join("\n");
@@ -94,7 +91,7 @@ export function createBuffaloMcpServer(): McpServer {
   server.registerTool(
     "buffalo.draft_project",
     {
-      title: "Draft Buffalo project",
+      title: "Draft Buffalo Project",
       description: buffaloTools["buffalo.draft_project"].description,
       inputSchema: draftProjectInputSchema,
     },
@@ -103,7 +100,7 @@ export function createBuffaloMcpServer(): McpServer {
       const title = drafted.project?.title ?? "your project";
       return content(
         drafted,
-        `✓ drafted "${title}" (${drafted.project?.templateType ?? "generic"} template). Show it to the builder, then persist with buffalo.log_work.`,
+        `✓ drafted "${title}" (${drafted.project?.templateType ?? "generic"} template). Show it to the Builder. This is not a WorkEntry; preview the exact Project fields and create it only after explicit approval.`,
       );
     },
   );
@@ -280,7 +277,7 @@ export function createBuffaloMcpServer(): McpServer {
   server.registerTool(
     "buffalo.list_projects",
     {
-      title: "List Buffalo projects",
+      title: "List Buffalo Projects",
       description: buffaloTools["buffalo.list_projects"].description,
       inputSchema: hostedReadInputSchema,
       annotations: {
@@ -299,7 +296,7 @@ export function createBuffaloMcpServer(): McpServer {
   server.registerTool(
     "buffalo.get_project",
     {
-      title: "Get Buffalo project",
+      title: "Get Buffalo Project",
       description: buffaloTools["buffalo.get_project"].description,
       inputSchema: getProjectInputSchema,
       annotations: {
@@ -311,101 +308,9 @@ export function createBuffaloMcpServer(): McpServer {
   );
 
   server.registerTool(
-    "buffalo.match_opportunities",
-    {
-      title: "Match Buffalo opportunities",
-      description: buffaloTools["buffalo.match_opportunities"].description,
-      inputSchema: matchTargetsInputSchema,
-      annotations: {
-        readOnlyHint: true,
-      },
-    },
-    async (input) => {
-      const result =
-        await buffaloTools["buffalo.match_opportunities"].handler(input);
-      return content(
-        result,
-        `${result.count} Buffalo opportunit${result.count === 1 ? "y" : "ies"} matched to your record.`,
-      );
-    },
-  );
-
-  // Deprecated alias — delegates to buffalo.match_opportunities for one
-  // release so existing agents calling match_targets keep working.
-  server.registerTool(
-    "buffalo.match_targets",
-    {
-      title: "Match Buffalo targets (deprecated — use match_opportunities)",
-      description: buffaloTools["buffalo.match_targets"].description,
-      inputSchema: matchTargetsInputSchema,
-      annotations: {
-        readOnlyHint: true,
-      },
-    },
-    async (input) => {
-      const result = await buffaloTools["buffalo.match_targets"].handler(input);
-      return content(
-        result,
-        `${result.count} Buffalo opportunit${result.count === 1 ? "y" : "ies"} matched to your record.`,
-      );
-    },
-  );
-
-  server.registerTool(
-    "buffalo.get_match_packet",
-    {
-      title: "Get Buffalo match packet (you reason about fit)",
-      description: buffaloTools["buffalo.get_match_packet"].description,
-      inputSchema: matchPacketInputSchema,
-      annotations: {
-        readOnlyHint: true,
-      },
-    },
-    async (input) => {
-      const result =
-        await buffaloTools["buffalo.get_match_packet"].handler(input);
-      const targetCount = Array.isArray(result.targets)
-        ? result.targets.length
-        : 0;
-      return content(
-        result,
-        `${targetCount} currently-open Buffalo target(s) + your record signal. Reason about fit, then submit with buffalo.submit_matches.`,
-      );
-    },
-  );
-
-  server.registerTool(
-    "buffalo.submit_matches",
-    {
-      title: "Submit reasoned Buffalo matches",
-      description: buffaloTools["buffalo.submit_matches"].description,
-      inputSchema: submitMatchesInputSchema,
-      annotations: {
-        readOnlyHint: false,
-      },
-    },
-    async (input) => {
-      const result =
-        await buffaloTools["buffalo.submit_matches"].handler(input);
-      const accepted = Array.isArray(result.matches)
-        ? result.matches.length
-        : 0;
-      const rejected = Array.isArray(result.rejected)
-        ? result.rejected.length
-        : 0;
-      return content(
-        result,
-        `✓ ${accepted} reasoned match(es) accepted${
-          rejected ? `, ${rejected} rejected (not a real open target)` : ""
-        }.`,
-      );
-    },
-  );
-
-  server.registerTool(
     "buffalo.scan_repo",
     {
-      title: "Scan codebase for projects",
+      title: "Scan codebase for Projects",
       description: buffaloTools["buffalo.scan_repo"].description,
       inputSchema: scanRepoInputSchema,
       annotations: {
@@ -419,7 +324,7 @@ export function createBuffaloMcpServer(): McpServer {
       ).length;
       return content(
         result,
-        `✓ found ${result.candidates.length} candidate project(s)${
+        `✓ found ${result.candidates.length} candidate Project(s)${
           workspaces ? ` (${workspaces} workspace packages)` : ""
         } in ${result.cwd}. Review with the builder, then add the chosen ones with buffalo.add_projects.`,
       );
@@ -429,7 +334,7 @@ export function createBuffaloMcpServer(): McpServer {
   server.registerTool(
     "buffalo.find_projects",
     {
-      title: "Find Buffalo projects on machine",
+      title: "Find Buffalo Projects on machine",
       description: buffaloTools["buffalo.find_projects"].description,
       inputSchema: findProjectsInputSchema,
       annotations: {
@@ -440,7 +345,7 @@ export function createBuffaloMcpServer(): McpServer {
       const result = await buffaloTools["buffalo.find_projects"].handler(input);
       return content(
         result,
-        `✓ found ${result.candidates.length} candidate project(s) across ${result.approval.scannedRoots.length} approved root(s). Show the preview before adding anything.`,
+        `✓ found ${result.candidates.length} candidate Project(s) across ${result.approval.scannedRoots.length} approved root(s). Show the preview before adding anything.`,
       );
     },
   );
@@ -448,7 +353,7 @@ export function createBuffaloMcpServer(): McpServer {
   server.registerTool(
     "buffalo.preview_project_writes",
     {
-      title: "Preview Buffalo project writes",
+      title: "Preview Buffalo Project writes",
       description: buffaloTools["buffalo.preview_project_writes"].description,
       inputSchema: previewProjectWritesInputSchema,
       annotations: {
@@ -460,7 +365,7 @@ export function createBuffaloMcpServer(): McpServer {
         buffaloTools["buffalo.preview_project_writes"].handler(input);
       return content(
         preview,
-        `Preview ready: ${preview.count} link-only project(s), no local paths or file contents included.`,
+        `Preview ready: ${preview.count} link-only Project(s), no local paths or file contents included.`,
       );
     },
   );
@@ -468,7 +373,7 @@ export function createBuffaloMcpServer(): McpServer {
   server.registerTool(
     "buffalo.refresh_projects",
     {
-      title: "Refresh Buffalo projects",
+      title: "Refresh Buffalo Projects",
       description: buffaloTools["buffalo.refresh_projects"].description,
       inputSchema: refreshProjectsInputSchema,
       annotations: {
@@ -480,7 +385,7 @@ export function createBuffaloMcpServer(): McpServer {
         await buffaloTools["buffalo.refresh_projects"].handler(input);
       return content(
         result,
-        `✓ matched ${result.matches.length} existing project(s); review suggestions before saving.`,
+        `✓ matched ${result.matches.length} existing Project(s); review suggestions before saving.`,
       );
     },
   );
@@ -500,7 +405,7 @@ export function createBuffaloMcpServer(): McpServer {
         await buffaloTools["buffalo.build_resume_brief"].handler(input);
       return content(
         result,
-        `Resume brief ready: ${result.projectHighlights.length} project highlight(s), ${result.coreSkills.length} core skill(s), no raw file contents.`,
+        `Resume brief ready: ${result.projectHighlights.length} Project highlight(s), ${result.coreSkills.length} core skill(s), no raw file contents.`,
       );
     },
   );
@@ -520,7 +425,7 @@ export function createBuffaloMcpServer(): McpServer {
         await buffaloTools["buffalo.build_evidence_graph"].handler(input);
       return content(
         result,
-        `Evidence graph ready: ${result.summary.projectCount} project(s), ${result.summary.skillCount} skill(s), ${result.summary.proofGapCount} proof gap(s). This is builder-side evidence; use buffalo.match_opportunities for opportunity routing.`,
+        `Evidence graph ready: ${result.summary.projectCount} Project(s), ${result.summary.skillCount} skill(s), ${result.summary.proofGapCount} proof gap(s).`,
       );
     },
   );
@@ -528,7 +433,7 @@ export function createBuffaloMcpServer(): McpServer {
   server.registerTool(
     "buffalo.ignore_projects",
     {
-      title: "Ignore Buffalo project candidates",
+      title: "Ignore Buffalo Project candidates",
       description: buffaloTools["buffalo.ignore_projects"].description,
       inputSchema: ignoreProjectsInputSchema,
       annotations: {
@@ -548,7 +453,7 @@ export function createBuffaloMcpServer(): McpServer {
   server.registerTool(
     "buffalo.add_projects",
     {
-      title: "Add Buffalo projects",
+      title: "Add Buffalo Projects",
       description: buffaloTools["buffalo.add_projects"].description,
       inputSchema: addProjectsInputSchema,
       annotations: {
@@ -562,7 +467,7 @@ export function createBuffaloMcpServer(): McpServer {
         .join("\n");
       return content(
         result,
-        `✓ added ${result.created.length} project(s) (link-only — finish + publish in your workspace):\n${lines}`,
+        `✓ added ${result.created.length} Project(s) (link-only — finish + publish in your workspace):\n${lines}`,
       );
     },
   );
@@ -570,7 +475,7 @@ export function createBuffaloMcpServer(): McpServer {
   server.registerTool(
     "buffalo.update_project",
     {
-      title: "Add detail to a Buffalo project",
+      title: "Add detail to a Buffalo Project",
       description: buffaloTools["buffalo.update_project"].description,
       inputSchema: updateProjectInputSchema,
       annotations: {
@@ -580,7 +485,7 @@ export function createBuffaloMcpServer(): McpServer {
     async (input) =>
       content(
         await buffaloTools["buffalo.update_project"].handler(input),
-        `✓ updated project ${input.projectId}.`,
+        `✓ updated Project ${input.projectId}.`,
       ),
   );
 
@@ -780,7 +685,7 @@ export function createBuffaloMcpServer(): McpServer {
                 : "First ask which local roots are approved to scan.",
               "Run buffalo.build_evidence_graph on approved roots.",
               "Explain projects, skills, claims, evidence, confidence, and proof gaps.",
-              "Be explicit that Buffalo Projects routes to public Buffalo opportunities (discovery via buffalo.match_opportunities) but does not host opportunity supply, make referrals, or guarantee opportunities.",
+              "Do not infer access, eligibility, referrals, or results from Builder-side evidence.",
             ].join("\n"),
           },
         },

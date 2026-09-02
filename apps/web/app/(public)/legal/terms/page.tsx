@@ -26,7 +26,7 @@ const SECTIONS = [
   },
   {
     heading: "Account termination",
-    body: "We can suspend accounts that violate these terms. You can delete your account at any time — no questions asked.",
+    body: "We can suspend accounts that violate these terms. You can request account deletion at any time. If a shared Project still uses the account as its storage home, deletion pauses rather than erasing another owner's work.",
   },
   {
     heading: "Liability",
@@ -46,8 +46,8 @@ export default function TermsPage() {
   return (
     <PublicLegalPage
       title="Terms of Service"
-      updatedAt="2026-04-01"
-      updatedLabel="April 1, 2026"
+      updatedAt="2026-08-30"
+      updatedLabel="August 30, 2026"
       sections={SECTIONS}
     />
   );

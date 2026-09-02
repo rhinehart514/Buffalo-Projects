@@ -1,103 +1,43 @@
 name: Deploy to Production
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-        with:
-          version: 10.33.4
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: "24.18.0"
-          cache: "pnpm"
-
-      - name: Setup Java for Firebase emulators
-        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Install dependencies
-        run: corepack enable && pnpm install --frozen-lockfile
-
-      - name: Audit production dependencies
-        run: pnpm audit --prod --audit-level=moderate
-
-      - name: Run deep release gate
-        run: pnpm check:deep
-
-      - name: Build production bundle
-        env:
-          NEXT_PUBLIC_FIREBASE_API_KEY: "AIzaSyCiSyntheticCiKey00000000000000000"
-          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "buffalo-projects-ci.firebaseapp.com"
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: "buffalo-projects-ci"
-          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: "buffalo-projects-ci.appspot.com"
-          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "123456789012"
-          NEXT_PUBLIC_FIREBASE_APP_ID: "1:123456789012:web:ci000000000000000000"
-          NEXT_PUBLIC_SITE_URL: "https://buffalo-projects-ci.invalid"
-          NEXT_PUBLIC_ENABLE_ANALYTICS: "true"
-          NEXT_PUBLIC_ANALYTICS_ID: "G-9LTTRJB5YD"
-        run: pnpm build
-
-      - name: Install Playwright Browsers
-        run: pnpm --filter @buffalo/web exec playwright install --with-deps
-
-      - name: Run public E2E (Chromium)
-        env:
-          CI: "1"
-          PLAYWRIGHT_USE_PRODUCTION_SERVER: "1"
-          PLAYWRIGHT_PRESET_ANALYTICS_CONSENT: "denied"
-          BUFFALO_SERVER_ONLY_DESIGN_ARTIFACT_VERIFICATION: "1"
-          NEXT_PUBLIC_FIREBASE_EMULATOR: "0"
-          NEXT_PUBLIC_FIREBASE_API_KEY: "AIzaSyCiSyntheticCiKey00000000000000000"
-          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "buffalo-projects-ci.firebaseapp.com"
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: "buffalo-projects-ci"
-          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: "buffalo-projects-ci.appspot.com"
-          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "123456789012"
-          NEXT_PUBLIC_FIREBASE_APP_ID: "1:123456789012:web:ci000000000000000000"
-          NEXT_PUBLIC_SITE_URL: "https://buffalo-projects-ci.invalid"
-        run: pnpm --filter @buffalo/web test:e2e:public
-
-      - name: Run analytics consent E2E (Chromium)
-        env:
-          CI: "1"
-          PLAYWRIGHT_USE_PRODUCTION_SERVER: "1"
-          NEXT_PUBLIC_FIREBASE_EMULATOR: "0"
-          NEXT_PUBLIC_FIREBASE_API_KEY: "AIzaSyCiSyntheticCiKey00000000000000000"
-          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "buffalo-projects-ci.firebaseapp.com"
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: "buffalo-projects-ci"
-          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: "buffalo-projects-ci.appspot.com"
-          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "123456789012"
-          NEXT_PUBLIC_FIREBASE_APP_ID: "1:123456789012:web:ci000000000000000000"
-          NEXT_PUBLIC_SITE_URL: "https://buffalo-projects-ci.invalid"
-          NEXT_PUBLIC_ENABLE_ANALYTICS: "true"
-          NEXT_PUBLIC_ANALYTICS_ID: "G-9LTTRJB5YD"
-        run: pnpm --filter @buffalo/web test:e2e:analytics
-
   deploy-vercel:
-    needs: test
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
     outputs:
       deployment_url: ${{ steps.deploy.outputs.deployment_url }}
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Re-verify release commit before deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          test "$(git rev-parse origin/main)" = "$RELEASE_SHA"
 
       - name: Setup pnpm
         uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
@@ -144,37 +84,7 @@ jobs:
             --token "$VERCEL_TOKEN"
           pnpm --filter @buffalo/web verify:production-env
 
-      - name: Deploy Firebase rules and indexes
-        env:
-          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-          FIREBASE_SERVICE_ACCOUNT_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BASE64 }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if [[ -z "$FIREBASE_PROJECT_ID" || -z "$FIREBASE_SERVICE_ACCOUNT_BASE64" ]]; then
-            echo "Firebase production deployment credentials are required." >&2
-            exit 1
-          fi
-
-          umask 077
-          credentials_file="$(mktemp)"
-          cleanup_credentials() {
-            rm -f "$credentials_file"
-          }
-          trap cleanup_credentials EXIT
-
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_BASE64" |
-            base64 --decode > "$credentials_file"
-          export GOOGLE_APPLICATION_CREDENTIALS="$credentials_file"
-
-          pnpm --filter @buffalo/web exec firebase deploy \
-            --config ../../firebase.json \
-            --project "$FIREBASE_PROJECT_ID" \
-            --only firestore:rules,firestore:indexes,storage \
-            --non-interactive
-
-      - name: Deploy to Vercel
+      - name: Stage, verify, and promote the exact Vercel build
         id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -193,6 +103,8 @@ jobs:
           deployment_output="$(
             pnpm --filter @buffalo/web exec vercel deploy \
               --prod \
+              --skip-domain \
+              --meta "releaseCommitSha=$RELEASE_SHA" \
               --yes \
               --no-color \
               --token "$VERCEL_TOKEN" 2>&1
@@ -215,14 +127,65 @@ jobs:
             exit 1
           fi
 
+          inspect_file="$(mktemp)"
+          cleanup_inspect() {
+            rm -f "$inspect_file"
+          }
+          trap cleanup_inspect EXIT
+          pnpm --filter @buffalo/web exec vercel inspect "$deployment_url" \
+            --wait \
+            --timeout 5m \
+            --json \
+            --token "$VERCEL_TOKEN" > "$inspect_file"
+          INSPECT_FILE="$inspect_file" node -e '
+            const fs = require("node:fs");
+            const value = JSON.parse(fs.readFileSync(process.env.INSPECT_FILE, "utf8"));
+            const metadata = value.meta ?? value.deployment?.meta ?? {};
+            if (metadata.releaseCommitSha !== process.env.RELEASE_SHA) {
+              throw new Error("Staged Vercel deployment does not match RELEASE_SHA.");
+            }
+          '
+
+          BASE_URL="$deployment_url" SMOKE_DELAY_MS=250 \
+            pnpm --filter @buffalo/web smoke:launch
+          pnpm --filter @buffalo/web exec vercel promote "$deployment_url" \
+            --yes \
+            --token "$VERCEL_TOKEN"
+
           echo "deployment_url=$deployment_url" >> "$GITHUB_OUTPUT"
-          echo "Deployed production result: $deployment_url"
+          echo "Promoted verified production result: $deployment_url"
+
+      - name: Deploy Firebase rules and indexes after web promotion
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_SERVICE_ACCOUNT_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$FIREBASE_PROJECT_ID" || -z "$FIREBASE_SERVICE_ACCOUNT_BASE64" ]]; then
+            echo "Firebase production deployment credentials are required." >&2
+            exit 1
+          fi
+          umask 077
+          credentials_file="$(mktemp)"
+          cleanup_credentials() { rm -f "$credentials_file"; }
+          trap cleanup_credentials EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_BASE64" |
+            base64 --decode > "$credentials_file"
+          export GOOGLE_APPLICATION_CREDENTIALS="$credentials_file"
+          pnpm --filter @buffalo/web exec firebase deploy \
+            --config ../../firebase.json \
+            --project "$FIREBASE_PROJECT_ID" \
+            --only firestore:rules,firestore:indexes,storage \
+            --non-interactive
 
   smoke-launch:
     needs: deploy-vercel
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
@@ -239,12 +202,6 @@ jobs:
       - name: Install dependencies
         run: corepack enable && pnpm install --frozen-lockfile
 
-      - name: Run launch-surface smoke against production
-        env:
-          BASE_URL: ${{ needs.deploy-vercel.outputs.deployment_url }}
-          SMOKE_DELAY_MS: "250"
-        run: pnpm --filter @buffalo/web smoke:launch
-
       - name: Run launch-surface smoke against canonical origin
         env:
           BASE_URL: https://buffaloprojects.com
@@ -256,14 +213,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Run Lighthouse CI
         uses: treosh/lighthouse-ci-action@2e159d989f91bb9e399801b3e1ad90bcd4749f75 # v9
         with:
-          urls: |
-            https://buffaloprojects.com
-            https://buffaloprojects.com/events
-            https://buffaloprojects.com/legal/privacy
+          configPath: ./lighthouserc.release.json
           # The v9 artifact uploader uses GitHub's retired artifact API. Keep
           # temporary Lighthouse storage enabled without failing the release.
           uploadArtifacts: false

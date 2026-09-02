@@ -4,6 +4,9 @@ import Link from "next/link";
 
 import { CohortInterestForm } from "../_components/CohortInterestForm";
 
+import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
+import { serializeJsonLd } from "@/lib/jsonLd";
+
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "A free working room in Buffalo | Buffalo Projects";
 const DESCRIPTION =
@@ -45,8 +48,7 @@ const workingRoomQuestions = [
   },
   {
     question: "Is the room scheduled yet?",
-    answer:
-      "Not yet. Buffalo Projects is exploring a late-September evening with 469 Franklin Makerspace, an independent participating space. The exact evening and operating details are not confirmed.",
+    answer: `Not yet. ${OPEN_COHORT_INTEREST.planningWindow} with ${OPEN_COHORT_INTEREST.place}, an independent participating space. The exact evening and operating details are not confirmed.`,
   },
   {
     question: "Can complete beginners participate?",
@@ -100,7 +102,7 @@ export default async function OpenCohortPage({
     <article data-material="cohort" className="bp-system text-[var(--bp-text)]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       <header className="mx-auto w-full max-w-[1180px] px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-20">
@@ -110,10 +112,10 @@ export default async function OpenCohortPage({
           </h1>
           <p className="mt-7 max-w-[650px] text-[18px] leading-8 text-[var(--bp-text-muted)] sm:text-[20px]">
             We are planning a free evening for people who want to bring
-            something real, work beside others, and make progress. We are
-            exploring a late-September evening with 469 Franklin Makerspace, an
-            independent participating space. The exact evening and operating
-            details are not confirmed.
+            something real, work beside others, and make progress.{" "}
+            {OPEN_COHORT_INTEREST.planningWindow} with{" "}
+            {OPEN_COHORT_INTEREST.place}, an independent participating space.
+            The exact evening and operating details are not confirmed.
           </p>
           <a
             href="#interest"
@@ -140,7 +142,7 @@ export default async function OpenCohortPage({
           <figcaption className="flex items-center justify-between gap-5 py-5">
             <div>
               <p className="text-[16px] font-semibold">
-                469 Franklin Makerspace
+                {OPEN_COHORT_INTEREST.place}
               </p>
               <p className="mt-1 text-[13px] text-[var(--bp-text-muted)]">
                 Independent participating space. This is not Buffalo Projects
@@ -162,10 +164,10 @@ export default async function OpenCohortPage({
           className="grid border-t border-[var(--bp-border)] [--bp-enter-delay:140ms] sm:grid-cols-2 lg:grid-cols-4"
         >
           {[
-            ["When", "Late September is being explored"],
-            ["Time", "Not confirmed"],
-            ["Where", "469 Franklin, independently operated"],
-            ["Cost", "Free for people"],
+            ["When", OPEN_COHORT_INTEREST.planningWindow],
+            ["Time", OPEN_COHORT_INTEREST.time],
+            ["Where", `${OPEN_COHORT_INTEREST.place}, independently operated`],
+            ["Cost", `${OPEN_COHORT_INTEREST.cost} for people`],
           ].map(([term, detail]) => (
             <div key={term} className="py-4 sm:pr-8">
               <dt className="text-[11px] font-medium text-[var(--bp-text-faint)]">

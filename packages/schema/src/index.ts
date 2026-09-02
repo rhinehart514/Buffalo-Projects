@@ -311,6 +311,7 @@ export const projectUpdateInputSchema = z
     coverImageUrl: httpUrlSchema.optional(),
     metricLabel: z.string().trim().max(500).optional(),
     metricValue: z.string().trim().max(500).optional(),
+    openRoles: z.array(projectRoleSchema).max(5).optional(),
     order: z.number().nonnegative().optional(),
     curation: projectCurationSchema.optional(),
     evidenceBindings: evidenceBindingsSchema.optional(),
@@ -325,18 +326,6 @@ export const projectsResponseSchema = z.object({
 export const projectJsonSchema = z.toJSONSchema(projectSchema, {
   target: "draft-7",
   unrepresentable: "any",
-});
-
-export const profileSchema = z.object({
-  id: z.string().min(1),
-  handle: z.string().min(2),
-  name: z.string().min(1),
-  oneLiner: z.string().optional(),
-  bio: z.string().optional(),
-  school: z.string().optional(),
-  major: z.string().optional(),
-  gradYear: z.string().optional(),
-  avatarUrl: z.string().url().optional(),
 });
 
 // A vouch is a named witness's on-the-record attestation for a builder. It is
@@ -369,6 +358,61 @@ export const vouchSchema = z.object({
   visible: z.boolean().optional(),
 });
 
+export const VOUCH_SUBMISSION_LIMITS = {
+  authorName: 100,
+  authorRole: 100,
+  relationship: 100,
+  contribution: 200,
+  outcome: 300,
+  text: 600,
+} as const;
+
+function optionalBlankTrimmedString(max: number) {
+  return z.preprocess(
+    (value) =>
+      value === null || (typeof value === "string" && value.trim().length === 0)
+        ? undefined
+        : value,
+    z.string().trim().min(1).max(max).optional(),
+  );
+}
+
+/** The one bounded witness-submission shape accepted by public and service writers. */
+export const vouchSubmissionSchema = z
+  .object({
+    authorName: z
+      .string()
+      .trim()
+      .min(1)
+      .max(VOUCH_SUBMISSION_LIMITS.authorName),
+    authorRole: optionalBlankTrimmedString(VOUCH_SUBMISSION_LIMITS.authorRole),
+    relationship: z
+      .string()
+      .trim()
+      .min(1)
+      .max(VOUCH_SUBMISSION_LIMITS.relationship),
+    contribution: z
+      .string()
+      .trim()
+      .min(1)
+      .max(VOUCH_SUBMISSION_LIMITS.contribution),
+    outcome: optionalBlankTrimmedString(VOUCH_SUBMISSION_LIMITS.outcome),
+    text: optionalBlankTrimmedString(VOUCH_SUBMISSION_LIMITS.text),
+  })
+  .strict()
+  .transform((submission) => ({
+    authorName: submission.authorName,
+    authorRole: submission.authorRole ?? null,
+    relationship: submission.relationship,
+    contribution: submission.contribution,
+    ...(submission.outcome ? { outcome: submission.outcome } : {}),
+    text:
+      submission.text ??
+      [submission.contribution, submission.outcome]
+        .filter((value): value is string => Boolean(value))
+        .join("\n\n"),
+  }));
+
 export type ProjectCategory = z.infer<typeof projectCategorySchema>;
 export type ProjectStage = z.infer<typeof projectStageSchema>;
 export type ProjectPrivacy = z.infer<typeof projectPrivacySchema>;
@@ -392,5 +436,5 @@ export type ProjectEvidence = z.infer<typeof projectEvidenceSchema>;
 export type ProjectMilestone = z.infer<typeof projectMilestoneSchema>;
 export type EvidenceBindings = z.infer<typeof evidenceBindingsSchema>;
 export type Project = z.infer<typeof projectSchema>;
-export type Profile = z.infer<typeof profileSchema>;
 export type Vouch = z.infer<typeof vouchSchema>;
+export type VouchSubmission = z.output<typeof vouchSubmissionSchema>;

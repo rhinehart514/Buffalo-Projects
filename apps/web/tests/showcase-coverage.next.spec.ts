@@ -12,9 +12,8 @@
  * both "added to the barrel, forgot the inventory" and "inventory lists it
  * but the page no longer renders it."
  *
- * Tagged @visual is intentionally NOT applied — this is a fast, app-only
- * structural test and should run with the normal suite. It needs only the
- * running Next app (no emulator, no auth).
+ * This structural test runs with the normal suite and needs only the running
+ * Next app (no emulator, no auth).
  *
  * Run:  pnpm playwright test showcase-coverage
  */

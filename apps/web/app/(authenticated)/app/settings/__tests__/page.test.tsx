@@ -194,6 +194,14 @@ describe("SettingsPage", () => {
         headers: { Authorization: "Bearer settings-token" },
       }),
     );
+    expect(
+      screen.queryByRole("heading", { name: "Connections" }),
+    ).not.toBeInTheDocument();
+    expect(
+      fetchMock.mock.calls.some(([input]) =>
+        input.toString().includes("/sources/"),
+      ),
+    ).toBe(false);
     await userEvent
       .setup()
       .click(screen.getByRole("button", { name: "Visibility" }));
@@ -202,12 +210,13 @@ describe("SettingsPage", () => {
       "true",
     );
     expect(window.location.hash).toBe("#privacy");
+    expect(screen.getByRole("heading", { name: "Visibility" })).toBeVisible();
     expect(
-      screen.getByRole("heading", { name: "Visibility", hidden: true }),
-    ).toBeInTheDocument();
+      screen.queryByRole("heading", { name: "Account" }),
+    ).not.toBeInTheDocument();
     expect(
       screen
-        .getAllByRole("radio", { hidden: true })
+        .getAllByRole("radio")
         .some((radio) => radio.getAttribute("aria-checked") === "true"),
     ).toBe(true);
   });
@@ -257,7 +266,7 @@ describe("SettingsPage", () => {
 
   it("handles an unavailable auth token and callback errors without exposing settings", async () => {
     settingsMocks.user = makeUser();
-    settingsMocks.search = "github=error&linkedin=not_configured";
+    settingsMocks.search = "github=error&reason=token_failed";
     mockAuth.currentUser = null;
     setupFetch(Response.json({ builder: null }));
 
@@ -270,10 +279,7 @@ describe("SettingsPage", () => {
     ).toBeVisible();
     await waitFor(() => {
       expect(settingsMocks.toastError).toHaveBeenCalledWith(
-        "GitHub connection failed: unknown",
-      );
-      expect(settingsMocks.toastError).toHaveBeenCalledWith(
-        "LinkedIn connection is not available in this environment.",
+        "GitHub connection failed: token failed",
       );
     });
   });
@@ -485,7 +491,7 @@ describe("SettingsPage", () => {
     expect(screen.getByText("Incorrect current password.")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Connections" }));
-    await user.click(screen.getByRole("button", { name: "Connect" }));
+    await user.click(await screen.findByRole("button", { name: "Connect" }));
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
         "/api/github/connect",

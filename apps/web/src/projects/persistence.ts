@@ -1,11 +1,4 @@
-import {
-  projectCategorySchema,
-  projectCurationSchema,
-  projectPrivacySchema,
-  projectRoleSchema,
-  projectStageSchema,
-} from "@buffalo/schema";
-import { z } from "zod";
+import { projectSchema } from "@buffalo/schema";
 
 import type { Project } from "@/types/domain";
 
@@ -78,91 +71,55 @@ export function requirePersistedDate<T>(
   return date;
 }
 
-const stringArraySchema = z.array(z.string());
-const collaboratorArraySchema = z.array(
-  z.object({
-    builderId: z.string().min(1),
-    role: projectRoleSchema,
-    joinedAt: z.unknown().transform((value, ctx) => {
-      try {
-        return requirePersistedDate(value, "project collaborator", "joinedAt");
-      } catch (error) {
-        ctx.addIssue({
-          code: "custom",
-          message: error instanceof Error ? error.message : "invalid timestamp",
-        });
-        return z.NEVER;
-      }
-    }),
-    invitedBy: z.string().min(1),
-  }),
-);
-const openRolesSchema = z.array(projectRoleSchema);
-
-function optionalString(value: PersistedValue): string | undefined {
-  return typeof value === "string" ? value : undefined;
-}
-
-function optionalNumber(value: PersistedValue): number | undefined {
-  return typeof value === "number" && Number.isFinite(value)
-    ? value
-    : undefined;
-}
-
-function optionalRecord<T>(value: PersistedValue): T | undefined {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as T)
-    : undefined;
-}
-
-function optionalParsed<T>(
-  schema: z.ZodType<T>,
-  value: PersistedValue,
-): T | undefined {
+function canonicalEvidenceBindings(value: PersistedValue): PersistedValue {
   if (value === undefined || value === null) {
-    return undefined;
+    return value;
   }
-  const parsed = schema.safeParse(value);
-  return parsed.success ? parsed.data : undefined;
-}
-
-function readStringArray(value: PersistedValue): string[] {
-  const parsed = stringArraySchema.safeParse(value);
-  return parsed.success ? parsed.data : [];
-}
-
-function canonicalEvidenceBindings(
-  value: PersistedValue,
-): Project["evidenceBindings"] {
-  const stored = optionalRecord<Record<string, PersistedValue>>(value);
-  if (!stored) {
-    return undefined;
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return value;
   }
 
-  const githubRepo = optionalString(stored["githubRepo"]);
-  const customUrls = Array.isArray(stored["customUrls"])
-    ? stored["customUrls"].flatMap((candidate) => {
-        if (typeof candidate !== "string") {
-          return [];
-        }
-        try {
-          const url = new URL(candidate);
-          return url.protocol === "http:" || url.protocol === "https:"
-            ? [candidate]
-            : [];
-        } catch {
-          return [];
-        }
-      })
-    : undefined;
+  const stored = value as Record<string, PersistedValue>;
 
   // Deliberately project only the two live bindings. Retired Square,
   // Instagram, and Substack keys may remain on legacy documents but never
-  // re-enter the canonical Project model.
+  // re-enter the canonical Project model. The shared schema validates the
+  // retained values instead of silently repairing malformed live data.
   return {
-    ...(githubRepo !== undefined ? { githubRepo } : {}),
-    ...(customUrls !== undefined ? { customUrls } : {}),
+    ...(stored["githubRepo"] !== undefined
+      ? { githubRepo: stored["githubRepo"] }
+      : {}),
+    ...(stored["customUrls"] !== undefined
+      ? { customUrls: stored["customUrls"] }
+      : {}),
   };
+}
+
+function normalizeNestedDate(
+  value: PersistedValue,
+  record: string,
+  field: string,
+  nestedField: string,
+): PersistedValue {
+  if (!Array.isArray(value)) {
+    return value;
+  }
+
+  return value.map((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      return item;
+    }
+    const normalized = { ...item } as Record<string, PersistedValue>;
+    const nested = normalized[nestedField];
+    if (nested !== undefined && nested !== null) {
+      normalized[nestedField] = requirePersistedDate(
+        nested,
+        record,
+        `${field}.${index}.${nestedField}`,
+      );
+    }
+    return normalized;
+  });
 }
 
 export interface HydrateProjectInput {
@@ -191,71 +148,97 @@ export function hydrateProject(input: HydrateProjectInput): Project {
     return invalid(record, "builderId", "document path has no storage owner");
   }
 
-  const title = data["title"];
-  if (typeof title !== "string" || !title.trim()) {
-    return invalid(record, "title", "expected a non-empty string");
-  }
-
-  const privacyResult = projectPrivacySchema.safeParse(
-    data["privacy"] ?? "private",
-  );
-  if (!privacyResult.success) {
-    return invalid(record, "privacy", "expected a supported privacy value");
-  }
-  const privacy = privacyResult.data;
-
-  let description = optionalString(data["description"]) ?? "";
-  if (privacy === "encrypted" && description && input.decryptDescription) {
+  let description = data["description"];
+  if (
+    data["privacy"] === "encrypted" &&
+    typeof description === "string" &&
+    description &&
+    input.decryptDescription
+  ) {
     try {
       description = input.decryptDescription(description, builderId);
     } catch {
-      description = "[encrypted — unable to decrypt]";
+      return invalid(
+        record,
+        "description",
+        "encrypted value could not be decrypted",
+      );
     }
   }
 
-  const coOwnerIds = readStringArray(data["coOwnerIds"]);
-  const ownerPageVisible = readStringArray(data["ownerPageVisible"]);
-  const ownerPageHidden = readStringArray(data["ownerPageHidden"]);
-  const collaborators = optionalParsed(
-    collaboratorArraySchema,
-    data["collaborators"],
-  );
-
-  return {
+  const candidate = {
     id,
     builderId,
-    slug: optionalString(data["slug"]),
-    title,
+    slug: data["slug"],
+    title: data["title"],
     description,
-    privacy,
-    shareToken: optionalString(data["shareToken"]),
-    stage: optionalParsed(projectStageSchema, data["stage"]),
-    builderRole: optionalString(data["builderRole"]),
-    category: optionalParsed(projectCategorySchema, data["category"]),
-    primarySkills: optionalParsed(stringArraySchema, data["primarySkills"]),
-    currentAsk: optionalString(data["currentAsk"]),
-    proofStatements: optionalParsed(stringArraySchema, data["proofStatements"]),
-    skillEvidence: Array.isArray(data["skillEvidence"])
-      ? (data["skillEvidence"] as Project["skillEvidence"])
-      : undefined,
-    projectUrl: optionalString(data["projectUrl"]),
-    githubRepoUrl: optionalString(data["githubRepoUrl"]),
-    projectUrlStatus: optionalParsed(
-      z.enum(["live", "down", "unknown"]),
-      data["projectUrlStatus"],
+    templateType: data["templateType"],
+    privacy: data["privacy"],
+    stage: data["stage"],
+    builderRole: data["builderRole"],
+    category: data["category"],
+    primarySkills: data["primarySkills"],
+    currentAsk: data["currentAsk"],
+    proofStatements: data["proofStatements"],
+    skillEvidence: data["skillEvidence"],
+    projectUrl: data["projectUrl"],
+    githubRepoUrl: data["githubRepoUrl"],
+    projectUrlStatus: data["projectUrlStatus"],
+    coverImageUrl: data["coverImageUrl"],
+    metricLabel: data["metricLabel"],
+    metricValue: data["metricValue"],
+    order: data["order"],
+    evidence: normalizeNestedDate(
+      data["evidence"],
+      record,
+      "evidence",
+      "createdAt",
     ),
-    coverImageUrl: optionalString(data["coverImageUrl"]),
-    metricLabel: optionalString(data["metricLabel"]),
-    metricValue: optionalString(data["metricValue"]),
-    order: optionalNumber(data["order"]) ?? 0,
+    milestones: data["milestones"],
     evidenceBindings: canonicalEvidenceBindings(data["evidenceBindings"]),
-    pageConfig: optionalRecord<Project["pageConfig"]>(data["pageConfig"]),
-    collaborators: collaborators ?? [],
-    collaboratorIds: readStringArray(data["collaboratorIds"]),
-    coOwnerIds,
-    ownerContributions: optionalRecord<Project["ownerContributions"]>(
-      data["ownerContributions"],
+    pageConfig: data["pageConfig"],
+    collaborators: normalizeNestedDate(
+      data["collaborators"],
+      record,
+      "collaborators",
+      "joinedAt",
     ),
+    collaboratorIds: data["collaboratorIds"],
+    coOwnerIds: data["coOwnerIds"],
+    ownerContributions: data["ownerContributions"],
+    ownerPageHidden: data["ownerPageHidden"],
+    ownerPageVisible: data["ownerPageVisible"],
+    curation: data["curation"],
+    openRoles: data["openRoles"],
+    createdAt: requirePersistedDate(data["createdAt"], record, "createdAt"),
+    lastActiveAt: requirePersistedDate(
+      data["lastActiveAt"],
+      record,
+      "lastActiveAt",
+    ),
+  };
+
+  const parsed = projectSchema.safeParse(candidate);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return invalid(
+      record,
+      issue?.path.join(".") || "record",
+      issue?.message ?? "failed canonical Project validation",
+    );
+  }
+
+  const coOwnerIds = parsed.data.coOwnerIds ?? [];
+  const ownerPageVisible = parsed.data.ownerPageVisible ?? [];
+  const ownerPageHidden = parsed.data.ownerPageHidden ?? [];
+  return {
+    ...parsed.data,
+    ...(typeof data["shareToken"] === "string"
+      ? { shareToken: data["shareToken"] }
+      : {}),
+    collaborators: parsed.data.collaborators ?? [],
+    collaboratorIds: parsed.data.collaboratorIds ?? [],
+    coOwnerIds,
     ownerPageHidden: Array.from(
       new Set([
         ...ownerPageHidden,
@@ -263,13 +246,6 @@ export function hydrateProject(input: HydrateProjectInput): Project {
       ]),
     ),
     ownerPageVisible,
-    curation: optionalParsed(projectCurationSchema, data["curation"]),
-    openRoles: optionalParsed(openRolesSchema, data["openRoles"]) ?? [],
-    createdAt: requirePersistedDate(data["createdAt"], record, "createdAt"),
-    lastActiveAt: requirePersistedDate(
-      data["lastActiveAt"],
-      record,
-      "lastActiveAt",
-    ),
+    openRoles: parsed.data.openRoles ?? [],
   };
 }

@@ -7,7 +7,10 @@ const {
   mockWorkEntriesQuery,
   mockCollectionRef,
   mockDocRef,
+  mockTransaction,
+  runTransactionSpy,
   resolveEditableProject,
+  resolveReadableProject,
   setDocSnap,
 } = vi.hoisted(() => {
   const _mockFieldValue = {
@@ -28,6 +31,7 @@ const {
     id: "mock-entry-id",
     get: async () => _docSnap,
     create: vi.fn(async () => {}),
+    set: vi.fn(async () => {}),
     update: vi.fn(async () => {}),
     delete: vi.fn(async () => {}),
   };
@@ -47,6 +51,22 @@ const {
     doc: vi.fn(() => _mockBuilderDocRef),
   };
 
+  const _mockTransaction = {
+    get: vi.fn(
+      async <T>(ref: { get?: () => Promise<T> }): Promise<T> =>
+        ref.get ? ref.get() : (_docSnap as T),
+    ),
+    create: vi.fn(),
+    set: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  };
+  const _runTransactionSpy = vi.fn(
+    async <T>(
+      callback: (transaction: typeof _mockTransaction) => T | Promise<T>,
+    ): Promise<T> => callback(_mockTransaction),
+  );
+
   const _mockAdminDb = {
     collection: vi.fn((name: string) => {
       if (name === "builders") {
@@ -54,9 +74,11 @@ const {
       }
       return {};
     }),
+    runTransaction: _runTransactionSpy,
   };
 
   const _resolveEditableProject = vi.fn();
+  const _resolveReadableProject = vi.fn();
 
   return {
     mockAdminDb: _mockAdminDb,
@@ -64,7 +86,10 @@ const {
     mockWorkEntriesQuery: _mockQuery,
     mockCollectionRef: _mockCollectionRef,
     mockDocRef: _mockDocRef,
+    mockTransaction: _mockTransaction,
+    runTransactionSpy: _runTransactionSpy,
     resolveEditableProject: _resolveEditableProject,
+    resolveReadableProject: _resolveReadableProject,
     setSnap: (s: any) => {
       _snap = s;
     },
@@ -94,10 +119,11 @@ import * as projectService from "@/services/projectService";
 vi.spyOn(projectService, "resolveEditableProject").mockImplementation(
   resolveEditableProject,
 );
+vi.spyOn(projectService, "resolveReadableProject").mockImplementation(
+  resolveReadableProject,
+);
 const {
   createWorkEntryIdempotent,
-  createWorkEntriesFromCommits,
-  createWorkEntriesFromReleases,
   createManualWorkEntry,
   resolveVisibleProjectIds,
   getPublicWorkLog,
@@ -109,22 +135,18 @@ const {
 import type { Project } from "@/types/domain";
 
 // Wire the standard workEntries/projects collection mock for createManualWorkEntry.
-function mockManualCollections(opts?: {
-  add?: (...args: any[]) => Promise<any>;
-  projectUpdate?: (...args: any[]) => Promise<any>;
-}) {
-  const add = opts?.add ?? vi.fn(async () => ({ id: "entry-id" }));
-  const projectUpdate = opts?.projectUpdate ?? vi.fn(async () => {});
+function mockManualCollections(opts?: { entryId?: string }) {
+  mockDocRef.id = opts?.entryId ?? "entry-id";
   mockAdminDb.collection = vi.fn((name: string) => {
     if (name === "builders") {
       return {
         doc: vi.fn(() => ({
           collection: vi.fn((subName: string) => {
             if (subName === "workEntries") {
-              return { add, doc: mockCollectionRef.doc };
+              return { doc: mockCollectionRef.doc };
             }
             if (subName === "projects") {
-              return { doc: vi.fn(() => ({ update: projectUpdate })) };
+              return { doc: vi.fn(() => mockDocRef) };
             }
             return {};
           }),
@@ -133,7 +155,17 @@ function mockManualCollections(opts?: {
     }
     return {};
   }) as any;
-  return { add, projectUpdate };
+  return {
+    add: mockTransaction.set,
+    projectUpdate: mockTransaction.update,
+  };
+}
+
+function failNextTransaction(error: Error & { code?: number | string }) {
+  runTransactionSpy.mockImplementationOnce(async (callback) => {
+    await callback(mockTransaction);
+    throw error;
+  });
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -176,19 +208,79 @@ describe("workEntryService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     resolveEditableProject.mockResolvedValue({ storageOwnerId: "builder-1" });
+    resolveReadableProject.mockResolvedValue({ storageOwnerId: "builder-1" });
     mockWorkEntriesQuery.get = async () => ({ docs: [], empty: true });
-    setDocSnap({ exists: false });
+    setDocSnap({
+      id: "project-1",
+      exists: true,
+      data: () => ({
+        title: "Project",
+        description: "Project description",
+        privacy: "private",
+        coOwnerIds: [],
+        createdAt: { toDate: () => new Date("2026-08-01") },
+        lastActiveAt: { toDate: () => new Date("2026-08-02") },
+      }),
+    });
     mockDocRef.create.mockResolvedValue(undefined);
+    mockDocRef.id = "mock-entry-id";
+    runTransactionSpy.mockImplementation(async (callback) =>
+      callback(mockTransaction),
+    );
     mockCollectionRef.doc.mockImplementation(() => mockDocRef);
   });
 
   describe("createWorkEntryIdempotent", () => {
-    it("creates a new work entry with deterministic id", async () => {
-      const mockCreate = vi.fn(async () => {});
-      mockAdminDb.collection("builders").doc().collection().doc = vi.fn(() => ({
-        create: mockCreate,
-      }));
+    it.each([
+      [
+        "empty title",
+        { source: "manual", title: "   ", visibility: "private" },
+      ],
+      [
+        "non-http evidence URL",
+        {
+          source: "manual",
+          title: "Unsafe evidence",
+          visibility: "private",
+          evidenceLinks: ["javascript:alert(1)"],
+        },
+      ],
+      [
+        "non-finite metric",
+        {
+          source: "manual",
+          title: "Bad metric",
+          visibility: "private",
+          metric: {
+            label: "Revenue",
+            value: Number.POSITIVE_INFINITY,
+            unit: "usd",
+          },
+        },
+      ],
+      [
+        "invalid occurrence date",
+        {
+          source: "manual",
+          title: "Bad date",
+          visibility: "private",
+          occurredAt: new Date("not-a-date"),
+        },
+      ],
+    ])(
+      "rejects %s before resolving authority or writing",
+      async (_case, data) => {
+        await expect(
+          createWorkEntryIdempotent("builder-1", "stable-ref", data as never),
+        ).rejects.toThrow();
 
+        expect(resolveEditableProject).not.toHaveBeenCalled();
+        expect(runTransactionSpy).not.toHaveBeenCalled();
+        expect(mockTransaction.create).not.toHaveBeenCalled();
+      },
+    );
+
+    it("creates a new work entry with deterministic id", async () => {
       const result = await createWorkEntryIdempotent(
         "builder-1",
         "commit-abc",
@@ -201,17 +293,55 @@ describe("workEntryService", () => {
 
       expect(result.id).toBe("builder-1-github_commit-commit-abc");
       expect(result.created).toBe(true);
+      expect(mockTransaction.create).toHaveBeenCalledWith(
+        mockDocRef,
+        expect.objectContaining({ title: "Fix bug" }),
+      );
+      expect(runTransactionSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("creates a linked idempotent entry and Project recency in one transaction", async () => {
+      resolveEditableProject.mockResolvedValueOnce({
+        storageOwnerId: "storage-owner",
+      });
+      setDocSnap({
+        id: "project-1",
+        exists: true,
+        data: () => ({
+          title: "Shared Project",
+          description: "Shared",
+          privacy: "private",
+          coOwnerIds: ["builder-1"],
+          createdAt: { toDate: () => new Date("2026-08-01") },
+          lastActiveAt: { toDate: () => new Date("2026-08-02") },
+        }),
+      });
+
+      await expect(
+        createWorkEntryIdempotent("builder-1", "commit-linked", {
+          source: "github_commit",
+          title: "Linked fix",
+          visibility: "public",
+          projectId: "project-1",
+        }),
+      ).resolves.toEqual({
+        id: "builder-1-github_commit-commit-linked",
+        created: true,
+      });
+
+      expect(mockTransaction.create).toHaveBeenCalledTimes(1);
+      expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
+        lastActiveAt: "SERVER_TIMESTAMP",
+      });
+      expect(runTransactionSpy).toHaveBeenCalledTimes(1);
     });
 
     it("returns created: false when entry already exists", async () => {
-      const mockCreate = vi.fn(async () => {
-        const error: any = new Error("Already exists");
-        error.code = "already-exists";
-        throw error;
-      });
-      mockAdminDb.collection("builders").doc().collection().doc = vi.fn(() => ({
-        create: mockCreate,
-      }));
+      failNextTransaction(
+        Object.assign(new Error("Already exists"), {
+          code: "already-exists",
+        }),
+      );
 
       const result = await createWorkEntryIdempotent(
         "builder-1",
@@ -224,17 +354,13 @@ describe("workEntryService", () => {
       );
 
       expect(result.created).toBe(false);
+      expect(runTransactionSpy).toHaveBeenCalledTimes(1);
     });
 
     it("handles numeric error code 6 (already-exists)", async () => {
-      const mockCreate = vi.fn(async () => {
-        const error: any = new Error("Document exists");
-        error.code = 6;
-        throw error;
-      });
-      mockAdminDb.collection("builders").doc().collection().doc = vi.fn(() => ({
-        create: mockCreate,
-      }));
+      failNextTransaction(
+        Object.assign(new Error("Document exists"), { code: 6 }),
+      );
 
       const result = await createWorkEntryIdempotent("builder-1", "ref", {
         source: "manual",
@@ -246,12 +372,7 @@ describe("workEntryService", () => {
     });
 
     it("throws on unexpected errors", async () => {
-      const mockCreate = vi.fn(async () => {
-        throw new Error("Network error");
-      });
-      mockAdminDb.collection("builders").doc().collection().doc = vi.fn(() => ({
-        create: mockCreate,
-      }));
+      failNextTransaction(new Error("Network error"));
 
       await expect(
         createWorkEntryIdempotent("builder-1", "ref", {
@@ -263,259 +384,22 @@ describe("workEntryService", () => {
     });
   });
 
-  describe("createWorkEntriesFromCommits", () => {
-    it("returns 0 when commits array is empty", async () => {
-      const result = await createWorkEntriesFromCommits("builder-1", [], []);
-
-      expect(result).toBe(0);
-    });
-
-    it("skips commits without SHA", async () => {
-      const commits = [
-        { message: "Test", date: "2024-01-01", repo: "test/repo", sha: "" },
-      ];
-
-      const result = await createWorkEntriesFromCommits(
-        "builder-1",
-        commits,
-        [],
-      );
-
-      expect(result).toBe(0);
-    });
-
-    it("skips duplicate commits (dedup by SHA)", async () => {
-      mockWorkEntriesQuery.get = async () => ({
-        docs: [{ id: "legacy-entry" }],
-        empty: false,
-      });
-
-      const commits = [
-        {
-          message: "Existing commit",
-          date: "2024-01-01",
-          repo: "test/repo",
-          sha: "abc1234",
-        },
-      ];
-
-      const result = await createWorkEntriesFromCommits(
-        "builder-1",
-        commits,
-        [],
-      );
-
-      expect(result).toBe(0);
-      expect(mockDocRef.create).not.toHaveBeenCalled();
-    });
-
-    it("creates work entries for new commits", async () => {
-      const commits = [
-        {
-          message: "Add feature\n\nMore details",
-          date: "2024-01-15T10:00:00Z",
-          repo: "user/project",
-          sha: "abc1234567890",
-        },
-      ];
-
-      const result = await createWorkEntriesFromCommits(
-        "builder-1",
-        commits,
-        [],
-      );
-
-      expect(result).toBe(1);
-      expect(mockDocRef.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          source: "github_commit",
-          title: "Add feature",
-          visibility: "private",
-          occurredAt: new Date("2024-01-15T10:00:00Z"),
-          githubData: expect.objectContaining({
-            sha: "abc1234",
-            repoName: "user/project",
-          }),
-        }),
-      );
-    });
-
-    it("matches commit to project by repo URL", async () => {
-      const commits = [
-        {
-          message: "Commit",
-          date: "2024-01-15",
-          repo: "user/my-project",
-          sha: "def456",
-          repoUrl: "https://github.com/user/my-project",
-        },
-      ];
-
-      const projects = [
-        {
-          id: "proj-1",
-          githubRepoUrl: "https://github.com/user/my-project",
-        },
-      ];
-
-      await createWorkEntriesFromCommits("builder-1", commits, projects as any);
-
-      expect(mockDocRef.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          projectId: "proj-1",
-        }),
-      );
-    });
-
-    it("skips commits with malformed provider dates", async () => {
-      const result = await createWorkEntriesFromCommits(
-        "builder-1",
-        [
-          {
-            message: "Bad timestamp",
-            date: "not-a-date",
-            repo: "user/project",
-            sha: "bad-date-sha",
-          },
-        ],
-        [],
-      );
-
-      expect(result).toBe(0);
-      expect(mockDocRef.create).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("createWorkEntriesFromReleases", () => {
-    it("returns 0 when releases array is empty", async () => {
-      const result = await createWorkEntriesFromReleases("builder-1", [], []);
-
-      expect(result).toBe(0);
-    });
-
-    it("creates work entries for new releases", async () => {
-      const releases = [
-        {
-          tag: "v1.0.0",
-          name: "Version 1.0",
-          date: "2024-02-01T10:00:00Z",
-          repo: "user/project",
-        },
-      ];
-
-      const result = await createWorkEntriesFromReleases(
-        "builder-1",
-        releases,
-        [],
-      );
-
-      expect(result).toBe(1);
-      expect(mockDocRef.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          source: "github_release",
-          title: "Version 1.0",
-          visibility: "private",
-          occurredAt: new Date("2024-02-01T10:00:00Z"),
-          githubData: expect.objectContaining({
-            releaseTag: "v1.0.0",
-            releaseName: "Version 1.0",
-          }),
-        }),
-      );
-    });
-
-    it("skips releases already represented by a legacy work entry", async () => {
-      mockWorkEntriesQuery.get = async () => ({
-        docs: [{ id: "legacy-release" }],
-        empty: false,
-      });
-
-      const result = await createWorkEntriesFromReleases(
-        "builder-1",
-        [
-          {
-            tag: "v1.0.0",
-            name: "Existing release",
-            date: "2024-02-01T10:00:00Z",
-            repo: "user/project",
-          },
-        ],
-        [],
-      );
-
-      expect(result).toBe(0);
-      expect(mockDocRef.create).not.toHaveBeenCalled();
-    });
-
-    it("skips releases with malformed provider dates", async () => {
-      const result = await createWorkEntriesFromReleases(
-        "builder-1",
-        [
-          {
-            tag: "v-bad",
-            name: "Bad release",
-            date: "not-a-date",
-            repo: "user/project",
-          },
-        ],
-        [],
-      );
-
-      expect(result).toBe(0);
-      expect(mockDocRef.create).not.toHaveBeenCalled();
-    });
-
-    it("uses a deterministic provider ref for release retries", async () => {
-      mockWorkEntriesQuery.get = async () => ({ docs: [], empty: true });
-      mockDocRef.create.mockRejectedValueOnce(
-        Object.assign(new Error("exists"), { code: "already-exists" }),
-      );
-
-      const result = await createWorkEntriesFromReleases(
-        "builder-1",
-        [
-          {
-            tag: "v1.0.0",
-            name: "Version 1.0",
-            date: "2024-02-01T10:00:00Z",
-            repo: "user/project",
-          },
-        ],
-        [],
-      );
-
-      expect(result).toBe(0);
-      expect(mockCollectionRef.doc).toHaveBeenCalledWith(
-        "builder-1-github_release-user/project:v1.0.0",
-      );
-    });
-  });
-
   describe("createManualWorkEntry", () => {
-    it("creates manual work entry with required fields", async () => {
-      const mockAdd = vi.fn(async () => ({ id: "manual-entry-id" }));
-      const mockProjectUpdate = vi.fn(async () => {});
+    it("rejects malformed photo URLs before any Project lookup or write", async () => {
+      await expect(
+        createManualWorkEntry("builder-1", {
+          title: "Photo proof",
+          photoUrls: ["data:image/png;base64,unsafe"],
+        }),
+      ).rejects.toThrow();
 
-      mockAdminDb.collection = vi.fn((name: string) => {
-        if (name === "builders") {
-          return {
-            doc: vi.fn(() => ({
-              collection: vi.fn((subName: string) => {
-                if (subName === "workEntries") {
-                  return { add: mockAdd };
-                }
-                if (subName === "projects") {
-                  return {
-                    doc: vi.fn(() => ({ update: mockProjectUpdate })),
-                  };
-                }
-                return {};
-              }),
-            })),
-          };
-        }
-        return {};
-      });
+      expect(resolveEditableProject).not.toHaveBeenCalled();
+      expect(runTransactionSpy).not.toHaveBeenCalled();
+      expect(mockTransaction.set).not.toHaveBeenCalled();
+    });
+
+    it("creates manual work entry with required fields", async () => {
+      mockManualCollections({ entryId: "manual-entry-id" });
 
       const result = await createManualWorkEntry("builder-1", {
         title: "Wrote documentation",
@@ -524,7 +408,11 @@ describe("workEntryService", () => {
       expect(result.id).toBe("manual-entry-id");
       expect(result.source).toBe("manual");
       expect(result.title).toBe("Wrote documentation");
-      expect(mockAdd).toHaveBeenCalled();
+      expect(mockTransaction.set).toHaveBeenCalledWith(
+        mockDocRef,
+        expect.objectContaining({ title: "Wrote documentation" }),
+      );
+      expect(runTransactionSpy).toHaveBeenCalledTimes(1);
     });
 
     it("preserves an integration event time and defaults it private", async () => {
@@ -540,7 +428,8 @@ describe("workEntryService", () => {
 
       expect(result.occurredAt).toEqual(occurredAt);
       expect(result.visibility).toBe("private");
-      expect(mockDocRef.create).toHaveBeenCalledWith(
+      expect(mockTransaction.create).toHaveBeenCalledWith(
+        mockDocRef,
         expect.objectContaining({
           occurredAt,
           dateKey: "2026-06-14",
@@ -560,6 +449,7 @@ describe("workEntryService", () => {
       });
 
       expect(add).toHaveBeenCalledWith(
+        mockDocRef,
         expect.objectContaining({
           source: "github_release",
           title: "Release note",
@@ -574,7 +464,7 @@ describe("workEntryService", () => {
         title: "Existing MCP work",
         visibility: "private",
       });
-      mockDocRef.create.mockRejectedValueOnce(
+      failNextTransaction(
         Object.assign(new Error("exists"), { code: "already-exists" }),
       );
       setDocSnap({ exists: true, data: existing.data });
@@ -601,42 +491,21 @@ describe("workEntryService", () => {
       await createManualWorkEntry("builder-1", { title: "Same update" });
 
       expect(add).toHaveBeenCalledTimes(2);
-      expect(mockDocRef.create).not.toHaveBeenCalled();
+      expect(mockTransaction.create).not.toHaveBeenCalled();
     });
 
     it("updates project lastActiveAt when projectId is provided", async () => {
-      const mockAdd = vi.fn(async () => ({ id: "entry-id" }));
-      const mockProjectUpdate = vi.fn(async () => {});
-
-      mockAdminDb.collection = vi.fn((name: string) => {
-        if (name === "builders") {
-          return {
-            doc: vi.fn(() => ({
-              collection: vi.fn((subName: string) => {
-                if (subName === "workEntries") {
-                  return { add: mockAdd };
-                }
-                if (subName === "projects") {
-                  return {
-                    doc: vi.fn(() => ({ update: mockProjectUpdate })),
-                  };
-                }
-                return {};
-              }),
-            })),
-          };
-        }
-        return {};
-      });
+      mockManualCollections();
 
       await createManualWorkEntry("builder-1", {
         title: "Work on project",
         projectId: "proj-123",
       });
 
-      expect(mockProjectUpdate).toHaveBeenCalledWith({
+      expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
         lastActiveAt: "SERVER_TIMESTAMP",
       });
+      expect(runTransactionSpy).toHaveBeenCalledTimes(1);
     });
 
     it("rejects a Project link the caller cannot edit before writing", async () => {
@@ -649,24 +518,94 @@ describe("workEntryService", () => {
         }),
       ).rejects.toThrow("Project not found or caller lacks edit authority");
 
-      expect(mockCollectionRef.add).not.toHaveBeenCalled();
+      expect(mockTransaction.set).not.toHaveBeenCalled();
     });
 
-    it("propagates a linked Project update failure after the entry is written", async () => {
-      const add = vi.fn(async () => ({ id: "entry-before-project-failure" }));
-      const projectUpdate = vi.fn(async () => {
-        throw new Error("Project write failed");
-      });
-      mockManualCollections({ add, projectUpdate });
+    it("fails a linked manual entry and Project recency as one transaction", async () => {
+      mockManualCollections({ entryId: "entry-before-project-failure" });
+      failNextTransaction(new Error("Transaction write failed"));
 
       await expect(
         createManualWorkEntry("builder-1", {
-          title: "Partial write",
+          title: "Atomic write",
           projectId: "project-1",
         }),
-      ).rejects.toThrow("Project write failed");
-      expect(add).toHaveBeenCalledTimes(1);
-      expect(projectUpdate).toHaveBeenCalledTimes(1);
+      ).rejects.toThrow("Transaction write failed");
+      expect(mockTransaction.set).toHaveBeenCalledTimes(1);
+      expect(mockTransaction.update).toHaveBeenCalledTimes(1);
+      expect(runTransactionSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("rechecks co-owner authority transactionally before linking work", async () => {
+      resolveEditableProject.mockResolvedValueOnce({
+        storageOwnerId: "storage-owner",
+      });
+      // The initial resolver saw co-ownership; the transactional read observes
+      // that it was revoked before either aggregate is written.
+      setDocSnap({
+        id: "project-1",
+        exists: true,
+        data: () => ({
+          title: "Shared Project",
+          description: "Shared",
+          privacy: "private",
+          coOwnerIds: [],
+          createdAt: { toDate: () => new Date("2026-08-01") },
+          lastActiveAt: { toDate: () => new Date("2026-08-02") },
+        }),
+      });
+
+      await expect(
+        createManualWorkEntry("builder-1", {
+          title: "Revoked co-owner work",
+          projectId: "project-1",
+        }),
+      ).rejects.toThrow("Project not found or caller lacks edit authority");
+      expect(mockTransaction.set).not.toHaveBeenCalled();
+      expect(mockTransaction.update).not.toHaveBeenCalled();
+    });
+
+    it.each(["deleting", "suspended"])(
+      "rejects a %s acting Builder inside the linked write transaction",
+      async (status) => {
+        mockManualCollections();
+        resolveEditableProject.mockResolvedValueOnce({
+          storageOwnerId: "storage-owner",
+        });
+        setDocSnap({
+          id: "builder-1",
+          exists: true,
+          data: () => ({ status }),
+        });
+
+        await expect(
+          createManualWorkEntry("builder-1", {
+            title: "Late write",
+            projectId: "project-1",
+          }),
+        ).rejects.toThrow("Builder not found or account is disabled");
+
+        expect(mockTransaction.set).not.toHaveBeenCalled();
+        expect(mockTransaction.update).not.toHaveBeenCalled();
+      },
+    );
+
+    it("rejects a missing acting Builder inside the linked write transaction", async () => {
+      mockManualCollections();
+      resolveEditableProject.mockResolvedValueOnce({
+        storageOwnerId: "storage-owner",
+      });
+      setDocSnap({ exists: false, data: () => undefined });
+
+      await expect(
+        createManualWorkEntry("builder-1", {
+          title: "Orphaned write",
+          projectId: "project-1",
+        }),
+      ).rejects.toThrow("Builder not found or account is disabled");
+
+      expect(mockTransaction.set).not.toHaveBeenCalled();
+      expect(mockTransaction.update).not.toHaveBeenCalled();
     });
   });
 
@@ -683,6 +622,7 @@ describe("workEntryService", () => {
 
       expect(result.visibility).toBe("public");
       expect(add).toHaveBeenCalledWith(
+        mockDocRef,
         expect.objectContaining({ visibility: "public" }),
       );
     });
@@ -872,7 +812,7 @@ describe("workEntryService", () => {
 
   describe("getAuthorizedProjectWorkEntries", () => {
     it("unions caller-owned private work with only deliberately public participant work", async () => {
-      resolveEditableProject.mockResolvedValue({
+      resolveReadableProject.mockResolvedValue({
         storageOwnerId: "storage-owner",
         isStorageOwner: false,
         project: makeVisibilityProject("project-1", "private", {
@@ -975,7 +915,7 @@ describe("workEntryService", () => {
     ])(
       "bounds a requested history limit of %s to %s",
       async (input, expected) => {
-        resolveEditableProject.mockResolvedValue({
+        resolveReadableProject.mockResolvedValue({
           storageOwnerId: "viewer",
           project: makeVisibilityProject("project-1", "private", {
             builderId: "viewer",
@@ -1003,7 +943,7 @@ describe("workEntryService", () => {
     );
 
     it("fails before reading history when the viewer lacks Project authority", async () => {
-      resolveEditableProject.mockResolvedValue(null);
+      resolveReadableProject.mockResolvedValue(null);
 
       await expect(
         getAuthorizedProjectWorkEntries("stranger", "project-1"),
@@ -1079,27 +1019,35 @@ describe("workEntryService", () => {
       );
     });
 
-    it("degrades to an empty public log when the work-entry query fails", async () => {
+    it("propagates an unavailable public log instead of asserting valid emptiness", async () => {
       mockWorkEntriesQuery.get = async () => {
         throw new Error("index is building");
       };
 
       await expect(
         getPublicWorkLog("builder-1", { visibleProjectIds: new Set() }),
-      ).resolves.toEqual([]);
+      ).rejects.toThrow("index is building");
     });
   });
 
   describe("updateWorkEntry", () => {
-    it("updates entry with provided fields", async () => {
-      const mockUpdate = vi.fn(async () => {});
+    it("rejects malformed update fields before entering a transaction", async () => {
+      await expect(
+        updateWorkEntry("builder-1", "entry-1", {
+          title: "",
+        }),
+      ).rejects.toThrow();
 
+      expect(resolveEditableProject).not.toHaveBeenCalled();
+      expect(runTransactionSpy).not.toHaveBeenCalled();
+      expect(mockTransaction.update).not.toHaveBeenCalled();
+    });
+
+    it("updates entry with provided fields", async () => {
       mockAdminDb.collection = vi.fn(() => ({
         doc: vi.fn(() => ({
           collection: vi.fn(() => ({
-            doc: vi.fn(() => ({
-              update: mockUpdate,
-            })),
+            doc: vi.fn(() => mockDocRef),
           })),
         })),
       }));
@@ -1109,16 +1057,14 @@ describe("workEntryService", () => {
         visibility: "private",
       });
 
-      expect(mockUpdate).toHaveBeenCalledWith({
+      expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
         annotation: "Updated note",
         visibility: "private",
       });
+      expect(runTransactionSpy).toHaveBeenCalledTimes(1);
     });
 
     it("removes a Project link without updating any Project", async () => {
-      const mockUpdate = vi.fn(async () => {});
-      const mockProjectUpdate = vi.fn(async () => {});
-
       mockAdminDb.collection = vi.fn((name: string) => {
         if (name !== "builders") {
           return {};
@@ -1127,11 +1073,9 @@ describe("workEntryService", () => {
           doc: vi.fn(() => ({
             collection: vi.fn((subName: string) => {
               if (subName === "workEntries") {
-                return { doc: vi.fn(() => ({ update: mockUpdate })) };
+                return { doc: vi.fn(() => mockDocRef) };
               }
-              return {
-                doc: vi.fn(() => ({ update: mockProjectUpdate })),
-              };
+              return { doc: vi.fn(() => mockDocRef) };
             }),
           })),
         };
@@ -1139,14 +1083,13 @@ describe("workEntryService", () => {
 
       await updateWorkEntry("builder-1", "entry-1", { projectId: null });
 
-      expect(mockUpdate).toHaveBeenCalledWith({ projectId: { _delete: true } });
-      expect(mockProjectUpdate).not.toHaveBeenCalled();
+      expect(mockTransaction.update).toHaveBeenCalledTimes(1);
+      expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
+        projectId: { _delete: true },
+      });
     });
 
     it("updates the linked Project activity timestamp", async () => {
-      const mockUpdate = vi.fn(async () => {});
-      const mockProjectUpdate = vi.fn(async () => {});
-
       mockAdminDb.collection = vi.fn((name: string) => {
         if (name !== "builders") {
           return {};
@@ -1155,11 +1098,9 @@ describe("workEntryService", () => {
           doc: vi.fn(() => ({
             collection: vi.fn((subName: string) => {
               if (subName === "workEntries") {
-                return { doc: vi.fn(() => ({ update: mockUpdate })) };
+                return { doc: vi.fn(() => mockDocRef) };
               }
-              return {
-                doc: vi.fn(() => ({ update: mockProjectUpdate })),
-              };
+              return { doc: vi.fn(() => mockDocRef) };
             }),
           })),
         };
@@ -1169,19 +1110,20 @@ describe("workEntryService", () => {
         projectId: "project-1",
       });
 
-      expect(mockProjectUpdate).toHaveBeenCalledWith({
+      expect(mockTransaction.update).toHaveBeenCalledTimes(2);
+      expect(mockTransaction.update).toHaveBeenLastCalledWith(mockDocRef, {
         lastActiveAt: "SERVER_TIMESTAMP",
       });
+      expect(runTransactionSpy).toHaveBeenCalledTimes(1);
     });
 
     it("rejects changing a Project link the caller cannot edit before updating the entry", async () => {
       resolveEditableProject.mockResolvedValueOnce(null);
-      const mockUpdate = vi.fn(async () => {});
 
       mockAdminDb.collection = vi.fn(() => ({
         doc: vi.fn(() => ({
           collection: vi.fn(() => ({
-            doc: vi.fn(() => ({ update: mockUpdate })),
+            doc: vi.fn(() => mockDocRef),
           })),
         })),
       }));
@@ -1191,23 +1133,51 @@ describe("workEntryService", () => {
           projectId: "project-owned-by-someone-else",
         }),
       ).rejects.toThrow("Project not found or caller lacks edit authority");
-      expect(mockUpdate).not.toHaveBeenCalled();
+      expect(mockTransaction.update).not.toHaveBeenCalled();
+      expect(runTransactionSpy).not.toHaveBeenCalled();
     });
 
-    it("deletes only the requested work entry", async () => {
-      const mockDelete = vi.fn(async () => {});
+    it("does not split an entry update from linked Project recency on transaction failure", async () => {
+      mockManualCollections();
+      failNextTransaction(new Error("Transaction write failed"));
 
+      await expect(
+        updateWorkEntry("builder-1", "entry-1", {
+          annotation: "Atomic note",
+          projectId: "project-1",
+        }),
+      ).rejects.toThrow("Transaction write failed");
+      expect(mockTransaction.update).toHaveBeenCalledTimes(2);
+      expect(runTransactionSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("deletes only the requested work entry after transactionally rechecking the Builder", async () => {
       mockAdminDb.collection = vi.fn(() => ({
         doc: vi.fn(() => ({
           collection: vi.fn(() => ({
-            doc: vi.fn(() => ({ delete: mockDelete })),
+            doc: vi.fn(() => mockDocRef),
           })),
         })),
       }));
 
       await deleteWorkEntry("builder-1", "entry-1");
 
-      expect(mockDelete).toHaveBeenCalledTimes(1);
+      expect(mockTransaction.delete).toHaveBeenCalledWith(mockDocRef);
+      expect(runTransactionSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not delete work after the acting Builder begins deletion", async () => {
+      setDocSnap({
+        id: "builder-1",
+        exists: true,
+        data: () => ({ status: "deleting" }),
+      });
+
+      await expect(deleteWorkEntry("builder-1", "entry-1")).rejects.toThrow(
+        "Builder not found or account is disabled",
+      );
+
+      expect(mockTransaction.delete).not.toHaveBeenCalled();
     });
   });
 });

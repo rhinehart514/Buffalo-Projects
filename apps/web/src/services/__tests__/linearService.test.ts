@@ -414,6 +414,30 @@ describe("Linear credential persistence", () => {
     );
   });
 
+  it("does not resolve webhook credentials for a suspended builder", async () => {
+    const { findBuilderByLinearWebhookId } =
+      await import("@/services/linearService");
+    builderCollection.where.mockReturnValueOnce({
+      limit: vi.fn(() => ({
+        get: vi.fn(async () => ({
+          empty: false,
+          docs: [
+            {
+              id: "builder-1",
+              data: () => ({
+                status: "suspended",
+                linearWebhookId: "webhook-1",
+                linearWebhookSecret: "encrypted:webhook-secret",
+              }),
+            },
+          ],
+        })),
+      })),
+    });
+
+    await expect(findBuilderByLinearWebhookId("webhook-1")).resolves.toBeNull();
+  });
+
   it("opens valid encrypted credentials and rejects absent or corrupt values", async () => {
     const {
       openLinearAccessToken,

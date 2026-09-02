@@ -10,6 +10,8 @@ describe("CLI output and hosted error contract", () => {
   it("keeps usage centralized with the supported command surface", () => {
     expect(usage()).toContain("buffalo scan");
     expect(usage()).toContain("buffalo push");
+    expect(usage()).not.toContain("buffalo targets");
+    expect(usage()).not.toContain("buffalo aim");
   });
 
   it("turns unauthorized hosted responses into a reconnect action", () => {
@@ -36,4 +38,3 @@ describe("CLI output and hosted error contract", () => {
     });
   });
 });
-

@@ -1,15 +1,28 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/services/discoverySearchService", () => ({
+  filterVouchesToDiscoveryScope: vi.fn(
+    (
+      vouches: Array<{ projectId?: string }>,
+      projects: Array<{ id: string }>,
+    ) => {
+      const projectIds = new Set(projects.map((project) => project.id));
+      return vouches.filter(
+        (vouch) => !vouch.projectId || projectIds.has(vouch.projectId),
+      );
+    },
+  ),
   getDiscoveryBuilderProfileByHandle: vi.fn(),
   searchBuildersForDiscovery: vi.fn(),
 }));
 
 vi.mock("@/services/domainService", () => ({
   getBuilder: vi.fn(),
+}));
+
+vi.mock("@/projects/repository", () => ({
   getBuilderProjects: vi.fn(),
   getProjectById: vi.fn(),
-  getVouchesForBuilder: vi.fn(),
   isProjectVisibleOnBuilderPage: vi.fn(
     (
       project: {
@@ -27,17 +40,21 @@ vi.mock("@/services/domainService", () => ({
   ),
 }));
 
+vi.mock("@/services/vouchService", () => ({
+  getVouchesForBuilder: vi.fn(),
+}));
+
 vi.mock("@/services/workEntryService", () => ({
   getWorkEntries: vi.fn(),
 }));
 
-import { getDiscoveryBuilderProfileByHandle } from "@/services/discoverySearchService";
 import {
-  getBuilder,
-  getBuilderProjects,
-  getProjectById,
-  getVouchesForBuilder,
-} from "@/services/domainService";
+  getDiscoveryBuilderProfileByHandle,
+  searchBuildersForDiscovery,
+} from "@/services/discoverySearchService";
+import { getBuilderProjects, getProjectById } from "@/projects/repository";
+import { getBuilder } from "@/services/domainService";
+import { getVouchesForBuilder } from "@/services/vouchService";
 import { getWorkEntries } from "@/services/workEntryService";
 import { callDiscoveryMcpTool } from "../discoveryMcpService";
 
@@ -107,6 +124,31 @@ describe("discovery MCP project responses", () => {
     );
   });
 
+  it("uses public handles without returning Firebase builder UIDs", async () => {
+    vi.mocked(searchBuildersForDiscovery).mockResolvedValue({
+      total: 1,
+      builders: [
+        {
+          id: "FIREBASE_UID_SENTINEL",
+          handle: "alice",
+          name: "Alice",
+          skills: [],
+          projectCount: 0,
+          projects: [],
+          matchReasons: [],
+        },
+      ],
+      parsedFilters: {},
+    } as never);
+
+    const result = await callDiscoveryMcpTool(identity, "search_builders", {});
+
+    expect(result).toMatchObject({
+      builders: [{ handle: "alice", name: "Alice" }],
+    });
+    expect(JSON.stringify(result)).not.toContain("FIREBASE_UID_SENTINEL");
+  });
+
   it("returns only the consented discovery projection for a builder", async () => {
     vi.mocked(getDiscoveryBuilderProfileByHandle).mockResolvedValue({
       id: "builder-1",
@@ -123,22 +165,82 @@ describe("discovery MCP project responses", () => {
       bio: "Private long bio",
       major: "Private major",
     } as never);
-    vi.mocked(getBuilderProjects).mockResolvedValue([publicProject] as never);
-    vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
+    vi.mocked(getBuilderProjects).mockResolvedValue([
+      publicProject,
+      {
+        ...publicProject,
+        id: "private-project",
+        title: "Private Project",
+        privacy: "private",
+      },
+      {
+        ...publicProject,
+        id: "link-project",
+        title: "Link Project",
+        privacy: "link",
+      },
+      {
+        ...publicProject,
+        id: "owner-hidden-project",
+        title: "Owner-hidden Project",
+        ownerPageHidden: ["builder-1"],
+      },
+    ] as never);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([
+      {
+        id: "builder-vouch",
+        relationship: "Builder-level relationship",
+        contribution: "Builder-level contribution",
+        outcome: "Builder-level outcome",
+      },
+      {
+        id: "public-vouch",
+        projectId: "project-1",
+        relationship: "Public relationship",
+        contribution: "Public contribution",
+        outcome: "Public outcome",
+      },
+      {
+        id: "private-vouch",
+        projectId: "private-project",
+        relationship: "PRIVATE_VOUCH_SENTINEL",
+      },
+      {
+        id: "link-vouch",
+        projectId: "link-project",
+        relationship: "LINK_VOUCH_SENTINEL",
+      },
+      {
+        id: "hidden-vouch",
+        projectId: "owner-hidden-project",
+        relationship: "HIDDEN_VOUCH_SENTINEL",
+      },
+    ] as never);
 
     const result = await callDiscoveryMcpTool(identity, "get_builder", {
       handle: "alice",
     });
 
     expect(result).toMatchObject({
-      id: "builder-1",
+      handle: "alice",
       bio: "Consented summary",
       school: null,
       location: null,
       skills: [],
     });
+    expect(result).not.toHaveProperty("id");
     expect(result).not.toHaveProperty("major");
     expect(JSON.stringify(result)).not.toContain("Private long bio");
+    expect(result).toMatchObject({
+      projects: [{ id: "project-1" }],
+      vouches: [
+        { relationship: "Builder-level relationship" },
+        { relationship: "Public relationship" },
+      ],
+    });
+    expect(JSON.stringify(result)).not.toContain("PRIVATE_VOUCH_SENTINEL");
+    expect(JSON.stringify(result)).not.toContain("LINK_VOUCH_SENTINEL");
+    expect(JSON.stringify(result)).not.toContain("HIDDEN_VOUCH_SENTINEL");
     expect(getBuilder).not.toHaveBeenCalled();
   });
 
@@ -162,7 +264,7 @@ describe("discovery MCP project responses", () => {
     vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
 
     const result = await callDiscoveryMcpTool(identity, "get_project", {
-      builderId: "builder-1",
+      handle: "alice",
       projectId: "project-1",
     });
 
@@ -186,6 +288,7 @@ describe("discovery MCP project responses", () => {
     expect(result).not.toHaveProperty("ownerContributions");
     expect(result).not.toHaveProperty("ownerPageHidden");
     expect(result).not.toHaveProperty("futurePrivateSentinel");
+    expect(getBuilder).not.toHaveBeenCalled();
     expect(JSON.stringify(result)).not.toContain(
       "new private fields must not inherit into discovery responses",
     );

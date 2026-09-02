@@ -24,6 +24,7 @@
 
 import { createHash, randomBytes } from "crypto";
 
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { applyWriteTrust } from "@/lib/writeTrust";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createWorkEntryIdempotent } from "@/services/workEntryService";
@@ -71,7 +72,11 @@ export async function builderIdForWebhookToken(
   if (snap.empty) {
     return null;
   }
-  return snap.docs[0]!.id;
+  const builder = snap.docs[0]!;
+  if (isBuilderAccountDisabled(builder.data())) {
+    return null;
+  }
+  return builder.id;
 }
 
 // ─── Normalize inbound payload → draft entry ─────────────────────────

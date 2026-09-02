@@ -9,6 +9,21 @@ import {
 import { buildPublicMapFeatureCollections } from "./mapGeometry";
 import type { PublicMapItem } from "./types";
 
+import { jobOrganizationId } from "@/organizations/jobOrganizations";
+
+function organizationIdentityFields(name: string) {
+  return {
+    organizationId: jobOrganizationId(name, "source:test"),
+  };
+}
+
+const eventEvidenceFields = {
+  organizationId: "organization:test-host",
+  placeId: null,
+  sourceId: "source:test-events",
+  checkedAt: "2026-08-17T12:00:00.000Z",
+} as const;
+
 const items: PublicMapItem[] = [
   {
     id: "job:1",
@@ -65,7 +80,6 @@ describe("public map boundary", () => {
     const records = buildPublicMapItems({
       jobs: [],
       events: [],
-      today: "2026-08-18",
     });
 
     expect(records).toEqual([]);
@@ -78,6 +92,7 @@ describe("public map boundary", () => {
           id: "buffalo-role",
           title: "Civic designer",
           employer: "City studio",
+          ...organizationIdentityFields("City studio"),
           location: "Buffalo, NY",
           applicationUrl: "https://example.com/buffalo-role",
           sourceUrl: "https://example.com/jobs",
@@ -93,6 +108,7 @@ describe("public map boundary", () => {
           id: "remote-role",
           title: "Remote researcher",
           employer: "Open lab",
+          ...organizationIdentityFields("Open lab"),
           location: "United States - Remote",
           applicationUrl: "https://example.com/remote-role",
           sourceUrl: "https://example.com/jobs",
@@ -106,7 +122,6 @@ describe("public map boundary", () => {
         },
       ],
       events: [],
-      today: "2026-08-17",
     });
 
     const buffaloRole = records.find(
@@ -125,6 +140,7 @@ describe("public map boundary", () => {
           id: "peeva-role",
           title: "Software engineer",
           employer: "Peeva",
+          ...organizationIdentityFields("Peeva"),
           location: "Buffalo, New York",
           applicationUrl: "https://example.com/peeva-role",
           sourceUrl: "https://example.com/peeva",
@@ -138,7 +154,6 @@ describe("public map boundary", () => {
         },
       ],
       events: [],
-      today: "2026-08-18",
     });
 
     const peeva = records.find((record) => record.title === "Peeva");
@@ -149,11 +164,12 @@ describe("public map boundary", () => {
   it("does not invent map positions for events without meaningful geography", () => {
     const records = buildPublicMapItems({
       jobs: [],
-      today: "2026-08-17",
       events: [
         {
+          ...eventEvidenceFields,
           id: "online-event",
           name: "Online build night",
+          timing: null,
           host: "Example host",
           venue: "Online",
           audience: "local builders",
@@ -161,7 +177,6 @@ describe("public map boundary", () => {
           dateOrCadence: "2026-08-20",
           startDate: "2026-08-20",
           isRecurring: false,
-          status: "upcoming",
           sourceUrl: "https://example.com/online-event",
           detailPath: "/events/online-event",
           imagePath: null,
@@ -169,8 +184,10 @@ describe("public map boundary", () => {
           imageSourceUrl: null,
         },
         {
+          ...eventEvidenceFields,
           id: "unlocated-event",
           name: "WNY gathering",
+          timing: null,
           host: "Example host",
           venue: "Different WNY sponsor locations",
           audience: "local builders",
@@ -178,7 +195,6 @@ describe("public map boundary", () => {
           dateOrCadence: "2026-08-21",
           startDate: "2026-08-21",
           isRecurring: false,
-          status: "upcoming",
           sourceUrl: "https://example.com/unlocated-event",
           detailPath: "/events/unlocated-event",
           imagePath: null,
@@ -186,8 +202,10 @@ describe("public map boundary", () => {
           imageSourceUrl: null,
         },
         {
+          ...eventEvidenceFields,
           id: "private-venue-event",
           name: "Workshop with private venue",
+          timing: null,
           host: "Example host",
           venue: "Buffalo, venue shared with registered participants",
           audience: "local builders",
@@ -195,7 +213,6 @@ describe("public map boundary", () => {
           dateOrCadence: "2026-08-22",
           startDate: "2026-08-22",
           isRecurring: false,
-          status: "upcoming",
           sourceUrl: "https://example.com/private-venue-event",
           detailPath: "/events/private-venue-event",
           imagePath: null,
@@ -215,13 +232,13 @@ describe("public map boundary", () => {
 
   it("maps first-party event venue names and addresses to verified places", () => {
     const shared = {
+      ...eventEvidenceFields,
       host: "Example host",
       audience: "Buffalo",
       type: "event",
       dateOrCadence: "2026-08-20",
       startDate: "2026-08-20",
       isRecurring: false,
-      status: "upcoming",
       sourceUrl: "https://example.com/event",
       imagePath: null,
       imageAlt: null,
@@ -229,12 +246,12 @@ describe("public map boundary", () => {
     } as const;
     const records = buildPublicMapItems({
       jobs: [],
-      today: "2026-08-18",
       events: [
         {
           ...shared,
           id: "library-event",
           name: "Library event",
+          timing: null,
           venue: "Central Library West Room, 1 Lafayette Square Buffalo",
           detailPath: "/events/library-event",
         },
@@ -242,6 +259,7 @@ describe("public map boundary", () => {
           ...shared,
           id: "powerhouse-event",
           name: "Powerhouse event",
+          timing: null,
           venue: "The Powerhouse Buffalo",
           detailPath: "/events/powerhouse-event",
         },
@@ -258,6 +276,7 @@ describe("public map boundary", () => {
   it("keeps one stable organization with every current opening attached", () => {
     const shared = {
       employer: "Example Works",
+      ...organizationIdentityFields("Example Works"),
       location: "701 Seneca Street, Buffalo, NY",
       sourceUrl: "https://example.com/jobs",
       sourceName: "Example Works",
@@ -285,7 +304,6 @@ describe("public map boundary", () => {
         },
       ],
       events: [],
-      today: "2026-08-17",
     });
 
     const organization = records.find(
@@ -293,6 +311,7 @@ describe("public map boundary", () => {
     );
     expect(organization).toMatchObject({
       kind: "job",
+      objectType: "organization",
       layers: ["job", "place"],
       organization: "2 open roles",
       detailPath: "/jobs/employer/example-works",
@@ -311,6 +330,65 @@ describe("public map boundary", () => {
     ).toContain(organization?.id);
   });
 
+  it("preserves every credited source on an aggregated hiring Organization", () => {
+    const organizationId = organizationIdentityFields("Example Works");
+    const records = buildPublicMapItems({
+      jobs: [
+        {
+          id: "direct-role",
+          title: "Direct role",
+          employer: "Example Works",
+          ...organizationId,
+          location: "Buffalo, NY",
+          applicationUrl: "https://example.com/direct-role",
+          sourceUrl: "https://example.com/careers",
+          sourceName: "Example Works careers",
+          sourceId: "source:employer",
+          checkedAt: "2026-08-17T12:00:00Z",
+          detailPath: "/jobs/direct-role",
+          employerPath: "/jobs/employer/example-works",
+          pay: null,
+          deadline: null,
+          image: null,
+        },
+        {
+          id: "board-role",
+          title: "Board role",
+          employer: "Example Works",
+          ...organizationId,
+          location: "Buffalo, NY",
+          applicationUrl: "https://board.example/jobs/board-role",
+          sourceUrl: "https://board.example/jobs",
+          sourceName: "Regional board",
+          sourceId: "source:board",
+          checkedAt: "2026-08-17T12:00:00Z",
+          detailPath: "/jobs/board-role",
+          employerPath: "/jobs/employer/example-works",
+          pay: null,
+          deadline: null,
+          image: null,
+        },
+      ],
+      events: [],
+    });
+
+    expect(records[0]).toMatchObject({
+      objectType: "organization",
+      sources: [
+        {
+          id: "source:employer",
+          name: "Example Works careers",
+          url: "https://example.com/careers",
+        },
+        {
+          id: "source:board",
+          name: "Regional board",
+          url: "https://board.example/jobs",
+        },
+      ],
+    });
+  });
+
   it("keeps approximate job geography out of Places", () => {
     const records = buildPublicMapItems({
       jobs: [
@@ -318,6 +396,7 @@ describe("public map boundary", () => {
           id: "regional-role",
           title: "Regional role",
           employer: "Regional employer",
+          ...organizationIdentityFields("Regional employer"),
           location: "Buffalo, NY",
           applicationUrl: "https://example.com/jobs/regional",
           sourceUrl: "https://example.com/jobs",
@@ -331,7 +410,6 @@ describe("public map boundary", () => {
         },
       ],
       events: [],
-      today: "2026-08-17",
     });
 
     expect(
@@ -344,6 +422,7 @@ describe("public map boundary", () => {
   it("shows only verified addresses when an organization is viewed through Places", () => {
     const shared = {
       employer: "Example Works",
+      ...organizationIdentityFields("Example Works"),
       sourceUrl: "https://example.com/jobs",
       sourceName: "Example Works",
       checkedAt: "2026-08-17T12:00:00Z",
@@ -372,7 +451,6 @@ describe("public map boundary", () => {
         },
       ],
       events: [],
-      today: "2026-08-17",
     });
 
     const place = filterPublicMapItems(records, {
@@ -392,6 +470,7 @@ describe("public map boundary", () => {
   it("maps one stable organization at each source-named job geography", () => {
     const shared = {
       employer: "Regional employer",
+      ...organizationIdentityFields("Regional employer"),
       sourceUrl: "https://example.com/jobs",
       sourceName: "Regional employer",
       checkedAt: "2026-08-17T12:00:00Z",
@@ -420,7 +499,6 @@ describe("public map boundary", () => {
         },
       ],
       events: [],
-      today: "2026-08-17",
     });
 
     const organization = records.find(
@@ -460,6 +538,7 @@ describe("public map boundary", () => {
           id: "regional-role",
           title: "Regional role",
           employer: "WNY employer",
+          ...organizationIdentityFields("WNY employer"),
           location: "Rochester, NY; Buffalo, NY; Batavia, NY 14020",
           applicationUrl: "https://example.com/jobs/regional",
           sourceUrl: "https://example.com/jobs",
@@ -473,7 +552,6 @@ describe("public map boundary", () => {
         },
       ],
       events: [],
-      today: "2026-08-17",
     });
 
     expect(
@@ -504,6 +582,7 @@ describe("public map boundary", () => {
   it("maps source-owned campus labels through the verified organization place", () => {
     const shared = {
       employer: "Roswell Park Comprehensive Cancer Center",
+      ...organizationIdentityFields("Roswell Park Comprehensive Cancer Center"),
       sourceUrl: "https://jobs.roswellpark.org/",
       sourceName: "Roswell Park",
       checkedAt: "2026-08-18T12:00:00Z",
@@ -532,7 +611,6 @@ describe("public map boundary", () => {
         },
       ],
       events: [],
-      today: "2026-08-18",
     });
 
     expect(
@@ -549,6 +627,7 @@ describe("public map boundary", () => {
   it("resolves current SUNY Erie campus labels to its official addresses", () => {
     const shared = {
       employer: "SUNY Erie Community College",
+      ...organizationIdentityFields("SUNY Erie Community College"),
       sourceUrl: "https://www.ecc.edu/careers",
       sourceName: "SUNY Erie",
       checkedAt: "2026-08-18T12:00:00Z",
@@ -577,7 +656,6 @@ describe("public map boundary", () => {
         },
       ],
       events: [],
-      today: "2026-08-18",
     });
 
     expect(
@@ -597,6 +675,7 @@ describe("public map boundary", () => {
           id: "school-role",
           title: "School role",
           employer: "Kenmore-Town of Tonawanda UFSD",
+          ...organizationIdentityFields("Kenmore-Town of Tonawanda UFSD"),
           location:
             "Holmes Elementary, Kenmore East, and Kenmore Junior/Senior",
           applicationUrl: "https://www.ktufsd.org/jobs/school-role",
@@ -611,7 +690,6 @@ describe("public map boundary", () => {
         },
       ],
       events: [],
-      today: "2026-08-18",
     });
 
     expect(
@@ -629,7 +707,6 @@ describe("public map boundary", () => {
     const records = buildPublicMapItems({
       jobs: [],
       events: [],
-      today: "2026-08-17",
     });
 
     expect(records).toEqual([]);
@@ -637,12 +714,13 @@ describe("public map boundary", () => {
 
   it("batches repeated event occurrences and shows only the next date", () => {
     const event = {
+      ...eventEvidenceFields,
       name: "Buffalo Open Coffee Club",
+      timing: null,
       host: "Buffalo Open Coffee Club",
       venue: "Seneca One lobby, 1 Seneca Street Buffalo",
       audience: "founders and builders",
       type: "founder coffee meetup",
-      status: "upcoming",
       sourceUrl: "https://example.com/coffee",
       imagePath: null,
       imageAlt: null,
@@ -651,7 +729,6 @@ describe("public map boundary", () => {
     } as const;
     const records = buildPublicMapItems({
       jobs: [],
-      today: "2026-08-17",
       events: [
         {
           ...event,
@@ -694,11 +771,11 @@ describe("public map boundary", () => {
 
   it("uses source series identity and the next published occurrence", () => {
     const shared = {
+      ...eventEvidenceFields,
       seriesKey: "wnyva-company-presentation-forum",
       host: "WNY Venture Association",
       audience: "founders and investors",
       type: "company presentation forum",
-      status: "upcoming",
       sourceUrl: "https://example.com/wnyva",
       imagePath: null,
       imageAlt: null,
@@ -707,12 +784,12 @@ describe("public map boundary", () => {
     } as const;
     const records = buildPublicMapItems({
       jobs: [],
-      today: "2026-08-17",
       events: [
         {
           ...shared,
           id: "wnyva-series",
           name: "WNY Venture Association Company Presentation Forums",
+          timing: null,
           venue: "UB Center of Excellence and Zoom",
           dateOrCadence: "2026-05-13; 2026-09-16; 2026-11-04",
           startDate: "2026-05-13",
@@ -724,6 +801,7 @@ describe("public map boundary", () => {
           ...shared,
           id: "wnyva-20260916",
           name: "WNYVA Company Presentation Forum - September 16 2026",
+          timing: null,
           venue: "701 Ellicott Street Buffalo and Zoom",
           dateOrCadence: "2026-09-16 8:00 AM",
           startDate: "2026-09-16",
@@ -734,6 +812,7 @@ describe("public map boundary", () => {
           ...shared,
           id: "wnyva-20261104",
           name: "WNYVA Company Presentation Forum - November 4 2026",
+          timing: null,
           venue: "701 Ellicott Street Buffalo and Zoom",
           dateOrCadence: "2026-11-04 8:00 AM",
           startDate: "2026-11-04",
@@ -754,36 +833,6 @@ describe("public map boundary", () => {
         label: "701 Ellicott Street",
       }),
     });
-  });
-
-  it("does not publish archived recurring records as current events", () => {
-    const records = buildPublicMapItems({
-      jobs: [],
-      today: "2026-08-17",
-      events: [
-        {
-          id: "archived-awards",
-          name: "Archived awards",
-          seriesKey: "archived-awards",
-          host: "Example host",
-          venue: "Buffalo, NY",
-          audience: "local founders",
-          type: "awards",
-          dateOrCadence: "Annual",
-          startDate: null,
-          upcomingDate: null,
-          isRecurring: true,
-          status: "recurring archive",
-          sourceUrl: "https://example.com/archive",
-          detailPath: "/events/archived-awards",
-          imagePath: null,
-          imageAlt: null,
-          imageSourceUrl: null,
-        },
-      ],
-    });
-
-    expect(records.filter((record) => record.kind === "event")).toEqual([]);
   });
 });
 

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
-import { eventPath, PUBLIC_EVENTS } from "@/events/publicIndex";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { PublicMapPage } from "@/map/PublicMapPage";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 export const revalidate = 3600;
 
@@ -30,18 +31,22 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+const eventsProjection = getBuffaloNowProjection();
+
 const ITEM_LIST_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   name: TITLE,
   description: DESCRIPTION,
-  numberOfItems: PUBLIC_EVENTS.length,
-  itemListElement: PUBLIC_EVENTS.slice(0, 50).map((event, index) => ({
-    "@type": "ListItem",
-    position: index + 1,
-    name: event.name,
-    url: `${SITE_URL}${eventPath(event)}`,
-  })),
+  numberOfItems: eventsProjection.data.events.length,
+  itemListElement: eventsProjection.data.events
+    .slice(0, 50)
+    .map((event, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: event.name,
+      url: `${SITE_URL}${event.detailPath}`,
+    })),
 };
 
 export default function EventsMapPage() {
@@ -49,7 +54,9 @@ export default function EventsMapPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(ITEM_LIST_JSON_LD) }}
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(ITEM_LIST_JSON_LD),
+        }}
       />
       <PublicMapPage />
     </>

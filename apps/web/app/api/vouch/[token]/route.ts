@@ -1,65 +1,19 @@
+import { vouchSubmissionSchema } from "@buffalo/schema";
 import { NextResponse } from "next/server";
 
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
-import { parseVouchTokenExpiry } from "@/lib/vouchTokenExpiry";
+import { getProjectById } from "@/projects/repository";
+import { getBuilder } from "@/services/domainService";
 import {
-  getBuilder,
   getVouchByToken,
+  getVouchTokenState,
   redeemVouch,
-} from "@/services/domainService";
-import { adminDb } from "@/services/firebaseAdmin";
-import { getProject } from "@/services/projectService";
+} from "@/services/vouchService";
 import { logger } from "@/utils/logger";
 
 interface Params {
   params: Promise<{ token: string }>;
-}
-
-type TokenState =
-  | { state: "missing" }
-  | { state: "active"; note?: string }
-  | { state: "expired"; note?: string }
-  | { state: "revoked"; note?: string }
-  | { state: "redeemed"; note?: string; redeemedVouchId?: string };
-
-async function getTokenState(
-  token: string,
-  expectedVouchId: string,
-): Promise<TokenState> {
-  const snap = await adminDb.collection("vouchTokens").doc(token).get();
-  if (!snap.exists) {
-    return { state: "missing" };
-  }
-
-  const data = snap.data() as Record<string, unknown>;
-  if (data["vouchId"] !== expectedVouchId) {
-    return { state: "missing" };
-  }
-  const note =
-    typeof data["note"] === "string" && data["note"].trim().length > 0
-      ? data["note"].trim()
-      : undefined;
-  const redeemedVouchId = data["redeemedVouchId"];
-  if (data["revokedAt"]) {
-    return { state: "revoked", note };
-  }
-  if (
-    data["redeemed"] === true ||
-    (typeof redeemedVouchId === "string" && redeemedVouchId.length > 0)
-  ) {
-    return {
-      state: "redeemed",
-      note,
-      ...(typeof redeemedVouchId === "string" ? { redeemedVouchId } : {}),
-    };
-  }
-
-  const expiresAtDate = parseVouchTokenExpiry(data["expiresAt"]);
-  if (!expiresAtDate || expiresAtDate.getTime() <= Date.now()) {
-    return { state: "expired", note };
-  }
-
-  return { state: "active", note };
 }
 
 export async function GET(request: Request, { params }: Params) {
@@ -78,24 +32,29 @@ export async function GET(request: Request, { params }: Params) {
         { status: 404 },
       );
     }
-    const builder = await getBuilder(vouch.builderId);
-    const project = vouch.projectId
-      ? await getProject(vouch.builderId, vouch.projectId)
-      : null;
-    const projectName =
-      typeof project?.title === "string" ? project.title : null;
-    const publicPageUrl = builder?.handle
-      ? `/b/${builder.handle}${vouch.projectId ? `/${vouch.projectId}` : ""}`
-      : null;
-    const tokenState = await getTokenState(token, vouch.id);
-    const witnessNote =
-      tokenState.state === "missing" ? null : (tokenState.note ?? null);
+    const tokenState = await getVouchTokenState(token, vouch);
     if (tokenState.state === "missing") {
       return NextResponse.json(
         { error: "Vouch link not found", reason: "missing" },
         { status: 404 },
       );
     }
+    const builder = await getBuilder(vouch.builderId);
+    if (!builder || isBuilderAccountDisabled(builder)) {
+      return NextResponse.json(
+        { error: "Vouch not found", reason: "missing" },
+        { status: 404 },
+      );
+    }
+    const project = vouch.projectId
+      ? await getProjectById(vouch.builderId, vouch.projectId)
+      : null;
+    const projectName =
+      typeof project?.title === "string" ? project.title : null;
+    const publicPageUrl = builder?.handle
+      ? `/b/${builder.handle}${vouch.projectId ? `/${vouch.projectId}` : ""}`
+      : null;
+    const witnessNote = tokenState.note ?? null;
     if (tokenState.state === "expired" || tokenState.state === "revoked") {
       return NextResponse.json(
         {
@@ -159,7 +118,7 @@ export async function POST(request: Request, { params }: Params) {
       );
     }
 
-    const tokenState = await getTokenState(token, vouch.id);
+    const tokenState = await getVouchTokenState(token, vouch);
     if (tokenState.state === "missing") {
       return NextResponse.json(
         { error: "This vouch link is no longer active", reason: "missing" },
@@ -185,59 +144,33 @@ export async function POST(request: Request, { params }: Params) {
       );
     }
 
-    const body = (await request.json()) as {
-      authorName?: string;
-      authorRole?: string;
-      text?: string;
-      relationship?: string;
-      contribution?: string;
-      outcome?: string;
-    };
-
-    const authorName = body.authorName?.trim();
-    const authorRole = body.authorRole?.trim();
-    const relationship = body.relationship?.trim();
-    const contribution = body.contribution?.trim();
-    const outcome = body.outcome?.trim();
-    // Compose `text` for backward-compat consumers (project page renders this).
-    const text =
-      body.text?.trim() || [contribution, outcome].filter(Boolean).join("\n\n");
-
-    // A vouch needs who you are, how you know them, and what you saw. Role
-    // and outcome strengthen it but must not gate a favor-doer's submit.
-    if (!authorName || !relationship || !contribution) {
+    const submission = vouchSubmissionSchema.safeParse(
+      await request.json().catch(() => null),
+    );
+    if (!submission.success) {
       return NextResponse.json(
-        {
-          error:
-            "Required: your name, how you know them, and what you saw them do",
-        },
+        { error: "Invalid vouch submission", reason: "invalid_submission" },
         { status: 400 },
       );
     }
 
-    if (contribution.length > 200) {
-      return NextResponse.json(
-        { error: "Contribution must be 200 characters or less" },
-        { status: 400 },
-      );
-    }
-
-    if (outcome && outcome.length > 300) {
-      return NextResponse.json(
-        { error: "Outcome must be 300 characters or less" },
-        { status: 400 },
-      );
-    }
-
-    const redemption = await redeemVouch(token, vouch.id, {
-      authorName,
-      authorRole: authorRole ?? "",
-      text,
-      relationship,
-      contribution,
-      ...(outcome ? { outcome } : {}),
-    });
+    const redemption = await redeemVouch(token, vouch.id, submission.data);
     if (!redemption.ok) {
+      if (redemption.reason === "invalid_submission") {
+        return NextResponse.json(
+          { error: "Invalid vouch submission", reason: redemption.reason },
+          { status: 400 },
+        );
+      }
+      if (redemption.reason === "invalid_token") {
+        return NextResponse.json(
+          {
+            error: "This vouch link is no longer active. Ask for a fresh link.",
+            reason: "invalid_token",
+          },
+          { status: 410 },
+        );
+      }
       // Lost the race to a concurrent submit (or a retry after a partial write).
       return NextResponse.json(
         {

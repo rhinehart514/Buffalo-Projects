@@ -10,6 +10,8 @@ Start with the narrowest current note. Read an earlier note only when its eviden
 
 | Note | Use when |
 | --- | --- |
+| [`compounding-wedges-and-progressive-capability-primary-2026-08-31.md`](compounding-wedges-and-progressive-capability-primary-2026-08-31.md) | Comparing 24 narrow entry points that can compound into regional Intelligence, demand, routing, execution, or market creation; or designing the progressive-capability grammar that lets a public first action deepen without Project-first trust. |
+| [`frontier-horizontal-interaction-models-primary-2026-08-31.md`](frontier-horizontal-interaction-models-primary-2026-08-31.md) | Earlier divergent interaction study. Use for typed-object, source-authority, permission, receipt, generated-interface, and renderer mechanics; its Project-first retention assumption is superseded by the compounding-wedges note above. |
 | [`frontier-local-intelligence-infrastructure-primary-2026-08-30.md`](frontier-local-intelligence-infrastructure-primary-2026-08-30.md) | Evaluating the 2026 capability shift, the shared-intelligence and platform thesis, infrastructure analogues, open/owned boundaries, or Buffalo Intelligence v0. |
 | [`public-map-organization-lens-divergent-primary-2026-08-26.md`](public-map-organization-lens-divergent-primary-2026-08-26.md) | Deciding whether Organizations deserve a visible public Map role or remain source identity underneath Jobs and Events. |
 | [`techbuffalo-horizontal-primary-2026-08-23.md`](techbuffalo-horizontal-primary-2026-08-23.md) | Establishing TechBuffalo's evidenced talent and employer position. Its cooperative company recommendation predates ADR 0005's surface-specific competition doctrine. |

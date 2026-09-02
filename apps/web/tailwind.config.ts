@@ -175,8 +175,7 @@ const config = {
       },
       // Semantic opacity roles — `opacity-disabled` / `opacity-secondary` / …
       // single-source the state-dimming weights so disabled/secondary stop
-      // being ad-hoc `opacity-30/50/60`. Mirrors OPACITY_ROLE in
-      // tokens/primitives/effects.ts.
+      // being ad-hoc `opacity-30/50/60`.
       opacity: {
         hidden: "0",
         ghost: "0.3",

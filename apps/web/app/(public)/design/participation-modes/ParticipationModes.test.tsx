@@ -23,7 +23,9 @@ describe("ParticipationModes", () => {
       screen.getByRole("button", { name: /Join something/ }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /Bring your organization/ }),
+      screen.getByRole("button", {
+        name: /For organizationsConnect what you offer/,
+      }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Intelligence")).not.toBeInTheDocument();
     expect(screen.queryByText("Agents")).not.toBeInTheDocument();
@@ -38,15 +40,16 @@ describe("ParticipationModes", () => {
 
     await user.click(screen.getByRole("button", { name: /Make something/ }));
     expect(
-      screen.getByRole("textbox", {
-        name: "What are you making, and what would move it forward?",
-      }),
-    ).toHaveFocus();
+      (
+        screen.getByRole("textbox", {
+          name: "What are you trying to move forward?",
+        }) as HTMLTextAreaElement
+      ).value,
+    ).toContain("neighborhood alerting product");
     expect(
       screen.getByText(/Not saved by Buffalo Projects unless you choose/),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Use the example" }));
     await user.click(
       screen.getByRole("button", { name: /Prepare an example result/ }),
     );
@@ -87,27 +90,36 @@ describe("ParticipationModes", () => {
       screen.queryByRole("button", { name: "Your work" }),
     ).not.toBeInTheDocument();
     const continuationTrigger = screen.getByRole("button", {
-      name: "Continue this work",
+      name: "Keep this moving",
     });
     await user.click(continuationTrigger);
     expect(
       screen.getByRole("dialog", {
-        name: "What should Buffalo Projects keep?",
+        name: "How should this continue?",
       }),
     ).toBeInTheDocument();
     await user.click(
       screen.getByRole("button", {
-        name: /Continue as a private Project for seven days/,
+        name: /Keep this Project active for seven days/,
       }),
     );
-    expect(screen.getByText("Your Project")).toBeInTheDocument();
+    expect(screen.getByText("Your active work")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Your work" }),
+      screen.getByRole("button", { name: /Open the current brief/ }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Move this now")).toBeInTheDocument();
+    expect(screen.getByText("Where is this now?")).toBeInTheDocument();
+    const stuck = screen.getByRole("button", { name: /I’m stuck/ });
+    await user.click(stuck);
+    expect(stuck).toHaveAttribute("aria-pressed", "true");
 
-    await user.click(screen.getByRole("button", { name: "New" }));
+    await user.click(
+      screen.getByRole("button", { name: "Start something else" }),
+    );
+    expect(
+      screen.getByRole("button", { name: /Continue what you started/ }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Find something/ }));
-    await user.click(screen.getByRole("button", { name: "Use the example" }));
     await user.click(
       screen.getByRole("button", { name: /Prepare an example result/ }),
     );
@@ -123,26 +135,38 @@ describe("ParticipationModes", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps organization participation subordinate and changes the intake", async () => {
+  it("offers organizations a progressive integration path", async () => {
     const user = userEvent.setup();
     render(<ParticipationModes />);
 
     await user.click(
-      screen.getByRole("button", { name: /Bring your organization/ }),
+      screen.getByRole("button", {
+        name: /For organizationsConnect what you offer/,
+      }),
     );
 
-    expect(
-      screen.getByRole("textbox", {
-        name: "What does your organization offer or need?",
-      }),
-    ).toBeInTheDocument();
+    const organizationInput = screen.getByRole("textbox", {
+      name: "What does your organization offer or need?",
+    });
+    expect(organizationInput).toBeInTheDocument();
     expect(
       screen.getByText(/Anyone can suggest a public source/),
     ).toBeInTheDocument();
+    expect(screen.getByText("Public page")).toBeInTheDocument();
+    expect(screen.getByText("Feed or calendar")).toBeInTheDocument();
+    expect(screen.getByText("API or agent")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Use the example" }));
+    const organizationForm = organizationInput.closest("form");
+    expect(organizationForm).not.toBeNull();
     await user.click(
-      screen.getByRole("button", { name: /Prepare an example result/ }),
+      within(organizationForm!).getByRole("button", {
+        name: "Use the example",
+      }),
+    );
+    await user.click(
+      within(organizationForm!).getByRole("button", {
+        name: /Prepare an example result/,
+      }),
     );
     expect(
       await screen.findByText(
@@ -175,7 +199,6 @@ describe("ParticipationModes", () => {
     render(<ParticipationModes />);
 
     await user.click(screen.getByRole("button", { name: /Make something/ }));
-    await user.click(screen.getByRole("button", { name: "Use the example" }));
     await user.click(
       screen.getByRole("button", { name: /Prepare an example result/ }),
     );
@@ -210,13 +233,12 @@ describe("ParticipationModes", () => {
     render(<ParticipationModes />);
 
     await user.click(screen.getByRole("button", { name: /Make something/ }));
-    await user.click(screen.getByRole("button", { name: "Use the example" }));
     await user.click(
       screen.getByRole("button", { name: /Prepare an example result/ }),
     );
     await screen.findByText("The three moves", {}, { timeout: 2500 });
 
-    const trigger = screen.getByRole("button", { name: "Continue this work" });
+    const trigger = screen.getByRole("button", { name: "Keep this moving" });
     await user.click(trigger);
     await waitFor(() =>
       expect(

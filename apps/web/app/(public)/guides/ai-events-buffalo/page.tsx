@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { GuidePage } from "../_components/GuidePage";
 
+import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
+
 const TITLE = "AI and technology events in Buffalo and Western New York";
 const DESCRIPTION =
   "Find dated and recurring Buffalo-area AI, technology, startup, workshop, and project events with links to the actual organizers.";
@@ -36,8 +38,7 @@ export default function AiEventsBuffaloGuide() {
         },
         {
           question: "Does Buffalo Projects run every listed event?",
-          answer:
-            "No. External events remain independently hosted and are labeled with their actual organizer. The first Buffalo Projects room is planned for late September, but the exact evening is not confirmed.",
+          answer: `No. External events remain independently hosted and are labeled with their actual organizer. ${OPEN_COHORT_INTEREST.planningWindow}, but the exact evening is not confirmed.`,
         },
       ]}
       sources={[

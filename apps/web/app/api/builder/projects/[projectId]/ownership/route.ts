@@ -1,8 +1,10 @@
+import { projectSchema } from "@buffalo/schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
+import { ProjectLifecycleConflictError } from "@/projects/errors";
 import {
   resolveEditableProject,
   getProject,
@@ -39,7 +41,9 @@ function noStoreJson<T>(body: T, status?: number) {
  * can never change another owner's contribution or visibility here.
  */
 export async function PATCH(request: Request, context: RouteContext) {
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  const decoded =
+    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyApiKey(request));
   if (!decoded) {
     return noStoreJson({ error: "Unauthorized" }, 401);
   }
@@ -65,7 +69,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     const settings = bodyResult.data;
 
     if (settings.contribution === undefined && settings.hidden === undefined) {
-      return noStoreJson({ project: resolved.project });
+      return noStoreJson({ project: projectSchema.parse(resolved.project) });
     }
 
     await setOwnerProjectSettings(
@@ -75,9 +79,15 @@ export async function PATCH(request: Request, context: RouteContext) {
       settings,
     );
     const updated = await getProject(resolved.storageOwnerId, projectId);
-    return noStoreJson({ project: updated });
+    return noStoreJson({ project: projectSchema.parse(updated) });
   } catch (err) {
+    if (err instanceof ProjectLifecycleConflictError) {
+      return noStoreJson({ error: err.message }, 409);
+    }
     logger.error("Error updating co-ownership settings:", err);
-    return noStoreJson({ error: "Failed to update co-ownership settings" }, 500);
+    return noStoreJson(
+      { error: "Failed to update co-ownership settings" },
+      500,
+    );
   }
 }

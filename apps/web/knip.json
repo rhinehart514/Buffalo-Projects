@@ -7,6 +7,7 @@
     "vitest.rules.config.ts",
     "src/test/server-only.ts",
     "src/components/ui/index.ts",
+    "src/composition/runtime.ts",
     "bp-shot.mjs",
     "scripts/**/*.{ts,mjs}",
     "scripts/check-no-emoji-commit-msg.mjs"
@@ -18,9 +19,13 @@
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
+    "@buffalo/capability-runtime",
+    "@buffalo/module-contracts",
     "@buffalo/projectmd",
+    "@buffalo/projection-contracts",
     "@buffalo/scanner",
     "@buffalo/schema",
+    "@buffalo/surface-runtime",
     "tw-animate-css"
   ],
   "rules": {

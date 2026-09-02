@@ -1,11 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Timestamp } from "firebase-admin/firestore";
 import type * as EnvModule from "@/utils/env";
 
 vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
-  getBuilderProjects: vi.fn(),
-  getVouchesForBuilder: vi.fn(),
   getProjectOwnerCredits: vi.fn(async () => []),
+}));
+
+// oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical persistence boundary.
+vi.mock("@/projects/repository", () => ({
+  getBuilderProjects: vi.fn(),
+  getProjectById: vi.fn(),
   isProjectVisibleOnBuilderPage: (
     project: {
       builderId: string;
@@ -68,6 +73,11 @@ vi.mock("@/projects/visibility", () => ({
     ),
 }));
 
+// oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.
+vi.mock("@/services/vouchService", () => ({
+  getVouchesForBuilder: vi.fn(),
+}));
+
 vi.mock("@/services/workEntryService", () => ({
   getWorkEntries: mockGetWorkEntries,
   getPublicWorkLog: async (
@@ -77,7 +87,7 @@ vi.mock("@/services/workEntryService", () => ({
     const entries = await mockGetWorkEntries(builderId, {
       publicOnly: true,
       ...(opts.limit ? { limit: opts.limit } : {}),
-    }).catch(() => []);
+    });
     return entries
       .filter(
         (e: { projectId?: string }) =>
@@ -99,11 +109,9 @@ vi.mock("@/utils/env", async (importActual) => {
 });
 
 import { GET } from "../route";
-import {
-  getBuilderByHandle,
-  getBuilderProjects,
-  getVouchesForBuilder,
-} from "@/services/domainService";
+import { getBuilderProjects } from "@/projects/repository";
+import { getBuilderByHandle } from "@/services/domainService";
+import { getVouchesForBuilder } from "@/services/vouchService";
 import { getWorkEntries } from "@/services/workEntryService";
 
 const params = { params: Promise.resolve({ handle: "jordan" }) };
@@ -117,39 +125,145 @@ describe("GET /b/[handle]/json", () => {
       handle: "jordan",
       track: "builder",
       tags: [],
+      privacy: "public",
     } as any);
+    vi.mocked(getBuilderProjects).mockResolvedValue([]);
     vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
     vi.mocked(getWorkEntries).mockResolvedValue([]);
   });
 
-  it("degrades to a valid record instead of 500ing when an enrichment read throws", async () => {
-    // Reproduces the prod outage: a missing Firestore composite index makes a
-    // sub-read throw `9 FAILED_PRECONDITION`. The builder identity still
-    // resolves, so the agent contract must return 200 with the sections it can
-    // serve — never a hard 500 that blanks the whole twin for every agent.
-    const indexError = Object.assign(
-      new Error("9 FAILED_PRECONDITION: The query requires an index."),
-      { code: 9 },
-    );
-    vi.mocked(getBuilderProjects).mockRejectedValue(indexError);
-    vi.mocked(getVouchesForBuilder).mockRejectedValue(indexError);
+  it.each(["projects", "vouches"])(
+    "returns an explicit unavailable response when the %s aggregate cannot be read",
+    async (aggregate) => {
+      const indexError = Object.assign(
+        new Error("9 FAILED_PRECONDITION: The query requires an index."),
+        { code: 9 },
+      );
+      if (aggregate === "projects") {
+        vi.mocked(getBuilderProjects).mockRejectedValue(indexError);
+      } else {
+        vi.mocked(getVouchesForBuilder).mockRejectedValue(indexError);
+      }
 
-    const res = await GET(
+      const response = await GET(
+        new Request("https://buffalo.test/b/jordan/json"),
+        params,
+      );
+
+      expect(response.status).toBe(503);
+      expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+      expect(response.headers.get("Retry-After")).toBe("30");
+      expect(await response.json()).toEqual({
+        error: "Public record is temporarily unavailable",
+      });
+      expect(getWorkEntries).not.toHaveBeenCalled();
+    },
+  );
+
+  it("returns an explicit unavailable response when the public work log cannot be read", async () => {
+    vi.mocked(getBuilderProjects).mockResolvedValue([]);
+    vi.mocked(getWorkEntries).mockRejectedValue(
+      new Error("workEntries index unavailable"),
+    );
+
+    const response = await GET(
       new Request("https://buffalo.test/b/jordan/json"),
       params,
     );
-    const data = (await res.json()) as {
-      handle: string;
-      projects: unknown[];
-      vouches: unknown[];
-      vouchCount: number;
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(response.headers.get("Retry-After")).toBe("30");
+    expect(await response.json()).toEqual({
+      error: "Public record is temporarily unavailable",
+    });
+  });
+
+  it("shares only a truly public record requested without a bearer token", async () => {
+    vi.mocked(getBuilderProjects).mockResolvedValue([]);
+
+    const response = await GET(
+      new Request("https://buffalo.test/b/jordan/json"),
+      params,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, s-maxage=300, stale-while-revalidate=600",
+    );
+  });
+
+  it("never shares a link-profile response authorized by its bearer token", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-1",
+      name: "Jordan Builder",
+      handle: "jordan",
+      track: "builder",
+      tags: [],
+      privacy: "link",
+      shareToken: "profile-token",
+    } as any);
+    vi.mocked(getBuilderProjects).mockResolvedValue([]);
+
+    const response = await GET(
+      new Request("https://buffalo.test/b/jordan/json?token=profile-token"),
+      params,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+
+  it("does not cache an invalid-token or private-profile miss", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue(null);
+
+    const response = await GET(
+      new Request("https://buffalo.test/b/jordan/json?token=stale-token"),
+      params,
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+
+  it("never serializes Firestore timestamp internals in public Vouches", async () => {
+    const completedAt = new Date("2026-05-10T14:00:00.000Z");
+    vi.mocked(getBuilderProjects).mockResolvedValue([]);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([
+      {
+        id: "timestamp-vouch",
+        authorName: "Mentor",
+        authorRole: "TA",
+        text: "Observed the work.",
+        completedAt: Timestamp.fromDate(completedAt),
+      },
+      {
+        id: "malformed-vouch",
+        authorName: "Reviewer",
+        authorRole: null,
+        text: "Malformed persistence must not leak.",
+        completedAt: {
+          _seconds: 123,
+          _nanoseconds: 456,
+          toDate: () => {
+            throw new Error("invalid timestamp");
+          },
+        },
+      },
+    ] as any);
+
+    const response = await GET(
+      new Request("https://buffalo.test/b/jordan/json"),
+      params,
+    );
+    const body = (await response.json()) as {
+      vouches: Array<{ completedAt: string | null }>;
     };
 
-    expect(res.status).toBe(200);
-    expect(data.handle).toBe("jordan");
-    expect(data.projects).toEqual([]);
-    expect(data.vouches).toEqual([]);
-    expect(data.vouchCount).toBe(0);
+    expect(body.vouches.map((vouch) => vouch.completedAt)).toEqual([
+      completedAt.toISOString(),
+    ]);
+    expect(JSON.stringify(body)).not.toMatch(/_seconds|_nanoseconds/);
   });
 
   it("does not expose private projects for an arbitrary token", async () => {
@@ -204,6 +318,7 @@ describe("GET /b/[handle]/json", () => {
     };
 
     expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("private, no-store");
     expect(data.projects.map((p) => p.title)).toEqual(["Link Project"]);
   });
 
@@ -332,7 +447,10 @@ describe("GET /b/[handle]/json", () => {
         recentVelocity: { activeSourceTypes: string[] };
       };
       trustGraph: { loggedByMcp: number; vouchedByPerson: number };
-      interfaces: { builderMcp: { package: string } };
+      interfaces: {
+        builderMcp: { package: string };
+        hostedDiscoveryMcp?: unknown;
+      };
       projects: Array<{
         pageUrl: string;
         evidence: Array<{ type: string; trust: string }>;
@@ -362,6 +480,7 @@ describe("GET /b/[handle]/json", () => {
     expect(data.trustGraph.loggedByMcp).toBe(1);
     expect(data.trustGraph.vouchedByPerson).toBe(1);
     expect(data.interfaces.builderMcp.package).toBe("buffalo-projects-mcp");
+    expect(data.interfaces).not.toHaveProperty("hostedDiscoveryMcp");
     expect(data.projects[0]?.pageUrl).toBe(
       "https://buffalo.test/b/jordan/ride-match",
     );
@@ -553,25 +672,19 @@ describe("GET /b/[handle]/json", () => {
 
     expect(privateData.github?.topRepos.map((repo) => repo.name)).toEqual([
       "public-repo",
-      "private-repo",
     ]);
     expect(
       privateData.github?.recentCommits.map((commit) => commit.message),
-    ).toEqual(["public commit", "secret commit"]);
-    // Newest-first by occurredAt (converged read-model): builder-level manual
-    // (May 3, no github) → private/secret commit (May 2) → public commit
-    // (May 1). All three are visible here because the private token unlocks
-    // the private project.
+    ).toEqual(["public commit"]);
+    // A stale token on a private Project cannot expand the public scope.
     expect(privateData.workLog.map((entry) => entry.github?.message)).toEqual([
       undefined,
-      "secret commit",
       "public commit",
     ]);
     expect(privateData.vouches.map((vouch) => vouch.text)).toEqual([
       "Saw the public project.",
-      "Saw the private project.",
       "Saw the builder work.",
     ]);
-    expect(privateData.vouchCount).toBe(3);
+    expect(privateData.vouchCount).toBe(2);
   });
 });

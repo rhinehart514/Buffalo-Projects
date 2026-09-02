@@ -3,7 +3,7 @@
 //         gtm/jobs-research/wave3-image-candidate-audit.json
 // Remote images are cached for same-origin delivery only. This preserves provenance;
 // it does not claim a license, ownership, endorsement, or continuing availability.
-// Excluded and failed candidates remain explicit in JOB_SOURCE_IMAGE_MANIFEST_METADATA.
+// Excluded and failed candidates remain in the dated source audit.
 
 export type JobSourceImageRecommendation = "usable-contextually" | "logo-only";
 export type JobSourceImageFormat = "png" | "jpeg" | "webp" | "gif" | "ico";
@@ -25,36 +25,6 @@ export interface JobSourceImageManifestEntry {
   capturedAt: string;
   directPublisherRelationship: string;
   uncertainty: string;
-}
-
-export interface JobSourceImageAuditItem {
-  sourceId: string | null;
-  organization: string;
-  originalUrl: string | null;
-  imageSourceUrl: string | null;
-  reason: string;
-  detail?: string;
-}
-
-export interface JobSourceImageManifestMetadata {
-  schemaVersion: "wave8-job-source-images";
-  capturedAt: string;
-  maxBytes: number;
-  fetchConcurrency: number;
-  sourceRegistryPath: string;
-  imageAuditPath: string;
-  candidateCount: number;
-  approvedCandidateCount: number;
-  preflightExcludedCount: number;
-  fetchAttemptCount: number;
-  includedCount: number;
-  excludedCount: number;
-  failedCount: number;
-  excludedByReason: Readonly<Record<string, number>>;
-  failedByReason: Readonly<Record<string, number>>;
-  excluded: readonly JobSourceImageAuditItem[];
-  failures: readonly JobSourceImageAuditItem[];
-  usageNotice: string;
 }
 
 export const JOB_SOURCE_IMAGES = [

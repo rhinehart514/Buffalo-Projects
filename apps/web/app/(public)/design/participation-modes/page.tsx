@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { ParticipationModes } from "./ParticipationModes";
 
 export const metadata: Metadata = {
-  title: "Participation model — Buffalo Projects",
+  title: "Continuation model — Buffalo Projects",
   description:
-    "An internal interface study for entering and using one Buffalo Projects local-intelligence product.",
+    "An internal interaction study for starting work, returning to changes, and moving one Project forward.",
   robots: { index: false, follow: false },
 };
 

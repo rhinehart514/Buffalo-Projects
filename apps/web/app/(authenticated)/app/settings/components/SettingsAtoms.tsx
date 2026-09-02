@@ -98,6 +98,7 @@ export function ToggleRow({
 
 interface SettingsInputProps {
   id: string;
+  ariaLabel?: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
@@ -107,6 +108,7 @@ interface SettingsInputProps {
 
 export function SettingsInput({
   id,
+  ariaLabel,
   value,
   onChange,
   placeholder,
@@ -116,6 +118,7 @@ export function SettingsInput({
   return (
     <Input
       id={id}
+      aria-label={ariaLabel}
       type={type}
       value={value}
       placeholder={placeholder}

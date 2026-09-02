@@ -14,7 +14,7 @@ import { logger } from "@/utils/logger";
  * Auth: Firebase token only (must be logged in via web).
  */
 export async function POST(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

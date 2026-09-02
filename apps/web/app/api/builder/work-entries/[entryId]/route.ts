@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
+import { ZodError } from "zod";
 
 import { verifyAuth } from "@/lib/auth";
-import { deleteWorkEntry, updateWorkEntry } from "@/services/workEntryService";
+import {
+  deleteWorkEntry,
+  updateWorkEntry,
+  workEntryUpdateRequestSchema,
+} from "@/services/workEntryService";
 
 /**
  * PUT/PATCH /api/builder/work-entries/[entryId]
@@ -11,56 +16,40 @@ async function handle(
   request: Request,
   { params }: { params: Promise<{ entryId: string }> },
 ) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { entryId } = await params;
 
-  const body = (await request.json()) as {
-    title?: string;
-    annotation?: string;
-    projectId?: string | null;
-    visibility?: "public" | "private";
-  };
-
-  const updates: {
-    title?: string;
-    annotation?: string;
-    projectId?: string | null;
-    visibility?: "public" | "private";
-  } = {};
-  if (body.title !== undefined) {
-    const title = body.title.trim().slice(0, 200);
-    if (title) {
-      updates.title = title;
-    }
-  }
-  if (body.annotation !== undefined) {
-    updates.annotation = body.annotation.slice(0, 4000);
-  }
-  if (body.projectId === null || body.projectId === "") {
-    updates.projectId = null;
-  } else if (typeof body.projectId === "string") {
-    const projectId = body.projectId.trim();
-    if (projectId) {
-      updates.projectId = projectId;
-    }
-  }
-  if (body.visibility === "public" || body.visibility === "private") {
-    updates.visibility = body.visibility;
-  }
-
-  if (Object.keys(updates).length === 0) {
+  let body;
+  try {
+    body = workEntryUpdateRequestSchema.parse(await request.json());
+  } catch {
     return NextResponse.json(
-      { error: "No valid fields to update" },
+      { error: "Work entry update is invalid" },
       { status: 400 },
     );
   }
 
-  await updateWorkEntry(decoded.uid, entryId, updates);
-  return NextResponse.json({ ok: true });
+  const updates = {
+    ...body,
+    ...(body.projectId === "" ? { projectId: null } : {}),
+  };
+
+  try {
+    await updateWorkEntry(decoded.uid, entryId, updates);
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    if (error instanceof ZodError) {
+      return NextResponse.json(
+        { error: "Work entry update is invalid" },
+        { status: 400 },
+      );
+    }
+    throw error;
+  }
 }
 
 export const PUT = handle;
@@ -70,7 +59,7 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ entryId: string }> },
 ) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

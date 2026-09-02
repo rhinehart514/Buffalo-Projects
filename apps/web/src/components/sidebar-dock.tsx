@@ -20,7 +20,10 @@ import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 import { Button } from "@/components/ui/Button";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
-import { PROJECTS_CHANGED_EVENT } from "@/lib/projectEvents";
+import {
+  BUILDER_CHANGED_EVENT,
+  PROJECTS_CHANGED_EVENT,
+} from "@/lib/projectEvents";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder, Project } from "@/types/domain";
@@ -164,9 +167,13 @@ function useSidebarData() {
 
   useEffect(() => {
     const onProjectsChanged = () => setRefreshTick((tick) => tick + 1);
+    const onBuilderChanged = () => setRefreshTick((tick) => tick + 1);
     window.addEventListener(PROJECTS_CHANGED_EVENT, onProjectsChanged);
-    return () =>
+    window.addEventListener(BUILDER_CHANGED_EVENT, onBuilderChanged);
+    return () => {
       window.removeEventListener(PROJECTS_CHANGED_EVENT, onProjectsChanged);
+      window.removeEventListener(BUILDER_CHANGED_EVENT, onBuilderChanged);
+    };
   }, []);
 
   useEffect(() => {
@@ -231,17 +238,23 @@ function useSidebarData() {
   return { builder, recentProjects, loaded };
 }
 
+type SidebarData = ReturnType<typeof useSidebarData>;
+
 function AccountFooter({
   builderHandle,
   avatarUrl,
+  builderName,
+  builderEmail,
 }: {
   builderHandle?: string | null;
   avatarUrl?: string | null;
+  builderName?: string | null;
+  builderEmail?: string | null;
 }) {
   const user = useAuthStore((state) => state.user);
   const signOut = useAuthStore((state) => state.signOut);
   const [open, setOpen] = useState(false);
-  const initial = (user?.displayName || user?.email || "U")
+  const initial = (builderName || builderEmail || user?.email || "U")
     .charAt(0)
     .toUpperCase();
   // LinkedIn sign-in uses a custom-token flow that doesn't populate Firebase's
@@ -289,11 +302,11 @@ function AccountFooter({
       >
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium text-foreground">
-            {user?.displayName || user?.email?.split("@")[0] || "Builder"}
+            {builderName || builderEmail?.split("@")[0] || "Builder"}
           </span>
-          {user?.email && (
+          {(builderEmail || user?.email) && (
             <span className="block truncate text-xs text-foreground-secondary">
-              {user.email}
+              {builderEmail || user?.email}
             </span>
           )}
         </span>
@@ -360,9 +373,9 @@ function AccountFooter({
   );
 }
 
-export function SidebarDock() {
+export function SidebarDock({ data }: { data: SidebarData }) {
   const pathname = usePathname();
-  const { builder, recentProjects, loaded } = useSidebarData();
+  const { builder, recentProjects, loaded } = data;
 
   return (
     <m.aside
@@ -446,6 +459,8 @@ export function SidebarDock() {
           <AccountFooter
             builderHandle={builder?.handle}
             avatarUrl={builder?.avatarUrl}
+            builderName={builder?.name}
+            builderEmail={builder?.email}
           />
         </div>
       </div>
@@ -453,9 +468,9 @@ export function SidebarDock() {
   );
 }
 
-export function MobileCommandBar() {
+export function MobileCommandBar({ data }: { data: SidebarData }) {
   const pathname = usePathname();
-  const { builder, recentProjects } = useSidebarData();
+  const { builder, recentProjects } = data;
   const currentProject = recentProjects[0];
   const profileHref = builder?.handle
     ? `/b/${builder.handle}`
@@ -509,5 +524,16 @@ export function MobileCommandBar() {
         );
       })}
     </nav>
+  );
+}
+
+export function AuthenticatedNavigation() {
+  const data = useSidebarData();
+
+  return (
+    <>
+      <SidebarDock data={data} />
+      <MobileCommandBar data={data} />
+    </>
   );
 }

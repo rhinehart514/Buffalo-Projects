@@ -17,12 +17,12 @@ const forbiddenRouteRoots = [
   "app/api/cohorts",
   "app/api/employer",
   "app/api/operator",
-  // `/api/opportunities` remains canonical while published CLI/MCP clients use
-  // the `/api/targets` compatibility alias.
+  "app/api/opportunities",
   "app/api/organize",
   "app/api/partners",
   "app/api/pod",
   "app/api/programs",
+  ["app", "api", "targets"].join("/"),
   "app/api/university",
 ];
 

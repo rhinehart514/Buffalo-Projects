@@ -9,7 +9,7 @@ The interface is built in six layers:
 1. **Identity**: the canonical rocket artwork in `apps/web/public/brand/buffalo-projects-rocket.svg` and its reusable rendering component in `apps/web/src/components/public/BuffaloProjectsMark.tsx`
 2. **Tokens**: generated primitive scales, semantic application roles, and the Buffalo public foundation
 3. **Behavior primitives**: buttons, inputs, dialogs, sheets, toggles, and other accessible controls in `apps/web/src/components/ui`
-4. **Composition primitives**: `Field`, `Rail`, `Frame`, `Viewport`, `Inspector`, `Inset`, and `Signal` for stable spatial relationships
+4. **Composition primitives**: `Field`, `Rail`, `Frame`, `Viewport`, `Inspector`, and `Inset` for stable spatial relationships
 5. **Surface shells**: route-group layouts that own navigation, providers, viewport behavior, and persistent chrome
 6. **Route compositions**: the Map, Open Cohort, guides, methodology, detail pages, and authenticated Project views
 
@@ -30,6 +30,10 @@ The route groups deliberately use different shells:
 
 The Map front door and its `/jobs` and `/events` pages live in the dedicated `(map)` route group, so reading-page and utility navigation are never rendered around the spatial shell. Each page keeps its own URL, metadata, and default layer state while opening the same Map model. Focused Job and Event details stay in `(utilities)`.
 
+## Current interaction prototype
+
+The standalone Project Field Start surface was retired after implementation because it created the wrong front door. `/field` redirects to the public Map. Its bounded compiler and Brief contracts remain capability work rather than a promoted destination.
+
 ## Token ownership
 
 Token ownership follows this order:
@@ -47,6 +51,8 @@ Do not edit generated token outputs by hand. Add a role only when several compon
 Accessible controls live in `apps/web/src/components/ui`. They own interaction, state, focus, keyboard behavior, and reusable control geometry.
 
 Spatial composition lives in `apps/web/src/components/composition`. These primitives own relationships between regions, not decoration or product meaning. `Field` is not a generic page wrapper, `Rail` is not a universal sidebar, and `Inspector` is not a general card.
+
+`Frame` and `Viewport` expose named container-query contexts so authored renderers can change topology according to the space they actually receive. `Inset` supplies a deliberate readable measure inside a larger field. The shared fluid layout roles provide opt-in editorial rhythm; route code still owns the grid, attention path, and narrow-screen order. Do not turn those roles into a universal `EditorialFrame` or apply them to the Map's spatial geometry.
 
 Public identity and shared public chrome live in `apps/web/src/components/public`. Route groups decide whether those components appear. Feature modules own their domain-specific composition, data, and state.
 

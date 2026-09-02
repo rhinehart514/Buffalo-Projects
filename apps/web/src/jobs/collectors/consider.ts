@@ -11,7 +11,6 @@ import {
   buildSource,
   canonicalUrl,
   collectorFailure,
-  collectorJobsWithEvidence,
   collectorResult,
   employmentTypeFromText,
   fetchJsonWithStatus,
@@ -30,7 +29,6 @@ import {
   type CollectorEvidence,
   type CollectorFailure,
   type CollectorFetchOptions,
-  type CollectorJobArray,
   type CollectorResult,
   type ConsiderCollectorConfig,
 } from "./types";
@@ -823,13 +821,4 @@ export async function collectConsiderJobsResult(
     freshnessUnknownCount,
   );
   return result;
-}
-
-export async function collectConsiderJobs(
-  config: ConsiderCollectorConfig = {},
-  options: CollectorFetchOptions = {},
-): Promise<CollectorJobArray> {
-  return collectorJobsWithEvidence(
-    await collectConsiderJobsResult(config, options),
-  );
 }

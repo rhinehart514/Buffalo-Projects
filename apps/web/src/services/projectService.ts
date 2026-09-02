@@ -3,93 +3,266 @@
 // Firestore CRUD for builders/{uid}/projects/{projectId} subcollection
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import { FieldValue } from "firebase-admin/firestore";
-import { nanoid } from "nanoid";
+import crypto from "node:crypto";
 
+import {
+  evidenceBindingsSchema,
+  projectCreateInputSchema,
+  projectEvidenceSchema,
+  projectMilestoneSchema,
+  projectPrivacySchema,
+  projectSchema,
+  projectTemplateTypeSchema,
+  projectUpdateInputSchema,
+  skillEvidenceSchema,
+} from "@buffalo/schema";
+import {
+  FieldValue,
+  type DocumentData,
+  type Transaction,
+  type UpdateData,
+} from "firebase-admin/firestore";
+import { nanoid } from "nanoid";
+import { z } from "zod";
+
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { encryptField, decryptField } from "@/lib/tokenEncryption";
-import { projectCollection } from "@/projects/repository";
-import type {
-  Project,
-  ProjectCategory,
-  ProjectPrivacy,
-  ProjectRole,
-  ProjectStage,
-} from "@/types/domain";
+import {
+  ProjectLifecycleConflictError,
+  ProjectWriteConflictError,
+} from "@/projects/errors";
+import {
+  getProject as readProject,
+  projectCollection,
+  projectFromSnapshot,
+} from "@/projects/repository";
+import { adminDb } from "@/services/firebaseAdmin";
+import type { Project } from "@/types/domain";
 
 // ── CRUD ─────────────────────────────────────────────────────────────
 
+const canonicalProjectCreateInputSchema = projectCreateInputSchema.extend({
+  // The HTTP create route sanitizes custom evidence URLs, but Project
+  // persistence owns the final invariant for every caller.
+  evidenceBindings: evidenceBindingsSchema.optional(),
+});
+
+export type CreateProjectInput = z.input<
+  typeof canonicalProjectCreateInputSchema
+>;
+
+export function validateProjectCreateInput(data: CreateProjectInput) {
+  return canonicalProjectCreateInputSchema.parse(data);
+}
+
+const boundedSkillEvidenceSchema = skillEvidenceSchema
+  .extend({
+    skill: z.string().trim().min(1).max(120),
+    evidence: z.string().trim().min(1).max(2000),
+  })
+  .strict();
+const boundedProjectEvidenceSchema = projectEvidenceSchema
+  .extend({
+    id: z.string().trim().min(1).max(200).optional(),
+    source: z.string().trim().min(1).max(2048),
+    caption: z.string().trim().max(500).optional(),
+    milestoneId: z.string().trim().min(1).max(200).optional(),
+    createdAt: z.coerce
+      .date()
+      .refine((value) => Number.isFinite(value.getTime()), "Invalid date")
+      .optional(),
+  })
+  .strict();
+const boundedProjectMilestoneSchema = projectMilestoneSchema
+  .extend({
+    id: z.string().trim().min(1).max(200).optional(),
+    title: z.string().trim().min(1).max(500),
+    note: z.string().trim().max(2000).optional(),
+    date: z.string().trim().min(1).max(64),
+  })
+  .strict();
+const boundedEvidenceBindingsSchema = evidenceBindingsSchema.superRefine(
+  (value, context) => {
+    if (value.githubRepo && value.githubRepo.length > 200) {
+      context.addIssue({
+        code: "too_big",
+        maximum: 200,
+        origin: "string",
+        inclusive: true,
+        path: ["githubRepo"],
+        message: "GitHub repository binding must be at most 200 characters",
+      });
+    }
+    if ((value.customUrls?.length ?? 0) > 50) {
+      context.addIssue({
+        code: "too_big",
+        maximum: 50,
+        origin: "array",
+        inclusive: true,
+        path: ["customUrls"],
+        message: "At most 50 custom evidence URLs are allowed",
+      });
+    }
+  },
+);
+const storedProjectCoOwnerIdsSchema = z.preprocess(
+  (value) => (value === null ? undefined : value),
+  z.array(z.string()).optional(),
+);
+
+/**
+ * Aggregate-owned Project content mutation contract. Identity, membership,
+ * owner presence, credentials, and server timestamps are intentionally absent:
+ * only their dedicated operations may change those fields.
+ */
+export const projectContentUpdateSchema = projectUpdateInputSchema
+  .extend({
+    templateType: projectTemplateTypeSchema.optional(),
+    skillEvidence: z.array(boundedSkillEvidenceSchema).max(20).optional(),
+    evidence: z.array(boundedProjectEvidenceSchema).max(100).optional(),
+    milestones: z.array(boundedProjectMilestoneSchema).max(100).optional(),
+    evidenceBindings: boundedEvidenceBindingsSchema.optional(),
+  })
+  .strict();
+
+export type ProjectContentUpdateInput = z.input<
+  typeof projectContentUpdateSchema
+>;
+
+function assertCurrentProjectAuthority(
+  currentData: Record<string, unknown>,
+  storageOwnerId: string,
+  actorUid: string,
+) {
+  const parsedCoOwners = storedProjectCoOwnerIdsSchema.safeParse(
+    currentData["coOwnerIds"],
+  );
+  if (!parsedCoOwners.success) {
+    throw new Error(
+      `Project ${storageOwnerId} has invalid stored co-owner authority`,
+    );
+  }
+  if (
+    actorUid !== storageOwnerId &&
+    !(parsedCoOwners.data ?? []).includes(actorUid)
+  ) {
+    throw new Error("Project not found or caller lacks edit authority");
+  }
+}
+
+async function requireTransactionalBuilderWriteAuthority(
+  transaction: Transaction,
+  builderIds: readonly string[],
+): Promise<void> {
+  const refs = Array.from(new Set(builderIds)).map((builderId) =>
+    adminDb.collection("builders").doc(builderId),
+  );
+  const snapshots = await Promise.all(refs.map((ref) => transaction.get(ref)));
+  if (
+    snapshots.some(
+      (snapshot) =>
+        !snapshot.exists || isBuilderAccountDisabled(snapshot.data() ?? {}),
+    )
+  ) {
+    throw new ProjectLifecycleConflictError(
+      "Builder is not available for Project writes",
+    );
+  }
+}
+
 export {
   getProject,
+  getProjectById,
   getProjects,
   resolveEditableProject,
+  resolveReadableProject,
   type EditableProjectResolution,
+  type ReadableProjectResolution,
 } from "@/projects/repository";
 
-export async function createProject(
+async function createProjectRecord(
   builderId: string,
-  data: {
-    title: string;
-    description?: string;
-    privacy?: ProjectPrivacy;
-    slug?: string;
-    stage?: ProjectStage;
-    builderRole?: string;
-    category?: ProjectCategory;
-    primarySkills?: string[];
-    currentAsk?: string;
-    proofStatements?: string[];
-    skillEvidence?: Project["skillEvidence"];
-    projectUrl?: string;
-    githubRepoUrl?: string;
-    coverImageUrl?: string;
-    openRoles?: string[];
-    evidenceBindings?: Project["evidenceBindings"];
-    /** Calm-register placement from the owner toolbar. */
-    curation?: Project["curation"];
-    /** Explicit intra-tier rank; falls back to the append order. */
-    order?: number;
-  },
+  data: CreateProjectInput,
+  reservedId?: string,
 ): Promise<Project> {
+  const input = validateProjectCreateInput(data);
+
   // Get current project count for ordering. A caller may override with an
   // explicit rank within a curation tier.
   const existing = await projectCollection(builderId).count().get();
   const order =
-    typeof data.order === "number" && data.order >= 0
-      ? data.order
+    typeof input.order === "number" && input.order >= 0
+      ? input.order
       : existing.data().count;
 
-  const ref = projectCollection(builderId).doc();
+  const ref = reservedId
+    ? projectCollection(builderId).doc(reservedId)
+    : projectCollection(builderId).doc();
   const now = FieldValue.serverTimestamp();
-  const privacy = data.privacy ?? "private";
+  const privacy = input.privacy;
   const shareToken = privacy === "link" ? nanoid(21) : undefined;
+  const createdAt = new Date();
 
   // Encrypt description if privacy is "encrypted"
-  const description = data.description ?? "";
+  const description = input.description ?? "";
   const storedDescription =
     privacy === "encrypted" && description
       ? encryptField(description, builderId)
       : description;
 
-  await ref.set({
-    slug: data.slug ?? null,
-    title: data.title,
+  // Validate the exact canonical record before it reaches storage. This
+  // second pass catches invariants intentionally broader at an adapter input
+  // (notably evidence bindings) and guarantees our own write can be hydrated.
+  const project = projectSchema.parse({
+    id: ref.id,
+    builderId,
+    slug: input.slug,
+    title: input.title,
+    description,
+    privacy,
+    stage: input.stage,
+    builderRole: input.builderRole,
+    category: input.category,
+    primarySkills: input.primarySkills ?? [],
+    currentAsk: input.currentAsk,
+    proofStatements: input.proofStatements ?? [],
+    skillEvidence: [],
+    projectUrl: input.projectUrl,
+    githubRepoUrl: input.githubRepoUrl,
+    coverImageUrl: input.coverImageUrl,
+    order,
+    evidenceBindings: input.evidenceBindings ?? {},
+    openRoles: input.openRoles ?? [],
+    collaborators: [],
+    collaboratorIds: [],
+    coOwnerIds: [],
+    ownerPageHidden: [],
+    ownerPageVisible: [],
+    curation: input.curation,
+    createdAt,
+    lastActiveAt: createdAt,
+  });
+
+  const persistedProject = {
+    slug: project.slug ?? null,
+    title: project.title,
     description: storedDescription,
     privacy,
-    stage: data.stage ?? null,
-    builderRole: data.builderRole ?? null,
-    category: data.category ?? null,
-    primarySkills: data.primarySkills ?? [],
-    currentAsk: data.currentAsk ?? null,
-    proofStatements: data.proofStatements ?? [],
-    skillEvidence: data.skillEvidence ?? [],
+    stage: project.stage ?? null,
+    builderRole: project.builderRole ?? null,
+    category: project.category ?? null,
+    primarySkills: project.primarySkills ?? [],
+    currentAsk: project.currentAsk ?? null,
+    proofStatements: project.proofStatements ?? [],
+    skillEvidence: project.skillEvidence ?? [],
     ...(shareToken ? { shareToken } : {}),
-    projectUrl: data.projectUrl ?? null,
-    githubRepoUrl: data.githubRepoUrl ?? null,
-    coverImageUrl: data.coverImageUrl ?? null,
+    projectUrl: project.projectUrl ?? null,
+    githubRepoUrl: project.githubRepoUrl ?? null,
+    coverImageUrl: project.coverImageUrl ?? null,
     metricLabel: null,
     metricValue: null,
-    evidenceBindings: data.evidenceBindings ?? {},
-    openRoles: data.openRoles ?? [],
+    evidenceBindings: project.evidenceBindings ?? {},
+    openRoles: project.openRoles ?? [],
     collaborators: [],
     collaboratorIds: [],
     // Co-ownership starts empty; co-owners are added via co_owner invites.
@@ -97,105 +270,230 @@ export async function createProject(
     coOwnerIds: [],
     ownerPageHidden: [],
     ownerPageVisible: [],
-    ...(data.curation ? { curation: data.curation } : {}),
+    ...(project.curation ? { curation: project.curation } : {}),
     order,
     createdAt: now,
     lastActiveAt: now,
+  };
+
+  await adminDb.runTransaction(async (transaction) => {
+    await requireTransactionalBuilderWriteAuthority(transaction, [builderId]);
+    if (reservedId) {
+      transaction.create(ref, persistedProject);
+    } else {
+      transaction.set(ref, persistedProject);
+    }
   });
 
-  return {
-    id: ref.id,
-    builderId,
-    slug: data.slug,
-    title: data.title,
-    description: data.description ?? "",
-    privacy: data.privacy ?? "private",
-    stage: data.stage,
-    builderRole: data.builderRole,
-    category: data.category,
-    primarySkills: data.primarySkills ?? [],
-    currentAsk: data.currentAsk,
-    proofStatements: data.proofStatements ?? [],
-    skillEvidence: data.skillEvidence ?? [],
-    ...(shareToken ? { shareToken } : {}),
-    projectUrl: data.projectUrl,
-    githubRepoUrl: data.githubRepoUrl,
-    coverImageUrl: data.coverImageUrl,
-    evidenceBindings: data.evidenceBindings ?? {},
-    openRoles: (data.openRoles ?? []) as ProjectRole[],
-    collaborators: [],
-    ...(data.curation ? { curation: data.curation } : {}),
-    order,
-    createdAt: new Date(),
-    lastActiveAt: new Date(),
-  };
+  return shareToken ? { ...project, shareToken } : project;
+}
+
+export async function createProject(
+  builderId: string,
+  data: CreateProjectInput,
+): Promise<Project> {
+  return createProjectRecord(builderId, data);
+}
+
+export function onboardingDefaultProjectId(builderId: string): string {
+  const ownerHash = crypto
+    .createHash("sha256")
+    .update(builderId)
+    .digest("hex")
+    .slice(0, 32);
+  return `onboarding_${ownerHash}`;
+}
+
+/**
+ * Create-or-return the reserved onboarding Project. The stable path turns a
+ * failed multi-step onboarding attempt into repair work instead of a second
+ * Project on retry.
+ */
+export async function ensureOnboardingDefaultProject(
+  builderId: string,
+  data: CreateProjectInput,
+): Promise<Project> {
+  const reservedId = onboardingDefaultProjectId(builderId);
+  const existing = await readProject(builderId, reservedId);
+  if (existing) {
+    return existing;
+  }
+
+  try {
+    return await createProjectRecord(builderId, data, reservedId);
+  } catch (error) {
+    const code = (error as { code?: number | string }).code;
+    if (code !== 6 && code !== "already-exists") {
+      throw error;
+    }
+    const raced = await readProject(builderId, reservedId);
+    if (!raced) {
+      throw error;
+    }
+    return raced;
+  }
 }
 
 export async function updateProject(
   builderId: string,
   projectId: string,
-  data: Partial<Omit<Project, "id" | "builderId" | "createdAt">>,
+  actorUid: string,
+  data: ProjectContentUpdateInput,
+  options: {
+    /** Optional scalar fields explicitly cleared by a replacement adapter. */
+    deleteFields?: readonly (
+      | "templateType"
+      | "stage"
+      | "category"
+      | "currentAsk"
+      | "projectUrl"
+      | "githubRepoUrl"
+      | "coverImageUrl"
+    )[];
+    /** Canonical state a conditional adapter actually read before this write. */
+    expectedProject?: Project;
+  } = {},
 ): Promise<void> {
-  const updates: Record<string, unknown> = { ...data };
-  updates["lastActiveAt"] = FieldValue.serverTimestamp();
+  const input = projectContentUpdateSchema.parse(data);
+  const projectRef = projectCollection(builderId).doc(projectId);
 
-  // Generate share token when switching to link mode
-  if (data.privacy === "link" && !data.shareToken) {
-    const current = await projectCollection(builderId).doc(projectId).get();
-    const currentData = (current.data() ?? {}) as Record<string, unknown>;
-    const existingToken = currentData["shareToken"];
-    updates["shareToken"] =
-      typeof existingToken === "string" && existingToken
-        ? existingToken
-        : nanoid(21);
-  }
-  // A link credential is valid only while the Project is actually link-only.
-  // Clear it atomically on every transition away from link mode.
-  if (data.privacy && data.privacy !== "link") {
-    updates["shareToken"] = FieldValue.delete();
-  }
-
-  // Handle encryption: if switching TO encrypted, encrypt the description.
-  // If switching FROM encrypted, we need to re-read and decrypt first.
-  if (data.privacy === "encrypted" && data.description) {
-    updates["description"] = encryptField(data.description, builderId);
-  } else if (data.privacy === "encrypted" && !data.description) {
-    // Switching to encrypted without providing description — read current and encrypt it
-    const current = await projectCollection(builderId).doc(projectId).get();
-    const currentData = current.data();
-    const currentPrivacy = currentData?.["privacy"] as string | undefined;
-    const currentDesc = (currentData?.["description"] as string) ?? "";
-    // Only encrypt if not already encrypted
-    if (currentDesc && currentPrivacy !== "encrypted") {
-      updates["description"] = encryptField(currentDesc, builderId);
+  // Privacy and description are one storage invariant: plaintext must never be
+  // written while the resulting Project remains encrypted, and ciphertext
+  // must never survive a transition to a non-encrypted mode. Resolve and write
+  // them in one transaction so a concurrent privacy change cannot split those
+  // decisions. An explicit empty string is a real replacement (clear); only
+  // `undefined` means the caller omitted the description.
+  await adminDb.runTransaction(async (transaction) => {
+    await requireTransactionalBuilderWriteAuthority(transaction, [
+      builderId,
+      actorUid,
+    ]);
+    const current = await transaction.get(projectRef);
+    if (!current.exists) {
+      throw new Error(`Project ${builderId}/${projectId} not found`);
     }
-  } else if (
-    data.privacy &&
-    data.privacy !== "encrypted" &&
-    !data.description
-  ) {
-    // Switching FROM encrypted to another mode — decrypt the stored description
-    const current = await projectCollection(builderId).doc(projectId).get();
-    const currentData = current.data();
-    const currentPrivacy = currentData?.["privacy"] as string | undefined;
-    const currentDesc = (currentData?.["description"] as string) ?? "";
-    if (currentPrivacy === "encrypted" && currentDesc) {
-      try {
-        updates["description"] = decryptField(currentDesc, builderId);
-      } catch (_err) {
-        // Can't decrypt — leave as-is
+
+    const currentData = (current.data() ?? {}) as Record<string, unknown>;
+    assertCurrentProjectAuthority(currentData, builderId, actorUid);
+    if (options.expectedProject) {
+      const expectedRevision = JSON.stringify(
+        projectSchema.parse(options.expectedProject),
+      );
+      const currentRevision = JSON.stringify(
+        projectSchema.parse(projectFromSnapshot(current, builderId)),
+      );
+      if (currentRevision !== expectedRevision) {
+        throw new ProjectWriteConflictError();
       }
     }
-  }
+    const storedPrivacy = currentData["privacy"];
+    const currentPrivacyResult = projectPrivacySchema.safeParse(
+      storedPrivacy === undefined || storedPrivacy === null
+        ? "private"
+        : storedPrivacy,
+    );
+    if (!currentPrivacyResult.success) {
+      throw new Error(
+        `Project ${builderId}/${projectId} has invalid stored privacy`,
+      );
+    }
+    const currentPrivacy = currentPrivacyResult.data;
+    const resultingPrivacy = input.privacy ?? currentPrivacy;
+    const storedDescription = currentData["description"];
+    const currentDescription =
+      storedDescription === undefined || storedDescription === null
+        ? ""
+        : storedDescription;
+    if (typeof currentDescription !== "string") {
+      throw new Error(
+        `Project ${builderId}/${projectId} has invalid stored description`,
+      );
+    }
 
-  await projectCollection(builderId).doc(projectId).update(updates);
+    const updates: Record<string, unknown> = Object.fromEntries(
+      Object.entries(input).filter(([, value]) => value !== undefined),
+    );
+    for (const field of options.deleteFields ?? []) {
+      updates[field] = FieldValue.delete();
+    }
+    updates["lastActiveAt"] = FieldValue.serverTimestamp();
+
+    // Generate a credential only for link mode, retaining an existing token
+    // on repeated link updates. Every transition away clears it atomically.
+    if (input.privacy === "link") {
+      const existingToken = currentData["shareToken"];
+      updates["shareToken"] =
+        typeof existingToken === "string" && existingToken
+          ? existingToken
+          : nanoid(21);
+    } else if (input.privacy) {
+      updates["shareToken"] = FieldValue.delete();
+    }
+
+    const descriptionProvided = input.description !== undefined;
+    if (descriptionProvided) {
+      updates["description"] =
+        resultingPrivacy === "encrypted" && input.description
+          ? encryptField(input.description, builderId)
+          : input.description;
+    } else if (
+      resultingPrivacy === "encrypted" &&
+      currentPrivacy !== "encrypted"
+    ) {
+      updates["description"] = currentDescription
+        ? encryptField(currentDescription, builderId)
+        : "";
+    } else if (
+      resultingPrivacy !== "encrypted" &&
+      currentPrivacy === "encrypted"
+    ) {
+      // A failed decrypt aborts the transaction. Changing privacy while
+      // leaving ciphertext behind would expose an unusable, misleading value
+      // and lose the only recoverable representation of the description.
+      updates["description"] = currentDescription
+        ? decryptField(currentDescription, builderId)
+        : "";
+    }
+
+    transaction.update(projectRef, updates as UpdateData<DocumentData>);
+  });
 }
 
 export async function deleteProject(
   builderId: string,
   projectId: string,
+  actorUid: string,
 ): Promise<void> {
-  await projectCollection(builderId).doc(projectId).delete();
+  const projectRef = projectCollection(builderId).doc(projectId);
+  await adminDb.runTransaction(async (transaction) => {
+    await requireTransactionalBuilderWriteAuthority(transaction, [
+      builderId,
+      actorUid,
+    ]);
+    const current = await transaction.get(projectRef);
+    if (!current.exists) {
+      throw new Error(`Project ${builderId}/${projectId} not found`);
+    }
+    const currentData = (current.data() ?? {}) as Record<string, unknown>;
+    assertCurrentProjectAuthority(currentData, builderId, actorUid);
+    if (actorUid !== builderId) {
+      throw new Error("Only the storage owner can delete a Project");
+    }
+    const coOwners = storedProjectCoOwnerIdsSchema.safeParse(
+      currentData["coOwnerIds"],
+    );
+    if (!coOwners.success) {
+      throw new Error(
+        `Project ${builderId}/${projectId} has invalid stored co-owner authority`,
+      );
+    }
+    if ((coOwners.data ?? []).length > 0) {
+      throw new ProjectLifecycleConflictError(
+        "Remove all co-owners before deleting this Project",
+      );
+    }
+    transaction.delete(projectRef);
+  });
 }
 
 /**
@@ -230,5 +528,21 @@ export async function setOwnerProjectSettings(
   if (Object.keys(updates).length === 0) {
     return;
   }
-  await projectCollection(storageOwnerId).doc(projectId).update(updates);
+  const ref = projectCollection(storageOwnerId).doc(projectId);
+  await adminDb.runTransaction(async (transaction) => {
+    await requireTransactionalBuilderWriteAuthority(transaction, [
+      storageOwnerId,
+      ownerUid,
+    ]);
+    const current = await transaction.get(ref);
+    if (!current.exists) {
+      throw new Error("Project not found or caller lacks edit authority");
+    }
+    assertCurrentProjectAuthority(
+      (current.data() ?? {}) as Record<string, unknown>,
+      storageOwnerId,
+      ownerUid,
+    );
+    transaction.update(ref, updates as UpdateData<DocumentData>);
+  });
 }

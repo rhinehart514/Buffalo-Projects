@@ -1,29 +1,31 @@
 // oxlint-disable anti-slop/no-module-mocking -- isolate auth, profile ownership, and persistence boundaries.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const {
-  generateShareToken,
-  getBuilder,
-  loggerError,
-  updateBuilder,
-  verifyAuth,
-} = vi.hoisted(() => ({
-    generateShareToken: vi.fn(() => "share-token-new"),
-    getBuilder: vi.fn(),
+const { BuilderIdentityError, changeBuilderPrivacy, loggerError, verifyAuth } =
+  vi.hoisted(() => ({
+    BuilderIdentityError: class BuilderIdentityError extends Error {
+      constructor(
+        readonly code: string,
+        message: string,
+      ) {
+        super(message);
+      }
+    },
+    changeBuilderPrivacy: vi.fn(),
     loggerError: vi.fn(),
-    updateBuilder: vi.fn(),
     verifyAuth: vi.fn(),
   }));
 
 vi.mock("@/lib/auth", () => ({ verifyAuth }));
-vi.mock("@/lib/privacy", () => ({ generateShareToken }));
-vi.mock("@/services/domainService", () => ({ getBuilder, updateBuilder }));
+vi.mock("@/services/builderIdentityService", () => ({
+  BuilderIdentityError,
+  changeBuilderPrivacy,
+}));
 vi.mock("@/utils/logger", () => ({ logger: { error: loggerError } }));
 
 import { POST } from "../route";
 
 const decoded = { uid: "builder-1" };
-const builder = { uid: "builder-1", handle: "builder-one" };
 interface PrivacyRequestBody {
   privacy?: string;
 }
@@ -48,8 +50,9 @@ describe("POST /api/builder/me/privacy", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     verifyAuth.mockResolvedValue(decoded);
-    getBuilder.mockResolvedValue(builder);
-    updateBuilder.mockResolvedValue(undefined);
+    changeBuilderPrivacy.mockImplementation(
+      async (_uid: string, privacy: string) => ({ privacy }),
+    );
   });
 
   it("requires authentication before reading the builder", async () => {
@@ -58,17 +61,21 @@ describe("POST /api/builder/me/privacy", () => {
     const response = await POST(request({ privacy: "public" }));
 
     expect(response.status).toBe(401);
-    expect(getBuilder).not.toHaveBeenCalled();
-    expect(updateBuilder).not.toHaveBeenCalled();
+    expect(changeBuilderPrivacy).not.toHaveBeenCalled();
   });
 
   it("does not update a missing builder profile", async () => {
-    getBuilder.mockResolvedValue(null);
+    changeBuilderPrivacy.mockRejectedValue(
+      new BuilderIdentityError(
+        "BUILDER_NOT_FOUND",
+        "Builder profile not found",
+      ),
+    );
 
     const response = await POST(request({ privacy: "public" }));
 
     expect(response.status).toBe(404);
-    expect(updateBuilder).not.toHaveBeenCalled();
+    expect(changeBuilderPrivacy).toHaveBeenCalledWith("builder-1", "public");
   });
 
   it.each([
@@ -80,7 +87,7 @@ describe("POST /api/builder/me/privacy", () => {
     const response = await POST(malformedRequest(body));
 
     expect(response.status).toBe(400);
-    expect(updateBuilder).not.toHaveBeenCalled();
+    expect(changeBuilderPrivacy).not.toHaveBeenCalled();
   });
 
   it("updates private visibility without issuing a share token", async () => {
@@ -89,13 +96,14 @@ describe("POST /api/builder/me/privacy", () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ privacy: "private" });
     expect(response.headers.get("cache-control")).toBe("private, no-store");
-    expect(updateBuilder).toHaveBeenCalledWith("builder-1", {
-      privacy: "private",
-    });
-    expect(generateShareToken).not.toHaveBeenCalled();
+    expect(changeBuilderPrivacy).toHaveBeenCalledWith("builder-1", "private");
   });
 
   it("creates a share token only when link visibility needs one", async () => {
+    changeBuilderPrivacy.mockResolvedValue({
+      privacy: "link",
+      shareToken: "share-token-new",
+    });
     const response = await POST(request({ privacy: "link" }));
 
     expect(response.status).toBe(200);
@@ -103,14 +111,14 @@ describe("POST /api/builder/me/privacy", () => {
       privacy: "link",
       shareToken: "share-token-new",
     });
-    expect(updateBuilder).toHaveBeenCalledWith("builder-1", {
-      privacy: "link",
-      shareToken: "share-token-new",
-    });
+    expect(changeBuilderPrivacy).toHaveBeenCalledWith("builder-1", "link");
   });
 
   it("preserves an existing link token and never replaces it", async () => {
-    getBuilder.mockResolvedValue({ ...builder, shareToken: "share-token-old" });
+    changeBuilderPrivacy.mockResolvedValue({
+      privacy: "link",
+      shareToken: "share-token-old",
+    });
 
     const response = await POST(request({ privacy: "link" }));
 
@@ -118,14 +126,11 @@ describe("POST /api/builder/me/privacy", () => {
       privacy: "link",
       shareToken: "share-token-old",
     });
-    expect(generateShareToken).not.toHaveBeenCalled();
-    expect(updateBuilder).toHaveBeenCalledWith("builder-1", {
-      privacy: "link",
-    });
+    expect(changeBuilderPrivacy).toHaveBeenCalledWith("builder-1", "link");
   });
 
   it("returns a generic error when persistence fails", async () => {
-    updateBuilder.mockRejectedValue(new Error("Firestore unavailable"));
+    changeBuilderPrivacy.mockRejectedValue(new Error("Firestore unavailable"));
 
     const response = await POST(request({ privacy: "public" }));
 

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ZodError } from "zod";
 
 import { verifyAuth } from "@/lib/auth";
 import { getBuilder } from "@/services/domainService";
@@ -9,7 +10,7 @@ import { getProjects, createProject } from "@/services/projectService";
  * Returns GitHub repos available for import (topRepos minus already-imported).
  */
 export async function GET(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -54,7 +55,7 @@ export async function GET(request: Request) {
  * Body: { repos: Array<{ name, url, description?, language? }> }
  */
 export async function POST(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -93,13 +94,24 @@ export async function POST(request: Request) {
       continue; // already imported
     }
 
-    const project = await createProject(decoded.uid, {
-      title: repo.name,
-      description: repo.description ?? "",
-      githubRepoUrl: repo.url,
-      privacy: "private",
-    });
-    created.push(project);
+    try {
+      created.push(
+        await createProject(decoded.uid, {
+          title: repo.name,
+          description: repo.description ?? "",
+          githubRepoUrl: repo.url,
+          privacy: "private",
+        }),
+      );
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return NextResponse.json(
+          { error: "Invalid GitHub repository data" },
+          { status: 400 },
+        );
+      }
+      throw error;
+    }
   }
 
   return NextResponse.json(

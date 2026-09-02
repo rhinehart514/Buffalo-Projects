@@ -3,8 +3,10 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 const {
   mockGetBuilder,
   mockGetVouchByToken,
+  mockGetVouchTokenState,
+  mockIsCanonicalVouchTokenPair,
   mockRedeemVouch,
-  mockGetProject,
+  mockGetProjectById,
   mockTokenGet,
   mockTokenSet,
   mockEnforce,
@@ -12,8 +14,10 @@ const {
 } = vi.hoisted(() => ({
   mockGetBuilder: vi.fn(),
   mockGetVouchByToken: vi.fn(),
+  mockGetVouchTokenState: vi.fn(),
+  mockIsCanonicalVouchTokenPair: vi.fn(),
   mockRedeemVouch: vi.fn(),
-  mockGetProject: vi.fn(),
+  mockGetProjectById: vi.fn(),
   mockTokenGet: vi.fn(),
   mockTokenSet: vi.fn(),
   mockEnforce: vi.fn(),
@@ -25,12 +29,17 @@ const {
 
 vi.mock("@/services/domainService", () => ({
   getBuilder: mockGetBuilder,
+}));
+
+vi.mock("@/services/vouchService", () => ({
   getVouchByToken: mockGetVouchByToken,
+  getVouchTokenState: mockGetVouchTokenState,
+  isCanonicalVouchTokenPair: mockIsCanonicalVouchTokenPair,
   redeemVouch: mockRedeemVouch,
 }));
 
-vi.mock("@/services/projectService", () => ({
-  getProject: mockGetProject,
+vi.mock("@/projects/repository", () => ({
+  getProjectById: mockGetProjectById,
 }));
 
 vi.mock("@/services/firebaseAdmin", () => ({
@@ -65,17 +74,32 @@ import { GET, POST } from "../route";
 
 const params = { params: Promise.resolve({ token: "vouch-token" }) };
 
+function validSubmission(overrides: Record<string, unknown> = {}) {
+  return {
+    authorName: "Alex",
+    authorRole: "Mentor",
+    relationship: "Mentor",
+    contribution: "Shipped a useful project.",
+    outcome: "The team could verify real progress.",
+    ...overrides,
+  };
+}
+
 describe("/api/vouch/[token]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockEnforce.mockResolvedValue(null);
+    mockIsCanonicalVouchTokenPair.mockReturnValue(true);
     mockGetBuilder.mockResolvedValue({
       uid: "builder-1",
       name: "Jordan Builder",
       handle: "jordan",
       avatarUrl: "https://example.com/avatar.png",
     });
-    mockGetProject.mockResolvedValue({ id: "project-1", title: "Launch Kit" });
+    mockGetProjectById.mockResolvedValue({
+      id: "project-1",
+      title: "Launch Kit",
+    });
     mockTokenGet.mockResolvedValue({
       exists: true,
       data: () => ({
@@ -83,6 +107,32 @@ describe("/api/vouch/[token]", () => {
         note: "Witness for Launch Kit: shipped the onboarding prototype",
         expiresAt: { toDate: () => new Date(Date.now() + 86_400_000) },
       }),
+    });
+    mockGetVouchTokenState.mockImplementation(async (_token, vouch) => {
+      const snapshot = await mockTokenGet();
+      if (!snapshot.exists) {
+        return { state: "missing" };
+      }
+      const data = snapshot.data();
+      if (!mockIsCanonicalVouchTokenPair(_token, vouch, data)) {
+        return { state: "missing" };
+      }
+      const note = typeof data.note === "string" ? data.note : undefined;
+      if (data.revokedAt) {
+        return { state: "revoked", note };
+      }
+      if (data.redeemed === true || data.redeemedVouchId) {
+        return {
+          state: "redeemed",
+          note,
+          redeemedVouchId: data.redeemedVouchId,
+        };
+      }
+      const expiresAt = data.expiresAt?.toDate?.();
+      if (!(expiresAt instanceof Date) || expiresAt.getTime() <= Date.now()) {
+        return { state: "expired", note };
+      }
+      return { state: "active", note };
     });
   });
 
@@ -107,11 +157,73 @@ describe("/api/vouch/[token]", () => {
     expect(body.witnessNote).toBe(
       "Witness for Launch Kit: shipped the onboarding prototype",
     );
+    expect(mockGetProjectById).toHaveBeenCalledWith("builder-1", "project-1");
     expect(mockEnforce).toHaveBeenCalledWith(
       "api.vouch-read-public",
       "ip:1.2.3.4",
     );
   });
+
+  it("resolves a co-owned Project through the requester Builder identity", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "co-owner",
+      projectId: "shared-project",
+      completedAt: null,
+    });
+    mockGetBuilder.mockResolvedValue({
+      uid: "co-owner",
+      name: "Casey Co-owner",
+      handle: "casey",
+    });
+    mockGetProjectById.mockResolvedValue({
+      id: "shared-project",
+      builderId: "storage-owner",
+      title: "Shared Launch Kit",
+    });
+
+    const response = await GET(new Request("http://test.local"), params);
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual(
+      expect.objectContaining({
+        builderName: "Casey Co-owner",
+        projectName: "Shared Launch Kit",
+        publicPageUrl: "/b/casey/shared-project",
+      }),
+    );
+    expect(mockGetProjectById).toHaveBeenCalledWith(
+      "co-owner",
+      "shared-project",
+    );
+  });
+
+  it.each(["suspended", "deleted", "disabled"])(
+    "does not preview a vouch for a %s Builder",
+    async (status) => {
+      mockGetVouchByToken.mockResolvedValue({
+        id: "vouch-1",
+        builderId: "builder-1",
+        projectId: "project-1",
+        completedAt: null,
+      });
+      mockGetBuilder.mockResolvedValue({
+        uid: "builder-1",
+        name: "Private target",
+        handle: "private-target",
+        status,
+      });
+
+      const res = await GET(new Request("http://test.local"), params);
+      const body = (await res.json()) as Record<string, unknown>;
+
+      expect(res.status).toBe(404);
+      expect(body).toEqual({ error: "Vouch not found", reason: "missing" });
+      expect(JSON.stringify(body)).not.toContain("Private target");
+      expect(mockGetProjectById).not.toHaveBeenCalled();
+      expect(mockTokenGet).toHaveBeenCalledOnce();
+    },
+  );
 
   it("rate-limits public vouch reads before hitting Firebase", async () => {
     mockEnforce.mockResolvedValueOnce(rateLimitedResponse);
@@ -181,12 +293,40 @@ describe("/api/vouch/[token]", () => {
         expiresAt: { toDate: () => new Date(Date.now() + 86_400_000) },
       }),
     });
+    mockIsCanonicalVouchTokenPair.mockReturnValueOnce(false);
 
     const res = await GET(new Request("http://test.local"), params);
     const body = (await res.json()) as { reason?: string };
 
     expect(res.status).toBe(404);
     expect(body.reason).toBe("missing");
+  });
+
+  it("does not reveal Builder, Project, or note context for a non-canonical pair", async () => {
+    const vouch = {
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      token: "vouch-token",
+      completedAt: null,
+    };
+    mockGetVouchByToken.mockResolvedValue(vouch);
+    mockIsCanonicalVouchTokenPair.mockReturnValueOnce(false);
+
+    const response = await GET(new Request("http://test.local"), params);
+
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toEqual({
+      error: "Vouch link not found",
+      reason: "missing",
+    });
+    expect(mockGetBuilder).not.toHaveBeenCalled();
+    expect(mockGetProjectById).not.toHaveBeenCalled();
+    expect(mockIsCanonicalVouchTokenPair).toHaveBeenCalledWith(
+      "vouch-token",
+      vouch,
+      expect.objectContaining({ vouchId: "vouch-1" }),
+    );
   });
 
   it("blocks submission when the vouch token is expired", async () => {
@@ -316,6 +456,152 @@ describe("/api/vouch/[token]", () => {
     });
   });
 
+  it("stores an omitted role as null instead of an invalid empty string", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockRedeemVouch.mockResolvedValue({ ok: true });
+
+    const res = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        body: JSON.stringify({
+          authorName: "Alex",
+          relationship: "Mentor",
+          contribution: "Shipped a useful project.",
+        }),
+      }),
+      params,
+    );
+
+    expect(res.status).toBe(200);
+    expect(mockRedeemVouch).toHaveBeenCalledWith("vouch-token", "vouch-1", {
+      authorName: "Alex",
+      authorRole: null,
+      text: "Shipped a useful project.",
+      relationship: "Mentor",
+      contribution: "Shipped a useful project.",
+    });
+  });
+
+  it("trims fields, normalizes blank optionals, and bounds an explicit text override", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockRedeemVouch.mockResolvedValue({ ok: true });
+
+    const response = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        body: JSON.stringify({
+          authorName: "  Alex  ",
+          authorRole: "   ",
+          relationship: "  Mentor  ",
+          contribution: "  Shipped a useful project.  ",
+          outcome: "   ",
+          text: "  I directly observed this work.  ",
+        }),
+      }),
+      params,
+    );
+
+    expect(response.status).toBe(200);
+    expect(mockRedeemVouch).toHaveBeenCalledWith("vouch-token", "vouch-1", {
+      authorName: "Alex",
+      authorRole: null,
+      relationship: "Mentor",
+      contribution: "Shipped a useful project.",
+      text: "I directly observed this work.",
+    });
+  });
+
+  it.each([
+    ["authorName", 101],
+    ["authorRole", 101],
+    ["relationship", 101],
+    ["contribution", 201],
+    ["outcome", 301],
+    ["text", 601],
+  ])("returns 400 for an oversized %s", async (field, length) => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+
+    const response = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        body: JSON.stringify(validSubmission({ [field]: "x".repeat(length) })),
+      }),
+      params,
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      error: "Invalid vouch submission",
+      reason: "invalid_submission",
+    });
+    expect(mockRedeemVouch).not.toHaveBeenCalled();
+  });
+
+  it.each(["authorName", "relationship", "contribution"])(
+    "rejects a whitespace-only required %s",
+    async (field) => {
+      mockGetVouchByToken.mockResolvedValue({
+        id: "vouch-1",
+        builderId: "builder-1",
+        projectId: "project-1",
+        completedAt: null,
+      });
+
+      const response = await POST(
+        new Request("http://test.local", {
+          method: "POST",
+          body: JSON.stringify(validSubmission({ [field]: "   " })),
+        }),
+        params,
+      );
+
+      expect(response.status).toBe(400);
+      expect(mockRedeemVouch).not.toHaveBeenCalled();
+    },
+  );
+
+  it("maps service-level submission rejection to a client error", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockRedeemVouch.mockResolvedValue({
+      ok: false,
+      reason: "invalid_submission",
+    });
+
+    const response = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        body: JSON.stringify(validSubmission()),
+      }),
+      params,
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      error: "Invalid vouch submission",
+      reason: "invalid_submission",
+    });
+  });
+
   it("rejects a double-submission when redemption lost the race", async () => {
     mockGetVouchByToken.mockResolvedValue({
       id: "vouch-1",
@@ -345,5 +631,35 @@ describe("/api/vouch/[token]", () => {
 
     expect(res.status).toBe(400);
     expect(body.reason).toBe("already_submitted");
+  });
+
+  it("returns a generic inactive response when atomic redemption rejects the target", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockRedeemVouch.mockResolvedValue({
+      ok: false,
+      reason: "invalid_token",
+    });
+
+    const res = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        body: JSON.stringify({
+          authorName: "Alex",
+          relationship: "Mentor",
+          contribution: "Shipped a useful project.",
+        }),
+      }),
+      params,
+    );
+    const body = (await res.json()) as { reason?: string };
+
+    expect(res.status).toBe(410);
+    expect(body.reason).toBe("invalid_token");
+    expect(mockGetBuilder).not.toHaveBeenCalled();
   });
 });

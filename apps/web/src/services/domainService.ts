@@ -1,30 +1,37 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BUFFALO PROJECTS — ACCELERATOR SERVICE
-// Firebase CRUD for builders, projects, milestones, vouches, and applications
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Legacy Builder compatibility and deliberate read-model projections.
 
-import { FieldValue, type QuerySnapshot } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  type DocumentData,
+  type DocumentReference,
+  type QuerySnapshot,
+} from "firebase-admin/firestore";
 
+import {
+  BuilderHydrationError,
+  hydrateBuilderDocument,
+} from "@/domain/builderHydration";
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import {
+  normalizeBuilderUrlPatch,
+  normalizeBuilderWebUrl,
+} from "@/domain/builderUrlSafety";
 import { isProjectVisibleOnBuilderPage } from "@/projects/repository";
+import { createBuilderWithReservedHandle } from "@/services/builderIdentityService";
 import { adminDb } from "@/services/firebaseAdmin";
-import { BUILDER_SERVER_SECRET_KEYS } from "@/types/domain";
+import { CLIENT_SAFE_BUILDER_KEYS } from "@/types/domain";
 import type {
   AITool,
   Availability,
   Builder,
-  ClientSafeBuilder,
+  BuilderReadModel,
   BuilderMode,
+  ClientSafeBuilder,
   BuffaloSchool,
   Project,
   Track,
   BuilderRole,
 } from "@/types/domain";
-
-export {
-  getBuilderProjects,
-  getProjectById,
-  isProjectVisibleOnBuilderPage,
-} from "@/projects/repository";
 
 // ── Helpers ─────────────────────────────────────────────────────────
 
@@ -42,21 +49,6 @@ function getTimestamp(d: unknown): number {
 }
 
 /**
- * Strip server-only secret fields from a builder object before it can reach a
- * client. The secret set is single-sourced in `BUILDER_SERVER_SECRET_KEYS`
- * (types/domain.ts), so a new secret added there is stripped here automatically
- * — the leak surface can't silently drift from the type.
- */
-function stripSensitiveFields(builder: Builder): Builder {
-  const hasApiKey = !!builder.apiKeyHash;
-  const safe = { ...builder } as Builder;
-  for (const key of BUILDER_SERVER_SECRET_KEYS) {
-    delete safe[key];
-  }
-  return { ...safe, hasApiKey };
-}
-
-/**
  * Project a builder for an authenticated browser client.
  *
  * Builder documents also carry provider credentials. Keep this projection as
@@ -65,221 +57,110 @@ function stripSensitiveFields(builder: Builder): Builder {
  * property. `shareToken` is an access credential too: server-side profile
  * readers may use it, but browser clients never need it.
  */
-export function toClientSafeBuilder(builder: Builder): ClientSafeBuilder {
+export function toClientSafeBuilder(
+  builder: Builder | BuilderReadModel,
+): ClientSafeBuilder {
   const source = builder as unknown as Record<string, unknown>;
-  const keys: ReadonlyArray<keyof ClientSafeBuilder> = [
-    "uid",
-    "name",
-    "handle",
-    "email",
-    "track",
-    "role",
-    "mode",
-    "scanIgnoreKeys",
-    "schoolName",
-    "school",
-    "location",
-    "lifecycleStatus",
-    "major",
-    "gradYear",
-    "targetRoles",
-    "aiTools",
-    "availability",
-    "timezone",
-    "status",
-    "tags",
-    "seekingTypes",
-    "projectUrl",
-    "avatarUrl",
-    "bio",
-    "socialLinks",
-    "privacy",
-    "showInDirectory",
-    "discovery",
-    "logVisible",
-    "sectionOrder",
-    "theme",
-    "defaultProjectId",
-    "oneLiner",
-    "metricLabel",
-    "metricValue",
-    "metricUpdatedAt",
-    "githubUsername",
-    "githubRepoUrl",
-    "projectUrlStatus",
-    "projectUrlLastChecked",
-    "projectScreenshotUrl",
-    "githubStats",
-    "hasApiKey",
-    "linkedinProfile",
-    "evidenceTrack",
-    "openTo",
-    "cachedStandoutScore",
-    "scoreDecayedAt",
-    "createdAt",
-    "lastActiveAt",
-  ];
 
   const projected = Object.fromEntries(
-    keys.flatMap((key) =>
+    CLIENT_SAFE_BUILDER_KEYS.flatMap((key) =>
       source[key] === undefined ? [] : [[key, source[key]]],
     ),
   ) as ClientSafeBuilder;
 
   return {
     ...projected,
-    hasApiKey: Boolean(builder.apiKeyHash ?? builder.hasApiKey),
+    hasApiKey: Boolean(source["apiKeyHash"] ?? builder.hasApiKey),
   };
-}
-
-/**
- * Legacy Firestore docs stored the free-text school under `school: string`.
- * After the Buffalo-NY anchor migration, that field is `schoolName: string`
- * and `school` is the canonical `BuffaloSchool` enum. Live docs are not
- * backfilled, so we map legacy `school: string` → `schoolName: string`
- * on read (only when `schoolName` is missing). The new enum field stays
- * `undefined` until builders self-identify in a follow-up release.
- */
-function normalizeLegacySchool(builder: Builder): Builder {
-  const legacy = builder as unknown as {
-    school?: unknown;
-    schoolName?: string;
-  };
-  if (
-    !legacy.schoolName &&
-    typeof legacy.school === "string" &&
-    legacy.school.trim() &&
-    !isBuffaloSchoolSlug(legacy.school)
-  ) {
-    return {
-      ...builder,
-      schoolName: legacy.school.trim(),
-      school: undefined,
-    } as Builder;
-  }
-  return builder;
-}
-
-function isBuffaloSchoolSlug(value: string): boolean {
-  return [
-    "ub",
-    "buff-state",
-    "canisius",
-    "dyouville",
-    "daemen",
-    "hilbert",
-    "niagara",
-    "trocaire",
-    "ecc",
-    "bryant-stratton",
-    "other",
-  ].includes(value);
 }
 
 // ── Builders ────────────────────────────────────────────────────────
-
-/** Server-only raw builder read. Never return this value to a client. */
-export async function getBuilderRaw(uid: string): Promise<Builder | null> {
-  const snap = await adminDb.collection("builders").doc(uid).get();
-  if (!snap.exists) {
-    return null;
-  }
-  return normalizeLegacySchool({ uid: snap.id, ...snap.data() } as Builder);
-}
 
 /**
  * Read a builder for ordinary application use. Provider credentials are
  * stripped here as defense in depth; HTTP responses should still call an
  * explicit projection such as `toClientSafeBuilder`.
  */
-export async function getBuilder(uid: string): Promise<Builder | null> {
-  const builder = await getBuilderRaw(uid);
-  return builder ? stripSensitiveFields(builder) : null;
-}
-
-/**
- * Builder identity summary — the public-safe fields cohort surfaces need to
- * render a person (member room, operator applicant list): who they are, their
- * record link, their avatar. Never carries signals or sensitive fields.
- */
-export interface BuilderSummary {
-  builderId: string;
-  name: string | null;
-  handle: string | null;
-  avatarUrl: string | null;
-  location: Builder["location"] | null;
-  oneLiner: string | null;
-}
-
-/**
- * Batch builder identities, keyed by builderId. Used to enrich memberships
- * (which store only a builderId) into renderable people. Missing builders map
- * to a null-filled summary so callers never have to special-case absence.
- */
-export async function getBuilderSummaries(
-  uids: string[],
-): Promise<Record<string, BuilderSummary>> {
-  const unique = [...new Set(uids.filter(Boolean))];
-  const builders = await Promise.all(unique.map((uid) => getBuilder(uid)));
-  const map: Record<string, BuilderSummary> = {};
-  unique.forEach((uid, index) => {
-    const builder = builders[index];
-    map[uid] = {
-      builderId: uid,
-      name: builder?.name ?? null,
-      handle: builder?.handle ?? null,
-      avatarUrl: builder?.avatarUrl ?? null,
-      location: builder?.location ?? null,
-      oneLiner: builder?.oneLiner ?? null,
-    };
-  });
-  return map;
-}
-
-/** Server-only: returns builder WITH sensitive fields (for token decryption) */
-export async function getBuilderWithToken(
+export async function getBuilder(
   uid: string,
-): Promise<Builder | null> {
-  return getBuilderRaw(uid);
+): Promise<BuilderReadModel | null> {
+  const snap = await adminDb.collection("builders").doc(uid).get();
+  if (!snap.exists) {
+    return null;
+  }
+  return hydrateBuilderDocument(snap.id, snap.data());
 }
 
 export async function getBuilderByHandle(
   handle: string,
   options?: { includePrivate?: boolean; shareToken?: string },
-): Promise<Builder | null> {
-  // First try by handle without privacy filter (we check privacy in-app)
-  const snap = await adminDb
-    .collection("builders")
-    .where("handle", "==", handle)
-    .limit(1)
+): Promise<BuilderReadModel | null> {
+  const handleIndexSnapshot = await adminDb
+    .collection("handleIndex")
+    .doc(handle)
     .get();
-  if (snap.empty) {
+  let documentId: string;
+  let documentData: DocumentData | undefined;
+
+  if (handleIndexSnapshot.exists) {
+    const indexData: unknown = handleIndexSnapshot.data();
+    const indexedUid =
+      indexData && typeof indexData === "object" && "uid" in indexData
+        ? (indexData as { uid?: unknown }).uid
+        : undefined;
+    if (typeof indexedUid !== "string" || indexedUid.length === 0) {
+      return null;
+    }
+    const builderSnapshot = await adminDb
+      .collection("builders")
+      .doc(indexedUid)
+      .get();
+    if (!builderSnapshot.exists) {
+      return null;
+    }
+    documentId = indexedUid;
+    documentData = builderSnapshot.data();
+  } else {
+    // Records created before handleIndex existed remain readable only when the
+    // legacy lookup has one unambiguous owner. Once an index exists it is the
+    // authority; never fall back to a conflicting duplicate Builder row.
+    const legacySnapshot = await adminDb
+      .collection("builders")
+      .where("handle", "==", handle)
+      .limit(2)
+      .get();
+    if (legacySnapshot.docs.length !== 1) {
+      return null;
+    }
+    const legacyDocument = legacySnapshot.docs[0]!;
+    documentId = legacyDocument.id;
+    documentData = legacyDocument.data();
+  }
+
+  let builder: BuilderReadModel;
+  try {
+    builder = hydrateBuilderDocument(documentId, documentData);
+  } catch (error) {
+    if (error instanceof BuilderHydrationError) {
+      return null;
+    }
+    throw error;
+  }
+  if (builder.handle !== handle || isBuilderAccountDisabled(builder)) {
     return null;
   }
-  const d = snap.docs[0]!;
-  const builder = normalizeLegacySchool(
-    stripSensitiveFields({ uid: d.id, ...d.data() } as Builder),
-  );
 
   // If caller wants all results regardless of privacy (e.g. owner viewing own page)
   if (options?.includePrivate) {
     return builder;
   }
 
-  // Check the current field first. Only an explicit legacy profilePublic:true
-  // remains public; missing privacy is private.
-  const privacy =
-    builder.privacy ??
-    ((builder as unknown as { profilePublic?: boolean }).profilePublic === true
-      ? "public"
-      : "private");
-
-  if (privacy === "public") {
+  if (builder.privacy === "public") {
     return builder;
   }
 
   // Link-sharing: allow access with the profile-level share token.
-  if (privacy === "link" && options?.shareToken) {
+  if (builder.privacy === "link" && options?.shareToken) {
     if (builder.shareToken && builder.shareToken === options.shareToken) {
       return builder;
     }
@@ -330,6 +211,7 @@ export async function getProjectOwnerCredits(
     const isStorageOwner = i === 0;
     if (
       !b ||
+      isBuilderAccountDisabled(b) ||
       (!isStorageOwner && !isProjectVisibleOnBuilderPage(project, uid))
     ) {
       return;
@@ -346,56 +228,33 @@ export async function getProjectOwnerCredits(
   return credits;
 }
 
-/**
- * Count-once rule for co-ownership. A co-owned project is ONE Firestore
- * document (stored under its storage-home builder), but `getBuilderProjects`
- * surfaces it for EVERY co-owner — so a project shared by N owners appears N
- * times if you concatenate results across builders. Per-builder counts may
- * include co-owned projects (each owner genuinely owns them — honest), but any
- * cross-builder ECOSYSTEM total must dedupe first or it inflates. Key by the
- * canonical ref `{storageOwnerId}/{projectId}` and keep the first occurrence.
- *
- * There is no live ecosystem rollup today (discovery is paused), so this is a
- * ready-made guard for when one is built — use it instead of `projects.length`
- * on any multi-builder set.
- */
-export function dedupeProjectsByCanonicalRef(projects: Project[]): Project[] {
-  const seen = new Set<string>();
-  const unique: Project[] = [];
-  for (const project of projects) {
-    const ref = `${project.builderId}/${project.id}`;
-    if (seen.has(ref)) {
-      continue;
-    }
-    seen.add(ref);
-    unique.push(project);
-  }
-  return unique;
-}
-
-export async function createBuilder(data: {
-  uid: string;
-  name: string;
-  email: string;
-  handle?: string;
-  track: Track;
-  role?: BuilderRole;
-  mode?: BuilderMode;
-  podId?: string;
-  cohort?: string;
-  tags?: string[];
-  seekingTypes?: string[];
-  /** Free-text school / program affiliation. Stored as `schoolName`. */
-  schoolName?: string;
-  /** Buffalo-area school enum, optional, distinct from free-text name. */
-  school?: BuffaloSchool;
-  major?: string;
-  gradYear?: number;
-  targetRoles?: string[];
-  aiTools?: AITool[];
-  availability?: Availability;
-  avatarUrl?: string;
-}): Promise<Builder> {
+export async function createBuilder(
+  data: {
+    uid: string;
+    name: string;
+    email: string;
+    handle?: string;
+    track: Track;
+    role?: BuilderRole;
+    mode?: BuilderMode;
+    tags?: string[];
+    seekingTypes?: string[];
+    /** Free-text school / program affiliation. Stored as `schoolName`. */
+    schoolName?: string;
+    /** Buffalo-area school enum, optional, distinct from free-text name. */
+    school?: BuffaloSchool;
+    major?: string;
+    gradYear?: number;
+    targetRoles?: string[];
+    aiTools?: AITool[];
+    availability?: Availability;
+    avatarUrl?: string;
+  },
+  relatedUpdate?: {
+    ref: DocumentReference<DocumentData>;
+    data: DocumentData;
+  },
+): Promise<Builder> {
   const handle =
     data.handle ??
     data.name
@@ -404,6 +263,10 @@ export async function createBuilder(data: {
       .replace(/^-|-$/g, "");
 
   const mode: BuilderMode = data.mode ?? "solo";
+  const avatarUrl =
+    data.avatarUrl === undefined
+      ? undefined
+      : normalizeBuilderWebUrl("avatarUrl", data.avatarUrl);
 
   const builder: Omit<Builder, "uid"> = {
     name: data.name,
@@ -421,7 +284,7 @@ export async function createBuilder(data: {
     ...(data.targetRoles?.length ? { targetRoles: data.targetRoles } : {}),
     ...(data.aiTools?.length ? { aiTools: data.aiTools } : {}),
     ...(data.availability ? { availability: data.availability } : {}),
-    ...(data.avatarUrl ? { avatarUrl: data.avatarUrl } : {}),
+    ...(avatarUrl ? { avatarUrl } : {}),
     // A builder publishes deliberately after there is something worth sending.
     privacy: "private",
     discovery: {
@@ -439,42 +302,129 @@ export async function createBuilder(data: {
     lastActiveAt: new Date(),
   };
 
-  await adminDb
-    .collection("builders")
-    .doc(data.uid)
-    .set({
-      ...builder,
-      createdAt: FieldValue.serverTimestamp(),
-      lastActiveAt: FieldValue.serverTimestamp(),
-    });
+  await createBuilderWithReservedHandle(
+    data.uid,
+    handle,
+    builder,
+    relatedUpdate,
+  );
 
   return { uid: data.uid, ...builder };
 }
 
-export async function updateBuilder(
+export type BuilderPatch = Partial<
+  Pick<
+    Builder,
+    | "name"
+    | "oneLiner"
+    | "bio"
+    | "projectUrl"
+    | "githubUsername"
+    | "githubRepoUrl"
+    | "avatarUrl"
+    | "metricLabel"
+    | "metricValue"
+    | "schoolName"
+    | "major"
+    | "tags"
+    | "seekingTypes"
+    | "socialLinks"
+    | "theme"
+    | "gradYear"
+    | "targetRoles"
+    | "aiTools"
+    | "availability"
+    | "openTo"
+    | "showInDirectory"
+    | "logVisible"
+    | "discovery"
+    | "defaultProjectId"
+    | "scanIgnoreKeys"
+    | "githubStats"
+  >
+>;
+
+const BUILDER_PATCH_KEYS = [
+  "name",
+  "oneLiner",
+  "bio",
+  "projectUrl",
+  "githubUsername",
+  "githubRepoUrl",
+  "avatarUrl",
+  "metricLabel",
+  "metricValue",
+  "schoolName",
+  "major",
+  "tags",
+  "seekingTypes",
+  "socialLinks",
+  "theme",
+  "gradYear",
+  "targetRoles",
+  "aiTools",
+  "availability",
+  "openTo",
+  "showInDirectory",
+  "logVisible",
+  "discovery",
+  "defaultProjectId",
+  "scanIgnoreKeys",
+  "githubStats",
+] as const satisfies ReadonlyArray<keyof BuilderPatch>;
+
+const BUILDER_PATCH_KEY_SET = new Set<string>(BUILDER_PATCH_KEYS);
+
+/**
+ * Apply an ordinary Builder profile patch. Identity, authority, lifecycle,
+ * privacy, and credentials have dedicated owners and are rejected here even
+ * if an internal caller bypasses TypeScript.
+ */
+export async function patchBuilder(
   uid: string,
-  data: Partial<Builder>,
+  data: BuilderPatch,
 ): Promise<void> {
-  await adminDb
-    .collection("builders")
-    .doc(uid)
-    .update({
-      ...data,
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("Builder patch must be an object");
+  }
+  const source = data as Record<string, unknown>;
+  const unsupportedKeys = Object.keys(source).filter(
+    (key) => !BUILDER_PATCH_KEY_SET.has(key),
+  );
+  if (unsupportedKeys.length > 0) {
+    throw new TypeError(
+      `Unsupported Builder patch fields: ${unsupportedKeys.sort().join(", ")}`,
+    );
+  }
+  const projected = {
+    ...Object.fromEntries(
+      BUILDER_PATCH_KEYS.flatMap((key) =>
+        Object.hasOwn(source, key) ? [[key, source[key]]] : [],
+      ),
+    ),
+    ...normalizeBuilderUrlPatch(source),
+  };
+  const builderRef = adminDb.collection("builders").doc(uid);
+  await adminDb.runTransaction(async (transaction) => {
+    const builder = await transaction.get(builderRef);
+    if (!builder.exists || isBuilderAccountDisabled(builder.data() ?? {})) {
+      throw new Error("Builder is not available for writes");
+    }
+    transaction.update(builderRef, {
+      ...projected,
       lastActiveAt: FieldValue.serverTimestamp(),
     });
+  });
 }
 
-export async function listBuilders(cohort?: string): Promise<Builder[]> {
-  const ref = adminDb.collection("builders");
-  const snap = cohort
-    ? await ref.where("cohort", "==", cohort).get()
-    : await ref.get();
-  return snap.docs.map((d) =>
-    stripSensitiveFields({ uid: d.id, ...d.data() } as Builder),
+export async function listBuilders(): Promise<BuilderReadModel[]> {
+  const snap = await adminDb.collection("builders").get();
+  return snap.docs.map((document) =>
+    hydrateBuilderDocument(document.id, document.data()),
   );
 }
 
-export async function listPublicBuilders(): Promise<Builder[]> {
+export async function listPublicBuilders(): Promise<BuilderReadModel[]> {
   const getPublicBuilderSnapshot = async (
     field: "privacy" | "profilePublic",
     value: "public" | true,
@@ -502,14 +452,24 @@ export async function listPublicBuilders(): Promise<Builder[]> {
   ]);
   // Deduplicate by uid
   const seen = new Set<string>();
-  const builders: Builder[] = [];
+  const builders: BuilderReadModel[] = [];
   for (const snap of [newSnap, legacySnap]) {
     for (const d of snap.docs) {
       if (!seen.has(d.id)) {
+        let builder: BuilderReadModel;
+        try {
+          builder = hydrateBuilderDocument(d.id, d.data());
+        } catch (error) {
+          if (error instanceof BuilderHydrationError) {
+            continue;
+          }
+          throw error;
+        }
+        if (isBuilderAccountDisabled(builder)) {
+          continue;
+        }
         seen.add(d.id);
-        builders.push(
-          stripSensitiveFields({ uid: d.id, ...d.data() } as Builder),
-        );
+        builders.push(builder);
       }
     }
   }
@@ -520,31 +480,4 @@ export async function listPublicBuilders(): Promise<Builder[]> {
     return bTime - aTime;
   });
   return builders.slice(0, 100);
-}
-
-// ── Vouches (re-exported from vouchService) ────────────────────────
-
-export {
-  createVouch,
-  getVouchByToken,
-  completeVouch,
-  redeemVouch,
-  getVouchesForBuilder,
-  listVouchesForBuilder,
-} from "@/services/vouchService";
-export type { BuilderVouchSummary } from "@/services/vouchService";
-
-/**
- * List all active builders for batch score computation.
- * Active = has activity in the last 90 days.
- */
-export async function listActiveBuilders(): Promise<Builder[]> {
-  const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
-  const snap = await adminDb
-    .collection("builders")
-    .where("lastActiveAt", ">=", cutoff)
-    .get();
-  return snap.docs.map((d) =>
-    stripSensitiveFields({ uid: d.id, ...d.data() } as Builder),
-  );
 }

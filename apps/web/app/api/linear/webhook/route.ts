@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { getBuilderProjects } from "@/services/domainService";
+import { getBuilderProjects } from "@/projects/repository";
 import {
   findBuilderByLinearWebhookId,
   normalizeLinearWebhook,

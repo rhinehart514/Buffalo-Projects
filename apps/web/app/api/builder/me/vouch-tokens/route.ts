@@ -1,13 +1,15 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { nanoid } from "nanoid";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
-import { createVouch } from "@/services/domainService";
-import { adminDb } from "@/services/firebaseAdmin";
-import { getProject } from "@/services/projectService";
+import { resolveEditableProject } from "@/services/projectService";
+import {
+  issueVouchToken,
+  listOwnerVouchTokens,
+  type OwnerVouchToken,
+} from "@/services/vouchService";
 import { getSiteUrl } from "@/utils/env";
 
 const DEFAULT_EXPIRY_DAYS = 30;
@@ -19,43 +21,10 @@ const VouchTokenRequest = z
     expiresInDays: z.number().int().min(1).max(MAX_EXPIRY_DAYS).optional(),
   })
   .strict();
-type FirestoreTimestampValue = { toDate: () => Date };
-const FirestoreTimestamp = z.custom<FirestoreTimestampValue>(() => true);
-const StoredVouchToken = z.object({
-  builderId: z.string(),
-  token: z.string().optional(),
-  projectId: z.string().optional(),
-  note: z.string().optional(),
-  createdAt: FirestoreTimestamp.optional(),
-  expiresAt: FirestoreTimestamp.optional(),
-  redeemedAt: FirestoreTimestamp.optional(),
-  redeemed: z.boolean().optional(),
-  redeemedVouchId: z.string().optional(),
-});
 
-type VouchTokenListItem = {
-  id: string;
-  token: string | null;
-  projectId: string | null;
-  note: string | null;
-  createdAt: string | null;
-  expiresAt: string | null;
-  redeemed: boolean;
-  redeemedAt: string | null;
-};
-type VouchTokenWrite = {
-  token: string;
-  builderId: string;
-  projectId?: string;
-  vouchId: string;
-  createdAt: ReturnType<typeof FieldValue.serverTimestamp>;
-  expiresAt: Date;
-  redeemed: false;
-  note?: string;
-};
 type VouchTokenResponse =
   | { error: string }
-  | { tokens: VouchTokenListItem[] }
+  | { tokens: readonly OwnerVouchToken[] }
   | { token: string; url: string; expiresAt: string };
 
 function privateJson(body: VouchTokenResponse, status = 200) {
@@ -65,62 +34,25 @@ function privateJson(body: VouchTokenResponse, status = 200) {
   });
 }
 
-function toIso(value: FirestoreTimestampValue | undefined): string | null {
-  try {
-    const date = value?.toDate();
-    return date !== undefined && !Number.isNaN(date.getTime())
-      ? date.toISOString()
-      : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function GET(request: Request) {
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  const decoded =
+    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyApiKey(request));
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);
   }
 
-  let snap;
   try {
-    snap = await adminDb
-      .collection("vouchTokens")
-      .where("builderId", "==", decoded.uid)
-      .orderBy("createdAt", "desc")
-      .limit(50)
-      .get();
+    return privateJson({ tokens: await listOwnerVouchTokens(decoded.uid) });
   } catch {
     return privateJson({ error: "Failed to load vouch tokens" }, 500);
   }
-
-  const tokens = snap.docs.flatMap((d): VouchTokenListItem[] => {
-    // SAFETY: Firestore document data is narrowed to the fields read below;
-    // malformed scalar values are omitted or rendered as null.
-    const parsed = StoredVouchToken.safeParse(d.data());
-    if (!parsed.success || parsed.data.builderId !== decoded.uid) {
-      return [];
-    }
-    const data = parsed.data;
-    return [
-      {
-        id: d.id,
-        token: data.token ?? null,
-        projectId: data.projectId ?? null,
-        note: data.note ?? null,
-        createdAt: toIso(data.createdAt),
-        expiresAt: toIso(data.expiresAt),
-        redeemed: data.redeemed === true || Boolean(data.redeemedVouchId),
-        redeemedAt: toIso(data.redeemedAt),
-      },
-    ];
-  });
-
-  return privateJson({ tokens });
 }
 
 export async function POST(request: Request) {
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  const decoded =
+    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyApiKey(request));
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);
   }
@@ -132,17 +64,25 @@ export async function POST(request: Request) {
   }
   const body = parsed.data;
 
-  const projectId = body.projectId;
-  if (projectId) {
-    let project;
+  let project: { id: string; storageOwnerId: string } | undefined;
+  if (body.projectId) {
+    let resolved;
     try {
-      project = await getProject(decoded.uid, projectId);
+      resolved = await resolveEditableProject(body.projectId, decoded.uid);
     } catch {
       return privateJson({ error: "Failed to load project" }, 500);
     }
-    if (!project) {
+    if (!resolved) {
       return privateJson({ error: "Project not found" }, 404);
     }
+    // The vouch remains attached to the requesting Builder. Resolve through
+    // the Project boundary only to prove equal-owner authority and use the
+    // canonical document identity; never substitute the storage owner as the
+    // vouch recipient or expose that internal path in the response.
+    project = {
+      id: resolved.project.id,
+      storageOwnerId: resolved.storageOwnerId,
+    };
   }
 
   const expiresInDays = body.expiresInDays ?? DEFAULT_EXPIRY_DAYS;
@@ -150,35 +90,22 @@ export async function POST(request: Request) {
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + expiresInDays);
 
-  let vouch;
+  const token = nanoid(21);
   try {
-    vouch = await createVouch(decoded.uid, projectId);
+    const issued = await issueVouchToken({
+      builderId: decoded.uid,
+      token,
+      expiresAt,
+      ...(project ? { project } : {}),
+      ...(body.note ? { note: body.note } : {}),
+    });
+    if (!issued) {
+      return body.projectId
+        ? privateJson({ error: "Project not found" }, 404)
+        : privateJson({ error: "Vouch request unavailable" }, 409);
+    }
   } catch {
     return privateJson({ error: "Failed to create vouch token" }, 500);
-  }
-  const token = vouch.token || nanoid(21);
-
-  const payload: VouchTokenWrite = {
-    token,
-    builderId: decoded.uid,
-    vouchId: vouch.id,
-    createdAt: FieldValue.serverTimestamp(),
-    expiresAt,
-    redeemed: false,
-  };
-
-  if (projectId) {
-    payload.projectId = projectId;
-  }
-
-  if (body.note) {
-    payload.note = body.note;
-  }
-
-  try {
-    await adminDb.collection("vouchTokens").doc(token).set(payload);
-  } catch {
-    return privateJson({ error: "Failed to save vouch token" }, 500);
   }
 
   const url = `${getSiteUrl()}/vouch/${token}`;

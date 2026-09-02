@@ -175,14 +175,3 @@ export const ICON = {
   error: COLOR_PRIMITIVES.red[500], // #C76060
   info: COLOR_PRIMITIVES.neutral[700],
 } as const;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// OVERLAY COLORS (for modals, tooltips, etc.)
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export const OVERLAY = {
-  backdrop: "rgba(0, 0, 0, 0.6)",
-  light: "rgba(0, 0, 0, 0.4)",
-  medium: "rgba(0, 0, 0, 0.6)",
-  heavy: "rgba(0, 0, 0, 0.8)",
-} as const;

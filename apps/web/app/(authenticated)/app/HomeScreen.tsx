@@ -10,7 +10,7 @@ import {
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useAppData } from "./hooks/useAppData";
@@ -19,7 +19,8 @@ import { describeActor } from "./lib/workLog";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageShell } from "@/components/ui/Surface";
-import type { Project, WorkEntry } from "@/types/domain";
+import { composePrivateWorkIndex } from "@/composition/privateWork";
+import type { ProjectWorkProject } from "@/queries/yourWork";
 
 const NewProjectModal = dynamic(
   () =>
@@ -62,7 +63,7 @@ function timeAgo(value: Date | string | undefined | null): string {
   });
 }
 
-function privacyLabel(project: Project): string {
+function privacyLabel(project: ProjectWorkProject): string {
   switch (project.privacy) {
     case "public":
       return "Public";
@@ -75,24 +76,19 @@ function privacyLabel(project: Project): string {
   }
 }
 
-function entryDate(entry: WorkEntry): Date | string {
-  return entry.occurredAt ?? entry.createdAt;
-}
-
 export function HomeScreen() {
   const searchParams = useSearchParams();
   const { viewState, setViewState, builder, projects, workEntries, fetchData } =
     useAppData();
 
   const [newProjectOpen, setNewProjectOpen] = useState(false);
-  const [newProjectMode, setNewProjectMode] = useState<"url" | "photo">("url");
   const [newProjectDraft, setNewProjectDraft] = useState("");
+  const newProjectReturnFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (searchParams.get("new") !== "1") {
       return;
     }
-    setNewProjectMode(searchParams.get("mode") === "photo" ? "photo" : "url");
     setNewProjectDraft(searchParams.get("draft")?.slice(0, 4096) ?? "");
     setNewProjectOpen(true);
     window.history.replaceState({}, "", "/app");
@@ -108,21 +104,39 @@ export function HomeScreen() {
   }, [searchParams]);
 
   const openNewProject = useCallback(() => {
-    setNewProjectMode("url");
+    newProjectReturnFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     setNewProjectDraft("");
     setNewProjectOpen(true);
   }, []);
 
+  const workIndex = useMemo(
+    () =>
+      builder
+        ? composePrivateWorkIndex({
+            viewerId: builder.uid,
+            projects,
+            entries: workEntries,
+          })
+        : { kind: "empty" as const, projects: [] },
+    [builder, projects, workEntries],
+  );
+  const projectViews = workIndex.projects;
   const recentEntries = useMemo(
     () =>
-      [...workEntries]
-        .sort((a, b) => timestamp(entryDate(b)) - timestamp(entryDate(a)))
+      projectViews
+        .flatMap((view) =>
+          view.entries.map((entry) => ({ entry, project: view.project })),
+        )
+        .sort(
+          (left, right) =>
+            timestamp(right.entry.occurredAt) -
+            timestamp(left.entry.occurredAt),
+        )
         .slice(0, 8),
-    [workEntries],
-  );
-  const projectsById = useMemo(
-    () => new Map(projects.map((project) => [project.id, project])),
-    [projects],
+    [projectViews],
   );
 
   if (viewState === "loading") {
@@ -243,11 +257,11 @@ export function HomeScreen() {
             Projects
           </h2>
           <span className="text-[12px] tabular-nums text-foreground-tertiary">
-            {projects.length}
+            {projectViews.length}
           </span>
         </div>
 
-        {projects.length === 0 ? (
+        {workIndex.kind === "empty" ? (
           <EmptyState
             className="mt-5"
             icon={<FolderOpen />}
@@ -265,11 +279,11 @@ export function HomeScreen() {
           />
         ) : (
           <ul className="mt-4 divide-y divide-border border-y border-border">
-            {projects.map((project) => {
+            {projectViews.map(({ project }) => {
               const updated = timeAgo(project.lastActiveAt);
-              const shared = project.builderId !== builder.uid;
+              const shared = project.access !== "owner";
               return (
-                <li key={`${project.builderId}/${project.id}`}>
+                <li key={`${project.ownerId}/${project.id}`}>
                   <Link
                     href={`/app/${project.id}`}
                     className="group flex min-h-[82px] items-center gap-4 px-1 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -324,19 +338,16 @@ export function HomeScreen() {
           </p>
         ) : (
           <ul className="mt-3 divide-y divide-border">
-            {recentEntries.map((entry) => {
-              const project = entry.projectId
-                ? projectsById.get(entry.projectId)
-                : undefined;
+            {recentEntries.map(({ entry, project }) => {
               const actor = describeActor(entry.source);
               const content = (
                 <>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] text-foreground">
-                      {entry.title || entry.githubData?.message || "Update"}
+                      {entry.title || entry.githubMessage || "Update"}
                     </span>
                     <span className="mt-1 flex flex-wrap gap-x-2 text-[11px] text-foreground-tertiary">
-                      {project ? <span>{project.title}</span> : null}
+                      <span>{project.title}</span>
                       <span>{actor.label}</span>
                       <span>
                         {entry.visibility === "public" ? "Public" : "Private"}
@@ -344,24 +355,18 @@ export function HomeScreen() {
                     </span>
                   </span>
                   <span className="shrink-0 text-[11px] text-foreground-tertiary">
-                    {timeAgo(entryDate(entry))}
+                    {timeAgo(entry.occurredAt)}
                   </span>
                 </>
               );
               return (
                 <li key={entry.id}>
-                  {project ? (
-                    <Link
-                      href={`/app/${project.id}`}
-                      className="flex min-h-14 items-center gap-4 rounded-control px-1 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {content}
-                    </Link>
-                  ) : (
-                    <div className="flex min-h-14 items-center gap-4 px-1 py-3">
-                      {content}
-                    </div>
-                  )}
+                  <Link
+                    href={`/app/${project.id}`}
+                    className="flex min-h-14 items-center gap-4 rounded-control px-1 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {content}
+                  </Link>
                 </li>
               );
             })}
@@ -373,8 +378,8 @@ export function HomeScreen() {
         open={newProjectOpen}
         onClose={() => setNewProjectOpen(false)}
         onCreated={() => void fetchData()}
-        initialMode={newProjectMode}
         initialValue={newProjectDraft}
+        finalFocus={newProjectReturnFocusRef.current}
       />
     </PageShell>
   );

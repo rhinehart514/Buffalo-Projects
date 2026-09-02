@@ -1,5 +1,9 @@
-import { forwardRef } from "react";
-import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
+import type {
+  ComponentPropsWithoutRef,
+  ElementType,
+  ReactNode,
+  Ref,
+} from "react";
 
 import styles from "./SystemComposition.module.css";
 
@@ -20,7 +24,11 @@ function Primitive<T extends ElementType>({
 }: PolymorphicProps<T> & { primitive: keyof typeof styles }) {
   const Component = as ?? "div";
   return (
-    <Component className={cn(styles[primitive], className)} {...props}>
+    <Component
+      data-slot={`system-${primitive}`}
+      className={cn(styles[primitive], className)}
+      {...props}
+    >
       {children}
     </Component>
   );
@@ -50,21 +58,37 @@ export function Frame<T extends ElementType = "section">(
   );
 }
 
-export const Inspector = forwardRef<
-  HTMLElement,
-  ComponentPropsWithoutRef<"aside">
->(function Inspector({ children, className, ...props }, ref) {
+export function Inspector({
+  children,
+  className,
+  ref,
+  ...props
+}: ComponentPropsWithoutRef<"aside"> & { ref?: Ref<HTMLElement> }) {
   return (
-    <aside ref={ref} className={cn(styles["inspector"], className)} {...props}>
+    <aside
+      ref={ref}
+      data-slot="system-inspector"
+      className={cn(styles["inspector"], className)}
+      {...props}
+    >
       {children}
     </aside>
   );
-});
+}
 
 export function Viewport<T extends ElementType = "div">(
   props: PolymorphicProps<T>,
 ) {
   return (
     <Primitive as={(props.as ?? "div") as T} primitive="viewport" {...props} />
+  );
+}
+
+/** A deliberately readable measure inside a larger field. */
+export function Inset<T extends ElementType = "div">(
+  props: PolymorphicProps<T>,
+) {
+  return (
+    <Primitive as={(props.as ?? "div") as T} primitive="inset" {...props} />
   );
 }

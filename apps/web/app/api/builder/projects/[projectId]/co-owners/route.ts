@@ -29,7 +29,7 @@ function noStoreJson<T>(body: T, status?: number) {
  * Adding co-owners is done via co_owner invites, not here.
  */
 export async function DELETE(request: Request, context: RouteContext) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return noStoreJson({ error: "Unauthorized" }, 401);
   }
@@ -61,7 +61,12 @@ export async function DELETE(request: Request, context: RouteContext) {
       );
     }
 
-    await removeCoOwner(resolved.storageOwnerId, projectId, targetUid);
+    await removeCoOwner(
+      resolved.storageOwnerId,
+      projectId,
+      decoded.uid,
+      targetUid,
+    );
     return noStoreJson({ success: true });
   } catch (err) {
     logger.error("Error removing co-owner:", err);

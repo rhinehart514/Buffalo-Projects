@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
-import { getBuilder, updateBuilder } from "@/services/domainService";
+import { getBuilder, patchBuilder } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 /**
@@ -28,7 +28,9 @@ function sanitizeKeys(input: unknown): string[] {
 }
 
 export async function GET(request: Request) {
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  const decoded =
+    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -46,7 +48,9 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  const decoded =
+    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -61,7 +65,7 @@ export async function PUT(request: Request) {
       ...incoming,
     ]);
 
-    await updateBuilder(decoded.uid, { scanIgnoreKeys: merged });
+    await patchBuilder(decoded.uid, { scanIgnoreKeys: merged });
     return NextResponse.json({ keys: merged });
   } catch (err) {
     logger.error("Error updating scan-ignore list:", err);

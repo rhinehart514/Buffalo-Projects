@@ -3,12 +3,16 @@ import { spawnSync } from "node:child_process";
 const sourcePaths = [
   "apps/cli/src",
   "apps/mcp/src",
+  "packages/capability-runtime/src",
   "packages/core/src",
   "packages/density/src",
+  "packages/module-contracts/src",
   "packages/projectmd/src",
   "packages/project-client/src",
+  "packages/projection-contracts/src",
   "packages/scanner/src",
   "packages/schema/src",
+  "packages/surface-runtime/src",
   "packages/ui/src",
   "scripts",
 ];

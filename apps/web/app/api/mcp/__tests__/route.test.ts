@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/services/discoveryOrgService", () => ({
   verifyDiscoveryOrgRequest: vi.fn(),
-  incrementDiscoveryOrgUsage: vi.fn().mockResolvedValue(undefined),
+  reserveDiscoveryOrgQuery: vi.fn().mockResolvedValue({ ok: true }),
 }));
 
 vi.mock("@/services/discoveryMcpService", () => ({
@@ -16,14 +16,10 @@ vi.mock("@/services/discoveryMcpService", () => ({
   callDiscoveryMcpTool: vi.fn(),
 }));
 
-vi.mock("@/services/discoveryAnalyticsService", () => ({
-  recordDiscoveryMcpToolCall: vi.fn().mockResolvedValue(undefined),
-}));
-
 import { GET, POST } from "../route";
 import { callDiscoveryMcpTool } from "@/services/discoveryMcpService";
 import {
-  incrementDiscoveryOrgUsage,
+  reserveDiscoveryOrgQuery,
   verifyDiscoveryOrgRequest,
 } from "@/services/discoveryOrgService";
 
@@ -59,6 +55,7 @@ describe("/api/mcp", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(verifyDiscoveryOrgRequest).mockResolvedValue(identity);
+    vi.mocked(reserveDiscoveryOrgQuery).mockResolvedValue({ ok: true });
   });
 
   it("advertises its read-only compatibility boundary", async () => {
@@ -108,13 +105,13 @@ describe("/api/mcp", () => {
       { query: "react founders" },
     );
     expect(data.result.content[0].text).toContain('"total": 1');
-    expect(incrementDiscoveryOrgUsage).toHaveBeenCalledWith("org-1");
+    expect(reserveDiscoveryOrgQuery).toHaveBeenCalledWith("org-1");
   });
 
   it("rejects a tool call once the org's query quota is exhausted", async () => {
-    vi.mocked(verifyDiscoveryOrgRequest).mockResolvedValue({
-      ...identity,
-      org: { ...identity.org, queryCount: 100, queryLimit: 100 },
+    vi.mocked(reserveDiscoveryOrgQuery).mockResolvedValue({
+      ok: false,
+      reason: "quota-exceeded",
     });
 
     const res = await POST(
@@ -130,7 +127,7 @@ describe("/api/mcp", () => {
     expect(res.status).toBe(429);
     expect(data.error.code).toBe(-32002);
     expect(callDiscoveryMcpTool).not.toHaveBeenCalled();
-    expect(incrementDiscoveryOrgUsage).not.toHaveBeenCalled();
+    expect(reserveDiscoveryOrgQuery).toHaveBeenCalledWith("org-1");
   });
 
   it("rejects unauthenticated requests", async () => {
@@ -151,5 +148,25 @@ describe("/api/mcp", () => {
 
     expect(res.status).toBe(200);
     expect(data.tools[0].name).toBe("search_builders");
+  });
+
+  it("does not expose internal tool errors", async () => {
+    vi.mocked(callDiscoveryMcpTool).mockRejectedValue(
+      new Error("Firestore index and private collection details"),
+    );
+
+    const res = await POST(
+      makeRequest({
+        jsonrpc: "2.0",
+        id: 5,
+        method: "tools/call",
+        params: { name: "search_builders", arguments: {} },
+      }),
+    );
+    const data = await res.json();
+
+    expect(res.status).toBe(500);
+    expect(data.error).toEqual({ code: -32603, message: "MCP tool failed" });
+    expect(JSON.stringify(data)).not.toContain("Firestore");
   });
 });

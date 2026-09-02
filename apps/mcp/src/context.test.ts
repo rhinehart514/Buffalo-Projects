@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 describe("hosted request context", () => {
-  it("resolves explicit values before request context and environment", () => {
+  it("resolves request context before environment", () => {
     process.env["BUFFALO_TOKEN"] = "env-token";
     process.env["BUFFALO_BASE_URL"] = "https://env.example";
 
@@ -34,10 +34,6 @@ describe("hosted request context", () => {
       () => {
         expect(resolveToken()).toBe("session-token");
         expect(resolveBaseUrl()).toBe("https://session.example");
-        expect(resolveToken("input-token")).toBe("input-token");
-        expect(resolveBaseUrl("https://input.example")).toBe(
-          "https://input.example",
-        );
         expect(contextToken()).toBe("session-token");
         expect(contextBaseUrl()).toBe("https://session.example");
       },

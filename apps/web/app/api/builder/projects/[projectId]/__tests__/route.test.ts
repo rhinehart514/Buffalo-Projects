@@ -11,6 +11,7 @@ vi.mock("@/lib/apiKeyAuth", () => ({
 vi.mock("@/services/projectService", () => ({
   getProject: vi.fn(),
   resolveEditableProject: vi.fn(),
+  resolveReadableProject: vi.fn(),
   updateProject: vi.fn(),
   deleteProject: vi.fn(),
 }));
@@ -31,12 +32,15 @@ vi.mock("@/utils/slugGenerator", () => ({
   ),
 }));
 
-import { GET, PATCH } from "../route";
+import { ProjectLifecycleConflictError } from "@/projects/errors";
+import { DELETE, GET, PATCH } from "../route";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import {
   getProject,
+  deleteProject,
   resolveEditableProject,
+  resolveReadableProject,
   updateProject,
 } from "@/services/projectService";
 
@@ -61,10 +65,15 @@ function projectFixture(overrides: Record<string, unknown> = {}) {
 // Every equal owner resolves to an editable project whose writes land on the
 // storage-home builder. These routes now authorize via resolveEditableProject.
 function mockResolvedOwner() {
-  vi.mocked(resolveEditableProject).mockResolvedValue({
+  const resolution = {
     project: projectFixture(),
     storageOwnerId: "builder-1",
     isStorageOwner: true,
+  };
+  vi.mocked(resolveEditableProject).mockResolvedValue(resolution as any);
+  vi.mocked(resolveReadableProject).mockResolvedValue({
+    ...resolution,
+    access: "owner",
   } as any);
 }
 
@@ -108,9 +117,12 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
     };
 
     expect(res.status).toBe(200);
-    expect(updateProject).toHaveBeenCalledWith("builder-1", "project-1", {
-      privacy: "link",
-    });
+    expect(updateProject).toHaveBeenCalledWith(
+      "builder-1",
+      "project-1",
+      "builder-1",
+      { privacy: "link" },
+    );
     expect(data.project).toEqual(
       expect.objectContaining({ id: "project-1", privacy: "link" }),
     );
@@ -146,6 +158,7 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
   it.each([
     { stage: "funded" },
     { category: "platform" },
+    { openRoles: ["administrator"] },
     { projectUrl: "javascript:alert(1)" },
     { applicationAssets: { resumeBullet: "Retired" } },
     { evidenceBindings: { instagramHandle: "retired" } },
@@ -167,9 +180,27 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
     );
 
     expect(res.status).toBe(200);
-    expect(updateProject).toHaveBeenCalledWith("builder-1", "project-1", {
-      slug: "my-proof-project",
-    });
+    expect(updateProject).toHaveBeenCalledWith(
+      "builder-1",
+      "project-1",
+      "builder-1",
+      { slug: "my-proof-project" },
+    );
+  });
+
+  it("updates bounded canonical open roles", async () => {
+    const res = await PATCH(
+      makePatchRequest({ openRoles: ["designer", "developer"] }),
+      context,
+    );
+
+    expect(res.status).toBe(200);
+    expect(updateProject).toHaveBeenCalledWith(
+      "builder-1",
+      "project-1",
+      "builder-1",
+      { openRoles: ["designer", "developer"] },
+    );
   });
 
   it("attaches inspectable source URLs to the project page", async () => {
@@ -182,10 +213,15 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
     );
 
     expect(res.status).toBe(200);
-    expect(updateProject).toHaveBeenCalledWith("builder-1", "project-1", {
-      projectUrl: "https://demo.example.com",
-      githubRepoUrl: "https://github.com/builder/launch-kit",
-    });
+    expect(updateProject).toHaveBeenCalledWith(
+      "builder-1",
+      "project-1",
+      "builder-1",
+      {
+        projectUrl: "https://demo.example.com",
+        githubRepoUrl: "https://github.com/builder/launch-kit",
+      },
+    );
   });
 
   it("preserves supporting evidence URLs on the packet", async () => {
@@ -203,14 +239,19 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
     );
 
     expect(res.status).toBe(200);
-    expect(updateProject).toHaveBeenCalledWith("builder-1", "project-1", {
-      evidenceBindings: {
-        customUrls: [
-          "https://Loom.com/share/ProofDemo?sid=ABC",
-          "https://Notion.so/Launch-Notes?pvs=4",
-        ],
+    expect(updateProject).toHaveBeenCalledWith(
+      "builder-1",
+      "project-1",
+      "builder-1",
+      {
+        evidenceBindings: {
+          customUrls: [
+            "https://Loom.com/share/ProofDemo?sid=ABC",
+            "https://Notion.so/Launch-Notes?pvs=4",
+          ],
+        },
       },
-    });
+    );
   });
 });
 
@@ -233,7 +274,7 @@ describe("GET /api/builder/projects/[projectId]", () => {
 
     expect(res.status).toBe(200);
     expect(data.project).toEqual(expect.objectContaining({ id: "project-1" }));
-    expect(resolveEditableProject).toHaveBeenCalledWith(
+    expect(resolveReadableProject).toHaveBeenCalledWith(
       "project-1",
       "builder-1",
     );
@@ -251,10 +292,35 @@ describe("GET /api/builder/projects/[projectId]", () => {
     );
 
     expect(res.status).toBe(200);
-    expect(resolveEditableProject).toHaveBeenCalledWith(
+    expect(resolveReadableProject).toHaveBeenCalledWith(
       "project-1",
       "builder-1",
     );
+  });
+
+  it("projects collaborator reads without exposing the share credential", async () => {
+    vi.mocked(resolveReadableProject).mockResolvedValue({
+      project: projectFixture({
+        privacy: "link",
+        shareToken: "server-only-token",
+        collaboratorIds: ["builder-1"],
+      }),
+      storageOwnerId: "storage-owner",
+      isStorageOwner: false,
+      access: "collaborator",
+    } as any);
+
+    const res = await GET(
+      new Request("http://localhost/api/builder/projects/project-1", {
+        headers: { Authorization: "Bearer mock-token" },
+      }),
+      context,
+    );
+    const data = (await res.json()) as Record<string, unknown>;
+
+    expect(res.status).toBe(200);
+    expect(data).not.toHaveProperty("shareToken");
+    expect(data["project"]).not.toHaveProperty("shareToken");
   });
 
   it("returns 401 without auth or API key", async () => {
@@ -267,5 +333,52 @@ describe("GET /api/builder/projects/[projectId]", () => {
     );
 
     expect(res.status).toBe(401);
+  });
+});
+
+describe("DELETE /api/builder/projects/[projectId]", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    mockResolvedOwner();
+    vi.mocked(deleteProject).mockResolvedValue(undefined);
+  });
+
+  it("rechecks the acting owner inside the delete transaction", async () => {
+    const response = await DELETE(
+      new Request("http://localhost/api/builder/projects/project-1", {
+        method: "DELETE",
+        headers: { Authorization: "Bearer mock-token" },
+      }),
+      context,
+    );
+
+    expect(response.status).toBe(200);
+    expect(deleteProject).toHaveBeenCalledWith(
+      "builder-1",
+      "project-1",
+      "builder-1",
+    );
+  });
+
+  it("returns a conflict when lifecycle or co-owner authority changed", async () => {
+    vi.mocked(deleteProject).mockRejectedValueOnce(
+      new ProjectLifecycleConflictError(
+        "Remove all co-owners before deleting this Project",
+      ),
+    );
+
+    const response = await DELETE(
+      new Request("http://localhost/api/builder/projects/project-1", {
+        method: "DELETE",
+        headers: { Authorization: "Bearer mock-token" },
+      }),
+      context,
+    );
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({
+      error: "Remove all co-owners before deleting this Project",
+    });
   });
 });

@@ -2,9 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { verifyAuth } from "@/lib/auth";
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
-import { getBuilder } from "@/services/domainService";
-import { adminDb } from "@/services/firebaseAdmin";
+import { enforce } from "@/lib/rateLimit";
 import {
   getInviteByToken,
   acceptInvite,
@@ -26,83 +24,9 @@ function noStoreJson<T>(body: T, status?: number) {
   return NextResponse.json(body, init);
 }
 
-const inviteDocSchema = z.object({ ownerId: z.string().optional() });
-const projectDocSchema = z.object({ title: z.string().optional() });
 const inviteActionSchema = z.object({
   action: z.enum(["accept", "decline"]),
 });
-
-/**
- * GET /api/invites/[token]
- * Get invite details for the landing page. Public endpoint.
- */
-export async function GET(request: Request, context: RouteContext) {
-  const rl = await enforce("api.read", ipIdentifier(request));
-  if (rl) {
-    return rl;
-  }
-
-  try {
-    const { token } = await context.params;
-
-    const invite = await getInviteByToken(token);
-    if (!invite) {
-      return noStoreJson({ error: "Invite not found" }, 404);
-    }
-
-    // Look up project and inviter details for display
-    const inviteDoc = await adminDb
-      .collection("project_invites")
-      .where("inviteToken", "==", token)
-      .limit(1)
-      .get();
-
-    const ownerDoc = inviteDocSchema.safeParse(inviteDoc.docs[0]?.data());
-    const ownerId = ownerDoc.success ? ownerDoc.data.ownerId : undefined;
-
-    let projectTitle = "Unknown project";
-    let inviterName = "Someone";
-
-    if (ownerId) {
-      const [projectSnap, inviter] = await Promise.all([
-        adminDb
-          .collection("builders")
-          .doc(ownerId)
-          .collection("projects")
-          .doc(invite.projectId)
-          .get(),
-        getBuilder(invite.inviterId),
-      ]);
-
-      const project = projectDocSchema.safeParse(projectSnap.data());
-      if (project.success && project.data.title) {
-        projectTitle = project.data.title;
-      }
-      inviterName = inviter?.name || inviter?.handle || inviterName;
-    }
-
-    return noStoreJson({
-      invite: {
-        id: invite.id,
-        role: invite.role,
-        // Make the authority tier visible before acceptance. Older invite
-        // documents have no kind and are collaborators by definition.
-        kind: invite.kind ?? "collaborator",
-        status: invite.status,
-        createdAt: invite.createdAt.toISOString(),
-      },
-      project: {
-        title: projectTitle,
-      },
-      inviter: {
-        name: inviterName,
-      },
-    });
-  } catch (err) {
-    logger.error("Error fetching invite:", err);
-    return noStoreJson({ error: "Failed to fetch invite" }, 500);
-  }
-}
 
 /**
  * POST /api/invites/[token]
@@ -112,7 +36,7 @@ export async function GET(request: Request, context: RouteContext) {
  * - action: "accept" | "decline"
  */
 export async function POST(request: Request, context: RouteContext) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyAuth(request, { requireBuilder: true });
   if (!decoded) {
     return noStoreJson({ error: "Unauthorized" }, 401);
   }
@@ -159,7 +83,7 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     if (action === "accept") {
-      const result = await acceptInvite(invite.id, decoded.uid);
+      const result = await acceptInvite(invite.id, decoded.uid, invite.ownerId);
       if (!result.success) {
         return noStoreJson({ error: result.error }, 400);
       }
@@ -167,7 +91,7 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     // Decline
-    const result = await declineInvite(invite.id);
+    const result = await declineInvite(invite.id, invite.ownerId);
     if (!result.success) {
       return noStoreJson({ error: result.error }, 400);
     }
