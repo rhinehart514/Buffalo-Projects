@@ -18,6 +18,12 @@ Warm eggshell is the public field, near-black ink carries structure, and restrai
 
 Do not invent imagery for real Jobs, Events, Organizations, places, rooms, or people. Prefer source-owned imagery or a clear typographic treatment. A generated image may guide crop or tone; it is never evidence.
 
+## Frontier confidence
+
+Give consequential surfaces large, calm spatial decisions and editorial pacing between statement, evidence, and action. One powerful functional object should carry the surface while navigation, controls, and explanation recede until they become relevant. Advanced capability should feel native rather than theatrically futuristic.
+
+Use fluid rhythm, deliberate asymmetry, readable measures, and strong changes in scale before adding containment or decoration. Borrow the confidence and information choreography of current OpenAI surfaces, not their exact layouts, monochrome identity, or product chrome. Buffalo Projects remains warmer, more local, source-attached, and oriented toward real action.
+
 ## Brand voice
 
 Buffalo Projects sounds like Jacob built something real and is willing to question why an old constraint still exists. It leads with possibility, speaks concretely about what the software does, and treats people as the source of change. Technology supplies leverage. People keep their work, relationships, choices, and consequences.
@@ -122,6 +128,7 @@ Do not add generic composition primitives named `Hero`, `FeatureCard`, `StatsGri
 
 ## References
 
+- OpenAI: frontier confidence, editorial pacing, and powerful capability presented without dashboard theater
 - Linear: density, restraint, and precision
 - Apple: interaction, confidence, and finish
 - Figma: direct manipulation and legibility

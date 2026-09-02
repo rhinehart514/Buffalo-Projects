@@ -22,6 +22,7 @@
 :where(.frame) {
   grid-area: frame;
   min-width: 0;
+  container: frame / inline-size;
 }
 
 :where(.inspector) {
@@ -37,6 +38,10 @@
 :where(.viewport) {
   min-width: 0;
   container: specimen / inline-size;
+}
+
+:where(.inset) {
+  width: min(100%, var(--bp-measure-reading));
 }
 
 @media (max-width: 1120px) {

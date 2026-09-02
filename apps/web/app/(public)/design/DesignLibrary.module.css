@@ -704,6 +704,129 @@
   font-size: var(--bp-size-caption);
 }
 
+.editorialSpecimen {
+  width: min(100%, 72rem);
+  margin: 0 auto var(--bp-layout-gap);
+  padding: var(--bp-layout-section) var(--bp-layout-gutter);
+  border-block: 1px solid var(--bp-border-strong);
+  color: var(--bp-text);
+  background: var(--bp-field);
+  container: editorial / inline-size;
+  transition:
+    width var(--bp-motion-layer) var(--bp-ease-out),
+    background-color var(--bp-motion-state);
+}
+
+.editorialLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.75fr);
+  align-items: end;
+  gap: var(--bp-layout-gap);
+}
+
+.editorialStatement {
+  display: grid;
+  gap: 1.25rem;
+  max-width: none;
+}
+
+.editorialStatement > p,
+.editorialObjectCopy > p {
+  margin: 0;
+  color: var(--bp-text-muted);
+  font-size: var(--bp-size-caption);
+  font-weight: 600;
+}
+
+.editorialStatement > h3 {
+  max-width: var(--bp-measure-statement);
+  margin: 0;
+  color: var(--bp-text);
+  font-size: var(--bp-size-statement);
+  letter-spacing: -0.045em;
+}
+
+.editorialStatement > span {
+  max-width: 48ch;
+  color: var(--bp-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.editorialObject {
+  display: grid;
+  align-content: end;
+  gap: 1.25rem;
+  min-width: 0;
+  padding-block-start: 1.25rem;
+  border-block-start: 2px solid var(--bp-signal-active);
+}
+
+.editorialObjectCopy {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.editorialObjectCopy > h4 {
+  max-width: 22ch;
+  margin: 0;
+  color: var(--bp-text);
+  font-size: clamp(1.2rem, 2.5cqi, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.editorialObjectCopy > span {
+  color: var(--bp-text-muted);
+  font-size: var(--bp-size-caption);
+}
+
+.editorialActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.editorialEvidence {
+  display: grid;
+  gap: 0.35rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--bp-border-strong);
+}
+
+.editorialEvidence strong {
+  color: var(--bp-text);
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.editorialEvidence p {
+  margin: 0;
+  color: var(--bp-text-muted);
+  font-size: var(--bp-size-caption);
+  line-height: 1.55;
+}
+
+.viewport[data-preview-size="mobile"] .editorialSpecimen {
+  width: min(100%, 24rem);
+}
+
+@container editorial (max-width: 42rem) {
+  .editorialLayout {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .editorialStatement {
+    max-width: 100%;
+  }
+
+  .editorialObject {
+    align-content: start;
+  }
+}
+
 .inventoryDisclosure {
   max-width: 62rem;
   margin: 1.25rem auto 0;

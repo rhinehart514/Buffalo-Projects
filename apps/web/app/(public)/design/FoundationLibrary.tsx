@@ -32,11 +32,13 @@ import styles from "./DesignLibrary.module.css";
 import {
   Field,
   Frame,
+  Inset,
   Inspector,
   Rail,
   Viewport,
 } from "@/components/composition/SystemComposition";
 import { Button } from "@/components/ui/Button";
+import { Display } from "@/components/ui/Display";
 import {
   InputGroup,
   InputGroupAddon,
@@ -212,7 +214,6 @@ const PRIMITIVES = [
   ["Rail", "Persistent navigation, sequence, or status along an edge."],
   ["Frame", "The main bounded region where the object or result lives."],
   ["Viewport", "A responsive working window with container behavior."],
-  ["Signal", "Selection, connection, progress, or live activity."],
   ["Inspector", "Context attached to the currently selected object."],
   ["Inset", "A readable local measure inside a larger field."],
 ] as const;
@@ -501,6 +502,69 @@ function JourneySpecimen({
   );
 }
 
+function EditorialFoundationSpecimen() {
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
+
+  return (
+    <section
+      className={styles["editorialSpecimen"]}
+      data-editorial-specimen
+      data-topology="editorial"
+      aria-labelledby="editorial-specimen-heading"
+    >
+      <div className={styles["editorialLayout"]} data-editorial-layout>
+        <Inset
+          className={styles["editorialStatement"]}
+          data-editorial-statement
+        >
+          <p>Editorial rhythm</p>
+          <Display as="h3" size="xl" id="editorial-specimen-heading">
+            More capability. Less interface.
+          </Display>
+          <span>
+            The useful result leads. Evidence and controls arrive where they
+            become relevant.
+          </span>
+        </Inset>
+
+        <div className={styles["editorialObject"]} data-editorial-object>
+          <div className={styles["editorialObjectCopy"]}>
+            <p>Useful object</p>
+            <h4>A clear next move, with its source attached.</h4>
+            <span>Source-backed · observed now · public</span>
+          </div>
+          <div className={styles["editorialActions"]}>
+            <Button size="sm">Continue</Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              aria-expanded={evidenceOpen}
+              aria-controls="editorial-evidence"
+              onClick={() => setEvidenceOpen((open) => !open)}
+            >
+              {evidenceOpen ? "Hide evidence" : "Why this result"}
+            </Button>
+          </div>
+          {evidenceOpen ? (
+            <aside
+              id="editorial-evidence"
+              className={styles["editorialEvidence"]}
+              data-editorial-evidence
+            >
+              <strong>Evidence remains attached.</strong>
+              <p>
+                Source, freshness, uncertainty, and outside authority stay
+                beside the claim they qualify.
+              </p>
+            </aside>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function FoundationLibrary() {
   const [view, setView] = useState<ViewId>("journeys");
   const [density, setDensity] = useState<Density>("compact");
@@ -774,8 +838,9 @@ export function FoundationLibrary() {
                     <p>Buffalo composition</p>
                     <h2>Structure belongs to the product.</h2>
                   </div>
-                  <code>7 stable primitives</code>
+                  <code>6 stable primitives</code>
                 </div>
+                <EditorialFoundationSpecimen />
                 <div className={styles["compositionProof"]}>
                   <div
                     className={styles["miniField"]}

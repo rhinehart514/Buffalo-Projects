@@ -24,7 +24,11 @@ function Primitive<T extends ElementType>({
 }: PolymorphicProps<T> & { primitive: keyof typeof styles }) {
   const Component = as ?? "div";
   return (
-    <Component className={cn(styles[primitive], className)} {...props}>
+    <Component
+      data-slot={`system-${primitive}`}
+      className={cn(styles[primitive], className)}
+      {...props}
+    >
       {children}
     </Component>
   );
@@ -61,7 +65,12 @@ export function Inspector({
   ...props
 }: ComponentPropsWithoutRef<"aside"> & { ref?: Ref<HTMLElement> }) {
   return (
-    <aside ref={ref} className={cn(styles["inspector"], className)} {...props}>
+    <aside
+      ref={ref}
+      data-slot="system-inspector"
+      className={cn(styles["inspector"], className)}
+      {...props}
+    >
       {children}
     </aside>
   );
@@ -72,5 +81,14 @@ export function Viewport<T extends ElementType = "div">(
 ) {
   return (
     <Primitive as={(props.as ?? "div") as T} primitive="viewport" {...props} />
+  );
+}
+
+/** A deliberately readable measure inside a larger field. */
+export function Inset<T extends ElementType = "div">(
+  props: PolymorphicProps<T>,
+) {
+  return (
+    <Primitive as={(props.as ?? "div") as T} primitive="inset" {...props} />
   );
 }

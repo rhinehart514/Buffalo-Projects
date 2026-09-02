@@ -33,7 +33,69 @@ test.describe("Buffalo Projects system workbench", () => {
     await page.getByRole("tab", { name: "Tokens" }).click();
     await expect(page.getByText("--bp-signal-active")).toBeVisible();
     await page.getByRole("tab", { name: "Composition" }).click();
-    await expect(page.getByText("7 stable primitives")).toBeVisible();
+    await expect(page.getByText("6 stable primitives")).toBeVisible();
+  });
+
+  test("editorial foundation gives one useful object disproportionate space", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await openWorkbench(page);
+    await page.getByRole("tab", { name: "Composition" }).click();
+
+    const specimen = page.locator("[data-editorial-specimen]");
+    const layout = specimen.locator("[data-editorial-layout]");
+    const statement = specimen.locator("[data-editorial-statement]");
+    const object = specimen.locator("[data-editorial-object]");
+
+    await expect(specimen).toHaveAttribute("data-topology", "editorial");
+    await expect(statement).toHaveCount(1);
+    await expect(object).toHaveCount(1);
+    expect((await statement.boundingBox())?.width).toBeGreaterThan(
+      (await object.boundingBox())?.width ?? Number.POSITIVE_INFINITY,
+    );
+    expect(
+      await layout.evaluate(
+        (node) => getComputedStyle(node).gridTemplateColumns,
+      ),
+    ).not.toBe("none");
+
+    const evidenceTrigger = specimen.locator(
+      '[aria-controls="editorial-evidence"]',
+    );
+    await expect(evidenceTrigger).toHaveAttribute("aria-expanded", "false");
+    await evidenceTrigger.click();
+    await expect(evidenceTrigger).toHaveAttribute("aria-expanded", "true");
+    await expect(specimen.locator("[data-editorial-evidence]")).toContainText(
+      "Source, freshness, uncertainty, and outside authority",
+    );
+  });
+
+  test("editorial foundation changes topology inside a narrow allocation", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openWorkbench(page);
+    await page.getByRole("tab", { name: "Composition" }).click();
+
+    const specimen = page.locator("[data-editorial-specimen]");
+    const statement = specimen.locator("[data-editorial-statement]");
+    const object = specimen.locator("[data-editorial-object]");
+    const tracks = await specimen
+      .locator("[data-editorial-layout]")
+      .evaluate((node) => getComputedStyle(node).gridTemplateColumns);
+    const statementBox = await statement.boundingBox();
+    const objectBox = await object.boundingBox();
+
+    expect(tracks.trim().split(/\s+/)).toHaveLength(1);
+    expect(statementBox?.y ?? Number.POSITIVE_INFINITY).toBeLessThan(
+      objectBox?.y ?? Number.NEGATIVE_INFINITY,
+    );
+    const dimensions = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
   });
 
   test("states expose honest status and recovery", async ({ page }) => {
