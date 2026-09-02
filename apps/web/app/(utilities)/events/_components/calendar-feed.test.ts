@@ -36,7 +36,7 @@ describe("buildCalendarFeed", () => {
   });
 
   it("uses the authoritative event snapshot timestamp", () => {
-    expect(feed).toContain("DTSTAMP:20260826T171136Z");
+    expect(feed).toContain("DTSTAMP:20260902T193010Z");
     expect(feed).not.toContain("DTSTAMP:20260810T120000Z");
   });
 

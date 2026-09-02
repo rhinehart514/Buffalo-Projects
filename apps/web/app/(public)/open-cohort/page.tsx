@@ -48,7 +48,7 @@ const workingRoomQuestions = [
   },
   {
     question: "Is the room scheduled yet?",
-    answer: `Not yet. ${OPEN_COHORT_INTEREST.planningWindow} with ${OPEN_COHORT_INTEREST.place}, an independent participating space. The exact evening and operating details are not confirmed.`,
+    answer: `Not yet. ${OPEN_COHORT_INTEREST.planningWindow} with ${OPEN_COHORT_INTEREST.place}, the independently operated planned first and flagship Space. The exact evening and operating details are not confirmed.`,
   },
   {
     question: "Can complete beginners participate?",
@@ -114,12 +114,13 @@ export default async function OpenCohortPage({
             We are planning a free evening for people who want to bring
             something real, work beside others, and make progress.{" "}
             {OPEN_COHORT_INTEREST.planningWindow} with{" "}
-            {OPEN_COHORT_INTEREST.place}, an independent participating space.
-            The exact evening and operating details are not confirmed.
+            {OPEN_COHORT_INTEREST.place}, the independently operated planned
+            first and flagship Space. The exact evening and operating details
+            are not confirmed.
           </p>
           <a
             href="#interest"
-            className="bp-hover-control mt-8 inline-flex min-h-11 items-center rounded-full bg-[var(--bp-blue)] px-6 text-sm font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] hover:bg-[var(--bp-signal-selected)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]"
+            className="bp-hover-control mt-8 inline-flex min-h-11 items-center rounded-button bg-[var(--bp-signal-active)] px-6 text-sm font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] hover:bg-[var(--bp-signal-selected)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]"
           >
             Register interest
           </a>
@@ -129,7 +130,7 @@ export default async function OpenCohortPage({
           data-bp-enter
           className="mt-12 [--bp-enter-delay:80ms] sm:mt-16"
         >
-          <div className="relative aspect-[16/7] min-h-[260px] overflow-hidden border-b-[6px] border-[var(--bp-blue)] bg-white sm:min-h-0">
+          <div className="relative aspect-[16/7] min-h-[260px] overflow-hidden border-b-[6px] border-[var(--bp-signal-active)] bg-background sm:min-h-0">
             <Image
               src="/places/469-franklin/building.webp"
               alt="Line drawing of 469 Franklin Makerspace in Buffalo"
@@ -142,11 +143,16 @@ export default async function OpenCohortPage({
           <figcaption className="flex items-center justify-between gap-5 py-5">
             <div>
               <p className="text-[16px] font-semibold">
-                {OPEN_COHORT_INTEREST.place}
+                <Link
+                  href={OPEN_COHORT_INTEREST.spacePath}
+                  className="underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:decoration-current"
+                >
+                  {OPEN_COHORT_INTEREST.place}
+                </Link>
               </p>
               <p className="mt-1 text-[13px] text-[var(--bp-text-muted)]">
-                Independent participating space. This is not Buffalo Projects
-                headquarters or an owned venue.
+                {OPEN_COHORT_INTEREST.spaceStatus}. Independently operated; not
+                Buffalo Projects headquarters or an owned venue.
               </p>
             </div>
             <Image
@@ -154,7 +160,7 @@ export default async function OpenCohortPage({
               alt="469 Franklin"
               width={56}
               height={56}
-              className="size-14 shrink-0 rounded-[14px]"
+              className="size-14 shrink-0 rounded-control"
             />
           </figcaption>
         </figure>
@@ -243,7 +249,7 @@ export default async function OpenCohortPage({
               </Link>
             </nav>
           </div>
-          <div className="scroll-reveal border-t border-[var(--bp-border)] pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0 [&_button[type=submit]]:bg-[var(--bp-blue)] [&_button[type=submit]]:text-[var(--bp-on-signal)] [&_button[type=submit]]:shadow-[var(--bp-shadow-signal)] [&_button[type=submit]]:hover:bg-[var(--bp-signal-selected)]">
+          <div className="scroll-reveal border-t border-[var(--bp-border)] pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0 [&_button[type=submit]]:bg-[var(--bp-signal-active)] [&_button[type=submit]]:text-[var(--bp-on-signal)] [&_button[type=submit]]:shadow-[var(--bp-shadow-signal)] [&_button[type=submit]]:hover:bg-[var(--bp-signal-selected)]">
             <CohortInterestForm
               source={fromMap ? "map" : "landing"}
               initialExploration={initialExploration}

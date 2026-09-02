@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { unsubscribeCohortInterest } from "@/incubator/interest";
 import { verifyCohortInterestRemovalToken } from "@/incubator/interestToken";
+import { BUFFALO_BRAND, PUBLIC_EDITORIAL } from "@/tokens";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -22,11 +23,18 @@ function page(title: string, message: string, action = ""): string {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${title} · Buffalo Projects</title>
+    <style>
+      :root { color-scheme: light; }
+      a { color: ${BUFFALO_BRAND.accent.dark}; text-underline-offset: .2em; }
+      a:focus-visible, button:focus-visible { outline: 3px solid ${BUFFALO_BRAND.accent.primary}; outline-offset: 3px; }
+      button { border: 1px solid ${BUFFALO_BRAND.accent.primary}; border-radius: 10px; background: ${BUFFALO_BRAND.accent.primary}; color: ${BUFFALO_BRAND.accent.foreground}; padding: 11px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+      button:hover { border-color: ${BUFFALO_BRAND.accent.hover}; background: ${BUFFALO_BRAND.accent.hover}; }
+    </style>
   </head>
-  <body style="margin:0;background:#000;color:#fff;font:16px/1.5 system-ui,-apple-system,sans-serif">
+  <body style="margin:0;background:${PUBLIC_EDITORIAL.canvas};color:${PUBLIC_EDITORIAL.ink};font:16px/1.5 system-ui,-apple-system,sans-serif">
     <main style="box-sizing:border-box;max-width:640px;margin:0 auto;padding:64px 24px">
       <h1 style="margin:0 0 16px;font-size:28px">${title}</h1>
-      <p style="margin:0 0 28px;color:#b3b3b3">${message}</p>
+      <p style="margin:0 0 28px;color:${PUBLIC_EDITORIAL.muted}">${message}</p>
       ${action}
     </main>
   </body>
@@ -43,7 +51,7 @@ function invalidTokenResponse(
       expired
         ? "Register your interest again to receive a new removal link."
         : "No cohort interest was changed.",
-      `<a href="${getSiteUrl()}" style="color:#fff">Return to Buffalo Projects</a>`,
+      `<a href="${getSiteUrl()}">Return to Buffalo Projects</a>`,
     ),
     { status: expired ? 410 : 400, headers: responseHeaders },
   );
@@ -64,7 +72,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
     page(
       "Remove cohort interest?",
       "This removes your cohort interest. You will no longer receive event communications from this registration.",
-      `<form method="post" action="/api/cohort-interest/unsubscribe/${encodeURIComponent(token)}"><button type="submit" style="border:1px solid #fff;background:#fff;color:#000;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer">Remove my interest</button></form>`,
+      `<form method="post" action="/api/cohort-interest/unsubscribe/${encodeURIComponent(token)}"><button type="submit">Remove my interest</button></form>`,
     ),
     { status: 200, headers: responseHeaders },
   );
@@ -83,7 +91,7 @@ export async function POST(_request: Request, { params }: RouteParams) {
       page(
         "Interest removed",
         "You will not receive cohort event communications from this registration. You can register again anytime.",
-        `<a href="${getSiteUrl()}" style="color:#fff">Return to Buffalo Projects</a>`,
+        `<a href="${getSiteUrl()}">Return to Buffalo Projects</a>`,
       ),
       { status: 200, headers: responseHeaders },
     );

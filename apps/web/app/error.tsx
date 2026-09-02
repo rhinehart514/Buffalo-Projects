@@ -1,10 +1,10 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
 import { useEffect } from "react";
 
-import { Button } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
+import { Button } from "@/components/ui";
+import { Surface } from "@/components/ui";
+import { AlertCircle } from "@/icons";
 import { logger } from "@/utils/logger";
 
 interface RootErrorProps {

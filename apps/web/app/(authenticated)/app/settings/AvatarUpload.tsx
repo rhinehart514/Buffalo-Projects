@@ -1,11 +1,11 @@
 "use client";
 
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { Camera } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui";
+import { Camera } from "@/icons";
 import { storage } from "@/services/firebase";
 import { logger } from "@/utils/logger";
 
@@ -137,7 +137,10 @@ export function AvatarUpload({
   };
 
   return (
-    <div className="flex items-center gap-4">
+    <div
+      className="flex flex-wrap items-center gap-4 font-sans"
+      aria-busy={uploading}
+    >
       {/* Hidden file input */}
       <input
         ref={inputRef}
@@ -154,7 +157,8 @@ export function AvatarUpload({
         variant="ghost"
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
-        className="group relative size-20 shrink-0 overflow-hidden rounded-full border-2 border-border bg-background p-0 hover:border-border-hover hover:bg-background disabled:cursor-not-allowed"
+        status={uploading ? "pending" : undefined}
+        className="focus-blue group relative size-20 shrink-0 overflow-hidden rounded-full border-2 border-border bg-background p-0 hover:border-border-hover hover:bg-background disabled:cursor-not-allowed"
         aria-label="Click to upload avatar"
       >
         {displayUrl ? (
@@ -183,7 +187,11 @@ export function AvatarUpload({
         {uploading && (
           <div className="absolute inset-0 flex items-center justify-center bg-background/75">
             <div className="text-center">
-              <div className="text-[14px] font-medium text-foreground">
+              <div
+                className="text-sm font-medium text-foreground"
+                role="status"
+                aria-live="polite"
+              >
                 {progress}%
               </div>
             </div>
@@ -198,11 +206,11 @@ export function AvatarUpload({
           size="sm"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="h-auto px-0 py-0 text-[13px] hover:bg-transparent"
+          className="min-h-8 px-1 py-0 text-sm hover:bg-transparent pointer-coarse:min-h-11"
         >
           {uploading ? "Uploading..." : "Upload new photo"}
         </Button>
-        <p className="mt-1 text-[12px] text-foreground-secondary">
+        <p className="mt-1 text-xs text-foreground-secondary">
           JPG, PNG, or WebP. Max 2MB.
         </p>
       </div>

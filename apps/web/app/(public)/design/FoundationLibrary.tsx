@@ -1,5 +1,41 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { useMemo, useState } from "react";
+
+import { ComposedPatternLibrary } from "./ComposedPatternLibrary";
+import styles from "./DesignLibrary.module.css";
+
+import {
+  Field,
+  Frame,
+  Inset,
+  Inspector,
+  Rail,
+  Viewport,
+} from "@/components/composition/SystemComposition";
+import { Switch } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Display } from "@/components/ui/Display";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Input } from "@/components/ui/Input";
+import { MaterialLayer } from "@/components/ui/MaterialLayer";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   Activity,
   AlertTriangle,
@@ -23,45 +59,15 @@ import {
   Sun,
   Tablet,
   XCircle,
-} from "lucide-react";
-import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
+} from "@/icons";
 
-import styles from "./DesignLibrary.module.css";
-
-import {
-  Field,
-  Frame,
-  Inspector,
-  Rail,
-  Viewport,
-} from "@/components/composition/SystemComposition";
-import { Button } from "@/components/ui/Button";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import { RegistryButton } from "@/components/ui/registry-button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { Switch } from "@/components/ui/Switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-
-type ViewId = "journeys" | "tokens" | "composition" | "states" | "sources";
+type ViewId =
+  | "journeys"
+  | "patterns"
+  | "tokens"
+  | "composition"
+  | "states"
+  | "sources";
 type DemoState =
   | "default"
   | "loading"
@@ -77,6 +83,7 @@ type NodeId = "find" | "inspect" | "return" | "recover";
 
 const VIEWS = [
   { id: "journeys", label: "Journeys", icon: MousePointer2 },
+  { id: "patterns", label: "Patterns", icon: LayoutPanelLeft },
   { id: "tokens", label: "Tokens", icon: Layers3 },
   { id: "composition", label: "Composition", icon: LayoutPanelLeft },
   { id: "states", label: "States", icon: Activity },
@@ -185,6 +192,8 @@ const JOURNEY_NODES = [
 
 const TOKENS = [
   ["Field", "--bp-field", "Dominant winter-lit canvas"],
+  ["Winter ice", "--bp-field-secondary", "Map context and quiet support"],
+  ["Primary surface", "--bp-surface", "Resting interactive object"],
   ["Raised surface", "--bp-surface-raised", "Bounded foreground object"],
   [
     "Translucent surface",
@@ -201,6 +210,8 @@ const TOKENS = [
   ["Structural border", "--bp-border", "Alignment and region boundary"],
   ["Active signal", "--bp-signal-active", "Live, moving, focused"],
   ["Selected signal", "--bp-signal-selected", "Current object or state"],
+  ["Signal ink", "--bp-signal-ink", "Links and signal text"],
+  ["On signal", "--bp-on-signal", "Text carried by clear Buffalo blue"],
   ["Soft active fill", "--bp-signal-faint", "Quiet selected pill or row"],
   ["Focus", "--bp-focus", "Keyboard focus ring"],
   ["Warning", "--bp-warning", "Needs attention"],
@@ -212,20 +223,11 @@ const PRIMITIVES = [
   ["Rail", "Persistent navigation, sequence, or status along an edge."],
   ["Frame", "The main bounded region where the object or result lives."],
   ["Viewport", "A responsive working window with container behavior."],
-  ["Signal", "Selection, connection, progress, or live activity."],
   ["Inspector", "Context attached to the currently selected object."],
   ["Inset", "A readable local measure inside a larger field."],
 ] as const;
 
-/**
- * The barrel is the public boundary for shared UI. This inventory is the
- * rendered documentation boundary for those exports: every row names the
- * actual export and identifies the family in which its behavior is used.
- *
- * Keep this list explicit. A newly exported primitive should make the
- * showcase gate fail until its documentation has a deliberate home here (or
- * a live specimen is added to the workbench).
- */
+/** A deliberately secondary index of the runtime barrel's value exports. */
 const COMPONENT_INVENTORY = [
   {
     category: "Controls and inputs",
@@ -270,6 +272,7 @@ const COMPONENT_INVENTORY = [
     category: "Dialogs and menus",
     names: [
       "ConfirmDialog",
+      "Dialog",
       "DropdownMenu",
       "DropdownMenuContent",
       "DropdownMenuItem",
@@ -456,7 +459,7 @@ function JourneySpecimen({
         </div>
         {JOURNEY_NODES.map((node, index) => (
           <li key={node.id}>
-            <RegistryButton
+            <Button
               type="button"
               variant="ghost"
               className={styles["projectNode"]}
@@ -472,7 +475,7 @@ function JourneySpecimen({
                 <em>{node.status}</em>
               </span>
               <ChevronRight aria-hidden="true" />
-            </RegistryButton>
+            </Button>
           </li>
         ))}
       </ol>
@@ -481,10 +484,7 @@ function JourneySpecimen({
         data-tone={state.tone}
         aria-live="polite"
       >
-        <StateIcon
-          className={demoState === "loading" ? styles["spin"] : undefined}
-          aria-hidden="true"
-        />
+        <StateIcon aria-hidden="true" />
         <div>
           <span>{state.label}</span>
           <strong>{state.title}</strong>
@@ -498,6 +498,155 @@ function JourneySpecimen({
         ) : null}
       </div>
     </div>
+  );
+}
+
+function ComponentInventoryReference() {
+  return (
+    <details className={styles["inventoryDisclosure"]} data-component-inventory>
+      <summary>
+        <span>
+          <strong>Runtime component exports</strong>
+          <small>
+            Maintainer reference only. An export is not proof of a complete
+            designed pattern.
+          </small>
+        </span>
+      </summary>
+      <div className={styles["primitiveLedger"]}>
+        {COMPONENT_INVENTORY.flatMap(({ category, names }) =>
+          names.map((name) => (
+            <div key={name} data-component-name={name}>
+              <strong>{name}</strong>
+              <p>{category}</p>
+            </div>
+          )),
+        )}
+      </div>
+    </details>
+  );
+}
+
+function PrimitiveStateReference() {
+  return (
+    <section
+      className={styles["primitiveStateReference"]}
+      aria-labelledby="primitive-state-heading"
+      data-primitive-state-reference
+    >
+      <div className={styles["catalogHeader"]}>
+        <div>
+          <p>Rendered contracts</p>
+          <h2 id="primitive-state-heading">
+            Shared primitives keep meaning without decoration.
+          </h2>
+        </div>
+        <code>default · permission · error</code>
+      </div>
+      <div className={styles["primitiveStateGrid"]}>
+        <MaterialLayer tone="quiet" className={styles["primitiveStateSample"]}>
+          <Display as="h3" size="md">
+            Make the useful thing clear.
+          </Display>
+          <p>
+            Display type carries one authored argument. The supporting text
+            remains ordinary interface prose.
+          </p>
+        </MaterialLayer>
+        <MaterialLayer tone="strong" className={styles["primitiveStateSample"]}>
+          <EmptyState
+            headingAs="h3"
+            title="No saved results yet"
+            description="Save a Job or Event from the Map and it will remain available on this device."
+            action={<Button size="sm">Open the Map</Button>}
+          />
+        </MaterialLayer>
+        <MaterialLayer tone="quiet" className={styles["primitiveStateSample"]}>
+          <EmptyState
+            headingAs="h3"
+            variant="permission"
+            title="Only the owner can publish this"
+            description="You can keep editing private work. Ask the Project owner to publish it."
+          />
+        </MaterialLayer>
+        <MaterialLayer tone="quiet" className={styles["primitiveStateSample"]}>
+          <EmptyState
+            headingAs="h3"
+            variant="error"
+            title="The current source could not be checked"
+            description="The existing result remains visible while you try the source again."
+            action={
+              <Button size="sm" variant="secondary">
+                Try again
+              </Button>
+            }
+          />
+        </MaterialLayer>
+      </div>
+    </section>
+  );
+}
+
+function EditorialFoundationSpecimen() {
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
+
+  return (
+    <section
+      className={styles["editorialSpecimen"]}
+      data-editorial-specimen
+      data-topology="editorial"
+      aria-labelledby="editorial-specimen-heading"
+    >
+      <div className={styles["editorialLayout"]} data-editorial-layout>
+        <Inset
+          className={styles["editorialStatement"]}
+          data-editorial-statement
+        >
+          <p>Editorial rhythm</p>
+          <Display as="h3" size="xl" id="editorial-specimen-heading">
+            More capability. Less interface.
+          </Display>
+          <span>
+            The useful result leads. Evidence and controls arrive where they
+            become relevant.
+          </span>
+        </Inset>
+
+        <div className={styles["editorialObject"]} data-editorial-object>
+          <div className={styles["editorialObjectCopy"]}>
+            <p>Useful object</p>
+            <h4>A clear next move, with its source attached.</h4>
+            <span>Source-backed · observed now · public</span>
+          </div>
+          <div className={styles["editorialActions"]}>
+            <Button size="sm">Continue</Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              aria-expanded={evidenceOpen}
+              aria-controls="editorial-evidence"
+              onClick={() => setEvidenceOpen((open) => !open)}
+            >
+              {evidenceOpen ? "Hide evidence" : "Why this result"}
+            </Button>
+          </div>
+          {evidenceOpen ? (
+            <aside
+              id="editorial-evidence"
+              className={styles["editorialEvidence"]}
+              data-editorial-evidence
+            >
+              <strong>Evidence remains attached.</strong>
+              <p>
+                Source, freshness, uncertainty, and outside authority stay
+                beside the claim they qualify.
+              </p>
+            </aside>
+          ) : null}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -672,14 +821,14 @@ export function FoundationLibrary() {
                 </ToggleGroup>
                 <Sheet>
                   <SheetTrigger asChild>
-                    <RegistryButton
+                    <Button
                       variant="outline"
                       size="icon"
                       className={styles["inspectTrigger"]}
                       aria-label="Inspect selected object"
                     >
                       <PanelRightOpen aria-hidden="true" />
-                    </RegistryButton>
+                    </Button>
                   </SheetTrigger>
                   <SheetContent
                     side="right"
@@ -712,39 +861,10 @@ export function FoundationLibrary() {
                   selectedNode={selectedNode}
                   onSelectNode={setSelectedNode}
                 />
-                <details
-                  className={styles["inventoryDisclosure"]}
-                  data-component-inventory
-                >
-                  <summary className={styles["catalogHeader"]}>
-                    <div>
-                      <h2 id="component-inventory-title">
-                        Shared implementation inventory
-                      </h2>
-                      <p>
-                        Secondary reference for maintainers, behind the journey
-                        proof.
-                      </p>
-                    </div>
-                    <code>
-                      {COMPONENT_INVENTORY.reduce(
-                        (count, group) => count + group.names.length,
-                        0,
-                      )}{" "}
-                      exports
-                    </code>
-                  </summary>
-                  <div className={styles["primitiveLedger"]}>
-                    {COMPONENT_INVENTORY.flatMap(({ category, names }) =>
-                      names.map((name) => (
-                        <div key={name} data-component-name={name}>
-                          <strong>{name}</strong>
-                          <p>{category} · shared UI export</p>
-                        </div>
-                      )),
-                    )}
-                  </div>
-                </details>
+                <ComponentInventoryReference />
+              </TabsContent>
+              <TabsContent value="patterns" className={styles["tabContent"]}>
+                <ComposedPatternLibrary className={styles["specimen"]} />
               </TabsContent>
               <TabsContent value="tokens" className={styles["tabContent"]}>
                 <div className={styles["catalogHeader"]}>
@@ -774,8 +894,9 @@ export function FoundationLibrary() {
                     <p>Buffalo composition</p>
                     <h2>Structure belongs to the product.</h2>
                   </div>
-                  <code>7 stable primitives</code>
+                  <code>6 stable primitives</code>
                 </div>
+                <EditorialFoundationSpecimen />
                 <div className={styles["compositionProof"]}>
                   <div
                     className={styles["miniField"]}
@@ -819,7 +940,7 @@ export function FoundationLibrary() {
                     ).map(([id, state]) => {
                       const Icon = state.icon;
                       return (
-                        <RegistryButton
+                        <Button
                           key={id}
                           variant="ghost"
                           className={styles["stateIndexItem"]}
@@ -830,7 +951,7 @@ export function FoundationLibrary() {
                           <Icon aria-hidden="true" />
                           <span>{state.label}</span>
                           <ChevronRight aria-hidden="true" />
-                        </RegistryButton>
+                        </Button>
                       );
                     })}
                   </div>
@@ -840,6 +961,7 @@ export function FoundationLibrary() {
                     onSelectNode={setSelectedNode}
                   />
                 </div>
+                <PrimitiveStateReference />
               </TabsContent>
               <TabsContent value="sources" className={styles["tabContent"]}>
                 <div className={styles["catalogHeader"]}>
@@ -847,17 +969,16 @@ export function FoundationLibrary() {
                     <p>Reference grammar</p>
                     <h2>Shipped behavior, selectively translated.</h2>
                   </div>
-                  <InputGroup className={styles["referenceSearch"]}>
-                    <InputGroupAddon>
-                      <Search aria-hidden="true" />
-                    </InputGroupAddon>
-                    <InputGroupInput
+                  <div className={styles["referenceSearch"]}>
+                    <Search aria-hidden="true" />
+                    <Input
+                      containerClassName={styles["referenceSearchInput"]}
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
                       placeholder="Filter references"
                       aria-label="Filter references"
                     />
-                  </InputGroup>
+                  </div>
                 </div>
                 <div className={styles["referenceLedger"]} aria-live="polite">
                   {filteredReferences.length ? (
@@ -892,7 +1013,7 @@ export function FoundationLibrary() {
                 aria-label="Specimen state"
               >
                 {(Object.keys(STATE_DETAILS) as DemoState[]).map((id) => (
-                  <RegistryButton
+                  <Button
                     key={id}
                     variant="ghost"
                     size="sm"
@@ -902,7 +1023,7 @@ export function FoundationLibrary() {
                     onClick={() => setDemoState(id)}
                   >
                     {STATE_DETAILS[id].label}
-                  </RegistryButton>
+                  </Button>
                 ))}
               </div>
               <label className={styles["glassToggle"]}>

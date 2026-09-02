@@ -88,9 +88,7 @@ export function GuidePage({
       />
       <header className="grid gap-8 border-t-4 border-[var(--bp-signal-active)] pt-8 lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-20">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--bp-text-faint)]">
-            {eyebrow}
-          </p>
+          <p className="eyebrow">{eyebrow}</p>
           <h1 className="mt-5 max-w-[900px] text-[44px] font-semibold leading-[0.96] tracking-[-0.05em] text-[var(--bp-text)] sm:text-[68px]">
             {title}
           </h1>
@@ -99,9 +97,7 @@ export function GuidePage({
           </p>
         </div>
         <aside className="border-t border-[var(--bp-border-strong)] pt-4 lg:border-t-0 lg:pt-0">
-          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--bp-text-faint)]">
-            Last reviewed
-          </p>
+          <p className="eyebrow">Last reviewed</p>
           <p className="mt-3 text-[13px] text-[var(--bp-text)]">{reviewed}</p>
           <p className="mt-4 text-[12px] leading-5 text-[var(--bp-text-muted)]">
             Published by Buffalo Projects. Source-linked guidance for Buffalo

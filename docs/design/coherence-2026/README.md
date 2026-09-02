@@ -6,7 +6,7 @@ Eight generated reference frames explore how the Map system could extend across 
 
 - Relationship: evolve the existing Map system.
 - Theme: pristine warm light with image-led editorial contrast.
-- Palette: eggshell field, midnight ink, ice-blue atmosphere, Buffalo cobalt for active or selected state only.
+- Palette: eggshell field, midnight ink, ice-blue atmosphere, clear Buffalo blue for active or selected state only.
 - Type: Geist-like interface reading with restrained Clash-like display moments.
 - Material: crisp translucent surfaces, visible hairlines, soft rectangular inspectors, pills only for search, filters, compact status, and primary actions.
 - Narrative spine: a precision instrument for finding and acting on useful local information.
@@ -29,7 +29,7 @@ Eight generated reference frames explore how the Map system could extend across 
 | Component                 | What stays fixed                                                                              | What changes by context                                                                       |
 | ------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | Public top bar            | Brand, Map/Jobs/Events entrances, accountless trust cue, spacing and material                 | Active entrance and restrained contextual link                                                |
-| Map rail                  | Position, icon scale, active cobalt state, target size                                        | Only appears on spatial surfaces; active layer follows the selected kind                      |
+| Map rail                  | Position, icon scale, active clear-blue state, target size                                     | Only appears on spatial surfaces; active layer follows the selected kind                      |
 | Search                    | Shape, height, focus ring and language                                                        | Query, visible criteria and clear action; advanced machinery stays hidden                     |
 | Identity marker           | Owned shell, size hierarchy, selection ring and count treatment                               | Verified employer mark, host image, Buffalo Projects place mark or typographic fallback       |
 | Results tray              | Row anatomy, identity slot, title, short facts, save affordance                               | Job rows lead with employer; event rows lead with time; place rows lead with address/activity |
@@ -50,4 +50,4 @@ Generated imagery in these frames defines crop, tone, hierarchy and responsive b
 
 ## Prompt set
 
-All eight frames used the attached Map prototype as the visual reference and the built-in image generator in `ui-mockup` mode. Each prompt required one horizontal section, warm eggshell/ink/cobalt continuity, refined soft-tech material, implementation-readable hierarchy, image-led composition, no purple AI effects, no fake metrics and no invented product claims. Section-specific prompts asked for map discovery; employer-led Jobs; host-led Events; verified Places; planned accountless Open Cohort; mixed search and dense-location navigation; source methodology; and the honest incubator direction. Two generated states were corrected before preservation: Open Cohort rail selection and non-cobalt active colors in search.
+All eight frames used the attached Map prototype as the visual reference and the built-in image generator in `ui-mockup` mode. Each prompt required one horizontal section, warm eggshell/ink/clear-blue continuity, refined soft-tech material, implementation-readable hierarchy, image-led composition, no purple AI effects, no fake metrics and no invented product claims. Section-specific prompts asked for map discovery; employer-led Jobs; host-led Events; verified Places; planned accountless Open Cohort; mixed search and dense-location navigation; source methodology; and the honest incubator direction. Two generated states were corrected before preservation: Open Cohort rail selection and off-palette active colors in search.

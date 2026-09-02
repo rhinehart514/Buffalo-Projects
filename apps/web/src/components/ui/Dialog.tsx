@@ -1,23 +1,33 @@
 "use client";
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { m } from "framer-motion";
 
 import { Button } from "./Button";
 
 import { cn } from "@/lib/utils";
 
 /**
- * ConfirmDialog — blocking confirm modal, built on Base UI's Dialog primitive.
- *
- * The public prop API is unchanged from the previous Radix-based version.
- * Base UI parts map as: Radix `Root`→`Dialog.Root`, `Portal`→`Dialog.Portal`,
- * `Overlay`→`Dialog.Backdrop`, `Content`→`Dialog.Popup`, `Title`→`Dialog.Title`,
- * `Description`→`Dialog.Description`, `Close`→`Dialog.Close`. Radix's `asChild`
- * (composing a framer-motion `m.div`) becomes Base UI's `render` prop, which
- * merges the primitive's props/ref onto the motion element identically, so the
- * dark hairline styling and the calm opacity motion are preserved.
+ * The compound dialog is the public composition boundary for feature-owned
+ * dialogs. Base UI remains an implementation detail of this module.
  */
+export const Dialog = {
+  Root: DialogPrimitive.Root,
+  Trigger: DialogPrimitive.Trigger,
+  Portal: DialogPrimitive.Portal,
+  Backdrop: DialogPrimitive.Backdrop,
+  Popup: DialogPrimitive.Popup,
+  Title: DialogPrimitive.Title,
+  Description: DialogPrimitive.Description,
+  Close: DialogPrimitive.Close,
+} as const;
+
+const dialogBackdropClassName =
+  "fixed inset-0 z-50 bg-foreground/45 transition-opacity duration-[var(--bp-motion-enter)] ease-[var(--bp-ease-enter)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-[var(--bp-motion-exit)] data-[ending-style]:ease-[var(--bp-ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
+
+const dialogPopupClassName =
+  "fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm origin-center [transform:translate(-50%,-50%)] rounded-dialog border border-border bg-card [background:var(--bp-surface-translucent-strong,hsl(var(--card)))] p-6 text-card-foreground shadow-lg [box-shadow:var(--bp-shadow-overlay,0_20px_56px_rgb(0_0_0_/_24%))] backdrop-blur-[var(--bp-blur-overlay,12px)] transition-[opacity,transform] duration-[var(--bp-motion-enter)] ease-[var(--bp-ease-enter)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:[transform:translate(-50%,-50%)_translateY(3px)_scale(.985)] data-[ending-style]:[transform:translate(-50%,-50%)_translateY(3px)_scale(.985)] data-[ending-style]:duration-[var(--bp-motion-exit)] data-[ending-style]:ease-[var(--bp-ease-exit)] data-[instant]:transition-none motion-reduce:transition-none [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none";
+
+/** Blocking confirmation dialog with Buffalo's established visual treatment. */
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -43,38 +53,22 @@ export function ConfirmDialog({
   onConfirm,
 }: ConfirmDialogProps) {
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop
-          render={
-            <m.div
-              className="fixed inset-0 z-50 bg-background/60"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: open ? 1 : 0 }}
-              transition={{ duration: 0.18 }}
-            />
-          }
-        />
-        <DialogPrimitive.Popup
-          render={
-            <m.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: open ? 1 : 0 }}
-              transition={{ duration: 0.18 }}
-              className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-dialog border border-border bg-card p-6 shadow-sm focus:outline-hidden"
-            />
-          }
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className={dialogBackdropClassName} />
+        <Dialog.Popup
+          className={`${dialogPopupClassName} focus:outline-hidden`}
         >
-          <DialogPrimitive.Title className="text-base font-semibold text-foreground">
+          <Dialog.Title className="text-base font-semibold text-foreground">
             {title}
-          </DialogPrimitive.Title>
+          </Dialog.Title>
           {description && (
-            <DialogPrimitive.Description className="mt-2 text-sm text-foreground-secondary">
+            <Dialog.Description className="mt-2 text-sm text-foreground-secondary">
               {description}
-            </DialogPrimitive.Description>
+            </Dialog.Description>
           )}
           <div className="mt-6 flex justify-end gap-2">
-            <DialogPrimitive.Close
+            <Dialog.Close
               render={
                 <Button
                   type="button"
@@ -102,8 +96,8 @@ export function ConfirmDialog({
               {confirmLabel}
             </Button>
           </div>
-        </DialogPrimitive.Popup>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

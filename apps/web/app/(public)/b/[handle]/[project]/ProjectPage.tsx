@@ -1,4 +1,3 @@
-import { Bot, Github, PenLine, Terminal } from "lucide-react";
 import { Link } from "next-view-transitions";
 import type { ReactNode } from "react";
 
@@ -13,8 +12,8 @@ import type {
 import { ProjectFooter } from "./components/ProjectFooter";
 import { toEntryDate } from "./components/workEntryHelpers";
 
-import { Reveal, RevealItem } from "@/components/motion/Reveal";
 import { type PublicProofVisibility } from "@/components/ui/PublicProofSurfaces";
+import { Bot, Github, PenLine, Terminal } from "@/icons";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 
 function publicProofVisibility(
@@ -87,7 +86,7 @@ function EvidenceLink({
       href={href.startsWith("http") ? href : `https://${href}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="focus-ring inline-flex items-center gap-1.5 rounded-card border border-border px-2.5 py-1.5 font-mono text-[12px] text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
+      className="focus-ring inline-flex items-center gap-1.5 rounded-card border border-border px-2.5 py-1.5 font-sans text-[12px] text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
     >
       <span
         className={`size-1.5 rounded-full ${live ? "bg-success" : "bg-foreground-tertiary"}`}
@@ -173,7 +172,8 @@ function formatGitHubDate(value: string): string {
  *
  * No filler: every section gates on real content. A sparse project renders a
  * smaller, honest page. Blue is rationed to truth (the live dot, the agent
- * Bot glyph). Geist Mono only for machine data (evidence URLs, SHAs).
+ * Bot glyph). General Sans carries all public information, including source
+ * URLs and fixed-width values, while keeping technical meaning in the copy.
  */
 export function ProjectPage({
   builder,
@@ -322,15 +322,10 @@ export function ProjectPage({
         ) : null}
       </header>
 
-      {/* REVEAL: the body resolves into place on arrival — each section settles
-          in, staggered, decelerating to rest (GESTURES.reveal). The <header>
-          above is deliberately OUTSIDE this: it carries vt-project-{id} and the
-          browser drives its morph from the record card; framer must not also
-          animate it (double-morph jitter). Reduced motion → present at once. */}
-      <Reveal className="mt-8 flex flex-col gap-6">
+      <div className="mt-8 flex flex-col gap-6">
         {/* ── Evidence — Mono links, sanitized ───────────────────── */}
         {hasEvidence ? (
-          <RevealItem>
+          <div>
             <PanelSection label="Evidence">
               <div className="flex flex-wrap gap-2">
                 {evidence.map((item, i) => (
@@ -338,12 +333,12 @@ export function ProjectPage({
                 ))}
               </div>
             </PanelSection>
-          </RevealItem>
+          </div>
         ) : null}
 
         {/* ── Work signals — the builder's own statements ────────── */}
         {hasSignals ? (
-          <RevealItem>
+          <div>
             <PanelSection label="Work signals">
               <ul className="flex flex-col gap-2">
                 {proofStatements.map((statement) => (
@@ -360,27 +355,19 @@ export function ProjectPage({
                 ))}
               </ul>
             </PanelSection>
-          </RevealItem>
+          </div>
         ) : null}
 
         {/* ── Per-project work log — actor + source; agent = Bot ─── */}
         {hasWorkLog ? (
-          <RevealItem>
+          <div>
             <PanelSection
               label="Work log"
               count={`${sortedWorkEntries.length} update${sortedWorkEntries.length === 1 ? "" : "s"}`}
             >
-              {/* Each entry resolves in on its own, staggered, as the log
-                  scrolls into view — public = calm, no blue presence. */}
-              <Reveal
-                whileInView
-                className="flex flex-col divide-y divide-border/60"
-              >
+              <div className="flex flex-col divide-y divide-border/60">
                 {sortedWorkEntries.map((entry) => (
-                  <RevealItem
-                    key={entry.id}
-                    className="flex items-start gap-3 py-2.5"
-                  >
+                  <div key={entry.id} className="flex items-start gap-3 py-2.5">
                     <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
                       {sourceGlyph(entry.source)}
                     </span>
@@ -400,16 +387,16 @@ export function ProjectPage({
                         </span>
                       </span>
                     </span>
-                  </RevealItem>
+                  </div>
                 ))}
-              </Reveal>
+              </div>
             </PanelSection>
-          </RevealItem>
+          </div>
         ) : null}
 
         {/* ── GitHub activity — quiet, only if connected ─────────── */}
         {hasGitHub ? (
-          <RevealItem>
+          <div>
             <PanelSection label="Recent GitHub activity">
               <ul className="flex flex-col divide-y divide-border/60">
                 {githubItems.map((item, i) => (
@@ -426,13 +413,13 @@ export function ProjectPage({
                       </span>
                       <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-foreground-tertiary">
                         <span>{formatGitHubDate(item.date)}</span>
-                        <span className="font-mono opacity-70">
+                        <span className="font-sans opacity-70">
                           {item.type === "release" ? "release" : "commit"}
                           {"sha" in item && item.sha
                             ? ` ${item.sha.slice(0, 7)}`
                             : ""}
                         </span>
-                        <span className="font-mono opacity-70">
+                        <span className="font-sans opacity-70">
                           {item.repo}
                         </span>
                       </span>
@@ -441,12 +428,12 @@ export function ProjectPage({
                 ))}
               </ul>
             </PanelSection>
-          </RevealItem>
+          </div>
         ) : null}
 
         {/* ── Witnessed work — vouches, only if present ──────────── */}
         {hasVouches ? (
-          <RevealItem>
+          <div>
             <PanelSection
               label="Witnessed"
               count={`${projectVouches.length} vouch${projectVouches.length === 1 ? "" : "es"}`}
@@ -483,9 +470,9 @@ export function ProjectPage({
                 ))}
               </ul>
             </PanelSection>
-          </RevealItem>
+          </div>
         ) : null}
-      </Reveal>
+      </div>
 
       <ProjectFooter handle={handle} builderHref={builderHref} />
     </div>

@@ -15,6 +15,8 @@ const STATIC_ROUTES = [
   "/",
   "/events",
   "/jobs",
+  "/spaces",
+  "/spaces/469-franklin",
   "/open-cohort",
   "/guides/learn-ai-buffalo",
   "/guides/ai-events-buffalo",
@@ -33,6 +35,8 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/", "2026-08-24"],
   ["/events", "2026-08-18"],
   ["/jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
+  ["/spaces", "2026-09-02"],
+  ["/spaces/469-franklin", "2026-09-02"],
   ["/open-cohort", "2026-08-24"],
   ["/guides/learn-ai-buffalo", "2026-08-24"],
   ["/guides/ai-events-buffalo", "2026-08-24"],
@@ -60,9 +64,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ? 1
         : path === "/events" || path === "/jobs"
           ? 0.8
-          : path.startsWith("/guides/")
+          : path === "/spaces" || path === "/spaces/469-franklin"
             ? 0.7
-            : 0.5,
+            : path.startsWith("/guides/")
+              ? 0.7
+              : 0.5,
   }));
 
   const jobs: MetadataRoute.Sitemap = INDEXABLE_JOBS.map((job) => ({

@@ -1,17 +1,24 @@
 "use client";
 
-import { Inbox } from "lucide-react";
-
 import { formatTimestamp } from "../components/AdminAtoms";
 
 import type { CohortInterestWire } from "./cohortTypes";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui";
+import { Inbox } from "@/icons";
 
 interface InterestsSectionProps {
   interests: CohortInterestWire[];
   loading: boolean;
   error: string | null;
+  onRetry?: () => void;
 }
 
 const STATE_LABEL: Record<CohortInterestWire["status"], string> = {
@@ -31,14 +38,15 @@ export function InterestsSection({
   interests,
   loading,
   error,
+  onRetry,
 }: InterestsSectionProps) {
   const activeCount = interests.filter(
     (interest) => interest.status === "active",
   ).length;
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card variant="default" padding="md" radius="lg">
+    <div className="flex flex-col gap-4 font-sans">
+      <Card variant="default" padding="md" radius="lg" aria-busy={loading}>
         <CardHeader className="flex-row items-center justify-between">
           <CardTitle>Cohort interest</CardTitle>
           <span className="text-xs text-foreground-secondary">
@@ -54,11 +62,28 @@ export function InterestsSection({
           </p>
 
           {loading ? (
-            <p className="py-8 text-center text-sm text-foreground-secondary">
-              Loading...
+            <p
+              role="status"
+              className="py-10 text-center text-sm text-foreground-secondary"
+            >
+              Loading cohort interest…
             </p>
           ) : error ? (
-            <p className="py-8 text-center text-sm text-destructive">{error}</p>
+            <div className="flex flex-col items-center gap-3 py-10 text-center">
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+              {onRetry ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={onRetry}
+                >
+                  Try again
+                </Button>
+              ) : null}
+            </div>
           ) : interests.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
               <Inbox
@@ -72,10 +97,10 @@ export function InterestsSection({
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1180px] text-left text-sm">
-                <thead>
-                  <tr className="text-[11px] font-bold uppercase tracking-[1px] text-foreground-secondary">
+            <div className="-mx-1 overflow-x-auto px-1">
+              <table className="w-full min-w-max text-left text-sm">
+                <thead className="whitespace-nowrap">
+                  <tr className="text-xs font-semibold uppercase tracking-wide text-foreground-secondary">
                     <th className="py-2 pr-4">Name</th>
                     <th className="py-2 pr-4">Email</th>
                     <th className="py-2 pr-4">Note</th>
@@ -91,54 +116,58 @@ export function InterestsSection({
                 <tbody>
                   {interests.map((interest) => (
                     <tr key={interest.id} className="border-t border-border/60">
-                      <td className="py-3 pr-4 text-[13px] font-medium text-foreground">
+                      <td className="py-3 pr-4 text-sm font-medium text-foreground">
                         {interest.status === "active"
                           ? interest.name || "—"
                           : "Removed"}
                       </td>
-                      <td className="py-3 pr-4 text-[13px] font-medium text-foreground">
+                      <td className="py-3 pr-4 text-sm font-medium text-foreground">
                         {interest.status === "active"
                           ? interest.email
                           : "Removed"}
                       </td>
-                      <td className="max-w-md py-3 pr-4 text-[13px] text-foreground-secondary">
+                      <td className="max-w-md py-3 pr-4 text-sm text-foreground-secondary">
                         {interest.status === "active"
                           ? interest.exploration || "—"
                           : "—"}
                       </td>
-                      <td className="max-w-md py-3 pr-4 text-[13px] text-foreground-secondary">
+                      <td className="max-w-md py-3 pr-4 text-sm text-foreground-secondary">
                         {interest.status === "active"
                           ? interest.accessNeeds || "—"
                           : "—"}
                       </td>
-                      <td className="py-3 pr-4 text-[12px] text-foreground-secondary">
+                      <td className="py-3 pr-4 text-xs text-foreground-secondary">
                         {interest.status === "active"
                           ? interest.participation?.replace("_", " ") || "—"
                           : "—"}
                       </td>
-                      <td className="max-w-xs py-3 pr-4 text-[12px] text-foreground-secondary">
+                      <td className="max-w-xs py-3 pr-4 text-xs text-foreground-secondary">
                         {interest.status === "active"
                           ? interest.availability?.join(", ") || "—"
                           : "—"}
                       </td>
-                      <td className="py-3 pr-4 text-[12px] text-foreground-secondary">
+                      <td className="py-3 pr-4 text-xs text-foreground-secondary">
                         {SOURCE_LABEL[interest.source]}
                       </td>
                       <td className="py-3 pr-4">
-                        <span
-                          className={
-                            interest.status === "active"
-                              ? "text-[12px] font-medium text-success"
-                              : "text-[12px] text-foreground-secondary"
-                          }
-                        >
-                          {STATE_LABEL[interest.status]}
+                        <span className="inline-flex">
+                          <Badge
+                            variant={
+                              interest.status === "active"
+                                ? "success"
+                                : "secondary"
+                            }
+                            appearance="light"
+                            size="sm"
+                          >
+                            {STATE_LABEL[interest.status]}
+                          </Badge>
                         </span>
                       </td>
-                      <td className="py-3 pr-4 text-right text-[12px] text-foreground-secondary">
+                      <td className="py-3 pr-4 text-right text-xs text-foreground-secondary">
                         {formatTimestamp(interest.createdAt)}
                       </td>
-                      <td className="py-3 pr-0 text-right text-[12px] text-foreground-secondary">
+                      <td className="py-3 pr-0 text-right text-xs text-foreground-secondary">
                         {formatTimestamp(
                           interest.status === "unsubscribed"
                             ? interest.unsubscribedAt

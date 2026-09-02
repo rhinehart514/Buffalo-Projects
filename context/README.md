@@ -12,6 +12,7 @@ Start here after reading the nearest `AGENTS.md`. This file routes agents to the
 | [`context/PRODUCT.md`](PRODUCT.md) | Current product behavior and material boundaries | Intended future behavior or live production by implication |
 | [`context/HISTORY.md`](HISTORY.md) | Causality that the present cannot explain | Current direction merely because it happened before |
 | [`context/TASTE.md`](TASTE.md) | Durable voice, visual judgment, interaction principles, and refusals | Current product behavior or approved public claims |
+| [`DESIGN.md`](../DESIGN.md) | Practical shared interface contract for identity, components, states, and implementation | Product behavior, company meaning, or design-system code placement |
 | [`PRODUCT.md`](../PRODUCT.md) | Interface-design workflow brief | Canonical product behavior; use `context/PRODUCT.md` for that |
 | [`docs/adr`](../docs/adr/README.md) | Accepted product and architecture decisions | Proof that the decision is implemented, deployed, or successful |
 | [`docs/research`](../docs/research/README.md) | Dated external evidence and recommendations | Adopted direction or present truth |
@@ -70,8 +71,9 @@ Read:
 2. [`STATE.md`](../STATE.md) for what can be claimed now
 3. [`context/PRODUCT.md`](PRODUCT.md)
 4. [`context/TASTE.md`](TASTE.md)
-5. [`PRODUCT.md`](../PRODUCT.md) only when using the interface-design workflow
-6. [`docs/design/README.md`](../docs/design/README.md) for design-system placement
+5. [`DESIGN.md`](../DESIGN.md) for the shared interface contract
+6. [`PRODUCT.md`](../PRODUCT.md) only when using the interface-design workflow
+7. [`docs/design/README.md`](../docs/design/README.md) for design-system placement
 
 Inspect the rendered surface. Written intent does not outrank actual behavior.
 

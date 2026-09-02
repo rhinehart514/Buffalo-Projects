@@ -39,19 +39,7 @@
  * system copy.
  */
 
-import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import {
-  Box,
-  ChevronDown,
-  GitCommitHorizontal,
-  Globe,
-  Image as ImageIcon,
-  Link2,
-  Rocket,
-  ScrollText,
-  UserRound,
-  type LucideIcon,
-} from "lucide-react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   type ComponentProps,
   type CSSProperties,
@@ -64,6 +52,18 @@ import { BentoTile } from "./Bento";
 import { Display } from "./Display";
 import { StatusGlyph } from "./StatusBadge";
 
+import {
+  Box,
+  ChevronDown,
+  GitCommitHorizontal,
+  Globe,
+  Image as ImageIcon,
+  Link2,
+  Rocket,
+  ScrollText,
+  UserRound,
+  type LucideIcon,
+} from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
@@ -227,7 +227,7 @@ const STATUS_LABEL: Record<RecordCardStatus, string> = {
   "agent-active": "Agent active",
 };
 
-// Maps a neutral status to the calm StatusDot tone. `live`/`agent-active` get
+// Maps a neutral status to the calm StatusGlyph tone. `live`/`agent-active` get
 // the rationed-blue (success channel = brand blue) light; visibility facts stay
 // neutral so blue reads loud only when something is genuinely live.
 const STATUS_TONE = {
@@ -397,12 +397,21 @@ function ExpandedRegion({
       // Name the region landmark so axe doesn't flag an unnamed region; the
       // disclosure toggle already points aria-controls here.
       aria-label="Work record"
-      // Height/opacity reveal; reduced-motion collapses to opacity-only (the
-      // height value is omitted from the reduced variant so no layout animates).
+      // Height/opacity reveal keeps the same object in place while its evidence
+      // settles below the header. It deliberately avoids scale/layout
+      // transforms, which would distort text and media during disclosure.
       initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, height: "auto" }}
       exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
-      transition={ANIMATIONS.transition.micro}
+      transition={
+        reduce
+          ? { duration: 0 }
+          : {
+              height: ANIMATIONS.transition.card,
+              opacity: ANIMATIONS.transition.micro,
+            }
+      }
+      layout={reduce ? false : "position"}
       className="overflow-hidden"
     >
       <div className="mt-4 border-t border-border pt-4">
@@ -465,13 +474,18 @@ function DisclosureToggle({
       disabled={disabled}
       aria-expanded={expanded}
       aria-controls={controls}
+      data-expanded={expanded || undefined}
       className={cn(
         "inline-flex h-11 items-center gap-1.5 rounded-control px-2 text-[13px] font-medium focus-blue",
         "transition-colors duration-150",
         "disabled:pointer-events-none disabled:opacity-55",
         onMedia
-          ? "text-white/80 hover:text-white active:text-white/90"
-          : "text-foreground-secondary hover:text-foreground active:text-foreground/80",
+          ? expanded
+            ? "bg-white/15 text-white"
+            : "text-white/80 hover:bg-white/10 hover:text-white active:text-white/90"
+          : expanded
+            ? "bg-muted/60 text-foreground ring-1 ring-border"
+            : "text-foreground-secondary hover:bg-muted/45 hover:text-foreground active:text-foreground/80",
       )}
     >
       {expanded ? "Hide work" : label}
@@ -570,9 +584,13 @@ export function RecordCard({
     interactive: tileInteractive || undefined,
     "aria-disabled": disabled || undefined,
     "aria-busy": loading || undefined,
+    "data-expanded": hasDisclosure && expanded ? "true" : undefined,
     className: cn(
       "group/record relative",
       disabled && "pointer-events-none opacity-55",
+      hasDisclosure &&
+        expanded &&
+        "after:pointer-events-none after:absolute after:inset-y-3 after:left-0 after:w-0.5 after:rounded-r-full after:bg-ring after:content-['']",
       className,
     ),
     style: bentoStyle,
@@ -706,7 +724,8 @@ export function RecordCard({
   const footer = (
     <div
       className={cn(
-        "mt-4 flex flex-wrap items-center justify-between gap-3",
+        "mt-4 flex flex-wrap items-center gap-3",
+        provenance?.owner ? "justify-between" : "justify-end",
         onMedia && "px-0",
       )}
     >
@@ -747,9 +766,7 @@ export function RecordCard({
             </span>
           ) : null}
         </span>
-      ) : (
-        <span />
-      )}
+      ) : null}
 
       <div className="flex items-center gap-1.5">
         {mode === "tend" && actions ? actions : null}
@@ -803,29 +820,31 @@ export function RecordCard({
   ) : null;
 
   return (
-    <BentoTile {...sharedTileProps}>
-      {onMedia ? (
-        <>
-          {cover}
-          <div className="relative flex min-h-[22rem] flex-col p-6">
+    <BentoTile {...sharedTileProps} asChild>
+      <m.div layout={reduce ? false : "position"}>
+        {onMedia ? (
+          <>
+            {cover}
+            <div className="relative flex min-h-[22rem] flex-col p-6">
+              {header}
+              {footer}
+              {/* On media the disclosure panel drops below the scrimmed header
+                  on a solid backplate so the typed sections stay legible. */}
+              {disclosure ? (
+                <div className="mt-4 rounded-card bg-card p-5 text-foreground">
+                  {disclosure}
+                </div>
+              ) : null}
+            </div>
+          </>
+        ) : (
+          <>
             {header}
             {footer}
-            {/* On media the disclosure panel drops below the scrimmed header
-                on a solid backplate so the typed sections stay legible. */}
-            {disclosure ? (
-              <div className="mt-4 rounded-card bg-card p-5 text-foreground">
-                {disclosure}
-              </div>
-            ) : null}
-          </div>
-        </>
-      ) : (
-        <>
-          {header}
-          {footer}
-          {disclosure}
-        </>
-      )}
+            {disclosure}
+          </>
+        )}
+      </m.div>
     </BentoTile>
   );
 }

@@ -37,13 +37,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:rounded-card group-[.toaster]:bg-card group-[.toaster]:text-foreground group-[.toaster]:border group-[.toaster]:border-border group-[.toaster]:shadow-sm",
+            "group toast group-[.toaster]:rounded-overlay group-[.toaster]:bg-card group-[.toaster]:[background:var(--bp-surface-translucent-strong,hsl(var(--card)))] group-[.toaster]:text-foreground group-[.toaster]:border group-[.toaster]:border-border group-[.toaster]:shadow-lg group-[.toaster]:[box-shadow:var(--bp-shadow-floating,0_16px_42px_rgb(0_0_0_/_18%))] group-[.toaster]:backdrop-blur-[var(--bp-blur-overlay,12px)] group-[.toaster]:transition-[transform,opacity,box-shadow] group-[.toaster]:duration-[var(--bp-motion-micro)] group-[.toaster]:ease-[var(--bp-ease-enter)] motion-reduce:transition-none [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
           title: "group-[.toast]:text-sm group-[.toast]:font-medium",
           description: "group-[.toast]:text-foreground-secondary",
           actionButton:
-            "group-[.toast]:bg-foreground group-[.toast]:text-background",
+            "group-[.toast]:h-8 group-[.toast]:rounded-full group-[.toast]:bg-foreground group-[.toast]:px-3 group-[.toast]:text-background",
           cancelButton:
-            "group-[.toast]:border group-[.toast]:border-border group-[.toast]:bg-transparent group-[.toast]:text-foreground-secondary",
+            "group-[.toast]:h-8 group-[.toast]:rounded-full group-[.toast]:border group-[.toast]:border-border group-[.toast]:bg-transparent group-[.toast]:px-3 group-[.toast]:text-foreground-secondary",
           // Status tones live on the leading icon only — the surface stays
           // neutral. Blue (success channel) = done; red = error; neutral = info.
           success: "group-[.toast]:[&_[data-icon]]:text-success",

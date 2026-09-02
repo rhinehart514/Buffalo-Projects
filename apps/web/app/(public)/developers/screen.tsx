@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import cliPackage from "../../../../cli/package.json";
 import mcpPackage from "../../../../mcp/package.json";
 
-import { Button } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
+import { Button } from "@/components/ui";
+import { Surface } from "@/components/ui";
 
 const cliPackageName = cliPackage.name;
 const mcpPackageName = mcpPackage.name;
@@ -37,7 +37,7 @@ function CodeBlock({ children }: { children: string }) {
       radius="lg"
       padding="lg"
       tabIndex={0}
-      className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-[12.5px] leading-[1.65] text-foreground-secondary"
+      className="overflow-x-auto whitespace-pre-wrap break-words font-sans text-[12.5px] leading-[1.65] text-foreground-secondary"
     >
       {children}
     </Surface>
@@ -50,7 +50,7 @@ function PackageLink({ name }: { name: string }) {
       href={`https://www.npmjs.com/package/${name}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="font-mono text-[13px] text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+      className="font-sans text-[13px] text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
     >
       {name} on npm
     </a>
@@ -115,11 +115,11 @@ export function DevelopersScreen() {
 
           <div className="mt-9 grid gap-5 md:grid-cols-2">
             <article id="cli" className="min-w-0">
-              <p className="eyebrow-mono mb-3">CLI</p>
+              <p className="eyebrow mb-3">CLI</p>
               <CodeBlock>{cliInstall}</CodeBlock>
               <p className="mt-4 text-[14px] leading-[1.6] text-foreground-secondary">
                 The installed binary owns the current command reference. Run{" "}
-                <code className="font-mono text-foreground">
+                <code className="font-sans text-foreground">
                   buffalo --help
                 </code>{" "}
                 instead of relying on a copied command catalog.
@@ -140,7 +140,7 @@ export function DevelopersScreen() {
                 aria-hidden="true"
                 className="block scroll-mt-24"
               />
-              <p className="eyebrow-mono mb-3">MCP</p>
+              <p className="eyebrow mb-3">MCP</p>
               <CodeBlock>{mcpConfig}</CodeBlock>
               <p className="mt-4 text-[14px] leading-[1.6] text-foreground-secondary">
                 A connected MCP client receives the current tools, resources,

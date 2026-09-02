@@ -54,6 +54,14 @@ Intelligence about Buffalo becomes more useful and current
 
 Products are the direct experiences through which people use this work. They must solve a complete problem, create distribution, reveal missing Intelligence, generate real evaluation cases, and demonstrate new Capability. The Map, Jobs, Events, Projects, Buffalo Apply, and later releases have no privileged permanent position. They may deepen, combine, become Infrastructure, or disappear as Buffalo Projects learns.
 
+## How Buffalo Projects produces
+
+Buffalo Projects operates a result-to-capability production loop. A source-backed change, a live Project or intention, or another real external trigger becomes one bounded promise. Buffalo Projects compiles and delivers the smallest useful instrument or Work Product through the channel closest to that trigger. The person may leave with that complete value or deliberately keep, watch, continue, or authorize a next Action. Buffalo Projects then distinguishes the Attempt from the Result, completes Follow-through and recovery, and uses only authorized corrections and safely generalized learning to improve later Intelligence and evaluations. Work that repeats and becomes dependable hardens into reusable Capability and Infrastructure.
+
+Production includes distribution, delivery, support, Result evidence, Follow-through, recovery, operating cost, and the decision to deepen, repeat, keep stable, correct, stop, or harden the work. Shipping software, publishing records, delivering one Session, or attracting attention is not the full loop. Return should come from meaningful change, unfinished owner-chosen work, a due decision, or a promise Buffalo Projects still owes—not from captivity or engagement mechanics.
+
+Jobs, Events, the Map, Briefs, Projects, Actions, Spaces, agents, APIs, and later releases occupy different roles in this system; they are not permanent stages, peer product lines, or one universal record lifecycle. [ADR 0009](docs/adr/0009-operate-the-result-to-capability-production-loop.md) owns the full operating decision and its evidence boundaries.
+
 ## What Buffalo Projects should steward
 
 Buffalo Projects should deliberately build and remain responsible for:
@@ -92,7 +100,7 @@ Competition is not hostility. Buffalo Projects should preserve accurate source a
 - The public Map at `/`, `/jobs`, and `/events` brings source-backed Jobs and Events together. People can find and understand them, save them locally, and continue at the source that owns the opening or event.
 - Jobs are public representations of source-owned openings. The employer or other source decides the requirements, application, and hiring result.
 - Events are public representations of source-owned events. The host decides registration, schedule, capacity, cancellation, and attendance.
-- `/open-cohort` currently collects interest in one possible free working room at 469 Franklin. It is not a membership application, a confirmed seat, or evidence that a room or cohort has happened.
+- `/open-cohort` currently collects interest in one possible free working room at 469 Franklin. It is the planned first expression of Buffalo Projects Spaces, not a membership application, a confirmed seat, or evidence that a room, active Space, or cohort has happened.
 - Authenticated Projects, the CLI, and MCP adapters remain for existing users and clients. They are inherited compatibility, not the current public invitation. Accountless Project possession and continuation are intended but are not implemented by the current workspace.
 
 These are current products and capabilities, not evidence that Buffalo Projects already has canonical Intelligence, adopted Infrastructure, repeated use, institutional dependency, increased Capacity, durable Advantage, or meaningful outcomes. The current product boundary and evidence are recorded in [`context/PRODUCT.md`](context/PRODUCT.md) and [`STATE.md`](STATE.md).
@@ -111,7 +119,9 @@ Today Buffalo Projects should be understood through the useful products that act
 
 “The OpenAI of Buffalo” is a generative analogy for product judgment, not a public category claim. Public language may express the ambition to build useful technology and shared infrastructure, but it must not imply canonical coverage, institutional adoption, a delivered accelerator, a membership community, a city agency, an employer, or authority over source-owned decisions.
 
-`Open Cohort` is the current public and storage name for interest in one planned working room. It does not establish a permanent cohort or make working rooms the company model. 469 Franklin is a separate initiative and the first flagship participating space. It is independently owned and operated, not Buffalo Projects' headquarters, owned location, or identity.
+`Open Cohort` is the current public and storage name for interest in one planned working room. It does not establish a permanent cohort or make working rooms the company model. **Spaces** is the public family for independently operated physical places where Buffalo Projects has an explicit, current, continuing role in making its Capability available in person. Spaces are not every venue, a real-estate network, or a replacement for source-neutral Events and evidence-scoped Places.
+
+469 Franklin is a separate initiative and the planned first and flagship Space. The public instance is **Buffalo Projects at 469 Franklin**. 469 is independently owned and operated, not Buffalo Projects' headquarters, owned location, or identity. It becomes an active Space only when the operator, Buffalo Projects' role, access, operating responsibilities, and a real Session are confirmed. Events that happen there remain owned by their organizers unless Buffalo Projects is explicitly the Host.
 
 ## Trust and evidence
 

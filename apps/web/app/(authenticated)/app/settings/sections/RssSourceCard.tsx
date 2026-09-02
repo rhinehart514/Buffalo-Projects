@@ -1,34 +1,20 @@
 "use client";
 
-import { ChevronDown, Rss, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 
 import { SettingsRow } from "../components/SettingsAtoms";
 
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { sourceFetch } from "./sourceFetch";
+
+import { Badge, Button } from "@/components/ui";
+import { ChevronDown, Rss, Trash2 } from "@/icons";
 import { cn } from "@/lib/utils";
 
 interface Feed {
   id: string;
   feedUrl: string;
   title: string | null;
-}
-
-async function authedFetch(input: string, init?: RequestInit) {
-  const { getAuth } = await import("firebase/auth");
-  const token = await getAuth().currentUser?.getIdToken();
-  if (!token) {
-    throw new Error("Sign in required");
-  }
-  return fetch(input, {
-    ...init,
-    headers: {
-      ...(init?.headers ?? {}),
-      Authorization: `Bearer ${token}`,
-    },
-  });
 }
 
 /**
@@ -48,7 +34,7 @@ export function RssSourceCard({
 
   const load = useCallback(async () => {
     try {
-      const res = await authedFetch("/api/builder/sources/rss");
+      const res = await sourceFetch("/api/builder/sources/rss");
       if (!res.ok) {
         return;
       }
@@ -67,7 +53,7 @@ export function RssSourceCard({
 
   const removeFeed = async (id: string) => {
     try {
-      const res = await authedFetch(
+      const res = await sourceFetch(
         `/api/builder/sources/rss?id=${encodeURIComponent(id)}`,
         { method: "DELETE" },
       );
@@ -82,12 +68,12 @@ export function RssSourceCard({
   };
 
   const header = (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       <span className="text-foreground-secondary">
         <Rss size={16} strokeWidth={1.7} />
       </span>
-      <p className="text-[14px] font-medium text-foreground">RSS / Atom</p>
-      <span className="truncate text-[12px] text-foreground-secondary">
+      <p className="text-sm font-medium text-foreground">RSS / Atom</p>
+      <span className="truncate text-xs text-foreground-secondary">
         {feeds.length} saved
       </span>
     </div>
@@ -106,7 +92,7 @@ export function RssSourceCard({
             aria-expanded={open}
             aria-controls={bodyId}
             onClick={() => setOpen((v) => !v)}
-            className="-mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-0.5 text-left transition-colors hover:bg-foreground/[0.03]"
+            className="focus-blue bp-hover-control -mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-1 text-left"
           >
             {header}
             <span className="flex items-center gap-2">
@@ -128,7 +114,7 @@ export function RssSourceCard({
         )}
 
         <div id={bodyId} hidden={!open} className="flex flex-col gap-3">
-          <p className="text-[13px] leading-relaxed text-foreground-secondary">
+          <p className="text-sm leading-6 text-foreground-secondary">
             Automatic RSS imports are paused. Saved feeds remain listed so you
             can remove them safely.
           </p>
@@ -139,11 +125,11 @@ export function RssSourceCard({
                 className="flex items-center gap-2 rounded-control border border-border bg-background px-3 py-2"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] text-foreground">
+                  <p className="truncate text-sm text-foreground">
                     {feed.title ?? feed.feedUrl}
                   </p>
                   {feed.title && (
-                    <p className="truncate font-mono text-[11px] text-foreground-secondary">
+                    <p className="truncate font-sans text-xs text-foreground-secondary">
                       {feed.feedUrl}
                     </p>
                   )}

@@ -35,9 +35,10 @@ export function Alert({
 }: AlertProps) {
   return (
     <div
-      data-slot="alert"
-      className={cn(alertVariants({ variant }), className)}
       {...props}
+      data-slot="alert"
+      data-variant={variant ?? "default"}
+      className={cn(alertVariants({ variant }), className)}
     >
       {title ? (
         <h3 data-slot="alert-title" className="font-medium leading-5">

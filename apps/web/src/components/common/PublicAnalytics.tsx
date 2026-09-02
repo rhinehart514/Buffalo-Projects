@@ -5,7 +5,7 @@ import { useEffect } from "react";
 
 import AnalyticsService from "@/services/analyticsService";
 
-function outboundKind(pathname: string): string {
+function outboundKind(pathname: string) {
   if (pathname.startsWith("/jobs")) {
     return "job_source";
   }
@@ -49,14 +49,14 @@ export function PublicAnalytics() {
       }
       AnalyticsService.track("outbound_click", {
         destination_host: destination.hostname,
-        link_kind: outboundKind(window.location.pathname),
-        source_path: window.location.pathname,
+        link_kind: outboundKind(pathname),
+        source_path: pathname,
       });
     }
 
     document.addEventListener("click", trackOutboundClick);
     return () => document.removeEventListener("click", trackOutboundClick);
-  }, []);
+  }, [pathname]);
 
   return null;
 }

@@ -1,8 +1,8 @@
-import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Card, CardMeta, type CardProps } from "./Card";
 
+import { Check } from "@/icons";
 import { cn } from "@/lib/utils";
 
 export interface ProofLedgerRow {

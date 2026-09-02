@@ -108,7 +108,7 @@ test.describe("Accessibility — Keyboard Navigation", () => {
       page.locator('[data-bp-map-shell][data-hydrated="true"]'),
     ).toBeVisible({ timeout: 15_000 });
     const firstLayer = page
-      .getByRole("navigation", { name: "Map layers" })
+      .getByRole("navigation", { name: "Map lenses" })
       .getByRole("button")
       .first();
     await expect(firstLayer).toBeVisible({ timeout: 15_000 });
@@ -138,9 +138,9 @@ test.describe("Accessibility — Keyboard Navigation", () => {
   test("focus visible on interactive elements", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    const methodology = page
-      .getByRole("region", { name: "Buffalo area map" })
-      .getByLabel("Source methodology");
+    const methodology = page.getByRole("link", {
+      name: "Source methodology",
+    });
     await methodology.focus();
     const hasFocusStyle = await methodology.evaluate((element) => {
       const styles = getComputedStyle(element);

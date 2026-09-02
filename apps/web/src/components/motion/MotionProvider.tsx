@@ -5,7 +5,7 @@
 
 "use client";
 
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig, domAnimation } from "motion/react";
 import type { ReactNode } from "react";
 
 import { EASE } from "@/lib/animations";
@@ -22,14 +22,16 @@ export function MotionProvider({ children }: MotionProviderProps) {
   // users. Note: transform/layout only — token opacity reduced paths still
   // come from each intent token's `.reduced` variant.
   return (
-    <MotionConfig
-      reducedMotion="user"
-      transition={{
-        duration: 0.3,
-        ease: EASE.out as [number, number, number, number],
-      }}
-    >
-      {children}
-    </MotionConfig>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig
+        reducedMotion="user"
+        transition={{
+          duration: 0.3,
+          ease: EASE.out as [number, number, number, number],
+        }}
+      >
+        {children}
+      </MotionConfig>
+    </LazyMotion>
   );
 }

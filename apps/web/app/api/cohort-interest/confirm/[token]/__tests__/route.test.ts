@@ -27,6 +27,9 @@ describe("cohort interest confirmation route", () => {
     expect(response.status).toBe(200);
     expect(html).toContain("Confirm working-room interest?");
     expect(html).toContain('method="post"');
+    expect(html).toContain("background: #2196F3");
+    expect(html).toContain("color: #102A36");
+    expect(html).toContain("background:#f5f4ef");
     expect(confirmSpy).not.toHaveBeenCalled();
   });
 

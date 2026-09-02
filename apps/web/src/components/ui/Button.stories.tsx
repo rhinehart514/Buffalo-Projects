@@ -1,5 +1,6 @@
 import type { Story } from "@ladle/react";
-import { ArrowRight, Check, Plus } from "lucide-react";
+
+import { ArrowRight, Check, Plus } from "@/icons";
 
 import { Button } from "./Button";
 
@@ -40,6 +41,7 @@ export const WithIcons: Story = () => (
 export const States: Story = () => (
   <div className="flex gap-4 flex-wrap">
     <Button disabled>Disabled</Button>
-    <Button className="opacity-50 pointer-events-none">Loading...</Button>
+    <Button status="pending">Saving</Button>
+    <Button status="success">Saved</Button>
   </div>
 );

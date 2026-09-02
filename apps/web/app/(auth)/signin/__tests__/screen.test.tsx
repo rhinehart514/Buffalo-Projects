@@ -83,6 +83,20 @@ describe("SignInScreen", () => {
     expect(authMocks.signIn).not.toHaveBeenCalled();
   });
 
+  it("keeps the account handoff attached to the sign-in card", () => {
+    render(<SignInScreen />);
+
+    const card = screen
+      .getByRole("heading", {
+        name: "Pick up where you left off.",
+      })
+      .closest('[data-slot="card"]');
+
+    expect(card).toContainElement(
+      screen.getByRole("link", { name: "Create account" }),
+    );
+  });
+
   it("clears submitted credential feedback when the password changes", async () => {
     const user = userEvent.setup();
 

@@ -60,6 +60,10 @@ _Avoid_: Automation volume, labor removed without regard to result
 An observed improvement in a Project or Buffalo. Activity, generation, publication, traffic, and engagement establish only their own facts.
 _Avoid_: Output or motion presented as outcome
 
+**Production loop**:
+The closed operating cycle through which a live trigger becomes useful delivery, an observed Result or honest failure, completed Follow-through, and authorized learning that improves later Intelligence and Capability. The loop may stop after a complete first delivery and does not require an account, Project, external Action, or retained private context.
+_Avoid_: Feature factory, acquisition funnel, engagement loop, universal domain lifecycle
+
 ## Authority
 
 **Person**:
@@ -135,6 +139,10 @@ _Avoid_: Talent pipeline, account tier
 **Participating space**:
 An independently owned or operated physical place whose Host makes it available for one or more Sessions and states its access, rules, schedule, and capabilities. Participation does not transfer ownership or operating authority to Buffalo Projects.
 _Avoid_: Buffalo Projects location, chapter, franchise
+
+**Space**:
+An earned public designation for a Place where Buffalo Projects has an explicit, current, continuing role in making Capability available in person. A Space binds the canonical Place and its independent operator to exact Buffalo Projects responsibilities, current access and operating facts, Sources, and effective dates. It is not every Event venue, a second geographic identity, or evidence that Buffalo Projects owns or operates the Place. A planned relationship does not become an active Space until its authority, responsibilities, and first Session are confirmed.
+_Avoid_: Venue directory, partner badge, Buffalo Projects property, implied Event endorsement
 
 **Source**:
 The attributable origin used to support a claim. A Source can support what was observed without becoming authority over unrelated facts or later decisions.

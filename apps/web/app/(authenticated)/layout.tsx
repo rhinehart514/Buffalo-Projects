@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Providers } from "../providers";
 
 import { AuthenticatedNavigation } from "@/components/sidebar-dock";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui";
 import { useAuthStore } from "@/stores/authStore";
 
 export default function AuthenticatedLayout({
@@ -16,7 +16,7 @@ export default function AuthenticatedLayout({
 }) {
   return (
     <Providers>
-      <div className="bp-system min-h-dvh" data-material="workspace">
+      <div className="bp-system min-h-dvh font-sans" data-material="workspace">
         <AuthenticatedSurface>{children}</AuthenticatedSurface>
       </div>
     </Providers>
@@ -74,11 +74,12 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
     return (
       <main
         id="main-content"
-        className="flex min-h-dvh items-center justify-center"
+        className="flex min-h-dvh items-center justify-center bg-background px-6 text-foreground"
+        aria-busy="true"
       >
         {timedOut ? (
-          <div className="text-center">
-            <p className="text-sm text-foreground-secondary">
+          <div className="flex max-w-sm flex-col items-center gap-4 text-center">
+            <p role="alert" className="text-sm text-foreground-secondary">
               Taking too long to load. Try refreshing.
             </p>
             <Button
@@ -102,7 +103,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
 
   if (!user) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-background">
+      <div className="flex min-h-dvh items-center justify-center bg-background px-6 font-sans text-foreground">
         <p role="status" className="text-sm text-foreground-secondary">
           Opening sign in…
         </p>
@@ -120,7 +121,7 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   return (
     <>
       <AuthenticatedNavigation />
-      <main id="main-content" className="min-h-dvh md:pl-72">
+      <main id="main-content" className="min-h-dvh bg-background md:pl-72">
         {children}
       </main>
     </>

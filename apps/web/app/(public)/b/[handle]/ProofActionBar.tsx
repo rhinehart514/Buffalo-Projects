@@ -8,20 +8,22 @@
  * cluster of six chips that gave none of them visual priority.
  */
 
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  Dialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/DropdownMenu";
-import { MaterialLayer } from "@/components/ui/MaterialLayer";
-import { Surface } from "@/components/ui/Surface";
+  MaterialLayer,
+  Surface,
+} from "@/components/ui";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
 
 interface ContactLink {
@@ -210,7 +212,7 @@ export function ProofActionBar({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <DialogPrimitive.Trigger
+        <Dialog.Trigger
           render={
             <Button
               variant="secondary"
@@ -226,7 +228,7 @@ export function ProofActionBar({
   );
 
   return (
-    <DialogPrimitive.Root open={qrOpen} onOpenChange={setQrOpen}>
+    <Dialog.Root open={qrOpen} onOpenChange={setQrOpen}>
       {density === "hero" ? (
         <MaterialLayer
           tone="strong"
@@ -238,16 +240,16 @@ export function ProofActionBar({
         controls
       )}
 
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-[70] bg-background/85" />
-        <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-[70] w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 focus:outline-hidden">
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-[70] bg-background/85" />
+        <Dialog.Popup className="fixed left-1/2 top-1/2 z-[70] w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 focus:outline-hidden">
           <Card
             variant="panel"
             padding="lg"
             radius="xl"
             className="relative w-full text-center"
           >
-            <DialogPrimitive.Close
+            <Dialog.Close
               render={
                 <Button
                   type="button"
@@ -261,12 +263,12 @@ export function ProofActionBar({
               }
             />
             <CardHeader className="mx-auto mb-5 max-w-[17rem] items-center pr-8">
-              <DialogPrimitive.Title className="text-base font-semibold">
+              <Dialog.Title className="text-base font-semibold">
                 Share {name}&apos;s profile
-              </DialogPrimitive.Title>
-              <DialogPrimitive.Description className="text-[13px] text-foreground-secondary">
+              </Dialog.Title>
+              <Dialog.Description className="text-[13px] text-foreground-secondary">
                 Scan to open this work page.
-              </DialogPrimitive.Description>
+              </Dialog.Description>
             </CardHeader>
             <CardContent className="items-center">
               <div className="mb-5 flex justify-center">
@@ -293,13 +295,13 @@ export function ProofActionBar({
                   </Surface>
                 )}
               </div>
-              <p className="font-mono text-xs text-foreground/40">
+              <p className="font-sans text-xs text-foreground/40">
                 {displayUrl}
               </p>
             </CardContent>
           </Card>
-        </DialogPrimitive.Popup>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

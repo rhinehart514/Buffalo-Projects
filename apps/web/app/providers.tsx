@@ -1,14 +1,12 @@
 "use client";
 
-import { ThemeProvider } from "next-themes";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 
-import AccessibilityProvider from "@/components/AccessibilityProvider";
+import { SurfaceProviders } from "./surface-providers";
+
 import ConsentBanner from "@/components/common/ConsentBanner";
-import { LazyMotionProvider, MotionProvider } from "@/components/motion";
-import { Toaster } from "@/components/ui/Toaster";
 import { useAuthStore } from "@/stores/authStore";
 
 interface ProvidersProps {
@@ -25,23 +23,10 @@ export function Providers({ children }: ProvidersProps) {
 
   return (
     <NuqsAdapter>
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="dark"
-        forcedTheme="dark"
-        enableSystem={false}
-        storageKey="buffalo-theme"
-      >
-        <AccessibilityProvider>
-          <LazyMotionProvider>
-            <MotionProvider>
-              <ConsentBanner />
-              {children}
-              <Toaster />
-            </MotionProvider>
-          </LazyMotionProvider>
-        </AccessibilityProvider>
-      </ThemeProvider>
+      <SurfaceProviders>
+        <ConsentBanner />
+        {children}
+      </SurfaceProviders>
     </NuqsAdapter>
   );
 }

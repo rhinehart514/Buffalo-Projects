@@ -147,6 +147,18 @@ export const PUBLIC_IDENTITY_REGISTRY = createPublicIdentityRegistry({
       name: "UB Hacking",
       aliases: ["UBHacking"],
     },
+    {
+      key: "469-franklin-makerspace",
+      name: "469 Franklin Makerspace",
+      aliases: ["469 Franklin"],
+    },
+  ],
+  places: [
+    {
+      key: "469-franklin",
+      label: "469 Franklin Street",
+      aliases: ["469 Franklin", "469 Franklin St.", "469 Franklin Makerspace"],
+    },
   ],
 });
 

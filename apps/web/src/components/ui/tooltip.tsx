@@ -1,28 +1,151 @@
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+"use client";
+
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-const TooltipProvider = TooltipPrimitive.Provider;
+type TooltipProviderProps = React.ComponentPropsWithoutRef<
+  typeof TooltipPrimitive.Provider
+> & {
+  /** Compatibility alias for the former Radix provider API. */
+  delayDuration?: number;
+};
 
-const Tooltip = TooltipPrimitive.Root;
+function TooltipProvider({
+  delayDuration,
+  delay,
+  ...props
+}: TooltipProviderProps) {
+  return (
+    <TooltipPrimitive.Provider delay={delay ?? delayDuration} {...props} />
+  );
+}
 
-const TooltipTrigger = TooltipPrimitive.Trigger;
+interface TooltipDescriptionContextValue {
+  id: string;
+  open: boolean;
+}
 
-const TooltipContent = React.forwardRef<
-  React.ElementRef<typeof TooltipPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>
->(({ className, sideOffset = 4, ...props }, ref) => (
-  <TooltipPrimitive.Content
-    ref={ref}
-    sideOffset={sideOffset}
-    className={cn(
-      "z-50 overflow-hidden rounded-md border bg-popover px-3 py-1.5 text-sm text-popover-foreground shadow-md animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-tooltip-content-transform-origin]",
-      className,
-    )}
-    {...props}
-  />
-));
-TooltipContent.displayName = TooltipPrimitive.Content.displayName;
+const TooltipDescriptionContext =
+  React.createContext<TooltipDescriptionContextValue | null>(null);
+
+function Tooltip({
+  open,
+  defaultOpen,
+  onOpenChange,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root>) {
+  const descriptionId = React.useId();
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(
+    defaultOpen ?? false,
+  );
+  const resolvedOpen = open ?? uncontrolledOpen;
+  const handleOpenChange: NonNullable<
+    React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root>["onOpenChange"]
+  > = (nextOpen, eventDetails) => {
+    setUncontrolledOpen(nextOpen);
+    onOpenChange?.(nextOpen, eventDetails);
+  };
+
+  return (
+    <TooltipDescriptionContext.Provider
+      value={{ id: descriptionId, open: resolvedOpen }}
+    >
+      <TooltipPrimitive.Root
+        {...props}
+        open={open}
+        defaultOpen={defaultOpen}
+        onOpenChange={handleOpenChange}
+      />
+    </TooltipDescriptionContext.Provider>
+  );
+}
+
+type TooltipTriggerProps = React.ComponentPropsWithoutRef<
+  typeof TooltipPrimitive.Trigger
+> & {
+  asChild?: boolean;
+};
+
+const TooltipTrigger = React.forwardRef<HTMLButtonElement, TooltipTriggerProps>(
+  (
+    {
+      asChild,
+      children,
+      render,
+      "aria-describedby": ariaDescribedBy,
+      ...props
+    },
+    ref,
+  ) => {
+    const description = React.useContext(TooltipDescriptionContext);
+    const child = React.isValidElement<{ children?: React.ReactNode }>(children)
+      ? children
+      : undefined;
+    return (
+      <TooltipPrimitive.Trigger
+        ref={ref}
+        render={render ?? (asChild ? child : undefined)}
+        aria-describedby={
+          ariaDescribedBy ?? (description?.open ? description.id : undefined)
+        }
+        {...props}
+      >
+        {asChild ? child?.props.children : children}
+      </TooltipPrimitive.Trigger>
+    );
+  },
+);
+TooltipTrigger.displayName = "TooltipTrigger";
+
+type TooltipContentProps = React.ComponentPropsWithoutRef<
+  typeof TooltipPrimitive.Popup
+> & {
+  sideOffset?: number;
+  side?: React.ComponentPropsWithoutRef<
+    typeof TooltipPrimitive.Positioner
+  >["side"];
+  align?: React.ComponentPropsWithoutRef<
+    typeof TooltipPrimitive.Positioner
+  >["align"];
+};
+
+const tooltipPopupMotion =
+  "origin-[var(--transform-origin)] transition-[opacity,transform,translate,scale] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:scale-[.985] data-[ending-style]:scale-[.985] data-[starting-style]:translate-y-0.5 data-[ending-style]:translate-y-0.5 data-[side=bottom]:data-[starting-style]:-translate-y-0.5 data-[side=bottom]:data-[ending-style]:-translate-y-0.5 data-[side=top]:data-[starting-style]:translate-y-0.5 data-[side=top]:data-[ending-style]:translate-y-0.5 data-[side=left]:data-[starting-style]:translate-x-0.5 data-[side=left]:data-[ending-style]:translate-x-0.5 data-[side=right]:data-[starting-style]:-translate-x-0.5 data-[side=right]:data-[ending-style]:-translate-x-0.5 data-[ending-style]:duration-[calc(var(--bp-motion-micro)_-_30ms)] data-[ending-style]:ease-[var(--bp-ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
+
+const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentProps>(
+  (
+    { className, sideOffset = 6, side = "top", align, children, id, ...props },
+    ref,
+  ) => {
+    const description = React.useContext(TooltipDescriptionContext);
+    return (
+      <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Positioner
+          side={side}
+          align={align}
+          sideOffset={sideOffset}
+          className="z-50 data-[instant]:transition-none"
+        >
+          <TooltipPrimitive.Popup
+            ref={ref}
+            id={id ?? description?.id}
+            role="tooltip"
+            className={cn(
+              "overflow-hidden rounded-control border border-border bg-popover px-3 py-1.5 text-sm text-popover-foreground shadow-lg",
+              tooltipPopupMotion,
+              className,
+            )}
+            {...props}
+          >
+            {children}
+          </TooltipPrimitive.Popup>
+        </TooltipPrimitive.Positioner>
+      </TooltipPrimitive.Portal>
+    );
+  },
+);
+TooltipContent.displayName = "TooltipContent";
 
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };

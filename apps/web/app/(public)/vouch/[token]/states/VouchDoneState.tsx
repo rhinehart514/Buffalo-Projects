@@ -1,13 +1,13 @@
 "use client";
 
-import { m, useReducedMotion } from "framer-motion";
-import { CheckCircle2 } from "lucide-react";
+import { m, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Card, Shell } from "../VouchShell";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui";
+import { CheckCircle2 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 
 interface Props {

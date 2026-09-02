@@ -1,13 +1,14 @@
 "use client";
 
-import { Check, ChevronDown, Copy, Webhook } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 
 import { SettingsRow } from "../components/SettingsAtoms";
 
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { sourceFetch } from "./sourceFetch";
+
+import { Badge, Button } from "@/components/ui";
+import { Check, ChevronDown, Copy, Webhook } from "@/icons";
 import { cn } from "@/lib/utils";
 
 const EXAMPLE_BODY = `{
@@ -16,21 +17,6 @@ const EXAMPLE_BODY = `{
   "occurredAt": "2026-06-14T15:00:00Z",
   "sourceRef": "changelog-v2"
 }`;
-
-async function authedFetch(input: string, init?: RequestInit) {
-  const { getAuth } = await import("firebase/auth");
-  const token = await getAuth().currentUser?.getIdToken();
-  if (!token) {
-    throw new Error("Sign in required");
-  }
-  return fetch(input, {
-    ...init,
-    headers: {
-      ...(init?.headers ?? {}),
-      Authorization: `Bearer ${token}`,
-    },
-  });
-}
 
 function copy(value: string, label: string) {
   if (typeof navigator === "undefined" || !navigator.clipboard) {
@@ -64,7 +50,7 @@ export function WebhookSourceCard({
 
   const load = useCallback(async () => {
     try {
-      const res = await authedFetch("/api/builder/sources/webhook");
+      const res = await sourceFetch("/api/builder/sources/webhook");
       if (!res.ok) {
         return;
       }
@@ -85,7 +71,7 @@ export function WebhookSourceCard({
     }
     setMinting(true);
     try {
-      const res = await authedFetch("/api/builder/sources/webhook", {
+      const res = await sourceFetch("/api/builder/sources/webhook", {
         method: "POST",
       });
       if (!res.ok) {
@@ -106,12 +92,12 @@ export function WebhookSourceCard({
   };
 
   const titleRow = (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       <span className="text-foreground-secondary">
         <Webhook size={16} strokeWidth={1.7} />
       </span>
-      <p className="text-[14px] font-medium text-foreground">Inbound webhook</p>
-      <span className="truncate text-[12px] text-foreground-secondary">
+      <p className="text-sm font-medium text-foreground">Inbound webhook</p>
+      <span className="truncate text-xs text-foreground-secondary">
         Zapier, n8n, scripts, any tool
       </span>
     </div>
@@ -136,7 +122,7 @@ export function WebhookSourceCard({
             aria-expanded={open}
             aria-controls={bodyId}
             onClick={() => setOpen((v) => !v)}
-            className="-mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-0.5 text-left transition-colors hover:bg-foreground/[0.03]"
+            className="focus-blue bp-hover-control -mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-1 text-left"
           >
             {titleRow}
             <span className="flex items-center gap-2">
@@ -159,7 +145,7 @@ export function WebhookSourceCard({
         )}
 
         <div id={bodyId} hidden={!open} className="flex flex-col gap-3">
-          <p className="text-[13px] leading-relaxed text-foreground-secondary">
+          <p className="text-sm leading-6 text-foreground-secondary">
             POST a work item to your private URL from anything that can fire an
             HTTP request. Items arrive as drafts you keep or discard. The URL is
             your secret — anyone who has it can post.
@@ -171,6 +157,7 @@ export function WebhookSourceCard({
               variant="secondary"
               size="sm"
               disabled={minting}
+              status={minting ? "pending" : undefined}
               onClick={() => void mint()}
             >
               {minting
@@ -182,7 +169,7 @@ export function WebhookSourceCard({
           </div>
 
           {hasToken && !url && (
-            <p className="text-[12px] text-foreground-secondary">
+            <p className="text-xs text-foreground-secondary">
               A URL is active. It&rsquo;s shown only once at creation —
               regenerate to get a new one (the old one stops working).
             </p>
@@ -190,13 +177,13 @@ export function WebhookSourceCard({
 
           {url && (
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2 rounded-control border border-success/40 bg-success/[0.07] px-3 py-2">
+              <div className="flex items-center gap-2 rounded-control border border-success/40 bg-success/10 px-3 py-2">
                 <Check
                   size={14}
                   strokeWidth={2}
                   className="shrink-0 text-success"
                 />
-                <code className="flex-1 truncate font-mono text-[12px] text-foreground">
+                <code className="flex-1 truncate font-sans text-xs text-foreground">
                   {url}
                 </code>
                 <Button
@@ -209,7 +196,7 @@ export function WebhookSourceCard({
                   <Copy size={14} strokeWidth={1.6} />
                 </Button>
               </div>
-              <p className="text-[12px] text-warning">
+              <p className="text-xs text-warning">
                 Shown once — store it now. Regenerating replaces it.
               </p>
             </div>
@@ -223,7 +210,7 @@ export function WebhookSourceCard({
               aria-expanded={showConfig}
               aria-controls={configId}
               onClick={() => setShowConfig((v) => !v)}
-              className="-mx-1 h-auto w-fit gap-1.5 px-1 py-0.5 text-[12px] text-foreground-secondary hover:bg-transparent hover:text-foreground"
+              className="focus-blue -mx-1 h-auto w-fit gap-1.5 px-1 py-1 text-xs text-foreground-secondary hover:bg-transparent hover:text-foreground"
             >
               <ChevronDown
                 size={14}
@@ -241,7 +228,7 @@ export function WebhookSourceCard({
               className="flex flex-col gap-2"
             >
               <div className="relative">
-                <pre className="overflow-x-auto rounded-control border border-border bg-background px-3 py-2.5 font-mono text-[12px] leading-relaxed text-foreground-secondary">
+                <pre className="overflow-x-auto rounded-control border border-border bg-background px-3 py-2.5 font-sans text-xs leading-5 text-foreground-secondary">
                   {EXAMPLE_BODY}
                 </pre>
                 <Button
@@ -255,10 +242,10 @@ export function WebhookSourceCard({
                   <Copy size={14} strokeWidth={1.6} />
                 </Button>
               </div>
-              <p className="text-[12px] text-foreground-secondary">
-                Only <span className="font-mono text-foreground">title</span> is
+              <p className="text-xs text-foreground-secondary">
+                Only <span className="font-sans text-foreground">title</span> is
                 required. Repeat posts with the same{" "}
-                <span className="font-mono text-foreground">sourceRef</span> are
+                <span className="font-sans text-foreground">sourceRef</span> are
                 deduped.
               </p>
             </div>

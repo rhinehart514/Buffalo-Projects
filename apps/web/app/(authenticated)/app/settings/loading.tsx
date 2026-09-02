@@ -1,12 +1,11 @@
-import { Card } from "@/components/ui/Card";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { Card, Skeleton } from "@/components/ui";
 
 export default function SettingsLoading() {
   return (
     <div
       role="status"
       aria-label="Loading settings"
-      className="mx-auto flex max-w-2xl flex-col gap-8 p-6 md:p-8"
+      className="mx-auto flex max-w-2xl flex-col gap-8 bg-background p-4 font-sans text-foreground sm:p-6 md:p-8"
     >
       <div className="flex flex-col gap-2">
         <Skeleton className="h-3 w-16 rounded-full" />

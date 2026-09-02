@@ -361,7 +361,7 @@ export interface Builder extends BuilderServerSecrets {
   /** Show work log on the public page. Defaults to true. */
   logVisible?: boolean;
   /** Curated public-record theme. See constants/profileThemes.ts. */
-  theme?: "midnight" | "graphite" | "indigo";
+  theme?: "midnight" | "graphite" | "lake";
   shareToken?: string;
   defaultProjectId?: string;
   oneLiner?: string;

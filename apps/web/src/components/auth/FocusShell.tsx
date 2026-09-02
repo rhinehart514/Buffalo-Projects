@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import type {
   ComponentPropsWithoutRef,
@@ -8,16 +8,16 @@ import type {
   ReactNode,
 } from "react";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui";
 import {
   Card,
   CardDescription,
   CardHeader,
   CardMeta,
   CardTitle,
-} from "@/components/ui/Card";
-import { Input } from "@/components/ui/Input";
-import { Surface } from "@/components/ui/Surface";
+} from "@/components/ui";
+import { Input } from "@/components/ui";
+import { Surface } from "@/components/ui";
 import { ANIMATIONS } from "@/lib/animations";
 import { vtStyle } from "@/lib/continuity";
 import { cn } from "@/lib/utils";
@@ -77,7 +77,7 @@ export function FocusShell({
           padding="lg"
           radius="lg"
           className={cn(
-            "relative z-10 w-full ring-1 ring-border/60",
+            "relative z-10 w-full border-[var(--bp-border)] shadow-[var(--bp-shadow-floating)]",
             cardClassName,
           )}
           style={{ maxWidth, ...vt }}
@@ -255,7 +255,7 @@ export function AuthSubmitButton({
       isLoading={isLoading}
       disabled={disabled}
       className={cn(
-        "h-11 rounded-button text-[14px] font-semibold disabled:bg-muted disabled:text-foreground-secondary disabled:opacity-100",
+        "h-11 rounded-button bg-primary-hover text-[14px] font-semibold hover:bg-primary-hover/90 active:bg-primary disabled:bg-muted disabled:text-foreground-secondary disabled:opacity-100",
         className,
       )}
       {...props}

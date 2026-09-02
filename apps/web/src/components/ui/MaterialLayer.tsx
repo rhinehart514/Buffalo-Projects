@@ -1,10 +1,27 @@
+import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-export interface MaterialLayerProps extends ComponentPropsWithoutRef<"div"> {
+const materialLayerVariants = cva(
+  "relative border text-foreground transition-[background-color,border-color,box-shadow] duration-[var(--bp-motion-micro)] motion-reduce:transition-none",
+  {
+    variants: {
+      tone: {
+        quiet: "border-border bg-card",
+        strong:
+          "border-border-hover bg-surface-elevated shadow-[var(--bp-shadow-floating)]",
+      },
+    },
+    defaultVariants: { tone: "quiet" },
+  },
+);
+
+export interface MaterialLayerProps
+  extends
+    ComponentPropsWithoutRef<"div">,
+    VariantProps<typeof materialLayerVariants> {
   children: ReactNode;
-  tone?: "quiet" | "strong";
 }
 
 export function MaterialLayer({
@@ -16,11 +33,8 @@ export function MaterialLayer({
   return (
     <div
       data-slot="material-layer"
-      className={cn(
-        "relative border border-border bg-card",
-        tone === "strong" && "border-border-hover bg-surface-elevated",
-        className,
-      )}
+      data-tone={tone ?? "quiet"}
+      className={cn(materialLayerVariants({ tone }), className)}
       {...props}
     >
       {children}

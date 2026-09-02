@@ -717,17 +717,21 @@ export async function PUT(request: Request) {
 
     // ── Curated public-record theme ──────────────────────────────────
     if ("theme" in body) {
-      const validThemes = ["midnight", "graphite", "indigo"] as const;
+      const validThemes = ["midnight", "graphite", "lake", "indigo"] as const;
       if (
         typeof body["theme"] !== "string" ||
         !validThemes.includes(body["theme"] as (typeof validThemes)[number])
       ) {
         return NextResponse.json(
-          { error: "theme must be one of: midnight, graphite, indigo" },
+          { error: "theme must be one of: midnight, graphite, lake" },
           { status: 400 },
         );
       }
-      updates["theme"] = body["theme"] as (typeof validThemes)[number];
+      // Accept the legacy transport value without keeping it in the visual system.
+      updates["theme"] =
+        body["theme"] === "indigo"
+          ? "lake"
+          : (body["theme"] as "midnight" | "graphite" | "lake");
     }
 
     // ── Student identity fields ────────────────────────────────────

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
   <title id="title">Buffalo Projects</title>
   <desc id="description">Make it easier to make things happen in Buffalo.</desc>
-  <rect width="1200" height="630" fill="#F3EFE6" />
+  <rect width="1200" height="630" fill="#F5F4EF" />
   <rect x="0" y="0" width="24" height="630" fill="#2196F3" />
   <svg x="76" y="118" width="300" height="321" viewBox="320 230 420 450">
     <g fill="#2196F3">

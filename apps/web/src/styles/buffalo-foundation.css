@@ -15,18 +15,18 @@
 .bp-system {
   /* Bridge inherited utility classes into the public field while pages move
      onto the Buffalo role tokens below. */
-  --background: 42 35% 93%;
+  --background: 50 23% 95%;
   --foreground: 197 54% 14%;
   --foreground-secondary: 198 16% 39%;
   --foreground-tertiary: 198 12% 48%;
-  --card: 42 50% 98%;
+  --card: 48 38% 97%;
   --card-foreground: 197 54% 14%;
-  --popover: 42 50% 98%;
+  --popover: 48 38% 97%;
   --popover-foreground: 197 54% 14%;
   --primary: 207 90% 54%;
   --primary-foreground: 197 54% 14%;
   --primary-hover: 207 90% 61%;
-  --secondary: 197 33% 90%;
+  --secondary: 201 50% 95%;
   --secondary-foreground: 197 54% 14%;
   --muted: 42 24% 90%;
   --muted-foreground: 198 16% 39%;
@@ -36,33 +36,34 @@
   --border-hover: 207 90% 54% / 0.42;
   --input: 195 18% 78%;
   --ring: 207 90% 54%;
-  --surface: 42 33% 95%;
-  --surface-elevated: 42 50% 98%;
-  --surface-hover: 197 33% 90%;
+  --surface: 48 38% 97%;
+  --surface-elevated: 0 0% 100%;
+  --surface-hover: 201 50% 95%;
 
   /* Color roles */
-  --bp-field: #f3efe6;
+  --bp-field: #f5f4ef;
   --bp-field-secondary: #dcecf2;
-  --bp-surface: #f8f5ee;
-  --bp-surface-raised: #fffdf7;
-  --bp-surface-translucent: rgb(255 253 247 / 91%);
-  --bp-surface-translucent-strong: rgb(255 253 247 / 96%);
-  --bp-surface-translucent-soft: rgb(248 245 238 / 88%);
+  --bp-surface: #fbfaf6;
+  --bp-surface-raised: #ffffff;
+  --bp-surface-translucent: rgb(255 255 255 / 91%);
+  --bp-surface-translucent-strong: rgb(255 255 255 / 96%);
+  --bp-surface-translucent-soft: rgb(251 250 246 / 88%);
   --bp-surface-highlight: rgb(255 255 255 / 76%);
   --bp-text: #102a36;
   --bp-text-muted: #536872;
   /* Faint text still carries information. Keep it on the readable side of
      the neutral ramp so small map metadata does not fall below WCAG AA. */
   --bp-text-faint: #536872;
-  --bp-border: rgb(16 42 54 / 15%);
-  --bp-border-strong: rgb(16 42 54 / 30%);
-  --bp-border-soft: rgb(16 42 54 / 11%);
+  --bp-border: rgb(16 28 47 / 14%);
+  --bp-border-strong: rgb(16 28 47 / 28%);
+  --bp-border-soft: rgb(16 28 47 / 10%);
   --bp-blue: #2196f3;
   --bp-winter-sky: #dcecf2;
   --bp-border-signal: rgb(33 150 243 / 32%);
   --bp-signal-active: var(--bp-blue);
   --bp-signal-selected: #42a5f5;
   --bp-signal-ink: #0d47a1;
+  --bp-signal-surface: var(--bp-winter-sky);
   --bp-signal-soft: rgb(33 150 243 / 11%);
   --bp-signal-faint: rgb(33 150 243 / 6%);
   --bp-focus: var(--bp-blue);
@@ -79,10 +80,10 @@
   --bp-shadow-signal: 0 8px 22px rgb(33 150 243 / 24%);
   --bp-shadow-focus: 0 0 0 3px rgb(33 150 243 / 30%);
   --bp-blur-overlay: 22px;
-  --bp-radius-control: 0.75rem;
+  --bp-radius-control: 0.625rem;
   --bp-radius-selection: 999px;
-  --bp-radius-frame: 0.5rem;
-  --bp-radius-overlay: 1.25rem;
+  --bp-radius-frame: 0.75rem;
+  --bp-radius-overlay: 0.875rem;
 
   /* Map identity roles */
   --bp-map-mark-surface: rgb(255 253 247 / 96%);
@@ -101,16 +102,25 @@
   --bp-space-5: 1.5rem;
   --bp-space-6: 2rem;
   --bp-space-7: 3rem;
+  /* Opt-in editorial rhythm. These roles create confident spatial hierarchy
+     without turning every route into the same page template. */
+  --bp-layout-gutter: clamp(1rem, 3vw, 4rem);
+  --bp-layout-section: clamp(4rem, 9vw, 9rem);
+  --bp-layout-gap: clamp(1.5rem, 4vw, 4rem);
   --bp-measure-reading: 68ch;
+  --bp-measure-statement: 18ch;
   --bp-rail-width: 13.5rem;
   --bp-inspector-width: 19rem;
 
   /* Type roles */
-  --bp-type-display:
-    var(--font-clash-display), var(--font-geist-sans), sans-serif;
-  --bp-type-interface: var(--font-geist-sans), sans-serif;
-  --bp-type-data: var(--font-geist-mono), monospace;
+  /* General Sans is intentionally shared across display, interface, and
+     data roles for the current migration. Data keeps a named role so it can
+     regain a fixed-width family later without changing component contracts. */
+  --bp-type-display: var(--font-general-sans), sans-serif;
+  --bp-type-interface: var(--font-general-sans), sans-serif;
+  --bp-type-data: var(--font-general-sans), sans-serif;
   --bp-size-display: clamp(2rem, 3.4vw, 3rem);
+  --bp-size-statement: clamp(2.625rem, 6vw, 4.75rem);
   --bp-size-headline: clamp(1.4rem, 2.2vw, 2rem);
   --bp-size-title: 1.0625rem;
   --bp-size-body: 0.875rem;
@@ -193,6 +203,7 @@
   --bp-signal-active: var(--bp-blue);
   --bp-signal-selected: #64b5f6;
   --bp-signal-ink: #64b5f6;
+  --bp-signal-surface: #15283c;
   --bp-signal-soft: rgb(33 150 243 / 15%);
   --bp-signal-faint: rgb(33 150 243 / 8%);
   --bp-focus: var(--bp-blue);
@@ -200,6 +211,8 @@
   --bp-warning: #efbd73;
   --bp-destructive: #f19b9b;
   --bp-on-signal: #111111;
+  --bp-shadow-signal: 0 8px 22px rgb(33 150 243 / 26%);
+  --bp-shadow-focus: 0 0 0 3px rgb(33 150 243 / 34%);
   --bp-shadow-hover: 0 10px 24px rgb(0 0 0 / 22%);
   color-scheme: dark;
 }
@@ -246,7 +259,7 @@
 
 .bp-hover-control:not(:disabled, [aria-disabled="true"]):active,
 .bp-hover-surface:not(:disabled, [aria-disabled="true"]):active {
-  transform: translateY(0) scale(0.99);
+  transform: translateY(0) scale(0.98);
   /* Press feedback belongs to pointer-down. Snap to the pressed state now;
      the base transition handles the quieter release back to rest. */
   transition-duration: 0ms;

@@ -1,12 +1,12 @@
 "use client";
 
 import { Select as SelectPrimitive } from "@base-ui/react/select";
-import { Check, ChevronDown } from "lucide-react";
 import { Children, forwardRef, isValidElement, useId } from "react";
 import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from "react";
 
 import { FieldMessage, fieldError, fieldLabel } from "./fieldShared";
 
+import { Check, ChevronDown } from "@/icons";
 import { cn } from "@/lib/utils";
 
 interface ParsedOption {
@@ -40,6 +40,9 @@ function parseOptions(children: ReactNode): ParsedOption[] {
 }
 
 type SelectChangeEvent = { target: { value: string } };
+
+const anchoredPopupMotion =
+  "origin-[var(--transform-origin)] transition-[opacity,transform,translate,scale] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:scale-[.985] data-[ending-style]:scale-[.985] data-[starting-style]:translate-y-0.5 data-[ending-style]:translate-y-0.5 data-[side=bottom]:data-[starting-style]:-translate-y-0.5 data-[side=bottom]:data-[ending-style]:-translate-y-0.5 data-[side=top]:data-[starting-style]:translate-y-0.5 data-[side=top]:data-[ending-style]:translate-y-0.5 data-[side=left]:data-[starting-style]:translate-x-0.5 data-[side=left]:data-[ending-style]:translate-x-0.5 data-[side=right]:data-[starting-style]:-translate-x-0.5 data-[side=right]:data-[ending-style]:-translate-x-0.5 data-[ending-style]:duration-[calc(var(--bp-motion-micro)_-_30ms)] data-[ending-style]:ease-[var(--bp-ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
 
 export interface SelectProps extends Omit<
   ComponentPropsWithoutRef<"select">,
@@ -123,9 +126,9 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(
             aria-describedby={hasMessage ? descriptionId : undefined}
             className={cn(
               "flex h-11 w-full items-center justify-between gap-2 rounded-input sm:h-9 pointer-coarse:h-11",
-              "border border-input bg-background px-4 text-left text-[0.9375rem] text-foreground",
-              "transition-[background-color,border-color] duration-150 hover:border-border-hover",
-              "focus-visible:border-foreground-secondary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20 focus-visible:ring-offset-0",
+              "border border-input bg-background px-4 text-left text-base text-foreground sm:text-[0.9375rem]",
+              "transition-[background-color,border-color,box-shadow] duration-150 hover:border-border-hover",
+              "focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
               "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
               hasError && fieldError,
               className,
@@ -153,8 +156,16 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(
           </SelectPrimitive.Trigger>
 
           <SelectPrimitive.Portal>
-            <SelectPrimitive.Positioner sideOffset={6} className="z-50">
-              <SelectPrimitive.Popup className="max-h-[min(24rem,var(--available-height))] min-w-[var(--anchor-width)] overflow-y-auto rounded-dialog border border-border bg-card p-1.5 text-foreground shadow-sm data-[starting-style]:animate-in data-[ending-style]:animate-out data-[starting-style]:fade-in-0 data-[ending-style]:fade-out-0 data-[starting-style]:zoom-in-95 data-[ending-style]:zoom-out-95">
+            <SelectPrimitive.Positioner
+              sideOffset={6}
+              className="z-50 data-[instant]:transition-none"
+            >
+              <SelectPrimitive.Popup
+                className={cn(
+                  "max-h-[min(24rem,var(--available-height))] min-w-[var(--anchor-width)] overflow-y-auto rounded-dialog border border-border bg-card p-1.5 text-foreground shadow-lg",
+                  anchoredPopupMotion,
+                )}
+              >
                 {options.map((option) => (
                   <SelectPrimitive.Item
                     key={option.value}

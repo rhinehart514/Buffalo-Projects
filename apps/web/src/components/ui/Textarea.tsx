@@ -25,6 +25,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       containerClassName,
       className,
       id,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
       ...props
     },
     ref,
@@ -34,6 +36,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     const hasError = Boolean(error) || Boolean(invalid);
     const descriptionId = `${textareaId}-description`;
     const hasMessage = Boolean(error || helperText);
+    const describedBy =
+      [ariaDescribedBy, hasMessage ? descriptionId : null]
+        .filter(Boolean)
+        .join(" ") || undefined;
 
     return (
       <div className={cn("w-full", containerClassName)}>
@@ -48,18 +54,18 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         ) : null}
 
         <textarea
+          {...props}
           ref={ref}
           id={textareaId}
           data-slot="textarea"
-          aria-invalid={hasError || undefined}
-          aria-describedby={hasMessage ? descriptionId : undefined}
+          aria-invalid={hasError ? true : ariaInvalid}
+          aria-describedby={describedBy}
           className={cn(
             fieldBase,
             "resize-none px-4 py-3",
             hasError && fieldError,
             className,
           )}
-          {...props}
         />
 
         <FieldMessage

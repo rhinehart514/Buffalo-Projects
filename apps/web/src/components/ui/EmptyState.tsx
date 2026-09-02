@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { type ReactNode } from "react";
+import { type ElementType, type ReactNode } from "react";
 
 import { Button } from "./Button";
 
 import { cn } from "@/lib/utils";
 
-type EmptyStateVariant = "default" | "error";
+type EmptyStateVariant = "default" | "error" | "permission";
 type EmptyStateSize = "sm" | "md";
 
 interface EmptyStateProps {
@@ -23,6 +23,8 @@ interface EmptyStateProps {
   /** `sm` for nested panels, `md` for full sections. */
   size?: EmptyStateSize;
   className?: string;
+  /** Semantic heading level for the surrounding document. */
+  headingAs?: Extract<ElementType, "h2" | "h3" | "p">;
 }
 
 const sizeStyles: Record<EmptyStateSize, { wrap: string; icon: string }> = {
@@ -40,6 +42,10 @@ const variantStyles: Record<EmptyStateVariant, { wrap: string; icon: string }> =
       wrap: "border-l-2 border-destructive/55 pl-4",
       icon: "text-destructive",
     },
+    permission: {
+      wrap: "border-l-2 border-warning/55 pl-4",
+      icon: "text-warning",
+    },
   };
 
 export function EmptyState({
@@ -50,6 +56,7 @@ export function EmptyState({
   variant = "default",
   size = "md",
   className = "",
+  headingAs: Heading = "h3",
 }: EmptyStateProps) {
   const isLinkAction =
     action &&
@@ -61,11 +68,13 @@ export function EmptyState({
     <div
       data-slot="empty-state"
       data-variant={variant}
+      data-size={size}
       role={variant === "error" ? "alert" : undefined}
+      aria-live={variant === "error" ? "assertive" : "polite"}
       className={cn(
         // Empty is a local condition, not an object. It sits in the page flow
         // without manufacturing a card around missing content.
-        "flex max-w-xl animate-in flex-col items-start text-left",
+        "flex max-w-xl flex-col items-start text-left",
         sizeStyles[size].wrap,
         variantStyles[variant].wrap,
         className,
@@ -84,7 +93,9 @@ export function EmptyState({
             {icon}
           </span>
         ) : null}
-        <p className="text-[15px] font-semibold text-foreground">{title}</p>
+        <Heading className="text-[15px] font-semibold text-foreground">
+          {title}
+        </Heading>
       </div>
       {description && (
         <p className="mt-1.5 max-w-[62ch] text-[13px] leading-relaxed text-foreground-secondary">
@@ -94,7 +105,7 @@ export function EmptyState({
       {action && (
         <div className="mt-4">
           {isLinkAction ? (
-            <Button asChild size="sm">
+            <Button asChild size="sm" variant="secondary">
               <Link href={(action as { href: string }).href}>
                 {(action as { label: string }).label}
               </Link>

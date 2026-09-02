@@ -1,11 +1,11 @@
 "use client";
 
-import { FolderOpen, Map, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
+import { FolderOpen, Map, Settings } from "@/icons";
 
 const navItems = [
   { href: "/", label: "Map", icon: Map },
@@ -18,8 +18,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="flex h-dvh min-h-0 flex-col bg-background text-foreground">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-surface px-4 md:px-6">
+    <div className="flex h-dvh min-h-0 flex-col bg-background font-sans text-foreground">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 md:px-6">
         <Link
           href="/"
           data-brand-link
@@ -30,7 +30,10 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           <span>Buffalo Projects</span>
         </Link>
 
-        <nav aria-label="Workspace" className="flex items-center gap-1">
+        <nav
+          aria-label="Workspace"
+          className="scrollbar-hide flex min-w-0 items-center gap-1 overflow-x-auto"
+        >
           {navItems.map(({ href, label, icon: Icon }) => {
             const active =
               href === "/"
@@ -44,7 +47,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={[
-                  "bp-hover-control focus-blue inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-sm",
+                  "bp-hover-control focus-blue inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3 text-sm",
                   active
                     ? "bg-muted text-foreground"
                     : "text-foreground-secondary hover:bg-muted/60 hover:text-foreground",

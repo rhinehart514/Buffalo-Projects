@@ -635,6 +635,9 @@ export function PublicMapCanvas({
       element.dataset["selected"] =
         feature.properties.id === selectedIdRef.current ? "true" : "false";
       element.dataset["hovered"] = "false";
+      if (element.dataset["selected"] === "true") {
+        element.setAttribute("aria-current", "true");
+      }
       element.style.setProperty(
         "--marker-index",
         String(Math.min(logoMarkersRef.current.size, 6)),
@@ -905,10 +908,15 @@ export function PublicMapCanvas({
     for (const element of logoMarkerElementsRef.current.values()) {
       const itemId = element.dataset["mapItemId"];
       const location = element.dataset["locationKey"];
-      element.dataset["selected"] = String(
+      const selected =
         itemId === selectedId ||
-          (location !== undefined && selectedLocations.has(location)),
-      );
+        (location !== undefined && selectedLocations.has(location));
+      element.dataset["selected"] = String(selected);
+      if (selected) {
+        element.setAttribute("aria-current", "true");
+      } else {
+        element.removeAttribute("aria-current");
+      }
       element.dataset["hovered"] = String(
         itemId === hoveredId ||
           (location !== undefined && hoveredLocations.has(location)),
@@ -916,9 +924,14 @@ export function PublicMapCanvas({
     }
     for (const [key, element] of areaMarkerElementsRef.current) {
       const group = areaGroups.find((candidate) => candidate.key === key);
-      element.dataset["selected"] = String(
-        group?.members.some(({ item }) => item.id === selectedId) ?? false,
-      );
+      const selected =
+        group?.members.some(({ item }) => item.id === selectedId) ?? false;
+      element.dataset["selected"] = String(selected);
+      if (selected) {
+        element.setAttribute("aria-current", "true");
+      } else {
+        element.removeAttribute("aria-current");
+      }
       element.dataset["hovered"] = String(
         group?.members.some(({ item }) => item.id === hoveredId) ?? false,
       );

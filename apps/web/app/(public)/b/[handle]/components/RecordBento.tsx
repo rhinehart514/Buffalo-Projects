@@ -23,17 +23,7 @@
  * never fills with decorative squares (the no-filler rule).
  */
 
-import { m, useReducedMotion } from "framer-motion";
-import {
-  ArrowUpRight,
-  GitCommitHorizontal,
-  Github,
-  Globe,
-  Linkedin,
-  Lock,
-  Twitter,
-  type LucideIcon,
-} from "lucide-react";
+import { m, useReducedMotion } from "motion/react";
 import { Link } from "next-view-transitions";
 import { useEffect, useState } from "react";
 
@@ -45,21 +35,28 @@ import type {
   PublicVouchClient,
 } from "./publicTypes";
 
-import { Badge } from "@/components/ui/Badge";
-import { Bento, BentoTile } from "@/components/ui/Bento";
-import { Button } from "@/components/ui/Button";
-import { Display } from "@/components/ui/Display";
-import {
-  ProofLedgerCard,
-  type ProofLedgerGroup,
-} from "@/components/ui/ProofLedgerCard";
+import { Badge } from "@/components/ui";
+import { Bento, BentoTile } from "@/components/ui";
+import { Button } from "@/components/ui";
+import { Display } from "@/components/ui";
+import { ProofLedgerCard, type ProofLedgerGroup } from "@/components/ui";
 import {
   RecordCard,
   type RecordCardStatus,
   type RecordEvidenceEntry,
-} from "@/components/ui/RecordCard";
-import { StatCard } from "@/components/ui/StatCard";
-import { StatusGlyph } from "@/components/ui/StatusBadge";
+} from "@/components/ui";
+import { StatCard } from "@/components/ui";
+import { StatusGlyph } from "@/components/ui";
+import {
+  ArrowUpRight,
+  GitCommitHorizontal,
+  Github,
+  Globe,
+  Linkedin,
+  Lock,
+  Twitter,
+  type LucideIcon,
+} from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 interface RecordBentoProps {
@@ -246,10 +243,7 @@ function AtmosphereLight({
       }
       className={cn(
         "pointer-events-none absolute -inset-x-8 -top-16 -z-10 h-[24rem]",
-        "[mask-image:radial-gradient(60%_60%_at_30%_0%,black,transparent)]",
-        active
-          ? "bg-[radial-gradient(45%_60%_at_28%_0%,hsl(var(--success)/0.10),transparent_70%)]"
-          : "bg-[radial-gradient(45%_60%_at_28%_0%,hsl(var(--foreground)/0.05),transparent_70%)]",
+        active ? "bg-success/[0.06]" : "bg-foreground/[0.03]",
       )}
     />
   );
@@ -344,7 +338,7 @@ function CommitWall({
           <span
             key={i}
             className={cn(
-              "w-full flex-1 rounded-[2px]",
+              "w-full flex-1 rounded-badge",
               n > 0 ? "bg-success/70" : "bg-foreground/[0.06]",
             )}
             style={{ height: n > 0 ? `${heightPct}%` : "10%" }}
@@ -746,7 +740,7 @@ function OpenWorkLink({
       style={{ viewTransitionName: `vt-project-${projectId}` }}
       className={`inline-flex h-11 w-fit items-center gap-1.5 rounded-control px-3 text-[13px] font-medium focus-blue transition-colors duration-150 ${
         onMedia
-          ? "text-white/85 hover:text-white"
+          ? "text-[var(--bp-on-signal)]/85 hover:text-[var(--bp-on-signal)]"
           : "text-foreground-secondary hover:text-foreground"
       }`}
     >
@@ -859,8 +853,7 @@ function RecordIdentityRow({
 
 function Avatar({ src, name }: { src?: string; name: string }) {
   const [broken, setBroken] = useState(false);
-  const ring =
-    "shadow-[0_2px_4px_rgba(0,0,0,0.05),0_10px_24px_-12px_rgba(0,0,0,0.20)] ring-1 ring-black/[0.06] dark:ring-white/[0.08]";
+  const ring = "shadow-[var(--bp-shadow-control)] ring-1 ring-border/60";
   const vtName = { viewTransitionName: "vt-record-avatar" };
   if (!src || broken) {
     return (

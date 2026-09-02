@@ -49,7 +49,7 @@ type MutablePublicMapFieldItem = {
 };
 
 function fieldSearchText(item: PublicMapItem): string {
-  return [
+  const text = [
     item.title,
     item.organization,
     item.summary,
@@ -61,9 +61,18 @@ function fieldSearchText(item: PublicMapItem): string {
       opening.locationLabel,
       opening.compensation ?? "",
     ]) ?? []),
-  ]
-    .join(" ")
-    .toLocaleLowerCase();
+  ].join(" ");
+  return [...new Set(searchTerms(text))].join(" ");
+}
+
+function searchTerms(value: string): string[] {
+  return value
+    .normalize("NFKD")
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
 }
 
 export function projectPublicMapFieldItem(
@@ -90,6 +99,9 @@ export function projectPublicMapFieldItem(
   }
   if (item.eventTiming) {
     projected.eventTiming = item.eventTiming;
+  }
+  if (item.space) {
+    projected.space = item.space;
   }
   if (item.mapPlacements) {
     projected.mapPlacements = item.mapPlacements;
@@ -126,12 +138,13 @@ export function filterPublicMapFieldItems(
   >,
 ): PublicMapFieldItem[] {
   const layers = new Set(view.layers);
-  const query = view.query.trim().toLocaleLowerCase();
+  const query = searchTerms(view.query);
   return items.flatMap((item) => {
     if (!fieldItemLayers(item).some((layer) => layers.has(layer))) {
       return [];
     }
-    return !query || item.searchText.includes(query)
+    return query.length === 0 ||
+      query.every((term) => item.searchText.includes(term))
       ? [projectFieldItemForLayers(item, layers)]
       : [];
   });

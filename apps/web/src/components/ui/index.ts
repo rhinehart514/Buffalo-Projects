@@ -54,7 +54,7 @@ export { Filter } from "./Filter";
 export { StatusGlyph } from "./StatusBadge";
 
 // Dialogs and menus
-export { ConfirmDialog } from "./Dialog";
+export { ConfirmDialog, Dialog } from "./Dialog";
 export {
   DropdownMenu,
   DropdownMenuContent,

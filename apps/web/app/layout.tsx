@@ -1,5 +1,3 @@
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { ViewTransitions } from "next-view-transitions";
@@ -11,7 +9,6 @@ import type { ReactNode } from "react";
 import "@/styles/tokens.generated.css";
 import "@/styles/globals.css";
 import "@/styles/buffalo-foundation.css";
-import { ServiceWorkerRegistration } from "@/components/pwa";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { BUFFALO_BRAND } from "@/tokens";
 
@@ -93,9 +90,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       {/* No manual head: Next owns metadata tags, icons, and favicons. */}
-      <body
-        className={`${GeistSans.variable} ${GeistMono.variable} font-[family-name:var(--font-geist-sans)] antialiased`}
-      >
+      <body className="antialiased">
         <ViewTransitions>
           {/* This runs from server-rendered HTML before Next hydrates. Returning
               visitors may still have the retired CacheFirst worker, which can
@@ -120,7 +115,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     .catch(() => undefined);
 })();`}
           </Script>
-          <ServiceWorkerRegistration />
           {children}
         </ViewTransitions>
       </body>

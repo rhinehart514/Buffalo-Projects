@@ -1,12 +1,11 @@
-import { Card } from "@/components/ui/Card";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { Card, Skeleton } from "@/components/ui";
 
 export default function ProjectsLoading() {
   return (
     <div
       role="status"
       aria-label="Loading projects"
-      className="flex flex-col gap-6 p-6 md:p-8"
+      className="flex flex-col gap-6 bg-background p-4 font-sans text-foreground sm:p-6 md:p-8"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-3">
@@ -27,7 +26,7 @@ export default function ProjectsLoading() {
         ))}
       </div>
 
-      <Card padding="none">
+      <Card padding="none" aria-busy="true">
         {[0, 1, 2, 3, 4].map((i) => (
           <div
             key={i}

@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { MaterialLayer } from "@/components/ui/MaterialLayer";
+import { Badge } from "@/components/ui";
+import { Button } from "@/components/ui";
+import { MaterialLayer } from "@/components/ui";
 
 interface Props {
   handle: string;

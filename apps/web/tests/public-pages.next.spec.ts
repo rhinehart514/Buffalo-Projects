@@ -14,7 +14,7 @@ test.describe("Public Pages — Home", () => {
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toContainText("Buffalo right now");
+    await expect(h1).toHaveText("Map results");
     const askButton = page.getByRole("button", {
       name: "Ask the Buffalo map",
     });
@@ -65,7 +65,7 @@ test.describe("Public Pages — Home", () => {
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1").first()).toContainText("Buffalo right now");
+    await expect(page.locator("h1").first()).toHaveText("Map results");
     expect(hydrationMessages).toEqual([]);
   });
 });
@@ -122,6 +122,62 @@ test.describe("Public Pages — About", () => {
   });
 });
 
+test.describe("Public Pages — Spaces", () => {
+  test("publishes the planned Spaces model without implying an active room", async ({
+    page,
+  }) => {
+    await page.goto("/spaces", { waitUntil: "domcontentloaded" });
+
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Places to build with Buffalo Projects.",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Visit 469 Franklin" }),
+    ).toHaveAttribute("href", "/spaces/469-franklin");
+    await expect(page.getByText(/There is no active Space/)).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("makes Buffalo Projects technology and independent operation explicit at 469", async ({
+    page,
+  }) => {
+    await page.goto("/spaces/469-franklin", {
+      waitUntil: "domcontentloaded",
+    });
+
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Buffalo Projects at 469 Franklin",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: "The building stays theirs. The technology stays ours.",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "No active Sessions yet." }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", {
+        name: "Register interest in the working room",
+      }),
+    ).toHaveAttribute("href", "/open-cohort");
+  });
+});
+
 test.describe("Public Pages — Events", () => {
   test("opens Events as one Map view without duplicate route chrome", async ({
     page,
@@ -130,7 +186,7 @@ test.describe("Public Pages — Events", () => {
 
     const eventsHeading = page.getByRole("heading", {
       level: 1,
-      name: "What’s happening",
+      name: "Map results",
       exact: true,
     });
     await expect(eventsHeading).toBeVisible();
@@ -164,7 +220,7 @@ test.describe("Public Pages — Jobs", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Buffalo is hiring",
+        name: "Map results",
         exact: true,
       }),
     ).toBeVisible();
@@ -174,7 +230,7 @@ test.describe("Public Pages — Jobs", () => {
     await expect(
       page
         .locator('button[aria-pressed="true"]:visible')
-        .filter({ hasText: "Jobs" })
+        .filter({ hasText: "Work" })
         .first(),
     ).toBeVisible();
   });

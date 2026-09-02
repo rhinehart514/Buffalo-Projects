@@ -2,7 +2,7 @@
  * Buffalo Projects Brand Tokens
  *
  * Official Buffalo Projects brand tokens.
- * Primary accent: Buffalo blue, used for focus, selection, links,
+ * Primary accent: clear Buffalo blue, used for focus, selection, links,
  * and primary actions.
  * Aesthetic: calm evidence workspace with restrained technical layers.
  *
@@ -20,13 +20,14 @@
 
 export const BUFFALO_BRAND = {
   /**
-   * Primary Accent - Buffalo blue.
+   * Primary Accent - clear Buffalo blue.
    * Used for focus, selection, links, and primary action.
    */
   accent: {
     primary: "#2196F3",
-    hover: "#1E88E5",
-    active: "#1976D2",
+    foreground: "#102A36",
+    hover: "#42A5F5",
+    active: "#1E88E5",
     light: "#E3F2FD",
     dark: "#0D47A1",
     subtle: "rgba(33, 150, 243, 0.1)",
@@ -37,10 +38,10 @@ export const BUFFALO_BRAND = {
    * Surface system for dense project and evidence workspaces.
    */
   surface: {
-    primary: "#111111",
-    secondary: "#171717",
-    elevated: "rgba(255, 255, 255, 0.04)",
-    hover: "#262626",
+    primary: "#0E1929",
+    secondary: "#111F31",
+    elevated: "#18283A",
+    hover: "#15283C",
   },
 
   /**
@@ -48,20 +49,20 @@ export const BUFFALO_BRAND = {
    * Text hierarchy.
    */
   text: {
-    primary: "#F5F5F5",
-    secondary: "#A3A3A3",
-    tertiary: "#737373",
-    inverse: "#111111",
+    primary: "#F1F5F6",
+    secondary: "#AAB8C5",
+    tertiary: "#8193A5",
+    inverse: "#101C2F",
   },
 
   /**
    * Borders for workspace and translucent material layers.
    */
   border: {
-    default: "rgba(255, 255, 255, 0.063)", // #FFFFFF10
-    hover: "rgba(255, 255, 255, 0.075)", // #FFFFFF14
-    strong: "rgba(255, 255, 255, 0.094)", // #FFFFFF18
-    accent: "rgba(255, 255, 255, 0.12)",
+    default: "rgba(214, 232, 245, 0.13)",
+    hover: "rgba(214, 232, 245, 0.18)",
+    strong: "rgba(220, 236, 248, 0.25)",
+    accent: "rgba(33, 150, 243, 0.38)",
   },
 
   /**
@@ -69,10 +70,10 @@ export const BUFFALO_BRAND = {
    * Semantic status colors.
    */
   status: {
-    success: "#2196F3", // clear brand blue — live/active/done
+    success: "#2196F3", // clear Buffalo blue — live/active/done
     warning: "#D99126",
     error: "#C76060",
-    info: "#D4D4D4",
+    info: "#AAB8C5",
   },
 } as const;
 

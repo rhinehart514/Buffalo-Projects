@@ -1,9 +1,11 @@
 /**
  * Surface — the flat base panel everything builds on.
  *
- * Hairline border on a content background; elevation steps come from a
- * stronger border, never a box-shadow or translucent material. `Card` is a Surface preset for a single
- * inspectable object; `PageShell` and `PageHeader` compose on it.
+ * Hairline border on a content background; resting elevation steps come from a
+ * stronger border, never a box-shadow or translucent material. Directly
+ * interactive surfaces may add one restrained pixel of depth. `Card` is a
+ * Surface preset for a single inspectable object; `PageShell` and `PageHeader`
+ * compose on it.
  */
 
 import { cva, type VariantProps } from "class-variance-authority";
@@ -41,7 +43,7 @@ const surfaceVariants = cva(
         xl: "p-6",
       },
       interactive: {
-        true: "bp-hover-surface hover:border-border-hover hover:bg-muted/45",
+        true: "cursor-pointer transition-[background-color,border-color,box-shadow,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] hover:-translate-y-px hover:border-border-hover hover:bg-muted/45 hover:shadow-[0_2px_5px_-2px_rgba(16,42,54,0.12)] active:translate-y-0 active:transition-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0",
       },
     },
     defaultVariants: {

@@ -76,19 +76,19 @@
   --color-green-800: #2e5538;
   --color-green-900: #1f3a26;
   --color-green-950: #142918;
-  --color-editorial-canvas: #f3efe6;
+  --color-editorial-canvas: #f5f4ef;
   --color-editorial-ink: #102a36;
   --color-editorial-muted: #536872;
   --color-editorial-line: #bccbd0;
   --color-editorial-accent: #2196f3;
-  --color-editorial-mapLand: #f3efe6;
+  --color-editorial-mapLand: #f5f4ef;
   --color-editorial-mapWater: #dcecf2;
   --color-editorial-mapPark: #dcebd5;
   --color-editorial-mapBuilding: #e5ddd1;
   --color-editorial-mapRoad: #ccc8bf;
   --color-editorial-mapBoundary: #b7c6ce;
   --color-editorial-mapLabel: #465c6d;
-  --color-editorial-mapHalo: #f3efe6;
+  --color-editorial-mapHalo: #f5f4ef;
   --color-editorial-mapEvent: #d9553d;
   --color-graphite-0: oklch(0.134 0 0);
   --color-graphite-50: oklch(0.178 0 0);
@@ -104,20 +104,20 @@
   --color-graphite-900: oklch(0.97 0 0);
   --color-graphite-950: oklch(0.985 0 0);
   --color-graphite-1000: oklch(1 0 0);
-  --color-indigo-0: oklch(0.134 0.02 264);
-  --color-indigo-50: oklch(0.178 0.02 264);
-  --color-indigo-100: oklch(0.205 0.02 264);
-  --color-indigo-150: oklch(0.235 0.02 264);
-  --color-indigo-200: oklch(0.269 0.02 264);
-  --color-indigo-300: oklch(0.321 0.02 264);
-  --color-indigo-400: oklch(0.44 0.02 264);
-  --color-indigo-500: oklch(0.6 0.018 264);
-  --color-indigo-600: oklch(0.72 0.015 264);
-  --color-indigo-700: oklch(0.87 0.01 264);
-  --color-indigo-800: oklch(0.922 0.008 264);
-  --color-indigo-900: oklch(0.97 0.006 264);
-  --color-indigo-950: oklch(0.985 0.004 264);
-  --color-indigo-1000: oklch(1 0 264);
+  --color-lake-0: #0e1929;
+  --color-lake-50: #122033;
+  --color-lake-100: #15283c;
+  --color-lake-150: #192e45;
+  --color-lake-200: #1f3852;
+  --color-lake-300: #294966;
+  --color-lake-400: #3f6580;
+  --color-lake-500: #6388a5;
+  --color-lake-600: #8aa9bf;
+  --color-lake-700: #b3cbdc;
+  --color-lake-800: #d1e2ec;
+  --color-lake-900: #eaf3f8;
+  --color-lake-950: #f3f8fb;
+  --color-lake-1000: #ffffff;
   --ease-appleout: cubic-bezier(0, 0, 0.58, 1);
   --ease-applein: cubic-bezier(0.42, 0, 1, 1);
   --ease-appleinout: cubic-bezier(0.42, 0, 0.58, 1);
@@ -130,14 +130,14 @@
   --ease-bounce: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-elastic: cubic-bezier(0.22, 1, 0.36, 1);
   --font-sans:
-    var(--font-geist-sans), -apple-system, BlinkMacSystemFont, Segoe UI, Roboto,
-    Helvetica Neue, Arial, sans-serif;
+    var(--font-general-sans), -apple-system, BlinkMacSystemFont, Segoe UI,
+    Roboto, Helvetica Neue, Arial, sans-serif;
   --font-mono:
-    var(--font-geist-mono), Menlo, Monaco, Consolas, Liberation Mono,
-    Courier New, monospace;
+    var(--font-general-sans), -apple-system, BlinkMacSystemFont, Segoe UI,
+    Roboto, Helvetica Neue, Arial, sans-serif;
   --font-display:
-    var(--font-geist-sans), -apple-system, BlinkMacSystemFont, Segoe UI, Roboto,
-    Helvetica Neue, Arial, sans-serif;
+    var(--font-general-sans), -apple-system, BlinkMacSystemFont, Segoe UI,
+    Roboto, Helvetica Neue, Arial, sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;

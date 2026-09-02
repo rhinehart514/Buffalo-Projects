@@ -31,6 +31,14 @@ Registering interest is not an application, selection, membership, invitation, a
 
 The exact evening, operating responsibility, capacity, access, equipment, conduct, cancellation, participant communication, and follow-through are not confirmed.
 
+## Spaces
+
+`/spaces` and `/spaces/469-franklin` publish the planned Spaces model and its first reviewed instance. A Space is an independently operated Place where Buffalo Projects has an explicit role providing technology, a working format, facilitation, or follow-through. The current registry contains one planned flagship projection, `Buffalo Projects at 469 Franklin`; no Space or Session is active.
+
+The 469 projection uses the same reviewed Place identity as Events and keeps the operator Organization distinct from the address. An Event at that canonical Place may link to the Space while retaining its own host, source, registration, ranking, and attendance authority. Spaces are not a Map layer, every Event venue, or a source of preferred Event treatment.
+
+The public Space describes four planned technology capabilities: Project context, source-backed local Intelligence, Work Product preparation, and Session continuity. A Session readiness contract refuses confirmation until time, capacity, Host, registration, access, accessibility, equipment, conduct, safety, cancellation, emergency, communications, follow-through, facilitation, backup, and participation-term responsibilities are assigned. This establishes local operating capability, not a delivered Session or repeatable multi-Space system.
+
 ## Buffalo Apply
 
 [Buffalo Apply](https://github.com/rhinehart514/buffalo-projects-tools) is a separate open-source MCP product and repository. It imports an applicant-provided resume locally, builds an opt-in applicant passport, searches the live Buffalo Projects Jobs API, ranks openings, prepares evidence-backed application materials, exports PDFs, and can coordinate official application forms through host browser or computer tools.
@@ -66,7 +74,7 @@ This registry describes where existing code sits. A route, package, corpus, or p
 | Organization Discovery and `/api/mcp`                                                             | Inherited compatibility, quarantined | Existing organization-authenticated search and public projections remain behind their current authority boundary. Do not add plans, dashboards, ranking, outreach, or new organization abstractions without an explicit decision and repeated stewardship evidence.                                     |
 | Builder/Profile/Project/Vouch routes (`/join`, `/app`, `/b`, `/api/builder/*`, `/api/builders/*`) | Inherited compatibility              | Preserve existing private ownership, explicit sharing, account recovery, and deletion recovery. A Profile is a Builder view, not a parallel identity aggregate. These routes are not the current public invitation or an account-first company commitment.                                              |
 
-The current public compilation is the Map, Jobs, Events, source-owned next actions, explanatory pages, and the planned Open Cohort interest path. Inherited compatibility and uncompiled probes stay invisible or subordinate.
+The current public compilation is the Map, Jobs, Events, planned Spaces information, source-owned next actions, explanatory pages, and the planned Open Cohort interest path. Inherited compatibility and uncompiled probes stay invisible or subordinate.
 
 The generic Opportunity/Target corpus, `/api/opportunities`, `/api/targets`, CLI `targets`/`aim`, and MCP matching tools are retired. Jobs and Events remain under their distinct domain owners; a future funding, procurement, training, or other domain must establish its own records and lifecycle rather than revive the generic schema.
 

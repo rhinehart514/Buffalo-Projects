@@ -97,7 +97,10 @@ test.describe("MVP++ proof profile loop", { tag: "@emulator" }, () => {
     await signInButton.click();
     await expect(page).toHaveURL(/\/app/, { timeout: 15000 });
 
-    await page.getByRole("button", { name: "Add a project" }).click();
+    await page
+      .getByRole("button", { name: "Add Project", exact: true })
+      .first()
+      .click();
     await expect(page.getByRole("heading", { name: "Add work" })).toBeVisible();
 
     const createProjectResponse = page.waitForResponse(

@@ -8,7 +8,7 @@
 
 - Next.js 15, React 19, TypeScript, Tailwind 4, CSS Modules, and authored CSS-variable tokens.
 - Base UI, Radix-backed shadcn registry components, Framer Motion, Lucide and Phosphor icons.
-- Geist Sans/Mono are loaded globally; a local Clash Display variable font already exists.
+- General Sans is loaded globally through Fontshare's official API; the legacy local Clash Display file remains only for historical compatibility and is not loaded.
 - Source tokens live in `apps/web/src/tokens/source` and are generated with `pnpm tokens:build`; semantic TypeScript mappings already exist under `src/tokens/semantic`.
 - The route is a client-side showcase with deterministic fixture content and Playwright coverage.
 
@@ -17,7 +17,7 @@
 - The route's inspectable, non-indexed status and its role as the shared-component proof surface.
 - Existing accessible Buffalo controls and the actual shadcn registry components already added to `src/components/ui`.
 - Real repository inventory, token values, responsive testing conventions, reduced-motion checks, and the ready/working/result state specimen.
-- Warm eggshell, near-black ink, Buffalo cobalt, and the rule that blue represents meaningful activity.
+- Warm eggshell, near-black ink, clear Buffalo blue, and the rule that blue represents meaningful activity.
 - The generated-token pipeline; generated outputs must not be hand-edited.
 
 ## Generic or misleading now
@@ -29,7 +29,7 @@
 - A translucent specification card has no layer relationship to inspect.
 - Repeated marketing sections force the same wide-container rhythm on unlike information.
 - Numbered sections, uppercase microcopy, nested rounded panels, and default pill styling compete with the actual component states.
-- Geist alone is competent but does not carry Buffalo Projects' civic/editorial tension.
+- A single General Sans family is the deliberate temporary register: hierarchy comes from scale, weight, spacing, and composition rather than switching typefaces.
 
 ## Where identity comes from
 

@@ -3,8 +3,8 @@
  *
  * Per PRIMITIVES, filter selection state routes through the interactive-chip
  * shape: a real <button> with `aria-pressed`, calm color-only motion (no scale
- * on hover/press — §1), and tokens not hex. Selected = neutral-ink fill (the
- * one-state-darken), unselected = hairline + secondary ink.
+ * on hover/press — §1), and tokens not hex. Selected = Lake Ice + signal ink;
+ * unselected = hairline + secondary ink.
  */
 
 "use client";
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 const filterVariants = cva(
   [
-    "focus-blue inline-flex items-center justify-center rounded-button",
+    "focus-blue inline-flex items-center justify-center rounded-full",
     "font-medium transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
     "disabled:pointer-events-none disabled:opacity-50",
     // Touch ergonomics: the compact pill height holds on a fine
@@ -34,7 +34,7 @@ const filterVariants = cva(
         quiet: "",
       },
       active: {
-        true: "shadow-sm",
+        true: "border border-transparent shadow-[inset_0_1px_0_hsl(var(--background)/0.14),0_1px_2px_hsl(var(--foreground)/0.12)]",
         false:
           "border border-border bg-transparent text-foreground-secondary hover:border-border-hover hover:text-foreground",
       },
@@ -43,12 +43,14 @@ const filterVariants = cva(
       {
         active: true,
         tone: "default",
-        className: "bg-foreground text-background",
+        className:
+          "border-[var(--bp-border-signal)] bg-[var(--bp-signal-surface)] text-[var(--bp-signal-ink)]",
       },
       {
         active: true,
         tone: "quiet",
-        className: "border border-border bg-background text-foreground",
+        className:
+          "border-[var(--bp-border-signal)] bg-[var(--bp-signal-surface)] text-[var(--bp-signal-ink)]",
       },
     ],
     defaultVariants: {
@@ -83,6 +85,8 @@ export function Filter({
 }: FilterProps) {
   return (
     <button
+      data-slot="filter"
+      data-active={active || undefined}
       type={type}
       aria-pressed={active}
       className={cn(filterVariants({ size, tone, active }), className)}

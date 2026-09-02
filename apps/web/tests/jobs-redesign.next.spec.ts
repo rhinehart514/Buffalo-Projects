@@ -26,7 +26,7 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
   ).toHaveCount(0);
   await expect(
     page.getByRole("button", {
-      name: /^(?:Hide Jobs|Jobs is the only visible layer)$/,
+      name: "Work is the current lens",
     }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(
@@ -55,7 +55,7 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
     })
     .click();
   await expect(
-    page.getByRole("link", { name: /Apply at the official source/ }),
+    page.getByRole("link", { name: /Apply at source/ }),
   ).toBeVisible();
 
   expect(await page.locator("[data-nextjs-dialog]").count()).toBe(0);

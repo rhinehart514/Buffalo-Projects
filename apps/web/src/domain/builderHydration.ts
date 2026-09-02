@@ -267,8 +267,14 @@ const builderDocumentSchema = z.object({
   ),
   logVisible: optionalBoolean,
   theme: z.preprocess(
-    (value) => (value === null ? undefined : value),
-    z.enum(["midnight", "graphite", "indigo"]).optional(),
+    (value) => {
+      if (value === null) {
+        return undefined;
+      }
+      // Compatibility for records saved before the blue-only palette shipped.
+      return value === "indigo" ? "lake" : value;
+    },
+    z.enum(["midnight", "graphite", "lake"]).optional(),
   ),
   shareToken: optionalString,
   defaultProjectId: optionalString,

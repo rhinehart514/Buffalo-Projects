@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/Skeleton";
+import { Skeleton } from "@/components/ui";
 
 /**
  * Loading skeleton for the public record. Mirrors the real bento topology
@@ -34,14 +34,14 @@ export default function BuilderProofLoading() {
       </div>
 
       {/* The monumental focal — a span-4 tall tile placeholder. */}
-      <Skeleton className="h-[22rem] rounded-[1.25rem]" />
+      <Skeleton className="h-[22rem] rounded-panel" />
 
       {/* The quiet wall — bento of square + wide tiles. */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
-        <Skeleton className="col-span-2 h-[10.5rem] rounded-[1.25rem]" />
-        <Skeleton className="h-[10.5rem] rounded-[1.25rem]" />
-        <Skeleton className="h-[10.5rem] rounded-[1.25rem]" />
-        <Skeleton className="col-span-2 h-[10.5rem] rounded-[1.25rem]" />
+        <Skeleton className="col-span-2 h-[10.5rem] rounded-panel" />
+        <Skeleton className="h-[10.5rem] rounded-panel" />
+        <Skeleton className="h-[10.5rem] rounded-panel" />
+        <Skeleton className="col-span-2 h-[10.5rem] rounded-panel" />
       </div>
 
       <span className="sr-only">Loading the record…</span>

@@ -1,5 +1,5 @@
 /**
- * Chip - interactive token for skills, tags, avatars, and filter selection.
+ * Chip - interactive token for tags and filter selection.
  *
  * Chip is the *interactive* half of the Badge/Chip boundary: it selects,
  * filters, or dismisses. Non-interactive labels and counts
@@ -15,23 +15,21 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { X } from "lucide-react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
+import { X } from "@/icons";
 import { cn } from "@/lib/utils";
 
 export const chipVariants = cva(
   [
     "inline-flex items-center rounded-full border border-border bg-card font-medium leading-none whitespace-nowrap",
-    "transition-[background-color,border-color,color,opacity] duration-150",
+    "transition-[background-color,border-color,color,opacity,box-shadow] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
     "[&_svg]:shrink-0",
   ],
   {
     variants: {
       variant: {
         default: "text-foreground",
-        skill: "text-foreground",
-        avatar: "text-foreground",
         status: "text-foreground-secondary",
       },
       size: {
@@ -40,20 +38,20 @@ export const chipVariants = cva(
         lg: "h-8 gap-2 px-3.5 text-sm",
       },
       interactive: {
-        true: "focus-blue cursor-pointer hover:border-border-hover hover:bg-accent",
+        true: "focus-blue cursor-pointer hover:border-border-hover hover:bg-accent pointer-coarse:min-h-11",
         false: "",
       },
       selected: {
-        true: "border-success/45 bg-success/10 text-success",
+        true: "border-[var(--bp-border-signal)] bg-[var(--bp-signal-surface)] text-[var(--bp-signal-ink)] shadow-[inset_0_1px_0_var(--bp-surface-highlight)]",
         false: "",
       },
     },
     compoundVariants: [
-      { variant: "avatar", className: "pl-1" },
       {
         selected: true,
         interactive: true,
-        className: "hover:border-success/60 hover:bg-success/15",
+        className:
+          "hover:border-[var(--bp-signal-active)] hover:bg-[var(--bp-signal-surface)] active:bg-[var(--bp-signal-surface)]",
       },
     ],
     defaultVariants: {
@@ -75,7 +73,6 @@ interface ChipProps extends Omit<
   variant?: ChipVariant;
   size?: ChipSize;
   icon?: ReactNode;
-  avatar?: string;
   /** Render with blue selected fill + `aria-pressed`. Implies interactive. */
   selected?: boolean;
   /** Force button semantics + hover affordance. Auto-on when selectable/clickable. */
@@ -86,17 +83,10 @@ interface ChipProps extends Omit<
   animated?: boolean;
 }
 
-const AVATAR_SIZES: Record<ChipSize, string> = {
-  sm: "size-4",
-  md: "size-5",
-  lg: "size-6",
-};
-
 export function Chip({
   variant = "default",
   size = "md",
   icon,
-  avatar,
   selected,
   interactive,
   dismissible = false,
@@ -118,6 +108,8 @@ export function Chip({
   return (
     <Component
       data-slot="chip"
+      data-interactive={isInteractive || undefined}
+      data-selected={selected || undefined}
       type={asButton ? (type ?? "button") : undefined}
       aria-pressed={asButton && selected !== undefined ? selected : undefined}
       onClick={onClick}
@@ -127,16 +119,7 @@ export function Chip({
       )}
       {...props}
     >
-      {avatar && (
-        <span
-          className={cn(
-            "rounded-full bg-muted/45 bg-cover bg-center",
-            AVATAR_SIZES[size],
-          )}
-          style={{ backgroundImage: `url(${avatar})` }}
-        />
-      )}
-      {icon && !avatar && (
+      {icon && (
         <span className="flex shrink-0 items-center justify-center">
           {icon}
         </span>
@@ -158,31 +141,6 @@ export function Chip({
   );
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SKILL CHIP — neutral-tinted for skills/technologies
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-interface SkillChipProps extends Omit<ChipProps, "variant"> {
-  skill: string;
-}
-
-export function SkillChip({
-  skill,
-  icon,
-  className,
-  ...props
-}: SkillChipProps) {
-  return (
-    <Chip variant="skill" icon={icon} className={className} {...props}>
-      {skill}
-    </Chip>
-  );
-}
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TAG CHIP — for general tags with dismiss option
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 interface TagChipProps extends Omit<ChipProps, "variant" | "dismissible"> {
   tag: string;
   onRemove?: () => void;
@@ -198,28 +156,6 @@ export function TagChip({ tag, onRemove, className, ...props }: TagChipProps) {
       {...props}
     >
       {tag}
-    </Chip>
-  );
-}
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// AVATAR CHIP — chip with avatar image
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-interface AvatarChipProps extends Omit<ChipProps, "variant" | "avatar"> {
-  name: string;
-  avatarUrl?: string;
-}
-
-export function AvatarChip({
-  name,
-  avatarUrl,
-  className,
-  ...props
-}: AvatarChipProps) {
-  return (
-    <Chip variant="avatar" avatar={avatarUrl} className={className} {...props}>
-      {name}
     </Chip>
   );
 }

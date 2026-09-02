@@ -1,6 +1,6 @@
 // Internal parsing and ranking implementation. Callers use publicSearch.ts.
-import { publicMapItemLayers } from "./publicMap";
 import type { PublicMapItem, PublicMapLayer } from "./types";
+import { publicMapItemLayers } from "./view";
 
 export type PublicSearchStrength = "required" | "preferred";
 

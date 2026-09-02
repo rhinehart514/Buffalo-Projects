@@ -1,7 +1,6 @@
 "use client";
 
-import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { ExternalLink, Home } from "lucide-react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -23,9 +22,9 @@ import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 import { IdentitySection } from "./sections/IdentitySection";
 import { PrivacySection } from "./sections/PrivacySection";
 
-import { Button } from "@/components/ui/Button";
-import { PageHeader, PageShell } from "@/components/ui/Surface";
+import { Button, PageHeader, PageShell } from "@/components/ui";
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
+import { ExternalLink, Home } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { emitBuilderChanged } from "@/lib/projectEvents";
@@ -424,21 +423,27 @@ export default function SettingsPage() {
 
   if (loading || authLoading || !initialized) {
     return (
-      <div className="flex min-h-dvh items-center justify-center">
-        <div
-          role="status"
-          aria-label="Loading settings"
-          className="size-2 rounded-full bg-foreground-secondary"
-        />
+      <div
+        className="flex min-h-dvh items-center justify-center bg-background px-6 font-sans"
+        role="status"
+        aria-label="Loading settings"
+        aria-busy="true"
+      >
+        <div className="flex flex-col items-center gap-3 text-center">
+          <span className="size-2 rounded-full bg-foreground-secondary" />
+          <span className="text-sm text-foreground-secondary">
+            Loading settings…
+          </span>
+        </div>
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="flex min-h-dvh items-center justify-center px-6">
-        <div className="text-center">
-          <p className="text-[14px] text-foreground-secondary">
+      <div className="flex min-h-dvh items-center justify-center bg-background px-6 font-sans">
+        <div className="max-w-sm text-center">
+          <p className="text-sm leading-6 text-foreground-secondary">
             Sign in to manage account, privacy, and project settings.
           </p>
           <Button
@@ -455,12 +460,12 @@ export default function SettingsPage() {
 
   if (!originalBuilder) {
     return (
-      <PageShell contentClassName="max-w-[760px]">
+      <PageShell contentClassName="max-w-3xl font-sans">
         <div className="flex min-h-[60dvh] flex-col items-center justify-center px-6 text-center">
-          <h1 className="text-[22px] font-semibold tracking-tight text-foreground">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Create the work page for this account.
           </h1>
-          <p className="mt-3 max-w-[480px] text-[14px] leading-6 text-foreground-secondary">
+          <p className="mt-3 max-w-md text-sm leading-6 text-foreground-secondary">
             This signed-in account does not have a builder profile yet. Paste
             something you shipped and watch it become a structured record.
           </p>
@@ -480,7 +485,7 @@ export default function SettingsPage() {
 
   return (
     <PageShell
-      contentClassName="max-w-[1000px]"
+      contentClassName="max-w-reading font-sans"
       header={
         <PageHeader
           eyebrow="Settings"
@@ -507,10 +512,10 @@ export default function SettingsPage() {
       }
     >
       <div>
-        <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,680px)]">
+        <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
           <SettingsSidenav active={active} onSelect={onSelect} />
 
-          <div className="min-w-0 max-w-[680px] flex-1">
+          <div className="min-w-0 max-w-2xl flex-1">
             <AnimatePresence mode="wait" initial={false}>
               <m.div
                 key={active}

@@ -42,6 +42,7 @@ export function Skeleton({
 }: SkeletonProps) {
   return (
     <div
+      {...props}
       aria-hidden="true"
       data-slot="skeleton"
       data-variant={variant}
@@ -50,7 +51,6 @@ export function Skeleton({
         variantStyles[variant],
         className,
       )}
-      {...props}
     />
   );
 }

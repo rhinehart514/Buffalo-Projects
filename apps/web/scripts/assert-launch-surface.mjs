@@ -313,11 +313,10 @@ if (
 
 if (
   !rootLayout.includes('id="retire-legacy-service-worker"') ||
-  !rootLayout.includes('strategy="beforeInteractive"') ||
-  !rootLayout.includes("<ServiceWorkerRegistration />")
+  !rootLayout.includes('strategy="beforeInteractive"')
 ) {
   failures.push(
-    "Legacy service-worker cleanup must run globally before and after hydration.",
+    "Legacy service-worker cleanup must run globally before hydration.",
   );
 }
 

@@ -5,7 +5,7 @@
 // overrides on the profile wrapper (see globals.css `[data-profile-theme]`), so
 // a theme never leaks into the rest of the app.
 
-export const PROFILE_THEMES = ["midnight", "graphite", "indigo"] as const;
+export const PROFILE_THEMES = ["midnight", "graphite", "lake"] as const;
 
 export type ProfileTheme = (typeof PROFILE_THEMES)[number];
 
