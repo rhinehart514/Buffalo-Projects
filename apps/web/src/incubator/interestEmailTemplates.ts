@@ -51,7 +51,7 @@ const emailWrapper = (content: string): string => `
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Buffalo Projects cohorts</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: ${EMAIL.background}; font-family: 'Geist Sans', system-ui, -apple-system, sans-serif;">
+<body style="margin: 0; padding: 0; background-color: ${EMAIL.background}; font-family: 'General Sans', system-ui, -apple-system, sans-serif;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: ${EMAIL.background};">
     <tr>
       <td align="center" style="padding: 40px 20px;">

@@ -1,7 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
+import { Button, Surface } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 export const SETTINGS_SECTIONS = [
@@ -27,7 +26,7 @@ export function SettingsSidenav({ active, onSelect }: SidenavProps) {
       variant="panel"
       radius="lg"
       padding="md"
-      className="sticky top-4 z-20 -mx-1 overflow-x-auto lg:top-8 lg:mx-0 lg:w-[220px] lg:shrink-0 lg:self-start lg:overflow-visible"
+      className="sticky top-2 z-20 -mx-1 overflow-x-auto lg:top-8 lg:mx-0 lg:w-56 lg:shrink-0 lg:self-start lg:overflow-visible"
     >
       <ul className="flex gap-1 lg:flex-col lg:gap-0.5">
         {SETTINGS_SECTIONS.map((s) => {
@@ -41,7 +40,7 @@ export function SettingsSidenav({ active, onSelect }: SidenavProps) {
                 onClick={() => onSelect(s.id)}
                 aria-current={isActive ? "true" : undefined}
                 className={cn(
-                  "relative h-auto w-auto justify-start rounded-panel px-3 py-3 text-left text-[14px] font-[family-name:var(--font-geist)] transition-[background-color,border-color,color] duration-150 lg:w-full",
+                  "relative min-h-10 h-auto w-auto justify-start rounded-panel px-3 py-3 text-left text-sm font-sans transition-[background-color,border-color,color] duration-150 lg:w-full",
                   "focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   isActive
                     ? [

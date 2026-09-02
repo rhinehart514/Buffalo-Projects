@@ -4,11 +4,13 @@ import type { ReactNode } from "react";
 
 import type { SettingsSectionId } from "./SettingsSidenav";
 
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Input } from "@/components/ui/Input";
-import { Surface } from "@/components/ui/Surface";
-import { Switch as ToggleSwitch } from "@/components/ui/Switch";
+import {
+  Button,
+  Card,
+  Input,
+  Surface,
+  Switch as ToggleSwitch,
+} from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 // ─── SectionCard ─────────────────────────────────────────────────────
@@ -35,13 +37,13 @@ export function SectionCard({ id, title, danger, children }: SectionCardProps) {
     >
       <h2
         id={`${id}-heading`}
-        className={`text-[16px] font-semibold font-[family-name:var(--font-geist)] ${
+        className={`text-base font-semibold font-sans ${
           danger ? "text-destructive" : "text-foreground"
         }`}
       >
         {title}
       </h2>
-      <div className="mt-4 flex flex-col gap-3">{children}</div>
+      <div className="mt-4 flex flex-col gap-3 font-sans">{children}</div>
     </Surface>
   );
 }
@@ -82,10 +84,10 @@ export function ToggleRow({
   onChange,
 }: ToggleRowProps) {
   return (
-    <SettingsRow className="flex items-start justify-between gap-6">
+    <SettingsRow className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:gap-6">
       <div className="min-w-0 flex-1">
-        <p className="text-[14px] font-medium text-foreground">{label}</p>
-        <p className="mt-1 text-[12px] text-foreground-secondary">
+        <p className="text-sm font-medium text-foreground">{label}</p>
+        <p className="mt-1 text-xs leading-5 text-foreground-secondary">
           {description}
         </p>
       </div>
@@ -124,7 +126,7 @@ export function SettingsInput({
       placeholder={placeholder}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 px-3 py-0 text-[14px]"
+      className="h-10 px-3 py-0 text-sm font-sans"
     />
   );
 }
@@ -149,7 +151,7 @@ export function SettingsInlineAction({
       size="sm"
       onClick={onClick}
       disabled={disabled}
-      className="h-auto px-0 py-0 text-[13px] hover:bg-transparent"
+      className="min-h-8 px-1 py-0 text-sm hover:bg-transparent pointer-coarse:min-h-11"
     >
       {children}
     </Button>

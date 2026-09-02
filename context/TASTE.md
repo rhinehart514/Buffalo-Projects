@@ -12,17 +12,83 @@ Use ordinary public nouns and actions. Show sources, limits, permission, progres
 
 Buffalo Projects should feel like Buffalo on a clear winter day: lucid, capable, local, and unsentimental. It should not borrow identity from sports shorthand, generic civic branding, skyline decoration, or invented local character.
 
-The original rocket silhouette is the Buffalo Projects mark. Use it on Buffalo Projects-owned surfaces, not as a stamp on external Jobs, Events, Organizations, Projects, or people. Cobalt indicates Buffalo Projects action, focus, selection, connection, or live activity. Ink and source-owned styling keep the person's or source's authority visible.
+The original rocket silhouette is the Buffalo Projects mark. Use it on Buffalo Projects-owned surfaces, not as a stamp on external Jobs, Events, Organizations, Projects, or people. Clear Buffalo blue indicates Buffalo Projects action, focus, selection, connection, or live activity. Ink and source-owned styling keep the person's or source's authority visible.
 
 Warm eggshell is the public field, near-black ink carries structure, and restrained Lake Erie or winter blue can orient the Map. Coral may distinguish verified external Events without becoming a second brand color. Glass is only for a temporary layer crossing meaningful content.
 
 Do not invent imagery for real Jobs, Events, Organizations, places, rooms, or people. Prefer source-owned imagery or a clear typographic treatment. A generated image may guide crop or tone; it is never evidence.
 
-## Frontier confidence
+## Functional minimalism
 
-Give consequential surfaces large, calm spatial decisions and editorial pacing between statement, evidence, and action. One powerful functional object should carry the surface while navigation, controls, and explanation recede until they become relevant. Advanced capability should feel native rather than theatrically futuristic.
+Make content feel almost undesigned and interaction feel exceptionally designed. The visual system is a quiet, precise shell around open content, one strong functional object, localized information density, and small high-capability controls. Capability recedes until the person's intent calls it forward.
 
-Use fluid rhythm, deliberate asymmetry, readable measures, and strong changes in scale before adding containment or decoration. Borrow the confidence and information choreography of current OpenAI surfaces, not their exact layouts, monochrome identity, or product chrome. Buffalo Projects remains warmer, more local, source-attached, and oriented toward real action.
+Share typography, spacing logic, material roles, color meaning, border language, and motion physics across the product. Do not force every Job, Event, Project, result, map inspection, or piece of Intelligence into the same geometry. Consistency is coherent reasoning, not identical rectangles.
+
+### Composition and density
+
+- Establish one center of gravity and one strongest current action. Supporting information loses spatial prominence instead of receiving equivalent containment.
+- Give consequential surfaces frontier confidence: large, calm spatial decisions; editorial pacing between statement, evidence, and action; and advanced capability that feels native rather than theatrically futuristic. Borrow the confidence and information choreography of current OpenAI surfaces, not their exact layouts, monochrome identity, or product chrome.
+- Default to an open field, the useful object, and almost no apparatus. Introduce local controls when someone engages the object; reveal advanced capability only when the task requires it.
+- Let prose sit on the field, lists remain lists, and source metadata attach directly to the fact or claim it qualifies. A boundary must mark an independent object, interaction, selection, or change of context.
+- Keep controls compact when compactness leaves more room for the work. A short action should not become full-width merely to look comfortable. Touch targets and accessible names remain complete even when the visible geometry is small.
+- Navigation establishes location and then recedes. Persistent toolbars exist only when their commands remain repeatedly relevant to the current object or view.
+- Floating controls require a meaningful content plane—such as the Map, media, a visualization, a document, or a timeline—whose context remains useful beneath them.
+- Asymmetric tiled composition is allowed when unequal regions express real hierarchy and together form one coherent object. It is not permission for a dashboard wall or a generic bento grid.
+
+### Typography and information
+
+- Static information defaults to typography. Interactive state earns shape.
+- Use typography, placement, alignment, repetition, and empty space to establish hierarchy before color or containment. Large numbers and short statements may carry a composition; labels and metadata stay small, exact, and quiet.
+- Use General Sans for authored emphasis, interface, reading, and data roles during the current migration. Keep the data role named for future fixed-width treatment, but do not use monospace as decorative evidence theater.
+- Keep metadata inline when a dot, line break, or plain phrase communicates it. Do not turn categories, provenance, freshness, or ordinary status into chips by reflex.
+- Treat charts, timelines, status marks, progress traces, and maps as interface primitives. Own their presentation, remove nonessential furniture, highlight only meaningful state, and keep the underlying values and accessible interpretation available.
+
+### Geometry and containment
+
+Controls may be more visibly designed than content. Strong geometry communicates the kind of interaction:
+
+- A circle belongs to one conventional icon action.
+- A capsule belongs to a compact action, visible selection, removable filter, or two-to-five closely related modes affecting the same object or view.
+- A soft rectangle belongs to an interactive object that needs more information, such as search or a result row.
+- A larger plane or sheet belongs to a temporary contextual environment.
+- Content, headings, metadata, and ordinary sequences remain open unless they have independent state or identity.
+
+Pills cluster by function. Every cluster must have one interaction family that explains why its controls belong together. Short text, metadata, category membership, navigation, and clickability do not by themselves earn a capsule.
+
+Nested geometry should be optically related. Large surfaces, inset regions, capsule controls, and circular actions become progressively tighter and more interactive. Do not apply one radius indiscriminately or assemble unrelated corner values inside the same object.
+
+### Material, color, and depth
+
+- Depth must correspond to interaction depth. Use separation, overlap, translucency, or shadow when one temporary or interactive layer genuinely sits above meaningful content.
+- Keep content on the field or a quiet primary surface. Do not spread elevated, translucent, or glass material through the content layer as decoration.
+- Build hierarchy from a few related material levels: field, primary surface, secondary surface, inverse surface, temporary layer, and hairline. Prefer tonal density and material contrast to a larger palette.
+- Clear Buffalo blue means Buffalo Projects action, focus, selection, connection, or live activity. It does not decorate static categories or make every primary noun feel branded.
+- A selected state should be quietly undeniable through material, geometry, position, expansion, or attached context—not a faint blue border alone. Written state and structure must preserve the meaning without color.
+- Resting depth is nearly imperceptible. Stronger shadow belongs to a temporary layer, meaningful overlap, or direct interaction—not ordinary content grouping.
+
+### Iconography
+
+- Use a symbol without a visible text label only when the action is conventional enough that compression improves the interface without ambiguity. Keep the accessible name.
+- Use source-owned marks for source identity and the Buffalo Projects rocket for Buffalo Projects identity. Do not invent decorative identity glyphs for real records.
+- Do not add icons merely to decorate categories, metadata rows, headings, or empty circular slots. When a symbol needs explanation every time, use the noun.
+
+### Motion and feedback
+
+- Motion explains arrival, selection, attachment, expansion, reordering, or recovery and then settles. It does not make static content perform.
+- Direct feedback is immediate and small. Pressed controls respond physically; selected objects may expand or reveal attached context; anchored layers originate from the object that opened them.
+- Frequent keyboard actions and routine scanning should feel instant. Do not animate interactions whose repetition makes motion an obstacle.
+- Prefer interruptible transitions for state that can reverse. Entering content may arrive more deliberately; exits and releases respond faster. Avoid routine bounce, looping motion, decorative stagger, and large travel.
+- Respect reduced motion and reduced transparency without removing state clarity. A motion-free path must retain the same capability and spatial meaning.
+
+### States, trust, and accessibility
+
+- Loading, empty, error, degraded, disabled, permission-limited, selected, uncertain, and recovery states belong to the object's real anatomy. Do not bolt them on as generic banners after the default composition is finished.
+- Loading preserves the eventual silhouette without inventing activity. Empty states remove unused structure. Errors name the immediate fact, retain useful context, and offer one clear recovery.
+- Attach source, freshness, precision, permission, uncertainty, and outside authority directly to the information or action they qualify. Distinguish observation, inference, recommendation, action, and result through language and structure.
+- Focus remains visible, keyboard order follows the visual relationship, compact controls retain adequate coarse-pointer targets, and text scaling does not break access to actions or evidence.
+- Peeking may imply additional content or capability only when that continuation is real and reachable. It is not decorative cropping.
+
+The web should use content-first hierarchy, functional layering, compact controls, progressive capability, physical state, precise geometry, and restraint. It should not imitate iOS navigation, settings tables, system materials, tab bars, or other platform forms whose assumptions do not fit the web product.
 
 ## Brand voice
 
@@ -99,6 +165,7 @@ Durable company meaning and public interpretation live in [`COMPANY.md`](../COMP
 
 ## Product expression
 
+- Describe proposed product compositions through the real object, action, and result. Do not invent a branded noun to make a workflow, view, query, digest, assistant behavior, or bundle of existing capabilities sound like a product. Introduce a product noun only when a durable domain distinction and demonstrated use require one.
 - Let the company have a precise internal grammar without turning it into interface chrome. Ask what the person is trying to move before requiring them to classify it; `Make something`, `Find something`, and `Join something` may provide examples without becoming required modes or matching tabs. Intelligence, Capability, Infrastructure, Frontier, Capacity, and Advantage remain underneath the experience.
 - Attach action to the useful Job, Event, Project need, program, source, or other path. Do not create an `Act` destination that makes people move the same context into another product surface.
 - Treat `Bring your organization` as a source-side contribution and authority path, visually subordinate to the three individual modes until repeated organization work earns more surface. Keep public-source suggestions distinct from verified Organization-controlled changes.
@@ -120,9 +187,11 @@ Durable company meaning and public interpretation live in [`COMPANY.md`](../COMP
 
 ## Avoid
 
-Avoid dashboards by default, feature grids, excessive cards, decorative containers, pill clusters, floating capsule navigation, gradients used as sophistication, purple AI styling, bento layouts, giant blurred shapes, decorative technical annotation, fake metrics, fake organizations, dead controls, chat transcripts, and AI personas.
+Avoid dashboards by default, feature grids, interchangeable card walls, generic bento grids, excessive cards, decorative containers, unrelated pill clusters, floating capsule navigation, static taxonomies rendered as chips, gradients used as sophistication, purple AI styling, giant blurred shapes, decorative technical annotation, fake metrics, fake organizations, dead controls, chat transcripts, and AI personas.
 
 Do not introduce a centered SaaS hero, eyebrow pill plus oversized headline, two-CTA opener, generic component-library composition, or dark mode presented as premium.
+
+Do not let control chrome compete with the work, content and controls receive equally strong material, translucency appear without a real layer, persistent toolbars appear without frequent local use, weak selected states depend on color alone, one radius flatten every kind of object, or advanced capability appear before the interaction establishes a need.
 
 Do not add generic composition primitives named `Hero`, `FeatureCard`, `StatsGrid`, `BentoGrid`, or `GlassCard`. Existing composition primitives should continue to name stable spatial relationships rather than page templates.
 

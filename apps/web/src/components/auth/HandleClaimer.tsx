@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import {
   useHandleAvailability,
   type HandleStatus,
 } from "./useHandleAvailability";
 
-import { Check, Loader2 } from "@/icons";
+import { AlertCircle, Check, Loader2 } from "@/icons";
 import { sanitizeHandle } from "@/lib/handle";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +26,7 @@ interface HandleClaimerProps {
 
 /**
  * The signature handle claimer for the join flow: the handle rendered inline
- * with an "@" affordance, an availability pill, a status line, and one-click
+ * with an "@" affordance, explicit availability, and one-click
  * suggestions. Same availability backend as HandleInput (via
  * {@link useHandleAvailability}) — just the larger, commit-first presentation.
  * Themed with the repo's tokens. No public URL is shown here: the handle is the
@@ -44,6 +44,8 @@ export function HandleClaimer({
   const measureRef = useRef<HTMLSpanElement>(null);
   const [focused, setFocused] = useState(false);
   const [width, setWidth] = useState(80);
+  const inputId = useId();
+  const statusId = useId();
 
   const { status, error } = useHandleAvailability(value);
   const available = status === "available";
@@ -74,48 +76,61 @@ export function HandleClaimer({
       return {
         cls: "text-foreground-secondary",
         text: "Lowercase letters, numbers, and hyphens.",
-        dot: null as string | null,
+        icon: null,
       };
     }
     if (status === "checking") {
       return {
         cls: "text-foreground-secondary",
         text: "Checking availability…",
-        dot: null,
+        icon: <Loader2 aria-hidden className="size-3.5" />,
       };
     }
     if (taken || invalid) {
       return {
         cls: "text-destructive",
         text: error ?? "Not available.",
-        dot: "destructive",
+        icon: <AlertCircle aria-hidden className="size-3.5" />,
       };
     }
     return {
       cls: "text-success",
       text: "Available — this one's yours.",
-      dot: "success",
+      icon: <Check aria-hidden className="size-3.5" strokeWidth={2.2} />,
     };
   })();
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* The handle claimer */}
+    <div data-slot="handle-claimer" className="flex flex-col gap-3">
       <label
+        htmlFor={inputId}
+        className="text-[13px] font-medium text-foreground"
+      >
+        Choose your handle
+      </label>
+      <div
+        onMouseDown={(event) => {
+          if (event.target !== inputRef.current) {
+            event.preventDefault();
+            inputRef.current?.focus();
+          }
+        }}
         className={cn(
-          "group flex w-full items-center gap-2 rounded-input border bg-card px-4 py-4 text-left transition-colors",
+          "group flex min-h-14 w-full items-center gap-2 rounded-input border bg-background px-4 py-3 text-left transition-[border-color,box-shadow,background-color] duration-[var(--bp-motion-micro)] motion-reduce:transition-none",
           focused
             ? available
-              ? "border-success ring-2 ring-success/25"
-              : "border-border-strong ring-2 ring-foreground/5"
-            : "border-border hover:border-border-strong",
+              ? "border-success ring-2 ring-success/20"
+              : "border-ring ring-2 ring-ring/20"
+            : "border-input hover:border-border-hover",
+          (taken || invalid) && "border-destructive/70",
         )}
       >
-        <span className="flex flex-1 items-baseline overflow-hidden font-mono text-[19px] leading-tight tracking-tight sm:text-[22px]">
+        <span className="flex min-w-0 flex-1 items-baseline overflow-hidden font-sans text-[19px] leading-tight tracking-tight sm:text-[22px]">
           <span className="shrink-0 text-foreground-secondary">@</span>
           <span className="relative inline-flex items-baseline">
             <input
               ref={inputRef}
+              id={inputId}
               value={value}
               onChange={(e) => onChange(sanitizeHandle(e.target.value))}
               onFocus={() => setFocused(true)}
@@ -132,90 +147,63 @@ export function HandleClaimer({
               autoComplete="off"
               maxLength={30}
               aria-label="Your handle"
+              aria-describedby={statusId}
+              aria-invalid={taken || invalid || undefined}
+              aria-busy={status === "checking" || undefined}
               style={{ width }}
               className={cn(
-                "border-0 bg-transparent p-0 font-mono outline-hidden placeholder:text-foreground-tertiary",
+                "border-0 bg-transparent p-0 font-sans outline-hidden placeholder:text-foreground-tertiary",
                 available ? "text-success" : "text-foreground",
               )}
             />
             <span
               ref={measureRef}
               aria-hidden="true"
-              className="invisible absolute whitespace-pre font-mono text-[19px] tracking-tight sm:text-[22px]"
+              className="invisible absolute whitespace-pre font-sans text-[19px] tracking-tight sm:text-[22px]"
             >
               {value || "yourname"}
             </span>
           </span>
         </span>
 
-        {/* Availability pill */}
-        <span
-          className={cn(
-            "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] transition-all",
-            status === "idle" || status === "checking"
-              ? available
-                ? ""
-                : "opacity-0"
-              : "opacity-100",
-            available && "border-success/40 bg-success/15 text-success",
-            (taken || invalid) &&
-              "border-destructive/40 bg-destructive/10 text-destructive",
-            status === "checking" &&
-              "border-border bg-transparent text-foreground-secondary opacity-100",
-          )}
-        >
-          {status === "checking" && (
-            <Loader2 className="size-3" aria-hidden="true" />
-          )}
-          {available && (
-            <Check className="size-3" strokeWidth={2.4} aria-hidden="true" />
-          )}
-          {available
-            ? "available"
-            : taken
-              ? "taken"
-              : invalid
-                ? "invalid"
-                : status === "checking"
-                  ? "checking"
-                  : ""}
-        </span>
-      </label>
+        {status !== "idle" ? (
+          <span
+            aria-hidden
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium",
+              available && "text-success",
+              (taken || invalid) && "text-destructive",
+              status === "checking" && "text-foreground-secondary",
+            )}
+          >
+            {statusLine.icon}
+          </span>
+        ) : null}
+      </div>
 
-      {/* Status line */}
       <div
+        id={statusId}
         aria-live="polite"
+        role={taken || invalid ? "alert" : "status"}
         className={cn(
-          "flex min-h-[1.25rem] items-center gap-2 font-mono text-[13px]",
+          "flex min-h-5 items-center gap-2 text-[12px] leading-5",
           statusLine.cls,
         )}
       >
-        {statusLine.dot && (
-          <span
-            className={cn(
-              "size-1.5 rounded-full",
-              statusLine.dot === "success" ? "bg-success" : "bg-destructive",
-            )}
-            aria-hidden="true"
-          />
-        )}
+        {statusLine.icon}
         <span>{statusLine.text}</span>
       </div>
 
-      {/* Suggestions */}
       {suggestions.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[12px] text-foreground-secondary">
-            try
-          </span>
+        <div aria-label="Handle suggestions" className="flex flex-wrap gap-2">
           {suggestions.map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => onChange(sanitizeHandle(s))}
-              className="rounded-button border border-border bg-muted/45 px-2.5 py-1 font-mono text-[13px] text-foreground-secondary transition-colors hover:border-border-strong hover:text-foreground"
+              className="focus-blue inline-flex min-h-8 items-center rounded-button border border-border bg-transparent px-2.5 font-sans text-[12px] text-foreground-secondary transition-colors hover:border-border-hover hover:bg-accent hover:text-foreground pointer-coarse:min-h-11"
             >
-              {s}
+              Try @{s}
             </button>
           ))}
         </div>

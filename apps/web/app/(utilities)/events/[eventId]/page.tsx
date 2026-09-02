@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import { findComposedEvent } from "@/composition/runtime";
-import { serializeJsonLd } from "@/lib/jsonLd";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { getPublicSpaceForEvent } from "@/spaces/eventLinkage";
 
 const SITE_URL = "https://buffaloprojects.com";
 
@@ -74,7 +75,8 @@ export default async function EventDetailPage({ params }: Props) {
   if (!composed) {
     notFound();
   }
-  const { view } = composed;
+  const { record, view } = composed;
+  const space = getPublicSpaceForEvent(record);
   const sourceContinuationUrl = view.continuationUrl ?? view.sourceUrl;
   const pageUrl = `${SITE_URL}${view.detailPath}`;
   const today = new Date().toISOString().slice(0, 10);
@@ -149,88 +151,53 @@ export default async function EventDetailPage({ params }: Props) {
   ] as const;
 
   return (
-    <main className={styles["page"]}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
-      />
-      <div className={styles["wrap"]}>
-        <Link href="/events" className={styles["back"]}>
-          ← Back to events on the map
-        </Link>
-        <div className={styles["hero"]}>
-          <header className={`${styles["card"]} ${styles["copy"]}`}>
-            <p className={styles["eyebrow"]}>Independently hosted event</p>
-            <h1
-              className={styles["title"]}
-              data-long-title={view.name.length > 52 || undefined}
-            >
-              {view.name}
-            </h1>
-            <p className={styles["subtitle"]}>
-              Hosted by {view.host} · {view.dateOrCadence}
-            </p>
-            <p className={styles["summary"]}>
-              Buffalo Projects makes this event easier to find. The organizer
-              owns the event and remains the final source for attendance
-              details.
-            </p>
-          </header>
-          <div
-            className={`${styles["card"]} ${styles["media"]}`}
-            data-contain={view.imagePath ? "false" : "true"}
+    <PublicDetail
+      structuredData={[schema]}
+      backHref="/events"
+      backLabel="Back to events on the map"
+      eyebrow="Independently hosted event"
+      title={view.name}
+      subtitle={`Hosted by ${view.host} · ${view.dateOrCadence}`}
+      summary="Buffalo Projects makes this event easier to find. The organizer owns the event and remains the final source for attendance details."
+      media={{
+        src: view.imagePath ?? undefined,
+        alt: view.imageAlt ?? "",
+        monogram: view.host.slice(0, 2).toUpperCase(),
+        contain: !view.imagePath,
+      }}
+      section={{
+        id: "event-details",
+        title: "Event details",
+        lead: "Published information from the credited organizer source.",
+        facts,
+        notices: [
+          "This is external context, not Buffalo Projects programming. Check time, access, cost, and availability with the organizer before going.",
+        ],
+      }}
+      aside={
+        <aside className={`${styles["card"]} ${styles["aside"]}`}>
+          <h2 className={styles["asideTitle"]}>Confirm with the organizer</h2>
+          <p className={styles["trust"]}>
+            The credited source remains final authority for this event.
+          </p>
+          <a
+            href={sourceContinuationUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={styles["primary"]}
           >
-            {view.imagePath ? (
-              <img src={view.imagePath} alt={view.imageAlt ?? ""} />
-            ) : (
-              <div className={styles["monogram"]}>
-                {view.host.slice(0, 2).toUpperCase()}
-              </div>
-            )}
-          </div>
-        </div>
-        <div className={styles["body"]}>
-          <section
-            className={`${styles["card"]} ${styles["section"]}`}
-            aria-labelledby="event-details"
-          >
-            <h2 id="event-details">Event details</h2>
-            <p className={styles["sectionLead"]}>
-              Published information from the credited organizer source.
-            </p>
-            <dl className={styles["facts"]}>
-              {facts.map(([label, value]) => (
-                <div key={label} className={styles["fact"]}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className={styles["notice"]}>
-              This is external context, not Buffalo Projects programming. Check
-              time, access, cost, and availability with the organizer before
-              going.
-            </div>
-          </section>
-          <aside className={`${styles["card"]} ${styles["aside"]}`}>
-            <h2 className={styles["asideTitle"]}>Confirm with the organizer</h2>
-            <p className={styles["trust"]}>
-              The credited source remains final authority for this event.
-            </p>
-            <a
-              href={sourceContinuationUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={styles["primary"]}
-            >
-              Open {view.host} ↗
-            </a>
-            <Link href="/events" className={styles["secondary"]}>
-              Browse all events
+            Open {view.host} ↗
+          </a>
+          <Link href="/events" className={styles["secondary"]}>
+            Browse all events
+          </Link>
+          {space ? (
+            <Link href={space.links.detail} className={styles["secondary"]}>
+              {space.displayName} · {space.statusLabel}
             </Link>
-          </aside>
-        </div>
-      </div>
-    </main>
+          ) : null}
+        </aside>
+      }
+    />
   );
 }

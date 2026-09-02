@@ -1,13 +1,12 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui";
+import { Button } from "@/components/ui";
 import {
   Card,
   CardContent,
@@ -15,7 +14,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/Card";
+} from "@/components/ui";
+import { Loader2 } from "@/icons";
 import { auth } from "@/services/firebase";
 import type { Project, ProjectInviteKind, ProjectRole } from "@/types/domain";
 

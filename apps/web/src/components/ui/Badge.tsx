@@ -4,9 +4,10 @@
 
 "use client";
 
-import { Slot } from "@radix-ui/react-slot";
+import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentPropsWithoutRef } from "react";
+import { isValidElement } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -59,8 +60,8 @@ function BrandLogo({ logo }: { logo: BadgeLogo }) {
 
 export const badgeVariants = cva(
   [
-    "inline-flex items-center justify-center border font-medium",
-    "whitespace-nowrap leading-none transition-[background-color,border-color,color,opacity,box-shadow] duration-150",
+    "inline-flex items-center justify-center rounded-badge border border-border/80 font-medium",
+    "whitespace-nowrap leading-none transition-[background-color,border-color,color,opacity,box-shadow] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
     "focus-blue",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:shrink-0",
@@ -84,10 +85,9 @@ export const badgeVariants = cva(
         ghost: "border-transparent bg-transparent shadow-none",
       },
       size: {
-        lg: "h-7 min-w-7 gap-1.5 rounded-md px-2 text-xs [&_svg]:size-3.5",
-        md: "h-6 min-w-6 gap-1.5 rounded-md px-[0.45rem] text-xs [&_svg]:size-3.5",
-        default:
-          "h-6 min-w-6 gap-1.5 rounded-md px-[0.45rem] text-xs [&_svg]:size-3.5",
+        lg: "h-7 min-w-7 gap-1.5 px-2 text-xs [&_svg]:size-3.5",
+        md: "h-6 min-w-6 gap-1.5 px-[0.45rem] text-xs [&_svg]:size-3.5",
+        default: "h-6 min-w-6 gap-1.5 px-[0.45rem] text-xs [&_svg]:size-3.5",
         sm: "h-5 min-w-5 gap-1 rounded-sm px-[0.325rem] text-[0.6875rem] leading-3 [&_svg]:size-3",
         xs: "h-4 min-w-4 gap-1 rounded-sm px-1 text-[0.625rem] leading-2 [&_svg]:size-3",
       },
@@ -228,20 +228,30 @@ export function Badge({
   children,
   ...props
 }: BadgeProps) {
-  const Comp = asChild ? Slot : "span";
+  const child =
+    asChild && isValidElement<{ children?: ReactNode }>(children)
+      ? children
+      : undefined;
 
-  return (
-    <Comp
-      data-slot="badge"
-      aria-disabled={disabled || undefined}
-      className={cn(
+  return useRender({
+    defaultTagName: "span",
+    render: child,
+    props: {
+      "data-slot": "badge",
+      "aria-disabled": disabled || undefined,
+      className: cn(
         badgeVariants({ variant, size, appearance, shape, disabled }),
         className,
-      )}
-      {...props}
-    >
-      {!asChild && logo ? <BrandLogo logo={logo} /> : null}
-      {children}
-    </Comp>
-  );
+      ),
+      ...props,
+      children: asChild ? (
+        child?.props.children
+      ) : (
+        <>
+          {logo ? <BrandLogo logo={logo} /> : null}
+          {children}
+        </>
+      ),
+    },
+  });
 }

@@ -1,5 +1,21 @@
 # History
 
+## 2026-09-02: Results became the unit of production
+
+The company model already explained how Project progress improves Intelligence and how repeated Capability can become Infrastructure, but current products and intended releases still appeared as adjacent parts rather than one operated system. Jacob called for the full production loop across the work.
+
+The accepted direction now begins with source-backed reality and a live Project, intent, or external trigger; delivers one bounded useful result without requiring continuity; permits deeper watching, Project state, or Action only when earned; and closes through Result evidence, Follow-through, recovery, authorized learning, and the disposition of repeated work. The Buffalo Project Brief focus is the first deliberate production run. Spaces may deliver Capability physically, while Map and machine surfaces distribute it publicly, but neither attendance nor traffic is the loop's result.
+
+This decision rejects a feature factory, acquisition funnel, data flywheel, consulting loop, and universal domain lifecycle. Jobs, Events, Projects, Spaces, Actions, and future domains retain their distinct owners and semantics while occupying different roles in one result-to-capability production system.
+
+## 2026-09-02: Spaces became the physical Capability layer
+
+Jacob introduced Spaces as the missing distinction between Buffalo Projects helping people find Events everywhere and Buffalo Projects having a dependable in-person presence at a small number of places. The accepted direction defines Events as the broad, source-neutral discovery release and Spaces as independently operated Places where Buffalo Projects has an explicit, current, continuing role in making Capability available in person.
+
+469 Franklin became the planned first and flagship Space, expressed as Buffalo Projects at 469 Franklin. This designation does not make it a Buffalo Projects-owned location or transfer authority over independently hosted Events. The earlier participating-space, Place, Host, Session, and working-room boundaries remain underneath the public name.
+
+This reframed rather than reversed the August 28 decision that releases structure the company and places remain independent. Spaces is a first-party physical distribution and Capability family, not a venue directory, partner network, company-grammar noun, or claim that every Event venue participates. Public activation remains gated by operator-confirmed responsibilities and a real Session; a plural collection or permanent navigation remains unearned.
+
 ## Before the public Map: authenticated Projects
 
 Buffalo Projects first accumulated authenticated Projects, builder records, profiles, invitations, vouches, administration, integrations, a CLI, and an MCP server. Those capabilities remain implemented for existing users. Their existence does not establish that they should define the future product.

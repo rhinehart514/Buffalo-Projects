@@ -26,9 +26,9 @@ const upgradeInsecureRequests =
 const CONTENT_SECURITY_POLICY = `
   default-src 'self';
   script-src 'self' ${isDev ? "'unsafe-eval'" : ""} 'unsafe-inline' https://www.gstatic.com https://www.google-analytics.com https://www.googletagmanager.com https://app.posthog.com https://*.firebaseapp.com;
-  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+  style-src 'self' 'unsafe-inline' https://api.fontshare.com;
   img-src 'self' data: blob: https://lh3.googleusercontent.com https://firebasestorage.googleapis.com https://images.unsplash.com https://*.githubusercontent.com https://www.google.com https://*.licdn.com https://*.google-analytics.com https://www.googletagmanager.com;
-  font-src 'self' data: https://fonts.gstatic.com;
+  font-src 'self' data: https://cdn.fontshare.com;
   connect-src 'self'${emulatorConnectSrc} https://tiles.openfreemap.org https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://app.posthog.com https://api.resend.com https://*.upstash.io https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://api.github.com https://generativelanguage.googleapis.com;
   worker-src 'self' blob:;
   frame-src 'self' https://www.youtube.com https://player.vimeo.com;

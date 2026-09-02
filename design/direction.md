@@ -24,9 +24,7 @@ The long-term direction study supplied by Jacob sharpens the subject: local oppo
 
 ## Type direction
 
-- **Display/orientation:** Clash Display variable, 520–650 weight, tight but not crushed tracking, used for the route title and selected composition title only. Source: Fontshare; Fontshare Free Font License permits personal and commercial use.
-- **Body/interface:** Geist Sans, 400–650 weight, compact line height, 62–72ch maximum reading measure. Source: Vercel; SIL Open Font License 1.1.
-- **Data/code:** Geist Mono only for token names, dimensions, and code values; not a third expressive family.
+- **All roles:** General Sans variable, 400–650 weight for interface and reading, with the existing display/data sizing and tracking contracts. Use it for authored emphasis, interface, reading, and data/code values while this migration completes. Source: Fontshare API; ITF Free Font License permits API-based commercial web use but requires written consent for self-hosting or redistribution.
 
 Roles: display 32–48px fluid; headline 22–32px; title 16–20px; body 14–16px; label 12–13px; caption 11–12px; data 11–13px monospace. Labels stay sentence case unless the literal data format requires otherwise.
 

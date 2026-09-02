@@ -9,9 +9,7 @@ import {
   SettingsRow,
 } from "../components/SettingsAtoms";
 
-import { Button } from "@/components/ui/Button";
-import { TagChip } from "@/components/ui/Chip";
-import { Input } from "@/components/ui/Input";
+import { Button, Input, TagChip } from "@/components/ui";
 
 interface IdentitySectionProps {
   userId: string;
@@ -46,11 +44,11 @@ export function IdentitySection({
 }: IdentitySectionProps) {
   return (
     <SectionCard id="profile" title="Identity">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="settings-name"
-            className="text-[13px] font-medium text-foreground-secondary"
+            className="text-sm font-medium text-foreground-secondary"
           >
             Name
           </label>
@@ -64,7 +62,7 @@ export function IdentitySection({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="settings-oneliner"
-            className="text-[13px] font-medium text-foreground-secondary"
+            className="text-sm font-medium text-foreground-secondary"
           >
             One-liner
           </label>
@@ -79,10 +77,8 @@ export function IdentitySection({
 
       {/* Skills */}
       <div className="flex flex-col gap-2">
-        <p className="text-[13px] font-medium text-foreground-secondary">
-          Skills
-        </p>
-        <SettingsRow className="flex flex-wrap items-center gap-2 p-3">
+        <p className="text-sm font-medium text-foreground-secondary">Skills</p>
+        <SettingsRow className="flex min-h-12 flex-wrap items-center gap-2 p-3">
           {skills.map((s) => (
             <TagChip
               key={s}
@@ -91,7 +87,7 @@ export function IdentitySection({
               onRemove={() => setSkills((arr) => arr.filter((t) => t !== s))}
             />
           ))}
-          <div className="min-w-[190px] flex-1">
+          <div className="min-w-48 flex-1">
             <Input
               value={skillDraft}
               onChange={(e) => setSkillDraft(e.target.value)}
@@ -106,7 +102,7 @@ export function IdentitySection({
                 }
               }}
               placeholder="Add a skill, press Enter"
-              className="h-8 border-transparent bg-transparent px-2 py-0 text-[13px] hover:border-border focus:border-border-hover"
+              className="h-8 border-transparent bg-transparent px-2 py-0 text-sm hover:border-border focus:border-border-hover"
             />
           </div>
         </SettingsRow>
@@ -114,9 +110,7 @@ export function IdentitySection({
 
       {/* Avatar Upload */}
       <div className="flex flex-col gap-2">
-        <p className="text-[13px] font-medium text-foreground-secondary">
-          Avatar
-        </p>
+        <p className="text-sm font-medium text-foreground-secondary">Avatar</p>
         <AvatarUpload
           userId={userId}
           currentAvatarUrl={avatarUrl}
@@ -128,6 +122,7 @@ export function IdentitySection({
         <Button
           type="button"
           disabled={savingProfile}
+          status={savingProfile ? "pending" : undefined}
           onClick={onSaveProfile}
           variant="secondary"
           size="lg"

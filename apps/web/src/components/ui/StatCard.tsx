@@ -1,7 +1,11 @@
+"use client";
+
+import { m, useReducedMotion } from "motion/react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { CardMeta } from "./Card";
 
+import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
 export interface StatCardProps extends Omit<
@@ -39,15 +43,24 @@ export function StatCard({
   className,
   ...props
 }: StatCardProps) {
+  const reduce = useReducedMotion() ?? false;
+  const valueVariants = ANIMATIONS.gestures.reveal.resolve(reduce);
+  const progressRatio = Math.max(0, Math.min(1, progress));
   const number = (
-    <div className="flex items-baseline gap-1.5">
+    <m.div
+      data-slot="stat-value"
+      initial="initial"
+      animate="animate"
+      variants={valueVariants}
+      className="flex items-baseline gap-1.5"
+    >
       <span className="text-3xl font-semibold tabular-nums leading-none text-foreground sm:text-4xl">
         {value}
       </span>
       {suffix ? (
         <span className="text-base text-muted-foreground">{suffix}</span>
       ) : null}
-    </div>
+    </m.div>
   );
   const deltaLine = delta ? (
     <p
@@ -84,9 +97,15 @@ export function StatCard({
           aria-hidden="true"
           className="mt-3 h-px overflow-hidden bg-foreground/[0.12]"
         >
-          <div
-            className="h-full bg-[hsl(var(--success))]"
-            style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }}
+          <m.div
+            data-slot="stat-progress"
+            initial={reduce ? false : { scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={
+              reduce ? { duration: 0 } : ANIMATIONS.motion.settle.transition
+            }
+            className="h-full origin-left bg-[hsl(var(--success))]"
+            style={{ width: `${progressRatio * 100}%` }}
           />
         </div>
       </div>

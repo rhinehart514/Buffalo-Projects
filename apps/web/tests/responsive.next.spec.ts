@@ -12,7 +12,10 @@ test.describe("Responsive — Mobile Viewport", () => {
 
     // Current public continuation is accessible from the Map.
     await expect(
-      page.getByRole("link", { name: "Free working room", exact: true }),
+      page.getByRole("link", {
+        name: "Bring real work to the free working room",
+        exact: true,
+      }),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -51,11 +54,14 @@ test.describe("Responsive — Mobile Viewport", () => {
       page.getByRole("searchbox", { name: "Search the Buffalo map" }),
     ).toBeVisible();
     await expect(
-      page.locator("#mobile-map-layer-controls").getByRole("button").first(),
+      page.locator("#map-layer-controls").getByRole("button").first(),
     ).toBeVisible();
     await expect(page.locator("[data-map-item-id]").first()).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Free working room", exact: true }),
+      page.getByRole("link", {
+        name: "Bring real work to the free working room",
+        exact: true,
+      }),
     ).toBeVisible();
   });
 
@@ -82,7 +88,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     const primaryCta = page.getByRole("link", {
-      name: "Free working room",
+      name: "Bring real work to the free working room",
       exact: true,
     });
     const ctaBox = await primaryCta.boundingBox();

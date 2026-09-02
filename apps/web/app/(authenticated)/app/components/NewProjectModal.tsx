@@ -1,12 +1,10 @@
 "use client";
 
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { SmartProjectInput } from "@/components/SmartProjectInput";
-import { Button } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
+import { Button, Dialog, Surface } from "@/components/ui";
+import { X } from "@/icons";
 
 interface NewProjectModalProps {
   open: boolean;
@@ -39,7 +37,7 @@ export function NewProjectModal({
   }, [finalFocus, open]);
 
   return (
-    <DialogPrimitive.Root
+    <Dialog.Root
       open={open}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) {
@@ -47,11 +45,11 @@ export function NewProjectModal({
         }
       }}
     >
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/80" />
-        <DialogPrimitive.Popup
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm motion-reduce:backdrop-blur-none" />
+        <Dialog.Popup
           finalFocus={() => finalFocus ?? null}
-          className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2 focus:outline-hidden"
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 font-sans focus:outline-hidden"
         >
           <Surface
             variant="raised"
@@ -62,11 +60,11 @@ export function NewProjectModal({
             <div className="flex items-start justify-between border-b border-border px-5 py-4">
               <div>
                 <p className="eyebrow">Project</p>
-                <DialogPrimitive.Title className="mt-1 text-[17px] font-semibold text-foreground">
+                <Dialog.Title className="mt-1 text-lg font-semibold text-foreground">
                   Add work
-                </DialogPrimitive.Title>
+                </Dialog.Title>
               </div>
-              <DialogPrimitive.Close
+              <Dialog.Close
                 render={
                   <Button
                     type="button"
@@ -89,14 +87,14 @@ export function NewProjectModal({
                   onClose();
                 }}
               />
-              <DialogPrimitive.Description className="mt-4 text-[11.5px] leading-4 text-foreground-tertiary">
+              <Dialog.Description className="mt-4 text-xs leading-5 text-foreground-tertiary">
                 It saves privately the moment it&apos;s added — open it to
                 adjust the name, links, or anything else.
-              </DialogPrimitive.Description>
+              </Dialog.Description>
             </div>
           </Surface>
-        </DialogPrimitive.Popup>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

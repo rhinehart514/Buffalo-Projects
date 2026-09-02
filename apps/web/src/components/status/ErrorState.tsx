@@ -10,10 +10,10 @@
 
 "use client";
 
-import { m, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "motion/react";
 import { useEffect } from "react";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui";
 import { AlertTriangle, RotateCcw } from "@/icons";
 import { enter } from "@/lib/animations";
 import { logger } from "@/utils/logger";

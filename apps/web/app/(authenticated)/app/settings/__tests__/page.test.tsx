@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import type * as FramerMotion from "framer-motion";
+import type * as FramerMotion from "motion/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { mockAuth } from "@/test/setup/firebase-mocks";
@@ -46,8 +46,8 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: jsdom has no animation clock; immediate presence keeps section orchestration observable.
-vi.mock("framer-motion", async () => {
-  const actual = await vi.importActual<typeof FramerMotion>("framer-motion");
+vi.mock("motion/react", async () => {
+  const actual = await vi.importActual<typeof FramerMotion>("motion/react");
   return {
     ...actual,
     AnimatePresence: ({ children }: { children: ReactNode }) => children,

@@ -8,9 +8,7 @@ export default function PublicRoutesLoading() {
     >
       <div className="flex flex-col items-center gap-4">
         <div className="size-2 rounded-full bg-foreground-secondary" />
-        <p className="font-mono text-xs tracking-[0.3em] uppercase text-foreground-secondary">
-          Loading Buffalo Projects
-        </p>
+        <p className="eyebrow">Loading Buffalo Projects</p>
       </div>
     </div>
   );

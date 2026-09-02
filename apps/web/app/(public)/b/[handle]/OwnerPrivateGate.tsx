@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
+import { Button } from "@/components/ui";
+import { Surface } from "@/components/ui";
 import { Lock } from "@/icons";
 import { logger } from "@/utils/logger";
 
@@ -131,7 +131,7 @@ export function OwnerPrivateGate({ children }: { children: ReactNode }) {
         variant="panel"
         radius="lg"
         padding="lg"
-        className="relative z-10 w-full max-w-[520px] shadow-[0_2px_4px_rgba(0,0,0,0.06),0_24px_60px_-20px_rgba(0,0,0,0.6)]"
+        className="relative z-10 w-full max-w-[520px] shadow-[var(--bp-shadow-overlay)]"
       >
         <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-tertiary">
           <Lock className="size-3" strokeWidth={2} aria-hidden="true" />
@@ -178,7 +178,7 @@ function GhostedRecordPreview() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 flex items-start justify-center overflow-hidden opacity-25 [mask-image:radial-gradient(80%_60%_at_50%_30%,black,transparent)]"
+      className="pointer-events-none absolute inset-0 flex items-start justify-center overflow-hidden opacity-25"
     >
       <div className="mx-auto mt-20 flex w-full max-w-[1100px] flex-col gap-8 px-6 md:px-8">
         <div className="flex items-center gap-4">
@@ -188,11 +188,11 @@ function GhostedRecordPreview() {
             <div className="h-4 w-72 rounded bg-muted/60" />
           </div>
         </div>
-        <div className="h-[18rem] w-full rounded-[1.25rem] bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]" />
+        <div className="h-[18rem] w-full rounded-panel bg-card shadow-[inset_0_1px_0_0_var(--bp-surface-highlight)]" />
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
-          <div className="col-span-2 h-32 rounded-[1.25rem] bg-card" />
-          <div className="h-32 rounded-[1.25rem] bg-card" />
-          <div className="h-32 rounded-[1.25rem] bg-card" />
+          <div className="col-span-2 h-32 rounded-panel bg-card" />
+          <div className="h-32 rounded-panel bg-card" />
+          <div className="h-32 rounded-panel bg-card" />
         </div>
       </div>
     </div>

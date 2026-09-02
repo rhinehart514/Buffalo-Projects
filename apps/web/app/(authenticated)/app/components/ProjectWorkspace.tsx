@@ -1,15 +1,5 @@
 "use client";
 
-import {
-  Bot,
-  ChevronLeft,
-  ChevronRight,
-  FolderOpen,
-  Github,
-  PenLine,
-  Pencil,
-  Terminal,
-} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,8 +16,18 @@ import { toast } from "sonner";
 import { useAppData } from "../hooks/useAppData";
 import { describeActor, type LogActorKind } from "../lib/workLog";
 
-import { Button } from "@/components/ui/Button";
+import { Button, Input, Skeleton, Textarea } from "@/components/ui";
 import { compilePrivateProjectWork } from "@/composition/privateWork";
+import {
+  Bot,
+  ChevronLeft,
+  ChevronRight,
+  FolderOpen,
+  Github,
+  PenLine,
+  Pencil,
+  Terminal,
+} from "@/icons";
 import { getIdToken } from "@/lib/getIdToken";
 import { emitProjectsChanged } from "@/lib/projectEvents";
 import type { ProjectWorkEntry, ProjectWorkProject } from "@/queries/yourWork";
@@ -158,15 +158,106 @@ function RecordBlock({
 }) {
   return (
     <div>
-      <div className="mb-1.5 flex items-center gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
+      <div className="mb-2 flex items-center gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wide text-foreground-tertiary">
           {label}
         </span>
       </div>
-      <div className="text-[12.5px] leading-[1.55] text-foreground-secondary">
+      <div className="text-sm leading-6 text-foreground-secondary">
         {children}
       </div>
     </div>
+  );
+}
+
+interface ProjectRecordProps {
+  projectView: ProjectWorkProject;
+  previewHref: string | null;
+}
+
+function ProjectRecord({ projectView, previewHref }: ProjectRecordProps) {
+  return (
+    <>
+      <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-4 sm:px-5">
+        <h2 className="text-sm font-semibold text-foreground">
+          Project record
+        </h2>
+        {previewHref ? (
+          <a
+            href={previewHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bp-hover-link text-xs font-medium text-foreground-secondary"
+          >
+            Preview
+          </a>
+        ) : (
+          <span className="text-xs text-foreground-tertiary">
+            {visibilityLabel(projectView.privacy)}
+          </span>
+        )}
+      </div>
+
+      <div className="px-4 pb-6 sm:px-5">
+        {projectView.coverImageUrl ? (
+          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-card ring-1 ring-inset ring-border">
+            <Image
+              src={projectView.coverImageUrl}
+              alt=""
+              fill
+              sizes="(min-width: 1280px) 304px, 100vw"
+              unoptimized
+              className="object-cover"
+            />
+          </div>
+        ) : (
+          <div className="grid aspect-[16/7] w-full place-items-center rounded-card border border-border bg-muted text-foreground-tertiary">
+            <FolderOpen size={24} strokeWidth={1.5} aria-hidden />
+          </div>
+        )}
+
+        <h3 className="mt-4 text-base font-semibold tracking-tight text-foreground">
+          {projectView.title}
+        </h3>
+        {projectView.description ? (
+          <p className="mt-1.5 text-sm leading-6 text-foreground-secondary">
+            {projectView.description}
+          </p>
+        ) : null}
+
+        <div className="mt-5 flex flex-col gap-4">
+          {projectView.proofStatements.length > 0 ? (
+            <RecordBlock label="What we shipped">
+              <ul className="flex flex-col gap-1.5">
+                {projectView.proofStatements.map((statement, index) => (
+                  <li key={index} className="flex gap-2">
+                    <span className="mt-2 size-1 shrink-0 rounded-full bg-success/70" />
+                    <span>{statement}</span>
+                  </li>
+                ))}
+              </ul>
+            </RecordBlock>
+          ) : null}
+
+          {projectView.currentAsk ? (
+            <RecordBlock label="Current ask">
+              {projectView.currentAsk}
+            </RecordBlock>
+          ) : null}
+
+          {projectView.metricLabel && projectView.metricValue ? (
+            <RecordBlock label="Why it matters">
+              <span className="text-base font-semibold text-foreground">
+                {projectView.metricValue}
+              </span>{" "}
+              <span className="text-foreground-tertiary">
+                {projectView.metricLabel.toLowerCase()}
+              </span>
+            </RecordBlock>
+          ) : null}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -349,16 +440,26 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     (viewState === "ready" && !project)
   ) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <div className="size-2 rounded-full bg-foreground-secondary" />
+      <div
+        className="flex h-full min-h-64 flex-col items-center justify-center gap-3 bg-background px-6 font-sans"
+        role="status"
+        aria-busy="true"
+      >
+        <Skeleton variant="title" className="h-6 w-48" />
+        <span className="text-sm text-foreground-secondary">
+          Loading Project…
+        </span>
       </div>
     );
   }
   if (!project || !compiledWork?.ok) {
     const errored = viewState === "error";
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-4">
-        <p className="text-[15px] text-foreground-secondary">
+      <div
+        className="flex h-full min-h-64 flex-col items-center justify-center gap-4 bg-background px-6 text-center font-sans"
+        role="alert"
+      >
+        <p className="text-base text-foreground-secondary">
           {errored ? "Couldn’t load this project" : "Project not found"}
         </p>
         <div className="flex gap-2">
@@ -397,34 +498,33 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     isPublic && builder?.handle
       ? `/b/${builder.handle}/${projectView.slug ?? projectView.id}`
       : null;
-  const shipped = projectView.proofStatements;
 
   return (
-    <div className="flex min-h-0 flex-1">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-background font-sans text-foreground xl:flex-row xl:overflow-hidden">
       {/* ── Center detail ── */}
-      <section className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+      <section className="flex min-w-0 flex-none flex-col overflow-visible xl:flex-1 xl:overflow-y-auto">
         {/* breadcrumb bar */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-background px-6 py-2.5">
-          <div className="flex items-center gap-1.5 text-[12px] text-foreground-tertiary">
-            <Link href="/app" className="hover:text-foreground-secondary">
-              Projects
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-1.5 text-xs text-foreground-tertiary">
+            <Link href="/app" className="bp-hover-link shrink-0">
+              Your work
             </Link>
             <span aria-hidden>/</span>
-            <span className="font-medium text-foreground-secondary">
+            <span className="min-w-0 truncate font-medium text-foreground-secondary">
               {projectView.title}
             </span>
           </div>
-          <div className="flex items-center gap-1.5 text-foreground-tertiary">
+          <div className="flex shrink-0 items-center gap-1.5 text-foreground-tertiary">
             <button
               type="button"
               onClick={() => go(-1)}
               disabled={activeIndex <= 0}
               aria-label="Previous project"
-              className="grid size-6 place-items-center rounded-control transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
+              className="bp-hover-control focus-blue grid size-8 place-items-center rounded-control text-foreground-secondary hover:bg-muted hover:text-foreground disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
             >
               <ChevronLeft size={15} />
             </button>
-            <span className="text-[11px] tabular-nums">
+            <span className="text-xs tabular-nums">
               {activeIndex + 1} / {siblings.length}
             </span>
             <button
@@ -432,18 +532,18 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
               onClick={() => go(1)}
               disabled={activeIndex >= siblings.length - 1}
               aria-label="Next project"
-              className="grid size-6 place-items-center rounded-control transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
+              className="bp-hover-control focus-blue grid size-8 place-items-center rounded-control text-foreground-secondary hover:bg-muted hover:text-foreground disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
             >
               <ChevronRight size={15} />
             </button>
           </div>
         </div>
 
-        <div className="w-full max-w-[720px] px-7 py-6">
+        <div className="w-full max-w-3xl px-4 py-6 sm:px-7 sm:py-8">
           {/* title row */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <h1 className="text-[25px] font-semibold tracking-tight text-foreground">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-2">
+              <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 {projectView.title}
               </h1>
               {projectView.canEdit ? (
@@ -452,15 +552,15 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                   aria-label="Edit project"
                   aria-expanded={editingDetails}
                   onClick={() => setEditingDetails(true)}
-                  className="grid size-7 place-items-center rounded-control text-foreground-tertiary transition-colors hover:bg-muted hover:text-foreground"
+                  className="bp-hover-control focus-blue grid size-8 place-items-center rounded-control text-foreground-tertiary hover:bg-muted hover:text-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11"
                 >
                   <Pencil size={14} strokeWidth={1.8} />
                 </button>
               ) : null}
             </div>
-            <div className="flex shrink-0 items-center gap-2.5">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               {lastUpdated ? (
-                <span className="text-[11.5px] text-foreground-tertiary">
+                <span className="text-xs text-foreground-tertiary">
                   Saved {timeAgo(lastUpdated)}
                 </span>
               ) : null}
@@ -470,6 +570,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                   size="sm"
                   variant={isPublic ? "secondary" : "primary"}
                   disabled={publishing}
+                  status={publishing ? "pending" : undefined}
                   onClick={() => void handlePublish()}
                 >
                   {isPublic
@@ -490,18 +591,30 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
               className="mt-5 rounded-card border border-border bg-surface-elevated/60 p-4"
             >
               <div className="grid gap-4">
-                <label className="grid gap-1.5 text-[12px] font-medium text-foreground-secondary">
-                  Project name
-                  <input
+                <div className="grid gap-1.5">
+                  <label
+                    htmlFor="project-title"
+                    className="text-xs font-medium text-foreground-secondary"
+                  >
+                    Project name
+                  </label>
+                  <Input
+                    id="project-title"
                     value={draftTitle}
                     onChange={(event) => setDraftTitle(event.target.value)}
                     maxLength={120}
-                    className="min-h-10 rounded-input border border-border bg-background px-3 text-[14px] text-foreground outline-none transition-colors focus:border-border-hover"
+                    className="h-10 px-3 text-sm"
                   />
-                </label>
-                <label className="grid gap-1.5 text-[12px] font-medium text-foreground-secondary">
-                  Description
-                  <textarea
+                </div>
+                <div className="grid gap-1.5">
+                  <label
+                    htmlFor="project-description"
+                    className="text-xs font-medium text-foreground-secondary"
+                  >
+                    Description
+                  </label>
+                  <Textarea
+                    id="project-description"
                     value={draftDescription}
                     onChange={(event) =>
                       setDraftDescription(event.target.value)
@@ -509,9 +622,9 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                     maxLength={2000}
                     rows={4}
                     placeholder="What it does, what changed because of it."
-                    className="resize-y rounded-input border border-border bg-background px-3 py-2 text-[13.5px] leading-6 text-foreground outline-none transition-colors focus:border-border-hover"
+                    className="min-h-24 resize-y px-3 py-2 text-sm leading-6"
                   />
-                </label>
+                </div>
               </div>
               <div className="mt-4 flex gap-2">
                 <Button
@@ -530,6 +643,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                   type="button"
                   size="sm"
                   disabled={!draftTitle.trim() || savingDetails}
+                  status={savingDetails ? "pending" : undefined}
                   onClick={() => void handleSaveDetails()}
                 >
                   {savingDetails ? "Saving…" : "Save Project"}
@@ -540,7 +654,8 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
 
           {projectView.canEdit ? (
             <div className="mt-5 rounded-card border border-border bg-surface-elevated/60 p-3 transition-colors focus-within:border-border-hover">
-              <textarea
+              <Textarea
+                aria-label="Add to record"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
@@ -550,13 +665,14 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                 }}
                 rows={2}
                 placeholder="Describe what changed or add a source link…"
-                className="w-full resize-none bg-transparent px-1 text-[13.5px] leading-relaxed text-foreground outline-none placeholder:text-foreground-tertiary"
+                className="w-full border-transparent bg-transparent px-1 text-sm leading-6 shadow-none placeholder:text-foreground-tertiary focus:border-transparent focus:ring-0"
               />
               <div className="mt-2 flex justify-end">
                 <Button
                   type="button"
                   size="sm"
                   disabled={!draft.trim() || adding}
+                  status={adding ? "pending" : undefined}
                   onClick={() => void handleAdd()}
                 >
                   {adding ? "Adding…" : "Add to record"}
@@ -564,7 +680,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
               </div>
             </div>
           ) : (
-            <p className="mt-5 rounded-card border border-border bg-surface-elevated/40 px-4 py-3 text-[12.5px] text-foreground-secondary">
+            <p className="mt-5 rounded-card border border-border bg-surface-elevated/40 px-4 py-3 text-sm leading-6 text-foreground-secondary">
               You can read this Project. A Project Owner or co-owner controls
               changes and publication.
             </p>
@@ -572,26 +688,26 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
 
           {/* evidence */}
           {evidence.length > 0 ? (
-            <section className="mt-7">
-              <h3 className="mb-3 text-[13px] font-semibold text-foreground">
+            <section className="mt-8">
+              <h3 className="mb-3 text-sm font-semibold text-foreground">
                 Evidence{" "}
                 <span className="font-normal text-foreground-tertiary">
                   ({evidence.length})
                 </span>
               </h3>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {evidence.map((item) => {
                   const card = (
                     <span className="flex items-start justify-between gap-2 p-3">
                       <span className="min-w-0">
-                        <span className="block truncate text-[12.5px] font-medium text-foreground">
+                        <span className="block truncate text-sm font-medium text-foreground">
                           {item.label}
                         </span>
-                        <span className="mt-0.5 block truncate text-[11px] text-foreground-tertiary">
+                        <span className="mt-0.5 block truncate text-xs text-foreground-tertiary">
                           {item.meta}
                         </span>
                       </span>
-                      <span className="shrink-0 rounded-badge border border-border px-1.5 py-0.5 text-[9.5px] font-medium uppercase tracking-wide text-foreground-secondary">
+                      <span className="shrink-0 rounded-badge border border-border px-1.5 py-1 text-xs font-medium uppercase tracking-wide text-foreground-secondary">
                         {item.tag}
                       </span>
                     </span>
@@ -602,7 +718,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="overflow-hidden rounded-card border border-border bg-surface-elevated/50 transition-colors hover:border-border-hover"
+                      className="bp-hover-surface overflow-hidden rounded-card border border-border bg-surface-elevated/50"
                     >
                       {card}
                     </a>
@@ -620,12 +736,12 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
           ) : null}
 
           {/* recent builds */}
-          <section className="mt-7">
-            <h3 className="mb-3 text-[13px] font-semibold text-foreground">
+          <section className="mt-8">
+            <h3 className="mb-3 text-sm font-semibold text-foreground">
               Recent builds
             </h3>
             {entries.length === 0 ? (
-              <p className="rounded-card border border-dashed border-border px-4 py-6 text-center text-[12.5px] text-foreground-tertiary">
+              <p className="rounded-card border border-dashed border-border px-4 py-6 text-center text-sm text-foreground-tertiary">
                 Nothing logged yet. Add the first thing you shipped above.
               </p>
             ) : (
@@ -635,16 +751,16 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                   return (
                     <li
                       key={e.id}
-                      className="group flex items-start gap-3 rounded-card border border-transparent px-2.5 py-2.5 transition-colors hover:border-border hover:bg-surface-elevated/40"
+                      className="group flex items-start gap-3 rounded-card border border-transparent px-2.5 py-3 transition-colors hover:border-border hover:bg-surface-elevated/40"
                     >
                       <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-control bg-muted text-foreground-secondary">
                         {actorIcon(actor.kind, 15)}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[13px] leading-snug text-foreground">
+                        <span className="block text-sm leading-snug text-foreground">
                           {e.title || e.githubMessage || "Update"}
                         </span>
-                        <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-foreground-tertiary">
+                        <span className="mt-1 flex items-center gap-1.5 text-xs text-foreground-tertiary">
                           <span className="font-medium text-foreground-secondary">
                             {actor.label}
                           </span>
@@ -662,86 +778,8 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       </section>
 
       {/* ── Project record (right rail) ── */}
-      <aside className="hidden w-[326px] shrink-0 flex-col overflow-y-auto border-l border-border bg-surface xl:flex">
-        <div className="flex items-center justify-between px-5 pb-3 pt-4">
-          <h2 className="text-[13px] font-semibold text-foreground">
-            Project record
-          </h2>
-          {previewHref ? (
-            <a
-              href={previewHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[11.5px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-            >
-              Preview
-            </a>
-          ) : (
-            <span className="text-[11.5px] text-foreground-tertiary">
-              {visibilityLabel(projectView.privacy)}
-            </span>
-          )}
-        </div>
-
-        <div className="px-5 pb-6">
-          {projectView.coverImageUrl ? (
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-card ring-1 ring-inset ring-border">
-              <Image
-                src={projectView.coverImageUrl}
-                alt=""
-                fill
-                sizes="326px"
-                unoptimized
-                className="object-cover"
-              />
-            </div>
-          ) : (
-            <div className="grid aspect-[16/7] w-full place-items-center rounded-card border border-border bg-muted text-foreground-tertiary">
-              <FolderOpen size={24} strokeWidth={1.5} aria-hidden />
-            </div>
-          )}
-
-          <h3 className="mt-3.5 text-[16px] font-semibold tracking-tight text-foreground">
-            {projectView.title}
-          </h3>
-          {projectView.description ? (
-            <p className="mt-1.5 text-[12.5px] leading-[1.55] text-foreground-secondary">
-              {projectView.description}
-            </p>
-          ) : null}
-
-          <div className="mt-5 flex flex-col gap-4">
-            {shipped.length > 0 ? (
-              <RecordBlock label="What we shipped">
-                <ul className="flex flex-col gap-1.5">
-                  {shipped.map((s, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="mt-1.5 size-1 shrink-0 rounded-full bg-success/70" />
-                      <span>{s}</span>
-                    </li>
-                  ))}
-                </ul>
-              </RecordBlock>
-            ) : null}
-
-            {projectView.currentAsk ? (
-              <RecordBlock label="Current ask">
-                {projectView.currentAsk}
-              </RecordBlock>
-            ) : null}
-
-            {projectView.metricLabel && projectView.metricValue ? (
-              <RecordBlock label="Why it matters">
-                <span className="text-[15px] font-semibold text-foreground">
-                  {projectView.metricValue}
-                </span>{" "}
-                <span className="text-foreground-tertiary">
-                  {projectView.metricLabel.toLowerCase()}
-                </span>
-              </RecordBlock>
-            ) : null}
-          </div>
-        </div>
+      <aside className="flex w-full shrink-0 flex-col border-t border-border bg-surface xl:w-[var(--bp-inspector-width)] xl:overflow-y-auto xl:border-l xl:border-t-0">
+        <ProjectRecord projectView={projectView} previewHref={previewHref} />
       </aside>
     </div>
   );

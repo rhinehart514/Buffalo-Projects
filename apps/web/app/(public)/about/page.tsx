@@ -5,7 +5,7 @@ import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
 const ABOUT_DESCRIPTION =
-  "Buffalo Projects helps people build more in Buffalo and Western New York. Browse free source-backed Jobs and Events, or register interest in a planned working room.";
+  "Buffalo Projects helps people build more in Buffalo and Western New York through free source-backed Jobs and Events, technology, and planned physical Spaces.";
 
 export const metadata: Metadata = {
   title: { absolute: "About Buffalo Projects" },
@@ -23,7 +23,7 @@ export default function AboutPage() {
     founder: { "@type": "Person", name: "Jacob Rhinehart" },
     areaServed: ["Buffalo, New York", "Western New York"],
     description:
-      "Buffalo Projects exists to increase what people can make happen in Buffalo and Western New York. Its public Map provides free source-backed Jobs and Events, and interest registration is open for a planned working room. People stay in charge.",
+      "Buffalo Projects exists to increase what people can make happen in Buffalo and Western New York. Its public Map provides free source-backed Jobs and Events, and its planned Spaces will make Buffalo Projects technology available in person. People stay in charge.",
   };
 
   return (
@@ -34,9 +34,7 @@ export default function AboutPage() {
       />
       <header className="grid gap-8 border-t-4 border-[var(--bp-signal-active)] pt-8 lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-20">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--bp-text-faint)]">
-            About / Buffalo and Western New York
-          </p>
+          <p className="eyebrow">About / Buffalo and Western New York</p>
           <h1 className="mt-5 max-w-[900px] text-[44px] font-semibold leading-[0.96] tracking-[-0.05em] text-[var(--bp-text)] sm:text-[68px]">
             People should be able to build more in Buffalo.
           </h1>
@@ -47,13 +45,12 @@ export default function AboutPage() {
           </p>
         </div>
         <aside className="border-t border-[var(--bp-border-strong)] pt-4 lg:border-t-0 lg:pt-0">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--bp-text-faint)]">
-            Direction
-          </p>
+          <p className="eyebrow">Direction</p>
           <p className="mt-3 text-[13px] leading-6 text-[var(--bp-text-muted)]">
             Buffalo Projects keeps releasing useful technology for Buffalo and
             Western New York. The Map, Jobs, and Events are the current public
-            releases. The working room remains a separate planned opportunity.
+            releases. Spaces is the planned physical layer for making Buffalo
+            Projects technology available in person.
           </p>
         </aside>
       </header>
@@ -75,7 +72,22 @@ export default function AboutPage() {
             <Link className="underline underline-offset-4" href="/open-cohort">
               See the planned working room
             </Link>
+            <Link className="underline underline-offset-4" href="/spaces">
+              Explore Spaces
+            </Link>
           </div>
+        </section>
+        <section>
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+            Technology that works in a real place
+          </h2>
+          <p className="mt-4">
+            Spaces are independently operated places where Buffalo Projects has
+            an explicit role in providing technology, working formats,
+            facilitation, and follow-through. Events remain open discovery:
+            Space status does not buy inclusion or turn an organizer&apos;s
+            Event into Buffalo Projects programming.
+          </p>
         </section>
         <section>
           <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">

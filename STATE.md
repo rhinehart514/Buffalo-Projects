@@ -1,6 +1,6 @@
 # State
 
-**Checked:** 2026-08-31
+**Checked:** 2026-09-02
 
 ## Current state
 
@@ -21,7 +21,11 @@ Current evidence against the native company model:
 
 `/open-cohort` collects interest in one possible free, in-person working room at 469 Franklin. Production currently says that no date is announced and no cohort is active. Local files identify late September 2026 as a planning window while leaving the evening unconfirmed. No room, participant result, return, or community outcome is established in project evidence.
 
+[ADR 0008](docs/adr/0008-introduce-spaces-as-physical-capability.md) establishes Spaces as the public family for physical places where Buffalo Projects has an explicit, continuing role in making Capability available in person. The repository now contains planned `/spaces` and `/spaces/469-franklin` surfaces, a reviewed 469 Space projection linked to the shared Place identity, exact Event attribution, public machine descriptions, and a Session readiness gate. 469 Franklin is the planned first and flagship Space, expressed as `Buffalo Projects at 469 Franklin`, while remaining independently owned and operated. This is implemented planned-state capability, not current delivery: no active Space, recurring schedule, confirmed Session, operator-approved operating agreement, participant outcome, or repeatable multi-place model exists. Events remain source-neutral and independently owned regardless of whether they occur at a Space.
+
 The intended accountless Project direction is not implemented. Persisted Projects still require a legacy builder UID and live under builder account storage. Public sharing still behaves largely as fields and tokens on a private Project rather than a separately authorized public representation. Current registration stores no Session, Host, participating space, attendance, or room history.
+
+[ADR 0009](docs/adr/0009-operate-the-result-to-capability-production-loop.md) now establishes the full result-to-capability production loop across public Intelligence, delivery, owner-chosen continuity, Actions, Follow-through, evaluations, Infrastructure, Spaces, distribution, and possible organization-side economics. This is intended operation, not observed repetition: no complete production run currently connects a delivered Brief or instrument to a person taking a next action, voluntary return, completed Follow-through, safely admitted learning, lower later delivery cost, reusable Capability, and a repeat payer. The Buffalo Project Brief focus is the first deliberate end-to-end run; a confirmed 469 Session may serve as one delivery environment but is neither its prerequisite nor an acquisition funnel.
 
 Current [TechBuffalo research](docs/research/techbuffalo-horizontal-primary-2026-08-23.md) establishes it as a substantial potential competitor in talent coordination, employer relationships, ecosystem data and authority, public distribution, institutional attention, and technology narrative. It may also become a source, contributor, user, customer, distributor, or partner on particular surfaces. No adopted partnership, refusal to collaborate, hostility, or dependency between the organizations is established.
 
@@ -95,7 +99,7 @@ Change or stop this direction if the answers remain generic, relevance depends o
 - Do not require an institutional partnership before the capability works or trade direct distribution and feedback for a white-label relationship.
 - Do not automate outreach, introductions, applications, submissions, or other consequential external actions in this focus. [ADR 0003](docs/adr/0003-expand-through-the-local-action-engine.md) still governs those workflows.
 - Keep Map, Jobs, Events, current machine descriptions, inherited compatibility, and their trust boundaries healthy. This maintenance is not the strategic center.
-- The possible 469 Franklin room remains a separate date-bound operating commitment only when its Host, date, access, capacity, equipment, conduct, cancellation, communication, and follow-through are confirmed.
+- The possible 469 Franklin room remains a separate date-bound operating commitment only when its Host, date, access, capacity, equipment, accessibility, safety, conduct, cancellation, emergency, communication, and follow-through are confirmed. Those facts and operator-approved naming are also the activation gate for the planned first Space; a delivered room proves only delivery, not recurrence or a repeatable Spaces model.
 
 ## Evidence and uncertainty
 

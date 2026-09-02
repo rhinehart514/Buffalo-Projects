@@ -1,8 +1,4 @@
-"use client";
-
-import { useMemo } from "react";
-
-import { Check, X } from "@/icons";
+import { Check } from "@/icons";
 import { cn } from "@/lib/utils";
 
 interface PasswordStrengthIndicatorProps {
@@ -38,134 +34,88 @@ export function PasswordStrengthIndicator({
   password,
   showRequirements = true,
 }: PasswordStrengthIndicatorProps) {
-  const strength = useMemo(() => {
-    if (!password) {
-      return 0;
-    }
-
-    const passed = requirements.filter((req) => req.test(password)).length;
-
-    if (passed <= 1) {
-      return 1;
-    } // Weak
-    if (passed <= 2) {
-      return 2;
-    } // Fair
-    if (passed <= 3) {
-      return 3;
-    } // Good
-    return 4; // Strong
-  }, [password]);
-
-  const strengthLabel = useMemo(() => {
-    if (!password) {
-      return "";
-    }
-    if (strength === 1) {
-      return "Weak";
-    }
-    if (strength === 2) {
-      return "Fair";
-    }
-    if (strength === 3) {
-      return "Good";
-    }
-    return "Strong";
-  }, [password, strength]);
-
-  const strengthColor = useMemo(() => {
-    if (strength === 1) {
-      return "bg-destructive";
-    }
-    if (strength === 2) {
-      return "bg-warning";
-    }
-    if (strength === 3) {
-      return "bg-foreground/60";
-    }
-    return "bg-success";
-  }, [strength]);
-
-  const strengthTextColor = useMemo(() => {
-    if (strength === 1) {
-      return "text-destructive";
-    }
-    if (strength === 2) {
-      return "text-warning";
-    }
-    if (strength === 3) {
-      return "text-foreground";
-    }
-    return "text-success";
-  }, [strength]);
-
   if (!password) {
     return null;
   }
 
+  const strength = requirements.filter((req) => req.test(password)).length;
+  const strengthMeta = [
+    { label: "Weak", bar: "bg-destructive", text: "text-destructive" },
+    { label: "Fair", bar: "bg-warning", text: "text-warning" },
+    { label: "Good", bar: "bg-foreground/65", text: "text-foreground" },
+    { label: "Strong", bar: "bg-success", text: "text-success" },
+  ][Math.max(0, strength - 1)]!;
+
   return (
-    <div className="mt-2 flex flex-col gap-3">
-      {/* Strength Meter */}
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex flex-1 gap-1.5">
-            {[1, 2, 3, 4].map((level) => (
-              <div
-                key={level}
-                className={cn(
-                  "h-1.5 flex-1 rounded-full transition-[background-color,opacity] duration-300",
-                  level <= strength ? strengthColor : "bg-muted",
-                )}
-              />
-            ))}
-          </div>
-          <span
-            className={cn(
-              "text-xs font-medium transition-colors duration-300",
-              strengthTextColor,
-            )}
-          >
-            {strengthLabel}
+    <div
+      data-slot="password-strength"
+      data-strength={strengthMeta.label.toLowerCase()}
+      className="mt-2 flex flex-col gap-3"
+    >
+      <div
+        role="meter"
+        aria-label={`Password strength: ${strengthMeta.label}`}
+        aria-valuemin={0}
+        aria-valuemax={4}
+        aria-valuenow={strength}
+        aria-valuetext={strengthMeta.label}
+        className="flex flex-col gap-1.5"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[12px] text-foreground-secondary">
+            Password strength
           </span>
+          <span className={cn("text-[12px] font-medium", strengthMeta.text)}>
+            {strengthMeta.label}
+          </span>
+        </div>
+        <div className="flex gap-1.5" aria-hidden>
+          {[1, 2, 3, 4].map((level) => (
+            <div
+              key={level}
+              className={cn(
+                "h-1 flex-1 rounded-full transition-colors duration-[var(--bp-motion-state)] motion-reduce:transition-none",
+                level <= strength ? strengthMeta.bar : "bg-muted",
+              )}
+            />
+          ))}
         </div>
       </div>
 
-      {/* Requirements Checklist */}
       {showRequirements && (
-        <div className="flex flex-col gap-2">
-          {requirements.map((req, index) => {
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {requirements.map((req) => {
             const passed = req.test(password);
             return (
-              <div
-                key={index}
-                className="flex items-center gap-2 text-xs transition-colors duration-200"
+              <li
+                key={req.label}
+                className="flex items-center gap-2 text-[12px]"
               >
-                <div
+                <span
+                  aria-hidden
                   className={cn(
-                    "flex size-4 shrink-0 items-center justify-center rounded-full transition-[background-color,color,opacity] duration-200",
+                    "flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-[var(--bp-motion-micro)] motion-reduce:transition-none",
                     passed
-                      ? "bg-success/20 text-success"
-                      : "bg-muted text-foreground-secondary",
+                      ? "border-success/35 bg-success/10 text-success"
+                      : "border-border text-transparent",
                   )}
                 >
-                  {passed ? (
-                    <Check className="size-3" />
-                  ) : (
-                    <X className="size-3" />
-                  )}
-                </div>
+                  <Check className="size-3" strokeWidth={2.2} />
+                </span>
                 <span
                   className={cn(
-                    "transition-colors duration-200",
-                    passed ? "text-foreground/70" : "text-foreground-secondary",
+                    passed ? "text-foreground" : "text-foreground-secondary",
                   )}
                 >
                   {req.label}
                 </span>
-              </div>
+                <span className="sr-only">
+                  {passed ? "met" : "not yet met"}
+                </span>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

@@ -3,14 +3,14 @@ import { cache } from "react";
 
 import { InviteScreen } from "./screen";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui";
 import {
   Card,
   CardContent,
   CardDescription,
   CardFooter,
   CardTitle,
-} from "@/components/ui/Card";
+} from "@/components/ui";
 import {
   getInviteByToken,
   resolvePendingInviteView,

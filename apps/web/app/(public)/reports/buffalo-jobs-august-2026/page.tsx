@@ -66,9 +66,7 @@ export default function BuffaloJobsReport() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <header className="border-t-4 border-[var(--bp-signal-active)] pt-8">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--bp-text-faint)]">
-          Original regional analysis / August 2026
-        </p>
+        <p className="eyebrow">Original regional analysis / August 2026</p>
         <h1 className="mt-5 max-w-[900px] text-[44px] font-semibold leading-[0.96] tracking-[-0.05em] text-[var(--bp-text)] sm:text-[68px]">
           Buffalo and WNY jobs snapshot
         </h1>
@@ -126,7 +124,7 @@ export default function BuffaloJobsReport() {
                   key={employer.slug}
                   className="grid grid-cols-[40px_1fr_auto] gap-4 border-b border-border py-3"
                 >
-                  <span className="font-mono text-[10px] text-foreground-tertiary">
+                  <span className="eyebrow text-foreground-tertiary">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <Link

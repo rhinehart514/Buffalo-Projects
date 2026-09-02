@@ -3,16 +3,11 @@
 import { useParams } from "next/navigation";
 import { useEffect, useId, useMemo, useState } from "react";
 
-import { VouchAlreadySubmittedState } from "./states/VouchAlreadySubmittedState";
 import { VouchDoneState } from "./states/VouchDoneState";
-import { VouchExpiredState } from "./states/VouchExpiredState";
 import { VouchLoadingState } from "./states/VouchLoadingState";
-import { Card, Shell } from "./VouchShell";
+import { Card, MessageState, Shell } from "./VouchShell";
 
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
-import { Textarea } from "@/components/ui/Textarea";
+import { Button, Input, Select, Textarea } from "@/components/ui";
 import { logger } from "@/utils/logger";
 
 type Status =
@@ -194,11 +189,30 @@ export default function VouchPage() {
   }
 
   if (status === "expired") {
-    return <VouchExpiredState />;
+    return (
+      <MessageState
+        title="This link has expired."
+        action={
+          <Button asChild variant="secondary">
+            <a href="mailto:?subject=Your%20vouch%20link%20expired&body=Hey%2C%20the%20vouch%20link%20you%20sent%20me%20expired.%20Could%20you%20send%20a%20new%20one%3F">
+              Tell them it expired
+            </a>
+          </Button>
+        }
+      >
+        Vouch links are single-use. If you&rsquo;re trying to vouch for someone,
+        ask them to send you a fresh link.
+      </MessageState>
+    );
   }
 
   if (status === "already_submitted") {
-    return <VouchAlreadySubmittedState />;
+    return (
+      <MessageState title="You already vouched for them.">
+        We only accept one vouch per link. If you want to say more, reach out
+        directly.
+      </MessageState>
+    );
   }
 
   if (status === "done") {

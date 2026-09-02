@@ -1,12 +1,5 @@
 "use client";
 
-import {
-  ArrowRight,
-  ExternalLink,
-  FolderOpen,
-  Plus,
-  Settings,
-} from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
@@ -16,10 +9,9 @@ import { toast } from "sonner";
 import { useAppData } from "./hooks/useAppData";
 import { describeActor } from "./lib/workLog";
 
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { PageShell } from "@/components/ui/Surface";
+import { Button, EmptyState, PageShell, Skeleton } from "@/components/ui";
 import { composePrivateWorkIndex } from "@/composition/privateWork";
+import { ArrowRight, ExternalLink, FolderOpen, Plus, Settings } from "@/icons";
 import type { ProjectWorkProject } from "@/queries/yourWork";
 
 const NewProjectModal = dynamic(
@@ -141,16 +133,19 @@ export function HomeScreen() {
 
   if (viewState === "loading") {
     return (
-      <PageShell contentClassName="max-w-[920px] md:pl-0" aria-busy>
-        <div role="status" className="space-y-8">
+      <PageShell
+        contentClassName="max-w-reading md:pl-0 font-sans"
+        aria-busy="true"
+      >
+        <div role="status" className="space-y-8" aria-live="polite">
           <span className="sr-only">Loading your work…</span>
           <div className="space-y-3">
-            <div className="h-8 w-44 rounded bg-muted" />
-            <div className="h-4 w-80 max-w-full rounded bg-muted/70" />
+            <Skeleton variant="title" className="h-8 w-44" />
+            <Skeleton className="h-4 w-80 max-w-full" />
           </div>
           <div className="space-y-2">
             {[0, 1, 2].map((item) => (
-              <div
+              <Skeleton
                 key={item}
                 className="h-20 rounded-card border border-border bg-card"
               />
@@ -163,7 +158,7 @@ export function HomeScreen() {
 
   if (viewState === "error") {
     return (
-      <PageShell contentClassName="max-w-[920px] md:pl-0">
+      <PageShell contentClassName="max-w-reading md:pl-0 font-sans">
         <EmptyState
           variant="error"
           title="Could not load your work"
@@ -185,7 +180,7 @@ export function HomeScreen() {
 
   if (viewState === "not-signed-in") {
     return (
-      <PageShell contentClassName="max-w-[920px] md:pl-0">
+      <PageShell contentClassName="max-w-reading md:pl-0 font-sans">
         <EmptyState
           title="Sign in to see your work"
           description="Projects in this workspace stay private to their owners unless they are deliberately published."
@@ -197,7 +192,7 @@ export function HomeScreen() {
 
   if (viewState === "not-builder" || !builder) {
     return (
-      <PageShell contentClassName="max-w-[920px] md:pl-0">
+      <PageShell contentClassName="max-w-reading md:pl-0 font-sans">
         <EmptyState
           title="Start with one piece of work"
           description="Finish account setup, then add a link, repo, screenshot, or short description as your first private Project."
@@ -211,16 +206,16 @@ export function HomeScreen() {
   }
 
   return (
-    <PageShell contentClassName="max-w-[920px] md:pl-0 pb-20">
+    <PageShell contentClassName="max-w-reading pb-20 font-sans md:pl-0">
       <header className="flex flex-wrap items-start justify-between gap-5 border-b border-border pb-7">
         <div className="min-w-0">
-          <p className="text-[12px] font-medium text-foreground-secondary">
+          <p className="text-xs font-medium text-foreground-secondary">
             {builder.name}
           </p>
-          <h1 className="mt-2 text-[30px] font-semibold tracking-tight text-foreground sm:text-[36px]">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             Your work
           </h1>
-          <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-foreground-secondary">
+          <p className="mt-2 max-w-prose text-sm leading-6 text-foreground-secondary">
             Open a Project to edit its record, publish it, or add what changed.
           </p>
         </div>
@@ -252,11 +247,11 @@ export function HomeScreen() {
         <div className="flex items-baseline justify-between gap-4">
           <h2
             id="projects-heading"
-            className="text-[15px] font-semibold text-foreground"
+            className="text-base font-semibold text-foreground"
           >
             Projects
           </h2>
-          <span className="text-[12px] tabular-nums text-foreground-tertiary">
+          <span className="text-xs tabular-nums text-foreground-tertiary">
             {projectViews.length}
           </span>
         </div>
@@ -286,29 +281,29 @@ export function HomeScreen() {
                 <li key={`${project.ownerId}/${project.id}`}>
                   <Link
                     href={`/app/${project.id}`}
-                    className="group flex min-h-[82px] items-center gap-4 px-1 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="bp-hover-surface group flex min-h-20 items-center gap-4 rounded-control px-2 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="grid size-9 shrink-0 place-items-center rounded-control bg-muted text-foreground-secondary transition-colors group-hover:text-foreground">
                       <FolderOpen size={17} strokeWidth={1.7} aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="truncate text-[14px] font-semibold text-foreground">
+                        <span className="truncate text-sm font-semibold text-foreground">
                           {project.title}
                         </span>
-                        <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-foreground-tertiary">
+                        <span className="text-xs font-medium uppercase tracking-wide text-foreground-tertiary">
                           {shared ? "Shared · " : ""}
                           {privacyLabel(project)}
                         </span>
                       </span>
                       {project.description ? (
-                        <span className="mt-1 line-clamp-1 block text-[12.5px] text-foreground-secondary">
+                        <span className="mt-1 line-clamp-1 block text-xs text-foreground-secondary">
                           {project.description}
                         </span>
                       ) : null}
                     </span>
                     {updated ? (
-                      <span className="hidden shrink-0 text-[11px] text-foreground-tertiary sm:block">
+                      <span className="hidden shrink-0 text-xs text-foreground-tertiary sm:block">
                         {updated}
                       </span>
                     ) : null}
@@ -328,12 +323,12 @@ export function HomeScreen() {
       <section aria-labelledby="recent-heading" className="mt-12">
         <h2
           id="recent-heading"
-          className="text-[15px] font-semibold text-foreground"
+          className="text-base font-semibold text-foreground"
         >
           Recent work
         </h2>
         {recentEntries.length === 0 ? (
-          <p className="mt-3 text-[13px] leading-6 text-foreground-secondary">
+          <p className="mt-3 text-sm leading-6 text-foreground-secondary">
             Updates you or your tools add to Projects will appear here.
           </p>
         ) : (
@@ -343,10 +338,10 @@ export function HomeScreen() {
               const content = (
                 <>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] text-foreground">
+                    <span className="block truncate text-sm text-foreground">
                       {entry.title || entry.githubMessage || "Update"}
                     </span>
-                    <span className="mt-1 flex flex-wrap gap-x-2 text-[11px] text-foreground-tertiary">
+                    <span className="mt-1 flex flex-wrap gap-x-2 text-xs text-foreground-tertiary">
                       <span>{project.title}</span>
                       <span>{actor.label}</span>
                       <span>
@@ -354,7 +349,7 @@ export function HomeScreen() {
                       </span>
                     </span>
                   </span>
-                  <span className="shrink-0 text-[11px] text-foreground-tertiary">
+                  <span className="shrink-0 text-xs text-foreground-tertiary">
                     {timeAgo(entry.occurredAt)}
                   </span>
                 </>

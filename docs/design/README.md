@@ -50,6 +50,8 @@ Do not edit generated token outputs by hand. Add a role only when several compon
 
 Accessible controls live in `apps/web/src/components/ui`. They own interaction, state, focus, keyboard behavior, and reusable control geometry.
 
+Base UI is the single headless behavior foundation for those controls. Shared wrappers adapt its composable `render` API into Buffalo-owned component contracts; route code should not import Base UI directly or introduce a second primitive library. Motion supplies purposeful layout, presence, and feedback transitions through the shared motion providers, with the user's reduced-motion preference enforced globally. Phosphor is the sole general icon family and is exposed through the narrow `apps/web/src/icons` surface. React Aria may be added for a specific complex widget—such as an internationalized calendar or accessible collection—only when Base UI and native semantics do not own that behavior; it is not a parallel component foundation.
+
 Spatial composition lives in `apps/web/src/components/composition`. These primitives own relationships between regions, not decoration or product meaning. `Field` is not a generic page wrapper, `Rail` is not a universal sidebar, and `Inspector` is not a general card.
 
 `Frame` and `Viewport` expose named container-query contexts so authored renderers can change topology according to the space they actually receive. `Inset` supplies a deliberate readable measure inside a larger field. The shared fluid layout roles provide opt-in editorial rhythm; route code still owns the grid, attention path, and narrow-screen order. Do not turn those roles into a universal `EditorialFrame` or apply them to the Map's spatial geometry.
@@ -59,7 +61,7 @@ Public identity and shared public chrome live in `apps/web/src/components/public
 ## Current design rules
 
 - Warm eggshell is the public field; near-black ink carries hierarchy
-- Buffalo cobalt belongs to the rocket, interaction, focus, selection, connection, and live activity
+- Clear Buffalo blue belongs to the rocket, interaction, focus, selection, connection, and live activity
 - Coral can distinguish verified external Events without becoming a second brand color
 - Pills belong to search, filters, compact selections, status, and primary continuation actions
 - Structural regions remain square or lightly rounded
@@ -68,13 +70,15 @@ Public identity and shared public chrome live in `apps/web/src/components/public
 - Mobile changes the composition instead of compressing the desktop arrangement
 - Generated images and boards can guide crop, tone, and hierarchy, but they cannot prove a real listing, venue, Session, or outcome
 
-Clash Display is the restrained display face; Geist Sans is the interface and reading face; Geist Mono is reserved for machine data and code. The checked-in `apps/web/app/fonts/ClashDisplay-Variable.woff2` is recorded under the Fontshare Free Font License for personal and commercial use. Geist is distributed under the SIL Open Font License 1.1.
+General Sans is the sole display, interface, reading, and data face during the current migration. It is served through Fontshare's official API under the ITF Free Font License; see `apps/web/app/fonts/README.md` for the source and the self-hosting restriction. The legacy checked-in `apps/web/app/fonts/ClashDisplay-Variable.woff2` file is retained for historical compatibility only and is not loaded.
 
 ## What remains transitional
 
 The public foundation is active across shared navigation, the utility shell, public detail pages, and Open Cohort. Route-local layout utilities remain appropriate; raw shared palette values should not return where a semantic `--bp-*` role already owns the meaning.
 
-The authenticated workspace keeps its dark evidence register, but now inherits the same rocket identity, Buffalo cobalt signal, focus behavior, and precise Settle hover motion as the public product. It does not copy the public Map's warm field or spatial composition. The internal design lab leads with the Find, Inspect, Return, and Recover journeys and keeps the full component inventory as a secondary reference. It also contains rejected and exploratory directions; keep their status explicit.
+The authenticated workspace keeps its dark evidence register, but now inherits the same rocket identity, clear Buffalo blue signal, focus behavior, and precise Settle hover motion as the public product. It does not copy the public Map's warm field or spatial composition. The internal design lab leads with the Find, Inspect, Return, and Recover journeys and keeps the full component inventory as a secondary reference. It also contains rejected and exploratory directions; keep their status explicit.
+
+The design lab also proves authored product components as complete interactions rather than an atomic gallery. Focused handoff, discovery with attached inspection, evidence-qualified action, and boundary recovery are current specimens; they remain design-lab evidence until the corresponding production feature adopts their anatomy. Shared primitives support these compositions without claiming ownership of their product meaning.
 
 ## Sources of truth
 
@@ -83,7 +87,8 @@ Use these sources in order:
 1. Rendered behavior in the real journey
 2. Authored tokens, components, and route layouts
 3. `context/TASTE.md` for project-specific judgment that implementation cannot establish
-4. This document for structural ownership
-5. Dated studies and generated boards for bounded reference
+4. [`DESIGN.md`](../../DESIGN.md) for the practical shared interface contract
+5. This document for structural ownership
+6. Dated studies and generated boards for bounded reference
 
 If a study conflicts with the product, archive the study's claim. Do not change production to preserve an old board.

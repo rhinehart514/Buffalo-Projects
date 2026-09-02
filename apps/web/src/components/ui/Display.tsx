@@ -1,17 +1,11 @@
 /**
  * Display — the editorial display-scale type primitive.
  *
- * The product's headline voice. Geist Sans pushed to true hero/display scale
- * with tight leading and balanced line breaks — the register that carries the
- * page's argument, distinct from interface text (`Surface`/body) and machine
- * data (mono). Reserve for true hero/section headlines; never for ordinary UI.
+ * The product's restrained authored headline voice. The display face falls
+ * back to Geist when a route has not loaded Clash Display.
  *
- * Discipline: one face (Geist), no negative letter spacing, no new
- * viewport-scaling sizes for ordinary text — these fixed responsive steps are
- * the sanctioned display scale. Weight stays semibold; color is foreground.
+ * Reserve this for a page argument or editorial moment, never ordinary UI.
  */
-
-"use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentPropsWithoutRef, ElementType } from "react";
@@ -19,9 +13,7 @@ import type { ComponentPropsWithoutRef, ElementType } from "react";
 import { cn } from "@/lib/utils";
 
 export const displayVariants = cva(
-  // Balanced breaks, tight leading, no negative tracking — large Geist reads
-  // as a statement, not a logo.
-  "font-semibold text-foreground tracking-normal text-balance",
+  "text-balance [font-family:var(--bp-type-display,var(--font-geist-sans))] font-semibold text-foreground tracking-[-0.025em]",
   {
     variants: {
       size: {
@@ -56,6 +48,7 @@ export function Display({
   return (
     <Tag
       data-slot="display"
+      data-size={size ?? "lg"}
       className={cn(displayVariants({ size }), className)}
       {...props}
     />

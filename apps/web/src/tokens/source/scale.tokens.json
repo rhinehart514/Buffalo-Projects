@@ -45,7 +45,7 @@
     "$type": "fontFamily",
     "sans": {
       "$value": [
-        "var(--font-geist-sans)",
+        "var(--font-general-sans)",
         "-apple-system",
         "BlinkMacSystemFont",
         "Segoe UI",
@@ -57,18 +57,19 @@
     },
     "mono": {
       "$value": [
-        "var(--font-geist-mono)",
-        "Menlo",
-        "Monaco",
-        "Consolas",
-        "Liberation Mono",
-        "Courier New",
-        "monospace"
+        "var(--font-general-sans)",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "Segoe UI",
+        "Roboto",
+        "Helvetica Neue",
+        "Arial",
+        "sans-serif"
       ]
     },
     "display": {
       "$value": [
-        "var(--font-geist-sans)",
+        "var(--font-general-sans)",
         "-apple-system",
         "BlinkMacSystemFont",
         "Segoe UI",

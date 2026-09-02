@@ -71,6 +71,7 @@ export default defineConfig(({ mode }) => {
         "playwright-report/**",
         ".next/**",
         ".next*/**",
+        "scripts/**",
         "context/**",
         ".claude/**",
         "**/.claude/**",

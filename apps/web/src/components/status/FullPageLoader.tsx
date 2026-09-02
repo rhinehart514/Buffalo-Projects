@@ -7,7 +7,7 @@
  * plain secondary body copy, not uppercase tracking.
  */
 
-import { Loader2 } from "@/icons";
+import { CircleDashed } from "@/icons";
 
 interface FullPageLoaderProps {
   message?: string;
@@ -22,14 +22,20 @@ export function FullPageLoader({
 
   return (
     <div
-      className={`flex ${containerClass} flex-col items-center justify-center gap-3 bg-background px-4 text-foreground-secondary`}
+      data-slot="full-page-loader"
+      data-size={fullHeight ? "full" : "section"}
+      className={`flex ${containerClass} items-center justify-center bg-background px-5 text-foreground-secondary`}
       role="status"
       aria-live="polite"
+      aria-busy="true"
     >
-      <Loader2 className="size-6 text-foreground-secondary" aria-hidden />
-      <span className="text-[13px] leading-relaxed text-foreground-secondary">
-        {message}
-      </span>
+      <div className="flex w-full max-w-sm items-center gap-3 border-t border-border pt-4">
+        <CircleDashed
+          className="size-4 shrink-0 text-foreground-tertiary"
+          aria-hidden
+        />
+        <span className="text-[13px] leading-relaxed">{message}</span>
+      </div>
     </div>
   );
 }

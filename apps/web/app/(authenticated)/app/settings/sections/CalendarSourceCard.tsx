@@ -1,29 +1,15 @@
 "use client";
 
-import { Calendar, ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 
 import { SettingsRow } from "../components/SettingsAtoms";
 
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { cn } from "@/lib/utils";
+import { sourceFetch } from "./sourceFetch";
 
-async function authedFetch(input: string, init?: RequestInit) {
-  const { getAuth } = await import("firebase/auth");
-  const token = await getAuth().currentUser?.getIdToken();
-  if (!token) {
-    throw new Error("Sign in required");
-  }
-  return fetch(input, {
-    ...init,
-    headers: {
-      ...(init?.headers ?? {}),
-      Authorization: `Bearer ${token}`,
-    },
-  });
-}
+import { Badge, Button } from "@/components/ui";
+import { Calendar, ChevronDown } from "@/icons";
+import { cn } from "@/lib/utils";
 
 interface CalendarStatus {
   connected: boolean;
@@ -48,7 +34,7 @@ export function CalendarSourceCard({
 
   const load = useCallback(async () => {
     try {
-      const res = await authedFetch("/api/google/connect?action=status");
+      const res = await sourceFetch("/api/google/connect?action=status");
       if (!res.ok) {
         return;
       }
@@ -70,7 +56,7 @@ export function CalendarSourceCard({
     }
     setWorking(true);
     try {
-      const res = await authedFetch("/api/google/connect", {
+      const res = await sourceFetch("/api/google/connect", {
         method: "DELETE",
       });
       if (!res.ok) {
@@ -93,12 +79,12 @@ export function CalendarSourceCard({
   }
 
   const title = (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       <span className="text-foreground-secondary">
         <Calendar size={16} strokeWidth={1.7} />
       </span>
-      <p className="text-[14px] font-medium text-foreground">Google Calendar</p>
-      <span className="truncate text-[12px] text-foreground-secondary">
+      <p className="text-sm font-medium text-foreground">Google Calendar</p>
+      <span className="truncate text-xs text-foreground-secondary">
         {status?.email ?? "saved connection"}
       </span>
       <Badge variant="secondary" appearance="light" size="sm">
@@ -113,6 +99,7 @@ export function CalendarSourceCard({
       variant="ghost"
       size="md"
       disabled={working}
+      status={working ? "pending" : undefined}
       onClick={() => void disconnect()}
     >
       {working ? "Working…" : "Disconnect"}
@@ -120,7 +107,7 @@ export function CalendarSourceCard({
   );
 
   const detail = (
-    <p className="text-[13px] leading-relaxed text-foreground-secondary">
+    <p className="text-sm leading-6 text-foreground-secondary">
       This saved connection is retained so you can disconnect it safely.
       Automatic Calendar imports are paused.
     </p>
@@ -148,7 +135,7 @@ export function CalendarSourceCard({
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => setOpen((v) => !v)}
-          className="-mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-0.5 text-left transition-colors hover:bg-foreground/[0.03]"
+          className="focus-blue bp-hover-control -mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-1 text-left"
         >
           {title}
           <ChevronDown

@@ -137,20 +137,20 @@
   },
   "editorial": {
     "$type": "color",
-    "$description": "Public register: warm paper, Harbor Ink, Lake Ice, and Buffalo blue.",
-    "canvas": { "$value": "#f3efe6" },
+    "$description": "Public register: warm paper, midnight ink, Lake Ice, and clear Buffalo blue.",
+    "canvas": { "$value": "#f5f4ef" },
     "ink": { "$value": "#102a36" },
     "muted": { "$value": "#536872" },
     "line": { "$value": "#bccbd0" },
     "accent": { "$value": "#2196f3" },
-    "mapLand": { "$value": "#f3efe6" },
+    "mapLand": { "$value": "#f5f4ef" },
     "mapWater": { "$value": "#dcecf2" },
     "mapPark": { "$value": "#dcebd5" },
     "mapBuilding": { "$value": "#e5ddd1" },
     "mapRoad": { "$value": "#ccc8bf" },
     "mapBoundary": { "$value": "#b7c6ce" },
     "mapLabel": { "$value": "#465c6d" },
-    "mapHalo": { "$value": "#f3efe6" },
+    "mapHalo": { "$value": "#f5f4ef" },
     "mapEvent": { "$value": "#d9553d" }
   },
   "graphite": {
@@ -171,22 +171,22 @@
     "950": { "$value": "oklch(0.985 0 0)" },
     "1000": { "$value": "oklch(1 0 0)" }
   },
-  "indigo": {
+  "lake": {
     "$type": "color",
-    "$description": "Profile theme 'indigo' — faint brand-family blue tint on the SAME OKLCH L-curve as `neutral` (hue 264, chroma ~0.02 tapering on light steps). On-brand, not purple, no gradient. Emits --indigo-* CSS vars consumed by [data-profile-theme=indigo].",
-    "0": { "$value": "oklch(0.134 0.02 264)" },
-    "50": { "$value": "oklch(0.178 0.02 264)" },
-    "100": { "$value": "oklch(0.205 0.02 264)" },
-    "150": { "$value": "oklch(0.235 0.02 264)" },
-    "200": { "$value": "oklch(0.269 0.02 264)" },
-    "300": { "$value": "oklch(0.321 0.02 264)" },
-    "400": { "$value": "oklch(0.440 0.02 264)" },
-    "500": { "$value": "oklch(0.600 0.018 264)" },
-    "600": { "$value": "oklch(0.720 0.015 264)" },
-    "700": { "$value": "oklch(0.870 0.01 264)" },
-    "800": { "$value": "oklch(0.922 0.008 264)" },
-    "900": { "$value": "oklch(0.970 0.006 264)" },
-    "950": { "$value": "oklch(0.985 0.004 264)" },
-    "1000": { "$value": "oklch(1 0 264)" }
+    "$description": "Profile theme 'lake' — a restrained baby-blue surface family drawn from Buffalo winter sky. Emits --lake-* CSS vars consumed by [data-profile-theme=lake].",
+    "0": { "$value": "#0e1929" },
+    "50": { "$value": "#122033" },
+    "100": { "$value": "#15283c" },
+    "150": { "$value": "#192e45" },
+    "200": { "$value": "#1f3852" },
+    "300": { "$value": "#294966" },
+    "400": { "$value": "#3f6580" },
+    "500": { "$value": "#6388a5" },
+    "600": { "$value": "#8aa9bf" },
+    "700": { "$value": "#b3cbdc" },
+    "800": { "$value": "#d1e2ec" },
+    "900": { "$value": "#eaf3f8" },
+    "950": { "$value": "#f3f8fb" },
+    "1000": { "$value": "#ffffff" }
   }
 }

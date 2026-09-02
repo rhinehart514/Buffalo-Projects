@@ -93,6 +93,13 @@ const items: PublicMapItem[] = [
     sourceName: "Makers Buffalo",
     sourceUrl: "https://example.com/event",
     detailPath: "/events/1",
+    space: {
+      slug: "469-franklin",
+      name: "Buffalo Projects at 469 Franklin",
+      status: "planned",
+      statusLabel: "Planned first Space",
+      href: "/spaces/469-franklin",
+    },
     image: null,
     date: "2026-08-20",
     freshnessLabel: "Host-published event",
@@ -135,6 +142,10 @@ describe("PublicMapShell", () => {
   it("provides a focusable results target and announces map loading", () => {
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 
+    expect(
+      screen.getByRole("heading", { name: "Map results" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Buffalo right now")).not.toBeInTheDocument();
     expect(
       screen.getByRole("region", { name: "Local results" }),
     ).toHaveAttribute("tabindex", "-1");
@@ -206,6 +217,23 @@ describe("PublicMapShell", () => {
     if (!globalThis.CSS.escape) {
       globalThis.CSS.escape = (value) => value;
     }
+  });
+
+  it("links a planned Space without relabeling its independently hosted Event", async () => {
+    const user = userEvent.setup();
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+
+    await user.click(
+      document.querySelector<HTMLButtonElement>(
+        '[data-map-item-id="event:1"]',
+      )!,
+    );
+
+    expect(await screen.findAllByText("External event")).toHaveLength(2);
+    expect(
+      screen.getByRole("link", { name: "Buffalo Projects at 469 Franklin" }),
+    ).toHaveAttribute("href", "/spaces/469-franklin");
+    expect(screen.getByText(/Planned first Space/)).toBeInTheDocument();
   });
 
   it("synchronizes list selection, inspector focus, URL state, and focus restoration", async () => {
@@ -581,10 +609,7 @@ describe("PublicMapShell", () => {
     const composer = screen.getByRole("searchbox", {
       name: "Search the Buffalo map",
     });
-    expect(composer).toHaveAttribute(
-      "placeholder",
-      "What are you looking for in Buffalo?",
-    );
+    expect(composer).toHaveAttribute("placeholder", "Search Buffalo");
 
     fireEvent.keyDown(document, { key: "k", metaKey: true });
     expect(composer).toHaveFocus();

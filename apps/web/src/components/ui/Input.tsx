@@ -29,6 +29,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       rightIcon,
       className,
       id,
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
       ...props
     },
     ref,
@@ -38,6 +40,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const hasError = Boolean(error) || Boolean(invalid);
     const descriptionId = `${inputId}-description`;
     const hasMessage = Boolean(error || helperText);
+    const describedBy =
+      [ariaDescribedBy, hasMessage ? descriptionId : null]
+        .filter(Boolean)
+        .join(" ") || undefined;
 
     return (
       <div className={cn("w-full", containerClassName)}>
@@ -53,11 +59,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <div className="relative">
           <input
+            {...props}
             ref={ref}
             id={inputId}
             data-slot="input"
-            aria-invalid={hasError || undefined}
-            aria-describedby={hasMessage ? descriptionId : undefined}
+            aria-invalid={hasError ? true : ariaInvalid}
+            aria-describedby={describedBy}
             className={cn(
               "peer h-11 px-4 py-0 sm:h-9 pointer-coarse:h-11",
               fieldBase,
@@ -66,16 +73,23 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               rightIcon && "pr-10",
               className,
             )}
-            {...props}
           />
 
           {leftIcon ? (
-            <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-foreground-secondary transition-colors peer-focus:text-foreground/80">
+            <div
+              aria-hidden="true"
+              data-slot="input-icon"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-foreground-secondary transition-colors duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] peer-focus:text-foreground/80 motion-reduce:transition-none"
+            >
               {leftIcon}
             </div>
           ) : null}
           {rightIcon ? (
-            <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-foreground-secondary transition-colors peer-focus:text-foreground/80">
+            <div
+              aria-hidden="true"
+              data-slot="input-icon"
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-foreground-secondary transition-colors duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] peer-focus:text-foreground/80 motion-reduce:transition-none"
+            >
               {rightIcon}
             </div>
           ) : null}

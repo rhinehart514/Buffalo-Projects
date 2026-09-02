@@ -45,6 +45,27 @@ describe("public data identities", () => {
     expect(source.id).not.toBe(place.id);
   });
 
+  it("resolves reviewed 469 Franklin names to one public Place", () => {
+    const sourceIds = ["source:469", "source:event-calendar"];
+    const names = [
+      "469 Franklin",
+      "469 Franklin Street",
+      "469 Franklin St.",
+      "469 Franklin Makerspace",
+    ];
+
+    const resolvedIds = new Set(
+      names.map(
+        (name, index) =>
+          placeIdentity(name, {
+            sourceId: sourceIds[index % sourceIds.length]!,
+          }).id,
+      ),
+    );
+
+    expect(resolvedIds).toEqual(new Set(["place:469-franklin-2pr4ah"]));
+  });
+
   it("keeps identities stable across explicitly registered names and URLs", () => {
     const registry = createPublicIdentityRegistry({
       organizations: [

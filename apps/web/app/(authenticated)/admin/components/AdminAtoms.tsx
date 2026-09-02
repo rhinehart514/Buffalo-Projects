@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 
 import type { BuilderItem } from "../types";
 
+import { Button } from "@/components/ui";
 import { badgeVariants } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Card, cardVariants } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
@@ -27,9 +27,11 @@ export function CountTile({ label, value }: { label: string; value: number }) {
   // Calm register: stat counts are neutral ink. Blue is rationed to truth
   // (live/done/selected), never used to color an arbitrary category count.
   return (
-    <Card variant="default" padding="sm" radius="lg">
-      <p className="text-2xl font-bold text-foreground">{value}</p>
-      <p className="mt-1 text-[11px] font-medium uppercase tracking-[1px] text-foreground-secondary">
+    <Card variant="default" padding="sm" radius="lg" className="font-sans">
+      <p className="text-2xl font-semibold tabular-nums text-foreground">
+        {value}
+      </p>
+      <p className="mt-1 text-xs font-medium uppercase tracking-wide text-foreground-secondary">
         {label}
       </p>
     </Card>

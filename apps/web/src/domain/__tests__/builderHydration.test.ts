@@ -68,6 +68,15 @@ describe("hydrateBuilderDocument", () => {
     expect(builder.lastActiveAt).toEqual(new Date(0));
   });
 
+  it("migrates the retired indigo profile theme to lake blue", () => {
+    const builder = hydrateBuilderDocument("legacy-theme-owner", {
+      name: "Legacy Theme Owner",
+      theme: "indigo",
+    });
+
+    expect(builder.theme).toBe("lake");
+  });
+
   it("strips every credential and unknown stored field from the read model", () => {
     const builder = hydrateBuilderDocument("secret-owner", {
       name: "Secret Owner",

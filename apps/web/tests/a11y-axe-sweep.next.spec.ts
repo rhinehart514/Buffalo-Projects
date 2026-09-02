@@ -57,6 +57,9 @@ async function waitForSettledSurface(page: Page, path: string) {
 }
 
 async function scan(page: Page, path: string) {
+  // Audit the settled visual state. Entrance opacity can otherwise make axe
+  // sample an intentionally transient, partially transparent frame.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForLoadState("load");
   // Public routes intentionally render in the light reading register. Wait
   // for their semantic settled state rather than a theme class or a timer.
@@ -119,7 +122,7 @@ test("a11y: design library conditional interaction states", async ({
   await page.getByRole("tab", { name: "States", exact: true }).click();
   await expect(
     page.getByRole("tab", { name: "States", exact: true }),
-  ).toHaveAttribute("data-state", "active");
+  ).toHaveAttribute("aria-selected", "true");
 
   await page
     .getByRole("button", { name: "Loading", exact: true })

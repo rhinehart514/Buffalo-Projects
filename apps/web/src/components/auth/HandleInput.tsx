@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useEffect, type ChangeEvent } from "react";
 
 import {
@@ -8,7 +8,7 @@ import {
   type HandleStatus,
 } from "./useHandleAvailability";
 
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/components/ui";
 import { CheckCircle, Loader2, XCircle } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { sanitizeHandle } from "@/lib/handle";

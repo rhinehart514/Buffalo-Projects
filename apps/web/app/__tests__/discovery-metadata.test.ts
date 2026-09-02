@@ -28,12 +28,18 @@ const machineManifest = JSON.parse(
   ),
 ) as {
   description: string;
-  current_status: { jobs: string; open_cohort: string };
+  current_status: {
+    jobs: string;
+    open_cohort: string;
+    outcomes: string;
+    spaces: string;
+  };
+  current_actions: { explore_spaces: string };
   trust_boundaries: string[];
 };
 
 describe("public discovery metadata", () => {
-  it("indexes current utilities, guides, jobs, and events without noindex routes", () => {
+  it("indexes current public discovery without noindex routes", () => {
     const entries = sitemap();
 
     expect(entries.some((entry) => entry.url.endsWith("/events"))).toBe(true);
@@ -41,6 +47,10 @@ describe("public discovery metadata", () => {
     expect(entries.some((entry) => entry.url.endsWith("/open-cohort"))).toBe(
       true,
     );
+    expect(entries.some((entry) => entry.url.endsWith("/spaces"))).toBe(true);
+    expect(
+      entries.some((entry) => entry.url.endsWith("/spaces/469-franklin")),
+    ).toBe(true);
     expect(
       entries.find((entry) => entry.url.endsWith("/open-cohort"))?.lastModified,
     ).toBe("2026-08-24");
@@ -160,6 +170,35 @@ describe("public discovery metadata", () => {
     expect(machineText).toContain("does not accept arbitrary project work");
     expect(machineText).not.toMatch(
       /Tell Buffalo Projects what you are trying to do.*keep going/i,
+    );
+  });
+
+  it("describes planned Spaces consistently without claiming operation or outcomes", async () => {
+    const agentsText = await getAgentsGuide().text();
+    const manifestText = [
+      machineManifest.description,
+      machineManifest.current_status.spaces,
+      machineManifest.current_status.open_cohort,
+      machineManifest.current_status.outcomes,
+      ...machineManifest.trust_boundaries,
+    ].join(" ");
+
+    for (const machineText of [agentsText, llmsText, manifestText]) {
+      expect(machineText).toContain("Spaces");
+      expect(machineText).toContain("independently owned and operated");
+      expect(machineText).toContain("planned first and flagship Space");
+      expect(machineText).toContain("No Space or Session is active");
+      expect(machineText).toMatch(/technology and (?:other )?Capability/i);
+      expect(machineText).toMatch(/Events remain source-neutral/i);
+      expect(machineText).not.toMatch(/active Space|recurring Sessions/i);
+    }
+
+    expect(agentsText).toContain("https://buffaloprojects.com/spaces");
+    expect(llmsText).toContain(
+      "https://buffaloprojects.com/spaces/469-franklin",
+    );
+    expect(machineManifest.current_actions.explore_spaces).toBe(
+      "https://buffaloprojects.com/spaces",
     );
   });
 

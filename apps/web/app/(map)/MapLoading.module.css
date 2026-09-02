@@ -1,0 +1,142 @@
+.loading {
+  display: grid;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--bp-field-secondary);
+  color: var(--bp-text);
+  font-family: var(--bp-type-interface);
+}
+
+.loadingRail {
+  border-inline-end: 1px solid var(--bp-border);
+  background: var(--bp-surface-translucent-strong);
+  padding: var(--bp-space-4);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-3);
+}
+
+.brandMark {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: var(--bp-radius-control);
+  background: var(--bp-blue);
+  color: var(--bp-on-signal);
+  font-size: var(--bp-size-label);
+  font-weight: 700;
+}
+
+.brandName {
+  font-size: var(--bp-size-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.loadingCopy {
+  margin-top: var(--bp-space-7);
+}
+
+.searchPlaceholder {
+  height: 3.5rem;
+  border: 1px solid var(--bp-border);
+  border-radius: var(--bp-radius-selection);
+  background: var(--bp-surface-raised);
+}
+
+.rule {
+  height: 1px;
+  margin-top: var(--bp-space-6);
+  background: var(--bp-border);
+}
+
+.eyebrow {
+  margin-top: var(--bp-space-5);
+  color: var(--bp-signal-ink);
+  font-size: var(--bp-size-caption);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-top: var(--bp-space-3);
+  font-size: var(--bp-size-headline);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.detail {
+  max-width: 34ch;
+  margin-top: var(--bp-space-2);
+  color: var(--bp-text-muted);
+  font-size: var(--bp-size-body);
+  line-height: var(--bp-leading-body);
+}
+
+.loadingStage {
+  position: relative;
+  display: none;
+  min-height: 28rem;
+  place-items: center;
+}
+
+.preparing {
+  border: 1px solid var(--bp-border);
+  border-radius: var(--bp-radius-overlay);
+  background: var(--bp-surface-translucent);
+  padding: var(--bp-space-5) var(--bp-space-6);
+  text-align: center;
+  box-shadow: var(--bp-shadow-floating);
+}
+
+.dot {
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: var(--bp-blue);
+}
+
+.preparingLabel {
+  margin-top: var(--bp-space-3);
+  font-size: var(--bp-size-label);
+  font-weight: 500;
+}
+
+@media (min-width: 48rem) {
+  .loading {
+    grid-template-columns: minmax(20rem, 28rem) 1fr;
+  }
+
+  .loadingRail {
+    padding: var(--bp-space-5);
+  }
+
+  .loadingStage {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .loadingRail,
+  .preparing {
+    background: var(--bp-surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .brandMark,
+  .dot {
+    forced-color-adjust: none;
+    background: ButtonText;
+    color: ButtonFace;
+  }
+}

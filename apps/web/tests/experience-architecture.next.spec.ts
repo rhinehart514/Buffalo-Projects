@@ -7,7 +7,7 @@ test.describe("Buffalo Projects experience architecture", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await expect(
-      page.getByRole("heading", { name: "Buffalo right now" }),
+      page.getByRole("heading", { name: "Map results" }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Ask the Buffalo map" }),
@@ -50,8 +50,8 @@ test.describe("Buffalo Projects experience architecture", () => {
   });
 
   for (const entry of [
-    { path: "/jobs", heading: "Buffalo is hiring", activeLayer: "Jobs" },
-    { path: "/events", heading: "What’s happening", activeLayer: "Events" },
+    { path: "/jobs", heading: "Map results", activeLayer: "Work" },
+    { path: "/events", heading: "Map results", activeLayer: "Events" },
   ]) {
     test(`${entry.path} remains a distinct Map entrance`, async ({ page }) => {
       await page.goto(entry.path, { waitUntil: "domcontentloaded" });

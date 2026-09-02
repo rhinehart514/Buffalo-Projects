@@ -149,14 +149,7 @@ export function SignInScreen() {
   const signUpLabel = "Create account";
 
   return (
-    <FocusShell
-      fineprint={
-        <p className="text-[13px] text-foreground-secondary">
-          Don&apos;t have an account?{" "}
-          <AuthTextLink href={signUpHref}>{signUpLabel} &rarr;</AuthTextLink>
-        </p>
-      }
-    >
+    <FocusShell>
       <AuthHeader
         eyebrow="My work"
         title="Pick up where you left off."
@@ -225,6 +218,11 @@ export function SignInScreen() {
           Sign in
         </AuthSubmitButton>
       </form>
+
+      <p className="mt-5 border-t border-[var(--bp-border-soft)] pt-5 text-center text-[13px] text-foreground-secondary">
+        Don&apos;t have an account?{" "}
+        <AuthTextLink href={signUpHref}>{signUpLabel}</AuthTextLink>
+      </p>
     </FocusShell>
   );
 }

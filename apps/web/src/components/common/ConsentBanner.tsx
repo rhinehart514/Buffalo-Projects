@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui";
 import {
   Card,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/Card";
+} from "@/components/ui";
 import { cn } from "@/lib/utils";
 import AnalyticsService from "@/services/analyticsService";
 

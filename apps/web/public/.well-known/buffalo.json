@@ -1,15 +1,18 @@
 {
   "name": "Buffalo Projects",
-  "description": "Buffalo Projects is a public-benefit initiative that keeps releasing useful technology for Buffalo and Western New York. The Map, Jobs, and Events are its current public releases. Everything it provides to an individual is free, and the person stays in charge.",
-  "version": "2",
+  "description": "Buffalo Projects is a public-benefit initiative that keeps releasing useful technology for Buffalo and Western New York. The Map, Jobs, and Events are its current public releases. Spaces is its intended public family for independently operated physical places where it plans to provide technology and other Capability in person. Everything it provides to an individual is free, and the person stays in charge.",
+  "version": "3",
   "site": "https://buffaloprojects.com",
   "current_status": {
+    "spaces": "Buffalo Projects at 469 Franklin is the planned first and flagship Space. 469 Franklin is a separate initiative that remains independently owned and operated. No Space or Session is active. Events remain source-neutral and organizer-owned whether or not they happen at a planned or future Space.",
     "open_cohort": "Interest intake for a planned free, in-person working room at 469 Franklin Makerspace, a separate initiative. It is intended for people learning and building with AI. The date, evening, capacity, and operating details are not confirmed. No cohort is active.",
     "jobs": "Free, source-attributed Buffalo and Western New York Jobs on the public Map. The jobs snapshot was generated August 26, 2026 from 11 healthy source runs.",
     "events": "Free, independently attributed Buffalo and Western New York Events on the public Map. Confirm current details with the named organizer.",
     "outcomes": "No attendance, usefulness, return, placement, or community outcome is claimed."
   },
   "current_actions": {
+    "explore_spaces": "https://buffaloprojects.com/spaces",
+    "planned_flagship_space": "https://buffaloprojects.com/spaces/469-franklin",
     "register_interest": "https://buffaloprojects.com/open-cohort#interest",
     "browse_jobs": "https://buffaloprojects.com/jobs",
     "browse_events": "https://buffaloprojects.com/events",
@@ -20,7 +23,9 @@
     "Jobs and events belong to their credited sources.",
     "Interest registration is not an application, selection, membership, or confirmed seat.",
     "Participant work remains private unless its owner chooses to share it.",
-    "469 Franklin Makerspace is a separate initiative from Buffalo Projects.",
+    "469 Franklin Makerspace is a separate initiative that remains independently owned and operated.",
+    "Spaces are planned physical places for Buffalo Projects technology and other Capability, not every event venue or a claim of Buffalo Projects ownership.",
+    "Events remain source-neutral and organizer-owned whether or not they happen at a planned or future Space.",
     "The current public site does not accept arbitrary project work, prepare it, remember a person's history, or provide ongoing project support.",
     "Inherited developer tools are not required for participation in the planned working room."
   ],

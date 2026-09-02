@@ -1,9 +1,6 @@
-"use client";
-
-import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-/** Public acquisition is dark; a sent builder record stays light. */
+/** Public reading and discovery use the shared warm field. */
 export function PublicThemeProvider({
   children,
   className,
@@ -11,11 +8,11 @@ export function PublicThemeProvider({
   children: ReactNode;
   className?: string;
 }) {
-  const pathname = usePathname();
-  const scope = pathname.startsWith("/b/") ? "landing-light" : "dark";
-
   return (
-    <div className={`${scope}${className ? ` ${className}` : ""}`}>
+    <div
+      data-public-theme="light"
+      className={`landing-light${className ? ` ${className}` : ""}`}
+    >
       {children}
     </div>
   );

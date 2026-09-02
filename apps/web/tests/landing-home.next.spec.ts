@@ -29,7 +29,9 @@ test.describe("Buffalo Projects public journey", () => {
       page.getByText("469 Franklin Makerspace", { exact: false }).first(),
     ).toBeVisible();
     await expect(
-      page.getByText("Independent participating space.", { exact: false }),
+      page.getByText(
+        /Planned first and flagship Space\. Independently operated/,
+      ),
     ).toBeVisible();
     await expect(
       page.getByText("Beginners are welcome.", { exact: false }).first(),

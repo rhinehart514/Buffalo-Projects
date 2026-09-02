@@ -28,7 +28,7 @@ export async function GET(
           alignItems: "center",
           background: OG_THEME.background.fallback,
           color: OG_THEME.text.primary,
-          fontFamily: "Inter, system-ui, sans-serif",
+          fontFamily: "General Sans, system-ui, sans-serif",
         }}
       >
         <span style={{ fontSize: 48, fontWeight: 700 }}>Buffalo</span>
@@ -115,7 +115,7 @@ export async function GET(
           padding: "56px 64px",
           background: OG_THEME.background.profile,
           color: OG_THEME.text.primary,
-          fontFamily: "Inter, system-ui, sans-serif",
+          fontFamily: "General Sans, system-ui, sans-serif",
         }}
       >
         {/* Header */}

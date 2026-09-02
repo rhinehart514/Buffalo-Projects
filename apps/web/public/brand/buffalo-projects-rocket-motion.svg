@@ -8,15 +8,15 @@
 >
   <title id="title">Buffalo Projects motion emblem</title>
   <desc id="description">
-    The cobalt Buffalo Projects rocket settles above a three-point progress
+    The clear-blue Buffalo Projects rocket settles above a three-point progress
     rail. Hover or focus advances the signal while the rocket stays anchored.
   </desc>
 
   <style>
     :root {
-      --field: #f3efe6;
+      --field: #f5f4ef;
       --ink: #102a36;
-      --cobalt: #2196f3;
+      --buffalo-blue: #2196f3;
       --enter: cubic-bezier(0, 0, 0.58, 1);
       --settle: cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -32,7 +32,7 @@
     }
 
     #rocket {
-      fill: var(--cobalt);
+      fill: var(--buffalo-blue);
       transform-box: fill-box;
       transform-origin: center;
       animation: rocket-enter 320ms var(--enter) both;
@@ -154,8 +154,8 @@
     <rect x="220" y="832" width="584" height="4" rx="2" fill="#102A36" opacity="0.12" />
     <rect id="signal-fill" x="220" y="832" width="584" height="4" rx="2" fill="#2196F3" opacity="0.92" />
     <circle cx="220" cy="834" r="7" fill="#2196F3" />
-    <circle cx="512" cy="834" r="7" fill="#F3EFE6" stroke="#102A36" stroke-opacity="0.18" stroke-width="3" />
-    <circle cx="804" cy="834" r="7" fill="#F3EFE6" stroke="#102A36" stroke-opacity="0.18" stroke-width="3" />
-    <circle id="signal-node" cx="424" cy="834" r="9" fill="#F3EFE6" stroke="#2196F3" stroke-width="4" />
+    <circle cx="512" cy="834" r="7" fill="#F5F4EF" stroke="#102A36" stroke-opacity="0.18" stroke-width="3" />
+    <circle cx="804" cy="834" r="7" fill="#F5F4EF" stroke="#102A36" stroke-opacity="0.18" stroke-width="3" />
+    <circle id="signal-node" cx="424" cy="834" r="9" fill="#F5F4EF" stroke="#2196F3" stroke-width="4" />
   </g>
 </svg>

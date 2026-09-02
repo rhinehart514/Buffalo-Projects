@@ -1,10 +1,10 @@
 "use client";
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
-import { Check, Minus } from "lucide-react";
 import { useId } from "react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
+import { Check, Minus } from "@/icons";
 import { cn } from "@/lib/utils";
 
 export interface CheckboxProps extends Omit<
@@ -31,23 +31,33 @@ export function Checkbox({
   id,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
   ...props
 }: CheckboxProps) {
   const generatedId = useId();
   const checkboxId = id ?? generatedId;
   const labelId = `${checkboxId}-label`;
+  const descriptionId = `${checkboxId}-description`;
+  const errorId = `${checkboxId}-error`;
+  const describedBy =
+    ariaDescribedBy ??
+    ([description ? descriptionId : null, error ? errorId : null]
+      .filter(Boolean)
+      .join(" ") ||
+      undefined);
   const control = (
     <CheckboxPrimitive.Root
       id={checkboxId}
       data-slot="checkbox"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy ?? (label ? labelId : undefined)}
+      aria-describedby={describedBy}
       aria-invalid={error ? true : undefined}
       className={cn(
-        "peer mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input bg-background text-primary-foreground",
-        "transition-[background-color,border-color,color] duration-150",
+        "peer mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-input bg-background text-[var(--bp-signal-ink)]",
+        "transition-[background-color,border-color,color,box-shadow] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
         "hover:border-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        "data-[checked]:border-primary data-[checked]:bg-primary data-[indeterminate]:border-primary data-[indeterminate]:bg-primary",
+        "data-[checked]:border-[var(--bp-signal-active)] data-[checked]:bg-[var(--bp-signal-surface)] data-[checked]:shadow-[0_1px_2px_color-mix(in_srgb,var(--bp-signal-active)_18%,transparent)] data-[indeterminate]:border-[var(--bp-signal-active)] data-[indeterminate]:bg-[var(--bp-signal-surface)]",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
         error && "border-destructive focus-visible:ring-destructive",
         controlClassName,
@@ -85,12 +95,17 @@ export function Checkbox({
           </span>
         ) : null}
         {description ? (
-          <span className="mt-0.5 block text-xs text-foreground-secondary">
+          <span
+            id={descriptionId}
+            className="mt-0.5 block text-xs text-foreground-secondary"
+          >
             {description}
           </span>
         ) : null}
         {error ? (
-          <span className="mt-1 block text-xs text-destructive">{error}</span>
+          <span id={errorId} className="mt-1 block text-xs text-destructive">
+            {error}
+          </span>
         ) : null}
       </span>
     </label>

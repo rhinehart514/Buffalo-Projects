@@ -1,11 +1,8 @@
 "use client";
 
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { m, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "motion/react";
 
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Input } from "@/components/ui/Input";
+import { Button, Card, Dialog, Input } from "@/components/ui";
 import { ANIMATIONS } from "@/lib/animations";
 
 interface DeleteAccountDialogProps {
@@ -27,9 +24,9 @@ export function DeleteAccountDialog({
 }: DeleteAccountDialogProps) {
   const reduce = useReducedMotion() ?? false;
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Backdrop
           render={
             <m.div
               className="fixed inset-0 z-50 bg-background/60"
@@ -41,10 +38,10 @@ export function DeleteAccountDialog({
             />
           }
         />
-        <DialogPrimitive.Popup
+        <Dialog.Popup
           render={
             <m.div
-              className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 focus:outline-hidden"
+              className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 font-sans focus:outline-hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: open ? 1 : 0 }}
               transition={
@@ -58,16 +55,16 @@ export function DeleteAccountDialog({
           }
         >
           <Card variant="panel" radius="lg" padding="lg">
-            <DialogPrimitive.Title className="text-[18px] font-semibold text-foreground">
+            <Dialog.Title className="text-lg font-semibold text-foreground">
               Delete account
-            </DialogPrimitive.Title>
-            <DialogPrimitive.Description className="mt-2 text-[14px] leading-relaxed text-foreground-secondary">
+            </Dialog.Title>
+            <Dialog.Description className="mt-2 text-sm leading-6 text-foreground-secondary">
               This is permanent. To confirm, type your handle{" "}
               <span className="font-medium text-foreground">
                 {builderHandle}
               </span>{" "}
               below.
-            </DialogPrimitive.Description>
+            </Dialog.Description>
             <Input
               type="text"
               aria-label={`Type ${builderHandle} to confirm account deletion`}
@@ -77,7 +74,7 @@ export function DeleteAccountDialog({
               className="mt-4 h-10"
             />
             <div className="mt-5 flex justify-end gap-2">
-              <DialogPrimitive.Close
+              <Dialog.Close
                 render={
                   <Button
                     type="button"
@@ -100,8 +97,8 @@ export function DeleteAccountDialog({
               </Button>
             </div>
           </Card>
-        </DialogPrimitive.Popup>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

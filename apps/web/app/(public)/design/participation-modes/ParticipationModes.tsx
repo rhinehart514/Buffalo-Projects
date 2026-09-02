@@ -1,12 +1,12 @@
 "use client";
 
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import styles from "./ParticipationModes.module.css";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
+import { Dialog } from "@/components/ui/Dialog";
 
 type ModeId = "make" | "find" | "join" | "organization";
 type Stage = "start" | "research" | "result" | "work";
@@ -496,13 +496,13 @@ function InspectorContent({
       <div className={styles["inspectorTopline"]}>
         <span>{path.kind}</span>
         {showClose ? (
-          <DialogPrimitive.Close
+          <Dialog.Close
             aria-label="Close path details"
             autoFocus
             className={styles["closeButton"]}
           >
             ×
-          </DialogPrimitive.Close>
+          </Dialog.Close>
         ) : null}
       </div>
 
@@ -1318,14 +1318,14 @@ export function ParticipationModes() {
         ) : null}
       </div>
 
-      <DialogPrimitive.Root
+      <Dialog.Root
         open={mobileInspectorOpen && selectedPath !== null}
         onOpenChange={setMobileInspectorOpen}
       >
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Backdrop className={styles["sheetScrim"]} />
+        <Dialog.Portal>
+          <Dialog.Backdrop className={styles["sheetScrim"]} />
           {selectedPath ? (
-            <DialogPrimitive.Popup
+            <Dialog.Popup
               aria-label="Selected path details"
               className={`bp-system ${styles["mobileInspector"]}`}
               finalFocus={() =>
@@ -1344,13 +1344,13 @@ export function ParticipationModes() {
                 path={selectedPath}
                 showClose
               />
-            </DialogPrimitive.Popup>
+            </Dialog.Popup>
           ) : null}
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       {retentionOpen ? (
-        <DialogPrimitive.Root
+        <Dialog.Root
           open
           onOpenChange={(open) => {
             if (!open) {
@@ -1358,30 +1358,26 @@ export function ParticipationModes() {
             }
           }}
         >
-          <DialogPrimitive.Portal>
-            <DialogPrimitive.Backdrop className={styles["retentionScrim"]} />
-            <DialogPrimitive.Popup
+          <Dialog.Portal>
+            <Dialog.Backdrop className={styles["retentionScrim"]} />
+            <Dialog.Popup
               className={`bp-system ${styles["retentionDialog"]}`}
               finalFocus={false}
               initialFocus
             >
-              <DialogPrimitive.Close
+              <Dialog.Close
                 aria-label="Close continuation choices"
                 autoFocus
                 className={styles["dialogClose"]}
               >
                 ×
-              </DialogPrimitive.Close>
+              </Dialog.Close>
               <p>Private continuation</p>
-              <DialogPrimitive.Title>
-                How should this continue?
-              </DialogPrimitive.Title>
-              <DialogPrimitive.Description
-                className={styles["dialogDescription"]}
-              >
+              <Dialog.Title>How should this continue?</Dialog.Title>
+              <Dialog.Description className={styles["dialogDescription"]}>
                 These controls demonstrate the permission boundary. This design
                 study does not store or transmit your text.
-              </DialogPrimitive.Description>
+              </Dialog.Description>
               <div className={styles["retentionChoices"]}>
                 <button
                   onClick={() => {
@@ -1430,9 +1426,9 @@ export function ParticipationModes() {
                   <i aria-hidden="true">→</i>
                 </button>
               </div>
-            </DialogPrimitive.Popup>
-          </DialogPrimitive.Portal>
-        </DialogPrimitive.Root>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
       ) : null}
 
       <p className={styles["liveStatus"]} aria-live="polite">

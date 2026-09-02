@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, m } from "framer-motion";
+import { AnimatePresence, m } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -11,9 +11,13 @@ import { UsersTab } from "./tabs/UsersTab";
 import { VouchesTab } from "./tabs/VouchesTab";
 import type { BuilderItem, Tab } from "./types";
 
-import { ConfirmDialog } from "@/components/ui/Dialog";
-import { Filter } from "@/components/ui/Filter";
-import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
+import {
+  ConfirmDialog,
+  Filter,
+  PageHeader,
+  PageShell,
+  Surface,
+} from "@/components/ui";
 import { enter } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
@@ -47,6 +51,7 @@ export function AdminDashboard() {
 
   const [builders, setBuilders] = useState<BuilderItem[]>([]);
   const [buildersLoading, setBuildersLoading] = useState(false);
+  const [buildersError, setBuildersError] = useState<string | null>(null);
 
   // Verify admin access
   useEffect(() => {
@@ -83,9 +88,11 @@ export function AdminDashboard() {
       return;
     }
     setBuildersLoading(true);
+    setBuildersError(null);
     try {
       const idToken = await getIdToken();
       if (!idToken) {
+        setBuildersError("Your session expired. Sign in again to load users.");
         return;
       }
       const res = await fetch("/api/admin/builders", {
@@ -94,9 +101,12 @@ export function AdminDashboard() {
       if (res.ok) {
         const data = (await res.json()) as BuilderItem[];
         setBuilders(data);
+      } else {
+        setBuildersError("Could not load builder access records.");
       }
     } catch (err) {
       logger.error("Failed to load admin/builders:", err);
+      setBuildersError("Could not load builder access records.");
     } finally {
       setBuildersLoading(false);
     }
@@ -186,18 +196,22 @@ export function AdminDashboard() {
 
   if (isAdmin === null) {
     return (
-      <div className="flex items-center justify-center px-6 py-32 text-foreground">
-        <p className="text-sm text-foreground-secondary">Checking access...</p>
+      <div
+        className="flex min-h-[50dvh] items-center justify-center bg-background px-6 text-foreground"
+        role="status"
+        aria-busy="true"
+      >
+        <p className="text-sm text-foreground-secondary">Checking access…</p>
       </div>
     );
   }
 
   if (!isAdmin) {
     return (
-      <div className="flex items-center justify-center px-6 py-32 text-foreground">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold">Access denied</h1>
-          <p className="mt-3 text-sm text-foreground-secondary">
+      <div className="flex min-h-[50dvh] items-center justify-center bg-background px-6 text-foreground">
+        <div className="max-w-md text-center" role="alert">
+          <h1 className="text-2xl font-semibold">Access denied</h1>
+          <p className="mt-3 text-sm leading-6 text-foreground-secondary">
             This page is restricted to program operators.
           </p>
         </div>
@@ -207,7 +221,7 @@ export function AdminDashboard() {
 
   return (
     <PageShell
-      contentClassName="max-w-6xl"
+      contentClassName="max-w-reading"
       header={
         <PageHeader
           eyebrow="Operations"
@@ -218,32 +232,36 @@ export function AdminDashboard() {
       }
     >
       {/* Tab strip */}
-      <Surface
-        as="div"
-        variant="panel"
-        padding="sm"
-        radius="lg"
-        role="tablist"
-        aria-label="Admin sections"
-        className="flex flex-wrap gap-2"
-      >
-        {TABS.map((t) => {
-          const active = tab === t.key;
-          return (
-            <Filter
-              key={t.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              active={active}
-              tone="quiet"
-              onClick={() => setTab(t.key)}
-            >
-              {t.label}
-            </Filter>
-          );
-        })}
-      </Surface>
+      <div className="overflow-x-auto pb-1 scrollbar-hide">
+        <Surface
+          as="div"
+          variant="panel"
+          padding="sm"
+          radius="lg"
+          role="tablist"
+          aria-label="Admin sections"
+          className="flex min-w-max gap-2"
+        >
+          {TABS.map((t) => {
+            const active = tab === t.key;
+            return (
+              <Filter
+                key={t.key}
+                id={`admin-tab-${t.key}`}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-controls={`admin-panel-${t.key}`}
+                active={active}
+                tone="quiet"
+                onClick={() => setTab(t.key)}
+              >
+                {t.label}
+              </Filter>
+            );
+          })}
+        </Surface>
+      </div>
 
       <AnimatePresence mode="wait">
         <m.div
@@ -253,12 +271,17 @@ export function AdminDashboard() {
           animate="animate"
           exit="exit"
           transition={enter.transition}
-          className="mt-6"
+          id={`admin-panel-${tab}`}
+          role="tabpanel"
+          aria-labelledby={`admin-tab-${tab}`}
+          className="mt-6 min-w-0"
         >
           {tab === "users" && (
             <UsersTab
               builders={builders}
               buildersLoading={buildersLoading}
+              buildersError={buildersError}
+              onRetry={() => void reloadBuilders()}
               onSuspendBuilder={(b) => {
                 const isSuspended = b.status === "suspended";
                 setPendingDestructive({
@@ -290,6 +313,8 @@ export function AdminDashboard() {
             <AccessBoundariesTab
               builders={builders}
               buildersLoading={buildersLoading}
+              buildersError={buildersError}
+              onRetry={() => void reloadBuilders()}
             />
           )}
 

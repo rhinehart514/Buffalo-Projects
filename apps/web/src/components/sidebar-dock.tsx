@@ -1,6 +1,14 @@
 "use client";
 
-import { AnimatePresence, m } from "framer-motion";
+import { AnimatePresence, m } from "motion/react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+
+import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
+import { Button } from "@/components/ui";
 import {
   FilePlus2,
   FolderOpen,
@@ -9,15 +17,7 @@ import {
   Settings,
   UserRound,
   type LucideIcon,
-} from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { toast } from "sonner";
-
-import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
-import { Button } from "@/components/ui/Button";
+} from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import {

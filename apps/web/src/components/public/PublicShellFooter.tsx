@@ -15,29 +15,38 @@ export function PublicShellFooter() {
       data-public-shell-footer
       className="bp-system border-t border-[var(--bp-border)] bg-[var(--bp-field)] text-[var(--bp-text)]"
     >
-      <div className="mx-auto flex max-w-[1180px] flex-col gap-5 px-6 py-8 md:flex-row md:items-center md:justify-between md:px-10">
+      <div className="mx-auto grid max-w-[1180px] gap-8 px-5 py-10 sm:px-8 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:items-start md:py-12">
         <Link
           href="/"
           data-brand-link
-          className={`inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold tracking-[.06em] text-[var(--bp-text)] ${focusRing}`}
+          className={`inline-flex min-h-11 w-fit items-center gap-2 rounded-control text-[13px] font-semibold text-[var(--bp-text)] ${focusRing}`}
         >
           <BuffaloProjectsMark className="size-6" />
           <span>Buffalo Projects</span>
         </Link>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-          {PUBLIC_FOOTER_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className={linkClass}>
-              {link.label}
-            </Link>
-          ))}
-          <a
-            href="https://x.com/buffaloprojects"
-            target="_blank"
-            rel="noreferrer"
-            className={linkClass}
-          >
-            X
-          </a>
+        <nav aria-label="Footer" className="min-w-0">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3">
+            {PUBLIC_FOOTER_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className={`${linkClass} inline-flex min-h-9 items-center`}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <a
+                href="https://x.com/buffaloprojects"
+                target="_blank"
+                rel="noreferrer"
+                className={`${linkClass} inline-flex min-h-9 items-center`}
+              >
+                Updates on X ↗
+              </a>
+            </li>
+          </ul>
         </nav>
       </div>
     </footer>

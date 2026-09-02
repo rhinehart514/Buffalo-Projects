@@ -132,9 +132,9 @@ const config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-geist-mono)", "Consolas", "monospace"],
-        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        sans: ["var(--font-general-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-general-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-general-sans)", "system-ui", "sans-serif"],
       },
       // Canonical column widths — name the two load-bearing measures so they
       // stop being per-page arbitrary values. `reading` (~1000px) is the calm

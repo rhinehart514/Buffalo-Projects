@@ -1,15 +1,13 @@
 "use client";
 
-import { LockKeyhole } from "lucide-react";
-
 import {
   SectionCard,
   SettingsRow,
   ToggleRow,
 } from "../components/SettingsAtoms";
 
-import { Badge } from "@/components/ui/Badge";
-import { ChoiceCard } from "@/components/ui/ChoiceCard";
+import { Badge, ChoiceCard } from "@/components/ui";
+import { LockKeyhole } from "@/icons";
 
 type Visibility = "private" | "link" | "public";
 type VouchPolicy = "anyone" | "approved";
@@ -101,10 +99,10 @@ export function PrivacySection({
             className="mt-1 text-foreground-secondary"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-medium text-foreground">
+            <p className="text-sm font-medium text-foreground">
               Access boundaries
             </p>
-            <div className="mt-2 grid grid-cols-1 gap-2 text-[12px] text-foreground-secondary md:grid-cols-3">
+            <div className="mt-2 grid grid-cols-1 gap-2 text-xs text-foreground-secondary md:grid-cols-3">
               <Badge
                 variant="secondary"
                 appearance="light"
@@ -139,7 +137,7 @@ export function PrivacySection({
         aria-label="Vouch policy"
         className="flex flex-col gap-2"
       >
-        <p className="text-[13px] font-medium text-foreground-secondary">
+        <p className="text-sm font-medium text-foreground-secondary">
           Vouch policy
         </p>
         {VOUCH_POLICY_OPTIONS.map((opt) => {

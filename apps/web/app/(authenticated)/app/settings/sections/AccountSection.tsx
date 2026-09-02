@@ -1,6 +1,5 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -11,7 +10,8 @@ import {
   SettingsRow,
 } from "../components/SettingsAtoms";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui";
+import { ExternalLink } from "@/icons";
 
 export interface EmailChangeRequest {
   newEmail: string;
@@ -151,12 +151,12 @@ export function AccountSection({
   return (
     <SectionCard id="account" title="Account">
       <SettingsRow>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-medium text-foreground-secondary">
+            <p className="text-sm font-medium text-foreground-secondary">
               Email
             </p>
-            <p className="mt-1 truncate text-[14px] text-foreground">
+            <p className="mt-1 truncate text-sm text-foreground">
               {userEmail ?? "—"}
             </p>
           </div>
@@ -165,7 +165,7 @@ export function AccountSection({
           </SettingsInlineAction>
         </div>
         {emailEdit ? (
-          <div className="mt-3 flex flex-col gap-2">
+          <div className="mt-3 flex flex-col gap-2" aria-live="polite">
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               <SettingsInput
                 id="settings-new-email"
@@ -193,12 +193,15 @@ export function AccountSection({
               placeholder="Current password"
             />
             {emailError ? (
-              <p className="text-[12px] text-destructive">{emailError}</p>
+              <p role="alert" className="text-xs text-destructive">
+                {emailError}
+              </p>
             ) : null}
             <div className="flex justify-end">
               <Button
                 type="button"
                 disabled={savingEmail}
+                status={savingEmail ? "pending" : undefined}
                 onClick={() => void submitEmail()}
                 variant="secondary"
                 size="md"
@@ -211,12 +214,12 @@ export function AccountSection({
       </SettingsRow>
 
       <SettingsRow>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-medium text-foreground-secondary">
+            <p className="text-sm font-medium text-foreground-secondary">
               Password
             </p>
-            <p className="mt-1 text-[14px] text-foreground">••••••••••</p>
+            <p className="mt-1 text-sm text-foreground">••••••••••</p>
           </div>
           <SettingsInlineAction onClick={() => setPwdEdit((value) => !value)}>
             {pwdEdit ? "Cancel" : "Update password"}
@@ -250,16 +253,19 @@ export function AccountSection({
                 placeholder="Confirm"
               />
             </div>
-            <p className="text-[12px] text-foreground-secondary">
+            <p className="text-xs text-foreground-secondary">
               8+ characters, 1 uppercase, 1 number.
             </p>
             {pwdError ? (
-              <p className="text-[12px] text-destructive">{pwdError}</p>
+              <p role="alert" className="text-xs text-destructive">
+                {pwdError}
+              </p>
             ) : null}
             <div className="flex justify-end">
               <Button
                 type="button"
                 disabled={savingPwd}
+                status={savingPwd ? "pending" : undefined}
                 onClick={() => void submitPassword()}
                 variant="secondary"
                 size="md"
@@ -272,12 +278,12 @@ export function AccountSection({
       </SettingsRow>
 
       <SettingsRow>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-medium text-foreground-secondary">
+            <p className="text-sm font-medium text-foreground-secondary">
               Handle
             </p>
-            <p className="mt-1 truncate font-mono text-[13px] text-foreground-secondary">
+            <p className="mt-1 truncate text-sm text-foreground-secondary">
               buffaloprojects.com/b/{handle || "—"}
             </p>
           </div>
@@ -300,7 +306,7 @@ export function AccountSection({
           </div>
         </div>
         {handleEdit ? (
-          <div className="mt-3 flex items-center gap-3">
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             <SettingsInput
               id="settings-handle"
               ariaLabel="Handle"
@@ -322,6 +328,7 @@ export function AccountSection({
         <Button
           type="button"
           disabled={!accountDirty || savingAccount}
+          status={savingAccount ? "pending" : undefined}
           onClick={() => void submitHandle()}
           variant="secondary"
           size="lg"

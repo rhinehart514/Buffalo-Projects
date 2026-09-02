@@ -95,16 +95,14 @@ export function JobCollectionPage({
       />
       <header className="border-b border-[var(--bp-border)]">
         <div className="mx-auto w-full max-w-[1180px] border-t-4 border-[var(--bp-signal-active)] px-5 py-10 sm:px-8 sm:py-16">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--bp-text-faint)]">
-            {eyebrow}
-          </p>
+          <p className="eyebrow">{eyebrow}</p>
           <h1 className="mt-5 max-w-[850px] text-[38px] font-semibold leading-[0.98] tracking-[-0.045em] text-[var(--bp-text)] sm:text-[56px]">
             {title}
           </h1>
           <p className="mt-5 max-w-[720px] text-[14px] leading-6 text-[var(--bp-text-muted)] sm:text-[15px]">
             {description}
           </p>
-          <p className="mt-7 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--bp-text-faint)]">
+          <p className="eyebrow mt-7">
             {jobs.length.toLocaleString("en-US")} current opening
             {jobs.length === 1 ? "" : "s"}
           </p>
@@ -137,9 +135,7 @@ export function JobCollectionPage({
                 key={label}
                 className="border-b border-[var(--bp-border)] py-5 sm:px-5 sm:first:pl-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
               >
-                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--bp-text-faint)]">
-                  {label}
-                </dt>
+                <dt className="eyebrow">{label}</dt>
                 <dd className="mt-2 text-[28px] font-semibold tracking-[-0.04em] text-[var(--bp-text)]">
                   {Number(value).toLocaleString("en-US")}
                 </dd>
@@ -176,7 +172,7 @@ export function JobCollectionPage({
                         className="focus-blue flex min-h-11 items-center justify-between gap-5 py-2 text-[12px] text-[var(--bp-text)] hover:text-[var(--bp-signal-ink)]"
                       >
                         <span>{link.label}</span>
-                        <span className="font-mono text-[10px] text-[var(--bp-text-faint)]">
+                        <span className="eyebrow text-[var(--bp-text-faint)]">
                           {link.count.toLocaleString("en-US")}
                         </span>
                       </Link>

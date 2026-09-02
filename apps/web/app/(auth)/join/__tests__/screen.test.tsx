@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type * as FramerMotion from "framer-motion";
+import type * as FramerMotion from "motion/react";
 import type * as ReactTypes from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -59,8 +59,8 @@ vi.mock("firebase/auth", () => ({
   }),
 }));
 
-vi.mock("framer-motion", async () => {
-  const actual = await vi.importActual<typeof FramerMotion>("framer-motion");
+vi.mock("motion/react", async () => {
+  const actual = await vi.importActual<typeof FramerMotion>("motion/react");
   return { ...actual, useReducedMotion: () => true };
 });
 

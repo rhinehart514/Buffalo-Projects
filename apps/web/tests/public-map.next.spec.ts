@@ -285,18 +285,18 @@ test("Places includes verified hiring locations without approximate geography", 
   await page.goto("/?layers=place", { waitUntil: "domcontentloaded" });
 
   await expect(
-    page.getByRole("button", { name: "Places is the only visible layer" }),
+    page.getByRole("button", { name: "Places is the current lens" }),
   ).toHaveAttribute("aria-pressed", "true");
-  const layerNav = page.getByRole("navigation", { name: "Map layers" });
-  await expect(layerNav.getByRole("button")).toHaveCount(3);
+  const layerNav = page.getByRole("navigation", { name: "Map lenses" });
+  await expect(layerNav.getByRole("button")).toHaveCount(4);
   await expect(layerNav.getByRole("button", { name: /Cohort/i })).toHaveCount(
     0,
   );
-  await expect(page.getByText("ACV Auctions")).toBeVisible();
+  await expect(page.getByText("ARCA")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "AireXpert on map" }),
   ).toHaveCount(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByText("ACV Auctions")).toBeVisible();
+  await expect(page.getByText("ARCA")).toBeVisible();
 });

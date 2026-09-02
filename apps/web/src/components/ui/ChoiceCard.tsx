@@ -2,6 +2,7 @@
 
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
+import { Check } from "@/icons";
 import { cn } from "@/lib/utils";
 
 export interface ChoiceCardProps extends Omit<
@@ -30,19 +31,23 @@ export function ChoiceCard({
   const indicator = (
     <span
       aria-hidden
+      data-slot="choice-card-indicator"
+      data-selected={selected || undefined}
       className={cn(
-        "mt-1 flex shrink-0 items-center justify-center border transition-colors",
+        "mt-1 flex shrink-0 items-center justify-center border transition-[background-color,border-color,box-shadow,color] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
         indicatorVariant === "checkbox"
           ? "size-4 rounded"
           : "size-3 rounded-full",
         selected
-          ? "border-foreground bg-foreground"
-          : "border-foreground-secondary",
+          ? "border-[var(--bp-signal-active)] bg-[var(--bp-signal-surface)] text-[var(--bp-signal-ink)] shadow-[0_1px_2px_color-mix(in_srgb,var(--bp-signal-active)_18%,transparent)]"
+          : "border-foreground-secondary bg-transparent",
         indicatorPosition === "end" && "mt-0",
       )}
     >
       {selected && indicatorVariant === "checkbox" ? (
-        <span className="size-1.5 rounded-sm bg-background" />
+        <Check aria-hidden className="size-3" strokeWidth={3} />
+      ) : selected ? (
+        <span className="size-1.5 rounded-full bg-[var(--bp-signal-active)]" />
       ) : null}
     </span>
   );
@@ -51,6 +56,7 @@ export function ChoiceCard({
     <button
       data-slot="choice-card"
       data-selected={selected || undefined}
+      aria-pressed={selected}
       type={type}
       className={cn(
         "bp-hover-surface flex w-full rounded-panel border px-4 py-3 text-left transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transform-none motion-reduce:transition-none",
@@ -59,8 +65,9 @@ export function ChoiceCard({
           ? "items-center justify-between gap-3"
           : "items-start gap-3",
         selected
-          ? "border-success/45 bg-transparent text-foreground"
+          ? "border-[var(--bp-border-signal)] bg-[var(--bp-signal-surface)] text-foreground ring-1 ring-[var(--bp-border-signal)] shadow-[inset_0_1px_0_var(--bp-surface-highlight)]"
           : "border-border bg-transparent text-foreground-secondary hover:border-border-hover hover:text-foreground",
+        "disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}
       {...props}

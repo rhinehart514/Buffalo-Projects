@@ -3,7 +3,11 @@
   margin-block-start: -3.5rem;
   overflow-x: clip;
   background:
-    linear-gradient(90deg, transparent 0 50%, rgb(16 42 54 / 2%) 50% 100%),
+    linear-gradient(
+      90deg,
+      transparent 0 50%,
+      color-mix(in srgb, var(--bp-text) 2%, transparent) 50% 100%
+    ),
     var(--bp-field);
   color: var(--bp-text);
 }
@@ -1398,7 +1402,7 @@
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgb(16 42 54 / 28%);
+  background: color-mix(in srgb, var(--bp-text) 28%, transparent);
   backdrop-filter: blur(8px);
   transition: opacity var(--bp-motion-exit) var(--bp-ease-exit);
 }
@@ -1538,7 +1542,7 @@
     z-index: 70;
     inset: 0;
     display: block;
-    background: rgb(16 42 54 / 18%);
+    background: color-mix(in srgb, var(--bp-text) 18%, transparent);
   }
 
   .mobileInspector {

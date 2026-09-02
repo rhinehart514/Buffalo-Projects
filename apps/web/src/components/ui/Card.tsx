@@ -9,7 +9,7 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { m, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "motion/react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { ANIMATIONS } from "@/lib/animations";
@@ -32,7 +32,7 @@ const cardVariants = cva(
         warning: "border-warning/30 bg-transparent",
         success: "border-success/30 bg-transparent",
         interactive:
-          "bp-hover-surface cursor-pointer hover:border-border-hover hover:bg-muted/20",
+          "cursor-pointer hover:-translate-y-px hover:border-border-hover hover:bg-muted/20 hover:shadow-[0_2px_5px_-2px_rgba(16,42,54,0.16)] active:translate-y-0 active:transition-none motion-reduce:hover:translate-y-0",
         proof: "border-border-hover",
 
         // Compatibility aliases from the previous Card API.
@@ -58,7 +58,7 @@ const cardVariants = cva(
         xl: "rounded-shell",
       },
       selected: {
-        true: "border-border-hover ring-1 ring-ring/40",
+        true: "border-[var(--bp-border-signal)] bg-[var(--bp-signal-surface)] shadow-[inset_3px_0_0_var(--bp-signal-active),inset_0_1px_0_var(--bp-surface-highlight)] ring-1 ring-[var(--bp-border-signal)]",
       },
       disabled: {
         true: "pointer-events-none opacity-55",
@@ -108,6 +108,7 @@ export function Card({
     return (
       <m.div
         data-slot="card"
+        data-selected={selected || undefined}
         aria-disabled={disabled || undefined}
         className={cn(
           cardVariants({ variant, padding, radius, selected, disabled }),
@@ -124,6 +125,7 @@ export function Card({
   return (
     <div
       data-slot="card"
+      data-selected={selected || undefined}
       aria-disabled={disabled || undefined}
       className={cn(
         cardVariants({ variant, padding, radius, selected, disabled }),

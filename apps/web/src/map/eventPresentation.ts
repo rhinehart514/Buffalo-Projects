@@ -3,6 +3,30 @@ import type { PublicMapFieldItem, PublicMapItem } from "./types";
 type PublicMapTemporalItem = PublicMapFieldItem | PublicMapItem;
 
 const BUFFALO_TIME_ZONE = "America/New_York";
+const BUFFALO_CLOCK_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: BUFFALO_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+const EVENT_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+const EVENT_HOUR_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  timeZone: "UTC",
+});
+const EVENT_TIME_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "UTC",
+});
 
 function addLocalDays(date: string, days: number): string {
   const value = new Date(`${date}T12:00:00Z`);
@@ -11,15 +35,7 @@ function addLocalDays(date: string, days: number): string {
 }
 
 function buffaloLocalClock(now: Date): { date: string; minutes: number } {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: BUFFALO_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(now);
+  const parts = BUFFALO_CLOCK_FORMATTER.formatToParts(now);
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((candidate) => candidate.type === type)?.value ?? "";
   return {
@@ -78,11 +94,9 @@ const GROUP_DETAILS: ReadonlyArray<{
 
 function formatTime(minutes: number): string {
   const date = new Date(Date.UTC(2026, 0, 1, 0, minutes));
-  return new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    minute: minutes % 60 === 0 ? undefined : "2-digit",
-    timeZone: "UTC",
-  }).format(date);
+  return (
+    minutes % 60 === 0 ? EVENT_HOUR_FORMATTER : EVENT_TIME_FORMATTER
+  ).format(date);
 }
 
 function formatDate(date: string, today: string): string {
@@ -92,12 +106,7 @@ function formatDate(date: string, today: string): string {
   if (date === addLocalDays(today, 1)) {
     return "Tomorrow";
   }
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T12:00:00Z`));
+  return EVENT_DATE_FORMATTER.format(new Date(`${date}T12:00:00Z`));
 }
 
 function relativeMinutes(minutes: number): string {
@@ -245,14 +254,17 @@ export function groupEventResults<TItem extends PublicMapTemporalItem>(
   items: readonly TItem[],
   now: Date,
 ): EventResultGroup<TItem>[] {
-  const grouped = new Map<EventTemporalState, TItem[]>();
+  const grouped = new Map<
+    EventTemporalState,
+    Array<{ item: TItem; startValue: number }>
+  >();
   for (const item of items) {
     const presentation = eventTimePresentation(item, now);
     if (!presentation) {
       continue;
     }
     const current = grouped.get(presentation.state) ?? [];
-    current.push(item);
+    current.push({ item, startValue: presentation.startValue });
     grouped.set(presentation.state, current);
   }
   return GROUP_DETAILS.flatMap(({ id, label, detail }) => {
@@ -265,11 +277,13 @@ export function groupEventResults<TItem extends PublicMapTemporalItem>(
         id,
         label,
         detail,
-        items: [...members].sort((left, right) => {
-          const leftTime = eventTimePresentation(left, now)?.startValue ?? 0;
-          const rightTime = eventTimePresentation(right, now)?.startValue ?? 0;
-          return leftTime - rightTime || left.title.localeCompare(right.title);
-        }),
+        items: [...members]
+          .sort(
+            (left, right) =>
+              left.startValue - right.startValue ||
+              left.item.title.localeCompare(right.item.title),
+          )
+          .map(({ item }) => item),
       },
     ];
   });

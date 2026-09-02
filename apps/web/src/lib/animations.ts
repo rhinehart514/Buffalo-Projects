@@ -22,7 +22,7 @@
  * single quarantined `emphasize` spring — never confetti, never a pulse.
  */
 
-import type { Transition, Variants } from "framer-motion";
+import type { Transition, Variants } from "motion/react";
 
 import { COLOR_PRIMITIVES } from "@/tokens/primitives/colors";
 
@@ -259,7 +259,7 @@ export const MOTION = { enter, exit, move, settle, emphasize } as const;
 //              naming convention. (No framer variant; the browser drives it.)
 //   REVEAL     scattered pieces resolve into one record / a through-line; a
 //              real stat settles straight to its TRUE value (never counts up);
-//              one blue underline draws once. (See <Reveal/> + <ThroughLine/>.)
+//              one blue underline draws once. (See <ThroughLine/>.)
 // Every gesture is transform + opacity (+ a one-shot color tween on the trust
 // marker only), spring/ease-out, interruptible, with a reduced-motion answer.
 // The feeling to protect: relief + pride — caught, at rest, seen. Not confetti.

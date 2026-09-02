@@ -1,7 +1,7 @@
 import type { Story } from "@ladle/react";
 import { useState } from "react";
 
-import { AvatarChip, Chip, SkillChip, TagChip } from "./Chip";
+import { Chip, TagChip } from "./Chip";
 
 export const Default: Story = () => (
   <div className="flex flex-wrap gap-2">
@@ -36,28 +36,11 @@ export const Selectable: Story = () => {
   );
 };
 
-export const Skills: Story = () => (
-  <div className="flex flex-wrap gap-2">
-    <SkillChip skill="React" />
-    <SkillChip skill="TypeScript" />
-    <SkillChip skill="Node.js" />
-    <SkillChip skill="Tailwind CSS" />
-  </div>
-);
-
 export const Tags: Story = () => (
   <div className="flex flex-wrap gap-2">
     <TagChip tag="Design" onRemove={() => {}} />
     <TagChip tag="Frontend" onRemove={() => {}} />
     <TagChip tag="Backend" onRemove={() => {}} />
     <TagChip tag="DevOps" onRemove={() => {}} />
-  </div>
-);
-
-export const Avatars: Story = () => (
-  <div className="flex flex-wrap gap-2">
-    <AvatarChip name="John Doe" />
-    <AvatarChip name="Jane Smith" />
-    <AvatarChip name="Alex Johnson" />
   </div>
 );

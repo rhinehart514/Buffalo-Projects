@@ -1,29 +1,15 @@
 "use client";
 
-import { CheckSquare, ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 
 import { SettingsRow } from "../components/SettingsAtoms";
 
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { cn } from "@/lib/utils";
+import { sourceFetch } from "./sourceFetch";
 
-async function authedFetch(input: string, init?: RequestInit) {
-  const { getAuth } = await import("firebase/auth");
-  const token = await getAuth().currentUser?.getIdToken();
-  if (!token) {
-    throw new Error("Sign in required");
-  }
-  return fetch(input, {
-    ...init,
-    headers: {
-      ...(init?.headers ?? {}),
-      Authorization: `Bearer ${token}`,
-    },
-  });
-}
+import { Badge, Button } from "@/components/ui";
+import { CheckSquare, ChevronDown } from "@/icons";
+import { cn } from "@/lib/utils";
 
 interface LinearStatus {
   connected: boolean;
@@ -50,7 +36,7 @@ export function LinearSourceCard({
 
   const load = useCallback(async () => {
     try {
-      const res = await authedFetch("/api/linear/connect?action=status");
+      const res = await sourceFetch("/api/linear/connect?action=status");
       if (!res.ok) {
         return;
       }
@@ -70,7 +56,7 @@ export function LinearSourceCard({
     }
     setWorking(true);
     try {
-      const res = await authedFetch("/api/linear/connect", {
+      const res = await sourceFetch("/api/linear/connect", {
         headers: { Accept: "application/json" },
       });
       if (!res.ok) {
@@ -94,7 +80,7 @@ export function LinearSourceCard({
     }
     setWorking(true);
     try {
-      const res = await authedFetch("/api/linear/connect", {
+      const res = await sourceFetch("/api/linear/connect", {
         method: "DELETE",
       });
       if (!res.ok) {
@@ -113,12 +99,12 @@ export function LinearSourceCard({
   const connected = Boolean(status?.connected);
 
   const title = (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       <span className="text-foreground-secondary">
         <CheckSquare size={16} strokeWidth={1.7} />
       </span>
-      <p className="text-[14px] font-medium text-foreground">Linear</p>
-      <span className="truncate text-[12px] text-foreground-secondary">
+      <p className="text-sm font-medium text-foreground">Linear</p>
+      <span className="truncate text-xs text-foreground-secondary">
         {connected
           ? (status?.workspaceName ?? "connected")
           : "completed issues → record"}
@@ -137,6 +123,7 @@ export function LinearSourceCard({
       variant={connected ? "ghost" : "secondary"}
       size="md"
       disabled={working}
+      status={working ? "pending" : undefined}
       onClick={() => void (connected ? disconnect() : connect())}
     >
       {working
@@ -150,7 +137,7 @@ export function LinearSourceCard({
   );
 
   const detail = (
-    <p className="text-[13px] leading-relaxed text-foreground-secondary">
+    <p className="text-sm leading-6 text-foreground-secondary">
       {connected
         ? status?.webhookRegistered
           ? "Completed issues aggregate onto your record automatically."
@@ -181,7 +168,7 @@ export function LinearSourceCard({
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => setOpen((v) => !v)}
-          className="-mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-0.5 text-left transition-colors hover:bg-foreground/[0.03]"
+          className="focus-blue bp-hover-control -mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-1 text-left"
         >
           {title}
           <ChevronDown

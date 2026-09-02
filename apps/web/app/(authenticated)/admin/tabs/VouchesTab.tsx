@@ -1,14 +1,12 @@
 "use client";
 
-import { Eye, EyeOff, ShieldCheck } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
-import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
-import { Filter } from "@/components/ui/Filter";
+import { Badge, Button, Chip, Filter } from "@/components/ui";
+import { Eye, EyeOff, ShieldCheck } from "@/icons";
 import { getIdToken } from "@/lib/getIdToken";
 import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
@@ -33,36 +31,37 @@ export function VouchesTab() {
   const [filter, setFilter] = useState<VouchFilter>("all");
   const [pending, setPending] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const idToken = await getIdToken();
-        if (!idToken) {
-          setError("Not authenticated");
-          return;
-        }
-        const res = await fetch("/api/admin/vouches", {
-          headers: { Authorization: `Bearer ${idToken}` },
-        });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        const json = (await res.json()) as {
-          ok: boolean;
-          data?: { vouches: AdminVouch[] };
-        };
-        setVouches(json.data?.vouches ?? []);
-      } catch (err) {
-        logger.error("Failed to load admin/vouches:", err);
-        setError("Failed to load vouches");
-      } finally {
-        setLoading(false);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const idToken = await getIdToken();
+      if (!idToken) {
+        setError("Not authenticated");
+        return;
       }
-    };
-    void load();
+      const res = await fetch("/api/admin/vouches", {
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: { vouches: AdminVouch[] };
+      };
+      setVouches(json.data?.vouches ?? []);
+    } catch (err) {
+      logger.error("Failed to load admin/vouches:", err);
+      setError("Failed to load vouches");
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const toggleVisibility = async (vouch: AdminVouch) => {
     const nextVisible = !vouch.visible;
@@ -117,7 +116,7 @@ export function VouchesTab() {
   }, [vouches, filter]);
 
   return (
-    <section className={ADMIN_PANEL_CLASS}>
+    <section className={`${ADMIN_PANEL_CLASS} font-sans`} aria-busy={loading}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-foreground">Vouches</h2>
         <div className="flex flex-wrap gap-2">
@@ -138,11 +137,26 @@ export function VouchesTab() {
       </div>
 
       {loading ? (
-        <p className="py-10 text-center text-sm text-foreground-secondary">
-          Loading...
+        <p
+          role="status"
+          className="py-10 text-center text-sm text-foreground-secondary"
+        >
+          Loading vouches…
         </p>
       ) : error ? (
-        <p className="py-10 text-center text-sm text-destructive">{error}</p>
+        <div className="flex flex-col items-center gap-3 py-10 text-center">
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => void load()}
+          >
+            Try again
+          </Button>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
           <ShieldCheck
@@ -163,8 +177,8 @@ export function VouchesTab() {
               <li
                 key={v.id}
                 className={cn(
-                  "flex items-start gap-4 py-4",
-                  !v.visible && "opacity-60",
+                  "flex flex-wrap items-start gap-4 py-4",
+                  !v.visible && "opacity-secondary",
                 )}
               >
                 <div className="min-w-0 flex-1">
@@ -182,6 +196,11 @@ export function VouchesTab() {
                         for @{v.builderHandle}
                       </Chip>
                     )}
+                    {!v.visible && (
+                      <Badge variant="secondary" appearance="light" size="sm">
+                        Hidden
+                      </Badge>
+                    )}
                   </div>
                   {v.text && (
                     <p className="mt-1.5 line-clamp-2 text-sm text-foreground-secondary">
@@ -197,6 +216,7 @@ export function VouchesTab() {
                   aria-label={v.visible ? "Hide vouch" : "Show vouch"}
                   title={v.visible ? "Hide vouch" : "Show vouch"}
                   disabled={isPending}
+                  status={isPending ? "pending" : undefined}
                   onClick={() => void toggleVisibility(v)}
                   variant="ghost"
                   size="icon"

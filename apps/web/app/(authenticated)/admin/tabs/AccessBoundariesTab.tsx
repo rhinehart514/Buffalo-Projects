@@ -1,4 +1,3 @@
-import { Eye, ShieldCheck, UserCheck, Users } from "lucide-react";
 import { useMemo } from "react";
 
 import {
@@ -11,17 +10,22 @@ import {
 } from "../components/AdminAtoms";
 import type { BuilderItem } from "../types";
 
-import { Chip } from "@/components/ui/Chip";
+import { Button, Chip } from "@/components/ui";
+import { Eye, ShieldCheck, UserCheck, Users } from "@/icons";
 import { cn } from "@/lib/utils";
 
 interface AccessBoundariesTabProps {
   builders: BuilderItem[];
   buildersLoading: boolean;
+  buildersError?: string | null;
+  onRetry?: () => void;
 }
 
 export function AccessBoundariesTab({
   builders,
   buildersLoading,
+  buildersError = null,
+  onRetry,
 }: AccessBoundariesTabProps) {
   const stats = useMemo(
     () => ({
@@ -65,7 +69,7 @@ export function AccessBoundariesTab({
   ];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 font-sans">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <CountTile label="Public" value={stats.publicProfiles} />
         <CountTile label="Link-only" value={stats.linkOnlyProfiles} />
@@ -74,7 +78,7 @@ export function AccessBoundariesTab({
       </div>
 
       <section className={ADMIN_PANEL_CLASS}>
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-foreground">
             Access boundaries
           </h2>
@@ -97,18 +101,41 @@ export function AccessBoundariesTab({
         </div>
       </section>
 
-      <section className={ADMIN_PANEL_CLASS}>
-        <div className="mb-4 flex items-center justify-between">
+      <section className={ADMIN_PANEL_CLASS} aria-busy={buildersLoading}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-foreground">
             Builder access states
           </h2>
           <span className="text-xs text-foreground-secondary">
-            {buildersLoading ? "Loading..." : `${builders.length} builders`}
+            {buildersLoading ? "Loading…" : `${builders.length} builders`}
           </span>
         </div>
         {buildersLoading ? (
-          <p className="py-8 text-center text-sm text-foreground-secondary">
-            Loading...
+          <p
+            role="status"
+            className="py-10 text-center text-sm text-foreground-secondary"
+          >
+            Loading builder access records…
+          </p>
+        ) : buildersError ? (
+          <div className="flex flex-col items-center gap-3 py-10 text-center">
+            <p role="alert" className="text-sm text-destructive">
+              {buildersError}
+            </p>
+            {onRetry ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={onRetry}
+              >
+                Try again
+              </Button>
+            ) : null}
+          </div>
+        ) : builders.length === 0 ? (
+          <p className="py-10 text-center text-sm text-foreground-secondary">
+            No builder access records yet.
           </p>
         ) : (
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">

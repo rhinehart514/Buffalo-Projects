@@ -46,6 +46,11 @@ export function CohortsTab() {
   }, [loadInterests]);
 
   return (
-    <InterestsSection interests={interests} loading={loading} error={error} />
+    <InterestsSection
+      interests={interests}
+      loading={loading}
+      error={error}
+      onRetry={() => void loadInterests()}
+    />
   );
 }

@@ -21,6 +21,9 @@ describe("cohort interest email templates", () => {
     expect(rendered.text).toContain("before Buffalo Projects registers");
     expect(rendered.text).toContain("ignore this message");
     expect(rendered.html).toContain("https://example.com/confirm?a=1&amp;b=2");
+    expect(rendered.html).toContain("background-color: #F5F4EF");
+    expect(rendered.html).toContain("background-color: #2196F3");
+    expect(rendered.html).toContain("color: #102A36");
     expect(rendered.html).not.toContain("${");
     expect(rendered.text).not.toContain("Your interest is registered.");
   });

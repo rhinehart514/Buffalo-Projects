@@ -36,6 +36,9 @@ describe("/api/cohort-interest/unsubscribe/[token]", () => {
     expect(response.status).toBe(200);
     expect(html).toContain("Remove cohort interest?");
     expect(html).toContain('method="post"');
+    expect(html).toContain("background: #2196F3");
+    expect(html).toContain("color: #102A36");
+    expect(html).toContain("background:#f5f4ef");
     expect(unsubscribeCohortInterest).not.toHaveBeenCalled();
   });
 

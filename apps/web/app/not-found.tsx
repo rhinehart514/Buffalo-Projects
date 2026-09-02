@@ -1,10 +1,10 @@
-import { ArrowRight, FileQuestion, Home } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
-import { Button } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
+import { Button } from "@/components/ui";
+import { Surface } from "@/components/ui";
+import { ArrowRight, FileQuestion, Home } from "@/icons";
 
 export const dynamic = "force-dynamic";
 

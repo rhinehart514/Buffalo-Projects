@@ -5,13 +5,13 @@
  * keep public pages source-first instead of portfolio-decoration-first.
  */
 
-import { ExternalLink } from "lucide-react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Surface } from "./Surface";
 
+import { ExternalLink } from "@/icons";
 import { cn } from "@/lib/utils";
 
 export type PublicProofVisibility = "public" | "link-only" | "private";

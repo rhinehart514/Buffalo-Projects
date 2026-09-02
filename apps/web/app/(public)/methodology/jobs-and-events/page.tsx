@@ -54,9 +54,7 @@ export default function MethodologyPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <header className="border-t-4 border-[var(--bp-signal-active)] pt-8">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--bp-text-faint)]">
-          Methodology / Reviewed August 14, 2026
-        </p>
+        <p className="eyebrow">Methodology / Reviewed August 14, 2026</p>
         <h1 className="mt-5 max-w-[900px] text-[44px] font-semibold leading-[0.96] tracking-[-0.05em] text-[var(--bp-text)] sm:text-[68px]">
           How Buffalo Projects publishes jobs and events
         </h1>
@@ -72,7 +70,7 @@ export default function MethodologyPage() {
             key={title}
             className="grid gap-3 border-b border-[var(--bp-border)] py-7 sm:grid-cols-[50px_180px_1fr]"
           >
-            <span className="font-mono text-[11px] text-[var(--bp-signal-selected)]">
+            <span className="eyebrow text-[var(--bp-signal-selected)]">
               0{index + 1}
             </span>
             <h2 className="text-[16px] font-semibold text-[var(--bp-text)]">

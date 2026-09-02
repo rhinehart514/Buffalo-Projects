@@ -16,43 +16,9 @@ export type TelemetryTone =
   | "failed"
   | "idle";
 
-interface StatusDotProps extends ComponentPropsWithoutRef<"span"> {
+interface StatusGlyphProps extends ComponentPropsWithoutRef<"span"> {
   status: TelemetryTone;
   size?: "sm" | "md" | "lg";
-}
-
-const DOT_COLORS: Record<TelemetryTone, string> = {
-  live: "bg-success",
-  done: "bg-success",
-  building: "bg-warning",
-  queued: "bg-foreground/35",
-  failed: "bg-destructive",
-  idle: "bg-foreground-secondary",
-};
-
-const DOT_SIZES = {
-  sm: "size-2",
-  md: "size-2.5",
-  lg: "size-3",
-};
-
-export function StatusDot({
-  status,
-  size = "md",
-  className,
-  ...props
-}: StatusDotProps) {
-  return (
-    <span
-      className={cn(
-        "relative inline-block rounded-full",
-        DOT_COLORS[status],
-        DOT_SIZES[size],
-        className,
-      )}
-      {...props}
-    />
-  );
 }
 
 const GLYPH_COLORS: Record<TelemetryTone, string> = {
@@ -72,7 +38,7 @@ export function StatusGlyph({
   size = "md",
   className,
   ...props
-}: StatusDotProps) {
+}: StatusGlyphProps) {
   return (
     <span
       aria-hidden

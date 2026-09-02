@@ -3,12 +3,12 @@
  *
  * "A primitive can't ship undocumented." This parses the named *value*
  * exports from src/components/ui/index.ts (the barrel) and asserts each
- * one appears in the /design showcase. The showcase is the contract's
- * rendered proof — if a primitive is exported but never shown, this fails
+ * one appears in /design's collapsed maintainer inventory. The barrel remains
+ * the runtime boundary; the inventory is only a discoverability aid. If a
+ * primitive is exported but never listed, this fails
  * with the explicit list of what's missing.
  *
- * It checks the *rendered* /design output (the showcase prints every
- * primitive's name in its `ComponentInventorySection`), so the test catches
+ * It checks the *rendered* /design output, so the test catches
  * both "added to the barrel, forgot the inventory" and "inventory lists it
  * but the page no longer renders it."
  *
@@ -53,8 +53,10 @@ function parseBarrelValueExports(source: string): string[] {
   return [...names];
 }
 
-test.describe("Showcase coverage — every primitive is documented", () => {
-  test("every ui value export appears on /design", async ({ page }) => {
+test.describe("Runtime component inventory", () => {
+  test("the collapsed /design inventory exactly matches public ui exports", async ({
+    page,
+  }) => {
     const source = readFileSync(BARREL_PATH, "utf8");
     const exports = parseBarrelValueExports(source);
 
@@ -63,7 +65,14 @@ test.describe("Showcase coverage — every primitive is documented", () => {
       "Parsed zero exports from the barrel — the parser or path is wrong",
     ).toBeGreaterThan(0);
 
-    await page.goto("/design", { waitUntil: "networkidle" });
+    await page.goto("/design", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Run the journeys that define the system.",
+      }),
+    ).toBeVisible();
+    await page.getByText("Runtime component exports").click();
 
     // Use the inventory's semantic metadata rather than searching all page
     // prose. A component name can legitimately occur in explanatory copy;
@@ -72,9 +81,9 @@ test.describe("Showcase coverage — every primitive is documented", () => {
     const inventory = page.locator(
       "[data-component-inventory] [data-component-name]",
     );
-    // The inventory is inside a client-controlled Radix tab. Wait for its
-    // first semantic row instead of sampling immediately after network idle;
-    // production hydration can finish after the document has gone quiet.
+    // Wait for the disclosure's first semantic row instead of sampling
+    // immediately after network idle; hydration can finish after the document
+    // has gone quiet.
     await expect(
       inventory.first(),
       "The /design showcase did not render its component inventory after hydration",
@@ -91,15 +100,15 @@ test.describe("Showcase coverage — every primitive is documented", () => {
       missing,
       missing.length === 0
         ? ""
-        : `Primitives exported from ui/index.ts but missing from the /design showcase:\n` +
+        : `Runtime values exported from ui/index.ts but missing from /design's maintainer inventory:\n` +
             missing.map((m) => `  - ${m}`).join("\n") +
-            `\n\nAdd each to the showcase inventory or remove it from the shared UI boundary.`,
+            `\n\nList each runtime export or remove it from the public UI boundary.`,
     ).toEqual([]);
     expect(
       unexpected,
       unexpected.length === 0
         ? ""
-        : `The /design inventory contains names that are not current ui/index.ts exports:\n` +
+        : `The /design inventory contains names that are not current ui/index.ts runtime exports:\n` +
             unexpected.map((name) => `  - ${name}`).join("\n"),
     ).toEqual([]);
     expect(

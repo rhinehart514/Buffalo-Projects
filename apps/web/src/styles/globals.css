@@ -1,3 +1,8 @@
+/* General Sans is served by Fontshare's official API under the Indian Type
+   Foundry Free Font License. The license permits API-based web delivery but
+   prohibits self-hosting or redistributing the font files without consent. */
+@import url("https://api.fontshare.com/v2/css?f[]=general-sans@variable&display=swap");
+
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    BUFFALO PROJECTS
    Evidence workspace. Inspectable project objects. Restrained action.
@@ -42,6 +47,10 @@
 
 @layer base {
   :root {
+    /* One family serves every role—including display and data—until a
+       separately authorized type system replaces this temporary contract. */
+    --font-general-sans: "General Sans";
+
     --background: 0 0% 100%;
     --foreground: 0 0% 8%;
 
@@ -66,10 +75,10 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --destructive-muted: 0 72% 51% / 0.1;
-    /* Live/active/done signal — clear brand blue #2196F3. */
+    /* Live/active/done signal — clear Buffalo blue #2196F3. */
     --success: 207 90% 54%;
     --success-foreground: 197 54% 14%;
-    --success-glow: 219 87% 56% / 0.18;
+    --success-glow: 207 90% 54% / 0.18;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 0%;
     --warning-muted: 38 92% 50% / 0.12;
@@ -89,43 +98,42 @@
     --border: 0 0% 92%;
     --border-hover: 0 0% 28%;
     --input: 0 0% 96%;
-    --ring: 219 87% 56%;
+    --ring: 207 90% 54%;
     --divider: 0 0% 90%;
     --divider-strong: 0 0% 84%;
     --border-light: 0 0% 94%;
     --skeleton-base: 0 0% 93%;
     --skeleton-sheen: 0 0% 99%;
-    --primary-subtle: 219 87% 56% / 0.07;
-    --success-muted: 219 87% 56% / 0.1;
+    --primary-subtle: 207 90% 54% / 0.07;
+    --success-muted: 207 90% 54% / 0.1;
     --skeleton: 0 0% 0% / 0.06;
     --nav-active: 0 0% 8%;
     --nav-active-text: 0 0% 100%;
     --glow-neutral: 0 0% 0% / 0.04;
     --glow-muted: 0 0% 0% / 0.04;
-    --glow-accent: 219 87% 56% / 0.08;
+    --glow-accent: 207 90% 54% / 0.08;
 
-    /* Bubbly register (2026-06-16): radii softened toward an Apple-like
-       feel — cards/panels/shells carry the big bump; form controls and
-       badges stay gentler (12px / 8px) so inputs and chips don't balloon
-       into pills. This evolves the prior flat-OSS register on purpose. */
-    --radius: 0.875rem;
-    --radius-sm: 0.5rem;
-    --radius-md: 0.75rem;
-    --radius-lg: 0.875rem;
-    --radius-xl: 1.125rem;
-    --radius-2xl: 1.25rem;
+    /* Precision register (2026-09-02): compact controls use tighter geometry;
+       progressively larger surfaces earn progressively larger corners. Pills
+       remain reserved for selection and circular controls. */
+    --radius: 0.75rem;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.625rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 0.875rem;
+    --radius-2xl: 1rem;
     --radius-full: 9999px;
 
-    --radius-button: 0.75rem;
-    --radius-card: 1.125rem;
-    --radius-input: 0.75rem;
-    --radius-badge: 0.5rem;
-    --radius-dialog: 1.125rem;
+    --radius-button: 0.625rem;
+    --radius-card: 0.875rem;
+    --radius-input: 0.625rem;
+    --radius-badge: 0.375rem;
+    --radius-dialog: 0.875rem;
     --radius-sheet: 0;
-    --radius-control: 0.75rem;
-    --radius-panel: 1rem;
-    --radius-overlay: 1rem;
-    --radius-shell: 1.25rem;
+    --radius-control: 0.625rem;
+    --radius-panel: 0.75rem;
+    --radius-overlay: 0.875rem;
+    --radius-shell: 1rem;
 
     /* Neutral language markers used by public proof widgets. */
     --language-typescript: hsl(var(--foreground) / 0.88);
@@ -241,15 +249,16 @@
     --glow-muted: 0 0% 100% / 0.05;
     --glow-accent: var(--blue-400) / 0.12;
 
-    /* Radius — bubbly register (2026-06-16); mirrors the base block. */
-    --radius-button: 0.75rem;
-    --radius-card: 1.125rem;
-    --radius-input: 0.75rem;
-    --radius-badge: 0.5rem;
-    --radius-control: 0.75rem;
-    --radius-panel: 1rem;
-    --radius-overlay: 1rem;
-    --radius-shell: 1.25rem;
+    /* Radius — precision register; mirrors the base block. */
+    --radius-button: 0.625rem;
+    --radius-card: 0.875rem;
+    --radius-input: 0.625rem;
+    --radius-badge: 0.375rem;
+    --radius-dialog: 0.875rem;
+    --radius-control: 0.625rem;
+    --radius-panel: 0.75rem;
+    --radius-overlay: 0.875rem;
+    --radius-shell: 1rem;
 
     /* Sidebar / dock */
     --sidebar-background: 0 0% 100% / 0.04;
@@ -488,9 +497,7 @@
 
   /* Rare mono variant for code/path/API/file keys, not page chrome. */
   .eyebrow-mono {
-    font-family:
-      var(--font-geist-mono), Consolas, ui-monospace, SFMono-Regular, Menlo,
-      monospace;
+    font-family: var(--font-general-sans), sans-serif;
     font-size: 11px;
     line-height: 1;
     font-weight: 500;
@@ -886,28 +893,26 @@
   --border: 0 0% 100% / 0.08;
 }
 
-/* Indigo — faint brand-family blue tint on the surfaces; on-brand, not purple,
-   no gradient. Repointed to the generated --indigo-* ramp (same L-curve, hue
-   264). Accent (--success/--ring) and the blue-tinted hairline stay as-is. */
-[data-profile-theme="indigo"] {
-  --background: var(--indigo-0);
-  --foreground: var(--indigo-900);
-  --card: var(--indigo-100);
-  --card-foreground: var(--indigo-900);
-  --popover: var(--indigo-100);
-  --popover-foreground: var(--indigo-900);
-  --secondary: var(--indigo-150);
-  --secondary-foreground: var(--indigo-900);
-  --muted: var(--indigo-150);
-  --muted-foreground: var(--indigo-600);
-  --accent: var(--indigo-200);
-  --accent-foreground: var(--indigo-900);
-  --foreground-secondary: var(--indigo-600);
-  --surface: var(--indigo-50);
-  --surface-elevated: var(--indigo-150);
-  --surface-hover: var(--indigo-200);
-  --skeleton-base: var(--indigo-150);
-  --skeleton-sheen: var(--indigo-300);
+/* Lake — a cool baby-blue cast drawn from Buffalo's winter sky. */
+[data-profile-theme="lake"] {
+  --background: var(--lake-0);
+  --foreground: var(--lake-900);
+  --card: var(--lake-100);
+  --card-foreground: var(--lake-900);
+  --popover: var(--lake-100);
+  --popover-foreground: var(--lake-900);
+  --secondary: var(--lake-150);
+  --secondary-foreground: var(--lake-900);
+  --muted: var(--lake-150);
+  --muted-foreground: var(--lake-600);
+  --accent: var(--lake-200);
+  --accent-foreground: var(--lake-900);
+  --foreground-secondary: var(--lake-600);
+  --surface: var(--lake-50);
+  --surface-elevated: var(--lake-150);
+  --surface-hover: var(--lake-200);
+  --skeleton-base: var(--lake-150);
+  --skeleton-sheen: var(--lake-300);
   --border: 219 60% 80% / 0.1;
 }
 
@@ -992,14 +997,14 @@
     --border: 222 14% 81%;
     --border-hover: 225 14% 24%;
     --input: 220 9% 58%;
-    --ring: 219 100% 51%;
+    --ring: 207 90% 54%;
     --destructive: 4 76% 40%;
     --destructive-foreground: 0 0% 100%;
     --destructive-muted: 4 76% 40% / 0.09;
-    --radius-button: 0.875rem;
-    --radius-input: 0.875rem;
-    --radius-panel: 1.5rem;
-    font-family: var(--font-geist-sans), Arial, sans-serif;
+    --radius-button: 0.625rem;
+    --radius-input: 0.625rem;
+    --radius-panel: 0.75rem;
+    font-family: var(--font-general-sans), sans-serif;
     color-scheme: light;
   }
 
@@ -1014,7 +1019,7 @@
     --foreground-tertiary: 45 7% 50%;
     --border: 45 14% 10% / 0.1;
     --border-strong: 45 14% 10% / 0.18;
-    --success: 219 87% 56%;
+    --success: 207 90% 54%;
     color-scheme: light;
   }
 }

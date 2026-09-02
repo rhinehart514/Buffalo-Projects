@@ -3,8 +3,7 @@
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 
-import AccessibilityProvider from "@/components/AccessibilityProvider";
-import { LazyMotionProvider, MotionProvider } from "@/components/motion";
+import { MotionProvider } from "@/components/motion";
 import { Toaster } from "@/components/ui/Toaster";
 
 /**
@@ -20,14 +19,10 @@ export function SurfaceProviders({ children }: { children: ReactNode }) {
       enableSystem={false}
       storageKey="buffalo-theme"
     >
-      <AccessibilityProvider>
-        <LazyMotionProvider>
-          <MotionProvider>
-            {children}
-            <Toaster />
-          </MotionProvider>
-        </LazyMotionProvider>
-      </AccessibilityProvider>
+      <MotionProvider>
+        {children}
+        <Toaster />
+      </MotionProvider>
     </ThemeProvider>
   );
 }

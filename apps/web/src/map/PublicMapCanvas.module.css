@@ -35,9 +35,13 @@
   -webkit-mask: radial-gradient(
     farthest-side,
     transparent calc(100% - 3px),
-    #000 0
+    var(--bp-text) 0
   );
-  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    var(--bp-text) 0
+  );
   transition: opacity var(--bp-motion-fast);
 }
 
@@ -59,8 +63,8 @@
   background: color-mix(in srgb, var(--bp-surface) 91%, transparent);
   box-shadow:
     0 0.45rem 1.5rem color-mix(in srgb, var(--bp-text) 12%, transparent),
-    inset 0 1px color-mix(in srgb, white 72%, transparent);
-  color: var(--bp-text-primary);
+    inset 0 1px var(--bp-surface-highlight);
+  color: var(--bp-text);
   text-align: left;
   -webkit-backdrop-filter: blur(18px) saturate(125%);
   backdrop-filter: blur(18px) saturate(125%);
@@ -89,8 +93,8 @@
   border: 2px solid var(--bp-map-mark-surface);
   border-radius: 50%;
   background: var(--bp-map-mark-artwork);
-  box-shadow: 0 2px 7px rgb(28 52 79 / 12%);
-  color: var(--bp-text-primary);
+  box-shadow: 0 2px 7px color-mix(in srgb, var(--bp-text) 12%, transparent);
+  color: var(--bp-text);
   font-size: 0.48rem;
   font-weight: 760;
   letter-spacing: -0.02em;
@@ -135,12 +139,17 @@
   box-shadow: var(--bp-shadow-signal);
 }
 
+.areaMarker:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 2px;
+}
+
 .areaMarker[data-selected="true"] {
   z-index: 4;
   border-color: var(--bp-signal-active);
   outline: 2px solid var(--bp-signal-active);
   box-shadow:
-    0 0 0 5px rgb(33 150 243 / 13%),
+    0 0 0 5px color-mix(in srgb, var(--bp-signal-active) 13%, transparent),
     var(--bp-shadow-signal);
 }
 
@@ -204,7 +213,7 @@
   width: 100%;
   height: 100%;
   place-items: center;
-  color: var(--bp-text-primary);
+  color: var(--bp-text);
   font-size: 0.66rem;
   font-weight: 720;
   letter-spacing: -0.02em;
@@ -226,7 +235,7 @@
   height: calc(var(--bp-map-anchor-size) + 0.45rem);
   border-color: var(--bp-border-signal);
   box-shadow:
-    0 0 0 0.28rem rgb(33 150 243 / 13%),
+    0 0 0 0.28rem color-mix(in srgb, var(--bp-signal-active) 13%, transparent),
     var(--bp-map-mark-shadow);
 }
 
@@ -235,7 +244,7 @@
   height: 2.25rem;
   padding: 0.14rem;
   outline-width: 1px;
-  box-shadow: 0 5px 16px rgb(28 52 79 / 13%);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--bp-text) 13%, transparent);
 }
 
 .logoMarker[data-precision="area"] .markerInitials {
@@ -253,10 +262,10 @@
   left: 50%;
   padding: 0.23rem 0.42rem 0.2rem;
   transform: translateX(-50%);
-  border: 1px solid rgb(33 150 243 / 30%);
-  border-radius: 0.38rem;
-  background: rgb(250 248 241 / 94%);
-  box-shadow: 0 5px 14px rgb(28 52 79 / 12%);
+  border: 1px solid color-mix(in srgb, var(--bp-signal-active) 30%, transparent);
+  border-radius: var(--bp-radius-control);
+  background: color-mix(in srgb, var(--bp-surface) 94%, transparent);
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--bp-text) 12%, transparent);
   color: var(--bp-signal-active);
   font-size: 0.54rem;
   font-weight: 760;
@@ -318,7 +327,7 @@
   border: 2px solid var(--bp-map-mark-surface);
   border-radius: var(--bp-radius-selection);
   background: var(--bp-signal-active);
-  box-shadow: 0 3px 10px rgb(28 52 79 / 16%);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--bp-text) 16%, transparent);
   color: var(--bp-on-signal);
   font-size: 0.56rem;
   font-weight: 680;
@@ -331,6 +340,11 @@
   border-color: var(--bp-signal-active);
   outline-color: var(--bp-map-mark-surface);
   box-shadow: var(--bp-shadow-signal);
+}
+
+.logoMarker:focus-visible {
+  outline-color: var(--bp-focus);
+  outline-offset: 2px;
 }
 
 .logoMarker:focus-visible .markerArtwork,
@@ -348,7 +362,7 @@
   border-color: var(--bp-signal-active);
   outline: 3px solid var(--bp-signal-active);
   box-shadow:
-    0 0 0 6px rgb(33 150 243 / 15%),
+    0 0 0 6px color-mix(in srgb, var(--bp-signal-active) 15%, transparent),
     var(--bp-shadow-signal);
 }
 
@@ -391,7 +405,7 @@
 }
 
 .logoMarker:active {
-  box-shadow: 0 3px 10px rgb(28 52 79 / 12%);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--bp-text) 12%, transparent);
 }
 
 .logoMarker:active .markerArtwork {
@@ -463,6 +477,19 @@
   .areaMarker {
     animation: none;
     transition-duration: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .logoMarker:focus-visible,
+  .areaMarker:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .logoMarker[data-selected="true"],
+  .areaMarker[data-selected="true"] {
+    outline-color: Highlight;
   }
 }
 

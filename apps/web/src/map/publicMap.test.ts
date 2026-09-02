@@ -10,6 +10,7 @@ import { buildPublicMapFeatureCollections } from "./mapGeometry";
 import type { PublicMapItem } from "./types";
 
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
+import { placeIdentity } from "@/publicData/identity";
 
 function organizationIdentityFields(name: string) {
   return {
@@ -83,6 +84,50 @@ describe("public map boundary", () => {
     });
 
     expect(records).toEqual([]);
+  });
+
+  it("attributes an Event at 469 without changing it into a Space record", () => {
+    const place = placeIdentity("469 Franklin", {
+      sourceId: eventEvidenceFields.sourceId,
+    });
+    const records = buildPublicMapItems({
+      jobs: [],
+      events: [
+        {
+          id: "469-build-night",
+          name: "Build night",
+          host: "Independent host",
+          organizationId: "organization:independent-host",
+          venue: "469 Franklin",
+          placeId: place.id,
+          audience: "local builders",
+          type: "working event",
+          dateOrCadence: "Sep 24",
+          startDate: "2026-09-24",
+          timing: null,
+          isRecurring: false,
+          sourceId: eventEvidenceFields.sourceId,
+          sourceUrl: "https://example.com/build-night",
+          checkedAt: "2026-09-02T12:00:00.000Z",
+          detailPath: "/events/469-build-night",
+          imagePath: null,
+          imageAlt: null,
+          imageSourceUrl: null,
+        },
+      ],
+    });
+
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({
+      kind: "event",
+      organization: "Hosted by Independent host",
+      space: {
+        slug: "469-franklin",
+        name: "Buffalo Projects at 469 Franklin",
+        status: "planned",
+        href: "/spaces/469-franklin",
+      },
+    });
   });
 
   it("keeps broad listings spatial and remote listings list-only", () => {
