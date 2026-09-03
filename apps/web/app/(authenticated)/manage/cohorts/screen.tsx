@@ -3,17 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
-import {
-  Alert,
-  Button,
-  EmptyState,
-  Input,
-  PageHeader,
-  PageShell,
-  Skeleton,
-  Surface,
-  Textarea,
-} from "@/components/ui";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { Input } from "@/components/ui/Input";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
+import { Textarea } from "@/components/ui/Textarea";
 import { getIdToken } from "@/lib/getIdToken";
 
 interface CohortListItem {
@@ -204,20 +201,26 @@ export function CohortManagementList() {
             set the first meeting inside the room.
           </p>
           <div className="mt-6 grid gap-5">
-            <Input
-              label="Cohort name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="A useful working name"
-              required
-            />
-            <Textarea
-              label="Why continue together?"
-              helperText="Optional. A shared question, practice, or responsibility."
-              value={purpose}
-              onChange={(event) => setPurpose(event.target.value)}
-              rows={4}
-            />
+            <Field.Root>
+              <Field.Label>Cohort name</Field.Label>
+              <Input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="A useful working name"
+                required
+              />
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>Why continue together?</Field.Label>
+              <Textarea
+                value={purpose}
+                onChange={(event) => setPurpose(event.target.value)}
+                rows={4}
+              />
+              <Field.Description>
+                Optional. A shared question, practice, or responsibility.
+              </Field.Description>
+            </Field.Root>
           </div>
           <Button
             type="submit"

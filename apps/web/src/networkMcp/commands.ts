@@ -120,6 +120,7 @@ export interface NetworkCommandDependencies {
 }
 
 /** Parse a command again at the service boundary, even if an MCP SDK parsed it. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- MCP command input is parsed again at the service boundary.
 export function parseNetworkMcpCommand(value: unknown): NetworkMcpCommand {
   return networkMcpCommandSchema.parse(value);
 }
@@ -128,6 +129,7 @@ export function parseNetworkMcpCommand(value: unknown): NetworkMcpCommand {
  * Canonical JSON used for idempotency and preview binding. It accepts only
  * JSON values, sorts object keys, and preserves array order.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Canonicalization validates arbitrary command data before hashing.
 export function canonicalizeNetworkJson(value: unknown): string {
   if (
     value === null ||
@@ -162,6 +164,7 @@ export function canonicalizeNetworkJson(value: unknown): string {
   throw new TypeError("Canonical JSON does not support this value");
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Hashing delegates arbitrary command data to the canonical JSON validator.
 export function sha256NetworkJson(value: unknown): string {
   return createHash("sha256")
     .update(canonicalizeNetworkJson(value), "utf8")
@@ -261,12 +264,14 @@ export function validateNetworkCommitBinding(input: {
 
 /** Validate a result before returning it through MCP or another adapter. */
 export function parseNetworkMcpPreviewOutput(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Model-visible output is parsed before returning through an adapter.
   value: unknown,
 ): NetworkMcpPreviewOutput {
   return networkMcpPreviewOutputSchema.parse(value);
 }
 
 export function parseNetworkMcpCommitOutput(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Model-visible output is parsed before returning through an adapter.
   value: unknown,
 ): NetworkMcpCommitOutput {
   return networkMcpCommitOutputSchema.parse(value);

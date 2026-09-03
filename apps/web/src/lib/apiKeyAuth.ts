@@ -12,10 +12,21 @@ export interface ApiKeyIdentity {
   email: string;
 }
 
+export const API_KEY_LIFETIME_MS = 365 * 24 * 60 * 60 * 1000;
+
 interface StoredBuilderAuthState {
   email?: unknown;
   status?: unknown;
   disabled?: unknown;
+  apiKeyExpiresAt?: string | null;
+}
+
+function isApiKeyActive(expiresAt: string | null | undefined): boolean {
+  if (expiresAt === undefined || expiresAt === null) {
+    return true;
+  }
+  const expiryMs = Date.parse(expiresAt);
+  return Number.isFinite(expiryMs) && expiryMs > Date.now();
 }
 
 /**
@@ -50,6 +61,9 @@ export async function verifyApiKey(
     const doc = snap.docs[0]!;
     const data = doc.data() as StoredBuilderAuthState;
     if (isBuilderAccountDisabled(data)) {
+      return null;
+    }
+    if (!isApiKeyActive(data.apiKeyExpiresAt)) {
       return null;
     }
 

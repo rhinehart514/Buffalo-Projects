@@ -16,6 +16,7 @@ import {
   readAuthToken,
   readConfig,
 } from "./cliWorkspace.js";
+import { boundedFetch } from "./http.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -37,6 +38,14 @@ interface ProjectLite {
   stage?: string;
 }
 
+interface SessionMarker {
+  lastSha?: string;
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
 /** Authenticated GET against the hosted API; null on any failure. */
 async function getJson<T>(
   baseUrl: string,
@@ -44,12 +53,13 @@ async function getJson<T>(
   token: string,
 ): Promise<T | null> {
   try {
-    const res = await fetch(`${baseUrl.replace(/\/+$/g, "")}${path}`, {
+    const res = await boundedFetch(`${baseUrl.replace(/\/+$/g, "")}${path}`, {
       headers: { authorization: `Bearer ${token}` },
     });
     if (!res.ok) {
       return null;
     }
+    // SAFETY: each caller supplies the endpoint response contract it consumes.
     return (await res.json()) as T;
   } catch {
     return null;
@@ -269,7 +279,8 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
   let lastSha: string | undefined;
   try {
     const raw = await readFile(sessionMarkerPath(), "utf8");
-    lastSha = (JSON.parse(raw) as { lastSha?: string }).lastSha;
+    const marker: SessionMarker = JSON.parse(raw);
+    lastSha = isString(marker.lastSha) ? marker.lastSha : undefined;
   } catch {
     lastSha = undefined;
   }
@@ -289,7 +300,7 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
   let lastSuccessfulSha: string | undefined;
   for (const commit of ordered) {
     try {
-      const res = await fetch(
+      const res = await boundedFetch(
         `${baseUrl.replace(/\/+$/g, "")}/api/builder/work-entries`,
         {
           method: "POST",
@@ -363,6 +374,10 @@ interface HookGroup {
   hooks?: HookEntry[];
 }
 
+interface HookSettings {
+  hooks?: Record<string, HookGroup[]>;
+}
+
 async function installGitHook(): Promise<boolean> {
   try {
     const { stdout } = await execFileAsync("git", ["rev-parse", "--git-dir"], {
@@ -395,19 +410,17 @@ async function installGitHook(): Promise<boolean> {
 
 async function installHooks(options: CliOptions): Promise<number> {
   const path = claudeSettingsPath(options.global);
-  let settings: Record<string, unknown> = {};
+  let settings: HookSettings = {};
   try {
-    settings = JSON.parse(await readFile(path, "utf8")) as Record<
-      string,
-      unknown
-    >;
+    // SAFETY: Claude settings are JSON; this local contract only reads/writes the hooks field.
+    settings = JSON.parse(await readFile(path, "utf8")) as HookSettings;
   } catch {
     settings = {};
   }
 
-  const hooks = (settings["hooks"] ??= {}) as Record<string, HookGroup[]>;
+  const hooks = (settings.hooks ??= {});
   const ensure = (event: string, command: string) => {
-    const groups = (hooks[event] ??= []) as HookGroup[];
+    const groups = (hooks[event] ??= []);
     const already = groups.some((group) =>
       group.hooks?.some((hook) => hook.command === command),
     );
@@ -440,11 +453,9 @@ async function installHooks(options: CliOptions): Promise<number> {
 async function uninstallHooks(options: CliOptions): Promise<number> {
   const path = claudeSettingsPath(options.global);
   try {
-    const settings = JSON.parse(await readFile(path, "utf8")) as Record<
-      string,
-      unknown
-    >;
-    const hooks = settings["hooks"] as Record<string, HookGroup[]> | undefined;
+    // SAFETY: Claude settings are JSON; this local contract only reads the hooks field.
+    const settings = JSON.parse(await readFile(path, "utf8")) as HookSettings;
+    const hooks = settings.hooks;
     if (hooks) {
       for (const event of ["SessionStart", "Stop"]) {
         const groups = hooks[event];

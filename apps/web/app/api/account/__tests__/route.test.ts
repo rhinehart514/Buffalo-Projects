@@ -1,3 +1,4 @@
+// oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates authentication, persistence, and account-lifecycle boundaries; those owners are tested separately.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({

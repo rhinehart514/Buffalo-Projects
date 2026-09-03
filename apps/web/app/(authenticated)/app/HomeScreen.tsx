@@ -9,7 +9,10 @@ import { toast } from "sonner";
 import { useAppData } from "./hooks/useAppData";
 import { describeActor } from "./lib/workLog";
 
-import { Button, EmptyState, PageShell, Skeleton } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { PageShell } from "@/components/ui/Surface";
 import { composePrivateWorkIndex } from "@/composition/privateWork";
 import { ArrowRight, ExternalLink, FolderOpen, Plus, Settings } from "@/icons";
 import type { ProjectWorkProject } from "@/queries/yourWork";
@@ -221,23 +224,25 @@ export function HomeScreen() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {builder.handle ? (
-            <Button asChild variant="secondary" size="sm">
-              <Link href={`/b/${builder.handle}`}>
-                Public page
-                <ExternalLink size={14} aria-hidden />
-              </Link>
-            </Button>
+            <ButtonLink
+              render={<Link href={`/b/${builder.handle}`} />}
+              variant="secondary"
+              size="sm"
+            >
+              Public page
+              <ExternalLink size={14} aria-hidden />
+            </ButtonLink>
           ) : null}
-          <Button asChild variant="ghost" size="icon-sm" aria-label="Settings">
-            <Link href="/app/settings">
-              <Settings size={16} aria-hidden />
-            </Link>
-          </Button>
-          <Button
-            size="sm"
-            leftIcon={<Plus size={15} />}
-            onClick={openNewProject}
+          <ButtonLink
+            render={<Link href="/app/settings" />}
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Settings"
           >
+            <Settings size={16} aria-hidden />
+          </ButtonLink>
+          <Button size="sm" onClick={openNewProject}>
+            <Plus size={15} aria-hidden />
             Add Project
           </Button>
         </div>
@@ -263,11 +268,8 @@ export function HomeScreen() {
             title="No Projects yet"
             description="Add the first piece of work. It starts private and opens in the Project editor."
             action={
-              <Button
-                size="sm"
-                leftIcon={<Plus size={14} />}
-                onClick={openNewProject}
-              >
+              <Button size="sm" onClick={openNewProject}>
+                <Plus size={14} aria-hidden />
                 Add Project
               </Button>
             }

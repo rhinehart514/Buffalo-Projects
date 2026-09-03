@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   SectionCard,
@@ -10,8 +9,7 @@ import {
   SettingsRow,
 } from "../components/SettingsAtoms";
 
-import { Button } from "@/components/ui";
-import { ExternalLink } from "@/icons";
+import { Button } from "@/components/ui/Button";
 
 export interface EmailChangeRequest {
   newEmail: string;
@@ -25,18 +23,14 @@ export interface PasswordChangeRequest {
 
 interface AccountSectionProps {
   userEmail: string | null | undefined;
-  initialHandle: string;
   onChangeEmail: (request: EmailChangeRequest) => Promise<string | null>;
   onChangePassword: (request: PasswordChangeRequest) => Promise<string | null>;
-  onSaveHandle: (handle: string) => Promise<boolean>;
 }
 
 export function AccountSection({
   userEmail,
-  initialHandle,
   onChangeEmail,
   onChangePassword,
-  onSaveHandle,
 }: AccountSectionProps) {
   const [emailEdit, setEmailEdit] = useState(false);
   const [newEmail, setNewEmail] = useState("");
@@ -50,20 +44,6 @@ export function AccountSection({
   const [confirmPwd, setConfirmPwd] = useState("");
   const [pwdError, setPwdError] = useState<string | null>(null);
   const [savingPwd, setSavingPwd] = useState(false);
-  const [handleEdit, setHandleEdit] = useState(false);
-  const [handle, setHandle] = useState(initialHandle);
-  const [savedHandle, setSavedHandle] = useState(initialHandle);
-  const [savingAccount, setSavingAccount] = useState(false);
-
-  useEffect(() => {
-    if (!handleEdit) {
-      setHandle(initialHandle);
-      setSavedHandle(initialHandle);
-    }
-  }, [handleEdit, initialHandle]);
-
-  const normalizedHandle = handle.trim();
-  const accountDirty = handle !== savedHandle;
 
   async function submitEmail() {
     setEmailError(null);
@@ -132,19 +112,6 @@ export function AccountSection({
       setConfirmPwd("");
     } finally {
       setSavingPwd(false);
-    }
-  }
-
-  async function submitHandle() {
-    setSavingAccount(true);
-    try {
-      if (await onSaveHandle(normalizedHandle)) {
-        setHandle(normalizedHandle);
-        setSavedHandle(normalizedHandle);
-        setHandleEdit(false);
-      }
-    } finally {
-      setSavingAccount(false);
     }
   }
 
@@ -276,66 +243,6 @@ export function AccountSection({
           </div>
         ) : null}
       </SettingsRow>
-
-      <SettingsRow>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-foreground-secondary">
-              Handle
-            </p>
-            <p className="mt-1 truncate text-sm text-foreground-secondary">
-              buffaloprojects.com/b/{handle || "—"}
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            {normalizedHandle ? (
-              <Button
-                asChild
-                variant="secondary"
-                size="sm"
-                leftIcon={<ExternalLink size={14} />}
-              >
-                <Link href={`/b/${normalizedHandle}`}>Open page</Link>
-              </Button>
-            ) : null}
-            <SettingsInlineAction
-              onClick={() => setHandleEdit((value) => !value)}
-            >
-              {handleEdit ? "Cancel" : "Change"}
-            </SettingsInlineAction>
-          </div>
-        </div>
-        {handleEdit ? (
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <SettingsInput
-              id="settings-handle"
-              ariaLabel="Handle"
-              value={handle}
-              onChange={setHandle}
-              placeholder="handle"
-            />
-            <span
-              className={`inline-block size-2 rounded-full ${handle.length >= 3 ? "bg-success" : "bg-warning"}`}
-              aria-label={
-                handle.length >= 3 ? "Handle valid" : "Handle too short"
-              }
-            />
-          </div>
-        ) : null}
-      </SettingsRow>
-
-      <div className="flex justify-end pt-1">
-        <Button
-          type="button"
-          disabled={!accountDirty || savingAccount}
-          status={savingAccount ? "pending" : undefined}
-          onClick={() => void submitHandle()}
-          variant="secondary"
-          size="lg"
-        >
-          {savingAccount ? "Saving..." : "Save account changes"}
-        </Button>
-      </div>
     </SectionCard>
   );
 }

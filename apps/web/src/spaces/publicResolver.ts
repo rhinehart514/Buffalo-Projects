@@ -28,6 +28,58 @@ export interface PublicSpaceResolverDependencies {
   readonly resolveOrganization?: (
     organizationId: string,
   ) => Promise<OrganizationIdentity | null> | OrganizationIdentity | null;
+  /** Keep public routes responsive when the backing datastore is unavailable. */
+  readonly readDeadlineMs?: number;
+}
+
+const DEFAULT_PUBLIC_SPACE_READ_DEADLINE_MS = 1_500;
+
+type BoundedRead<T> =
+  | { readonly status: "resolved"; readonly value: T }
+  | { readonly status: "failed" | "timed-out" };
+
+/**
+ * Settle a datastore read without leaving an active timeout or an unhandled
+ * late rejection. Firestore reads are not abortable, so late results are
+ * deliberately observed and ignored after the public response has fallen back.
+ */
+function boundedRead<T>(
+  operation: Promise<T>,
+  deadlineMs: number,
+): Promise<BoundedRead<T>> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const timer = setTimeout(
+      () => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        clearTimeout(timer);
+        resolve({ status: "timed-out" });
+      },
+      Math.max(1, deadlineMs),
+    );
+
+    void operation.then(
+      (value) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        clearTimeout(timer);
+        resolve({ status: "resolved", value });
+      },
+      () => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        clearTimeout(timer);
+        resolve({ status: "failed" });
+      },
+    );
+  });
 }
 
 /**
@@ -92,47 +144,71 @@ export async function resolvePublicSpaceProjection(
     return null;
   }
   const repository = dependencies.repository ?? createSpaceRepository();
-
-  let record: SpaceRecordV1 | null;
-  try {
-    record =
-      (await repository.get(identifier)) ??
-      (await repository.getBySlug(identifier));
-  } catch {
-    // Checked-in projections remain available during a Firestore outage.
+  const deadlineMs =
+    dependencies.readDeadlineMs ?? DEFAULT_PUBLIC_SPACE_READ_DEADLINE_MS;
+  const recordRead = await boundedRead(
+    repository
+      .get(identifier)
+      .then((record) => record ?? repository.getBySlug(identifier)),
+    deadlineMs,
+  );
+  if (recordRead.status !== "resolved") {
+    // Checked-in projections remain available during a datastore outage.
     return checkedInProjection(identifier);
   }
+  const record: SpaceRecordV1 | null = recordRead.value;
   if (!record) {
     return checkedInProjection(identifier);
   }
 
-  const place = await (
-    dependencies.resolvePlace ?? resolveEvidenceBackedSpacePlace
-  )(record.placeId);
-  if (!place) {
-    return null;
-  }
-
   const resolveOrganization =
     dependencies.resolveOrganization ?? resolvePublicOperator;
-  const organizations = new Map<string, OrganizationIdentity>();
-  for (const organizationId of record.operatorOrganizationIds) {
-    const organization = await resolveOrganization(organizationId);
-    if (!organization || organization.id !== organizationId) {
-      return null;
-    }
-    organizations.set(organization.id, organization);
-  }
-
-  let grants: readonly SpaceGrantV1[];
-  try {
-    grants = await repository.listGrants(record.id);
-  } catch {
+  const [placeRead, grantsRead, organizationReads] = await Promise.all([
+    boundedRead(
+      Promise.resolve().then(() =>
+        (dependencies.resolvePlace ?? resolveEvidenceBackedSpacePlace)(
+          record.placeId,
+        ),
+      ),
+      deadlineMs,
+    ),
+    boundedRead(repository.listGrants(record.id), deadlineMs),
+    Promise.all(
+      record.operatorOrganizationIds.map((organizationId) =>
+        boundedRead(
+          Promise.resolve().then(() => resolveOrganization(organizationId)),
+          deadlineMs,
+        ),
+      ),
+    ),
+  ]);
+  if (
+    placeRead.status !== "resolved" ||
+    !placeRead.value ||
+    grantsRead.status !== "resolved"
+  ) {
     return null;
   }
 
+  const organizations = new Map<string, OrganizationIdentity>();
+  for (const [
+    index,
+    organizationId,
+  ] of record.operatorOrganizationIds.entries()) {
+    const organizationRead = organizationReads[index];
+    if (
+      organizationRead?.status !== "resolved" ||
+      !organizationRead.value ||
+      organizationRead.value.id !== organizationId
+    ) {
+      return null;
+    }
+    organizations.set(organizationRead.value.id, organizationRead.value);
+  }
+  const grants: readonly SpaceGrantV1[] = grantsRead.value;
+
   return compilePublicSpaceProjection(record, {
-    place,
+    place: placeRead.value,
     organizations,
     publication: {
       placeExists: true,
@@ -146,12 +222,13 @@ export async function listPublicSpaceProjections(
   dependencies: PublicSpaceResolverDependencies = {},
 ): Promise<readonly PublicSpaceProjection[]> {
   const repository = dependencies.repository ?? createSpaceRepository();
-  let records: readonly SpaceRecordV1[];
-  try {
-    records = await repository.list();
-  } catch {
+  const deadlineMs =
+    dependencies.readDeadlineMs ?? DEFAULT_PUBLIC_SPACE_READ_DEADLINE_MS;
+  const recordsRead = await boundedRead(repository.list(), deadlineMs);
+  if (recordsRead.status !== "resolved") {
     return getOperatorControlledSpaceProjections();
   }
+  const records: readonly SpaceRecordV1[] = recordsRead.value;
   const projections = await Promise.all(
     records.map((record) =>
       resolvePublicSpaceProjection(record.id, {

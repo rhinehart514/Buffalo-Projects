@@ -37,16 +37,6 @@ async function waitForSettledSurface(page: Page, path: string) {
         }),
       ).toBeVisible();
       break;
-    case "/design":
-      await expect(
-        page.locator('[data-ui-foundation="buffalo-workbench"]'),
-      ).toBeVisible();
-      await expect(
-        page.getByRole("heading", {
-          name: "Run the journeys that define the system.",
-        }),
-      ).toBeVisible();
-      break;
     case "/signin":
       await expect(page.locator("#email")).toBeVisible();
       break;
@@ -102,7 +92,6 @@ function assertClean(path: string, report: Awaited<ReturnType<typeof scan>>) {
 // ─── Public surfaces — no auth needed ──────────────────────────────────
 const publicSurfaces: Array<{ path: string; name: string }> = [
   { path: "/", name: "landing" },
-  { path: "/design", name: "design showcase" },
   { path: "/join", name: "join (wow)" },
   { path: "/signin", name: "signin" },
 ];
@@ -113,37 +102,3 @@ for (const { path, name } of publicSurfaces) {
     assertClean(path, await scan(page, path));
   });
 }
-
-test("a11y: design library conditional interaction states", async ({
-  page,
-}) => {
-  await page.goto("/design", { waitUntil: "networkidle" });
-
-  await page.getByRole("tab", { name: "States", exact: true }).click();
-  await expect(
-    page.getByRole("tab", { name: "States", exact: true }),
-  ).toHaveAttribute("aria-selected", "true");
-
-  await page
-    .getByRole("button", { name: "Loading", exact: true })
-    .first()
-    .click();
-  await expect(page.locator('[data-tone="active"]')).toBeVisible();
-  assertClean("/design (loading)", await scan(page, "/design"));
-
-  await page
-    .getByRole("button", { name: "Error", exact: true })
-    .first()
-    .click();
-  await expect(page.locator('[data-tone="danger"]')).toBeVisible();
-  assertClean("/design (error)", await scan(page, "/design"));
-
-  await page
-    .getByRole("button", { name: "Permission limited", exact: true })
-    .first()
-    .click();
-  await expect(
-    page.getByText("Private project context stays private", { exact: true }),
-  ).toBeVisible();
-  assertClean("/design (permission limited)", await scan(page, "/design"));
-});

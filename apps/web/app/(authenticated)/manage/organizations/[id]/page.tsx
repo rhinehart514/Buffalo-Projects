@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+
 import { OrganizationManagementScreen } from "./screen";
 
 interface Props {
@@ -6,5 +8,11 @@ interface Props {
 
 export default async function OrganizationManagementPage({ params }: Props) {
   const { id } = await params;
-  return <OrganizationManagementScreen organizationId={id} />;
+  try {
+    return (
+      <OrganizationManagementScreen organizationId={decodeURIComponent(id)} />
+    );
+  } catch {
+    notFound();
+  }
 }

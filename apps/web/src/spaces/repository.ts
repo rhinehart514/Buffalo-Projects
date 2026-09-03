@@ -30,6 +30,7 @@ export const SPACE_GRANTS_SUBCOLLECTION = "grants" as const;
 export const SPACE_INVITATIONS_SUBCOLLECTION = "invitations" as const;
 export const SPACE_REQUESTS_SUBCOLLECTION = "useRequests" as const;
 export const SPACE_REVISIONS_SUBCOLLECTION = "revisions" as const;
+export const SPACE_SLUG_CLAIMS_COLLECTION = "spaceSlugClaims" as const;
 
 export class SpaceRepositoryError extends Error {
   readonly code:
@@ -99,6 +100,10 @@ export function spaceDocument(
   return db.collection(SPACES_COLLECTION).doc(id);
 }
 
+function spaceSlugClaim(slug: string, db: Firestore): DocumentReference {
+  return db.collection(SPACE_SLUG_CLAIMS_COLLECTION).doc(slug);
+}
+
 function childCollection(
   spaceId: string,
   collection: string,
@@ -137,6 +142,7 @@ function defaultId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${random}`;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters, anti-slop/no-unknown-returns -- Firestore values remain untrusted until the owning schema parses the normalized result.
 function normalizeFirestoreValue(value: unknown): unknown {
   if (value instanceof Timestamp) {
     return value.toDate().toISOString();
@@ -308,13 +314,31 @@ export class SpaceRepository {
     );
     await this.db.runTransaction(async (transaction) => {
       const existing = await transaction.get(reference);
+      const slugRef = spaceSlugClaim(trusted.slug, this.db);
+      const slugClaim = await transaction.get(slugRef);
+      const legacySlugMatches = await transaction.get(
+        spacesCollection(this.db).where("slug", "==", trusted.slug).limit(1),
+      );
       if (existing.exists) {
         throw new SpaceRepositoryError(
           "already-exists",
           `Space ${trusted.id} already exists`,
         );
       }
+      if (
+        (slugClaim.exists && slugClaim.data()?.["spaceId"] !== trusted.id) ||
+        !legacySlugMatches.empty
+      ) {
+        throw new SpaceRepositoryError(
+          "already-exists",
+          `Space slug ${trusted.slug} is already in use`,
+        );
+      }
       transaction.create(reference, trusted);
+      transaction.set(slugRef, {
+        spaceId: trusted.id,
+        claimedAt: context.now ?? this.now(),
+      });
       transaction.create(
         reference.collection(SPACE_REVISIONS_SUBCOLLECTION).doc(revision.id),
         revision,
@@ -352,6 +376,28 @@ export class SpaceRepository {
         updatedAt: context.now ?? this.now(),
         revision: current.revision + 1,
       });
+      if (next.slug !== current.slug) {
+        const nextSlugRef = spaceSlugClaim(next.slug, this.db);
+        const nextSlugClaim = await transaction.get(nextSlugRef);
+        const legacySlugMatches = await transaction.get(
+          spacesCollection(this.db).where("slug", "==", next.slug).limit(2),
+        );
+        if (
+          (nextSlugClaim.exists &&
+            nextSlugClaim.data()?.["spaceId"] !== next.id) ||
+          legacySlugMatches.docs.some((document) => document.id !== next.id)
+        ) {
+          throw new SpaceRepositoryError(
+            "already-exists",
+            `Space slug ${next.slug} is already in use`,
+          );
+        }
+        transaction.set(nextSlugRef, {
+          spaceId: next.id,
+          claimedAt: context.now ?? this.now(),
+        });
+        transaction.delete(spaceSlugClaim(current.slug, this.db));
+      }
       const revision = makeRevision(
         next,
         context.actor,

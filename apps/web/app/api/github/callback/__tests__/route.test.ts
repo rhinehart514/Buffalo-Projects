@@ -1,5 +1,6 @@
 // oxlint-disable anti-slop/no-module-mocking -- OAuth callback tests isolate provider and persistence boundaries.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createHmac } from "crypto";
 import { NextRequest } from "next/server";
 
 const { fetchMock, getBuilder, patchBuilder } = vi.hoisted(() => ({
@@ -32,6 +33,22 @@ function signedRequest(returnTo?: string): NextRequest {
     ? signOAuthState({ uid: "builder-1", returnTo })
     : signOAuthState({ uid: "builder-1" });
   return callbackRequest(signed.state, signed.nonce);
+}
+
+function manuallySignedRequest(returnTo: string): NextRequest {
+  const nonce = "manually-signed-nonce";
+  const payload = Buffer.from(
+    JSON.stringify({
+      uid: "builder-1",
+      returnTo,
+      nonce,
+      ts: Date.now(),
+    }),
+  ).toString("base64url");
+  const signature = createHmac("sha256", "oauth-state-secret")
+    .update(payload)
+    .digest("base64url");
+  return callbackRequest(`${payload}.${signature}`, nonce);
 }
 
 describe("GET /api/github/callback", () => {
@@ -73,6 +90,18 @@ describe("GET /api/github/callback", () => {
     expect(wrongBrowser.headers.get("location")).toContain(
       "reason=invalid_state",
     );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "/\\evil.example/account",
+    "/%5Cevil.example/account",
+    "/%2F%2Fevil.example/account",
+    "/%0D%0Aset-cookie:evil",
+  ])("rejects an unsafe signed return path: %s", async (returnTo) => {
+    const response = await GET(manuallySignedRequest(returnTo));
+
+    expect(response.headers.get("location")).toContain("reason=invalid_state");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

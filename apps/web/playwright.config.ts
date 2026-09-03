@@ -17,8 +17,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
-  // Only set workers on CI to satisfy exactOptionalPropertyTypes
-  ...(isCI ? { workers: 1 as const } : {}),
+  // Bound local runs while Next dev compiles; CI stays deterministic.
+  workers: isCI ? 1 : 2,
   reporter: "html",
   use: {
     baseURL: BASE_URL,

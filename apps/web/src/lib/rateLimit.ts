@@ -30,6 +30,8 @@ export type RateLimitClass =
   | "api.map-search-public" // 60/hour per IP (AI interpretation)
   | "api.map-search-ai-day" // 5/day per IP AI budget
   | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
+  | "api.cli-exchange" // 10/min per IP (one-time browser-to-CLI exchange)
+  | "api.webhook-inbound" // 60/min per IP (inbound work writes)
   | "api.admin"; //         60/min per uid
 
 interface ClassConfig {
@@ -74,6 +76,8 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "3600 s",
     windowSeconds: 3600,
   },
+  "api.cli-exchange": { limit: 10, window: "60 s", windowSeconds: 60 },
+  "api.webhook-inbound": { limit: 60, window: "60 s", windowSeconds: 60 },
   "api.admin": { limit: 60, window: "60 s", windowSeconds: 60 },
 };
 
@@ -103,6 +107,8 @@ const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
   "api.map-search-public",
   "api.map-search-ai-day",
   "api.cohort-interest-public",
+  "api.cli-exchange",
+  "api.webhook-inbound",
 ]);
 
 interface LocalWindow {
@@ -189,12 +195,22 @@ export interface RateLimitOutcome {
   unavailable?: boolean;
 }
 
+function unavailableOutcome(cfg: ClassConfig): RateLimitOutcome {
+  return {
+    allowed: false,
+    limit: cfg.limit,
+    remaining: 0,
+    resetEpochMs: Date.now() + cfg.windowSeconds * 1000,
+    retryAfterSeconds: Math.max(1, cfg.windowSeconds),
+    unavailable: true,
+  };
+}
+
 /**
  * Check the limiter for a class + identifier. Ordinary authenticated reads
  * and writes keep their middleware safety net when Upstash is absent. Public
- * paid or side-effecting work uses a bounded process-local budget in
- * development and during a runtime outage; a production deployment missing
- * distributed limiter configuration fails closed.
+ * paid or side-effecting work uses a bounded process-local budget only in
+ * development; production configuration or runtime failures fail closed.
  */
 export async function checkRateLimit(
   cls: RateLimitClass,
@@ -205,14 +221,7 @@ export async function checkRateLimit(
   if (!limiter) {
     if (LOCALLY_BOUNDED_PUBLIC_CLASSES.has(cls)) {
       if (process.env.NODE_ENV === "production") {
-        return {
-          allowed: false,
-          limit: cfg.limit,
-          remaining: 0,
-          resetEpochMs: Date.now() + cfg.windowSeconds * 1000,
-          retryAfterSeconds: Math.max(1, cfg.windowSeconds),
-          unavailable: true,
-        };
+        return unavailableOutcome(cfg);
       }
       return localFallback(cls, identifier);
     }
@@ -238,6 +247,10 @@ export async function checkRateLimit(
     };
   } catch (err) {
     if (LOCALLY_BOUNDED_PUBLIC_CLASSES.has(cls)) {
+      if (process.env.NODE_ENV === "production") {
+        logger.error(`rate limiter ${cls} unavailable; failing closed`, err);
+        return unavailableOutcome(cfg);
+      }
       logger.warn(`rate limiter ${cls} errored; using local budget`, err);
       return localFallback(cls, identifier);
     }
@@ -299,21 +312,49 @@ export async function enforce(
   );
 }
 
+function firstHeaderValue(value: string | null): string | null {
+  if (!value) {
+    return null;
+  }
+  const [first] = value.split(",").map((candidate) => candidate.trim());
+  return first || null;
+}
+
 /** Extract an IP identifier from a request, for public/unauthed endpoints. */
 export function ipIdentifier(request: Request): string {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const [first] = forwardedFor.split(",").map((v) => v.trim());
-    if (first) {
-      return `ip:${first}`;
+  if (process.env["VERCEL"] === "1") {
+    const vercelForwardedFor = firstHeaderValue(
+      request.headers.get("x-vercel-forwarded-for"),
+    );
+    if (vercelForwardedFor) {
+      return `ip:${vercelForwardedFor}`;
     }
+
+    const forwardedFor = firstHeaderValue(
+      request.headers.get("x-forwarded-for"),
+    );
+    if (forwardedFor) {
+      return `ip:${forwardedFor}`;
+    }
+
+    const realIp = firstHeaderValue(request.headers.get("x-real-ip"));
+    if (realIp) {
+      return `ip:${realIp}`;
+    }
+
+    return "ip:anonymous";
   }
-  const realIp =
-    request.headers.get("x-real-ip") ??
-    request.headers.get("cf-connecting-ip") ??
-    request.headers.get("x-client-ip");
-  if (realIp) {
-    return `ip:${realIp}`;
+
+  const cfConnectingIp = firstHeaderValue(
+    request.headers.get("cf-connecting-ip"),
+  );
+  if (
+    process.env["CF_PAGES"] === "1" &&
+    cfConnectingIp &&
+    request.headers.get("cf-ray")
+  ) {
+    return `ip:${cfConnectingIp}`;
   }
+
   return "ip:anonymous";
 }

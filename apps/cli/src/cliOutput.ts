@@ -36,13 +36,13 @@ export function usage(): string {
   ].join("\n");
 }
 
-export function printJson(value: unknown): void {
+export function printJson<T>(value: T): void {
   console.log(JSON.stringify(value, null, 2));
 }
 
-export function printJsonOr(
+export function printJsonOr<T>(
   options: Pick<CliOptions, "json">,
-  value: unknown,
+  value: T,
   renderText: () => void,
 ): void {
   if (options.json) {

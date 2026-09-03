@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
-import { Button } from "@/components/ui";
-import { Surface } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 import { ArrowRight, FileQuestion, Home } from "@/icons";
 
 export const dynamic = "force-dynamic";
@@ -115,17 +115,18 @@ export default function NotFound() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" leftIcon={<Home size={18} />}>
-              <Link href="/">Back to the map</Link>
-            </Button>
-            <Button
-              asChild
+            <ButtonLink render={<Link href="/" />} size="lg">
+              <Home size={18} aria-hidden />
+              Back to the map
+            </ButtonLink>
+            <ButtonLink
+              render={<Link href="/jobs" />}
               variant="secondary"
               size="lg"
-              rightIcon={<ArrowRight size={18} />}
             >
-              <Link href="/jobs">Browse Buffalo jobs</Link>
-            </Button>
+              Browse Buffalo jobs
+              <ArrowRight size={18} aria-hidden />
+            </ButtonLink>
           </div>
 
           <Link

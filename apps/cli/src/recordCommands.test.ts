@@ -7,6 +7,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseOptions } from "./cliOptions";
 import { logSessionCommand } from "./recordCommands";
 
+interface LoggedRequest {
+  operationId: string;
+  title: string;
+}
+
 describe.sequential("logSessionCommand marker ownership", () => {
   const originalCwd = process.cwd();
   const originalFetch = globalThis.fetch;
@@ -33,16 +38,18 @@ describe.sequential("logSessionCommand marker ownership", () => {
 
   async function markerSha(): Promise<string> {
     const raw = await readFile(join(root, ".buffalo", "session.json"), "utf8");
-    return (JSON.parse(raw) as { lastSha: string }).lastSha;
+    const marker: { lastSha: string } = JSON.parse(raw);
+    return marker.lastSha;
   }
 
   function requestBodies(fetchMock: ReturnType<typeof vi.fn>) {
     return fetchMock.mock.calls.map(
-      ([, init]) =>
-        JSON.parse(String((init as RequestInit | undefined)?.body)) as {
-          operationId: string;
-          title: string;
-        },
+      ([, init]) => {
+        const body: LoggedRequest = JSON.parse(
+          String((init as RequestInit | undefined)?.body),
+        );
+        return body;
+      },
     );
   }
 

@@ -37,6 +37,7 @@ const LEGACY_EXACT_REDIRECTS: Readonly<Record<string, string>> = {
   "/university": "/",
   "/curriculum": "/open-cohort",
   "/program": "/open-cohort",
+  "/programs": "/open-cohort",
   "/builders": "/",
   "/mentor": "/",
   "/mentors": "/open-cohort",
@@ -88,6 +89,26 @@ const LEGACY_PERMANENT_REDIRECTS: Readonly<Record<string, string>> = {
 const LEGACY_APP_PREFIXES = ["/operator/", "/pod/"] as const;
 const PARKED_APP_PREFIXES = ["/opportunities"] as const;
 
+function legacyManagedResourceDestination(pathname: string): string | null {
+  const match = /^\/manage\/(organization|space|cohort)\/([^/]+)$/.exec(
+    pathname,
+  );
+  if (!match?.[2]) {
+    return null;
+  }
+
+  switch (match[1]) {
+    case "organization":
+      return `/manage/organizations/${match[2]}`;
+    case "space":
+      return `/manage/spaces/${match[2]}`;
+    case "cohort":
+      return `/manage/cohorts/${match[2]}`;
+    default:
+      return null;
+  }
+}
+
 /**
  * `/join` is retained only for legacy collaboration and account handoffs.
  * Public cohort interest starts on the dedicated Open Cohort route.
@@ -120,23 +141,6 @@ export function middleware(request: NextRequest) {
   // URL REDIRECTS - Legacy routes → Clean unified IA
   // ============================================
 
-  const isDesignPath =
-    pathname === "/design" || pathname.startsWith("/design/");
-  // The design lab stays closed on the public production surface. CI and
-  // deploy E2E may opt in with this server-only flag to inspect the artifact
-  // that was just built; never expose it as a NEXT_PUBLIC_* variable.
-  const isDesignArtifactVerification =
-    process.env["BUFFALO_SERVER_ONLY_DESIGN_ARTIFACT_VERIFICATION"] === "1";
-  if (
-    process.env.NODE_ENV === "production" &&
-    isDesignPath &&
-    !isDesignArtifactVerification
-  ) {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/", request.url), 307),
-    );
-  }
-
   if (pathname === "/join" && !isLegacyJoinHandoff(request)) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/open-cohort", request.url), 307),
@@ -158,6 +162,13 @@ export function middleware(request: NextRequest) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL(legacyDestination, request.url), 307),
     );
+  }
+
+  const managedResourceDestination = legacyManagedResourceDestination(pathname);
+  if (managedResourceDestination) {
+    const redirectUrl = new URL(managedResourceDestination, request.url);
+    redirectUrl.search = request.nextUrl.search;
+    return applySecurityHeaders(NextResponse.redirect(redirectUrl, 307));
   }
 
   if (LEGACY_APP_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {

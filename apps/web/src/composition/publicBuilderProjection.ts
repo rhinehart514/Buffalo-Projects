@@ -143,50 +143,58 @@ export function toPublicClientProject(project: Project): PublicProjectClient {
     description: project.description,
     privacy: project.privacy,
     order: project.order,
-    ...(project.slug !== undefined ? { slug: project.slug } : {}),
-    ...(project.primarySkills !== undefined
-      ? { primarySkills: [...project.primarySkills] }
-      : {}),
-    ...(project.currentAsk !== undefined
-      ? { currentAsk: project.currentAsk }
-      : {}),
-    ...(project.proofStatements !== undefined
-      ? { proofStatements: [...project.proofStatements] }
-      : {}),
-    ...(project.projectUrl !== undefined
-      ? { projectUrl: project.projectUrl }
-      : {}),
-    ...(project.githubRepoUrl !== undefined
-      ? { githubRepoUrl: project.githubRepoUrl }
-      : {}),
-    ...(project.projectUrlStatus !== undefined
-      ? { projectUrlStatus: project.projectUrlStatus }
-      : {}),
-    ...(project.coverImageUrl !== undefined
-      ? { coverImageUrl: project.coverImageUrl }
-      : {}),
-    ...(project.metricLabel !== undefined
-      ? { metricLabel: project.metricLabel }
-      : {}),
-    ...(project.metricValue !== undefined
-      ? { metricValue: project.metricValue }
-      : {}),
-    ...(project.evidenceBindings
-      ? {
-          evidenceBindings: {
-            ...(project.evidenceBindings.githubRepo !== undefined
-              ? { githubRepo: project.evidenceBindings.githubRepo }
-              : {}),
-            ...(project.evidenceBindings.customUrls !== undefined
-              ? { customUrls: [...project.evidenceBindings.customUrls] }
-              : {}),
-          },
-        }
-      : {}),
-    ...(project.curation !== undefined ? { curation: project.curation } : {}),
-    ...(project.stage !== undefined ? { stage: project.stage } : {}),
-    ...(project.category !== undefined ? { category: project.category } : {}),
   };
+  if (project.slug !== undefined) {
+    projection.slug = project.slug;
+  }
+  if (project.primarySkills !== undefined) {
+    projection.primarySkills = [...project.primarySkills];
+  }
+  if (project.currentAsk !== undefined) {
+    projection.currentAsk = project.currentAsk;
+  }
+  if (project.proofStatements !== undefined) {
+    projection.proofStatements = [...project.proofStatements];
+  }
+  if (project.projectUrl !== undefined) {
+    projection.projectUrl = project.projectUrl;
+  }
+  if (project.githubRepoUrl !== undefined) {
+    projection.githubRepoUrl = project.githubRepoUrl;
+  }
+  if (project.projectUrlStatus !== undefined) {
+    projection.projectUrlStatus = project.projectUrlStatus;
+  }
+  if (project.coverImageUrl !== undefined) {
+    projection.coverImageUrl = project.coverImageUrl;
+  }
+  if (project.metricLabel !== undefined) {
+    projection.metricLabel = project.metricLabel;
+  }
+  if (project.metricValue !== undefined) {
+    projection.metricValue = project.metricValue;
+  }
+  if (project.evidenceBindings) {
+    const evidenceBindings: NonNullable<
+      PublicProjectClient["evidenceBindings"]
+    > = {};
+    if (project.evidenceBindings.githubRepo !== undefined) {
+      evidenceBindings.githubRepo = project.evidenceBindings.githubRepo;
+    }
+    if (project.evidenceBindings.customUrls !== undefined) {
+      evidenceBindings.customUrls = [...project.evidenceBindings.customUrls];
+    }
+    projection.evidenceBindings = evidenceBindings;
+  }
+  if (project.curation !== undefined) {
+    projection.curation = project.curation;
+  }
+  if (project.stage !== undefined) {
+    projection.stage = project.stage;
+  }
+  if (project.category !== undefined) {
+    projection.category = project.category;
+  }
   const lastActiveAt = serializePublicDate(project.lastActiveAt);
   if (lastActiveAt) {
     projection.lastActiveAt = lastActiveAt;

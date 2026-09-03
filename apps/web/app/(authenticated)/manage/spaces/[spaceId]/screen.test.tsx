@@ -40,6 +40,7 @@ const payload = {
   publication: { ready: true, missing: [], reasons: [] },
 };
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- The response helper serializes both valid and malformed test fixtures.
 function json(value: unknown, status = 200) {
   return new Response(JSON.stringify(value), {
     status,
@@ -53,7 +54,7 @@ describe("Space operator console", () => {
     mocks.getIdToken.mockResolvedValue("token");
   });
 
-  it("renders empty controls and an empty request inbox", async () => {
+  it("keeps empty requests and advanced controls out of the default view", async () => {
     vi.stubGlobal(
       "fetch",
       vi
@@ -73,8 +74,217 @@ describe("Space operator console", () => {
     expect(
       screen.getByText("No public capabilities listed."),
     ).toBeInTheDocument();
-    expect(screen.getByText("No Space requests.")).toBeInTheDocument();
+    expect(screen.queryByText("No Space requests.")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Allowed origins")).not.toBeVisible();
     expect(screen.getByRole("button", { name: "Publish" })).toBeEnabled();
+
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole("button", { name: "Open request inbox" }),
+    );
+    expect(screen.getByText("No Space requests.")).toBeInTheDocument();
+  });
+
+  it("leads with the first publication blocker", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((input: RequestInfo | URL) =>
+        String(input).endsWith("/requests")
+          ? json({ requests: [] })
+          : json({
+              ...payload,
+              publication: {
+                ready: false,
+                missing: ["operator acceptance", "displayName authorship"],
+                reasons: [
+                  "An operator must explicitly accept the Space relationship.",
+                  "The published name needs an author and effective date.",
+                ],
+              },
+            }),
+      ),
+    );
+    render(<SpaceManagementDetail spaceId="space:studio" />);
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Resolve operator acceptance",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/must explicitly accept the Space relationship/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Confirm as operator steward" }),
+    ).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Publish" })).toBeNull();
+  });
+
+  it("submits the controlled operator-acceptance transition", async () => {
+    const blockedPayload = {
+      ...payload,
+      publication: {
+        ready: false,
+        missing: ["operator acceptance"],
+        reasons: ["An operator must explicitly accept the Space relationship."],
+      },
+    };
+    const fetchMock = vi
+      .fn()
+      .mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.method === "POST") {
+          return json({ accepted: true });
+        }
+        return String(input).endsWith("/requests")
+          ? json({ requests: [] })
+          : json(blockedPayload);
+      });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SpaceManagementDetail spaceId="space:studio" />);
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Confirm as operator steward",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/manage/spaces/space%3Astudio/operator-acceptance",
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+  });
+
+  it("moves an approved operator steward from confirmation into management", async () => {
+    let accepted = false;
+    const fetchMock = vi
+      .fn()
+      .mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.method === "POST") {
+          accepted = true;
+          return json({ accepted: true, role: "manager" });
+        }
+        if (String(input).endsWith("/requests")) {
+          return json({ requests: [] });
+        }
+        return json({
+          ...payload,
+          role: accepted ? "manager" : "operator-steward",
+        });
+      });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SpaceManagementDetail spaceId="space:studio" />);
+    const user = userEvent.setup();
+
+    expect(
+      await screen.findByRole("heading", { name: "Relationship to confirm" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Save public facts" }),
+    ).toBeNull();
+
+    await user.click(
+      screen.getByRole("button", { name: "Accept operator relationship" }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Save public facts" }),
+    ).toBeEnabled();
+    expect(
+      screen.queryByRole("button", { name: "Accept operator relationship" }),
+    ).toBeNull();
+  });
+
+  it("renders a service grant as a readable projection without operator controls", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      json({
+        ...payload,
+        role: "service",
+        space: {
+          ...payload.space,
+          authoredDescription: "A private draft description.",
+          publicAccessSummary: "Contact the operator.",
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SpaceManagementDetail spaceId="space:studio" />);
+
+    expect(
+      await screen.findByText("Read-only private projection · revision 3"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("A private draft description.")).toBeVisible();
+    expect(screen.getByText("Contact the operator.")).toBeVisible();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByText("Access requests")).toBeNull();
+    expect(screen.queryByText("Advanced")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves capabilities and reports incomplete input instead of filtering it", async () => {
+    const fetchMock = vi.fn().mockImplementation((input: RequestInfo | URL) =>
+      String(input).endsWith("/requests")
+        ? json({ requests: [] })
+        : json({
+            ...payload,
+            space: {
+              ...payload.space,
+              publicCapabilities: [
+                {
+                  id: "workshop",
+                  name: "Workshop",
+                  description: "A room for practical work.",
+                },
+              ],
+            },
+          }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SpaceManagementDetail spaceId="space:studio" />);
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Add capability" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Save public facts" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Complete or remove capability 2 before saving. No changes were saved.",
+    );
+    expect(screen.getByDisplayValue("Workshop")).toBeInTheDocument();
+    expect(
+      fetchMock.mock.calls.some(([, init]) => init?.method === "PATCH"),
+    ).toBe(false);
+  });
+
+  it("keeps withdrawal in Advanced after publication", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((input: RequestInfo | URL) =>
+        String(input).endsWith("/requests")
+          ? json({ requests: [] })
+          : json({
+              ...payload,
+              space: { ...payload.space, lifecycle: "active" },
+            }),
+      ),
+    );
+    render(<SpaceManagementDetail spaceId="space:studio" />);
+
+    expect(
+      await screen.findByRole("link", { name: "View public Space" }),
+    ).toHaveAttribute("href", "/spaces/studio");
+    expect(
+      screen.getByRole("button", { name: "Withdraw Space" }),
+    ).not.toBeVisible();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByText("Advanced", { exact: true }));
+    expect(
+      screen.getByRole("button", { name: "Withdraw Space" }),
+    ).toBeVisible();
   });
 
   it("shows an unavailable state without revealing whether a grant exists", async () => {

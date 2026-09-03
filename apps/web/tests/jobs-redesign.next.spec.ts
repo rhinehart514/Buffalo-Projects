@@ -26,7 +26,7 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
   ).toHaveCount(0);
   await expect(
     page.getByRole("button", {
-      name: "Work is the current lens",
+      name: "Jobs is the current lens",
     }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(

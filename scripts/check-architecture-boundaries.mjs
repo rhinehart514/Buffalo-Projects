@@ -312,7 +312,7 @@ async function sourceFiles(root, directory) {
   try {
     entries = await readdir(absolute, { withFileTypes: true });
   } catch (error) {
-    if (error && typeof error === "object" && error.code === "ENOENT") {
+    if (error?.code === "ENOENT") {
       return [];
     }
     throw error;

@@ -138,10 +138,23 @@ test.describe("Accessibility — Keyboard Navigation", () => {
   test("focus visible on interactive elements", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    const methodology = page.getByRole("link", {
-      name: "Source methodology",
+    const explore = page.getByRole("button", {
+      name: "Explore Buffalo Projects",
     });
-    await methodology.focus();
+    await expect(explore).toBeVisible();
+    await explore.click();
+
+    const methodology = page.getByRole("link", {
+      name: /How Jobs and Events are sourced/,
+    });
+    await expect(methodology).toBeVisible();
+    // Move focus through the menu with the keyboard so the browser applies
+    // :focus-visible (programmatic focus alone intentionally does not).
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(methodology).toBeFocused();
     const hasFocusStyle = await methodology.evaluate((element) => {
       const styles = getComputedStyle(element);
       return styles.outlineStyle !== "none" || styles.boxShadow !== "none";

@@ -200,17 +200,33 @@ function checkContractReference(
   }
 }
 
-function checkSerializable(
-  value: unknown,
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+function isBoolean(value: unknown): value is boolean {
+  return typeof value === "boolean";
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isObject(value: unknown): value is object {
+  return typeof value === "object" && value !== null;
+}
+
+function checkSerializable<T>(
+  value: T,
   path: string,
   issues: string[],
   seen: WeakSet<object> = new WeakSet(),
 ): void {
   if (
     value === null ||
-    typeof value === "string" ||
-    typeof value === "boolean" ||
-    (typeof value === "number" && Number.isFinite(value))
+    isString(value) ||
+    isBoolean(value) ||
+    isFiniteNumber(value)
   ) {
     return;
   }
@@ -225,7 +241,7 @@ function checkSerializable(
     );
     return;
   }
-  if (typeof value === "object") {
+  if (isObject(value)) {
     if (seen.has(value)) {
       issues.push(`${path} must not contain circular references`);
       return;
@@ -241,7 +257,11 @@ function checkSerializable(
     }
     return;
   }
-  issues.push(`${path} contains a non-serializable ${typeof value}`);
+  const typeName = Object.prototype.toString
+    .call(value)
+    .slice(8, -1)
+    .toLowerCase();
+  issues.push(`${path} contains a non-serializable ${typeName}`);
 }
 
 function checkAllowedKeys(
@@ -258,26 +278,26 @@ function checkAllowedKeys(
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isObject(value) || Array.isArray(value)) {
     return false;
   }
   const prototype = Object.getPrototypeOf(value);
   return prototype === Object.prototype || prototype === null;
 }
 
-function checkSerializedShape(
-  manifest: BuffaloModuleManifest,
+function checkManifestFields(
+  manifest: unknown,
   issues: string[],
-): boolean {
+): manifest is BuffaloModuleManifest {
   const startingIssueCount = issues.length;
   if (!isPlainObject(manifest)) {
     issues.push("manifest must be a plain object");
     return false;
   }
 
-  const candidate = manifest as unknown as Record<string, unknown>;
+  const candidate = manifest;
   for (const field of ROOT_STRING_FIELDS) {
-    if (typeof candidate[field] !== "string") {
+    if (!isString(candidate[field])) {
       issues.push(`manifest.${field} must be a string`);
     }
   }
@@ -296,12 +316,12 @@ function checkSerializedShape(
         return;
       }
       for (const field of COMMON_DEFINITION_KEYS) {
-        if (typeof definition[field] !== "string") {
+        if (!isString(definition[field])) {
           issues.push(`${path}.${field} must be a string`);
         }
       }
       for (const field of STRING_FIELDS_BY_COLLECTION[collectionName]) {
-        if (typeof definition[field] !== "string") {
+        if (!isString(definition[field])) {
           issues.push(`${path}.${field} must be a string`);
         }
       }
@@ -309,7 +329,7 @@ function checkSerializedShape(
         const value = definition[field];
         if (
           !Array.isArray(value) ||
-          value.some((entry) => typeof entry !== "string")
+          value.some((entry) => !isString(entry))
         ) {
           issues.push(`${path}.${field} must be an array of strings`);
         }
@@ -318,7 +338,15 @@ function checkSerializedShape(
   }
 
   if (issues.length > startingIssueCount) return false;
+  return true;
+}
 
+export function validateBuffaloModuleManifest<T>(manifest: T): readonly string[] {
+  const issues: string[] = [];
+  checkSerializable(manifest, "manifest", issues);
+  if (!checkManifestFields(manifest, issues)) {
+    return issues;
+  }
   for (const record of manifest.records) {
     if (!STATE_CLASSES.has(record.stateClass)) {
       issues.push(`${record.id}.stateClass is not a recognized state class`);
@@ -342,18 +370,6 @@ function checkSerializedShape(
         issues.push(`${renderer.id}.states contains unknown value ${state}`);
       }
     }
-  }
-
-  return issues.length === startingIssueCount;
-}
-
-export function validateBuffaloModuleManifest(
-  manifest: BuffaloModuleManifest,
-): readonly string[] {
-  const issues: string[] = [];
-  checkSerializable(manifest, "manifest", issues);
-  if (!checkSerializedShape(manifest, issues)) {
-    return issues;
   }
   checkAllowedKeys(manifest, MANIFEST_KEYS, "manifest", issues);
   if (manifest.contractVersion !== BUFFALO_MODULE_CONTRACT_VERSION) {
@@ -488,7 +504,7 @@ export function defineBuffaloModule<const T extends BuffaloModuleManifest>(
 }
 
 function deepFreeze<T>(value: T, seen: WeakSet<object> = new WeakSet()): T {
-  if (typeof value !== "object" || value === null || seen.has(value)) {
+  if (!isObject(value) || seen.has(value)) {
     return value;
   }
   seen.add(value);

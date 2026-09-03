@@ -91,7 +91,7 @@ export interface PublicProjectRecordProjection {
   readonly cacheScope: PublicReadCacheScope;
 }
 
-interface PublicBuilderReadDependencies {
+export interface PublicBuilderReadDependencies {
   getBuilder: typeof getBuilderByHandle;
   getProjects: typeof getBuilderProjects;
   getProject: typeof getProjectById;
@@ -199,34 +199,15 @@ function publicOwnerCredits(
   }));
 }
 
-export async function resolvePublicBuilderRecord(
+async function fullBuilderRecordProjection(
+  builder: BuilderReadModel,
   input: {
     readonly handle: string;
     readonly token?: string;
     readonly siteUrl: string;
-    readonly mode: "identity" | "full";
   },
-  dependencies: PublicBuilderReadDependencies = DEFAULT_DEPENDENCIES,
-): Promise<
-  PublicReadResult<
-    PublicBuilderIdentityProjection | PublicBuilderRecordProjection
-  >
-> {
-  let builder: BuilderReadModel | null;
-  try {
-    builder = await dependencies.getBuilder(input.handle, {
-      shareToken: input.token,
-    });
-  } catch {
-    return { status: "unavailable", cause: "identity" };
-  }
-  if (!builder) {
-    return { status: "not-found" };
-  }
-  if (input.mode === "identity") {
-    return { status: "found", value: identityProjection(builder, input) };
-  }
-
+  dependencies: PublicBuilderReadDependencies,
+): Promise<PublicReadResult<PublicBuilderRecordProjection>> {
   try {
     const [projects, vouches] = await Promise.all([
       dependencies.getProjects(builder.uid),
@@ -277,6 +258,62 @@ export async function resolvePublicBuilderRecord(
   } catch {
     return { status: "unavailable", cause: "aggregates" };
   }
+}
+
+export async function resolvePublicBuilderRecord(
+  input: {
+    readonly handle: string;
+    readonly token?: string;
+    readonly siteUrl: string;
+    readonly mode: "identity" | "full";
+  },
+  dependencies: PublicBuilderReadDependencies = DEFAULT_DEPENDENCIES,
+): Promise<
+  PublicReadResult<
+    PublicBuilderIdentityProjection | PublicBuilderRecordProjection
+  >
+> {
+  let builder: BuilderReadModel | null;
+  try {
+    builder = await dependencies.getBuilder(input.handle, {
+      shareToken: input.token,
+    });
+  } catch {
+    return { status: "unavailable", cause: "identity" };
+  }
+  if (!builder) {
+    return { status: "not-found" };
+  }
+  if (input.mode === "identity") {
+    return { status: "found", value: identityProjection(builder, input) };
+  }
+  return fullBuilderRecordProjection(builder, input, dependencies);
+}
+
+/**
+ * Build the exact public Profile composition for its authenticated owner while
+ * keeping private Projects out of the projection.
+ */
+export async function resolveOwnerBuilderPreviewRecord(
+  input: {
+    readonly uid: string;
+    readonly handle: string;
+    readonly siteUrl: string;
+  },
+  dependencies: PublicBuilderReadDependencies = DEFAULT_DEPENDENCIES,
+): Promise<PublicReadResult<PublicBuilderRecordProjection>> {
+  let builder: BuilderReadModel | null;
+  try {
+    builder = await dependencies.getBuilder(input.handle, {
+      includePrivate: true,
+    });
+  } catch {
+    return { status: "unavailable", cause: "identity" };
+  }
+  if (!builder || builder.uid !== input.uid) {
+    return { status: "not-found" };
+  }
+  return fullBuilderRecordProjection(builder, input, dependencies);
 }
 
 function canViewProject(

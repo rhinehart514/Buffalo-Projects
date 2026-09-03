@@ -48,6 +48,10 @@ type MutablePublicMapFieldItem = {
   -readonly [Key in keyof PublicMapFieldItem]: PublicMapFieldItem[Key];
 };
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object";
+}
+
 function fieldSearchText(item: PublicMapItem): string {
   const text = [
     item.title,
@@ -156,26 +160,20 @@ export function filterPublicMapFieldItems(
 export function isPublicMapObjectInspectorProjection(
   value: Parameters<typeof validateQueryProjection>[0],
 ): value is PublicMapObjectInspectorProjection {
-  if (
-    validateQueryProjection(value).length > 0 ||
-    !value ||
-    typeof value !== "object"
-  ) {
+  if (validateQueryProjection(value).length > 0 || !isRecord(value)) {
     return false;
   }
-  const projection = value as Record<string, unknown>;
-  if (projection["kind"] !== "object-inspector") {
+  if (value["kind"] !== "object-inspector") {
     return false;
   }
-  const data = projection["data"];
-  if (!data || typeof data !== "object") {
+  const data = value["data"];
+  if (!isRecord(data)) {
     return false;
   }
-  const item = (data as Record<string, unknown>)["item"];
+  const item = data["item"];
   return (
-    Boolean(item) &&
-    typeof item === "object" &&
-    typeof (item as Record<string, unknown>)["id"] === "string" &&
-    typeof (item as Record<string, unknown>)["title"] === "string"
+    isRecord(item) &&
+    typeof item["id"] === "string" &&
+    typeof item["title"] === "string"
   );
 }

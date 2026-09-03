@@ -133,6 +133,7 @@ export async function suspendBuilderAccount(
         : { suspendedAt: FieldValue.serverTimestamp() }),
       suspendedBy: adminUid,
       apiKeyHash: FieldValue.delete(),
+      apiKeyExpiresAt: FieldValue.delete(),
     });
   });
 
@@ -192,6 +193,7 @@ export async function softDeleteBuilderAccount(
         ? {}
         : { deletedAt: FieldValue.serverTimestamp(), deletedBy: adminUid }),
       apiKeyHash: FieldValue.delete(),
+      apiKeyExpiresAt: FieldValue.delete(),
     });
   });
 

@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 
-import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/oauthState";
+import {
+  OAUTH_STATE_COOKIE,
+  sanitizeOAuthReturnPath,
+  verifyOAuthState,
+} from "@/lib/oauthState";
 import {
   exchangeLinearCode,
   fetchLinearViewer,
@@ -59,7 +63,13 @@ export async function GET(request: Request) {
   }
   const uid = verified.uid;
   if (verified.returnTo) {
-    returnPath = verified.returnTo;
+    const safeReturnPath = sanitizeOAuthReturnPath(verified.returnTo, siteUrl);
+    if (!safeReturnPath) {
+      return NextResponse.redirect(
+        `${siteUrl}/app/settings?linear=error&reason=invalid_state`,
+      );
+    }
+    returnPath = safeReturnPath;
   }
 
   const redirectUri =

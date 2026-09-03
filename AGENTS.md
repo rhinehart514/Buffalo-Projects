@@ -48,6 +48,12 @@ This is a Node 24 and pnpm 10 monorepo. `apps/web` contains the Next.js product 
 - Release-sensitive web work: `pnpm build` plus the relevant Chromium journey
 - Firebase rule changes: run the rules suite
 - User-facing changes: verify the real journey at desktop and narrow widths, including consequential empty, loading, success, error, and permission states
-- Shared design primitives: expose meaningful states on `/design` and keep its showcase coverage green
+- Shared design primitives: prove meaningful states through focused component or journey coverage
 
 Report any check that could not run and its exact prerequisite. Preserve unrelated dirty work.
+
+## Code quality
+
+Read [CODING.md](CODING.md) for the shared engineering standard. For non-trivial JavaScript or TypeScript work, also read the [anti-slop guide](tools/oxlint/anti-slop/README.md). Its executable owners are [Oxlint configuration](.oxlintrc.json), the [rules](tools/oxlint/anti-slop/rules), the [ratchet](scripts/check-anti-slop-baseline.mjs), and its [baseline](.anti-slop-baseline.json).
+
+Preserve type evidence, parse untrusted values once at their I/O boundary, inject dependencies through owned interfaces, and construct objects explicitly. Fix the contract before suppressing a rule. A genuine boundary exception may use only a targeted `oxlint-disable-next-line` with a concrete reason. Never use broad disables, rename code to evade a rule, routinely raise the baseline, or trade an inherited finding for a new one. Run `pnpm lint:anti-slop` while implementing and the required repository check before handoff.

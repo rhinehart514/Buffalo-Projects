@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import styles from "../Spaces.module.css";
 
@@ -16,11 +17,16 @@ interface Params {
   params: Promise<{ slug: string }>;
 }
 
+const loadSpace = cache((slug: string) => resolvePublicSpaceProjection(slug));
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const space = await resolvePublicSpaceProjection(slug);
+  const space = await loadSpace(slug);
   if (!space) {
-    return { title: "Space not found | Buffalo Projects" };
+    return {
+      title: "Space not found | Buffalo Projects",
+      robots: { index: false, follow: false },
+    };
   }
   return {
     title: { absolute: `${space.displayName} | Buffalo Projects` },
@@ -34,7 +40,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 /** Public route for operator-approved active Spaces. */
 export default async function PublicSpacePage({ params }: Params) {
   const { slug } = await params;
-  const space = await resolvePublicSpaceProjection(slug);
+  const space = await loadSpace(slug);
   if (!space) {
     notFound();
   }
@@ -68,7 +74,7 @@ export default async function PublicSpacePage({ params }: Params) {
               className={styles["secondaryAction"]}
               href={space.links.request}
             >
-              Request Space use
+              Ask to use this Space
             </Link>
           ) : null}
         </nav>
@@ -78,7 +84,7 @@ export default async function PublicSpacePage({ params }: Params) {
         <div className={styles["frame"]}>
           <p className={styles["eyebrow"]}>Operator-approved facts</p>
           <h2 id="facts" className={styles["sectionHeading"]}>
-            What you can expect here.
+            Space details
           </h2>
           <dl className={styles["featureMeta"]}>
             <div className={styles["fact"]}>
@@ -113,7 +119,7 @@ export default async function PublicSpacePage({ params }: Params) {
           <div className={styles["frame"]}>
             <p className={styles["eyebrow"]}>Available capabilities</p>
             <h2 id="capabilities" className={styles["sectionHeading"]}>
-              Technology that helps the Space work.
+              What is available here
             </h2>
             <ul className={styles["capabilities"]}>
               {space.publicCapabilities.map((capability) => (
@@ -132,7 +138,7 @@ export default async function PublicSpacePage({ params }: Params) {
           <div className={styles["frame"]}>
             <p className={styles["eyebrow"]}>Availability</p>
             <h2 id="availability" className={styles["sectionHeading"]}>
-              When the Space is available.
+              Published availability
             </h2>
             <p className={styles["sectionIntro"]}>
               {space.publicAvailability.summary}
@@ -148,12 +154,11 @@ export default async function PublicSpacePage({ params }: Params) {
         <div className={styles["frame"]}>
           <p className={styles["eyebrow"]}>Sources and corrections</p>
           <h2 id="sources" className={styles["sectionHeading"]}>
-            The operator remains the authority.
+            Check details with the operator
           </h2>
           <p className={styles["sectionIntro"]}>
-            Buffalo Projects publishes this projection as a maintained network
-            reference. The operator controls the Space&apos;s access, rules, and
-            availability.
+            Buffalo Projects maintains this public reference. The operator
+            controls access, rules, and availability.
           </p>
           {space.links.correction ? (
             <a className={styles["textLink"]} href={space.links.correction}>

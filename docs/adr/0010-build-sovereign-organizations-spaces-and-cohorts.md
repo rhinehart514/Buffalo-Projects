@@ -1,4 +1,4 @@
-# Build sovereign Organizations, Spaces, and Cohorts
+# Build portable, owner-controlled Organizations, Spaces, and Cohorts
 
 **Status:** Accepted product and architecture direction; initial implementation is in progress.
 
@@ -8,9 +8,8 @@ Organization reads; private management and public-summary route seams; the
 public read-only MCP network surface; dedicated embed responses; and a dry-run
 migration command. These are local implementation capabilities, not evidence
 of deployment, operator acceptance, a public claim flow, a configured OAuth
-provider, an active Space, an active Cohort, or outside adoption. The named
-Vercel best-practices skill was unavailable for this pass, so production
-release remains gated on that review and the release checks in the build
+provider, an active Space, an active Cohort, or outside adoption. Production
+release remains gated on the release checks in the implementation
 specification.
 
 ## Context

@@ -358,6 +358,31 @@ describe("POST /api/builder", () => {
     expect(vi.mocked(createBuilder)).not.toHaveBeenCalled();
   });
 
+  it("honors skipDefaultProject when retrying an existing account-first builder", async () => {
+    const existing = {
+      uid: "user-1",
+      name: "Jane",
+      handle: "jane",
+    };
+    // SAFETY: The auth mock only needs the fields POST reads from a decoded token.
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    // SAFETY: The route accepts legacy Builder records with optional onboarding fields.
+    vi.mocked(getBuilder).mockResolvedValue(existing as any);
+
+    const response = await POST(
+      makePostRequest({ name: "Jane", skipDefaultProject: true }),
+    );
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.builder).toEqual({ ...existing, hasApiKey: false });
+    expect(data).not.toHaveProperty("defaultProject");
+    expect(data).not.toHaveProperty("firstWorkEntry");
+    expect(ensureOnboardingDefaultProject).not.toHaveBeenCalled();
+    expect(createManualWorkEntry).not.toHaveBeenCalled();
+    expect(patchBuilder).not.toHaveBeenCalled();
+  });
+
   it("finishes a legacy builder by adding a handle and first project", async () => {
     const existing = {
       uid: "user-1",

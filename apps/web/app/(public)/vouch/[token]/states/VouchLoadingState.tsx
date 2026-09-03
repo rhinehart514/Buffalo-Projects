@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { Card, Shell } from "../VouchShell";
 
-import { Skeleton } from "@/components/ui";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 interface Props {
   glow: ReactNode;

@@ -1,25 +1,10 @@
 export type ManagedResourceRouteType = "organization" | "space" | "cohort";
 
-const TYPE_BY_SEGMENT: Readonly<Record<string, ManagedResourceRouteType>> = {
-  organization: "organization",
-  organizations: "organization",
-  space: "space",
-  spaces: "space",
-  cohort: "cohort",
-  cohorts: "cohort",
-};
-
-const SEGMENT_BY_TYPE: Readonly<Record<ManagedResourceRouteType, string>> = {
+const SEGMENT_BY_TYPE = {
   organization: "organizations",
   space: "spaces",
   cohort: "cohorts",
-};
-
-export function normalizeManagedResourceType(
-  segment: string,
-): ManagedResourceRouteType | null {
-  return TYPE_BY_SEGMENT[segment] ?? null;
-}
+} as const satisfies Record<ManagedResourceRouteType, string>;
 
 export function managedResourceHref(
   type: ManagedResourceRouteType,
@@ -28,17 +13,12 @@ export function managedResourceHref(
   return `/manage/${SEGMENT_BY_TYPE[type]}/${encodeURIComponent(id)}`;
 }
 
-export function managedResourceApiHrefFromManagementHref(
-  href: string,
-): string | null {
-  const match = /^\/manage\/([^/]+)\/([^/]+)$/.exec(href);
-  if (!match) {
-    return null;
-  }
-  const type = normalizeManagedResourceType(match[1] ?? "");
-  const encodedId = match[2];
-  if (!type || !encodedId) {
-    return null;
-  }
-  return `/api/manage/resources/${type}/${encodedId}`;
+export function cohortInvitationHref(
+  cohortId: string,
+  invitationId: string,
+  token: string,
+): string {
+  const path = `/manage/cohorts/${encodeURIComponent(cohortId)}/invitations/${encodeURIComponent(invitationId)}`;
+  const query = new URLSearchParams({ token });
+  return `${path}?${query.toString()}`;
 }

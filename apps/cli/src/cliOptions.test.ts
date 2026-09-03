@@ -33,7 +33,15 @@ describe("CLI argument and config parsing", () => {
 
   it("extracts positional arguments without consuming valueless flags", () => {
     expect(
-      positional(["log", "shipped", "a", "thing", "--note", "useful", "--json"]),
+      positional([
+        "log",
+        "shipped",
+        "a",
+        "thing",
+        "--note",
+        "useful",
+        "--json",
+      ]),
     ).toEqual(["log", "shipped", "a", "thing"]);
   });
 
@@ -47,9 +55,24 @@ describe("CLI argument and config parsing", () => {
       defaultTemplate: "engineering",
       editor: "code --wait",
     });
-    expect(parseConfigToml('defaultVisibility = "secret"\ndefaultTemplate = "nope"')).toEqual({});
+    expect(
+      parseConfigToml('defaultVisibility = "secret"\ndefaultTemplate = "nope"'),
+    ).toEqual({});
     expect(serializeConfigToml({ ...config, editor: 'say "hello"' })).toContain(
       'editor = "say \\"hello\\""',
+    );
+  });
+
+  it("never includes the fallback token in display serialization", () => {
+    const config = {
+      editor: "code",
+      token: "bp_secret-token",
+    };
+
+    expect(serializeConfigToml(config)).toBe('editor = "code"\n');
+    expect(serializeConfigToml(config)).not.toContain(config.token);
+    expect(serializeConfigToml(config, { includeToken: true })).toContain(
+      'token = "bp_secret-token"',
     );
   });
 });

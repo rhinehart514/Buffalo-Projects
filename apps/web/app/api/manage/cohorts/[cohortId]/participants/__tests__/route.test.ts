@@ -1,3 +1,4 @@
+// oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates management authentication and Cohort persistence while exercising participant mutation authorization.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { verifySubjectSpy } = vi.hoisted(() => ({

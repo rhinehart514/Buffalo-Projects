@@ -3,11 +3,12 @@
 import type { CohortAvailability } from "@buffalo/schema";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
-import { Alert } from "@/components/ui";
-import { Button } from "@/components/ui";
-import { Checkbox } from "@/components/ui";
-import { Input } from "@/components/ui";
-import { Textarea } from "@/components/ui";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { Field } from "@/components/ui/Field";
+import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
 import AnalyticsService from "@/services/analyticsService";
 
 type SubmissionStatus = "idle" | "submitting" | "error";
@@ -218,18 +219,22 @@ export function CohortInterestForm({
             </div>
 
             <div className="mt-6 space-y-6">
-              <Textarea
-                id="cohort-exploration"
-                name="exploration"
-                label="What would you like to learn or build?"
-                rows={3}
-                maxLength={280}
-                value={exploration}
-                onChange={(event) => setExploration(event.target.value)}
-                placeholder="You can be unsure or just getting started"
-                className="min-h-24 resize-y"
-                helperText={`${exploration.length}/280`}
-              />
+              <Field.Root>
+                <Field.Label htmlFor="cohort-exploration">
+                  What would you like to learn or build?
+                </Field.Label>
+                <Textarea
+                  id="cohort-exploration"
+                  name="exploration"
+                  rows={3}
+                  maxLength={280}
+                  value={exploration}
+                  onChange={(event) => setExploration(event.target.value)}
+                  placeholder="You can be unsure or just getting started"
+                  className="min-h-24 resize-y"
+                />
+                <Field.Description>{exploration.length}/280</Field.Description>
+              </Field.Root>
               {initialExploration.trim() ? (
                 <p className="text-xs leading-relaxed text-foreground-secondary">
                   Brought from your Map search. Edit or remove it before saving;
@@ -261,18 +266,22 @@ export function CohortInterestForm({
                 </div>
               </fieldset>
 
-              <Textarea
-                id="cohort-access-needs"
-                name="accessNeeds"
-                label="Anything that would make the room easier to attend?"
-                rows={3}
-                maxLength={280}
-                value={accessNeeds}
-                onChange={(event) => setAccessNeeds(event.target.value)}
-                placeholder="Access needs, arrival questions, or anything else that would help us plan"
-                className="min-h-24 resize-y"
-                helperText={`${accessNeeds.length}/280`}
-              />
+              <Field.Root>
+                <Field.Label htmlFor="cohort-access-needs">
+                  Anything that would make the room easier to attend?
+                </Field.Label>
+                <Textarea
+                  id="cohort-access-needs"
+                  name="accessNeeds"
+                  rows={3}
+                  maxLength={280}
+                  value={accessNeeds}
+                  onChange={(event) => setAccessNeeds(event.target.value)}
+                  placeholder="Access needs, arrival questions, or anything else that would help us plan"
+                  className="min-h-24 resize-y"
+                />
+                <Field.Description>{accessNeeds.length}/280</Field.Description>
+              </Field.Root>
 
               {error ? (
                 <Alert role="alert" variant="destructive">
@@ -302,17 +311,21 @@ export function CohortInterestForm({
     <form onSubmit={(event) => void handleRegistration(event)}>
       {initialExploration.trim() ? (
         <div className="mb-6 space-y-2 border-y border-border py-5">
-          <Textarea
-            id="cohort-exploration"
-            name="exploration"
-            label="What would you like to learn or build?"
-            rows={3}
-            maxLength={280}
-            value={exploration}
-            onChange={(event) => setExploration(event.target.value)}
-            className="min-h-24 resize-y"
-            helperText={`${exploration.length}/280`}
-          />
+          <Field.Root>
+            <Field.Label htmlFor="cohort-exploration">
+              What would you like to learn or build?
+            </Field.Label>
+            <Textarea
+              id="cohort-exploration"
+              name="exploration"
+              rows={3}
+              maxLength={280}
+              value={exploration}
+              onChange={(event) => setExploration(event.target.value)}
+              className="min-h-24 resize-y"
+            />
+            <Field.Description>{exploration.length}/280</Field.Description>
+          </Field.Root>
           <p className="text-xs leading-relaxed text-foreground-secondary">
             Brought from your Map search. Edit or remove it. These words are not
             saved when you request confirmation; they are saved only if you
@@ -322,28 +335,32 @@ export function CohortInterestForm({
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input
-          id="cohort-name"
-          name="name"
-          label="Name (optional)"
-          autoComplete="name"
-          maxLength={100}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Your name"
-        />
-        <Input
-          id="cohort-email"
-          name="email"
-          label="Email"
-          type="email"
-          required
-          autoComplete="email"
-          maxLength={254}
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="you@example.com"
-        />
+        <Field.Root>
+          <Field.Label htmlFor="cohort-name">Name (optional)</Field.Label>
+          <Input
+            id="cohort-name"
+            name="name"
+            autoComplete="name"
+            maxLength={100}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Your name"
+          />
+        </Field.Root>
+        <Field.Root>
+          <Field.Label htmlFor="cohort-email">Email</Field.Label>
+          <Input
+            id="cohort-email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            maxLength={254}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="you@example.com"
+          />
+        </Field.Root>
       </div>
 
       <Checkbox
@@ -363,6 +380,7 @@ export function CohortInterestForm({
       <div className="sr-only" aria-hidden="true">
         <label htmlFor="cohort-company">Company</label>
         <input
+          data-native-control="honeypot"
           id="cohort-company"
           name="company"
           type="text"

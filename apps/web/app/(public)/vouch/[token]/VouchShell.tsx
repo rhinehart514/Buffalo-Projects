@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { Card as SystemCard } from "@/components/ui";
+import { Card as SystemCard } from "@/components/ui/Card";
 import { Link2Off } from "@/icons";
 
 export function Shell({

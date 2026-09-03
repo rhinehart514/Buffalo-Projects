@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import {
   type DocumentReference,
   type DocumentSnapshot,
+  type Firestore,
   type QueryDocumentSnapshot,
   type QuerySnapshot,
   type Transaction,
@@ -121,14 +122,15 @@ const COLLECTION_FOR_RESOURCE: Readonly<Record<NetworkResourceType, string>> = {
 
 const REVISION_COLLECTION = "revisions";
 
-function networkAccountDeletionOperationRef(uid: string) {
-  return adminDb.collection(NETWORK_ACCOUNT_DELETION_OPERATIONS).doc(uid);
+function networkAccountDeletionOperationRef(uid: string, db: Firestore) {
+  return db.collection(NETWORK_ACCOUNT_DELETION_OPERATIONS).doc(uid);
 }
 
 /** Preserve the first timestamp so retries create the same audit operation. */
 export async function beginNetworkAccountDeletion(
   uid: string,
   now: Date | string = new Date(),
+  db: Firestore = adminDb,
 ): Promise<NetworkAccountDeletionIntent> {
   const normalizedUid = uid.trim();
   if (!normalizedUid) {
@@ -140,8 +142,8 @@ export async function beginNetworkAccountDeletion(
       "A valid deletion timestamp is required",
     );
   }
-  const ref = networkAccountDeletionOperationRef(normalizedUid);
-  return adminDb.runTransaction(async (transaction) => {
+  const ref = networkAccountDeletionOperationRef(normalizedUid, db);
+  return db.runTransaction(async (transaction) => {
     const existing = await transaction.get(ref);
     if (existing.exists) {
       const parsed = networkAccountDeletionIntentSchema.safeParse(
@@ -165,13 +167,16 @@ export async function beginNetworkAccountDeletion(
 
 export async function getNetworkAccountDeletionIntent(
   uid: string,
+  db: Firestore = adminDb,
 ): Promise<NetworkAccountDeletionIntent | null> {
   const normalizedUid = uid.trim();
   if (!normalizedUid) {
     return null;
   }
-  const snapshot =
-    await networkAccountDeletionOperationRef(normalizedUid).get();
+  const snapshot = await networkAccountDeletionOperationRef(
+    normalizedUid,
+    db,
+  ).get();
   if (!snapshot.exists) {
     return null;
   }
@@ -186,17 +191,20 @@ export async function getNetworkAccountDeletionIntent(
 
 export async function completeNetworkAccountDeletion(
   uid: string,
+  db: Firestore = adminDb,
 ): Promise<void> {
   const normalizedUid = uid.trim();
   if (normalizedUid) {
-    await networkAccountDeletionOperationRef(normalizedUid).delete();
+    await networkAccountDeletionOperationRef(normalizedUid, db).delete();
   }
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows raw persisted data before deletion decisions.
 function nonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This normalizer validates a raw persisted revision value.
 function revisionValue(value: unknown, minimum = 0): number | null {
   return typeof value === "number" &&
     Number.isInteger(value) &&
@@ -205,6 +213,7 @@ function revisionValue(value: unknown, minimum = 0): number | null {
     : null;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This normalizer validates a raw persisted timestamp.
 function timestampValue(value: unknown): string | null {
   if (typeof value === "string" && Number.isFinite(Date.parse(value))) {
     return value;
@@ -222,6 +231,7 @@ function timestampValue(value: unknown): string | null {
 }
 
 function grantTimestamp(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This normalizer validates a raw persisted grant timestamp.
   value: unknown,
   field: "effectiveAt" | "expiresAt",
   path: string,
@@ -501,8 +511,12 @@ function resourceKey(type: NetworkResourceType, id: string): string {
   return `${type}:${id}`;
 }
 
-function parentRef(type: NetworkResourceType, id: string): DocumentReference {
-  return adminDb.collection(COLLECTION_FOR_RESOURCE[type]).doc(id);
+function parentRef(
+  type: NetworkResourceType,
+  id: string,
+  db: Firestore,
+): DocumentReference {
+  return db.collection(COLLECTION_FOR_RESOURCE[type]).doc(id);
 }
 
 function grantsFromQuery(snapshot: QuerySnapshot): NetworkGrantIdentity[] {
@@ -517,6 +531,7 @@ async function transactionBlockers(
   subjectId: string,
   subjectGrants: readonly NetworkGrantIdentity[],
   at: string,
+  db: Firestore,
 ): Promise<NetworkIdentityDeletionBlocker[]> {
   const resources = new Map<
     string,
@@ -531,7 +546,7 @@ async function transactionBlockers(
   const snapshots = await Promise.all(
     [...resources.values()].map((resource) =>
       transaction.get(
-        parentRef(resource.type, resource.id).collection("grants"),
+        parentRef(resource.type, resource.id, db).collection("grants"),
       ),
     ),
   );
@@ -622,10 +637,12 @@ function revisionDocument(
   };
 }
 
-export const firestoreNetworkIdentityDeletionStore: NetworkIdentityDeletionStore =
-  {
+export function createFirestoreNetworkIdentityDeletionStore(
+  db: Firestore = adminDb,
+): NetworkIdentityDeletionStore {
+  return {
     async listGrants(subjectId) {
-      const snapshot = await adminDb
+      const snapshot = await db
         .collectionGroup("grants")
         .where("subjectId", "==", subjectId)
         .get();
@@ -636,7 +653,7 @@ export const firestoreNetworkIdentityDeletionStore: NetworkIdentityDeletionStore
     },
 
     async listParticipants(subjectId) {
-      const snapshot = await adminDb
+      const snapshot = await db
         .collectionGroup("participants")
         .where("subjectId", "==", subjectId)
         .get();
@@ -647,14 +664,14 @@ export const firestoreNetworkIdentityDeletionStore: NetworkIdentityDeletionStore
     },
 
     async listResourceGrants(resourceType, resourceId) {
-      const snapshot = await parentRef(resourceType, resourceId)
+      const snapshot = await parentRef(resourceType, resourceId, db)
         .collection("grants")
         .get();
       return grantsFromQuery(snapshot);
     },
 
     async apply(plan, at) {
-      return adminDb.runTransaction(async (transaction) => {
+      return db.runTransaction(async (transaction) => {
         // Firestore may retry this callback. Keep all derived mutation state
         // inside the attempt so retries cannot inherit stale changes.
         const changesByResource = new Map<
@@ -677,12 +694,12 @@ export const firestoreNetworkIdentityDeletionStore: NetworkIdentityDeletionStore
         // serializable transaction retry; it may never survive Auth deletion.
         const [grantQuery, participantQuery] = await Promise.all([
           transaction.get(
-            adminDb
+            db
               .collectionGroup("grants")
               .where("subjectId", "==", plan.subjectId),
           ),
           transaction.get(
-            adminDb
+            db
               .collectionGroup("participants")
               .where("subjectId", "==", plan.subjectId),
           ),
@@ -702,6 +719,7 @@ export const firestoreNetworkIdentityDeletionStore: NetworkIdentityDeletionStore
           plan.subjectId,
           currentGrants,
           at,
+          db,
         );
         if (blockers.length > 0) {
           throw new NetworkIdentityDeletionOwnershipError(blockers);
@@ -758,7 +776,7 @@ export const firestoreNetworkIdentityDeletionStore: NetworkIdentityDeletionStore
 
         const parentSnapshots = await Promise.all(
           [...changesByResource.values()].map((group) =>
-            transaction.get(parentRef(group.type, group.id)),
+            transaction.get(parentRef(group.type, group.id, db)),
           ),
         );
         if (
@@ -857,6 +875,10 @@ export const firestoreNetworkIdentityDeletionStore: NetworkIdentityDeletionStore
       });
     },
   };
+}
+
+export const firestoreNetworkIdentityDeletionStore =
+  createFirestoreNetworkIdentityDeletionStore();
 
 export async function revokeAndLeaveNetworkIdentities(
   subjectId: string,

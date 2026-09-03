@@ -1,3 +1,4 @@
+// oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates owner authentication, rate limiting, invitation persistence, and logging boundaries.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {

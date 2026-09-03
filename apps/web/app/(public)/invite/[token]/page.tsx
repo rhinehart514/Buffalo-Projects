@@ -3,14 +3,14 @@ import { cache } from "react";
 
 import { InviteScreen } from "./screen";
 
-import { Button } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardFooter,
   CardTitle,
-} from "@/components/ui";
+} from "@/components/ui/Card";
 import {
   getInviteByToken,
   resolvePendingInviteView,
@@ -78,9 +78,13 @@ function ExpiredInviteScreen() {
             </CardDescription>
           </CardContent>
           <CardFooter className="justify-center">
-            <Button asChild variant="secondary" size="lg">
-              <Link href="/">Back to Buffalo Projects</Link>
-            </Button>
+            <ButtonLink
+              render={<Link href="/" />}
+              variant="secondary"
+              size="lg"
+            >
+              Back to Buffalo Projects
+            </ButtonLink>
           </CardFooter>
         </Card>
       </div>

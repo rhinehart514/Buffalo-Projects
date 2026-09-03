@@ -75,6 +75,7 @@ describe("FranklinSpacePage", () => {
     expect(metadata.alternates).toEqual({
       canonical: "https://buffaloprojects.com/spaces/469-franklin",
     });
+    expect(metadata.robots).toEqual({ index: false, follow: false });
     expect(metadata.description).toMatch(/draft Space record/i);
   });
 });

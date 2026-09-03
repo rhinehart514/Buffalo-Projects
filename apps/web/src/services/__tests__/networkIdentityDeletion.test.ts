@@ -109,7 +109,7 @@ describe("network identity deletion authority gate", () => {
       const error = await preflightNetworkIdentityDeletion("person-1", {
         store,
         now: NOW,
-      }).catch((caught: unknown) => caught);
+      }).catch((cause: unknown) => cause);
 
       expect(error).toBeInstanceOf(NetworkIdentityDeletionOwnershipError);
       expect((error as NetworkIdentityDeletionOwnershipError).blockers).toEqual(

@@ -102,7 +102,9 @@ test.describe("Searchable public inventory", () => {
       "data-hydrated",
       "true",
     );
-    const result = page.locator('[data-map-item-id^="event:"]').first();
+    const result = page
+      .locator('#map-results button[data-map-item-id^="event:"]')
+      .first();
     await expect(result).toBeVisible();
     const eventId = await result.getAttribute("data-map-item-id");
     const eventName = (

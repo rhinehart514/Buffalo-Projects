@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import styles from "../../spaces/Spaces.module.css";
 
@@ -15,7 +16,7 @@ interface Params {
   params: Promise<{ slug: string }>;
 }
 
-async function getSummary(slug: string) {
+const getSummary = cache(async (slug: string) => {
   let decodedSlug: string;
   try {
     decodedSlug = decodeURIComponent(slug);
@@ -26,19 +27,22 @@ async function getSummary(slug: string) {
     createFirestoreCohortRepository(),
     decodedSlug,
   );
-}
+});
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const summary = await getSummary(slug);
   if (!summary) {
-    return { title: "Cohort unavailable — Buffalo Projects" };
+    return {
+      title: "Cohort unavailable — Buffalo Projects",
+      robots: { index: false, follow: false },
+    };
   }
   return {
     title: `${summary.name} — Buffalo Projects`,
     description:
       summary.purpose ??
-      "An intentional continuing Cohort connected through Buffalo Projects.",
+      "A Cohort that has chosen to publish a summary through Buffalo Projects.",
     alternates: { canonical: `${SITE_URL}/cohorts/${summary.slug ?? slug}` },
   };
 }
@@ -57,7 +61,7 @@ export default async function PublicCohortPage({ params }: Params) {
   return (
     <article className={`${styles["page"]} bp-system`}>
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
-        <p className={styles["eyebrow"]}>Cohort / continuing together</p>
+        <p className={styles["eyebrow"]}>Public Cohort summary</p>
         <p className={styles["status"]}>{summary.lifecycle}</p>
         <h1 className={styles["detailTitle"]}>{summary.name}</h1>
         <p className={styles["lede"]}>
@@ -68,14 +72,13 @@ export default async function PublicCohortPage({ params }: Params) {
 
       <section className={styles["section"]} aria-labelledby="cohort-context">
         <div className={styles["frame"]}>
-          <p className={styles["eyebrow"]}>What is public</p>
+          <p className={styles["eyebrow"]}>Shared by this Cohort</p>
           <h2 id="cohort-context" className={styles["sectionHeading"]}>
-            A signal that this group chose to keep going.
+            Only this summary is public
           </h2>
           <p className={styles["sectionIntro"]}>
-            This page is an authored summary. Participation, invitations,
-            private meetings, and the group&apos;s working context stay with the
-            people who have been granted access.
+            Participation, invitations, meetings, and working context remain
+            visible only to people with access.
           </p>
           <dl className={styles["featureMeta"]}>
             <div className={styles["fact"]}>
@@ -100,14 +103,14 @@ export default async function PublicCohortPage({ params }: Params) {
 
       <section className={styles["section"]} aria-labelledby="cohort-boundary">
         <div className={styles["frame"]}>
-          <p className={styles["eyebrow"]}>The boundary</p>
+          <p className={styles["eyebrow"]}>Privacy</p>
           <h2 id="cohort-boundary" className={styles["sectionHeading"]}>
-            Public enough to orient. Private enough to trust.
+            What stays private
           </h2>
           <p className={styles["sectionIntro"]}>
-            A Cohort is not a public roster or a new Project. It is a private
-            continuation record that may choose to work with an independently
-            operated Space when the people and operators agree.
+            A Cohort is not a public roster or a Project. It can ask to use an
+            independently operated Space when its participants and the Space
+            operator agree.
           </p>
         </div>
       </section>

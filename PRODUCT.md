@@ -63,7 +63,7 @@ A Project is quiet, portable continuity underneath `Make`. A loose idea, search,
 
 For a returning person, `Your work` begins with the delta and the next useful move—not a dashboard, archive, activity feed, or repeated intake. The smallest progress response is `working`, `stuck`, or `moved forward`. That response may change the next Brief under the owner's permission; it is not evidence of success by itself and should not become an engagement mechanic.
 
-This surface is intended direction, not current behavior. Reachable production remains the Map, Jobs, Events, source-owned continuations, and the planned working-room interest path. The noindexed `/design/participation-modes` route is an illustrative study only.
+This surface is intended direction, not current behavior. Reachable production remains the Map, Jobs, Events, source-owned continuations, and the planned working-room interest path.
 
 ## Capabilities and Constraints
 

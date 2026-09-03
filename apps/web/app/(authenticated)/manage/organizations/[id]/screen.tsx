@@ -1,32 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type FormEvent,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
+import { LiveOrganizationRecord } from "./LiveOrganizationRecord";
 import {
-  Button,
-  Card,
-  EmptyState,
-  Input,
-  PageHeader,
-  PageShell,
-  Skeleton,
-  Textarea,
-} from "@/components/ui";
+  OrganizationEditor,
+  type OrganizationEditorNotice,
+} from "./OrganizationEditor";
+
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
 import { getIdToken } from "@/lib/getIdToken";
 import type {
   OrganizationPublicProjectionV1,
   OrganizationRecordV1,
 } from "@/organizations/contracts";
 import { useAuthStore } from "@/stores/authStore";
-
-type PublicProjection = OrganizationPublicProjectionV1;
 
 interface ManagedOrganizationPayload {
   readonly ok: true;
@@ -35,13 +27,7 @@ interface ManagedOrganizationPayload {
   readonly permissions: readonly string[];
 }
 
-type LoadState = "loading" | "ready" | "missing" | "auth" | "error";
-type AccessState = "managed" | "claim" | "pending" | "unavailable";
-
-interface Notice {
-  readonly tone: "success" | "error" | "conflict";
-  readonly message: string;
-}
+type LoadState = "loading" | "ready" | "redirecting" | "missing" | "error";
 
 function organizationPath(id: string): string {
   return `/api/organizations/${encodeURIComponent(id)}`;
@@ -51,11 +37,12 @@ function managePath(id: string): string {
   return `/api/manage/organizations/${encodeURIComponent(id)}`;
 }
 
-function splitValues(value: string): string[] {
-  return value
-    .split(/[\n,]/u)
-    .map((item) => item.trim())
-    .filter(Boolean);
+function claimPath(slug: string): string {
+  return `/organizations/${encodeURIComponent(slug)}/claim`;
+}
+
+function navigateToClaim(href: string): void {
+  window.location.assign(href);
 }
 
 async function responseError(
@@ -70,636 +57,67 @@ async function responseError(
   }
 }
 
-function PreviewCard({ projection }: { projection: PublicProjection }) {
-  const organization = projection.organization;
-  return (
-    <Card variant="panel" padding="lg">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="eyebrow-strong">Exact public projection</p>
-          <h2 className="mt-2 text-xl font-semibold text-foreground">
-            {organization.displayName}
-          </h2>
-          <p className="mt-1 text-sm text-foreground-secondary">
-            Revision {organization.revision} · {organization.identityState}{" "}
-            identity · {organization.stewardship} stewardship
-          </p>
-        </div>
-        <Button asChild variant="secondary" size="sm">
-          <Link
-            href={`/organizations/${encodeURIComponent(organization.slug)}`}
-          >
-            Open public page
-          </Link>
-        </Button>
-      </div>
-
-      <p className="mt-5 max-w-2xl text-sm leading-6 text-foreground-secondary">
-        This is the same source-backed projection used by the public page. Jobs,
-        Events, and source observations remain credited to their own publishers;
-        stewardship edits only the authored Organization fields.
-      </p>
-
-      <dl className="mt-6 grid gap-4 border-y border-border py-4 sm:grid-cols-4">
-        <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-foreground-tertiary">
-            Jobs
-          </dt>
-          <dd className="mt-1 text-lg font-semibold text-foreground">
-            {projection.jobs.length}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-foreground-tertiary">
-            Events
-          </dt>
-          <dd className="mt-1 text-lg font-semibold text-foreground">
-            {projection.events.length}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-foreground-tertiary">
-            Sources
-          </dt>
-          <dd className="mt-1 text-lg font-semibold text-foreground">
-            {projection.sources.length}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-foreground-tertiary">
-            Locations
-          </dt>
-          <dd className="mt-1 text-lg font-semibold text-foreground">
-            {projection.observedLocations.length}
-          </dd>
-        </div>
-      </dl>
-
-      {organization.authoredDescription ? (
-        <p className="mt-5 text-sm leading-6 text-foreground-secondary">
-          {organization.authoredDescription}
-        </p>
-      ) : (
-        <p className="mt-5 text-sm text-foreground-tertiary">
-          No Organization-authored description is published yet.
-        </p>
-      )}
-
-      {projection.sources.length > 0 ? (
-        <div className="mt-5 border-t border-border pt-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-foreground-tertiary">
-            Credited sources
-          </p>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-            {projection.sources.map((source) => (
-              <li key={source.sourceId}>
-                <a
-                  className="text-foreground underline decoration-border-signal underline-offset-4 hover:text-success"
-                  href={source.canonicalUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {source.ownerName} ↗
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-    </Card>
-  );
-}
-
-function PendingCard({
-  organization,
-}: {
-  organization: PublicProjection["organization"];
-}) {
-  return (
-    <Card variant="raised" padding="lg">
-      <p className="eyebrow-strong">Stewardship review</p>
-      <h2 className="mt-2 text-xl font-semibold text-foreground">
-        A request is already under review
-      </h2>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-foreground-secondary">
-        {organization.displayName} remains publicly readable while review is
-        pending. A request is not a grant: no Organization access has been
-        created from an email address alone.
-      </p>
-    </Card>
-  );
-}
-
-function ClaimCard({
-  organization,
-  onSubmitted,
-}: {
-  readonly organization: PublicProjection["organization"];
-  readonly onSubmitted: () => void;
-}) {
-  const [reason, setReason] = useState("");
-  const [evidence, setEvidence] = useState("");
-  const [state, setState] = useState<"idle" | "saving">("idle");
-  const [error, setError] = useState<string | null>(null);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setState("saving");
-    setError(null);
-    try {
-      const token = await getIdToken();
-      if (!token) {
-        throw new Error(
-          "Sign in with a verified email to request stewardship.",
-        );
-      }
-      const response = await fetch(
-        `/api/organizations/${encodeURIComponent(organization.id)}/claim`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({
-            schemaVersion: 1,
-            expectedRevision: organization.revision,
-            reason,
-            evidenceUrls: splitValues(evidence),
-          }),
-        },
-      );
-      if (!response.ok) {
-        throw new Error(
-          await responseError(response, "Unable to submit the request."),
-        );
-      }
-      onSubmitted();
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Unable to submit the request.",
-      );
-    } finally {
-      setState("idle");
-    }
-  }
-
-  return (
-    <Card variant="raised" padding="lg">
-      <p className="eyebrow-strong">Unclaimed source-backed record</p>
-      <h2 className="mt-2 text-xl font-semibold text-foreground">
-        Request stewardship of {organization.displayName}
-      </h2>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-foreground-secondary">
-        Tell the review team why you represent this Organization and include
-        evidence they can check. Submission creates a pending review record; it
-        does not change the Organization or grant access.
-      </p>
-      <form
-        className="mt-6 grid gap-5"
-        onSubmit={(event) => void submit(event)}
-      >
-        <Textarea
-          label="Why should this request be approved?"
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-          placeholder="Describe your relationship to the Organization and the authored fields you would maintain."
-          required
-          maxLength={2_000}
-          rows={5}
-        />
-        <Textarea
-          label="Evidence URLs"
-          helperText="Optional. One HTTP(S) URL per line."
-          value={evidence}
-          onChange={(event) => setEvidence(event.target.value)}
-          placeholder="https://example.org/about"
-          rows={3}
-        />
-        {error ? (
-          <p className="text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <div>
-          <Button
-            type="submit"
-            status={state === "saving" ? "pending" : undefined}
-            disabled={!reason.trim()}
-          >
-            Send for review
-          </Button>
-        </div>
-      </form>
-    </Card>
-  );
-}
-
-function ManagedCard({
-  organization,
-  role,
-  permissions,
-  projection,
-  onSaved,
-  onPreview,
-  onExport,
-  notice,
-  onConflict,
-}: {
-  readonly organization: OrganizationRecordV1;
-  readonly role: "owner" | "steward";
-  readonly permissions: readonly string[];
-  readonly projection: PublicProjection;
-  readonly onSaved: (organization: OrganizationRecordV1) => void;
-  readonly onPreview: (projection: PublicProjection) => void;
-  readonly onExport: () => Promise<void>;
-  readonly notice: Notice | null;
-  readonly onConflict: () => void;
-}) {
-  const [displayName, setDisplayName] = useState(organization.displayName);
-  const [aliases, setAliases] = useState(organization.aliases.join("\n"));
-  const [website, setWebsite] = useState(organization.canonicalWebsite ?? "");
-  const [description, setDescription] = useState(
-    organization.authoredDescription ?? "",
-  );
-  const [reason, setReason] = useState(
-    "Maintain Organization-authored information",
-  );
-  const [saving, setSaving] = useState(false);
-  const [previewing, setPreviewing] = useState(false);
-  const [exporting, setExporting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setDisplayName(organization.displayName);
-    setAliases(organization.aliases.join("\n"));
-    setWebsite(organization.canonicalWebsite ?? "");
-    setDescription(organization.authoredDescription ?? "");
-  }, [organization]);
-
-  const canExport = permissions.includes("export");
-
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaving(true);
-    setError(null);
-    try {
-      const token = await getIdToken();
-      if (!token) {
-        throw new Error("Your session has expired. Sign in again.");
-      }
-      const response = await fetch(managePath(organization.id), {
-        method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          schemaVersion: 1,
-          expectedRevision: organization.revision,
-          reason,
-          displayName,
-          aliases: splitValues(aliases),
-          canonicalWebsite: website.trim() || null,
-          authoredDescription: description.trim() || null,
-        }),
-      });
-      if (!response.ok) {
-        const message = await responseError(
-          response,
-          "Unable to save Organization fields.",
-        );
-        if (response.status === 409) {
-          onConflict();
-        }
-        throw new Error(message);
-      }
-      const body = (await response.json()) as {
-        organization: OrganizationRecordV1;
-      };
-      onSaved(body.organization);
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Unable to save Organization fields.",
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function compilePreview() {
-    setPreviewing(true);
-    setError(null);
-    try {
-      const token = await getIdToken();
-      if (!token) {
-        throw new Error("Your session has expired. Sign in again.");
-      }
-      const response = await fetch(`${managePath(organization.id)}/preview`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          schemaVersion: 1,
-          expectedRevision: organization.revision,
-        }),
-      });
-      if (!response.ok) {
-        const message = await responseError(
-          response,
-          "Unable to review the public projection.",
-        );
-        if (response.status === 409) {
-          onConflict();
-        }
-        throw new Error(message);
-      }
-      const body = (await response.json()) as { projection: PublicProjection };
-      onPreview(body.projection);
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Unable to review the public projection.",
-      );
-    } finally {
-      setPreviewing(false);
-    }
-  }
-
-  async function exportOrganization() {
-    setExporting(true);
-    setError(null);
-    try {
-      await onExport();
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Unable to export this Organization.",
-      );
-    } finally {
-      setExporting(false);
-    }
-  }
-
-  return (
-    <>
-      <Card variant="panel" padding="lg">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="eyebrow-strong">
-              {role === "owner" ? "Owner" : "Steward"} controls
-            </p>
-            <h2 className="mt-2 text-xl font-semibold text-foreground">
-              Authored Organization fields
-            </h2>
-            <p className="mt-1 text-sm text-foreground-secondary">
-              Revision {organization.revision}. Source-owned Jobs, Events,
-              identity, and lifecycle stay outside this form.
-            </p>
-          </div>
-          <span className="rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground-secondary">
-            {role}
-          </span>
-        </div>
-        <form
-          className="mt-6 grid gap-5"
-          onSubmit={(event) => void save(event)}
-        >
-          <Input
-            label="Display name"
-            value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
-            required
-            maxLength={240}
-          />
-          <Textarea
-            label="Aliases"
-            helperText="One alias per line; aliases never replace the canonical display name."
-            value={aliases}
-            onChange={(event) => setAliases(event.target.value)}
-            rows={3}
-          />
-          <Input
-            label="Canonical website"
-            type="url"
-            value={website}
-            onChange={(event) => setWebsite(event.target.value)}
-            placeholder="https://example.org"
-          />
-          <Textarea
-            label="Authored description"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            maxLength={4_000}
-            rows={5}
-          />
-          <Input
-            label="Change note"
-            helperText="Stored with the revision so later stewards can understand the edit."
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            required
-            maxLength={500}
-          />
-          {error ? (
-            <p className="text-sm text-destructive" role="alert">
-              {error}
-            </p>
-          ) : null}
-          {notice ? (
-            <p
-              className={
-                notice.tone === "error" || notice.tone === "conflict"
-                  ? "text-sm text-destructive"
-                  : "text-sm text-success"
-              }
-              role="status"
-            >
-              {notice.message}
-            </p>
-          ) : null}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="submit"
-              status={saving ? "pending" : undefined}
-              disabled={!displayName.trim() || !reason.trim()}
-            >
-              Save authored fields
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              status={previewing ? "pending" : undefined}
-              onClick={() => void compilePreview()}
-            >
-              Review public projection
-            </Button>
-          </div>
-        </form>
-      </Card>
-
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card variant="panel" padding="lg">
-          <p className="eyebrow-strong">Export</p>
-          <h2 className="mt-2 text-lg font-semibold text-foreground">
-            Take the Organization record with you
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-            Export includes the private Organization record, current grants, and
-            source connections permitted to your role. It never changes the
-            record.
-          </p>
-          <Button
-            className="mt-5"
-            type="button"
-            variant="secondary"
-            status={exporting ? "pending" : undefined}
-            disabled={!canExport}
-            onClick={() => void exportOrganization()}
-          >
-            {canExport ? "Download private export" : "Owner export only"}
-          </Button>
-          {!canExport ? (
-            <p className="mt-3 text-xs leading-5 text-foreground-tertiary">
-              A steward can maintain authored fields, but only the Organization
-              owner can export grants and source connections.
-            </p>
-          ) : null}
-        </Card>
-
-        <Card variant="panel" padding="lg">
-          <p className="eyebrow-strong">Embed controls</p>
-          <h2 className="mt-2 text-lg font-semibold text-foreground">
-            Public embed is intentionally gated
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-            Organization embeds need an explicit origin policy and revocation
-            path. Those controls are not enabled yet, so no embed configuration
-            is being stored or implied.
-          </p>
-          <Button className="mt-5" type="button" variant="secondary" disabled>
-            Embed configuration unavailable
-          </Button>
-        </Card>
-      </div>
-
-      <Card variant="panel" padding="lg">
-        <p className="eyebrow-strong">Public preview</p>
-        <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-          The preview above remains the canonical read. Use the public page to
-          inspect the full rendered surface after a successful save or
-          compilation.
-        </p>
-        <Link
-          className="mt-4 inline-block text-sm font-medium text-success underline underline-offset-4"
-          href={`/organizations/${encodeURIComponent(projection.organization.slug)}`}
-        >
-          View the public Organization surface →
-        </Link>
-      </Card>
-    </>
-  );
-}
-
 export function OrganizationManagementScreen({
   organizationId,
+  onAccessRedirect = navigateToClaim,
 }: {
-  organizationId: string;
+  readonly organizationId: string;
+  readonly onAccessRedirect?: (href: string) => void;
 }) {
   const user = useAuthStore((state) => state.user);
   const initialized = useAuthStore((state) => state.initialized);
   const authLoading = useAuthStore((state) => state.loading);
   const [loadState, setLoadState] = useState<LoadState>("loading");
-  const [access, setAccess] = useState<AccessState>("unavailable");
-  const [projection, setProjection] = useState<PublicProjection | null>(null);
+  const [projection, setProjection] =
+    useState<OrganizationPublicProjectionV1 | null>(null);
+  const [reviewProjection, setReviewProjection] =
+    useState<OrganizationPublicProjectionV1 | null>(null);
   const [managed, setManaged] = useState<ManagedOrganizationPayload | null>(
     null,
   );
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<OrganizationEditorNotice | null>(null);
 
   const load = useCallback(async () => {
     setLoadState("loading");
     setNotice(null);
     try {
-      const publicResponse = await fetch(organizationPath(organizationId), {
-        cache: "no-store",
-      });
-      if (publicResponse.status === 404) {
-        setProjection(null);
-        setManaged(null);
-        setLoadState("missing");
-        return;
-      }
-      if (!publicResponse.ok) {
-        throw new Error(
-          await responseError(
-            publicResponse,
-            "Public Organization could not be loaded.",
-          ),
-        );
-      }
-      const nextProjection = (await publicResponse.json()) as PublicProjection;
-      if (!nextProjection.organization) {
-        throw new Error("Public Organization projection is invalid.");
-      }
-      setProjection(nextProjection);
-
       const token = await getIdToken();
       if (!token) {
+        const publicResponse = await fetch(organizationPath(organizationId), {
+          cache: "no-store",
+        });
+        if (!publicResponse.ok) {
+          setManaged(null);
+          setProjection(null);
+          setLoadState("missing");
+          return;
+        }
+        const nextProjection =
+          (await publicResponse.json()) as OrganizationPublicProjectionV1;
         setManaged(null);
-        setAccess("claim");
-        setLoadState("auth");
+        setLoadState("redirecting");
+        onAccessRedirect(claimPath(nextProjection.organization.slug));
         return;
       }
       const manageResponse = await fetch(managePath(organizationId), {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
       });
-      if (manageResponse.status === 401) {
-        setManaged(null);
-        setLoadState("auth");
-        return;
-      }
-      if (manageResponse.status === 404) {
-        setManaged(null);
-        let subjectStatus: "pending" | "available" | null = null;
-        try {
-          const claimStatusResponse = await fetch(
-            `/api/organizations/${encodeURIComponent(organizationId)}/claim`,
-            {
-              headers: { Authorization: `Bearer ${token}` },
-              cache: "no-store",
-            },
-          );
-          if (claimStatusResponse.ok) {
-            const claimStatus = (await claimStatusResponse.json()) as {
-              status?: unknown;
-            };
-            subjectStatus =
-              claimStatus.status === "pending" ? "pending" : "available";
-          }
-        } catch {
-          // The public stewardship state remains a safe fallback when status
-          // lookup is unavailable.
+      if (manageResponse.status === 401 || manageResponse.status === 404) {
+        const publicResponse = await fetch(organizationPath(organizationId), {
+          cache: "no-store",
+        });
+        if (!publicResponse.ok) {
+          setManaged(null);
+          setProjection(null);
+          setLoadState("missing");
+          return;
         }
-        setAccess(
-          subjectStatus === "pending"
-            ? "pending"
-            : nextProjection.organization.stewardship === "unclaimed"
-              ? "claim"
-              : nextProjection.organization.stewardship === "pending"
-                ? "pending"
-                : "unavailable",
-        );
-        setLoadState("ready");
+        const nextProjection =
+          (await publicResponse.json()) as OrganizationPublicProjectionV1;
+        setManaged(null);
+        setLoadState("redirecting");
+        onAccessRedirect(claimPath(nextProjection.organization.slug));
         return;
       }
       if (!manageResponse.ok) {
@@ -713,7 +131,14 @@ export function OrganizationManagementScreen({
       const managedBody =
         (await manageResponse.json()) as ManagedOrganizationPayload;
       setManaged(managedBody);
-      setAccess("managed");
+      const publicResponse = await fetch(organizationPath(organizationId), {
+        cache: "no-store",
+      });
+      setProjection(
+        publicResponse.ok
+          ? ((await publicResponse.json()) as OrganizationPublicProjectionV1)
+          : null,
+      );
       setLoadState("ready");
     } catch (cause) {
       if (cause instanceof Error && cause.name === "AbortError") {
@@ -728,7 +153,7 @@ export function OrganizationManagementScreen({
             : "Organization could not be loaded.",
       });
     }
-  }, [organizationId]);
+  }, [onAccessRedirect, organizationId]);
 
   useEffect(() => {
     if (!initialized || authLoading) {
@@ -736,8 +161,6 @@ export function OrganizationManagementScreen({
     }
     void load();
   }, [authLoading, initialized, load, user]);
-
-  const preview = useMemo(() => projection, [projection]);
 
   async function downloadExport() {
     if (!managed) {
@@ -782,47 +205,41 @@ export function OrganizationManagementScreen({
     });
   }
 
-  function saved(nextOrganization: OrganizationRecordV1) {
-    if (!projection || !managed) {
+  function published(
+    nextOrganization: OrganizationRecordV1,
+    nextProjection: OrganizationPublicProjectionV1,
+  ) {
+    if (!managed) {
       return;
     }
     setManaged({ ...managed, organization: nextOrganization });
-    setProjection({
-      ...projection,
-      organization: {
-        ...projection.organization,
-        ...nextOrganization,
-      },
-    });
+    setProjection(nextProjection);
+    setReviewProjection(null);
     setNotice({
       tone: "success",
-      message:
-        "Authored fields saved. The public projection is ready to review.",
+      message: "Public revision saved. The live record now reflects it.",
     });
   }
 
-  if (!initialized || authLoading || loadState === "loading") {
+  if (
+    !initialized ||
+    authLoading ||
+    loadState === "loading" ||
+    loadState === "redirecting"
+  ) {
     return (
       <PageShell contentClassName="max-w-reading font-sans" aria-busy="true">
         <PageHeader
           eyebrow="Organization stewardship"
-          title="Loading the public record and your authority."
-          description="The public projection and your current grant are checked separately."
+          title={
+            loadState === "redirecting"
+              ? "Opening stewardship status."
+              : "Loading the public record and your authority."
+          }
+          description="Management opens only after the server confirms an active Organization grant."
         />
         <Skeleton className="mt-8 h-56 rounded-card border border-border" />
         <Skeleton className="mt-5 h-80 rounded-card border border-border" />
-      </PageShell>
-    );
-  }
-
-  if (loadState === "missing" || !preview) {
-    return (
-      <PageShell contentClassName="max-w-reading font-sans">
-        <EmptyState
-          title="Organization record unavailable"
-          description="This public record may have been withdrawn or the link may be out of date. Nothing was changed."
-          action={{ label: "Back to management", href: "/manage" }}
-        />
       </PageShell>
     );
   }
@@ -840,99 +257,73 @@ export function OrganizationManagementScreen({
     );
   }
 
-  if (loadState === "auth") {
+  if (loadState === "missing") {
     return (
       <PageShell contentClassName="max-w-reading font-sans">
-        <PageHeader
-          eyebrow="Organization stewardship"
-          title="Sign in to request or manage this record."
-          description="Public discovery stays open, but stewardship requests require a verified account session."
-          actions={
-            <Button asChild variant="secondary">
-              <Link href="/signin">Sign in</Link>
-            </Button>
-          }
+        <EmptyState
+          title="Organization record unavailable"
+          description="This public record may have been withdrawn or the link may be out of date. Nothing was changed."
+          action={{ label: "Back to management", href: "/manage" }}
         />
-        <div className="mt-8">
-          <PreviewCard projection={preview} />
-        </div>
       </PageShell>
     );
   }
 
-  const claimable = access === "claim";
-  const pending = access === "pending";
+  if (!managed) {
+    return null;
+  }
+  const visibleProjection = reviewProjection ?? projection;
 
   return (
     <PageShell contentClassName="max-w-reading pb-20 font-sans">
       <PageHeader
         eyebrow="Organization stewardship"
-        title={preview.organization.displayName}
-        description={
-          managed
-            ? "Maintain only authored Organization fields within your current, revocable grant."
-            : "Review the source-backed public record and choose whether to request stewardship."
-        }
+        title={managed.organization.displayName}
+        description="Maintain authored Organization fields within your current, revocable grant. Saving creates a public revision; observed records keep their own authority."
         actions={
-          <Button asChild variant="ghost">
-            <Link href="/manage">All management</Link>
-          </Button>
+          <ButtonLink render={<Link href="/manage" />} variant="ghost">
+            All management
+          </ButtonLink>
         }
       />
 
-      <div className="mt-8 grid gap-5">
-        <PreviewCard projection={preview} />
-        {managed ? (
-          <ManagedCard
-            organization={managed.organization}
-            role={managed.role}
-            permissions={managed.permissions}
-            projection={preview}
-            onSaved={saved}
-            onPreview={(next) => {
-              setProjection(next);
-              setNotice({
-                tone: "success",
-                message: "Public projection compiled at the current revision.",
-              });
-            }}
-            onExport={downloadExport}
-            notice={notice}
-            onConflict={() =>
-              setNotice({
-                tone: "conflict",
-                message:
-                  "This Organization changed elsewhere. Reload before making another edit.",
-              })
-            }
-          />
-        ) : claimable ? (
-          <ClaimCard
-            organization={preview.organization}
-            onSubmitted={() => {
-              setAccess("pending");
-              setNotice({
-                tone: "success",
-                message:
-                  "Request submitted for review. No Organization access was granted.",
-              });
-            }}
-          />
-        ) : pending ? (
-          <PendingCard organization={preview.organization} />
-        ) : (
-          <Card variant="raised" padding="lg">
-            <p className="eyebrow-strong">Stewardship unavailable</p>
-            <h2 className="mt-2 text-xl font-semibold text-foreground">
-              This record is not accepting a new request
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-foreground-secondary">
-              The public projection remains available, but the Organization is
-              already stewarded, disputed, or otherwise unavailable for a new
-              claim.
-            </p>
-          </Card>
-        )}
+      <div className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.78fr)]">
+        <OrganizationEditor
+          organization={managed.organization}
+          role={managed.role}
+          permissions={managed.permissions}
+          onPreviewed={setReviewProjection}
+          onPublished={published}
+          onExport={downloadExport}
+          notice={notice}
+          onConflict={() =>
+            setNotice({
+              tone: "conflict",
+              message:
+                "This Organization changed elsewhere. Reload before making another edit.",
+            })
+          }
+        />
+        <div className="lg:sticky lg:top-8">
+          {visibleProjection ? (
+            <LiveOrganizationRecord
+              projection={visibleProjection}
+              state={reviewProjection ? "preview" : "live"}
+            />
+          ) : (
+            <Surface className="p-6">
+              <p className="eyebrow-strong">Not publicly rendered</p>
+              <h2 className="mt-2 text-xl font-semibold">
+                This Organization remains manageable.
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+                Its private record and active grants remain available, but an
+                inactive or closed Organization has no public projection to
+                preview or publish.
+              </p>
+            </Surface>
+          )}
+        </div>
       </div>
     </PageShell>
   );

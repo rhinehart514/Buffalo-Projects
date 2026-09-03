@@ -4,6 +4,7 @@ import { verifyAuth } from "@/lib/auth";
 import {
   OAUTH_STATE_COOKIE,
   OAUTH_STATE_MAX_AGE_MS,
+  sanitizeOAuthReturnPath,
   signOAuthState,
 } from "@/lib/oauthState";
 
@@ -33,12 +34,10 @@ export async function GET(request: Request) {
   // are allowed — never an absolute URL or protocol-relative `//host` — so the
   // callback can't be turned into an open redirect.
   const requestedReturn = new URL(request.url).searchParams.get("returnTo");
-  const returnTo =
-    requestedReturn &&
-    requestedReturn.startsWith("/") &&
-    !requestedReturn.startsWith("//")
-      ? requestedReturn
-      : undefined;
+  const returnTo = sanitizeOAuthReturnPath(requestedReturn);
+  if (requestedReturn && !returnTo) {
+    return NextResponse.json({ error: "Invalid return path" }, { status: 400 });
+  }
 
   // Signed + nonce-bound state; the nonce is mirrored into an httpOnly cookie
   // and re-checked at the callback so the callback can trust the embedded uid.

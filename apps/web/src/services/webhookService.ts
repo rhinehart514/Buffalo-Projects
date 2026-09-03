@@ -123,6 +123,7 @@ export function normalizeInboundItem(
   }
 
   let occurredAt = new Date();
+  let occurredAtForRef = "";
   if (
     typeof body.occurredAt === "string" ||
     typeof body.occurredAt === "number"
@@ -130,6 +131,7 @@ export function normalizeInboundItem(
     const parsed = new Date(body.occurredAt);
     if (!Number.isNaN(parsed.getTime())) {
       occurredAt = parsed;
+      occurredAtForRef = parsed.toISOString();
     }
   }
 
@@ -138,7 +140,7 @@ export function normalizeInboundItem(
   const sourceRef =
     suppliedRef ||
     createHash("sha256")
-      .update(`${title}|${url ?? ""}|${occurredAt.toISOString()}`)
+      .update(`${title}|${url ?? ""}|${occurredAtForRef}`)
       .digest("hex")
       .slice(0, 32);
 

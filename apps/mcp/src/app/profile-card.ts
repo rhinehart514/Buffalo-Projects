@@ -50,14 +50,26 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-function asCount(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0
+function isNumber(value: unknown): value is number {
+  return typeof value === "number";
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object";
+}
+
+function asCount<T>(value: T): number | undefined {
+  return isNumber(value) && Number.isFinite(value) && value >= 0
     ? value
     : undefined;
 }
 
-function asText(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+function asText<T>(value: T): string | undefined {
+  return isString(value) && value.trim() ? value.trim() : undefined;
 }
 
 function localDateKey(date: Date): string {
@@ -225,7 +237,7 @@ function render(data: VelocityData): void {
 }
 
 function extractVelocity(result: CallToolResult): VelocityData | null {
-  if (result.structuredContent && typeof result.structuredContent === "object") {
+  if (isRecord(result.structuredContent)) {
     return result.structuredContent as VelocityData;
   }
   // Fallback for hosts that only forward content blocks: the tool's second
@@ -234,7 +246,7 @@ function extractVelocity(result: CallToolResult): VelocityData | null {
     if (block.type === "text") {
       try {
         const parsed: unknown = JSON.parse(block.text);
-        if (parsed && typeof parsed === "object") {
+        if (isRecord(parsed)) {
           return parsed as VelocityData;
         }
       } catch {

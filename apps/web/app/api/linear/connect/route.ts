@@ -4,6 +4,7 @@ import { verifyAuth } from "@/lib/auth";
 import {
   OAUTH_STATE_COOKIE,
   OAUTH_STATE_MAX_AGE_MS,
+  sanitizeOAuthReturnPath,
   signOAuthState,
 } from "@/lib/oauthState";
 import {
@@ -50,12 +51,10 @@ export async function GET(request: Request) {
     `${process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000"}/api/linear/callback`;
 
   const requestedReturn = new URL(request.url).searchParams.get("returnTo");
-  const returnTo =
-    requestedReturn &&
-    requestedReturn.startsWith("/") &&
-    !requestedReturn.startsWith("//")
-      ? requestedReturn
-      : undefined;
+  const returnTo = sanitizeOAuthReturnPath(requestedReturn);
+  if (requestedReturn && !returnTo) {
+    return NextResponse.json({ error: "Invalid return path" }, { status: 400 });
+  }
 
   const { state, nonce } = signOAuthState({
     uid: decoded.uid,

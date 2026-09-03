@@ -153,6 +153,7 @@ function fail(
  * resource-server boundary and never treats an unverified decoded JWT as auth.
  */
 export function validateVerifiedAccessToken(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Upstream-verified claims are still parsed into this resource server's contract here.
   rawClaims: unknown,
   options: {
     readonly resource: string | URL;
@@ -328,5 +329,6 @@ export function validateMcpAuthInfo(
 
 export interface VerifiedTokenProvider {
   /** Implemented by the chosen OAuth/JWT provider; never by this contract package. */
+  // oxlint-disable-next-line anti-slop/no-unknown-returns -- Provider output remains untrusted until validateVerifiedAccessToken parses it.
   verify(token: string): Promise<unknown>;
 }

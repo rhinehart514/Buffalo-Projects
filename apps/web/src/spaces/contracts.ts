@@ -324,14 +324,17 @@ const AVAILABILITY_WINDOW_KEYS = new Set(["startsAt", "endsAt", "label"]);
 const ACCEPTANCE_KEYS = new Set(["organizationId", "acceptedBy", "acceptedAt"]);
 const ATTRIBUTION_KEYS = new Set(["field", "author", "effectiveAt"]);
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input before field access.
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input to a validated string.
 function nonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input to a validated timestamp.
 function isoTimestamp(value: unknown): value is string {
   return (
     typeof value === "string" &&
@@ -340,6 +343,7 @@ function isoTimestamp(value: unknown): value is string {
   );
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input to a validated URL.
 function validUrl(value: unknown): value is string {
   if (typeof value !== "string") {
     return false;
@@ -352,6 +356,7 @@ function validUrl(value: unknown): value is string {
   }
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input to a validated slug.
 function validSlug(value: unknown): value is string {
   return (
     typeof value === "string" &&
@@ -375,6 +380,7 @@ function checkKeys(
 }
 
 function validateAuthor(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator owns the untrusted nested contract boundary.
   value: unknown,
   path: string,
   issues: string[],
@@ -400,6 +406,7 @@ function validateAuthor(
 }
 
 function validateCapability(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator owns the untrusted nested contract boundary.
   value: unknown,
   index: number,
   issues: string[],
@@ -428,6 +435,7 @@ function validateCapability(
 }
 
 function validateAvailability(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator owns the untrusted nested contract boundary.
   value: unknown,
   issues: string[],
 ): value is SpaceAvailability {
@@ -488,6 +496,7 @@ function validateAvailability(
 }
 
 function validateAcceptances(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator owns the untrusted nested contract boundary.
   value: unknown,
   issues: string[],
 ): value is readonly SpaceOperatorAcceptance[] {
@@ -519,6 +528,7 @@ function validateAcceptances(
 }
 
 function validateAttributions(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator owns the untrusted nested contract boundary.
   value: unknown,
   issues: string[],
 ): value is readonly SpaceFieldAttribution[] {
@@ -554,6 +564,7 @@ function validateAttributions(
 }
 
 /** Return every contract violation without throwing at an untrusted boundary. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator is the public boundary for untrusted Space records.
 export function validateSpaceRecord(value: unknown): readonly string[] {
   const issues: string[] = [];
   if (!isRecord(value)) {
@@ -656,10 +667,12 @@ export function validateSpaceRecord(value: unknown): readonly string[] {
   return issues;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted input to a validated Space record.
 export function isSpaceRecord(value: unknown): value is SpaceRecordV1 {
   return validateSpaceRecord(value).length === 0;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseSpaceRecord(value: unknown): SpaceRecordV1 {
   const issues = validateSpaceRecord(value);
   if (issues.length > 0) {
@@ -690,6 +703,7 @@ const GRANT_KEYS = new Set([
   "revokedAt",
 ]);
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator is the public boundary for untrusted Space grants.
 export function validateSpaceGrant(value: unknown): readonly string[] {
   const issues: string[] = [];
   if (!isRecord(value)) {
@@ -732,6 +746,7 @@ export function validateSpaceGrant(value: unknown): readonly string[] {
   return issues;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseSpaceGrant(value: unknown): SpaceGrantV1 {
   const issues = validateSpaceGrant(value);
   if (issues.length > 0) {
@@ -761,6 +776,7 @@ const REQUEST_KEYS = new Set([
   "conditions",
 ]);
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator is the public boundary for untrusted Space-use requests.
 export function validateSpaceUseRequest(value: unknown): readonly string[] {
   const issues: string[] = [];
   if (!isRecord(value)) {
@@ -829,6 +845,7 @@ export function validateSpaceUseRequest(value: unknown): readonly string[] {
   return issues;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseSpaceUseRequest(value: unknown): SpaceUseRequestV1 {
   const issues = validateSpaceUseRequest(value);
   if (issues.length > 0) {

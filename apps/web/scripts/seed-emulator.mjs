@@ -11,6 +11,9 @@
 
 import { doc, setDoc } from "firebase/firestore";
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
+import { initializeApp as initializeAdminApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,6 +39,14 @@ function date(value) {
   return new Date(value);
 }
 
+function cohortSubjectDocumentId(prefix, subjectId) {
+  const digest = createHash("sha256")
+    .update(subjectId)
+    .digest("hex")
+    .slice(0, 32);
+  return `${prefix}-${digest}`;
+}
+
 // ── Dev login ─────────────────────────────────────────────────────────
 // A real Auth-emulator account you can sign in with at /signin, attached to
 // a populated builder so every authed surface (hub, project workspace,
@@ -45,6 +56,12 @@ export const DEV_LOGIN = {
   password: "BuffaloDev1",
   handle: "dev-builder",
   name: "Dev Builder",
+};
+
+export const PARTICIPANT_LOGIN = {
+  email: "participant@buffaloprojects.test",
+  password: "BuffaloParticipant1",
+  name: "Invited Participant",
 };
 
 const AUTH_HOST =
@@ -83,6 +100,33 @@ async function ensureDevAuthUser() {
   throw new Error(
     `Could not create dev auth user: ${JSON.stringify(signUp.data)}`,
   );
+}
+
+/** A verified second identity exercises the invitation handoff end to end. */
+async function ensureParticipantAuthUser() {
+  const adminApp = initializeAdminApp({ projectId }, "seed-participant");
+  const auth = getAuth(adminApp);
+
+  try {
+    const existing = await auth.getUserByEmail(PARTICIPANT_LOGIN.email);
+    await auth.updateUser(existing.uid, {
+      displayName: PARTICIPANT_LOGIN.name,
+      emailVerified: true,
+      password: PARTICIPANT_LOGIN.password,
+    });
+    return existing.uid;
+  } catch (cause) {
+    if (cause?.code !== "auth/user-not-found") {
+      throw cause;
+    }
+    const created = await auth.createUser({
+      email: PARTICIPANT_LOGIN.email,
+      password: PARTICIPANT_LOGIN.password,
+      displayName: PARTICIPANT_LOGIN.name,
+      emailVerified: true,
+    });
+    return created.uid;
+  }
 }
 
 /** Builder + 3 projects (one per visibility) + work entries + a vouch. */
@@ -360,8 +404,8 @@ async function seedProductRecord(db) {
     lastActiveAt: now,
   });
 
-  // One milestone-grade work entry per real public push. Post storage
-  // convergence (WORK-SPEC §2.1) milestones are work entries carrying a
+  // One milestone-grade work entry per real public push. Since WorkEntry
+  // became the sole live work ledger (ADR 0002), milestones are entries with a
   // narrative — not a separate collection. Never add an entry that didn't
   // actually ship.
   await setDoc(doc(db, "builders", uid, "workEntries", "we-push-2026-05-31"), {
@@ -383,6 +427,168 @@ async function seedProductRecord(db) {
   });
 }
 
+/**
+ * One connected Organization, Space, and Cohort gives the dev login a real
+ * resource-scoped management journey. These records are emulator-only and
+ * deliberately exercise separate grants rather than global administration.
+ */
+async function seedNetworkOrganizer(db, uid) {
+  const now = "2026-09-03T12:00:00.000Z";
+  const organizationId = "organization:buffalo-test";
+  const spaceId = "space:buffalo-test";
+  const cohortId = "cohort:buffalo-test";
+  const cohortParticipantId = cohortSubjectDocumentId("participant", uid);
+  const cohortGrantId = cohortSubjectDocumentId("grant", uid);
+  const operator = {
+    kind: "organization",
+    id: organizationId,
+    label: "Buffalo Test Organization",
+  };
+
+  await setDoc(doc(db, "organizationsV2", organizationId), {
+    schemaVersion: 1,
+    id: organizationId,
+    slug: "buffalo-test-organization",
+    displayName: "Buffalo Test Organization",
+    aliases: [],
+    identityState: "reviewed",
+    lifecycle: "active",
+    stewardship: "stewarded",
+    canonicalWebsite: "https://example.com/buffalo-test",
+    authoredDescription:
+      "An emulator-only Organization for exercising steward workflows.",
+    authoredLinks: [],
+    createdAt: now,
+    updatedAt: now,
+    revision: 1,
+  });
+  await setDoc(
+    doc(db, "organizationsV2", organizationId, "grants", `grant:${uid}`),
+    {
+      schemaVersion: 1,
+      id: `grant:${uid}`,
+      organizationId,
+      subjectId: uid,
+      subjectKind: "person",
+      role: "owner",
+      issuerId: uid,
+      status: "active",
+      effectiveAt: now,
+      expiresAt: null,
+      revokedAt: null,
+      createdAt: now,
+      updatedAt: now,
+      revision: 1,
+    },
+  );
+
+  await setDoc(doc(db, "spacesV2", spaceId), {
+    schemaVersion: 1,
+    id: spaceId,
+    slug: "buffalo-test-space",
+    displayName: "Buffalo Test Space",
+    placeId: "place:469-franklin-2pr4ah",
+    lifecycle: "draft",
+    operatorOrganizationIds: [organizationId],
+    authoredDescription:
+      "An emulator-only Space for exercising operator workflows.",
+    canonicalWebsite: "https://example.com/buffalo-test-space",
+    publicAccessSummary: "Access is arranged with the operator.",
+    publicCapabilities: [],
+    publicAvailability: null,
+    cohortRequests: "open",
+    allowedEmbedOrigins: [],
+    operatorAcceptances: [
+      { organizationId, acceptedBy: operator, acceptedAt: now },
+    ],
+    fieldAttributions: [
+      { field: "displayName", author: operator, effectiveAt: now },
+    ],
+    createdAt: now,
+    updatedAt: now,
+    revision: 1,
+  });
+  await setDoc(doc(db, "spacesV2", spaceId, "grants", `grant:${uid}`), {
+    schemaVersion: 1,
+    id: `grant:${uid}`,
+    spaceId,
+    subjectId: uid,
+    subjectKind: "person",
+    role: "owner",
+    status: "active",
+    issuedBy: operator,
+    createdAt: now,
+    updatedAt: now,
+    expiresAt: null,
+    revokedAt: null,
+  });
+
+  await setDoc(doc(db, "cohortsV2", cohortId), {
+    schemaVersion: 1,
+    id: cohortId,
+    slug: null,
+    name: "Buffalo Test Cohort",
+    lifecycle: "forming",
+    visibility: "private",
+    convenerOrganizationId: organizationId,
+    purpose: "Exercise a private organizer journey before real use.",
+    cadence: null,
+    nextMeeting: null,
+    acceptedSpaceIds: [],
+    createdAt: now,
+    updatedAt: now,
+    revision: 1,
+  });
+  await setDoc(
+    doc(db, "cohortsV2", cohortId, "participants", cohortParticipantId),
+    {
+      schemaVersion: 1,
+      id: cohortParticipantId,
+      cohortId,
+      subjectId: uid,
+      role: "convener",
+      status: "active",
+      notificationPermission: "all",
+      publicDisplay: { enabled: false, name: null },
+      joinedAt: now,
+      updatedAt: now,
+      leftAt: null,
+      revision: 1,
+    },
+  );
+  await setDoc(doc(db, "cohortsV2", cohortId, "grants", cohortGrantId), {
+    schemaVersion: 1,
+    id: cohortGrantId,
+    resourceType: "cohort",
+    resourceId: cohortId,
+    subjectType: "person",
+    subjectId: uid,
+    role: "convener",
+    scope: [
+      "read-private",
+      "read-roster",
+      "manage-participants",
+      "manage-invitations",
+      "manage-meetings",
+      "request-space",
+      "cancel-space-request",
+      "close",
+      "export-full",
+      "manage-own-participation",
+      "leave",
+      "export-own",
+    ],
+    issuerSubjectId: uid,
+    status: "active",
+    effectiveAt: now,
+    expiresAt: null,
+    revokedAt: null,
+    createdAt: now,
+    updatedAt: now,
+    revision: 1,
+  });
+}
+
 async function main() {
   const [rules, seedText] = await Promise.all([
     readFile(join(repoRoot, "firestore.rules"), "utf8"),
@@ -396,6 +602,7 @@ async function main() {
   });
 
   const devUid = await ensureDevAuthUser();
+  const participantUid = await ensureParticipantAuthUser();
 
   try {
     await testEnv.clearFirestore();
@@ -404,6 +611,7 @@ async function main() {
 
       await seedDevBuilder(db, devUid);
       await seedProductRecord(db);
+      await seedNetworkOrganizer(db, devUid);
 
       for (const entry of seed.builders) {
         const builder = entry.builder;
@@ -482,7 +690,8 @@ async function main() {
     // eslint-disable-next-line no-console
     console.log(
       `Seed complete. ${seed.builders.length} builders and projects loaded into ${projectId}.\n` +
-        `Dev login ready: ${DEV_LOGIN.email} / ${DEV_LOGIN.password} (handle: ${DEV_LOGIN.handle}, uid: ${devUid})`,
+        `Dev login ready: ${DEV_LOGIN.email} / ${DEV_LOGIN.password} (handle: ${DEV_LOGIN.handle}, uid: ${devUid})\n` +
+        `Verified participant ready: ${PARTICIPANT_LOGIN.email} / ${PARTICIPANT_LOGIN.password} (uid: ${participantUid})`,
     );
   } finally {
     await testEnv.cleanup();

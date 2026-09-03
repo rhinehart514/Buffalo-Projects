@@ -7,7 +7,8 @@ import { SettingsRow } from "../components/SettingsAtoms";
 
 import { sourceFetch } from "./sourceFetch";
 
-import { Badge, Button } from "@/components/ui";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { CheckSquare, ChevronDown } from "@/icons";
 import { cn } from "@/lib/utils";
 
@@ -163,12 +164,14 @@ export function LinearSourceCard({
   return (
     <SettingsRow>
       <div className="flex flex-col gap-3">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="content"
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => setOpen((v) => !v)}
-          className="focus-blue bp-hover-control -mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-1 text-left"
+          className="focus-blue -mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-1 text-left hover:bg-transparent hover:text-inherit [&>span:first-child]:flex [&>span:first-child]:w-full [&>span:first-child]:items-center [&>span:first-child]:justify-between"
         >
           {title}
           <ChevronDown
@@ -179,7 +182,7 @@ export function LinearSourceCard({
               open && "rotate-180",
             )}
           />
-        </button>
+        </Button>
         <div
           id={bodyId}
           hidden={!open}

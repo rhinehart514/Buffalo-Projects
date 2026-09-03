@@ -10,6 +10,24 @@ import {
 } from "./index.js";
 import { runHttpServer } from "./http.js";
 import { createServer, type IncomingMessage } from "node:http";
+import type { AddressInfo } from "node:net";
+
+type SmokePayloadValue = string | number | boolean | null | string[];
+type SmokePayload = { [key: string]: SmokePayloadValue | undefined };
+
+function isSmokePayload(value: unknown): value is SmokePayload {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+function isAddressInfo(
+  address: AddressInfo | string | null,
+): address is AddressInfo {
+  return address !== null && typeof address === "object";
+}
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
@@ -58,7 +76,7 @@ const scan = await buffaloTools["buffalo.scan_repo"].handler({
 });
 assert(scan.candidates.length >= 1, "scan_repo found at least one candidate");
 assert(
-  scan.candidates.every((c) => typeof c.key === "string" && c.key.length > 0),
+  scan.candidates.every((c) => c.key.length > 0),
   "scan_repo candidates have stable keys",
 );
 const inventory = await buffaloTools["buffalo.find_projects"].handler({
@@ -158,8 +176,8 @@ const hostedMcpProject = {
   primarySkills: [],
 };
 const today = new Date().toISOString().slice(0, 10);
-let savedWorkPayload: Record<string, unknown> = {};
-let vouchPayload: Record<string, unknown> = {};
+let savedWorkPayload: SmokePayload = {};
+let vouchPayload: SmokePayload = {};
 let ignoredKeysPayload: string[] = [];
 
 async function readJsonBody(request: IncomingMessage) {
@@ -170,10 +188,8 @@ async function readJsonBody(request: IncomingMessage) {
   if (chunks.length === 0) {
     return {};
   }
-  return JSON.parse(Buffer.concat(chunks).toString("utf8")) as Record<
-    string,
-    unknown
-  >;
+  const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  return isSmokePayload(parsed) ? parsed : {};
 }
 
 const hostedServer = createServer(async (request, response) => {
@@ -306,7 +322,7 @@ const hostedBaseUrl = await new Promise<string>((resolve) => {
   hostedServer.listen(0, "127.0.0.1", () => {
     const address = hostedServer.address();
 
-    if (!address || typeof address === "string") {
+    if (!isAddressInfo(address)) {
       throw new Error("Smoke server did not start.");
     }
 
@@ -371,6 +387,7 @@ const velocityTool = listedTools.tools.find(
   (tool) => tool.name === "buffalo.get_work_summary",
 );
 assert(velocityTool, "buffalo.get_work_summary is listed");
+// SAFETY: the MCP SDK exposes the tool input schema as a JSON-schema object.
 const velocityInputProperties = (
   velocityTool.inputSchema as {
     properties?: Record<string, unknown>;
@@ -380,6 +397,7 @@ assert(
   !velocityInputProperties?.["baseUrl"] && !velocityInputProperties?.["token"],
   "hosted tool schemas do not expose credential or destination overrides",
 );
+// SAFETY: this tool's registration supplies the documented MCP Apps metadata shape.
 const velocityToolUi = velocityTool._meta?.["ui"] as
   | { resourceUri?: string }
   | undefined;
@@ -410,10 +428,10 @@ assert(
   cardContent !== undefined &&
     cardContent.mimeType === "text/html;profile=mcp-app" &&
     "text" in cardContent &&
-    typeof cardContent.text === "string",
+    cardContent.text.length > 0,
   "profile card resource read returns HTML text with the MCP Apps MIME type",
 );
-const cardHtml = (cardContent as { text: string }).text;
+const cardHtml = cardContent.text;
 assert(
   cardHtml.includes("Buffalo Projects") &&
     cardHtml.includes("heatmap") &&
@@ -441,6 +459,7 @@ const appsVelocityResult = await appsClient.callTool({
   name: "buffalo.get_work_summary",
   arguments: { days: 7 },
 });
+// SAFETY: the real get_work_summary tool returns this documented structuredContent shape.
 const appsVelocity = appsVelocityResult.structuredContent as {
   totalEntries?: number;
   byDay?: Record<string, number>;
@@ -486,6 +505,7 @@ const httpUrl = `http://127.0.0.1:${httpPort}`;
 
 // Health probe answers without auth.
 const healthResponse = await fetch(`${httpUrl}/health`);
+// SAFETY: the local smoke server emits this fixed health response contract.
 const health = (await healthResponse.json()) as {
   ok?: boolean;
   transport?: string;
@@ -612,7 +632,7 @@ assert(
 assert(savedWorkPayload["source"] === "mcp", "save_work writes MCP source");
 const savedOperationId = savedWorkPayload["operationId"];
 assert(
-  typeof savedOperationId === "string" && savedOperationId.startsWith("mcp:"),
+  isString(savedOperationId) && savedOperationId.startsWith("mcp:"),
   "save_work sends stable operation id",
 );
 assert(

@@ -24,6 +24,25 @@ import {
   readConfig,
   readOptional,
 } from "./cliWorkspace.js";
+import { boundedFetch } from "./http.js";
+
+interface LocalIgnoreFile {
+  never?: unknown;
+}
+
+interface CreatedProjectResponse {
+  project?: { id?: unknown };
+}
+
+interface ProjectEnrichment {
+  description?: string;
+  primarySkills?: string[];
+  currentAsk?: string;
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
 
 // ── buffalo scan ────────────────────────────────────────────────────────
 //
@@ -44,12 +63,10 @@ function ignorePath(): string {
 
 async function readLocalIgnore(): Promise<string[]> {
   try {
-    const data = JSON.parse(await readFile(ignorePath(), "utf8")) as {
-      never?: unknown;
-    };
-    return Array.isArray(data.never)
-      ? data.never.filter((k): k is string => typeof k === "string")
-      : [];
+    const data: LocalIgnoreFile = JSON.parse(
+      await readFile(ignorePath(), "utf8"),
+    );
+    return Array.isArray(data.never) ? data.never.filter(isString) : [];
   } catch {
     return [];
   }
@@ -68,14 +85,14 @@ async function readRemoteIgnore(
   token: string,
 ): Promise<string[]> {
   try {
-    const res = await fetch(`${baseUrl}/api/builder/me/scan-ignore`, {
+    const res = await boundedFetch(`${baseUrl}/api/builder/me/scan-ignore`, {
       headers: { authorization: `Bearer ${token}` },
     });
     if (!res.ok) {
       return [];
     }
-    const data = (await res.json()) as { keys?: string[] };
-    return Array.isArray(data.keys) ? data.keys : [];
+    const data: { keys?: unknown } = await res.json();
+    return Array.isArray(data.keys) ? data.keys.filter(isString) : [];
   } catch {
     return [];
   }
@@ -87,7 +104,7 @@ async function writeRemoteIgnore(
   keys: string[],
 ): Promise<boolean> {
   try {
-    const res = await fetch(`${baseUrl}/api/builder/me/scan-ignore`, {
+    const res = await boundedFetch(`${baseUrl}/api/builder/me/scan-ignore`, {
       method: "PUT",
       headers: {
         "content-type": "application/json",
@@ -106,7 +123,7 @@ async function createHostedProject(
   token: string,
   body: ReturnType<typeof candidateToProjectInput>,
 ): Promise<{ id: string }> {
-  const res = await fetch(`${baseUrl}/api/builder/projects`, {
+  const res = await boundedFetch(`${baseUrl}/api/builder/projects`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -123,8 +140,11 @@ async function createHostedProject(
       detail || undefined,
     );
   }
-  const data = (await res.json()) as { project: { id: string } };
-  return data.project;
+  const data: CreatedProjectResponse = await res.json();
+  if (!isString(data.project?.id)) {
+    throw new Error("Hosted project response did not include an id.");
+  }
+  return { id: data.project.id };
 }
 
 function candidateHint(candidate: ScanCandidate): string {
@@ -168,25 +188,25 @@ async function enrichProjects(
       return;
     }
 
-    const body: Record<string, unknown> = {};
-    if (typeof description === "string" && description.trim()) {
+    const body: ProjectEnrichment = {};
+    if (isString(description) && description.trim()) {
       body["description"] = description.trim();
     }
-    if (typeof skills === "string" && skills.trim()) {
+    if (isString(skills) && skills.trim()) {
       body["primarySkills"] = skills
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean)
         .slice(0, 8);
     }
-    if (typeof currentAsk === "string" && currentAsk.trim()) {
+    if (isString(currentAsk) && currentAsk.trim()) {
       body["currentAsk"] = currentAsk.trim();
     }
     if (Object.keys(body).length === 0) {
       continue;
     }
 
-    const res = await fetch(
+    const res = await boundedFetch(
       `${baseUrl}/api/builder/projects/${project.projectId}`,
       {
         method: "PATCH",
@@ -314,7 +334,10 @@ function suggestedWorkEntryFor(candidate: ScanCandidate): string {
   return `Built ${candidate.summary.replace(/[.!?]$/g, "")}.`;
 }
 
-function buildWorkRecord(candidate: ScanCandidate, saved = false): BuffaloWorkRecord {
+function buildWorkRecord(
+  candidate: ScanCandidate,
+  saved = false,
+): BuffaloWorkRecord {
   const missingEvidence = missingEvidenceFor(candidate);
   return {
     project: {
@@ -406,7 +429,10 @@ function recordToText(record: BuffaloWorkRecord, saved: boolean): string {
   ].join("\n");
 }
 
-async function scanTopWorkRecord(options: CliOptions, saved = false): Promise<BuffaloWorkRecord> {
+async function scanTopWorkRecord(
+  options: CliOptions,
+  saved = false,
+): Promise<BuffaloWorkRecord> {
   const result = await scanProjects({
     cwd: process.cwd(),
     sinceDays: options.daysSet ? options.days : undefined,
@@ -424,7 +450,11 @@ async function saveLocalWorkRecord(record: BuffaloWorkRecord): Promise<void> {
   const savedAt = new Date().toISOString();
   const savedFile: SavedWorkRecordFile = { ok: true, savedAt, record };
   await writeFile(join(dir, "record.md"), recordToMarkdown(record), "utf8");
-  await writeFile(join(dir, "projects.json"), JSON.stringify(savedFile, null, 2), "utf8");
+  await writeFile(
+    join(dir, "projects.json"),
+    JSON.stringify(savedFile, null, 2),
+    "utf8",
+  );
   const workPath = join(dir, "work.jsonl");
   const prior = (await readOptional(workPath)) ?? "";
   const event = {
@@ -466,7 +496,9 @@ export async function recordCommand(options: CliOptions): Promise<number> {
     });
     return 0;
   }
-  console.log(options.markdown ? recordToMarkdown(record) : recordToText(record, saved));
+  console.log(
+    options.markdown ? recordToMarkdown(record) : recordToText(record, saved),
+  );
   return 0;
 }
 
@@ -477,7 +509,11 @@ function mentorUpdate(record: BuffaloWorkRecord): string {
     `This week I worked on ${record.project.title}: ${record.project.summary}`,
     "",
     "What changed:",
-    ...bulletList(record.recentWork.length ? record.recentWork : [record.suggestedWorkEntry]),
+    ...bulletList(
+      record.recentWork.length
+        ? record.recentWork
+        : [record.suggestedWorkEntry],
+    ),
     "",
     "What I could use feedback on:",
     `• ${record.nextBestProof}`,
@@ -500,13 +536,20 @@ function profileDraft(record: BuffaloWorkRecord): string {
     ...bulletList(record.evidenceFound),
     "",
     "## Before sharing publicly",
-    ...bulletList(record.missingEvidence.length ? record.missingEvidence : [record.nextBestProof]),
+    ...bulletList(
+      record.missingEvidence.length
+        ? record.missingEvidence
+        : [record.nextBestProof],
+    ),
     "",
     "Draft only. Nothing has been published.",
   ].join("\n");
 }
 
-export async function exportCommand(kind: string | undefined, options: CliOptions): Promise<number> {
+export async function exportCommand(
+  kind: string | undefined,
+  options: CliOptions,
+): Promise<number> {
   const savedRecord = await readSavedWorkRecord();
   const generated = !savedRecord;
   const record = savedRecord ?? (await scanTopWorkRecord(options));
@@ -528,7 +571,9 @@ export async function exportCommand(kind: string | undefined, options: CliOption
     );
     return 0;
   }
-  throw new Error("Unknown export. Use `buffalo export mentor-update`, `buffalo export profile-draft`, or `buffalo export json`.");
+  throw new Error(
+    "Unknown export. Use `buffalo export mentor-update`, `buffalo export profile-draft`, or `buffalo export json`.",
+  );
 }
 
 export async function scanCommand(options: CliOptions): Promise<number> {

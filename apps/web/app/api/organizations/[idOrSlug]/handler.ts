@@ -10,6 +10,7 @@ const CACHE_CONTROL =
   "public, max-age=60, s-maxage=300, stale-while-revalidate=3600";
 
 export interface PublicOrganizationHandlerDependencies {
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The injected capability validates raw route input before resolution.
   findOrganization: (input: unknown) => Promise<FindOrganizationResult>;
 }
 
@@ -40,7 +41,12 @@ export function createPublicOrganizationHandler({
   return async function getPublicOrganization(
     idOrSlug: string,
   ): Promise<Response> {
-    const identifier = idOrSlug.trim();
+    let identifier: string;
+    try {
+      identifier = decodeURIComponent(idOrSlug).trim();
+    } catch {
+      return errorResponse("Invalid Organization identity", 400);
+    }
     if (!IDENTIFIER_PATTERN.test(identifier)) {
       return errorResponse("Invalid Organization identity", 400);
     }

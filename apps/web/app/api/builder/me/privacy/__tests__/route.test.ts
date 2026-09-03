@@ -1,29 +1,39 @@
 // oxlint-disable anti-slop/no-module-mocking -- isolate auth, profile ownership, and persistence boundaries.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { BuilderIdentityError, changeBuilderPrivacy, loggerError, verifyAuth } =
-  vi.hoisted(() => ({
-    BuilderIdentityError: class BuilderIdentityError extends Error {
-      constructor(
-        readonly code: string,
-        message: string,
-      ) {
-        super(message);
-      }
-    },
-    changeBuilderPrivacy: vi.fn(),
-    loggerError: vi.fn(),
-    verifyAuth: vi.fn(),
-  }));
+const {
+  BuilderIdentityError,
+  changeBuilderPrivacy,
+  getBuilderPrivacyState,
+  loggerError,
+  rotateBuilderShareToken,
+  verifyAuth,
+} = vi.hoisted(() => ({
+  BuilderIdentityError: class BuilderIdentityError extends Error {
+    constructor(
+      readonly code: string,
+      message: string,
+    ) {
+      super(message);
+    }
+  },
+  changeBuilderPrivacy: vi.fn(),
+  getBuilderPrivacyState: vi.fn(),
+  loggerError: vi.fn(),
+  rotateBuilderShareToken: vi.fn(),
+  verifyAuth: vi.fn(),
+}));
 
 vi.mock("@/lib/auth", () => ({ verifyAuth }));
 vi.mock("@/services/builderIdentityService", () => ({
   BuilderIdentityError,
   changeBuilderPrivacy,
+  getBuilderPrivacyState,
+  rotateBuilderShareToken,
 }));
 vi.mock("@/utils/logger", () => ({ logger: { error: loggerError } }));
 
-import { POST } from "../route";
+import { GET, PATCH, POST } from "../route";
 
 const decoded = { uid: "builder-1" };
 interface PrivacyRequestBody {
@@ -53,6 +63,11 @@ describe("POST /api/builder/me/privacy", () => {
     changeBuilderPrivacy.mockImplementation(
       async (_uid: string, privacy: string) => ({ privacy }),
     );
+    getBuilderPrivacyState.mockResolvedValue({ privacy: "private" });
+    rotateBuilderShareToken.mockResolvedValue({
+      privacy: "link",
+      shareToken: "rotated-token",
+    });
   });
 
   it("requires authentication before reading the builder", async () => {
@@ -62,6 +77,50 @@ describe("POST /api/builder/me/privacy", () => {
 
     expect(response.status).toBe(401);
     expect(changeBuilderPrivacy).not.toHaveBeenCalled();
+  });
+
+  it("returns the current token only through the authenticated no-store read", async () => {
+    getBuilderPrivacyState.mockResolvedValue({
+      privacy: "link",
+      shareToken: "existing-token",
+    });
+
+    const response = await GET(request({}));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    await expect(response.json()).resolves.toEqual({
+      privacy: "link",
+      shareToken: "existing-token",
+    });
+    expect(getBuilderPrivacyState).toHaveBeenCalledWith("builder-1");
+  });
+
+  it("rotates a link credential only for an authenticated owner", async () => {
+    const response = await PATCH(request({}));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      privacy: "link",
+      shareToken: "rotated-token",
+    });
+    expect(rotateBuilderShareToken).toHaveBeenCalledWith("builder-1");
+  });
+
+  it("does not mint a share credential when the Profile is private", async () => {
+    rotateBuilderShareToken.mockRejectedValue(
+      new BuilderIdentityError(
+        "PROFILE_NOT_LINK_SHARED",
+        "Profile is not link-only",
+      ),
+    );
+
+    const response = await PATCH(request({}));
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({
+      error: "Profile is not link-only",
+    });
   });
 
   it("does not update a missing builder profile", async () => {

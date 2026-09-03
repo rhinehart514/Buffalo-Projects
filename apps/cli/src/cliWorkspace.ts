@@ -47,7 +47,9 @@ export async function readConfig(): Promise<BuffaloConfig> {
 export async function writeConfig(config: BuffaloConfig): Promise<void> {
   const path = configPath();
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, serializeConfigToml(config), { mode: 0o600 });
+  await writeFile(path, serializeConfigToml(config, { includeToken: true }), {
+    mode: 0o600,
+  });
 }
 
 export async function readKeychainToken(): Promise<string | null> {

@@ -7,17 +7,14 @@ import { toast } from "sonner";
 import { AccessBoundariesTab } from "./tabs/AccessBoundariesTab";
 import { CohortsTab } from "./tabs/CohortsTab";
 import { LogsTab } from "./tabs/LogsTab";
+import { OrganizationClaimsTab } from "./tabs/OrganizationClaimsTab";
 import { UsersTab } from "./tabs/UsersTab";
 import { VouchesTab } from "./tabs/VouchesTab";
 import type { BuilderItem, Tab } from "./types";
 
-import {
-  ConfirmDialog,
-  Filter,
-  PageHeader,
-  PageShell,
-  Surface,
-} from "@/components/ui";
+import { ConfirmDialog } from "@/components/ui/Dialog";
+import { FilterToggle } from "@/components/ui/Filter";
+import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
 import { enter } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
@@ -35,6 +32,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "cohort", label: "Cohort" },
   { key: "users", label: "Users" },
   { key: "access", label: "Access" },
+  { key: "stewardship", label: "Stewardship" },
   { key: "vouches", label: "Vouches" },
   { key: "logs", label: "Logs" },
 ];
@@ -245,19 +243,18 @@ export function AdminDashboard() {
           {TABS.map((t) => {
             const active = tab === t.key;
             return (
-              <Filter
+              <FilterToggle
                 key={t.key}
                 id={`admin-tab-${t.key}`}
                 type="button"
                 role="tab"
                 aria-selected={active}
                 aria-controls={`admin-panel-${t.key}`}
-                active={active}
-                tone="quiet"
-                onClick={() => setTab(t.key)}
+                pressed={active}
+                onPressedChange={() => setTab(t.key)}
               >
                 {t.label}
-              </Filter>
+              </FilterToggle>
             );
           })}
         </Surface>
@@ -317,6 +314,8 @@ export function AdminDashboard() {
               onRetry={() => void reloadBuilders()}
             />
           )}
+
+          {tab === "stewardship" && <OrganizationClaimsTab />}
 
           {tab === "vouches" && <VouchesTab />}
 

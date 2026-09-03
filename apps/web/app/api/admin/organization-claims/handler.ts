@@ -1,0 +1,161 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+
+import { verifyAdmin } from "@/lib/adminAuth";
+import {
+  createOrganizationClaimRequestStore,
+  OrganizationClaimRequestError,
+  type OrganizationClaimRequestStore,
+} from "@/organizations/claimRequests";
+
+interface AdminIdentity {
+  readonly uid: string;
+}
+
+interface Dependencies {
+  readonly authenticate: (request: Request) => Promise<AdminIdentity | null>;
+  readonly store: OrganizationClaimRequestStore;
+  readonly now: () => Date;
+}
+
+const reviewCommandSchema = z
+  .object({
+    decision: z.enum(["approve", "reject"]),
+    reason: z.string().trim().min(1).max(1_000),
+  })
+  .strict();
+
+function jsonError(error: string, status: number): NextResponse {
+  return NextResponse.json(
+    { ok: false, error },
+    {
+      status,
+      headers: { "Cache-Control": "private, no-store" },
+    },
+  );
+}
+
+function dependencies(overrides: Partial<Dependencies>): Dependencies {
+  return {
+    authenticate: async (request) => {
+      const admin = await verifyAdmin(request);
+      return admin ? { uid: admin.uid } : null;
+    },
+    store: createOrganizationClaimRequestStore(),
+    now: () => new Date(),
+    ...overrides,
+  };
+}
+
+function safeClaim(
+  request: Awaited<ReturnType<OrganizationClaimRequestStore["get"]>>,
+) {
+  if (!request) {
+    return null;
+  }
+  return {
+    id: request.id,
+    organizationId: request.organizationId,
+    organizationSlug: request.organizationSlug,
+    organizationRevision: request.organizationRevision,
+    claimantEmail: request.claimantEmail,
+    reason: request.reason,
+    evidenceUrls: request.evidenceUrls,
+    status: request.status,
+    createdAt: request.createdAt,
+    updatedAt: request.updatedAt,
+    reviewedAt: request.reviewedAt,
+    reviewedBy: request.reviewedBy,
+    reviewReason: request.reviewReason,
+    revision: request.revision,
+  };
+}
+
+function reviewError(error: Error): NextResponse {
+  if (error instanceof z.ZodError) {
+    return jsonError("Review decision is invalid", 400);
+  }
+  if (error instanceof OrganizationClaimRequestError) {
+    if (error.code === "unavailable") {
+      return jsonError("Claim request is unavailable", 404);
+    }
+    if (error.code === "conflict" || error.code === "already_exists") {
+      return jsonError(error.message, 409);
+    }
+  }
+  return jsonError("Claim review failed", 500);
+}
+
+export function createListOrganizationClaimsHandler(
+  overrides: Partial<Dependencies> = {},
+) {
+  const resolved = dependencies(overrides);
+  return async function list(request: Request): Promise<Response> {
+    const admin = await resolved.authenticate(request);
+    if (!admin) {
+      return jsonError("Unauthorized", 403);
+    }
+    try {
+      const claims = await resolved.store.listPending(100);
+      return NextResponse.json(
+        { ok: true, claims: claims.map(safeClaim) },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    } catch (error) {
+      return reviewError(
+        error instanceof Error ? error : new Error("Claim review failed"),
+      );
+    }
+  };
+}
+
+export function createReviewOrganizationClaimHandler(
+  overrides: Partial<Dependencies> = {},
+) {
+  const resolved = dependencies(overrides);
+  return async function review(
+    request: Request,
+    requestId: string,
+  ): Promise<Response> {
+    const admin = await resolved.authenticate(request);
+    if (!admin) {
+      return jsonError("Unauthorized", 403);
+    }
+    try {
+      const command = reviewCommandSchema.parse(await request.json());
+      const result = await resolved.store.review({
+        requestId: decodeURIComponent(requestId),
+        reviewerId: admin.uid,
+        decision: command.decision,
+        reason: command.reason,
+        now: resolved.now(),
+      });
+      return NextResponse.json(
+        {
+          ok: true,
+          claim: safeClaim(result.request),
+          organization: {
+            id: result.organization.id,
+            slug: result.organization.slug,
+            stewardship: result.organization.stewardship,
+            revision: result.organization.revision,
+          },
+          grant: result.grant
+            ? {
+                id: result.grant.id,
+                role: result.grant.role,
+                status: result.grant.status,
+                effectiveAt: result.grant.effectiveAt,
+              }
+            : null,
+          changed: result.changed,
+        },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    } catch (error) {
+      return reviewError(
+        error instanceof Error ? error : new Error("Claim review failed"),
+      );
+    }
+  };
+}

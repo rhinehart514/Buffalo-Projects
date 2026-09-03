@@ -1,16 +1,18 @@
 import {
   authenticateOrganizationSubject,
+  authoredFields,
   authorizedOrganization,
-  capabilitiesForOrganization,
   mapOrganizationError,
-  organizationActionCommandSchema,
-  organizationActor,
   organizationRepository,
+  organizationUpdateCommandSchema,
   privateJson,
   readJsonObject,
   unavailableResponse,
   unauthorizedResponse,
 } from "../../_shared";
+
+import { parseOrganizationRecord } from "@/organizations/contracts";
+import { buildOrganizationPublicProjection } from "@/organizations/projections";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -34,9 +36,9 @@ export async function POST(
     return unauthorizedResponse();
   }
 
-  let command: ReturnType<typeof organizationActionCommandSchema.parse>;
+  let command: ReturnType<typeof organizationUpdateCommandSchema.parse>;
   try {
-    command = organizationActionCommandSchema.parse(
+    command = organizationUpdateCommandSchema.parse(
       await readJsonObject(request),
     );
   } catch (error) {
@@ -49,7 +51,7 @@ export async function POST(
     const managed = await authorizedOrganization(
       id,
       subject,
-      "publish",
+      "review-projection",
       repository,
     );
     if (!managed) {
@@ -61,20 +63,32 @@ export async function POST(
         409,
       );
     }
-
-    const projection = await capabilitiesForOrganization(
-      repository,
-    ).publishOrganization(managed.record.id, organizationActor(subject));
-    if (projection.organization.revision !== command.expectedRevision) {
+    if (managed.record.lifecycle !== "active") {
       return privateJson(
-        { ok: false, error: "Organization changed; reload before retrying" },
+        { ok: false, error: "Organization is not currently public" },
         409,
       );
     }
+
+    const candidate = parseOrganizationRecord({
+      ...managed.record,
+      ...authoredFields(command),
+      updatedAt: new Date().toISOString(),
+      revision: managed.record.revision + 1,
+    });
+    const [connectedSources, resolutions] = await Promise.all([
+      repository.listSourceConnections(managed.record.id),
+      repository.listIdentityResolutions(),
+    ]);
+    const projection = buildOrganizationPublicProjection(candidate, {
+      connectedSources,
+      resolutions,
+    });
     return privateJson({
       ok: true,
       projection,
-      revision: projection.organization.revision,
+      expectedRevision: managed.record.revision,
+      previewRevision: projection.organization.revision,
       publicImpact: "none",
     });
   } catch (error) {

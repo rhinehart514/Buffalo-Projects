@@ -1,3 +1,4 @@
+// oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates management authentication and Cohort repository/capability boundaries while exercising the resource handler.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { CapabilityError, getPrivateCohortSpy, repository, verifySubjectSpy } =

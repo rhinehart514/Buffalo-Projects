@@ -1,5 +1,5 @@
 // oxlint-disable anti-slop/no-module-mocking -- inbound tests isolate token and work-entry boundaries.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { resolveToken, normalizeItem, createDraft } = vi.hoisted(() => ({
   resolveToken: vi.fn(),
@@ -12,7 +12,9 @@ vi.mock("@/services/webhookService", () => ({
   normalizeInboundItem: normalizeItem,
   createDraftFromInbound: createDraft,
 }));
-vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
+vi.mock("@/utils/logger", () => ({
+  logger: { error: vi.fn(), warn: vi.fn() },
+}));
 
 import { POST } from "../route";
 
@@ -25,12 +27,18 @@ type InboundTestBody = {
   sourceRef?: string;
 };
 
-function request(body: string): Request {
-  return new Request("https://buffaloprojects.com/api/webhook/inbound/wh_test-token", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body,
-  });
+function request(
+  body: string,
+  extraHeaders: Record<string, string> = {},
+): Request {
+  return new Request(
+    "https://buffaloprojects.com/api/webhook/inbound/wh_test-token",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json", ...extraHeaders },
+      body,
+    },
+  );
 }
 
 function jsonRequest(body: InboundTestBody): Request {
@@ -40,6 +48,8 @@ function jsonRequest(body: InboundTestBody): Request {
 describe("POST /api/webhook/inbound/[token]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
     resolveToken.mockResolvedValue("builder-1");
     normalizeItem.mockReturnValue({
       title: "Shipped feature",
@@ -50,9 +60,16 @@ describe("POST /api/webhook/inbound/[token]", () => {
     createDraft.mockResolvedValue({ id: "entry-1", created: true });
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("rejects unknown webhook tokens before reading or writing the body", async () => {
     resolveToken.mockResolvedValueOnce(null);
-    const response = await POST(jsonRequest({ title: "Sensitive work" }), params);
+    const response = await POST(
+      jsonRequest({ title: "Sensitive work" }),
+      params,
+    );
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ error: "Unauthorized" });
     expect(normalizeItem).not.toHaveBeenCalled();
@@ -71,22 +88,98 @@ describe("POST /api/webhook/inbound/[token]", () => {
   });
 
   it("creates a draft idempotently and distinguishes created from duplicate deliveries", async () => {
-    const created = await POST(jsonRequest({ title: "Shipped feature", sourceRef: "external-1" }), params);
+    const created = await POST(
+      jsonRequest({ title: "Shipped feature", sourceRef: "external-1" }),
+      params,
+    );
     expect(created.status).toBe(201);
     expect(created.headers.get("cache-control")).toBe("no-store");
-    expect(await created.json()).toEqual({ ok: true, id: "entry-1", created: true });
-    expect(createDraft).toHaveBeenCalledWith("builder-1", expect.objectContaining({ sourceRef: "external-1" }));
+    expect(await created.json()).toEqual({
+      ok: true,
+      id: "entry-1",
+      created: true,
+    });
+    expect(createDraft).toHaveBeenCalledWith(
+      "builder-1",
+      expect.objectContaining({ sourceRef: "external-1" }),
+    );
 
     createDraft.mockResolvedValueOnce({ id: "entry-1", created: false });
-    const duplicate = await POST(jsonRequest({ title: "Shipped feature", sourceRef: "external-1" }), params);
+    const duplicate = await POST(
+      jsonRequest({ title: "Shipped feature", sourceRef: "external-1" }),
+      params,
+    );
     expect(duplicate.status).toBe(200);
-    expect(await duplicate.json()).toEqual({ ok: true, id: "entry-1", created: false });
+    expect(await duplicate.json()).toEqual({
+      ok: true,
+      id: "entry-1",
+      created: false,
+    });
   });
 
   it("returns a safe error when draft persistence fails", async () => {
     createDraft.mockRejectedValueOnce(new Error("database internals"));
-    const response = await POST(jsonRequest({ title: "Shipped feature" }), params);
+    const response = await POST(
+      jsonRequest({ title: "Shipped feature" }),
+      params,
+    );
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: "Could not record item" });
+  });
+
+  it("rejects a body over the declared size before normalization", async () => {
+    const response = await POST(
+      request(JSON.stringify({ title: "small" }), {
+        "content-length": "20000",
+        "x-forwarded-for": "198.51.100.30",
+      }),
+      params,
+    );
+
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({
+      error: "Webhook body is too large",
+      code: "PAYLOAD_TOO_LARGE",
+    });
+    expect(normalizeItem).not.toHaveBeenCalled();
+    expect(createDraft).not.toHaveBeenCalled();
+  });
+
+  it("rejects an oversized streamed body even without a content-length header", async () => {
+    const oversized = JSON.stringify({ title: "x".repeat(20_000) });
+    const response = await POST(
+      request(oversized, { "x-forwarded-for": "198.51.100.31" }),
+      params,
+    );
+
+    expect(response.status).toBe(413);
+    expect(await response.json()).toMatchObject({
+      code: "PAYLOAD_TOO_LARGE",
+    });
+    expect(normalizeItem).not.toHaveBeenCalled();
+    expect(createDraft).not.toHaveBeenCalled();
+  });
+
+  it("bounds inbound deliveries per source before persistence", async () => {
+    vi.stubEnv("VERCEL", "1");
+    const responses: Response[] = [];
+    for (let index = 0; index <= 60; index += 1) {
+      responses.push(
+        await POST(
+          request(JSON.stringify({ title: `Delivery ${index}` }), {
+            "x-forwarded-for": "198.51.100.32",
+          }),
+          {
+            params: Promise.resolve({ token: "wh_test-token" }),
+          },
+        ),
+      );
+    }
+
+    expect(
+      responses.slice(0, 60).every((response) => response.status === 201),
+    ).toBe(true);
+    expect(responses.at(-1)?.status).toBe(429);
+    expect(createDraft).toHaveBeenCalledTimes(60);
   });
 });

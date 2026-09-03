@@ -30,7 +30,7 @@ vi.mock("@/utils/env", () => ({
 }));
 
 vi.mock("@/utils/logger", () => ({
-  logger: { warn: loggerWarn, info: vi.fn() },
+  logger: { warn: loggerWarn, error: loggerWarn, info: vi.fn() },
 }));
 
 import { checkRateLimit } from "../rateLimit";
@@ -39,6 +39,26 @@ describe("checkRateLimit during a distributed limiter outage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
+
+  it.each(["api.extract-public", "api.webhook-inbound"] as const)(
+    "fails closed for %s in production instead of multiplying a public budget per instance",
+    async (rateLimitClass) => {
+      vi.stubEnv("NODE_ENV", "production");
+
+      await expect(
+        checkRateLimit(
+          rateLimitClass,
+          `ip:production-outage:${rateLimitClass}`,
+        ),
+      ).resolves.toMatchObject({
+        allowed: false,
+        remaining: 0,
+        unavailable: true,
+      });
+
+      vi.unstubAllEnvs();
+    },
+  );
 
   it("uses a bounded local budget instead of allowing an unlimited paid workload", async () => {
     const identifier = "ip:outage-budget";

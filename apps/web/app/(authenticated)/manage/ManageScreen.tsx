@@ -1,24 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import styles from "./Manage.module.css";
 
-import {
-  Button,
-  Card,
-  EmptyState,
-  PageHeader,
-  PageShell,
-  Skeleton,
-} from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { PageHeader, PageShell } from "@/components/ui/Surface";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
 type ResourceType = "organization" | "space" | "cohort";
 
-interface ManagedResource {
+export interface ManagedResource {
   readonly type: ResourceType;
   readonly id: string;
   readonly slug: string | null;
@@ -40,50 +36,257 @@ const typeLabels: Record<ResourceType, string> = {
   cohort: "Cohort",
 };
 
+interface ResourceCue {
+  readonly detail: string;
+  readonly action: string;
+}
+
 function titleCase(value: string): string {
   return value
     .replaceAll("-", " ")
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-function ResourceCard({ resource }: { resource: ManagedResource }) {
+export function resourceCue(resource: ManagedResource): ResourceCue {
   const label = typeLabels[resource.type];
-  const permissions = resource.permissions
-    .slice(0, 3)
-    .map(titleCase)
-    .join(" · ");
+  if (!resource.canManage) {
+    return {
+      detail: `${titleCase(resource.role)} access lets you enter this ${label} without operating authority.`,
+      action: `Open ${label}`,
+    };
+  }
+
+  if (resource.type === "organization") {
+    if (resource.lifecycle === "active") {
+      return {
+        detail:
+          "Live record. Review the authored facts before publishing a change.",
+        action: "Review live record",
+      };
+    }
+    if (resource.lifecycle === "inactive") {
+      return {
+        detail:
+          "Inactive record. Review its authored facts and your current access.",
+        action: "Review inactive record",
+      };
+    }
+    if (resource.lifecycle === "closed") {
+      return {
+        detail: "Closed record. Review the retained facts and your access.",
+        action: "Review closed record",
+      };
+    }
+  }
+
+  if (resource.type === "space") {
+    if (resource.lifecycle === "draft") {
+      if (resource.permissions.includes("confirm-operator")) {
+        return {
+          detail:
+            "This draft names an Organization you steward as its operator. Confirm the relationship before managing it.",
+          action: "Review operator request",
+        };
+      }
+      return {
+        detail: resource.permissions.includes("publish")
+          ? "Private draft. Complete its publication checks."
+          : "Private draft. Review the details available to your role.",
+        action: "Continue draft",
+      };
+    }
+    if (resource.lifecycle === "active") {
+      return {
+        detail: resource.permissions.includes("manage-requests")
+          ? "Public Space is live. Review its access details and use requests."
+          : "Public Space is live. Review its current details.",
+        action: "Review live Space",
+      };
+    }
+    if (resource.lifecycle === "paused") {
+      return {
+        detail: "Paused Space. Review its public state before reopening.",
+        action: "Review paused Space",
+      };
+    }
+    if (resource.lifecycle === "closed") {
+      return {
+        detail: "Closed Space. Review its retained record and access.",
+        action: "Review closed Space",
+      };
+    }
+  }
+
+  if (resource.type === "cohort") {
+    if (resource.lifecycle === "forming") {
+      return {
+        detail: resource.permissions.includes("manage-invitations")
+          ? "Forming Cohort. Continue its shared context and invitations."
+          : "Forming Cohort. Continue its shared context and meetings.",
+        action: "Continue forming",
+      };
+    }
+    if (resource.lifecycle === "active") {
+      return {
+        detail: "Active Cohort. Continue its meetings and shared context.",
+        action: "Open Cohort room",
+      };
+    }
+    if (resource.lifecycle === "paused") {
+      return {
+        detail: "Paused Cohort. Review its shared context before continuing.",
+        action: "Review paused Cohort",
+      };
+    }
+    if (resource.lifecycle === "closed") {
+      return {
+        detail: "Closed Cohort. Review its retained private record.",
+        action: "Review closed Cohort",
+      };
+    }
+  }
+
+  return {
+    detail: `${titleCase(resource.lifecycle)} ${label}. Review its current record and your access.`,
+    action: `Open ${label}`,
+  };
+}
+
+function ResourceRow({ resource }: { resource: ManagedResource }) {
+  const label = typeLabels[resource.type];
+  const cue = resourceCue(resource);
   return (
-    <li>
-      <Card
-        variant="panel"
-        padding="none"
-        className={`${styles["resourceCard"]} overflow-hidden`}
+    <li className={styles["resourceRow"]}>
+      <Link
+        href={resource.href}
+        className={`${styles["resourceLink"]} group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/50`}
       >
-        <Link
-          href={resource.href}
-          className="group flex h-full min-h-40 flex-col justify-between p-5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/50 focus-visible:ring-inset"
-        >
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="eyebrow-strong">{label}</span>
-              <span className="rounded-full border border-border px-2 py-1 text-[11px] font-medium text-foreground-secondary">
-                {titleCase(resource.role)}
-              </span>
-            </div>
-            <h3 className="mt-4 text-lg font-semibold tracking-tight text-foreground group-hover:text-success">
-              {resource.name}
-            </h3>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-tertiary">
+            <span>{label}</span>
+            <span aria-hidden="true">·</span>
+            <span>{titleCase(resource.lifecycle)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{titleCase(resource.role)}</span>
           </div>
-          <div className="mt-5 flex flex-wrap items-end justify-between gap-3 text-xs text-foreground-secondary">
-            <span>
-              {titleCase(resource.lifecycle)}
-              {permissions ? ` · ${permissions}` : ""}
-            </span>
-            <span className="font-medium text-success">Open →</span>
-          </div>
-        </Link>
-      </Card>
+          <h3 className="mt-2 text-lg font-semibold tracking-tight text-foreground group-hover:text-success">
+            {resource.name}
+          </h3>
+          <p className="mt-1 text-sm leading-6 text-foreground-secondary">
+            {cue.detail}
+          </p>
+        </div>
+        <span className="shrink-0 text-sm font-medium text-success">
+          {cue.action} →
+        </span>
+      </Link>
     </li>
+  );
+}
+
+export function ManageReadyState({
+  resources,
+}: {
+  resources: readonly ManagedResource[];
+}) {
+  const managed = resources.filter((resource) => resource.canManage);
+  const participating = resources.filter((resource) => !resource.canManage);
+
+  return (
+    <PageShell
+      className={styles["page"]}
+      contentClassName="max-w-reading pb-20 font-sans"
+    >
+      <PageHeader
+        eyebrow="Management"
+        title="Your next move"
+        description="Open the resource that needs your attention. Each status comes from its current lifecycle and your revocable grant."
+      />
+
+      {managed.length > 0 ? (
+        <section aria-labelledby="managed-heading" className="mt-10">
+          <div className="flex items-baseline justify-between gap-4">
+            <div>
+              <h2
+                id="managed-heading"
+                className="text-base font-semibold text-foreground"
+              >
+                Needs your attention
+              </h2>
+              <p className="mt-1 text-sm text-foreground-secondary">
+                The most relevant continuation for each resource, based on its
+                current state.
+              </p>
+            </div>
+            <span className="text-xs tabular-nums text-foreground-tertiary">
+              {managed.length}
+            </span>
+          </div>
+          <ul className={styles["resourceList"]}>
+            {managed.map((resource) => (
+              <ResourceRow
+                key={`${resource.type}:${resource.id}`}
+                resource={resource}
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {participating.length > 0 ? (
+        <section aria-labelledby="participating-heading" className="mt-12">
+          <div className="flex items-baseline justify-between gap-4">
+            <div>
+              <h2
+                id="participating-heading"
+                className="text-base font-semibold text-foreground"
+              >
+                Available to you
+              </h2>
+              <p className="mt-1 text-sm text-foreground-secondary">
+                Private access without authority to operate the resource.
+              </p>
+            </div>
+            <span className="text-xs tabular-nums text-foreground-tertiary">
+              {participating.length}
+            </span>
+          </div>
+          <ul className={styles["resourceList"]}>
+            {participating.map((resource) => (
+              <ResourceRow
+                key={`${resource.type}:${resource.id}`}
+                resource={resource}
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {resources.length === 0 ? (
+        <section className="mt-10">
+          <EmptyState
+            title="Nothing to manage yet"
+            description="Find an Organization whose public record you are authorized to steward. A reviewed grant will bring it back here."
+            action={
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <ButtonLink render={<Link href="/organizations" />}>
+                  Find an Organization to steward
+                </ButtonLink>
+                <ButtonLink render={<Link href="/" />} variant="link">
+                  Return to the Map
+                </ButtonLink>
+              </div>
+            }
+          />
+        </section>
+      ) : null}
+
+      <p className="mt-12 max-w-2xl text-xs leading-5 text-foreground-tertiary">
+        Buffalo Projects provides the software and compiles public information.
+        The Organization, Space, or Cohort keeps authority over its own work and
+        decisions. Contact its owner or operator to change your access.
+      </p>
+    </PageShell>
   );
 }
 
@@ -127,22 +330,13 @@ export function ManageScreen() {
     return () => controller.abort();
   }, [authLoading, initialized, user]);
 
-  const managed = useMemo(
-    () => resources.filter((resource) => resource.canManage),
-    [resources],
-  );
-  const participating = useMemo(
-    () => resources.filter((resource) => !resource.canManage),
-    [resources],
-  );
-
   if (authLoading || !initialized || state === "loading") {
     return (
       <PageShell contentClassName="max-w-reading font-sans" aria-busy="true">
         <PageHeader
           eyebrow="Management"
-          title="Loading your resource access."
-          description="Resource authority is checked on the server for every read and change."
+          title="Loading your access"
+          description="The server checks your current grants before showing any resources."
         />
         <div role="status" className="grid gap-4 sm:grid-cols-2">
           <span className="sr-only">Loading resources…</span>
@@ -172,107 +366,5 @@ export function ManageScreen() {
     );
   }
 
-  return (
-    <PageShell
-      className={styles["page"]}
-      contentClassName="max-w-reading pb-20 font-sans"
-    >
-      <PageHeader
-        eyebrow="Management"
-        title="The resources you are trusted to help run."
-        description="Your account is an access key, not an Organization or a Cohort. Each card below comes from a current, revocable grant for this specific resource."
-        actions={
-          <Button asChild variant="secondary">
-            <Link href="/">Explore the Map</Link>
-          </Button>
-        }
-      />
-
-      {managed.length > 0 ? (
-        <section aria-labelledby="managed-heading" className="mt-10">
-          <div className="flex items-baseline justify-between gap-4">
-            <div>
-              <h2
-                id="managed-heading"
-                className="text-base font-semibold text-foreground"
-              >
-                Managed resources
-              </h2>
-              <p className="mt-1 text-sm text-foreground-secondary">
-                Make only the changes your role allows; every change remains
-                attributable to you.
-              </p>
-            </div>
-            <span className="text-xs tabular-nums text-foreground-tertiary">
-              {managed.length}
-            </span>
-          </div>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-            {managed.map((resource) => (
-              <ResourceCard
-                key={`${resource.type}:${resource.id}`}
-                resource={resource}
-              />
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {participating.length > 0 ? (
-        <section aria-labelledby="participating-heading" className="mt-12">
-          <div className="flex items-baseline justify-between gap-4">
-            <div>
-              <h2
-                id="participating-heading"
-                className="text-base font-semibold text-foreground"
-              >
-                Your participation
-              </h2>
-              <p className="mt-1 text-sm text-foreground-secondary">
-                These resources are visible to you, but do not grant operating
-                authority.
-              </p>
-            </div>
-            <span className="text-xs tabular-nums text-foreground-tertiary">
-              {participating.length}
-            </span>
-          </div>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-            {participating.map((resource) => (
-              <ResourceCard
-                key={`${resource.type}:${resource.id}`}
-                resource={resource}
-              />
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {resources.length === 0 ? (
-        <section className="mt-10">
-          <EmptyState
-            title="No resource access yet"
-            description="When an Organization, Space, or Cohort invites you, the resource will appear here. Public discovery stays open without an account."
-            action={
-              <div className="flex flex-wrap justify-center gap-2">
-                <Button asChild variant="secondary">
-                  <Link href="/spaces">Browse Spaces</Link>
-                </Button>
-                <Button asChild>
-                  <Link href="/">Open the Map</Link>
-                </Button>
-              </div>
-            }
-          />
-        </section>
-      ) : null}
-
-      <p className="mt-12 max-w-2xl text-xs leading-5 text-foreground-tertiary">
-        Buffalo Projects provides the software and public compilation. It does
-        not become the owner of an Organization, Space, Cohort, or the decisions
-        made there. To change access, contact the resource&apos;s owner or
-        operator.
-      </p>
-    </PageShell>
-  );
+  return <ManageReadyState resources={resources} />;
 }

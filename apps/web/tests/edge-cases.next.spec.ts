@@ -1,6 +1,13 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Edge Cases — 404 and Error Pages", () => {
+  test("the retired design surface is absent", async ({ request }) => {
+    for (const path of ["/design", "/design/example"]) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status()).toBe(404);
+    }
+  });
+
   test("404 page shows for /nonexistent-route", async ({ page }) => {
     await page.goto("/nonexistent-route-that-does-not-exist");
     await page.waitForLoadState("networkidle");

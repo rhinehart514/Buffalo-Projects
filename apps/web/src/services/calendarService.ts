@@ -1,4 +1,4 @@
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue, type Firestore } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -8,8 +8,8 @@ interface CalendarCredentials {
   googleCalendarEmail?: string;
 }
 
-function builderRef(builderId: string) {
-  return adminDb.collection("builders").doc(builderId);
+function builderRef(builderId: string, db: Firestore) {
+  return db.collection("builders").doc(builderId);
 }
 
 /**
@@ -18,8 +18,9 @@ function builderRef(builderId: string) {
  */
 export async function getCalendarCredentials(
   builderId: string,
+  db: Firestore = adminDb,
 ): Promise<CalendarCredentials | null> {
-  const snap = await builderRef(builderId).get();
+  const snap = await builderRef(builderId, db).get();
   if (!snap.exists) {
     return null;
   }
@@ -37,8 +38,9 @@ export async function getCalendarCredentials(
 /** Remove a legacy Calendar credential from the owner's builder record. */
 export async function clearCalendarCredentials(
   builderId: string,
+  db: Firestore = adminDb,
 ): Promise<void> {
-  await builderRef(builderId).update({
+  await builderRef(builderId, db).update({
     googleCalendarRefreshToken: FieldValue.delete(),
     googleCalendarConnectedAt: FieldValue.delete(),
     googleCalendarEmail: FieldValue.delete(),

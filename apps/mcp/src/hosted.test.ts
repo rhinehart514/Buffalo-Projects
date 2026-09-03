@@ -1,4 +1,5 @@
 import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { withHostedRequestContext } from "./context";
@@ -7,14 +8,21 @@ import { hostedReadInputSchema } from "./schemas";
 
 const originalToken = process.env["BUFFALO_TOKEN"];
 const originalBaseUrl = process.env["BUFFALO_BASE_URL"];
+const originalHttpTimeoutMs = process.env["BUFFALO_HTTP_TIMEOUT_MS"];
 const servers: Server[] = [];
+
+function isAddressInfo(
+  address: AddressInfo | string | null,
+): address is AddressInfo {
+  return address !== null && typeof address === "object";
+}
 
 async function listen(server: Server): Promise<string> {
   servers.push(server);
   return new Promise((resolve) => {
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();
-      if (!address || typeof address === "string") {
+      if (!isAddressInfo(address)) {
         throw new Error("Test server did not bind.");
       }
       resolve(`http://127.0.0.1:${address.port}`);
@@ -24,10 +32,12 @@ async function listen(server: Server): Promise<string> {
 
 afterEach(async () => {
   await Promise.all(
-    servers.splice(0).map(
-      (server) =>
-        new Promise<void>((resolve) => server.close(() => resolve())),
-    ),
+    servers
+      .splice(0)
+      .map(
+        (server) =>
+          new Promise<void>((resolve) => server.close(() => resolve())),
+      ),
   );
   if (originalToken === undefined) {
     delete process.env["BUFFALO_TOKEN"];
@@ -38,6 +48,11 @@ afterEach(async () => {
     delete process.env["BUFFALO_BASE_URL"];
   } else {
     process.env["BUFFALO_BASE_URL"] = originalBaseUrl;
+  }
+  if (originalHttpTimeoutMs === undefined) {
+    delete process.env["BUFFALO_HTTP_TIMEOUT_MS"];
+  } else {
+    process.env["BUFFALO_HTTP_TIMEOUT_MS"] = originalHttpTimeoutMs;
   }
 });
 
@@ -121,5 +136,21 @@ describe("hosted MCP credential boundary", () => {
     ).rejects.toThrow();
     expect(configuredAuthorization).toBe("Bearer do-not-forward");
     expect(attackerRequests).toBe(0);
+  });
+
+  it("aborts hosted requests after the configured deadline", async () => {
+    process.env["BUFFALO_HTTP_TIMEOUT_MS"] = "5";
+    const baseUrl = await listen(
+      createServer((request, response) => {
+        // Deliberately leave the response open until the client deadline.
+        request.on("close", () => response.destroy());
+      }),
+    );
+
+    await expect(
+      withHostedRequestContext({ token: "test-token", baseUrl }, () =>
+        hostedFetch("/slow"),
+      ),
+    ).rejects.toMatchObject({ name: "TimeoutError" });
   });
 });

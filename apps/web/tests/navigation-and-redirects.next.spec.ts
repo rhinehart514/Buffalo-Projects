@@ -18,7 +18,7 @@ test.describe("Navigation", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("button", {
-        name: /Work is the current lens|Show Work/,
+        name: /Jobs is the current lens|Show Jobs/,
       }),
     ).toBeVisible();
     await expect(
@@ -49,6 +49,11 @@ test.describe("Legacy Redirects", () => {
 
   test("/program redirects to the landing explanation", async ({ page }) => {
     await page.goto("/program", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/open-cohort$/);
+  });
+
+  test("/programs redirects to the landing explanation", async ({ page }) => {
+    await page.goto("/programs", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/open-cohort$/);
   });
 
@@ -116,6 +121,20 @@ test.describe("Legacy Redirects", () => {
     expect(galleryUrl.pathname).toBe("/signin");
     expect(galleryUrl.searchParams.get("redirect")).toBe("/app");
   });
+
+  test("old management links reach their dedicated resource routes", async ({
+    page,
+  }) => {
+    await page.goto("/manage/cohort/cohort%3Aexample?section=people", {
+      waitUntil: "domcontentloaded",
+    });
+
+    const signInUrl = new URL(page.url());
+    expect(signInUrl.pathname).toBe("/signin");
+    expect(signInUrl.searchParams.get("redirect")).toBe(
+      "/manage/cohorts/cohort%3Aexample?section=people",
+    );
+  });
 });
 
 test.describe("Protected Route Redirects", () => {
@@ -163,6 +182,8 @@ test.describe("Auth Pages", () => {
   }) => {
     await page.goto("/signup", { waitUntil: "domcontentloaded" });
 
+    await expect(page).toHaveURL(/\/join\?start=account$/);
+
     await expect(
       page.getByRole("heading", { name: "Create your account" }),
     ).toBeVisible({ timeout: 15_000 });
@@ -170,7 +191,9 @@ test.describe("Auth Pages", () => {
       page.getByRole("textbox", { name: "Email", exact: true }),
     ).toBeVisible();
     await expect(page.locator("#join-password")).toBeVisible();
-    await expect(page.getByText("Choose your handle")).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: "Your handle" }),
+    ).toBeVisible();
   });
 });
 
@@ -192,10 +215,10 @@ test.describe("Mobile Navigation", () => {
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: /^Events/ }).last(),
+      page.getByRole("button", { name: /Events/ }).last(),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: /^Work/ }).last(),
+      page.getByRole("button", { name: /Jobs/ }).last(),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
   });

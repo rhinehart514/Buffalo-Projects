@@ -1,3 +1,5 @@
+import type { Firestore } from "firebase-admin/firestore";
+
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface RssFeed {
@@ -23,13 +25,18 @@ function storedDate(value: unknown): Date | null {
   }
 }
 
-function rssFeedsRef(builderId: string) {
-  return adminDb.collection("builders").doc(builderId).collection("rssFeeds");
+function rssFeedsRef(builderId: string, db: Firestore) {
+  return db.collection("builders").doc(builderId).collection("rssFeeds");
 }
 
 /** List saved legacy feeds so their owner can inspect and remove them. */
-export async function listFeeds(builderId: string): Promise<RssFeed[]> {
-  const snap = await rssFeedsRef(builderId).orderBy("createdAt", "desc").get();
+export async function listFeeds(
+  builderId: string,
+  db: Firestore = adminDb,
+): Promise<RssFeed[]> {
+  const snap = await rssFeedsRef(builderId, db)
+    .orderBy("createdAt", "desc")
+    .get();
   return snap.docs.map((doc) => {
     const data = doc.data() as Record<string, unknown>;
     return {
@@ -42,6 +49,10 @@ export async function listFeeds(builderId: string): Promise<RssFeed[]> {
 }
 
 /** Remove a saved feed. No feed-poll automation is active. */
-export async function removeFeed(builderId: string, id: string): Promise<void> {
-  await rssFeedsRef(builderId).doc(id).delete();
+export async function removeFeed(
+  builderId: string,
+  id: string,
+  db: Firestore = adminDb,
+): Promise<void> {
+  await rssFeedsRef(builderId, db).doc(id).delete();
 }

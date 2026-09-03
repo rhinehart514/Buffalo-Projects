@@ -984,6 +984,7 @@ describe("patchBuilder", () => {
     "shareToken",
     "lastActiveAt",
     "apiKeyHash",
+    "apiKeyExpiresAt",
     "webhookTokenHash",
     "githubAccessToken",
   ])("rejects forbidden field %s before writing", async (field) => {

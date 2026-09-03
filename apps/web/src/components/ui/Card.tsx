@@ -31,17 +31,10 @@ const cardVariants = cva(
         note: "bg-transparent text-muted-foreground",
         warning: "border-warning/30 bg-transparent",
         success: "border-success/30 bg-transparent",
-        interactive:
-          "cursor-pointer hover:-translate-y-px hover:border-border-hover hover:bg-muted/20 hover:shadow-[0_2px_5px_-2px_rgba(16,42,54,0.16)] active:translate-y-0 active:transition-none motion-reduce:hover:translate-y-0",
         proof: "border-border-hover",
 
-        // Compatibility aliases from the previous Card API.
-        elevated: "border-border-hover bg-surface-elevated",
+        // Temporary compatibility alias used by SettingsRow.
         minimal: "bg-transparent",
-        ghost: "border-transparent bg-transparent",
-        outline: "bg-transparent",
-        feature: "border-border-hover",
-        light: "text-card-foreground",
       },
       padding: {
         none: "p-0",
@@ -108,6 +101,9 @@ export function Card({
     return (
       <m.div
         data-slot="card"
+        data-variant={variant}
+        data-padding={padding}
+        data-radius={radius}
         data-selected={selected || undefined}
         aria-disabled={disabled || undefined}
         className={cn(
@@ -125,6 +121,9 @@ export function Card({
   return (
     <div
       data-slot="card"
+      data-variant={variant}
+      data-padding={padding}
+      data-radius={radius}
       data-selected={selected || undefined}
       aria-disabled={disabled || undefined}
       className={cn(

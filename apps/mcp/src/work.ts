@@ -23,7 +23,14 @@ export function stableWorkOperationId(
   return `mcp:${createHash("sha256").update(stable).digest("hex").slice(0, 24)}`;
 }
 
-export function sourceBucket(source: string | undefined): string {
+export type WorkSourceBucket =
+  | "github"
+  | "mcp"
+  | "cli"
+  | "agent"
+  | "manual";
+
+export function sourceBucket(source: string | undefined): WorkSourceBucket {
   if (source === "github_commit" || source === "github_release") {
     return "github";
   }
@@ -33,23 +40,82 @@ export function sourceBucket(source: string | undefined): string {
   return "manual";
 }
 
-function entryDate(value: unknown): Date | null {
+export interface VelocityWorkEntry {
+  readonly id?: unknown;
+  readonly title?: unknown;
+  readonly source?: unknown;
+  readonly projectId?: unknown;
+  readonly visibility?: unknown;
+  readonly dateKey?: unknown;
+  readonly occurredAt?: unknown;
+  readonly createdAt?: unknown;
+}
+
+interface SourceCounts {
+  github: number;
+  mcp: number;
+  cli: number;
+  agent: number;
+  manual: number;
+}
+
+interface BuilderResponse {
+  builder?: {
+    name?: unknown;
+    handle?: unknown;
+    oneLiner?: unknown;
+  } | null;
+}
+
+interface VouchCountResponse {
+  count?: unknown;
+}
+
+interface VelocityBuilder {
+  name?: string;
+  handle?: string;
+  headline?: string;
+  profileUrl?: string;
+  vouchCount?: number;
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+function isNumber(value: unknown): value is number {
+  return typeof value === "number";
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object";
+}
+
+function isNonnegativeInteger(value: unknown): value is number {
+  return isNumber(value) && Number.isInteger(value) && value >= 0;
+}
+
+function trimmedText<T>(value: T): string | undefined {
+  return isString(value) && value.trim() ? value.trim() : undefined;
+}
+
+function entryDate<T>(value: T): Date | null {
   if (value instanceof Date) {
     return value;
   }
-  if (typeof value === "string") {
+  if (isString(value)) {
     const parsed = new Date(value);
     return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
-  if (value && typeof value === "object" && "seconds" in value) {
-    const seconds = Number((value as { seconds?: unknown }).seconds);
+  if (isRecord(value) && "seconds" in value) {
+    const seconds = Number(value["seconds"]);
     return Number.isFinite(seconds) ? new Date(seconds * 1000) : null;
   }
   return null;
 }
 
 export function summarizeVelocity(
-  entries: Array<Record<string, unknown>>,
+  entries: readonly VelocityWorkEntry[],
   days: number,
 ) {
   const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
@@ -58,7 +124,7 @@ export function summarizeVelocity(
       entryDate(entry["occurredAt"]) ?? entryDate(entry["createdAt"]);
     return date ? date.getTime() >= cutoff : true;
   });
-  const bySource: Record<string, number> = {
+  const bySource: SourceCounts = {
     github: 0,
     mcp: 0,
     cli: 0,
@@ -67,12 +133,14 @@ export function summarizeVelocity(
   };
   const byDay: Record<string, number> = {};
   for (const entry of recent) {
-    const bucket = sourceBucket(String(entry["source"] ?? "manual"));
+    const bucket = sourceBucket(
+      isString(entry.source) ? entry.source : undefined,
+    );
     bySource[bucket] = (bySource[bucket] ?? 0) + 1;
     const date =
-      typeof entry["dateKey"] === "string"
-        ? entry["dateKey"]
-        : (entryDate(entry["occurredAt"]) ?? entryDate(entry["createdAt"]))
+      isString(entry.dateKey)
+        ? entry.dateKey
+        : (entryDate(entry.occurredAt) ?? entryDate(entry.createdAt))
             ?.toISOString()
             .slice(0, 10);
     if (date) {
@@ -121,42 +189,24 @@ export async function fetchVelocityBuilder() {
     if (!meResponse.ok) {
       return null;
     }
-    const me = (await meResponse.json()) as {
-      builder?: {
-        name?: unknown;
-        handle?: unknown;
-        oneLiner?: unknown;
-      } | null;
-    };
+    const me: BuilderResponse = await meResponse.json();
     if (!me.builder) {
       return null;
     }
-    const text = (value: unknown) =>
-      typeof value === "string" && value.trim() ? value.trim() : undefined;
-    const name = text(me.builder.name);
-    const handle = text(me.builder.handle);
-    const headline = text(me.builder.oneLiner);
+    const name = trimmedText(me.builder.name);
+    const handle = trimmedText(me.builder.handle);
+    const headline = trimmedText(me.builder.oneLiner);
     let vouchCount: number | undefined;
     if (vouchesResponse.ok) {
-      const data = (await vouchesResponse.json()) as { count?: unknown };
-      if (
-        typeof data.count === "number" &&
-        Number.isInteger(data.count) &&
-        data.count >= 0
-      ) {
+      const data: VouchCountResponse = await vouchesResponse.json();
+      if (isNonnegativeInteger(data.count)) {
         vouchCount = data.count;
       }
     }
     if (!name && !handle && !headline && vouchCount === undefined) {
       return null;
     }
-    const builder: {
-      name?: string;
-      handle?: string;
-      headline?: string;
-      profileUrl?: string;
-      vouchCount?: number;
-    } = {};
+    const builder: VelocityBuilder = {};
     if (name) {
       builder.name = name;
     }

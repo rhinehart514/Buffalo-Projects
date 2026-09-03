@@ -13,7 +13,7 @@
 import { m, useReducedMotion } from "motion/react";
 import { useEffect } from "react";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { AlertTriangle, RotateCcw } from "@/icons";
 import { enter } from "@/lib/animations";
 import { logger } from "@/utils/logger";
@@ -68,8 +68,8 @@ export function ErrorState({
           onClick={() => {
             onRetry();
           }}
-          leftIcon={<RotateCcw aria-hidden />}
         >
+          <RotateCcw aria-hidden />
           Try again
         </Button>
       ) : null}

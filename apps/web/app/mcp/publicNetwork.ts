@@ -249,10 +249,10 @@ function publicCohortSummary(
       cohort.slug ? `/cohorts/${cohort.slug}` : `/cohorts/${cohort.id}`,
       `/open-cohort`,
     ),
+    // Cohorts do not have a public correction workflow. Route people back to
+    // the owner-published summary instead of inventing a dead corrections URL.
     correctionUrl: absoluteUrl(
-      cohort.slug
-        ? `/cohorts/${cohort.slug}/corrections`
-        : `/cohorts/${cohort.id}/corrections`,
+      cohort.slug ? `/cohorts/${cohort.slug}` : `/cohorts/${cohort.id}`,
     ),
     freshness: {
       status: "current",

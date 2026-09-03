@@ -16,8 +16,8 @@ const toggleVariants = cva(
           "border border-input bg-transparent hover:bg-accent hover:text-accent-foreground",
       },
       size: {
-        default: "h-10 min-w-10 px-3 pointer-coarse:min-h-11",
-        sm: "h-9 min-w-9 px-2.5 pointer-coarse:min-h-11",
+        default: "h-10 min-w-10 px-4 pointer-coarse:min-h-11",
+        sm: "h-9 min-w-9 px-3.5 pointer-coarse:min-h-11",
         lg: "h-11 min-w-11 px-5",
       },
     },
@@ -28,19 +28,18 @@ const toggleVariants = cva(
   },
 );
 
-const Toggle = React.forwardRef<
-  React.ElementRef<typeof TogglePrimitive>,
-  React.ComponentPropsWithoutRef<typeof TogglePrimitive> &
-    VariantProps<typeof toggleVariants>
->(({ className, variant, size, ...props }, ref) => (
-  <TogglePrimitive
-    ref={ref}
-    data-slot="toggle"
-    className={cn(toggleVariants({ variant, size, className }))}
-    {...props}
-  />
-));
+type ToggleProps = React.ComponentProps<typeof TogglePrimitive> &
+  VariantProps<typeof toggleVariants>;
 
-Toggle.displayName = "Toggle";
+function Toggle({ className, variant, size, ref, ...props }: ToggleProps) {
+  return (
+    <TogglePrimitive
+      ref={ref}
+      data-slot="toggle"
+      className={cn(toggleVariants({ variant, size, className }))}
+      {...props}
+    />
+  );
+}
 
 export { Toggle, toggleVariants };

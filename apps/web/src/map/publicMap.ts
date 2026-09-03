@@ -1017,7 +1017,7 @@ function buildEvent(
           href: compatibilitySpace.links.detail,
         }
       : null);
-  return {
+  const item: PublicMapItem = {
     id: `event:${event.id}`,
     kind: "event",
     objectType: "event",
@@ -1051,13 +1051,12 @@ function buildEvent(
     freshnessLabel: event.isRecurring
       ? "Recurring event"
       : "Host-published event",
-    ...(spaceReference
-      ? {
-          space: spaceReference,
-        }
-      : {}),
     geometry: locateEventPlace(event),
   };
+  if (spaceReference) {
+    item.space = spaceReference;
+  }
+  return item;
 }
 
 const VERIFIED_EVENT_VENUE_ADDRESSES: ReadonlyArray<

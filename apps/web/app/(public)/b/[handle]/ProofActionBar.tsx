@@ -11,19 +11,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+import { Dialog } from "@/components/ui/Dialog";
 import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Dialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  MaterialLayer,
-  Surface,
-} from "@/components/ui";
+} from "@/components/ui/DropdownMenu";
+import { MaterialLayer } from "@/components/ui/MaterialLayer";
+import { Surface } from "@/components/ui/Surface";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
 
 interface ContactLink {
@@ -146,28 +144,25 @@ export function ProofActionBar({
     };
   }, [qrOpen, qrSrc, profileUrl]);
 
-  // Note: Button's `asChild` renders via Radix Slot and skips the
-  // leftIcon/rightIcon slots, so when the primary is an anchor we render
-  // the icon inline inside the child.
   const primary = contactLink ? (
-    <Button
-      asChild
+    <ButtonLink
+      href={contactLink.href}
+      target="_blank"
+      rel="noopener noreferrer"
       size={density === "hero" ? "md" : "sm"}
-      block={density === "hero"}
+      className={density === "hero" ? "w-full" : undefined}
     >
-      <a href={contactLink.href} target="_blank" rel="noopener noreferrer">
-        <span>{contactLink.label}</span>
-        <Send aria-hidden />
-      </a>
-    </Button>
+      <span>{contactLink.label}</span>
+      <Send aria-hidden />
+    </ButtonLink>
   ) : (
     <Button
       onClick={() => void handleCopyLink()}
       size={density === "hero" ? "md" : "sm"}
-      block={density === "hero"}
-      rightIcon={<Link2 aria-hidden />}
+      className={density === "hero" ? "w-full" : undefined}
     >
       Copy profile link
+      <Link2 aria-hidden />
     </Button>
   );
 
@@ -184,11 +179,8 @@ export function ProofActionBar({
       <div className="flex items-center gap-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="secondary"
-              size={density === "hero" ? "md" : "sm"}
-              leftIcon={<Share2 aria-hidden />}
-            >
+            <Button variant="secondary" size={density === "hero" ? "md" : "sm"}>
+              <Share2 aria-hidden />
               Share
             </Button>
           </DropdownMenuTrigger>

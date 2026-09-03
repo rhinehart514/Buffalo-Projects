@@ -9,14 +9,16 @@ import {
   jobPath,
 } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { getPublicOrganizations } from "@/organizations/publicIndex";
+import { listPublicSpaceProjections } from "@/spaces/publicResolver";
 import { getSiteUrl } from "@/utils/env";
 
 const STATIC_ROUTES = [
   "/",
   "/events",
   "/jobs",
+  "/organizations",
   "/spaces",
-  "/spaces/469-franklin",
   "/open-cohort",
   "/guides/learn-ai-buffalo",
   "/guides/ai-events-buffalo",
@@ -35,8 +37,8 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/", "2026-08-24"],
   ["/events", "2026-08-18"],
   ["/jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
+  ["/organizations", "2026-09-03"],
   ["/spaces", "2026-09-02"],
-  ["/spaces/469-franklin", "2026-09-02"],
   ["/open-cohort", "2026-08-24"],
   ["/guides/learn-ai-buffalo", "2026-08-24"],
   ["/guides/ai-events-buffalo", "2026-08-24"],
@@ -49,8 +51,9 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/legal/privacy", "2026-08-19"],
 ]);
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
+  const publicSpaces = await listPublicSpaceProjections();
 
   const staticRoutes: MetadataRoute.Sitemap = STATIC_ROUTES.map((path) => ({
     url: `${baseUrl}${path}`,
@@ -64,7 +67,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ? 1
         : path === "/events" || path === "/jobs"
           ? 0.8
-          : path === "/spaces" || path === "/spaces/469-franklin"
+          : path === "/organizations" || path === "/spaces"
             ? 0.7
             : path.startsWith("/guides/")
               ? 0.7
@@ -105,9 +108,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: event.isRecurring ? "weekly" : "monthly",
     priority: event.startDate ? 0.65 : 0.55,
   }));
+  const organizations: MetadataRoute.Sitemap = getPublicOrganizations().map(
+    (organization) => ({
+      url: `${baseUrl}/organizations/${organization.slug}`,
+      lastModified: organization.updatedAt,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    }),
+  );
+  const spaces: MetadataRoute.Sitemap = publicSpaces.map((space) => ({
+    url: `${baseUrl}/spaces/${space.slug}`,
+    lastModified: space.updatedAt,
+    changeFrequency: "weekly",
+    priority: 0.65,
+  }));
 
   return [
     ...staticRoutes,
+    ...organizations,
+    ...spaces,
     ...employerPages,
     ...locationPages,
     ...sectorPages,

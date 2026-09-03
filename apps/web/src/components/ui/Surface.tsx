@@ -2,8 +2,7 @@
  * Surface — the flat base panel everything builds on.
  *
  * Hairline border on a content background; resting elevation steps come from a
- * stronger border, never a box-shadow or translucent material. Directly
- * interactive surfaces may add one restrained pixel of depth. `Card` is a
+ * stronger border, never a box-shadow or translucent material. `Card` is a
  * Surface preset for a single inspectable object; `PageShell` and `PageHeader`
  * compose on it.
  */
@@ -25,9 +24,7 @@ const surfaceVariants = cva(
       variant: {
         panel: "border-border bg-card",
         raised: "border-border-hover/60 bg-card",
-        solid: "border-border bg-card",
         accent: "border-border-hover/50 bg-muted/45",
-        ghost: "border-transparent bg-transparent",
       },
       radius: {
         sm: "rounded-input",
@@ -41,9 +38,6 @@ const surfaceVariants = cva(
         md: "p-4",
         lg: "p-5",
         xl: "p-6",
-      },
-      interactive: {
-        true: "cursor-pointer transition-[background-color,border-color,box-shadow,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] hover:-translate-y-px hover:border-border-hover hover:bg-muted/45 hover:shadow-[0_2px_5px_-2px_rgba(16,42,54,0.12)] active:translate-y-0 active:transition-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0",
       },
     },
     defaultVariants: {
@@ -69,7 +63,6 @@ export function Surface<T extends ElementType = "div">({
   variant,
   radius,
   padding,
-  interactive,
   className,
   children,
   ...props
@@ -80,11 +73,10 @@ export function Surface<T extends ElementType = "div">({
     Component,
     {
       "data-slot": "surface",
-      "data-interactive": interactive || undefined,
-      className: cn(
-        surfaceVariants({ variant, radius, padding, interactive }),
-        className,
-      ),
+      "data-variant": variant ?? "panel",
+      "data-radius": radius ?? "lg",
+      "data-padding": padding ?? "lg",
+      className: cn(surfaceVariants({ variant, radius, padding }), className),
       ...props,
     },
     children,
@@ -123,6 +115,7 @@ export function PageShell({
 }: PageShellProps) {
   const content = (
     <div
+      data-slot="page-shell-content"
       className={cn(
         // The content column. With no `nav`, keep the legacy centered gutter
         // (the route layout owns the rail). With a `nav`, the flex parent owns
@@ -139,6 +132,7 @@ export function PageShell({
 
   return (
     <div
+      data-slot="page-shell"
       className={cn(
         // `overflow-clip` (not `hidden`) so the ambient gradient + any
         // horizontal bleed are clipped WITHOUT establishing a scroll
@@ -152,13 +146,22 @@ export function PageShell({
     >
       {ambient === "proof" && (
         <div
+          data-slot="page-shell-ambient"
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,hsl(var(--muted)/0.28)_0%,transparent_42%)]"
         />
       )}
       {nav ? (
-        <div className="relative z-10 mx-auto flex w-full max-w-[1180px] gap-6 sm:gap-8">
-          <div className="hidden shrink-0 py-8 sm:py-10 md:block">{nav}</div>
+        <div
+          data-slot="page-shell-layout"
+          className="relative z-10 mx-auto flex w-full max-w-[1180px] gap-6 sm:gap-8"
+        >
+          <div
+            data-slot="page-shell-navigation"
+            className="hidden shrink-0 py-8 sm:py-10 md:block"
+          >
+            {nav}
+          </div>
           {content}
         </div>
       ) : (
@@ -186,24 +189,37 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <div
+      data-slot="page-header"
       className={cn(
         "mb-7 flex flex-wrap items-end justify-between gap-4",
         className,
       )}
       {...props}
     >
-      <div>
-        <p className="eyebrow-strong">{eyebrow}</p>
-        <h1 className="mt-3 max-w-[780px] text-[30px] font-semibold leading-[1.08] tracking-normal text-foreground [text-wrap:balance] sm:text-[38px]">
+      <div data-slot="page-header-copy">
+        <p data-slot="page-header-eyebrow" className="eyebrow-strong">
+          {eyebrow}
+        </p>
+        <h1
+          data-slot="page-header-title"
+          className="mt-3 max-w-[780px] text-[30px] font-semibold leading-[1.08] tracking-normal text-foreground [text-wrap:balance] sm:text-[38px]"
+        >
           {title}
         </h1>
         {description && (
-          <p className="mt-3 max-w-[660px] text-[15px] leading-6 text-foreground-secondary [text-wrap:pretty]">
+          <p
+            data-slot="page-header-description"
+            className="mt-3 max-w-[660px] text-[15px] leading-6 text-foreground-secondary [text-wrap:pretty]"
+          >
             {description}
           </p>
         )}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && (
+        <div data-slot="page-header-actions" className="flex flex-wrap gap-2">
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

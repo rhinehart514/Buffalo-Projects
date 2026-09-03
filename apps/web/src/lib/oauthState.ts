@@ -47,6 +47,101 @@ export interface VerifiedOAuthState {
   returnTo?: string;
 }
 
+const MAX_RETURN_PATH_DECODING_PASSES = 4;
+
+function hasValidOAuthReturnPath(value: unknown): value is string | undefined {
+  return value === undefined || typeof value === "string";
+}
+
+function hasUnsafeReturnPathCharacters(value: string): boolean {
+  for (const character of value) {
+    const codePoint = character.codePointAt(0);
+    if (
+      character === "\\" ||
+      (codePoint !== undefined &&
+        ((codePoint >= 0 && codePoint <= 0x1f) ||
+          (codePoint >= 0x7f && codePoint <= 0x9f) ||
+          codePoint === 0x2028 ||
+          codePoint === 0x2029))
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function getSiteOrigin(siteUrl?: string): string | null {
+  const configuredSiteUrl = siteUrl ?? process.env["NEXT_PUBLIC_SITE_URL"];
+  const fallbackSiteUrl = configuredSiteUrl || "http://localhost:3000";
+
+  try {
+    const parsed = new URL(fallbackSiteUrl);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Keep OAuth callback destinations as same-origin relative paths.
+ *
+ * URL parsing treats backslashes as authority separators in special URLs, and
+ * browsers may decode an encoded separator before navigation. Validate every
+ * progressively decoded representation before signing or consuming state.
+ */
+export function sanitizeOAuthReturnPath(
+  value: string | null | undefined,
+  siteUrl?: string,
+): string | undefined {
+  if (!value || !value.startsWith("/")) {
+    return undefined;
+  }
+
+  const siteOrigin = getSiteOrigin(siteUrl);
+  if (!siteOrigin) {
+    return undefined;
+  }
+
+  let candidate = value;
+  for (let pass = 0; pass <= MAX_RETURN_PATH_DECODING_PASSES; pass += 1) {
+    if (
+      hasUnsafeReturnPathCharacters(candidate) ||
+      !candidate.startsWith("/") ||
+      candidate.startsWith("//")
+    ) {
+      return undefined;
+    }
+
+    let resolved: URL;
+    try {
+      resolved = new URL(candidate, `${siteOrigin}/`);
+    } catch {
+      return undefined;
+    }
+    if (resolved.origin !== siteOrigin) {
+      return undefined;
+    }
+
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(candidate);
+    } catch {
+      // A malformed escape cannot be trusted as a callback destination.
+      return undefined;
+    }
+    if (decoded === candidate) {
+      return value;
+    }
+    candidate = decoded;
+  }
+
+  // Reject paths that remain encoded after the bounded validation passes.
+  return undefined;
+}
+
 function getSecret(): string {
   const secret = process.env["OAUTH_STATE_SECRET"];
   if (!secret) {
@@ -82,12 +177,15 @@ export function signOAuthState(input: {
   returnTo?: string;
 }): SignedOAuthState {
   const nonce = randomBytes(16).toString("base64url");
+  const returnTo = sanitizeOAuthReturnPath(input.returnTo);
   const payload: OAuthStatePayload = {
     uid: input.uid,
-    ...(input.returnTo ? { returnTo: input.returnTo } : {}),
     nonce,
     ts: Date.now(),
   };
+  if (returnTo) {
+    payload.returnTo = returnTo;
+  }
   const payloadB64 = Buffer.from(JSON.stringify(payload)).toString("base64url");
   return { state: `${payloadB64}.${sign(payloadB64)}`, nonce };
 }
@@ -144,12 +242,18 @@ export function verifyOAuthState(
     return null;
   }
 
-  const returnTo =
-    payload.returnTo &&
-    payload.returnTo.startsWith("/") &&
-    !payload.returnTo.startsWith("//")
-      ? payload.returnTo
-      : undefined;
+  if (!hasValidOAuthReturnPath(payload.returnTo)) {
+    return null;
+  }
 
-  return { uid: payload.uid, ...(returnTo ? { returnTo } : {}) };
+  const returnTo = sanitizeOAuthReturnPath(payload.returnTo);
+  if (payload.returnTo && !returnTo) {
+    return null;
+  }
+
+  const verified: VerifiedOAuthState = { uid: payload.uid };
+  if (returnTo) {
+    verified.returnTo = returnTo;
+  }
+  return verified;
 }

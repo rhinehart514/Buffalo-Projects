@@ -14,6 +14,7 @@ import {
 } from "@buffalo/projectmd";
 import { projectSchema, type ProjectTemplateType } from "@buffalo/schema";
 import type { CliOptions } from "./cliOptions.js";
+import { boundedFetch } from "./http.js";
 import {
   hostedActionError,
   notConnectedError,
@@ -34,6 +35,11 @@ import {
   updateLocalHash,
   writeMetadata,
 } from "./cliWorkspace.js";
+
+interface LoggedWorkResponse {
+  entry?: { id?: string };
+  handle?: string | null;
+}
 
 export async function promptForTemplateType(
   fallback: ProjectTemplateType,
@@ -292,7 +298,10 @@ export async function addMilestone(
  * milestone`, this does not touch the local project.md — it appends to the
  * living record directly.
  */
-export async function logWork(title: string, options: CliOptions): Promise<number> {
+export async function logWork(
+  title: string,
+  options: CliOptions,
+): Promise<number> {
   const trimmed = title.trim();
   if (!trimmed) {
     printUsageError(
@@ -309,7 +318,7 @@ export async function logWork(title: string, options: CliOptions): Promise<numbe
     throw notConnectedError(baseUrl);
   }
 
-  const response = await fetch(
+  const response = await boundedFetch(
     `${baseUrl.replace(/\/+$/g, "")}/api/builder/work-entries`,
     {
       method: "POST",
@@ -337,10 +346,7 @@ export async function logWork(title: string, options: CliOptions): Promise<numbe
     );
   }
 
-  const data = (await response.json()) as {
-    entry?: { id?: string };
-    handle?: string | null;
-  };
+  const data: LoggedWorkResponse = await response.json();
   const result = {
     ok: true,
     logged: { title: trimmed, note: options.note, projectId: options.project },

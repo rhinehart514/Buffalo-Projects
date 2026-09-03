@@ -77,6 +77,12 @@ function shouldReportType(node: ESTree.TSType, environment: TypeEnvironment): bo
 	if (classifyUnsafeDictionary(node, environment) === null) return false;
 	let current: ESTree.Node | null = node.parent;
 	while (current !== null && current.type !== "Program") {
+		if (
+			current.type === "TSAsExpression" ||
+			current.type === "TSTypeAssertion" ||
+			current.type === "TSTypePredicate"
+		)
+			return false;
 		if (isTypeNode(current) && classifyUnsafeDictionary(current, environment) !== null)
 			return false;
 		current = current.parent;

@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react";
 
 import { SmartProjectInput } from "@/components/SmartProjectInput";
-import { Button, Dialog, Surface } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
+import { Surface } from "@/components/ui/Surface";
 import { X } from "@/icons";
 
 interface NewProjectModalProps {

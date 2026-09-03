@@ -88,6 +88,7 @@ export const exportCohort = buildCohortExport;
  * fields, raw tokens in the wrong shape, unknown versions, and malformed
  * child records before any persistence operation is attempted.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This importer validates serialized data before persistence.
 export function parseCohortExport(value: unknown): CohortExportV1 {
   return cohortExportSchema.parse(value);
 }

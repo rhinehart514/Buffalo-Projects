@@ -61,12 +61,20 @@ export async function GET(request: Request) {
     let snap: QuerySnapshot;
     try {
       snap = await query.get();
-    } catch (_err) {
-      // Collection may not exist yet — return empty.
-      return NextResponse.json({
-        ok: true,
-        data: { logs: [], nextCursor: null },
+    } catch (err) {
+      logger.error("Error querying system logs:", {
+        category: category ?? "all",
+        hasCursor: Boolean(cursor),
+        error: err,
       });
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Logs temporarily unavailable",
+          retryable: true,
+        },
+        { status: 503 },
+      );
     }
 
     const docs = snap.docs;

@@ -70,8 +70,8 @@ export const workEntryExtractionConfidenceSchema = z.enum([
   "low",
 ]);
 
-// Optional milestone-style narrative folded onto a work entry during the
-// storage convergence (WORK-SPEC §2.1). When present, the entry is a
+// Optional milestone-style narrative folded onto a work entry when WorkEntry
+// became the sole live work ledger (ADR 0002). When present, the entry is a
 // "milestone-grade" update rather than a bare log line.
 export const workEntryNarrativeSchema = z.object({
   shipped: z.string(),
@@ -368,10 +368,23 @@ export const VOUCH_SUBMISSION_LIMITS = {
   text: 600,
 } as const;
 
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+interface VouchSubmissionOutput {
+  authorName: string;
+  authorRole: string | null;
+  relationship: string;
+  contribution: string;
+  outcome?: string;
+  text: string;
+}
+
 function optionalBlankTrimmedString(max: number) {
   return z.preprocess(
     (value) =>
-      value === null || (typeof value === "string" && value.trim().length === 0)
+      value === null || (isString(value) && value.trim().length === 0)
         ? undefined
         : value,
     z.string().trim().min(1).max(max).optional(),
@@ -401,18 +414,23 @@ export const vouchSubmissionSchema = z
     text: optionalBlankTrimmedString(VOUCH_SUBMISSION_LIMITS.text),
   })
   .strict()
-  .transform((submission) => ({
-    authorName: submission.authorName,
-    authorRole: submission.authorRole ?? null,
-    relationship: submission.relationship,
-    contribution: submission.contribution,
-    ...(submission.outcome ? { outcome: submission.outcome } : {}),
-    text:
-      submission.text ??
-      [submission.contribution, submission.outcome]
-        .filter((value): value is string => Boolean(value))
-        .join("\n\n"),
-  }));
+  .transform((submission) => {
+    const result: VouchSubmissionOutput = {
+      authorName: submission.authorName,
+      authorRole: submission.authorRole ?? null,
+      relationship: submission.relationship,
+      contribution: submission.contribution,
+      text:
+        submission.text ??
+        [submission.contribution, submission.outcome]
+          .filter((value): value is string => Boolean(value))
+          .join("\n\n"),
+    };
+    if (submission.outcome) {
+      result.outcome = submission.outcome;
+    }
+    return result;
+  });
 
 export type ProjectCategory = z.infer<typeof projectCategorySchema>;
 export type ProjectStage = z.infer<typeof projectStageSchema>;

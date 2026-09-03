@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import cliPackage from "../../../../cli/package.json";
 import mcpPackage from "../../../../mcp/package.json";
 
-import { Button } from "@/components/ui";
-import { Surface } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 
 const cliPackageName = cliPackage.name;
 const mcpPackageName = mcpPackage.name;
@@ -90,12 +90,16 @@ export function DevelopersScreen() {
             Jobs, Events, or the planned working room.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/">Explore Buffalo Projects</Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/app/settings">Open account settings</Link>
-            </Button>
+            <ButtonLink render={<Link href="/" />} size="lg">
+              Explore Buffalo Projects
+            </ButtonLink>
+            <ButtonLink
+              render={<Link href="/app/settings" />}
+              size="lg"
+              variant="secondary"
+            >
+              Open account settings
+            </ButtonLink>
           </div>
         </div>
       </section>
@@ -213,12 +217,16 @@ export function DevelopersScreen() {
             Neither requires these account adapters.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/">Explore the map</Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/open-cohort">Working room</Link>
-            </Button>
+            <ButtonLink render={<Link href="/" />} size="lg">
+              Explore the map
+            </ButtonLink>
+            <ButtonLink
+              render={<Link href="/open-cohort" />}
+              size="lg"
+              variant="secondary"
+            >
+              Working room
+            </ButtonLink>
           </div>
         </div>
       </section>

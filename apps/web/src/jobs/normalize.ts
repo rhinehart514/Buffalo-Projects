@@ -22,6 +22,7 @@ import type {
 
 const UNKNOWN_SOURCE_ID = "unknown";
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector values remain untrusted until this normalizer returns a string.
 export function trimOrNull(value: unknown): string | null {
   if (typeof value !== "string") {
     return null;
@@ -31,6 +32,7 @@ export function trimOrNull(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted collector input before field access.
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -42,6 +44,7 @@ function readString(
   return record ? trimOrNull(record[key]) : null;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector identifiers remain untrusted until normalized here.
 function normalizeIdPart(value: unknown): string | null {
   const trimmed = trimOrNull(value);
   if (!trimmed) {
@@ -88,6 +91,7 @@ function decodeSmallHtmlEntitySet(value: string): string {
  * Canonicalize human text for comparison only. The returned value is not a
  * display title and must not replace the source title shown to a user.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector text remains untrusted until canonicalized here.
 export function canonicalizeText(value: unknown): string | null {
   const trimmed = trimOrNull(value);
   if (!trimmed) {
@@ -110,16 +114,20 @@ export function canonicalizeText(value: unknown): string | null {
   return canonical.length > 0 ? canonical : null;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector titles remain untrusted until canonicalized here.
 export function canonicalTitle(value: unknown): string | null {
   return canonicalizeText(value);
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector employer names remain untrusted until canonicalized here.
 export function canonicalEmployer(value: unknown): string | null {
   return canonicalizeText(value);
 }
 
 export function titleEmployerFingerprint(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector titles remain untrusted until this fingerprint normalizes them.
   title: unknown,
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector employer names remain untrusted until this fingerprint normalizes them.
   employer: unknown,
 ): string | null {
   const titlePart = canonicalTitle(title);

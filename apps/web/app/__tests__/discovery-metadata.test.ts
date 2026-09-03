@@ -43,8 +43,8 @@ const machineManifest = JSON.parse(
 };
 
 describe("public discovery metadata", () => {
-  it("indexes current public discovery without noindex routes", () => {
-    const entries = sitemap();
+  it("indexes current public discovery without noindex routes", async () => {
+    const entries = await sitemap();
 
     expect(entries.some((entry) => entry.url.endsWith("/events"))).toBe(true);
     expect(entries.some((entry) => entry.url.endsWith("/jobs"))).toBe(true);
@@ -54,7 +54,7 @@ describe("public discovery metadata", () => {
     expect(entries.some((entry) => entry.url.endsWith("/spaces"))).toBe(true);
     expect(
       entries.some((entry) => entry.url.endsWith("/spaces/469-franklin")),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       entries.find((entry) => entry.url.endsWith("/open-cohort"))?.lastModified,
     ).toBe("2026-08-24");

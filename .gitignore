@@ -45,6 +45,7 @@ firebase-debug.*.log
 .dev/
 .next/
 apps/web/.next-*/
+apps/web/.next.corrupt-*/
 .turbo/
 
 # Build artifacts

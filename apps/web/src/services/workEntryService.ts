@@ -399,7 +399,7 @@ export { resolveVisibleProjectIds } from "@/projects/visibility";
  * already filtered to (a) public entries and (b) entries whose linked project
  * is visible to this reader (unlinked entries always show). Milestone-grade
  * entries carry a `narrative`; there is no separate milestone store to union
- * since the storage convergence (WORK-SPEC §2.1).
+ * since WorkEntry became the sole live work ledger (ADR 0002).
  *
  * Pass either the resolved `visibleProjectIds` set, or the raw `projects` +
  * `token` and let the chokepoint resolve visibility. Either way the rule is

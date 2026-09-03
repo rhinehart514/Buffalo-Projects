@@ -47,7 +47,7 @@ The first end-to-end proof is intentionally continuity-led:
 6. Owners can export their authored records and permitted private context or
    move to a compatible self-hosted installation.
 
-This proves maintained distribution and sovereign operation. It does not by
+This proves maintained distribution and independent operation. It does not by
 itself prove adoption, improved organizational Capacity, a functioning Cohort,
 Space usefulness, revenue, or regional Advantage.
 

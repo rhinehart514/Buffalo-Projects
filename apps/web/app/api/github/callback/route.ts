@@ -1,7 +1,11 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/oauthState";
+import {
+  OAUTH_STATE_COOKIE,
+  sanitizeOAuthReturnPath,
+  verifyOAuthState,
+} from "@/lib/oauthState";
 import {
   type BuilderPatch,
   getBuilder,
@@ -110,7 +114,13 @@ export async function GET(request: NextRequest) {
   }
   const uid = verified.uid;
   if (verified.returnTo) {
-    returnPath = verified.returnTo;
+    const safeReturnPath = sanitizeOAuthReturnPath(verified.returnTo, siteUrl);
+    if (!safeReturnPath) {
+      return NextResponse.redirect(
+        `${siteUrl}/app?github=error&reason=invalid_state`,
+      );
+    }
+    returnPath = safeReturnPath;
   }
 
   const clientId = process.env["GITHUB_CLIENT_ID"];

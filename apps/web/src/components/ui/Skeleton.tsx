@@ -25,11 +25,11 @@ interface SkeletonProps extends ComponentPropsWithoutRef<"div"> {
 }
 
 const variantStyles: Record<SkeletonVariant, string> = {
-  text: "h-3 w-full rounded-[2px]",
-  title: "h-6 w-2/3 rounded-[2px]",
+  text: "h-3 w-full rounded-badge",
+  title: "h-6 w-2/3 rounded-badge",
   avatar: "size-10 rounded-full",
   card: "h-40 w-full rounded-control",
-  row: "h-14 w-full rounded-[2px]",
+  row: "h-14 w-full rounded-badge",
   chip: "h-6 w-16 rounded-badge",
   button: "h-9 w-28 rounded-button",
   block: "h-24 w-full rounded-control",
@@ -46,11 +46,7 @@ export function Skeleton({
       aria-hidden="true"
       data-slot="skeleton"
       data-variant={variant}
-      className={cn(
-        "bg-[hsl(var(--skeleton-base))]",
-        variantStyles[variant],
-        className,
-      )}
+      className={cn("bg-skeleton", variantStyles[variant], className)}
     />
   );
 }

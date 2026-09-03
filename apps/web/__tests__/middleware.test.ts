@@ -88,7 +88,6 @@ beforeEach(() => {
   nextResponseCalls = [];
   process.env = { ...originalEnv };
   delete process.env["COMING_SOON_MODE"];
-  delete process.env["BUFFALO_SERVER_ONLY_DESIGN_ARTIFACT_VERIFICATION"];
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-06-02T00:00:00Z"));
 });
@@ -289,12 +288,22 @@ describe("middleware — legacy redirects", () => {
       ["/university", "/"],
       ["/builders", "/"],
       ["/apply", "/open-cohort"],
+      ["/programs", "/open-cohort"],
       ["/mentor", "/"],
       ["/how-it-works", "/open-cohort"],
       ["/agents", "/"],
       ["/mentors", "/open-cohort"],
       ["/discover/dashboard", "/app"],
       ["/discover/dashboard/settings", "/app/settings"],
+      [
+        "/manage/organization/organization%3Aexample",
+        "/manage/organizations/organization%3Aexample",
+      ],
+      ["/manage/space/space%3Aexample", "/manage/spaces/space%3Aexample"],
+      [
+        "/manage/cohort/cohort%3Aexample?section=people",
+        "/manage/cohorts/cohort%3Aexample?section=people",
+      ],
     ] as const;
 
     for (const [source, destination] of cases) {
@@ -307,6 +316,9 @@ describe("middleware — legacy redirects", () => {
       );
       expect(new URL(response.redirectUrl).hash).toBe(
         new URL(destination, "http://localhost:3000").hash,
+      );
+      expect(new URL(response.redirectUrl).search).toBe(
+        new URL(destination, "http://localhost:3000").search,
       );
       expect(response.status).toBe(307);
     }
@@ -366,29 +378,6 @@ describe("middleware — legacy redirects", () => {
     );
     expect(unsafeRedirect.type).toBe("redirect");
     expect(new URL(unsafeRedirect.redirectUrl).pathname).toBe("/open-cohort");
-  });
-
-  it("hides design labs in production", async () => {
-    process.env["NODE_ENV"] = "production";
-    const middleware = await getMiddleware();
-    const response = middleware(
-      createMockRequest("http://localhost:3000/design") as any,
-    );
-
-    expect(response.type).toBe("redirect");
-    expect(new URL(response.redirectUrl).pathname).toBe("/");
-    expect(response.status).toBe(307);
-  });
-
-  it("allows design labs for explicit server-side artifact verification", async () => {
-    process.env["NODE_ENV"] = "production";
-    process.env["BUFFALO_SERVER_ONLY_DESIGN_ARTIFACT_VERIFICATION"] = "1";
-    const middleware = await getMiddleware();
-    const response = middleware(
-      createMockRequest("http://localhost:3000/design") as any,
-    );
-
-    expect(response.type).toBe("next");
   });
 
   it("redirects /profile to /app with 307", async () => {
@@ -472,13 +461,9 @@ describe("middleware — legacy redirects", () => {
 // Retired maintenance mode
 // =====================================================================
 describe("middleware — retired coming soon mode", () => {
-  it("ignores COMING_SOON_MODE so real routes remain open", async () => {
+  it("ignores COMING_SOON_MODE for authenticated routes", async () => {
     process.env["COMING_SOON_MODE"] = "true";
     const middleware = await getMiddleware();
-
-    const programsRequest = createMockRequest("http://localhost:3000/programs");
-    const programsResponse = middleware(programsRequest as any);
-    expect(programsResponse.type).toBe("next");
 
     const appRequest = createMockRequest("http://localhost:3000/app/settings");
     const appResponse = middleware(appRequest as any);

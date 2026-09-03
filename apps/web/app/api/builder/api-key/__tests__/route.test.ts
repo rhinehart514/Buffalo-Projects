@@ -53,7 +53,11 @@ describe("POST /api/builder/api-key", () => {
 
   it("creates a one-time API key and stores only its hash", async () => {
     const response = await POST(request());
-    const data = (await response.json()) as { apiKey?: string };
+    // SAFETY: the route's private response contract contains the one-time key and ISO expiry.
+    const data = (await response.json()) as {
+      apiKey?: string;
+      expiresAt?: string;
+    };
 
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
@@ -61,7 +65,16 @@ describe("POST /api/builder/api-key", () => {
     expect(mockDoc).toHaveBeenCalledWith("builder-1");
     expect(mockUpdate).toHaveBeenCalledWith({
       apiKeyHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+      apiKeyExpiresAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
     });
+    // SAFETY: the update assertion above establishes the persisted value is an ISO string.
+    expect(data.expiresAt).toBe(
+      (mockUpdate.mock.calls[0]?.[0] as { apiKeyExpiresAt: string })
+        .apiKeyExpiresAt,
+    );
+    const expiryMs = Date.parse(data.expiresAt ?? "");
+    expect(expiryMs).toBeGreaterThan(Date.now() + 364 * 24 * 60 * 60 * 1000);
+    expect(expiryMs).toBeLessThan(Date.now() + 366 * 24 * 60 * 60 * 1000);
     expect(mockUpdate).not.toHaveBeenCalledWith(
       expect.objectContaining({ apiKey: data.apiKey }),
     );

@@ -1,157 +1,168 @@
----
-version: alpha
-name: Buffalo Projects
-description: The shared interface contract for Buffalo Projects product surfaces.
-colors:
-  primary: "#2196f3"
-  field: "#f5f4ef"
-  field-secondary: "#dcecf2"
-  surface: "#fbfaf6"
-  surface-raised: "#ffffff"
-  text: "#102a36"
-  text-muted: "#536872"
-  blue: "#2196f3"
-  signal-selected: "#42a5f5"
-  signal-ink: "#0d47a1"
-  signal-surface: "#dcecf2"
-  focus: "#2196f3"
-  success: "#187255"
-  warning: "#9b5d13"
-  destructive: "#a33737"
-  on-signal: "#102a36"
-  map-event: "#d9553d"
-typography:
-  display:
-    fontFamily: General Sans, sans-serif
-    lineHeight: 0.98
-  interface:
-    fontFamily: General Sans, sans-serif
-  data:
-    fontFamily: General Sans, sans-serif
-  title:
-    fontFamily: General Sans, sans-serif
-    fontSize: 1.0625rem
-  body:
-    fontFamily: General Sans, sans-serif
-    fontSize: 0.875rem
-    lineHeight: 1.55
-  label:
-    fontFamily: General Sans, sans-serif
-    fontSize: 0.75rem
-  caption:
-    fontFamily: General Sans, sans-serif
-    fontSize: 0.6875rem
-rounded:
-  control: 0.625rem
-  selection: 999px
-  frame: 0.75rem
-  overlay: 0.875rem
-spacing:
-  "1": 0.25rem
-  "2": 0.5rem
-  "3": 0.75rem
-  "4": 1rem
-  "5": 1.5rem
-  "6": 2rem
-  "7": 3rem
-omitted:
-  - section: components
-    reason: Shared component behavior is normative, but the current DESIGN.md component-token schema cannot represent its state and accessibility contracts without inventing a second token system.
----
+# Buffalo Projects interface
 
-## Overview
+| Status                | Scope                             | Authority                                                            |
+| --------------------- | --------------------------------- | -------------------------------------------------------------------- |
+| Descriptive reference | Current repository implementation | None; rendered product behavior and source code remain authoritative |
 
-Buffalo Projects should feel like unusually capable technology getting out of the way of real work. Its interfaces are open, exact, and grounded in Buffalo. Content feels almost undesigned; interaction feels exceptionally designed.
+This document describes the interface currently present in the Buffalo Projects repository. It contains no product or implementation instructions.
 
-Make the useful object, decision, or action the center of gravity. Reveal supporting controls and explanation where they become relevant. A person should leave with something real understood, decided, prepared, or completed.
+## Identity
 
-## Colors
+Buffalo Projects uses the original rocket silhouette as its company mark. The canonical artwork is [`apps/web/public/brand/buffalo-projects-rocket.svg`](apps/web/public/brand/buffalo-projects-rocket.svg), rendered through [`BuffaloProjectsMark.tsx`](apps/web/src/components/public/BuffaloProjectsMark.tsx).
 
-Use the warm field as the default public canvas and deep ink for hierarchy. Raised paper belongs to temporary or meaningfully elevated surfaces; winter sky provides spatial orientation and quiet secondary fields.
+The interface combines a warm public register with a dark authenticated register. Both registers share the rocket, clear blue interaction signals, General Sans typography, focus behavior, and the Settle motion vocabulary.
 
-Clear Buffalo blue identifies action, focus, selection, connection, and live activity. Lake Ice is the light-blue material for active and selected control surfaces, with deep blue retained as their ink, edge, or indicator. Do not use either as a generic brand wash. Keep selection legible through structure, position, expansion, or written state rather than color alone. Preserve distinct warning, destructive, success, and source-owned meanings.
+## Visual registers
 
-Event coral distinguishes verified external Events. It is not a second general-purpose accent.
+### Public
 
-## Themes
+| Role            | Current value |
+| --------------- | ------------- |
+| Field           | `#f5f4ef`     |
+| Secondary field | `#dcecf2`     |
+| Surface         | `#fbfaf6`     |
+| Raised surface  | `#ffffff`     |
+| Text            | `#102a36`     |
+| Muted text      | `#536872`     |
+| Active signal   | `#2196f3`     |
+| Selected signal | `#42a5f5`     |
+| Signal ink      | `#0d47a1`     |
 
-The public light material is the default represented in frontmatter. The authenticated workspace retains a dark operational field while sharing the clear-blue signal, focus behavior, geometry, and motion language.
+### Authenticated workspace
 
-| Role            | Workspace value |
-| --------------- | --------------- |
-| field           | `#0e1929`       |
-| field-secondary | `#15283c`       |
-| surface         | `#111f31`       |
-| surface-raised  | `#18283a`       |
-| text            | `#f1f5f6`       |
-| text-muted      | `#aab8c5`       |
-| blue            | `#2196f3`       |
-| signal-selected | `#64b5f6`       |
-| signal-ink      | `#64b5f6`       |
-| signal-surface  | `#15283c`       |
-| focus           | `#2196f3`       |
-| success         | `#7bd3b1`       |
-| warning         | `#efbd73`       |
-| destructive     | `#f19b9b`       |
-| on-signal       | `#ffffff`       |
+| Role            | Current value |
+| --------------- | ------------- |
+| Field           | `#0e1929`     |
+| Secondary field | `#15283c`     |
+| Surface         | `#111f31`     |
+| Raised surface  | `#18283a`     |
+| Text            | `#f1f5f6`     |
+| Muted text      | `#aab8c5`     |
+| Active signal   | `#2196f3`     |
+| Selected signal | `#64b5f6`     |
+
+The active CSS roles live in [`buffalo-foundation.css`](apps/web/src/styles/buffalo-foundation.css). Primitive sources live under [`apps/web/src/tokens/source`](apps/web/src/tokens/source), with generated outputs under [`apps/web/src/tokens/generated`](apps/web/src/tokens/generated).
 
 ## Typography
 
-General Sans is the sole family for display emphasis, interface and reading text, and data/code roles while the system completes migration. Keep the named data role so a genuinely fixed-width face can be introduced later without changing component contracts. General Sans is served through Fontshare's official API under the ITF Free Font License; do not self-host or redistribute its files without written consent.
+General Sans currently fills display, interface, reading, and data roles. The active role variables are:
 
-Establish hierarchy with typography before color or containment. Headings state the useful idea rather than announcing a section template. Keep metadata exact, readable, and close to the fact it qualifies. Do not use monospace, uppercase labels, or technical annotation as atmosphere. Do not let display type push the work below the fold.
+- `--bp-type-display`
+- `--bp-type-interface`
+- `--bp-type-data`
 
-## Layout
+Display compositions use tight line height and negative tracking at large sizes. Interface and reading text use calmer proportions. Metadata appears as smaller, quieter text close to the fact it qualifies.
 
-Design the whole surface before its components. Establish the person's immediate purpose, the dominant useful object, the attention path, and the evidence or controls needed at each moment. Decide the narrow-screen composition before adding visual finish.
+## Geometry
 
-Use open fields, alignment, spacing, and type hierarchy before containers. Add a boundary only for an independent object, interaction, selection, or change of context.
+The public foundation exposes four radius roles:
 
-Consequential editorial surfaces may opt into the shared fluid roles `--bp-layout-gutter`, `--bp-layout-section`, `--bp-layout-gap`, `--bp-measure-statement`, and `--bp-size-statement`. Use them to create one large spatial argument, one dominant useful object, and an attached evidence path. They are not a universal page template. Actual grid relationships stay with the route, and spatial surfaces such as the Map retain their own topology.
+| Role      | Value      | Visible use                                  |
+| --------- | ---------- | -------------------------------------------- |
+| Control   | `0.625rem` | Buttons, fields, compact interactive objects |
+| Selection | `999px`    | Filters, toggles, compact selected states    |
+| Frame     | `0.75rem`  | Inspectable objects and working frames       |
+| Overlay   | `0.875rem` | Popovers, sheets, and temporary layers       |
 
-Shared frames and working viewports establish named container-query contexts. Prefer container queries when a renderer must respond to its allocated region; reserve viewport breakpoints for changes in the route shell. Use subgrid only when repeated facts, evidence, or ledger rows genuinely share alignment.
+The repository also contains older Tailwind radius aliases used by inherited workspace components.
 
-Route families own the composition their work requires. The Map joins results, geography, filters, and inspection in a spatial surface. Reading pages use calm editorial fields. Authentication is a focused handoff. `Your work` prioritizes what changed and the strongest current move. Shared identity does not require a universal shell.
+## Material and depth
 
-Treat mobile as a different composition, not compressed desktop geometry. Preserve the useful object and strongest action first. Move secondary regions into sheets, progressive sections, or later reading order. Keep source, permission, and recovery information attached to what it qualifies. Never rely on hover disclosure, and keep the complete list usable when a spatial canvas is unavailable.
+The implemented material stack contains field, secondary field, surface, raised surface, translucent surface, and inverse workspace surfaces.
 
-## Elevation & Depth
+Shared shadows currently include:
 
-Use the field or a quiet primary surface for resting content. Give inspectable surfaces a hairline and restrained shadow only when that clarifies interaction. Reserve stronger depth for temporary layers, meaningful overlap, or direct manipulation. Use translucency only when a temporary layer crosses meaningful content.
+| Token                  | Current role in the interface            |
+| ---------------------- | ---------------------------------------- |
+| `--bp-shadow-control`  | Compact interactive separation           |
+| `--bp-shadow-hover`    | Pointer response on lift-capable objects |
+| `--bp-shadow-floating` | Inspectors and floating working objects  |
+| `--bp-shadow-overlay`  | Popovers, dialogs, and temporary layers  |
+| `--bp-shadow-signal`   | Active Buffalo Projects actions          |
+| `--bp-shadow-focus`    | Focus reinforcement                      |
 
-Motion communicates arrival, attachment, selection, expansion, reordering, or recovery, then settles. Begin direct feedback immediately, make exits faster than entrances, and keep reversible transitions interruptible. Reduced-motion and reduced-transparency modes must preserve the same state and capability.
+Translucent materials appear in navigation, map controls, inspectors, popovers, and other layers positioned over meaningful content. Reduced-transparency media handling replaces those materials with opaque surfaces.
 
-## Shapes
+## Motion
 
-Use circles for one conventional icon action. Use capsules for compact actions, visible selections, removable filters, and small related mode groups. Use soft rectangles for fields, result rows, buttons, and other interactive objects carrying information. Use planes or sheets for temporary contextual environments. Leave ordinary content, headings, metadata, and sequences on an open field.
+The interface calls its motion vocabulary Settle. Its timing roles are:
 
-Nested radii tighten as elements become smaller and more interactive. Do not make every component resemble the rocket; carry the mark into the system through color, precision, direction, and motion.
+| Intent | Duration | Current expression                      |
+| ------ | -------- | --------------------------------------- |
+| Micro  | `150ms`  | Press, focus, hover, compact feedback   |
+| Exit   | `200ms`  | Dismissal and removal                   |
+| Move   | `300ms`  | Selection, reflow, and repositioning    |
+| Enter  | `320ms`  | Content arrival                         |
+| Settle | `420ms`  | Deliberate arrival and value resolution |
 
-## Components
+The TypeScript motion definitions live in [`animations.ts`](apps/web/src/lib/animations.ts). [`MotionProvider.tsx`](apps/web/src/components/motion/MotionProvider.tsx) supplies Motion's reduced-motion policy and lazy feature bundle. CSS media rules set shared motion durations to zero under reduced-motion preferences.
 
-Shared behavior primitives own semantics, keyboard behavior, focus, loading, disabled state, reusable geometry, and token consumption. Route and feature code own product meaning and composition. Reuse the narrowest primitive that already owns the required behavior.
+## Component layers
 
-An authored product component can be a complete interaction—a focused identity handoff, discovery field with attached inspection, evidence-qualified action, or permission recovery sequence. Develop these compositions from the real journey and its desktop-to-narrow topology, then extract only the behavior or anatomy that proves reusable. Do not promote every authored composition into the shared `ui` boundary.
+The current component system has four visible layers.
 
-Use primary actions for the strongest current action, secondary and outline actions for alternatives, ghost actions for low-emphasis local work, destructive styling only for destructive actions, and link styling for navigation that behaves as a link. Loading must preserve the action's context and prevent duplicate submission. A disabled control must not be the only explanation for unavailable work.
+| Layer       | Location                                                            | Contents                                                                                    |
+| ----------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Behavior    | [`src/components/ui`](apps/web/src/components/ui)                   | Buttons, fields, selection controls, dialogs, menus, sheets, feedback, and accessible state |
+| Composition | [`src/components/composition`](apps/web/src/components/composition) | Stable spatial relationships between regions                                                |
+| Product     | Feature modules and route-local components                          | Domain content, complete interactions, and route-specific hierarchy                         |
+| Shell       | Route-group layouts                                                 | Navigation, providers, persistent chrome, and viewport behavior                             |
 
-Keep labels visible after placeholder text disappears. Associate descriptions and errors programmatically with their controls. Show selection through structure or material as well as color. Icon-only controls require accessible names.
+Base UI supplies headless interaction behavior. Motion supplies presence, layout, and feedback transitions. Phosphor supplies the general icon set. Shared wrappers expose Buffalo-owned component contracts and stable `data-slot` attributes.
 
-Prefer rows or open sequences when an item does not need independent containment. A card earns its boundary through identity, state, action, or independent movement. Chips represent selections or removable filters, not decorative metadata. Keep provenance, freshness, categories, and ordinary status inline unless interaction requires containment.
+### Behavior primitives
 
-Loading, empty, error, degraded, disabled, permission-limited, selected, uncertain, success, and recovery states belong to component anatomy from the start. Errors state the immediate fact, retain useful context, and offer one clear recovery. Permission limits explain what is unavailable and who controls it. Meaning must never depend on color, animation, hover, or a map alone.
+The current shared export surface includes:
 
-## Do's and Don'ts
+- actions: `Button`, `ButtonLink`
+- fields: `Field`, `Input`, `Select`, `Textarea`, `Checkbox`, `Switch`
+- selection: `ToggleChip`, `FilterToggle`, `RadioChoiceCard`, `CheckboxChoiceCard`
+- surfaces: `Surface`, `Card`, `MaterialLayer`, `Display`
+- context: `Popover`, `Dialog`, `DropdownMenu`
+- status: `Alert`, `Badge`, `StatusGlyph`, `EmptyState`, `Skeleton`, `Toaster`
 
-- Do begin with what someone is trying to move forward and offer one strongest legitimate next action.
-- Do keep source, freshness, uncertainty, permission, and outside authority close to what they qualify.
-- Do distinguish what Buffalo Projects observed, inferred, recommended, prepared, attempted, and verified.
-- Do preserve public discovery and saving without an account wherever identity is unnecessary.
-- Do use the canonical rocket to identify Buffalo Projects and as the way back to it; preserve its silhouette and keep source-owned identity separate.
-- Do inspect real journeys at desktop and narrow widths, including consequential states, before calling user-facing work complete.
-- Don't default to centered SaaS heroes, eyebrow pills, two-CTA openers, dashboards, feature grids, interchangeable cards, or generic bento walls.
-- Don't use gradients, purple AI styling, giant blurred shapes, or dark mode as a premium signal.
-- Don't use decorative technical annotation, fake metrics, fake organizations, invented local imagery, unrelated pill clusters, or indiscriminate glass and shadow.
-- Don't expose chat transcripts, agent personas, or architecture as product chrome.
-- Don't present accounts, profiles, or membership as the company pitch.
-- Don't imply that registration is attendance, preparation is submission, or availability is an outcome.
+### Composition primitives
+
+[`SystemComposition.tsx`](apps/web/src/components/composition/SystemComposition.tsx) contains:
+
+| Primitive   | Implemented relationship                        |
+| ----------- | ----------------------------------------------- |
+| `Field`     | Primary spatial region                          |
+| `Rail`      | Adjacent navigation or result region            |
+| `Frame`     | Bounded composition region                      |
+| `Viewport`  | Responsive working window and container context |
+| `Inspector` | Context associated with a selected object       |
+| `Inset`     | Readable measure inside a larger region         |
+
+[`Bento.tsx`](apps/web/src/components/composition/Bento.tsx) contains a responsive tile relationship for inspectable content objects. Its rows remain content-driven and its variants describe span, height, tone, padding, and interaction.
+
+## Surface families
+
+| Family         | Routes                                                        | Current composition                                                                              |
+| -------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Map            | `/`, `/jobs`, `/events`                                       | Full viewport with synchronized result rail, geographic canvas, filters, and attached inspection |
+| Reading        | `/about`, `/open-cohort`, guides, reports, methodology, legal | Warm editorial field with public navigation and restrained footer                                |
+| Detail         | `/jobs/[jobId]`, `/events/[eventId]`                          | Focused source-attributed record                                                                 |
+| Authentication | `/signin`, `/signup`, `/join`                                 | Focused identity handoff                                                                         |
+| Your work      | `/app/*`                                                      | Dark operational register with persistent workspace navigation                                   |
+
+The Map uses a route-specific spatial topology. Reading pages use editorial grids and measured prose. Authentication uses a narrow focus composition. Your work retains its own dark shell. Mobile styles change region order and disclosure patterns across these families.
+
+## State representation
+
+Shared and product components currently represent default, loading, empty, error, degraded, disabled, permission-limited, selected, success, and recovery states.
+
+Loading specimens preserve the approximate geometry of their resolved content. Selection combines color with edges, position, expansion, or written state. Error and recovery surfaces retain relevant context and expose a next action. Source, freshness, precision, and authority appear beside the records they qualify in the Map and related public surfaces.
+
+## Repository evidence
+
+| Subject                  | Source                                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Active public CSS roles  | [`apps/web/src/styles/buffalo-foundation.css`](apps/web/src/styles/buffalo-foundation.css)                               |
+| Generated token sources  | [`apps/web/src/tokens/source`](apps/web/src/tokens/source)                                                               |
+| Shared control exports   | [`apps/web/src/components/ui/index.ts`](apps/web/src/components/ui/index.ts)                                             |
+| Spatial primitives       | [`apps/web/src/components/composition/SystemComposition.tsx`](apps/web/src/components/composition/SystemComposition.tsx) |
+| Motion vocabulary        | [`apps/web/src/lib/animations.ts`](apps/web/src/lib/animations.ts)                                                       |
+| Structural ownership map | [`docs/design/README.md`](docs/design/README.md)                                                                         |
+
+The repository contains transitional component APIs and route-local styles alongside the shared foundation. The UI drift audit records and checks movement across those boundaries.

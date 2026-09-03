@@ -7,6 +7,8 @@ import {
   type HandleStatus,
 } from "./useHandleAvailability";
 
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { AlertCircle, Check, Loader2 } from "@/icons";
 import { sanitizeHandle } from "@/lib/handle";
 import { cn } from "@/lib/utils";
@@ -128,7 +130,7 @@ export function HandleClaimer({
         <span className="flex min-w-0 flex-1 items-baseline overflow-hidden font-sans text-[19px] leading-tight tracking-tight sm:text-[22px]">
           <span className="shrink-0 text-foreground-secondary">@</span>
           <span className="relative inline-flex items-baseline">
-            <input
+            <Input
               ref={inputRef}
               id={inputId}
               value={value}
@@ -152,7 +154,7 @@ export function HandleClaimer({
               aria-busy={status === "checking" || undefined}
               style={{ width }}
               className={cn(
-                "border-0 bg-transparent p-0 font-sans outline-hidden placeholder:text-foreground-tertiary",
+                "h-auto min-h-0 w-auto rounded-none border-0 bg-transparent p-0 font-sans text-[19px] outline-hidden placeholder:text-foreground-tertiary hover:border-transparent focus-visible:border-transparent sm:h-auto sm:text-[22px]",
                 available ? "text-success" : "text-foreground",
               )}
             />
@@ -197,14 +199,16 @@ export function HandleClaimer({
       {suggestions.length > 0 && (
         <div aria-label="Handle suggestions" className="flex flex-wrap gap-2">
           {suggestions.map((s) => (
-            <button
+            <Button
               key={s}
               type="button"
+              variant="ghost"
+              size="content"
               onClick={() => onChange(sanitizeHandle(s))}
               className="focus-blue inline-flex min-h-8 items-center rounded-button border border-border bg-transparent px-2.5 font-sans text-[12px] text-foreground-secondary transition-colors hover:border-border-hover hover:bg-accent hover:text-foreground pointer-coarse:min-h-11"
             >
               Try @{s}
-            </button>
+            </Button>
           ))}
         </div>
       )}

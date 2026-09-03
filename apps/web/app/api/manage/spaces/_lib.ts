@@ -4,6 +4,11 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 
 import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
+import { canPublishOrganization } from "@/organizations/policy";
+import {
+  createOrganizationRepository,
+  type OrganizationRepository,
+} from "@/organizations/repository";
 import {
   type SpaceAuthor,
   type SpaceAvailability,
@@ -107,7 +112,7 @@ export const spacePatchSchema = z
   );
 
 export const spaceUpdateCommandSchema = mutationCommandSchema
-  .extend(spacePatchSchema.shape)
+  .merge(spacePatchSchema)
   .strict()
   .refine(
     (command) =>
@@ -168,6 +173,41 @@ export function actorForSubject(subject: NetworkSubject): SpaceAuthor {
   };
 }
 
+/**
+ * Resolve a named operator Organization only from server-owned stewardship and
+ * grant records. The authenticated subject never supplies the Organization id.
+ */
+export async function authorizedSpaceOperator(
+  record: SpaceRecordV1,
+  subject: NetworkSubject,
+  repository: OrganizationRepository = createOrganizationRepository(),
+): Promise<{ readonly id: string; readonly label: string } | null> {
+  for (const organizationId of record.operatorOrganizationIds) {
+    const operator =
+      (await repository.get(organizationId)) ??
+      (await repository.getBySlug(organizationId));
+    if (
+      !operator ||
+      operator.id !== organizationId ||
+      operator.stewardship !== "stewarded"
+    ) {
+      continue;
+    }
+    const grants = await repository.listGrants(operator.id);
+    if (
+      canPublishOrganization(
+        { subjectId: subject.uid, kind: "person" },
+        operator,
+        grants,
+      )
+    ) {
+      return { id: operator.id, label: operator.displayName };
+    }
+  }
+  return null;
+}
+
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.
 export function privateJson(body: unknown, status = 200): Response {
   return Response.json(body, {
     status,
@@ -195,6 +235,7 @@ export function invalidateSpaceProjection(space: SpaceRecordV1): void {
   }
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Route failures are normalized into a safe response at this boundary.
 export function errorBody(error: unknown): {
   status: number;
   body: { error: string };

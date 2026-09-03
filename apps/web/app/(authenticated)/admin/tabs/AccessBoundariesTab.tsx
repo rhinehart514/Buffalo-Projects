@@ -10,7 +10,8 @@ import {
 } from "../components/AdminAtoms";
 import type { BuilderItem } from "../types";
 
-import { Button, Chip } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Tag } from "@/components/ui/Chip";
 import { Eye, ShieldCheck, UserCheck, Users } from "@/icons";
 import { cn } from "@/lib/utils";
 
@@ -150,9 +151,7 @@ export function AccessBoundariesTab({
                       {builder.email}
                     </p>
                   </div>
-                  <Chip variant="default" size="sm" animated={false}>
-                    {builder.status ?? "active"}
-                  </Chip>
+                  <Tag size="sm">{builder.status ?? "active"}</Tag>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs text-foreground-secondary">
                   <span className={ADMIN_MUTED_TAG_CLASS}>

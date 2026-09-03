@@ -3,8 +3,12 @@ import {
   type DocumentData,
   type DocumentReference,
 } from "firebase-admin/firestore";
+import { z } from "zod";
 
-import type { BuilderPrivacy } from "@/domain/builderPrivacy";
+import {
+  builderPrivacySchema,
+  type BuilderPrivacy,
+} from "@/domain/builderPrivacy";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { suggestHandle, validateHandle } from "@/lib/handle";
 import { generateShareToken } from "@/lib/privacy";
@@ -19,7 +23,8 @@ export type BuilderIdentityErrorCode =
   | "BUILDER_DISABLED"
   | "HANDLE_INVALID"
   | "HANDLE_TAKEN"
-  | "HANDLE_RATE_LIMITED";
+  | "HANDLE_RATE_LIMITED"
+  | "PROFILE_NOT_LINK_SHARED";
 
 export class BuilderIdentityError extends Error {
   constructor(
@@ -169,6 +174,72 @@ export async function changeBuilderPrivacy(
       lastActiveAt: FieldValue.serverTimestamp(),
     });
     return { privacy };
+  });
+}
+
+/** Read the owner-only publication state without rotating its bearer token. */
+export async function getBuilderPrivacyState(
+  uid: string,
+): Promise<{ privacy: BuilderPrivacy; shareToken?: string }> {
+  const snapshot = await adminDb.collection("builders").doc(uid).get();
+  if (!snapshot.exists) {
+    throw new BuilderIdentityError(
+      "BUILDER_NOT_FOUND",
+      "Builder profile not found",
+    );
+  }
+  const data = snapshot.data();
+  if (isBuilderAccountDisabled(data ?? {})) {
+    throw new BuilderIdentityError(
+      "BUILDER_DISABLED",
+      "Builder is not available for writes",
+    );
+  }
+  const parsedPrivacy = builderPrivacySchema.safeParse(data?.["privacy"]);
+  const privacy = parsedPrivacy.success
+    ? parsedPrivacy.data
+    : data?.["profilePublic"] === true
+      ? "public"
+      : "private";
+  const parsedToken = z.string().min(1).safeParse(data?.["shareToken"]);
+  if (privacy === "link" && parsedToken.success) {
+    return { privacy, shareToken: parsedToken.data };
+  }
+  return { privacy };
+}
+
+/** Replace the active link-mode credential, invalidating the previous URL. */
+export async function rotateBuilderShareToken(
+  uid: string,
+): Promise<{ privacy: "link"; shareToken: string }> {
+  const builderRef = adminDb.collection("builders").doc(uid);
+  return adminDb.runTransaction(async (tx) => {
+    const snapshot = await tx.get(builderRef);
+    if (!snapshot.exists) {
+      throw new BuilderIdentityError(
+        "BUILDER_NOT_FOUND",
+        "Builder profile not found",
+      );
+    }
+    const data = snapshot.data();
+    if (isBuilderAccountDisabled(data ?? {})) {
+      throw new BuilderIdentityError(
+        "BUILDER_DISABLED",
+        "Builder is not available for writes",
+      );
+    }
+    if (data?.["privacy"] !== "link") {
+      throw new BuilderIdentityError(
+        "PROFILE_NOT_LINK_SHARED",
+        "Profile is not link-only",
+      );
+    }
+    const shareToken = generateShareToken();
+    tx.update(builderRef, {
+      shareToken,
+      lastActiveAt: FieldValue.serverTimestamp(),
+    });
+    return { privacy: "link", shareToken };
   });
 }
 

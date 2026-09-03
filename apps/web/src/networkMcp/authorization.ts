@@ -205,6 +205,7 @@ export function allowedRolesForNetworkCommand(
 }
 
 /** Parse and deduplicate a scope list supplied by an OAuth adapter. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- OAuth adapter scope data is validated at this boundary.
 export function parseNetworkScopes(value: unknown): readonly NetworkMcpScope[] {
   const raw = Array.isArray(value)
     ? value

@@ -8,7 +8,7 @@ import {
   AuthSubmitButton,
 } from "@/components/auth/FocusShell";
 import { HandleInput, type HandleStatus } from "@/components/auth/HandleInput";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { Lock } from "@/icons";
 
 interface LinkedInClaimFormProps {
@@ -97,7 +97,7 @@ export function LinkedInClaimForm({
                   type="button"
                   onClick={() => setHandle(s)}
                   variant="secondary"
-                  size="xs"
+                  size="sm"
                   className="rounded-full text-[11px] text-foreground-secondary hover:text-foreground"
                 >
                   {s}

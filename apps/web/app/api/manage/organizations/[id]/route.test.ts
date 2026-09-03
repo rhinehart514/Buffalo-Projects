@@ -66,6 +66,7 @@ function context(id = organization.id) {
   return { params: Promise.resolve({ id }) };
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- The request helper serializes both valid and malformed test fixtures.
 function request(body?: unknown): Request {
   return new Request(
     "https://buffaloprojects.com/api/manage/organizations/organization:test",
@@ -180,7 +181,12 @@ describe("Organization stewardship management routes", () => {
             Authorization: "Bearer token",
             "content-type": "application/json",
           },
-          body: JSON.stringify({ schemaVersion: 1, expectedRevision: 0 }),
+          body: JSON.stringify({
+            schemaVersion: 1,
+            expectedRevision: 0,
+            reason: "Publish reviewed description",
+            authoredDescription: "Reviewed description",
+          }),
         },
       ),
       context(),
@@ -217,7 +223,12 @@ describe("Organization stewardship management routes", () => {
             Authorization: "Bearer token",
             "content-type": "application/json",
           },
-          body: JSON.stringify({ schemaVersion: 1, expectedRevision: 1 }),
+          body: JSON.stringify({
+            schemaVersion: 1,
+            expectedRevision: 1,
+            reason: "Preview reviewed description",
+            authoredDescription: "Reviewed description",
+          }),
         },
       ),
       context(),
@@ -226,9 +237,95 @@ describe("Organization stewardship management routes", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       ok: true,
-      revision: 1,
+      expectedRevision: 1,
+      previewRevision: 2,
       publicImpact: "none",
     });
+    expect(repository.updateAuthoredFields).not.toHaveBeenCalled();
+  });
+
+  it("publishes the reviewed authored fields and returns their exact projection", async () => {
+    repository.updateAuthoredFields.mockResolvedValue({
+      ...organization,
+      authoredDescription: "Reviewed description",
+      revision: 2,
+    });
+
+    const response = await POST_PUBLISH(
+      new Request(
+        "https://buffaloprojects.com/api/manage/organizations/organization:test/publish",
+        {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer token",
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            schemaVersion: 1,
+            expectedRevision: 1,
+            reason: "Publish reviewed description",
+            authoredDescription: "Reviewed description",
+          }),
+        },
+      ),
+      context(),
+    );
+
+    expect(response.status).toBe(200);
+    expect(repository.updateAuthoredFields).toHaveBeenCalledWith(
+      organization.id,
+      { authoredDescription: "Reviewed description" },
+      expect.objectContaining({
+        actorId: subject.uid,
+        expectedRevision: 1,
+      }),
+    );
+    expect(await response.json()).toMatchObject({
+      ok: true,
+      organization: {
+        revision: 2,
+        authoredDescription: "Reviewed description",
+      },
+      projection: {
+        organization: {
+          revision: 2,
+          authoredDescription: "Reviewed description",
+        },
+      },
+    });
+  });
+
+  it("keeps inactive records manageable but refuses preview and publish before mutation", async () => {
+    repository.get.mockResolvedValue({
+      ...organization,
+      lifecycle: "inactive",
+    });
+    const body = JSON.stringify({
+      schemaVersion: 1,
+      expectedRevision: 1,
+      reason: "Edit a withdrawn record",
+      authoredDescription: "Private draft",
+    });
+    const init = {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer token",
+        "content-type": "application/json",
+      },
+      body,
+    };
+
+    const preview = await POST_PREVIEW(
+      new Request("https://example.test/preview", init),
+      context(),
+    );
+    const publish = await POST_PUBLISH(
+      new Request("https://example.test/publish", init),
+      context(),
+    );
+
+    expect(preview.status).toBe(409);
+    expect(publish.status).toBe(409);
     expect(repository.updateAuthoredFields).not.toHaveBeenCalled();
   });
 });

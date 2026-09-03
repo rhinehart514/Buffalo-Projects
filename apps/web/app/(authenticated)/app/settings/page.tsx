@@ -19,14 +19,19 @@ import {
 } from "./sections/AccountSection";
 import { DangerSection } from "./sections/DangerSection";
 import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
-import { IdentitySection } from "./sections/IdentitySection";
-import { PrivacySection } from "./sections/PrivacySection";
+import {
+  ProfileSection,
+  type ProfileVisibility,
+  type ProfileVouchPolicy,
+} from "./sections/ProfileSection";
 
-import { Button, PageHeader, PageShell } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { PageHeader, PageShell } from "@/components/ui/Surface";
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
-import { ExternalLink, Home } from "@/icons";
+import { Home } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
+import { profilePrivacyResponseSchema } from "@/lib/profilePrivacyResponse";
 import { emitBuilderChanged } from "@/lib/projectEvents";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/types/domain";
@@ -39,9 +44,6 @@ const SourcesSection = dynamic(() =>
 // ─── Helpers ─────────────────────────────────────────────────────────
 
 // ─── Page ────────────────────────────────────────────────────────────
-
-type Visibility = "private" | "link" | "public";
-type VouchPolicy = "anyone" | "approved";
 
 function readLegacyProfilePublic(builder: Builder): boolean | undefined {
   if (!("profilePublic" in builder)) {
@@ -60,25 +62,31 @@ export default function SettingsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const reduce = useReducedMotion() ?? false;
-  const [active, setActive] = useState<SettingsSectionId>("account");
+  const [active, setActive] = useState<SettingsSectionId>("profile");
 
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [savingProfile, setSavingProfile] = useState(false);
   const [originalBuilder, setOriginalBuilder] = useState<Builder | null>(null);
 
   const [connectingGithub, setConnectingGithub] = useState(false);
 
   // Profile
+  const [handle, setHandle] = useState("");
   const [name, setName] = useState("");
   const [oneLiner, setOneLiner] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
   const [skillDraft, setSkillDraft] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
 
-  // Privacy (immediate save)
-  const [visibility, setVisibility] = useState<Visibility>("link");
+  // Profile publication (immediate save)
+  const [visibility, setVisibility] = useState<ProfileVisibility>("link");
+  const [profileShareToken, setProfileShareToken] = useState<string | null>(
+    null,
+  );
   const [logVisible, setLogVisible] = useState(true);
-  const [vouchPolicy, setVouchPolicy] = useState<VouchPolicy>("anyone");
+  const [vouchPolicy, setVouchPolicy] = useState<ProfileVouchPolicy>("anyone");
 
   // Danger zone — typed-handle confirm
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -96,6 +104,7 @@ export default function SettingsPage() {
   }, [searchParams]);
 
   const populateForm = useCallback((b: Builder) => {
+    setHandle(b.handle ?? "");
     setName(b.name ?? "");
     setAvatarUrl(b.avatarUrl ?? "");
     setOneLiner(b.oneLiner ?? b.bio ?? "");
@@ -124,10 +133,12 @@ export default function SettingsPage() {
     }
     const controller = new AbortController();
     setLoading(true);
+    setLoadFailed(false);
     void (async () => {
       try {
         const token = await getIdToken();
         if (!token) {
+          setLoadFailed(true);
           return;
         }
         const res = await fetch("/api/builder", {
@@ -135,6 +146,7 @@ export default function SettingsPage() {
           signal: controller.signal,
         });
         if (!res.ok) {
+          setLoadFailed(true);
           toast.error("Failed to load your identity.");
           return;
         }
@@ -142,9 +154,43 @@ export default function SettingsPage() {
         if (data.builder) {
           setOriginalBuilder(data.builder);
           populateForm(data.builder);
+          const privacy = resolveBuilderPrivacy(
+            data.builder.privacy,
+            readLegacyProfilePublic(data.builder),
+          );
+          if (privacy === "link") {
+            const privacyResponse = await fetch("/api/builder/me/privacy", {
+              headers: { Authorization: `Bearer ${token}` },
+              signal: controller.signal,
+            });
+            if (!privacyResponse.ok) {
+              setLoadFailed(true);
+              toast.error("Failed to load your Profile share link.");
+              return;
+            }
+            const publication = profilePrivacyResponseSchema.safeParse(
+              await privacyResponse.json(),
+            );
+            if (
+              !publication.success ||
+              publication.data.privacy !== "link" ||
+              !publication.data.shareToken
+            ) {
+              setLoadFailed(true);
+              toast.error("Failed to load your Profile share link.");
+              return;
+            }
+            setProfileShareToken(publication.data.shareToken);
+          } else {
+            setProfileShareToken(null);
+          }
+        } else {
+          setOriginalBuilder(null);
+          setProfileShareToken(null);
         }
       } catch (err) {
-        if ((err as Error).name !== "AbortError") {
+        if (!(err instanceof DOMException && err.name === "AbortError")) {
+          setLoadFailed(true);
           toast.error("Failed to load your identity.");
         }
       } finally {
@@ -152,7 +198,7 @@ export default function SettingsPage() {
       }
     })();
     return () => controller.abort();
-  }, [user, authLoading, initialized, populateForm]);
+  }, [user, authLoading, initialized, populateForm, loadAttempt]);
 
   // ── Sticky section navigation ──
   const onSelect = useCallback((id: SettingsSectionId) => {
@@ -166,7 +212,11 @@ export default function SettingsPage() {
     if (loading) {
       return;
     }
-    const sectionId = window.location.hash.slice(1);
+    const hashSectionId = window.location.hash.slice(1);
+    const sectionId = hashSectionId === "privacy" ? "profile" : hashSectionId;
+    if (hashSectionId === "privacy") {
+      window.history.replaceState(null, "", "#profile");
+    }
     const hasSection = SETTINGS_SECTIONS.some(
       (section) => section.id === sectionId,
     );
@@ -212,14 +262,6 @@ export default function SettingsPage() {
     },
     [],
   );
-
-  const handleSaveAccount = async (handle: string): Promise<boolean> => {
-    const ok = await persistBuilder({ handle });
-    if (ok) {
-      toast.success("Account changes saved.");
-    }
-    return ok;
-  };
 
   const handleGitHubConnect = async () => {
     setConnectingGithub(true);
@@ -328,14 +370,21 @@ export default function SettingsPage() {
   const handleSaveProfile = async () => {
     setSavingProfile(true);
     try {
-      const ok = await persistBuilder({
+      const normalizedHandle = handle.trim();
+      if (
+        normalizedHandle !== originalBuilder?.handle &&
+        !(await persistBuilder({ handle: normalizedHandle }))
+      ) {
+        return;
+      }
+      const profileSaved = await persistBuilder({
         name: name.trim(),
         oneLiner: oneLiner.trim(),
         avatarUrl: avatarUrl.trim(),
         tags: skills,
       });
-      if (ok) {
-        toast.success("Identity saved.");
+      if (profileSaved) {
+        toast.success("Profile saved.");
       }
     } finally {
       setSavingProfile(false);
@@ -343,15 +392,76 @@ export default function SettingsPage() {
   };
 
   // Privacy toggles save immediately
-  const onVisibilityChange = (next: Visibility) => {
+  const onVisibilityChange = (next: ProfileVisibility) => {
+    const previous = visibility;
     setVisibility(next);
-    void persistBuilder({
-      privacy: next,
-    }).then((ok) => {
-      if (ok) {
-        toast.success("Privacy updated");
+    void (async () => {
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          setVisibility(previous);
+          toast.error("Not authenticated.");
+          return;
+        }
+        const response = await fetch("/api/builder/me/privacy", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ privacy: next }),
+        });
+        const publication = response.ok
+          ? profilePrivacyResponseSchema.safeParse(await response.json())
+          : null;
+        if (
+          !publication?.success ||
+          (next === "link" && !publication.data.shareToken)
+        ) {
+          setVisibility(previous);
+          toast.error("Failed to update Profile visibility.");
+          return;
+        }
+        setProfileShareToken(publication.data.shareToken ?? null);
+        setOriginalBuilder((builder) =>
+          builder ? { ...builder, privacy: publication.data.privacy } : builder,
+        );
+        emitBuilderChanged();
+        toast.success("Profile visibility updated.");
+      } catch {
+        setVisibility(previous);
+        toast.error("Failed to update Profile visibility.");
       }
-    });
+    })();
+  };
+
+  const rotateProfileShareLink = async () => {
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Not authenticated.");
+        return;
+      }
+      const response = await fetch("/api/builder/me/privacy", {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const publication = response.ok
+        ? profilePrivacyResponseSchema.safeParse(await response.json())
+        : null;
+      if (
+        !publication?.success ||
+        publication.data.privacy !== "link" ||
+        !publication.data.shareToken
+      ) {
+        toast.error("Failed to replace the Profile share link.");
+        return;
+      }
+      setProfileShareToken(publication.data.shareToken);
+      toast.success("Profile share link replaced.");
+    } catch {
+      toast.error("Failed to replace the Profile share link.");
+    }
   };
 
   const onLogVisibilityChange = (next: boolean) => {
@@ -359,14 +469,14 @@ export default function SettingsPage() {
     setLogVisible(next);
     void persistBuilder({ logVisible: next }).then((ok) => {
       if (ok) {
-        toast.success("Privacy updated");
+        toast.success("Work log visibility updated.");
       } else {
         setLogVisible(previous);
       }
     });
   };
 
-  const onVouchPolicyChange = (next: VouchPolicy) => {
+  const onVouchPolicyChange = (next: ProfileVouchPolicy) => {
     const previous = vouchPolicy;
     setVouchPolicy(next);
     const existingOpenTo = originalBuilder?.openTo ?? [];
@@ -458,21 +568,50 @@ export default function SettingsPage() {
     );
   }
 
+  if (loadFailed) {
+    return (
+      <PageShell contentClassName="max-w-3xl font-sans">
+        <div className="flex min-h-[60dvh] flex-col items-center justify-center px-6 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            Your Profile settings could not load.
+          </h1>
+          <p className="mt-3 max-w-md text-sm leading-6 text-foreground-secondary">
+            We could not confirm whether this account has a Builder record. No
+            Profile or Project settings were changed.
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            className="mt-6"
+            onClick={() => setLoadAttempt((attempt) => attempt + 1)}
+          >
+            Try again
+          </Button>
+        </div>
+      </PageShell>
+    );
+  }
+
   if (!originalBuilder) {
     return (
       <PageShell contentClassName="max-w-3xl font-sans">
         <div className="flex min-h-[60dvh] flex-col items-center justify-center px-6 text-center">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Create the work page for this account.
+            Create your private Builder record.
           </h1>
           <p className="mt-3 max-w-md text-sm leading-6 text-foreground-secondary">
-            This signed-in account does not have a builder profile yet. Paste
-            something you shipped and watch it become a structured record.
+            This account identifies you, but it does not have a profile. Add a
+            name and handle first; nothing becomes public until you choose a
+            publication setting.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <Button asChild>
-              <Link href="/join">Show your work</Link>
-            </Button>
+            <ButtonLink
+              render={
+                <Link href="/join?start=account&redirect=%2Fapp%2Fsettings%23profile" />
+              }
+            >
+              Set up profile
+            </ButtonLink>
           </div>
         </div>
       </PageShell>
@@ -481,31 +620,26 @@ export default function SettingsPage() {
 
   const publicProfileHref = originalBuilder.handle
     ? `/b/${originalBuilder.handle}`
-    : "/app/settings#account";
+    : null;
 
   return (
     <PageShell
-      contentClassName="max-w-reading font-sans"
+      contentClassName="max-w-[1180px] font-sans"
       header={
         <PageHeader
-          eyebrow="Settings"
-          title="Account and page settings."
-          description="Edit the basics: account, identity, connections, and visibility."
+          eyebrow="Profile publishing"
+          title="Launch and manage your profile."
+          description="Shape what represents you and publish it deliberately. Account security and private work remain separate."
           className="mb-8"
           actions={
             <>
-              <Button asChild variant="ghost" leftIcon={<Home size={16} />}>
-                <Link href="/app">Work</Link>
-              </Button>
-              <Button
-                asChild
-                variant="secondary"
-                leftIcon={<ExternalLink size={16} />}
-              >
-                <Link href={publicProfileHref}>
-                  {originalBuilder.handle ? "View page" : "Claim handle"}
-                </Link>
-              </Button>
+              <ButtonLink render={<Link href="/app" />} variant="ghost">
+                <Home size={16} aria-hidden />
+                Work
+              </ButtonLink>
+              <ButtonLink render={<Link href="/manage" />} variant="ghost">
+                Managed resources
+              </ButtonLink>
             </>
           }
         />
@@ -527,16 +661,16 @@ export default function SettingsPage() {
                 {active === "account" ? (
                   <AccountSection
                     userEmail={originalBuilder?.email ?? user?.email}
-                    initialHandle={originalBuilder.handle ?? ""}
                     onChangeEmail={handleChangeEmail}
                     onChangePassword={handleChangePassword}
-                    onSaveHandle={handleSaveAccount}
                   />
                 ) : null}
 
                 {active === "profile" ? (
-                  <IdentitySection
+                  <ProfileSection
                     userId={user?.uid ?? ""}
+                    handle={handle}
+                    setHandle={setHandle}
                     name={name}
                     setName={setName}
                     oneLiner={oneLiner}
@@ -547,8 +681,17 @@ export default function SettingsPage() {
                     setSkillDraft={setSkillDraft}
                     avatarUrl={avatarUrl}
                     setAvatarUrl={setAvatarUrl}
+                    savedProfileHref={publicProfileHref}
+                    shareToken={profileShareToken}
+                    visibility={visibility}
+                    logVisible={logVisible}
+                    vouchPolicy={vouchPolicy}
                     savingProfile={savingProfile}
                     onSaveProfile={() => void handleSaveProfile()}
+                    onVisibilityChange={onVisibilityChange}
+                    onRotateShareLink={() => void rotateProfileShareLink()}
+                    onLogVisibilityChange={onLogVisibilityChange}
+                    onVouchPolicyChange={onVouchPolicyChange}
                   />
                 ) : null}
 
@@ -558,17 +701,6 @@ export default function SettingsPage() {
                     onConnectGithub={() => void handleGitHubConnect()}
                     githubUsername={originalBuilder.githubUsername}
                     hasApiKey={originalBuilder.hasApiKey}
-                  />
-                ) : null}
-
-                {active === "privacy" ? (
-                  <PrivacySection
-                    visibility={visibility}
-                    logVisible={logVisible}
-                    vouchPolicy={vouchPolicy}
-                    onVisibilityChange={onVisibilityChange}
-                    onLogVisibilityChange={onLogVisibilityChange}
-                    onVouchPolicyChange={onVouchPolicyChange}
                   />
                 ) : null}
 

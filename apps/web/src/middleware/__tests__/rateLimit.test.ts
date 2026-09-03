@@ -1,8 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // ── Hoisted values ───────────────────────────────────────────────────
-const { mockLimit, mockSlidingWindow } = vi.hoisted(() => ({
+const { mockLimit, mockRatelimit, mockSlidingWindow } = vi.hoisted(() => ({
   mockLimit: vi.fn(),
+  mockRatelimit: vi.fn(),
   mockSlidingWindow: vi.fn(() => "sliding-window-config"),
 }));
 
@@ -27,13 +28,11 @@ const enabledConfig = {
 };
 
 function makeMocks(config: typeof disabledConfig) {
+  mockRatelimit.mockImplementation(() => ({ limit: mockLimit }));
+  Object.assign(mockRatelimit, { slidingWindow: mockSlidingWindow });
+
   vi.doMock("@upstash/ratelimit", () => {
-    const RatelimitClass = vi.fn().mockImplementation(() => ({
-      limit: mockLimit,
-    }));
-    // Static method used in createLimiter
-    (RatelimitClass as any).slidingWindow = mockSlidingWindow;
-    return { Ratelimit: RatelimitClass };
+    return { Ratelimit: mockRatelimit };
   });
 
   vi.doMock("@upstash/redis", () => ({
@@ -58,6 +57,10 @@ async function importWithConfig(config: typeof disabledConfig) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe("enforceApiRateLimit", () => {
@@ -151,10 +154,11 @@ describe("enforceApiRateLimit", () => {
 
     const request = new Request("http://localhost/api/test");
     await enforceApiRateLimit(request, "custom-user-123");
-    expect(mockLimit).toHaveBeenCalledWith("custom-user-123");
+    expect(mockLimit).toHaveBeenCalledWith("/api/test:custom-user-123");
   });
 
-  it("extracts IP from x-forwarded-for header", async () => {
+  it("uses Vercel's platform IP when running on Vercel", async () => {
+    vi.stubEnv("VERCEL", "1");
     const enforceApiRateLimit = await importWithConfig(enabledConfig);
     mockLimit.mockResolvedValueOnce({
       success: true,
@@ -167,10 +171,11 @@ describe("enforceApiRateLimit", () => {
       headers: { "x-forwarded-for": "10.0.0.1, 10.0.0.2" },
     });
     await enforceApiRateLimit(request);
-    expect(mockLimit).toHaveBeenCalledWith("10.0.0.1");
+    expect(mockLimit).toHaveBeenCalledWith("/api/test:10.0.0.1");
   });
 
-  it("falls back to anonymous when no IP headers present", async () => {
+  it("prefers Vercel's platform-specific IP header", async () => {
+    vi.stubEnv("VERCEL", "1");
     const enforceApiRateLimit = await importWithConfig(enabledConfig);
     mockLimit.mockResolvedValueOnce({
       success: true,
@@ -179,8 +184,126 @@ describe("enforceApiRateLimit", () => {
       reset: Date.now() + 60000,
     });
 
+    const request = new Request("http://localhost/api/test", {
+      headers: {
+        "x-forwarded-for": "10.0.0.1",
+        "x-vercel-forwarded-for": "203.0.113.20",
+      },
+    });
+    await enforceApiRateLimit(request);
+    expect(mockLimit).toHaveBeenCalledWith("/api/test:203.0.113.20");
+  });
+
+  it("does not trust generic proxy headers outside a recognized proxy", async () => {
+    const enforceApiRateLimit = await importWithConfig(enabledConfig);
+    mockLimit.mockResolvedValueOnce({
+      success: true,
+      limit: 10,
+      remaining: 9,
+      reset: Date.now() + 60000,
+    });
+
+    const request = new Request("http://localhost/api/test", {
+      headers: {
+        "x-client-ip": "1.2.3.4",
+        "x-forwarded-for": "5.6.7.8",
+        "x-real-ip": "9.9.9.9",
+      },
+    });
+    await enforceApiRateLimit(request);
+    expect(mockLimit).toHaveBeenCalledWith("/api/test:anonymous");
+  });
+
+  it("uses Cloudflare's connecting IP when the Cloudflare marker is present", async () => {
+    vi.stubEnv("CF_PAGES", "1");
+    const enforceApiRateLimit = await importWithConfig(enabledConfig);
+    mockLimit.mockResolvedValueOnce({
+      success: true,
+      limit: 10,
+      remaining: 9,
+      reset: Date.now() + 60000,
+    });
+
+    const request = new Request("http://localhost/api/test", {
+      headers: {
+        "cf-connecting-ip": "7.7.7.7",
+        "cf-ray": "abc123-BUF",
+      },
+    });
+    await enforceApiRateLimit(request);
+    expect(mockLimit).toHaveBeenCalledWith("/api/test:7.7.7.7");
+  });
+
+  it("does not trust Cloudflare headers without the trusted deployment signal", async () => {
+    const enforceApiRateLimit = await importWithConfig(enabledConfig);
+    mockLimit.mockResolvedValueOnce({
+      success: true,
+      limit: 10,
+      remaining: 9,
+      reset: Date.now() + 60000,
+    });
+
+    const request = new Request("http://localhost/api/test", {
+      headers: {
+        "cf-connecting-ip": "7.7.7.7",
+        "cf-ray": "abc123-BUF",
+      },
+    });
+    await enforceApiRateLimit(request);
+    expect(mockLimit).toHaveBeenCalledWith("/api/test:anonymous");
+  });
+
+  it("keeps distributed limits isolated by endpoint", async () => {
+    const enforceApiRateLimit = await importWithConfig(enabledConfig);
+    mockLimit.mockResolvedValue({
+      success: true,
+      limit: 10,
+      remaining: 9,
+      reset: Date.now() + 60000,
+    });
+
+    await enforceApiRateLimit(
+      new Request("http://localhost/api/first"),
+      "same-identifier",
+    );
+    await enforceApiRateLimit(
+      new Request("http://localhost/api/second"),
+      "same-identifier",
+    );
+
+    expect(mockLimit).toHaveBeenNthCalledWith(1, "/api/first:same-identifier");
+    expect(mockLimit).toHaveBeenNthCalledWith(2, "/api/second:same-identifier");
+  });
+
+  it("caches the distributed limiter instance", async () => {
+    const enforceApiRateLimit = await importWithConfig(enabledConfig);
+    mockLimit.mockResolvedValue({
+      success: true,
+      limit: 10,
+      remaining: 9,
+      reset: Date.now() + 60000,
+    });
+
     const request = new Request("http://localhost/api/test");
     await enforceApiRateLimit(request);
-    expect(mockLimit).toHaveBeenCalledWith("anonymous");
+    await enforceApiRateLimit(request);
+
+    expect(mockRatelimit).toHaveBeenCalledTimes(1);
+  });
+
+  it("evicts the oldest memory bucket at the capacity boundary", async () => {
+    const enforceApiRateLimit = await importWithConfig(disabledConfig);
+    const requestFor = (path: string) => new Request(`http://localhost${path}`);
+
+    await enforceApiRateLimit(requestFor("/api/fill/oldest"));
+    for (let index = 0; index < 10_000; index += 1) {
+      await enforceApiRateLimit(requestFor(`/api/fill/${index}`));
+    }
+
+    const oldest = await enforceApiRateLimit(requestFor("/api/fill/oldest"));
+    const newest = await enforceApiRateLimit(requestFor("/api/fill/9999"));
+
+    expect(oldest.remaining).toBe(9);
+    expect(newest.remaining).toBe(8);
   });
 });

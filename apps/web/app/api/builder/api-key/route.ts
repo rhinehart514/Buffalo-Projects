@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "crypto";
 
 import { NextResponse } from "next/server";
 
+import { API_KEY_LIFETIME_MS } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
@@ -33,12 +34,14 @@ export async function POST(request: Request) {
     // Generate key: bp_ + 32 hex chars
     const apiKey = `bp_${randomBytes(16).toString("hex")}`;
     const apiKeyHash = createHash("sha256").update(apiKey).digest("hex");
+    const expiresAt = new Date(Date.now() + API_KEY_LIFETIME_MS).toISOString();
 
-    // Store only the hash
-    await builderRef.update({ apiKeyHash });
+    // Store only the hash and a server-enforced lifetime. Legacy keys without
+    // an expiry remain valid until rotated for a backwards-compatible rollout.
+    await builderRef.update({ apiKeyHash, apiKeyExpiresAt: expiresAt });
 
     return NextResponse.json(
-      { apiKey },
+      { apiKey, expiresAt },
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (err) {

@@ -13,7 +13,7 @@ These records own accepted product and architecture boundaries. They do not prov
 | [`0007`](0007-compile-deep-modules-through-shared-capability-and-surface-runtimes.md) | Accepted technical and product-surface direction | Compose deep domain modules through versioned shared Capability and authored surface contracts without flattening domain semantics or multiplying permanent surfaces. |
 | [`0008`](0008-introduce-spaces-as-physical-capability.md) | Partially superseded by 0010 | Introduce Spaces as Buffalo Projects' earned physical Capability and distribution presence while keeping Places independent and Events source-neutral. |
 | [`0009`](0009-operate-the-result-to-capability-production-loop.md) | Accepted company operating and product direction | Carry live triggers through delivery, Result evidence, Follow-through, authorized learning, and repeated Capability that can become Infrastructure. |
-| [`0010`](0010-build-sovereign-organizations-spaces-and-cohorts.md) | Accepted product and architecture direction; implementation pending | Build Organizations as durable local actors, operator-controlled Spaces, portable private-first Cohorts, embeddable operations, and credible open-source exit without flattening Jobs, Events, Places, or authority. |
+| [`0010`](0010-build-sovereign-organizations-spaces-and-cohorts.md) | Accepted product and architecture direction; implementation in progress | Build Organizations as durable local actors, operator-controlled Spaces, portable private-first Cohorts, embeddable operations, and credible open-source exit without flattening Jobs, Events, Places, or authority. |
 
 ## Reading order
 

@@ -83,7 +83,7 @@ describe("buildWorkLog", () => {
 // hub fetches via /api/builder/work-entries, which returns NextResponse.json —
 // degrading the Timestamp to a plain { seconds } object (no Date, no ISO
 // string). buildWorkLog must still sort and date it, not emit NaN and silently
-// scramble the log order. See WORK-SPEC §2.1.
+// scramble the log order. WorkEntry is the sole live work ledger (ADR 0002).
 describe("buildWorkLog date coercion across a JSON boundary", () => {
   it("dates an entry whose occurredAt arrived as a serialized Timestamp", () => {
     const serialized = {

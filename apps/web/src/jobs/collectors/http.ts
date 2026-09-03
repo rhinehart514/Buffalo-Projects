@@ -8,8 +8,9 @@ import type {
   RawLocation,
   WorkMode,
 } from "../types";
-import { normalizeSafeUrl } from "../urlSafety";
+import { normalizeSafeUrl, type UrlSafetyOptions } from "../urlSafety";
 
+import { readResponseText as readBoundedResponseText } from "./responseBody";
 import {
   DEFAULT_MAX_RESPONSE_BYTES,
   DEFAULT_TIMEOUT_MS,
@@ -44,17 +45,17 @@ export class CollectorError extends Error {
 }
 
 export function collectorFailure(
-  error: unknown,
+  cause: unknown,
   kind: CollectorFailure["kind"],
   url: string | null = null,
   externalId: string | null = null,
 ): CollectorFailure {
-  if (error instanceof CollectorError) {
+  if (cause instanceof CollectorError) {
     return {
       kind,
-      code: error.code,
-      message: error.message,
-      httpStatus: error.status,
+      code: cause.code,
+      message: cause.message,
+      httpStatus: cause.status,
       url,
       externalId,
     };
@@ -63,7 +64,7 @@ export function collectorFailure(
   return {
     kind,
     code: "fetch",
-    message: errorMessage(error),
+    message: errorMessage(cause),
     httpStatus: null,
     url,
     externalId,
@@ -113,29 +114,32 @@ export function collectorJobsWithEvidence(
   return jobs;
 }
 
-function errorMessage(value: unknown): string {
-  return value instanceof Error ? value.message : String(value);
+function errorMessage(cause: unknown): string {
+  return cause instanceof Error ? cause.message : String(cause);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function safeUrl(
-  value: unknown,
+  value: string | null | undefined,
   baseUrl?: string,
   allowedHosts?: readonly string[],
   allowedHostRelation?: "exact" | "subdomain",
 ): string | null {
-  const options = {
-    ...(baseUrl === undefined ? {} : { baseUrl }),
-    ...(allowedHosts === undefined
-      ? {}
-      : {
-          allowedHosts,
-          allowedHostRelation: allowedHostRelation ?? "exact",
-        }),
-  };
+  const options: UrlSafetyOptions = {};
+  if (baseUrl !== undefined) {
+    options.baseUrl = baseUrl;
+  }
+  if (allowedHosts !== undefined) {
+    options.allowedHosts = allowedHosts;
+    options.allowedHostRelation = allowedHostRelation ?? "exact";
+  }
   return normalizeSafeUrl(value, options);
 }
 
-function imageProvenance(value: unknown): ImageProvenance {
+function imageProvenance(value: string | null): ImageProvenance {
   switch (value) {
     case "employer":
     case "official_careers_page":
@@ -148,7 +152,7 @@ function imageProvenance(value: unknown): ImageProvenance {
   }
 }
 
-function imageReviewState(value: unknown): ImageReviewState {
+function imageReviewState(value: string | null): ImageReviewState {
   switch (value) {
     case "unreviewed":
     case "reviewed":
@@ -162,7 +166,7 @@ function imageReviewState(value: unknown): ImageReviewState {
 export function safeImageReference(
   value: unknown,
   baseUrl?: string,
-  sourceUrl?: unknown,
+  sourceUrl?: string | null,
 ): ImageReference | null {
   if (Array.isArray(value)) {
     for (const candidate of value) {
@@ -186,16 +190,22 @@ export function safeImageReference(
       : null;
   }
 
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value)) {
     return null;
   }
 
-  const record = value as Record<string, unknown>;
+  const record = recordValue(value);
+  if (!record) {
+    return null;
+  }
   const url = safeUrl(
-    record["url"] ?? record["image"] ?? record["imageUrl"],
+    stringValue(record["url"] ?? record["image"] ?? record["imageUrl"]),
     baseUrl,
   );
-  const sanitizedSourceUrl = safeUrl(record["sourceUrl"] ?? sourceUrl, baseUrl);
+  const sanitizedSourceUrl = safeUrl(
+    stringValue(record["sourceUrl"]) ?? sourceUrl,
+    baseUrl,
+  );
   if (!url && !sanitizedSourceUrl) {
     return null;
   }
@@ -203,13 +213,13 @@ export function safeImageReference(
   return {
     url,
     sourceUrl: sanitizedSourceUrl,
-    provenance: imageProvenance(record["provenance"]),
-    reviewState: imageReviewState(record["reviewState"]),
+    provenance: imageProvenance(stringValue(record["provenance"])),
+    reviewState: imageReviewState(stringValue(record["reviewState"])),
   };
 }
 
-function organizationKey(value: unknown): string | null {
-  if (typeof value !== "string") {
+function organizationKey(value: string | null): string | null {
+  if (value === null) {
     return null;
   }
 
@@ -222,9 +232,9 @@ function organizationKey(value: unknown): string | null {
 }
 
 export function organizationMatches(
-  actual: unknown,
-  expected: unknown,
-  aliases: readonly unknown[] = [],
+  actual: string | null,
+  expected: string | null,
+  aliases: readonly (string | null)[] = [],
 ): boolean {
   const actualKey = organizationKey(actual);
   if (!actualKey) {
@@ -244,11 +254,7 @@ function headersToRecord(
   }
 
   if (headers instanceof Headers) {
-    const result: Record<string, string> = {};
-    headers.forEach((value, key) => {
-      result[key] = value;
-    });
-    return result;
+    return Object.fromEntries(headers.entries());
   }
 
   if (Array.isArray(headers)) {
@@ -258,143 +264,15 @@ function headersToRecord(
   return Object.fromEntries(Object.entries(headers));
 }
 
-function contentLength(response: CollectorResponse): number | null {
-  const raw = response.headers?.get("content-length");
-  if (!raw) {
-    return null;
-  }
-
-  const parsed = Number(raw);
-  return Number.isInteger(parsed) && parsed >= 0 ? parsed : null;
-}
-
-interface ReaderLike {
-  read(): Promise<unknown>;
-  cancel?(): Promise<void> | void;
-}
-
-function responseReader(body: unknown): ReaderLike | null {
-  if (!body || typeof body !== "object") {
-    return null;
-  }
-
-  const getReader = (body as { getReader?: () => unknown }).getReader;
-  if (typeof getReader !== "function") {
-    return null;
-  }
-
-  const reader = getReader.call(body);
-  if (!reader || typeof reader !== "object") {
-    return null;
-  }
-
-  const read = (reader as { read?: () => Promise<unknown> }).read;
-  if (typeof read !== "function") {
-    return null;
-  }
-
-  return {
-    read: () => read.call(reader),
-    cancel:
-      typeof (reader as { cancel?: unknown }).cancel === "function"
-        ? () => (reader as { cancel: () => Promise<void> }).cancel()
-        : undefined,
-  };
-}
-
-function chunkBytes(value: unknown): Uint8Array | null {
-  if (value instanceof Uint8Array) {
-    return value;
-  }
-  if (value instanceof ArrayBuffer) {
-    return new Uint8Array(value);
-  }
-  if (ArrayBuffer.isView(value)) {
-    return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
-  }
-  return null;
-}
-
-export async function readResponseText(
+export function readResponseText(
   response: CollectorResponse,
   maxBytes: number,
 ): Promise<string> {
-  const advertisedLength = contentLength(response);
-  if (advertisedLength !== null && advertisedLength > maxBytes) {
-    throw new CollectorError(
-      `Response advertises ${advertisedLength} bytes; limit is ${maxBytes}`,
-      "response_too_large",
-    );
-  }
-
-  const reader = responseReader(response.body);
-  if (!reader) {
-    if (advertisedLength === null) {
-      throw new CollectorError(
-        "Response has no stream and no trustworthy content-length",
-        "response_too_large",
-      );
-    }
-    const text = await response.text();
-    if (typeof text !== "string") {
-      throw new CollectorError(
-        "Response text() did not return a string",
-        "fetch",
-      );
-    }
-    const bytes = new TextEncoder().encode(text).byteLength;
-    if (bytes > maxBytes) {
-      throw new CollectorError(
-        `Response is ${bytes} bytes; limit is ${maxBytes}`,
-        "response_too_large",
-      );
-    }
-    return text;
-  }
-
-  const chunks: Uint8Array[] = [];
-  let totalBytes = 0;
-
-  while (true) {
-    const result = await reader.read();
-    if (!result || typeof result !== "object") {
-      throw new CollectorError(
-        "Response stream returned an invalid chunk",
-        "fetch",
-      );
-    }
-
-    const done = (result as { done?: unknown }).done === true;
-    if (done) {
-      break;
-    }
-
-    const chunk = chunkBytes((result as { value?: unknown }).value);
-    if (!chunk) {
-      throw new CollectorError(
-        "Response stream returned an invalid chunk",
-        "fetch",
-      );
-    }
-
-    totalBytes += chunk.byteLength;
-    if (totalBytes > maxBytes) {
-      await reader.cancel?.();
-      throw new CollectorError(
-        `Response exceeds ${maxBytes} bytes`,
-        "response_too_large",
-      );
-    }
-    chunks.push(chunk);
-  }
-
-  const bytes = new Uint8Array(totalBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return new TextDecoder().decode(bytes);
+  return readBoundedResponseText(
+    response,
+    maxBytes,
+    (message, code) => new CollectorError(message, code),
+  );
 }
 
 function defaultFetcher(input: string, init?: RequestInit): Promise<Response> {
@@ -408,7 +286,10 @@ function validResponse(value: unknown): value is CollectorResponse {
   if (typeof value !== "object" || value === null) {
     return false;
   }
-  const response = value as Record<string, unknown>;
+  const response = recordValue(value);
+  if (!response) {
+    return false;
+  }
   return (
     typeof response["ok"] === "boolean" &&
     typeof response["status"] === "number" &&
@@ -632,6 +513,7 @@ export async function fetchJson<T>(
 ): Promise<T> {
   const response = await fetchTextWithStatus(url, options);
   try {
+    // SAFETY: The adapter-specific collector narrows this parsed payload before reading fields.
     return JSON.parse(response.text) as T;
   } catch (error) {
     throw new CollectorError(
@@ -649,6 +531,7 @@ export async function fetchJsonWithStatus<T>(
 ): Promise<{ data: T; status: number }> {
   const response = await fetchTextWithStatus(url, options);
   try {
+    // SAFETY: The adapter-specific collector narrows this parsed payload before reading fields.
     return { data: JSON.parse(response.text) as T, status: response.status };
   } catch (error) {
     throw new CollectorError(
@@ -660,12 +543,15 @@ export async function fetchJsonWithStatus<T>(
   }
 }
 
-export function canonicalUrl(value: unknown, baseUrl?: string): string | null {
+export function canonicalUrl(
+  value: string | null | undefined,
+  baseUrl?: string,
+): string | null {
   return safeUrl(value, baseUrl);
 }
 
 export function externalIdFromUrl(
-  value: unknown,
+  value: string | null | undefined,
   baseUrl?: string,
 ): string | null {
   const canonical = canonicalUrl(value, baseUrl);
@@ -704,9 +590,7 @@ export function stringValue(value: unknown): string | null {
 }
 
 export function recordValue(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
+  return isRecord(value) ? value : null;
 }
 
 export function stringField(
@@ -822,12 +706,16 @@ export function locationInput(value: unknown): string | RawLocation | null {
   }
 
   const location: RawLocation = {};
-  const raw = stringField(record, "raw", "display");
-  const address = stringField(record, "address", "streetAddress");
-  const city = stringField(record, "city", "addressLocality");
-  const region = stringField(record, "region", "addressRegion");
-  const postalCode = stringField(record, "postalCode");
-  const country = stringField(record, "country", "addressCountry");
+  const raw = stringValue(record["raw"]) ?? stringValue(record["display"]);
+  const address =
+    stringValue(record["address"]) ?? stringValue(record["streetAddress"]);
+  const city =
+    stringValue(record["city"]) ?? stringValue(record["addressLocality"]);
+  const region =
+    stringValue(record["region"]) ?? stringValue(record["addressRegion"]);
+  const postalCode = stringValue(record["postalCode"]);
+  const country =
+    stringValue(record["country"]) ?? stringValue(record["addressCountry"]);
   if (raw) {
     location.raw = raw;
   }

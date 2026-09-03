@@ -1,6 +1,7 @@
 export type Tab =
   | "users"
   | "access"
+  | "stewardship"
   | "vouches"
   | "proposals"
   | "cohort"

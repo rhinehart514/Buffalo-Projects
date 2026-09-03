@@ -51,9 +51,7 @@ describe("ManagementSignUpScreen", () => {
     await user.type(screen.getByLabelText("Your name"), "Avery Operator");
     await user.type(screen.getByLabelText("Email"), "avery@example.org");
     await user.type(screen.getByLabelText("Password"), "Strongpass1");
-    await user.click(
-      screen.getByRole("button", { name: "Create private account" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Create account" }));
 
     expect(mocks.signUp).toHaveBeenCalledWith(
       "avery@example.org",

@@ -45,6 +45,33 @@ describe("verifyApiKey", () => {
     });
   });
 
+  it("accepts a newly issued key before its expiry", async () => {
+    matchingBuilder({
+      email: "builder@example.com",
+      status: "active",
+      apiKeyExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+
+    await expect(verifyApiKey(request())).resolves.toMatchObject({
+      uid: "builder-1",
+    });
+  });
+
+  it("rejects an expired or malformed key expiry", async () => {
+    for (const apiKeyExpiresAt of [
+      new Date(Date.now() - 1_000).toISOString(),
+      "not-a-timestamp",
+    ]) {
+      matchingBuilder({
+        email: "builder@example.com",
+        status: "active",
+        apiKeyExpiresAt,
+      });
+
+      await expect(verifyApiKey(request())).resolves.toBeNull();
+    }
+  });
+
   it.each([
     ["suspended", { status: "suspended" }],
     ["deleted", { status: "deleted" }],

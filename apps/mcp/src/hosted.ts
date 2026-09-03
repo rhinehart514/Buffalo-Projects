@@ -137,6 +137,23 @@ export function hostedProjectRepository() {
   });
 }
 
+const DEFAULT_HTTP_TIMEOUT_MS = 15_000;
+
+function hostedRequestTimeoutMs(): number {
+  const configured = Number.parseInt(
+    process.env["BUFFALO_HTTP_TIMEOUT_MS"] ?? "",
+    10,
+  );
+  return Number.isSafeInteger(configured) && configured > 0
+    ? configured
+    : DEFAULT_HTTP_TIMEOUT_MS;
+}
+
+function boundedSignal(existing: AbortSignal | null | undefined): AbortSignal {
+  const deadline = AbortSignal.timeout(hostedRequestTimeoutMs());
+  return existing ? AbortSignal.any([existing, deadline]) : deadline;
+}
+
 /**
  * Send one authenticated request only to the configured Buffalo origin.
  * Redirects are refused so the bearer never follows a response to another
@@ -170,6 +187,7 @@ export async function hostedFetch(
     ...init,
     headers,
     redirect: "error",
+    signal: boundedSignal(init.signal),
   });
 }
 

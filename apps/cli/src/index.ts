@@ -33,6 +33,14 @@ import {
   printUsageError,
   usage,
 } from "./cliOutput.js";
+
+interface CliErrorOutput {
+  ok: false;
+  error: string;
+  next?: string;
+  status?: number;
+  baseUrl?: string;
+}
 // ── The self-loop: memory (read) + session capture (write) ──────────────
 //
 // The same record that fills from your work is your agent's memory of you.
@@ -160,13 +168,7 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
     // message in text mode.
     if (error instanceof CliActionError) {
       if (options.json) {
-        const output: {
-          ok: false;
-          error: string;
-          next?: string;
-          status?: number;
-          baseUrl?: string;
-        } = {
+        const output: CliErrorOutput = {
           ok: false,
           error: error.message,
         };

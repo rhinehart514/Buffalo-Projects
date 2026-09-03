@@ -31,6 +31,7 @@ Share typography, spacing logic, material roles, color meaning, border language,
 - Default to an open field, the useful object, and almost no apparatus. Introduce local controls when someone engages the object; reveal advanced capability only when the task requires it.
 - Let prose sit on the field, lists remain lists, and source metadata attach directly to the fact or claim it qualifies. A boundary must mark an independent object, interaction, selection, or change of context.
 - Keep controls compact when compactness leaves more room for the work. A short action should not become full-width merely to look comfortable. Touch targets and accessible names remain complete even when the visible geometry is small.
+- Do not create density with miniature control labels or cramped gutters. Text actions should remain comfortably readable and controls in one group should share a height; use material and color, not mismatched size, to express hierarchy.
 - Navigation establishes location and then recedes. Persistent toolbars exist only when their commands remain repeatedly relevant to the current object or view.
 - Floating controls require a meaningful content plane—such as the Map, media, a visualization, a document, or a timeline—whose context remains useful beneath them.
 - Asymmetric tiled composition is allowed when unequal regions express real hierarchy and together form one coherent object. It is not permission for a dashboard wall or a generic bento grid.
@@ -182,7 +183,7 @@ Durable company meaning and public interpretation live in [`COMPANY.md`](../COMP
 - Call the private continuation surface **Your work** in the interface. Projects are the things inside it; `workspace` may remain an implementation term but should not be the person's required vocabulary.
 - A return should begin with what changed and the strongest current move. Do not make someone reconstruct the original search or land them on an activity dashboard. `Working`, `stuck`, and `moved forward` are enough to change the next answer without converting progress into engagement theater.
 - Use progressive controls and one clear next action. Avoid floating control piles and explanatory copy that compensates for an unclear product.
-- Let route groups own the composition they need. The Map is spatial; reading pages, authentication, the inherited workspace, and the design lab should not be forced through one universal shell.
+- Let route groups own the composition they need. The Map is spatial; reading pages, authentication, and the inherited workspace should not be forced through one universal shell.
 - Mobile changes the composition instead of compressing a desktop rail, viewport, and inspector into a phone.
 
 ## Avoid

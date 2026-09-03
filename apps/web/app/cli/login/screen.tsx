@@ -6,34 +6,18 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
-import { Button } from "@/components/ui";
-import { Surface } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 import { Loader2 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
+import {
+  isCliAuthorizationCode,
+  isCliCodeChallenge,
+  isCliLoginState,
+  safeCliCallbackUrl,
+} from "@/lib/cliLogin";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
-
-function safeCallbackUrl(value: string | null): URL | null {
-  if (!value) {
-    return null;
-  }
-
-  try {
-    const url = new URL(value);
-    const isLocalHost =
-      url.hostname === "127.0.0.1" ||
-      url.hostname === "localhost" ||
-      url.hostname === "::1";
-
-    if (url.protocol !== "http:" || !isLocalHost) {
-      return null;
-    }
-
-    return url;
-  } catch {
-    return null;
-  }
-}
 
 async function withTimeout<T>(
   work: Promise<T>,
@@ -56,16 +40,45 @@ async function withTimeout<T>(
   }
 }
 
+interface CliLoginResponse {
+  authorizationCode?: string;
+  error?: string;
+}
+
+function isCliLoginResponse(value: unknown): value is CliLoginResponse {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+  // SAFETY: this guard reads only the optional fields owned by the authorization response contract.
+  const candidate = value as {
+    authorizationCode?: unknown;
+    error?: unknown;
+  };
+  return (
+    (candidate.authorizationCode === undefined ||
+      typeof candidate.authorizationCode === "string") &&
+    (candidate.error === undefined || typeof candidate.error === "string")
+  );
+}
+
+function responseField(
+  value: CliLoginResponse | null,
+  key: "authorizationCode" | "error",
+): string | null {
+  return value?.[key] ?? null;
+}
+
 export function CliLoginScreen() {
   const searchParams = useSearchParams();
   const user = useAuthStore((state) => state.user);
   const loading = useAuthStore((state) => state.loading);
   const [authTimedOut, setAuthTimedOut] = useState(false);
   const callbackUrl = useMemo(
-    () => safeCallbackUrl(searchParams.get("callback")),
+    () => safeCliCallbackUrl(searchParams.get("callback")),
     [searchParams],
   );
   const state = searchParams.get("state");
+  const codeChallenge = searchParams.get("code_challenge");
   const authorizationStarted = useRef(false);
   const [status, setStatus] = useState<
     "idle" | "authorizing" | "done" | "error"
@@ -83,85 +96,74 @@ export function CliLoginScreen() {
     return () => clearTimeout(timeout);
   }, [loading]);
 
-  useEffect(() => {
-    if ((loading && !authTimedOut) || !user || !callbackUrl || !state) {
-      return;
-    }
-
-    if (authorizationStarted.current) {
+  const authorize = async () => {
+    if (
+      authorizationStarted.current ||
+      !user ||
+      !callbackUrl ||
+      !isCliLoginState(state) ||
+      !isCliCodeChallenge(codeChallenge)
+    ) {
       return;
     }
 
     authorizationStarted.current = true;
-    let cancelled = false;
-    const destination = callbackUrl;
     const loginState = state;
+    const loginChallenge = codeChallenge;
+    try {
+      setStatus("authorizing");
+      const idToken = await withTimeout(
+        getIdToken(),
+        "Your browser session took too long to respond. Sign in again.",
+      );
 
-    async function authorize() {
-      try {
-        setStatus("authorizing");
-        const idToken = await withTimeout(
-          getIdToken(),
-          "Your browser session took too long to respond. Sign in again.",
-        );
-
-        if (!idToken) {
-          throw new Error("Your browser session expired. Sign in again.");
-        }
-
-        const response = await withTimeout(
-          fetch("/api/builder/api-key", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${idToken}`,
-            },
-          }),
-          "Could not create a CLI token in time. Try again.",
-        );
-        const data = (await response.json()) as {
-          apiKey?: string;
-          error?: string;
-        };
-
-        if (!response.ok || !data.apiKey) {
-          throw new Error(data.error ?? "Could not create a CLI token.");
-        }
-
-        if (cancelled) {
-          return;
-        }
-
-        destination.searchParams.set("token", data.apiKey);
-        destination.searchParams.set("state", loginState);
-        setStatus("done");
-        window.location.assign(destination.toString());
-      } catch (caught) {
-        if (cancelled) {
-          return;
-        }
-
-        const message =
-          caught instanceof Error
-            ? caught.message
-            : "Could not connect the CLI.";
-        setError(message);
-        setStatus("error");
-
-        if (callbackUrl && state) {
-          const destination = new URL(callbackUrl.toString());
-          destination.searchParams.set("error", message);
-          destination.searchParams.set("state", state);
-          window.location.assign(destination.toString());
-        }
+      if (!idToken) {
+        throw new Error("Your browser session expired. Sign in again.");
       }
+
+      const response = await withTimeout(
+        fetch("/api/builder/api-key/authorize", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            codeChallenge: loginChallenge,
+            redirectUri: callbackUrl.toString(),
+            state: loginState,
+          }),
+        }),
+        "Could not prepare CLI authorization in time. Try again.",
+      );
+      const rawData: unknown = await response.json().catch(() => null);
+      const data = isCliLoginResponse(rawData) ? rawData : null;
+      const authorizationCode = responseField(data, "authorizationCode");
+
+      if (!response.ok || !isCliAuthorizationCode(authorizationCode)) {
+        throw new Error(
+          responseField(data, "error") ??
+            "Could not prepare CLI authorization.",
+        );
+      }
+
+      const destination = new URL(callbackUrl.toString());
+      destination.searchParams.set("code", authorizationCode);
+      destination.searchParams.set("state", loginState);
+      setStatus("done");
+      window.location.assign(destination.toString());
+    } catch (caught) {
+      const message =
+        caught instanceof Error ? caught.message : "Could not connect the CLI.";
+      setError(message);
+      setStatus("error");
+
+      const destination = new URL(callbackUrl.toString());
+      destination.searchParams.set("error", message);
+      destination.searchParams.set("state", loginState);
+      window.location.assign(destination.toString());
     }
-
-    void authorize();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [authTimedOut, callbackUrl, loading, state, user]);
+  };
 
   const reduce = useReducedMotion() ?? false;
   const redirect = `/cli/login?${searchParams.toString()}`;
@@ -184,12 +186,14 @@ export function CliLoginScreen() {
             Connect your terminal.
           </h1>
           <p className="text-sm leading-6 text-foreground-secondary">
-            This creates a local CLI token and returns it to the terminal that
-            opened this page.
+            This connects the terminal that opened this page without exposing
+            its long-lived key in the browser URL.
           </p>
         </div>
 
-        {!callbackUrl || !state ? (
+        {!callbackUrl ||
+        !isCliLoginState(state) ||
+        !isCliCodeChallenge(codeChallenge) ? (
           <Surface variant="panel" radius="lg" padding="lg">
             <p className="text-sm leading-6 text-foreground-secondary">
               This login link is missing its local callback. Run{" "}
@@ -219,9 +223,9 @@ export function CliLoginScreen() {
             <p className="text-sm text-foreground-secondary">
               Sign in first to finish connecting the CLI.
             </p>
-            <Button asChild size="md">
-              <Link href={signInHref}>Sign in to continue</Link>
-            </Button>
+            <ButtonLink render={<Link href={signInHref} />} size="md">
+              Sign in to continue
+            </ButtonLink>
           </Surface>
         ) : status === "error" ? (
           <Surface
@@ -232,9 +236,13 @@ export function CliLoginScreen() {
           >
             <p className="text-sm text-foreground-secondary">{error}</p>
             {callbackUrl && state ? (
-              <Button asChild variant="secondary" size="md">
-                <a href={callbackUrl.toString()}>Return to terminal</a>
-              </Button>
+              <ButtonLink
+                href={callbackUrl.toString()}
+                variant="secondary"
+                size="md"
+              >
+                Return to terminal
+              </ButtonLink>
             ) : null}
           </Surface>
         ) : status === "done" ? (
@@ -257,10 +265,21 @@ export function CliLoginScreen() {
             variant="panel"
             radius="lg"
             padding="lg"
-            className="flex items-center gap-2.5 text-sm text-foreground-secondary"
+            className="flex flex-col gap-4"
           >
-            <Loader2 className="size-4" aria-hidden="true" />
-            Creating your CLI token...
+            <p className="text-sm leading-6 text-foreground-secondary">
+              This authorizes the terminal that started this login. Buffalo will
+              return a short-lived code to that terminal; the long-lived CLI key
+              is generated there and is never placed in this URL.
+            </p>
+            <Button
+              type="button"
+              size="md"
+              status={status === "authorizing" ? "pending" : undefined}
+              onClick={() => void authorize()}
+            >
+              Authorize this terminal
+            </Button>
           </Surface>
         )}
       </div>

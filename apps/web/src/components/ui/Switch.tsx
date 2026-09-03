@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 /**
  * Switch — pill toggle on the `h-9` control line, built on Base UI's Switch.
  *
- * On = clear-blue track (the `success` channel = Buffalo blue `#2196F3`, blue means
+ * On = clear-blue track (the `success` channel; blue means
  * active/on); off = neutral track. The focus ring is the one blue ring,
  * driven by `focus-visible` so it survives without
  * per-control JS. Base UI provides keyboard + ARIA.

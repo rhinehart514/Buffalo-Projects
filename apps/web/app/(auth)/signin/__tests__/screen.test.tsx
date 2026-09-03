@@ -121,6 +121,25 @@ describe("SignInScreen", () => {
     );
   });
 
+  it("keeps Organization stewardship requests out of Builder onboarding", () => {
+    navigationMocks.query =
+      "redirect=%2Forganizations%2Ftest-organization%2Fclaim";
+
+    render(<SignInScreen />);
+
+    expect(
+      screen.getByRole("heading", {
+        name: "Manage what you have authority to manage.",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Create account" }),
+    ).toHaveAttribute(
+      "href",
+      "/signup?redirect=%2Forganizations%2Ftest-organization%2Fclaim",
+    );
+  });
+
   it("clears submitted credential feedback when the password changes", async () => {
     const user = userEvent.setup();
 

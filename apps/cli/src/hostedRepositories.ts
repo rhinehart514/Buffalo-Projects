@@ -13,9 +13,25 @@ export interface HttpProjectSyncRepositoryOptions {
   projectId: string;
   token?: string;
   fetchImpl?: typeof fetch;
+  timeoutMs?: number;
 }
 
-type HostedProjectWire = Record<string, unknown>;
+const DEFAULT_HTTP_TIMEOUT_MS = 15_000;
+
+interface HostedProjectWire {
+  markdown?: unknown;
+  hash?: unknown;
+  url?: unknown;
+  updatedAt?: unknown;
+}
+
+interface HostedSyncHeaders extends Record<string, string> {
+  "content-type": string;
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
 
 function trimSlashes(value: string): string {
   return value.replace(/^\/+|\/+$/g, "");
@@ -31,16 +47,15 @@ function snapshotFromJson(data: HostedProjectWire): ProjectRemoteSnapshot {
   const markdown = data["markdown"];
   const hash = data["hash"];
 
-  if (typeof markdown !== "string" || typeof hash !== "string") {
+  if (!isString(markdown) || !isString(hash)) {
     throw new Error("Hosted sync response did not include markdown and hash.");
   }
 
   return {
     markdown,
     hash,
-    url: typeof data["url"] === "string" ? data["url"] : undefined,
-    updatedAt:
-      typeof data["updatedAt"] === "string" ? data["updatedAt"] : undefined,
+    url: isString(data["url"]) ? data["url"] : undefined,
+    updatedAt: isString(data["updatedAt"]) ? data["updatedAt"] : undefined,
   };
 }
 
@@ -48,20 +63,22 @@ export function createHttpProjectSyncRepository(
   options: HttpProjectSyncRepositoryOptions,
 ): ProjectMarkdownSyncRepository {
   const fetcher = options.fetchImpl ?? fetch;
+  const timeoutMs = options.timeoutMs ?? DEFAULT_HTTP_TIMEOUT_MS;
   const endpoint = projectSyncEndpoint(
     options.baseUrl,
     trimSlashes(options.projectId),
   );
-  const headers = {
+  const headers: HostedSyncHeaders = {
     "content-type": "application/json",
-    ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
   };
+  if (options.token) headers["authorization"] = `Bearer ${options.token}`;
 
   return {
     async read() {
       const response = await fetcher(endpoint, {
         method: "GET",
         headers,
+        signal: AbortSignal.timeout(timeoutMs),
       });
 
       if (response.status === 404) {
@@ -85,6 +102,7 @@ export function createHttpProjectSyncRepository(
           force: writeOptions.force === true,
           lastPulledHash: writeOptions.lastPulledHash ?? null,
         }),
+        signal: AbortSignal.timeout(timeoutMs),
       });
 
       if (!response.ok) {

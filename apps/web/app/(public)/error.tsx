@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@/components/ui";
-import { Surface } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 
 interface PublicErrorProps {
   error: Error & { digest?: string };

@@ -29,7 +29,10 @@ vi.mock("@/services/firebaseAdmin", () => ({
 }));
 
 import { verifyAdmin } from "@/lib/adminAuth";
+import { logger } from "@/utils/logger";
 import { GET } from "../logs/route";
+
+const loggerError = vi.spyOn(logger, "error").mockImplementation(() => {});
 
 const mockAdmin = { uid: "admin-1", email: "admin@test.com" };
 
@@ -121,19 +124,30 @@ describe("GET /api/admin/logs", () => {
     expect(query.startAfter).toHaveBeenCalledWith(
       new Date("2026-05-08T15:00:00.000Z"),
     );
+    expect(await res.json()).toEqual({
+      ok: true,
+      data: { logs: [], nextCursor: null },
+    });
   });
 
-  it("returns an empty page when systemLogs is not available yet", async () => {
+  it("returns a retryable failure when system log persistence is unavailable", async () => {
     vi.mocked(verifyAdmin).mockResolvedValue(mockAdmin as never);
-    query.get.mockRejectedValue(new Error("missing index or collection"));
+    const persistenceError = new Error("missing index or collection");
+    query.get.mockRejectedValue(persistenceError);
 
     const res = await GET(makeRequest());
     const data = await res.json();
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(503);
     expect(data).toEqual({
-      ok: true,
-      data: { logs: [], nextCursor: null },
+      ok: false,
+      error: "Logs temporarily unavailable",
+      retryable: true,
+    });
+    expect(loggerError).toHaveBeenCalledWith("Error querying system logs:", {
+      category: "all",
+      hasCursor: false,
+      error: persistenceError,
     });
   });
 });

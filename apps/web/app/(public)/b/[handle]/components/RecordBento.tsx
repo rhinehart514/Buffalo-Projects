@@ -28,25 +28,25 @@ import { Link } from "next-view-transitions";
 import { useEffect, useState } from "react";
 
 import { formatDisplayName } from "./builderPageHelpers";
+import { ProofLedgerCard, type ProofLedgerGroup } from "./ProofLedgerCard";
 import type {
   PublicBuilderClient,
   PublicGitHubStats,
   PublicProjectClient,
   PublicVouchClient,
 } from "./publicTypes";
-
-import { Badge } from "@/components/ui";
-import { Bento, BentoTile } from "@/components/ui";
-import { Button } from "@/components/ui";
-import { Display } from "@/components/ui";
-import { ProofLedgerCard, type ProofLedgerGroup } from "@/components/ui";
 import {
   RecordCard,
   type RecordCardStatus,
   type RecordEvidenceEntry,
-} from "@/components/ui";
-import { StatCard } from "@/components/ui";
-import { StatusGlyph } from "@/components/ui";
+} from "./RecordCard";
+import { StatCard } from "./StatCard";
+
+import { Bento, BentoTile } from "@/components/composition/Bento";
+import { Badge } from "@/components/ui/Badge";
+import { ButtonLink } from "@/components/ui/Button";
+import { Display } from "@/components/ui/Display";
+import { StatusGlyph } from "@/components/ui/StatusBadge";
 import {
   ArrowUpRight,
   GitCommitHorizontal,
@@ -415,19 +415,23 @@ function GithubShipFocal({
             <span />
           )}
           {profileHref ? (
-            <Button asChild variant="ghost" size="sm">
-              <a href={profileHref} target="_blank" rel="noopener noreferrer">
-                <Badge
-                  variant="secondary"
-                  appearance="ghost"
-                  size="sm"
-                  logo="github"
-                  aria-hidden
-                />
-                @{username}
-                <ArrowUpRight size={13} strokeWidth={2} aria-hidden />
-              </a>
-            </Button>
+            <ButtonLink
+              href={profileHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="ghost"
+              size="sm"
+            >
+              <Badge
+                variant="secondary"
+                appearance="ghost"
+                size="sm"
+                logo="github"
+                aria-hidden
+              />
+              @{username}
+              <ArrowUpRight size={13} strokeWidth={2} aria-hidden />
+            </ButtonLink>
           ) : null}
         </div>
       ) : null}
@@ -616,15 +620,11 @@ function OwnerPublishPrompt({
         entries stay private.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-2.5">
-        <Button asChild>
-          <Link href="/app">Publish a project</Link>
-        </Button>
-        <Button asChild variant="ghost">
-          <Link href="/app/settings">
-            <Lock size={14} strokeWidth={1.8} aria-hidden />
-            Visibility settings
-          </Link>
-        </Button>
+        <ButtonLink render={<Link href="/app" />}>Publish a project</ButtonLink>
+        <ButtonLink render={<Link href="/app/settings" />} variant="ghost">
+          <Lock size={14} strokeWidth={1.8} aria-hidden />
+          Visibility settings
+        </ButtonLink>
       </div>
     </BentoTile>
   );

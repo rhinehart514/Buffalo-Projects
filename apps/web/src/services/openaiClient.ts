@@ -55,6 +55,10 @@ export interface MessageResult {
 
 let client: OpenAI | null = null;
 
+export interface OpenAiClientDependencies {
+  readonly client?: Pick<OpenAI, "responses">;
+}
+
 function getClient(): OpenAI {
   if (!client) {
     const apiKey = process.env["OPENAI_API_KEY"];
@@ -95,9 +99,10 @@ function usageFor(
  */
 export async function createStructuredResponse<T>(
   opts: StructuredResponseOptions<T>,
+  dependencies: OpenAiClientDependencies = {},
 ): Promise<StructuredResponseResult<T>> {
   const startMs = Date.now();
-  const response = await getClient().responses.parse({
+  const response = await (dependencies.client ?? getClient()).responses.parse({
     model: opts.model,
     instructions: opts.instructions,
     input: opts.input,
@@ -130,12 +135,13 @@ export async function createStructuredResponse<T>(
  * work should use createStructuredResponse instead. */
 export async function createMessage(
   opts: MessageOptions,
+  dependencies: OpenAiClientDependencies = {},
 ): Promise<MessageResult> {
   const startMs = Date.now();
   const instructions = opts.cachedContext
     ? `${opts.systemPrompt}\n\nContext:\n${opts.cachedContext}`
     : opts.systemPrompt;
-  const response = await getClient().responses.create({
+  const response = await (dependencies.client ?? getClient()).responses.create({
     model: opts.model,
     instructions,
     input: opts.userMessage,

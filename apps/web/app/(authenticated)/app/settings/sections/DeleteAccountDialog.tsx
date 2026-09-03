@@ -2,7 +2,10 @@
 
 import { m, useReducedMotion } from "motion/react";
 
-import { Button, Card, Dialog, Input } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Dialog } from "@/components/ui/Dialog";
+import { Input } from "@/components/ui/Input";
 import { ANIMATIONS } from "@/lib/animations";
 
 interface DeleteAccountDialogProps {
@@ -90,7 +93,7 @@ export function DeleteAccountDialog({
                 type="button"
                 disabled={confirmText !== builderHandle}
                 onClick={onConfirm}
-                variant="danger"
+                variant="destructive"
                 size="md"
               >
                 Delete forever

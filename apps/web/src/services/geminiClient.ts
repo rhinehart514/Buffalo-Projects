@@ -35,8 +35,6 @@ export interface GeminiGenerateOptions {
   systemInstruction?: string;
   /** Optional inline document/image the model should read. */
   file?: GeminiInlineFile;
-  /** Force `application/json` response. Default true. */
-  json?: boolean;
   maxOutputTokens?: number;
   temperature?: number;
   model?: string;
@@ -82,7 +80,7 @@ async function geminiGenerate(opts: GeminiGenerateOptions): Promise<string> {
   const body: Record<string, unknown> = {
     contents: [{ parts }],
     generationConfig: {
-      ...(opts.json === false ? {} : { responseMimeType: "application/json" }),
+      responseMimeType: "application/json",
       maxOutputTokens: opts.maxOutputTokens ?? 1024,
       temperature: opts.temperature ?? 0.2,
       ...(opts.thinkingBudget !== undefined
@@ -143,7 +141,7 @@ async function geminiGenerate(opts: GeminiGenerateOptions): Promise<string> {
 export async function geminiGenerateJSON<T>(
   opts: GeminiGenerateOptions,
 ): Promise<T> {
-  const raw = await geminiGenerate({ ...opts, json: true });
+  const raw = await geminiGenerate(opts);
   return parseJsonLoose<T>(raw);
 }
 

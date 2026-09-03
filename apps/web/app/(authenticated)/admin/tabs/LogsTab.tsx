@@ -4,7 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 
 import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
-import { Badge, Button, Chip, Filter } from "@/components/ui";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Tag } from "@/components/ui/Chip";
+import { FilterToggle, FilterToggleGroup } from "@/components/ui/Filter";
 import { ScrollText } from "@/icons";
 import { getIdToken } from "@/lib/getIdToken";
 import { logger } from "@/utils/logger";
@@ -78,30 +81,25 @@ export function LogsTab() {
         <h2 className="text-base font-semibold text-foreground">
           Admin activity log
         </h2>
-        <div className="flex flex-wrap gap-2">
-          <Filter
-            type="button"
-            size="sm"
-            tone="quiet"
-            active={category === null}
-            onClick={() => setCategory(null)}
-          >
+        <FilterToggleGroup
+          value={category ?? "all"}
+          onValueChange={(next) => setCategory(next === "all" ? null : next)}
+        >
+          <FilterToggle value="all" type="button" size="sm">
             All
-          </Filter>
+          </FilterToggle>
           {categories.map((c) => (
-            <Filter
+            <FilterToggle
               key={c}
+              value={c}
               type="button"
               size="sm"
-              tone="quiet"
-              active={category === c}
-              onClick={() => setCategory(c)}
               className="capitalize"
             >
               {c}
-            </Filter>
+            </FilterToggle>
           ))}
-        </div>
+        </FilterToggleGroup>
       </div>
 
       {loading ? (
@@ -152,11 +150,7 @@ export function LogsTab() {
                 >
                   {log.level}
                 </Badge>
-                {log.category && (
-                  <Chip variant="default" size="sm" animated={false}>
-                    {log.category}
-                  </Chip>
-                )}
+                {log.category && <Tag size="sm">{log.category}</Tag>}
                 <p className="min-w-0 flex-1 truncate text-foreground">
                   {log.message}
                 </p>

@@ -10,36 +10,16 @@
  * leaves the decision of what is worth showing to the builder.
  */
 
-import { execFile } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { basename, join, relative } from "node:path";
-import { promisify } from "node:util";
 
-const execFileAsync = promisify(execFile);
-
-// Git exports repository-local variables while hooks are running. If the CLI
-// or MCP scans another directory from inside a hook, inheriting those values
-// makes every child `git` command read the hook's repository instead of the
-// requested cwd. Strip only the repository-selection variables; credentials,
-// config, and the user's PATH remain available.
-const GIT_REPOSITORY_ENV_VARS = [
-  "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-  "GIT_COMMON_DIR",
-  "GIT_DIR",
-  "GIT_INDEX_FILE",
-  "GIT_OBJECT_DIRECTORY",
-  "GIT_PREFIX",
-  "GIT_WORK_TREE",
-] as const;
-
-function gitEnvForCwd(): NodeJS.ProcessEnv {
-  const env = { ...process.env };
-  for (const name of GIT_REPOSITORY_ENV_VARS) {
-    delete env[name];
-  }
-  return env;
-}
+import {
+  readGit,
+  recentWorkFor,
+  recencyFor,
+  type GitData,
+} from "./gitSignals.js";
 
 // ── Public types ───────────────────────────────────────────────────────
 
@@ -122,6 +102,10 @@ export interface NewProjectBody {
   evidenceBindings: { customUrls: string[] };
 }
 
+type JsonPrimitive = string | number | boolean | null;
+type JsonValue = JsonPrimitive | JsonValue[] | JsonObject;
+type JsonObject = { readonly [key: string]: JsonValue };
+
 // ── Heuristic tables ───────────────────────────────────────────────────
 
 const EXCLUDED_DIRS = new Set([
@@ -151,7 +135,8 @@ const SECRET_PATTERNS = [
   /\.keystore$/i,
 ];
 
-const LANGUAGE_BY_EXT: Record<string, string> = {
+const LANGUAGE_BY_EXT = new Map(
+  Object.entries({
   ".ts": "TypeScript",
   ".tsx": "TypeScript",
   ".js": "JavaScript",
@@ -179,7 +164,8 @@ const LANGUAGE_BY_EXT: Record<string, string> = {
   ".svelte": "Svelte",
   ".dart": "Dart",
   ".sql": "SQL",
-};
+  } satisfies Record<string, string>),
+);
 
 const MANIFESTS = [
   "package.json",
@@ -213,7 +199,8 @@ const DISCOVERY_SKIP_DIRS = new Set([
   "Public",
 ]);
 
-const SCRIPT_LABELS: Record<string, string> = {
+const SCRIPT_LABELS = new Map(
+  Object.entries({
   dev: "local development workflow",
   build: "production build workflow",
   test: "test workflow",
@@ -221,10 +208,12 @@ const SCRIPT_LABELS: Record<string, string> = {
   typecheck: "type safety workflow",
   start: "runtime start command",
   deploy: "deployment workflow",
-};
+  } satisfies Record<string, string>),
+);
 
 // package.json dependency → skill label.
-const DEP_SKILLS: Record<string, string> = {
+const DEP_SKILLS = new Map(
+  Object.entries({
   react: "React",
   next: "Next.js",
   vue: "Vue",
@@ -246,7 +235,8 @@ const DEP_SKILLS: Record<string, string> = {
   electron: "Electron",
   "react-native": "React Native",
   graphql: "GraphQL",
-};
+  } satisfies Record<string, string>),
+);
 
 // ── Small fs/git helpers ───────────────────────────────────────────────
 
@@ -266,13 +256,22 @@ async function readOptional(path: string): Promise<string | null> {
   }
 }
 
-async function readJson(path: string): Promise<Record<string, unknown> | null> {
+function isJsonObject(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isJsonString(value: JsonValue | undefined): value is string {
+  return typeof value === "string";
+}
+
+async function readJson(path: string): Promise<JsonObject | null> {
   const text = await readOptional(path);
   if (!text) {
     return null;
   }
   try {
-    return JSON.parse(text) as Record<string, unknown>;
+    const value: unknown = JSON.parse(text);
+    return isJsonObject(value) ? value : null;
   } catch {
     return null;
   }
@@ -344,138 +343,6 @@ function normalizeGitHubUrl(
   return undefined;
 }
 
-interface GitCommit {
-  date: string;
-  subject: string;
-  files: string[];
-}
-
-interface GitData {
-  isRepo: boolean;
-  remoteUrl?: string;
-  commits: GitCommit[];
-}
-
-async function readGit(root: string, sinceDays: number): Promise<GitData> {
-  const env = gitEnvForCwd();
-  let isRepo = false;
-  try {
-    await execFileAsync("git", ["rev-parse", "--is-inside-work-tree"], {
-      cwd: root,
-      env,
-    });
-    isRepo = true;
-  } catch {
-    return { isRepo: false, commits: [] };
-  }
-
-  let remoteUrl: string | undefined;
-  try {
-    const { stdout } = await execFileAsync(
-      "git",
-      ["remote", "get-url", "origin"],
-      {
-        cwd: root,
-        env,
-      },
-    );
-    remoteUrl = stdout.trim() || undefined;
-  } catch {
-    // No origin remote is fine.
-  }
-
-  const commits: GitCommit[] = [];
-  try {
-    const { stdout } = await execFileAsync(
-      "git",
-      [
-        "log",
-        `--since=${sinceDays} days ago`,
-        "--name-only",
-        "--pretty=format:\u0001%cI\u001f%s",
-      ],
-      { cwd: root, env, maxBuffer: 20 * 1024 * 1024 },
-    );
-    let current: GitCommit | null = null;
-    for (const line of stdout.split(/\r?\n/)) {
-      if (line.startsWith("\u0001")) {
-        const rest = line.slice(1);
-        const sep = rest.indexOf("\u001f");
-        const date = sep === -1 ? rest : rest.slice(0, sep);
-        const subject = sep === -1 ? "" : rest.slice(sep + 1);
-        current = { date, subject, files: [] };
-        commits.push(current);
-      } else if (line.trim() && current) {
-        current.files.push(line.trim());
-      }
-    }
-  } catch {
-    // Shallow clones / empty history are fine.
-  }
-
-  return { isRepo, remoteUrl, commits };
-}
-
-function recencyFor(
-  git: GitData,
-  relDir: string,
-): {
-  lastCommitAt: string | null;
-  commitCount: number;
-} {
-  const prefix = relDir === "." ? "" : `${relDir}/`;
-  let count = 0;
-  let last: string | null = null;
-  for (const commit of git.commits) {
-    const touches =
-      prefix === "" || commit.files.some((f) => f.startsWith(prefix));
-    if (!touches) {
-      continue;
-    }
-    count += 1;
-    if (!last || commit.date > last) {
-      last = commit.date;
-    }
-  }
-  return { lastCommitAt: last, commitCount: count };
-}
-
-// Commit subjects that are housekeeping, not accomplishment signal.
-const TRIVIAL_COMMIT_RE =
-  /^(merge\b|revert\b|wip\b|fixup!|squash!|bump\b|release\b|v?\d+\.\d+\.\d+\b|chore\b|chore\(deps\)|deps\b|format(ting)?\b|lint\b|prettier\b|typo\b|cleanup\b|whitespace\b|gitignore\b|initial commit\b)/i;
-
-/**
- * Recent, meaningful commit subjects scoped to a dir — the accomplishment
- * signal (what shipped), most-recent first, deduped, with housekeeping filtered.
- * Deterministic: this surfaces real subjects, it does not judge or rewrite them.
- */
-function recentWorkFor(git: GitData, relDir: string, limit = 6): string[] {
-  const prefix = relDir === "." ? "" : `${relDir}/`;
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const commit of git.commits) {
-    const touches =
-      prefix === "" || commit.files.some((f) => f.startsWith(prefix));
-    if (!touches) {
-      continue;
-    }
-    const subject = commit.subject?.trim();
-    if (!subject || subject.length < 10 || TRIVIAL_COMMIT_RE.test(subject)) {
-      continue;
-    }
-    const norm = subject.toLowerCase();
-    if (seen.has(norm)) {
-      continue;
-    }
-    seen.add(norm);
-    out.push(subject.length > 120 ? `${subject.slice(0, 117)}...` : subject);
-    if (out.length >= limit) {
-      break;
-    }
-  }
-  return out;
-}
-
 // ── Inference helpers ──────────────────────────────────────────────────
 
 function humanize(name: string): string {
@@ -516,7 +383,7 @@ function firstPathSegment(path: string): string {
 function topLanguages(relFiles: string[]): string[] {
   const counts = new Map<string, number>();
   for (const file of relFiles) {
-    const lang = LANGUAGE_BY_EXT[extname(file)];
+    const lang = LANGUAGE_BY_EXT.get(extname(file));
     if (lang) {
       counts.set(lang, (counts.get(lang) ?? 0) + 1);
     }
@@ -526,17 +393,20 @@ function topLanguages(relFiles: string[]): string[] {
     .map(([lang]) => lang);
 }
 
-function depSkills(pkg: Record<string, unknown> | null): string[] {
+function depSkills(pkg: JsonObject | null): string[] {
   if (!pkg) {
     return [];
   }
-  const deps = {
-    ...(pkg["dependencies"] as Record<string, string> | undefined),
-    ...(pkg["devDependencies"] as Record<string, string> | undefined),
-  };
+  const dependencies = isJsonObject(pkg["dependencies"])
+    ? pkg["dependencies"]
+    : {};
+  const devDependencies = isJsonObject(pkg["devDependencies"])
+    ? pkg["devDependencies"]
+    : {};
+  const deps = { ...dependencies, ...devDependencies };
   const skills: string[] = [];
   for (const dep of Object.keys(deps)) {
-    const skill = DEP_SKILLS[dep];
+    const skill = DEP_SKILLS.get(dep);
     if (skill && !skills.includes(skill)) {
       skills.push(skill);
     }
@@ -544,13 +414,13 @@ function depSkills(pkg: Record<string, unknown> | null): string[] {
   return skills;
 }
 
-function scriptSignals(pkg: Record<string, unknown> | null): string[] {
+function scriptSignals(pkg: JsonObject | null): string[] {
   const scripts = pkg?.["scripts"];
-  if (!scripts || typeof scripts !== "object" || Array.isArray(scripts)) {
+  if (!isJsonObject(scripts)) {
     return [];
   }
-  return Object.keys(scripts as Record<string, unknown>)
-    .filter((name) => SCRIPT_LABELS[name])
+  return Object.keys(scripts)
+    .filter((name) => SCRIPT_LABELS.has(name))
     .slice(0, 8);
 }
 
@@ -812,12 +682,11 @@ async function buildCandidate(opts: {
   const readme = await readReadme(dirAbs);
   const languages = topLanguages(myFiles);
   const sourceFileCount = myFiles.filter(
-    (file) => LANGUAGE_BY_EXT[extname(file)],
+    (file) => LANGUAGE_BY_EXT.has(extname(file)),
   ).length;
 
   const repoName = normalizeGitHubUrl(git.remoteUrl)?.split("/").pop();
-  const pkgName =
-    typeof pkg?.["name"] === "string" ? (pkg["name"] as string) : undefined;
+  const pkgName = isJsonString(pkg?.["name"]) ? pkg["name"] : undefined;
   // Title resolution is centralized so the CLI and MCP agree, and so a real
   // README H1 or package name always beats a throwaway clone/temp dir name.
   const title = deriveCandidateTitle({
@@ -830,20 +699,18 @@ async function buildCandidate(opts: {
     rootDisplayName: opts.rootDisplayName,
   });
 
-  const pkgDescription =
-    typeof pkg?.["description"] === "string"
-      ? (pkg["description"] as string)
-      : undefined;
+  const pkgDescription = isJsonString(pkg?.["description"])
+    ? pkg["description"]
+    : undefined;
   const summary =
     pkgDescription?.trim() ||
     readme.summary ||
     (languages[0] ? `${languages[0]} project.` : "Project from the codebase.");
 
   const evidenceUrls: string[] = [];
-  const homepage =
-    typeof pkg?.["homepage"] === "string"
-      ? (pkg["homepage"] as string)
-      : undefined;
+  const homepage = isJsonString(pkg?.["homepage"])
+    ? pkg["homepage"]
+    : undefined;
   if (homepage && isHttpUrl(homepage)) {
     evidenceUrls.push(homepage);
   }
@@ -853,11 +720,12 @@ async function buildCandidate(opts: {
     }
   }
 
-  const pkgRepo =
-    typeof pkg?.["repository"] === "string"
-      ? (pkg["repository"] as string)
-      : ((pkg?.["repository"] as { url?: string } | undefined)?.url ??
-        undefined);
+  const repository = pkg?.["repository"];
+  const pkgRepo = isJsonString(repository)
+    ? repository
+    : isJsonObject(repository) && isJsonString(repository["url"])
+      ? repository["url"]
+      : undefined;
   const githubRepoUrl =
     normalizeGitHubUrl(pkgRepo) ?? normalizeGitHubUrl(git.remoteUrl);
 
@@ -934,13 +802,9 @@ async function workspaceGlobs(root: string): Promise<string[]> {
   const pkg = await readJson(join(root, "package.json"));
   const ws = pkg?.["workspaces"];
   if (Array.isArray(ws)) {
-    globs.push(...ws.filter((g): g is string => typeof g === "string"));
-  } else if (ws && Array.isArray((ws as { packages?: unknown }).packages)) {
-    globs.push(
-      ...(ws as { packages: unknown[] }).packages.filter(
-        (g): g is string => typeof g === "string",
-      ),
-    );
+    globs.push(...ws.filter(isJsonString));
+  } else if (isJsonObject(ws) && Array.isArray(ws["packages"])) {
+    globs.push(...ws["packages"].filter(isJsonString));
   }
   const pnpm = await readOptional(join(root, "pnpm-workspace.yaml"));
   if (pnpm) {
@@ -1360,10 +1224,9 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
   const rootPkg = await readJson(join(options.cwd, "package.json"));
   const rootReadme = await readReadme(options.cwd);
   const remoteName = normalizeGitHubUrl(git.remoteUrl)?.split("/").pop();
-  const rootName =
-    typeof rootPkg?.["name"] === "string"
-      ? (rootPkg["name"] as string)
-      : undefined;
+  const rootName = isJsonString(rootPkg?.["name"])
+    ? rootPkg["name"]
+    : undefined;
   const rootLabel = rootIdentityLabel({
     readmeSummary: rootReadme.summary,
     rootName,
@@ -1435,7 +1298,8 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
       const manifest = await hasManifestIn(dirAbs);
       const relDir = relative(options.cwd, dirAbs);
       const sourceCount = allFiles.filter(
-        (f) => f.startsWith(`${relDir}/`) && LANGUAGE_BY_EXT[extname(f)],
+        (f) =>
+          f.startsWith(`${relDir}/`) && LANGUAGE_BY_EXT.has(extname(f)),
       ).length;
       if (manifest || (!rootIsProject && sourceCount >= 3)) {
         const candidate = await buildCandidate({

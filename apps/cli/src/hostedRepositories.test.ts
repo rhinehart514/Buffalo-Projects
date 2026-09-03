@@ -181,4 +181,22 @@ describe("CLI hosted project repositories", () => {
     });
     await expect(malformedProjectList.list()).rejects.toThrow();
   });
+
+  it("aborts hosted project sync after the configured deadline", async () => {
+    const repository = createHttpProjectSyncRepository({
+      baseUrl: "https://buffaloprojects.com",
+      projectId: "project-1",
+      timeoutMs: 5,
+      fetchImpl: (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            reject(init.signal?.reason);
+          });
+        }),
+    });
+
+    await expect(repository.read()).rejects.toMatchObject({
+      name: "TimeoutError",
+    });
+  });
 });

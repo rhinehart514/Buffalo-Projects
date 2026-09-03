@@ -83,6 +83,7 @@ describe("hydrateBuilderDocument", () => {
       shareToken: "server-link-token",
       githubAccessToken: "github-secret",
       apiKeyHash: "api-key-hash",
+      apiKeyExpiresAt: "2099-01-01T00:00:00.000Z",
       linearAccessToken: "linear-secret",
       linearWebhookSecret: "linear-webhook-secret",
       googleCalendarRefreshToken: "calendar-secret",
@@ -98,6 +99,7 @@ describe("hydrateBuilderDocument", () => {
     for (const key of [
       "githubAccessToken",
       "apiKeyHash",
+      "apiKeyExpiresAt",
       "linearAccessToken",
       "linearWebhookSecret",
       "googleCalendarRefreshToken",

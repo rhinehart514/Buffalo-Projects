@@ -152,8 +152,12 @@ export function parseConfigToml(value: string): BuffaloConfig {
   return config;
 }
 
-export function serializeConfigToml(config: BuffaloConfig): string {
+export function serializeConfigToml(
+  config: BuffaloConfig,
+  options: { includeToken?: boolean } = {},
+): string {
   return Object.entries(config)
+    .filter(([key]) => key !== "token" || options.includeToken === true)
     .filter(([, value]) => value !== undefined)
     .map(([key, value]) => `${key} = "${String(value).replace(/"/g, '\\"')}"`)
     .join("\n")

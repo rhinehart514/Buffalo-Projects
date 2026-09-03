@@ -42,6 +42,9 @@ export function StatusGlyph({
   return (
     <span
       aria-hidden
+      data-slot="status-glyph"
+      data-status={status}
+      data-size={size}
       className={cn(
         "inline-flex shrink-0 items-center justify-center",
         GLYPH_COLORS[status],
@@ -50,7 +53,12 @@ export function StatusGlyph({
       )}
       {...props}
     >
-      <svg viewBox="0 0 14 14" fill="none" className="size-full">
+      <svg
+        data-slot="status-glyph-artwork"
+        viewBox="0 0 14 14"
+        fill="none"
+        className="size-full"
+      >
         {status === "live" && (
           <>
             <circle

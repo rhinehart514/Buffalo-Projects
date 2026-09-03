@@ -4,6 +4,7 @@ import {
   organizationGrantSchema,
   organizationIdentityResolutionSchema,
   organizationInvitationSchema,
+  organizationLinkSchema,
   organizationRecordSchema,
   organizationRevisionSchema,
   organizationSourceConnectionSchema,
@@ -19,6 +20,7 @@ import {
   type OrganizationSourceConnection,
   type OrganizationUpdateInput,
 } from "@buffalo/schema";
+import { z } from "zod";
 
 export const ORGANIZATION_CONTRACT_VERSION = 1 as const;
 export const ORGANIZATION_MODULE_VERSION = "1.0.0" as const;
@@ -102,6 +104,71 @@ export interface OrganizationPublicProjectionV1 {
   };
 }
 
+export const organizationPublicProjectionSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    projectionVersion: z.literal("1.0.0"),
+    generatedAt: z.string(),
+    organization: z
+      .object({
+        id: z.string(),
+        slug: z.string(),
+        displayName: z.string(),
+        aliases: z.array(z.string()),
+        identityState: z.enum(["provisional", "reviewed", "contested"]),
+        lifecycle: z.enum(["active", "inactive", "closed"]),
+        stewardship: z.enum(["unclaimed", "pending", "stewarded", "disputed"]),
+        canonicalWebsite: z.string().nullable(),
+        authoredDescription: z.string().nullable(),
+        authoredLinks: z.array(organizationLinkSchema),
+        revision: z.number().int().nonnegative(),
+      })
+      .strict(),
+    jobs: z.array(
+      z
+        .object({
+          recordType: z.literal("jobs.opening"),
+          recordId: z.string(),
+          title: z.string(),
+          href: z.string(),
+          locationLabel: z.string(),
+          sourceId: z.string(),
+          sourceUrl: z.string().nullable(),
+          observedAt: z.string(),
+        })
+        .strict(),
+    ),
+    events: z.array(
+      z
+        .object({
+          recordType: z.literal("events.event"),
+          recordId: z.string(),
+          name: z.string(),
+          href: z.string(),
+          occurrenceDates: z.array(z.string()),
+          venueLabel: z.string().nullable(),
+          sourceId: z.string(),
+          sourceUrl: z.string().nullable(),
+          observedAt: z.string(),
+        })
+        .strict(),
+    ),
+    sources: z.array(
+      z
+        .object({
+          sourceId: z.string(),
+          ownerName: z.string(),
+          canonicalUrl: z.string(),
+          observedAt: z.string(),
+          status: z.enum(["observed", "connected", "failed"]),
+        })
+        .strict(),
+    ),
+    observedLocations: z.array(z.string()),
+    corrections: z.object({ href: z.string(), note: z.string() }).strict(),
+  })
+  .strict();
+
 export interface OrganizationRevisionCommandV1 {
   readonly expectedRevision: number;
   readonly reason: string;
@@ -120,51 +187,60 @@ export interface OrganizationPublicReadSourceV1 {
   readonly listEvents: () => readonly unknown[];
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseOrganizationRecord(value: unknown): OrganizationRecordV1 {
   return organizationRecordSchema.parse(value);
 }
 
 export function parseOrganizationCreateInput(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
   value: unknown,
 ): OrganizationCreateInputV1 {
   return organizationCreateInputSchema.parse(value);
 }
 
 export function parseOrganizationUpdateInput(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
   value: unknown,
 ): OrganizationUpdateInputV1 {
   return organizationUpdateInputSchema.parse(value);
 }
 
 export function parseOrganizationAuthoredFields(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
   value: unknown,
 ): OrganizationAuthoredFieldsV1 {
   return organizationAuthoredFieldsSchema.parse(value);
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseOrganizationGrant(value: unknown): OrganizationGrantV1 {
   return organizationGrantSchema.parse(value);
 }
 
 export function parseOrganizationInvitation(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
   value: unknown,
 ): OrganizationInvitationV1 {
   return organizationInvitationSchema.parse(value);
 }
 
 export function parseOrganizationRevision(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
   value: unknown,
 ): OrganizationRevisionV1 {
   return organizationRevisionSchema.parse(value);
 }
 
 export function parseOrganizationSourceConnection(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
   value: unknown,
 ): OrganizationSourceConnectionV1 {
   return organizationSourceConnectionSchema.parse(value);
 }
 
 export function parseOrganizationIdentityResolution(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
   value: unknown,
 ): OrganizationIdentityResolutionV1 {
   return organizationIdentityResolutionSchema.parse(value);

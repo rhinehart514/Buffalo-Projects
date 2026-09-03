@@ -85,27 +85,6 @@
     ],
     "hardcoded color": [
       {
-        "file": "app/(public)/design/participation-modes/ParticipationModes.module.css",
-        "value": "rgb(",
-        "context": "background: rgb(16 42 54 / 18%);",
-        "sample": "background: rgb(16 42 54 / 18%);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/design/participation-modes/ParticipationModes.module.css",
-        "value": "rgb(",
-        "context": "background: rgb(16 42 54 / 28%);",
-        "sample": "background: rgb(16 42 54 / 28%);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/design/participation-modes/ParticipationModes.module.css",
-        "value": "rgb(",
-        "context": "linear-gradient(90deg, transparent 0 50%, rgb(16 42 54 / 2%) 50% 100%),",
-        "sample": "linear-gradient(90deg, transparent 0 50%, rgb(16 42 54 / 2%) 50% 100%),",
-        "count": 1
-      },
-      {
         "file": "app/api/cohort-interest/confirm/[token]/__tests__/route.test.ts",
         "value": "#102A36",
         "context": "expect(html).toContain(\"color: #102A36\");",

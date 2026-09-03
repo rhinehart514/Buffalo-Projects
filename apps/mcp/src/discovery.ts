@@ -22,6 +22,17 @@ import {
   refreshProjectsInputSchema,
 } from "./schemas.js";
 
+interface IgnoreKeysResponse {
+  keys?: unknown;
+}
+
+interface SuggestedProjectUpdates {
+  description?: string;
+  primarySkills?: string[];
+  githubRepoUrl?: string;
+  evidenceUrls?: string[];
+}
+
 // Discovery is shared with the CLI via @buffalo/scanner so the two never drift on
 // "which folders here are projects?". When a root has no project-shaped
 // children at all, fall back to scanning the root itself.
@@ -39,7 +50,7 @@ export async function readRemoteIgnoreKeys(): Promise<string[]> {
     if (!response.ok) {
       return [];
     }
-    const data = (await response.json()) as { keys?: unknown };
+    const data: IgnoreKeysResponse = await response.json();
     return Array.isArray(data.keys)
       ? data.keys.filter((key): key is string => typeof key === "string")
       : [];
@@ -712,7 +723,7 @@ export async function refreshProjectSuggestions(
       if (!candidate) {
         return null;
       }
-      const suggestedUpdates: Record<string, unknown> = {};
+      const suggestedUpdates: SuggestedProjectUpdates = {};
       if (!project.description?.trim() && candidate.summary) {
         suggestedUpdates["description"] = candidate.summary;
       }

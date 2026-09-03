@@ -8,16 +8,17 @@ import type {
   ReactNode,
 } from "react";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import {
   Card,
   CardDescription,
   CardHeader,
   CardMeta,
   CardTitle,
-} from "@/components/ui";
-import { Input } from "@/components/ui";
-import { Surface } from "@/components/ui";
+} from "@/components/ui/Card";
+import { Field } from "@/components/ui/Field";
+import { Input } from "@/components/ui/Input";
+import { Surface } from "@/components/ui/Surface";
 import { ANIMATIONS } from "@/lib/animations";
 import { vtStyle } from "@/lib/continuity";
 import { cn } from "@/lib/utils";
@@ -250,12 +251,11 @@ export function AuthSubmitButton({
     <Button
       type="submit"
       variant="primary"
-      size="xl"
-      block
-      isLoading={isLoading}
+      size="lg"
+      status={isLoading ? "pending" : undefined}
       disabled={disabled}
       className={cn(
-        "h-11 rounded-button bg-primary-hover text-[14px] font-semibold hover:bg-primary-hover/90 active:bg-primary disabled:bg-muted disabled:text-foreground-secondary disabled:opacity-100",
+        "h-11 w-full rounded-button bg-primary-hover text-[14px] font-semibold hover:bg-primary-hover/90 active:bg-primary disabled:bg-muted disabled:text-foreground-secondary disabled:opacity-100",
         className,
       )}
       {...props}
@@ -285,14 +285,14 @@ export function AuthInput({
   ...props
 }: AuthInputProps) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <Field.Root className="flex flex-col gap-1.5" invalid={Boolean(error)}>
       <div className="flex items-center justify-between">
-        <label
+        <Field.Label
           htmlFor={id}
-          className="block text-[13px] font-medium text-foreground-secondary"
+          className="mb-0 text-[13px] text-foreground-secondary"
         >
           {label}
-        </label>
+        </Field.Label>
         {labelRightSlot}
       </div>
       <div className="relative">
@@ -300,7 +300,6 @@ export function AuthInput({
           id={id}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
-          invalid={!!error}
           className={cn(
             "h-11 rounded-button bg-card px-3.5 py-0 text-[14px] disabled:opacity-60",
             rightSlot && "pr-10",
@@ -315,14 +314,10 @@ export function AuthInput({
         )}
       </div>
       {error && (
-        <p
-          id={`${id}-error`}
-          role="alert"
-          className="text-[12px] text-destructive"
-        >
+        <Field.Error id={`${id}-error`} match className="mt-0 text-[12px]">
           {error}
-        </p>
+        </Field.Error>
       )}
-    </div>
+    </Field.Root>
   );
 }

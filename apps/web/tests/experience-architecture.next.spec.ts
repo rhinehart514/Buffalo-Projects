@@ -12,10 +12,6 @@ test.describe("Buffalo Projects experience architecture", () => {
     await expect(
       page.getByRole("button", { name: "Ask the Buffalo map" }),
     ).toHaveCount(0);
-    await expect(
-      page.getByRole("link", { name: "Source methodology" }).first(),
-    ).toHaveAttribute("href", "/methodology/jobs-and-events");
-
     await page
       .getByRole("link", {
         name: "Bring real work to the free working room",
@@ -49,8 +45,43 @@ test.describe("Buffalo Projects experience architecture", () => {
     ).toHaveAttribute("href", "/open-cohort");
   });
 
+  test("opens and dismisses the Explore layer", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('[data-hydrated="true"]')).toBeVisible();
+
+    const exploreTrigger = page.getByRole("button", {
+      name: "Explore Buffalo Projects",
+    });
+    await exploreTrigger.click();
+    await expect(exploreTrigger).toHaveAttribute("aria-expanded", "true");
+
+    const exploreNavigation = page.getByRole("navigation", {
+      name: "Explore Buffalo Projects",
+    });
+    await expect(exploreNavigation).toBeVisible();
+    await expect(page.getByRole("dialog")).not.toHaveAttribute(
+      "data-starting-style",
+      "",
+    );
+    await expect(
+      exploreNavigation.getByRole("link", {
+        name: "How Jobs and Events are sourced",
+      }),
+    ).toHaveAttribute("href", "/methodology/jobs-and-events");
+    await expect(
+      exploreNavigation.getByRole("link", { name: /^Spaces/ }),
+    ).toHaveAttribute("href", "/spaces");
+    await expect(
+      exploreNavigation.getByRole("link", { name: /^About Buffalo Projects/ }),
+    ).toHaveAttribute("href", "/about");
+
+    await page.keyboard.press("Escape");
+    await expect(exploreTrigger).toHaveAttribute("aria-expanded", "false");
+    await expect(exploreTrigger).toBeFocused();
+  });
+
   for (const entry of [
-    { path: "/jobs", heading: "Map results", activeLayer: "Work" },
+    { path: "/jobs", heading: "Map results", activeLayer: "Jobs" },
     { path: "/events", heading: "Map results", activeLayer: "Events" },
   ]) {
     test(`${entry.path} remains a distinct Map entrance`, async ({ page }) => {

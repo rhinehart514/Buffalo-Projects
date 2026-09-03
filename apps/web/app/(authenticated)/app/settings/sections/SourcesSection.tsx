@@ -10,7 +10,8 @@ import { LinearSourceCard } from "./LinearSourceCard";
 import { RssSourceCard } from "./RssSourceCard";
 import { WebhookSourceCard } from "./WebhookSourceCard";
 
-import { Badge, Button } from "@/components/ui";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Bot, Check, ChevronDown, Copy, Github, Terminal } from "@/icons";
 import { cn } from "@/lib/utils";
 

@@ -50,6 +50,21 @@ describe("GET /api/organizations/[idOrSlug]", () => {
     });
   });
 
+  it("decodes an encoded Organization id exactly once", async () => {
+    const findOrganization = vi.fn().mockResolvedValue({
+      found: true,
+      projection,
+    });
+    const GET = createPublicOrganizationHandler({ findOrganization });
+
+    const response = await GET("organization%3Atest");
+
+    expect(response.status).toBe(200);
+    expect(findOrganization).toHaveBeenCalledWith({
+      idOrSlug: "organization:test",
+    });
+  });
+
   it("does not reveal an unknown or non-public Organization", async () => {
     const findOrganization = vi.fn().mockResolvedValue({
       found: false,
@@ -69,6 +84,7 @@ describe("GET /api/organizations/[idOrSlug]", () => {
     const GET = createPublicOrganizationHandler({ findOrganization });
 
     expect((await GET("../private")).status).toBe(400);
+    expect((await GET("%E0%A4%A")).status).toBe(400);
     expect((await GET("x".repeat(201))).status).toBe(400);
     expect(findOrganization).not.toHaveBeenCalled();
   });

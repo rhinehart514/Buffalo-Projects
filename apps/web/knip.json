@@ -5,7 +5,6 @@
     "app/{manifest,robots,sitemap}.{ts,tsx}",
     "tests/**/*.ts",
     "vitest.rules.config.ts",
-    "src/test/server-only.ts",
     "src/components/ui/index.ts",
     "src/composition/runtime.ts",
     "bp-shot.mjs",

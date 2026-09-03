@@ -61,6 +61,8 @@ import {
   changeBuilderHandle,
   changeBuilderPrivacy,
   createBuilderWithReservedHandle,
+  getBuilderPrivacyState,
+  rotateBuilderShareToken,
 } from "../builderIdentityService";
 import type { BuilderIdentityError } from "../builderIdentityService";
 
@@ -116,6 +118,54 @@ describe("builderIdentityService", () => {
         shareToken: "DELETE_FIELD",
       }),
     );
+  });
+
+  it("reads an active link token without mutating or replacing it", async () => {
+    queue(
+      document(true, {
+        privacy: "link",
+        shareToken: "existing-token",
+      }),
+    );
+
+    await expect(getBuilderPrivacyState("builder-1")).resolves.toEqual({
+      privacy: "link",
+      shareToken: "existing-token",
+    });
+    expect(generateShareToken).not.toHaveBeenCalled();
+    expect(tx.update).not.toHaveBeenCalled();
+  });
+
+  it("never returns a stale token outside link mode", async () => {
+    queue(
+      document(true, {
+        privacy: "private",
+        shareToken: "stale-token",
+      }),
+    );
+
+    await expect(getBuilderPrivacyState("builder-1")).resolves.toEqual({
+      privacy: "private",
+    });
+  });
+
+  it("rotates an active link token and refuses to mint one for private mode", async () => {
+    queue(document(true, { privacy: "link", shareToken: "old-token" }));
+    await expect(rotateBuilderShareToken("builder-1")).resolves.toEqual({
+      privacy: "link",
+      shareToken: "new-share-token",
+    });
+    expect(tx.update).toHaveBeenCalledWith(
+      expect.objectContaining({ path: "builders/builder-1" }),
+      expect.objectContaining({ shareToken: "new-share-token" }),
+    );
+
+    vi.clearAllMocks();
+    queue(document(true, { privacy: "private" }));
+    await expect(rotateBuilderShareToken("builder-1")).rejects.toMatchObject<
+      Partial<BuilderIdentityError>
+    >({ code: "PROFILE_NOT_LINK_SHARED" });
+    expect(tx.update).not.toHaveBeenCalled();
   });
 
   it("atomically creates the Builder, handle reservation, and related claim", async () => {

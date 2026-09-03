@@ -6,7 +6,8 @@ import type { OrganizationClaimRequestStore } from "@/organizations/claimRequest
 import {
   createOrganizationClaimHandler,
   createOrganizationClaimStatusHandler,
-} from "./route";
+} from "./handler";
+import * as claimRoute from "./route";
 
 const projection: OrganizationPublicProjectionV1 = {
   schemaVersion: 1,
@@ -60,28 +61,44 @@ function request(body: unknown): Request {
   );
 }
 
-function storeMock() {
-  return {
+type ClaimStoreMock = OrganizationClaimRequestStore & {
+  createPending: ReturnType<typeof vi.fn>;
+};
+
+function storeMock(): ClaimStoreMock {
+  const store = {
     createPending: vi.fn().mockResolvedValue({
       created: true,
       request: { id: "claim-1" },
     }),
     get: vi.fn(),
+    getForSubject: vi.fn().mockResolvedValue(null),
     getPendingForSubject: vi.fn().mockResolvedValue(null),
-  } as unknown as OrganizationClaimRequestStore & {
-    createPending: ReturnType<typeof vi.fn>;
+    listPending: vi.fn().mockResolvedValue([]),
+    review: vi.fn(),
   };
+  // SAFETY: Route tests exercise only the implemented claim-store methods above.
+  return store as ClaimStoreMock;
 }
 
 function handler(store: OrganizationClaimRequestStore) {
   return createOrganizationClaimHandler({
     authenticate: vi.fn().mockResolvedValue(subject),
     findOrganization: vi.fn().mockResolvedValue({ found: true, projection }),
-    rateLimit: vi.fn().mockResolvedValue({ allowed: true }) as never,
+    rateLimit: async () => ({ allowed: true }),
     store,
     now: () => new Date("2026-09-02T12:30:00.000Z"),
   });
 }
+
+describe("claim route module contract", () => {
+  it("keeps injectable factories out of Next's route module exports", () => {
+    expect(claimRoute).not.toHaveProperty("createOrganizationClaimHandler");
+    expect(claimRoute).not.toHaveProperty(
+      "createOrganizationClaimStatusHandler",
+    );
+  });
+});
 
 describe("POST /api/organizations/[idOrSlug]/claim", () => {
   it("requires a verified email and never calls the claim store otherwise", async () => {
@@ -92,7 +109,7 @@ describe("POST /api/organizations/[idOrSlug]/claim", () => {
         emailVerified: false,
       }),
       store,
-      rateLimit: vi.fn().mockResolvedValue({ allowed: true }) as never,
+      rateLimit: async () => ({ allowed: true }),
     });
 
     const response = await post(
@@ -203,13 +220,14 @@ describe("POST /api/organizations/[idOrSlug]/claim", () => {
 
   it("returns only the current subject's pending status after reload", async () => {
     const store = storeMock();
-    (store.getPendingForSubject as ReturnType<typeof vi.fn>).mockResolvedValue({
+    (store.getForSubject as ReturnType<typeof vi.fn>).mockResolvedValue({
       id: "claim-existing",
+      status: "pending",
     });
     const getStatus = createOrganizationClaimStatusHandler({
       authenticate: vi.fn().mockResolvedValue(subject),
       findOrganization: vi.fn().mockResolvedValue({ found: true, projection }),
-      rateLimit: vi.fn().mockResolvedValue({ allowed: true }) as never,
+      rateLimit: async () => ({ allowed: true }),
       store,
     });
 
@@ -221,9 +239,58 @@ describe("POST /api/organizations/[idOrSlug]/claim", () => {
       status: "pending",
       requestId: "claim-existing",
     });
-    expect(store.getPendingForSubject).toHaveBeenCalledWith(
+    expect(store.getForSubject).toHaveBeenCalledWith(
       projection.organization.id,
       subject.uid,
     );
+  });
+
+  it("keeps a rejected request visible instead of reopening the claim form", async () => {
+    const store = storeMock();
+    (store.getForSubject as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: "claim-rejected",
+      status: "rejected",
+    });
+    const getStatus = createOrganizationClaimStatusHandler({
+      authenticate: vi.fn().mockResolvedValue(subject),
+      findOrganization: vi.fn().mockResolvedValue({ found: true, projection }),
+      rateLimit: async () => ({ allowed: true }),
+      store,
+    });
+
+    const response = await getStatus(request({}), "test-organization");
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ok: true,
+      status: "rejected",
+      requestId: "claim-rejected",
+    });
+  });
+
+  it("does not advertise a new request for an already stewarded record", async () => {
+    const store = storeMock();
+    const stewardedProjection = {
+      ...projection,
+      organization: {
+        ...projection.organization,
+        stewardship: "stewarded" as const,
+      },
+    };
+    const getStatus = createOrganizationClaimStatusHandler({
+      authenticate: vi.fn().mockResolvedValue(subject),
+      findOrganization: vi
+        .fn()
+        .mockResolvedValue({ found: true, projection: stewardedProjection }),
+      rateLimit: async () => ({ allowed: true }),
+      store,
+    });
+
+    const response = await getStatus(request({}), "test-organization");
+
+    expect(await response.json()).toEqual({
+      ok: true,
+      status: "unavailable",
+    });
   });
 });

@@ -17,7 +17,7 @@ export const Primary: Story = () => (
 export const Sizes: Story = () => (
   <div className="flex gap-4 items-center">
     <Button size="sm">Small</Button>
-    <Button size="default">Default</Button>
+    <Button size="md">Default</Button>
     <Button size="lg">Large</Button>
   </div>
 );

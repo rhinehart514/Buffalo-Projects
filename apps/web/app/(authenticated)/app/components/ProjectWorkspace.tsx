@@ -16,7 +16,10 @@ import { toast } from "sonner";
 import { useAppData } from "../hooks/useAppData";
 import { describeActor, type LogActorKind } from "../lib/workLog";
 
-import { Button, Input, Skeleton, Textarea } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Textarea } from "@/components/ui/Textarea";
 import { compilePrivateProjectWork } from "@/composition/privateWork";
 import {
   Bot,
@@ -475,9 +478,13 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
               Retry
             </Button>
           ) : null}
-          <Button asChild variant="secondary" size="sm">
-            <Link href="/app">Back to your work</Link>
-          </Button>
+          <ButtonLink
+            render={<Link href="/app" />}
+            variant="secondary"
+            size="sm"
+          >
+            Back to your work
+          </ButtonLink>
         </div>
       </div>
     );
@@ -515,27 +522,31 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 text-foreground-tertiary">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="content"
               onClick={() => go(-1)}
               disabled={activeIndex <= 0}
               aria-label="Previous project"
               className="bp-hover-control focus-blue grid size-8 place-items-center rounded-control text-foreground-secondary hover:bg-muted hover:text-foreground disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
             >
               <ChevronLeft size={15} />
-            </button>
+            </Button>
             <span className="text-xs tabular-nums">
               {activeIndex + 1} / {siblings.length}
             </span>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="content"
               onClick={() => go(1)}
               disabled={activeIndex >= siblings.length - 1}
               aria-label="Next project"
               className="bp-hover-control focus-blue grid size-8 place-items-center rounded-control text-foreground-secondary hover:bg-muted hover:text-foreground disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
             >
               <ChevronRight size={15} />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -547,15 +558,17 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                 {projectView.title}
               </h1>
               {projectView.canEdit ? (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="content"
                   aria-label="Edit project"
                   aria-expanded={editingDetails}
                   onClick={() => setEditingDetails(true)}
                   className="bp-hover-control focus-blue grid size-8 place-items-center rounded-control text-foreground-tertiary hover:bg-muted hover:text-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11"
                 >
                   <Pencil size={14} strokeWidth={1.8} />
-                </button>
+                </Button>
               ) : null}
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">

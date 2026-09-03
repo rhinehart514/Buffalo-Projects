@@ -1,8 +1,8 @@
 /**
  * Display — the editorial display-scale type primitive.
  *
- * The product's restrained authored headline voice. The display face falls
- * back to Geist when a route has not loaded Clash Display.
+ * The product's restrained authored headline voice. General Sans currently
+ * carries the shared display role.
  *
  * Reserve this for a page argument or editorial moment, never ordinary UI.
  */

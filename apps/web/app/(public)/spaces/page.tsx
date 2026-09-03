@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import styles from "./Spaces.module.css";
 
-import { getPublicSpacesIndex } from "@/spaces/publicIndex";
+import { listPublicSpaceProjections } from "@/spaces/publicResolver";
 
 const SITE_URL = "https://buffaloprojects.com";
 const DESCRIPTION =
@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/spaces` },
 };
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const runtime = "nodejs";
 
 const principles = [
   {
@@ -33,9 +37,8 @@ const principles = [
   },
 ] as const;
 
-export default function SpacesPage() {
-  const spaces = getPublicSpacesIndex();
-  const exampleSpace = spaces[0];
+export default async function SpacesPage() {
+  const spaces = await listPublicSpaceProjections();
 
   return (
     <article className={`${styles["page"]} bp-system`}>
@@ -48,83 +51,59 @@ export default function SpacesPage() {
           publishing current access and coordinating with Cohorts. The operator
           keeps control.
         </p>
-        <nav
-          className={styles["actions"]}
-          aria-label="Explore Spaces and Events"
-        >
-          {exampleSpace ? (
-            <Link
-              className={styles["primaryAction"]}
-              href={exampleSpace.links.detail}
-            >
-              Visit 469 Franklin
-            </Link>
-          ) : null}
-          <Link className={styles["secondaryAction"]} href="/events">
-            Browse all events
-          </Link>
-        </nav>
       </header>
 
-      {exampleSpace ? (
-        <section className={styles["section"]} aria-labelledby="first-space">
-          <div className={styles["frame"]}>
-            <div className={styles["featured"]}>
-              <div className={styles["featureMain"]}>
-                <p className={styles["status"]}>{exampleSpace.statusLabel}</p>
-                <h2 id="first-space" className={styles["spaceName"]}>
-                  {exampleSpace.displayName}
-                </h2>
-                <p className={styles["spaceSummary"]}>
-                  {exampleSpace.technology.summary}{" "}
-                  {exampleSpace.operator.organization.name} remains
-                  independently owned and operated. This draft is not operator
-                  approval or a promise that a working room will happen.
-                </p>
-                {exampleSpace.currentSessions.length === 0 ? (
-                  <p className={styles["spaceSummary"]}>
-                    There is no active Space or recurring schedule yet. The
-                    first working room and its operating details still need to
-                    be confirmed.
-                  </p>
-                ) : null}
-                <Link
-                  className={styles["spaceLink"]}
-                  href={exampleSpace.links.detail}
-                >
-                  See the planned Space
-                </Link>
-              </div>
-
-              <dl className={styles["featureMeta"]}>
-                <div className={styles["fact"]}>
-                  <dt>Status</dt>
-                  <dd>{exampleSpace.statusLabel}</dd>
-                </div>
-                <div className={styles["fact"]}>
-                  <dt>Place</dt>
-                  <dd>{exampleSpace.place.address}</dd>
-                </div>
-                <div className={styles["fact"]}>
-                  <dt>Operator</dt>
-                  <dd>{exampleSpace.operator.organization.name}</dd>
-                </div>
-                <div className={styles["fact"]}>
-                  <dt>Honest next step</dt>
-                  <dd>
-                    <Link
-                      className={styles["textLink"]}
-                      href={exampleSpace.links.interest}
-                    >
-                      Register interest
-                    </Link>
-                  </dd>
-                </div>
-              </dl>
+      <section className={styles["section"]} aria-labelledby="current-spaces">
+        <div className={styles["frame"]}>
+          {spaces.length === 0 ? (
+            <div className={styles["emptyState"]}>
+              <p className={styles["eyebrow"]}>Current Spaces</p>
+              <h2 id="current-spaces" className={styles["sectionHeading"]}>
+                No active Spaces are published yet.
+              </h2>
+              <p className={styles["sectionIntro"]}>
+                A Space appears here only after its independent operator has
+                confirmed the relationship, authored its public facts, and
+                chosen to publish them. Events remain independent of this
+                designation.
+              </p>
+              <Link className={styles["primaryAction"]} href="/events">
+                Browse current Events
+              </Link>
             </div>
-          </div>
-        </section>
-      ) : null}
+          ) : (
+            <div className={styles["spaceDirectory"]}>
+              <div>
+                <p className={styles["eyebrow"]}>Current Spaces</p>
+                <h2 id="current-spaces" className={styles["sectionHeading"]}>
+                  Operator-approved and active.
+                </h2>
+              </div>
+              <ul className={styles["activeSpaces"]}>
+                {spaces.map((space) => (
+                  <li className={styles["activeSpace"]} key={space.id}>
+                    <div>
+                      <p className={styles["status"]}>Active Space</p>
+                      <h3>{space.displayName}</h3>
+                      <p>
+                        {space.authoredDescription ??
+                          space.publicAccessSummary ??
+                          "See the operator-authored record for current access and capabilities."}
+                      </p>
+                    </div>
+                    <Link
+                      className={styles["spaceLink"]}
+                      href={space.links.detail}
+                    >
+                      View Space
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
 
       <section className={styles["section"]} aria-labelledby="space-model">
         <div className={styles["frame"]}>
@@ -146,26 +125,6 @@ export default function SpacesPage() {
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      <section className={styles["section"]} aria-labelledby="events-stay-open">
-        <div className={styles["frame"]}>
-          <p className={styles["eyebrow"]}>Events remain independent</p>
-          <h2 id="events-stay-open" className={styles["sectionHeading"]}>
-            Every qualifying Event gets the same treatment.
-          </h2>
-          <p className={styles["sectionIntro"]}>
-            An Event does not need to happen at a Space to be included. Space
-            status does not buy publication, ranking, participant data, or
-            endorsement. Each organizer keeps its own registration and
-            attendance decisions.
-          </p>
-          <div className={styles["actions"]}>
-            <Link className={styles["secondaryAction"]} href="/events">
-              Open the Events map
-            </Link>
-          </div>
         </div>
       </section>
     </article>

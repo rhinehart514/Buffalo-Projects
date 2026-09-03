@@ -5,7 +5,10 @@ import { toast } from "sonner";
 
 import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
-import { Badge, Button, Chip, Filter } from "@/components/ui";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Tag } from "@/components/ui/Chip";
+import { FilterToggle, FilterToggleGroup } from "@/components/ui/Filter";
 import { Eye, EyeOff, ShieldCheck } from "@/icons";
 import { getIdToken } from "@/lib/getIdToken";
 import { cn } from "@/lib/utils";
@@ -119,21 +122,19 @@ export function VouchesTab() {
     <section className={`${ADMIN_PANEL_CLASS} font-sans`} aria-busy={loading}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-foreground">Vouches</h2>
-        <div className="flex flex-wrap gap-2">
+        <FilterToggleGroup value={filter} onValueChange={setFilter}>
           {(["all", "visible", "hidden"] as const).map((f) => (
-            <Filter
+            <FilterToggle
               key={f}
+              value={f}
               type="button"
               size="sm"
-              tone="quiet"
-              active={filter === f}
-              onClick={() => setFilter(f)}
               className="capitalize"
             >
               {f}
-            </Filter>
+            </FilterToggle>
           ))}
-        </div>
+        </FilterToggleGroup>
       </div>
 
       {loading ? (
@@ -192,9 +193,7 @@ export function VouchesTab() {
                       </span>
                     )}
                     {v.builderHandle && (
-                      <Chip variant="default" size="sm" animated={false}>
-                        for @{v.builderHandle}
-                      </Chip>
+                      <Tag size="sm">for @{v.builderHandle}</Tag>
                     )}
                     {!v.visible && (
                       <Badge variant="secondary" appearance="light" size="sm">

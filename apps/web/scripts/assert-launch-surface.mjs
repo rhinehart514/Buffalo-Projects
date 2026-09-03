@@ -231,8 +231,6 @@ if (
 for (const deferredSitemapRoute of [
   '"/programs"',
   '"/programs/*"',
-  '"/design"',
-  '"/design/*"',
   '"/signup"',
   '"/signin"',
 ]) {

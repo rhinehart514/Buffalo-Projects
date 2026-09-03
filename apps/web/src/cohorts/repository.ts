@@ -375,12 +375,14 @@ function mutationRevisionId(requestId: string | null | undefined): string {
     : `revision-${randomUUID()}`;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters, anti-slop/no-unknown-returns -- Firestore values remain untrusted until the owning schema parses the normalized result.
 function normalizeFirestoreValue(value: unknown): unknown {
   if (value instanceof Date) {
     return value.toISOString();
   }
   if (typeof value === "object" && value !== null) {
     const candidate = value as {
+      // oxlint-disable-next-line anti-slop/no-unknown-returns -- Firestore timestamp adapters return an untrusted value that is checked below.
       toDate?: (() => unknown) | undefined;
       seconds?: unknown;
     };
@@ -419,7 +421,9 @@ function snapshotData(
 }
 
 function parseOrThrow<T>(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Parser contracts accept untrusted repository data by design.
   parser: { parse(value: unknown): T },
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The supplied parser validates repository data before returning it.
   value: unknown,
   label: string,
   cohortId: string,
@@ -798,8 +802,7 @@ export class FirestoreCohortRepository implements CohortRepository {
     const parsed = cohortUpdateCommandSchema.parse(input);
     const timestamp = nowFromContext(context, this.clock);
     const ref = cohortDocument(id, this.db);
-    let result: CohortRecordV1 | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(ref);
       if (!snapshot.exists) {
         throw new CohortNotFoundError(id);
@@ -909,15 +912,8 @@ export class FirestoreCohortRepository implements CohortRepository {
         Object.keys(patch),
         this.db,
       );
-      result = updated;
+      return updated;
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Cohort update did not commit",
-        { cohortId: id },
-      );
-    }
     return result;
   }
 
@@ -962,7 +958,13 @@ export class FirestoreCohortRepository implements CohortRepository {
     input: CohortParticipantCreateRepositoryInput,
     context: CohortMutationContext,
   ): Promise<CohortParticipantV1> {
-    const parsed = cohortParticipantCreateCommandSchema.parse(input);
+    const parsed = cohortParticipantCreateCommandSchema.parse({
+      schemaVersion: input.schemaVersion,
+      subjectId: input.subjectId,
+      role: input.role,
+      notificationPermission: input.notificationPermission,
+      publicDisplay: input.publicDisplay,
+    });
     const timestamp = nowFromContext(context, this.clock);
     const participantId =
       input.id?.trim() || participantIdForSubject(parsed.subjectId);
@@ -986,8 +988,7 @@ export class FirestoreCohortRepository implements CohortRepository {
       parsed,
       timestamp,
     );
-    let result: CohortParticipantV1 | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const parent = await transaction.get(cohortDocument(cohortId, this.db));
       if (!parent.exists) {
         throw new CohortNotFoundError(cohortId);
@@ -998,8 +999,7 @@ export class FirestoreCohortRepository implements CohortRepository {
       if (existing.exists) {
         const current = parseParticipantSnapshot(existing, cohortId);
         if (current.subjectId === parsed.subjectId) {
-          result = current;
-          return;
+          return current;
         }
         throw new CohortRepositoryError(
           "already-exists",
@@ -1028,15 +1028,8 @@ export class FirestoreCohortRepository implements CohortRepository {
         ["participant", "grant"],
         this.db,
       );
-      result = participant;
+      return participant;
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Participant creation did not commit",
-        { cohortId },
-      );
-    }
     return result;
   }
 
@@ -1048,8 +1041,7 @@ export class FirestoreCohortRepository implements CohortRepository {
   ): Promise<CohortParticipantV1> {
     const parsed = cohortParticipantUpdateCommandSchema.parse(input);
     const timestamp = nowFromContext(context, this.clock);
-    let result: CohortParticipantV1 | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const parent = await transaction.get(cohortDocument(cohortId, this.db));
       if (!parent.exists) {
         throw new CohortNotFoundError(cohortId);
@@ -1141,15 +1133,8 @@ export class FirestoreCohortRepository implements CohortRepository {
         ["participant"],
         this.db,
       );
-      result = updatedParticipant;
+      return updatedParticipant;
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Participant update did not commit",
-        { cohortId },
-      );
-    }
     return result;
   }
 
@@ -1159,8 +1144,7 @@ export class FirestoreCohortRepository implements CohortRepository {
     context: CohortMutationContext,
   ): Promise<CohortParticipantV1> {
     const timestamp = nowFromContext(context, this.clock);
-    let result: CohortParticipantV1 | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const parentRef = cohortDocument(cohortId, this.db);
       const participantRef = cohortParticipants(cohortId, this.db).doc(
         participantId,
@@ -1265,15 +1249,8 @@ export class FirestoreCohortRepository implements CohortRepository {
         ["participant", "grant"],
         this.db,
       );
-      result = updatedParticipant;
+      return updatedParticipant;
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Participant leave did not commit",
-        { cohortId },
-      );
-    }
     return result;
   }
 
@@ -1309,8 +1286,7 @@ export class FirestoreCohortRepository implements CohortRepository {
     context: CohortMutationContext,
   ): Promise<CohortGrantV1> {
     const timestamp = nowFromContext(context, this.clock);
-    let result: CohortGrantV1 | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const parent = await transaction.get(cohortDocument(cohortId, this.db));
       if (!parent.exists) {
         throw new CohortNotFoundError(cohortId);
@@ -1344,15 +1320,8 @@ export class FirestoreCohortRepository implements CohortRepository {
         ["grant"],
         this.db,
       );
-      result = updated;
+      return updated;
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Grant revocation did not commit",
-        { cohortId },
-      );
-    }
     return result;
   }
 
@@ -1399,8 +1368,7 @@ export class FirestoreCohortRepository implements CohortRepository {
       revokedAt: null,
       revision: 1,
     });
-    let result: CohortInvitationV1 | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const parent = await transaction.get(cohortDocument(cohortId, this.db));
       if (!parent.exists) {
         throw new CohortNotFoundError(cohortId);
@@ -1410,8 +1378,7 @@ export class FirestoreCohortRepository implements CohortRepository {
       const ref = cohortInvitations(cohortId, this.db).doc(id);
       const existing = await transaction.get(ref);
       if (existing.exists) {
-        result = parseInvitationSnapshot(existing, cohortId);
-        return;
+        return parseInvitationSnapshot(existing, cohortId);
       }
       const updatedCohort = bumpCohort(cohort, {}, timestamp);
       transaction.set(cohortDocument(cohortId, this.db), updatedCohort);
@@ -1425,15 +1392,8 @@ export class FirestoreCohortRepository implements CohortRepository {
         ["invitation"],
         this.db,
       );
-      result = invitation;
+      return invitation;
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Invitation creation did not commit",
-        { cohortId },
-      );
-    }
     return result;
   }
 
@@ -1444,8 +1404,7 @@ export class FirestoreCohortRepository implements CohortRepository {
     context: CohortMutationContext,
   ): Promise<CohortInvitationAcceptanceResult> {
     const timestamp = nowFromContext(context, this.clock);
-    let result: CohortInvitationAcceptanceResult | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const parent = await transaction.get(cohortDocument(cohortId, this.db));
       if (!parent.exists) {
         throw new CohortNotFoundError(cohortId);
@@ -1545,20 +1504,13 @@ export class FirestoreCohortRepository implements CohortRepository {
         ["invitation", "participant", "grant"],
         this.db,
       );
-      result = {
+      return {
         cohort: updatedCohort,
         invitation: acceptedInvitation,
         participant,
         grant,
       };
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Invitation acceptance did not commit",
-        { cohortId },
-      );
-    }
     return result;
   }
 
@@ -1568,8 +1520,7 @@ export class FirestoreCohortRepository implements CohortRepository {
     context: CohortMutationContext,
   ): Promise<CohortInvitationV1> {
     const timestamp = nowFromContext(context, this.clock);
-    let result: CohortInvitationV1 | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const parent = await transaction.get(cohortDocument(cohortId, this.db));
       if (!parent.exists) {
         throw new CohortNotFoundError(cohortId);
@@ -1587,8 +1538,7 @@ export class FirestoreCohortRepository implements CohortRepository {
       }
       const current = parseInvitationSnapshot(snapshot, cohortId);
       if (current.status !== "pending") {
-        result = current;
-        return;
+        return current;
       }
       const updated = cohortInvitationSchema.parse({
         ...current,
@@ -1608,15 +1558,8 @@ export class FirestoreCohortRepository implements CohortRepository {
         ["invitation"],
         this.db,
       );
-      result = updated;
+      return updated;
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Invitation revocation did not commit",
-        { cohortId },
-      );
-    }
     return result;
   }
 
@@ -1654,8 +1597,7 @@ export class FirestoreCohortRepository implements CohortRepository {
       status: "scheduled",
       revision: 1,
     });
-    let result: CohortMeetingV1 | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const parent = await transaction.get(cohortDocument(cohortId, this.db));
       if (!parent.exists) {
         throw new CohortNotFoundError(cohortId);
@@ -1665,8 +1607,7 @@ export class FirestoreCohortRepository implements CohortRepository {
       const ref = cohortMeetings(cohortId, this.db).doc(id);
       const existing = await transaction.get(ref);
       if (existing.exists) {
-        result = parseMeetingSnapshot(existing, cohortId);
-        return;
+        return parseMeetingSnapshot(existing, cohortId);
       }
       const currentNext = cohort.nextMeeting;
       const candidateSummary = {
@@ -1690,15 +1631,8 @@ export class FirestoreCohortRepository implements CohortRepository {
         ["meeting", "nextMeeting"],
         this.db,
       );
-      result = meeting;
+      return meeting;
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Meeting creation did not commit",
-        { cohortId },
-      );
-    }
     return result;
   }
 
@@ -1709,8 +1643,7 @@ export class FirestoreCohortRepository implements CohortRepository {
     context: CohortMutationContext,
   ): Promise<CohortMeetingV1> {
     const timestamp = nowFromContext(context, this.clock);
-    let result: CohortMeetingV1 | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const parent = await transaction.get(cohortDocument(cohortId, this.db));
       if (!parent.exists) {
         throw new CohortNotFoundError(cohortId);
@@ -1743,15 +1676,8 @@ export class FirestoreCohortRepository implements CohortRepository {
         ["meeting"],
         this.db,
       );
-      result = updated;
+      return updated;
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Meeting update did not commit",
-        { cohortId },
-      );
-    }
     return result;
   }
 
@@ -1795,8 +1721,7 @@ export class FirestoreCohortRepository implements CohortRepository {
       updatedAt: timestamp,
       revision: 1,
     });
-    let result: CohortSpaceRequestV1 | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const parent = await transaction.get(cohortDocument(cohortId, this.db));
       if (!parent.exists) {
         throw new CohortNotFoundError(cohortId);
@@ -1818,15 +1743,8 @@ export class FirestoreCohortRepository implements CohortRepository {
         ["spaceRequest"],
         this.db,
       );
-      result = request;
+      return request;
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Space request creation did not commit",
-        { cohortId },
-      );
-    }
     return result;
   }
 
@@ -1837,8 +1755,7 @@ export class FirestoreCohortRepository implements CohortRepository {
     context: CohortMutationContext,
   ): Promise<CohortSpaceRequestV1> {
     const timestamp = nowFromContext(context, this.clock);
-    let result: CohortSpaceRequestV1 | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const parent = await transaction.get(cohortDocument(cohortId, this.db));
       if (!parent.exists) {
         throw new CohortNotFoundError(cohortId);
@@ -1887,15 +1804,8 @@ export class FirestoreCohortRepository implements CohortRepository {
         ["spaceRequest", "acceptedSpaceIds"],
         this.db,
       );
-      result = updated;
+      return updated;
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Space request response did not commit",
-        { cohortId },
-      );
-    }
     return result;
   }
 
@@ -1905,8 +1815,7 @@ export class FirestoreCohortRepository implements CohortRepository {
     context: CohortMutationContext,
   ): Promise<CohortSpaceRequestV1> {
     const timestamp = nowFromContext(context, this.clock);
-    let result: CohortSpaceRequestV1 | null = null;
-    await this.db.runTransaction(async (transaction) => {
+    const result = await this.db.runTransaction(async (transaction) => {
       const parent = await transaction.get(cohortDocument(cohortId, this.db));
       if (!parent.exists) {
         throw new CohortNotFoundError(cohortId);
@@ -1942,15 +1851,8 @@ export class FirestoreCohortRepository implements CohortRepository {
         ["spaceRequest"],
         this.db,
       );
-      result = updated;
+      return updated;
     });
-    if (!result) {
-      throw new CohortRepositoryError(
-        "invariant-violation",
-        "Space request cancellation did not commit",
-        { cohortId },
-      );
-    }
     return result;
   }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { SpaceManagementDetail } from "./screen";
 
@@ -10,5 +11,9 @@ export default async function ManageSpacePage({
   params: Promise<{ spaceId: string }>;
 }) {
   const { spaceId } = await params;
-  return <SpaceManagementDetail spaceId={spaceId} />;
+  try {
+    return <SpaceManagementDetail spaceId={decodeURIComponent(spaceId)} />;
+  } catch {
+    notFound();
+  }
 }

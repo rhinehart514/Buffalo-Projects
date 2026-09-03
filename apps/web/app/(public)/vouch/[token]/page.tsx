@@ -7,7 +7,11 @@ import { VouchDoneState } from "./states/VouchDoneState";
 import { VouchLoadingState } from "./states/VouchLoadingState";
 import { Card, MessageState, Shell } from "./VouchShell";
 
-import { Button, Input, Select, Textarea } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Textarea } from "@/components/ui/Textarea";
 import { logger } from "@/utils/logger";
 
 type Status =
@@ -29,6 +33,11 @@ const RELATIONSHIPS = [
   "Pod member",
   "Other",
 ];
+
+const RELATIONSHIP_ITEMS = RELATIONSHIPS.map((relationship) => ({
+  value: relationship,
+  label: relationship,
+}));
 
 const CONTRIBUTION_MAX = 200;
 const OUTCOME_MAX = 300;
@@ -193,11 +202,12 @@ export default function VouchPage() {
       <MessageState
         title="This link has expired."
         action={
-          <Button asChild variant="secondary">
-            <a href="mailto:?subject=Your%20vouch%20link%20expired&body=Hey%2C%20the%20vouch%20link%20you%20sent%20me%20expired.%20Could%20you%20send%20a%20new%20one%3F">
-              Tell them it expired
-            </a>
-          </Button>
+          <ButtonLink
+            href="mailto:?subject=Your%20vouch%20link%20expired&body=Hey%2C%20the%20vouch%20link%20you%20sent%20me%20expired.%20Could%20you%20send%20a%20new%20one%3F"
+            variant="secondary"
+          >
+            Tell them it expired
+          </ButtonLink>
         }
       >
         Vouch links are single-use. If you&rsquo;re trying to vouch for someone,
@@ -301,26 +311,39 @@ export default function VouchPage() {
             </div>
           )}
 
-          <Select
-            label="How do you know them"
-            id={relId}
-            value={relationship}
-            onChange={(e) => setRelationship(e.target.value)}
-            required
-          >
-            <option value="" disabled>
-              Select one
-            </option>
-            {RELATIONSHIPS.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </Select>
+          <Field.Root>
+            <Field.Label nativeLabel={false}>How do you know them</Field.Label>
+            <Select.Root
+              id={relId}
+              value={relationship}
+              items={RELATIONSHIP_ITEMS}
+              onValueChange={(value) => setRelationship(value ?? "")}
+              required
+            >
+              <Select.Trigger>
+                <Select.Value>
+                  {(selectedValue: string | null) =>
+                    selectedValue || "Select one"
+                  }
+                </Select.Value>
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Positioner>
+                  <Select.Popup>
+                    {RELATIONSHIPS.map((entry) => (
+                      <Select.Item key={entry} value={entry}>
+                        {entry}
+                      </Select.Item>
+                    ))}
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          </Field.Root>
 
-          <div className="flex flex-col gap-1">
+          <Field.Root className="flex flex-col gap-1">
+            <Field.Label>What did they contribute or build?</Field.Label>
             <Textarea
-              label="What did they contribute or build?"
               value={contribution}
               onChange={(e) => {
                 const v = e.target.value;
@@ -351,11 +374,11 @@ export default function VouchPage() {
             >
               {contribution.length} / {CONTRIBUTION_MAX}
             </p>
-          </div>
+          </Field.Root>
 
-          <div className="flex flex-col gap-1">
+          <Field.Root className="flex flex-col gap-1">
+            <Field.Label>Why did it matter? (optional)</Field.Label>
             <Textarea
-              label="Why did it matter? (optional)"
               value={outcome}
               onChange={(e) => {
                 const v = e.target.value;
@@ -390,26 +413,30 @@ export default function VouchPage() {
             >
               {outcome.length} / {OUTCOME_MAX}
             </p>
-          </div>
+          </Field.Root>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Input
-              label="Your name"
-              type="text"
-              value={authorName}
-              onChange={(e) => setAuthorName(e.target.value)}
-              placeholder="Alex Rivera"
-              required
-              className="h-10 text-[14px]"
-            />
-            <Input
-              label="Your role (optional)"
-              type="text"
-              value={authorRole}
-              onChange={(e) => setAuthorRole(e.target.value)}
-              placeholder="Mentor at UB"
-              className="h-10 text-[14px]"
-            />
+            <Field.Root>
+              <Field.Label>Your name</Field.Label>
+              <Input
+                type="text"
+                value={authorName}
+                onChange={(e) => setAuthorName(e.target.value)}
+                placeholder="Alex Rivera"
+                required
+                className="h-10 text-[14px]"
+              />
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>Your role (optional)</Field.Label>
+              <Input
+                type="text"
+                value={authorRole}
+                onChange={(e) => setAuthorRole(e.target.value)}
+                placeholder="Mentor at UB"
+                className="h-10 text-[14px]"
+              />
+            </Field.Root>
           </div>
 
           {fieldError && (
@@ -422,10 +449,9 @@ export default function VouchPage() {
             type="submit"
             aria-disabled={!isComplete || status === "submitting"}
             disabled={status === "submitting"}
-            isLoading={status === "submitting"}
-            block
+            status={status === "submitting" ? "pending" : undefined}
+            className={!isComplete ? "w-full opacity-50" : "w-full"}
             size="lg"
-            className={!isComplete ? "opacity-50" : undefined}
           >
             Submit vouch
           </Button>

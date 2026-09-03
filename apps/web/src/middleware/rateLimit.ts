@@ -14,33 +14,53 @@ interface RateLimitResult {
 
 const intlFormatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
-const memoryBuckets = new Map<string, { count: number; reset: number }>();
+interface MemoryBucket {
+  count: number;
+  reset: number;
+}
+
+const MEMORY_BUCKET_CAPACITY = 10_000;
+const memoryBuckets = new Map<string, MemoryBucket>();
 
 const getClientIdentifier = (request: Request): string => {
-  const vercelForwardedFor = request.headers.get("x-vercel-forwarded-for");
-  if (vercelForwardedFor) {
-    return vercelForwardedFor.split(",")[0]?.trim() || "anonymous";
-  }
-
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const [first] = forwardedFor.split(",").map((value) => value.trim());
-    if (first) {
-      return first;
+  // These headers are only authoritative when the request passed through the
+  // platform that owns them. On another deployment a caller can set all of
+  // them directly and bypass an IP-based limit by rotating the value.
+  if (process.env["VERCEL"] === "1") {
+    const vercelForwardedFor = request.headers.get("x-vercel-forwarded-for");
+    if (vercelForwardedFor) {
+      return vercelForwardedFor.split(",")[0]?.trim() || "anonymous";
     }
+
+    const forwardedFor = request.headers.get("x-forwarded-for");
+    if (forwardedFor) {
+      const [first] = forwardedFor.split(",").map((value) => value.trim());
+      if (first) {
+        return first;
+      }
+    }
+
+    const realIp = request.headers.get("x-real-ip");
+    if (realIp) {
+      return realIp;
+    }
+
+    return "anonymous";
   }
 
-  const realIp = request.headers.get("x-real-ip");
-  if (realIp) {
-    return realIp;
+  // Cloudflare sends CF-Ray with CF-Connecting-IP. Both the deployment signal
+  // and provider marker are required because callers can forge either header
+  // when an unsupported origin is reachable directly.
+  const cfConnectingIp = request.headers.get("cf-connecting-ip");
+  if (
+    process.env["CF_PAGES"] === "1" &&
+    cfConnectingIp &&
+    request.headers.get("cf-ray")
+  ) {
+    return cfConnectingIp.trim() || "anonymous";
   }
 
-  const cfConnecting = request.headers.get("cf-connecting-ip");
-  if (cfConnecting) {
-    return cfConnecting;
-  }
-
-  return request.headers.get("x-client-ip") ?? "anonymous";
+  return "anonymous";
 };
 
 const rateLimitConfig = getRateLimitConfig();
@@ -66,6 +86,26 @@ const createLimiter = (): Ratelimit | null => {
     analytics: true,
     prefix: rateLimitConfig.prefix,
   });
+};
+
+let cachedLimiter: Ratelimit | null | undefined;
+
+const getLimiter = (): Ratelimit | null => {
+  if (cachedLimiter !== undefined) {
+    return cachedLimiter;
+  }
+
+  try {
+    cachedLimiter = createLimiter();
+  } catch (error) {
+    logger.warn(
+      "Rate limiter initialization failed; using the in-memory fallback.",
+      error,
+    );
+    cachedLimiter = null;
+  }
+
+  return cachedLimiter;
 };
 
 const formatRetryAfter = (msUntilReset: number): string => {
@@ -99,19 +139,41 @@ function limitedResult(reset: number, limit: number): RateLimitResult {
 function enforceMemoryLimit(key: string): RateLimitResult {
   const now = Date.now();
   const current = memoryBuckets.get(key);
-  const bucket =
-    current && current.reset > now
-      ? current
-      : { count: 0, reset: now + rateLimitConfig.windowMs };
-  bucket.count += 1;
-  memoryBuckets.set(key, bucket);
-  if (memoryBuckets.size > 10_000) {
-    for (const [candidate, value] of memoryBuckets) {
-      if (value.reset <= now) {
-        memoryBuckets.delete(candidate);
-      }
+
+  if (current && current.reset > now) {
+    current.count += 1;
+    // Map insertion order is used as a small, deterministic LRU queue. A hot
+    // bucket moves to the back, so a flood of new identities cannot evict it
+    // forever while the map remains bounded.
+    memoryBuckets.delete(key);
+    memoryBuckets.set(key, current);
+    return current.count > rateLimitConfig.limit
+      ? limitedResult(current.reset, rateLimitConfig.limit)
+      : {
+          allowed: true,
+          limit: rateLimitConfig.limit,
+          remaining: Math.max(rateLimitConfig.limit - current.count, 0),
+          reset: current.reset,
+        };
+  }
+
+  if (current) {
+    memoryBuckets.delete(key);
+  }
+
+  if (memoryBuckets.size >= MEMORY_BUCKET_CAPACITY) {
+    const oldestKey = memoryBuckets.keys().next().value;
+    if (oldestKey !== undefined) {
+      memoryBuckets.delete(oldestKey);
     }
   }
+
+  const bucket: MemoryBucket = {
+    count: 1,
+    reset: now + rateLimitConfig.windowMs,
+  };
+  memoryBuckets.set(key, bucket);
+
   return bucket.count > rateLimitConfig.limit
     ? limitedResult(bucket.reset, rateLimitConfig.limit)
     : {
@@ -122,19 +184,22 @@ function enforceMemoryLimit(key: string): RateLimitResult {
       };
 }
 
+const getScopedRateLimitKey = (request: Request, identifier: string): string =>
+  `${new URL(request.url).pathname}:${identifier}`;
+
 export const enforceApiRateLimit = async (
   request: Request,
   identifier?: string,
 ): Promise<RateLimitResult> => {
   try {
     const key = identifier ?? getClientIdentifier(request);
-    const memoryKey = `${new URL(request.url).pathname}:${key}`;
-    const limiter = createLimiter();
+    const scopedKey = getScopedRateLimitKey(request, key);
+    const limiter = getLimiter();
     if (!limiter) {
-      return enforceMemoryLimit(memoryKey);
+      return enforceMemoryLimit(scopedKey);
     }
 
-    const result = await limiter.limit(key);
+    const result = await limiter.limit(scopedKey);
 
     if (result.success) {
       return {
@@ -149,6 +214,6 @@ export const enforceApiRateLimit = async (
   } catch (error) {
     logger.warn("Rate limiter failed; using the in-memory fallback.", error);
     const key = identifier ?? getClientIdentifier(request);
-    return enforceMemoryLimit(`${new URL(request.url).pathname}:${key}`);
+    return enforceMemoryLimit(getScopedRateLimitKey(request, key));
   }
 };

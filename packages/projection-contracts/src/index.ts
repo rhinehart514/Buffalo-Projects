@@ -89,9 +89,31 @@ export class InvalidQueryProjectionError extends Error {
   }
 }
 
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+function isBoolean(value: unknown): value is boolean {
+  return typeof value === "boolean";
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isObject(value: unknown): value is object {
+  return typeof value === "object" && value !== null;
+}
+
+function isQueryProjectionKind(
+  value: unknown,
+): value is QueryProjectionKind {
+  return isString(value) && QUERY_PROJECTION_KINDS.some((kind) => kind === value);
+}
+
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Runtime validation begins at the untrusted JSON boundary.
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isObject(value) || Array.isArray(value)) {
     return false;
   }
   const prototype = Object.getPrototypeOf(value);
@@ -102,8 +124,8 @@ function validTimestamp(value: string): boolean {
   return value.includes("T") && !Number.isNaN(Date.parse(value));
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Projection data must reject non-JSON input before it receives a domain type.
 function checkSerializable(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Projection data must reject non-JSON input before it receives a domain type.
   value: unknown,
   path: string,
   issues: string[],
@@ -111,9 +133,9 @@ function checkSerializable(
 ): void {
   if (
     value === null ||
-    typeof value === "string" ||
-    typeof value === "boolean" ||
-    (typeof value === "number" && Number.isFinite(value))
+    isString(value) ||
+    isBoolean(value) ||
+    isFiniteNumber(value)
   ) {
     return;
   }
@@ -144,9 +166,16 @@ function checkSerializable(
   issues.push(`${path} must contain only serializable values`);
 }
 
+interface ProjectionScopeFields {
+  kind?: unknown;
+  contextId?: unknown;
+  projectId?: unknown;
+  retention?: unknown;
+}
+
 function validateScope(
   kind: QueryProjectionKind,
-  scope: Record<string, unknown>,
+  scope: ProjectionScopeFields,
   issues: string[],
 ): void {
   const scopeKind = scope["kind"];
@@ -172,7 +201,7 @@ function validateScope(
   }
 
   if (scopeKind === "working-context") {
-    if (typeof scope["contextId"] !== "string" || !scope["contextId"].trim()) {
+    if (!isString(scope["contextId"]) || !scope["contextId"].trim()) {
       issues.push("working-context scope requires contextId");
     }
     if (scope["retention"] !== "ephemeral") {
@@ -180,7 +209,7 @@ function validateScope(
     }
   }
   if (scopeKind === "project") {
-    if (typeof scope["projectId"] !== "string" || !scope["projectId"].trim()) {
+    if (!isString(scope["projectId"]) || !scope["projectId"].trim()) {
       issues.push("Project scope requires projectId");
     }
     if (scope["retention"] !== "owner-controlled") {
@@ -221,7 +250,7 @@ export function validateQueryProjection(value: unknown): readonly string[] {
     "version",
     "generatedAt",
   ] as const) {
-    if (typeof value[field] !== "string") {
+    if (!isString(value[field])) {
       issues.push(`projection.${field} must be a string`);
     }
   }
@@ -230,35 +259,30 @@ export function validateQueryProjection(value: unknown): readonly string[] {
       `contractVersion must be ${QUERY_PROJECTION_CONTRACT_VERSION}`,
     );
   }
-  if (typeof value["id"] === "string" && !PROJECTION_ID.test(value["id"])) {
+  if (isString(value["id"]) && !PROJECTION_ID.test(value["id"])) {
     issues.push("projection.id must be a lowercase namespaced identifier");
   }
   if (
-    typeof value["version"] === "string" &&
+    isString(value["version"]) &&
     !SEMVER.test(value["version"])
   ) {
     issues.push("projection.version must use numeric major.minor.patch");
   }
   if (
-    typeof value["generatedAt"] === "string" &&
+    isString(value["generatedAt"]) &&
     !validTimestamp(value["generatedAt"])
   ) {
     issues.push("projection.generatedAt must be an ISO timestamp");
   }
   const kind = value["kind"];
-  if (
-    typeof kind !== "string" ||
-    !(QUERY_PROJECTION_KINDS as readonly string[]).includes(kind)
-  ) {
+  if (!isQueryProjectionKind(kind)) {
     issues.push("projection.kind is not recognized");
   }
-  if (!isPlainObject(value["scope"])) {
+  const scope = value["scope"];
+  if (!isPlainObject(scope)) {
     issues.push("projection.scope must be a plain object");
-  } else if (
-    typeof kind === "string" &&
-    (QUERY_PROJECTION_KINDS as readonly string[]).includes(kind)
-  ) {
-    validateScope(kind as QueryProjectionKind, value["scope"], issues);
+  } else if (isQueryProjectionKind(kind)) {
+    validateScope(kind, scope, issues);
   }
   const evidence = value["evidence"];
   if (!Array.isArray(evidence)) {
@@ -270,13 +294,13 @@ export function validateQueryProjection(value: unknown): readonly string[] {
         return;
       }
       if (
-        typeof entry["sourceId"] !== "string" ||
+        !isString(entry["sourceId"]) ||
         !entry["sourceId"].trim()
       ) {
         issues.push(`projection.evidence[${index}].sourceId is required`);
       }
       if (
-        typeof entry["observedAt"] !== "string" ||
+        !isString(entry["observedAt"]) ||
         !validTimestamp(entry["observedAt"])
       ) {
         issues.push(
@@ -286,7 +310,7 @@ export function validateQueryProjection(value: unknown): readonly string[] {
       if (
         entry["claimIds"] !== undefined &&
         (!Array.isArray(entry["claimIds"]) ||
-          entry["claimIds"].some((claim) => typeof claim !== "string"))
+          entry["claimIds"].some((claim) => !isString(claim)))
       ) {
         issues.push(
           `projection.evidence[${index}].claimIds must be an array of strings`,
@@ -313,7 +337,7 @@ export function defineQueryProjection<
 }
 
 function deepFreeze<T>(value: T, seen: WeakSet<object> = new WeakSet()): T {
-  if (typeof value !== "object" || value === null || seen.has(value)) {
+  if (!isObject(value) || seen.has(value)) {
     return value;
   }
   seen.add(value);

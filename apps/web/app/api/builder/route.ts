@@ -386,9 +386,10 @@ export async function POST(request: Request) {
         );
       }
 
-      const pendingExistingDefaultProject = existing.defaultProjectId
-        ? null
-        : defaultProjectInput();
+      const pendingExistingDefaultProject =
+        body.skipDefaultProject || existing.defaultProjectId
+          ? null
+          : defaultProjectInput();
 
       const updates: BuilderPatch = {};
       if (requestedHandle && requestedHandle !== existingHandle) {

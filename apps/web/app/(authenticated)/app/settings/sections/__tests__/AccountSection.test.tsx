@@ -9,41 +9,25 @@ function renderSection(
 ) {
   const props = {
     userEmail: "jordan@example.com",
-    initialHandle: "jordan",
     onChangeEmail: vi.fn(async () => null),
     onChangePassword: vi.fn(async () => null),
-    onSaveHandle: vi.fn(async () => true),
     ...overrides,
   };
   return { ...render(<AccountSection {...props} />), props };
 }
 
 describe("AccountSection", () => {
-  it("owns its editor state while exposing only account actions", async () => {
-    const user = userEvent.setup();
-    const { props } = renderSection();
+  it("exposes credentials without profile identity or publishing controls", () => {
+    renderSection();
 
     expect(screen.getByText("jordan@example.com")).toBeInTheDocument();
+    expect(screen.getByText("Password")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Save account changes" }),
-    ).toBeDisabled();
-    expect(screen.getByRole("link", { name: "Open page" })).toHaveAttribute(
-      "href",
-      "/b/jordan",
-    );
-
-    await user.click(screen.getAllByRole("button", { name: "Change" })[1]!);
-    const handle = screen.getByRole("textbox", { name: "Handle" });
-    await user.clear(handle);
-    await user.type(handle, "jordan-new");
-    await user.click(
-      screen.getByRole("button", { name: "Save account changes" }),
-    );
-
-    expect(props.onSaveHandle).toHaveBeenCalledWith("jordan-new");
+      screen.queryByRole("textbox", { name: "Handle" }),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Save account changes" }),
-    ).toBeDisabled();
+      screen.queryByText(/buffaloprojects.com\/b\//),
+    ).not.toBeInTheDocument();
   });
 
   it("validates email locally and sends one complete change request", async () => {

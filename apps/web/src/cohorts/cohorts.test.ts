@@ -81,6 +81,13 @@ function grant(
   };
 }
 
+function cohortRepositoryFixture(
+  overrides: Partial<CohortRepository>,
+): CohortRepository {
+  // SAFETY: Each test supplies every repository method its exercised capability path can call.
+  return overrides as CohortRepository;
+}
+
 describe("Cohort boundaries", () => {
   it("requires at least two active people including a convener to continue", () => {
     expect(
@@ -113,13 +120,13 @@ describe("Cohort boundaries", () => {
   });
 
   it("makes missing and unauthorized private Cohorts indistinguishable", async () => {
-    const missingRepository = {
+    const missingRepository = cohortRepositoryFixture({
       getCohort: vi.fn(async () => null),
-    } as unknown as CohortRepository;
-    const unauthorizedRepository = {
+    });
+    const unauthorizedRepository = cohortRepositoryFixture({
       getCohort: vi.fn(async () => cohort),
       listGrants: vi.fn(async () => [grant("person:someone-else")]),
-    } as unknown as CohortRepository;
+    });
 
     const missing = getPrivateCohort(
       { repository: missingRepository, subjectId: "person:one", now },
@@ -141,7 +148,7 @@ describe("Cohort boundaries", () => {
   });
 
   it("shows participants only their own redacted roster entry", async () => {
-    const repository = {
+    const repository = cohortRepositoryFixture({
       getCohort: vi.fn(async () => cohort),
       listGrants: vi.fn(async () => [grant("person:one")]),
       listParticipants: vi.fn(async () => [
@@ -150,7 +157,7 @@ describe("Cohort boundaries", () => {
       ]),
       listMeetings: vi.fn(async () => []),
       listSpaceRequests: vi.fn(async () => []),
-    } as unknown as CohortRepository;
+    });
 
     const projection = await getPrivateCohort(
       { repository, subjectId: "person:one", now },
@@ -164,10 +171,10 @@ describe("Cohort boundaries", () => {
 
   it("rejects a grant whose scope does not exactly match its role", async () => {
     const malformedGrant = { ...grant("person:one"), scope: ["read-private"] };
-    const repository = {
+    const repository = cohortRepositoryFixture({
       getCohort: vi.fn(async () => cohort),
       listGrants: vi.fn(async () => [malformedGrant]),
-    } as unknown as CohortRepository;
+    });
 
     await expect(
       getPrivateCohort({ repository, subjectId: "person:one", now }, cohort.id),

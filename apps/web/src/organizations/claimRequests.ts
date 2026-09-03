@@ -5,6 +5,24 @@ import { createHash } from "node:crypto";
 import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import {
+  freezeOrganizationRecord,
+  parseOrganizationGrant,
+  parseOrganizationRecord,
+  parseOrganizationRevision,
+  type OrganizationGrantV1,
+  type OrganizationRecordV1,
+  type OrganizationRevisionV1,
+} from "./contracts";
+import {
+  ORGANIZATIONS_COLLECTION,
+  ORGANIZATION_GRANTS_SUBCOLLECTION,
+  ORGANIZATION_REVISIONS_SUBCOLLECTION,
+  ORGANIZATION_SLUG_CLAIMS_COLLECTION,
+  organizationDocumentData,
+  organizationFromSnapshot,
+} from "./repository";
+
 import { adminDb } from "@/services/firebaseAdmin";
 
 const httpUrlSchema = z
@@ -46,6 +64,20 @@ const claimRequestStatusSchema = z.enum([
   "withdrawn",
 ]);
 
+const reviewClaimRequestInputSchema = z
+  .object({
+    requestId: z.string().trim().min(1).max(200),
+    reviewerId: z.string().trim().min(1).max(200),
+    decision: z.enum(["approve", "reject"]),
+    reason: z.string().trim().min(1).max(1_000),
+    now: z.union([z.date(), z.string()]).optional(),
+  })
+  .strict();
+
+const organizationSlugReservationSchema = z
+  .object({ organizationId: z.string().trim().min(1).max(200) })
+  .passthrough();
+
 /** Persisted review record. It can never itself grant Organization access. */
 export const organizationClaimRequestSchema = z
   .object({
@@ -64,6 +96,7 @@ export const organizationClaimRequestSchema = z
     updatedAt: timestampSchema,
     reviewedAt: timestampSchema.nullable(),
     reviewedBy: z.string().trim().min(1).max(200).nullable(),
+    reviewReason: z.string().trim().min(1).max(1_000).nullable().default(null),
     revision: z.number().int().positive(),
   })
   .strict();
@@ -79,6 +112,7 @@ export interface CreatePendingOrganizationClaimRequestInput {
   readonly organizationId: string;
   readonly organizationSlug: string;
   readonly organizationRevision: number;
+  readonly organization: OrganizationRecordV1;
   readonly claimantSubjectId: string;
   readonly claimantEmail: string;
   readonly reason: string;
@@ -96,6 +130,17 @@ export interface OrganizationClaimRequestStore {
     input: CreatePendingOrganizationClaimRequestInput,
   ): Promise<CreatePendingOrganizationClaimRequestResult>;
   get(id: string): Promise<OrganizationClaimRequest | null>;
+  getForSubject(
+    organizationId: string,
+    subjectId: string,
+  ): Promise<OrganizationClaimRequest | null>;
+  listPending(limit?: number): Promise<readonly OrganizationClaimRequest[]>;
+  review(input: ReviewOrganizationClaimRequestInput): Promise<{
+    readonly request: OrganizationClaimRequest;
+    readonly organization: OrganizationRecordV1;
+    readonly grant: OrganizationGrantV1 | null;
+    readonly changed: boolean;
+  }>;
   getPendingForSubject(
     organizationId: string,
     subjectId: string,
@@ -106,7 +151,17 @@ export type OrganizationClaimRequestErrorCode =
   | "invalid_input"
   | "already_exists"
   | "invalid_record"
+  | "conflict"
+  | "unavailable"
   | "repository_error";
+
+export interface ReviewOrganizationClaimRequestInput {
+  readonly requestId: string;
+  readonly reviewerId: string;
+  readonly decision: "approve" | "reject";
+  readonly reason: string;
+  readonly now?: Date | string;
+}
 
 export class OrganizationClaimRequestError extends Error {
   constructor(
@@ -189,6 +244,9 @@ function normalizedInput(
     organizationId,
     organizationSlug,
     organizationRevision: parsed.expectedRevision,
+    organization: freezeOrganizationRecord(
+      parseOrganizationRecord(input.organization),
+    ),
     claimantSubjectId,
     claimantEmail,
     reason: parsed.reason,
@@ -199,8 +257,46 @@ function normalizedInput(
 
 function requestDocumentData(
   request: OrganizationClaimRequest,
-): Record<string, unknown> {
-  return { ...organizationClaimRequestSchema.parse(request) };
+): OrganizationClaimRequest {
+  return organizationClaimRequestSchema.parse(request);
+}
+
+function revisionDocumentData(
+  organization: OrganizationRecordV1,
+  actorId: string,
+  reason: string,
+  changedFields: readonly string[],
+  requestId: string,
+  occurredAt: string,
+): OrganizationRevisionV1 {
+  return parseOrganizationRevision({
+    schemaVersion: 1,
+    id: `revision-${organization.revision}-${requestId}`,
+    organizationId: organization.id,
+    aggregateRevision: organization.revision,
+    actorId,
+    reason,
+    changedFields,
+    requestId,
+    sourceReferences: [],
+    occurredAt,
+  });
+}
+
+function grantDocumentData(grant: OrganizationGrantV1): OrganizationGrantV1 {
+  return parseOrganizationGrant(grant);
+}
+
+function grantFromSnapshot(
+  snapshot: DocumentSnapshot,
+): OrganizationGrantV1 | null {
+  if (!snapshot.exists) {
+    return null;
+  }
+  return parseOrganizationGrant({
+    ...(snapshot.data() ?? {}),
+    id: snapshot.id,
+  });
 }
 
 export function createOrganizationClaimRequestStore(
@@ -225,11 +321,23 @@ export function createOrganizationClaimRequestStore(
 
       const id = claimRequestId(input.organizationId, input.claimantSubjectId);
       const ref = db.collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION).doc(id);
+      const organizationRef = db
+        .collection(ORGANIZATIONS_COLLECTION)
+        .doc(input.organizationId);
+      const slugReservationRef = db
+        .collection(ORGANIZATION_SLUG_CLAIMS_COLLECTION)
+        .doc(input.organizationSlug);
       const now = timestampValue(input.now);
 
       try {
         return await db.runTransaction(async (transaction) => {
-          const existing = requestFromSnapshot(await transaction.get(ref));
+          const [claimSnapshot, organizationSnapshot, slugSnapshot] =
+            await Promise.all([
+              transaction.get(ref),
+              transaction.get(organizationRef),
+              transaction.get(slugReservationRef),
+            ]);
+          const existing = requestFromSnapshot(claimSnapshot);
           if (existing) {
             if (existing.status === "pending") {
               return { request: existing, created: false };
@@ -237,6 +345,39 @@ export function createOrganizationClaimRequestStore(
             throw new OrganizationClaimRequestError(
               "already_exists",
               "A prior Organization claim request has already been reviewed",
+            );
+          }
+
+          const persistedOrganization =
+            organizationFromSnapshot(organizationSnapshot);
+          const slugReservation = slugSnapshot.exists
+            ? organizationSlugReservationSchema.safeParse(slugSnapshot.data())
+            : null;
+          if (
+            slugReservation &&
+            (!slugReservation.success ||
+              slugReservation.data.organizationId !== input.organizationId)
+          ) {
+            throw new OrganizationClaimRequestError(
+              "conflict",
+              "Organization slug is reserved by another record",
+            );
+          }
+          const organization = persistedOrganization ?? input.organization;
+          if (
+            organization.id !== input.organizationId ||
+            organization.slug !== input.organizationSlug ||
+            organization.revision !== input.organizationRevision
+          ) {
+            throw new OrganizationClaimRequestError(
+              "conflict",
+              "Organization changed; reload before retrying",
+            );
+          }
+          if (organization.stewardship !== "unclaimed") {
+            throw new OrganizationClaimRequestError(
+              "unavailable",
+              "Organization stewardship is not available",
             );
           }
 
@@ -256,9 +397,48 @@ export function createOrganizationClaimRequestStore(
             updatedAt: now,
             reviewedAt: null,
             reviewedBy: null,
+            reviewReason: null,
             revision: 1,
           });
+          const pendingOrganization = freezeOrganizationRecord(
+            parseOrganizationRecord({
+              ...organization,
+              stewardship: "pending",
+              updatedAt: now,
+              revision: organization.revision + 1,
+            }),
+          );
           transaction.create(ref, requestDocumentData(request));
+          if (persistedOrganization) {
+            transaction.update(
+              organizationRef,
+              organizationDocumentData(pendingOrganization),
+            );
+          } else {
+            transaction.create(
+              organizationRef,
+              organizationDocumentData(pendingOrganization),
+            );
+          }
+          if (!slugReservation) {
+            transaction.create(slugReservationRef, {
+              organizationId: pendingOrganization.id,
+              claimedAt: now,
+            });
+          }
+          transaction.set(
+            organizationRef
+              .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
+              .doc(`revision-${pendingOrganization.revision}-${id}`),
+            revisionDocumentData(
+              pendingOrganization,
+              input.claimantSubjectId,
+              "Stewardship request submitted for review",
+              ["stewardship"],
+              id,
+              now,
+            ),
+          );
           return { request, created: true };
         });
       } catch (error) {
@@ -299,15 +479,186 @@ export function createOrganizationClaimRequestStore(
       organizationId: string,
       subjectId: string,
     ): Promise<OrganizationClaimRequest | null> {
+      const request = await this.getForSubject(organizationId, subjectId);
+      return request?.status === "pending" ? request : null;
+    },
+
+    async getForSubject(
+      organizationId: string,
+      subjectId: string,
+    ): Promise<OrganizationClaimRequest | null> {
       const normalizedOrganizationId = organizationId.trim();
       const normalizedSubjectId = subjectId.trim();
       if (!normalizedOrganizationId || !normalizedSubjectId) {
         return null;
       }
-      const request = await this.get(
+      return this.get(
         claimRequestId(normalizedOrganizationId, normalizedSubjectId),
       );
-      return request?.status === "pending" ? request : null;
+    },
+
+    async listPending(
+      limit = 100,
+    ): Promise<readonly OrganizationClaimRequest[]> {
+      const boundedLimit = Math.min(Math.max(Math.trunc(limit), 1), 200);
+      try {
+        const snapshot = await db
+          .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
+          .where("status", "==", "pending")
+          .limit(boundedLimit)
+          .get();
+        return snapshot.docs
+          .map((document) => requestFromSnapshot(document))
+          .filter(
+            (request): request is OrganizationClaimRequest => request !== null,
+          )
+          .sort((left, right) => left.createdAt.localeCompare(right.createdAt));
+      } catch (error) {
+        if (error instanceof OrganizationClaimRequestError) {
+          throw error;
+        }
+        throw new OrganizationClaimRequestError(
+          "repository_error",
+          "Claim requests could not be listed",
+        );
+      }
+    },
+
+    async review(rawInput: ReviewOrganizationClaimRequestInput) {
+      const input = reviewClaimRequestInputSchema.parse(rawInput);
+      const now = timestampValue(input.now);
+      const requestRef = db
+        .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
+        .doc(input.requestId);
+      try {
+        return await db.runTransaction(async (transaction) => {
+          const requestSnapshot = await transaction.get(requestRef);
+          const currentRequest = requestFromSnapshot(requestSnapshot);
+          if (!currentRequest) {
+            throw new OrganizationClaimRequestError(
+              "unavailable",
+              "Claim request is unavailable",
+            );
+          }
+          const organizationRef = db
+            .collection(ORGANIZATIONS_COLLECTION)
+            .doc(currentRequest.organizationId);
+          const grantId = `grant:${currentRequest.id}`;
+          const grantRef = organizationRef
+            .collection(ORGANIZATION_GRANTS_SUBCOLLECTION)
+            .doc(grantId);
+          const [organizationSnapshot, grantSnapshot] = await Promise.all([
+            transaction.get(organizationRef),
+            transaction.get(grantRef),
+          ]);
+          const organization = organizationFromSnapshot(organizationSnapshot);
+          if (!organization) {
+            throw new OrganizationClaimRequestError(
+              "unavailable",
+              "Organization is unavailable",
+            );
+          }
+          const currentGrant = grantFromSnapshot(grantSnapshot);
+          const nextStatus =
+            input.decision === "approve" ? "approved" : "rejected";
+          if (currentRequest.status === nextStatus) {
+            return {
+              request: currentRequest,
+              organization,
+              grant: currentGrant,
+              changed: false,
+            };
+          }
+          if (currentRequest.status !== "pending") {
+            throw new OrganizationClaimRequestError(
+              "conflict",
+              "Claim request has already been reviewed",
+            );
+          }
+          if (organization.stewardship !== "pending") {
+            throw new OrganizationClaimRequestError(
+              "conflict",
+              "Organization stewardship changed before review",
+            );
+          }
+
+          const nextRequest = organizationClaimRequestSchema.parse({
+            ...currentRequest,
+            status: nextStatus,
+            reviewedAt: now,
+            reviewedBy: input.reviewerId,
+            reviewReason: input.reason,
+            updatedAt: now,
+            revision: currentRequest.revision + 1,
+          });
+          const nextOrganization = freezeOrganizationRecord(
+            parseOrganizationRecord({
+              ...organization,
+              stewardship:
+                input.decision === "approve" ? "stewarded" : "unclaimed",
+              updatedAt: now,
+              revision: organization.revision + 1,
+            }),
+          );
+          const grant =
+            input.decision === "approve"
+              ? parseOrganizationGrant({
+                  schemaVersion: 1,
+                  id: grantId,
+                  organizationId: organization.id,
+                  subjectId: currentRequest.claimantSubjectId,
+                  subjectKind: "person",
+                  role: "steward",
+                  issuerId: input.reviewerId,
+                  status: "active",
+                  effectiveAt: now,
+                  expiresAt: null,
+                  revokedAt: null,
+                  createdAt: now,
+                  updatedAt: now,
+                  revision: 1,
+                })
+              : null;
+
+          transaction.set(requestRef, requestDocumentData(nextRequest));
+          transaction.update(
+            organizationRef,
+            organizationDocumentData(nextOrganization),
+          );
+          if (grant) {
+            transaction.set(grantRef, grantDocumentData(grant));
+          }
+          transaction.set(
+            organizationRef
+              .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
+              .doc(
+                `revision-${nextOrganization.revision}-${currentRequest.id}`,
+              ),
+            revisionDocumentData(
+              nextOrganization,
+              input.reviewerId,
+              input.reason,
+              ["stewardship", ...(grant ? ["grants"] : [])],
+              currentRequest.id,
+              now,
+            ),
+          );
+          return {
+            request: nextRequest,
+            organization: nextOrganization,
+            grant,
+            changed: true,
+          };
+        });
+      } catch (error) {
+        if (error instanceof OrganizationClaimRequestError) {
+          throw error;
+        }
+        throw new OrganizationClaimRequestError(
+          "repository_error",
+          "Claim request could not be reviewed",
+        );
+      }
     },
   };
 }

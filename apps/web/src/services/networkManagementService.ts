@@ -1,11 +1,20 @@
 import "server-only";
 
-import type { QueryDocumentSnapshot } from "firebase-admin/firestore";
+import type {
+  Firestore,
+  QueryDocumentSnapshot,
+} from "firebase-admin/firestore";
 
 import { managedResourceHref } from "@/lib/managedResourceRoutes";
+import { parseOrganizationRecord } from "@/organizations/contracts";
 import { adminDb } from "@/services/firebaseAdmin";
+import {
+  isPersonManagedGrant,
+  type NetworkManagedResourceType,
+} from "@/services/networkManagementPolicy";
+import { parseSpaceRecord } from "@/spaces/contracts";
 
-export type ManagedResourceType = "organization" | "space" | "cohort";
+export type ManagedResourceType = NetworkManagedResourceType;
 
 export interface ManagedResourceSummary {
   readonly type: ManagedResourceType;
@@ -17,11 +26,6 @@ export interface ManagedResourceSummary {
   readonly href: string;
   readonly permissions: readonly string[];
   readonly canManage: boolean;
-}
-
-export interface ManagedResourceDetail {
-  readonly summary: ManagedResourceSummary;
-  readonly resource: Readonly<Record<string, unknown>>;
 }
 
 interface GrantCandidate {
@@ -148,6 +152,14 @@ function grantFromSnapshot(
   if (data["subjectId"] !== subjectId) {
     return null;
   }
+  if (
+    !isPersonManagedGrant(type, {
+      subjectKind: stringValue(data["subjectKind"]),
+      subjectType: stringValue(data["subjectType"]),
+    })
+  ) {
+    return null;
+  }
   const storedId =
     type === "organization"
       ? data["organizationId"]
@@ -170,8 +182,11 @@ function grantFromSnapshot(
   };
 }
 
-async function grantCandidates(subjectId: string): Promise<GrantCandidate[]> {
-  const snapshot = await adminDb
+async function grantCandidates(
+  subjectId: string,
+  db: Firestore,
+): Promise<GrantCandidate[]> {
+  const snapshot = await db
     .collectionGroup("grants")
     .where("subjectId", "==", subjectId)
     .get();
@@ -225,6 +240,7 @@ function summaryFromRecord(
 
 async function recordForCandidate(
   candidate: GrantCandidate,
+  db: Firestore,
 ): Promise<Record<string, unknown> | null> {
   const collection = Object.entries(RESOURCE_COLLECTIONS).find(
     ([, type]) => type === candidate.type,
@@ -232,7 +248,7 @@ async function recordForCandidate(
   if (!collection) {
     return null;
   }
-  const snapshot = await adminDb.collection(collection).doc(candidate.id).get();
+  const snapshot = await db.collection(collection).doc(candidate.id).get();
   if (!snapshot.exists) {
     return null;
   }
@@ -243,70 +259,110 @@ async function recordForCandidate(
   return { ...data, id: snapshot.id };
 }
 
-function publicManagementRecord(
-  record: Record<string, unknown>,
-): Readonly<Record<string, unknown>> {
-  // Management can see the resource's authored fields, but the grant itself
-  // is represented by the role summary. Never echo subject ids, token hashes,
-  // invitation addresses, or revision/audit child records from this route.
-  const privateKeys = new Set([
-    "subjectId",
-    "issuerId",
-    "issuerSubjectId",
-    "tokenHash",
-    "invitedAddress",
-    "acceptedSubjectId",
-  ]);
-  return Object.fromEntries(
-    Object.entries(record).filter(([key]) => !privateKeys.has(key)),
+async function operatorConfirmationSummaries(
+  candidates: readonly GrantCandidate[],
+  current: readonly ManagedResourceSummary[],
+  db: Firestore,
+): Promise<readonly ManagedResourceSummary[]> {
+  const operatorOrganizationIds = new Set<string>();
+  const organizationCandidates = candidates.filter(
+    (candidate) =>
+      candidate.type === "organization" &&
+      (candidate.role === "owner" || candidate.role === "steward"),
   );
+  for (const candidate of organizationCandidates) {
+    const raw = await recordForCandidate(candidate, db);
+    if (!raw) {
+      continue;
+    }
+    try {
+      const organization = parseOrganizationRecord(raw);
+      if (
+        organization.lifecycle === "active" &&
+        organization.identityState !== "contested" &&
+        organization.stewardship === "stewarded"
+      ) {
+        operatorOrganizationIds.add(organization.id);
+      }
+    } catch {
+      // Malformed Organization records never bootstrap Space authority.
+    }
+  }
+  if (operatorOrganizationIds.size === 0) {
+    return [];
+  }
+
+  const existingSpaceIds = new Set(
+    current
+      .filter((resource) => resource.type === "space")
+      .map((resource) => resource.id),
+  );
+  const snapshot = await db.collection("spacesV2").get();
+  return snapshot.docs.flatMap((document) => {
+    if (existingSpaceIds.has(document.id)) {
+      return [];
+    }
+    try {
+      const space = parseSpaceRecord({ ...document.data(), id: document.id });
+      if (space.lifecycle !== "draft") {
+        return [];
+      }
+      const operatorOrganizationId = space.operatorOrganizationIds.find(
+        (organizationId) => operatorOrganizationIds.has(organizationId),
+      );
+      const alreadyAccepted = (space.operatorAcceptances ?? []).some(
+        (acceptance) => acceptance.organizationId === operatorOrganizationId,
+      );
+      if (!operatorOrganizationId || alreadyAccepted) {
+        return [];
+      }
+      return [
+        {
+          type: "space" as const,
+          id: space.id,
+          slug: space.slug,
+          name: space.displayName,
+          role: "operator steward",
+          lifecycle: space.lifecycle,
+          href: managedResourceHref("space", space.id),
+          permissions: ["read-proposed", "confirm-operator"],
+          canManage: true,
+        },
+      ];
+    } catch {
+      return [];
+    }
+  });
 }
 
 export async function listManagedResources(
   subjectId: string,
+  dependencies: { readonly db?: Firestore } = {},
 ): Promise<readonly ManagedResourceSummary[]> {
   const normalizedSubjectId = subjectId.trim();
   if (!normalizedSubjectId) {
     return [];
   }
-  const candidates = await grantCandidates(normalizedSubjectId);
+  const db = dependencies.db ?? adminDb;
+  const candidates = await grantCandidates(normalizedSubjectId, db);
   const summaries = await Promise.all(
     candidates.map(async (candidate) => {
-      const record = await recordForCandidate(candidate);
+      const record = await recordForCandidate(candidate, db);
       return record ? summaryFromRecord(candidate, record) : null;
     }),
   );
-  return summaries
-    .filter((summary): summary is ManagedResourceSummary => summary !== null)
-    .sort((left, right) => {
-      if (left.canManage !== right.canManage) {
-        return left.canManage ? -1 : 1;
-      }
-      return left.name.localeCompare(right.name);
-    });
-}
-
-export async function getManagedResource(
-  subjectId: string,
-  type: ManagedResourceType,
-  id: string,
-): Promise<ManagedResourceDetail | null> {
-  const candidate = (await grantCandidates(subjectId)).find(
-    (item) => item.type === type && item.id === id.trim(),
+  const direct = summaries.filter(
+    (summary): summary is ManagedResourceSummary => summary !== null,
   );
-  if (!candidate) {
-    return null;
-  }
-  const record = await recordForCandidate(candidate);
-  if (!record) {
-    return null;
-  }
-  const summary = summaryFromRecord(candidate, record);
-  if (!summary) {
-    return null;
-  }
-  return {
-    summary,
-    resource: publicManagementRecord(record),
-  };
+  const confirmations = await operatorConfirmationSummaries(
+    candidates,
+    direct,
+    db,
+  );
+  return [...direct, ...confirmations].sort((left, right) => {
+    if (left.canManage !== right.canManage) {
+      return left.canManage ? -1 : 1;
+    }
+    return left.name.localeCompare(right.name);
+  });
 }

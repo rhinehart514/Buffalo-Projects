@@ -2,10 +2,12 @@ import {
   actorForSubject,
   authoredSpacePatch,
   authenticatedSubject,
+  authorizedSpaceOperator,
   authorizedSpace,
   errorBody,
   invalidateSpaceProjection,
   privateJson,
+  resolveSpaceRecord,
   spacePatchSchema,
   spaceUpdateCommandSchema,
 } from "../_lib";
@@ -32,7 +34,28 @@ export async function GET(request: Request, { params }: Params) {
   const { spaceId } = await params;
   const repository = createSpaceRepository();
   try {
-    const managed = await authorizedSpace(spaceId, subject, "read", repository);
+    let managed;
+    try {
+      managed = await authorizedSpace(spaceId, subject, "read", repository);
+    } catch {
+      const record = await resolveSpaceRecord(spaceId, repository);
+      if (!record) {
+        throw Object.assign(new Error("Space not found"), {
+          code: "not-found",
+        });
+      }
+      const operator = await authorizedSpaceOperator(record, subject);
+      if (!operator) {
+        throw Object.assign(new Error("Space not found"), {
+          code: "unauthorized",
+        });
+      }
+      managed = {
+        record,
+        grants: await repository.listGrants(record.id),
+        role: "operator-steward" as const,
+      };
+    }
     return privateJson({
       space: managed.record,
       role: managed.role,

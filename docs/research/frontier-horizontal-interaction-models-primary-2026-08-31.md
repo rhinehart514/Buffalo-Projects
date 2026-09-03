@@ -733,7 +733,7 @@ These are neither roadmap nor ranking. They are deliberately paired tests so the
 
 Across all four, observe time to first value, action taken, voluntary return, reported Project progress, false relevance, permission regret, source or Organization burden, hidden operating labor, accessibility, and recovery. None of these experiments authorizes a permanent Project schema, retained private corpus, Organization product, generated-UI system, or external Action beyond its stated boundary.
 
-The current `/design/participation-modes` study represents only the universal-intent-router plus Project-pulse family. It should not be treated as the chosen horizontal model until alternatives and their controls have been made real and compared through observed use.
+The retired participation-modes study represented only the universal-intent-router plus Project-pulse family. It should not be treated as the chosen horizontal model until alternatives and their controls have been made real and compared through observed use.
 
 ## Convergence after divergence
 

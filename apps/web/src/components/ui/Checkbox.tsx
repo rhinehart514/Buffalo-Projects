@@ -54,7 +54,7 @@ export function Checkbox({
       aria-describedby={describedBy}
       aria-invalid={error ? true : undefined}
       className={cn(
-        "peer mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-input bg-background text-[var(--bp-signal-ink)]",
+        "peer mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-badge border border-input bg-background text-[var(--bp-signal-ink)]",
         "transition-[background-color,border-color,color,box-shadow] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
         "hover:border-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "data-[checked]:border-[var(--bp-signal-active)] data-[checked]:bg-[var(--bp-signal-surface)] data-[checked]:shadow-[0_1px_2px_color-mix(in_srgb,var(--bp-signal-active)_18%,transparent)] data-[indeterminate]:border-[var(--bp-signal-active)] data-[indeterminate]:bg-[var(--bp-signal-surface)]",
@@ -64,7 +64,10 @@ export function Checkbox({
       )}
       {...props}
     >
-      <CheckboxPrimitive.Indicator className="flex items-center justify-center">
+      <CheckboxPrimitive.Indicator
+        data-slot="checkbox-indicator"
+        className="flex items-center justify-center"
+      >
         {props.indeterminate ? (
           <Minus aria-hidden className="size-3" strokeWidth={3} />
         ) : (
@@ -80,6 +83,7 @@ export function Checkbox({
 
   return (
     <label
+      data-slot="checkbox-field"
       htmlFor={checkboxId}
       className={cn(
         "flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-relaxed",
@@ -88,22 +92,31 @@ export function Checkbox({
       )}
     >
       {control}
-      <span className="min-w-0">
+      <span data-slot="checkbox-copy" className="min-w-0">
         {label ? (
-          <span id={labelId} className="block text-foreground">
+          <span
+            id={labelId}
+            data-slot="checkbox-label"
+            className="block text-foreground"
+          >
             {label}
           </span>
         ) : null}
         {description ? (
           <span
             id={descriptionId}
+            data-slot="checkbox-description"
             className="mt-0.5 block text-xs text-foreground-secondary"
           >
             {description}
           </span>
         ) : null}
         {error ? (
-          <span id={errorId} className="mt-1 block text-xs text-destructive">
+          <span
+            id={errorId}
+            data-slot="checkbox-error"
+            className="mt-1 block text-xs text-destructive"
+          >
             {error}
           </span>
         ) : null}

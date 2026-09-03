@@ -232,31 +232,53 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return prototype === Object.prototype || prototype === null;
 }
 
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
 function nonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
+  return isString(value) && value.trim().length > 0;
+}
+
+function isBoolean(value: unknown): value is boolean {
+  return typeof value === "boolean";
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isSerializableRecord(
+  value: SerializableValue,
+): value is { readonly [key: string]: SerializableValue } {
+  return isPlainRecord(value);
 }
 
 function uniqueStrings(values: readonly string[]): boolean {
   return new Set(values).size === values.length;
 }
 
-function checkSerializable(
-  value: unknown,
+function checkSerializable<T>(
+  value: T,
   path: string,
   issues: string[],
   active: WeakSet<object> = new WeakSet(),
 ): void {
   if (
     value === null ||
-    typeof value === "string" ||
-    typeof value === "boolean" ||
-    (typeof value === "number" && Number.isFinite(value))
+    isString(value) ||
+    isBoolean(value) ||
+    isFiniteNumber(value)
   ) {
     return;
   }
 
-  if (typeof value !== "object") {
-    issues.push(`${path} contains a non-serializable ${typeof value}`);
+  if (!isRecord(value)) {
+    const typeName = Object.prototype.toString
+      .call(value)
+      .slice(8, -1)
+      .toLowerCase();
+    issues.push(`${path} contains a non-serializable ${typeName}`);
     return;
   }
 
@@ -281,18 +303,32 @@ function checkSerializable(
   active.delete(value);
 }
 
-function cloneSerializable<T extends SerializableValue>(value: T): T {
+function cloneSerializable(value: ProjectionData): ProjectionData;
+function cloneSerializable(value: SerializableValue): SerializableValue;
+function cloneSerializable(value: SerializableValue): SerializableValue {
   if (Array.isArray(value)) {
-    return Object.freeze(value.map((item) => cloneSerializable(item))) as T;
+    return Object.freeze(value.map(cloneSerializable));
   }
-  if (isPlainRecord(value)) {
+  if (isSerializableRecord(value)) {
     const clone: Record<string, SerializableValue> = {};
     for (const [key, item] of Object.entries(value)) {
-      clone[key] = cloneSerializable(item as SerializableValue);
+      clone[key] = cloneSerializable(item);
     }
-    return Object.freeze(clone) as T;
+    return Object.freeze(clone);
   }
   return value;
+}
+
+/** Validate and freeze-clone domain data before it crosses into a surface projection. */
+export function parseSerializableValue<T>(value: T): SerializableValue {
+  const issues: string[] = [];
+  checkSerializable(value, "value", issues);
+  if (issues.length > 0) {
+    throw new TypeError(`Value is not serializable:\n- ${issues.join("\n- ")}`);
+  }
+  // SAFETY: checkSerializable accepted every nested value before the recursive clone.
+  const serializable = value as SerializableValue;
+  return cloneSerializable(serializable);
 }
 
 function cloneRendererDescriptor(
@@ -335,7 +371,7 @@ function checkStringArray(
   value: unknown,
   issues: string[],
 ): value is readonly string[] {
-  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
+  if (!Array.isArray(value) || value.some((item) => !isString(item))) {
     issues.push(`${label} must be an array of strings`);
     return false;
   }
@@ -349,7 +385,7 @@ function checkStringArray(
 }
 
 /** Validate one inert renderer descriptor before it enters a registry. */
-function validateRendererDescriptor(descriptor: unknown): readonly string[] {
+function validateRendererDescriptor<T>(descriptor: T): readonly string[] {
   const issues: string[] = [];
   if (!isPlainRecord(descriptor)) {
     return ["descriptor must be a plain serializable object"];
@@ -443,11 +479,11 @@ function checkIsoTimestamp(
   return true;
 }
 
-function safeHref(value: unknown): boolean {
+function safeHref<T>(value: T): boolean {
   if (value === undefined || value === null) {
     return true;
   }
-  if (typeof value !== "string" || !value.trim()) {
+  if (!isString(value) || !value.trim()) {
     return false;
   }
   if (value.startsWith("/") && !value.startsWith("//")) {
@@ -465,8 +501,8 @@ function safeHref(value: unknown): boolean {
   }
 }
 
-function validateProjection(
-  projection: unknown,
+function validateProjection<T>(
+  projection: T,
 ): readonly { code: SurfaceFailureCode; message: string }[] {
   const issues: { code: SurfaceFailureCode; message: string }[] = [];
   if (!isPlainRecord(projection)) {
@@ -485,7 +521,7 @@ function validateProjection(
     });
   }
   if (
-    typeof projection["recordType"] !== "string" ||
+    !isString(projection["recordType"]) ||
     !CONTRACT_ID_PATTERN.test(projection["recordType"])
   ) {
     issues.push({
@@ -603,7 +639,7 @@ function validateProjection(
     });
   } else if (
     uncertainty["note"] !== undefined &&
-    typeof uncertainty["note"] !== "string"
+    !isString(uncertainty["note"])
   ) {
     issues.push({
       code: "invalid_projection",
@@ -659,12 +695,27 @@ function validateProjection(
   return issues;
 }
 
-function firstProjectionFailure(projection: unknown): SurfaceFailure | null {
+function firstProjectionFailure(
+  projection: SurfaceProjectionInput,
+): SurfaceFailure | null {
   const [first] = validateProjection(projection);
   return first ? { ok: false, ...first } : null;
 }
 
 function cloneSlots(projection: SurfaceProjectionInput): RequiredSurfaceSlots {
+  const uncertainty: UncertaintySlot = {
+    level: projection.uncertainty.level,
+  };
+  if (projection.uncertainty.note !== undefined) {
+    uncertainty.note = projection.uncertainty.note;
+  }
+  const nextAction: NextActionSlot = {
+    id: projection.nextAction.id,
+    label: projection.nextAction.label,
+  };
+  if (projection.nextAction.href !== undefined) {
+    nextAction.href = projection.nextAction.href;
+  }
   const slots: RequiredSurfaceSlots = {
     source: {
       id: projection.source.id,
@@ -674,24 +725,13 @@ function cloneSlots(projection: SurfaceProjectionInput): RequiredSurfaceSlots {
     observation: {
       observedAt: projection.observation.observedAt,
     },
-    uncertainty: {
-      level: projection.uncertainty.level,
-      ...(projection.uncertainty.note === undefined
-        ? {}
-        : { note: projection.uncertainty.note }),
-    },
+    uncertainty,
     authority: {
       kind: projection.authority.kind,
       id: projection.authority.id,
       label: projection.authority.label,
     },
-    nextAction: {
-      id: projection.nextAction.id,
-      label: projection.nextAction.label,
-      ...(projection.nextAction.href === undefined
-        ? {}
-        : { href: projection.nextAction.href }),
-    },
+    nextAction,
   };
   return Object.freeze({
     source: Object.freeze(slots.source),
@@ -715,11 +755,12 @@ function projectionForCompile(
   projection: SurfaceProjectionInput,
 ): CompiledSurface["projection"] {
   const data = cloneProjectionData(projection.data);
-  return Object.freeze({
+  const compiled: CompiledSurface["projection"] = {
     id: projection.id,
     recordType: projection.recordType,
-    ...(data === undefined ? {} : { data }),
-  });
+  };
+  if (data !== undefined) compiled.data = data;
+  return Object.freeze(compiled);
 }
 
 function candidateComparator(

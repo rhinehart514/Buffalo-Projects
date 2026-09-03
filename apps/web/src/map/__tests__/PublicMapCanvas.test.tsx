@@ -257,11 +257,9 @@ const maplibreMock = vi.hoisted(() => {
     }
   }
 
-  class AttributionControlMock {}
   class ScaleControlMock {}
 
   return {
-    AttributionControl: AttributionControlMock,
     GeoJSONSource: GeoJSONSourceMock,
     Map: MapMock,
     Marker: MarkerMock,
@@ -455,7 +453,7 @@ describe("PublicMapCanvas", () => {
       east: -78.6,
       north: 43.1,
     });
-    expect(map.controls).toHaveLength(2);
+    expect(map.controls).toHaveLength(1);
     expect(map.sources.size).toBe(4);
     expect(map.layers.length).toBeGreaterThan(10);
     expect(map.setPaintProperty).toHaveBeenCalled();

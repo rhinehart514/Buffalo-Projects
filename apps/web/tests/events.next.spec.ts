@@ -21,7 +21,7 @@ test.describe("Public Pages — Events", () => {
     await expect(
       page
         .locator('button[aria-pressed="false"]:visible')
-        .filter({ hasText: "Work" })
+        .filter({ hasText: "Jobs" })
         .first(),
     ).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByText(/\d+ events/)).toBeVisible();

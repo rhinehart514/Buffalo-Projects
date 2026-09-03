@@ -15,7 +15,7 @@ import {
 import { HandleClaimer } from "@/components/auth/HandleClaimer";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import type { HandleStatus } from "@/components/auth/useHandleAvailability";
-import { Surface } from "@/components/ui";
+import { Surface } from "@/components/ui/Surface";
 import { suggestHandle } from "@/lib/handle";
 import { useAuthStore } from "@/stores/authStore";
 

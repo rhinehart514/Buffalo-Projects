@@ -42,14 +42,6 @@ export function Field<T extends ElementType = "main">(
   );
 }
 
-export function Rail<T extends ElementType = "nav">(
-  props: PolymorphicProps<T>,
-) {
-  return (
-    <Primitive as={(props.as ?? "nav") as T} primitive="rail" {...props} />
-  );
-}
-
 export function Frame<T extends ElementType = "section">(
   props: PolymorphicProps<T>,
 ) {
@@ -73,14 +65,6 @@ export function Inspector({
     >
       {children}
     </aside>
-  );
-}
-
-export function Viewport<T extends ElementType = "div">(
-  props: PolymorphicProps<T>,
-) {
-  return (
-    <Primitive as={(props.as ?? "div") as T} primitive="viewport" {...props} />
   );
 }
 

@@ -11,38 +11,40 @@ const SITE_URL = "https://buffaloprojects.com";
 
 const AGENTS_MD = `# Buffalo Projects
 
-Buffalo Projects is a public-benefit initiative that keeps releasing useful technology for Buffalo and Western New York. It exists to increase what people can make happen here. Everything Buffalo Projects provides to an individual is free, and the person stays in charge of their work, identity, relationships, and consequential choices.
+Buffalo Projects is a public-benefit initiative that keeps releasing useful technology for Buffalo and Western New York. It exists to increase what people can make happen here. Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices.
 
-The Map, Jobs, and Events are the current public releases. The current release also includes a source-backed Organization read surface and the foundations for operator-controlled Spaces, private Cohorts, public MCP reads, and embeddable projections. The public site remains accountless for discovery. It does not accept arbitrary project work, prepare it, remember a person's history, or provide ongoing project support.
+The Map, Jobs, and Events are the current public releases. Source-backed Organization pages are also available. Foundations for operator-controlled Spaces, private Cohorts, public MCP reads, and embeds exist in the software but are not evidence of adoption. Public discovery does not require an account. The site does not yet accept arbitrary Project work, prepare it, remember a person's history, or provide ongoing Project support.
 
 ## Organizations
 
 Public Organization pages are source-backed read projections:
 
+- Organization index: ${SITE_URL}/organizations
 - Organization page: ${SITE_URL}/organizations/{slug}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
 
-They compile current published Jobs and Events and preserve the credited source's authority. An Organization page does not imply partnership, customer status, endorsement, legal verification, or authority to edit a source-owned Job or Event. Organization claim and verification are not a general public signup path.
+These pages compile published Jobs and Events without replacing the credited source. An Organization page does not imply a partnership, customer relationship, endorsement, legal verification, or authority to edit a source-owned Job or Event. A signed-in person with a verified email may request stewardship at /organizations/{slug}/claim. Requests are reviewed and never grant access automatically.
 
 ## Spaces and Cohorts
 
-Spaces are independently owned and operated physical environments. Their operators control access, rules, availability, capabilities, participation decisions, and their own information. Buffalo Projects may provide technology and other Capability without owning or running the Space. Only operator-approved active Space projections are returned by the modern public Space route and API.
+Spaces are independently owned and operated physical environments. Their operators control access, rules, availability, capabilities, participation, and published information. Buffalo Projects may provide technology and other Capability without owning or operating the Space. The public Space route and API return only operator-approved active Spaces.
 
-No operator-approved active Space is currently published, and no Session is active. The /spaces/469-franklin page is compatibility planning context for 469 Franklin Makerspace, a separate initiative. Its operator controls how the place runs; Buffalo Projects does not own the building or speak for its access, schedule, capacity, equipment, safety, Events, or decisions. The date, evening, capacity, and operating details of the planned working room are not confirmed. Events remain source-neutral and organizer-owned whether or not they happen at a Space. No attendance, usefulness, return, or community outcome is claimed.
+No operator-approved active Space is currently published, and no Session is active. The /spaces/469-franklin page preserves planning context for 469 Franklin Makerspace, a separate initiative that is independently owned and operated. Its operator controls the building, access, schedule, capacity, equipment, safety, Events, and participation decisions. The planned working room's date, evening, capacity, and operating details are not confirmed. Events remain source-neutral and organizer-owned whether or not they happen at a Space. Buffalo Projects claims no attendance, usefulness, return, or community outcome.
 
-Cohorts are private-first groups that intentionally continue together. They may begin or remain virtual and may request an operator-approved Space later. Only a Cohort that deliberately chooses public-summary visibility can appear in a public page, API, MCP read, or embed. No cohort is active. The /open-cohort form is separate interest consent for a planned free, in-person working room; it does not create a Cohort, membership, application, selection decision, or confirmed seat.
+Cohorts are private-first groups whose participants choose to continue together. They may meet virtually and may later request a Space. A public page, API, MCP read, or embed can show a Cohort only after its authorized participants choose a public summary. No cohort is active. The /open-cohort form records interest in a planned free, in-person working room. It does not create a Cohort, membership, application, selection decision, or confirmed seat.
 
 ## Accounts, management, MCP, and embeds
 
-People authenticate individually only when they need recovery, repeated private access, or management authority. An Organization, Space, or Cohort is not an account type and never shares a login. /manage is an authenticated workspace for resources for which the subject has a current grant; it is not the public invitation, and a management identity does not create a Builder, handle, profile, or Project by itself.
+People authenticate individually when they need account recovery, repeated private access, or authority to manage a resource. Organizations, Spaces, and Cohorts are not account types and do not share logins. /manage shows only resources covered by a current grant. Creating a management identity does not create a Builder, handle, profile, or Project.
 
-The accountless /mcp endpoint provides rate-limited, read-only discovery and network reads for source-backed Organizations, operator-approved Spaces, and intentionally public Cohort summaries. It never returns grants, invitations, participant identity, private Cohort context, meeting links, Firebase UIDs, or unpublished fields. /network-mcp is a separate authenticated management endpoint; no OAuth provider is configured yet, so it fails closed and should not be presented as an available management channel.
+The accountless /mcp endpoint provides rate-limited, read-only access to source-backed Organizations, operator-approved Spaces, and public Cohort summaries. It never returns grants, invitations, participant identities, private Cohort context, meeting links, Firebase UIDs, or unpublished fields. /network-mcp is a separate management endpoint. No OAuth provider is configured, so it fails closed and is not currently available.
 
-Dedicated read-only embed routes exist at /embed/organizations/{id}, /embed/spaces/{id}, and /embed/cohorts/{id}, with a credential-free client loader at /embed/client.js. An embed requires a server-owned configuration and exact HTTPS allowed origins. No public embed is provisioned by default; an unconfigured or revoked embed is intentionally unavailable.
+Read-only embeds exist at /embed/organizations/{id}, /embed/spaces/{id}, and /embed/cohorts/{id}. The client loader is available at /embed/client.js. Each embed requires a server-owned configuration with exact HTTPS origins. No public embed is provisioned by default; unconfigured and revoked embeds remain unavailable.
 
 ## Public discovery
 
-- Organizations: ${SITE_URL}/organizations/{slug}
+- Organization index: ${SITE_URL}/organizations
+- Organization records: ${SITE_URL}/organizations/{slug}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
 - Spaces overview: ${SITE_URL}/spaces
 - 469 Franklin planning page: ${SITE_URL}/spaces/469-franklin

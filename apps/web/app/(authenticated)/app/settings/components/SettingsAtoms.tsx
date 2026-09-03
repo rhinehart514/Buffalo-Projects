@@ -4,13 +4,11 @@ import type { ReactNode } from "react";
 
 import type { SettingsSectionId } from "./SettingsSidenav";
 
-import {
-  Button,
-  Card,
-  Input,
-  Surface,
-  Switch as ToggleSwitch,
-} from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { Surface } from "@/components/ui/Surface";
+import { Switch as ToggleSwitch } from "@/components/ui/Switch";
 import { cn } from "@/lib/utils";
 
 // ─── SectionCard ─────────────────────────────────────────────────────

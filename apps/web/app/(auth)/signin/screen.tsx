@@ -16,6 +16,7 @@ import {
   FocusShell,
 } from "@/components/auth/FocusShell";
 import { LinkedInButton } from "@/components/auth/LinkedInButton";
+import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
 import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -34,6 +35,11 @@ export function SignInScreen() {
   const [timeoutError, setTimeoutError] = useState<string | null>(null);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Show LinkedIn OAuth errors via toast
   const oauthError = searchParams.get("error");
@@ -142,8 +148,7 @@ export function SignInScreen() {
     ? "Sign in failed. Incorrect email or password."
     : formError;
   const redirect = searchParams.get("redirect");
-  const isManagementAccess =
-    redirect === "/manage" || Boolean(redirect?.startsWith("/manage/"));
+  const isManagementAccess = isResourceAccessRedirect(redirect);
   const signUpHref =
     redirect && redirect.startsWith("/") && !redirect.startsWith("//")
       ? `${isManagementAccess ? "/signup" : "/join?start=account"}${
@@ -198,7 +203,7 @@ export function SignInScreen() {
           onChange={(e) => handleEmailChange(e.target.value)}
           required
           autoComplete="email"
-          disabled={submitting}
+          disabled={!mounted || submitting}
         />
 
         <AuthInput
@@ -215,7 +220,7 @@ export function SignInScreen() {
           onChange={(e) => handlePasswordChange(e.target.value)}
           required
           autoComplete="current-password"
-          disabled={submitting}
+          disabled={!mounted || submitting}
           error={passwordError}
         />
 
@@ -226,7 +231,7 @@ export function SignInScreen() {
 
         <AuthSubmitButton
           aria-label={submitting ? "Signing in" : "Sign in"}
-          disabled={submitting}
+          disabled={!mounted || submitting}
           isLoading={submitting}
           loadingLabel="Signing in"
         >

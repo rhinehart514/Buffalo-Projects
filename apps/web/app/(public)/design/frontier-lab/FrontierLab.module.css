@@ -1,0 +1,1008 @@
+.page {
+  --lab-ink: var(--bp-surface);
+  --lab-midnight: var(--bp-surface-raised);
+  --lab-steel: var(--bp-field-secondary);
+  --lab-line: color-mix(in srgb, var(--lab-spectral) 16%, transparent);
+  --lab-line-strong: color-mix(in srgb, var(--lab-spectral) 28%, transparent);
+  --lab-ice: var(--bp-text);
+  --lab-muted: var(--bp-text-muted);
+  --lab-spectral: var(--bp-signal-ink);
+  --lab-blue: var(--bp-blue);
+  min-height: 100vh;
+  margin-top: -3.5rem;
+  background: var(--bp-field);
+  color: var(--lab-ice);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial,
+    sans-serif;
+}
+
+:global(body):has(.page) :global([data-public-shell-nav]),
+:global(body):has(.page) :global([data-public-layout-main]) ~ :global(footer) {
+  display: none;
+}
+
+.labShell {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 58% 40%, var(--bp-signal-faint), transparent 38%),
+    var(--bp-field);
+}
+
+.topbar {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  min-height: 5rem;
+  padding: 0 clamp(1.25rem, 3vw, 3rem);
+  border-bottom: 1px solid var(--lab-line);
+  background: color-mix(in srgb, var(--bp-surface) 82%, transparent);
+  backdrop-filter: blur(28px) saturate(145%);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+  color: var(--lab-ice);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  text-decoration: none;
+}
+
+.brandMark {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+
+.signal:focus-visible,
+.workstream button:focus-visible,
+.intelligenceField button:focus-visible,
+.lensTab:focus-visible,
+.openAction:focus-visible {
+  outline: 2px solid var(--lab-spectral);
+  outline-offset: 3px;
+}
+
+.studyContext {
+  display: grid;
+  justify-items: end;
+  gap: 0.15rem;
+  margin: 0;
+  color: var(--lab-ice);
+  font-size: 0.82rem;
+  letter-spacing: -0.01em;
+}
+
+.studyContext span {
+  color: var(--lab-muted);
+  font-size: 0.7rem;
+}
+
+.instrument {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 24rem);
+  min-height: calc(100svh - 5rem);
+}
+
+.field {
+  position: relative;
+  min-height: 43rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.field::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  background: radial-gradient(
+    circle at 62% 48%,
+    var(--bp-signal-faint),
+    transparent 34%
+  );
+  transition: opacity 300ms ease;
+}
+
+.field[data-lens="projects"]::after {
+  opacity: 0.55;
+  background: radial-gradient(
+    circle at 45% 48%,
+    color-mix(in srgb, var(--lab-blue) 16%, transparent),
+    transparent 24%
+  );
+}
+
+.field[data-lens="signals"]::after {
+  background:
+    linear-gradient(
+      100deg,
+      transparent 42%,
+      color-mix(in srgb, var(--lab-blue) 7%, transparent) 42.2%,
+      transparent 42.4%
+    ),
+    radial-gradient(
+      circle at 70% 42%,
+      color-mix(in srgb, var(--lab-spectral) 12%, transparent),
+      transparent 28%
+    );
+}
+
+.fieldGrid {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0.06;
+  background-image:
+    linear-gradient(var(--lab-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--lab-line) 1px, transparent 1px);
+  background-size: 6rem 6rem;
+  mask-image: radial-gradient(circle at 58% 48%, black 0%, transparent 77%);
+}
+
+.networkLines {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.networkLines path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--lab-spectral) 17%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.fieldView {
+  position: absolute;
+  inset: 0;
+}
+
+.fieldIntro {
+  position: absolute;
+  top: clamp(2rem, 7vh, 5rem);
+  left: clamp(1.5rem, 4vw, 4rem);
+  z-index: 2;
+  max-width: 39rem;
+}
+
+.fieldIntro p,
+.systemCopy > p {
+  margin: 0;
+  color: var(--lab-spectral);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.fieldIntro h1 {
+  max-width: 9ch;
+  margin: 0.7rem 0 0;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+    Arial, sans-serif;
+  font-size: clamp(3.4rem, 6vw, 6.25rem);
+  font-weight: 680;
+  letter-spacing: -0.062em;
+  line-height: 0.92;
+}
+
+.fieldIntro > span {
+  display: block;
+  max-width: 35rem;
+  margin-top: 1.1rem;
+  color: var(--lab-muted);
+  font-size: 1rem;
+  line-height: 1.52;
+}
+
+.projectField {
+  position: absolute;
+  top: clamp(17rem, 35vh, 22rem);
+  right: clamp(1.5rem, 4vw, 4rem);
+  bottom: 5rem;
+  left: clamp(1.5rem, 4vw, 4rem);
+  display: block;
+}
+
+.projectRecord,
+.intelligenceField {
+  border: 1px solid var(--bp-border-soft);
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--bp-surface-raised) 92%, transparent);
+  box-shadow: var(--bp-shadow-floating);
+  backdrop-filter: blur(24px) saturate(135%);
+}
+
+.projectRecord {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.72fr) minmax(15rem, 1fr);
+  min-height: 17.5rem;
+  overflow: hidden;
+}
+
+.projectRecordHeader {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.65rem;
+  padding: 0 1.35rem;
+  border-bottom: 1px solid var(--lab-line);
+  color: var(--lab-muted);
+  font-size: 0.76rem;
+  font-weight: 560;
+}
+
+.projectRecordHeader i {
+  color: var(--lab-spectral);
+  font-style: normal;
+}
+
+.projectObjective {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border-right: 1px solid var(--lab-line);
+}
+
+.projectObjective small {
+  color: var(--lab-spectral);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.projectObjective strong {
+  max-width: 12ch;
+  margin-top: 1rem;
+  font-size: clamp(1.65rem, 2.2vw, 2.45rem);
+  font-weight: 650;
+  letter-spacing: -0.042em;
+  line-height: 1.04;
+}
+
+.projectObjective p {
+  max-width: 27rem;
+  margin: 0.9rem 0 0;
+  color: var(--lab-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.projectProgress {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.projectProgress > span {
+  color: color-mix(in srgb, var(--bp-text-muted) 84%, var(--bp-field));
+  font-size: 0.7rem;
+}
+
+.projectProgress > div {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.25rem;
+  margin-top: 0.55rem;
+}
+
+.projectProgress i {
+  height: 0.22rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--lab-spectral) 12%, transparent);
+}
+
+.projectProgress i:nth-child(-n + 3) {
+  background: var(--lab-blue);
+  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--lab-blue) 32%, transparent);
+}
+
+.workstream {
+  display: grid;
+  align-content: stretch;
+}
+
+.workstream button {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  gap: 0.7rem;
+  align-items: center;
+  min-width: 0;
+  padding: 1rem 1.2rem;
+  border: 0;
+  border-bottom: 1px solid var(--lab-line);
+  background: transparent;
+  color: var(--lab-ice);
+  text-align: left;
+  cursor: pointer;
+}
+
+.workstream button:last-child {
+  border-bottom: 0;
+}
+
+.workstream button:hover,
+.workstream button[data-selected="true"] {
+  background: var(--bp-signal-soft);
+}
+
+.workstream button > span {
+  color: var(--lab-spectral);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.workstream strong {
+  overflow: hidden;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workstream small {
+  color: var(--lab-muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.intelligenceField {
+  position: absolute;
+  top: clamp(17rem, 35vh, 22rem);
+  right: clamp(1.5rem, 4vw, 4rem);
+  left: clamp(1.5rem, 4vw, 4rem);
+  overflow: hidden;
+}
+
+.intelligenceHeader,
+.intelligenceField button {
+  display: grid;
+  grid-template-columns:
+    minmax(10rem, 1.15fr) minmax(12rem, 1.3fr) minmax(8rem, 0.8fr)
+    4.5rem;
+  gap: 1rem;
+  align-items: center;
+}
+
+.intelligenceHeader {
+  min-height: 3.2rem;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid var(--lab-line);
+  color: color-mix(in srgb, var(--bp-text-muted) 78%, var(--bp-field));
+  font-size: 0.72rem;
+  font-weight: 560;
+}
+
+.intelligenceField button {
+  width: 100%;
+  min-height: 4rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--lab-line);
+  background: transparent;
+  color: var(--lab-ice);
+  text-align: left;
+  cursor: pointer;
+}
+
+.intelligenceField button:hover,
+.intelligenceField button[data-selected="true"] {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--lab-blue) 14%, transparent),
+    transparent 74%
+  );
+}
+
+.intelligenceField button > span {
+  display: grid;
+  grid-template-columns: 1.7rem 1fr;
+  gap: 0.55rem;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--bp-text) 72%, var(--bp-text-muted));
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.intelligenceField button i {
+  color: var(--lab-spectral);
+  font-size: 0.68rem;
+  font-style: normal;
+}
+
+.intelligenceField button strong {
+  overflow: hidden;
+  font-size: 0.82rem;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.intelligenceField button em {
+  color: var(--lab-spectral);
+  font-size: 0.72rem;
+  font-style: normal;
+}
+
+.intelligenceField button small {
+  color: var(--lab-muted);
+  font-size: 0.72rem;
+}
+
+.signalField {
+  position: absolute;
+  inset: 0;
+}
+
+.signal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lab-ice);
+  text-align: left;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.activeSignal {
+  position: absolute;
+  left: -1.05rem;
+  width: 3.6rem;
+  height: 3.6rem;
+  border: 1px solid color-mix(in srgb, var(--lab-spectral) 34%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--lab-blue) 15%, transparent),
+    transparent 70%
+  );
+  box-shadow:
+    0 0 0 0.55rem color-mix(in srgb, var(--lab-blue) 4%, transparent),
+    0 0 2.5rem color-mix(in srgb, var(--lab-blue) 18%, transparent);
+}
+
+.signalMark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--lab-spectral) 38%, transparent);
+  border-radius: 50%;
+  background: var(--lab-ink);
+  box-shadow: 0 0 1.4rem color-mix(in srgb, var(--lab-blue) 12%, transparent);
+}
+
+.signalMark > span {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  background: var(--lab-spectral);
+}
+
+.signalMark[data-selected="true"] > span {
+  width: 0.58rem;
+  height: 0.58rem;
+  background: var(--lab-blue);
+  box-shadow: 0 0 1rem color-mix(in srgb, var(--lab-blue) 70%, transparent);
+}
+
+.signalLabel {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.42rem 0.58rem;
+  border: 1px solid transparent;
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--bp-surface-raised) 72%, transparent);
+  backdrop-filter: blur(20px);
+}
+
+.signal:hover .signalLabel,
+.signal[data-selected="true"] .signalLabel {
+  border-color: var(--lab-line);
+  background: color-mix(in srgb, var(--lab-ink) 86%, transparent);
+}
+
+.signalLabel small {
+  color: var(--lab-muted);
+  font-size: 0.68rem;
+}
+
+.signalLabel strong {
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.inspector {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-left: 1px solid var(--bp-border-soft);
+  background: color-mix(in srgb, var(--bp-surface-raised) 64%, var(--bp-field));
+}
+
+.inspectorHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 5rem;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--lab-line);
+  color: var(--lab-muted);
+  font-size: 0.75rem;
+  font-weight: 560;
+}
+
+.inspectorBody {
+  padding: clamp(1.75rem, 3.5vw, 2.8rem) 1.75rem;
+}
+
+.objectIndex {
+  color: var(--lab-spectral);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.inspectorBody h2 {
+  margin: 1rem 0 0;
+  font-size: clamp(2rem, 3vw, 3.3rem);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+    Arial, sans-serif;
+  font-weight: 680;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.inspectorBody > p {
+  margin: 0.85rem 0 0;
+  color: var(--lab-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.decision {
+  margin-top: 2rem;
+  padding: 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--lab-blue) 32%, transparent);
+  border-radius: 1.15rem;
+  background: color-mix(in srgb, var(--lab-blue) 8%, transparent);
+}
+
+.decision > span {
+  color: var(--lab-spectral);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.decision h3 {
+  margin: 0.65rem 0 0;
+  font-size: 1.08rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.decision p {
+  margin: 0.55rem 0 0;
+  color: var(--lab-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.facts {
+  margin: 2.5rem 0 0;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0.75rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--lab-line);
+}
+
+.facts dt {
+  color: color-mix(in srgb, var(--bp-text-muted) 72%, var(--bp-field));
+  font-size: 0.72rem;
+  font-weight: 560;
+}
+
+.facts dd {
+  margin: 0;
+  color: color-mix(in srgb, var(--bp-text) 80%, var(--bp-text-muted));
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.openAction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.2rem;
+  margin-top: 1.5rem;
+  padding: 0 1rem;
+  border: 1px solid color-mix(in srgb, var(--lab-blue) 38%, transparent);
+  border-radius: var(--bp-radius-selection);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bp-blue) 92%, white),
+    color-mix(in srgb, var(--bp-blue) 85%, black)
+  );
+  color: var(--bp-surface-raised);
+  font-size: 0.82rem;
+  font-weight: 620;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px color-mix(in srgb, white 22%, transparent),
+    0 0.85rem 2rem color-mix(in srgb, var(--lab-blue) 16%, transparent);
+}
+
+.openAction svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.lensDock {
+  position: absolute;
+  z-index: 6;
+  bottom: 1.2rem;
+  left: 50%;
+  padding: 0.45rem;
+  border: 1px solid var(--lab-line-strong);
+  border-radius: var(--bp-radius-selection);
+  background: color-mix(in srgb, var(--bp-surface-raised) 76%, transparent);
+  box-shadow: var(--bp-shadow-floating);
+  backdrop-filter: blur(28px) saturate(145%);
+  transform: translateX(-50%);
+}
+
+.lensList {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0.25rem;
+  border: 1px solid var(--lab-line);
+  border-radius: var(--bp-radius-selection);
+  background: color-mix(in srgb, var(--bp-field-secondary) 48%, transparent);
+}
+
+.lensTab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 2.4rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: var(--bp-radius-selection);
+  background: transparent;
+  color: color-mix(in srgb, var(--bp-text-muted) 74%, var(--bp-field));
+  font-size: 0.78rem;
+  font-weight: 560;
+  cursor: pointer;
+}
+
+.lensTab[data-active] {
+  color: var(--lab-ice);
+}
+
+.lensTab svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.systemSection {
+  padding: clamp(4.5rem, 9vw, 8rem) clamp(1rem, 4vw, 4rem) 7rem;
+  background: var(--bp-surface-raised);
+}
+
+.systemCopy {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.6fr) minmax(18rem, 1.1fr) minmax(
+      15rem,
+      0.75fr
+    );
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  max-width: 95rem;
+  margin: 0 auto 3rem;
+}
+
+.systemCopy h2 {
+  max-width: 17ch;
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 4rem);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+    Arial, sans-serif;
+  font-weight: 680;
+  letter-spacing: -0.052em;
+  line-height: 1;
+}
+
+.systemCopy > span {
+  color: var(--lab-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.brandkit {
+  max-width: 95rem;
+  margin: 0 auto;
+}
+
+.brandkit img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--bp-border-soft);
+  border-radius: 1.5rem;
+  background: var(--lab-ink);
+  box-shadow: var(--bp-shadow-overlay);
+}
+
+.brandkit figcaption {
+  margin-top: 0.8rem;
+  color: color-mix(in srgb, var(--bp-text-muted) 66%, var(--bp-field));
+  font-size: 0.72rem;
+}
+
+@media (max-width: 68rem) {
+  .instrument {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+
+  .systemCopy {
+    grid-template-columns: 1fr 1.5fr;
+  }
+
+  .systemCopy > span {
+    grid-column: 2;
+  }
+
+  .projectRecord {
+    grid-template-columns: minmax(10rem, 0.7fr) minmax(13rem, 1fr);
+  }
+
+  .intelligenceHeader,
+  .intelligenceField button {
+    grid-template-columns: minmax(9rem, 1fr) minmax(10rem, 1.2fr) minmax(
+        7rem,
+        0.8fr
+      );
+  }
+
+  .intelligenceHeader span:last-child,
+  .intelligenceField button small {
+    display: none;
+  }
+}
+
+@media (max-width: 50rem) {
+  .topbar {
+    min-height: 4.25rem;
+    padding-inline: 1rem;
+  }
+
+  .brand span {
+    display: none;
+  }
+
+  .instrument {
+    display: block;
+    min-height: calc(100svh - 4.25rem);
+  }
+
+  .field {
+    min-height: max(calc(100svh - 4.25rem), 50rem);
+    padding-bottom: 18rem;
+  }
+
+  .fieldIntro {
+    top: 2.2rem;
+    left: 1.25rem;
+    max-width: calc(100% - 2.5rem);
+  }
+
+  .fieldIntro h1 {
+    max-width: 7ch;
+    font-size: clamp(3.2rem, 16vw, 5rem);
+  }
+
+  .fieldIntro > span {
+    max-width: 23rem;
+  }
+
+  .signal[data-selected="false"] .signalLabel {
+    display: none;
+  }
+
+  .signal:nth-child(1) {
+    top: 37% !important;
+    left: 68% !important;
+  }
+
+  .signal:nth-child(2) {
+    top: 50% !important;
+    left: 25% !important;
+  }
+
+  .signal:nth-child(3) {
+    top: 58% !important;
+    left: 54% !important;
+  }
+
+  .signal:nth-child(4) {
+    top: 51% !important;
+    left: 78% !important;
+  }
+
+  .projectField,
+  .intelligenceField {
+    top: 15rem;
+    right: 1.25rem;
+    bottom: auto;
+    left: 1.25rem;
+  }
+
+  .projectRecord {
+    display: block;
+    min-height: 0;
+  }
+
+  .projectObjective {
+    display: none;
+  }
+
+  .projectRecordHeader {
+    height: 2.6rem;
+  }
+
+  .workstream button {
+    min-height: 2.7rem;
+    padding-block: 0.55rem;
+  }
+
+  .workstream small {
+    display: none;
+  }
+
+  .intelligenceHeader {
+    display: none;
+  }
+
+  .intelligenceField button {
+    grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 1fr);
+    gap: 0.75rem;
+    min-height: 2.7rem;
+  }
+
+  .intelligenceField button em,
+  .intelligenceField button small {
+    display: none;
+  }
+
+  .inspector {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 5.7rem;
+    left: 0.75rem;
+    max-height: 18rem;
+    border: 1px solid var(--lab-line-strong);
+    border-radius: 1.35rem;
+    overflow: auto;
+    background: color-mix(in srgb, var(--bp-surface-raised) 88%, transparent);
+    box-shadow: var(--bp-shadow-overlay);
+    backdrop-filter: blur(28px) saturate(140%);
+  }
+
+  .inspectorHeader {
+    min-height: 3.1rem;
+  }
+
+  .inspectorBody {
+    padding: 1rem 1.2rem 1.25rem;
+  }
+
+  .objectIndex,
+  .inspectorBody > p,
+  .facts {
+    display: none;
+  }
+
+  .inspectorBody h2 {
+    margin-top: 0;
+    font-size: 2rem;
+  }
+
+  .decision {
+    margin-top: 0.85rem;
+    padding: 0.8rem;
+  }
+
+  .decision h3 {
+    margin-top: 0.4rem;
+    font-size: 0.86rem;
+  }
+
+  .decision p {
+    display: none;
+  }
+
+  .openAction {
+    margin-top: 1rem;
+  }
+
+  .lensDock {
+    bottom: 0.8rem;
+    width: calc(100% - 1.5rem);
+  }
+
+  .lensList {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+
+  .lensTab {
+    justify-content: center;
+    min-height: 2.65rem;
+  }
+
+  .systemSection {
+    padding-inline: 1rem;
+  }
+
+  .systemCopy {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .systemCopy > span {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field::after {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .topbar,
+  .signalLabel,
+  .inspector,
+  .lensDock {
+    background: var(--lab-midnight);
+    backdrop-filter: none;
+  }
+}

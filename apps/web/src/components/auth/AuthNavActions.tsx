@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
 import { useAuthStore } from "@/stores/authStore";
 
 const focusRing =
@@ -33,9 +33,9 @@ export function AuthNavActions() {
 
   if (isAuthenticated) {
     return (
-      <Button asChild size="sm">
-        <Link href="/app">Your work</Link>
-      </Button>
+      <ButtonLink render={<Link href="/app" />} size="sm">
+        Your work
+      </ButtonLink>
     );
   }
 
@@ -49,9 +49,9 @@ export function AuthNavActions() {
           Sign in
         </Link>
       ) : null}
-      <Button asChild size="sm" variant="secondary">
-        <Link href="/">Explore the map</Link>
-      </Button>
+      <ButtonLink render={<Link href="/" />} size="sm" variant="secondary">
+        Explore the map
+      </ButtonLink>
     </>
   );
 }

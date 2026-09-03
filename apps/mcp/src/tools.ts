@@ -49,7 +49,44 @@ import {
   stableWorkOperationId,
   sourceBucket,
   summarizeVelocity,
+  type VelocityWorkEntry,
 } from "./work.js";
+
+interface LogWorkResponse {
+  entry: unknown;
+  handle?: string | null;
+}
+
+interface WorkEntriesResponse {
+  entries: VelocityWorkEntry[];
+}
+
+interface VouchTokenResponse {
+  token: string;
+  url: string;
+  expiresAt: string;
+}
+
+interface IgnoreKeysResponse {
+  keys: string[];
+}
+
+interface CreatedProjectResponse {
+  project: { id: string };
+}
+
+interface ProjectUpdateBody {
+  description?: string;
+  primarySkills?: string[];
+  currentAsk?: string;
+  proofStatements?: string[];
+  githubRepoUrl?: string;
+  evidenceBindings?: { customUrls: string[] };
+}
+
+interface UpdatedProjectResponse {
+  project: unknown;
+}
 
 export const buffaloTools = {
   "buffalo.auth_status": {
@@ -107,10 +144,7 @@ export const buffaloTools = {
           detail || undefined,
         );
       }
-      const data = (await response.json()) as {
-        entry: unknown;
-        handle?: string | null;
-      };
+      const data: LogWorkResponse = await response.json();
       const host = baseUrl.replace(/\/+$/g, "");
       return {
         entry: data.entry,
@@ -150,9 +184,7 @@ export const buffaloTools = {
           detail || undefined,
         );
       }
-      const data = (await response.json()) as {
-        entries: Array<Record<string, unknown>>;
-      };
+      const data: WorkEntriesResponse = await response.json();
       const entries = input.source
         ? data.entries.filter(
             (entry) => sourceBucket(String(entry["source"])) === input.source,
@@ -172,10 +204,7 @@ export const buffaloTools = {
         }),
         fetchVelocityBuilder(),
       ]);
-      const summary = summarizeVelocity(
-        listed.entries as Array<Record<string, unknown>>,
-        input.days ?? 30,
-      );
+      const summary = summarizeVelocity(listed.entries, input.days ?? 30);
       return builder ? { ...summary, builder } : summary;
     },
   },
@@ -202,11 +231,8 @@ export const buffaloTools = {
           detail || undefined,
         );
       }
-      return (await response.json()) as {
-        token: string;
-        url: string;
-        expiresAt: string;
-      };
+      const result: VouchTokenResponse = await response.json();
+      return result;
     },
   },
   "buffalo.list_projects": {
@@ -313,7 +339,8 @@ export const buffaloTools = {
           detail || undefined,
         );
       }
-      return (await response.json()) as { keys: string[] };
+      const result: IgnoreKeysResponse = await response.json();
+      return result;
     },
   },
   "buffalo.add_projects": {
@@ -348,7 +375,7 @@ export const buffaloTools = {
             detail || undefined,
           );
         }
-        const data = (await response.json()) as { project: { id: string } };
+        const data: CreatedProjectResponse = await response.json();
         created.push({
           title: project.title,
           projectId: data.project.id,
@@ -362,7 +389,7 @@ export const buffaloTools = {
     description:
       "Add builder-provided detail to an existing Buffalo project — description, skills, current ask, proof statements, evidence links, repo URL. Nothing is scored or gated. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof updateProjectInputSchema>) => {
-      const body: Record<string, unknown> = {};
+      const body: ProjectUpdateBody = {};
       if (input.description !== undefined) {
         body["description"] = input.description;
       }
@@ -399,7 +426,8 @@ export const buffaloTools = {
           detail || undefined,
         );
       }
-      return (await response.json()) as { project: unknown };
+      const result: UpdatedProjectResponse = await response.json();
+      return result;
     },
   },
 } as const;

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createHmac } from "crypto";
 
 vi.mock("@/services/linearService", () => ({
   exchangeLinearCode: vi.fn(),
@@ -21,6 +22,25 @@ import {
   storeLinearCredentials,
   storeLinearWebhookLookup,
 } from "@/services/linearService";
+
+function manuallySignedState(returnTo: string): {
+  state: string;
+  nonce: string;
+} {
+  const nonce = "manually-signed-nonce";
+  const payload = Buffer.from(
+    JSON.stringify({
+      uid: "builder-1",
+      returnTo,
+      nonce,
+      ts: Date.now(),
+    }),
+  ).toString("base64url");
+  const signature = createHmac("sha256", "oauth-state-secret")
+    .update(payload)
+    .digest("base64url");
+  return { state: `${payload}.${signature}`, nonce };
+}
 
 describe("GET /api/linear/callback", () => {
   beforeEach(() => {
@@ -54,6 +74,30 @@ describe("GET /api/linear/callback", () => {
         {
           headers: {
             cookie: `${OAUTH_STATE_COOKIE.linear}=wrong-nonce`,
+          },
+        },
+      ),
+    );
+
+    expect(response.headers.get("location")).toContain(
+      "linear=error&reason=invalid_state",
+    );
+    expect(exchangeLinearCode).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "/\\evil.example/account",
+    "/%5Cevil.example/account",
+    "/%2F%2Fevil.example/account",
+    "/%0D%0Aset-cookie:evil",
+  ])("rejects an unsafe signed return path: %s", async (returnTo) => {
+    const signed = manuallySignedState(returnTo);
+    const response = await GET(
+      new Request(
+        `https://buffaloprojects.com/api/linear/callback?code=oauth-code&state=${encodeURIComponent(signed.state)}`,
+        {
+          headers: {
+            cookie: `${OAUTH_STATE_COOKIE.linear}=${signed.nonce}`,
           },
         },
       ),

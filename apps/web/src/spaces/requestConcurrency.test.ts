@@ -49,9 +49,16 @@ const request = {
   conditions: null,
 } as never;
 
+function spaceRepositoryFixture(
+  overrides: Partial<SpaceRepository>,
+): SpaceRepository {
+  // SAFETY: Each test supplies every repository method its exercised capability path can call.
+  return overrides as SpaceRepository;
+}
+
 function repository(): SpaceRepository {
   let current = request;
-  return {
+  return spaceRepositoryFixture({
     get: vi.fn().mockResolvedValue(space),
     decideRequest: vi
       .fn()
@@ -62,7 +69,7 @@ function repository(): SpaceRepository {
         current = decide(current);
         return current;
       }),
-  } as unknown as SpaceRepository;
+  });
 }
 
 const context = {

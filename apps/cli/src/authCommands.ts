@@ -1,6 +1,7 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { promisify } from "node:util";
 import { projectTemplateTypes } from "@buffalo/projectmd";
 import type { BuffaloConfig, CliOptions } from "./cliOptions.js";
@@ -26,14 +27,57 @@ import {
 
 const execFileAsync = promisify(execFile);
 
+const CLI_LOGIN_REQUEST_TIMEOUT_MS = 15_000;
+
+function isCliAuthorizationCode(value: string | null): value is string {
+  return Boolean(value && /^bpc_[A-Za-z0-9_-]{43}$/.test(value));
+}
+
+function isCliCodeVerifier(value: string): boolean {
+  return /^[A-Za-z0-9_-]{43}$/.test(value);
+}
+
+interface CliLoginResponse {
+  apiKey?: string;
+  error?: string;
+}
+
+function isCliLoginResponse(value: unknown): value is CliLoginResponse {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+  // SAFETY: this guard reads only the optional fields owned by the exchange response contract.
+  const candidate = value as {
+    apiKey?: unknown;
+    error?: unknown;
+  };
+  return (
+    (candidate.apiKey === undefined || typeof candidate.apiKey === "string") &&
+    (candidate.error === undefined || typeof candidate.error === "string")
+  );
+}
+
+function pkceChallenge(verifier: string): string {
+  return createHash("sha256").update(verifier).digest("base64url");
+}
+
+export function configForDisplay(
+  config: BuffaloConfig,
+): Omit<BuffaloConfig, "token"> {
+  const { token: _token, ...safeConfig } = config;
+  return safeConfig;
+}
+
 function cliLoginUrl(
   baseUrl: string,
   callbackUrl: string,
   state: string,
+  codeChallenge: string,
 ): string {
   const url = new URL("/cli/login", baseUrl);
   url.searchParams.set("callback", callbackUrl);
   url.searchParams.set("state", state);
+  url.searchParams.set("code_challenge", codeChallenge);
   return url.toString();
 }
 
@@ -57,22 +101,30 @@ async function waitForBrowserLogin(options: {
   baseUrl: string;
   timeoutMs?: number;
   onManualLoginUrl?: (url: string) => void;
-}): Promise<{ token: string; callbackUrl: string; loginUrl: string }> {
+}): Promise<{
+  authorizationCode: string;
+  codeVerifier: string;
+  callbackUrl: string;
+  loginUrl: string;
+  state: string;
+}> {
   const state = randomUUID();
+  const codeVerifier = randomBytes(32).toString("base64url");
+  const codeChallenge = pkceChallenge(codeVerifier);
   const timeoutMs = options.timeoutMs ?? 5 * 60 * 1000;
 
   return await new Promise((resolvePromise, reject) => {
     const server = createServer((request, response) => {
       const requestUrl = new URL(request.url ?? "/", "http://127.0.0.1");
 
-      if (requestUrl.pathname !== "/callback") {
+      if (request.method !== "GET" || requestUrl.pathname !== "/callback") {
         response.writeHead(404, { "content-type": "text/plain" });
         response.end("Not found");
         return;
       }
 
       const returnedState = requestUrl.searchParams.get("state");
-      const token = requestUrl.searchParams.get("token");
+      const authorizationCode = requestUrl.searchParams.get("code");
       const error = requestUrl.searchParams.get("error");
 
       if (returnedState !== state) {
@@ -80,12 +132,14 @@ async function waitForBrowserLogin(options: {
         response.end(
           "<h1>Buffalo login failed</h1><p>The login state did not match.</p>",
         );
-        reject(new Error("Login failed because the callback state did not match."));
+        reject(
+          new Error("Login failed because the callback state did not match."),
+        );
         server.close();
         return;
       }
 
-      if (error || !token) {
+      if (error || !isCliAuthorizationCode(authorizationCode)) {
         response.writeHead(400, { "content-type": "text/html" });
         response.end(
           "<h1>Buffalo login failed</h1><p>Return to the terminal and try again.</p>",
@@ -100,13 +154,16 @@ async function waitForBrowserLogin(options: {
         "<h1>Buffalo CLI is connected.</h1><p>You can close this tab.</p>",
       );
       resolvePromise({
-        token,
+        authorizationCode,
+        codeVerifier,
         callbackUrl: `http://127.0.0.1:${addressPort(server)}/callback`,
         loginUrl: cliLoginUrl(
           options.baseUrl,
           `http://127.0.0.1:${addressPort(server)}/callback`,
           state,
+          codeChallenge,
         ),
+        state,
       });
       server.close();
     });
@@ -120,7 +177,12 @@ async function waitForBrowserLogin(options: {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", async () => {
       const callbackUrl = `http://127.0.0.1:${addressPort(server)}/callback`;
-      const loginUrl = cliLoginUrl(options.baseUrl, callbackUrl, state);
+      const loginUrl = cliLoginUrl(
+        options.baseUrl,
+        callbackUrl,
+        state,
+        codeChallenge,
+      );
       if (!(await openBrowser(loginUrl))) {
         options.onManualLoginUrl?.(loginUrl);
       }
@@ -128,9 +190,78 @@ async function waitForBrowserLogin(options: {
   });
 }
 
+function responseField(
+  value: CliLoginResponse | null,
+  key: "apiKey" | "error",
+): string | null {
+  return value?.[key] ?? null;
+}
+
+async function exchangeBrowserLogin(options: {
+  baseUrl: string;
+  authorizationCode: string;
+  codeVerifier: string;
+  callbackUrl: string;
+  state: string;
+}): Promise<string> {
+  if (!isCliCodeVerifier(options.codeVerifier)) {
+    throw new Error("The browser login verifier was invalid.");
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(
+    () => controller.abort(),
+    CLI_LOGIN_REQUEST_TIMEOUT_MS,
+  );
+
+  try {
+    const response = await fetch(
+      new URL("/api/builder/api-key/exchange", options.baseUrl),
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          code: options.authorizationCode,
+          codeVerifier: options.codeVerifier,
+          redirectUri: options.callbackUrl,
+          state: options.state,
+        }),
+        signal: controller.signal,
+      },
+    );
+    const rawData: unknown = await response.json().catch(() => null);
+    const data = isCliLoginResponse(rawData) ? rawData : null;
+    if (!response.ok) {
+      throw new Error(
+        responseField(data, "error") ??
+          "Could not exchange the browser login authorization.",
+      );
+    }
+
+    const token = responseField(data, "apiKey");
+    if (!token || !/^bp_[a-f0-9]{32}$/.test(token)) {
+      throw new Error("Browser login did not return a CLI token.");
+    }
+    return token;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new Error("Timed out exchanging the browser login authorization.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function isAddressInfo(
+  address: AddressInfo | string | null,
+): address is AddressInfo {
+  return address !== null && typeof address === "object";
+}
+
 function addressPort(server: ReturnType<typeof createServer>): number {
   const address = server.address();
-  if (!address || typeof address === "string") {
+  if (!isAddressInfo(address)) {
     throw new Error("Login callback server did not start.");
   }
   return address.port;
@@ -181,14 +312,29 @@ export async function configCommand(
   const config = await readConfig();
 
   if (!action) {
-    const result = { ok: true, path: configPath(), config };
+    const result = {
+      ok: true,
+      path: configPath(),
+      config: configForDisplay(config),
+    };
     printJsonOr(options, result, () =>
-      console.log(serializeConfigToml(config).trim()),
+      console.log(serializeConfigToml(configForDisplay(config)).trim()),
     );
     return 0;
   }
 
   if (action === "get" && key) {
+    if (key === "token") {
+      const result = {
+        ok: false,
+        key,
+        error:
+          "The CLI token is managed by buffalo login and cannot be displayed.",
+      };
+      printJsonOr(options, result, () => console.error(result.error));
+      return 1;
+    }
+
     const value = config[key as keyof BuffaloConfig];
     const result = { ok: value !== undefined, key, value };
     printJsonOr(options, result, () => console.log(value ?? ""));
@@ -196,9 +342,17 @@ export async function configCommand(
   }
 
   if (action === "set" && key && valueParts.length) {
-    const nextConfig = { ...config, ...coerceConfigValue(key, valueParts.join(" ")) };
+    const nextConfig = {
+      ...config,
+      ...coerceConfigValue(key, valueParts.join(" ")),
+    };
     await writeConfig(nextConfig);
-    const result = { ok: true, changed: true, path: configPath(), config: nextConfig };
+    const result = {
+      ok: true,
+      changed: true,
+      path: configPath(),
+      config: configForDisplay(nextConfig),
+    };
     printJsonOr(options, result, () => console.log(`Updated ${key}`));
     return 0;
   }
@@ -228,17 +382,31 @@ export async function loginCommand(options: CliOptions): Promise<number> {
     }
   }
 
-  const login = envToken
-    ? { token: envToken, callbackUrl: null, loginUrl: null }
-    : await waitForBrowserLogin({
-        baseUrl,
-        onManualLoginUrl: options.json
-          ? undefined
-          : (url) => console.log(`Open this URL to finish login:\n${url}`),
-      });
-  const storedInKeychain = await writeKeychainToken(login.token);
+  let token = envToken;
+  let callbackUrl: string | null = null;
+  let loginUrl: string | null = null;
+
+  if (!token) {
+    const login = await waitForBrowserLogin({
+      baseUrl,
+      onManualLoginUrl: options.json
+        ? undefined
+        : (url) => console.log(`Open this URL to finish login:\n${url}`),
+    });
+    token = await exchangeBrowserLogin({
+      baseUrl,
+      authorizationCode: login.authorizationCode,
+      codeVerifier: login.codeVerifier,
+      callbackUrl: login.callbackUrl,
+      state: login.state,
+    });
+    callbackUrl = login.callbackUrl;
+    loginUrl = login.loginUrl;
+  }
+
+  const storedInKeychain = await writeKeychainToken(token);
   if (!storedInKeychain) {
-    await writeConfig({ ...config, token: login.token });
+    await writeConfig({ ...config, token });
   }
 
   const result = {
@@ -247,8 +415,8 @@ export async function loginCommand(options: CliOptions): Promise<number> {
     authState: "authenticated",
     storage: storedInKeychain ? "os-keychain" : "config-fallback",
     baseUrl,
-    callbackUrl: login.callbackUrl,
-    loginUrl: login.loginUrl,
+    callbackUrl,
+    loginUrl,
     message: envToken
       ? storedInKeychain
         ? "Stored BUFFALO_TOKEN in the OS keychain."
@@ -277,7 +445,9 @@ export async function authCommand(options: CliOptions): Promise<number> {
     if (options.json) {
       printJson(result);
     } else {
-      console.error(`${loginRequiredMessage()}\nAccount page: ${baseUrl}/app/settings`);
+      console.error(
+        `${loginRequiredMessage()}\nAccount page: ${baseUrl}/app/settings`,
+      );
     }
     return 1;
   }

@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import SpacesPage, { metadata } from "../page";
 
 describe("SpacesPage", () => {
-  it("introduces Spaces without turning Events or venues into Buffalo Projects property", () => {
-    render(<SpacesPage />);
+  it("introduces Spaces without turning Events or venues into Buffalo Projects property", async () => {
+    render(await SpacesPage());
 
     expect(
       screen.getByRole("heading", {
@@ -18,30 +18,25 @@ describe("SpacesPage", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/independently owned and operated/i),
+      screen.getByText(/independent operator has confirmed the relationship/i),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole("link", { name: "Browse all events" }),
+      screen.getByRole("link", { name: "Browse current Events" }),
     ).toHaveAttribute("href", "/events");
   });
 
-  it("shows 469 Franklin as an operator-unconfirmed draft and points to the honest next step", () => {
-    render(<SpacesPage />);
+  it("shows one honest empty state instead of promoting the 469 draft", async () => {
+    render(await SpacesPage());
 
-    expect(screen.getAllByText("Draft Space record").length).toBeGreaterThan(0);
     expect(
-      screen.getByRole("heading", { name: "469 Franklin" }),
+      screen.getByRole("heading", {
+        name: "No active Spaces are published yet.",
+      }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/There is no active Space or recurring schedule yet/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "See the planned Space" }),
-    ).toHaveAttribute("href", "/spaces/469-franklin");
-    expect(
-      screen.getByRole("link", { name: "Register interest" }),
-    ).toHaveAttribute("href", "/open-cohort");
+    expect(screen.getByText(/authored its public facts/i)).toBeInTheDocument();
+    expect(screen.queryByText("469 Franklin")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
   });
 
   it("publishes accurate index metadata", () => {

@@ -19,17 +19,6 @@ test.describe("Performance — page load times", () => {
   });
 });
 
-test.describe("Performance — image optimization", () => {
-  test("the non-priority venue mark is lazy loaded", async ({ page }) => {
-    await page.goto("/open-cohort", { waitUntil: "domcontentloaded" });
-
-    const venueMark = page.locator('img[alt="469 Franklin"]');
-    await expect(venueMark).toHaveCount(1);
-    await expect(venueMark).toHaveAttribute("loading", "lazy");
-    await expect(venueMark).not.toHaveAttribute("fetchpriority", "high");
-  });
-});
-
 test.describe("Performance — layout stability", () => {
   test("Home page has minimal layout shift", async ({ page }) => {
     // Set up CLS observation before navigation

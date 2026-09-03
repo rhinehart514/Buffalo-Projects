@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { rateLimitConfig } = vi.hoisted(() => ({
   rateLimitConfig: {
@@ -28,6 +28,10 @@ import {
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe("getLimiter", () => {
@@ -90,11 +94,44 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
     ).resolves.toMatchObject({ allowed: false, limit: 10, remaining: 0 });
   });
 
+  it("bounds CLI authorization exchanges locally before a database lookup", async () => {
+    const identifier = "ip:cli-exchange-development";
+
+    for (let request = 0; request < 10; request += 1) {
+      await expect(
+        checkRateLimit("api.cli-exchange", identifier),
+      ).resolves.toMatchObject({ allowed: true, limit: 10 });
+    }
+
+    await expect(
+      checkRateLimit("api.cli-exchange", identifier),
+    ).resolves.toMatchObject({
+      allowed: false,
+      limit: 10,
+      remaining: 0,
+      retryAfterSeconds: expect.any(Number),
+    });
+  });
+
   it("fails closed for costly public endpoints when distributed limiting is unconfigured in production", async () => {
     vi.stubEnv("NODE_ENV", "production");
 
     await expect(
       checkRateLimit("api.extract-public", "ip:production-unconfigured"),
+    ).resolves.toMatchObject({
+      allowed: false,
+      remaining: 0,
+      unavailable: true,
+    });
+
+    vi.unstubAllEnvs();
+  });
+
+  it("fails closed for CLI exchange when distributed limiting is unconfigured in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+
+    await expect(
+      checkRateLimit("api.cli-exchange", "ip:cli-exchange-production"),
     ).resolves.toMatchObject({
       allowed: false,
       remaining: 0,
@@ -125,28 +162,87 @@ describe("enforce", () => {
     });
     vi.unstubAllEnvs();
   });
+
+  it("returns a retryable 429 response after the CLI exchange budget is exhausted", async () => {
+    const identifier = "ip:cli-exchange-enforce";
+
+    for (let request = 0; request < 10; request += 1) {
+      await expect(enforce("api.cli-exchange", identifier)).resolves.toBeNull();
+    }
+
+    const response = await enforce("api.cli-exchange", identifier);
+
+    expect(response?.status).toBe(429);
+    expect(response?.headers.get("retry-after")).toMatch(/^\d+$/);
+    expect(response?.headers.get("x-ratelimit-limit")).toBe("10");
+    await expect(response?.json()).resolves.toMatchObject({
+      code: "RATE_LIMITED",
+      retryAfter: expect.any(Number),
+    });
+  });
 });
 
 describe("ipIdentifier", () => {
-  it("prefers x-forwarded-for's first entry", () => {
+  it("prefers Vercel's platform IP headers", () => {
+    vi.stubEnv("VERCEL", "1");
+    const r = new Request("http://localhost/x", {
+      headers: {
+        "x-forwarded-for": "1.2.3.4, 5.6.7.8",
+        "x-vercel-forwarded-for": "203.0.113.20",
+      },
+    });
+    expect(ipIdentifier(r)).toBe("ip:203.0.113.20");
+  });
+
+  it("uses Vercel's generic proxy headers when the platform header is absent", () => {
+    vi.stubEnv("VERCEL", "1");
     const r = new Request("http://localhost/x", {
       headers: { "x-forwarded-for": "1.2.3.4, 5.6.7.8" },
     });
     expect(ipIdentifier(r)).toBe("ip:1.2.3.4");
   });
 
-  it("falls back to x-real-ip", () => {
+  it("uses Vercel's real IP fallback when its forwarded header is absent", () => {
+    vi.stubEnv("VERCEL", "1");
     const r = new Request("http://localhost/x", {
       headers: { "x-real-ip": "9.9.9.9" },
     });
     expect(ipIdentifier(r)).toBe("ip:9.9.9.9");
   });
 
-  it("falls back to cf-connecting-ip", () => {
+  it("uses Cloudflare's connecting IP with a trusted deployment signal", () => {
+    vi.stubEnv("CF_PAGES", "1");
     const r = new Request("http://localhost/x", {
-      headers: { "cf-connecting-ip": "7.7.7.7" },
+      headers: {
+        "cf-connecting-ip": "7.7.7.7",
+        "cf-ray": "abc123-BUF",
+      },
     });
     expect(ipIdentifier(r)).toBe("ip:7.7.7.7");
+  });
+
+  it("ignores proxy headers on an unsupported deployment", () => {
+    const r = new Request("http://localhost/x", {
+      headers: {
+        "cf-connecting-ip": "7.7.7.7",
+        "cf-ray": "abc123-BUF",
+        "x-client-ip": "1.2.3.4",
+        "x-forwarded-for": "5.6.7.8",
+        "x-real-ip": "9.9.9.9",
+        "x-vercel-forwarded-for": "203.0.113.20",
+      },
+    });
+    expect(ipIdentifier(r)).toBe("ip:anonymous");
+  });
+
+  it("ignores Cloudflare headers without its trusted deployment signal", () => {
+    const r = new Request("http://localhost/x", {
+      headers: {
+        "cf-connecting-ip": "7.7.7.7",
+        "cf-ray": "abc123-BUF",
+      },
+    });
+    expect(ipIdentifier(r)).toBe("ip:anonymous");
   });
 
   it("returns ip:anonymous when no headers are present", () => {

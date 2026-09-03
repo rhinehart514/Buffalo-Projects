@@ -1,3 +1,4 @@
+// oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates Cohort repository and capability-owner boundaries while exercising the public handler projection.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { getPublicSpy, repository } = vi.hoisted(() => ({

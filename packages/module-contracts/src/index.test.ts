@@ -143,7 +143,7 @@ describe("defineBuffaloModule", () => {
           surfaces: [],
         },
       ],
-    } as unknown as BuffaloModuleManifest;
+    };
 
     expect(validateBuffaloModuleManifest(invalid)).toEqual(
       expect.arrayContaining([
@@ -158,7 +158,7 @@ describe("defineBuffaloModule", () => {
       ...jobsManifest,
       actions: [],
       watches: [],
-    } as unknown as BuffaloModuleManifest;
+    };
 
     expect(validateBuffaloModuleManifest(stale)).toEqual(
       expect.arrayContaining([
@@ -172,7 +172,7 @@ describe("defineBuffaloModule", () => {
     const invalid = {
       ...jobsManifest,
       load: () => jobsManifest,
-    } as unknown as BuffaloModuleManifest;
+    };
 
     expect(validateBuffaloModuleManifest(invalid)).toContain(
       "manifest.load contains a non-serializable function",
@@ -186,14 +186,14 @@ describe("defineBuffaloModule", () => {
     const unknownField = {
       ...jobsManifest,
       records: [{ ...jobsManifest.records[0], convenientAlias: "opening" }],
-    } as unknown as BuffaloModuleManifest;
+    };
     expect(validateBuffaloModuleManifest(unknownField)).toContain(
       "manifest.records.jobs.opening.convenientAlias is not an allowed contract field",
     );
 
-    const circular = { ...jobsManifest } as BuffaloModuleManifest & {
+    const circular: BuffaloModuleManifest & {
       self?: unknown;
-    };
+    } = { ...jobsManifest };
     circular.self = circular;
     expect(validateBuffaloModuleManifest(circular)).toContain(
       "manifest.self must not contain circular references",

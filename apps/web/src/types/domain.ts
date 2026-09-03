@@ -219,6 +219,8 @@ export interface BuilderServerSecrets {
   githubAccessToken?: string;
   /** SHA-256 hash of the builder's API key. Server-only — never serialize. */
   apiKeyHash?: string;
+  /** Expiry for the current API key. Server-only — never serialize. */
+  apiKeyExpiresAt?: string;
   /** Encrypted Linear OAuth access token. Server-only — never serialize. */
   linearAccessToken?: string;
   /** Encrypted Linear webhook signing secret. Server-only — never serialize. */
@@ -233,6 +235,7 @@ export interface BuilderServerSecrets {
 export const BUILDER_SERVER_SECRET_KEYS = [
   "githubAccessToken",
   "apiKeyHash",
+  "apiKeyExpiresAt",
   "linearAccessToken",
   "linearWebhookSecret",
   "googleCalendarRefreshToken",

@@ -1,16 +1,20 @@
 import {
   authenticateOrganizationSubject,
+  authoredFields,
   authorizedOrganization,
   capabilitiesForOrganization,
+  invalidateOrganizationProjection,
   mapOrganizationError,
   organizationActor,
-  organizationActionCommandSchema,
   organizationRepository,
+  organizationUpdateCommandSchema,
   privateJson,
   readJsonObject,
   unavailableResponse,
   unauthorizedResponse,
 } from "../../_shared";
+
+import { buildOrganizationPublicProjection } from "@/organizations/projections";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -20,7 +24,7 @@ interface Params {
   readonly params: Promise<{ id: string }>;
 }
 
-/** Compile the exact public projection after checking the expected revision. */
+/** Commit reviewed authored fields, then return their exact public projection. */
 export async function POST(
   request: Request,
   { params }: Params,
@@ -30,9 +34,9 @@ export async function POST(
     return unauthorizedResponse();
   }
 
-  let command: ReturnType<typeof organizationActionCommandSchema.parse>;
+  let command: ReturnType<typeof organizationUpdateCommandSchema.parse>;
   try {
-    command = organizationActionCommandSchema.parse(
+    command = organizationUpdateCommandSchema.parse(
       await readJsonObject(request),
     );
   } catch (error) {
@@ -57,24 +61,40 @@ export async function POST(
         409,
       );
     }
-
-    const projection = await capabilitiesForOrganization(
-      repository,
-    ).publishOrganization(managed.record.id, organizationActor(subject));
-    // Publication is a read/compile operation in the Organization domain: it
-    // does not change stewardship or lifecycle, so there is no cache write to
-    // invalidate here. Refuse a response assembled from a newer revision.
-    if (projection.organization.revision !== command.expectedRevision) {
+    if (managed.record.lifecycle !== "active") {
       return privateJson(
-        { ok: false, error: "Organization changed; reload before retrying" },
+        { ok: false, error: "Organization is not currently public" },
         409,
       );
     }
+
+    const capabilities = capabilitiesForOrganization(repository);
+    const result = await capabilities.updateAuthoredFields(
+      managed.record.id,
+      organizationActor(subject),
+      authoredFields(command),
+      {
+        expectedRevision: command.expectedRevision,
+        reason: command.reason,
+        requestId: command.requestId,
+      },
+    );
+    const [connectedSources, resolutions] = await Promise.all([
+      repository.listSourceConnections(result.organization.id),
+      repository.listIdentityResolutions(),
+    ]);
+    const projection = buildOrganizationPublicProjection(result.organization, {
+      connectedSources,
+      resolutions,
+    });
+    invalidateOrganizationProjection(result.organization);
     return privateJson({
       ok: true,
+      organization: result.organization,
       projection,
       revision: projection.organization.revision,
-      publicImpact: "compiled",
+      changedFields: result.changedFields,
+      publicImpact: result.publicImpact,
     });
   } catch (error) {
     return mapOrganizationError(error);

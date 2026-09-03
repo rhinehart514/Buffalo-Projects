@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  createEmbedResponse,
   parseEmbedMessage,
   parsePublicEmbedProjection,
-  buildEmbedContentSecurityPolicy,
-  buildEmbedIframeUrl,
-  buildFrameAncestorsDirective,
-  normalizeExactHttpsOrigin,
   type EmbedConfigurationV1,
   type EmbedDependencies,
   type PublicEmbedProjectionV1,
-} from "./index";
+} from "./contracts";
+import { createEmbedResponse } from "./handler";
+import {
+  buildEmbedContentSecurityPolicy,
+  buildFrameAncestorsDirective,
+  normalizeExactHttpsOrigin,
+} from "./origins";
 
 const configuration: EmbedConfigurationV1 = {
   schemaVersion: 1,
@@ -73,7 +74,9 @@ const projection: PublicEmbedProjectionV1 = {
 };
 
 function dependencies(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The test dependency intentionally exercises malformed repository data.
   config: unknown = configuration,
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The test dependency intentionally exercises malformed projection data.
   result: unknown = projection,
 ): EmbedDependencies {
   return {
@@ -225,23 +228,6 @@ describe("public contract and optional messaging", () => {
         },
         configuration.allowedOrigins,
       ),
-    ).toBeNull();
-  });
-});
-
-describe("client loader", () => {
-  it("builds an HTTPS iframe URL without configuration or credentials", () => {
-    expect(
-      buildEmbedIframeUrl({
-        resourceType: "organization",
-        resourceId: "org-1",
-      }),
-    ).toBe("https://buffaloprojects.com/embed/organizations/org-1");
-    expect(
-      buildEmbedIframeUrl({
-        resourceType: "organization",
-        resourceId: "org<script",
-      }),
     ).toBeNull();
   });
 });

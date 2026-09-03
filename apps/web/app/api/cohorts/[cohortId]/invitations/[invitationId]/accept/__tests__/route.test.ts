@@ -1,3 +1,4 @@
+// oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates network authentication and Cohort repository/capability boundaries while exercising invitation acceptance mapping.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { acceptInvitationSpy, cohort, repository, verifySubjectSpy } =

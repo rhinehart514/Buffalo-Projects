@@ -37,5 +37,5 @@ export interface PublishedJobsSnapshot {
 }
 
 /** Generated and validated by scripts/refresh-jobs.ts before publication. */
-export const PUBLISHED_JOBS_SNAPSHOT =
-  snapshotJson as unknown as PublishedJobsSnapshot;
+// SAFETY: refresh-jobs validates this generated artifact before publication.
+export const PUBLISHED_JOBS_SNAPSHOT = snapshotJson as PublishedJobsSnapshot;

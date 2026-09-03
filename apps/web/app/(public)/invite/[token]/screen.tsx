@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui";
-import { Button } from "@/components/ui";
+import { Badge } from "@/components/ui/Badge";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import {
   Card,
   CardContent,
@@ -14,7 +14,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui";
+} from "@/components/ui/Card";
 import { Loader2 } from "@/icons";
 import { auth } from "@/services/firebase";
 import type { Project, ProjectInviteKind, ProjectRole } from "@/types/domain";
@@ -181,9 +181,9 @@ export function InviteScreen({
               <Button
                 variant="primary"
                 size="md"
-                block
+                className="w-full"
                 onClick={() => void respond(true)}
-                isLoading={responding}
+                status={responding ? "pending" : undefined}
                 disabled={responding}
               >
                 {isLoggedIn
@@ -198,18 +198,21 @@ export function InviteScreen({
                   type="button"
                   variant="secondary"
                   size="md"
-                  block
+                  className="w-full"
                   onClick={() => void respond(false)}
                   disabled={responding}
                 >
                   No thanks
                 </Button>
               ) : (
-                <Button asChild variant="secondary" size="md" block>
-                  <Link href={`/signin?redirect=/invite/${token}`}>
-                    Sign in instead
-                  </Link>
-                </Button>
+                <ButtonLink
+                  render={<Link href={`/signin?redirect=/invite/${token}`} />}
+                  variant="secondary"
+                  size="md"
+                  className="w-full"
+                >
+                  Sign in instead
+                </ButtonLink>
               )}
             </CardFooter>
           )}

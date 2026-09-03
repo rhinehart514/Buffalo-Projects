@@ -5,14 +5,9 @@ import {
 } from "../components/AdminAtoms";
 import type { BuilderItem } from "../types";
 
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Ban, KeyRound, LockKeyhole, Trash2, Users } from "@/icons";
 
 interface UsersTabProps {

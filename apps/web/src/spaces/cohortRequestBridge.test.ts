@@ -22,10 +22,17 @@ const command = {
   expiresAt: null,
 };
 
+function spaceRepositoryFixture(
+  overrides: Partial<SpaceRepository>,
+): SpaceRepository {
+  // SAFETY: Each test supplies every repository method its exercised capability path can call.
+  return overrides as SpaceRepository;
+}
+
 function repository() {
   const saved = new Map<string, unknown>();
   return {
-    repository: {
+    repository: spaceRepositoryFixture({
       get: vi.fn().mockResolvedValue({
         id: command.spaceId,
         lifecycle: "active",
@@ -39,7 +46,7 @@ function repository() {
         saved.set(request.id, request);
         return request;
       }),
-    } as unknown as SpaceRepository,
+    }),
   };
 }
 
@@ -116,7 +123,7 @@ describe("Cohort to Space request bridge", () => {
       pending.updatedAt,
       { subjectId: "person:convener", now: "2026-09-02T01:00:00.000Z" },
       {
-        repository: { decideRequest } as unknown as SpaceRepository,
+        repository: spaceRepositoryFixture({ decideRequest }),
         authorizeCohortRequester: vi.fn().mockResolvedValue(true),
       },
     );

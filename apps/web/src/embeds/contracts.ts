@@ -234,6 +234,7 @@ export interface EmbedConfigurationRepository {
   findByResource(
     resourceType: EmbedResourceType,
     resourceId: string,
+    // oxlint-disable-next-line anti-slop/no-unknown-returns -- Repository data remains untrusted until the embed schema parses it.
   ): Promise<unknown>;
 }
 
@@ -245,6 +246,7 @@ export interface EmbedProjectionRequest {
 
 export interface EmbedProjectionRepository {
   /** Return a public-safe projection, never a private aggregate. */
+  // oxlint-disable-next-line anti-slop/no-unknown-returns -- Adapter projections remain untrusted until the embed schema parses them.
   getPublicProjection(request: EmbedProjectionRequest): Promise<unknown>;
 }
 
@@ -269,6 +271,7 @@ export const embedMessageSchema = z
   .strict();
 
 export function parsePublicEmbedProjection(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates an adapter projection before rendering.
   value: unknown,
 ): PublicEmbedProjectionV1 | null {
   const parsed = publicEmbedProjectionSchema.safeParse(value);
@@ -276,6 +279,7 @@ export function parsePublicEmbedProjection(
 }
 
 export function parseEmbedConfiguration(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates repository data before rendering.
   value: unknown,
 ): EmbedConfigurationV1 | null {
   const parsed = embedConfigurationSchema.safeParse(value);
@@ -303,6 +307,7 @@ export function isEmbedProjectionForConfiguration(
 
 export function parseEmbedMessage(
   origin: string,
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates cross-window message data before use.
   data: unknown,
   allowedOrigins: readonly string[],
 ): EmbedMessageV1 | null {

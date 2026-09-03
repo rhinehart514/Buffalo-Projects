@@ -1,13 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRef, useState } from "react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { Button } from "./Button";
+import { Button, ButtonLink } from "./Button";
+import { ToggleChip } from "./Chip";
 import { Checkbox } from "./Checkbox";
-import { ChoiceCard } from "./ChoiceCard";
+import { RadioChoiceCard, RadioChoiceGroup } from "./ChoiceCard";
 import { ConfirmDialog, Dialog } from "./Dialog";
 import { Display } from "./Display";
+import { Field } from "./Field";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,23 +18,12 @@ import {
 } from "./DropdownMenu";
 import { Select } from "./Select";
 import { EmptyState } from "./EmptyState";
+import { FilterToggle } from "./Filter";
 import { MaterialLayer } from "./MaterialLayer";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from "./sheet";
+import { Popover } from "./Popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 import { Toggle } from "./toggle";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "./tooltip";
 import { Switch } from "./Switch";
 import { Input } from "./Input";
 
@@ -91,19 +82,25 @@ describe("shared primitive contracts", () => {
     );
   });
 
-  it("exposes a ChoiceCard selection to assistive technology", () => {
+  it("exposes a radio choice selection to assistive technology", () => {
     render(
-      <ChoiceCard selected title="Jobs" description="Published openings" />,
+      <RadioChoiceGroup defaultValue="jobs">
+        <RadioChoiceCard
+          value="jobs"
+          title="Jobs"
+          description="Published openings"
+        />
+      </RadioChoiceGroup>,
     );
 
-    expect(screen.getByRole("button", { name: /Jobs/ })).toHaveAttribute(
-      "aria-pressed",
+    expect(screen.getByRole("radio", { name: /Jobs/ })).toHaveAttribute(
+      "aria-checked",
       "true",
     );
   });
 
   it("keeps loading actions named, busy, and unavailable", () => {
-    render(<Button isLoading>Publishing</Button>);
+    render(<Button status="pending">Publishing</Button>);
 
     const button = screen.getByRole("button", { name: "Publishing" });
     expect(button).toBeDisabled();
@@ -112,12 +109,32 @@ describe("shared primitive contracts", () => {
     expect(button.querySelector(".animate-spin")).not.toBeInTheDocument();
   });
 
-  it("keeps the default button compact around its label", () => {
+  it("gives the default button a comfortable label and gutter", () => {
     render(<Button>Button</Button>);
 
     expect(screen.getByRole("button", { name: "Button" })).toHaveClass(
-      "h-[2.125rem]",
-      "px-3",
+      "h-10",
+      "px-4",
+      "text-sm",
+    );
+  });
+
+  it("keeps selection controls legible without changing their semantics", () => {
+    render(
+      <>
+        <ToggleChip pressed>Jobs</ToggleChip>
+        <FilterToggle pressed>Saved</FilterToggle>
+      </>,
+    );
+
+    expect(screen.getByRole("button", { name: "Jobs" })).toHaveClass(
+      "h-8",
+      "px-3.5",
+      "text-[0.8125rem]",
+    );
+    expect(screen.getByRole("button", { name: "Saved" })).toHaveClass(
+      "h-10",
+      "px-[1.125rem]",
       "text-sm",
     );
   });
@@ -139,11 +156,13 @@ describe("shared primitive contracts", () => {
 
   it("keeps field descriptions attached while helper copy changes", () => {
     const { rerender } = render(
-      <Input
-        id="email"
-        aria-describedby="email-hint"
-        helperText="Use the address you check most often."
-      />,
+      <Field.Root>
+        <Field.Label htmlFor="email">Email</Field.Label>
+        <Input id="email" aria-describedby="email-hint" />
+        <Field.Description id="email-description">
+          Use the address you check most often.
+        </Field.Description>
+      </Field.Root>,
     );
 
     const input = screen.getByRole("textbox");
@@ -155,7 +174,15 @@ describe("shared primitive contracts", () => {
       screen.getByText("Use the address you check most often."),
     ).toBeInTheDocument();
 
-    rerender(<Input id="email" error="Enter a valid email address." invalid />);
+    rerender(
+      <Field.Root invalid>
+        <Field.Label htmlFor="email">Email</Field.Label>
+        <Input id="email" aria-invalid />
+        <Field.Error id="email-description" match>
+          Enter a valid email address.
+        </Field.Error>
+      </Field.Root>,
+    );
 
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByRole("alert")).toHaveTextContent(
@@ -183,26 +210,19 @@ describe("shared primitive contracts", () => {
 
   it("composes a styled button onto a semantic link", () => {
     render(
-      <Button
-        asChild
-        leftIcon={
-          <span aria-hidden="true" data-testid="link-icon">
-            Icon
-          </span>
-        }
-        status="success"
-      >
-        <a href="/jobs">Find work</a>
-      </Button>,
+      <ButtonLink href="/jobs">
+        <span aria-hidden="true" data-testid="link-icon">
+          Icon
+        </span>
+        Find work
+      </ButtonLink>,
     );
 
     const link = screen.getByRole("link", { name: "Find work" });
     expect(link).toHaveAttribute("href", "/jobs");
-    expect(link).toHaveAttribute("data-slot", "button");
+    expect(link).toHaveAttribute("data-slot", "button-link");
     expect(link).toHaveTextContent("Icon");
     expect(link).toHaveTextContent("Find work");
-    expect(link).toHaveAttribute("data-status", "success");
-    expect(link.querySelector("svg")).toBeInTheDocument();
   });
 
   it("keeps tabs and their panels connected through keyboard-ready values", async () => {
@@ -283,57 +303,6 @@ describe("shared primitive contracts", () => {
     expect(screen.getByRole("button", { name: "Compact" })).toHaveFocus();
   });
 
-  it("composes tooltip and sheet triggers without losing refs, handlers, or labels", async () => {
-    const user = userEvent.setup();
-    const tooltipRef = createRef<HTMLButtonElement>();
-    const sheetRef = createRef<HTMLButtonElement>();
-    const onTooltipClick = vi.fn();
-    const onSheetClick = vi.fn();
-    render(
-      <TooltipProvider delay={0}>
-        <Tooltip>
-          <TooltipTrigger asChild ref={tooltipRef} onClick={onTooltipClick}>
-            <Button data-consumer-prop="tooltip">Explain</Button>
-          </TooltipTrigger>
-          <TooltipContent>Source-backed detail</TooltipContent>
-        </Tooltip>
-        <Sheet>
-          <SheetTrigger asChild ref={sheetRef} onClick={onSheetClick}>
-            <Button data-consumer-prop="sheet">Inspect</Button>
-          </SheetTrigger>
-          <SheetContent>
-            <SheetTitle>Object inspector</SheetTitle>
-            <SheetDescription>Attached context</SheetDescription>
-          </SheetContent>
-        </Sheet>
-      </TooltipProvider>,
-    );
-
-    const tooltipTrigger = screen.getByRole("button", { name: "Explain" });
-    expect(tooltipRef.current).toBe(tooltipTrigger);
-    expect(tooltipTrigger).toHaveAttribute("data-consumer-prop", "tooltip");
-    expect(tooltipTrigger).not.toHaveAttribute("aria-describedby");
-    await user.hover(tooltipTrigger);
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      "Source-backed detail",
-    );
-    expect(tooltipTrigger).toHaveAccessibleDescription("Source-backed detail");
-    await user.click(tooltipTrigger);
-    expect(onTooltipClick).toHaveBeenCalledOnce();
-
-    const sheetTrigger = screen.getByRole("button", { name: "Inspect" });
-    expect(sheetRef.current).toBe(sheetTrigger);
-    expect(sheetTrigger).toHaveAttribute("data-consumer-prop", "sheet");
-    await user.click(sheetTrigger);
-    expect(onSheetClick).toHaveBeenCalledOnce();
-    expect(await screen.findByRole("dialog")).toHaveAccessibleName(
-      "Object inspector",
-    );
-    await user.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(sheetTrigger).toHaveFocus();
-  });
-
   it("supports controlled and uncontrolled form primitives", async () => {
     const user = userEvent.setup();
     const onSelectChange = vi.fn();
@@ -350,10 +319,26 @@ describe("shared primitive contracts", () => {
         <ControlledSwitch />
         <Switch defaultChecked label="Saved locally" />
         <Checkbox defaultChecked aria-label="Include source" />
-        <Select defaultValue="jobs" onChange={onSelectChange} label="Layer">
-          <option value="jobs">Jobs</option>
-          <option value="events">Events</option>
-        </Select>
+        <Field.Root>
+          <Field.Label nativeLabel={false}>Layer</Field.Label>
+          <Select.Root
+            defaultValue="jobs"
+            items={{ jobs: "Jobs", events: "Events" }}
+            onValueChange={(value) => onSelectChange(value)}
+          >
+            <Select.Trigger>
+              <Select.Value />
+            </Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner>
+                <Select.Popup>
+                  <Select.Item value="jobs">Jobs</Select.Item>
+                  <Select.Item value="events">Events</Select.Item>
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+        </Field.Root>
       </>,
     );
 
@@ -373,9 +358,7 @@ describe("shared primitive contracts", () => {
     expect(select).toHaveTextContent("Jobs");
     await user.click(select);
     await user.click(await screen.findByRole("option", { name: "Events" }));
-    expect(onSelectChange).toHaveBeenLastCalledWith({
-      target: { value: "events" },
-    });
+    expect(onSelectChange).toHaveBeenLastCalledWith("events");
     expect(select).toHaveTextContent("Events");
   });
 
@@ -425,6 +408,34 @@ describe("shared primitive contracts", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
     expect(menuTrigger).toHaveFocus();
+  });
+
+  it("positions and dismisses rich contextual popovers", async () => {
+    const user = userEvent.setup();
+    render(
+      <Popover.Root>
+        <Popover.Trigger>Explore</Popover.Trigger>
+        <Popover.Content>
+          <Popover.Title>Explore Buffalo Projects</Popover.Title>
+          <Popover.Description>
+            Choose another public surface.
+          </Popover.Description>
+          <a href="/spaces">Spaces</a>
+        </Popover.Content>
+      </Popover.Root>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Explore" });
+    await user.click(trigger);
+    const popover = await screen.findByRole("dialog", {
+      name: "Explore Buffalo Projects",
+    });
+    expect(popover).toHaveAccessibleDescription(
+      "Choose another public surface.",
+    );
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
   });
 
   it("reports controlled confirmation dismissal through the public API", async () => {

@@ -35,6 +35,50 @@ export interface FindOrganizationInput {
   readonly idOrSlug: string;
 }
 
+const DEFAULT_PUBLIC_ORGANIZATION_READ_DEADLINE_MS = 1_500;
+
+type BoundedOrganizationRead<T> =
+  | { readonly status: "resolved"; readonly value: T }
+  | { readonly status: "failed" | "timed-out" };
+
+function boundedOrganizationRead<T>(
+  operation: Promise<T>,
+  deadlineMs: number,
+): Promise<BoundedOrganizationRead<T>> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const timer = setTimeout(
+      () => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        clearTimeout(timer);
+        resolve({ status: "timed-out" });
+      },
+      Math.max(1, deadlineMs),
+    );
+    void operation.then(
+      (value) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        clearTimeout(timer);
+        resolve({ status: "resolved", value });
+      },
+      () => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        clearTimeout(timer);
+        resolve({ status: "failed" });
+      },
+    );
+  });
+}
+
 export type FindOrganizationResult =
   | {
       readonly found: true;
@@ -85,6 +129,7 @@ export interface OrganizationExportV1 {
 }
 
 function mapRepositoryError(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Repository failures cross an external error boundary and are normalized here.
   error: unknown,
   operation?: OrganizationOperation,
   organizationId?: string,
@@ -116,6 +161,7 @@ function mapRepositoryError(
   );
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This adapter validates the identifier before repository access.
 function requiredIdentifier(value: unknown): string {
   if (typeof value !== "string" || !value.trim()) {
     throw new OrganizationCapabilityError(
@@ -200,6 +246,7 @@ function grantMutationOptions(
 }
 
 export interface OrganizationCapabilities {
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability validates adapter input before resolving an Organization.
   findOrganization(input: unknown): Promise<FindOrganizationResult>;
   readManagedOrganization(
     organizationId: string,
@@ -208,6 +255,7 @@ export interface OrganizationCapabilities {
   updateAuthoredFields(
     organizationId: string,
     actor: OrganizationActor,
+    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability parses authored fields at its module boundary.
     fields: unknown,
     command: Omit<
       OrganizationRepositoryMutationOptions,
@@ -219,6 +267,7 @@ export interface OrganizationCapabilities {
   connectSource(
     organizationId: string,
     actor: OrganizationActor,
+    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability parses source data at its module boundary.
     source: unknown,
     command: Omit<OrganizationGrantMutationOptions, "actorId">,
   ): Promise<
@@ -234,6 +283,7 @@ export interface OrganizationCapabilities {
   manageGrant(
     organizationId: string,
     actor: OrganizationActor,
+    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability parses grant data at its module boundary.
     grant: unknown,
     command: Omit<OrganizationGrantMutationOptions, "actorId">,
   ): Promise<
@@ -253,6 +303,7 @@ export interface OrganizationCapabilities {
   ): Promise<OrganizationExportV1>;
   saveIdentityResolution(
     actor: OrganizationActor,
+    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability parses identity-resolution data at its module boundary.
     resolution: unknown,
     administrativeReason: string,
   ): Promise<OrganizationIdentityResolutionV1>;
@@ -317,6 +368,7 @@ export function createOrganizationCapabilities(
   }
 
   return {
+    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability validates adapter input before resolving an Organization.
     async findOrganization(input: unknown): Promise<FindOrganizationResult> {
       try {
         const candidate =
@@ -361,6 +413,7 @@ export function createOrganizationCapabilities(
     async updateAuthoredFields(
       organizationId: string,
       actor: OrganizationActor,
+      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability parses authored fields at its module boundary.
       fields: unknown,
       command,
     ): Promise<OrganizationMutationResult> {
@@ -390,6 +443,7 @@ export function createOrganizationCapabilities(
     async connectSource(
       organizationId: string,
       actor: OrganizationActor,
+      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability parses source data at its module boundary.
       source: unknown,
       command,
     ) {
@@ -454,6 +508,7 @@ export function createOrganizationCapabilities(
     async manageGrant(
       organizationId: string,
       actor: OrganizationActor,
+      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability parses grant data at its module boundary.
       grant: unknown,
       command,
     ) {
@@ -539,6 +594,7 @@ export function createOrganizationCapabilities(
 
     async saveIdentityResolution(
       actor: OrganizationActor,
+      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability parses identity-resolution data at its module boundary.
       resolution: unknown,
       administrativeReason: string,
     ): Promise<OrganizationIdentityResolutionV1> {
@@ -622,6 +678,7 @@ export function createOrganizationCapabilities(
 export async function updateOrganizationAuthoredFields(
   organizationId: string,
   actor: OrganizationActor,
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This manifest adapter delegates raw fields to the parsing capability boundary.
   fields: unknown,
   command: Parameters<OrganizationCapabilities["updateAuthoredFields"]>[3],
   repository: OrganizationRepository = createOrganizationRepository(),
@@ -650,9 +707,11 @@ export async function publishOrganizationProjection(
 
 /** Standalone public capability for composition roots that do not need writes. */
 export async function findPublicOrganization(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This public capability validates adapter input before resolving an Organization.
   input: unknown,
   repository: OrganizationRepository = createOrganizationRepository(),
   options: OrganizationProjectionOptions = {},
+  readDeadlineMs = DEFAULT_PUBLIC_ORGANIZATION_READ_DEADLINE_MS,
 ): Promise<FindOrganizationResult> {
   let identifier: string;
   try {
@@ -665,24 +724,14 @@ export async function findPublicOrganization(
     return { found: false, projection: null };
   }
 
-  try {
-    const persisted = await createOrganizationCapabilities(
-      repository,
-      options,
-    ).findOrganization({ idOrSlug: identifier });
-    if (persisted.found) {
-      return persisted;
-    }
-  } catch (error) {
-    // The current Jobs/Events-backed Organization surface does not depend on
-    // organizationsV2 availability. Only fall through for repository errors;
-    // malformed public input has already been rejected above.
-    if (
-      !(error instanceof OrganizationCapabilityError) ||
-      error.code !== "repository_error"
-    ) {
-      throw error;
-    }
+  const persisted = await boundedOrganizationRead(
+    createOrganizationCapabilities(repository, options).findOrganization({
+      idOrSlug: identifier,
+    }),
+    readDeadlineMs,
+  );
+  if (persisted.status === "resolved" && persisted.value.found) {
+    return persisted.value;
   }
 
   const derived = findDerivedPublicOrganization(identifier);

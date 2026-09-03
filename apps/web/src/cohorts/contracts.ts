@@ -442,10 +442,12 @@ export const cohortCreateCommandSchema = z
   .strict();
 export type CohortCreateCommandV1 = z.infer<typeof cohortCreateCommandSchema>;
 
+export const cohortRevisionNumberSchema = z.number().int().positive();
+
 export const cohortUpdateCommandSchema = z
   .object({
     schemaVersion: z.literal(COHORT_SCHEMA_VERSION),
-    expectedRevision: z.number().int().positive(),
+    expectedRevision: cohortRevisionNumberSchema,
     name: nonEmptyText(200).optional(),
     slug: cohortSlugSchema.optional(),
     lifecycle: cohortLifecycleSchema.optional(),
@@ -555,39 +557,48 @@ export const cohortExportSchema = z
   .strict();
 export type CohortExportV1 = z.infer<typeof cohortExportSchema>;
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseCohortRecord(value: unknown): CohortRecordV1 {
   return cohortRecordSchema.parse(value);
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseCohortParticipant(value: unknown): CohortParticipantV1 {
   return cohortParticipantSchema.parse(value);
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseCohortGrant(value: unknown): CohortGrantV1 {
   return cohortGrantSchema.parse(value);
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseCohortInvitation(value: unknown): CohortInvitationV1 {
   return cohortInvitationSchema.parse(value);
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseCohortMeeting(value: unknown): CohortMeetingV1 {
   return cohortMeetingSchema.parse(value);
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseCohortSpaceRequest(value: unknown): CohortSpaceRequestV1 {
   return cohortSpaceRequestSchema.parse(value);
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseCohortRevision(value: unknown): CohortRevisionV1 {
   return cohortRevisionSchema.parse(value);
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseCohortExport(value: unknown): CohortExportV1 {
   return cohortExportSchema.parse(value);
 }
 
 /** Deep JSON-safe guard used by public adapters before serialization. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard rejects non-JSON values before public serialization.
 export function isJsonSafe(value: unknown): boolean {
   if (
     value === null ||

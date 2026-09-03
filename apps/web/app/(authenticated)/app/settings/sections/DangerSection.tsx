@@ -2,7 +2,7 @@
 
 import { SectionCard, SettingsRow } from "../components/SettingsAtoms";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 
 interface DangerSectionProps {
   onDelete: () => void;
@@ -21,7 +21,7 @@ export function DangerSection({ onDelete }: DangerSectionProps) {
         <Button
           type="button"
           onClick={onDelete}
-          variant="danger"
+          variant="destructive"
           size="md"
           className="border border-destructive/30 bg-destructive/10 text-sm text-destructive hover:bg-destructive/20"
         >

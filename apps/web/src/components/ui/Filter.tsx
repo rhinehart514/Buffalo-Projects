@@ -1,104 +1,100 @@
-/**
- * Filter — a selection chip over a list (active / inactive filter pill).
- *
- * Per PRIMITIVES, filter selection state routes through the interactive-chip
- * shape: a real <button> with `aria-pressed`, calm color-only motion (no scale
- * on hover/press — §1), and tokens not hex. Selected = Lake Ice + signal ink;
- * unselected = hairline + secondary ink.
- */
-
 "use client";
 
+import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
+import {
+  ToggleGroup as ToggleGroupPrimitive,
+  type ToggleGroupProps as BaseToggleGroupProps,
+} from "@base-ui/react/toggle-group";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
-const filterVariants = cva(
+const filterToggleVariants = cva(
   [
-    "focus-blue inline-flex items-center justify-center rounded-full",
+    "focus-blue inline-flex items-center justify-center rounded-full border border-border bg-transparent text-foreground-secondary",
     "font-medium transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
-    "disabled:pointer-events-none disabled:opacity-50",
-    // Touch ergonomics: the compact pill height holds on a fine
-    // pointer, but coarse (touch) pointers get a ≥44px tap target.
+    "hover:border-border-hover hover:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+    "data-[pressed]:border-[var(--bp-border-signal)] data-[pressed]:bg-[var(--bp-signal-surface)] data-[pressed]:text-[var(--bp-signal-ink)]",
+    "data-[pressed]:shadow-[inset_0_1px_0_hsl(var(--background)/0.14),0_1px_2px_hsl(var(--foreground)/0.12)]",
     "pointer-coarse:min-h-11",
   ],
   {
     variants: {
       size: {
-        sm: "h-8 px-3 text-xs",
-        md: "h-9 px-4 text-sm",
-      },
-      tone: {
-        default: "",
-        quiet: "",
-      },
-      active: {
-        true: "border border-transparent shadow-[inset_0_1px_0_hsl(var(--background)/0.14),0_1px_2px_hsl(var(--foreground)/0.12)]",
-        false:
-          "border border-border bg-transparent text-foreground-secondary hover:border-border-hover hover:text-foreground",
+        sm: "h-9 px-3.5 text-[0.8125rem]",
+        md: "h-10 px-[1.125rem] text-sm",
       },
     },
-    compoundVariants: [
-      {
-        active: true,
-        tone: "default",
-        className:
-          "border-[var(--bp-border-signal)] bg-[var(--bp-signal-surface)] text-[var(--bp-signal-ink)]",
-      },
-      {
-        active: true,
-        tone: "quiet",
-        className:
-          "border-[var(--bp-border-signal)] bg-[var(--bp-signal-surface)] text-[var(--bp-signal-ink)]",
-      },
-    ],
     defaultVariants: {
       size: "md",
-      tone: "default",
-      active: false,
     },
   },
 );
 
-interface FilterProps
+export interface FilterToggleProps
   extends
-    Omit<
-      ComponentPropsWithoutRef<"button">,
-      "onDrag" | "onDragStart" | "onDragEnd"
-    >,
-    VariantProps<typeof filterVariants> {
-  active?: boolean;
-  /** Retained for back-compat; motion is calm-by-default, no scale. */
-  animated?: boolean;
+    Omit<ComponentProps<typeof TogglePrimitive>, "className">,
+    VariantProps<typeof filterToggleVariants> {
+  className?: string;
 }
 
-export function Filter({
-  active = false,
-  animated: _animated,
+export type FilterToggleGroupProps<Value extends string> = Omit<
+  BaseToggleGroupProps<Value>,
+  "defaultValue" | "multiple" | "onValueChange" | "value"
+> & {
+  value?: Value;
+  defaultValue?: Value;
+  onValueChange?: (value: Value) => void;
+};
+
+/** A mutually exclusive set of filters with roving keyboard focus. */
+export function FilterToggleGroup<Value extends string>({
+  value,
+  defaultValue,
+  onValueChange,
+  className,
+  children,
+  ...props
+}: FilterToggleGroupProps<Value>) {
+  return (
+    <ToggleGroupPrimitive
+      data-slot="filter-toggle-group"
+      multiple={false}
+      value={value === undefined ? undefined : [value]}
+      defaultValue={defaultValue === undefined ? undefined : [defaultValue]}
+      onValueChange={(nextValue) => {
+        const next = nextValue[0];
+        if (next !== undefined) {
+          onValueChange?.(next);
+        }
+      }}
+      className={cn("flex flex-wrap gap-2", className)}
+      {...props}
+    >
+      {children}
+    </ToggleGroupPrimitive>
+  );
+}
+
+/** An explicit on/off filter control backed by Base UI Toggle. */
+export function FilterToggle({
   size = "md",
-  tone = "default",
   type = "button",
   className,
   children,
   ...props
-}: FilterProps) {
+}: FilterToggleProps) {
   return (
-    <button
-      data-slot="filter"
-      data-active={active || undefined}
+    <TogglePrimitive
+      data-slot="filter-toggle"
       type={type}
-      aria-pressed={active}
-      className={cn(filterVariants({ size, tone, active }), className)}
+      className={cn(filterToggleVariants({ size }), className)}
       {...props}
     >
       {children}
-    </button>
+    </TogglePrimitive>
   );
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// FILTER GROUP — horizontal list of filters
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export { filterVariants };
+export { filterToggleVariants };

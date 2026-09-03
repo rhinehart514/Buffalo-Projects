@@ -43,10 +43,6 @@ export const EASE = {
 
   // Gentle settle — no overshoot, smooth arrival (longer content, reveals).
   gentle: [0.22, 1, 0.36, 1] as const,
-
-  // DEPRECATED. Single-bounce cubic kept only for the /design curve gallery.
-  // Do NOT use in live UI — overshoot is quarantined to `emphasize` (SPRING.bouncy).
-  spring: [0.34, 1.56, 0.64, 1] as const,
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

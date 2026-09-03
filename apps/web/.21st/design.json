@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "project": {
+    "name": "@buffalo/web",
+    "productType": "public local-opportunity map and project capability product",
+    "stack": ["nextjs", "react", "shadcn", "tailwind-v4", "vite"]
+  },
+  "sources": {
+    "tokens": ["src/styles/buffalo-foundation.css", "../../DESIGN.md"],
+    "components": ["src/components/ui"],
+    "assets": ["public/brand"],
+    "instructions": [
+      "../../AGENTS.md",
+      "../../DESIGN.md",
+      "../../PRODUCT.md",
+      "../../context/TASTE.md"
+    ]
+  },
+  "design": {
+    "colorMode": "light",
+    "colors": {
+      "field": "#f5f4ef",
+      "surface": "#fbfaf6",
+      "surfaceRaised": "#ffffff",
+      "text": "#102a36",
+      "textMuted": "#536872",
+      "signal": "#2196f3",
+      "signalInk": "#0d47a1"
+    },
+    "typography": {
+      "family": "General Sans",
+      "bodySize": "0.875rem",
+      "bodyLineHeight": "1.55"
+    },
+    "spacing": {
+      "base": "0.25rem",
+      "controlGutter": "1rem"
+    },
+    "radius": {
+      "control": "0.625rem",
+      "frame": "0.75rem",
+      "overlay": "0.875rem"
+    },
+    "shadows": {
+      "overlay": "restrained and reserved for temporary layers"
+    },
+    "motion": {
+      "character": "immediate feedback, settled arrival, faster exit"
+    },
+    "density": "compact and comfortably readable"
+  },
+  "components": {
+    "installed": [
+      "__tests__",
+      "Alert",
+      "Badge",
+      "Badge.stories",
+      "Button",
+      "Button.stories",
+      "Button.test",
+      "Card",
+      "Checkbox",
+      "Chip",
+      "Chip.stories",
+      "ChoiceCard",
+      "Dialog",
+      "Display",
+      "DropdownMenu",
+      "EmptyState",
+      "Field",
+      "Field.test",
+      "fieldShared",
+      "Filter",
+      "Input",
+      "Input.stories",
+      "MaterialLayer",
+      "Popover",
+      "PrimitiveContracts.test",
+      "Select",
+      "SelectionContracts.test",
+      "sheet",
+      "Skeleton",
+      "StatusBadge",
+      "Surface",
+      "SurfacePrimitives.test",
+      "Switch",
+      "tabs",
+      "Textarea",
+      "Toaster",
+      "toggle",
+      "toggle-group",
+      "tooltip"
+    ],
+    "preferredPrimitives": [
+      "Button",
+      "Popover",
+      "Dialog",
+      "DropdownMenu",
+      "Field",
+      "Surface"
+    ],
+    "patterns": [
+      "one center of gravity",
+      "open sequences before cards",
+      "temporary planes over nested containers",
+      "mobile topology rather than compressed desktop"
+    ]
+  },
+  "constraints": {
+    "must": [
+      "Use owned shadcn/Base UI primitives for behavior",
+      "Keep Buffalo product meaning and route layout in feature compositions",
+      "Use semantic Buffalo tokens",
+      "Keep controls at least 44px for coarse pointers",
+      "Keep uncertainty and source authority attached to what they qualify"
+    ],
+    "avoid": [
+      "generic dashboards and bento grids",
+      "stacked rounded cards and unrelated pills",
+      "gradients or glass as sophistication",
+      "purple AI styling and decorative technical annotation",
+      "promoting planned or unconfirmed work as an established outcome"
+    ]
+  },
+  "decisions": [],
+  "evidence": [
+    {
+      "fact": "components.installed",
+      "source": "src/components/ui"
+    },
+    {
+      "fact": "project.stack:nextjs",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:shadcn",
+      "source": "components.json"
+    },
+    {
+      "fact": "project.stack:tailwind-v4",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:vite",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-09-03T18:43:44.648Z"
+}

@@ -1013,13 +1013,6 @@ export function PublicMapCanvas({
     }
     mapRef.current = map;
     map.addControl(
-      new maplibregl.AttributionControl({
-        compact: true,
-        customAttribution: "Buffalo Projects",
-      }),
-      "bottom-right",
-    );
-    map.addControl(
       new maplibregl.ScaleControl({ maxWidth: 88, unit: "imperial" }),
       "bottom-left",
     );

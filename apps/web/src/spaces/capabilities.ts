@@ -51,6 +51,7 @@ export function findPublicSpace(idOrSlug: string): PublicSpace | null {
 }
 
 /** Resolve a public Space through its stable slug or id without mutations. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This public capability validates adapter input before resolving a Space.
 export function findPublishedSpace(input: unknown): FindSpaceResult {
   if (
     typeof input !== "object" ||
@@ -154,6 +155,7 @@ function requireAuthorization(
   return authorization;
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Repository failures are normalized at the capability boundary.
 function mapRepositoryError(error: unknown): never {
   if (error instanceof SpaceRepositoryError) {
     if (error.code === "revision-conflict") {

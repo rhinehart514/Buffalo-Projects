@@ -117,7 +117,11 @@ describe("Builder account lifecycle", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     order.length = 0;
-    setBuilder({ status: "active", apiKeyHash: "credential" });
+    setBuilder({
+      status: "active",
+      apiKeyHash: "credential",
+      apiKeyExpiresAt: "2099-01-01T00:00:00.000Z",
+    });
     setTransactionReads([]);
     updateUserMock.mockImplementation(async (_uid, data) => {
       order.push(data.disabled ? "auth:disable" : "auth:enable");
@@ -135,6 +139,7 @@ describe("Builder account lifecycle", () => {
       suspendedBy: "admin-1",
     });
     expect(getBuilderData()).not.toHaveProperty("apiKeyHash");
+    expect(getBuilderData()).not.toHaveProperty("apiKeyExpiresAt");
     expect(order).toEqual(["firestore:update", "auth:disable", "auth:revoke"]);
   });
 
@@ -185,6 +190,7 @@ describe("Builder account lifecycle", () => {
     ).rejects.toThrow("transient Auth failure");
     expect(getBuilderData()).toMatchObject({ status: "deleted" });
     expect(getBuilderData()).not.toHaveProperty("apiKeyHash");
+    expect(getBuilderData()).not.toHaveProperty("apiKeyExpiresAt");
 
     await expect(
       softDeleteBuilderAccount("builder-1", "admin-1"),

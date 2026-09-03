@@ -23,6 +23,7 @@ import { logger } from "@/utils/logger";
 
 export const ACCOUNT_DELETION_CONFIRMATION = "DELETE MY ACCOUNT" as const;
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.
 function privateJson(body: unknown, status = 200): NextResponse {
   return NextResponse.json(body, {
     status,

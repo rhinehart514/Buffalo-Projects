@@ -7,6 +7,8 @@ import type {
   DocumentSnapshot,
   Firestore,
 } from "firebase-admin/firestore";
+import { Timestamp } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import {
   freezeOrganizationRecord,
@@ -37,6 +39,8 @@ export const ORGANIZATION_GRANTS_SUBCOLLECTION = "grants" as const;
 export const ORGANIZATION_INVITATIONS_SUBCOLLECTION = "invitations" as const;
 export const ORGANIZATION_SOURCES_SUBCOLLECTION = "sources" as const;
 export const ORGANIZATION_REVISIONS_SUBCOLLECTION = "revisions" as const;
+export const ORGANIZATION_SLUG_CLAIMS_COLLECTION =
+  "organizationSlugClaims" as const;
 
 export type OrganizationRepositoryErrorCode =
   | "not_found"
@@ -49,11 +53,18 @@ export type OrganizationRepositoryErrorCode =
   | "invalid_resolution"
   | "duplicate_slug";
 
+type OrganizationRepositoryErrorDetails =
+  | Readonly<{ id: string }>
+  | Readonly<{ expectedRevision: number; actualRevision: number }>
+  | Readonly<{ slug: string }>
+  | Readonly<{ cause: string }>
+  | Readonly<{ organizationId: string; grantId: string }>;
+
 export class OrganizationRepositoryError extends Error {
   constructor(
     readonly code: OrganizationRepositoryErrorCode,
     message: string,
-    readonly details?: Readonly<Record<string, unknown>>,
+    readonly details?: OrganizationRepositoryErrorDetails,
   ) {
     super(message);
     this.name = "OrganizationRepositoryError";
@@ -207,6 +218,10 @@ function mutationRevisionId(revision: number, requestId?: string): string {
     : `revision-${revision}`;
 }
 
+function organizationSlugClaim(db: Firestore, slug: string): DocumentReference {
+  return db.collection(ORGANIZATION_SLUG_CLAIMS_COLLECTION).doc(slug);
+}
+
 function recordDocumentData(record: OrganizationRecordV1): DocumentData {
   const parsed = parseOrganizationRecord(record);
   const issues = validateOrganizationPolicy(parsed);
@@ -219,20 +234,17 @@ function recordDocumentData(record: OrganizationRecordV1): DocumentData {
   return { ...parsed };
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This normalizer validates a raw persisted timestamp before parsing the aggregate.
 function valueAsIso(value: unknown): string | null {
-  if (typeof value === "string") {
-    return value;
+  const stringValue = z.string().safeParse(value);
+  if (stringValue.success) {
+    return stringValue.data;
   }
   if (value instanceof Date) {
     return value.toISOString();
   }
-  if (
-    typeof value === "object" &&
-    value !== null &&
-    "toDate" in value &&
-    typeof (value as { toDate?: unknown }).toDate === "function"
-  ) {
-    const date = (value as { toDate: () => Date }).toDate();
+  if (value instanceof Timestamp) {
+    const date = value.toDate();
     return date instanceof Date && !Number.isNaN(date.getTime())
       ? date.toISOString()
       : null;
@@ -351,7 +363,7 @@ function parseGrantSnapshot(
   }
   try {
     return parseOrganizationGrant({
-      ...(snapshot.data() ?? {}),
+      ...snapshot.data(),
       id: snapshot.id,
       organizationId,
       effectiveAt: valueAsIso(snapshot.data()?.["effectiveAt"]),
@@ -424,10 +436,7 @@ function parseInvitationSnapshot(
 function parseRevisionSnapshot(
   snapshot: DocumentSnapshot,
   organizationId: string,
-): OrganizationRevisionV1 | null {
-  if (!snapshot.exists) {
-    return null;
-  }
+): OrganizationRevisionV1 {
   try {
     const data = snapshot.data() ?? {};
     return parseOrganizationRevision({
@@ -460,16 +469,22 @@ function parseResolutionSnapshot(
       reviewedAt: valueAsIso(data["reviewedAt"]),
       reversedAt: valueAsIso(data["reversedAt"]),
       evidence: Array.isArray(rawEvidence)
-        ? rawEvidence.map((entry: unknown) => {
-            if (!entry || typeof entry !== "object") {
-              return entry;
-            }
-            const record = entry as Record<string, unknown>;
-            return {
-              ...record,
-              observedAt: valueAsIso(record["observedAt"]),
-            };
-          })
+        ? rawEvidence.map(
+            // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Each persisted evidence entry is checked before projection.
+            (entry: unknown) => {
+              const parsedEntry = z
+                .record(z.string(), z.unknown())
+                .safeParse(entry);
+              if (!parsedEntry.success) {
+                return entry;
+              }
+              const record = parsedEntry.data;
+              return {
+                ...record,
+                observedAt: valueAsIso(record["observedAt"]),
+              };
+            },
+          )
         : rawEvidence,
     });
   } catch (error) {
@@ -657,10 +672,27 @@ export class FirestoreOrganizationRepository implements OrganizationRepository {
 
     await this.db.runTransaction(async (transaction) => {
       const existing = await transaction.get(ref);
+      const slugRef = organizationSlugClaim(this.db, created.slug);
+      const slugClaim = await transaction.get(slugRef);
+      const legacySlugMatches = await transaction.get(
+        rootCollection(this.db).where("slug", "==", created.slug).limit(1),
+      );
       if (existing.exists) {
         throw new OrganizationAlreadyExistsError(created.id);
       }
+      if (
+        (slugClaim.exists &&
+          slugClaim.data()?.["organizationId"] !== created.id) ||
+        !legacySlugMatches.empty
+      ) {
+        throw new OrganizationRepositoryError(
+          "duplicate_slug",
+          `Organization slug ${created.slug} is already in use`,
+          { slug: created.slug },
+        );
+      }
       transaction.create(ref, organizationDocumentData(created));
+      transaction.set(slugRef, { organizationId: created.id, claimedAt: now });
       transaction.set(
         ref.collection(ORGANIZATION_REVISIONS_SUBCOLLECTION).doc(revision.id),
         revisionDocumentData(revision),
@@ -712,6 +744,30 @@ export class FirestoreOrganizationRepository implements OrganizationRepository {
         );
       }
       const revision = revisionForMutation(current, options, now, next);
+      const slugChanged = current.slug !== next.slug;
+      if (slugChanged) {
+        const nextSlugRef = organizationSlugClaim(this.db, next.slug);
+        const nextSlugClaim = await transaction.get(nextSlugRef);
+        const legacySlugMatches = await transaction.get(
+          rootCollection(this.db).where("slug", "==", next.slug).limit(2),
+        );
+        if (
+          (nextSlugClaim.exists &&
+            nextSlugClaim.data()?.["organizationId"] !== next.id) ||
+          legacySlugMatches.docs.some((document) => document.id !== next.id)
+        ) {
+          throw new OrganizationRepositoryError(
+            "duplicate_slug",
+            `Organization slug ${next.slug} is already in use`,
+            { slug: next.slug },
+          );
+        }
+        transaction.set(nextSlugRef, {
+          organizationId: next.id,
+          claimedAt: now,
+        });
+        transaction.delete(organizationSlugClaim(this.db, current.slug));
+      }
       transaction.update(ref, organizationDocumentData(next));
       transaction.set(
         ref.collection(ORGANIZATION_REVISIONS_SUBCOLLECTION).doc(revision.id),
@@ -733,6 +789,19 @@ export class FirestoreOrganizationRepository implements OrganizationRepository {
       const snapshot = await transaction.get(ref);
       const current = requireRecord(snapshot, id);
       if (current.revision !== options.expectedRevision) {
+        if (options.requestId) {
+          const prior = await transaction.get(
+            ref
+              .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
+              .doc(mutationRevisionId(current.revision, options.requestId)),
+          );
+          const priorRevision = prior.exists
+            ? parseRevisionSnapshot(prior, current.id)
+            : null;
+          if (priorRevision?.requestId === options.requestId) {
+            return current;
+          }
+        }
         throw new OrganizationRevisionConflictError(
           current.id,
           options.expectedRevision,
@@ -1099,9 +1168,6 @@ export class FirestoreOrganizationRepository implements OrganizationRepository {
     ).get();
     return snapshot.docs
       .map((document) => parseRevisionSnapshot(document, normalized))
-      .filter(
-        (revision): revision is OrganizationRevisionV1 => revision !== null,
-      )
       .sort((left, right) => left.aggregateRevision - right.aggregateRevision);
   }
 

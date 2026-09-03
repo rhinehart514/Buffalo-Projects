@@ -490,62 +490,52 @@ export function createNetworkMcpServer(
     },
   );
 
-  server.registerResource(
-    "organization",
-    new ResourceTemplate("buffalo://organizations/{id}", { list: undefined }),
+  const publicResources = [
     {
+      name: "organization",
+      collection: "organizations",
       title: "Public Organization",
       description: "A source-attributed public Organization projection.",
-      mimeType: "application/json",
+      missingMessage: "Published Organization resource not found",
+      read: (id: string) => dependencies.publicReader.getOrganization(id),
     },
-    async (uri, variables) => {
-      const value = await dependencies.publicReader.getOrganization(
-        resourceId(variables),
-      );
-      if (!value) {
-        throw new Error("Published Organization resource not found");
-      }
-      return resourceContents(uri, value);
-    },
-  );
-
-  server.registerResource(
-    "space",
-    new ResourceTemplate("buffalo://spaces/{id}", { list: undefined }),
     {
+      name: "space",
+      collection: "spaces",
       title: "Public Space",
       description: "Operator-approved public Space facts.",
-      mimeType: "application/json",
+      missingMessage: "Published Space resource not found",
+      read: (id: string) => dependencies.publicReader.getSpace(id),
     },
-    async (uri, variables) => {
-      const value = await dependencies.publicReader.getSpace(
-        resourceId(variables),
-      );
-      if (!value) {
-        throw new Error("Published Space resource not found");
-      }
-      return resourceContents(uri, value);
-    },
-  );
-
-  server.registerResource(
-    "cohort",
-    new ResourceTemplate("buffalo://cohorts/{id}", { list: undefined }),
     {
+      name: "cohort",
+      collection: "cohorts",
       title: "Public Cohort summary",
       description: "An intentionally public Cohort summary only.",
-      mimeType: "application/json",
+      missingMessage: "Published Cohort resource not found",
+      read: (id: string) => dependencies.publicReader.getPublicCohort(id),
     },
-    async (uri, variables) => {
-      const value = await dependencies.publicReader.getPublicCohort(
-        resourceId(variables),
-      );
-      if (!value) {
-        throw new Error("Published Cohort resource not found");
-      }
-      return resourceContents(uri, value);
-    },
-  );
+  ] as const;
+  for (const resource of publicResources) {
+    server.registerResource(
+      resource.name,
+      new ResourceTemplate(`buffalo://${resource.collection}/{id}`, {
+        list: undefined,
+      }),
+      {
+        title: resource.title,
+        description: resource.description,
+        mimeType: "application/json",
+      },
+      async (uri, variables) => {
+        const value = await resource.read(resourceId(variables));
+        if (!value) {
+          throw new Error(resource.missingMessage);
+        }
+        return resourceContents(uri, value);
+      },
+    );
+  }
 
   return server;
 }

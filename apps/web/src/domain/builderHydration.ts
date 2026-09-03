@@ -320,6 +320,7 @@ const builderDocumentSchema = z.object({
   lastActiveAt: optionalStoredDate,
   githubAccessToken: optionalString,
   apiKeyHash: optionalString,
+  apiKeyExpiresAt: optionalString,
   linearAccessToken: optionalString,
   linearWebhookSecret: optionalString,
   googleCalendarRefreshToken: optionalString,
@@ -350,7 +351,7 @@ export function hydrateBuilderDocument(
       : undefined;
   const status = stored.disabled === true ? "disabled" : stored.status;
 
-  return {
+  const builder: BuilderReadModel = {
     uid: builderId,
     name: stored.name,
     handle: stored.handle,
@@ -362,63 +363,110 @@ export function hydrateBuilderDocument(
     privacy:
       stored.privacy ?? (stored.profilePublic === true ? "public" : "private"),
     hasApiKey: Boolean(stored.apiKeyHash),
-    ...(stored.scanIgnoreKeys ? { scanIgnoreKeys: stored.scanIgnoreKeys } : {}),
-    ...(stored.schoolName || legacySchoolName
-      ? { schoolName: stored.schoolName?.trim() || legacySchoolName }
-      : {}),
-    ...(schoolResult.success ? { school: schoolResult.data } : {}),
-    ...(stored.location ? { location: stored.location } : {}),
-    ...(stored.major !== undefined ? { major: stored.major } : {}),
-    ...(stored.gradYear !== undefined ? { gradYear: stored.gradYear } : {}),
-    ...(stored.targetRoles ? { targetRoles: stored.targetRoles } : {}),
-    ...(stored.aiTools ? { aiTools: stored.aiTools } : {}),
-    ...(stored.availability ? { availability: stored.availability } : {}),
-    ...(stored.timezone !== undefined ? { timezone: stored.timezone } : {}),
-    ...(status ? { status } : {}),
-    ...(stored.seekingTypes ? { seekingTypes: stored.seekingTypes } : {}),
-    ...(stored.projectUrl !== undefined
-      ? { projectUrl: stored.projectUrl }
-      : {}),
-    ...(stored.avatarUrl !== undefined ? { avatarUrl: stored.avatarUrl } : {}),
-    ...(stored.bio !== undefined ? { bio: stored.bio } : {}),
-    ...(stored.socialLinks ? { socialLinks: stored.socialLinks } : {}),
-    ...(stored.showInDirectory !== undefined
-      ? { showInDirectory: stored.showInDirectory }
-      : {}),
-    ...(stored.discovery ? { discovery: stored.discovery } : {}),
-    ...(stored.logVisible !== undefined
-      ? { logVisible: stored.logVisible }
-      : {}),
-    ...(stored.theme ? { theme: stored.theme } : {}),
-    ...(stored.shareToken !== undefined
-      ? { shareToken: stored.shareToken }
-      : {}),
-    ...(stored.defaultProjectId !== undefined
-      ? { defaultProjectId: stored.defaultProjectId }
-      : {}),
-    ...(stored.oneLiner !== undefined ? { oneLiner: stored.oneLiner } : {}),
-    ...(stored.metricLabel !== undefined
-      ? { metricLabel: stored.metricLabel }
-      : {}),
-    ...(stored.metricValue !== undefined
-      ? { metricValue: stored.metricValue }
-      : {}),
-    ...(stored.githubUsername !== undefined
-      ? { githubUsername: stored.githubUsername }
-      : {}),
-    ...(stored.githubRepoUrl !== undefined
-      ? { githubRepoUrl: stored.githubRepoUrl }
-      : {}),
-    ...(stored.projectUrlStatus
-      ? { projectUrlStatus: stored.projectUrlStatus }
-      : {}),
-    ...(stored.githubStats ? { githubStats: stored.githubStats } : {}),
-    ...(stored.linkedinProfile
-      ? { linkedinProfile: stored.linkedinProfile }
-      : {}),
-    ...(stored.evidenceTrack ? { evidenceTrack: stored.evidenceTrack } : {}),
-    ...(stored.openTo ? { openTo: stored.openTo } : {}),
-    ...(stored.createdAt ? { createdAt: stored.createdAt } : {}),
-    ...(stored.lastActiveAt ? { lastActiveAt: stored.lastActiveAt } : {}),
   };
+
+  if (stored.scanIgnoreKeys) {
+    builder.scanIgnoreKeys = stored.scanIgnoreKeys;
+  }
+  if (stored.schoolName || legacySchoolName) {
+    builder.schoolName = stored.schoolName?.trim() || legacySchoolName;
+  }
+  if (schoolResult.success) {
+    builder.school = schoolResult.data;
+  }
+  if (stored.location) {
+    builder.location = stored.location;
+  }
+  if (stored.major !== undefined) {
+    builder.major = stored.major;
+  }
+  if (stored.gradYear !== undefined) {
+    builder.gradYear = stored.gradYear;
+  }
+  if (stored.targetRoles) {
+    builder.targetRoles = stored.targetRoles;
+  }
+  if (stored.aiTools) {
+    builder.aiTools = stored.aiTools;
+  }
+  if (stored.availability) {
+    builder.availability = stored.availability;
+  }
+  if (stored.timezone !== undefined) {
+    builder.timezone = stored.timezone;
+  }
+  if (status) {
+    builder.status = status;
+  }
+  if (stored.seekingTypes) {
+    builder.seekingTypes = stored.seekingTypes;
+  }
+  if (stored.projectUrl !== undefined) {
+    builder.projectUrl = stored.projectUrl;
+  }
+  if (stored.avatarUrl !== undefined) {
+    builder.avatarUrl = stored.avatarUrl;
+  }
+  if (stored.bio !== undefined) {
+    builder.bio = stored.bio;
+  }
+  if (stored.socialLinks) {
+    builder.socialLinks = stored.socialLinks;
+  }
+  if (stored.showInDirectory !== undefined) {
+    builder.showInDirectory = stored.showInDirectory;
+  }
+  if (stored.discovery) {
+    builder.discovery = stored.discovery;
+  }
+  if (stored.logVisible !== undefined) {
+    builder.logVisible = stored.logVisible;
+  }
+  if (stored.theme) {
+    builder.theme = stored.theme;
+  }
+  if (stored.shareToken !== undefined) {
+    builder.shareToken = stored.shareToken;
+  }
+  if (stored.defaultProjectId !== undefined) {
+    builder.defaultProjectId = stored.defaultProjectId;
+  }
+  if (stored.oneLiner !== undefined) {
+    builder.oneLiner = stored.oneLiner;
+  }
+  if (stored.metricLabel !== undefined) {
+    builder.metricLabel = stored.metricLabel;
+  }
+  if (stored.metricValue !== undefined) {
+    builder.metricValue = stored.metricValue;
+  }
+  if (stored.githubUsername !== undefined) {
+    builder.githubUsername = stored.githubUsername;
+  }
+  if (stored.githubRepoUrl !== undefined) {
+    builder.githubRepoUrl = stored.githubRepoUrl;
+  }
+  if (stored.projectUrlStatus) {
+    builder.projectUrlStatus = stored.projectUrlStatus;
+  }
+  if (stored.githubStats) {
+    builder.githubStats = stored.githubStats;
+  }
+  if (stored.linkedinProfile) {
+    builder.linkedinProfile = stored.linkedinProfile;
+  }
+  if (stored.evidenceTrack) {
+    builder.evidenceTrack = stored.evidenceTrack;
+  }
+  if (stored.openTo) {
+    builder.openTo = stored.openTo;
+  }
+  if (stored.createdAt) {
+    builder.createdAt = stored.createdAt;
+  }
+  if (stored.lastActiveAt) {
+    builder.lastActiveAt = stored.lastActiveAt;
+  }
+
+  return builder;
 }

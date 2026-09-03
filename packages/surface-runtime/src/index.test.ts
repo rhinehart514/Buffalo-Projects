@@ -5,6 +5,7 @@ import type { RendererDefinition } from "@buffalo/module-contracts";
 import {
   createSurfaceRuntime,
   InvalidRendererDescriptorError,
+  parseSerializableValue,
   type SurfaceProjectionInput,
 } from "./index";
 
@@ -77,6 +78,30 @@ function projection(
 }
 
 describe("surface runtime", () => {
+  it("validates and freeze-clones serializable domain values", () => {
+    const source = {
+      name: "Organization",
+      records: [{ id: "record-1", active: true }],
+    };
+
+    const parsed = parseSerializableValue(source);
+
+    expect(parsed).toEqual(source);
+    expect(parsed).not.toBe(source);
+    expect(Object.isFrozen(parsed)).toBe(true);
+  });
+
+  it.each([
+    ["undefined", { missing: undefined }],
+    ["a function", { execute: () => "unsafe" }],
+    ["a non-finite number", { score: Number.POSITIVE_INFINITY }],
+    ["a class instance", new Date("2026-09-03T00:00:00.000Z")],
+  ])("rejects %s at the serializable boundary", (_label, value) => {
+    expect(() => parseSerializableValue(value)).toThrow(
+      "Value is not serializable",
+    );
+  });
+
   it("selects the smallest allowed surface independent of registration order", () => {
     const reverse = createSurfaceRuntime([
       openingObjectRenderer,
@@ -207,7 +232,7 @@ describe("surface runtime", () => {
     const executable = {
       ...openingStartRenderer,
       render: () => "<div>unsafe</div>",
-    } as unknown as RendererDefinition;
+    };
     expect(() => createSurfaceRuntime([executable])).toThrow(
       InvalidRendererDescriptorError,
     );
@@ -218,9 +243,10 @@ describe("surface runtime", () => {
       ...openingStartRenderer,
       records: ["jobs.opening", "jobs.opening"],
       renderer: "./renderer.js",
-    } as unknown as RendererDefinition;
+    };
 
-    expect(() => createSurfaceRuntime([malformed])).toThrow(
+    // SAFETY: this test intentionally crosses the runtime boundary with malformed descriptor fields.
+    expect(() => createSurfaceRuntime([malformed as RendererDefinition])).toThrow(
       expect.objectContaining({
         issues: expect.arrayContaining([
           "descriptor.records must not contain duplicates",

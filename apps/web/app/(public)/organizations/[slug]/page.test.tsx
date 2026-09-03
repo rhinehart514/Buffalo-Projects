@@ -1,22 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { findPublicOrganization, getPublicOrganizations } = vi.hoisted(() => ({
+const { findPublicOrganization } = vi.hoisted(() => ({
   findPublicOrganization: vi.fn(),
-  getPublicOrganizations: vi.fn(),
 }));
 
 vi.mock("@/organizations/capabilities", () => ({
   findPublicOrganization,
 }));
-vi.mock("@/organizations/publicIndex", () => ({
-  getPublicOrganizations,
-}));
-
-import OrganizationPage, {
-  generateMetadata,
-  generateStaticParams,
-} from "./page";
+import OrganizationPage, { generateMetadata } from "./page";
 
 const projection = {
   schemaVersion: 1,
@@ -81,7 +73,6 @@ const projection = {
 beforeEach(() => {
   vi.clearAllMocks();
   findPublicOrganization.mockResolvedValue({ found: true, projection });
-  getPublicOrganizations.mockReturnValue([{ slug: "test-organization" }]);
 });
 
 describe("OrganizationPage", () => {
@@ -109,9 +100,12 @@ describe("OrganizationPage", () => {
         /Jobs, Events, and source observations retain their owners/i,
       ),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Request stewardship" }),
+    ).toHaveAttribute("href", "/organizations/test-organization/claim");
   });
 
-  it("uses the stable Organization URL in metadata and static params", async () => {
+  it("uses the stable Organization URL in metadata", async () => {
     const metadata = await generateMetadata({
       params: Promise.resolve({ slug: "test-organization" }),
     });
@@ -122,6 +116,5 @@ describe("OrganizationPage", () => {
     expect(metadata.alternates).toEqual({
       canonical: "https://buffaloprojects.com/organizations/test-organization",
     });
-    expect(generateStaticParams()).toEqual([{ slug: "test-organization" }]);
   });
 });

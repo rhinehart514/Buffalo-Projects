@@ -9,7 +9,10 @@ export interface HttpProjectReadRepositoryOptions {
   baseUrl: string;
   token?: string;
   fetchImpl?: typeof fetch;
+  timeoutMs?: number;
 }
+
+const DEFAULT_HTTP_TIMEOUT_MS = 15_000;
 
 function trimSlashes(value: string): string {
   return value.replace(/^\/+|\/+$/g, "");
@@ -31,16 +34,16 @@ export function createHttpProjectReadRepository(
   options: HttpProjectReadRepositoryOptions,
 ): ProjectReadRepository {
   const fetcher = options.fetchImpl ?? fetch;
-  const headers = {
-    "content-type": "application/json",
-    ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
-  };
+  const timeoutMs = options.timeoutMs ?? DEFAULT_HTTP_TIMEOUT_MS;
+  const headers = new Headers({ "content-type": "application/json" });
+  if (options.token) headers.set("authorization", `Bearer ${options.token}`);
 
   return {
     async list(): Promise<Project[]> {
       const response = await fetcher(projectReadEndpoint(options.baseUrl), {
         method: "GET",
         headers,
+        signal: AbortSignal.timeout(timeoutMs),
       });
 
       if (!response.ok) {
@@ -56,6 +59,7 @@ export function createHttpProjectReadRepository(
         {
           method: "GET",
           headers,
+          signal: AbortSignal.timeout(timeoutMs),
         },
       );
 

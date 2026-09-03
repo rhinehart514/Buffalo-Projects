@@ -40,14 +40,68 @@ test("detects vendor escapes while allowing the owned Base UI and icon boundarie
     "src/icons/index.ts":
       'export { XIcon } from "@phosphor-icons/react/ssr";\n',
     "app/escape.tsx":
-      'import { Dialog } from "@base-ui/react/dialog";\nimport { X } from "lucide-react";\nexport const view = <div className="rounded-[13px] bg-[#fff]">{Dialog}{X}</div>;\n',
+      'import { Dialog } from "@base-ui/react/dialog";\nimport { Calendar } from "react-aria-components";\nimport { X } from "lucide-react";\nexport const view = <div className="rounded-[13px] bg-[#fff]">{Dialog}{Calendar}{X}</div>;\n',
   });
 
   const report = collectUiDrift(root);
-  assert.equal(report.totals.get("direct behavior primitive import"), 1);
+  assert.equal(report.totals.get("direct behavior primitive import"), 2);
   assert.equal(report.totals.get("direct icon vendor import"), 1);
   assert.equal(report.totals.get("arbitrary radius"), 1);
   assert.equal(report.totals.get("hardcoded color"), 1);
+});
+
+test("enforces layered imports", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":focus-visible { outline: 2px solid currentColor; }\n",
+    "src/map/MapControl.tsx": "export function MapControl() { return null; }\n",
+    "src/components/ui/MapButton.tsx":
+      'import { MapControl } from "@/map/MapControl";\nexport function MapButton() { return <MapControl />; }\n',
+    "app/product/page.tsx":
+      'import { Button } from "@/components/ui";\nexport default function Page() { return <Button />; }\n',
+  });
+
+  const report = collectUiDrift(root);
+  assert.equal(report.totals.get("ui import outside foundation"), 1);
+  assert.equal(report.totals.get("ui barrel import"), 1);
+});
+
+test("ratchets React 18 wrappers and missing slots inside owned UI primitives", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":focus-visible { outline: 2px solid currentColor; }\n",
+    "src/components/ui/LegacyButton.tsx":
+      'import { forwardRef, useContext } from "react";\nconst Context = {};\nexport const LegacyButton = forwardRef<HTMLButtonElement>((props, ref) => <button ref={ref} {...props} />);\nexport function Consumer() { return useContext(Context); }\n',
+    "src/components/ui/Button.tsx":
+      'export function Button() { return <button data-slot="button" />; }\n',
+    "src/components/ui/index.ts": 'export { Button } from "./Button";\n',
+    "src/components/ui/fieldShared.tsx":
+      'export function helper() { return "field"; }\n',
+  });
+
+  const report = collectUiDrift(root);
+  assert.equal(report.totals.get("legacy React wrapper pattern"), 2);
+  assert.equal(report.totals.get("ui primitive data-slot missing"), 1);
+});
+
+test("keeps native product controls behind owned UI primitives", async () => {
+  const root = await fixture({
+    "src/styles/globals.css":
+      ":focus-visible { outline: 2px solid currentColor; }\n",
+    "src/components/ui/Button.tsx":
+      'export function Button() { return <button data-slot="button" />; }\n',
+    "app/page.tsx":
+      'export default function Page() { return <><button>Save</button><input aria-label="Name" /></>; }\n',
+    "app/upload.tsx":
+      'export function Upload() { return <input type="file" className="hidden" />; }\n',
+    "app/form.tsx":
+      'export function Form() { return <input data-native-control="honeypot" type="text" />; }\n',
+    "app/global-error.tsx":
+      "export default function GlobalError() { return <button>Retry</button>; }\n",
+  });
+
+  const report = collectUiDrift(root);
+  assert.equal(report.totals.get("native product control"), 2);
 });
 
 test("ratchet allows removals but catches a new equal-count finding", () => {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { CohortManagementDetail } from "./screen";
 
@@ -12,5 +13,9 @@ export default async function ManageCohortPage({
   params: Promise<{ cohortId: string }>;
 }) {
   const { cohortId } = await params;
-  return <CohortManagementDetail cohortId={cohortId} />;
+  try {
+    return <CohortManagementDetail cohortId={decodeURIComponent(cohortId)} />;
+  } catch {
+    notFound();
+  }
 }

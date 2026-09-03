@@ -17,9 +17,11 @@ import { useTheme } from "next-themes";
 import type { ComponentProps } from "react";
 import { Toaster as Sonner } from "sonner";
 
+import { cn } from "@/lib/utils";
+
 type ToasterProps = ComponentProps<typeof Sonner>;
 
-const Toaster = ({ ...props }: ToasterProps) => {
+const Toaster = ({ className, ...props }: ToasterProps) => {
   const themeState = useTheme();
   const theme: ToasterProps["theme"] =
     themeState.theme === "dark" ||
@@ -30,14 +32,15 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   return (
     <Sonner
+      data-slot="toaster"
       position="bottom-right"
       duration={4000}
       theme={theme}
-      className="toaster group"
+      className={cn("toaster group", className)}
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:rounded-overlay group-[.toaster]:bg-card group-[.toaster]:[background:var(--bp-surface-translucent-strong,hsl(var(--card)))] group-[.toaster]:text-foreground group-[.toaster]:border group-[.toaster]:border-border group-[.toaster]:shadow-lg group-[.toaster]:[box-shadow:var(--bp-shadow-floating,0_16px_42px_rgb(0_0_0_/_18%))] group-[.toaster]:backdrop-blur-[var(--bp-blur-overlay,12px)] group-[.toaster]:transition-[transform,opacity,box-shadow] group-[.toaster]:duration-[var(--bp-motion-micro)] group-[.toaster]:ease-[var(--bp-ease-enter)] motion-reduce:transition-none [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
+            "group toast group-[.toaster]:rounded-overlay group-[.toaster]:bg-card group-[.toaster]:[background:var(--bp-surface-translucent-strong)] group-[.toaster]:text-foreground group-[.toaster]:border group-[.toaster]:border-border group-[.toaster]:[box-shadow:var(--bp-shadow-floating)] group-[.toaster]:backdrop-blur-[var(--bp-blur-overlay)] group-[.toaster]:transition-[transform,opacity,box-shadow] group-[.toaster]:duration-[var(--bp-motion-micro)] group-[.toaster]:ease-[var(--bp-ease-enter)] motion-reduce:transition-none [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
           title: "group-[.toast]:text-sm group-[.toast]:font-medium",
           description: "group-[.toast]:text-foreground-secondary",
           actionButton:

@@ -21,6 +21,7 @@ import {
   type EventTimePresentation,
   type EventTimeScope,
 } from "./eventPresentation";
+import { ExploreMenu } from "./ExploreMenu";
 import {
   filterPublicMapFieldItems,
   isPublicMapObjectInspectorProjection,
@@ -43,6 +44,9 @@ import {
   Inspector as SystemInspector,
 } from "@/components/composition/SystemComposition";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
+import { Button } from "@/components/ui/Button";
+import { ToggleChip } from "@/components/ui/Chip";
+import { Input } from "@/components/ui/Input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   ArrowRight,
@@ -55,7 +59,6 @@ import {
   CaretRight,
   Check,
   Compass,
-  Info,
   MagnifyingGlass,
   MapPin,
   MapTrifold,
@@ -72,7 +75,7 @@ const LAYERS: ReadonlyArray<{
   id: PublicMapLayer;
   label: string;
 }> = [
-  { id: "job", label: "Work" },
+  { id: "job", label: "Jobs" },
   { id: "event", label: "Events" },
   { id: "place", label: "Places" },
 ];
@@ -136,7 +139,7 @@ function itemKindLabel(item: PublicMapFieldItem | PublicMapItem): string {
   if (item.objectType === "organization") {
     return "Hiring organization";
   }
-  return item.kind === "job" ? "Hiring" : kindLabel(item.kind);
+  return kindLabel(item.kind);
 }
 
 function formatInspectorFact(value: string): string {
@@ -308,8 +311,10 @@ function ResultRow({
       data-active={active || undefined}
       data-hovered={hovered || undefined}
     >
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="content"
         className={styles["resultSelect"]}
         onClick={onSelect}
         onPointerEnter={() => onHover(true)}
@@ -359,9 +364,11 @@ function ResultRow({
             {hasOnlyAreaGeography ? <small>Approximate</small> : null}
           </span>
         </span>
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="ghost"
+        size="icon"
         className={styles["saveIcon"]}
         aria-pressed={saved}
         aria-label={
@@ -371,7 +378,7 @@ function ResultRow({
         onClick={onSave}
       >
         <BookmarkSimple aria-hidden weight={saved ? "fill" : "regular"} />
-      </button>
+      </Button>
     </li>
   );
 }
@@ -465,32 +472,38 @@ function Inspector({
         <div className={styles["inspectorNavigation"]}>
           {groupCount > 1 ? (
             <>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={onPrevious}
                 aria-label="Show previous result at this location"
                 title="Previous result"
               >
                 <CaretLeft aria-hidden />
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={onNext}
                 aria-label="Show next result at this location"
                 title="Next result"
               >
                 <CaretRight aria-hidden />
-              </button>
+              </Button>
             </>
           ) : null}
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={onClose}
             aria-label="Close details"
             title="Close details"
           >
             <X aria-hidden />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -517,15 +530,7 @@ function Inspector({
               sizes="64px"
             />
           ) : null}
-          <span>
-            {item.kind === "job"
-              ? "WORK"
-              : item.kind === "event"
-                ? "MEET"
-                : item.kind === "venue"
-                  ? "PLACE"
-                  : "MAKE"}
-          </span>
+          <span>{kindLabel(item.kind)}</span>
         </div>
       )}
 
@@ -656,15 +661,17 @@ function Inspector({
           ) : null}
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="content"
           className={styles["saveAction"]}
           aria-pressed={saved}
           onClick={onSave}
         >
           {saved ? <Check aria-hidden /> : <BookmarkSimple aria-hidden />}
           {saved ? "Saved for later" : "Save for later"}
-        </button>
+        </Button>
       </div>
     </SystemInspector>
   );
@@ -1138,7 +1145,7 @@ export function PublicMapShell({
           onSubmit={(event) => event.preventDefault()}
         >
           <MagnifyingGlass aria-hidden />
-          <input
+          <Input
             ref={composerRef}
             type="search"
             value={query}
@@ -1148,22 +1155,26 @@ export function PublicMapShell({
             autoComplete="off"
           />
           {query ? (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => updateQuery("")}
               aria-label="Clear map search"
               title="Clear search"
             >
               <X aria-hidden />
-            </button>
+            </Button>
           ) : (
             <kbd aria-hidden>⌘ K</kbd>
           )}
         </form>
 
         <div className={styles["frameActions"]}>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="content"
             className={styles["frameSaved"]}
             aria-pressed={savedOnly}
             aria-label={`Saved, ${saved.size.toLocaleString("en-US")} items`}
@@ -1177,15 +1188,8 @@ export function PublicMapShell({
             {saved.size ? (
               <small>{saved.size.toLocaleString("en-US")}</small>
             ) : null}
-          </button>
-          <Link
-            href="/methodology/jobs-and-events"
-            className={styles["panelInfo"]}
-            title="Source methodology"
-            aria-label="Source methodology"
-          >
-            <Info aria-hidden />
-          </Link>
+          </Button>
+          <ExploreMenu />
         </div>
       </header>
 
@@ -1207,7 +1211,6 @@ export function PublicMapShell({
               {resultCountLabel}
             </p>
             <div className={styles["lensBar"]}>
-              <span className={styles["lensPrompt"]}>Browse</span>
               <nav id="map-layer-controls" aria-label="Map lenses">
                 <ToggleGroup
                   className={styles["lensSwitcher"]}
@@ -1264,7 +1267,6 @@ export function PublicMapShell({
             </div>
             {eventOnly ? (
               <div className={styles["eventTimeRow"]}>
-                <span className={styles["eventTimeLabel"]}>When</span>
                 <div
                   className={styles["eventTimeScopes"]}
                   role="group"
@@ -1272,14 +1274,15 @@ export function PublicMapShell({
                   data-active-scope={eventTimeScope}
                 >
                   {EVENT_TIME_SCOPES.map(({ id, label }) => (
-                    <button
+                    <ToggleChip
                       key={id}
                       type="button"
-                      aria-pressed={eventTimeScope === id}
+                      pressed={eventTimeScope === id}
+                      size="sm"
                       onClick={() => setEventTimeScope(id)}
                     >
                       {label}
-                    </button>
+                    </ToggleChip>
                   ))}
                 </div>
               </div>
@@ -1376,8 +1379,10 @@ export function PublicMapShell({
             <span className={styles["mapRegionShort"]}>Working room</span>
             <ArrowRight aria-hidden />
           </Link>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             className={styles["mapToolButton"]}
             aria-label="Choose map layers"
             title="Choose map layers"
@@ -1388,7 +1393,7 @@ export function PublicMapShell({
             }}
           >
             <MapTrifold aria-hidden />
-          </button>
+          </Button>
         </div>
         <div className={styles["mapAtmosphere"]} aria-hidden />
         {mapState === "loading" ? (
@@ -1433,27 +1438,31 @@ export function PublicMapShell({
           >
             <div className={styles["inspectorTopline"]}>
               <span>{itemKindLabel(selected)}</span>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={closeInspector}
                 aria-label="Close details"
                 title="Close details"
               >
                 <X aria-hidden />
-              </button>
+              </Button>
             </div>
             <div className={styles["inspectorBody"]}>
               <h2>{selected.title}</h2>
               {inspectorState === "error" ? (
                 <>
                   <p role="alert">Details could not be loaded.</p>
-                  <button
+                  <Button
                     type="button"
+                    variant="primary"
+                    size="content"
                     className={styles["primaryAction"]}
                     onClick={() => setInspectorRetry((value) => value + 1)}
                   >
                     Try again
-                  </button>
+                  </Button>
                 </>
               ) : (
                 <p role="status">Loading source-backed details…</p>

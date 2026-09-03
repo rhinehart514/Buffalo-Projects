@@ -9,8 +9,8 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type DragEvent } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui";
-import { Textarea } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Textarea } from "@/components/ui/Textarea";
 import { Upload } from "@/icons";
 import { getIdToken } from "@/lib/getIdToken";
 import { detectSource } from "@/lib/sourceDetection";
@@ -449,8 +449,8 @@ export function SmartProjectInput({
             aria-label="Attach a file or screenshot"
             disabled={Boolean(busy)}
             onClick={() => fileInputRef.current?.click()}
-            leftIcon={<Upload className="size-3.5" strokeWidth={1.6} />}
           >
+            <Upload className="size-3.5" strokeWidth={1.6} aria-hidden />
             Attach
           </Button>
           <Button
@@ -458,7 +458,7 @@ export function SmartProjectInput({
             variant={value.trim() ? "primary" : "secondary"}
             size="sm"
             disabled={!value.trim() || Boolean(busy)}
-            isLoading={Boolean(busy)}
+            status={busy ? "pending" : undefined}
             onClick={() => void submitText()}
           >
             Add to your work

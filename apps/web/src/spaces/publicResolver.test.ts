@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { SpaceGrantV1, SpaceRecordV1 } from "./contracts";
-import { resolvePublicSpaceProjection } from "./publicResolver";
+import {
+  listPublicSpaceProjections,
+  resolvePublicSpaceProjection,
+} from "./publicResolver";
 
 const now = "2026-09-02T12:00:00.000Z";
 const operator = {
@@ -101,6 +104,58 @@ describe("persisted public Space resolver", () => {
         id: operator.id,
         name: operator.label,
       }),
+    });
+
+    expect(projection).toBeNull();
+  });
+
+  it("returns the checked-in fallback when a list read never settles", async () => {
+    const never = new Promise<readonly SpaceRecordV1[]>(() => undefined);
+    const projections = await listPublicSpaceProjections({
+      repository: {
+        ...repository(null),
+        list: vi.fn(() => never),
+      },
+      readDeadlineMs: 5,
+    });
+
+    expect(projections).toEqual([]);
+  });
+
+  it("returns without hanging when record or grant reads never settle", async () => {
+    const neverRecord = new Promise<SpaceRecordV1 | null>(() => undefined);
+    const missing = await resolvePublicSpaceProjection("missing-space", {
+      repository: {
+        ...repository(null),
+        get: vi.fn(() => neverRecord),
+      },
+      readDeadlineMs: 5,
+    });
+    const neverGrants = new Promise<readonly SpaceGrantV1[]>(() => undefined);
+    const unpublished = await resolvePublicSpaceProjection(record.slug, {
+      repository: {
+        ...repository(record),
+        listGrants: vi.fn(() => neverGrants),
+      },
+      resolvePlace: async () => ({ id: record.placeId, label: "River Room" }),
+      resolveOrganization: async () => ({
+        id: operator.id,
+        name: operator.label,
+      }),
+      readDeadlineMs: 5,
+    });
+
+    expect(missing).toBeNull();
+    expect(unpublished).toBeNull();
+  });
+
+  it("bounds operator evidence reads before failing closed", async () => {
+    const neverOperator = new Promise<null>(() => undefined);
+    const projection = await resolvePublicSpaceProjection(record.slug, {
+      repository: repository(record),
+      resolvePlace: async () => ({ id: record.placeId, label: "River Room" }),
+      resolveOrganization: async () => neverOperator,
+      readDeadlineMs: 5,
     });
 
     expect(projection).toBeNull();

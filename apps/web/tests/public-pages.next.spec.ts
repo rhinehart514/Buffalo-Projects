@@ -123,9 +123,7 @@ test.describe("Public Pages — About", () => {
 });
 
 test.describe("Public Pages — Spaces", () => {
-  test("publishes the planned Spaces model without implying an active room", async ({
-    page,
-  }) => {
+  test("shows only operator-approved active Spaces", async ({ page }) => {
     await page.goto("/spaces", { waitUntil: "domcontentloaded" });
 
     await expect(
@@ -135,9 +133,14 @@ test.describe("Public Pages — Spaces", () => {
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Visit 469 Franklin" }),
-    ).toHaveAttribute("href", "/spaces/469-franklin");
-    await expect(page.getByText(/There is no active Space/)).toBeVisible();
+      page.getByRole("heading", {
+        name: "No active Spaces are published yet.",
+      }),
+    ).toBeVisible();
+    await expect(page.getByText("469 Franklin")).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Browse current Events" }),
+    ).toHaveAttribute("href", "/events");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -175,6 +178,93 @@ test.describe("Public Pages — Spaces", () => {
         name: "Register interest in the working room",
       }),
     ).toHaveAttribute("href", "/open-cohort");
+  });
+});
+
+test.describe("Public Pages — Organizations", () => {
+  test("keeps discovery, the living record, and stewardship in one routed journey", async ({
+    page,
+  }) => {
+    await page.goto("/organizations", { waitUntil: "domcontentloaded" });
+
+    const search = page.getByRole("searchbox", {
+      name: "Find an Organization",
+    });
+    await expect(search).toBeVisible();
+    await search.fill("ARCA");
+
+    const organization = page.getByRole("link", { name: /ARCA/ }).first();
+    await expect(organization).toHaveAttribute("href", "/organizations/arca");
+    await Promise.all([
+      page.waitForURL("**/organizations/arca"),
+      organization.click(),
+    ]);
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("ARCA");
+    const stewardship = page.getByRole("link", {
+      name: "Request stewardship",
+    });
+    await expect(stewardship).toHaveAttribute(
+      "href",
+      "/organizations/arca/claim",
+    );
+    await stewardship.click();
+
+    await expect(
+      page.getByRole("heading", { name: "Identify yourself first" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        /does not create a public profile or grant Organization access/i,
+      ),
+    ).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe("Public Pages — Frontier study", () => {
+  test("keeps one selected record stable across its three lenses", async ({
+    page,
+  }) => {
+    await page.goto("/design/frontier-lab", {
+      waitUntil: "domcontentloaded",
+    });
+
+    const tabs = page.getByRole("tab");
+    await expect(tabs).toHaveCount(3);
+    await page.getByRole("button", { name: /Confirm the room/i }).click();
+    await expect(
+      page.getByRole("heading", { name: "469 Franklin" }),
+    ).toBeVisible();
+
+    await page.getByRole("tab", { name: "Intelligence" }).click();
+    await expect(
+      page.getByRole("button", { name: /Owner-submitted record/i }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("tab", { name: "Map" }).click();
+    await expect(
+      page.getByRole("button", { name: "Space: 469 Franklin" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    await expect(page.getByRole("button", { name: /Command/i })).toHaveCount(0);
+    await expect(page.getByRole("textbox")).toHaveCount(0);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 });
 
@@ -230,7 +320,7 @@ test.describe("Public Pages — Jobs", () => {
     await expect(
       page
         .locator('button[aria-pressed="true"]:visible')
-        .filter({ hasText: "Work" })
+        .filter({ hasText: "Jobs" })
         .first(),
     ).toBeVisible();
   });

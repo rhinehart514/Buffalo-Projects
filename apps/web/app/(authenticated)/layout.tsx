@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Providers } from "../providers";
 
 import { AuthenticatedNavigation } from "@/components/sidebar-dock";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/stores/authStore";
 
 export default function AuthenticatedLayout({

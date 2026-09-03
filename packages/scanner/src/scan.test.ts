@@ -30,7 +30,7 @@ function makeRoot(): string {
   return root;
 }
 
-function writeJson(path: string, value: unknown): void {
+function writeJson<T>(path: string, value: T): void {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 }

@@ -1,3 +1,4 @@
+// oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates owner/API-key authentication and canonical Builder persistence boundaries.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { verifyApiKey, verifyAuth, getBuilder, patchBuilder } = vi.hoisted(

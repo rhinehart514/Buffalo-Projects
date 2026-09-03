@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
-import { Button } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import {
   FilePlus2,
   FolderOpen,
@@ -20,6 +20,7 @@ import {
 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
+import { profilePrivacyResponseSchema } from "@/lib/profilePrivacyResponse";
 import {
   BUILDER_CHANGED_EVENT,
   PROJECTS_CHANGED_EVENT,
@@ -48,11 +49,45 @@ function projectHref(project: Project) {
 }
 
 function isActive(pathname: string, href: string, exact?: boolean): boolean {
-  const matchHref = href.split("#")[0] || href;
+  const matchHref = href.split(/[?#]/u)[0] || href;
   if (exact) {
     return pathname === matchHref;
   }
   return pathname === matchHref || pathname.startsWith(`${matchHref}/`);
+}
+
+type ProfileNavigation =
+  | { status: "loading"; href: "/app/settings#profile" }
+  | { status: "absent"; href: "/app/settings#profile" }
+  | { status: "error"; href: "/app/settings#profile" }
+  | { status: "ready"; href: string };
+
+const PROFILE_SETTINGS_NAVIGATION = {
+  loading: { status: "loading", href: "/app/settings#profile" },
+  absent: { status: "absent", href: "/app/settings#profile" },
+  error: { status: "error", href: "/app/settings#profile" },
+} as const satisfies Record<"loading" | "absent" | "error", ProfileNavigation>;
+
+function readyProfileNavigation(
+  builder: Builder,
+  shareToken?: string,
+): ProfileNavigation {
+  if (!builder.handle) {
+    return PROFILE_SETTINGS_NAVIGATION.absent;
+  }
+  if (builder.privacy === "public") {
+    return { status: "ready", href: `/b/${builder.handle}` };
+  }
+  if (builder.privacy === "link" && shareToken) {
+    return {
+      status: "ready",
+      href: `/b/${builder.handle}?token=${encodeURIComponent(shareToken)}`,
+    };
+  }
+  if (builder.privacy === "link") {
+    return PROFILE_SETTINGS_NAVIGATION.error;
+  }
+  return { status: "ready", href: "/app/profile-preview" };
 }
 
 // Operator-shell section label — one consistent eyebrow over every nav
@@ -161,6 +196,9 @@ function useSidebarData() {
   const [builder, setBuilder] = useState<Builder | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [profileNavigation, setProfileNavigation] = useState<ProfileNavigation>(
+    PROFILE_SETTINGS_NAVIGATION.loading,
+  );
   // Bumped by PROJECTS_CHANGED_EVENT so lifecycle badges (Draft/Published)
   // refresh right after a publish instead of going stale until reload.
   const [refreshTick, setRefreshTick] = useState(0);
@@ -182,14 +220,23 @@ function useSidebarData() {
     if (!user) {
       setBuilder(null);
       setProjects([]);
+      setProfileNavigation(PROFILE_SETTINGS_NAVIGATION.absent);
       setLoaded(true);
       return;
     }
 
+    setProfileNavigation(PROFILE_SETTINGS_NAVIGATION.loading);
+
     void (async () => {
       try {
         const token = await getIdToken();
-        if (!token || cancelled) {
+        if (cancelled) {
+          return;
+        }
+        if (!token) {
+          setBuilder(null);
+          setProjects([]);
+          setProfileNavigation(PROFILE_SETTINGS_NAVIGATION.error);
           return;
         }
         const headers = { Authorization: `Bearer ${token}` };
@@ -204,6 +251,35 @@ function useSidebarData() {
           if (data.builder?.handle) {
             useAuthStore.getState().setBuilderHandle(data.builder.handle);
           }
+          if (!data.builder) {
+            setProfileNavigation(PROFILE_SETTINGS_NAVIGATION.absent);
+          } else if (data.builder.privacy === "link") {
+            const privacyResponse = await fetch("/api/builder/me/privacy", {
+              headers,
+            }).catch(() => null);
+            if (!cancelled && privacyResponse?.ok) {
+              const publication = profilePrivacyResponseSchema.safeParse(
+                await privacyResponse.json(),
+              );
+              setProfileNavigation(
+                publication.success &&
+                  publication.data.privacy === "link" &&
+                  publication.data.shareToken
+                  ? readyProfileNavigation(
+                      data.builder,
+                      publication.data.shareToken,
+                    )
+                  : PROFILE_SETTINGS_NAVIGATION.error,
+              );
+            } else if (!cancelled) {
+              setProfileNavigation(PROFILE_SETTINGS_NAVIGATION.error);
+            }
+          } else {
+            setProfileNavigation(readyProfileNavigation(data.builder));
+          }
+        } else if (!cancelled) {
+          setBuilder(null);
+          setProfileNavigation(PROFILE_SETTINGS_NAVIGATION.error);
         }
 
         if (!cancelled && projectsRes?.ok) {
@@ -214,6 +290,7 @@ function useSidebarData() {
         if (!cancelled) {
           setBuilder(null);
           setProjects([]);
+          setProfileNavigation(PROFILE_SETTINGS_NAVIGATION.error);
         }
       } finally {
         if (!cancelled) {
@@ -235,18 +312,18 @@ function useSidebarData() {
     [projects],
   );
 
-  return { builder, recentProjects, loaded };
+  return { builder, recentProjects, loaded, profileNavigation };
 }
 
 type SidebarData = ReturnType<typeof useSidebarData>;
 
 function AccountFooter({
-  builderHandle,
+  profileNavigation,
   avatarUrl,
   builderName,
   builderEmail,
 }: {
-  builderHandle?: string | null;
+  profileNavigation: ProfileNavigation;
   avatarUrl?: string | null;
   builderName?: string | null;
   builderEmail?: string | null;
@@ -261,9 +338,14 @@ function AccountFooter({
   // photoURL, so the LinkedIn picture is stored on builder.avatarUrl. Prefer it,
   // then any provider photoURL, then the initial fallback.
   const avatarSrc = avatarUrl || user?.photoURL || null;
-  const profileHref = builderHandle
-    ? `/b/${builderHandle}`
-    : "/app/settings#profile";
+  const profileLabel =
+    profileNavigation.status === "absent"
+      ? "Set up Profile"
+      : profileNavigation.status === "error"
+        ? "Profile unavailable"
+        : profileNavigation.status === "loading"
+          ? "Loading Profile…"
+          : "View your Profile";
 
   const handleSignOut = async () => {
     try {
@@ -282,24 +364,22 @@ function AccountFooter({
         onClick={() => setOpen((value) => !value)}
         aria-label="Account menu"
         aria-expanded={open}
-        leftIcon={
-          <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-semibold text-foreground ring-1 ring-inset ring-border">
-            {avatarSrc ? (
-              <Image
-                src={avatarSrc}
-                alt=""
-                width={32}
-                height={32}
-                className="h-full w-full object-cover"
-                unoptimized
-              />
-            ) : (
-              initial
-            )}
-          </span>
-        }
         className="h-auto w-full justify-start gap-3 px-3 py-2 text-left hover:bg-muted"
       >
+        <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-semibold text-foreground ring-1 ring-inset ring-border">
+          {avatarSrc ? (
+            <Image
+              src={avatarSrc}
+              alt=""
+              width={32}
+              height={32}
+              className="h-full w-full object-cover"
+              unoptimized
+            />
+          ) : (
+            initial
+          )}
+        </span>
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium text-foreground">
             {builderName || builderEmail?.split("@")[0] || "Builder"}
@@ -330,28 +410,40 @@ function AccountFooter({
               transition={ANIMATIONS.transition.micro}
               className="absolute bottom-full left-0 z-50 mb-2 w-full rounded-panel border border-border bg-card p-2 shadow-sm"
             >
-              <Button
-                asChild
+              <ButtonLink
+                render={
+                  <Link
+                    href={profileNavigation.href}
+                    onClick={() => setOpen(false)}
+                  />
+                }
                 variant="ghost"
                 size="sm"
-                leftIcon={<UserRound size={16} strokeWidth={1.8} />}
                 className="w-full justify-start px-2.5 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
               >
-                <Link href={profileHref} onClick={() => setOpen(false)}>
-                  {builderHandle ? "View your page" : "Complete profile"}
-                </Link>
-              </Button>
-              <Button
-                asChild
+                <UserRound size={16} strokeWidth={1.8} aria-hidden />
+                {profileLabel}
+              </ButtonLink>
+              <ButtonLink
+                render={
+                  <Link href="/app/settings" onClick={() => setOpen(false)} />
+                }
                 variant="ghost"
                 size="sm"
-                leftIcon={<Settings size={16} strokeWidth={1.8} />}
                 className="w-full justify-start px-2.5 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
               >
-                <Link href="/app/settings" onClick={() => setOpen(false)}>
-                  Settings
-                </Link>
-              </Button>
+                <Settings size={16} strokeWidth={1.8} aria-hidden />
+                Settings
+              </ButtonLink>
+              <ButtonLink
+                render={<Link href="/manage" onClick={() => setOpen(false)} />}
+                variant="ghost"
+                size="sm"
+                className="w-full justify-start px-2.5 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
+              >
+                <FolderOpen size={16} strokeWidth={1.8} aria-hidden />
+                Manage resources
+              </ButtonLink>
               <Button
                 type="button"
                 variant="ghost"
@@ -360,9 +452,9 @@ function AccountFooter({
                   setOpen(false);
                   void handleSignOut();
                 }}
-                leftIcon={<LogOut size={16} strokeWidth={1.8} />}
                 className="w-full justify-start px-2.5 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
               >
+                <LogOut size={16} strokeWidth={1.8} aria-hidden />
                 Sign out
               </Button>
             </m.div>
@@ -375,7 +467,7 @@ function AccountFooter({
 
 export function SidebarDock({ data }: { data: SidebarData }) {
   const pathname = usePathname();
-  const { builder, recentProjects, loaded } = data;
+  const { builder, recentProjects, loaded, profileNavigation } = data;
 
   return (
     <m.aside
@@ -457,7 +549,7 @@ export function SidebarDock({ data }: { data: SidebarData }) {
             below), so the rail does not repeat them as standalone links. */}
         <div className="mt-auto pt-5">
           <AccountFooter
-            builderHandle={builder?.handle}
+            profileNavigation={profileNavigation}
             avatarUrl={builder?.avatarUrl}
             builderName={builder?.name}
             builderEmail={builder?.email}
@@ -470,11 +562,8 @@ export function SidebarDock({ data }: { data: SidebarData }) {
 
 export function MobileCommandBar({ data }: { data: SidebarData }) {
   const pathname = usePathname();
-  const { builder, recentProjects } = data;
+  const { recentProjects, profileNavigation } = data;
   const currentProject = recentProjects[0];
-  const profileHref = builder?.handle
-    ? `/b/${builder.handle}`
-    : "/app/settings#profile";
   const items: NavItem[] = [
     { href: "/app", label: "Home", icon: Home, exact: true },
     {
@@ -483,7 +572,12 @@ export function MobileCommandBar({ data }: { data: SidebarData }) {
       icon: currentProject ? FolderOpen : FilePlus2,
       exact: true,
     },
-    { href: profileHref, label: "Profile", icon: UserRound, exact: true },
+    {
+      href: profileNavigation.href,
+      label: "Profile",
+      icon: UserRound,
+      exact: true,
+    },
   ];
 
   return (

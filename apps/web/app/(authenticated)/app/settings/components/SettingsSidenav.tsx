@@ -1,13 +1,13 @@
 "use client";
 
-import { Button, Surface } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 import { cn } from "@/lib/utils";
 
 export const SETTINGS_SECTIONS = [
   { id: "account", label: "Account" },
-  { id: "profile", label: "Identity" },
+  { id: "profile", label: "Profile" },
   { id: "sources", label: "Connections" },
-  { id: "privacy", label: "Visibility" },
   { id: "danger", label: "Danger zone" },
 ] as const;
 

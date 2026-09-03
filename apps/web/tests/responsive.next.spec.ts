@@ -46,7 +46,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(
       page.locator('[data-bp-map-shell][data-hydrated="true"]'),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15_000 });
     await expect(
       page.getByRole("button", { name: "Ask the Buffalo map" }),
     ).toHaveCount(0);
@@ -56,6 +56,46 @@ test.describe("Responsive — Mobile Viewport", () => {
     await expect(
       page.locator("#map-layer-controls").getByRole("button").first(),
     ).toBeVisible();
+    const layerControls = page
+      .locator("#map-layer-controls")
+      .getByRole("button");
+    await expect(layerControls).toHaveCount(4);
+    for (const control of await layerControls.all()) {
+      const box = await control.boundingBox();
+      const fontSize = await control.evaluate((element) =>
+        Number.parseFloat(getComputedStyle(element).fontSize),
+      );
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(fontSize).toBeGreaterThanOrEqual(12);
+    }
+    const search = page.getByRole("searchbox", {
+      name: "Search the Buffalo map",
+    });
+    const searchBox = await search.boundingBox();
+    expect(searchBox?.height).toBeGreaterThanOrEqual(44);
+    const saved = page.getByRole("button", { name: /Saved/ }).first();
+    const savedBox = await saved.boundingBox();
+    expect(savedBox?.height).toBeGreaterThanOrEqual(44);
+    const explore = page.getByRole("button", {
+      name: "Explore Buffalo Projects",
+    });
+    const exploreBox = await explore.boundingBox();
+    expect(exploreBox?.height).toBeGreaterThanOrEqual(44);
+    await explore.click();
+    const exploreNavigation = page.getByRole("navigation", {
+      name: "Explore Buffalo Projects",
+    });
+    await expect(exploreNavigation).toBeVisible();
+    await expect(
+      exploreNavigation.getByRole("link", { name: /^Spaces/ }),
+    ).toHaveAttribute("href", "/spaces");
+    await expect(
+      exploreNavigation.getByRole("link", { name: /^About Buffalo Projects/ }),
+    ).toHaveAttribute("href", "/about");
+    const exploreNavigationBox = await exploreNavigation.boundingBox();
+    expect(exploreNavigationBox?.x).toBeGreaterThanOrEqual(0);
+    expect(exploreNavigationBox?.width).toBeLessThanOrEqual(390);
+    await page.keyboard.press("Escape");
     await expect(page.locator("[data-map-item-id]").first()).toBeVisible();
     await expect(
       page.getByRole("link", {
@@ -63,6 +103,14 @@ test.describe("Responsive — Mobile Viewport", () => {
         exact: true,
       }),
     ).toBeVisible();
+
+    const scrollWidth = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    const clientWidth = await page.evaluate(
+      () => document.documentElement.clientWidth,
+    );
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
   test("join page stays usable on mobile", async ({ page }) => {

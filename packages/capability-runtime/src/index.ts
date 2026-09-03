@@ -19,6 +19,12 @@ export interface CapabilityContext {
   readonly grantedPermissions?: readonly ContractReference[];
 }
 
+interface MutableCapabilityContext {
+  moduleIds?: readonly string[];
+  recordIds?: readonly ContractId[];
+  grantedPermissions?: readonly ContractReference[];
+}
+
 export interface CapabilitySelectionOptions {
   readonly limit?: number;
 }
@@ -169,17 +175,17 @@ function applyLimit(
 function snapshotContext(
   context: CapabilityContext,
 ): Readonly<CapabilityContext> {
-  return Object.freeze({
-    ...(context.moduleIds === undefined
-      ? {}
-      : { moduleIds: Object.freeze([...context.moduleIds]) }),
-    ...(context.recordIds === undefined
-      ? {}
-      : { recordIds: Object.freeze([...context.recordIds]) }),
-    ...(context.grantedPermissions === undefined
-      ? {}
-      : { grantedPermissions: Object.freeze([...context.grantedPermissions]) }),
-  });
+  const snapshot: MutableCapabilityContext = {};
+  if (context.moduleIds !== undefined) {
+    snapshot.moduleIds = Object.freeze([...context.moduleIds]);
+  }
+  if (context.recordIds !== undefined) {
+    snapshot.recordIds = Object.freeze([...context.recordIds]);
+  }
+  if (context.grantedPermissions !== undefined) {
+    snapshot.grantedPermissions = Object.freeze([...context.grantedPermissions]);
+  }
+  return Object.freeze(snapshot);
 }
 
 /**

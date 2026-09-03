@@ -1,8 +1,19 @@
-import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import { ProjectWorkspace } from "./ProjectWorkspace";
 import { useAppData } from "../hooks/useAppData";
+
+import { mockAuth } from "@/test/setup/firebase-mocks";
 
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
 
@@ -15,13 +26,19 @@ vi.mock("next/navigation", () => ({
 vi.mock("../hooks/useAppData", () => ({ useAppData: vi.fn() }));
 
 const mockedUseAppData = vi.mocked(useAppData);
+const originalAuthUser = mockAuth.currentUser;
+const fetchSpy = vi.spyOn(globalThis, "fetch");
+
 const project = {
   id: "project-1",
   builderId: "owner-1",
   title: "Neighborhood tool",
   description: "A private Project",
+  slug: "neighborhood-tool",
   currentAsk: "Find two pilot organizations",
   privacy: "private" as const,
+  projectUrl: "https://example.com/neighborhood-tool/",
+  githubRepoUrl: "https://github.com/example/neighborhood-tool/",
   order: 0,
   createdAt: new Date("2026-08-01T12:00:00.000Z"),
   lastActiveAt: new Date("2026-08-30T12:00:00.000Z"),
@@ -36,11 +53,17 @@ const entry = {
   dateKey: "2026-08-30",
   occurredAt: new Date("2026-08-30T11:00:00.000Z"),
   createdAt: new Date("2026-08-30T11:01:00.000Z"),
+  evidenceLinks: ["https://example.com/neighborhood-tool/evidence"],
 };
 
-function appData(viewerId: string, collaborator = false) {
+function appData(
+  viewerId: string,
+  collaborator = false,
+  viewState: "loading" | "ready" | "error" = "ready",
+  fetchData = vi.fn(),
+) {
   return {
-    viewState: "ready" as const,
+    viewState,
     setViewState: vi.fn(),
     builder: {
       uid: viewerId,
@@ -48,19 +71,37 @@ function appData(viewerId: string, collaborator = false) {
       email: "jordan@example.com",
       privacy: "private" as const,
     },
-    projects: [
-      collaborator
-        ? { ...project, collaboratorIds: [viewerId] }
-        : { ...project, builderId: viewerId },
-    ],
+    projects:
+      viewState === "ready"
+        ? [
+            collaborator
+              ? { ...project, collaboratorIds: [viewerId] }
+              : { ...project, builderId: viewerId },
+          ]
+        : [],
     workEntries: [entry],
-    fetchData: vi.fn(),
+    fetchData,
   };
 }
 
 describe("ProjectWorkspace authored Work surface", () => {
   beforeEach(() => {
     navigation.push.mockClear();
+    mockedUseAppData.mockReset();
+    fetchSpy.mockReset();
+    mockAuth.currentUser = {
+      getIdToken: vi.fn(async () => "session-token"),
+    };
+  });
+
+  afterEach(() => {
+    mockAuth.currentUser = originalAuthUser;
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  afterAll(() => {
+    fetchSpy.mockRestore();
   });
 
   it("renders the Project-scoped Work projection without dead attachment or vouch controls", () => {
@@ -71,7 +112,7 @@ describe("ProjectWorkspace authored Work surface", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Neighborhood tool" }),
     ).toBeVisible();
-    expect(screen.getByText("Tested the first flow")).toBeVisible();
+    expect(screen.getAllByText("Tested the first flow")).toHaveLength(2);
     expect(screen.getByText("Current ask")).toBeVisible();
     expect(screen.queryByRole("button", { name: "File" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Screenshot" })).toBeNull();
@@ -92,5 +133,141 @@ describe("ProjectWorkspace authored Work surface", () => {
     expect(screen.queryByRole("button", { name: "Edit project" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Publish" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Add to record" })).toBeNull();
+  });
+
+  it("shows a loading status while the Project read is pending", () => {
+    mockedUseAppData.mockReturnValue(appData("owner-1", false, "loading"));
+
+    render(<ProjectWorkspace projectId="project-1" />);
+
+    expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByText("Loading Project…")).toBeVisible();
+  });
+
+  it("shows a retry action after the Project read exhausts retries", () => {
+    vi.useFakeTimers();
+    const firstFetchData = vi.fn();
+    mockedUseAppData.mockReturnValue(
+      appData("owner-1", false, "error", firstFetchData),
+    );
+    const { rerender } = render(<ProjectWorkspace projectId="project-1" />);
+
+    let latestFetchData = firstFetchData;
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      latestFetchData = vi.fn();
+      mockedUseAppData.mockReturnValue(
+        appData("owner-1", false, "error", latestFetchData),
+      );
+      rerender(<ProjectWorkspace projectId="project-1" />);
+    }
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Couldn’t load this project",
+    );
+    const retry = screen.getByRole("button", { name: "Retry" });
+    expect(retry).toBeVisible();
+
+    fireEvent.click(retry);
+    expect(latestFetchData).toHaveBeenCalledOnce();
+  });
+
+  it("lets an owner edit and save Project details", async () => {
+    const data = appData("owner-1");
+    mockedUseAppData.mockReturnValue(data);
+    fetchSpy.mockResolvedValue(new Response(null, { status: 200 }));
+    const user = userEvent.setup();
+
+    render(<ProjectWorkspace projectId="project-1" />);
+    await user.click(screen.getByRole("button", { name: "Edit project" }));
+    await user.clear(screen.getByLabelText("Project name"));
+    await user.type(screen.getByLabelText("Project name"), "Updated Project");
+    await user.clear(screen.getByLabelText("Description"));
+    await user.type(
+      screen.getByLabelText("Description"),
+      "Updated description",
+    );
+    await user.click(screen.getByRole("button", { name: "Save Project" }));
+
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "/api/builder/projects/project-1",
+      expect.objectContaining({
+        method: "PUT",
+        body: JSON.stringify({
+          title: "Updated Project",
+          description: "Updated description",
+        }),
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("region", { name: "Edit Project details" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(data.fetchData).toHaveBeenCalledOnce();
+  });
+
+  it("keeps Project editing open when saving details fails", async () => {
+    mockedUseAppData.mockReturnValue(appData("owner-1"));
+    fetchSpy.mockResolvedValue(new Response(null, { status: 500 }));
+    const user = userEvent.setup();
+
+    render(<ProjectWorkspace projectId="project-1" />);
+    await user.click(screen.getByRole("button", { name: "Edit project" }));
+    await user.click(screen.getByRole("button", { name: "Save Project" }));
+
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    expect(
+      screen.getByRole("region", { name: "Edit Project details" }),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save Project" })).toBeVisible();
+  });
+
+  it("publishes a private Project and refreshes the workspace", async () => {
+    const data = appData("owner-1");
+    mockedUseAppData.mockReturnValue(data);
+    fetchSpy.mockResolvedValue(new Response(null, { status: 200 }));
+
+    render(<ProjectWorkspace projectId="project-1" />);
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Publish" }));
+
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "/api/builder/projects/project-1",
+      expect.objectContaining({
+        method: "PUT",
+        body: JSON.stringify({ privacy: "public" }),
+      }),
+    );
+    expect(data.fetchData).toHaveBeenCalledOnce();
+  });
+
+  it("adds a manual record entry and clears the composer", async () => {
+    const data = appData("owner-1");
+    mockedUseAppData.mockReturnValue(data);
+    fetchSpy.mockResolvedValue(new Response(null, { status: 201 }));
+    const user = userEvent.setup();
+
+    render(<ProjectWorkspace projectId="project-1" />);
+    const composer = screen.getByRole("textbox", { name: "Add to record" });
+    await user.type(composer, "Published the onboarding flow");
+    await user.click(screen.getByRole("button", { name: "Add to record" }));
+
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "/api/builder/work-entries",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          projectId: "project-1",
+          source: "manual",
+          title: "Published the onboarding flow",
+        }),
+      }),
+    );
+    await waitFor(() => expect(composer).toHaveValue(""));
+    expect(data.fetchData).toHaveBeenCalledOnce();
   });
 });

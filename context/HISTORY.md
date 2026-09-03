@@ -1,8 +1,8 @@
 # History
 
-## 2026-09-02: Organizations, Spaces, and Cohorts became a sovereign network
+## 2026-09-02: Organizations, Spaces, and Cohorts became owner-controlled network primitives
 
-Jacob rejected treating Organizations mainly as the hidden administrative or paying side of Spaces and Cohorts. Organizations already connect the Map, Jobs, Events, Sources, Places, and Buffalo's institutional activity. The deeper product is open technology through which an Organization can steward what it owns, operate Spaces, convene or support Cohorts, embed the result on its own site, and leave with its records while Buffalo Projects continues to compile an independent source-backed public network.
+Jacob rejected treating Organizations as the hidden administrative or paying side of Spaces and Cohorts. Organizations already connect the Map, Jobs, Events, Sources, Places, and Buffalo's institutional activity. The accepted direction gives an Organization open technology to steward its own information, operate Spaces, convene or support Cohorts, embed public projections on its site, and export its records. Buffalo Projects can still compile an independent, source-backed public network.
 
 The accepted direction keeps Organization, Space, and Cohort distinct. An Organization may operate several Spaces, share one, or have none. A Cohort forms when people intentionally continue together, may be independent or Organization-convened, remains private by default, and can move from virtual meetings into one or more operator-approved Spaces. Accounts remain access mechanisms for named people and systems rather than public identities or Organization tenants.
 
@@ -128,7 +128,7 @@ Buffalo, Projects, Builders, Intelligence, Capability, and Infrastructure became
 
 The first-party surface judgment sharpened with the language. `Make something`, `Find something`, and `Join something` became entrances into one intended product rather than separate products or permanent tabs. `Bring your organization` became a source-side contribution path. Action stays attached to the relevant path. Projects remain owner-controlled continuity underneath making and **Your work**, while Intelligence, Capability, and Infrastructure remain mostly invisible.
 
-This changed durable company and intended product language. It did not replace the reachable Map, ship Buffalo Intelligence v0, create canonical Intelligence, establish Infrastructure adoption, increase measured Capacity, or prove durable Advantage. The noindexed participation-modes design study remains an illustrative prototype.
+This changed durable company and intended product language. It did not replace the reachable Map, ship Buffalo Intelligence v0, create canonical Intelligence, establish Infrastructure adoption, increase measured Capacity, or prove durable Advantage. The participation-modes study was illustrative and has since been retired.
 
 ## 2026-08-30: The runtime was reduced to earned product boundaries
 

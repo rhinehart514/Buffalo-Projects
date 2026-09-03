@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: { absolute: "469 Franklin Space" },
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/spaces/${SPACE_SLUG}` },
+  robots: { index: false, follow: false },
 };
 
 export default function FranklinSpacePage() {

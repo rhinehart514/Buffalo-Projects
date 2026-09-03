@@ -4,21 +4,22 @@ Start here after reading the nearest `AGENTS.md`. This file routes agents to the
 
 ## Canonical owners
 
-| File | Owns | Does not own |
-| --- | --- | --- |
-| [`COMPANY.md`](../COMPANY.md) | Durable company meaning, purpose, boundaries, and public interpretation | Current behavior, implementation, or proof of demand |
-| [`STATE.md`](../STATE.md) | Best current understanding, evidence gaps, active attention, and launch order | Permanent company meaning or accepted architecture |
-| [`CONTEXT.md`](../CONTEXT.md) | Native company language and canonical terms that protect authority, ownership, lifecycle, and trust | Company narrative, interface copy, or every implementation noun |
-| [`context/PRODUCT.md`](PRODUCT.md) | Current product behavior and material boundaries | Intended future behavior or live production by implication |
-| [`context/HISTORY.md`](HISTORY.md) | Causality that the present cannot explain | Current direction merely because it happened before |
-| [`context/TASTE.md`](TASTE.md) | Durable voice, visual judgment, interaction principles, and refusals | Current product behavior or approved public claims |
-| [`DESIGN.md`](../DESIGN.md) | Practical shared interface contract for identity, components, states, and implementation | Product behavior, company meaning, or design-system code placement |
-| [`PRODUCT.md`](../PRODUCT.md) | Interface-design workflow brief | Canonical product behavior; use `context/PRODUCT.md` for that |
-| [`docs/adr`](../docs/adr/README.md) | Accepted product and architecture decisions | Proof that the decision is implemented, deployed, or successful |
-| [`docs/research`](../docs/research/README.md) | Dated external evidence and recommendations | Adopted direction or present truth |
-| [`docs/gtm`](../docs/gtm/README.md) | Dated distribution plans and operating recommendations | Authorization to contact, publish, spend, or commit |
-| Repository code, configuration, and tests | Local implementation capability and enforcement | Deployment, use, demand, or outcomes |
-| Reachable systems and external records | Live behavior and current outside facts | Local implementation intent |
+| File                                          | Owns                                                                                                | Does not own                                                                                  |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [`COMPANY.md`](../COMPANY.md)                 | Durable company meaning, purpose, boundaries, and public interpretation                             | Current behavior, implementation, or proof of demand                                          |
+| [`STATE.md`](../STATE.md)                     | Best current understanding, evidence gaps, active attention, and launch order                       | Permanent company meaning or accepted architecture                                            |
+| [`CONTEXT.md`](../CONTEXT.md)                 | Native company language and canonical terms that protect authority, ownership, lifecycle, and trust | Company narrative, interface copy, or every implementation noun                               |
+| [`CODING.md`](../CODING.md)                   | Shared engineering standard: contracts, typing, testing, compatibility, and verification discipline | Product direction, public claims, or repo-specific workflow routing                           |
+| [`context/PRODUCT.md`](PRODUCT.md)            | Current product behavior and material boundaries                                                    | Intended future behavior or live production by implication                                    |
+| [`context/HISTORY.md`](HISTORY.md)            | Causality that the present cannot explain                                                           | Current direction merely because it happened before                                           |
+| [`context/TASTE.md`](TASTE.md)                | Durable voice, visual judgment, interaction principles, and refusals                                | Current product behavior or approved public claims                                            |
+| [`DESIGN.md`](../DESIGN.md)                   | Descriptive inventory of the interface currently implemented in the repository                      | Intended design direction, product behavior, company meaning, or design-system code placement |
+| [`PRODUCT.md`](../PRODUCT.md)                 | Interface-design workflow brief                                                                     | Canonical product behavior; use `context/PRODUCT.md` for that                                 |
+| [`docs/adr`](../docs/adr/README.md)           | Accepted product and architecture decisions                                                         | Proof that the decision is implemented, deployed, or successful                               |
+| [`docs/research`](../docs/research/README.md) | Dated external evidence and recommendations                                                         | Adopted direction or present truth                                                            |
+| [`docs/gtm`](../docs/gtm/README.md)           | Dated distribution plans and operating recommendations                                              | Authorization to contact, publish, spend, or commit                                           |
+| Repository code, configuration, and tests     | Local implementation capability and enforcement                                                     | Deployment, use, demand, or outcomes                                                          |
+| Reachable systems and external records        | Live behavior and current outside facts                                                             | Local implementation intent                                                                   |
 
 The root locations are intentional. They keep the most important owners visible and preserve existing links. Do not create a second summary of their contents here.
 
@@ -31,8 +32,9 @@ Always inspect the Git root, branch, dirty worktree, and the files you will chan
 Read:
 
 1. [`context/PRODUCT.md`](PRODUCT.md)
-2. the relevant code, tests, configuration, and nearest `AGENTS.md`
-3. the applicable accepted decision from [`docs/adr`](../docs/adr/README.md)
+2. [`CODING.md`](../CODING.md)
+3. the relevant code, tests, configuration, and nearest `AGENTS.md`
+4. the applicable accepted decision from [`docs/adr`](../docs/adr/README.md)
 
 Also read [`CONTEXT.md`](../CONTEXT.md) when authority, identity, privacy, publication, external actions, or durable domain objects are involved.
 
@@ -71,7 +73,7 @@ Read:
 2. [`STATE.md`](../STATE.md) for what can be claimed now
 3. [`context/PRODUCT.md`](PRODUCT.md)
 4. [`context/TASTE.md`](TASTE.md)
-5. [`DESIGN.md`](../DESIGN.md) for the shared interface contract
+5. [`DESIGN.md`](../DESIGN.md) for a descriptive inventory of the implemented interface
 6. [`PRODUCT.md`](../PRODUCT.md) only when using the interface-design workflow
 7. [`docs/design/README.md`](../docs/design/README.md) for design-system placement
 
@@ -127,6 +129,7 @@ When sources disagree, preserve the disagreement until its owner resolves it.
 - Put material current evidence, uncertainty, and attention in `STATE.md`.
 - Put current product behavior in `context/PRODUCT.md`.
 - Put native company language and trust-protecting canonical distinctions in `CONTEXT.md`.
+- Put shared engineering standards in `CODING.md`.
 - Put consequential causality in `context/HISTORY.md`.
 - Put durable human-facing judgment in `context/TASTE.md`.
 - Put accepted architecture in a dated ADR.

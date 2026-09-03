@@ -404,6 +404,7 @@ export function validateOrganizationPolicy(
 
 /** Small helper for callers that need a safe operation label. */
 export function isOrganizationOperation(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows an adapter operation before policy evaluation.
   value: unknown,
 ): value is OrganizationOperation {
   return (

@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 import { Card, Shell } from "../VouchShell";
 
-import { Button } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
 import { CheckCircle2 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 
@@ -53,11 +53,13 @@ export function VouchDoneState({
               </p>
             </div>
             {publicPageUrl && (
-              <Button asChild block size="md">
-                <Link href={publicPageUrl}>
-                  View {projectName ? "the project page" : "their profile"}
-                </Link>
-              </Button>
+              <ButtonLink
+                render={<Link href={publicPageUrl} />}
+                className="w-full"
+                size="md"
+              >
+                View {projectName ? "the project page" : "their profile"}
+              </ButtonLink>
             )}
 
             <div className="h-px w-full bg-border" />
@@ -75,9 +77,13 @@ export function VouchDoneState({
                   Log shipped work, collect vouches, and share the page.
                 </p>
               </div>
-              <Button asChild block size="md">
-                <Link href="/join">Start building</Link>
-              </Button>
+              <ButtonLink
+                render={<Link href="/join" />}
+                className="w-full"
+                size="md"
+              >
+                Start building
+              </ButtonLink>
               <p className="text-center text-[12px] text-foreground-tertiary">
                 3 minutes to set up.
               </p>

@@ -43,7 +43,7 @@ export default function MethodologyPage() {
     "@type": "WebPage",
     name: "Buffalo Projects jobs and events publishing methodology",
     url: `${SITE_URL}/methodology/jobs-and-events`,
-    dateModified: "2026-08-14",
+    dateModified: "2026-09-03",
     isPartOf: { "@id": `${SITE_URL}/#organization` },
   };
 
@@ -102,6 +102,36 @@ export default function MethodologyPage() {
             August 2026 Buffalo jobs report
           </Link>
           .
+        </p>
+      </section>
+
+      <section className="mt-12 max-w-[68ch] border-t border-[var(--bp-border)] pt-7 text-[13px] leading-6 text-[var(--bp-text-muted)]">
+        <h2 className="text-[16px] font-semibold text-[var(--bp-text)]">
+          Map credits
+        </h2>
+        <p className="mt-3">
+          Map styles by{" "}
+          <a
+            className="underline underline-offset-4"
+            href="https://openfreemap.org"
+          >
+            OpenFreeMap
+          </a>
+          , using the{" "}
+          <a
+            className="underline underline-offset-4"
+            href="https://openmaptiles.org"
+          >
+            OpenMapTiles
+          </a>{" "}
+          schema and{" "}
+          <a
+            className="underline underline-offset-4"
+            href="https://www.openstreetmap.org/copyright"
+          >
+            OpenStreetMap
+          </a>{" "}
+          data.
         </p>
       </section>
     </article>

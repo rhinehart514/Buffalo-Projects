@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import { Badge } from "@/components/ui";
-import { Button } from "@/components/ui";
-import { MaterialLayer } from "@/components/ui";
+import { Badge } from "@/components/ui/Badge";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { MaterialLayer } from "@/components/ui/MaterialLayer";
 
 interface Props {
   handle: string;
@@ -79,7 +79,7 @@ export function OwnerToolbar({ handle, privacy }: Props) {
         tone="strong"
         className="flex flex-wrap items-center justify-center gap-2 rounded-shell p-2"
       >
-        <Link href="/app/settings" title="Change visibility in settings">
+        <Link href="/app/settings#profile" title="Change profile publication">
           <Badge
             variant={privacy === "public" ? "success" : "secondary"}
             appearance="light"
@@ -88,9 +88,13 @@ export function OwnerToolbar({ handle, privacy }: Props) {
             {PRIVACY_LABELS[privacy ?? "private"] ?? "Private"}
           </Badge>
         </Link>
-        <Button asChild size="sm" className="min-h-11">
-          <Link href="/app">Edit work</Link>
-        </Button>
+        <ButtonLink
+          render={<Link href="/app" />}
+          size="sm"
+          className="min-h-11"
+        >
+          Edit work
+        </ButtonLink>
         <Button
           type="button"
           variant="secondary"

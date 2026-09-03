@@ -1,7 +1,7 @@
 import type { WorkEntry } from "@/types/domain";
 
-// The hub "work log" read-model: one stream over work entries. Post storage
-// convergence (WORK-SPEC §2.1) the work entry is the single stored shape;
+// The hub "work log" read-model: one stream over work entries. WorkEntry is
+// the sole live work ledger (ADR 0002), so every row shares one stored shape;
 // milestone-grade entries carry a narrative rather than living in a separate
 // collection.
 
@@ -100,8 +100,8 @@ function toDate(value: unknown): Date {
 }
 
 /**
- * Build the reverse-chronological hub log from work entries. Post storage
- * convergence (WORK-SPEC §2.1) the work entry is the one stored shape —
+ * Build the reverse-chronological hub log from work entries. Because WorkEntry
+ * is the sole live work ledger (ADR 0002), it is the one stored shape—
  * milestone-grade entries carry a `narrative`, so there is no separate
  * milestone list to union.
  */
@@ -124,7 +124,7 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * Bucket a reverse-chronological log into time groups for the hub stream
- * (WORK-SPEC §4.2: "This week → earlier"). Recent entries land under "This
+ * (current product behavior: "This week → earlier"). Recent entries land under "This
  * week"; everything older groups by month ("May 2026"). Input is assumed
  * sorted newest-first (buildWorkLog guarantees it), so groups emit in that
  * order and entries within a group keep it. `now` is injected for testability.

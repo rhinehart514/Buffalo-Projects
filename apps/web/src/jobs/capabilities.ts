@@ -1,10 +1,15 @@
+import { z } from "zod";
+
 import { findPublicJob } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 
-/** Input accepted by the public Jobs read capability. */
-export interface FindOpeningInput {
-  readonly slug: string;
-}
+const findOpeningInputSchema = z.object({ slug: z.string() });
+
+/**
+ * Input accepted by the public Jobs read capability.
+ * @public Referenced by the Jobs module manifest as a contract type.
+ */
+export type FindOpeningInput = z.infer<typeof findOpeningInputSchema>;
 
 /** Result deliberately preserves the published record; no facts are inferred. */
 export type FindOpeningResult =
@@ -20,15 +25,11 @@ export type FindOpeningResult =
  * publication gates.
  */
 export function findPublishedOpening(input: unknown): FindOpeningResult {
-  if (
-    typeof input !== "object" ||
-    input === null ||
-    typeof (input as Record<string, unknown>)["slug"] !== "string"
-  ) {
+  const parsed = findOpeningInputSchema.safeParse(input);
+  if (!parsed.success) {
     return { found: false, opening: null };
   }
-  const typedInput = input as FindOpeningInput;
-  const slug = typedInput.slug.trim();
+  const slug = parsed.data.slug.trim();
   if (!slug) {
     return { found: false, opening: null };
   }

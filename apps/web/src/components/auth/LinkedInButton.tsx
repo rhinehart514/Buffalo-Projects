@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { Linkedin } from "@/icons";
 import { cn } from "@/lib/utils";
 
@@ -31,24 +31,21 @@ export function LinkedInButton({
     <Button
       type="button"
       variant="secondary"
-      size="xl"
-      block
-      isLoading={loading}
-      leftIcon={
-        <Linkedin
-          className="size-4 text-foreground-secondary"
-          strokeWidth={1.5}
-          aria-hidden="true"
-        />
-      }
+      size="lg"
+      status={loading ? "pending" : undefined}
       onClick={handleClick}
       disabled={loading}
       className={cn(
-        "h-11 border-border bg-muted/45 text-[14px] font-medium text-foreground hover:border-border-hover focus-visible:border-border-hover",
+        "h-11 w-full border-border bg-muted/45 text-[14px] font-medium text-foreground hover:border-border-hover focus-visible:border-border-hover",
         className,
       )}
       aria-label={label}
     >
+      <Linkedin
+        className="size-4 text-foreground-secondary"
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
       {loading ? "Connecting..." : label}
     </Button>
   );

@@ -1,7 +1,7 @@
 import type { Story } from "@ladle/react";
 
 import { Badge } from "./Badge";
-import { TagChip } from "./Chip";
+import { RemovableTag } from "./Chip";
 import { StatusGlyph } from "./StatusBadge";
 
 export const Variants: Story = () => (
@@ -94,7 +94,9 @@ export const WithAffordances: Story = () => (
       <StatusGlyph status="building" size="sm" />
       Missing source
     </Badge>
-    <TagChip tag="Source" size="sm" onRemove={() => {}} />
+    <RemovableTag size="sm" onRemove={() => {}}>
+      Source
+    </RemovableTag>
     <span className="inline-flex items-center gap-2 text-sm text-foreground-secondary">
       <StatusGlyph status="live" size="sm" /> Autosaved
     </span>

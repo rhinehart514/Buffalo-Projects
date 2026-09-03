@@ -229,7 +229,8 @@ describe("PublicMapShell", () => {
       )!,
     );
 
-    expect(await screen.findAllByText("External event")).toHaveLength(2);
+    expect(await screen.findAllByText("External event")).toHaveLength(3);
+    expect(screen.queryByText("MEET")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "469 Franklin" })).toHaveAttribute(
       "href",
       "/spaces/469-franklin",
@@ -520,7 +521,7 @@ describe("PublicMapShell", () => {
       document.querySelector('[data-map-item-id="event:1"]'),
     ).not.toBeInTheDocument();
     const jobsLayer = screen.getByRole("button", {
-      name: "Work is the current lens",
+      name: "Jobs is the current lens",
     });
     expect(jobsLayer).toHaveAttribute("aria-pressed", "true");
     expect(jobsLayer).toHaveAttribute("aria-disabled", "true");
@@ -536,7 +537,7 @@ describe("PublicMapShell", () => {
     expect(window.location.pathname).toBe("/events");
     expect(window.location.search).toBe("");
     expect(
-      screen.getByRole("button", { name: "Show Work" }),
+      screen.getByRole("button", { name: "Show Jobs" }),
     ).not.toHaveAttribute("aria-disabled");
     expect(
       screen.getByRole("button", { name: "Events is the current lens" }),
@@ -602,6 +603,48 @@ describe("PublicMapShell", () => {
         name: "Bring real work to the free working room",
       }),
     ).toHaveAttribute("href", "/open-cohort");
+  });
+
+  it("routes from the map into the rest of Buffalo Projects", async () => {
+    const user = userEvent.setup();
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+
+    const explore = screen.getByRole("button", {
+      name: "Explore Buffalo Projects",
+    });
+    expect(explore).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(explore);
+
+    expect(explore).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("navigation", { name: "Explore Buffalo Projects" }),
+    ).toBeVisible();
+    const exploreDialog = screen.getByRole("dialog", {
+      name: "Explore Buffalo Projects",
+    });
+    expect(exploreDialog).toHaveAccessibleDescription(
+      "Useful technology for finding what you need and moving real work forward in Buffalo.",
+    );
+    expect(
+      screen.getByRole("link", {
+        name: /Working room/,
+      }),
+    ).toHaveAttribute("href", "/open-cohort");
+    expect(screen.getByRole("link", { name: /^Spaces/ })).toHaveAttribute(
+      "href",
+      "/spaces",
+    );
+    expect(
+      screen.getByRole("link", { name: /^About Buffalo Projects/ }),
+    ).toHaveAttribute("href", "/about");
+    expect(
+      screen.getByRole("link", { name: /How Jobs and Events are sourced/ }),
+    ).toHaveAttribute("href", "/methodology/jobs-and-events");
+
+    await user.keyboard("{Escape}");
+    expect(explore).toHaveAttribute("aria-expanded", "false");
+    expect(explore).toHaveFocus();
   });
 
   it("keeps intent in the frame and makes the composer immediately reachable", () => {

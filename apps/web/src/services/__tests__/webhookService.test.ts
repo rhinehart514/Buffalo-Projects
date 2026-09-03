@@ -73,6 +73,27 @@ describe("webhookService.normalizeInboundItem", () => {
     expect(a?.sourceRef).toBe(b?.sourceRef);
     expect(a?.sourceRef).toHaveLength(32);
   });
+
+  it("keeps fallback sourceRef stable when a delivery omits occurredAt", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-06-14T15:00:00Z"));
+      const first = normalizeInboundItem({
+        title: "Same item",
+        url: "https://x.com/a",
+      });
+
+      vi.setSystemTime(new Date("2026-06-14T15:00:01Z"));
+      const retry = normalizeInboundItem({
+        title: "Same item",
+        url: "https://x.com/a",
+      });
+
+      expect(retry?.sourceRef).toBe(first?.sourceRef);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("webhookService.builderIdForWebhookToken (auth)", () => {

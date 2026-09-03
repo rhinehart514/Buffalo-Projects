@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 
-import { Button } from "@/components/ui";
-import { Surface } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 import { AlertCircle } from "@/icons";
 import { logger } from "@/utils/logger";
 
@@ -67,15 +67,18 @@ export default function RootError({ error, reset }: RootErrorProps) {
                 });
                 reset();
               }}
-              block
+              className="w-full"
             >
               Retry
             </Button>
-            <Button asChild variant="ghost" size="lg" block>
-              <a href="mailto:rhinehart514@gmail.com?subject=Error+Report">
-                Report this
-              </a>
-            </Button>
+            <ButtonLink
+              href="mailto:rhinehart514@gmail.com?subject=Error+Report"
+              variant="ghost"
+              size="lg"
+              className="w-full"
+            >
+              Report this
+            </ButtonLink>
           </div>
         </Surface>
 

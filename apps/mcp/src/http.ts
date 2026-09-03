@@ -5,6 +5,8 @@ import {
   type Server,
   type ServerResponse,
 } from "node:http";
+import type { AddressInfo } from "node:net";
+import { HostedRequestError } from "@buffalo/core";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import {
@@ -12,7 +14,20 @@ import {
   createBuffaloMcpServer,
   withHostedRequestContext,
 } from "./index.js";
-import { bearerToken } from "./security.js";
+import { resolveBaseUrl } from "./context.js";
+import { createHttpProjectReadRepository } from "./hostedRepositories.js";
+import { hostedFetch } from "./hosted.js";
+import {
+  credentialsMatch,
+  createHttpSecurityConfig,
+  hostAllowed,
+  originAllowed,
+  readJsonBody,
+  requestHost,
+  requestCredential,
+  type HttpSecurityConfig,
+  RequestBodyTooLargeError,
+} from "./httpSecurity.js";
 
 const SESSION_HEADER = "mcp-session-id";
 const MCP_PATH = "/mcp";
@@ -32,26 +47,50 @@ interface Session {
    * async context on every request for the session so tool handlers resolve the
    * right builder even though the SDK owns the request lifecycle.
    */
-  token: string | undefined;
+  token: string;
   baseUrl: string | undefined;
+  lastAccessAt: number;
 }
 
-const sessions = new Map<string, Session>();
+type CredentialValidationResult = "invalid" | "unavailable" | "valid";
 
-/**
- * Extract the builder token from an incoming request. Mirrors the stdio model
- * (a Buffalo API key, `bp_...`, forwarded as a Bearer token to the hosted API),
- * just sourced per-request instead of per-process. Falls back to the process
- * `BUFFALO_TOKEN` so a single-tenant HTTP deployment behaves like stdio.
- */
-function tokenFromRequest(req: IncomingMessage): string | undefined {
-  return (
-    bearerToken(req.headers["authorization"]) ?? process.env["BUFFALO_TOKEN"]
-  );
+type CredentialValidator = (
+  token: string,
+  baseUrl: string,
+) => Promise<CredentialValidationResult>;
+
+interface BuffaloHttpRequestListener {
+  (req: IncomingMessage, res: ServerResponse): void;
+  close(): Promise<void>;
+}
+
+function isAddressInfo(
+  address: AddressInfo | string | null,
+): address is AddressInfo {
+  return address !== null && typeof address === "object";
 }
 
 function baseUrlOverride(): string | undefined {
   return process.env["BUFFALO_BASE_URL"];
+}
+
+async function validateBuilderCredential(
+  token: string,
+  baseUrl: string,
+): Promise<CredentialValidationResult> {
+  try {
+    await withHostedRequestContext({ token, baseUrl }, () =>
+      createHttpProjectReadRepository({
+        baseUrl,
+        fetchImpl: (request, init) => hostedFetch(String(request), init),
+      }).list(),
+    );
+    return "valid";
+  } catch (error) {
+    return error instanceof HostedRequestError && error.kind === "unauthorized"
+      ? "invalid"
+      : "unavailable";
+  }
 }
 
 function sessionIdFromRequest(req: IncomingMessage): string | undefined {
@@ -59,26 +98,70 @@ function sessionIdFromRequest(req: IncomingMessage): string | undefined {
   return Array.isArray(header) ? header[0] : header;
 }
 
-async function readJsonBody(req: IncomingMessage): Promise<object | undefined> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) {
-    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-  }
-  if (chunks.length === 0) {
-    return undefined;
-  }
-  const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  if (!parsed || typeof parsed !== "object") {
-    throw new SyntaxError("MCP request body must be a JSON object or batch");
-  }
-  return parsed;
+function closeSessionTransport(transport: StreamableHTTPServerTransport): void {
+  void transport.close().catch(() => undefined);
 }
 
-function writeJson(
-  res: ServerResponse,
-  status: number,
-  body: Record<string, unknown>,
+function pruneExpiredSessions(
+  sessions: Map<string, Session>,
+  sessionTtlMs: number,
 ): void {
+  const now = Date.now();
+  for (const [sessionId, session] of sessions) {
+    if (now - session.lastAccessAt >= sessionTtlMs) {
+      sessions.delete(sessionId);
+      closeSessionTransport(session.transport);
+    }
+  }
+}
+
+function oldestSessionId(sessions: Map<string, Session>): string | undefined {
+  let oldestId: string | undefined;
+  let oldestAccess = Number.POSITIVE_INFINITY;
+  for (const [sessionId, session] of sessions) {
+    if (session.lastAccessAt < oldestAccess) {
+      oldestId = sessionId;
+      oldestAccess = session.lastAccessAt;
+    }
+  }
+  return oldestId;
+}
+
+function registerSession(
+  sessions: Map<string, Session>,
+  sessionId: string,
+  session: Session,
+  config: HttpSecurityConfig,
+): void {
+  pruneExpiredSessions(sessions, config.sessionTtlMs);
+  while (sessions.size >= config.maxSessions) {
+    const oldestId = oldestSessionId(sessions);
+    if (!oldestId) {
+      break;
+    }
+    const oldest = sessions.get(oldestId);
+    sessions.delete(oldestId);
+    if (oldest) {
+      closeSessionTransport(oldest.transport);
+    }
+  }
+  sessions.set(sessionId, session);
+}
+
+function unauthorized(res: ServerResponse): void {
+  jsonRpcError(
+    res,
+    401,
+    -32001,
+    "MCP builder credentials are missing or invalid.",
+  );
+}
+
+function forbiddenOrigin(res: ServerResponse): void {
+  jsonRpcError(res, 403, -32003, "MCP request origin is not allowed.");
+}
+
+function writeJson<T>(res: ServerResponse, status: number, body: T): void {
   res.writeHead(status, { "content-type": "application/json" });
   res.end(JSON.stringify(body));
 }
@@ -102,13 +185,28 @@ function jsonRpcError(
  * the transport closes (client DELETE, disconnect, or server shutdown).
  */
 async function openSession(
-  token: string | undefined,
+  sessions: Map<string, Session>,
+  token: string,
   baseUrl: string | undefined,
+  requestHostValue: string,
+  config: HttpSecurityConfig,
 ): Promise<Session> {
   const transport = new StreamableHTTPServerTransport({
     sessionIdGenerator: () => randomUUID(),
+    allowedHosts: [requestHostValue],
+    enableDnsRebindingProtection: true,
     onsessioninitialized: (sessionId) => {
-      sessions.set(sessionId, { transport, token, baseUrl });
+      registerSession(
+        sessions,
+        sessionId,
+        {
+          transport,
+          token,
+          baseUrl,
+          lastAccessAt: Date.now(),
+        },
+        config,
+      );
     },
   });
 
@@ -120,26 +218,35 @@ async function openSession(
 
   const server = createBuffaloMcpServer();
   await server.connect(transport);
-  return { transport, token, baseUrl };
+  return { transport, token, baseUrl, lastAccessAt: Date.now() };
 }
 
 async function handleMcpRequest(
+  sessions: Map<string, Session>,
   req: IncomingMessage,
   res: ServerResponse,
+  config: HttpSecurityConfig,
+  validateCredential: CredentialValidator,
 ): Promise<void> {
-  const token = tokenFromRequest(req);
-  const baseUrl = baseUrlOverride();
+  pruneExpiredSessions(sessions, config.sessionTtlMs);
+
+  if (!hostAllowed(req, config)) {
+    jsonRpcError(res, 403, -32005, "MCP request host is not allowed.");
+    return;
+  }
+
+  if (!originAllowed(req, config)) {
+    forbiddenOrigin(res);
+    return;
+  }
+
+  const token = requestCredential(req);
 
   // Every hosted tool needs a builder token. Reject unauthenticated requests
   // before any MCP work — the HTTP path must not be weaker than stdio, where a
   // missing token already blocks all hosted tools.
   if (!token) {
-    jsonRpcError(
-      res,
-      401,
-      -32001,
-      "Missing builder credentials. Send Authorization: Bearer bp_... (a Buffalo Projects API key) or set BUFFALO_TOKEN on the server.",
-    );
+    unauthorized(res);
     return;
   }
 
@@ -151,8 +258,14 @@ async function handleMcpRequest(
       jsonRpcError(res, 400, -32000, "Unknown or missing MCP session id.");
       return;
     }
-    await withHostedRequestContext({ token: session.token, baseUrl }, () =>
-      session.transport.handleRequest(req, res),
+    if (!credentialsMatch(session.token, token)) {
+      unauthorized(res);
+      return;
+    }
+    session.lastAccessAt = Date.now();
+    await withHostedRequestContext(
+      { token: session.token, baseUrl: session.baseUrl },
+      () => session.transport.handleRequest(req, res),
     );
     return;
   }
@@ -164,8 +277,14 @@ async function handleMcpRequest(
       jsonRpcError(res, 400, -32000, "Unknown or missing MCP session id.");
       return;
     }
-    await withHostedRequestContext({ token: session.token, baseUrl }, () =>
-      session.transport.handleRequest(req, res),
+    if (!credentialsMatch(session.token, token)) {
+      unauthorized(res);
+      return;
+    }
+    session.lastAccessAt = Date.now();
+    await withHostedRequestContext(
+      { token: session.token, baseUrl: session.baseUrl },
+      () => session.transport.handleRequest(req, res),
     );
     return;
   }
@@ -175,25 +294,53 @@ async function handleMcpRequest(
     return;
   }
 
-  let parsedBody: unknown;
-  try {
-    parsedBody = await readJsonBody(req);
-  } catch {
-    jsonRpcError(res, 400, -32700, "Invalid JSON body.");
-    return;
-  }
-
   const sessionId = sessionIdFromRequest(req);
   const existing = sessionId ? sessions.get(sessionId) : undefined;
 
-  // Init vs subsequent: an initialize request opens a new session; everything
-  // else must carry a known session id.
   if (existing) {
-    await withHostedRequestContext({ token: existing.token, baseUrl }, () =>
-      existing.transport.handleRequest(req, res, parsedBody),
+    if (!credentialsMatch(existing.token, token)) {
+      unauthorized(res);
+      return;
+    }
+    let parsedBody: object | undefined;
+    try {
+      parsedBody = await readJsonBody(req, config.maxBodyBytes);
+    } catch (error) {
+      if (error instanceof RequestBodyTooLargeError) {
+        jsonRpcError(res, 413, -32004, "MCP request body is too large.");
+      } else {
+        jsonRpcError(res, 400, -32700, "Invalid JSON body.");
+      }
+      return;
+    }
+    existing.lastAccessAt = Date.now();
+    await withHostedRequestContext(
+      { token: existing.token, baseUrl: existing.baseUrl },
+      () => existing.transport.handleRequest(req, res, parsedBody),
     );
     return;
   }
+
+  if (sessionId) {
+    req.resume();
+    jsonRpcError(res, 400, -32000, "Unknown or missing MCP session id.");
+    return;
+  }
+
+  let parsedBody: object | undefined;
+  try {
+    parsedBody = await readJsonBody(req, config.maxBodyBytes);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
+      jsonRpcError(res, 413, -32004, "MCP request body is too large.");
+    } else {
+      jsonRpcError(res, 400, -32700, "Invalid JSON body.");
+    }
+    return;
+  }
+
+  // Init vs subsequent: an initialize request opens a new session; everything
+  // else must carry a known session id.
 
   if (!isInitializeRequest(parsedBody)) {
     jsonRpcError(
@@ -205,20 +352,58 @@ async function handleMcpRequest(
     return;
   }
 
-  const session = await openSession(token, baseUrl);
-  await withHostedRequestContext({ token, baseUrl }, () =>
+  const sessionBaseUrl = baseUrlOverride() ?? resolveBaseUrl();
+  const validation = await validateCredential(token, sessionBaseUrl);
+  if (validation === "invalid") {
+    unauthorized(res);
+    return;
+  }
+  if (validation === "unavailable") {
+    jsonRpcError(
+      res,
+      503,
+      -32006,
+      "MCP builder credentials could not be verified right now.",
+    );
+    return;
+  }
+
+  const requestHostValue = requestHost(req);
+  if (requestHostValue === undefined) {
+    jsonRpcError(res, 403, -32005, "MCP request host is not allowed.");
+    return;
+  }
+  const session = await openSession(
+    sessions,
+    token,
+    sessionBaseUrl,
+    requestHostValue,
+    config,
+  );
+  await withHostedRequestContext({ token, baseUrl: session.baseUrl }, () =>
     session.transport.handleRequest(req, res, parsedBody),
   );
 }
 
 interface BuffaloHttpRequestListenerDependencies {
   handleMcp?: (req: IncomingMessage, res: ServerResponse) => Promise<void>;
-  logError?: (message: string, error: unknown) => void;
+  logError?: (message: string, error: Error) => void;
+  validateCredential?: CredentialValidator;
 }
 
-function logStandaloneMcpError(message: string, error: unknown): void {
+function logStandaloneMcpError(message: string, error: Error): void {
   // eslint-disable-next-line no-console
   console.error(message, error);
+}
+
+async function closeSessions(sessions: Map<string, Session>): Promise<void> {
+  const activeSessions = [...sessions.values()];
+  sessions.clear();
+  await Promise.all(
+    activeSessions.map(async (session) => {
+      await session.transport.close().catch(() => undefined);
+    }),
+  );
 }
 
 /**
@@ -229,39 +414,53 @@ function logStandaloneMcpError(message: string, error: unknown): void {
  * message that cannot disclose upstream responses, credentials, or storage.
  */
 export function createBuffaloHttpRequestListener({
-  handleMcp = handleMcpRequest,
   logError = logStandaloneMcpError,
-}: BuffaloHttpRequestListenerDependencies = {}) {
-  return (req: IncomingMessage, res: ServerResponse): void => {
-    const url = new URL(
-      req.url ?? "/",
-      `http://${req.headers.host ?? "localhost"}`,
-    );
+  handleMcp,
+  validateCredential = validateBuilderCredential,
+}: BuffaloHttpRequestListenerDependencies = {}): BuffaloHttpRequestListener {
+  const config = createHttpSecurityConfig();
+  const sessions = new Map<string, Session>();
+  const requestHandler =
+    handleMcp ??
+    ((req: IncomingMessage, res: ServerResponse) =>
+      handleMcpRequest(sessions, req, res, config, validateCredential));
+  return Object.assign(
+    (req: IncomingMessage, res: ServerResponse): void => {
+      const url = new URL(
+        req.url ?? "/",
+        `http://${req.headers.host ?? "localhost"}`,
+      );
 
-    if (url.pathname === HEALTH_PATH && req.method === "GET") {
-      writeJson(res, 200, {
-        ok: true,
-        server: buffaloMcpPackage.name,
-        transport: "streamable-http",
-        activeSessions: sessions.size,
-      });
-      return;
-    }
+      if (url.pathname === HEALTH_PATH && req.method === "GET") {
+        pruneExpiredSessions(sessions, config.sessionTtlMs);
+        writeJson(res, 200, {
+          ok: true,
+          server: buffaloMcpPackage.name,
+          transport: "streamable-http",
+          activeSessions: sessions.size,
+        });
+        return;
+      }
 
-    if (url.pathname === MCP_PATH) {
-      void handleMcp(req, res).catch((error) => {
-        logError("Standalone MCP request failed:", error);
-        if (!res.headersSent) {
-          jsonRpcError(res, 500, -32603, "MCP request failed.");
-        } else {
-          res.end();
-        }
-      });
-      return;
-    }
+      if (url.pathname === MCP_PATH) {
+        void requestHandler(req, res).catch((error) => {
+          logError(
+            "Standalone MCP request failed:",
+            error instanceof Error ? error : new Error(String(error)),
+          );
+          if (!res.headersSent) {
+            jsonRpcError(res, 500, -32603, "MCP request failed.");
+          } else {
+            res.end();
+          }
+        });
+        return;
+      }
 
-    jsonRpcError(res, 404, -32601, "Not found.");
-  };
+      jsonRpcError(res, 404, -32601, "Not found.");
+    },
+    { close: () => closeSessions(sessions) },
+  );
 }
 
 /**
@@ -282,25 +481,22 @@ export async function runHttpServer(): Promise<Server> {
   const port = Number.parseInt(process.env["PORT"] ?? "3334", 10);
   const host = process.env["HOST"] ?? "127.0.0.1";
 
-  const httpServer = createServer(createBuffaloHttpRequestListener());
+  const requestListener = createBuffaloHttpRequestListener();
+  const httpServer = createServer(requestListener);
 
   await new Promise<void>((resolve) => {
     httpServer.listen(port, host, resolve);
   });
 
   const address = httpServer.address();
-  const boundPort =
-    address && typeof address !== "string" ? address.port : port;
+  const boundPort = isAddressInfo(address) ? address.port : port;
   // eslint-disable-next-line no-console
   console.error(
     `[${buffaloMcpPackage.name}] Streamable-HTTP transport listening on http://${host}:${boundPort}${MCP_PATH} (health: ${HEALTH_PATH})`,
   );
 
   const shutdown = () => {
-    for (const session of sessions.values()) {
-      void session.transport.close();
-    }
-    sessions.clear();
+    void requestListener.close();
     httpServer.close();
   };
   process.on("SIGINT", shutdown);

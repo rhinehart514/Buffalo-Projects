@@ -4,7 +4,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { Camera } from "@/icons";
 import { storage } from "@/services/firebase";
 import { logger } from "@/utils/logger";
@@ -113,7 +113,7 @@ export function AvatarUpload({
                 URL.revokeObjectURL(previewUrl);
               }
               setPreviewUrl(null);
-              toast.success("Avatar uploaded. Save identity to apply.");
+              toast.success("Photo uploaded. Save your Profile to apply it.");
             } catch (err) {
               logger.error("Failed to get download URL:", err);
               toast.error("Upload failed. Please try again.");

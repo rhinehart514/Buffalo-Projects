@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 
 import type { BuilderItem } from "../types";
 
-import { Button } from "@/components/ui";
 import { badgeVariants } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Card, cardVariants } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 

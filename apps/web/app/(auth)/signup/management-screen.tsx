@@ -59,8 +59,8 @@ export function ManagementSignUpScreen({
     <FocusShell>
       <AuthHeader
         eyebrow="Resource access"
-        title="Create a private account."
-        description="This identifies you for an Organization, Space, or Cohort invitation. It does not create a public profile, a Project, or authority you have not been granted."
+        title="Create an account to continue"
+        description="This account identifies you when an Organization, Space, or Cohort grants access. It does not create a public profile or give you authority over a resource."
       />
 
       <form
@@ -120,7 +120,7 @@ export function ManagementSignUpScreen({
           isLoading={submitting}
           loadingLabel="Creating account"
         >
-          Create private account
+          Create account
         </AuthSubmitButton>
 
         <p className="text-center text-[12px] text-foreground-secondary">

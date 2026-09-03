@@ -5,6 +5,7 @@ export const PUBLIC_UTILITY_LINKS = [
 ] as const;
 
 export const PUBLIC_FOOTER_LINKS = [
+  { href: "/organizations", label: "Organizations" },
   { href: "/spaces", label: "Spaces" },
   { href: "/open-cohort", label: "Working room" },
   { href: "/events", label: "Buffalo calendar" },

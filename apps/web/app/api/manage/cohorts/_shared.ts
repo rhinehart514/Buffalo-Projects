@@ -43,6 +43,7 @@ export function privateUnavailableResponse(): NextResponse {
   );
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted request data before field access.
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -86,6 +87,7 @@ export function requestIdFrom(body: Record<string, unknown>): string | null {
   return z.string().trim().min(1).max(200).parse(value);
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.
 export function dataResponse(data: unknown, status = 200): NextResponse {
   return NextResponse.json(
     { ok: true, data },
@@ -114,6 +116,7 @@ export function invalidateCohortProjection(
   }
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Route failures are normalized into a safe response at this boundary.
 export function mapCohortError(error: unknown): NextResponse {
   if (error instanceof SpaceCapabilityError) {
     if (error.code === "unauthorized" || error.code === "not-found") {

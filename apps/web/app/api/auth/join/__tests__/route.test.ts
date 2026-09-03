@@ -1,3 +1,4 @@
+// oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates Firebase Admin, rate limiting, identity, and logging boundaries while exercising the join transaction contract.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {

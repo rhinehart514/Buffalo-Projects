@@ -81,6 +81,7 @@ function normalizedDataKey(key: string): string {
 }
 
 function collectSensitiveExportKeys(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This recursive guard inspects untrusted portable data for forbidden fields.
   value: unknown,
   path: string,
   issues: string[],
@@ -102,6 +103,7 @@ function collectSensitiveExportKeys(
   }
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard rejects sensitive fields before portable data crosses installations.
 function assertPortableDataSafe(value: unknown, root: string): void {
   const issues: string[] = [];
   collectSensitiveExportKeys(value, root, issues);
@@ -115,6 +117,7 @@ function assertPortableDataSafe(value: unknown, root: string): void {
  * second check after Zod so an importer cannot accidentally carry credentials
  * or participant contact data into another installation.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This importer parses portable data before it crosses installations.
 export function parseNetworkExport(value: unknown): NetworkExport {
   const parsed = networkExportSchema.parse(value);
   assertPortableDataSafe(parsed.records, "records");
@@ -255,6 +258,7 @@ export interface NetworkFeedVerificationResult {
 
 /** Verify feed shape, freshness, identity, digest, and signature in that order. */
 export async function verifySignedNetworkFeed(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Signed feed data remains untrusted until schema and signature verification complete.
   rawFeed: unknown,
   input: {
     readonly resource: NetworkResourceRef;

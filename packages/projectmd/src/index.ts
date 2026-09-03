@@ -8,6 +8,7 @@ import {
   type ProjectMilestone,
   type ProjectStage,
   type ProjectTemplateType,
+  type EvidenceBindings,
   type SkillEvidence,
 } from "@buffalo/schema";
 
@@ -646,17 +647,18 @@ function sectionMilestones(
 
       const remainder = dateMatch?.[2] ?? line;
       const noteSeparator = remainder.indexOf(": ");
-      return {
+      const milestone: ProjectMilestone = {
         id: `milestone-${index + 1}`,
         date: dateMatch?.[1] ?? "",
         title:
           noteSeparator >= 0
             ? remainder.slice(0, noteSeparator).trim()
             : remainder,
-        ...(noteSeparator >= 0
-          ? { note: remainder.slice(noteSeparator + 2).trim() }
-          : {}),
       };
+      if (noteSeparator >= 0) {
+        milestone.note = remainder.slice(noteSeparator + 2).trim();
+      }
+      return milestone;
     });
 }
 
@@ -916,6 +918,23 @@ export function projectFromMarkdown(
     sectionText(sections, ["profile headline"]);
   const currentAsk = sectionText(sections, ["current ask", "share use case"]);
 
+  const githubBinding = buffaloMetadataValue(markdown, "github-binding");
+  const evidenceBindings: EvidenceBindings = {
+    customUrls: unique([
+      ...labeledEvidenceUrls(sections, "project supporting source"),
+      ...labeledEvidenceUrls(sections, "supporting source"),
+      ...urls.filter(
+        (url) =>
+          url !== projectUrl &&
+          url !== githubRepoUrl &&
+          url !== coverImageUrl &&
+          !explicitEvidenceUrls(sections).includes(url) &&
+          !labeledEvidenceUrls(sections, "buffalo project page").includes(url),
+      ),
+    ]),
+  };
+  if (githubBinding) evidenceBindings.githubRepo = githubBinding;
+
   return {
     id: options.id ?? (slugify(title) || "local-project"),
     builderId: options.builderId ?? "local-builder",
@@ -941,25 +960,7 @@ export function projectFromMarkdown(
     order: 0,
     evidence,
     milestones,
-    evidenceBindings: {
-      ...(buffaloMetadataValue(markdown, "github-binding")
-        ? { githubRepo: buffaloMetadataValue(markdown, "github-binding") }
-        : {}),
-      customUrls: unique([
-        ...labeledEvidenceUrls(sections, "project supporting source"),
-        ...labeledEvidenceUrls(sections, "supporting source"),
-        ...urls.filter(
-          (url) =>
-            url !== projectUrl &&
-            url !== githubRepoUrl &&
-            url !== coverImageUrl &&
-            !explicitEvidenceUrls(sections).includes(url) &&
-            !labeledEvidenceUrls(sections, "buffalo project page").includes(
-              url,
-            ),
-        ),
-      ]),
-    },
+    evidenceBindings,
     createdAt: now,
     lastActiveAt: now,
   };

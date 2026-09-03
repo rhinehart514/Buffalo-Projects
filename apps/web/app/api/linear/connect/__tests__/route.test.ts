@@ -58,4 +58,28 @@ describe("GET /api/linear/connect", () => {
     });
     expect(cookie).toContain("HttpOnly");
   });
+
+  it.each([
+    "/\\evil.example/account",
+    "/%5Cevil.example/account",
+    "/%2F%2Fevil.example/account",
+    "/%0D%0Aset-cookie:evil",
+  ])("rejects an unsafe return path: %s", async (returnTo) => {
+    const response = await GET(
+      new Request(
+        `https://buffaloprojects.com/api/linear/connect?returnTo=${encodeURIComponent(returnTo)}`,
+        {
+          headers: {
+            Accept: "application/json",
+            Authorization: "Bearer test-token",
+          },
+        },
+      ),
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      error: "Invalid return path",
+    });
+  });
 });

@@ -9,20 +9,18 @@ import {
   type FormEvent,
 } from "react";
 
-import {
-  Alert,
-  Button,
-  ConfirmDialog,
-  EmptyState,
-  Input,
-  PageHeader,
-  PageShell,
-  Select,
-  Skeleton,
-  Surface,
-  Textarea,
-} from "@/components/ui";
+import { Alert } from "@/components/ui/Alert";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/Dialog";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
+import { Textarea } from "@/components/ui/Textarea";
 import { getIdToken } from "@/lib/getIdToken";
+import { cohortInvitationHref } from "@/lib/managedResourceRoutes";
 
 type CohortRole = "convener" | "facilitator" | "participant";
 
@@ -172,7 +170,7 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
   const [inviteRole, setInviteRole] = useState<"participant" | "facilitator">(
     "participant",
   );
-  const [inviteToken, setInviteToken] = useState<string | null>(null);
+  const [inviteHref, setInviteHref] = useState<string | null>(null);
   const [inviting, setInviting] = useState(false);
   const [showSpaceForm, setShowSpaceForm] = useState(false);
   const [spaceId, setSpaceId] = useState("");
@@ -379,7 +377,7 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
       return;
     }
     setInviting(true);
-    setInviteToken(null);
+    setInviteHref(null);
     setNotice(null);
     try {
       const response = await authorizedFetch(
@@ -398,17 +396,22 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
           }),
         },
       );
-      const created = await readData<{ token: string }>(
-        response,
-        "Unable to issue invitation.",
+      const created = await readData<{
+        invitation: { id: string };
+        token: string;
+      }>(response, "Unable to issue invitation.");
+      setInviteHref(
+        new URL(
+          cohortInvitationHref(cohortId, created.invitation.id, created.token),
+          window.location.origin,
+        ).toString(),
       );
-      setInviteToken(created.token);
       setInviteAddress("");
       await load(true);
       setNotice({
         kind: "success",
         message:
-          "Invitation issued. Copy the one-time token before leaving this page.",
+          "Invitation issued. Copy the private link before leaving this page.",
       });
     } catch (cause) {
       handleFailure(cause, "Unable to issue invitation.");
@@ -603,9 +606,13 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
       contentClassName="max-w-reading pb-24 font-sans"
       header={
         <>
-          <Button asChild variant="link" size="sm">
-            <Link href="/manage/cohorts">← Your Cohorts</Link>
-          </Button>
+          <ButtonLink
+            render={<Link href="/manage/cohorts" />}
+            variant="link"
+            size="sm"
+          >
+            ← Your Cohorts
+          </ButtonLink>
           <PageHeader
             className="mt-7"
             eyebrow={`${titleCase(projection.cohort.lifecycle)} · Private Cohort · ${titleCase(role)}`}
@@ -652,24 +659,32 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
         >
           <h2 className="text-lg font-semibold">Shared context</h2>
           <div className="mt-6 grid gap-5">
-            <Input
-              label="Cohort name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              required
-            />
-            <Textarea
-              label="Why this group continues"
-              value={purpose}
-              onChange={(event) => setPurpose(event.target.value)}
-              rows={4}
-            />
-            <Input
-              label="Rhythm"
-              helperText="For example, every other Thursday."
-              value={cadence}
-              onChange={(event) => setCadence(event.target.value)}
-            />
+            <Field.Root>
+              <Field.Label>Cohort name</Field.Label>
+              <Input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                required
+              />
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>Why this group continues</Field.Label>
+              <Textarea
+                value={purpose}
+                onChange={(event) => setPurpose(event.target.value)}
+                rows={4}
+              />
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>Rhythm</Field.Label>
+              <Input
+                value={cadence}
+                onChange={(event) => setCadence(event.target.value)}
+              />
+              <Field.Description>
+                For example, every other Thursday.
+              </Field.Description>
+            </Field.Root>
           </div>
           <Button
             type="submit"
@@ -701,11 +716,13 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
                   {formatDate(nextMeeting.startsAt)}
                 </p>
                 {nextMeeting.meetingUrl ? (
-                  <Button asChild className="mt-5">
-                    <a href={nextMeeting.meetingUrl} rel="noreferrer">
-                      Join private meeting
-                    </a>
-                  </Button>
+                  <ButtonLink
+                    className="mt-5"
+                    href={nextMeeting.meetingUrl}
+                    rel="noreferrer"
+                  >
+                    Join private meeting
+                  </ButtonLink>
                 ) : (
                   <p className="mt-4 text-sm text-foreground-tertiary">
                     No meeting link has been added.
@@ -742,46 +759,56 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
             onSubmit={(event) => void scheduleMeeting(event)}
             className="mt-8 grid max-w-2xl gap-5 border-l-2 border-success/40 pl-5"
           >
-            <Input
-              label="Meeting name"
-              value={meetingTitle}
-              onChange={(event) => setMeetingTitle(event.target.value)}
-              required
-            />
+            <Field.Root>
+              <Field.Label>Meeting name</Field.Label>
+              <Input
+                value={meetingTitle}
+                onChange={(event) => setMeetingTitle(event.target.value)}
+                required
+              />
+            </Field.Root>
             <div className="grid gap-5 sm:grid-cols-2">
-              <Input
-                label="Starts"
-                type="datetime-local"
-                value={meetingTimes.startsAt}
-                onChange={(event) =>
-                  setMeetingTimes((current) => ({
-                    ...current,
-                    startsAt: event.target.value,
-                  }))
-                }
-                required
-              />
-              <Input
-                label="Ends"
-                type="datetime-local"
-                value={meetingTimes.endsAt}
-                onChange={(event) =>
-                  setMeetingTimes((current) => ({
-                    ...current,
-                    endsAt: event.target.value,
-                  }))
-                }
-                required
-              />
+              <Field.Root>
+                <Field.Label>Starts</Field.Label>
+                <Input
+                  type="datetime-local"
+                  value={meetingTimes.startsAt}
+                  onChange={(event) =>
+                    setMeetingTimes((current) => ({
+                      ...current,
+                      startsAt: event.target.value,
+                    }))
+                  }
+                  required
+                />
+              </Field.Root>
+              <Field.Root>
+                <Field.Label>Ends</Field.Label>
+                <Input
+                  type="datetime-local"
+                  value={meetingTimes.endsAt}
+                  onChange={(event) =>
+                    setMeetingTimes((current) => ({
+                      ...current,
+                      endsAt: event.target.value,
+                    }))
+                  }
+                  required
+                />
+              </Field.Root>
             </div>
-            <Input
-              label="Private meeting link"
-              type="url"
-              helperText="Optional. This link is never returned by public Cohort routes."
-              value={meetingUrl}
-              onChange={(event) => setMeetingUrl(event.target.value)}
-              placeholder="https://"
-            />
+            <Field.Root>
+              <Field.Label>Private meeting link</Field.Label>
+              <Input
+                type="url"
+                value={meetingUrl}
+                onChange={(event) => setMeetingUrl(event.target.value)}
+                placeholder="https://"
+              />
+              <Field.Description>
+                Optional. This link is never returned by public Cohort routes.
+              </Field.Description>
+            </Field.Root>
             <Button
               type="submit"
               status={scheduling ? "pending" : undefined}
@@ -848,25 +875,46 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
                 onSubmit={(event) => void invite(event)}
                 className="mt-5 grid gap-4"
               >
-                <Input
-                  label="Email"
-                  type="email"
-                  value={inviteAddress}
-                  onChange={(event) => setInviteAddress(event.target.value)}
-                  required
-                />
-                <Select
-                  label="Role"
-                  value={inviteRole}
-                  onChange={(event) =>
-                    setInviteRole(
-                      event.target.value as "participant" | "facilitator",
-                    )
-                  }
-                >
-                  <option value="participant">Participant</option>
-                  <option value="facilitator">Facilitator</option>
-                </Select>
+                <Field.Root>
+                  <Field.Label>Email</Field.Label>
+                  <Input
+                    type="email"
+                    value={inviteAddress}
+                    onChange={(event) => setInviteAddress(event.target.value)}
+                    required
+                  />
+                </Field.Root>
+                <Field.Root>
+                  <Field.Label nativeLabel={false}>Role</Field.Label>
+                  <Select.Root
+                    value={inviteRole}
+                    items={{
+                      participant: "Participant",
+                      facilitator: "Facilitator",
+                    }}
+                    onValueChange={(value) => {
+                      if (value === "participant" || value === "facilitator") {
+                        setInviteRole(value);
+                      }
+                    }}
+                  >
+                    <Select.Trigger>
+                      <Select.Value />
+                    </Select.Trigger>
+                    <Select.Portal>
+                      <Select.Positioner>
+                        <Select.Popup>
+                          <Select.Item value="participant">
+                            Participant
+                          </Select.Item>
+                          <Select.Item value="facilitator">
+                            Facilitator
+                          </Select.Item>
+                        </Select.Popup>
+                      </Select.Positioner>
+                    </Select.Portal>
+                  </Select.Root>
+                </Field.Root>
                 <Button
                   type="submit"
                   variant="secondary"
@@ -876,26 +924,27 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
                   Issue seven-day invitation
                 </Button>
               </form>
-              {inviteToken ? (
+              {inviteHref ? (
                 <div
                   className="mt-5 border-l-2 border-success/50 pl-4"
                   role="status"
                 >
                   <p className="text-sm font-medium">
-                    Copy this token now. It will not appear again.
+                    Copy this private invitation link now. It will not appear
+                    again.
                   </p>
                   <code className="mt-2 block break-all text-xs text-foreground-secondary">
-                    {inviteToken}
+                    {inviteHref}
                   </code>
                   <Button
                     variant="link"
                     size="sm"
                     className="mt-2"
                     onClick={() =>
-                      void navigator.clipboard.writeText(inviteToken)
+                      void navigator.clipboard.writeText(inviteHref)
                     }
                   >
-                    Copy token
+                    Copy invitation link
                   </Button>
                 </div>
               ) : null}
@@ -969,67 +1018,83 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
             onSubmit={(event) => void requestSpace(event)}
             className="mt-8 grid max-w-2xl gap-5 border-l-2 border-border-hover pl-5"
           >
-            <Input
-              label="Space id"
-              helperText="Use the Space's stable id from its page."
-              value={spaceId}
-              onChange={(event) => setSpaceId(event.target.value)}
-              required
-            />
-            <Textarea
-              label="What would the room make possible?"
-              value={spacePurpose}
-              onChange={(event) => setSpacePurpose(event.target.value)}
-              rows={3}
-              required
-            />
+            <Field.Root>
+              <Field.Label>Space id</Field.Label>
+              <Input
+                value={spaceId}
+                onChange={(event) => setSpaceId(event.target.value)}
+                required
+              />
+              <Field.Description>
+                Use the Space&apos;s stable id from its page.
+              </Field.Description>
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>What would the room make possible?</Field.Label>
+              <Textarea
+                value={spacePurpose}
+                onChange={(event) => setSpacePurpose(event.target.value)}
+                rows={3}
+                required
+              />
+            </Field.Root>
             <div className="grid gap-5 sm:grid-cols-2">
-              <Input
-                label="Starts"
-                type="datetime-local"
-                value={spaceTimes.startsAt}
-                onChange={(event) =>
-                  setSpaceTimes((current) => ({
-                    ...current,
-                    startsAt: event.target.value,
-                  }))
-                }
-                required
-              />
-              <Input
-                label="Ends"
-                type="datetime-local"
-                value={spaceTimes.endsAt}
-                onChange={(event) =>
-                  setSpaceTimes((current) => ({
-                    ...current,
-                    endsAt: event.target.value,
-                  }))
-                }
-                required
-              />
+              <Field.Root>
+                <Field.Label>Starts</Field.Label>
+                <Input
+                  type="datetime-local"
+                  value={spaceTimes.startsAt}
+                  onChange={(event) =>
+                    setSpaceTimes((current) => ({
+                      ...current,
+                      startsAt: event.target.value,
+                    }))
+                  }
+                  required
+                />
+              </Field.Root>
+              <Field.Root>
+                <Field.Label>Ends</Field.Label>
+                <Input
+                  type="datetime-local"
+                  value={spaceTimes.endsAt}
+                  onChange={(event) =>
+                    setSpaceTimes((current) => ({
+                      ...current,
+                      endsAt: event.target.value,
+                    }))
+                  }
+                  required
+                />
+              </Field.Root>
             </div>
-            <Input
-              label="Approximate group size"
-              type="number"
-              min="1"
-              value={groupSize}
-              onChange={(event) => setGroupSize(event.target.value)}
-              required
-            />
+            <Field.Root>
+              <Field.Label>Approximate group size</Field.Label>
+              <Input
+                type="number"
+                min="1"
+                value={groupSize}
+                onChange={(event) => setGroupSize(event.target.value)}
+                required
+              />
+            </Field.Root>
             <div className="grid gap-5 sm:grid-cols-2">
-              <Input
-                label="Contact name"
-                value={contactName}
-                onChange={(event) => setContactName(event.target.value)}
-                required
-              />
-              <Input
-                label="Contact email or phone"
-                value={contactAddress}
-                onChange={(event) => setContactAddress(event.target.value)}
-                required
-              />
+              <Field.Root>
+                <Field.Label>Contact name</Field.Label>
+                <Input
+                  value={contactName}
+                  onChange={(event) => setContactName(event.target.value)}
+                  required
+                />
+              </Field.Root>
+              <Field.Root>
+                <Field.Label>Contact email or phone</Field.Label>
+                <Input
+                  value={contactAddress}
+                  onChange={(event) => setContactAddress(event.target.value)}
+                  required
+                />
+              </Field.Root>
             </div>
             <Button
               type="submit"

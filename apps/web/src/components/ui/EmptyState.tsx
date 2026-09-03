@@ -1,22 +1,21 @@
 import Link from "next/link";
 import { type ElementType, type ReactNode } from "react";
 
-import { Button } from "./Button";
+import { ButtonLink } from "./Button";
 
 import { cn } from "@/lib/utils";
 
 type EmptyStateVariant = "default" | "error" | "permission";
 type EmptyStateSize = "sm" | "md";
+interface EmptyStateLinkAction {
+  label: string;
+  href: string;
+}
 
 interface EmptyStateProps {
   title: string;
   description?: string;
-  action?:
-    | {
-        label: string;
-        href: string;
-      }
-    | ReactNode;
+  action?: EmptyStateLinkAction | ReactNode;
   icon?: ReactNode;
   /** `default` for no-data / onboarding, `error` for failures. */
   variant?: EmptyStateVariant;
@@ -48,6 +47,17 @@ const variantStyles: Record<EmptyStateVariant, { wrap: string; icon: string }> =
     },
   };
 
+function isEmptyStateLinkAction(
+  action: EmptyStateProps["action"],
+): action is EmptyStateLinkAction {
+  return Boolean(
+    action &&
+    typeof action === "object" &&
+    "href" in action &&
+    "label" in action,
+  );
+}
+
 export function EmptyState({
   title,
   description,
@@ -58,12 +68,6 @@ export function EmptyState({
   className = "",
   headingAs: Heading = "h3",
 }: EmptyStateProps) {
-  const isLinkAction =
-    action &&
-    typeof action === "object" &&
-    "href" in action &&
-    "label" in action;
-
   return (
     <div
       data-slot="empty-state"
@@ -80,10 +84,14 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="flex items-center gap-2.5">
+      <div
+        data-slot="empty-state-heading"
+        className="flex items-center gap-2.5"
+      >
         {icon ? (
           <span
             aria-hidden
+            data-slot="empty-state-icon"
             className={cn(
               "flex shrink-0 items-center justify-center [&>svg]:size-full",
               sizeStyles[size].icon,
@@ -93,23 +101,31 @@ export function EmptyState({
             {icon}
           </span>
         ) : null}
-        <Heading className="text-[15px] font-semibold text-foreground">
+        <Heading
+          data-slot="empty-state-title"
+          className="text-[15px] font-semibold text-foreground"
+        >
           {title}
         </Heading>
       </div>
       {description && (
-        <p className="mt-1.5 max-w-[62ch] text-[13px] leading-relaxed text-foreground-secondary">
+        <p
+          data-slot="empty-state-description"
+          className="mt-1.5 max-w-[62ch] text-[13px] leading-relaxed text-foreground-secondary"
+        >
           {description}
         </p>
       )}
       {action && (
-        <div className="mt-4">
-          {isLinkAction ? (
-            <Button asChild size="sm" variant="secondary">
-              <Link href={(action as { href: string }).href}>
-                {(action as { label: string }).label}
-              </Link>
-            </Button>
+        <div data-slot="empty-state-action" className="mt-4">
+          {isEmptyStateLinkAction(action) ? (
+            <ButtonLink
+              render={<Link href={action.href} />}
+              size="sm"
+              variant="secondary"
+            >
+              {action.label}
+            </ButtonLink>
           ) : (
             action
           )}

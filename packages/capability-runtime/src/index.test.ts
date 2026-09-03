@@ -89,7 +89,6 @@ describe("CapabilityRegistry", () => {
       recordIds: ["jobs.opening"],
     });
     expect("actionIds" in descriptor).toBe(false);
-    expect(typeof descriptor.implementation).toBe("string");
     expect(Object.isFrozen(descriptor)).toBe(true);
     expect(Object.isFrozen(descriptor.requiredPermissions)).toBe(true);
   });

@@ -39,7 +39,7 @@ const httpUrlSchema = z
     }
   }, "URL credentials are not allowed");
 
-const authoredFieldsShape = {
+const organizationAuthoredFieldSchemas = {
   displayName: z.string().trim().min(1).max(240).optional(),
   aliases: z.array(z.string().trim().min(1).max(240)).max(100).optional(),
   canonicalWebsite: httpUrlSchema.nullable().optional(),
@@ -54,11 +54,11 @@ export const organizationUpdateCommandSchema = z
     expectedRevision: z.number().int().nonnegative(),
     reason: z.string().trim().min(1).max(500),
     requestId: z.string().trim().min(1).max(200).optional(),
-    ...authoredFieldsShape,
+    ...organizationAuthoredFieldSchemas,
   })
   .strict()
   .superRefine((command, context) => {
-    const authoredKeys = Object.keys(authoredFieldsShape);
+    const authoredKeys = Object.keys(organizationAuthoredFieldSchemas);
     if (
       !authoredKeys.some(
         (key) => command[key as keyof typeof command] !== undefined,
@@ -161,6 +161,7 @@ export async function authorizedOrganization(
   };
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.
 export function privateJson(body: unknown, status = 200): NextResponse {
   return NextResponse.json(body, {
     status,
@@ -253,6 +254,7 @@ export function invalidateOrganizationProjection(
   }
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Route failures are normalized into a safe response at this boundary.
 export function mapOrganizationError(error: unknown): NextResponse {
   if (error instanceof ZodError) {
     return privateJson(

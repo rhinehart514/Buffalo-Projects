@@ -161,4 +161,53 @@ describe("private Cohort room", () => {
       screen.getByRole("button", { name: "Reload latest" }),
     ).toBeInTheDocument();
   });
+
+  it("turns a one-time invitation token into a routable private link", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.endsWith("/invitations") && init?.method === "POST") {
+        return json(
+          {
+            ok: true,
+            data: {
+              invitation: { id: "invitation:one" },
+              token: "private token",
+            },
+          },
+          201,
+        );
+      }
+      if (url.endsWith("/api/manage/cohorts/cohort-1")) {
+        return json({ ok: true, data: detail });
+      }
+      if (url.endsWith("/api/manage/cohorts")) {
+        return json({
+          ok: true,
+          data: [{ cohort: { id: "cohort-1" }, role: "convener" }],
+        });
+      }
+      if (url.endsWith("/space-requests") || url.endsWith("/invitations")) {
+        return json({ ok: true, data: [] });
+      }
+      throw new Error(`Unexpected request: ${url}`);
+    });
+
+    render(<CohortManagementDetail cohortId="cohort-1" />);
+
+    fireEvent.change(await screen.findByRole("textbox", { name: "Email" }), {
+      target: { value: "participant@example.com" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Issue seven-day invitation" }),
+    );
+
+    expect(
+      await screen.findByText(
+        "http://localhost:3000/manage/cohorts/cohort-1/invitations/invitation%3Aone?token=private+token",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Copy invitation link" }),
+    ).toBeInTheDocument();
+  });
 });

@@ -8,6 +8,11 @@ import {
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import {
+  collectUiArchitectureFindings,
+  UI_ARCHITECTURE_FINDING_NAMES,
+} from "./ui-architecture-policy.mjs";
+
 /**
  * Buffalo's design-system drift audit.
  *
@@ -21,8 +26,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
  * The audit owns two kinds of contract:
  * - visual drift: literal colors, arbitrary Tailwind radii, suppressed focus,
  *   and pulsing affordances;
- * - dependency drift: headless behavior primitives stay behind
- *   components/ui, and icon vendors stay behind src/icons.
+ * - architecture drift: headless behavior primitives stay behind
+ *   components/ui, icon vendors stay behind src/icons, and product layers do
+ *   not leak downward;
+ * - migration drift: missing stable slots and React 18 wrapper patterns can be
+ *   retired without new instances replacing them.
  *
  * This is a source check, not a formatter or fixer. It never edits product
  * files; baseline updates are explicit and limited to its own JSON file.
@@ -80,48 +88,8 @@ const VISUAL_CHECKS = [
   },
 ];
 
-const BOUNDARY_CHECKS = [
-  {
-    name: "direct behavior primitive import",
-    // Base UI is the approved foundation. Radix, Headless UI, and Ariakit are
-    // included because adding one of them would silently create a second
-    // behavior primitive boundary. React Aria is intentionally not included:
-    // the design contract permits it for a genuinely complex widget when Base
-    // UI and native semantics do not own that behavior.
-    matches: [
-      /^@base-ui\/react(?:\/|$)/u,
-      /^@radix-ui\/react-/u,
-      /^@headlessui\/react(?:\/|$)/u,
-      /^@ariakit\/react(?:\/|$)/u,
-    ],
-    allowed(file) {
-      return file.startsWith("src/components/ui/");
-    },
-  },
-  {
-    name: "direct icon vendor import",
-    // Product code uses semantic names from src/icons. Keep vendor imports
-    // here so changing icon families remains one bounded migration.
-    matches: [
-      /^@phosphor-icons\/react(?:\/|$)/u,
-      /^lucide-react(?:\/|$)/u,
-      /^react-icons(?:\/|$)/u,
-      /^@heroicons\/react(?:\/|$)/u,
-      /^iconoir-react(?:\/|$)/u,
-    ],
-    allowed(file) {
-      return file === "src/icons/index.ts";
-    },
-  },
-];
-
 const nativeControlPattern =
   /<(?:button|input|textarea|select)\b(?=[^>]*className=)[^>]*>/g;
-
-const IMPORT_PATTERNS = [
-  /\b(?:import|export)\s+(?:type\s+)?(?:[^"'`;]*?\s+from\s*)?["']([^"']+)["']/gu,
-  /\b(?:import|require)\s*\(\s*["']([^"']+)["']\s*\)/gu,
-];
 
 function hasGlobalFocusCoverage(root) {
   const globalsPath = join(root, "src/styles/globals.css");
@@ -203,41 +171,9 @@ function findingKey(finding) {
 function createTotals() {
   return new Map([
     ...VISUAL_CHECKS.map((check) => [check.name, 0]),
-    ...BOUNDARY_CHECKS.map((check) => [check.name, 0]),
+    ...UI_ARCHITECTURE_FINDING_NAMES.map((name) => [name, 0]),
     ["native control focus coverage missing", 0],
   ]);
-}
-
-function collectBoundaryFindings({ root, file, source, addFinding }) {
-  const rel = relativePath(root, file);
-
-  for (const pattern of IMPORT_PATTERNS) {
-    pattern.lastIndex = 0;
-    for (const match of source.matchAll(pattern)) {
-      const specifier = match[1];
-      if (!specifier) {
-        continue;
-      }
-
-      for (const check of BOUNDARY_CHECKS) {
-        if (
-          check.allowed(rel) ||
-          !check.matches.some((candidate) => candidate.test(specifier))
-        ) {
-          continue;
-        }
-        const context = sourceLineAt(source, match.index ?? 0);
-        addFinding({
-          file: rel,
-          line: lineNumberAt(source, match.index ?? 0),
-          name: check.name,
-          value: specifier,
-          context,
-          sample: displaySample(context),
-        });
-      }
-    }
-  }
 }
 
 /**
@@ -258,6 +194,13 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
   for (const file of sourceFiles(absoluteRoot)) {
     const rel = relativePath(absoluteRoot, file);
     const source = readFileSync(file, "utf8");
+
+    for (const finding of collectUiArchitectureFindings({
+      file: rel,
+      source,
+    })) {
+      addFinding(finding);
+    }
 
     for (const match of source.matchAll(nativeControlPattern)) {
       if (globalFocusCoverage) {
@@ -288,8 +231,6 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
         });
       }
     }
-
-    collectBoundaryFindings({ root: absoluteRoot, file, source, addFinding });
   }
 
   return {

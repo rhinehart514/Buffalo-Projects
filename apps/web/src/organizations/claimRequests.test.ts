@@ -1,37 +1,54 @@
 import { describe, expect, it } from "vitest";
 
-import type { Firestore } from "firebase-admin/firestore";
+import type { DocumentData, Firestore } from "firebase-admin/firestore";
 
 import {
   createOrganizationClaimRequestStore,
   organizationClaimRequestId,
 } from "./claimRequests";
+import { organizationRecordFixture } from "./testFixtures";
 
 interface StoredDocument {
   readonly id: string;
-  readonly data: Record<string, unknown>;
+  readonly data: DocumentData;
 }
 
 function fakeFirestore() {
   const documents = new Map<string, StoredDocument>();
-  const db = {
-    collection: (collection: string) => ({
-      doc: (id: string) => {
-        const key = `${collection}/${id}`;
-        return {
-          id,
-          path: key,
-          get: async () => {
-            const document = documents.get(key);
-            return {
-              id,
-              exists: Boolean(document),
-              data: () => document?.data,
-            };
-          },
-        };
-      },
+  const documentReference = (path: string, id: string) => ({
+    id,
+    path,
+    get: async () => {
+      const document = documents.get(path);
+      return {
+        id,
+        exists: Boolean(document),
+        data: () => document?.data,
+      };
+    },
+    collection: (name: string) => collectionReference(`${path}/${name}`),
+  });
+  const collectionReference = (path: string) => ({
+    doc: (id: string) => documentReference(`${path}/${id}`, id),
+    where: () => collectionReference(path),
+    orderBy: () => collectionReference(path),
+    limit: () => collectionReference(path),
+    get: async () => ({
+      docs: [...documents.values()]
+        .filter(
+          (document) =>
+            document.data["status"] === "pending" &&
+            document.id.startsWith("claim-"),
+        )
+        .map((document) => ({
+          id: document.id,
+          exists: true,
+          data: () => document.data,
+        })),
     }),
+  });
+  const implementation = {
+    collection: (collection: string) => collectionReference(collection),
     runTransaction: async (callback: (transaction: unknown) => unknown) => {
       const transaction = {
         get: async (ref: { path: string; id: string }) => {
@@ -42,16 +59,21 @@ function fakeFirestore() {
             data: () => document?.data,
           };
         },
-        create: (
-          ref: { path: string; id: string },
-          data: Record<string, unknown>,
-        ) => {
+        create: (ref: { path: string; id: string }, data: DocumentData) => {
+          documents.set(ref.path, { id: ref.id, data });
+        },
+        set: (ref: { path: string; id: string }, data: DocumentData) => {
+          documents.set(ref.path, { id: ref.id, data });
+        },
+        update: (ref: { path: string; id: string }, data: DocumentData) => {
           documents.set(ref.path, { id: ref.id, data });
         },
       };
       return callback(transaction);
     },
-  } as unknown as Firestore;
+  };
+  // SAFETY: The store test exercises only collection/doc/get and runTransaction/create, all implemented above.
+  const db = implementation as Firestore;
   return { db, documents };
 }
 
@@ -63,6 +85,12 @@ describe("Organization claim request store", () => {
       organizationId: "organization:test",
       organizationSlug: "test-organization",
       organizationRevision: 0,
+      organization: organizationRecordFixture({
+        id: "organization:test",
+        slug: "test-organization",
+        stewardship: "unclaimed",
+        revision: 0,
+      }),
       claimantSubjectId: "person-1",
       claimantEmail: "person@example.org",
       reason: "I represent and maintain this Organization",
@@ -78,7 +106,14 @@ describe("Organization claim request store", () => {
     expect(second.request.id).toBe(
       organizationClaimRequestId("organization:test", "person-1"),
     );
-    expect(documents.size).toBe(1);
+    expect(
+      [...documents.values()].filter((document) =>
+        document.id.startsWith("claim-"),
+      ),
+    ).toHaveLength(1);
+    expect(
+      documents.get("organizationsV2/organization:test")?.data["stewardship"],
+    ).toBe("pending");
     expect([...documents.values()][0]?.data).not.toHaveProperty("grant");
     expect(first.request.claimantEmailVerified).toBe(true);
   });
@@ -90,6 +125,12 @@ describe("Organization claim request store", () => {
       organizationId: "organization:test",
       organizationSlug: "test-organization",
       organizationRevision: 0,
+      organization: organizationRecordFixture({
+        id: "organization:test",
+        slug: "test-organization",
+        stewardship: "unclaimed",
+        revision: 0,
+      }),
       claimantSubjectId: "person-1",
       claimantEmail: "person@example.org",
       reason: "I represent and maintain this Organization",
@@ -108,8 +149,146 @@ describe("Organization claim request store", () => {
     const path = `organizationClaimRequestsV1/${first.request.id}`;
     documents.set(path, { id: first.request.id, data: reviewed });
 
+    await expect(
+      store.getForSubject("organization:test", "person-1"),
+    ).resolves.toMatchObject({ status: "approved" });
+    await expect(
+      store.getPendingForSubject("organization:test", "person-1"),
+    ).resolves.toBeNull();
     await expect(store.createPending(input)).rejects.toMatchObject({
       code: "already_exists",
     });
+  });
+
+  it("does not hydrate a source-backed record over another Organization's slug reservation", async () => {
+    const { db, documents } = fakeFirestore();
+    const store = createOrganizationClaimRequestStore(db);
+    documents.set("organizationSlugClaims/test-organization", {
+      id: "test-organization",
+      data: {
+        organizationId: "organization:other",
+        claimedAt: "2026-09-01T00:00:00.000Z",
+      },
+    });
+
+    await expect(
+      store.createPending({
+        organizationId: "organization:test",
+        organizationSlug: "test-organization",
+        organizationRevision: 0,
+        organization: organizationRecordFixture({
+          id: "organization:test",
+          slug: "test-organization",
+          stewardship: "unclaimed",
+          revision: 0,
+        }),
+        claimantSubjectId: "person-1",
+        claimantEmail: "person@example.org",
+        reason: "I maintain the official site.",
+        evidenceUrls: [],
+        now: "2026-09-02T12:30:00.000Z",
+      }),
+    ).rejects.toMatchObject({ code: "conflict" });
+
+    expect(documents.has("organizationsV2/organization:test")).toBe(false);
+    expect(
+      documents.get("organizationSlugClaims/test-organization")?.data[
+        "organizationId"
+      ],
+    ).toBe("organization:other");
+  });
+
+  it("atomically approves a pending request with an attributable steward grant", async () => {
+    const { db, documents } = fakeFirestore();
+    const store = createOrganizationClaimRequestStore(db);
+    const input = {
+      organizationId: "organization:test",
+      organizationSlug: "test-organization",
+      organizationRevision: 0,
+      organization: organizationRecordFixture({
+        id: "organization:test",
+        slug: "test-organization",
+        stewardship: "unclaimed",
+        revision: 0,
+      }),
+      claimantSubjectId: "person-1",
+      claimantEmail: "person@example.org",
+      reason: "I maintain the official Organization website.",
+      evidenceUrls: ["https://example.org/team"],
+      now: "2026-09-02T12:30:00.000Z",
+    } as const;
+    const pending = await store.createPending(input);
+
+    const approved = await store.review({
+      requestId: pending.request.id,
+      reviewerId: "admin-1",
+      decision: "approve",
+      reason: "Official domain and staff identity verified.",
+      now: "2026-09-02T13:00:00.000Z",
+    });
+    const repeated = await store.review({
+      requestId: pending.request.id,
+      reviewerId: "admin-1",
+      decision: "approve",
+      reason: "Official domain and staff identity verified.",
+      now: "2026-09-02T13:00:00.000Z",
+    });
+
+    expect(approved.changed).toBe(true);
+    expect(approved.request).toMatchObject({
+      status: "approved",
+      reviewedBy: "admin-1",
+      reviewReason: "Official domain and staff identity verified.",
+    });
+    expect(approved.organization.stewardship).toBe("stewarded");
+    expect(approved.grant).toMatchObject({
+      subjectId: "person-1",
+      role: "steward",
+      issuerId: "admin-1",
+      status: "active",
+    });
+    expect(repeated.changed).toBe(false);
+    expect(
+      documents.get(
+        `organizationsV2/organization:test/grants/grant:${pending.request.id}`,
+      )?.data["status"],
+    ).toBe("active");
+  });
+
+  it("rejects a request without creating a grant and reopens stewardship", async () => {
+    const { db, documents } = fakeFirestore();
+    const store = createOrganizationClaimRequestStore(db);
+    const input = {
+      organizationId: "organization:test",
+      organizationSlug: "test-organization",
+      organizationRevision: 0,
+      organization: organizationRecordFixture({
+        id: "organization:test",
+        slug: "test-organization",
+        stewardship: "unclaimed",
+        revision: 0,
+      }),
+      claimantSubjectId: "person-1",
+      claimantEmail: "person@example.org",
+      reason: "I maintain the official Organization website.",
+      evidenceUrls: [],
+      now: "2026-09-02T12:30:00.000Z",
+    } as const;
+    const pending = await store.createPending(input);
+
+    const rejected = await store.review({
+      requestId: pending.request.id,
+      reviewerId: "admin-1",
+      decision: "reject",
+      reason: "Evidence did not establish authority.",
+      now: "2026-09-02T13:00:00.000Z",
+    });
+
+    expect(rejected.request.status).toBe("rejected");
+    expect(rejected.organization.stewardship).toBe("unclaimed");
+    expect(rejected.grant).toBeNull();
+    expect(
+      [...documents.keys()].some((path) => path.includes("/grants/")),
+    ).toBe(false);
   });
 });

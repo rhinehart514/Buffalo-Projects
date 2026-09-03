@@ -250,12 +250,14 @@ export function serializePublicCohortSummary(
 
 /** No accidental raw child record can be passed as a public summary. */
 export function isPublicCohortSummaryProjection(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard validates an untrusted projection before public use.
   value: unknown,
 ): value is CohortPublicSummaryV1 {
   return publicSummarySchema.safeParse(value).success;
 }
 
 export function isPrivateCohortProjection(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard validates an untrusted projection before private use.
   value: unknown,
 ): value is CohortPrivateProjectionV1 {
   if (typeof value !== "object" || value === null) {

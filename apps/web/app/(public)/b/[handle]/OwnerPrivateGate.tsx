@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui";
-import { Surface } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Surface } from "@/components/ui/Surface";
 import { Lock } from "@/icons";
 import { logger } from "@/utils/logger";
 
@@ -152,17 +152,17 @@ export function OwnerPrivateGate({ children }: { children: ReactNode }) {
             type="button"
             variant="primary"
             size="md"
-            isLoading={publishing}
+            status={publishing ? "pending" : undefined}
             onClick={() => void publish()}
           >
             Publish record
           </Button>
-          <Button asChild variant="secondary" size="md">
-            <a href="/app">Open your work</a>
-          </Button>
-          <Button asChild variant="ghost" size="md">
-            <a href="/app/settings">Visibility settings</a>
-          </Button>
+          <ButtonLink href="/app" variant="secondary" size="md">
+            Open your work
+          </ButtonLink>
+          <ButtonLink href="/app/settings#profile" variant="ghost" size="md">
+            Visibility settings
+          </ButtonLink>
         </div>
       </Surface>
     </main>

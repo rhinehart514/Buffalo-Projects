@@ -14,7 +14,10 @@ import {
   updateCohort,
   closeCohort,
 } from "@/cohorts/capabilities";
-import { cohortUpdateCommandSchema } from "@/cohorts/contracts";
+import {
+  cohortRevisionNumberSchema,
+  cohortUpdateCommandSchema,
+} from "@/cohorts/contracts";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -98,10 +101,9 @@ export async function DELETE(
 
   try {
     const body = await readJsonRecord(request);
-    const expectedRevision =
-      cohortUpdateCommandSchema.shape.expectedRevision.parse(
-        body["expectedRevision"],
-      );
+    const expectedRevision = cohortRevisionNumberSchema.parse(
+      body["expectedRevision"],
+    );
     const repository = getCohortRepository();
     const data = await closeCohort(
       {

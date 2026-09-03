@@ -1,9 +1,16 @@
+import {
+  organizationIdentityStateSchema,
+  organizationLifecycleSchema,
+  organizationLinkSchema,
+  organizationStewardshipSchema,
+} from "@buffalo/schema";
 import type {
   CompiledSurface,
   GrantedProjectionPermission,
-  SerializableValue,
   SurfaceProjectionInput,
 } from "@buffalo/surface-runtime";
+import { parseSerializableValue } from "@buffalo/surface-runtime";
+import { z } from "zod";
 
 import type {
   OrganizationEventReferenceV1,
@@ -13,6 +20,22 @@ import type {
 } from "@/organizations/contracts";
 
 type OrganizationSummary = OrganizationPublicProjectionV1["organization"];
+
+const organizationSummarySchema = z
+  .object({
+    id: z.string(),
+    slug: z.string(),
+    displayName: z.string(),
+    aliases: z.array(z.string()),
+    identityState: organizationIdentityStateSchema,
+    lifecycle: organizationLifecycleSchema,
+    stewardship: organizationStewardshipSchema,
+    canonicalWebsite: z.string().nullable(),
+    authoredDescription: z.string().nullable(),
+    authoredLinks: z.array(organizationLinkSchema),
+    revision: z.number().int().nonnegative(),
+  })
+  .strict() satisfies z.ZodType<OrganizationSummary>;
 
 export interface OrganizationObjectViewModel {
   readonly kind: "organization-object";
@@ -41,11 +64,6 @@ export interface OrganizationObjectViewModel {
 
 function organizationPage(slug: string): string {
   return `/organizations/${encodeURIComponent(slug)}`;
-}
-
-/** The public contract is serializable; this assertion marks that boundary. */
-function serializable<T>(value: T): SerializableValue {
-  return value as unknown as SerializableValue;
 }
 
 function sourceForProjection(projection: OrganizationPublicProjectionV1): {
@@ -123,12 +141,12 @@ export function projectOrganization(
     permission,
     data: {
       generatedAt: projection.generatedAt,
-      organization: serializable(projection.organization),
-      jobs: serializable(projection.jobs),
-      events: serializable(projection.events),
-      sources: serializable(projection.sources),
-      observedLocations: serializable(projection.observedLocations),
-      corrections: serializable(projection.corrections),
+      organization: parseSerializableValue(projection.organization),
+      jobs: parseSerializableValue(projection.jobs),
+      events: parseSerializableValue(projection.events),
+      sources: parseSerializableValue(projection.sources),
+      observedLocations: parseSerializableValue(projection.observedLocations),
+      corrections: parseSerializableValue(projection.corrections),
     },
   };
 }
@@ -139,17 +157,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function summaryFromSurface(surface: CompiledSurface): OrganizationSummary {
   const candidate = surface.projection.data?.["organization"];
-  if (isRecord(candidate)) {
-    const displayName = candidate["displayName"];
-    const id = candidate["id"];
-    const slug = candidate["slug"];
-    if (
-      typeof id === "string" &&
-      typeof slug === "string" &&
-      typeof displayName === "string"
-    ) {
-      return candidate as unknown as OrganizationSummary;
-    }
+  const parsed = organizationSummarySchema.safeParse(candidate);
+  if (parsed.success) {
+    return parsed.data;
   }
 
   return {
