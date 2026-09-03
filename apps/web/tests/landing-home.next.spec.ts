@@ -30,7 +30,7 @@ test.describe("Buffalo Projects public journey", () => {
     ).toBeVisible();
     await expect(
       page.getByText(
-        /Planned first and flagship Space\. Independently operated/,
+        /Draft Space record awaiting operator confirmation\. Independently operated/,
       ),
     ).toBeVisible();
     await expect(

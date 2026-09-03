@@ -86,7 +86,7 @@ export function loadDotenvFile(envPath, target = process.env) {
     const envContent = readFileSync(envPath, "utf8");
     envContent.split("\n").forEach((line) => {
       const parsed = parseDotenvLine(line);
-      if (parsed && !target[parsed.key]) {
+      if (parsed && target[parsed.key] === undefined) {
         target[parsed.key] = parsed.value;
       }
     });

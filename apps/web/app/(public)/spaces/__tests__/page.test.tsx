@@ -9,12 +9,12 @@ describe("SpacesPage", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "Places to build with Buffalo Projects.",
+        name: "Places that can make more possible.",
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Events are things people can attend\. Spaces are places where people can build with Buffalo Projects technology/i,
+        /A Space is a real place whose operator chooses what it can support/i,
       ),
     ).toBeInTheDocument();
     expect(
@@ -26,12 +26,12 @@ describe("SpacesPage", () => {
     ).toHaveAttribute("href", "/events");
   });
 
-  it("shows 469 Franklin as the planned flagship and points to the honest next step", () => {
+  it("shows 469 Franklin as an operator-unconfirmed draft and points to the honest next step", () => {
     render(<SpacesPage />);
 
-    expect(screen.getByText("Planned flagship")).toBeInTheDocument();
+    expect(screen.getAllByText("Draft Space record").length).toBeGreaterThan(0);
     expect(
-      screen.getByRole("heading", { name: "Buffalo Projects at 469 Franklin" }),
+      screen.getByRole("heading", { name: "469 Franklin" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/There is no active Space or recurring schedule yet/i),
@@ -51,6 +51,6 @@ describe("SpacesPage", () => {
     expect(metadata.alternates).toEqual({
       canonical: "https://buffaloprojects.com/spaces",
     });
-    expect(metadata.description).toMatch(/planned first Space/i);
+    expect(metadata.description).toMatch(/independently operated Spaces/i);
   });
 });

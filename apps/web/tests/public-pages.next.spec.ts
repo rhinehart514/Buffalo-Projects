@@ -131,7 +131,7 @@ test.describe("Public Pages — Spaces", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Places to build with Buffalo Projects.",
+        name: "Places that can make more possible.",
       }),
     ).toBeVisible();
     await expect(
@@ -149,7 +149,7 @@ test.describe("Public Pages — Spaces", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test("makes Buffalo Projects technology and independent operation explicit at 469", async ({
+  test("makes proposed technology and independent operation explicit for 469", async ({
     page,
   }) => {
     await page.goto("/spaces/469-franklin", {
@@ -159,12 +159,12 @@ test.describe("Public Pages — Spaces", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Buffalo Projects at 469 Franklin",
+        name: "469 Franklin",
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "The building stays theirs. The technology stays ours.",
+        name: "469 runs 469. Buffalo Projects runs its technology.",
       }),
     ).toBeVisible();
     await expect(

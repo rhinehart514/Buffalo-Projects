@@ -48,7 +48,7 @@ const workingRoomQuestions = [
   },
   {
     question: "Is the room scheduled yet?",
-    answer: `Not yet. ${OPEN_COHORT_INTEREST.planningWindow} with ${OPEN_COHORT_INTEREST.place}, the independently operated planned first and flagship Space. The exact evening and operating details are not confirmed.`,
+    answer: `Not yet. ${OPEN_COHORT_INTEREST.planningWindow} with ${OPEN_COHORT_INTEREST.place}. The independently operated Space, exact evening, and operating details are not confirmed.`,
   },
   {
     question: "Can complete beginners participate?",
@@ -114,9 +114,8 @@ export default async function OpenCohortPage({
             We are planning a free evening for people who want to bring
             something real, work beside others, and make progress.{" "}
             {OPEN_COHORT_INTEREST.planningWindow} with{" "}
-            {OPEN_COHORT_INTEREST.place}, the independently operated planned
-            first and flagship Space. The exact evening and operating details
-            are not confirmed.
+            {OPEN_COHORT_INTEREST.place}. The independently operated Space,
+            exact evening, and operating details are not confirmed.
           </p>
           <a
             href="#interest"

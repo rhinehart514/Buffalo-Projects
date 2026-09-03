@@ -87,7 +87,6 @@ const LEGACY_PERMANENT_REDIRECTS: Readonly<Record<string, string>> = {
 
 const LEGACY_APP_PREFIXES = ["/operator/", "/pod/"] as const;
 const PARKED_APP_PREFIXES = ["/opportunities"] as const;
-const OPEN_COHORT_PREFIXES = ["/cohorts"] as const;
 
 /**
  * `/join` is retained only for legacy collaboration and account handoffs.
@@ -109,6 +108,13 @@ function isLegacyJoinHandoff(request: NextRequest): boolean {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Dedicated embed handlers construct a resource-specific CSP from the
+  // server-owned exact-origin allowlist. Adding the normal DENY header here
+  // would override that narrower contract and make every embed unusable.
+  if (pathname.startsWith("/embed/")) {
+    return NextResponse.next();
+  }
 
   // ============================================
   // URL REDIRECTS - Legacy routes → Clean unified IA
@@ -170,11 +176,7 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  if (
-    OPEN_COHORT_PREFIXES.some(
-      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-    )
-  ) {
+  if (pathname === "/cohorts") {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/open-cohort", request.url), 307),
     );
@@ -257,6 +259,7 @@ export function middleware(request: NextRequest) {
   // ============================================
   const PROTECTED_PATHS = [
     "/app", // Canonical authenticated hub
+    "/manage", // Resource-scoped Organization, Space, and Cohort management
     "/workspace", // Builder workspace
     "/showcase", // Creation flow + legacy redirects
     "/project", // Legacy redirects only

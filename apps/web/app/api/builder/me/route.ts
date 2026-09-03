@@ -10,6 +10,14 @@ import {
 } from "@/services/accountDeletionService";
 import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
 import { adminAuth } from "@/services/firebaseAdmin";
+import {
+  beginNetworkAccountDeletion,
+  completeNetworkAccountDeletion,
+  getNetworkAccountDeletionIntent,
+  NetworkIdentityDeletionOwnershipError,
+  preflightNetworkIdentityDeletion,
+  revokeAndLeaveNetworkIdentities,
+} from "@/services/networkIdentityDeletion";
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
@@ -45,6 +53,14 @@ export async function DELETE(request: Request) {
         { status: 400 },
       );
     }
+    const pendingNetworkIntent = await getNetworkAccountDeletionIntent(
+      decoded.uid,
+    );
+    const deletionAt =
+      pendingNetworkIntent?.requestedAt ?? new Date().toISOString();
+    const networkPlan = await preflightNetworkIdentityDeletion(decoded.uid, {
+      now: deletionAt,
+    });
     const intent = builder
       ? await beginAccountDeletion(decoded.uid, builder.handle)
       : await getAccountDeletionIntent(decoded.uid);
@@ -67,6 +83,16 @@ export async function DELETE(request: Request) {
     // Collect and delete every account-owned Firestore record before touching
     // Auth. If collection discovery or a batch commit fails, Auth remains
     // intact and the caller receives a retryable 500.
+    // Network grants and Cohort participation are shared-resource identities,
+    // so revoke/leave them before deleting the account-owned roots.
+    const networkIntent = await beginNetworkAccountDeletion(
+      decoded.uid,
+      deletionAt,
+    );
+    await revokeAndLeaveNetworkIdentities(decoded.uid, {
+      plan: networkPlan,
+      now: networkIntent.requestedAt,
+    });
     const { firestoreDocumentsDeleted } = await deleteAccountData(
       decoded.uid,
       intent.confirmedHandle,
@@ -91,6 +117,7 @@ export async function DELETE(request: Request) {
     }
 
     await completeAccountDeletion(decoded.uid);
+    await completeNetworkAccountDeletion(decoded.uid);
 
     logger.info("Account deleted", {
       uid: decoded.uid,
@@ -100,6 +127,16 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json({ success: true });
   } catch (err) {
+    if (err instanceof NetworkIdentityDeletionOwnershipError) {
+      return NextResponse.json(
+        {
+          error: "Transfer resource authority before deleting your account.",
+          code: err.code,
+          blockers: err.blockers,
+        },
+        { status: 409 },
+      );
+    }
     if (err instanceof AccountDeletionOwnershipError) {
       return NextResponse.json(
         {

@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { PUBLIC_EVENTS } from "@/events/publicIndex";
 import { jobSlug, PUBLIC_JOBS } from "@/jobs/publicIndex";
+import { buildOrganizationPublicProjection } from "@/organizations/projections";
+import { getPublicOrganizations } from "@/organizations/publicIndex";
 
 import {
   BUFFALO_CAPABILITY_REGISTRY,
   BUFFALO_MODULE_MANIFESTS,
   buffaloCompositionIssues,
+  compileOrganizationObject,
   findComposedEvent,
   findComposedJob,
 } from "./runtime";
@@ -16,12 +19,43 @@ describe("Buffalo module composition root", () => {
     expect(BUFFALO_MODULE_MANIFESTS.map(({ id }) => id)).toEqual([
       "jobs",
       "events",
+      "organizations",
+      "spaces",
+      "cohorts",
     ]);
     expect(
       BUFFALO_CAPABILITY_REGISTRY.listModules().map(({ id }) => id),
-    ).toEqual(["jobs", "events"]);
-    expect(BUFFALO_CAPABILITY_REGISTRY.capabilityCount).toBe(2);
+    ).toEqual(["jobs", "events", "organizations", "spaces", "cohorts"]);
+    expect(BUFFALO_CAPABILITY_REGISTRY.capabilityCount).toBe(19);
     expect(buffaloCompositionIssues()).toEqual([]);
+  });
+
+  it("compiles an admitted Organization projection through the Object renderer", () => {
+    const organization = getPublicOrganizations()[0];
+    expect(organization).toBeDefined();
+    if (!organization) {
+      throw new Error("Expected a derived public Organization fixture");
+    }
+
+    const projection = buildOrganizationPublicProjection(organization, {
+      generatedAt: "2026-01-01T00:00:00.000Z",
+      readers: { listJobs: () => [], listEvents: () => [] },
+    });
+    const composed = compileOrganizationObject(projection);
+
+    expect(composed).toMatchObject({
+      ok: true,
+      surface: {
+        surface: "object",
+        renderer: { id: "organizations.organization-object-renderer" },
+      },
+      view: {
+        kind: "organization-object",
+        id: organization.id,
+        slug: organization.slug,
+        displayName: organization.displayName,
+      },
+    });
   });
 
   it("resolves and compiles the canonical Job Object through one path", () => {

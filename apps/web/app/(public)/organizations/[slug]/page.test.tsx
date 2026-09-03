@@ -1,0 +1,127 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { findPublicOrganization, getPublicOrganizations } = vi.hoisted(() => ({
+  findPublicOrganization: vi.fn(),
+  getPublicOrganizations: vi.fn(),
+}));
+
+vi.mock("@/organizations/capabilities", () => ({
+  findPublicOrganization,
+}));
+vi.mock("@/organizations/publicIndex", () => ({
+  getPublicOrganizations,
+}));
+
+import OrganizationPage, {
+  generateMetadata,
+  generateStaticParams,
+} from "./page";
+
+const projection = {
+  schemaVersion: 1,
+  projectionVersion: "1.0.0",
+  generatedAt: "2026-09-02T12:00:00.000Z",
+  organization: {
+    id: "organization:test",
+    slug: "test-organization",
+    displayName: "Test Organization",
+    aliases: ["Test Org"],
+    identityState: "reviewed",
+    lifecycle: "active",
+    stewardship: "unclaimed",
+    canonicalWebsite: "https://test.example.org",
+    authoredDescription: "A source-backed test organization.",
+    authoredLinks: [
+      { kind: "website", label: "Website", url: "https://test.example.org" },
+    ],
+    revision: 2,
+  },
+  jobs: [
+    {
+      recordType: "jobs.opening",
+      recordId: "opening-1",
+      title: "Product builder",
+      href: "/jobs/product-builder",
+      locationLabel: "Buffalo, NY",
+      sourceId: "jobs-source",
+      sourceUrl: "https://test.example.org/careers",
+      observedAt: "2026-09-02T10:00:00.000Z",
+    },
+  ],
+  events: [
+    {
+      recordType: "events.event",
+      recordId: "event-1",
+      name: "Open studio",
+      href: "/events/open-studio",
+      occurrenceDates: ["2026-09-10"],
+      venueLabel: "Buffalo, NY",
+      sourceId: "events-source",
+      sourceUrl: "https://test.example.org/events",
+      observedAt: "2026-09-02T11:00:00.000Z",
+    },
+  ],
+  sources: [
+    {
+      sourceId: "jobs-source",
+      ownerName: "Test Organization careers",
+      canonicalUrl: "https://test.example.org/careers",
+      observedAt: "2026-09-02T10:00:00.000Z",
+      status: "observed",
+    },
+  ],
+  observedLocations: ["Buffalo, NY"],
+  corrections: {
+    href: "/organizations/test-organization/corrections",
+    note: "Source-backed correction path",
+  },
+} as const;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  findPublicOrganization.mockResolvedValue({ found: true, projection });
+  getPublicOrganizations.mockReturnValue([{ slug: "test-organization" }]);
+});
+
+describe("OrganizationPage", () => {
+  it("renders authored identity beside source-owned activity", async () => {
+    const element = await OrganizationPage({
+      params: Promise.resolve({ slug: "test-organization" }),
+    });
+    render(element);
+
+    expect(
+      screen.getByRole("heading", { name: "Test Organization" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("A source-backed test organization."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Product builder" }),
+    ).toHaveAttribute("href", "/jobs/product-builder");
+    expect(screen.getByRole("link", { name: "Open studio" })).toHaveAttribute(
+      "href",
+      "/events/open-studio",
+    );
+    expect(
+      screen.getByText(
+        /Jobs, Events, and source observations retain their owners/i,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("uses the stable Organization URL in metadata and static params", async () => {
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ slug: "test-organization" }),
+    });
+
+    expect(metadata.title).toEqual({
+      absolute: "Test Organization | Buffalo Projects",
+    });
+    expect(metadata.alternates).toEqual({
+      canonical: "https://buffaloprojects.com/organizations/test-organization",
+    });
+    expect(generateStaticParams()).toEqual([{ slug: "test-organization" }]);
+  });
+});

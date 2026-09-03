@@ -1,0 +1,114 @@
+import {
+  authenticateOrganizationSubject,
+  authoredFields,
+  authorizedOrganization,
+  capabilitiesForOrganization,
+  invalidateOrganizationProjection,
+  mapOrganizationError,
+  organizationActor,
+  organizationRepository,
+  permissionsForOrganizationRole,
+  privateJson,
+  readJsonObject,
+  organizationUpdateCommandSchema,
+  unavailableResponse,
+  unauthorizedResponse,
+} from "../_shared";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const runtime = "nodejs";
+
+interface Params {
+  readonly params: Promise<{ id: string }>;
+}
+
+/** Authorized Organization read. Missing and unauthorized are intentionally identical. */
+export async function GET(
+  request: Request,
+  { params }: Params,
+): Promise<Response> {
+  const subject = await authenticateOrganizationSubject(request);
+  if (!subject) {
+    return unauthorizedResponse();
+  }
+
+  const { id } = await params;
+  try {
+    const managed = await authorizedOrganization(
+      id,
+      subject,
+      "read",
+      organizationRepository(),
+    );
+    if (!managed) {
+      return unavailableResponse();
+    }
+    return privateJson({
+      ok: true,
+      organization: managed.record,
+      role: managed.role,
+      permissions: permissionsForOrganizationRole(managed.role),
+    });
+  } catch (error) {
+    return mapOrganizationError(error);
+  }
+}
+
+/** Update only Organization-authored fields with an optimistic revision. */
+export async function PATCH(
+  request: Request,
+  { params }: Params,
+): Promise<Response> {
+  const subject = await authenticateOrganizationSubject(request);
+  if (!subject) {
+    return unauthorizedResponse();
+  }
+
+  let command: ReturnType<typeof organizationUpdateCommandSchema.parse>;
+  try {
+    command = organizationUpdateCommandSchema.parse(
+      await readJsonObject(request),
+    );
+  } catch (error) {
+    return mapOrganizationError(error);
+  }
+
+  const { id } = await params;
+  const repository = organizationRepository();
+  try {
+    const managed = await authorizedOrganization(
+      id,
+      subject,
+      "edit-authored-fields",
+      repository,
+    );
+    if (!managed) {
+      return unavailableResponse();
+    }
+
+    const result = await capabilitiesForOrganization(
+      repository,
+    ).updateAuthoredFields(
+      managed.record.id,
+      organizationActor(subject),
+      authoredFields(command),
+      {
+        expectedRevision: command.expectedRevision,
+        reason: command.reason,
+        ...(command.requestId ? { requestId: command.requestId } : {}),
+      },
+    );
+    // Cache invalidation follows the committed repository result.
+    invalidateOrganizationProjection(result.organization);
+    return privateJson({
+      ok: true,
+      organization: result.organization,
+      revision: result.organization.revision,
+      changedFields: result.changedFields,
+      publicImpact: result.publicImpact,
+    });
+  } catch (error) {
+    return mapOrganizationError(error);
+  }
+}

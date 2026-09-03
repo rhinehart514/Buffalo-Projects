@@ -141,6 +141,17 @@ describe("middleware — security headers", () => {
     );
     expect(response.headers.has("permissions-policy")).toBe(true);
   });
+
+  it("leaves dedicated embed headers to the route handler", async () => {
+    const middleware = await getMiddleware();
+    const request = createMockRequest(
+      "http://localhost:3000/embed/organizations/organization%3Aexample",
+    );
+    const response = middleware(request as any);
+
+    expect(response.type).toBe("next");
+    expect(response.headers.has("x-frame-options")).toBe(false);
+  });
 });
 
 // =====================================================================
@@ -176,6 +187,20 @@ describe("middleware — protected paths", () => {
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toContain("/signin");
     expect(response.redirectUrl).toContain("redirect=%2Fapp");
+  });
+
+  it("redirects unauthenticated resource managers to sign in", async () => {
+    const middleware = await getMiddleware();
+    const request = createMockRequest(
+      "http://localhost:3000/manage/organizations/example",
+    );
+    const response = middleware(request as any);
+
+    expect(response.type).toBe("redirect");
+    expect(response.redirectUrl).toContain("/signin");
+    expect(response.redirectUrl).toContain(
+      "redirect=%2Fmanage%2Forganizations%2Fexample",
+    );
   });
 
   it("canonicalizes legacy project detail routes before auth", async () => {
@@ -295,10 +320,15 @@ describe("middleware — legacy redirects", () => {
     );
     expect(new URL(opportunity.redirectUrl).pathname).toBe("/app");
 
-    const cohort = middleware(
+    const cohortIndex = middleware(
+      createMockRequest("http://localhost:3000/cohorts") as any,
+    );
+    expect(new URL(cohortIndex.redirectUrl).pathname).toBe("/open-cohort");
+
+    const publicCohort = middleware(
       createMockRequest("http://localhost:3000/cohorts/first-room") as any,
     );
-    expect(new URL(cohort.redirectUrl).pathname).toBe("/open-cohort");
+    expect(publicCohort.type).toBe("next");
 
     const program = middleware(
       createMockRequest("http://localhost:3000/programs/example") as any,

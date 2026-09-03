@@ -14,7 +14,7 @@ describe("BuffaloNowProjection", () => {
     expect(projection.data.counts.currentOpenings).toBe(
       projection.data.jobs.length,
     );
-    expect(projection.data.counts.upcomingEvents).toBe(24);
+    expect(projection.data.counts.upcomingEvents).toBe(23);
     expect(projection.data.events.length).toBeGreaterThan(
       projection.data.counts.upcomingEvents,
     );

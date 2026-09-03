@@ -95,9 +95,9 @@ const items: PublicMapItem[] = [
     detailPath: "/events/1",
     space: {
       slug: "469-franklin",
-      name: "Buffalo Projects at 469 Franklin",
+      name: "469 Franklin",
       status: "planned",
-      statusLabel: "Planned first Space",
+      statusLabel: "Draft Space record",
       href: "/spaces/469-franklin",
     },
     image: null,
@@ -230,10 +230,11 @@ describe("PublicMapShell", () => {
     );
 
     expect(await screen.findAllByText("External event")).toHaveLength(2);
-    expect(
-      screen.getByRole("link", { name: "Buffalo Projects at 469 Franklin" }),
-    ).toHaveAttribute("href", "/spaces/469-franklin");
-    expect(screen.getByText(/Planned first Space/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "469 Franklin" })).toHaveAttribute(
+      "href",
+      "/spaces/469-franklin",
+    );
+    expect(screen.getByText(/Draft Space record/)).toBeInTheDocument();
   });
 
   it("synchronizes list selection, inspector focus, URL state, and focus restoration", async () => {

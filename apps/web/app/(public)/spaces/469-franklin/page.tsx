@@ -9,10 +9,10 @@ import { getPublicSpaceBySlug } from "@/spaces/publicIndex";
 const SITE_URL = "https://buffaloprojects.com";
 const SPACE_SLUG = "469-franklin";
 const DESCRIPTION =
-  "Buffalo Projects at 469 Franklin is the planned flagship Space for in-person access to Buffalo Projects technology. It is not active yet.";
+  "469 Franklin is represented by a draft Space record. The independent operator has not yet confirmed or activated it.";
 
 export const metadata: Metadata = {
-  title: { absolute: "Buffalo Projects at 469 Franklin" },
+  title: { absolute: "469 Franklin Space" },
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/spaces/${SPACE_SLUG}` },
 };
@@ -27,12 +27,13 @@ export default function FranklinSpacePage() {
   return (
     <article className={`${styles["page"]} bp-system`}>
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
-        <p className={styles["status"]}>Planned Space</p>
+        <p className={styles["status"]}>Draft Space record</p>
         <h1 className={styles["detailTitle"]}>{space.displayName}</h1>
         <p className={styles["lede"]}>
-          The intended flagship for working with Buffalo Projects technology in
-          person. 469 Franklin remains independently owned and operated. Buffalo
-          Projects does not own or operate the building.
+          This is a draft Space record awaiting 469 Franklin&apos;s
+          confirmation. 469 Franklin decides how the place operates and whether
+          it uses this technology. Buffalo Projects does not own or operate the
+          building.
         </p>
         <nav className={styles["actions"]} aria-label="Space next steps">
           <Link className={styles["primaryAction"]} href={space.links.interest}>
@@ -46,14 +47,14 @@ export default function FranklinSpacePage() {
 
       <section className={styles["section"]} aria-labelledby="responsibility">
         <div className={styles["frame"]}>
-          <p className={styles["eyebrow"]}>One place / two responsibilities</p>
+          <p className={styles["eyebrow"]}>Ownership and responsibility</p>
           <h2 id="responsibility" className={styles["sectionHeading"]}>
-            The building stays theirs. The technology stays ours.
+            469 runs 469. Buffalo Projects runs its technology.
           </h2>
           <p className={styles["sectionIntro"]}>
-            Space status makes the boundary visible. It does not turn 469
-            Franklin into a Buffalo Projects property or transfer authority over
-            independently hosted Events.
+            469 Franklin can accept, change, or reject this Space record. Space
+            status does not make the organization a Buffalo Projects client or
+            transfer authority over its building, rules, or Events.
           </p>
           <dl className={styles["featureMeta"]}>
             <div className={styles["fact"]}>
@@ -78,17 +79,14 @@ export default function FranklinSpacePage() {
 
       <section className={styles["section"]} aria-labelledby="technology">
         <div className={styles["frame"]}>
-          <p className={styles["eyebrow"]}>
-            Planned Buffalo Projects capability
-          </p>
+          <p className={styles["eyebrow"]}>Technology under consideration</p>
           <h2 id="technology" className={styles["sectionHeading"]}>
             Technology that helps the room work.
           </h2>
           <p className={styles["sectionIntro"]}>
-            Buffalo Projects intends to provide technology for understanding the
-            Project someone owns, finding useful local opportunities, preparing
-            work and next steps, and preserving enough context to continue after
-            the room.
+            Buffalo Projects is exploring tools for local discovery, room
+            operations, and Cohort continuity. These possibilities are not an
+            operator-approved program or a commitment from 469 Franklin.
           </p>
           <ul className={styles["capabilities"]}>
             {space.technology.capabilities.map((capability) => (
@@ -115,8 +113,8 @@ export default function FranklinSpacePage() {
           <p className={styles["sectionIntro"]}>
             The exact schedule and availability, capacity and accessibility,
             equipment, participation terms, and responsibility for safety,
-            conduct, and cancellation are not confirmed. The Space becomes
-            active only after these facts and a first Session are real.
+            conduct, and cancellation are not confirmed. Only an authorized 469
+            Franklin manager can approve and publish these facts.
           </p>
           <ol className={styles["requirements"]}>
             {space.activationRequirements.map((requirement, index) => (

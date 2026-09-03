@@ -11,8 +11,9 @@ These records own accepted product and architecture boundaries. They do not prov
 | [`0005`](0005-build-the-shared-intelligence-and-capability-layer.md) | Accepted strategic direction; company-layer vocabulary superseded | Build shared local Intelligence and Capability, reusable Infrastructure, strong first-party products, and independent distribution. |
 | [`0006`](0006-use-buffalo-projects-native-company-grammar.md) | Accepted company-language and product-model direction | Center Buffalo, Projects, Builders, Intelligence, Capability, and Infrastructure; distinguish Frontier, Capacity, and Advantage. |
 | [`0007`](0007-compile-deep-modules-through-shared-capability-and-surface-runtimes.md) | Accepted technical and product-surface direction | Compose deep domain modules through versioned shared Capability and authored surface contracts without flattening domain semantics or multiplying permanent surfaces. |
-| [`0008`](0008-introduce-spaces-as-physical-capability.md) | Accepted product direction; activation gated | Introduce Spaces as Buffalo Projects' earned physical Capability and distribution presence while keeping Places independent and Events source-neutral. |
+| [`0008`](0008-introduce-spaces-as-physical-capability.md) | Partially superseded by 0010 | Introduce Spaces as Buffalo Projects' earned physical Capability and distribution presence while keeping Places independent and Events source-neutral. |
 | [`0009`](0009-operate-the-result-to-capability-production-loop.md) | Accepted company operating and product direction | Carry live triggers through delivery, Result evidence, Follow-through, authorized learning, and repeated Capability that can become Infrastructure. |
+| [`0010`](0010-build-sovereign-organizations-spaces-and-cohorts.md) | Accepted product and architecture direction; implementation pending | Build Organizations as durable local actors, operator-controlled Spaces, portable private-first Cohorts, embeddable operations, and credible open-source exit without flattening Jobs, Events, Places, or authority. |
 
 ## Reading order
 
@@ -24,6 +25,7 @@ These records own accepted product and architecture boundaries. They do not prov
 - Read `0007` before adding a domain module, cross-domain Capability, renderer family, watch, surface runtime, or distribution composition contract.
 - Read `0008` before describing or implementing a Space, changing the 469 Franklin relationship, or connecting Spaces to Events, Places, Sessions, or public navigation.
 - Read `0009` when choosing, producing, operating, evaluating, or hardening a product, Probe, Session, action workflow, or organization-side delivery.
+- Read `0010` before implementing Organization stewardship, Spaces, Cohorts, embeds, scoped resource authority, authenticated network MCP, self-hosting, or the 469 operator relationship.
 - Read `0004` only when the history of the seven-territory model matters.
 
 If an accepted decision no longer fits, preserve it and add a superseding decision. Do not rewrite history to make the new direction look inevitable.

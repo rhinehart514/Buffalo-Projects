@@ -1,10 +1,10 @@
-import { getPublicMapFieldProjection } from "./data";
+import { getPublicMapFieldProjectionWithPublishedSpaces } from "./data";
 import { PublicMapShell } from "./PublicMapShell";
 
-export function PublicMapPage() {
+export async function PublicMapPage() {
   return (
     <PublicMapShell
-      field={getPublicMapFieldProjection()}
+      field={await getPublicMapFieldProjectionWithPublishedSpaces()}
       nowIso={new Date().toISOString()}
       liveClock
     />

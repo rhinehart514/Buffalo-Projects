@@ -7,6 +7,7 @@ import { SignInScreen } from "../screen";
 
 const navigationMocks = vi.hoisted(() => ({
   push: vi.fn(),
+  query: "",
 }));
 
 const authMocks = vi.hoisted(() => ({
@@ -19,7 +20,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({
     push: navigationMocks.push,
   }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(navigationMocks.query),
 }));
 
 vi.mock("@/services/firebaseAuth", () => ({
@@ -67,6 +68,7 @@ describe("SignInScreen", () => {
     authMocks.listeners.clear();
     authMocks.signIn.mockClear();
     navigationMocks.push.mockClear();
+    navigationMocks.query = "";
   });
 
   it("keeps the submit button clickable before fields are filled", async () => {
@@ -94,6 +96,28 @@ describe("SignInScreen", () => {
 
     expect(card).toContainElement(
       screen.getByRole("link", { name: "Create account" }),
+    );
+  });
+
+  it("keeps resource-management signup out of Builder onboarding", () => {
+    navigationMocks.query =
+      "redirect=%2Fmanage%2Forganizations%2Forganization%253Aexample";
+
+    render(<SignInScreen />);
+
+    expect(
+      screen.getByRole("heading", {
+        name: "Manage what you have authority to manage.",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Continue with LinkedIn"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Create account" }),
+    ).toHaveAttribute(
+      "href",
+      "/signup?redirect=%2Fmanage%2Forganizations%2Forganization%253Aexample",
     );
   });
 

@@ -7,6 +7,7 @@ import {
 import { readPublishedBuffalo } from "@/composition/publicReads";
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { LocalEventTiming } from "@/events/eventTiming";
+import { findDerivedPublicOrganization } from "@/organizations/publicIndex";
 
 export interface BuffaloNowJob {
   readonly id: string;
@@ -27,6 +28,7 @@ export interface BuffaloNowJob {
   readonly image: BuffaloNowImage | null;
   readonly markerImage?: BuffaloNowImage | null;
   readonly employerPath: string;
+  readonly organizationPath?: string;
   readonly locationPath: string | null;
   readonly sectorPath: string;
   readonly openingKind?: string;
@@ -149,6 +151,19 @@ function currentEventCount(events: readonly BuffaloNowEvent[]): number {
   return new Set(events.map((event) => event.seriesKey || event.id)).size;
 }
 
+function fallbackOrganizationSlug(value: string): string {
+  return (
+    value
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase()
+      .replace(/&/g, " and ")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 100) || "organization"
+  );
+}
+
 /** Compile public domain truth for horizontal, accountless Buffalo surfaces. */
 export function getBuffaloNowProjection(
   today = new Date().toISOString().slice(0, 10),
@@ -161,6 +176,9 @@ export function getBuffaloNowProjection(
 
   for (const job of published.jobs) {
     const employer = job.employer;
+    const organizationSlug =
+      findDerivedPublicOrganization(job.organizationId)?.slug ??
+      fallbackOrganizationSlug(employer);
     const verifiedBrand = VERIFIED_JOB_BRAND_BY_EMPLOYER.get(employer);
     const sourceImage = JOB_MARKER_IMAGE_BY_SOURCE.get(job.sourceId);
     jobs.push({
@@ -180,6 +198,7 @@ export function getBuffaloNowProjection(
       checkedAt: job.checkedAt,
       detailPath: job.detailPath,
       employerPath: job.employerPath,
+      organizationPath: `/organizations/${organizationSlug}`,
       locationPath: job.locationPath,
       sectorPath: job.sectorPath,
       image: verifiedBrand?.image ?? null,

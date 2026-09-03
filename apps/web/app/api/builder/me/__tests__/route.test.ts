@@ -27,6 +27,30 @@ vi.mock("@/services/accountDeletionService", () => ({
   },
 }));
 
+const networkMocks = vi.hoisted(() => ({
+  mockRevokeAndLeaveNetworkIdentities: vi.fn(),
+  preflight: vi.fn(),
+  begin: vi.fn(),
+  complete: vi.fn(),
+  getIntent: vi.fn(),
+  OwnershipError: class extends Error {
+    readonly code = "NETWORK_IDENTITY_TRANSFER_REQUIRED";
+    constructor(readonly blockers: readonly Record<string, unknown>[]) {
+      super("transfer required");
+    }
+  },
+}));
+
+vi.mock("@/services/networkIdentityDeletion", () => ({
+  revokeAndLeaveNetworkIdentities:
+    networkMocks.mockRevokeAndLeaveNetworkIdentities,
+  preflightNetworkIdentityDeletion: networkMocks.preflight,
+  beginNetworkAccountDeletion: networkMocks.begin,
+  completeNetworkAccountDeletion: networkMocks.complete,
+  getNetworkAccountDeletionIntent: networkMocks.getIntent,
+  NetworkIdentityDeletionOwnershipError: networkMocks.OwnershipError,
+}));
+
 const { mockDeleteUser } = vi.hoisted(() => ({
   mockDeleteUser: vi.fn(),
 }));
@@ -69,6 +93,23 @@ describe("DELETE /api/builder/me", () => {
     vi.mocked(deleteAccountData).mockResolvedValue({
       firestoreDocumentsDeleted: 12,
     });
+    networkMocks.preflight.mockResolvedValue({
+      subjectId: decoded.uid,
+      checkedAt: "2026-09-02T12:00:00.000Z",
+      grants: [],
+      participants: [],
+    });
+    networkMocks.getIntent.mockResolvedValue(null);
+    networkMocks.begin.mockResolvedValue({
+      uid: decoded.uid,
+      requestedAt: "2026-09-02T12:00:00.000Z",
+    });
+    networkMocks.complete.mockResolvedValue(undefined);
+    networkMocks.mockRevokeAndLeaveNetworkIdentities.mockResolvedValue({
+      grantsRevoked: 0,
+      participantsLeft: 0,
+      aggregatesRevised: 0,
+    });
     mockDeleteUser.mockResolvedValue(undefined);
   });
 
@@ -99,6 +140,14 @@ describe("DELETE /api/builder/me", () => {
     expect(vi.mocked(deleteAccountData)).toHaveBeenCalledWith(
       "builder-1",
       "builder-one",
+    );
+    expect(
+      networkMocks.mockRevokeAndLeaveNetworkIdentities,
+    ).toHaveBeenCalledWith(
+      "builder-1",
+      expect.objectContaining({
+        plan: expect.objectContaining({ subjectId: "builder-1" }),
+      }),
     );
     expect(mockDeleteUser).toHaveBeenCalledWith("builder-1");
     expect(
@@ -208,6 +257,34 @@ describe("DELETE /api/builder/me", () => {
     expect(beginAccountDeletion).toHaveBeenCalledTimes(2);
     expect(deleteAccountData).toHaveBeenCalledTimes(1);
     expect(mockDeleteUser).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not start Builder or network deletion when aggregate authority must transfer", async () => {
+    const blockers = [
+      {
+        code: "cohort-convener-transfer-required",
+        resourceType: "cohort",
+        resourceId: "cohort-1",
+        currentRole: "convener",
+        requiredRole: "convener",
+      },
+    ];
+    networkMocks.preflight.mockRejectedValueOnce(
+      new networkMocks.OwnershipError(blockers),
+    );
+
+    const response = await DELETE(makeRequest("builder-one"));
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({
+      error: "Transfer resource authority before deleting your account.",
+      code: "NETWORK_IDENTITY_TRANSFER_REQUIRED",
+      blockers,
+    });
+    expect(beginAccountDeletion).not.toHaveBeenCalled();
+    expect(networkMocks.begin).not.toHaveBeenCalled();
+    expect(deleteAccountData).not.toHaveBeenCalled();
+    expect(mockDeleteUser).not.toHaveBeenCalled();
   });
 });
 

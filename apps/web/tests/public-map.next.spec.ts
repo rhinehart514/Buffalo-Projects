@@ -69,7 +69,7 @@ test("the root map renders its geographic canvas without an account", async ({
     .toBeGreaterThan(5);
   expect(
     await page.locator(".maplibregl-marker[data-map-item-id]").count(),
-    "only verified exact locations and the planned first-party place should become logo markers",
+    "only verified exact locations and the planned 469 place should become logo markers",
   ).toBeLessThan(60);
 
   await expect(

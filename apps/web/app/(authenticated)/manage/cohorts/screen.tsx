@@ -1,0 +1,302 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+
+import {
+  Alert,
+  Button,
+  EmptyState,
+  Input,
+  PageHeader,
+  PageShell,
+  Skeleton,
+  Surface,
+  Textarea,
+} from "@/components/ui";
+import { getIdToken } from "@/lib/getIdToken";
+
+interface CohortListItem {
+  cohort: {
+    id: string;
+    name: string;
+    lifecycle: string;
+    purpose: string | null;
+    cadence: string | null;
+    nextMeeting: { startsAt: string; endsAt: string } | null;
+  };
+  role: string;
+}
+
+async function authorizedFetch(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+) {
+  const token = await getIdToken();
+  if (!token) {
+    throw new Error("Sign in to manage Cohorts.");
+  }
+  return fetch(input, {
+    ...init,
+    headers: {
+      ...(init.headers ?? {}),
+      Authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+    },
+  });
+}
+
+function formatMeeting(value: string): string {
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(value));
+}
+
+function titleCase(value: string): string {
+  return value
+    .replaceAll("-", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+export function CohortManagementList() {
+  const [cohorts, setCohorts] = useState<CohortListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
+  const [name, setName] = useState("");
+  const [purpose, setPurpose] = useState("");
+  const [creating, setCreating] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await authorizedFetch("/api/manage/cohorts");
+      if (!response.ok) {
+        throw new Error("Unable to load your Cohorts.");
+      }
+      const payload = (await response.json()) as { data?: CohortListItem[] };
+      setCohorts(payload.data ?? []);
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "Unable to load Cohorts.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function create(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!name.trim()) {
+      return;
+    }
+    setCreating(true);
+    setError(null);
+    try {
+      const response = await authorizedFetch("/api/manage/cohorts", {
+        method: "POST",
+        body: JSON.stringify({
+          schemaVersion: 1,
+          name: name.trim(),
+          slug: null,
+          visibility: "private",
+          convenerOrganizationId: null,
+          purpose: purpose.trim() || null,
+          cadence: null,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error("Unable to create this Cohort.");
+      }
+      const payload = (await response.json()) as { data?: { id?: string } };
+      if (payload.data?.id) {
+        window.location.assign(`/manage/cohorts/${payload.data.id}`);
+        return;
+      }
+      await load();
+      setShowCreate(false);
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "Unable to create Cohort.",
+      );
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <PageShell
+        contentClassName="max-w-reading pb-20 font-sans"
+        aria-busy="true"
+      >
+        <PageHeader
+          eyebrow="Management · Cohorts"
+          title="Loading your Cohorts."
+          description="Checking your current, revocable access."
+        />
+        <div role="status" className="space-y-3">
+          <span className="sr-only">Loading Cohorts…</span>
+          {[0, 1].map((item) => (
+            <Skeleton
+              key={item}
+              className="h-32 rounded-card border border-border"
+            />
+          ))}
+        </div>
+      </PageShell>
+    );
+  }
+
+  if (error && cohorts.length === 0) {
+    return (
+      <PageShell contentClassName="max-w-reading pb-20 font-sans">
+        <EmptyState
+          variant="error"
+          title="Could not load your Cohorts"
+          description="Nothing changed. Your Cohort access remains private."
+          action={<Button onClick={() => void load()}>Retry</Button>}
+        />
+      </PageShell>
+    );
+  }
+
+  return (
+    <PageShell
+      contentClassName="max-w-reading pb-20 font-sans"
+      header={
+        <PageHeader
+          eyebrow="Management · Cohorts"
+          title="Keep the group going."
+          description="Cohorts begin as private, virtual-first rooms. Return to the people and next meeting before deciding whether the group needs a Space."
+          actions={
+            <Button
+              variant={showCreate ? "ghost" : "primary"}
+              onClick={() => setShowCreate((open) => !open)}
+            >
+              {showCreate ? "Cancel" : "Start a Cohort"}
+            </Button>
+          }
+        />
+      }
+    >
+      {error ? <Alert variant="destructive">{error}</Alert> : null}
+
+      {showCreate ? (
+        <Surface
+          as="form"
+          onSubmit={(event) => void create(event)}
+          className="mb-10 max-w-2xl"
+          padding="xl"
+        >
+          <h2 className="text-lg font-semibold">Start privately</h2>
+          <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+            Give the group enough context to continue. You can invite people and
+            set the first meeting inside the room.
+          </p>
+          <div className="mt-6 grid gap-5">
+            <Input
+              label="Cohort name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="A useful working name"
+              required
+            />
+            <Textarea
+              label="Why continue together?"
+              helperText="Optional. A shared question, practice, or responsibility."
+              value={purpose}
+              onChange={(event) => setPurpose(event.target.value)}
+              rows={4}
+            />
+          </div>
+          <Button
+            type="submit"
+            className="mt-6"
+            status={creating ? "pending" : undefined}
+            disabled={!name.trim()}
+          >
+            Create private Cohort
+          </Button>
+        </Surface>
+      ) : null}
+
+      <section aria-labelledby="cohort-list-heading">
+        <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
+          <div>
+            <h2 id="cohort-list-heading" className="text-base font-semibold">
+              Your Cohorts
+            </h2>
+            <p className="mt-1 text-sm text-foreground-secondary">
+              Each room appears because you hold a current grant.
+            </p>
+          </div>
+          <Button variant="link" size="sm" onClick={() => void load()}>
+            Refresh
+          </Button>
+        </div>
+
+        {cohorts.length === 0 ? (
+          <EmptyState
+            className="mt-8"
+            title="No Cohorts yet"
+            description="Start a private Cohort here, or accept an invitation from someone you trust."
+            action={
+              <Button onClick={() => setShowCreate(true)}>
+                Start a Cohort
+              </Button>
+            }
+          />
+        ) : (
+          <ul className="divide-y divide-border">
+            {cohorts.map(({ cohort, role }) => (
+              <li key={cohort.id}>
+                <Link
+                  href={`/manage/cohorts/${cohort.id}`}
+                  className="group grid gap-5 py-6 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[1fr_auto] sm:items-center"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h3 className="text-lg font-semibold group-hover:text-success">
+                        {cohort.name}
+                      </h3>
+                      <span className="text-xs text-foreground-tertiary">
+                        {titleCase(role)}
+                      </span>
+                    </div>
+                    <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground-secondary">
+                      {cohort.purpose ?? "No shared purpose written yet."}
+                    </p>
+                    {cohort.cadence ? (
+                      <p className="mt-2 text-xs text-foreground-tertiary">
+                        Rhythm: {cohort.cadence}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="sm:text-right">
+                    <p className="eyebrow-strong">Next</p>
+                    <p className="mt-1 text-sm font-medium text-foreground">
+                      {cohort.nextMeeting
+                        ? formatMeeting(cohort.nextMeeting.startsAt)
+                        : "Set the next meeting"}
+                    </p>
+                    <p className="mt-2 text-xs text-success">Open room →</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </PageShell>
+  );
+}

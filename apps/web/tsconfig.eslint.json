@@ -3,6 +3,7 @@
   "include": [
     "src",
     "app",
+    "app/.well-known/**/*.ts",
     "__tests__",
     "middleware.ts",
     "next-env.d.ts",

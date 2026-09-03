@@ -67,6 +67,8 @@ export interface PublicMapFieldItem {
   kind: PublicMapItemKind;
   /** Domain object represented by this renderer item; `kind` remains the layer key. */
   objectType?: PublicMapObjectType;
+  /** Canonical object route for an Organization aggregate. */
+  organizationPath?: string;
   layers?: readonly PublicMapLayer[];
   title: string;
   organization: string;
@@ -90,6 +92,8 @@ export interface PublicMapItem {
   kind: PublicMapItemKind;
   /** Domain object represented by this renderer item; `kind` remains the layer key. */
   objectType?: PublicMapObjectType;
+  /** Canonical object route for an Organization aggregate. */
+  organizationPath?: string;
   /** Layers that can surface this record without duplicating its map identity. */
   layers?: readonly PublicMapLayer[];
   title: string;

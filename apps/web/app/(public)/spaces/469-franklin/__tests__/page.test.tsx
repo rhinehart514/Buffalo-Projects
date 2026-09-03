@@ -8,13 +8,11 @@ describe("FranklinSpacePage", () => {
     render(<FranklinSpacePage />);
 
     expect(
-      screen.getByRole("heading", { name: "Buffalo Projects at 469 Franklin" }),
+      screen.getByRole("heading", { name: "469 Franklin" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Planned Space")).toBeInTheDocument();
+    expect(screen.getByText("Draft Space record")).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /469 Franklin remains independently owned and operated/i,
-      ),
+      screen.getByText(/469 Franklin decides how the place operates/i),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -32,13 +30,12 @@ describe("FranklinSpacePage", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/finding useful local opportunities/i),
+      screen.getByText(
+        /local discovery, room operations, and Cohort continuity/i,
+      ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/preparing work and next steps/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/preserving enough context to continue/i),
+      screen.getByText(/not an operator-approved program or a commitment/i),
     ).toBeInTheDocument();
 
     expect(
@@ -73,11 +70,11 @@ describe("FranklinSpacePage", () => {
 
   it("publishes planned-detail metadata", () => {
     expect(metadata.title).toEqual({
-      absolute: "Buffalo Projects at 469 Franklin",
+      absolute: "469 Franklin Space",
     });
     expect(metadata.alternates).toEqual({
       canonical: "https://buffaloprojects.com/spaces/469-franklin",
     });
-    expect(metadata.description).toMatch(/planned flagship Space/i);
+    expect(metadata.description).toMatch(/draft Space record/i);
   });
 });

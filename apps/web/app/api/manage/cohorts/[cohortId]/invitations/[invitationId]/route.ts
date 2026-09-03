@@ -1,0 +1,53 @@
+import {
+  authenticateCohortSubject,
+  dataResponse,
+  expectedRevisionFrom,
+  getCohortRepository,
+  invalidateCohortProjection,
+  mapCohortError,
+  readJsonRecord,
+  redactInvitation,
+  requestIdFrom,
+  unauthorizedResponse,
+} from "../../../_shared";
+
+import { revokeInvitation } from "@/cohorts/capabilities";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const runtime = "nodejs";
+
+interface Params {
+  params: Promise<{ cohortId: string; invitationId: string }>;
+}
+
+/** Revoke a pending invitation; the token itself is never accepted here. */
+export async function DELETE(
+  request: Request,
+  { params }: Params,
+): Promise<Response> {
+  const subject = await authenticateCohortSubject(request);
+  if (!subject) {
+    return unauthorizedResponse();
+  }
+  const { cohortId, invitationId } = await params;
+
+  try {
+    const body = await readJsonRecord(request);
+    const repository = getCohortRepository();
+    const invitation = await revokeInvitation(
+      {
+        repository,
+        subjectId: subject.uid,
+        expectedRevision: expectedRevisionFrom(body),
+        requestId: requestIdFrom(body),
+      },
+      cohortId,
+      invitationId,
+    );
+    invalidateCohortProjection(cohortId);
+    return dataResponse(redactInvitation(invitation));
+  } catch (error) {
+    return mapCohortError(error);
+  }
+}

@@ -3,6 +3,7 @@ import type {
   PublicMapItem,
   PublicMapPlacement,
   PublicMapLayer,
+  PublicMapSpaceReference,
   PublicMapView,
 } from "./types";
 import { publicMapItemLayers } from "./view";
@@ -18,6 +19,8 @@ import { getPublicSpaceByPlaceId } from "@/spaces/eventLinkage";
 export interface PublicMapBuildInput {
   jobs: readonly PublicMapJobInput[];
   events: readonly PublicMapEventInput[];
+  /** Persisted, publication-gated Spaces keyed by exact canonical Place id. */
+  spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>;
 }
 
 const ADDRESS_POINTS: ReadonlyArray<{
@@ -862,6 +865,21 @@ function organizationPlacements(
   return [...placements.values()];
 }
 
+function organizationObjectPath(job: PublicMapJobInput): string {
+  const slug =
+    job.organizationPath?.replace(/^\/organizations\//u, "") ||
+    job.employer
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase()
+      .replace(/&/g, " and ")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 100) ||
+    "organization";
+  return `/organizations/${slug}`;
+}
+
 function buildJobOrganization(
   jobs: readonly PublicMapJobInput[],
 ): PublicMapItem {
@@ -915,6 +933,7 @@ function buildJobOrganization(
     sourceUrl: null,
     sources,
     detailPath: primary.employerPath,
+    organizationPath: organizationObjectPath(primary),
     image: primary.image
       ? {
           src: primary.image.localPath,
@@ -975,12 +994,29 @@ function collapseJobsByOrganization(
     .sort((left, right) => left.title.localeCompare(right.title));
 }
 
-function buildEvent(event: PublicMapEventInput): PublicMapItem {
+function buildEvent(
+  event: PublicMapEventInput,
+  spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
+): PublicMapItem {
   const date =
     event.upcomingDate === undefined ? event.startDate : event.upcomingDate;
-  const publicSpace = event.placeId
+  const persistedSpace = event.placeId
+    ? (spacesByPlaceId?.get(event.placeId) ?? null)
+    : null;
+  const compatibilitySpace = event.placeId
     ? getPublicSpaceByPlaceId(event.placeId)
     : null;
+  const spaceReference =
+    persistedSpace ??
+    (compatibilitySpace
+      ? {
+          slug: compatibilitySpace.slug,
+          name: compatibilitySpace.displayName,
+          status: compatibilitySpace.status,
+          statusLabel: compatibilitySpace.statusLabel,
+          href: compatibilitySpace.links.detail,
+        }
+      : null);
   return {
     id: `event:${event.id}`,
     kind: "event",
@@ -1015,15 +1051,9 @@ function buildEvent(event: PublicMapEventInput): PublicMapItem {
     freshnessLabel: event.isRecurring
       ? "Recurring event"
       : "Host-published event",
-    ...(publicSpace
+    ...(spaceReference
       ? {
-          space: {
-            slug: publicSpace.slug,
-            name: publicSpace.displayName,
-            status: publicSpace.status,
-            statusLabel: publicSpace.statusLabel,
-            href: publicSpace.links.detail,
-          },
+          space: spaceReference,
         }
       : {}),
     geometry: locateEventPlace(event),
@@ -1077,6 +1107,7 @@ function eventIdentity(event: PublicMapEventInput): string {
  */
 function collapseEventOccurrences(
   events: readonly PublicMapEventInput[],
+  spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
 ): PublicMapItem[] {
   const eventSeries = new Map<string, PublicMapEventInput[]>();
 
@@ -1115,7 +1146,7 @@ function collapseEventOccurrences(
         left.id.localeCompare(right.id)
       );
     })[0]!;
-    const item = buildEvent(nextOccurrence);
+    const item = buildEvent(nextOccurrence, spacesByPlaceId);
 
     return occurrences.length > 1
       ? { ...item, freshnessLabel: "Next occurrence" }
@@ -1126,9 +1157,10 @@ function collapseEventOccurrences(
 export function buildPublicMapItems({
   jobs,
   events,
+  spacesByPlaceId,
 }: PublicMapBuildInput): PublicMapItem[] {
   return [
-    ...collapseEventOccurrences(events),
+    ...collapseEventOccurrences(events, spacesByPlaceId),
     ...collapseJobsByOrganization(jobs),
   ];
 }

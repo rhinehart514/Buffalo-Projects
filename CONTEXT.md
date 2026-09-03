@@ -71,7 +71,7 @@ A human whose identity, work, relationships, and consequential choices remain th
 _Avoid_: User, member, lead
 
 **Organization**:
-A durable group that may own its work, publish information, host activity, contribute resources, or make an external decision. Employment, funding, hosting, or help does not give an Organization ownership of a Person or their Project.
+A durable group that may own its work, publish information, host activity, operate Spaces, convene or support Cohorts, contribute resources, or make an external decision. An Organization can connect related Jobs, Events, Spaces, Cohorts, Places, and Sources without absorbing their distinct ownership or semantics. Employment, funding, hosting, or help does not give an Organization ownership of a Person, Cohort, or Project.
 _Avoid_: Tenant, partner account
 
 **Project Owner**:
@@ -133,16 +133,12 @@ An open Session format where people bring real work, work alongside other people
 _Avoid_: Networking event, coworking membership, accelerator
 
 **Cohort**:
-A bounded sequence of Sessions with a shared beginning, focus, rhythm, or ending. A Cohort is optional structure, not a membership class, owner of its participants' Projects, or permanent community.
-_Avoid_: Talent pipeline, account tier
-
-**Participating space**:
-An independently owned or operated physical place whose Host makes it available for one or more Sessions and states its access, rules, schedule, and capabilities. Participation does not transfer ownership or operating authority to Buffalo Projects.
-_Avoid_: Buffalo Projects location, chapter, franchise
+A group of people who intentionally continue together around a shared reason, rhythm, or responsibility. A Cohort may be independent or Organization-convened, may meet virtually or through one or more Spaces, and remains private unless its authorized participants choose a public representation. A Cohort is not an inferred audience, application class, owner of its participants' Projects, or property of a Space merely because it meets there.
+_Avoid_: Talent pipeline, account tier, mailing list
 
 **Space**:
-An earned public designation for a Place where Buffalo Projects has an explicit, current, continuing role in making Capability available in person. A Space binds the canonical Place and its independent operator to exact Buffalo Projects responsibilities, current access and operating facts, Sources, and effective dates. It is not every Event venue, a second geographic identity, or evidence that Buffalo Projects owns or operates the Place. A planned relationship does not become an active Space until its authority, responsibilities, and first Session are confirmed.
-_Avoid_: Venue directory, partner badge, Buffalo Projects property, implied Event endorsement
+An independently operated, physically anchored environment whose authorized operator chooses to make its access, capabilities, availability, and participation routes legible. A Space references a canonical Place and its operator Organizations or people without becoming a second geographic identity. It is not every Event venue, evidence that Buffalo Projects owns or operates the Place, or authority over an Event or Cohort merely because either occurs there.
+_Avoid_: Venue directory, partner badge, Buffalo Projects property, implied Event endorsement, Organization account
 
 **Source**:
 The attributable origin used to support a claim. A Source can support what was observed without becoming authority over unrelated facts or later decisions.

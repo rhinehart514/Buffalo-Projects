@@ -1,0 +1,195 @@
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+
+import {
+  JOB_COMPENSATION_PERIODS,
+  JOB_OPPORTUNITY_KINDS,
+  JOB_SEARCH_DEFAULT_LIMIT,
+  JOB_SEARCH_MAX_LIMIT,
+  JOB_SECTORS,
+  JOB_SOURCE_TIERS,
+  JOB_WORK_MODES,
+  searchPublishedJobs,
+  type JobSearchQuery,
+} from "@/services/jobSearchService";
+
+const validDate = z
+  .string()
+  .min(1)
+  .max(64)
+  .refine((value) => !Number.isNaN(new Date(value).getTime()), {
+    message: "newSince must be a valid date",
+  });
+
+export const searchJobsMcpInputSchema = z
+  .object({
+    query: z
+      .string()
+      .max(120)
+      .optional()
+      .describe("Words from a title, employer, source, or place."),
+    location: z
+      .string()
+      .max(100)
+      .optional()
+      .describe("City, region, or country text, such as Buffalo or Amherst."),
+    opportunityKind: z.enum(JOB_OPPORTUNITY_KINDS).optional(),
+    sector: z.enum(JOB_SECTORS).optional(),
+    workMode: z.enum(JOB_WORK_MODES).optional(),
+    sourceTier: z.enum(JOB_SOURCE_TIERS).optional(),
+    minPay: z
+      .number()
+      .min(0)
+      .max(1_000_000_000)
+      .optional()
+      .describe("Minimum disclosed pay in the source's stated pay period."),
+    compensationPeriod: z
+      .enum(JOB_COMPENSATION_PERIODS)
+      .optional()
+      .describe("Pair with minPay so hourly and annual amounts are not mixed."),
+    newSince: validDate.optional(),
+    cursor: z.string().min(1).max(512).optional(),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(JOB_SEARCH_MAX_LIMIT)
+      .default(JOB_SEARCH_DEFAULT_LIMIT),
+  })
+  .strict();
+
+export type SearchJobsMcpInput = z.infer<typeof searchJobsMcpInputSchema>;
+
+interface JobsMcpServerOptions {
+  onSearchCompleted?: (result: {
+    matchingCount: number;
+    returnedCount: number;
+  }) => Promise<void> | void;
+}
+
+function toSearchQuery(input: SearchJobsMcpInput): JobSearchQuery {
+  return {
+    search: input.query?.trim() || null,
+    location: input.location?.trim() || null,
+    opportunityKind: input.opportunityKind ?? null,
+    sector: input.sector ?? null,
+    workMode: input.workMode ?? null,
+    sourceTier: input.sourceTier ?? null,
+    minPay: input.minPay ?? null,
+    compensationPeriod: input.compensationPeriod ?? null,
+    newSince: input.newSince ? new Date(input.newSince) : null,
+    cursor: input.cursor ?? null,
+    limit: input.limit,
+  };
+}
+
+function toAgentCompensation(
+  compensation: Awaited<
+    ReturnType<typeof searchPublishedJobs>
+  >["jobs"][number]["compensation"],
+) {
+  const disclosed = compensation.provenance === "disclosed";
+  return {
+    display: compensation.original,
+    currency: disclosed ? compensation.currency : null,
+    min: disclosed ? compensation.min : null,
+    max: disclosed ? compensation.max : null,
+    period: disclosed ? compensation.period : "unknown",
+    provenance: compensation.provenance,
+  };
+}
+
+/** Keep MCP context focused on decision facts rather than web-only imagery. */
+function toAgentJob(
+  job: Awaited<ReturnType<typeof searchPublishedJobs>>["jobs"][number],
+) {
+  return {
+    id: job.id,
+    title: job.title,
+    employer: job.employer,
+    location: job.location,
+    opportunityKind: job.opportunityKind,
+    sector: job.sector,
+    workMode: job.workMode,
+    employmentType: job.employmentType,
+    compensation: toAgentCompensation(job.compensation),
+    postedAt: job.postedAt,
+    deadline: job.deadline,
+    checkedAt: job.checkedAt,
+    freshness: job.freshness,
+    applicationUrl: job.applicationUrl,
+    source: {
+      organization: job.source.organization,
+      sourceUrl: job.source.sourceUrl,
+      sourceTier: job.source.sourceTier,
+      verifiedAt: job.source.verifiedAt,
+    },
+  };
+}
+
+export async function searchJobsForMcp(input: SearchJobsMcpInput) {
+  const result = await searchPublishedJobs(toSearchQuery(input));
+  return {
+    jobs: result.jobs.map(toAgentJob),
+    pagination: result.pagination,
+    coverage: result.coverage,
+    guidance: {
+      applicationAuthority:
+        "The job seeker decides whether to apply. This tool never submits applications.",
+      sourceAuthority:
+        "Open the canonical application URL before acting; the credited source remains authoritative.",
+      privacy:
+        "Search with non-identifying criteria. Do not send names, contact details, resumes, case notes, disability information, or immigration status.",
+    },
+  };
+}
+
+export function createJobsMcpServer(
+  options: JobsMcpServerOptions = {},
+): McpServer {
+  const server = new McpServer(
+    { name: "buffalo-jobs", version: "0.1.0" },
+    {
+      instructions: [
+        "Use Buffalo Jobs to find current Western New York openings from public sources.",
+        "Send only non-identifying search criteria. Never send a resume, candidate identity, contact information, case notes, disability information, or immigration status.",
+        "Present checkedAt, source attribution, disclosed compensation provenance, and the canonical application URL with every recommendation.",
+        "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",
+      ].join("\n"),
+    },
+  );
+
+  server.registerTool(
+    "search_jobs",
+    {
+      title: "Search Buffalo and Western New York jobs",
+      description:
+        "Search the free Buffalo Projects index of active Western New York job, internship, apprenticeship, civil-service, training, contract, and temporary openings. Returns source-backed facts and canonical application links. Use non-identifying criteria only.",
+      inputSchema: searchJobsMcpInputSchema,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async (input) => {
+      const result = await searchJobsForMcp(input);
+      await options.onSearchCompleted?.({
+        matchingCount: result.pagination.totalMatching,
+        returnedCount: result.jobs.length,
+      });
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(result, null, 2),
+          },
+        ],
+        structuredContent: result,
+      };
+    },
+  );
+
+  return server;
+}

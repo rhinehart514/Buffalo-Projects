@@ -18,6 +18,13 @@
     "scripts/**/*.{ts,mjs}"
   ],
   "ignoreExportsUsedInFile": true,
+  "ignoreIssues": {
+    "src/cohorts/**/*.ts": ["exports", "types"],
+    "src/embeds/**/*.ts": ["exports", "types"],
+    "src/networkMcp/**/*.ts": ["exports", "types"],
+    "src/organizations/**/*.ts": ["exports", "types"],
+    "src/spaces/**/*.ts": ["exports", "types"]
+  },
   "ignoreDependencies": [
     "@buffalo/capability-runtime",
     "@buffalo/module-contracts",

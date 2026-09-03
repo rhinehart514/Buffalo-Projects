@@ -1,0 +1,229 @@
+import { describe, expect, it, vi } from "vitest";
+
+import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import type { OrganizationClaimRequestStore } from "@/organizations/claimRequests";
+
+import {
+  createOrganizationClaimHandler,
+  createOrganizationClaimStatusHandler,
+} from "./route";
+
+const projection: OrganizationPublicProjectionV1 = {
+  schemaVersion: 1,
+  projectionVersion: "1.0.0",
+  generatedAt: "2026-09-02T12:00:00.000Z",
+  organization: {
+    id: "organization:test",
+    slug: "test-organization",
+    displayName: "Test Organization",
+    aliases: [],
+    identityState: "reviewed",
+    lifecycle: "active",
+    stewardship: "unclaimed",
+    canonicalWebsite: "https://example.org",
+    authoredDescription: null,
+    authoredLinks: [],
+    revision: 0,
+  },
+  jobs: [],
+  events: [],
+  sources: [
+    {
+      sourceId: "source:example",
+      ownerName: "Example source",
+      canonicalUrl: "https://example.org/about",
+      observedAt: "2026-09-02T12:00:00.000Z",
+      status: "observed",
+    },
+  ],
+  observedLocations: [],
+  corrections: {
+    href: "/organizations/test-organization/corrections",
+    note: "Source-backed correction path",
+  },
+};
+
+const subject = {
+  uid: "person-1",
+  email: "person@example.org",
+  emailVerified: true,
+};
+
+function request(body: unknown): Request {
+  return new Request(
+    "https://buffaloprojects.com/api/organizations/test-organization/claim",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+function storeMock() {
+  return {
+    createPending: vi.fn().mockResolvedValue({
+      created: true,
+      request: { id: "claim-1" },
+    }),
+    get: vi.fn(),
+    getPendingForSubject: vi.fn().mockResolvedValue(null),
+  } as unknown as OrganizationClaimRequestStore & {
+    createPending: ReturnType<typeof vi.fn>;
+  };
+}
+
+function handler(store: OrganizationClaimRequestStore) {
+  return createOrganizationClaimHandler({
+    authenticate: vi.fn().mockResolvedValue(subject),
+    findOrganization: vi.fn().mockResolvedValue({ found: true, projection }),
+    rateLimit: vi.fn().mockResolvedValue({ allowed: true }) as never,
+    store,
+    now: () => new Date("2026-09-02T12:30:00.000Z"),
+  });
+}
+
+describe("POST /api/organizations/[idOrSlug]/claim", () => {
+  it("requires a verified email and never calls the claim store otherwise", async () => {
+    const store = storeMock();
+    const post = createOrganizationClaimHandler({
+      authenticate: vi.fn().mockResolvedValue({
+        ...subject,
+        emailVerified: false,
+      }),
+      store,
+      rateLimit: vi.fn().mockResolvedValue({ allowed: true }) as never,
+    });
+
+    const response = await post(
+      request({
+        schemaVersion: 1,
+        expectedRevision: 0,
+        reason: "I represent this Organization",
+      }),
+      "test-organization",
+    );
+
+    expect(response.status).toBe(403);
+    expect(store.createPending).not.toHaveBeenCalled();
+  });
+
+  it("rejects identity fields and other unknown input before persistence", async () => {
+    const store = storeMock();
+    const post = handler(store);
+
+    const response = await post(
+      request({
+        schemaVersion: 1,
+        expectedRevision: 0,
+        reason: "I represent this Organization",
+        subjectId: "spoofed-subject",
+      }),
+      "test-organization",
+    );
+
+    expect(response.status).toBe(400);
+    expect(store.createPending).not.toHaveBeenCalled();
+  });
+
+  it("persists a pending review without granting Organization access", async () => {
+    const store = storeMock();
+    const post = handler(store);
+
+    const response = await post(
+      request({
+        schemaVersion: 1,
+        expectedRevision: 0,
+        reason:
+          "I represent this Organization and maintain its public information",
+        evidenceUrls: ["https://example.org/about"],
+      }),
+      "test-organization",
+    );
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({
+      ok: true,
+      status: "pending",
+      requestId: "claim-1",
+      message: expect.stringContaining("No Organization access was granted"),
+    });
+    expect(store.createPending).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: "organization:test",
+        claimantSubjectId: "person-1",
+        claimantEmail: "person@example.org",
+        organizationRevision: 0,
+      }),
+    );
+  });
+
+  it("collapses a repeated pending submission into an idempotent response", async () => {
+    const store = storeMock();
+    store.createPending.mockResolvedValue({
+      created: false,
+      request: { id: "claim-existing" },
+    });
+    const post = handler(store);
+
+    const response = await post(
+      request({
+        schemaVersion: 1,
+        expectedRevision: 0,
+        reason: "I represent this Organization",
+      }),
+      "test-organization",
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      ok: true,
+      status: "pending",
+      created: false,
+      requestId: "claim-existing",
+    });
+  });
+
+  it("requires the public projection revision the claimant reviewed", async () => {
+    const store = storeMock();
+    const post = handler(store);
+
+    const response = await post(
+      request({
+        schemaVersion: 1,
+        expectedRevision: 4,
+        reason: "I represent this Organization",
+      }),
+      "test-organization",
+    );
+
+    expect(response.status).toBe(409);
+    expect(store.createPending).not.toHaveBeenCalled();
+  });
+
+  it("returns only the current subject's pending status after reload", async () => {
+    const store = storeMock();
+    (store.getPendingForSubject as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: "claim-existing",
+    });
+    const getStatus = createOrganizationClaimStatusHandler({
+      authenticate: vi.fn().mockResolvedValue(subject),
+      findOrganization: vi.fn().mockResolvedValue({ found: true, projection }),
+      rateLimit: vi.fn().mockResolvedValue({ allowed: true }) as never,
+      store,
+    });
+
+    const response = await getStatus(request({}), "test-organization");
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ok: true,
+      status: "pending",
+      requestId: "claim-existing",
+    });
+    expect(store.getPendingForSubject).toHaveBeenCalledWith(
+      projection.organization.id,
+      subject.uid,
+    );
+  });
+});

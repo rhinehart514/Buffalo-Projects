@@ -1,5 +1,13 @@
 # History
 
+## 2026-09-02: Organizations, Spaces, and Cohorts became a sovereign network
+
+Jacob rejected treating Organizations mainly as the hidden administrative or paying side of Spaces and Cohorts. Organizations already connect the Map, Jobs, Events, Sources, Places, and Buffalo's institutional activity. The deeper product is open technology through which an Organization can steward what it owns, operate Spaces, convene or support Cohorts, embed the result on its own site, and leave with its records while Buffalo Projects continues to compile an independent source-backed public network.
+
+The accepted direction keeps Organization, Space, and Cohort distinct. An Organization may operate several Spaces, share one, or have none. A Cohort forms when people intentionally continue together, may be independent or Organization-convened, remains private by default, and can move from virtual meetings into one or more operator-approved Spaces. Accounts remain access mechanisms for named people and systems rather than public identities or Organization tenants.
+
+This supersedes the part of the earlier Space decision that required a continuing Buffalo Projects role or Buffalo Projects-owned working format before an independently operated Space could exist. It also supersedes the earlier Cohort-as-bounded-Incubator-sequence model. Current production remains unchanged: its Space record is hard-coded, Open Cohort is one consent-scoped interest list, and no Organization stewardship or portable Cohort system has shipped.
+
 ## 2026-09-02: Results became the unit of production
 
 The company model already explained how Project progress improves Intelligence and how repeated Capability can become Infrastructure, but current products and intended releases still appeared as adjacent parts rather than one operated system. Jacob called for the full production loop across the work.

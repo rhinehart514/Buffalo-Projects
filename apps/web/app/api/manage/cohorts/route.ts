@@ -1,0 +1,99 @@
+import {
+  authenticateCohortSubject,
+  dataResponse,
+  getCohortRepository,
+  invalidateCohortProjection,
+  mapCohortError,
+  readJsonRecord,
+  requestIdFrom,
+  unauthorizedResponse,
+} from "./_shared";
+
+import { createCohort } from "@/cohorts/capabilities";
+import {
+  cohortCreateCommandSchema,
+  type CohortGrantRole,
+  type CohortRecordV1,
+} from "@/cohorts/contracts";
+import { hasExactCohortScopes, isGrantActive } from "@/cohorts/policy";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const runtime = "nodejs";
+
+/**
+ * List only Cohorts for which the authenticated subject has an active grant.
+ * There is no "all Cohorts" management response, which keeps this endpoint
+ * from becoming an enumeration oracle.
+ */
+export async function GET(request: Request): Promise<Response> {
+  const subject = await authenticateCohortSubject(request);
+  if (!subject) {
+    return unauthorizedResponse();
+  }
+
+  try {
+    const repository = getCohortRepository();
+    const cohorts = await repository.listCohorts();
+    const now = new Date();
+    const visible = (
+      await Promise.all(
+        cohorts.map(async (cohort) => {
+          const grants = await repository.listGrants(cohort.id);
+          const grant = grants.find(
+            (candidate) =>
+              candidate.subjectId === subject.uid &&
+              isGrantActive(candidate, now) &&
+              hasExactCohortScopes(candidate),
+          );
+          if (!grant) {
+            return null;
+          }
+          return { cohort, role: grant.role };
+        }),
+      )
+    ).filter(
+      (value): value is { cohort: CohortRecordV1; role: CohortGrantRole } =>
+        value !== null,
+    );
+    return dataResponse(visible);
+  } catch (error) {
+    return mapCohortError(error);
+  }
+}
+
+/** Create a private forming Cohort without creating a Builder profile. */
+export async function POST(request: Request): Promise<Response> {
+  const subject = await authenticateCohortSubject(request);
+  if (!subject) {
+    return unauthorizedResponse();
+  }
+
+  try {
+    const body = await readJsonRecord(request);
+    const input = cohortCreateCommandSchema.parse({
+      schemaVersion: body["schemaVersion"],
+      name: body["name"],
+      // A management client cannot publish, attach an Organization, or choose
+      // a public identifier while creating a Cohort. Those are later,
+      // separately authorized transitions.
+      slug: null,
+      visibility: "private",
+      convenerOrganizationId: null,
+      purpose: body["purpose"],
+      cadence: body["cadence"],
+    });
+    const repository = getCohortRepository();
+    const cohort = await createCohort(
+      { repository, subjectId: subject.uid },
+      {
+        ...input,
+        requestId: requestIdFrom(body),
+      },
+    );
+    invalidateCohortProjection(cohort.id, cohort.slug);
+    return dataResponse(cohort, 201);
+  } catch (error) {
+    return mapCohortError(error);
+  }
+}

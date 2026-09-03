@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import { getPublicSpaceBySlug, getPublicSpacesIndex } from "./publicIndex";
 
 describe("public Spaces index", () => {
-  it("publishes 469 Franklin as the planned flagship without implying delivery", () => {
+  it("keeps 469 Franklin as an operator-unconfirmed draft without implying delivery", () => {
     expect(getPublicSpacesIndex()).toEqual([
       expect.objectContaining({
         slug: "469-franklin",
-        displayName: "Buffalo Projects at 469 Franklin",
+        displayName: "469 Franklin",
         status: "planned",
-        statusLabel: "Planned first Space",
-        flagship: true,
+        statusLabel: "Draft Space record",
+        flagship: false,
         currentSessions: [],
       }),
     ]);
@@ -30,9 +30,8 @@ describe("public Spaces index", () => {
     expect(space?.buffaloProjects).toMatchObject({
       owns: [
         "Buffalo Projects technology",
-        "working-room format",
-        "facilitation",
-        "follow-through",
+        "the Buffalo Projects working-room proposal",
+        "its own facilitation and follow-through if a room is confirmed",
       ],
       doesNotOwn: [
         "the property",
@@ -47,7 +46,7 @@ describe("public Spaces index", () => {
       "session-continuity",
     ]);
     expect(space?.activationRequirements).toContain(
-      "At least one confirmed Session",
+      "469 Franklin accepts the operator relationship and grants a manager authority",
     );
     expect(space?.sources).toEqual([
       expect.objectContaining({

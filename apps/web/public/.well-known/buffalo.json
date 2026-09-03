@@ -1,31 +1,44 @@
 {
   "name": "Buffalo Projects",
-  "description": "Buffalo Projects is a public-benefit initiative that keeps releasing useful technology for Buffalo and Western New York. The Map, Jobs, and Events are its current public releases. Spaces is its intended public family for independently operated physical places where it plans to provide technology and other Capability in person. Everything it provides to an individual is free, and the person stays in charge.",
-  "version": "3",
+  "description": "Buffalo Projects is a public-benefit initiative that keeps releasing useful technology for Buffalo and Western New York. The Map, Jobs, and Events are the current public releases. The current release also includes source-backed Organization reads and foundations for operator-controlled Spaces, private Cohorts, public MCP reads, and embeddable projections. Everything it provides to an individual is free, and the person stays in charge.",
+  "version": "4",
   "site": "https://buffaloprojects.com",
   "current_status": {
-    "spaces": "Buffalo Projects at 469 Franklin is the planned first and flagship Space. 469 Franklin is a separate initiative that remains independently owned and operated. No Space or Session is active. Events remain source-neutral and organizer-owned whether or not they happen at a planned or future Space.",
-    "open_cohort": "Interest intake for a planned free, in-person working room at 469 Franklin Makerspace, a separate initiative. It is intended for people learning and building with AI. The date, evening, capacity, and operating details are not confirmed. No cohort is active.",
+    "organizations": "Source-backed Organization pages and a projection API compile current published Jobs and Events while preserving credited-source authority. Claim and verification are not a general public signup path.",
+    "spaces": "Spaces are independently operated physical environments. No operator-approved active Space is currently published. The /spaces/469-franklin page is compatibility planning context for 469 Franklin Makerspace, a separate initiative whose operator controls its own access, rules, availability, equipment, safety, Events, and decisions.",
+    "cohorts": "Cohorts are private-first groups that intentionally continue together, may remain virtual, and may request an operator-approved Space later. Only deliberately public summaries are exposed, and no cohort is active.",
+    "open_cohort": "Interest intake for a planned free, in-person working room at 469 Franklin Makerspace, a separate initiative. The date, evening, capacity, and operating details are not confirmed. Interest does not create a Cohort, membership, application, selection decision, or confirmed seat.",
+    "accounts_and_management": "People authenticate individually when private recovery or resource management requires it. /manage is an authenticated workspace for resources with a current grant; Organizations, Spaces, and Cohorts are not account types or shared logins. A management identity does not create a Builder, handle, profile, or Project by itself.",
+    "public_mcp": "The accountless /mcp endpoint provides rate-limited, read-only discovery and network reads for source-backed Organizations, operator-approved Spaces, and intentionally public Cohort summaries. It does not expose private or management data.",
+    "authenticated_network_mcp": "The separate /network-mcp management endpoint has strict resource and audience contracts but no configured OAuth provider yet; it fails closed and is not an available management channel.",
+    "embeds": "Dedicated read-only Organization, Space, and Cohort embed routes plus a credential-free client loader are implemented. Each requires a server-owned configuration and exact HTTPS allowed origins; no public embed is provisioned by default.",
     "jobs": "Free, source-attributed Buffalo and Western New York Jobs on the public Map. The jobs snapshot was generated August 26, 2026 from 11 healthy source runs.",
     "events": "Free, independently attributed Buffalo and Western New York Events on the public Map. Confirm current details with the named organizer.",
-    "outcomes": "No attendance, usefulness, return, placement, or community outcome is claimed."
+    "outcomes": "No attendance, usefulness, return, placement, adoption, or community outcome is claimed."
   },
   "current_actions": {
+    "explore_organizations": "https://buffaloprojects.com/organizations/{slug}",
+    "organization_api": "https://buffaloprojects.com/api/organizations/{idOrSlug}",
     "explore_spaces": "https://buffaloprojects.com/spaces",
-    "planned_flagship_space": "https://buffaloprojects.com/spaces/469-franklin",
+    "space_469_planning": "https://buffaloprojects.com/spaces/469-franklin",
     "register_interest": "https://buffaloprojects.com/open-cohort#interest",
     "browse_jobs": "https://buffaloprojects.com/jobs",
     "browse_events": "https://buffaloprojects.com/events",
+    "public_mcp": "https://buffaloprojects.com/mcp",
+    "embed_client": "https://buffaloprojects.com/embed/client.js",
     "read_about": "https://buffaloprojects.com/about"
   },
   "trust_boundaries": [
-    "Everything Buffalo Projects provides to an individual is free, and the person stays in charge.",
-    "Jobs and events belong to their credited sources.",
+    "Everything Buffalo Projects provides to an individual is free, and the person stays in charge of their work, identity, relationships, and consequential choices.",
+    "Organizations are durable actors, not accounts, tenants, or shared logins.",
+    "Organization pages and APIs compile source-backed records; credited sources retain authority over their Jobs, Events, rules, and decisions.",
     "Interest registration is not an application, selection, membership, or confirmed seat.",
-    "Participant work remains private unless its owner chooses to share it.",
+    "Cohort membership, participant identity, meeting links, and private work remain private unless an owner deliberately shares them.",
     "469 Franklin Makerspace is a separate initiative that remains independently owned and operated.",
-    "Spaces are planned physical places for Buffalo Projects technology and other Capability, not every event venue or a claim of Buffalo Projects ownership.",
-    "Events remain source-neutral and organizer-owned whether or not they happen at a planned or future Space.",
+    "Spaces require operator authority and are not every event venue or a claim of Buffalo Projects ownership.",
+    "Events remain source-neutral and organizer-owned whether or not they happen at a Space.",
+    "Public MCP is read-only and never returns grants, invitations, participant identity, private Cohort context, meeting links, Firebase UIDs, or unpublished fields.",
+    "Embed responses are read-only, use exact HTTPS origin allowlists, and do not receive administrator credentials.",
     "The current public site does not accept arbitrary project work, prepare it, remember a person's history, or provide ongoing project support.",
     "Inherited developer tools are not required for participation in the planned working room."
   ],
@@ -40,6 +53,7 @@
     "mcp_package": "buffalo-projects-mcp"
   },
   "machine_context": {
+    "agents_md": "https://buffaloprojects.com/agents.md",
     "llms_txt": "https://buffaloprojects.com/llms.txt",
     "about": "https://buffaloprojects.com/about",
     "jobs_methodology": "https://buffaloprojects.com/methodology/jobs-and-events"

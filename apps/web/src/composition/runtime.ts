@@ -1,4 +1,5 @@
 import { createCapabilityRegistry } from "@buffalo/capability-runtime";
+import type { ContractReference } from "@buffalo/module-contracts";
 import {
   createSurfaceRuntime,
   type CompiledSurface,
@@ -7,6 +8,18 @@ import {
   type SurfaceFailure,
 } from "@buffalo/surface-runtime";
 
+import {
+  acceptInvitation,
+  createCohort,
+  createMeeting,
+  exportCohortForSubject,
+  getPrivateCohort,
+  getPublicCohortProjection,
+  inviteParticipant,
+  requestSpace,
+  updateCohort,
+} from "@/cohorts/capabilities";
+import { COHORTS_MODULE_MANIFEST } from "@/cohorts/manifest";
 import { findPublishedEvent } from "@/events/capabilities";
 import { EVENTS_MODULE_MANIFEST } from "@/events/module";
 import type { PublishedEvent } from "@/events/pipeline";
@@ -14,6 +27,21 @@ import { findPublishedOpening } from "@/jobs/capabilities";
 import { JOBS_MODULE_MANIFEST } from "@/jobs/module";
 import { jobSlug } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import {
+  authorizeOrganizationCapability,
+  findPublicOrganization,
+  publishOrganizationProjection,
+  updateOrganizationAuthoredFields,
+} from "@/organizations/capabilities";
+import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import { ORGANIZATIONS_MODULE_MANIFEST } from "@/organizations/manifest";
+import {
+  findPublishedSpace,
+  publishSpace,
+  requestSpaceUse,
+  updateSpace,
+} from "@/spaces/capabilities";
+import { SPACES_MODULE_MANIFEST } from "@/spaces/manifest";
 import {
   isEventObjectViewModel,
   projectEvent,
@@ -26,10 +54,19 @@ import {
   renderJobOpeningObject,
   type JobObjectViewModel,
 } from "@/surfaces/jobs";
+import {
+  renderOrganizationObject,
+  isOrganizationObjectViewModel,
+  projectOrganization,
+  type OrganizationObjectViewModel,
+} from "@/surfaces/organizations";
 
 export const BUFFALO_MODULE_MANIFESTS = Object.freeze([
   JOBS_MODULE_MANIFEST,
   EVENTS_MODULE_MANIFEST,
+  ORGANIZATIONS_MODULE_MANIFEST,
+  SPACES_MODULE_MANIFEST,
+  COHORTS_MODULE_MANIFEST,
 ] as const);
 
 export const BUFFALO_CAPABILITY_REGISTRY = createCapabilityRegistry(
@@ -42,6 +79,81 @@ const BUFFALO_RENDERERS = BUFFALO_MODULE_MANIFESTS.reduce<RendererDefinition[]>(
 );
 
 const BUFFALO_SURFACE_RUNTIME = createSurfaceRuntime(BUFFALO_RENDERERS);
+
+/**
+ * Manifest references are deliberately resolved here, in one auditable
+ * composition root. A module descriptor can name an implementation without
+ * turning that string into an unrestricted dynamic import.
+ */
+export const BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES: Readonly<
+  Record<string, ContractReference>
+> = Object.freeze({
+  "jobs.find-opening": "jobs/capabilities#findPublishedOpening",
+  "events.find": "events/capabilities#findPublishedEvent",
+  "organizations.find-public":
+    "organizations/capabilities#findPublicOrganization",
+  "organizations.read-managed":
+    "organizations/capabilities#authorizeOrganizationCapability",
+  "organizations.maintain-authored-fields":
+    "organizations/capabilities#updateOrganizationAuthoredFields",
+  "organizations.publish":
+    "organizations/capabilities#publishOrganizationProjection",
+  "spaces.find": "spaces/capabilities#findPublishedSpace",
+  "spaces.update": "spaces/capabilities#updateSpace",
+  "spaces.publish": "spaces/capabilities#publishSpace",
+  "spaces.request-use": "spaces/capabilities#requestSpaceUse",
+  "cohorts.create": "cohorts/capabilities#createCohort",
+  "cohorts.read-private": "cohorts/capabilities#getPrivateCohort",
+  "cohorts.update": "cohorts/capabilities#updateCohort",
+  "cohorts.invite": "cohorts/capabilities#inviteParticipant",
+  "cohorts.accept-invitation": "cohorts/capabilities#acceptInvitation",
+  "cohorts.create-meeting": "cohorts/capabilities#createMeeting",
+  "cohorts.request-space": "cohorts/capabilities#requestSpace",
+  "cohorts.find-public-summary":
+    "cohorts/capabilities#getPublicCohortProjection",
+  "cohorts.export": "cohorts/capabilities#exportCohortForSubject",
+});
+
+export const BUFFALO_CAPABILITY_IMPLEMENTATIONS: Readonly<
+  Record<string, unknown>
+> = Object.freeze({
+  "jobs.find-opening": findPublishedOpening,
+  "events.find": findPublishedEvent,
+  "organizations.find-public": findPublicOrganization,
+  "organizations.read-managed": authorizeOrganizationCapability,
+  "organizations.maintain-authored-fields": updateOrganizationAuthoredFields,
+  "organizations.publish": publishOrganizationProjection,
+  "spaces.find": findPublishedSpace,
+  "spaces.update": updateSpace,
+  "spaces.publish": publishSpace,
+  "spaces.request-use": requestSpaceUse,
+  "cohorts.create": createCohort,
+  "cohorts.read-private": getPrivateCohort,
+  "cohorts.update": updateCohort,
+  "cohorts.invite": inviteParticipant,
+  "cohorts.accept-invitation": acceptInvitation,
+  "cohorts.create-meeting": createMeeting,
+  "cohorts.request-space": requestSpace,
+  "cohorts.find-public-summary": getPublicCohortProjection,
+  "cohorts.export": exportCohortForSubject,
+} as const);
+
+export const BUFFALO_RENDERER_IMPLEMENTATION_REFERENCES: Readonly<
+  Record<string, ContractReference>
+> = Object.freeze({
+  "jobs.opening-object-renderer": "surfaces/jobs#renderJobOpeningObject",
+  "events.event-object-renderer": "surfaces/events#renderEventObject",
+  "organizations.organization-object-renderer":
+    "surfaces/organizations#renderOrganizationObject",
+});
+
+export const BUFFALO_RENDERER_IMPLEMENTATIONS: Readonly<
+  Record<string, unknown>
+> = Object.freeze({
+  "jobs.opening-object-renderer": renderJobOpeningObject,
+  "events.event-object-renderer": renderEventObject,
+  "organizations.organization-object-renderer": renderOrganizationObject,
+} as const);
 
 const AUTHORED_CAPABILITIES = Object.freeze({
   "jobs.find-opening": {
@@ -63,24 +175,34 @@ const AUTHORED_RENDERERS = Object.freeze({
     reference: "surfaces/events#renderEventObject",
     render: renderEventObject,
   },
+  "organizations.organization-object-renderer": {
+    reference: "surfaces/organizations#renderOrganizationObject",
+    render: renderOrganizationObject,
+  },
 } as const);
 
 /** Return configuration gaps without importing a manifest reference dynamically. */
 export function buffaloCompositionIssues(): readonly string[] {
   const issues: string[] = [];
   for (const capability of BUFFALO_CAPABILITY_REGISTRY.discover()) {
-    const authored =
-      AUTHORED_CAPABILITIES[
-        capability.id as keyof typeof AUTHORED_CAPABILITIES
-      ];
-    if (!authored || authored.implementation !== capability.implementation) {
+    const implementationReference =
+      BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES[capability.id];
+    if (
+      !implementationReference ||
+      implementationReference !== capability.implementation ||
+      !(capability.id in BUFFALO_CAPABILITY_IMPLEMENTATIONS)
+    ) {
       issues.push(`Unresolved capability ${capability.id}`);
     }
   }
   for (const renderer of BUFFALO_SURFACE_RUNTIME.renderers) {
-    const authored =
-      AUTHORED_RENDERERS[renderer.id as keyof typeof AUTHORED_RENDERERS];
-    if (!authored || authored.reference !== renderer.renderer) {
+    const implementationReference =
+      BUFFALO_RENDERER_IMPLEMENTATION_REFERENCES[renderer.id];
+    if (
+      !implementationReference ||
+      implementationReference !== renderer.renderer ||
+      !(renderer.id in BUFFALO_RENDERER_IMPLEMENTATIONS)
+    ) {
       issues.push(`Unresolved renderer ${renderer.id}`);
     }
   }
@@ -123,6 +245,14 @@ export type CompiledEventObjectSurface =
       readonly ok: true;
       readonly surface: CompiledSurface;
       readonly view: EventObjectViewModel;
+    }
+  | SurfaceFailure;
+
+export type CompiledOrganizationObjectSurface =
+  | {
+      readonly ok: true;
+      readonly surface: CompiledSurface;
+      readonly view: OrganizationObjectViewModel;
     }
   | SurfaceFailure;
 
@@ -223,6 +353,46 @@ export function compilePublishedEventObject(
       };
 }
 
+/** Compile an already-admitted public Organization projection into Object. */
+export function compileOrganizationObject(
+  projection: OrganizationPublicProjectionV1,
+): CompiledOrganizationObjectSurface {
+  const result = BUFFALO_SURFACE_RUNTIME.compile(
+    projectOrganization(
+      projection,
+      publicPermission(
+        `organizations.public-index:${projection.organization.slug}`,
+      ),
+    ),
+  );
+  if (!result.ok) {
+    return result;
+  }
+  const surface = result.value;
+  const registration =
+    AUTHORED_RENDERERS["organizations.organization-object-renderer"];
+  if (
+    surface.renderer.id !== "organizations.organization-object-renderer" ||
+    surface.renderer.reference !== registration.reference
+  ) {
+    return {
+      ok: false,
+      code: "no_compatible_renderer",
+      message:
+        "The Organizations Object surface selected an incompatible renderer.",
+    };
+  }
+  const view = registration.render(surface);
+  return isOrganizationObjectViewModel(view)
+    ? { ok: true, surface, view }
+    : {
+        ok: false,
+        code: "no_compatible_renderer",
+        message:
+          "The Organizations Object renderer returned an incompatible view.",
+      };
+}
+
 export interface ComposedJobObject {
   readonly record: PublishedJob;
   readonly surface: CompiledSurface;
@@ -233,6 +403,33 @@ export interface ComposedEventObject {
   readonly record: PublishedEvent;
   readonly surface: CompiledSurface;
   readonly view: EventObjectViewModel;
+}
+
+export interface ComposedOrganizationObject {
+  readonly projection: OrganizationPublicProjectionV1;
+  readonly surface: CompiledSurface;
+  readonly view: OrganizationObjectViewModel;
+}
+
+/** Resolve a public Organization and compile its authored Object surface. */
+export async function findComposedOrganization(
+  idOrSlug: string,
+): Promise<ComposedOrganizationObject | null> {
+  const found = await findPublicOrganization({ idOrSlug });
+  if (!found.found) {
+    return null;
+  }
+  const compiled = compileOrganizationObject(found.projection);
+  if (!compiled.ok) {
+    throw new Error(
+      `Public Organization failed composition: ${compiled.message}`,
+    );
+  }
+  return {
+    projection: found.projection,
+    surface: compiled.surface,
+    view: compiled.view,
+  };
 }
 
 /** Resolve the registered capability and compile its authored Object surface. */

@@ -7,7 +7,7 @@ import { getPublicSpacesIndex } from "@/spaces/publicIndex";
 
 const SITE_URL = "https://buffaloprojects.com";
 const DESCRIPTION =
-  "Learn about Spaces and the planned first Space at 469 Franklin, where Buffalo Projects intends to make its technology available in person.";
+  "Learn how independently operated Spaces can publish current access, work with Cohorts, and use Buffalo Projects technology without giving up control.";
 
 export const metadata: Metadata = {
   title: { absolute: "Spaces in Buffalo | Buffalo Projects" },
@@ -24,7 +24,7 @@ const principles = [
   {
     title: "An explicit role",
     detail:
-      "Buffalo Projects names the technology, working format, facilitation, or follow-through it is responsible for providing.",
+      "The operator decides who can manage the Space and names what every contributor is responsible for providing.",
   },
   {
     title: "Current operating facts",
@@ -35,28 +35,27 @@ const principles = [
 
 export default function SpacesPage() {
   const spaces = getPublicSpacesIndex();
-  const flagship = spaces.find((space) => space.flagship) ?? spaces[0];
+  const exampleSpace = spaces[0];
 
   return (
     <article className={`${styles["page"]} bp-system`}>
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
         <p className={styles["eyebrow"]}>Spaces / Physical capability</p>
-        <h1 className={styles["title"]}>
-          Places to build with Buffalo Projects.
-        </h1>
+        <h1 className={styles["title"]}>Places that can make more possible.</h1>
         <p className={styles["lede"]}>
-          Events are things people can attend. Spaces are places where people
-          can build with Buffalo Projects technology. They are deliberately few,
-          independently operated, and earned through a real continuing role.
+          A Space is a real place whose operator chooses what it can support,
+          who can use it, and how. Buffalo Projects provides open tools for
+          publishing current access and coordinating with Cohorts. The operator
+          keeps control.
         </p>
         <nav
           className={styles["actions"]}
           aria-label="Explore Spaces and Events"
         >
-          {flagship ? (
+          {exampleSpace ? (
             <Link
               className={styles["primaryAction"]}
-              href={flagship.links.detail}
+              href={exampleSpace.links.detail}
             >
               Visit 469 Franklin
             </Link>
@@ -67,26 +66,22 @@ export default function SpacesPage() {
         </nav>
       </header>
 
-      {flagship ? (
+      {exampleSpace ? (
         <section className={styles["section"]} aria-labelledby="first-space">
           <div className={styles["frame"]}>
             <div className={styles["featured"]}>
               <div className={styles["featureMain"]}>
-                <p className={styles["status"]}>
-                  {flagship.status === "planned"
-                    ? "Planned flagship"
-                    : flagship.statusLabel}
-                </p>
+                <p className={styles["status"]}>{exampleSpace.statusLabel}</p>
                 <h2 id="first-space" className={styles["spaceName"]}>
-                  {flagship.displayName}
+                  {exampleSpace.displayName}
                 </h2>
                 <p className={styles["spaceSummary"]}>
-                  {flagship.technology.summary}{" "}
-                  {flagship.operator.organization.name} remains independently
-                  owned and operated. Buffalo Projects would provide the
-                  technology and working-session layer—not operate the building.
+                  {exampleSpace.technology.summary}{" "}
+                  {exampleSpace.operator.organization.name} remains
+                  independently owned and operated. This draft is not operator
+                  approval or a promise that a working room will happen.
                 </p>
-                {flagship.currentSessions.length === 0 ? (
+                {exampleSpace.currentSessions.length === 0 ? (
                   <p className={styles["spaceSummary"]}>
                     There is no active Space or recurring schedule yet. The
                     first working room and its operating details still need to
@@ -95,7 +90,7 @@ export default function SpacesPage() {
                 ) : null}
                 <Link
                   className={styles["spaceLink"]}
-                  href={flagship.links.detail}
+                  href={exampleSpace.links.detail}
                 >
                   See the planned Space
                 </Link>
@@ -104,22 +99,22 @@ export default function SpacesPage() {
               <dl className={styles["featureMeta"]}>
                 <div className={styles["fact"]}>
                   <dt>Status</dt>
-                  <dd>{flagship.statusLabel}</dd>
+                  <dd>{exampleSpace.statusLabel}</dd>
                 </div>
                 <div className={styles["fact"]}>
                   <dt>Place</dt>
-                  <dd>{flagship.place.address}</dd>
+                  <dd>{exampleSpace.place.address}</dd>
                 </div>
                 <div className={styles["fact"]}>
                   <dt>Operator</dt>
-                  <dd>{flagship.operator.organization.name}</dd>
+                  <dd>{exampleSpace.operator.organization.name}</dd>
                 </div>
                 <div className={styles["fact"]}>
                   <dt>Honest next step</dt>
                   <dd>
                     <Link
                       className={styles["textLink"]}
-                      href={flagship.links.interest}
+                      href={exampleSpace.links.interest}
                     >
                       Register interest
                     </Link>
@@ -138,9 +133,10 @@ export default function SpacesPage() {
             A Space is more than an address.
           </h2>
           <p className={styles["sectionIntro"]}>
-            Space status records a dependable relationship: who operates the
-            place, what Buffalo Projects provides there, and what someone can
-            actually expect when they arrive.
+            Space status records who operates the place, who may manage its
+            information, what it can currently support, and what someone can
+            expect. Buffalo Projects can provide the software without becoming
+            the operator.
           </p>
           <ul className={styles["principles"]}>
             {principles.map((principle) => (

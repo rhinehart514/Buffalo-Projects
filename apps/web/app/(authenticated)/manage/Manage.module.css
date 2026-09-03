@@ -1,0 +1,23 @@
+.page {
+  background:
+    radial-gradient(
+      circle at 86% 0%,
+      hsl(var(--success) / 0.08),
+      transparent 27rem
+    ),
+    hsl(var(--background));
+}
+
+.resourceCard {
+  min-height: 10rem;
+}
+
+.resourceCard:hover {
+  border-color: hsl(var(--border-hover));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resourceCard {
+    transition: none;
+  }
+}

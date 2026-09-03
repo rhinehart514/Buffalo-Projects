@@ -1,0 +1,130 @@
+import { describe, expect, it, vi } from "vitest";
+
+import type { SpaceCapabilityError } from "./capabilities";
+import {
+  requestSpaceUseFromCohort,
+  withdrawSpaceUseRequestForCohort,
+} from "./capabilities";
+import type { SpaceRepository } from "./repository";
+
+const command = {
+  sourceRef: "cohort-request:one",
+  cohortId: "cohort:builders",
+  spaceId: "space:studio",
+  requestedWindow: {
+    startsAt: "2030-01-01T10:00:00.000Z",
+    endsAt: "2030-01-01T12:00:00.000Z",
+  },
+  approximateGroupSize: 8,
+  requiredAccessOrEquipment: ["Step-free entry", "Projector"],
+  purposeSummary: "A Cohort work session",
+  contact: { name: "Convener", address: "convener@example.com" },
+  expiresAt: null,
+};
+
+function repository() {
+  const saved = new Map<string, unknown>();
+  return {
+    repository: {
+      get: vi.fn().mockResolvedValue({
+        id: command.spaceId,
+        lifecycle: "active",
+        cohortRequests: "open",
+      }),
+      createRequest: vi.fn().mockImplementation(async (request) => {
+        const existing = saved.get(request.id);
+        if (existing) {
+          return existing;
+        }
+        saved.set(request.id, request);
+        return request;
+      }),
+    } as unknown as SpaceRepository,
+  };
+}
+
+describe("Cohort to Space request bridge", () => {
+  it("uses one stable Space-owned request for retries", async () => {
+    const { repository: spaceRepository } = repository();
+    const options = {
+      repository: spaceRepository,
+      authorizeCohortRequester: vi.fn().mockResolvedValue(true),
+    };
+    const context = {
+      subjectId: "person:convener",
+      actor: {
+        kind: "person" as const,
+        id: "person:convener",
+        label: "Convener",
+      },
+      now: "2026-09-02T00:00:00.000Z",
+    };
+
+    const first = await requestSpaceUseFromCohort(command, context, options);
+    const retry = await requestSpaceUseFromCohort(command, context, options);
+
+    expect(first.id).toBe(retry.id);
+    expect(first).toMatchObject({
+      spaceId: command.spaceId,
+      requesterId: command.cohortId,
+      requesterKind: "cohort",
+      status: "requested",
+    });
+    expect(spaceRepository.createRequest).toHaveBeenCalledTimes(2);
+  });
+
+  it("fails closed unless the Cohort module authorizes the exact subject", async () => {
+    const { repository: spaceRepository } = repository();
+    await expect(
+      requestSpaceUseFromCohort(
+        command,
+        {
+          subjectId: "person:outsider",
+          actor: { kind: "person", id: "person:outsider", label: "Outsider" },
+        },
+        {
+          repository: spaceRepository,
+          authorizeCohortRequester: vi.fn().mockResolvedValue(false),
+        },
+      ),
+    ).rejects.toMatchObject<Partial<SpaceCapabilityError>>({
+      code: "unauthorized",
+    });
+    expect(spaceRepository.createRequest).not.toHaveBeenCalled();
+  });
+
+  it("withdraws only the exact Cohort's still-pending request under a version check", async () => {
+    const pending = {
+      schemaVersion: 1,
+      id: "cohort-request",
+      spaceId: command.spaceId,
+      requesterId: command.cohortId,
+      requesterKind: "cohort",
+      status: "requested",
+      updatedAt: "2026-09-02T00:00:00.000Z",
+    } as never;
+    const decideRequest = vi
+      .fn()
+      .mockImplementation(async (_spaceId, _requestId, expected, decide) => {
+        expect(expected).toBe(pending.updatedAt);
+        return decide(pending);
+      });
+    const result = await withdrawSpaceUseRequestForCohort(
+      command.spaceId,
+      pending.id,
+      command.cohortId,
+      pending.updatedAt,
+      { subjectId: "person:convener", now: "2026-09-02T01:00:00.000Z" },
+      {
+        repository: { decideRequest } as unknown as SpaceRepository,
+        authorizeCohortRequester: vi.fn().mockResolvedValue(true),
+      },
+    );
+
+    expect(result).toMatchObject({
+      requesterId: command.cohortId,
+      status: "cancelled",
+      updatedAt: "2026-09-02T01:00:00.000Z",
+    });
+  });
+});

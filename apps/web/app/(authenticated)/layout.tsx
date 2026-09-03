@@ -111,10 +111,13 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
     );
   }
 
-  // /app/* routes own their compact chrome in app/layout.tsx. Other
-  // authenticated routes (for example /admin) keep the operator sidebar.
+  // /app/* and /manage/* own compact, purpose-specific chrome. Resource
+  // managers are authenticated identities but are not required to be Builders
+  // or to inherit the Builder workspace navigation.
   const inWorkspace = pathname === "/app" || pathname.startsWith("/app/");
-  if (inWorkspace) {
+  const inManagement =
+    pathname === "/manage" || pathname.startsWith("/manage/");
+  if (inWorkspace || inManagement) {
     return <>{children}</>;
   }
 

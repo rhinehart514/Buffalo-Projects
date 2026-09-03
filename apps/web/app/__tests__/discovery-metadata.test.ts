@@ -34,7 +34,11 @@ const machineManifest = JSON.parse(
     outcomes: string;
     spaces: string;
   };
-  current_actions: { explore_spaces: string };
+  current_actions: {
+    explore_spaces: string;
+    space_469_planning: string;
+    planned_flagship_space?: string;
+  };
   trust_boundaries: string[];
 };
 
@@ -137,7 +141,8 @@ describe("public discovery metadata", () => {
       "https://buffaloprojects.com/reports/buffalo-jobs-august-2026",
     );
     expect(body).toContain("No cohort is active");
-    expect(body).toContain("free and in person at 469 Franklin Makerspace");
+    expect(body).toContain("planned free, in-person working room");
+    expect(body).toContain("469 Franklin Makerspace");
     expect(body).not.toMatch(/12 people|twice monthly|5–8 PM/i);
     expect(body).not.toMatch(/buffalo-projects-mcp|46 tools|weekly room/i);
     expect(body).not.toMatch(
@@ -158,9 +163,7 @@ describe("public discovery metadata", () => {
     expect(machineText).toContain(
       "Buffalo Projects is a public-benefit initiative that keeps releasing useful technology",
     );
-    expect(machineText).toContain(
-      "The Map, Jobs, and Events are the current public releases",
-    );
+    expect(machineText).toContain("source-backed Organization");
     expect(machineText).toContain(
       "Everything Buffalo Projects provides to an individual is free",
     );
@@ -168,6 +171,9 @@ describe("public discovery metadata", () => {
     expect(machineText).toContain("a separate initiative");
     expect(machineText).toContain("operating details are not confirmed");
     expect(machineText).toContain("does not accept arbitrary project work");
+    expect(machineText).not.toMatch(
+      /Buffalo Projects at 469|planned first and flagship Space/i,
+    );
     expect(machineText).not.toMatch(
       /Tell Buffalo Projects what you are trying to do.*keep going/i,
     );
@@ -185,13 +191,26 @@ describe("public discovery metadata", () => {
 
     for (const machineText of [agentsText, llmsText, manifestText]) {
       expect(machineText).toContain("Spaces");
+      expect(machineText).toContain("469 Franklin Makerspace");
+      expect(machineText).toContain("separate initiative");
       expect(machineText).toContain("independently owned and operated");
-      expect(machineText).toContain("planned first and flagship Space");
-      expect(machineText).toContain("No Space or Session is active");
-      expect(machineText).toMatch(/technology and (?:other )?Capability/i);
+      expect(machineText).toContain(
+        "No operator-approved active Space is currently published",
+      );
       expect(machineText).toMatch(/Events remain source-neutral/i);
-      expect(machineText).not.toMatch(/active Space|recurring Sessions/i);
+      expect(machineText).not.toMatch(
+        /\b(?:an|the) active Space\b|recurring Sessions/i,
+      );
+      expect(machineText).not.toMatch(
+        /Buffalo Projects at 469|planned first and flagship Space/i,
+      );
     }
+
+    expect(agentsText).toMatch(/technology and (?:other )?Capability/i);
+    expect(llmsText).toMatch(/technology and (?:other )?Capability/i);
+    expect(machineManifest.description).toMatch(/technology/i);
+    expect(agentsText).toContain("no Session is active");
+    expect(llmsText).toContain("no Session is active");
 
     expect(agentsText).toContain("https://buffaloprojects.com/spaces");
     expect(llmsText).toContain(
@@ -200,6 +219,12 @@ describe("public discovery metadata", () => {
     expect(machineManifest.current_actions.explore_spaces).toBe(
       "https://buffaloprojects.com/spaces",
     );
+    expect(machineManifest.current_actions.space_469_planning).toBe(
+      "https://buffaloprojects.com/spaces/469-franklin",
+    );
+    expect(
+      machineManifest.current_actions.planned_flagship_space,
+    ).toBeUndefined();
   });
 
   it("keeps public machine freshness tied to the published jobs snapshot", async () => {

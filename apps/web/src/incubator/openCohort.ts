@@ -4,7 +4,7 @@ export const OPEN_COHORT_INTEREST = {
   area: "Buffalo",
   place: "469 Franklin Makerspace",
   spacePath: "/spaces/469-franklin",
-  spaceStatus: "Planned first and flagship Space",
+  spaceStatus: "Draft Space record awaiting operator confirmation",
   cost: "Free",
   time: "Not confirmed",
   planningWindow: "Late September 2026 is being explored",

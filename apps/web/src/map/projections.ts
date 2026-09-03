@@ -94,6 +94,9 @@ export function projectPublicMapFieldItem(
   if (item.objectType) {
     projected.objectType = item.objectType;
   }
+  if (item.organizationPath) {
+    projected.organizationPath = item.organizationPath;
+  }
   if (item.layers) {
     projected.layers = item.layers;
   }

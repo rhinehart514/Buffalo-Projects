@@ -48,6 +48,7 @@
     "jobs:refresh:43north": "tsx scripts/refresh-jobs.ts --source=43north",
     "jobs:validate": "tsx scripts/refresh-jobs.ts --validate-only",
     "jobs:sync-organizations": "tsx scripts/sync-job-organizations.ts",
+    "network:migrate": "tsx scripts/migrate-network-foundations.ts",
     "firebase:legacy:delete": "tsx scripts/delete-legacy-accounts.ts",
     "coverage:check": "vitest run --coverage",
     "coverage:hotspots": "node scripts/coverage-summary.mjs 80",

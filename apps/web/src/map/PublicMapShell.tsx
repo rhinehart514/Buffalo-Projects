@@ -418,6 +418,8 @@ function Inspector({
     item.sources && item.sources.length > 1
       ? `${item.sources.length.toLocaleString("en-US")} credited sources`
       : item.sourceName;
+  const organizationDetailPath =
+    item.objectType === "organization" ? (item.organizationPath ?? null) : null;
   const locationDetails = (
     <>
       <MapPin
@@ -430,7 +432,9 @@ function Inspector({
           {precision} <span aria-hidden>·</span> {sourceSummary}
         </small>
       </span>
-      {item.detailPath && !item.openings ? <ArrowRight aria-hidden /> : null}
+      {organizationDetailPath || (item.detailPath && !item.openings) ? (
+        <ArrowRight aria-hidden />
+      ) : null}
     </>
   );
   return (
@@ -534,7 +538,15 @@ function Inspector({
         </p>
         <p className={styles["summary"]}>{sentenceCase(item.summary)}</p>
 
-        {item.detailPath && !item.openings ? (
+        {organizationDetailPath ? (
+          <Link
+            href={organizationDetailPath}
+            className={styles["locationDisclosure"]}
+            aria-label={`View Organization details for ${item.title}`}
+          >
+            {locationDetails}
+          </Link>
+        ) : item.detailPath && !item.openings ? (
           <Link
             href={item.detailPath}
             className={styles["locationDisclosure"]}

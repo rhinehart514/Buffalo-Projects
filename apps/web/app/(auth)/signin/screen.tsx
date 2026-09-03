@@ -142,23 +142,38 @@ export function SignInScreen() {
     ? "Sign in failed. Incorrect email or password."
     : formError;
   const redirect = searchParams.get("redirect");
+  const isManagementAccess =
+    redirect === "/manage" || Boolean(redirect?.startsWith("/manage/"));
   const signUpHref =
     redirect && redirect.startsWith("/") && !redirect.startsWith("//")
-      ? `/join?start=account&redirect=${encodeURIComponent(redirect)}`
+      ? `${isManagementAccess ? "/signup" : "/join?start=account"}${
+          isManagementAccess ? "?" : "&"
+        }redirect=${encodeURIComponent(redirect)}`
       : "/join?start=account";
   const signUpLabel = "Create account";
 
   return (
     <FocusShell>
       <AuthHeader
-        eyebrow="My work"
-        title="Pick up where you left off."
-        description="Keep turning shipped projects, vouches, and outcomes into work people can find."
+        eyebrow={isManagementAccess ? "Resource access" : "My work"}
+        title={
+          isManagementAccess
+            ? "Manage what you have authority to manage."
+            : "Pick up where you left off."
+        }
+        description={
+          isManagementAccess
+            ? "Your account identifies you. Access still comes from a specific Organization, Space, or Cohort grant."
+            : "Keep turning shipped projects, vouches, and outcomes into work people can find."
+        }
       />
 
-      <LinkedInButton />
-
-      <AuthDivider />
+      {!isManagementAccess ? (
+        <>
+          <LinkedInButton />
+          <AuthDivider />
+        </>
+      ) : null}
 
       <form
         onSubmit={(event) => {

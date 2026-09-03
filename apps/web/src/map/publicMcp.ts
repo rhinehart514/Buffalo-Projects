@@ -182,7 +182,10 @@ export async function findWhatMatters(
           name: item.sourceName,
           url: absoluteUrl(item.sourceUrl, siteUrl),
         },
-        detailsUrl: absoluteUrl(item.detailPath, siteUrl),
+        detailsUrl: absoluteUrl(
+          item.organizationPath ?? item.detailPath,
+          siteUrl,
+        ),
         openings: selectedOpenings(item, match.matchingOpeningIds).map(
           (opening) => ({
             id: opening.id,

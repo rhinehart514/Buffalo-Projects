@@ -36,6 +36,7 @@
   "include": [
     ".next/types/**/*.ts",
     "app",
+    "app/.well-known/**/*.ts",
     "next-env.d.ts",
     "playwright.config.ts",
     "src",

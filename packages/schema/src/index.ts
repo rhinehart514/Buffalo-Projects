@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export * from "./cohortInterest";
+export * from "./organization";
 
 const httpUrlSchema = z
   .string()

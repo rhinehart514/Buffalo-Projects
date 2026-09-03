@@ -123,7 +123,7 @@ describe("public map boundary", () => {
       organization: "Hosted by Independent host",
       space: {
         slug: "469-franklin",
-        name: "Buffalo Projects at 469 Franklin",
+        name: "469 Franklin",
         status: "planned",
         href: "/spaces/469-franklin",
       },
@@ -360,6 +360,7 @@ describe("public map boundary", () => {
       layers: ["job", "place"],
       organization: "2 open roles",
       detailPath: "/jobs/employer/example-works",
+      organizationPath: "/organizations/example-works",
     });
     expect(organization?.openings?.map((opening) => opening.title)).toEqual([
       "Designer",

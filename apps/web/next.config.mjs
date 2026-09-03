@@ -121,7 +121,9 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: "/(.*)",
+        // Dedicated /embed/* Route Handlers emit their own exact-origin CSP.
+        // All other routes retain the site's unframeable default.
+        source: "/((?!embed/).*)",
         headers: securityHeaders,
       },
     ];
