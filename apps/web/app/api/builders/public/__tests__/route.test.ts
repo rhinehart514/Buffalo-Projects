@@ -12,6 +12,7 @@ vi.mock("@/services/domainService", () => ({
 // oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical persistence boundary.
 vi.mock("@/projects/repository", () => ({
   getBuilderProjects: vi.fn().mockResolvedValue([]),
+  getProject: vi.fn().mockResolvedValue(null),
   isProjectVisibleOnBuilderPage: vi.fn(
     (
       project: {
