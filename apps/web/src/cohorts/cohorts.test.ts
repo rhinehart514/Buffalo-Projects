@@ -1,7 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { CohortCapabilityError } from "./capabilities";
-import { getPrivateCohort } from "./capabilities";
+import type {
+  CohortCapabilityError,
+  CohortReadRepository,
+} from "./capabilities";
+import {
+  cancelSpaceRequest,
+  getPrivateCohort,
+  listCohortSpaceRequests,
+  requestSpace,
+} from "./capabilities";
 import type {
   CohortGrantV1,
   CohortParticipantV1,
@@ -13,7 +21,7 @@ import {
   isPublicCohortSummary,
 } from "./policy";
 import { projectPublicCohortSummary } from "./projections";
-import type { CohortRepository } from "./repository";
+import type { CohortSpaceRequest, SpaceRequests } from "./spaceRequests";
 
 const now = "2026-09-02T12:00:00.000Z";
 const cohort: CohortRecordV1 = {
@@ -34,6 +42,22 @@ const cohort: CohortRecordV1 = {
   createdAt: now,
   updatedAt: now,
   revision: 2,
+};
+
+const spaceRequest: CohortSpaceRequest = {
+  id: "cohort-request:one",
+  spaceId: "space:469",
+  requestedStartsAt: "2026-10-01T16:00:00.000Z",
+  requestedEndsAt: "2026-10-01T19:00:00.000Z",
+  approximateGroupSize: 8,
+  purposeSummary: "Continue working together.",
+  accessNeeds: "desks",
+  equipmentNeeds: null,
+  status: "requested",
+  updatedAt: now,
+  expiresAt: null,
+  operatorResponse: null,
+  conditions: null,
 };
 
 function participant(
@@ -82,10 +106,15 @@ function grant(
 }
 
 function cohortRepositoryFixture(
-  overrides: Partial<CohortRepository>,
-): CohortRepository {
-  // SAFETY: Each test supplies every repository method its exercised capability path can call.
-  return overrides as CohortRepository;
+  overrides: Partial<CohortReadRepository>,
+): CohortReadRepository {
+  return {
+    getCohort: async () => null,
+    listGrants: async () => [],
+    listParticipants: async () => [],
+    listMeetings: async () => [],
+    ...overrides,
+  };
 }
 
 describe("Cohort boundaries", () => {
@@ -156,7 +185,6 @@ describe("Cohort boundaries", () => {
         participant("participant:other", "person:other", "participant"),
       ]),
       listMeetings: vi.fn(async () => []),
-      listSpaceRequests: vi.fn(async () => []),
     });
 
     const projection = await getPrivateCohort(
@@ -179,5 +207,70 @@ describe("Cohort boundaries", () => {
     await expect(
       getPrivateCohort({ repository, subjectId: "person:one", now }, cohort.id),
     ).rejects.toMatchObject({ code: "unavailable" });
+  });
+
+  it("authorizes once and delegates Space request state to the injected seam", async () => {
+    const repository = cohortRepositoryFixture({
+      getCohort: vi.fn(async () => cohort),
+      listGrants: vi.fn(async () => [grant("person:convener", "convener")]),
+    });
+    const create = vi.fn(async () => spaceRequest);
+    const list = vi.fn(async () => [spaceRequest]);
+    const withdraw = vi.fn(async () => ({
+      ...spaceRequest,
+      status: "cancelled" as const,
+    }));
+    const spaceRequests = { create, list, withdraw } satisfies SpaceRequests;
+    const context = {
+      repository,
+      spaceRequests,
+      subjectId: "person:convener",
+      expectedRevision: cohort.revision,
+      requestId: "request:one",
+      now,
+    };
+    const command = {
+      schemaVersion: 1 as const,
+      spaceId: "space:469",
+      requestedWindow: {
+        startsAt: spaceRequest.requestedStartsAt,
+        endsAt: spaceRequest.requestedEndsAt,
+      },
+      approximateGroupSize: 8,
+      requiredAccessOrEquipment: ["desks"],
+      purposeSummary: spaceRequest.purposeSummary,
+      contact: { name: "Convener", address: "convener@example.com" },
+      expiresAt: null,
+    };
+
+    await expect(requestSpace(context, cohort.id, command)).resolves.toEqual(
+      spaceRequest,
+    );
+    await expect(listCohortSpaceRequests(context, cohort.id)).resolves.toEqual([
+      spaceRequest,
+    ]);
+    await expect(
+      cancelSpaceRequest(context, cohort.id, spaceRequest.id, {
+        spaceId: spaceRequest.spaceId,
+        expectedUpdatedAt: spaceRequest.updatedAt,
+      }),
+    ).resolves.toMatchObject({ status: "cancelled" });
+
+    expect(create).toHaveBeenCalledWith({
+      cohortId: cohort.id,
+      subjectId: context.subjectId,
+      sourceRef: context.requestId,
+      requestedAt: now,
+      request: command,
+    });
+    expect(list).toHaveBeenCalledWith(cohort.id, context.subjectId);
+    expect(withdraw).toHaveBeenCalledWith({
+      cohortId: cohort.id,
+      subjectId: context.subjectId,
+      spaceId: spaceRequest.spaceId,
+      requestId: spaceRequest.id,
+      expectedUpdatedAt: spaceRequest.updatedAt,
+      withdrawnAt: now,
+    });
   });
 });

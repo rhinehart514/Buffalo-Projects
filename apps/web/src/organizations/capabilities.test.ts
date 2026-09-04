@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { findPublicOrganization } from "./capabilities";
+import {
+  findPublicOrganization,
+  type OrganizationPublicRepository,
+} from "./capabilities";
 import { getPublicOrganizations } from "./publicIndex";
-import type { OrganizationRepository } from "./repository";
 
 function organizationRepositoryFixture(
-  overrides: Partial<OrganizationRepository>,
-): OrganizationRepository {
-  // SAFETY: Each test supplies every repository method its exercised capability path can call.
-  return overrides as OrganizationRepository;
+  repository: OrganizationPublicRepository,
+): OrganizationPublicRepository {
+  return repository;
 }
 
 describe("Organization public capability", () => {

@@ -1,7 +1,7 @@
 import {
   authenticateCohortSubject,
+  createCohortSpaceRequests,
   dataResponse,
-  expectedRevisionFrom,
   getCohortRepository,
   mapCohortError,
   privateSpaceQueueView,
@@ -34,7 +34,11 @@ export async function GET(
 
   try {
     const requests = await listCohortSpaceRequests(
-      { repository: getCohortRepository(), subjectId: subject.uid },
+      {
+        repository: getCohortRepository(),
+        spaceRequests: createCohortSpaceRequests(),
+        subjectId: subject.uid,
+      },
       cohortId,
     );
     return dataResponse(requests.map(privateSpaceQueueView));
@@ -71,8 +75,8 @@ export async function POST(
     const spaceRequest = await requestSpace(
       {
         repository,
+        spaceRequests: createCohortSpaceRequests(),
         subjectId: subject.uid,
-        expectedRevision: expectedRevisionFrom(body),
         requestId,
       },
       cohortId,

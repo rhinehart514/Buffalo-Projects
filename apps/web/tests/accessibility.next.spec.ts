@@ -109,7 +109,7 @@ test.describe("Accessibility — Keyboard Navigation", () => {
     ).toBeVisible({ timeout: 15_000 });
     const firstLayer = page
       .getByRole("navigation", { name: "Map lenses" })
-      .getByRole("button")
+      .getByRole("radio")
       .first();
     await expect(firstLayer).toBeVisible({ timeout: 15_000 });
     await firstLayer.focus();

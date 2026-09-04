@@ -26,9 +26,9 @@
   --primary: 207 90% 54%;
   --primary-foreground: 197 54% 14%;
   --primary-hover: 207 90% 61%;
-  --secondary: 201 50% 95%;
+  --secondary: 60 12% 92%;
   --secondary-foreground: 197 54% 14%;
-  --muted: 42 24% 90%;
+  --muted: 60 12% 92%;
   --muted-foreground: 198 16% 39%;
   --accent: 207 90% 54% / 0.11;
   --accent-foreground: 197 54% 14%;
@@ -38,13 +38,15 @@
   --ring: 207 90% 54%;
   --surface: 48 38% 97%;
   --surface-elevated: 0 0% 100%;
-  --surface-hover: 201 50% 95%;
+  --surface-hover: 50 19% 94%;
 
   /* Color roles */
   --bp-field: #f5f4ef;
-  --bp-field-secondary: #dcecf2;
+  --bp-field-secondary: #eeeee8;
   --bp-surface: #fbfaf6;
   --bp-surface-raised: #ffffff;
+  --bp-surface-hover: #f2f1eb;
+  --bp-surface-pressed: #e9e8e1;
   --bp-surface-translucent: rgb(255 255 255 / 91%);
   --bp-surface-translucent-strong: rgb(255 255 255 / 96%);
   --bp-surface-translucent-soft: rgb(251 250 246 / 88%);
@@ -59,6 +61,7 @@
   --bp-border-soft: rgb(16 28 47 / 10%);
   --bp-blue: #2196f3;
   --bp-winter-sky: #dcecf2;
+  --bp-orientation: var(--bp-winter-sky);
   --bp-border-signal: rgb(33 150 243 / 32%);
   --bp-signal-active: var(--bp-blue);
   --bp-signal-selected: #42a5f5;
@@ -71,6 +74,9 @@
   --bp-warning: #9b5d13;
   --bp-destructive: #a33737;
   --bp-on-signal: #102a36;
+  --bp-success-surface: rgb(24 114 85 / 9%);
+  --bp-warning-surface: rgb(155 93 19 / 10%);
+  --bp-destructive-surface: rgb(163 55 55 / 9%);
 
   /* Material roles */
   --bp-shadow-overlay: 0 20px 56px rgb(16 42 54 / 14%);
@@ -187,6 +193,8 @@
   --bp-field-secondary: #15283c;
   --bp-surface: #111f31;
   --bp-surface-raised: #18283a;
+  --bp-surface-hover: #1f3852;
+  --bp-surface-pressed: #294966;
   --bp-surface-translucent: rgb(17 31 49 / 90%);
   --bp-surface-translucent-strong: rgb(17 31 49 / 96%);
   --bp-surface-translucent-soft: rgb(24 40 58 / 86%);
@@ -199,6 +207,7 @@
   --bp-border-soft: rgb(214 232 245 / 11%);
   --bp-blue: #2196f3;
   --bp-winter-sky: #dcecf2;
+  --bp-orientation: var(--bp-winter-sky);
   --bp-border-signal: rgb(33 150 243 / 38%);
   --bp-signal-active: var(--bp-blue);
   --bp-signal-selected: #64b5f6;
@@ -210,7 +219,10 @@
   --bp-success: #7bd3b1;
   --bp-warning: #efbd73;
   --bp-destructive: #f19b9b;
-  --bp-on-signal: #111111;
+  --bp-on-signal: #0e1929;
+  --bp-success-surface: rgb(123 211 177 / 11%);
+  --bp-warning-surface: rgb(239 189 115 / 11%);
+  --bp-destructive-surface: rgb(241 155 155 / 11%);
   --bp-shadow-signal: 0 8px 22px rgb(33 150 243 / 26%);
   --bp-shadow-focus: 0 0 0 3px rgb(33 150 243 / 34%);
   --bp-shadow-hover: 0 10px 24px rgb(0 0 0 / 22%);
@@ -286,90 +298,6 @@ body:has(.bp-system[data-material="cohort"]) [data-public-shell-nav] {
 
 body:has(.bp-system[data-material="cohort"]) [data-public-shell-footer] {
   --bp-field: #f8fafc;
-}
-
-/*
- * Public-map geometry is a load-order invariant. Attribute guards keep the
- * map full-bleed and artwork paint-contained while route CSS is replaced.
- */
-.bp-system[data-bp-map-shell] {
-  --workspace-gap: 0.85rem;
-  --workspace-width: clamp(24rem, 31.5vw, 32rem);
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100dvh;
-  min-height: 42rem;
-  overflow: hidden;
-}
-
-.bp-system [data-bp-map-stage] {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.bp-system [data-bp-map-canvas] {
-  position: absolute;
-  inset: 0;
-}
-
-.bp-system [data-bp-map-inspector] {
-  position: absolute;
-  z-index: 32;
-  top: 1rem;
-  right: 1rem;
-  bottom: 1rem;
-  display: block;
-  width: min(24rem, calc(100vw - 11rem));
-  height: auto;
-  min-width: 0;
-  overflow: hidden auto;
-  contain: layout paint;
-}
-
-.bp-system [data-bp-inspector-media] {
-  position: relative;
-  width: calc(100% - 2.5rem);
-  height: 12rem;
-  margin: 0 1.25rem;
-  overflow: hidden;
-}
-
-.bp-system [data-bp-inspector-media] > img {
-  object-fit: cover;
-}
-
-@media (max-width: 1080px) {
-  .bp-system[data-bp-map-shell] {
-    --workspace-width: 22rem;
-  }
-
-  .bp-system [data-bp-map-inspector] {
-    width: 23rem;
-  }
-}
-
-@media (max-width: 840px) {
-  .bp-system[data-bp-map-shell] {
-    min-height: 36rem;
-  }
-
-  .bp-system [data-bp-map-stage] {
-    inset: 0;
-  }
-
-  .bp-system [data-bp-map-inspector] {
-    z-index: 50;
-    inset: 0.65rem;
-    width: auto;
-  }
-
-  .bp-system [data-bp-inspector-media] {
-    height: min(30dvh, 13rem);
-  }
 }
 
 @media (prefers-reduced-transparency: reduce) {

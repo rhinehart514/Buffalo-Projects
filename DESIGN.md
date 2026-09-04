@@ -19,9 +19,12 @@ The interface combines a warm public register with a dark authenticated register
 | Role            | Current value |
 | --------------- | ------------- |
 | Field           | `#f5f4ef`     |
-| Secondary field | `#dcecf2`     |
+| Secondary field | `#eeeee8`     |
 | Surface         | `#fbfaf6`     |
 | Raised surface  | `#ffffff`     |
+| Hover surface   | `#f2f1eb`     |
+| Pressed surface | `#e9e8e1`     |
+| Orientation     | `#dcecf2`     |
 | Text            | `#102a36`     |
 | Muted text      | `#536872`     |
 | Active signal   | `#2196f3`     |
@@ -68,7 +71,7 @@ The repository also contains older Tailwind radius aliases used by inherited wor
 
 ## Material and depth
 
-The implemented material stack contains field, secondary field, surface, raised surface, translucent surface, and inverse workspace surfaces.
+The implemented material stack contains field, secondary field, surface, raised surface, hover surface, pressed surface, translucent surface, and inverse workspace surfaces. The public register keeps its winter-blue orientation role separate from ordinary neutral component surfaces.
 
 Shared shadows currently include:
 

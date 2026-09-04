@@ -85,76 +85,6 @@ const BUFFALO_SURFACE_RUNTIME = createSurfaceRuntime(BUFFALO_RENDERERS);
  * composition root. A module descriptor can name an implementation without
  * turning that string into an unrestricted dynamic import.
  */
-export const BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES: Readonly<
-  Record<string, ContractReference>
-> = Object.freeze({
-  "jobs.find-opening": "jobs/capabilities#findPublishedOpening",
-  "events.find": "events/capabilities#findPublishedEvent",
-  "organizations.find-public":
-    "organizations/capabilities#findPublicOrganization",
-  "organizations.read-managed":
-    "organizations/capabilities#authorizeOrganizationCapability",
-  "organizations.maintain-authored-fields":
-    "organizations/capabilities#updateOrganizationAuthoredFields",
-  "organizations.publish":
-    "organizations/capabilities#publishOrganizationProjection",
-  "spaces.find": "spaces/capabilities#findPublishedSpace",
-  "spaces.update": "spaces/capabilities#updateSpace",
-  "spaces.publish": "spaces/capabilities#publishSpace",
-  "spaces.request-use": "spaces/capabilities#requestSpaceUse",
-  "cohorts.create": "cohorts/capabilities#createCohort",
-  "cohorts.read-private": "cohorts/capabilities#getPrivateCohort",
-  "cohorts.update": "cohorts/capabilities#updateCohort",
-  "cohorts.invite": "cohorts/capabilities#inviteParticipant",
-  "cohorts.accept-invitation": "cohorts/capabilities#acceptInvitation",
-  "cohorts.create-meeting": "cohorts/capabilities#createMeeting",
-  "cohorts.request-space": "cohorts/capabilities#requestSpace",
-  "cohorts.find-public-summary":
-    "cohorts/capabilities#getPublicCohortProjection",
-  "cohorts.export": "cohorts/capabilities#exportCohortForSubject",
-});
-
-export const BUFFALO_CAPABILITY_IMPLEMENTATIONS: Readonly<
-  Record<string, unknown>
-> = Object.freeze({
-  "jobs.find-opening": findPublishedOpening,
-  "events.find": findPublishedEvent,
-  "organizations.find-public": findPublicOrganization,
-  "organizations.read-managed": authorizeOrganizationCapability,
-  "organizations.maintain-authored-fields": updateOrganizationAuthoredFields,
-  "organizations.publish": publishOrganizationProjection,
-  "spaces.find": findPublishedSpace,
-  "spaces.update": updateSpace,
-  "spaces.publish": publishSpace,
-  "spaces.request-use": requestSpaceUse,
-  "cohorts.create": createCohort,
-  "cohorts.read-private": getPrivateCohort,
-  "cohorts.update": updateCohort,
-  "cohorts.invite": inviteParticipant,
-  "cohorts.accept-invitation": acceptInvitation,
-  "cohorts.create-meeting": createMeeting,
-  "cohorts.request-space": requestSpace,
-  "cohorts.find-public-summary": getPublicCohortProjection,
-  "cohorts.export": exportCohortForSubject,
-} as const);
-
-export const BUFFALO_RENDERER_IMPLEMENTATION_REFERENCES: Readonly<
-  Record<string, ContractReference>
-> = Object.freeze({
-  "jobs.opening-object-renderer": "surfaces/jobs#renderJobOpeningObject",
-  "events.event-object-renderer": "surfaces/events#renderEventObject",
-  "organizations.organization-object-renderer":
-    "surfaces/organizations#renderOrganizationObject",
-});
-
-export const BUFFALO_RENDERER_IMPLEMENTATIONS: Readonly<
-  Record<string, unknown>
-> = Object.freeze({
-  "jobs.opening-object-renderer": renderJobOpeningObject,
-  "events.event-object-renderer": renderEventObject,
-  "organizations.organization-object-renderer": renderOrganizationObject,
-} as const);
-
 const AUTHORED_CAPABILITIES = Object.freeze({
   "jobs.find-opening": {
     implementation: "jobs/capabilities#findPublishedOpening",
@@ -163,6 +93,76 @@ const AUTHORED_CAPABILITIES = Object.freeze({
   "events.find": {
     implementation: "events/capabilities#findPublishedEvent",
     run: findPublishedEvent,
+  },
+  "organizations.find-public": {
+    implementation: "organizations/capabilities#findPublicOrganization",
+    run: findPublicOrganization,
+  },
+  "organizations.read-managed": {
+    implementation:
+      "organizations/capabilities#authorizeOrganizationCapability",
+    run: authorizeOrganizationCapability,
+  },
+  "organizations.maintain-authored-fields": {
+    implementation:
+      "organizations/capabilities#updateOrganizationAuthoredFields",
+    run: updateOrganizationAuthoredFields,
+  },
+  "organizations.publish": {
+    implementation: "organizations/capabilities#publishOrganizationProjection",
+    run: publishOrganizationProjection,
+  },
+  "spaces.find": {
+    implementation: "spaces/capabilities#findPublishedSpace",
+    run: findPublishedSpace,
+  },
+  "spaces.update": {
+    implementation: "spaces/capabilities#updateSpace",
+    run: updateSpace,
+  },
+  "spaces.publish": {
+    implementation: "spaces/capabilities#publishSpace",
+    run: publishSpace,
+  },
+  "spaces.request-use": {
+    implementation: "spaces/capabilities#requestSpaceUse",
+    run: requestSpaceUse,
+  },
+  "cohorts.create": {
+    implementation: "cohorts/capabilities#createCohort",
+    run: createCohort,
+  },
+  "cohorts.read-private": {
+    implementation: "cohorts/capabilities#getPrivateCohort",
+    run: getPrivateCohort,
+  },
+  "cohorts.update": {
+    implementation: "cohorts/capabilities#updateCohort",
+    run: updateCohort,
+  },
+  "cohorts.invite": {
+    implementation: "cohorts/capabilities#inviteParticipant",
+    run: inviteParticipant,
+  },
+  "cohorts.accept-invitation": {
+    implementation: "cohorts/capabilities#acceptInvitation",
+    run: acceptInvitation,
+  },
+  "cohorts.create-meeting": {
+    implementation: "cohorts/capabilities#createMeeting",
+    run: createMeeting,
+  },
+  "cohorts.request-space": {
+    implementation: "cohorts/capabilities#requestSpace",
+    run: requestSpace,
+  },
+  "cohorts.find-public-summary": {
+    implementation: "cohorts/capabilities#getPublicCohortProjection",
+    run: getPublicCohortProjection,
+  },
+  "cohorts.export": {
+    implementation: "cohorts/capabilities#exportCohortForSubject",
+    run: exportCohortForSubject,
   },
 } as const);
 
@@ -180,6 +180,52 @@ const AUTHORED_RENDERERS = Object.freeze({
     render: renderOrganizationObject,
   },
 } as const);
+
+type CapabilityBinding =
+  (typeof AUTHORED_CAPABILITIES)[keyof typeof AUTHORED_CAPABILITIES];
+type RendererBinding =
+  (typeof AUTHORED_RENDERERS)[keyof typeof AUTHORED_RENDERERS];
+
+export const BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES: Readonly<
+  Record<string, ContractReference>
+> = Object.freeze(
+  Object.fromEntries(
+    Object.entries(AUTHORED_CAPABILITIES).map(([id, binding]) => [
+      id,
+      binding.implementation,
+    ]),
+  ),
+);
+export const BUFFALO_CAPABILITY_IMPLEMENTATIONS: Readonly<
+  Record<string, CapabilityBinding["run"]>
+> = Object.freeze(
+  Object.fromEntries(
+    Object.entries(AUTHORED_CAPABILITIES).map(([id, binding]) => [
+      id,
+      binding.run,
+    ]),
+  ),
+);
+export const BUFFALO_RENDERER_IMPLEMENTATION_REFERENCES: Readonly<
+  Record<string, ContractReference>
+> = Object.freeze(
+  Object.fromEntries(
+    Object.entries(AUTHORED_RENDERERS).map(([id, binding]) => [
+      id,
+      binding.reference,
+    ]),
+  ),
+);
+export const BUFFALO_RENDERER_IMPLEMENTATIONS: Readonly<
+  Record<string, RendererBinding["render"]>
+> = Object.freeze(
+  Object.fromEntries(
+    Object.entries(AUTHORED_RENDERERS).map(([id, binding]) => [
+      id,
+      binding.render,
+    ]),
+  ),
+);
 
 /** Return configuration gaps without importing a manifest reference dynamically. */
 export function buffaloCompositionIssues(): readonly string[] {
@@ -260,6 +306,76 @@ type CompiledProjection =
   | { readonly ok: true; readonly surface: CompiledSurface }
   | SurfaceFailure;
 
+interface AuthoredRenderer<View> {
+  readonly id: string;
+  readonly reference: string;
+  readonly render: (surface: CompiledSurface) => View;
+  readonly accepts: (view: View) => boolean;
+  readonly recordLabel: string;
+}
+
+type RenderedSurface<View> =
+  | {
+      readonly ok: true;
+      readonly surface: CompiledSurface;
+      readonly view: View;
+    }
+  | SurfaceFailure;
+
+/** Select, invoke, and validate an authored renderer through one typed seam. */
+function renderAuthoredSurface<View>(
+  surface: CompiledSurface,
+  renderer: AuthoredRenderer<View>,
+): RenderedSurface<View> {
+  if (
+    surface.renderer.id !== renderer.id ||
+    surface.renderer.reference !== renderer.reference
+  ) {
+    return {
+      ok: false,
+      code: "no_compatible_renderer",
+      message: `${renderer.recordLabel} selected an incompatible renderer.`,
+    };
+  }
+  const view = renderer.render(surface);
+  if (!renderer.accepts(view)) {
+    return {
+      ok: false,
+      code: "no_compatible_renderer",
+      message: `${renderer.recordLabel} renderer returned an incompatible view.`,
+    };
+  }
+  return { ok: true, surface, view };
+}
+
+const JOB_OBJECT_RENDERER: AuthoredRenderer<JobObjectViewModel> = {
+  id: "jobs.opening-object-renderer",
+  reference: AUTHORED_RENDERERS["jobs.opening-object-renderer"].reference,
+  render: AUTHORED_RENDERERS["jobs.opening-object-renderer"].render,
+  accepts: isJobObjectViewModel,
+  recordLabel: "The Jobs Object surface",
+};
+
+const EVENT_OBJECT_RENDERER: AuthoredRenderer<EventObjectViewModel> = {
+  id: "events.event-object-renderer",
+  reference: AUTHORED_RENDERERS["events.event-object-renderer"].reference,
+  render: AUTHORED_RENDERERS["events.event-object-renderer"].render,
+  accepts: isEventObjectViewModel,
+  recordLabel: "The Events Object surface",
+};
+
+const ORGANIZATION_OBJECT_RENDERER: AuthoredRenderer<OrganizationObjectViewModel> =
+  {
+    id: "organizations.organization-object-renderer",
+    reference:
+      AUTHORED_RENDERERS["organizations.organization-object-renderer"]
+        .reference,
+    render:
+      AUTHORED_RENDERERS["organizations.organization-object-renderer"].render,
+    accepts: isOrganizationObjectViewModel,
+    recordLabel: "The Organizations Object surface",
+  };
+
 function compilePublishedJobSurface(job: PublishedJob): CompiledProjection {
   const slug = jobSlug(job);
   const admission = findPublishedOpening({ slug });
@@ -285,25 +401,7 @@ export function compilePublishedJobObject(
   if (!result.ok) {
     return result;
   }
-  const registration = AUTHORED_RENDERERS["jobs.opening-object-renderer"];
-  if (
-    result.surface.renderer.id !== "jobs.opening-object-renderer" ||
-    result.surface.renderer.reference !== registration.reference
-  ) {
-    return {
-      ok: false,
-      code: "no_compatible_renderer",
-      message: "The Jobs Object surface selected an incompatible renderer.",
-    };
-  }
-  const view = registration.render(result.surface);
-  return isJobObjectViewModel(view)
-    ? { ok: true, surface: result.surface, view }
-    : {
-        ok: false,
-        code: "no_compatible_renderer",
-        message: "The Jobs Object renderer returned an incompatible view.",
-      };
+  return renderAuthoredSurface(result.surface, JOB_OBJECT_RENDERER);
 }
 
 function compilePublishedEventSurface(
@@ -332,25 +430,7 @@ export function compilePublishedEventObject(
   if (!result.ok) {
     return result;
   }
-  const registration = AUTHORED_RENDERERS["events.event-object-renderer"];
-  if (
-    result.surface.renderer.id !== "events.event-object-renderer" ||
-    result.surface.renderer.reference !== registration.reference
-  ) {
-    return {
-      ok: false,
-      code: "no_compatible_renderer",
-      message: "The Events Object surface selected an incompatible renderer.",
-    };
-  }
-  const view = registration.render(result.surface);
-  return isEventObjectViewModel(view)
-    ? { ok: true, surface: result.surface, view }
-    : {
-        ok: false,
-        code: "no_compatible_renderer",
-        message: "The Events Object renderer returned an incompatible view.",
-      };
+  return renderAuthoredSurface(result.surface, EVENT_OBJECT_RENDERER);
 }
 
 /** Compile an already-admitted public Organization projection into Object. */
@@ -368,29 +448,7 @@ export function compileOrganizationObject(
   if (!result.ok) {
     return result;
   }
-  const surface = result.value;
-  const registration =
-    AUTHORED_RENDERERS["organizations.organization-object-renderer"];
-  if (
-    surface.renderer.id !== "organizations.organization-object-renderer" ||
-    surface.renderer.reference !== registration.reference
-  ) {
-    return {
-      ok: false,
-      code: "no_compatible_renderer",
-      message:
-        "The Organizations Object surface selected an incompatible renderer.",
-    };
-  }
-  const view = registration.render(surface);
-  return isOrganizationObjectViewModel(view)
-    ? { ok: true, surface, view }
-    : {
-        ok: false,
-        code: "no_compatible_renderer",
-        message:
-          "The Organizations Object renderer returned an incompatible view.",
-      };
+  return renderAuthoredSurface(result.value, ORGANIZATION_OBJECT_RENDERER);
 }
 
 export interface ComposedJobObject {

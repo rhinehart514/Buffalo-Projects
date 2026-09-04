@@ -10,14 +10,17 @@ import {
   createFirestoreCohortRepository,
   type CohortRepository,
 } from "@/cohorts/repository";
+import type { CohortSpaceRequest } from "@/cohorts/spaceRequests";
+import { createCohortSpaceRequests } from "@/composition/cohortSpaceRequests";
 import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
 import { SpaceCapabilityError } from "@/spaces/capabilities";
-import type { SpaceUseRequestV1 } from "@/spaces/contracts";
 
 /** Keep management route handlers small and make their auth/error behavior identical. */
 export function getCohortRepository(): CohortRepository {
   return createFirestoreCohortRepository();
 }
+
+export { createCohortSpaceRequests };
 
 export async function authenticateCohortSubject(
   request: Request,
@@ -261,7 +264,7 @@ export function privateMeetingView(
 
 /** Cohort-safe view of the Space-owned request. Contact stays server-side. */
 export function privateSpaceQueueView(
-  request: SpaceUseRequestV1,
+  request: CohortSpaceRequest,
 ): Record<string, unknown> {
   return {
     id: request.id,

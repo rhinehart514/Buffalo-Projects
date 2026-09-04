@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { PublicMapPage } from "@/map/PublicMapPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -49,7 +50,7 @@ const ITEM_LIST_JSON_LD = {
     })),
 };
 
-export default function EventsMapPage() {
+export default async function EventsMapPage() {
   return (
     <>
       <script
@@ -58,7 +59,9 @@ export default function EventsMapPage() {
           __html: serializeJsonLd(ITEM_LIST_JSON_LD),
         }}
       />
-      <PublicMapPage />
+      <PublicMapPage
+        field={await getPublicMapFieldProjectionWithPublishedSpaces()}
+      />
     </>
   );
 }

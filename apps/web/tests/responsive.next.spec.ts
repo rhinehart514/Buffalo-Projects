@@ -54,11 +54,11 @@ test.describe("Responsive — Mobile Viewport", () => {
       page.getByRole("searchbox", { name: "Search the Buffalo map" }),
     ).toBeVisible();
     await expect(
-      page.locator("#map-layer-controls").getByRole("button").first(),
+      page.locator("#map-layer-controls").getByRole("radio").first(),
     ).toBeVisible();
     const layerControls = page
       .locator("#map-layer-controls")
-      .getByRole("button");
+      .getByRole("radio");
     await expect(layerControls).toHaveCount(4);
     for (const control of await layerControls.all()) {
       const box = await control.boundingBox();

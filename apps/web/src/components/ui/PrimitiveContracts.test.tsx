@@ -106,7 +106,9 @@ describe("shared primitive contracts", () => {
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute("aria-busy", "true");
     expect(button).toHaveAttribute("data-status", "pending");
-    expect(button.querySelector(".animate-spin")).not.toBeInTheDocument();
+    expect(button.querySelector(".animate-spin")).toHaveClass(
+      "motion-reduce:animate-none",
+    );
   });
 
   it("gives the default button a comfortable label and gutter", () => {

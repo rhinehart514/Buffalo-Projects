@@ -11,13 +11,13 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentPropsWithRef } from "react";
 
-import { Check } from "@/icons";
+import { AnimatedActionStatusIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
   [
     "bp-hover-control group relative inline-flex items-center justify-center whitespace-nowrap",
-    "rounded-button font-medium",
+    "rounded-button font-medium tracking-[-0.01em]",
     "border border-transparent transition-[background-color,border-color,color,opacity,transform,box-shadow] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transform-none motion-reduce:transition-none",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:cursor-not-allowed disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
@@ -31,8 +31,10 @@ export const buttonVariants = cva(
       variant: {
         primary:
           "border-primary bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80",
+        continuation:
+          "rounded-full border-transparent bg-[var(--bp-signal-active)] text-[var(--bp-on-signal)] shadow-[inset_0_1px_var(--bp-surface-highlight),0_1px_2px_var(--bp-border-soft)] hover:!translate-y-0 hover:bg-[var(--bp-signal-selected)] active:!scale-[0.97] data-[status=success]:border-transparent data-[status=success]:ring-0",
         secondary:
-          "border-border bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
+          "border-border bg-secondary text-secondary-foreground shadow-[inset_0_1px_var(--bp-surface-highlight)] hover:bg-accent hover:text-accent-foreground",
         outline:
           "border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground",
         ghost:
@@ -117,20 +119,14 @@ export function Button({
 
   const baseClassName = cn(buttonVariants({ variant, size }), className);
 
-  // Keep the action's label and intrinsic width untouched while work is in
-  // flight. A quiet, static signal is easier to scan than a looping glyph
-  // and remains meaningful with reduced motion enabled.
-  const statusIndicator = isPending ? (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute bottom-1 left-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-current/60"
-    />
-  ) : resolvedStatus === "success" ? (
+  // Keep the action's label and intrinsic width untouched while its real
+  // pending state resolves into confirmation.
+  const statusIndicator = resolvedStatus ? (
     <span
       aria-hidden="true"
       className="pointer-events-none absolute left-1/2 top-1/2 inline-flex size-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-current"
     >
-      <Check className="size-3" strokeWidth={2.5} />
+      <AnimatedActionStatusIcon status={resolvedStatus} className="size-4" />
     </span>
   ) : null;
 
@@ -139,7 +135,7 @@ export function Button({
       <span
         className={cn(
           "inline-flex items-center gap-[inherit] transition-opacity duration-[var(--bp-motion-micro)] motion-reduce:transition-none",
-          resolvedStatus === "success" && "opacity-0",
+          resolvedStatus && "opacity-0",
         )}
       >
         {children}

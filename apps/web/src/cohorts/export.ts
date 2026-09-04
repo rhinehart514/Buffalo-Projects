@@ -1,5 +1,6 @@
 import {
   cohortExportSchema,
+  COHORT_EXPORT_VERSION,
   type CohortExportV1,
   type CohortGrantV1,
   type CohortGrantRole,
@@ -7,7 +8,6 @@ import {
   type CohortMeetingV1,
   type CohortParticipantV1,
   type CohortRecordV1,
-  type CohortSpaceRequestV1,
 } from "./contracts";
 import { assertRoleCanPerform } from "./policy";
 
@@ -15,7 +15,6 @@ export interface CohortExportInput {
   readonly cohort: CohortRecordV1;
   readonly participants: readonly CohortParticipantV1[];
   readonly meetings: readonly CohortMeetingV1[];
-  readonly spaceRequests: readonly CohortSpaceRequestV1[];
   readonly grants: readonly CohortGrantV1[];
   readonly invitations: readonly CohortInvitationV1[];
   readonly actorSubjectId: string;
@@ -38,7 +37,7 @@ function freezeDeep<T>(value: T, seen: WeakSet<object> = new WeakSet()): T {
 /**
  * Build a portable export from an already-authorized read. A convener may
  * export the aggregate; a facilitator receives operational records only; a
- * participant receives their own participant/request records and meetings.
+ * participant receives their own participant records and meetings.
  * Invitations and grants are never included for non-conveners.
  */
 export function buildCohortExport(input: CohortExportInput): CohortExportV1 {
@@ -54,16 +53,9 @@ export function buildCohortExport(input: CohortExportInput): CohortExportV1 {
           (participant) => participant.subjectId === input.actorSubjectId,
         );
 
-  const spaceRequests =
-    input.actorRole === "convener"
-      ? [...input.spaceRequests]
-      : input.spaceRequests.filter(
-          (request) => request.createdBySubjectId === input.actorSubjectId,
-        );
-
   const exportRecord = cohortExportSchema.parse({
     schemaVersion: 1,
-    exportVersion: "1.0.0",
+    exportVersion: COHORT_EXPORT_VERSION,
     resourceType: "cohort",
     cohortId: input.cohort.id,
     exportedAt: input.exportedAt ?? new Date().toISOString(),
@@ -73,7 +65,6 @@ export function buildCohortExport(input: CohortExportInput): CohortExportV1 {
       cohort: input.cohort,
       participants,
       meetings: [...input.meetings],
-      spaceRequests,
       grants: input.actorRole === "convener" ? [...input.grants] : [],
       invitations: input.actorRole === "convener" ? [...input.invitations] : [],
     },

@@ -1,4 +1,4 @@
-import { HostedRequestError } from "@buffalo/core";
+import { HostedRequestError } from "@buffalo/core/hosted";
 import { z } from "zod";
 
 import {

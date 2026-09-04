@@ -153,7 +153,7 @@ const DOMAIN_PACKAGE_EXCLUSIONS = new Set([
 ]);
 
 const DOMAIN_SOURCE_PATH_PATTERNS = [
-  /^apps\/web\/src\/(?:domain|domains|modules|jobs|events|procurement|permits|funding|training|places?|organizations?)(?:\/|$)/u,
+  /^apps\/web\/src\/(?:domain|domains|modules|jobs|events|procurement|permits|funding|training|places?|organizations?|spaces?|cohorts?)(?:\/|$)/u,
   /^packages\/(?:modules|domains)\/[^/]+\/(?:src\/)?/u,
 ];
 

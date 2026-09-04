@@ -3,21 +3,11 @@
    prohibits self-hosting or redistributing the font files without consent. */
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans@variable&display=swap");
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   BUFFALO PROJECTS
-   Evidence workspace. Inspectable project objects. Restrained action.
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
 @import "tailwindcss";
-
-/* Legacy v3 theme/content/darkMode — semantic color, radius, shadow, and
-   keyframe maps still live here and resolve to the CSS variables defined
-   below. v4 loads it via @config (Tailwind v4 supports JS config this way). */
-@config "../../tailwind.config.ts";
 
 /* Generated Tailwind v4 `@theme` — the raw token ramps (--color-blue-400,
    --color-neutral-*, --ease-*, etc.). Built by `pnpm tokens:build` from the
-   DTCG source; never hand-edited. The semantic utilities above reference the
+   DTCG source; never hand-edited. The semantic utilities below reference the
    HSL-channel vars from tokens.generated.css, imported in app/layout.tsx. */
 @import "./theme.generated.css";
 
@@ -25,6 +15,16 @@
    zoom-in-95 / slide-in-from-* and the data-[state=open|closed]: variants that
    CommandMenu and DropdownMenu rely on. */
 @import "tw-animate-css";
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   BUFFALO PROJECTS
+   Evidence workspace. Inspectable project objects. Restrained action.
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* Legacy v3 theme/content/darkMode — semantic color, radius, shadow, and
+   keyframe maps still live here and resolve to the CSS variables defined
+   below. v4 loads it via @config (Tailwind v4 supports JS config this way). */
+@config "../../tailwind.config.ts";
 
 /* v4 keeps the v3 default border/ring/placeholder behavior off by default.
    The codebase assumes border-border via the base reset (see below) and a

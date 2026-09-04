@@ -229,7 +229,7 @@ describe("PublicMapShell", () => {
       )!,
     );
 
-    expect(await screen.findAllByText("External event")).toHaveLength(3);
+    expect(await screen.findAllByText("External event")).toHaveLength(2);
     expect(screen.queryByText("MEET")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "469 Franklin" })).toHaveAttribute(
       "href",
@@ -324,12 +324,9 @@ describe("PublicMapShell", () => {
     );
 
     expect(
-      screen.getByRole("group", { name: "Event time" }),
+      screen.getByRole("radiogroup", { name: "Event time" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Upcoming" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(screen.getByRole("radio", { name: "Upcoming" })).toBeChecked();
     expect(
       screen.getByRole("heading", { name: "Starting soon" }),
     ).toBeInTheDocument();
@@ -508,6 +505,30 @@ describe("PublicMapShell", () => {
     );
   });
 
+  it("focuses the selected lens from the map layer action", async () => {
+    const user = userEvent.setup();
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    await user.click(screen.getByRole("button", { name: "Choose map layers" }));
+    expect(screen.getByRole("radio", { name: "All" })).toHaveFocus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("radio", { name: "Jobs" })).toBeChecked();
+  });
+
+  it("explains an empty Saved event view without inventing a search", async () => {
+    pathname = "/events";
+    const user = userEvent.setup();
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    await user.click(screen.getByRole("button", { name: "Saved, 0 items" }));
+    expect(screen.getByText("No saved events in this view.")).toBeVisible();
+    expect(
+      screen.getByText("Turn off Saved to return to every published result."),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Saved, 0 items" }));
+    expect(
+      screen.queryByText("No saved events in this view."),
+    ).not.toBeInTheDocument();
+  });
+
   it("opens /jobs accountlessly and treats categories as lenses", async () => {
     const user = userEvent.setup();
     pathname = "/jobs";
@@ -520,46 +541,32 @@ describe("PublicMapShell", () => {
     expect(
       document.querySelector('[data-map-item-id="event:1"]'),
     ).not.toBeInTheDocument();
-    const jobsLayer = screen.getByRole("button", {
-      name: "Jobs is the current lens",
-    });
-    expect(jobsLayer).toHaveAttribute("aria-pressed", "true");
-    expect(jobsLayer).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByRole("button", { name: "Show Events" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    const jobsLayer = screen.getByRole("radio", { name: "Jobs" });
+    expect(jobsLayer).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Events" })).not.toBeChecked();
 
     await user.click(jobsLayer);
-    expect(jobsLayer).toHaveAttribute("aria-pressed", "true");
+    expect(jobsLayer).toBeChecked();
 
-    await user.click(screen.getByRole("button", { name: "Show Events" }));
+    await user.click(screen.getByRole("radio", { name: "Events" }));
     expect(window.location.pathname).toBe("/events");
     expect(window.location.search).toBe("");
-    expect(
-      screen.getByRole("button", { name: "Show Jobs" }),
-    ).not.toHaveAttribute("aria-disabled");
-    expect(
-      screen.getByRole("button", { name: "Events is the current lens" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("radio", { name: "Jobs" })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "Events" })).toBeChecked();
 
-    await user.click(screen.getByRole("button", { name: "Show all results" }));
+    await user.click(screen.getByRole("radio", { name: "All" }));
     expect(window.location.pathname).toBe("/");
     expect(window.location.search).toBe("");
-    expect(
-      screen.getByRole("button", { name: "Show all results" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
   });
 
   it("shows Places without duplicating the lens as a result heading", async () => {
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 
-    await user.click(screen.getByRole("button", { name: "Show Places" }));
+    await user.click(screen.getByRole("radio", { name: "Places" }));
 
-    expect(
-      screen.getByRole("button", { name: "Places is the current lens" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("radio", { name: "Places" })).toBeChecked();
     expect(
       screen.queryByRole("heading", { name: "Places" }),
     ).not.toBeInTheDocument();
@@ -624,23 +631,21 @@ describe("PublicMapShell", () => {
       name: "Explore Buffalo Projects",
     });
     expect(exploreDialog).toHaveAccessibleDescription(
-      "Useful technology for finding what you need and moving real work forward in Buffalo.",
+      "Spaces and organizations in Buffalo.",
     );
-    expect(
-      screen.getByRole("link", {
-        name: /Working room/,
-      }),
-    ).toHaveAttribute("href", "/open-cohort");
+    const navigation = screen.getByRole("navigation", {
+      name: "Explore Buffalo Projects",
+    });
+    expect(navigation.querySelectorAll("a")).toHaveLength(2);
     expect(screen.getByRole("link", { name: /^Spaces/ })).toHaveAttribute(
       "href",
       "/spaces",
     );
-    expect(
-      screen.getByRole("link", { name: /^About Buffalo Projects/ }),
-    ).toHaveAttribute("href", "/about");
-    expect(
-      screen.getByRole("link", { name: /How Jobs and Events are sourced/ }),
-    ).toHaveAttribute("href", "/methodology/jobs-and-events");
+    expect(screen.getByRole("link", { name: /^Orgs/ })).toHaveAttribute(
+      "href",
+      "/organizations",
+    );
+    expect(navigation).not.toHaveTextContent("Working room");
 
     await user.keyboard("{Escape}");
     expect(explore).toHaveAttribute("aria-expanded", "false");

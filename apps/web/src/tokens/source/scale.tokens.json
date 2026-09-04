@@ -1,6 +1,4 @@
 {
-  "$description": "Non-color scale primitives (W3C DTCG). Compiled by scripts/build-tokens.mjs into src/tokens/generated/scales.ts (GENERATED_SCALES) and the generated CSS token targets. Tailwind consumes the generated TypeScript scales directly. Values mirror the prior authored scales exactly. This is the token pipeline source alongside color.tokens.json.",
-
   "duration": {
     "$type": "duration",
     "instant": { "$value": "0ms" },

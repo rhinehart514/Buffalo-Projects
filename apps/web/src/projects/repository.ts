@@ -1,4 +1,7 @@
-import { type DocumentSnapshot } from "firebase-admin/firestore";
+import {
+  type DocumentSnapshot,
+  type Firestore,
+} from "firebase-admin/firestore";
 
 import { decryptField } from "@/lib/tokenEncryption";
 import { hydrateProject, PersistedRecordError } from "@/projects/persistence";
@@ -6,8 +9,11 @@ import { adminDb } from "@/services/firebaseAdmin";
 import type { Project } from "@/types/domain";
 
 /** The inherited Firestore location for Projects owned by one builder. */
-export function projectCollection(storageOwnerId: string) {
-  return adminDb
+export function projectCollection(
+  storageOwnerId: string,
+  database: Firestore = adminDb,
+) {
+  return database
     .collection("builders")
     .doc(storageOwnerId)
     .collection("projects");

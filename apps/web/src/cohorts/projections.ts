@@ -12,11 +12,11 @@ import {
   type CohortMeetingV1,
   type CohortParticipantV1,
   type CohortRecordV1,
-  type CohortSpaceRequestV1,
 } from "./contracts";
-import { isPublicCohortSummary, publicSpaceRequestFields } from "./policy";
+import { isPublicCohortSummary } from "./policy";
 
 export const COHORT_PUBLIC_PROJECTION_VERSION = "1.0.0" as const;
+export const COHORT_PRIVATE_PROJECTION_VERSION = "2.0.0" as const;
 
 const publicSummarySchema = z
   .object({
@@ -73,46 +73,14 @@ export type CohortPrivateMeetingProjectionV1 = z.infer<
   typeof privateMeetingProjectionSchema
 >;
 
-const privateRequestProjectionSchema = z
-  .object({
-    id: cohortIdSchema,
-    cohortId: cohortIdSchema,
-    spaceId: cohortIdSchema,
-    requestedWindow: z
-      .object({
-        startsAt: cohortTimestampSchema,
-        endsAt: cohortTimestampSchema,
-      })
-      .strict(),
-    approximateGroupSize: z.number().int().positive(),
-    requiredAccessOrEquipment: z.array(z.string()),
-    purposeSummary: z.string().min(1),
-    state: z.enum(["pending", "accepted", "declined", "expired", "cancelled"]),
-    operatorResponse: z
-      .object({
-        respondedAt: cohortTimestampSchema,
-        respondedBySubjectId: z.literal("redacted"),
-        message: z.string().nullable(),
-        conditions: z.array(z.string()),
-      })
-      .strict()
-      .nullable(),
-    expiresAt: cohortTimestampSchema.nullable(),
-  })
-  .strict();
-export type CohortPrivateSpaceRequestProjectionV1 = z.infer<
-  typeof privateRequestProjectionSchema
->;
-
 export interface CohortPrivateProjectionV1 {
   readonly schemaVersion: 1;
-  readonly projectionVersion: typeof COHORT_PUBLIC_PROJECTION_VERSION;
+  readonly projectionVersion: typeof COHORT_PRIVATE_PROJECTION_VERSION;
   readonly kind: "cohort-private";
   readonly generatedAt: string;
   readonly cohort: CohortRecordV1;
   readonly participants: readonly CohortParticipantProjectionV1[];
   readonly meetings: readonly CohortPrivateMeetingProjectionV1[];
-  readonly spaceRequests: readonly CohortPrivateSpaceRequestProjectionV1[];
 }
 
 function freezeDeep<T>(value: T, seen: WeakSet<object> = new WeakSet()): T {
@@ -201,14 +169,6 @@ function projectPrivateMeeting(
   });
 }
 
-function projectPrivateSpaceRequest(
-  request: CohortSpaceRequestV1,
-): CohortPrivateSpaceRequestProjectionV1 {
-  return privateRequestProjectionSchema.parse(
-    publicSpaceRequestFields(request),
-  );
-}
-
 /**
  * Private read projection for an already-authorized Cohort member. It keeps
  * private meeting links available to members while omitting subject bindings,
@@ -218,19 +178,17 @@ export function projectPrivateCohort(
   cohort: CohortRecordV1,
   participants: readonly CohortParticipantV1[],
   meetings: readonly CohortMeetingV1[],
-  spaceRequests: readonly CohortSpaceRequestV1[],
   options: { readonly generatedAt?: string } = {},
 ): CohortPrivateProjectionV1 {
   cohortRecordSchema.parse(cohort);
   const projection: CohortPrivateProjectionV1 = {
     schemaVersion: 1,
-    projectionVersion: COHORT_PUBLIC_PROJECTION_VERSION,
+    projectionVersion: COHORT_PRIVATE_PROJECTION_VERSION,
     kind: "cohort-private",
     generatedAt: options.generatedAt ?? new Date().toISOString(),
     cohort,
     participants: participants.map(projectParticipantForCohort),
     meetings: meetings.map(projectPrivateMeeting),
-    spaceRequests: spaceRequests.map(projectPrivateSpaceRequest),
   };
   return freezeDeep(projection);
 }
@@ -266,7 +224,7 @@ export function isPrivateCohortProjection(
   const candidate = value as Record<string, unknown>;
   if (
     candidate["schemaVersion"] !== 1 ||
-    candidate["projectionVersion"] !== COHORT_PUBLIC_PROJECTION_VERSION ||
+    candidate["projectionVersion"] !== COHORT_PRIVATE_PROJECTION_VERSION ||
     candidate["kind"] !== "cohort-private"
   ) {
     return false;
@@ -280,10 +238,6 @@ export function isPrivateCohortProjection(
     Array.isArray(candidate["meetings"]) &&
     candidate["meetings"].every(
       (item) => privateMeetingProjectionSchema.safeParse(item).success,
-    ) &&
-    Array.isArray(candidate["spaceRequests"]) &&
-    candidate["spaceRequests"].every(
-      (item) => privateRequestProjectionSchema.safeParse(item).success,
     )
   );
 }

@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
+import { createGetSpace } from "./handler";
 import { GET } from "./route";
 
 describe("GET /api/spaces/[idOrSlug]", () => {
@@ -16,19 +17,15 @@ describe("GET /api/spaces/[idOrSlug]", () => {
   });
 
   it("returns only the published projection supplied by the Space index", async () => {
-    vi.resetModules();
-    vi.doMock("@/spaces/publicResolver", () => ({
-      resolvePublicSpaceProjection: vi.fn().mockResolvedValue({
-        schemaVersion: 1,
-        projectionVersion: "1.0.0",
-        id: "space:active",
-        slug: "active",
-        displayName: "Active Space",
-      }),
+    const getSpace = createGetSpace(async () => ({
+      schemaVersion: 1,
+      projectionVersion: "1.0.0",
+      id: "space:active",
+      slug: "active",
+      displayName: "Active Space",
     }));
-    const { GET: mockedGET } = await import("./route");
 
-    const response = await mockedGET(
+    const response = await getSpace(
       new Request("https://buffaloprojects.com/api/spaces/active"),
       { params: Promise.resolve({ idOrSlug: "active" }) },
     );

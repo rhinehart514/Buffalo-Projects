@@ -20,8 +20,6 @@ import {
   cohortParticipantUpdateCommandSchema,
   cohortRecordSchema,
   cohortRevisionSchema,
-  cohortSpaceRequestCreateCommandSchema,
-  cohortSpaceRequestSchema,
   cohortTimestampSchema,
   cohortUpdateCommandSchema,
   cohortIdSchema,
@@ -35,15 +33,12 @@ import {
   type CohortParticipantV1,
   type CohortRecordV1,
   type CohortRevisionV1,
-  type CohortSpaceRequestCreateCommandV1,
-  type CohortSpaceRequestV1,
   type CohortUpdateCommandV1,
 } from "./contracts";
 import {
   assertCanAcceptInvitation,
   assertCohortLifecycleTransition,
   assertParticipantTransition,
-  assertSpaceRequestTransition,
   canActivateCohort,
   canRolePerform,
   cohortScopesForRole,
@@ -60,7 +55,6 @@ export const COHORT_PARTICIPANTS_COLLECTION = "participants" as const;
 export const COHORT_GRANTS_COLLECTION = "grants" as const;
 export const COHORT_INVITATIONS_COLLECTION = "invitations" as const;
 export const COHORT_MEETINGS_COLLECTION = "meetings" as const;
-export const COHORT_SPACE_REQUESTS_COLLECTION = "spaceRequests" as const;
 export const COHORT_REVISIONS_COLLECTION = "revisions" as const;
 export const COHORT_SLUG_CLAIMS_COLLECTION = "cohortSlugClaims" as const;
 
@@ -98,12 +92,6 @@ export interface CohortMeetingCreateRepositoryInput {
   readonly endsAt: string;
   readonly provider: CohortMeetingV1["provider"];
   readonly meetingUrl: string | null;
-}
-
-export interface CohortSpaceRequestResponseInput {
-  readonly state: "accepted" | "declined";
-  readonly message: string | null;
-  readonly conditions: readonly string[];
 }
 
 export interface CohortInvitationAcceptanceInput {
@@ -211,28 +199,6 @@ export interface CohortRepository {
     context: CohortMutationContext,
   ): Promise<CohortMeetingV1>;
 
-  getSpaceRequest(
-    cohortId: string,
-    requestId: string,
-  ): Promise<CohortSpaceRequestV1 | null>;
-  listSpaceRequests(cohortId: string): Promise<readonly CohortSpaceRequestV1[]>;
-  createSpaceRequest(
-    cohortId: string,
-    input: CohortSpaceRequestCreateCommandV1,
-    context: CohortMutationContext,
-  ): Promise<CohortSpaceRequestV1>;
-  respondToSpaceRequest(
-    cohortId: string,
-    requestId: string,
-    input: CohortSpaceRequestResponseInput,
-    context: CohortMutationContext,
-  ): Promise<CohortSpaceRequestV1>;
-  cancelSpaceRequest(
-    cohortId: string,
-    requestId: string,
-    context: CohortMutationContext,
-  ): Promise<CohortSpaceRequestV1>;
-
   listRevisions(cohortId: string): Promise<readonly CohortRevisionV1[]>;
 }
 
@@ -267,10 +233,6 @@ export function cohortInvitations(cohortId: string, db: Firestore = adminDb) {
 
 export function cohortMeetings(cohortId: string, db: Firestore = adminDb) {
   return cohortChildCollection(cohortId, COHORT_MEETINGS_COLLECTION, db);
-}
-
-export function cohortSpaceRequests(cohortId: string, db: Firestore = adminDb) {
-  return cohortChildCollection(cohortId, COHORT_SPACE_REQUESTS_COLLECTION, db);
 }
 
 export function cohortRevisions(cohortId: string, db: Firestore = adminDb) {
@@ -494,18 +456,6 @@ function parseMeetingSnapshot(
     cohortMeetingSchema,
     { ...snapshotData(snapshot), id: snapshot.id, cohortId },
     "meeting",
-    cohortId,
-  );
-}
-
-function parseSpaceRequestSnapshot(
-  snapshot: DocumentSnapshot | QueryDocumentSnapshot,
-  cohortId: string,
-): CohortSpaceRequestV1 {
-  return parseOrThrow(
-    cohortSpaceRequestSchema,
-    { ...snapshotData(snapshot), id: snapshot.id, cohortId },
-    "Space request",
     cohortId,
   );
 }
@@ -1674,181 +1624,6 @@ export class FirestoreCohortRepository implements CohortRepository {
         context,
         timestamp,
         ["meeting"],
-        this.db,
-      );
-      return updated;
-    });
-    return result;
-  }
-
-  async getSpaceRequest(
-    cohortId: string,
-    requestId: string,
-  ): Promise<CohortSpaceRequestV1 | null> {
-    const snapshot = await cohortSpaceRequests(cohortId, this.db)
-      .doc(requestId)
-      .get();
-    return snapshot.exists
-      ? parseSpaceRequestSnapshot(snapshot, cohortId)
-      : null;
-  }
-
-  async listSpaceRequests(
-    cohortId: string,
-  ): Promise<readonly CohortSpaceRequestV1[]> {
-    const snapshot = await cohortSpaceRequests(cohortId, this.db).get();
-    return sortByCreatedAt(
-      snapshot.docs.map((doc) => parseSpaceRequestSnapshot(doc, cohortId)),
-    );
-  }
-
-  async createSpaceRequest(
-    cohortId: string,
-    input: CohortSpaceRequestCreateCommandV1,
-    context: CohortMutationContext,
-  ): Promise<CohortSpaceRequestV1> {
-    const parsed = cohortSpaceRequestCreateCommandSchema.parse(input);
-    const id = `space-request-${randomUUID()}`;
-    const timestamp = nowFromContext(context, this.clock);
-    const request = cohortSpaceRequestSchema.parse({
-      ...parsed,
-      id,
-      cohortId,
-      state: "pending",
-      operatorResponse: null,
-      createdBySubjectId: context.actorSubjectId,
-      createdAt: timestamp,
-      updatedAt: timestamp,
-      revision: 1,
-    });
-    const result = await this.db.runTransaction(async (transaction) => {
-      const parent = await transaction.get(cohortDocument(cohortId, this.db));
-      if (!parent.exists) {
-        throw new CohortNotFoundError(cohortId);
-      }
-      const cohort = parseCohortSnapshot(parent);
-      assertExpectedRevision(cohort, context.expectedRevision);
-      const updatedCohort = bumpCohort(cohort, {}, timestamp);
-      transaction.set(cohortDocument(cohortId, this.db), updatedCohort);
-      transaction.create(
-        cohortSpaceRequests(cohortId, this.db).doc(id),
-        request,
-      );
-      writeRevision(
-        transaction,
-        cohortId,
-        updatedCohort.revision,
-        context,
-        timestamp,
-        ["spaceRequest"],
-        this.db,
-      );
-      return request;
-    });
-    return result;
-  }
-
-  async respondToSpaceRequest(
-    cohortId: string,
-    requestId: string,
-    input: CohortSpaceRequestResponseInput,
-    context: CohortMutationContext,
-  ): Promise<CohortSpaceRequestV1> {
-    const timestamp = nowFromContext(context, this.clock);
-    const result = await this.db.runTransaction(async (transaction) => {
-      const parent = await transaction.get(cohortDocument(cohortId, this.db));
-      if (!parent.exists) {
-        throw new CohortNotFoundError(cohortId);
-      }
-      const cohort = parseCohortSnapshot(parent);
-      assertExpectedRevision(cohort, context.expectedRevision);
-      const ref = cohortSpaceRequests(cohortId, this.db).doc(requestId);
-      const snapshot = await transaction.get(ref);
-      if (!snapshot.exists) {
-        throw new CohortRepositoryError(
-          "not-found",
-          "Space request is unavailable",
-          { cohortId },
-        );
-      }
-      const current = parseSpaceRequestSnapshot(snapshot, cohortId);
-      assertSpaceRequestTransition(current.state, input.state);
-      const updated = cohortSpaceRequestSchema.parse({
-        ...current,
-        state: input.state,
-        operatorResponse: {
-          respondedAt: timestamp,
-          respondedBySubjectId: context.actorSubjectId,
-          message: input.message,
-          conditions: input.conditions,
-        },
-        updatedAt: timestamp,
-        revision: current.revision + 1,
-      });
-      const updatedCohort = bumpCohort(
-        cohort,
-        input.state === "accepted" &&
-          !cohort.acceptedSpaceIds.includes(current.spaceId)
-          ? { acceptedSpaceIds: [...cohort.acceptedSpaceIds, current.spaceId] }
-          : {},
-        timestamp,
-      );
-      transaction.set(cohortDocument(cohortId, this.db), updatedCohort);
-      transaction.set(ref, updated);
-      writeRevision(
-        transaction,
-        cohortId,
-        updatedCohort.revision,
-        context,
-        timestamp,
-        ["spaceRequest", "acceptedSpaceIds"],
-        this.db,
-      );
-      return updated;
-    });
-    return result;
-  }
-
-  async cancelSpaceRequest(
-    cohortId: string,
-    requestId: string,
-    context: CohortMutationContext,
-  ): Promise<CohortSpaceRequestV1> {
-    const timestamp = nowFromContext(context, this.clock);
-    const result = await this.db.runTransaction(async (transaction) => {
-      const parent = await transaction.get(cohortDocument(cohortId, this.db));
-      if (!parent.exists) {
-        throw new CohortNotFoundError(cohortId);
-      }
-      const cohort = parseCohortSnapshot(parent);
-      assertExpectedRevision(cohort, context.expectedRevision);
-      const ref = cohortSpaceRequests(cohortId, this.db).doc(requestId);
-      const snapshot = await transaction.get(ref);
-      if (!snapshot.exists) {
-        throw new CohortRepositoryError(
-          "not-found",
-          "Space request is unavailable",
-          { cohortId },
-        );
-      }
-      const current = parseSpaceRequestSnapshot(snapshot, cohortId);
-      assertSpaceRequestTransition(current.state, "cancelled");
-      const updated = cohortSpaceRequestSchema.parse({
-        ...current,
-        state: "cancelled",
-        updatedAt: timestamp,
-        revision: current.revision + 1,
-      });
-      const updatedCohort = bumpCohort(cohort, {}, timestamp);
-      transaction.set(cohortDocument(cohortId, this.db), updatedCohort);
-      transaction.set(ref, updated);
-      writeRevision(
-        transaction,
-        cohortId,
-        updatedCohort.revision,
-        context,
-        timestamp,
-        ["spaceRequest"],
         this.db,
       );
       return updated;

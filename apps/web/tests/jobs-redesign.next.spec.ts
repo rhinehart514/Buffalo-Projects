@@ -24,14 +24,14 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
   await expect(
     page.getByRole("button", { name: "Ask the Buffalo map" }),
   ).toHaveCount(0);
-  await expect(
-    page.getByRole("button", {
-      name: "Jobs is the current lens",
-    }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(
-    page.getByRole("button", { name: /^Show Events$/ }),
-  ).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("radio", { name: "Jobs" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(page.getByRole("radio", { name: "Events" })).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
   await expect(
     page.getByText(/\d+ openings · \d+ organizations/),
   ).toBeVisible();

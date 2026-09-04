@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { PublicMapPage } from "@/map/PublicMapPage";
@@ -96,14 +97,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PublicMapLandingPage() {
+export default async function PublicMapLandingPage() {
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <PublicMapPage />
+      <PublicMapPage
+        field={await getPublicMapFieldProjectionWithPublishedSpaces()}
+      />
     </>
   );
 }

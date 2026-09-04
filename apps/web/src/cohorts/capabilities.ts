@@ -20,7 +20,6 @@ import {
   type CohortParticipantV1,
   type CohortRecordV1,
   type CohortSpaceRequestCreateCommandV1,
-  type CohortSpaceRequestV1,
   type CohortUpdateCommandV1,
 } from "./contracts";
 import { buildCohortExport } from "./export";
@@ -43,16 +42,21 @@ import {
   type CohortMutationContext,
   type CohortRepository,
 } from "./repository";
+import type { CohortSpaceRequest, SpaceRequests } from "./spaceRequests";
 
-import {
-  listSpaceUseRequestsForCohort,
-  requestSpaceUseFromCohort,
-  withdrawSpaceUseRequestForCohort,
-} from "@/spaces/capabilities";
-import type { SpaceUseRequestV1 } from "@/spaces/contracts";
+export type CohortAccessRepository = Pick<
+  CohortRepository,
+  "getCohort" | "listGrants"
+>;
+export type CohortReadRepository = Pick<
+  CohortRepository,
+  "getCohort" | "listGrants" | "listParticipants" | "listMeetings"
+>;
 
-export interface CohortCapabilityContext {
-  readonly repository: CohortRepository;
+export interface CohortCapabilityContext<
+  Repository extends CohortAccessRepository = CohortRepository,
+> {
+  readonly repository: Repository;
   /** An authenticated Person or approved service subject, never a Builder id. */
   readonly subjectId: string;
   readonly now?: Date | string;
@@ -62,6 +66,14 @@ export interface CohortCapabilityMutationContext extends CohortCapabilityContext
   readonly expectedRevision: number;
   readonly requestId?: string | null;
   readonly reason?: string;
+}
+
+export interface CohortSpaceContext extends CohortCapabilityContext<CohortAccessRepository> {
+  readonly spaceRequests: SpaceRequests;
+}
+
+export interface CohortSpaceMutationContext extends CohortSpaceContext {
+  readonly requestId?: string | null;
 }
 
 export type CohortAccessErrorCode =
@@ -81,7 +93,7 @@ export class CohortCapabilityError extends Error {
   }
 }
 
-function timestampFor(context: CohortCapabilityContext): string {
+function timestampFor(context: Pick<CohortCapabilityContext, "now">): string {
   if (context.now instanceof Date) {
     return context.now.toISOString();
   }
@@ -122,7 +134,7 @@ function mutationContext(
 }
 
 async function loadCohortOrUnavailable(
-  context: CohortCapabilityContext,
+  context: CohortCapabilityContext<CohortAccessRepository>,
   cohortId: string,
 ): Promise<CohortRecordV1> {
   const normalizedId = cohortId.trim();
@@ -139,7 +151,7 @@ async function loadCohortOrUnavailable(
 }
 
 async function grantForSubject(
-  context: CohortCapabilityContext,
+  context: CohortCapabilityContext<CohortAccessRepository>,
   cohortId: string,
 ): Promise<{
   readonly cohort: CohortRecordV1;
@@ -160,7 +172,7 @@ async function grantForSubject(
 }
 
 async function authorize(
-  context: CohortCapabilityContext,
+  context: CohortCapabilityContext<CohortAccessRepository>,
   cohortId: string,
   operation: Parameters<typeof assertRoleCanPerform>[1],
 ): Promise<CohortRecordV1> {
@@ -217,7 +229,7 @@ export async function createCohort(
 }
 
 export async function getPrivateCohort(
-  context: CohortCapabilityContext,
+  context: CohortCapabilityContext<CohortReadRepository>,
   cohortId: string,
 ): Promise<CohortPrivateProjectionV1> {
   const { cohort, role } = await grantForSubject(context, cohortId);
@@ -234,7 +246,7 @@ export async function getPrivateCohort(
           (participant) => participant.subjectId === context.subjectId,
         )
       : participants;
-  return projectPrivateCohort(cohort, visibleParticipants, meetings, [], {
+  return projectPrivateCohort(cohort, visibleParticipants, meetings, {
     generatedAt: timestampFor(context),
   });
 }
@@ -463,10 +475,10 @@ export async function updateMeetingStatus(
 }
 
 export async function requestSpace(
-  context: CohortCapabilityMutationContext,
+  context: CohortSpaceMutationContext,
   cohortId: string,
   input: CohortSpaceRequestCreateCommandV1,
-): Promise<SpaceUseRequestV1> {
+): Promise<CohortSpaceRequest> {
   const parsed = cohortSpaceRequestCreateCommandSchema.parse(input);
   const cohort = await authorize(context, cohortId, "request-space");
   const sourceRef = context.requestId?.trim();
@@ -476,87 +488,38 @@ export async function requestSpace(
       "A stable request id is required for a Cohort Space request",
     );
   }
-  return requestSpaceUseFromCohort(
-    { ...parsed, sourceRef, cohortId: cohort.id },
-    {
-      subjectId: context.subjectId,
-      actor: {
-        kind: "person",
-        id: context.subjectId,
-        label: "Cohort convener",
-      },
-      now: timestampFor(context),
-    },
-    {
-      authorizeCohortRequester: async (candidateCohortId, subjectId) => {
-        try {
-          await authorize(
-            { ...context, subjectId },
-            candidateCohortId,
-            "request-space",
-          );
-          return true;
-        } catch {
-          return false;
-        }
-      },
-    },
-  );
+  return context.spaceRequests.create({
+    cohortId: cohort.id,
+    subjectId: context.subjectId,
+    sourceRef,
+    requestedAt: timestampFor(context),
+    request: parsed,
+  });
 }
 
 export async function listCohortSpaceRequests(
-  context: CohortCapabilityContext,
+  context: CohortSpaceContext,
   cohortId: string,
-): Promise<readonly SpaceUseRequestV1[]> {
+): Promise<readonly CohortSpaceRequest[]> {
   const cohort = await authorize(context, cohortId, "read-private");
-  return listSpaceUseRequestsForCohort(
-    cohort.id,
-    { subjectId: context.subjectId },
-    {
-      authorizeCohortRequester: async (candidateCohortId, subjectId) => {
-        try {
-          await authorize(
-            { ...context, subjectId },
-            candidateCohortId,
-            "read-private",
-          );
-          return true;
-        } catch {
-          return false;
-        }
-      },
-    },
-  );
+  return context.spaceRequests.list(cohort.id, context.subjectId);
 }
 
 export async function cancelSpaceRequest(
-  context: CohortCapabilityMutationContext,
+  context: CohortSpaceMutationContext,
   cohortId: string,
   requestId: string,
   input: { readonly spaceId: string; readonly expectedUpdatedAt: string },
-): Promise<SpaceUseRequestV1> {
+): Promise<CohortSpaceRequest> {
   const cohort = await authorize(context, cohortId, "cancel-space-request");
-  return withdrawSpaceUseRequestForCohort(
-    input.spaceId,
+  return context.spaceRequests.withdraw({
+    cohortId: cohort.id,
+    subjectId: context.subjectId,
+    spaceId: input.spaceId,
     requestId,
-    cohort.id,
-    input.expectedUpdatedAt,
-    { subjectId: context.subjectId, now: timestampFor(context) },
-    {
-      authorizeCohortRequester: async (candidateCohortId, subjectId) => {
-        try {
-          await authorize(
-            { ...context, subjectId },
-            candidateCohortId,
-            "cancel-space-request",
-          );
-          return true;
-        } catch {
-          return false;
-        }
-      },
-    },
-  );
+    expectedUpdatedAt: input.expectedUpdatedAt,
+    withdrawnAt: timestampFor(context),
+  });
 }
 
 export interface SpaceManagerAuthorizer {
@@ -573,7 +536,7 @@ export async function respondToSpaceRequest(
     readonly conditions: readonly string[];
   },
   authorization: SpaceManagerAuthorizer,
-): Promise<CohortSpaceRequestV1> {
+): Promise<never> {
   await loadCohortOrUnavailable(context, cohortId);
   void requestId;
   void input;
@@ -633,7 +596,6 @@ export async function exportCohortForSubject(
     cohort,
     participants,
     meetings,
-    spaceRequests: [],
     grants,
     invitations,
     actorSubjectId: context.subjectId,

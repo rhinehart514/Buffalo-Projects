@@ -6,6 +6,18 @@
   "main": "./dist/core/src/index.js",
   "types": "./dist/core/src/index.d.ts",
   "exports": {
+    "./hosted": {
+      "types": "./dist/core/src/hosted.d.ts",
+      "default": "./dist/core/src/hosted.js"
+    },
+    "./projects": {
+      "types": "./dist/core/src/projects.d.ts",
+      "default": "./dist/core/src/projects.js"
+    },
+    "./sync": {
+      "types": "./dist/core/src/sync.d.ts",
+      "default": "./dist/core/src/sync.js"
+    },
     ".": {
       "types": "./dist/core/src/index.d.ts",
       "default": "./dist/core/src/index.js"

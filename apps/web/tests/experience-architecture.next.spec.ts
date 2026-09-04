@@ -91,10 +91,7 @@ test.describe("Buffalo Projects experience architecture", () => {
         page.getByRole("heading", { name: entry.heading }),
       ).toBeVisible();
       await expect(
-        page
-          .locator('button[aria-pressed="true"]:visible')
-          .filter({ hasText: entry.activeLayer })
-          .first(),
+        page.getByRole("radio", { name: entry.activeLayer }),
       ).toBeVisible();
       await expect(
         page.getByRole("navigation", {

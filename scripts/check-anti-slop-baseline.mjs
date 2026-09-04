@@ -43,6 +43,7 @@ const IGNORED_DIRECTORIES = new Set([
   "node_modules",
   "playwright-report",
   "test-results",
+  "tmp",
 ]);
 const SUPPRESSION_PATTERN =
   /^(?:\/\/|\/\*)\s*(oxlint-disable(?:-next-line|-line)?(?:\s+[^\r\n*]*)?)/u;

@@ -150,7 +150,7 @@ export function OwnerPrivateGate({ children }: { children: ReactNode }) {
         <div className="mt-6 flex flex-wrap items-center gap-2.5">
           <Button
             type="button"
-            variant="primary"
+            variant="continuation"
             size="md"
             status={publishing ? "pending" : undefined}
             onClick={() => void publish()}

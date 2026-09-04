@@ -264,10 +264,9 @@ export function ProofActionBar({
             </CardHeader>
             <CardContent className="items-center">
               <div className="mb-5 flex justify-center">
+                {/* Data-URL output from `qrcode`. next/image cannot optimize an
+                    in-memory data URL, so a plain image is correct here. */}
                 {qrSrc ? (
-                  // Data-URL output from `qrcode`. next/image cannot
-                  // optimize an in-memory data URL, so a plain <img> is
-                  // correct here.
                   <img
                     src={qrSrc}
                     alt={`QR code linking to ${name}'s profile`}

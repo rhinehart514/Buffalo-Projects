@@ -59,6 +59,7 @@ apps/web/public/sitemap-*.xml
 
 # Test coverage
 coverage/
+apps/web/cosmos-export/
 *.lcov
 
 # Playwright test artifacts
@@ -141,3 +142,6 @@ state-and-strategy.html
 value-ladder.html
 .env*.local
 .codex-runtime/
+
+# Local Next.js preview build output
+/apps/web/tmp/

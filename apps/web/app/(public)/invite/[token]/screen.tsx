@@ -179,7 +179,7 @@ export function InviteScreen({
           {isLoggedIn !== null && (
             <CardFooter className="flex-col items-stretch gap-3">
               <Button
-                variant="primary"
+                variant="continuation"
                 size="md"
                 className="w-full"
                 onClick={() => void respond(true)}

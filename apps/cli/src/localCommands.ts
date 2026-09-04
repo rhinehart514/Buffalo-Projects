@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline/promises";
 import { writeFile } from "node:fs/promises";
 import { basename } from "node:path";
-import { checkDensity } from "@buffalo/core";
+import { checkDensity } from "@buffalo/core/projects";
 import {
   appendEvidenceMarkdown,
   appendMilestoneMarkdown,

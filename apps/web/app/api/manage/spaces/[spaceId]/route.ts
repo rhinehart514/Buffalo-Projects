@@ -12,9 +12,9 @@ import {
   spaceUpdateCommandSchema,
 } from "../_lib";
 
+import { resolveEvidenceBackedSpacePlace } from "@/composition/publicSpaces";
 import { updateSpace } from "@/spaces/capabilities";
 import { assessSpacePublication } from "@/spaces/policy";
-import { resolveEvidenceBackedSpacePlace } from "@/spaces/publicResolver";
 import { createSpaceRepository } from "@/spaces/repository";
 
 export const dynamic = "force-dynamic";

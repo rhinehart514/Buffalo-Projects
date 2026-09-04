@@ -13,17 +13,11 @@ test.describe("Public Pages — Events", () => {
       page.getByRole("navigation", { name: "Public utilities" }),
     ).toHaveCount(0);
     await expect(
-      page
-        .locator('button[aria-pressed="true"]:visible')
-        .filter({ hasText: "Events" })
-        .first(),
-    ).toHaveAttribute("aria-pressed", "true");
+      page.getByRole("radio", { name: "Events" }).first(),
+    ).toHaveAttribute("aria-checked", "true");
     await expect(
-      page
-        .locator('button[aria-pressed="false"]:visible')
-        .filter({ hasText: "Jobs" })
-        .first(),
-    ).toHaveAttribute("aria-pressed", "false");
+      page.getByRole("radio", { name: "Jobs" }).first(),
+    ).toHaveAttribute("aria-checked", "false");
     await expect(page.getByText(/\d+ events/)).toBeVisible();
     await expect(
       page

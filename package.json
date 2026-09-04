@@ -11,6 +11,8 @@
   },
   "scripts": {
     "dev": "pnpm --filter @buffalo/web dev",
+    "design-system": "pnpm --filter @buffalo/web cosmos",
+    "design-system:export": "pnpm --filter @buffalo/web cosmos:export",
     "dev:emulator": "pnpm --filter @buffalo/web dev:emulator",
     "build": "pnpm --filter @buffalo/web build",
     "build:skip-verify": "pnpm --filter @buffalo/web build:skip-verify",

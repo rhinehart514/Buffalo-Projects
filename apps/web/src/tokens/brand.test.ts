@@ -24,5 +24,17 @@ describe("Buffalo brand color", () => {
     expect(
       wcagContrast(BUFFALO_BRAND.accent.dark, PUBLIC_EDITORIAL.canvas),
     ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      wcagContrast(PUBLIC_EDITORIAL.muted, PUBLIC_EDITORIAL.canvas),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      wcagContrast(PUBLIC_EDITORIAL.status.success, PUBLIC_EDITORIAL.canvas),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      wcagContrast(PUBLIC_EDITORIAL.status.warning, PUBLIC_EDITORIAL.canvas),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      wcagContrast(PUBLIC_EDITORIAL.status.danger, PUBLIC_EDITORIAL.canvas),
+    ).toBeGreaterThanOrEqual(4.5);
   });
 });

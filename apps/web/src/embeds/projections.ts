@@ -9,15 +9,15 @@ import type {
 import { getPublicCohortProjection } from "@/cohorts/capabilities";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import {
+  resolvePublicSpaceProjection,
+  type PublicSpaceResolverDependencies,
+} from "@/composition/publicSpaces";
+import {
   buildOrganizationPublicProjection,
   projectPublicOrganization,
 } from "@/organizations/projections";
 import { findDerivedPublicOrganization } from "@/organizations/publicIndex";
 import { createOrganizationRepository } from "@/organizations/repository";
-import {
-  resolvePublicSpaceProjection,
-  type PublicSpaceResolverDependencies,
-} from "@/spaces/publicResolver";
 import { getSiteUrl } from "@/utils/env";
 
 function absoluteUrl(value: string, siteUrl: string): string {

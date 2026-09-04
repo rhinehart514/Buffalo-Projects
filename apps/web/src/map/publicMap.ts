@@ -14,7 +14,6 @@ import type {
   BuffaloNowEvent as PublicMapEventInput,
   BuffaloNowJob as PublicMapJobInput,
 } from "@/queries/buffaloNow";
-import { getPublicSpaceByPlaceId } from "@/spaces/eventLinkage";
 
 export interface PublicMapBuildInput {
   jobs: readonly PublicMapJobInput[];
@@ -1003,20 +1002,7 @@ function buildEvent(
   const persistedSpace = event.placeId
     ? (spacesByPlaceId?.get(event.placeId) ?? null)
     : null;
-  const compatibilitySpace = event.placeId
-    ? getPublicSpaceByPlaceId(event.placeId)
-    : null;
-  const spaceReference =
-    persistedSpace ??
-    (compatibilitySpace
-      ? {
-          slug: compatibilitySpace.slug,
-          name: compatibilitySpace.displayName,
-          status: compatibilitySpace.status,
-          statusLabel: compatibilitySpace.statusLabel,
-          href: compatibilitySpace.links.detail,
-        }
-      : null);
+  const spaceReference = persistedSpace;
   const item: PublicMapItem = {
     id: `event:${event.id}`,
     kind: "event",

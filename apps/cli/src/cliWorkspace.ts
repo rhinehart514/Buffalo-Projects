@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import type { ProjectSyncState } from "@buffalo/core";
+import type { ProjectSyncState } from "@buffalo/core/sync";
 import {
   parseConfigToml,
   serializeConfigToml,

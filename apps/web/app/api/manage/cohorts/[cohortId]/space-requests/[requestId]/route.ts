@@ -2,8 +2,8 @@ import { z } from "zod";
 
 import {
   authenticateCohortSubject,
+  createCohortSpaceRequests,
   dataResponse,
-  expectedRevisionFrom,
   getCohortRepository,
   mapCohortError,
   privateSpaceQueueView,
@@ -39,8 +39,8 @@ export async function DELETE(
     const spaceRequest = await cancelSpaceRequest(
       {
         repository,
+        spaceRequests: createCohortSpaceRequests(),
         subjectId: subject.uid,
-        expectedRevision: expectedRevisionFrom(body),
         requestId: requestIdFrom(body),
       },
       cohortId,

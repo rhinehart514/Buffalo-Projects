@@ -11,16 +11,8 @@ test.describe("Navigation", () => {
 
   test("the Map owns one navigation system", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(
-      page.getByRole("button", {
-        name: /Events is the current lens|Show Events/,
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", {
-        name: /Jobs is the current lens|Show Jobs/,
-      }),
-    ).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Events" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Jobs" })).toBeVisible();
     await expect(
       page.getByRole("link", {
         name: "Bring real work to the free working room",
@@ -214,12 +206,8 @@ test.describe("Mobile Navigation", () => {
         exact: true,
       }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: /Events/ }).last(),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: /Jobs/ }).last(),
-    ).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Events" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Jobs" })).toBeVisible();
     await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
   });
 

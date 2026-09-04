@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import styles from "./Spaces.module.css";
 
-import { listPublicSpaceProjections } from "@/spaces/publicResolver";
+import { listPublicSpaceProjections } from "@/composition/publicSpaces";
 
 const SITE_URL = "https://buffaloprojects.com";
 const DESCRIPTION =

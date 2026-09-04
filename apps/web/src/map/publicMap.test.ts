@@ -115,6 +115,18 @@ describe("public map boundary", () => {
           imageSourceUrl: null,
         },
       ],
+      spacesByPlaceId: new Map([
+        [
+          place.id,
+          {
+            slug: "469-franklin",
+            name: "469 Franklin",
+            status: "planned",
+            statusLabel: "Planned Space",
+            href: "/spaces/469-franklin",
+          },
+        ],
+      ]),
     });
 
     expect(records).toHaveLength(1);

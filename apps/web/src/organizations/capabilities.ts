@@ -322,6 +322,46 @@ export interface OrganizationCapabilities {
   ): Promise<OrganizationMutationResult>;
 }
 
+export type OrganizationPublicRepository = Pick<
+  OrganizationRepository,
+  "get" | "getBySlug"
+>;
+
+export async function findOrganization(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability validates adapter input before resolving an Organization.
+  input: unknown,
+  repository: OrganizationPublicRepository,
+  defaultProjectionOptions: OrganizationProjectionOptions = {},
+): Promise<FindOrganizationResult> {
+  try {
+    const candidate =
+      typeof input === "object" && input !== null
+        ? (input as Record<string, unknown>)["idOrSlug"]
+        : input;
+    const identifier = requiredIdentifier(candidate);
+    const organization = isLikelySlug(identifier)
+      ? await repository.getBySlug(identifier)
+      : await repository.get(identifier);
+    const publicOrganization =
+      organization ??
+      findDerivedPublicOrganization(identifier, {
+        readers: defaultProjectionOptions.readers,
+      });
+    if (!publicOrganization) {
+      return { found: false, projection: null };
+    }
+    const result = projectPublicOrganization(publicOrganization, {
+      ...defaultProjectionOptions,
+    });
+    if (!result.ok) {
+      return { found: false, projection: null };
+    }
+    return { found: true, projection: result.value };
+  } catch (error) {
+    throw mapRepositoryError(error);
+  }
+}
+
 /**
  * Build Organization capabilities around an injected repository. The
  * repository is intentionally supplied at the composition root so every
@@ -368,36 +408,8 @@ export function createOrganizationCapabilities(
   }
 
   return {
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability validates adapter input before resolving an Organization.
-    async findOrganization(input: unknown): Promise<FindOrganizationResult> {
-      try {
-        const candidate =
-          typeof input === "object" && input !== null
-            ? (input as Record<string, unknown>)["idOrSlug"]
-            : input;
-        const identifier = requiredIdentifier(candidate);
-        const organization = isLikelySlug(identifier)
-          ? await repository.getBySlug(identifier)
-          : await repository.get(identifier);
-        const publicOrganization =
-          organization ??
-          findDerivedPublicOrganization(identifier, {
-            readers: defaultProjectionOptions.readers,
-          });
-        if (!publicOrganization) {
-          return { found: false, projection: null };
-        }
-        const result = projectPublicOrganization(publicOrganization, {
-          ...defaultProjectionOptions,
-        });
-        if (!result.ok) {
-          return { found: false, projection: null };
-        }
-        return { found: true, projection: result.value };
-      } catch (error) {
-        throw mapRepositoryError(error);
-      }
-    },
+    findOrganization: (input) =>
+      findOrganization(input, repository, defaultProjectionOptions),
 
     async readManagedOrganization(
       organizationId: string,
@@ -709,7 +721,7 @@ export async function publishOrganizationProjection(
 export async function findPublicOrganization(
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This public capability validates adapter input before resolving an Organization.
   input: unknown,
-  repository: OrganizationRepository = createOrganizationRepository(),
+  repository: OrganizationPublicRepository = createOrganizationRepository(),
   options: OrganizationProjectionOptions = {},
   readDeadlineMs = DEFAULT_PUBLIC_ORGANIZATION_READ_DEADLINE_MS,
 ): Promise<FindOrganizationResult> {
@@ -725,9 +737,7 @@ export async function findPublicOrganization(
   }
 
   const persisted = await boundedOrganizationRead(
-    createOrganizationCapabilities(repository, options).findOrganization({
-      idOrSlug: identifier,
-    }),
+    findOrganization({ idOrSlug: identifier }, repository, options),
     readDeadlineMs,
   );
   if (persisted.status === "resolved" && persisted.value.found) {

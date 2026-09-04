@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { listPublicSpaceProjections } from "@/composition/publicSpaces";
 import { eventPath, INDEXABLE_EVENTS } from "@/events/publicIndex";
 import {
   INDEXABLE_CITY_COLLECTIONS,
@@ -10,7 +11,6 @@ import {
 } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getPublicOrganizations } from "@/organizations/publicIndex";
-import { listPublicSpaceProjections } from "@/spaces/publicResolver";
 import { getSiteUrl } from "@/utils/env";
 
 const STATIC_ROUTES = [

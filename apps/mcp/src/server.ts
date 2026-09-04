@@ -8,7 +8,7 @@ import {
   ResourceTemplate,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { densityRubric } from "@buffalo/density";
-import { draftProject, suggestEvidence } from "@buffalo/core";
+import { draftProject, suggestEvidence } from "@buffalo/core/projects";
 import {
   examplesForTemplate,
   projectExamples,

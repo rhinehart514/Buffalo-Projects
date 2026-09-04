@@ -53,7 +53,6 @@ describe("GET /api/manage/cohorts/[cohortId]", () => {
       cohort: { id: "cohort-1", name: "Private room" },
       participants: [],
       meetings: [],
-      spaceRequests: [],
     });
   });
 

@@ -12,7 +12,7 @@ import {
 export const COHORTS_MODULE_MANIFEST = defineBuffaloModule({
   contractVersion: BUFFALO_MODULE_CONTRACT_VERSION,
   id: "cohorts",
-  version: "1.0.0",
+  version: "2.0.0",
   description:
     "Private-first intentional continuation for groups that choose to continue together, meet virtually, or request an operator-approved Space.",
   records: [
@@ -62,15 +62,6 @@ export const COHORTS_MODULE_MANIFEST = defineBuffaloModule({
       schema: "cohorts/contracts#cohortMeetingSchema",
     },
     {
-      id: "cohorts.space-request",
-      version: "1.0.0",
-      description:
-        "A privacy-minimized request from a Cohort to an independently operated Space.",
-      stateClass: "private_project",
-      canonicalOwner: "cohorts/contracts#CohortSpaceRequestV1",
-      schema: "cohorts/contracts#cohortSpaceRequestSchema",
-    },
-    {
       id: "cohorts.revision",
       version: "1.0.0",
       description:
@@ -107,12 +98,7 @@ export const COHORTS_MODULE_MANIFEST = defineBuffaloModule({
       version: "1.0.0",
       description:
         "Read a private Cohort projection after a current resource grant check.",
-      records: [
-        "cohorts.cohort",
-        "cohorts.participant",
-        "cohorts.meeting",
-        "cohorts.space-request",
-      ],
+      records: ["cohorts.cohort", "cohorts.participant", "cohorts.meeting"],
       input: "cohorts/contracts#CohortRecordV1",
       output: "cohorts/projections#CohortPrivateProjectionV1",
       implementation: "cohorts/capabilities#getPrivateCohort",
@@ -167,9 +153,9 @@ export const COHORTS_MODULE_MANIFEST = defineBuffaloModule({
       version: "1.0.0",
       description:
         "Request a Space with approximate size and operating needs, without a roster or private work dossier.",
-      records: ["cohorts.space-request", "cohorts.cohort"],
+      records: ["cohorts.cohort"],
       input: "cohorts/contracts#CohortSpaceRequestCreateCommandV1",
-      output: "cohorts/contracts#CohortSpaceRequestV1",
+      output: "cohorts/spaceRequests#CohortSpaceRequest",
       implementation: "cohorts/capabilities#requestSpace",
       requiredPermissions: ["cohorts/policy#canRolePerform"],
     },
@@ -188,12 +174,7 @@ export const COHORTS_MODULE_MANIFEST = defineBuffaloModule({
       version: "1.0.0",
       description:
         "Export only the Cohort records the current role is allowed to take.",
-      records: [
-        "cohorts.cohort",
-        "cohorts.participant",
-        "cohorts.meeting",
-        "cohorts.space-request",
-      ],
+      records: ["cohorts.cohort", "cohorts.participant", "cohorts.meeting"],
       input: "cohorts/contracts#CohortRecordV1",
       output: "cohorts/contracts#CohortExportV1",
       implementation: "cohorts/capabilities#exportCohortForSubject",
@@ -234,7 +215,6 @@ export const COHORTS_MODULE_MANIFEST = defineBuffaloModule({
         "cohorts.grant",
         "cohorts.invitation",
         "cohorts.meeting",
-        "cohorts.space-request",
         "cohorts.public-summary",
       ],
       suite: "cohorts/policy#assertRoleCanPerform",

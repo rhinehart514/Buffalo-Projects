@@ -1,10 +1,10 @@
 import {
   draftProject,
-  hostedRequestError,
   suggestEvidence,
   type DraftProjectInput,
   type SuggestEvidenceInput,
-} from "@buffalo/core";
+} from "@buffalo/core/projects";
+import { hostedRequestError } from "@buffalo/core/hosted";
 import { scanCodebase } from "@buffalo/scanner";
 import { appendMilestoneMarkdown } from "@buffalo/projectmd";
 import { z } from "zod";

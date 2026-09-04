@@ -21,11 +21,13 @@ export const badgeVariants = cva(
       variant: {
         primary: "border-transparent bg-foreground text-background",
         secondary: "border-border bg-transparent text-foreground-secondary",
-        success: "border-success/20 bg-success text-success-foreground",
-        warning: "border-warning/20 bg-warning text-warning-foreground",
+        success:
+          "border-success/25 bg-[var(--bp-success-surface)] text-success",
+        warning:
+          "border-warning/25 bg-[var(--bp-warning-surface)] text-warning",
         info: "border-border bg-transparent text-foreground",
         destructive:
-          "border-destructive/20 bg-destructive text-destructive-foreground",
+          "border-destructive/25 bg-[var(--bp-destructive-surface)] text-destructive",
         outline: "border-border bg-transparent text-foreground",
       },
       appearance: {

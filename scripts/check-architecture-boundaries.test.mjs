@@ -184,6 +184,24 @@ test("keeps domain modules away from app composition and authored surfaces", asy
   );
 });
 
+test("classifies Space and Cohort source directories as domain modules", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/composition/runtime.ts": "export const compose = true;\n",
+    "apps/web/src/spaces/inverted.ts":
+      'import { compose } from "@/composition/runtime";\nexport { compose };\n',
+    "apps/web/src/cohorts/inverted.ts":
+      'import { compose } from "@/composition/runtime";\nexport { compose };\n',
+  });
+
+  assert.deepEqual(
+    (await collectArchitectureViolations(root))
+      .filter((item) => item.code === "domain-composition-root-import")
+      .map((item) => item.file),
+    ["apps/web/src/cohorts/inverted.ts", "apps/web/src/spaces/inverted.ts"],
+  );
+});
+
 test("keeps surface and capability runtimes away from app storage", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),

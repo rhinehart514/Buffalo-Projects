@@ -184,7 +184,7 @@ export function CohortInterestForm({
           <h3
             ref={receiptRef}
             tabIndex={-1}
-            className="text-xl font-semibold text-foreground focus:outline-none"
+            className="text-xl font-semibold text-foreground focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]"
           >
             Check your email.
           </h3>

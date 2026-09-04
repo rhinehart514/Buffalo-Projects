@@ -9,8 +9,7 @@ import { sourceFetch } from "./sourceFetch";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { ChevronDown, Rss, Trash2 } from "@/icons";
-import { cn } from "@/lib/utils";
+import { AnimatedDisclosureIcon, Rss, Trash2 } from "@/icons";
 
 interface Feed {
   id: string;
@@ -102,13 +101,10 @@ export function RssSourceCard({
               <Badge variant="secondary" appearance="light" size="sm">
                 Import paused
               </Badge>
-              <ChevronDown
+              <AnimatedDisclosureIcon
+                open={open}
                 size={16}
-                strokeWidth={1.7}
-                className={cn(
-                  "shrink-0 text-foreground-secondary transition-transform",
-                  open && "rotate-180",
-                )}
+                className="shrink-0 text-foreground-secondary"
               />
             </span>
           </Button>

@@ -7,6 +7,8 @@ import { z } from "zod";
  */
 export const COHORT_SCHEMA_VERSION = 1 as const;
 export const COHORT_CONTRACT_VERSION = "1.0.0" as const;
+/** Version 2 exports only Cohort-owned records; Space queues remain Space-owned. */
+export const COHORT_EXPORT_VERSION = "2.0.0" as const;
 
 const opaqueIdPattern = /^[A-Za-z0-9][A-Za-z0-9:_-]{0,199}$/u;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
@@ -328,17 +330,6 @@ export const cohortMeetingSchema = z
   });
 export type CohortMeetingV1 = z.infer<typeof cohortMeetingSchema>;
 
-export const cohortSpaceRequestStateSchema = z.enum([
-  "pending",
-  "accepted",
-  "declined",
-  "expired",
-  "cancelled",
-]);
-export type CohortSpaceRequestState = z.infer<
-  typeof cohortSpaceRequestStateSchema
->;
-
 export const cohortRequestedWindowSchema = z
   .object({
     startsAt: cohortTimestampSchema,
@@ -361,56 +352,6 @@ export const cohortRequestContactSchema = z
     address: z.string().trim().min(1).max(320),
   })
   .strict();
-
-export const cohortSpaceRequestResponseSchema = z
-  .object({
-    respondedAt: cohortTimestampSchema,
-    respondedBySubjectId: cohortIdSchema,
-    message: optionalText(2_000),
-    conditions: strictStringArray(32, 500),
-  })
-  .strict();
-
-export const cohortSpaceRequestSchema = z
-  .object({
-    schemaVersion: z.literal(COHORT_SCHEMA_VERSION),
-    id: cohortIdSchema,
-    cohortId: cohortIdSchema,
-    spaceId: cohortIdSchema,
-    requestedWindow: cohortRequestedWindowSchema,
-    approximateGroupSize: z.number().int().positive().max(10_000),
-    requiredAccessOrEquipment: strictStringArray(32, 500),
-    purposeSummary: nonEmptyText(2_000),
-    /** Private contact shared for this request only. */
-    contact: cohortRequestContactSchema,
-    state: cohortSpaceRequestStateSchema,
-    operatorResponse: cohortSpaceRequestResponseSchema.nullable(),
-    expiresAt: cohortTimestampSchema.nullable(),
-    createdBySubjectId: cohortIdSchema,
-    createdAt: cohortTimestampSchema,
-    updatedAt: cohortTimestampSchema,
-    revision: z.number().int().positive(),
-  })
-  .strict()
-  .superRefine((request, context) => {
-    if (request.state === "accepted" || request.state === "declined") {
-      if (!request.operatorResponse) {
-        context.addIssue({
-          code: "custom",
-          path: ["operatorResponse"],
-          message: "an operator response is required",
-        });
-      }
-    }
-    if (request.state === "pending" && request.operatorResponse) {
-      context.addIssue({
-        code: "custom",
-        path: ["operatorResponse"],
-        message: "pending requests cannot have an operator response",
-      });
-    }
-  });
-export type CohortSpaceRequestV1 = z.infer<typeof cohortSpaceRequestSchema>;
 
 export const cohortRevisionSchema = z
   .object({
@@ -537,7 +478,7 @@ export type CohortSpaceRequestCreateCommandV1 = z.infer<
 export const cohortExportSchema = z
   .object({
     schemaVersion: z.literal(COHORT_SCHEMA_VERSION),
-    exportVersion: z.literal(COHORT_CONTRACT_VERSION),
+    exportVersion: z.literal(COHORT_EXPORT_VERSION),
     resourceType: z.literal("cohort"),
     cohortId: cohortIdSchema,
     exportedAt: cohortTimestampSchema,
@@ -548,7 +489,6 @@ export const cohortExportSchema = z
         cohort: cohortRecordSchema,
         participants: z.array(cohortParticipantSchema),
         meetings: z.array(cohortMeetingSchema),
-        spaceRequests: z.array(cohortSpaceRequestSchema),
         grants: z.array(cohortGrantSchema),
         invitations: z.array(cohortInvitationSchema),
       })
@@ -583,10 +523,6 @@ export function parseCohortMeeting(value: unknown): CohortMeetingV1 {
 }
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
-export function parseCohortSpaceRequest(value: unknown): CohortSpaceRequestV1 {
-  return cohortSpaceRequestSchema.parse(value);
-}
-
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseCohortRevision(value: unknown): CohortRevisionV1 {
   return cohortRevisionSchema.parse(value);

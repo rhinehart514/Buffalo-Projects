@@ -9,8 +9,7 @@ import { sourceFetch } from "./sourceFetch";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { CheckSquare, ChevronDown } from "@/icons";
-import { cn } from "@/lib/utils";
+import { AnimatedDisclosureIcon, CheckSquare } from "@/icons";
 
 interface LinearStatus {
   connected: boolean;
@@ -174,13 +173,10 @@ export function LinearSourceCard({
           className="focus-blue -mx-1 flex items-center justify-between gap-3 rounded-control px-1 py-1 text-left hover:bg-transparent hover:text-inherit [&>span:first-child]:flex [&>span:first-child]:w-full [&>span:first-child]:items-center [&>span:first-child]:justify-between"
         >
           {title}
-          <ChevronDown
+          <AnimatedDisclosureIcon
+            open={open}
             size={16}
-            strokeWidth={1.7}
-            className={cn(
-              "shrink-0 text-foreground-secondary transition-transform",
-              open && "rotate-180",
-            )}
+            className="shrink-0 text-foreground-secondary"
           />
         </Button>
         <div

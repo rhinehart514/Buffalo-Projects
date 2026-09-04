@@ -8,6 +8,9 @@ export default defineConfig({
   resolve: {
     alias: {
       "@buffalo/capability-runtime": `${root}packages/capability-runtime/src/index.ts`,
+      "@buffalo/core/hosted": `${root}packages/core/src/hosted.ts`,
+      "@buffalo/core/projects": `${root}packages/core/src/projects.ts`,
+      "@buffalo/core/sync": `${root}packages/core/src/sync.ts`,
       "@buffalo/core": `${root}packages/core/src/index.ts`,
       "@buffalo/density": `${root}packages/density/src/index.ts`,
       "@buffalo/projectmd": `${root}packages/projectmd/src/index.ts`,

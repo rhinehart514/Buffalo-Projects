@@ -231,6 +231,9 @@ StyleDictionary.registerFormat({
 
 const sd = new StyleDictionary({
   usesDtcg: true,
+  log: {
+    verbosity: "verbose",
+  },
   source: [path.join(WEB_ROOT, "src/tokens/source/*.tokens.json")],
   platforms: {
     ts: {

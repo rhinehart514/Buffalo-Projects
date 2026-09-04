@@ -1,4 +1,4 @@
-import { hostedRequestError } from "@buffalo/core";
+import { hostedRequestError } from "@buffalo/core/hosted";
 import { projectTemplateTypes } from "@buffalo/projectmd";
 import type { CliOptions } from "./cliOptions.js";
 

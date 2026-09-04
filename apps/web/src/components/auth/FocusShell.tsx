@@ -250,12 +250,12 @@ export function AuthSubmitButton({
   return (
     <Button
       type="submit"
-      variant="primary"
+      variant="continuation"
       size="lg"
       status={isLoading ? "pending" : undefined}
       disabled={disabled}
       className={cn(
-        "h-11 w-full rounded-button bg-primary-hover text-[14px] font-semibold hover:bg-primary-hover/90 active:bg-primary disabled:bg-muted disabled:text-foreground-secondary disabled:opacity-100",
+        "h-11 w-full text-[14px] font-semibold disabled:bg-muted disabled:text-foreground-secondary disabled:opacity-100",
         className,
       )}
       {...props}

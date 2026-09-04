@@ -16,7 +16,12 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { RemovableTag } from "@/components/ui/Chip";
 import { RadioChoiceCard, RadioChoiceGroup } from "@/components/ui/ChoiceCard";
 import { Input } from "@/components/ui/Input";
-import { Copy, ExternalLink, LockKeyhole, RotateCcw } from "@/icons";
+import {
+  AnimatedCopyIcon,
+  ExternalLink,
+  LockKeyhole,
+  RotateCcw,
+} from "@/icons";
 
 export type ProfileVisibility = "private" | "link" | "public";
 export type ProfileVouchPolicy = "anyone" | "approved";
@@ -186,7 +191,7 @@ export function ProfileSection({
                 size="sm"
                 onClick={() => void copyShareLink()}
               >
-                <Copy size={14} aria-hidden />
+                <AnimatedCopyIcon copied={copied} size={14} aria-hidden />
                 {copied ? "Copied" : "Copy link"}
               </Button>
             ) : null}

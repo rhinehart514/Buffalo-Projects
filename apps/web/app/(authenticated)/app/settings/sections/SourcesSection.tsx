@@ -12,8 +12,14 @@ import { WebhookSourceCard } from "./WebhookSourceCard";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Bot, Check, ChevronDown, Copy, Github, Terminal } from "@/icons";
-import { cn } from "@/lib/utils";
+import {
+  AnimatedDisclosureIcon,
+  Bot,
+  Check,
+  Copy,
+  Github,
+  Terminal,
+} from "@/icons";
 
 // Canonical connection snippets — mirror /developers so the in-app setup and
 // the public docs never diverge.
@@ -274,14 +280,7 @@ export function SourcesSection({
               onClick={() => setShowMcpConfig((v) => !v)}
               className="focus-blue -mx-1 h-auto w-fit gap-1.5 px-1 py-1 text-xs text-foreground-secondary hover:bg-transparent hover:text-foreground"
             >
-              <ChevronDown
-                size={14}
-                strokeWidth={1.7}
-                className={cn(
-                  "transition-transform",
-                  showMcpConfig && "rotate-180",
-                )}
-              />
+              <AnimatedDisclosureIcon open={showMcpConfig} size={14} />
               {showMcpConfig ? "Hide config" : "Show config"}
             </Button>
             <div

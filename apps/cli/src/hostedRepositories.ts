@@ -1,8 +1,8 @@
+import { hostedRequestError } from "@buffalo/core/hosted";
 import {
-  hostedRequestError,
   type ProjectMarkdownSyncRepository,
   type ProjectRemoteSnapshot,
-} from "@buffalo/core";
+} from "@buffalo/core/sync";
 export {
   createHttpProjectReadRepository,
   type HttpProjectReadRepositoryOptions,

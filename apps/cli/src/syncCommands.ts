@@ -7,7 +7,7 @@ import {
   classifyProjectSyncState,
   decideProjectPull,
   decideProjectPush,
-} from "@buffalo/core";
+} from "@buffalo/core/sync";
 import {
   appendEvidenceMarkdown,
   appendMilestoneMarkdown,

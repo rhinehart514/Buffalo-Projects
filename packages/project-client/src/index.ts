@@ -1,4 +1,5 @@
-import { hostedRequestError, type ProjectReadRepository } from "@buffalo/core";
+import { hostedRequestError } from "@buffalo/core/hosted";
+import type { ProjectReadRepository } from "@buffalo/core/sync";
 import {
   projectResponseSchema,
   projectsResponseSchema,

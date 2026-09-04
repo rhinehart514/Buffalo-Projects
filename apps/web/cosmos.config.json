@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/react-cosmos/config.schema.json",
+  "plugins": ["react-cosmos-plugin-vite"],
+  "globalImports": [
+    "./src/styles/tokens.generated.css",
+    "./src/styles/globals.css",
+    "./src/styles/buffalo-foundation.css"
+  ],
+  "ignore": ["**/.next/**", "**/coverage/**", "**/node_modules/**"],
+  "lazy": true,
+  "staticPath": "public",
+  "vite": {
+    "configPath": "./cosmos.vite.config.ts"
+  },
+  "ui": {
+    "responsivePreview": {
+      "devices": [
+        { "label": "Narrow", "width": 375, "height": 812 },
+        { "label": "Tablet", "width": 768, "height": 1024 },
+        { "label": "Desktop", "width": 1440, "height": 900 }
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PublicMapBounds, PublicMapItem } from "../types";
 
@@ -438,6 +438,10 @@ describe("PublicMapCanvas", () => {
     );
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("initializes the map, publishes data, and keeps generated controls operable", async () => {
     const { props, rerender } = renderCanvas();
     const map = maplibreMock.Map.instances[0];
@@ -639,6 +643,25 @@ describe("PublicMapCanvas", () => {
     renderCanvas({ onUnavailable: unavailable });
     expect(unavailable).toHaveBeenCalledTimes(2);
     expect(maplibreMock.Map.instances).toHaveLength(0);
+  });
+
+  it("falls back to the list when the map style never becomes ready", async () => {
+    vi.useFakeTimers();
+    const unavailable = vi.fn();
+    const { props } = renderCanvas({ onUnavailable: unavailable });
+    const map = maplibreMock.Map.instances[0];
+    if (!map) {
+      throw new Error("MapLibre was not initialized");
+    }
+
+    await act(() => vi.advanceTimersByTime(9_999));
+    expect(unavailable).not.toHaveBeenCalled();
+
+    await act(() => vi.advanceTimersByTime(1));
+    expect(unavailable).toHaveBeenCalledOnce();
+
+    act(() => map.emit("style.load"));
+    expect(props.onReady).toHaveBeenCalledOnce();
   });
 
   it("uses narrow reduced-motion framing and resets temporal marker state", () => {

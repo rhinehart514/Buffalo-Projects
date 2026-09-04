@@ -5,7 +5,7 @@ import { cache } from "react";
 
 import styles from "../Spaces.module.css";
 
-import { resolvePublicSpaceProjection } from "@/spaces/publicResolver";
+import { resolvePublicSpaceProjection } from "@/composition/publicSpaces";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

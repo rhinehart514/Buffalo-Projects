@@ -1,59 +1,162 @@
 {
   "version": 1,
   "project": {
-    "name": "buffalo-projects-monorepo",
-    "productType": null,
+    "name": "Buffalo Projects",
+    "productType": "local discovery and project workspace",
     "stack": [
-      "nextjs"
+      "nextjs",
+      "react",
+      "tailwindcss"
     ]
   },
   "sources": {
-    "tokens": [],
-    "components": [],
-    "assets": [],
+    "tokens": [
+      "apps/web/src/tokens/source/color.tokens.json",
+      "apps/web/src/tokens/source/scale.tokens.json",
+      "apps/web/src/styles/buffalo-foundation.css"
+    ],
+    "components": [
+      "apps/web/src/components/ui",
+      "apps/web/src/components/composition",
+      "apps/web/src/cosmos"
+    ],
+    "assets": [
+      "apps/web/public/brand/buffalo-projects-rocket.svg"
+    ],
     "instructions": [
       "DESIGN.md",
       "PRODUCT.md",
+      "context/TASTE.md",
+      "docs/design/README.md",
       "AGENTS.md"
     ]
   },
   "design": {
-    "colorMode": "unknown",
-    "colors": {},
-    "typography": {},
-    "spacing": {},
-    "radius": {},
-    "shadows": {},
-    "motion": {},
-    "density": "unknown"
+    "colorMode": "light and dark",
+    "colors": {
+      "field": "#f5f4ef",
+      "surface": "#fbfaf6",
+      "ink": "#102a36",
+      "signal": "#2196f3",
+      "orientation": "#dcecf2",
+      "event": "#d9553d"
+    },
+    "typography": {
+      "family": "General Sans",
+      "roles": "display, interface, reading, and data"
+    },
+    "spacing": {
+      "scale": "0.25rem to 3rem",
+      "layout": "fluid gutters, section rhythm, and readable measures"
+    },
+    "radius": {
+      "controls": "0.625rem",
+      "frames": "0.75rem",
+      "overlays": "0.875rem",
+      "selection": "999px"
+    },
+    "shadows": {
+      "roles": "overlay, floating, control, hover, signal, and focus"
+    },
+    "motion": {
+      "grammar": "Settle",
+      "durations": "150ms to 420ms",
+      "reducedMotion": "required"
+    },
+    "density": "compact controls around open content"
   },
   "components": {
-    "installed": [],
-    "preferredPrimitives": [],
-    "patterns": []
+    "installed": [
+      "Button",
+      "Field",
+      "Input",
+      "Select",
+      "Textarea",
+      "Checkbox",
+      "Switch",
+      "SegmentedControl",
+      "ToggleChip",
+      "FilterToggle",
+      "RadioChoiceCard",
+      "CheckboxChoiceCard",
+      "Surface",
+      "Card",
+      "MaterialLayer",
+      "Display",
+      "Popover",
+      "Dialog",
+      "DropdownMenu",
+      "Alert",
+      "Badge",
+      "StatusGlyph",
+      "EmptyState",
+      "Skeleton",
+      "Toaster"
+    ],
+    "preferredPrimitives": [
+      "Base UI",
+      "Motion",
+      "Phosphor Icons"
+    ],
+    "patterns": [
+      "Field, Rail, Frame, Viewport, Inspector, and Inset composition",
+      "source-attributed records",
+      "one strongest continuation action",
+      "static content-shaped loading placeholders",
+      "stateful icons only for real action transitions"
+    ]
   },
   "constraints": {
-    "must": [],
-    "avoid": []
+    "must": [
+      "Use generated primitive tokens and Buffalo semantic roles.",
+      "Keep behavior primitives in apps/web/src/components/ui.",
+      "Preserve keyboard interaction, visible focus, responsive composition, and reduced motion.",
+      "Keep Buffalo blue for action, focus, selection, connection, and live activity.",
+      "Keep source authority and provenance attached to external records."
+    ],
+    "avoid": [
+      "Do not introduce direct behavior-vendor or icon-vendor imports outside their owned boundaries.",
+      "Do not use glass without meaningful content beneath it.",
+      "Do not turn ordinary metadata into chips or independent cards.",
+      "Do not use looping pulse or shimmer as a loading affordance.",
+      "Do not collapse Map, reading, authentication, and workspace surfaces into one shell."
+    ]
   },
-  "decisions": [],
-  "evidence": [
+  "decisions": [
     {
-      "fact": "project.instructions",
-      "source": "AGENTS.md"
+      "decision": "Use the borderless Buffalo-blue Continuation capsule for the clearest prepare, confirm, and move-forward actions; keep utility actions visually subordinate.",
+      "source": "Jacob selection, 2026-09-04"
     },
     {
-      "fact": "project.instructions",
-      "source": "DESIGN.md"
+      "decision": "Use controlled animated icons when a real action changes state\u2014pending to success, copy to copied, or collapsed to expanded\u2014and keep static informational icons still.",
+      "source": "Jacob selection, 2026-09-04"
     },
     {
-      "fact": "project.instructions",
-      "source": "PRODUCT.md"
+      "decision": "Use one sliding selection plane with native radio-group semantics for compact exclusive choices such as the Map lens switcher.",
+      "source": "Jacob selection from 21st.dev reference, 2026-09-04"
     },
     {
-      "fact": "project.stack:nextjs",
-      "source": "package.json"
+      "decision": "Use the Continuation action consistently for sign-in, invite acceptance, publication, and settings submissions; retries and utility actions remain visually subordinate.",
+      "source": "21st.dev cross-surface reskin pass, 2026-09-04"
+    },
+    {
+      "decision": "Keep Map Explore compact with only Spaces and Orgs as two direct-link tiles, adapted from 21st.dev shadcnui-blocks/navigation-menu-06. Use small standard Phosphor icons beside the labels, with no illustration or image area. No working-room feature or promotional header.",
+      "source": "Jacob correction, 2026-09-04"
     }
   ],
-  "generatedAt": "2026-09-02T17:48:34.811Z"
+  "evidence": [
+    {
+      "fact": "The design system uses generated primitive tokens, semantic roles, owned behavior primitives, composition primitives, and product-owned surfaces.",
+      "source": "docs/design/README.md"
+    },
+    {
+      "fact": "React Cosmos renders the owned design system against the product token and runtime configuration.",
+      "source": "apps/web/src/cosmos"
+    },
+    {
+      "fact": "The UI drift audit enforces vendor, import, slot, focus, native-control, color, radius, and motion boundaries.",
+      "source": "apps/web/scripts/audit-ui-drift.mjs"
+    }
+  ],
+  "generatedAt": "2026-09-04T18:38:45.800Z"
 }

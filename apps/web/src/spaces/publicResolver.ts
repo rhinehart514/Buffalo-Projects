@@ -13,8 +13,6 @@ import {
 } from "./publicIndex";
 import { createSpaceRepository, type SpaceRepository } from "./repository";
 
-import { PUBLIC_EVENTS } from "@/events/publicIndex";
-import { findPublicOrganization } from "@/organizations/capabilities";
 import type { OrganizationIdentity } from "@/publicData/identity";
 
 export interface PublicSpaceResolverDependencies {
@@ -82,44 +80,6 @@ function boundedRead<T>(
   });
 }
 
-/**
- * Resolve only Places already present in the reviewed identity layer or in a
- * published source-owned Event. A Space write cannot mint a Place by itself.
- */
-export function resolveEvidenceBackedSpacePlace(
-  placeId: string,
-): SpacePlaceProjection | null {
-  const identifier = placeId.trim();
-  if (!identifier) {
-    return null;
-  }
-  const reviewed = resolveSpacePlace(identifier);
-  if (reviewed) {
-    return reviewed;
-  }
-  const observed = PUBLIC_EVENTS.find(
-    (event) => event.place?.id === identifier,
-  )?.place;
-  return observed ? { ...observed } : null;
-}
-
-async function resolvePublicOperator(
-  organizationId: string,
-): Promise<OrganizationIdentity | null> {
-  try {
-    const result = await findPublicOrganization({ idOrSlug: organizationId });
-    if (!result.found) {
-      return null;
-    }
-    return {
-      id: result.projection.organization.id,
-      name: result.projection.organization.displayName,
-    };
-  } catch {
-    return null;
-  }
-}
-
 function checkedInProjection(identifier: string): PublicSpaceProjection | null {
   return (
     getPublicSpaceProjectionBySlug(identifier) ??
@@ -162,13 +122,11 @@ export async function resolvePublicSpaceProjection(
   }
 
   const resolveOrganization =
-    dependencies.resolveOrganization ?? resolvePublicOperator;
+    dependencies.resolveOrganization ?? (() => Promise.resolve(null));
   const [placeRead, grantsRead, organizationReads] = await Promise.all([
     boundedRead(
       Promise.resolve().then(() =>
-        (dependencies.resolvePlace ?? resolveEvidenceBackedSpacePlace)(
-          record.placeId,
-        ),
+        (dependencies.resolvePlace ?? resolveSpacePlace)(record.placeId),
       ),
       deadlineMs,
     ),

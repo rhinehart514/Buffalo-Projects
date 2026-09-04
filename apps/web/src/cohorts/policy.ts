@@ -7,8 +7,6 @@ import type {
   CohortParticipantStatus,
   CohortParticipantV1,
   CohortRecordV1,
-  CohortSpaceRequestState,
-  CohortSpaceRequestV1,
 } from "./contracts";
 
 export type CohortOperation =
@@ -63,7 +61,6 @@ export type CohortPolicyErrorCode =
   | "insufficient-participants"
   | "invalid-participant-state"
   | "invalid-invitation"
-  | "invalid-space-request-transition"
   | "grant-inactive"
   | "operation-not-permitted"
   | "public-summary-unavailable";
@@ -87,16 +84,6 @@ const LIFECYCLE_TRANSITIONS: Readonly<
   closed: ["closed"],
 };
 
-const SPACE_REQUEST_TRANSITIONS: Readonly<
-  Record<CohortSpaceRequestState, readonly CohortSpaceRequestState[]>
-> = {
-  pending: ["pending", "accepted", "declined", "expired", "cancelled"],
-  accepted: ["accepted", "cancelled"],
-  declined: ["declined"],
-  expired: ["expired"],
-  cancelled: ["cancelled"],
-};
-
 /** Same-state writes are allowed for idempotent retries. Closed is terminal. */
 export function canTransitionCohortLifecycle(
   from: CohortLifecycle,
@@ -113,25 +100,6 @@ export function assertCohortLifecycleTransition(
     throw new CohortPolicyError(
       "invalid-transition",
       `Cohort lifecycle cannot transition from ${from} to ${to}`,
-    );
-  }
-}
-
-export function canTransitionSpaceRequest(
-  from: CohortSpaceRequestState,
-  to: CohortSpaceRequestState,
-): boolean {
-  return SPACE_REQUEST_TRANSITIONS[from].includes(to);
-}
-
-export function assertSpaceRequestTransition(
-  from: CohortSpaceRequestState,
-  to: CohortSpaceRequestState,
-): void {
-  if (!canTransitionSpaceRequest(from, to)) {
-    throw new CohortPolicyError(
-      "invalid-space-request-transition",
-      `Space request cannot transition from ${from} to ${to}`,
     );
   }
 }
@@ -348,54 +316,4 @@ export function assertPublicCohortSummary(
       "This Cohort has no public summary",
     );
   }
-}
-
-export function isRequestExpired(
-  request: Pick<CohortSpaceRequestV1, "state" | "expiresAt">,
-  now = new Date(),
-): boolean {
-  return (
-    request.state === "pending" &&
-    request.expiresAt !== null &&
-    Date.parse(request.expiresAt) <= now.getTime()
-  );
-}
-
-export function publicSpaceRequestFields(
-  request: CohortSpaceRequestV1,
-): Pick<
-  CohortSpaceRequestV1,
-  | "id"
-  | "cohortId"
-  | "spaceId"
-  | "requestedWindow"
-  | "approximateGroupSize"
-  | "requiredAccessOrEquipment"
-  | "purposeSummary"
-  | "state"
-  | "operatorResponse"
-  | "expiresAt"
-> {
-  // Deliberately omit contact, creator subject, and revision/audit metadata.
-  return {
-    id: request.id,
-    cohortId: request.cohortId,
-    spaceId: request.spaceId,
-    requestedWindow: request.requestedWindow,
-    approximateGroupSize: request.approximateGroupSize,
-    requiredAccessOrEquipment: request.requiredAccessOrEquipment,
-    purposeSummary: request.purposeSummary,
-    state: request.state,
-    operatorResponse: request.operatorResponse
-      ? {
-          respondedAt: request.operatorResponse.respondedAt,
-          // An operator's subject binding is private even when conditions are
-          // shared with the requesting Cohort.
-          respondedBySubjectId: "redacted",
-          message: request.operatorResponse.message,
-          conditions: request.operatorResponse.conditions,
-        }
-      : null,
-    expiresAt: request.expiresAt,
-  };
 }

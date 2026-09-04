@@ -13,10 +13,23 @@ import { COLOR_PRIMITIVES } from "../primitives/colors";
 
 export const PUBLIC_EDITORIAL = {
   canvas: COLOR_PRIMITIVES.editorial.canvas,
+  canvasSubtle: COLOR_PRIMITIVES.editorial.canvasSubtle,
+  surface: COLOR_PRIMITIVES.editorial.surface,
+  surfaceRaised: COLOR_PRIMITIVES.editorial.surfaceRaised,
+  surfaceHover: COLOR_PRIMITIVES.editorial.surfaceHover,
+  surfacePressed: COLOR_PRIMITIVES.editorial.surfacePressed,
   ink: COLOR_PRIMITIVES.editorial.ink,
   muted: COLOR_PRIMITIVES.editorial.muted,
   line: COLOR_PRIMITIVES.editorial.line,
   accent: COLOR_PRIMITIVES.editorial.accent,
+  accentInk: COLOR_PRIMITIVES.editorial.accentInk,
+  accentText: COLOR_PRIMITIVES.editorial.accentText,
+  orientation: COLOR_PRIMITIVES.editorial.orientation,
+  status: {
+    success: COLOR_PRIMITIVES.editorial.success,
+    warning: COLOR_PRIMITIVES.editorial.warning,
+    danger: COLOR_PRIMITIVES.editorial.danger,
+  },
   map: {
     land: COLOR_PRIMITIVES.editorial.mapLand,
     water: COLOR_PRIMITIVES.editorial.mapWater,

@@ -44,17 +44,14 @@ import {
   Inspector as SystemInspector,
 } from "@/components/composition/SystemComposition";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
-import { Button } from "@/components/ui/Button";
-import { ToggleChip } from "@/components/ui/Chip";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import {
   ArrowRight,
   ArrowSquareOut,
   BookmarkSimple,
-  Briefcase,
   Buildings,
-  CalendarDots,
   CaretLeft,
   CaretRight,
   Check,
@@ -62,7 +59,6 @@ import {
   MagnifyingGlass,
   MapPin,
   MapTrifold,
-  Sparkle,
   X,
 } from "@/icons";
 
@@ -80,6 +76,11 @@ const LAYERS: ReadonlyArray<{
   { id: "place", label: "Places" },
 ];
 
+const MAP_LENSES = [
+  { value: "all", label: "All" },
+  ...LAYERS.map(({ id, label }) => ({ value: id, label })),
+] as const;
+
 const EVENT_TIME_SCOPES: ReadonlyArray<{
   id: EventTimeScope;
   label: string;
@@ -89,6 +90,50 @@ const EVENT_TIME_SCOPES: ReadonlyArray<{
   { id: "today", label: "Today" },
   { id: "week", label: "This week" },
 ];
+
+const EVENT_TIME_OPTIONS = EVENT_TIME_SCOPES.map(({ id, label }) => ({
+  value: id,
+  label,
+}));
+
+interface MixedResultGroup {
+  id: "organizations" | "openings" | "events" | "places";
+  label: string;
+  items: PublicMapFieldItem[];
+}
+
+function groupMixedResults(
+  items: readonly PublicMapFieldItem[],
+): MixedResultGroup[] {
+  const groups: MixedResultGroup[] = [
+    {
+      id: "organizations",
+      label: "Organizations hiring",
+      items: items.filter((item) => item.objectType === "organization"),
+    },
+    {
+      id: "openings",
+      label: "Open roles",
+      items: items.filter(
+        (item) => item.kind === "job" && item.objectType !== "organization",
+      ),
+    },
+    {
+      id: "events",
+      label: "Upcoming events",
+      items: items.filter((item) => item.kind === "event"),
+    },
+    {
+      id: "places",
+      label: "Places",
+      items: items.filter(
+        (item) => item.kind === "venue" && item.objectType !== "organization",
+      ),
+    },
+  ];
+
+  return groups.filter((group) => group.items.length > 0);
+}
 
 function itemMapGeometries(
   item: Pick<PublicMapFieldItem, "geometry" | "mapPlacements">,
@@ -296,14 +341,6 @@ function ResultRow({
   const hasOnlyAreaGeography =
     geometries.length > 0 &&
     geometries.every((geometry) => geometry.precision === "area");
-  const Icon =
-    item.kind === "job"
-      ? Briefcase
-      : item.kind === "event"
-        ? CalendarDots
-        : item.kind === "venue"
-          ? Buildings
-          : Sparkle;
 
   return (
     <li
@@ -322,15 +359,15 @@ function ResultRow({
         onFocus={() => onHover(true)}
         onBlur={() => onHover(false)}
         data-map-item-id={item.id}
+        data-has-image={Boolean(item.markerImage)}
         aria-current={active ? "true" : undefined}
       >
-        <span
-          className={styles["resultIdentity"]}
-          data-kind={item.kind}
-          data-active={active || undefined}
-          aria-hidden="true"
-        >
-          {item.markerImage ? (
+        {item.markerImage ? (
+          <span
+            className={styles["resultIdentity"]}
+            data-kind={item.kind}
+            aria-hidden="true"
+          >
             <Image
               src={item.markerImage.src}
               alt=""
@@ -338,11 +375,8 @@ function ResultRow({
               height={42}
               sizes="42px"
             />
-          ) : (
-            <Icon weight="regular" />
-          )}
-          <span className={styles["resultIdentitySignal"]} />
-        </span>
+          </span>
+        ) : null}
         <span className={styles["resultCopy"]}>
           <span className={styles["resultKind"]}>{itemKindLabel(item)}</span>
           <strong>{item.title}</strong>
@@ -374,7 +408,6 @@ function ResultRow({
         aria-label={
           saved ? `Remove ${item.title} from saved` : `Save ${item.title}`
         }
-        title={saved ? "Remove from saved" : "Save locally"}
         onClick={onSave}
       >
         <BookmarkSimple aria-hidden weight={saved ? "fill" : "regular"} />
@@ -515,24 +548,7 @@ function Inspector({
         >
           <Image src={item.image.src} alt={item.image.alt} fill sizes="360px" />
         </div>
-      ) : (
-        <div
-          className={styles["inspectorSignal"]}
-          data-bp-inspector-media
-          aria-hidden="true"
-        >
-          {item.markerImage ? (
-            <Image
-              src={item.markerImage.src}
-              alt=""
-              width={64}
-              height={64}
-              sizes="64px"
-            />
-          ) : null}
-          <span>{kindLabel(item.kind)}</span>
-        </div>
-      )}
+      ) : null}
 
       <div className={styles["inspectorBody"]}>
         <h2>{item.title}</h2>
@@ -647,17 +663,19 @@ function Inspector({
 
         <div className={styles["inspectorActions"]}>
           {item.sourceUrl ? (
-            <a
+            <ButtonLink
+              variant="continuation"
+              size="lg"
               href={item.sourceUrl}
               target="_blank"
               rel="noreferrer"
-              className={styles["primaryAction"]}
+              className={styles["sourceAction"]}
             >
               <span>
                 {item.kind === "job" ? "Apply at source" : "Continue to host"}
               </span>
               <ArrowSquareOut aria-hidden />
-            </a>
+            </ButtonLink>
           ) : null}
         </div>
 
@@ -915,8 +933,12 @@ export function PublicMapShell({
     layers.length === LAYERS.length
       ? "all"
       : layers.length === 1
-        ? layers[0]
+        ? (layers[0] ?? "")
         : "";
+  const mixedResultGroups = useMemo(
+    () => groupMixedResults(visibleResults),
+    [visibleResults],
+  );
   const resultCountLabel =
     layers.length === 1 && layers[0] === "job"
       ? `${openingCount.toLocaleString("en-US")} openings · ${resultItems.length.toLocaleString("en-US")} organizations`
@@ -1212,10 +1234,11 @@ export function PublicMapShell({
             </p>
             <div className={styles["lensBar"]}>
               <nav id="map-layer-controls" aria-label="Map lenses">
-                <ToggleGroup
+                <SegmentedControl
                   className={styles["lensSwitcher"]}
-                  aria-label="Visible map results"
-                  data-active-lens={activeLens}
+                  itemClassName={styles["lensOption"]}
+                  label="Visible map results"
+                  options={MAP_LENSES}
                   value={activeLens}
                   onValueChange={(value) => {
                     if (value === "all") {
@@ -1230,61 +1253,19 @@ export function PublicMapShell({
                       showLayer(value);
                     }
                   }}
-                >
-                  <ToggleGroupItem
-                    value="all"
-                    className={styles["lensOption"]}
-                    aria-label="Show all results"
-                  >
-                    All
-                  </ToggleGroupItem>
-                  {LAYERS.map(({ id, label }) => {
-                    const onlyVisibleLayer =
-                      layers.length === 1 && layers[0] === id;
-                    return (
-                      <ToggleGroupItem
-                        key={id}
-                        value={id}
-                        className={styles["lensOption"]}
-                        aria-disabled={onlyVisibleLayer || undefined}
-                        aria-label={
-                          onlyVisibleLayer
-                            ? `${label} is the current lens`
-                            : `Show ${label}`
-                        }
-                        title={
-                          onlyVisibleLayer
-                            ? `${label} is the current lens`
-                            : `Show ${label}`
-                        }
-                      >
-                        {label}
-                      </ToggleGroupItem>
-                    );
-                  })}
-                </ToggleGroup>
+                />
               </nav>
             </div>
             {eventOnly ? (
               <div className={styles["eventTimeRow"]}>
-                <div
+                <SegmentedControl
                   className={styles["eventTimeScopes"]}
-                  role="group"
-                  aria-label="Event time"
-                  data-active-scope={eventTimeScope}
-                >
-                  {EVENT_TIME_SCOPES.map(({ id, label }) => (
-                    <ToggleChip
-                      key={id}
-                      type="button"
-                      pressed={eventTimeScope === id}
-                      size="sm"
-                      onClick={() => setEventTimeScope(id)}
-                    >
-                      {label}
-                    </ToggleChip>
-                  ))}
-                </div>
+                  itemClassName={styles["eventTimeOption"]}
+                  label="Event time"
+                  options={EVENT_TIME_OPTIONS}
+                  value={eventTimeScope}
+                  onValueChange={setEventTimeScope}
+                />
               </div>
             ) : null}
             {visibleResults.length ? (
@@ -1303,6 +1284,22 @@ export function PublicMapShell({
                       <ol>{group.items.map(renderResultRow)}</ol>
                     </section>
                   ))
+                ) : layers.length === LAYERS.length ? (
+                  mixedResultGroups.map((group) => (
+                    <section
+                      key={group.id}
+                      className={styles["mixedResultGroup"]}
+                      aria-labelledby={`mixed-results-${group.id}`}
+                    >
+                      <header className={styles["mixedResultGroupHeading"]}>
+                        <h2 id={`mixed-results-${group.id}`}>{group.label}</h2>
+                        <span>
+                          {group.items.length.toLocaleString("en-US")}
+                        </span>
+                      </header>
+                      <ol>{group.items.map(renderResultRow)}</ol>
+                    </section>
+                  ))
                 ) : (
                   <ol>{visibleResults.map(renderResultRow)}</ol>
                 )}
@@ -1315,17 +1312,17 @@ export function PublicMapShell({
               >
                 <Compass aria-hidden weight="light" />
                 <strong>
-                  {eventOnly
-                    ? eventScopeEmptyCopy(eventTimeScope).title
-                    : savedOnly
-                      ? savedEmptyCopy(layers)
+                  {savedOnly
+                    ? savedEmptyCopy(layers)
+                    : eventOnly
+                      ? eventScopeEmptyCopy(eventTimeScope).title
                       : emptyCopy(layers)}
                 </strong>
                 <p>
-                  {eventOnly
-                    ? eventScopeEmptyCopy(eventTimeScope).detail
-                    : savedOnly
-                      ? "Turn off Saved to return to every published result."
+                  {savedOnly
+                    ? "Turn off Saved to return to every published result."
+                    : eventOnly
+                      ? eventScopeEmptyCopy(eventTimeScope).detail
                       : query
                         ? "Try a shorter phrase or clear the search."
                         : "Turn on another layer."}
@@ -1388,7 +1385,9 @@ export function PublicMapShell({
             title="Choose map layers"
             onClick={() => {
               document
-                .querySelector<HTMLButtonElement>("#map-layer-controls button")
+                .querySelector<HTMLElement>(
+                  '#map-layer-controls [role="radio"][aria-checked="true"]',
+                )
                 ?.focus({ preventScroll: true });
             }}
           >
@@ -1449,6 +1448,11 @@ export function PublicMapShell({
                 <X aria-hidden />
               </Button>
             </div>
+            {inspectorState !== "error" ? (
+              <div className={styles["inspectorLoadingMedia"]} aria-hidden>
+                <span />
+              </div>
+            ) : null}
             <div className={styles["inspectorBody"]}>
               <h2>{selected.title}</h2>
               {inspectorState === "error" ? (
@@ -1458,14 +1462,47 @@ export function PublicMapShell({
                     type="button"
                     variant="primary"
                     size="content"
-                    className={styles["primaryAction"]}
+                    className={styles["sourceAction"]}
                     onClick={() => setInspectorRetry((value) => value + 1)}
                   >
                     Try again
                   </Button>
                 </>
               ) : (
-                <p role="status">Loading source-backed details…</p>
+                <div className={styles["inspectorLoading"]} role="status">
+                  <span className={styles["srOnly"]}>
+                    Loading source-backed details…
+                  </span>
+                  <span
+                    className={styles["inspectorLoadingMeta"]}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={styles["inspectorLoadingLine"]}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={styles["inspectorLoadingLine"]}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={styles["inspectorLoadingDisclosure"]}
+                    aria-hidden
+                  >
+                    <i />
+                    <i />
+                  </span>
+                  <span className={styles["inspectorLoadingList"]} aria-hidden>
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span
+                    className={styles["inspectorLoadingAction"]}
+                    aria-hidden
+                  />
+                </div>
               )}
             </div>
           </SystemInspector>

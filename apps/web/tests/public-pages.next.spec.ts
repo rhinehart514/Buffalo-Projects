@@ -283,12 +283,10 @@ test.describe("Public Pages — Events", () => {
     await expect(
       page.getByRole("navigation", { name: "Buffalo Projects public tools" }),
     ).toHaveCount(0);
-    await expect(
-      page
-        .locator('button[aria-pressed="true"]:visible')
-        .filter({ hasText: "Events" })
-        .first(),
-    ).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Events" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: "domcontentloaded" });
     const overflow = await page.evaluate(
@@ -317,12 +315,10 @@ test.describe("Public Pages — Jobs", () => {
     await expect(
       page.getByRole("navigation", { name: "Buffalo Projects public tools" }),
     ).toHaveCount(0);
-    await expect(
-      page
-        .locator('button[aria-pressed="true"]:visible')
-        .filter({ hasText: "Jobs" })
-        .first(),
-    ).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Jobs" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
   });
 });
 

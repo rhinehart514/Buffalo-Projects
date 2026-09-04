@@ -21,6 +21,7 @@ import { PUBLIC_EDITORIAL } from "@/tokens";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+const MAP_READY_TIMEOUT_MS = 10_000;
 const OPPORTUNITIES_SOURCE = "buffalo-address-opportunities";
 const ANCHORS_SOURCE = "buffalo-place-anchors";
 const AREAS_SOURCE = "buffalo-approximate-areas";
@@ -1012,6 +1013,19 @@ export function PublicMapCanvas({
       return;
     }
     mapRef.current = map;
+    let ready = false;
+    let unavailableReported = false;
+    const reportUnavailable = () => {
+      if (ready || unavailableReported) {
+        return;
+      }
+      unavailableReported = true;
+      onUnavailable();
+    };
+    const readinessTimeout = window.setTimeout(
+      reportUnavailable,
+      MAP_READY_TIMEOUT_MS,
+    );
     map.addControl(
       new maplibregl.ScaleControl({ maxWidth: 88, unit: "imperial" }),
       "bottom-left",
@@ -1462,17 +1476,20 @@ export function PublicMapCanvas({
           });
         }
         setStyleReady(true);
+        ready = true;
+        window.clearTimeout(readinessTimeout);
         onReady();
         publishViewport();
       }
     });
     map.on("error", (event) => {
       if (!map.isStyleLoaded() && event.error) {
-        onUnavailable();
+        reportUnavailable();
       }
     });
 
     return () => {
+      window.clearTimeout(readinessTimeout);
       selectedPopupRef.current?.remove();
       selectedPopupRef.current = null;
       map.off("moveend", publishViewport);

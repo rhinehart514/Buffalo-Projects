@@ -10,6 +10,7 @@ import {
   RadioChoiceGroup,
 } from "./ChoiceCard";
 import { FilterToggle, FilterToggleGroup } from "./Filter";
+import { SegmentedControl } from "./SegmentedControl";
 
 describe("selection component contracts", () => {
   it("keeps labels distinct from interactive selection", async () => {
@@ -70,6 +71,39 @@ describe("selection component contracts", () => {
     await user.click(publicChoice);
     expect(publicChoice).toBeChecked();
     expect(privateChoice).not.toBeChecked();
+  });
+
+  it("moves an exclusive segmented control through native radio choices", async () => {
+    const user = userEvent.setup();
+
+    function Example() {
+      const [value, setValue] = useState("all");
+      return (
+        <SegmentedControl
+          label="Map lens"
+          options={[
+            { value: "all", label: "All" },
+            { value: "jobs", label: "Jobs" },
+            { value: "events", label: "Events" },
+          ]}
+          value={value}
+          onValueChange={setValue}
+        />
+      );
+    }
+
+    render(<Example />);
+
+    const all = screen.getByRole("radio", { name: "All" });
+    const jobs = screen.getByRole("radio", { name: "Jobs" });
+    expect(all).toBeChecked();
+
+    await user.click(jobs);
+    expect(jobs).toBeChecked();
+    expect(all).not.toBeChecked();
+
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("radio", { name: "Events" })).toBeChecked();
   });
 
   it("keeps independent choices and filters explicit", async () => {

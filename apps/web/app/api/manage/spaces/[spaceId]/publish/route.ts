@@ -8,8 +8,8 @@ import {
   privateJson,
 } from "../../_lib";
 
+import { resolveEvidenceBackedSpacePlace } from "@/composition/publicSpaces";
 import { publishSpace } from "@/spaces/capabilities";
-import { resolveEvidenceBackedSpacePlace } from "@/spaces/publicResolver";
 import { createSpaceRepository } from "@/spaces/repository";
 
 export const dynamic = "force-dynamic";

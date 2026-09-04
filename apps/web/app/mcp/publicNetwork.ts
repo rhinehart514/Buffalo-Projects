@@ -15,6 +15,11 @@ import {
   type CohortRepository,
 } from "@/cohorts/repository";
 import {
+  listPublicSpaceProjections,
+  resolvePublicSpaceProjection,
+  type PublicSpaceResolverDependencies,
+} from "@/composition/publicSpaces";
+import {
   findWhatMatters,
   findWhatMattersInputSchema,
   findWhatMattersOutputSchema,
@@ -63,11 +68,6 @@ import {
   findDerivedPublicOrganization,
 } from "@/organizations/publicIndex";
 import type { PublicSpaceProjection } from "@/spaces/projections";
-import {
-  listPublicSpaceProjections,
-  resolvePublicSpaceProjection,
-  type PublicSpaceResolverDependencies,
-} from "@/spaces/publicResolver";
 
 /**
  * The public MCP is a composition of the existing discovery tool and the

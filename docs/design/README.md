@@ -61,6 +61,16 @@ The spatial `composition/Field` and the form-control `ui/Field` deliberately liv
 
 Public identity and shared public chrome live in `apps/web/src/components/public`. Route groups decide whether those components appear. Feature modules own their domain-specific composition, data, and state.
 
+## Component workshop
+
+React Cosmos renders the owned design system against the same generated
+tokens, global styles, Buffalo foundation, path aliases, and React runtime as
+the web product. Run `pnpm design-system` from the repository root for the
+interactive workshop, or `pnpm design-system:export` to prove its static build.
+Fixtures live in `apps/web/src/cosmos`; they may compose production primitives
+for inspection but do not own product behavior or introduce a parallel design
+system.
+
 ## Enforced layered component system
 
 Buffalo uses shadcn as an owned source workflow, not as the product's visual identity and not as a runtime dependency. The dependency direction is:

@@ -9,8 +9,7 @@ import { sourceFetch } from "./sourceFetch";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Check, ChevronDown, Copy, Webhook } from "@/icons";
-import { cn } from "@/lib/utils";
+import { AnimatedDisclosureIcon, Check, Copy, Webhook } from "@/icons";
 
 const EXAMPLE_BODY = `{
   "title": "Shipped the v2 dashboard",
@@ -130,13 +129,10 @@ export function WebhookSourceCard({
             {titleRow}
             <span className="flex items-center gap-2">
               {statusBadge}
-              <ChevronDown
+              <AnimatedDisclosureIcon
+                open={open}
                 size={16}
-                strokeWidth={1.7}
-                className={cn(
-                  "shrink-0 text-foreground-secondary transition-transform",
-                  open && "rotate-180",
-                )}
+                className="shrink-0 text-foreground-secondary"
               />
             </span>
           </Button>
@@ -215,14 +211,7 @@ export function WebhookSourceCard({
               onClick={() => setShowConfig((v) => !v)}
               className="focus-blue -mx-1 h-auto w-fit gap-1.5 px-1 py-1 text-xs text-foreground-secondary hover:bg-transparent hover:text-foreground"
             >
-              <ChevronDown
-                size={14}
-                strokeWidth={1.7}
-                className={cn(
-                  "transition-transform",
-                  showConfig && "rotate-180",
-                )}
-              />
+              <AnimatedDisclosureIcon open={showConfig} size={14} />
               {showConfig ? "Hide example body" : "Show example body"}
             </Button>
             <div

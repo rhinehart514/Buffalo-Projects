@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 import {
-  COHORT_SPACE_REQUESTS_COLLECTION,
   CohortNotFoundError,
   CohortRepositoryError,
   CohortRevisionConflictError,
@@ -837,109 +836,5 @@ describe("FirestoreCohortRepository", () => {
         context({ expectedRevision: 4, now: LATER }),
       ),
     ).rejects.toThrow();
-  });
-
-  it("persists Space requests, accepts only valid transitions, and records revisions", async () => {
-    const fixture = createFirestoreFixture();
-    const repository = createFirestoreCohortRepository(fixture.db);
-    await repository.createCohort(createInput(), {
-      actorSubjectId: CONVENER,
-      reason: "Create Cohort",
-      now: NOW,
-    });
-
-    const request = await repository.createSpaceRequest(
-      COHORT_ID,
-      {
-        schemaVersion: 1,
-        spaceId: "space:469",
-        requestedWindow: {
-          startsAt: "2026-10-01T16:00:00.000Z",
-          endsAt: "2026-10-01T19:00:00.000Z",
-        },
-        approximateGroupSize: 8,
-        requiredAccessOrEquipment: ["desks", "accessible entrance"],
-        purposeSummary: "Continue working together.",
-        contact: { name: "Convener", address: "convener@example.com" },
-        expiresAt: null,
-      },
-      context({ expectedRevision: 1, now: NOW }),
-    );
-    expect(request).toMatchObject({
-      state: "pending",
-      createdBySubjectId: CONVENER,
-      operatorResponse: null,
-    });
-    await expect(
-      repository.getSpaceRequest(COHORT_ID, request.id),
-    ).resolves.toEqual(request);
-    await expect(repository.listSpaceRequests(COHORT_ID)).resolves.toEqual([
-      request,
-    ]);
-
-    const accepted = await repository.respondToSpaceRequest(
-      COHORT_ID,
-      request.id,
-      {
-        state: "accepted",
-        message: "Welcome.",
-        conditions: ["Keep the room clear."],
-      },
-      context({ expectedRevision: 2, now: LATER }),
-    );
-    expect(accepted).toMatchObject({
-      state: "accepted",
-      operatorResponse: {
-        respondedBySubjectId: CONVENER,
-        message: "Welcome.",
-      },
-      revision: 2,
-    });
-    await expect(repository.getCohort(COHORT_ID)).resolves.toMatchObject({
-      revision: 3,
-      acceptedSpaceIds: ["space:469"],
-    });
-
-    const cancelled = await repository.cancelSpaceRequest(
-      COHORT_ID,
-      request.id,
-      context({ expectedRevision: 3, now: LATER }),
-    );
-    expect(cancelled).toMatchObject({ state: "cancelled", revision: 3 });
-    await expect(
-      repository.respondToSpaceRequest(
-        COHORT_ID,
-        request.id,
-        { state: "declined", message: null, conditions: [] },
-        context({ expectedRevision: 4, now: LATER }),
-      ),
-    ).rejects.toMatchObject({ code: "invalid-space-request-transition" });
-    await expect(
-      repository.cancelSpaceRequest(
-        COHORT_ID,
-        "space-request:missing",
-        context({ expectedRevision: 4, now: LATER }),
-      ),
-    ).rejects.toMatchObject({ code: "not-found" });
-    await expect(
-      repository.cancelSpaceRequest(
-        "cohort:missing",
-        request.id,
-        context({ expectedRevision: 1, now: LATER }),
-      ),
-    ).rejects.toBeInstanceOf(CohortNotFoundError);
-
-    const revisions = await repository.listRevisions(COHORT_ID);
-    expect(revisions.map(({ aggregateRevision }) => aggregateRevision)).toEqual(
-      [1, 2, 3, 4],
-    );
-    expect(
-      revisions.every(({ aggregateId }) => aggregateId === COHORT_ID),
-    ).toBe(true);
-    expect(
-      fixture.values.has(
-        `cohortsV2/${COHORT_ID}/${COHORT_SPACE_REQUESTS_COLLECTION}/${request.id}`,
-      ),
-    ).toBe(true);
   });
 });

@@ -6,6 +6,11 @@
  * its ESM exports stay tree-shakeable.
  */
 export type { Icon as LucideIcon } from "@phosphor-icons/react";
+export {
+  AnimatedActionStatusIcon,
+  AnimatedCopyIcon,
+  AnimatedDisclosureIcon,
+} from "./AnimatedStateIcon";
 
 export {
   PulseIcon as Activity,

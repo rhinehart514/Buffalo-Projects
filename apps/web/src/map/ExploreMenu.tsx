@@ -6,7 +6,7 @@ import styles from "./ExploreMenu.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
-import { ChevronDown, Compass, Info } from "@/icons";
+import { ArrowRight, Buildings, ChevronDown, Compass, Users } from "@/icons";
 
 /** Product-owned navigation from the Map into the rest of Buffalo Projects. */
 export function ExploreMenu() {
@@ -40,47 +40,43 @@ export function ExploreMenu() {
             aria-label="Explore Buffalo Projects"
             className={styles["navigation"]}
           >
-            <header className={styles["introduction"]}>
-              <Popover.Title className={styles["title"]}>
-                Explore Buffalo Projects
-              </Popover.Title>
-              <Popover.Description className={styles["description"]}>
-                Useful technology for finding what you need and moving real work
-                forward in Buffalo.
-              </Popover.Description>
-            </header>
-
+            <Popover.Title className="sr-only">
+              Explore Buffalo Projects
+            </Popover.Title>
+            <Popover.Description className="sr-only">
+              Spaces and organizations in Buffalo.
+            </Popover.Description>
+            {/* Adapted from shadcnui-blocks/navigation-menu-06 on 21st.dev. */}
             <ul className={styles["destinations"]}>
               <li>
-                <Link href="/open-cohort" className={styles["destination"]}>
-                  <span className={styles["destinationHeading"]}>
-                    <strong>Working room</strong>
-                    <small>Planned · free</small>
-                  </span>
-                  <span>A possible evening at 469 Franklin.</span>
-                </Link>
-              </li>
-              <li>
                 <Link href="/spaces" className={styles["destination"]}>
-                  <strong>Spaces</strong>
-                  <span>Technology planned for real places.</span>
+                  <span className={styles["destinationHeading"]}>
+                    <span className={styles["label"]}>
+                      <Buildings aria-hidden />
+                      Spaces
+                    </span>{" "}
+                    <ArrowRight aria-hidden />
+                  </span>
+                  <span className={styles["description"]}>
+                    Explore local places.
+                  </span>
                 </Link>
               </li>
               <li>
-                <Link href="/about" className={styles["destination"]}>
-                  <strong>About Buffalo Projects</strong>
-                  <span>What we are building toward.</span>
+                <Link href="/organizations" className={styles["destination"]}>
+                  <span className={styles["destinationHeading"]}>
+                    <span className={styles["label"]}>
+                      <Users aria-hidden />
+                      Orgs
+                    </span>{" "}
+                    <ArrowRight aria-hidden />
+                  </span>
+                  <span className={styles["description"]}>
+                    Who’s building here.
+                  </span>
                 </Link>
               </li>
             </ul>
-
-            <Link
-              href="/methodology/jobs-and-events"
-              className={styles["methodology"]}
-            >
-              <Info aria-hidden />
-              How Jobs and Events are sourced
-            </Link>
           </nav>
         </Popover.Content>
       </Popover.Root>
