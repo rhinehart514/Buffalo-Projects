@@ -92,16 +92,16 @@ describe("public discovery metadata", () => {
     );
     expect(entries.some((entry) => entry.url.includes("/b/"))).toBe(false);
 
-    // The public compilation must not grow by accidentally linking inherited
-    // account, builder, adapter, or probe route families from navigation or
-    // the sitemap. Those surfaces remain subordinate until their evidence
-    // gates are crossed.
+    // ADR 0012 permits the personal profile entry in navigation. Private
+    // account routes still do not belong in the public discovery sitemap.
     const publicHrefs = [...PUBLIC_UTILITY_LINKS, ...PUBLIC_FOOTER_LINKS].map(
       ({ href }) => href,
     );
     const inheritedRoute =
       /^\/(?:app|join|b(?:\/|$)|api(?:\/|$)|mcp(?:\/|$)|developers(?:\/|$)|targets(?:\/|$)|opportunities(?:\/|$))/;
-    expect(publicHrefs.some((href) => inheritedRoute.test(href))).toBe(false);
+    expect(publicHrefs.filter((href) => inheritedRoute.test(href))).toEqual([
+      "/app/profile",
+    ]);
     expect(
       entries.some((entry) => inheritedRoute.test(new URL(entry.url).pathname)),
     ).toBe(false);
