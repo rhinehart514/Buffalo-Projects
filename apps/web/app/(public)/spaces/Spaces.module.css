@@ -6,18 +6,18 @@
 }
 
 .frame {
-  width: min(100% - 2.5rem, 73.75rem);
+  width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
   margin-inline: auto;
 }
 
 .hero {
-  padding-block: 4.5rem 5rem;
+  padding-block: 3rem 3.5rem;
 }
 
 .eyebrow {
   margin: 0;
   font-family: var(--font-general-sans), sans-serif;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 550;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -27,9 +27,9 @@
 .title {
   max-width: 61rem;
   margin: 1.15rem 0 0;
-  font-size: clamp(3.1rem, 7.3vw, 6.5rem);
+  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
   font-weight: 620;
-  line-height: 0.9;
+  line-height: 1.04;
   letter-spacing: -0.055em;
 }
 
@@ -45,8 +45,6 @@
 .lede {
   max-width: 45rem;
   margin: 2rem 0 0;
-  padding-left: 1.25rem;
-  border-left: 2px solid var(--bp-signal-active);
   font-size: clamp(1.1rem, 2.1vw, 1.3rem);
   line-height: 1.62;
   color: var(--bp-text-muted);
@@ -106,8 +104,8 @@
 .sectionHeading {
   max-width: 51rem;
   margin: 0;
-  font-size: clamp(2.25rem, 4.8vw, 4rem);
-  line-height: 0.98;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.1;
   letter-spacing: -0.045em;
 }
 
@@ -135,7 +133,7 @@
 
 .activeSpaces {
   display: grid;
-  margin: 0;
+  margin: 2rem 0 0;
   padding: 0;
   border-top: 1px solid var(--bp-border-strong);
   list-style: none;
@@ -149,8 +147,8 @@
 }
 
 .activeSpace h3 {
-  margin: 0.8rem 0 0;
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
   letter-spacing: -0.035em;
 }
 
@@ -166,7 +164,7 @@
   margin-top: 1.15rem;
   color: var(--bp-text-faint);
   font-family: var(--font-general-sans), sans-serif;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.05em;
 }
 
@@ -204,7 +202,7 @@
   gap: 0.5rem;
   margin: 0;
   font-family: var(--font-general-sans), sans-serif;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--bp-signal-ink);
@@ -221,7 +219,7 @@
 .spaceName {
   max-width: 50rem;
   margin: 1rem 0 0;
-  font-size: clamp(2rem, 4.5vw, 3.75rem);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
   line-height: 1;
   letter-spacing: -0.045em;
 }
@@ -330,7 +328,7 @@
 
 .requirementNumber {
   font-family: var(--font-general-sans), sans-serif;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: var(--bp-signal-ink);
 }
 
@@ -371,11 +369,11 @@
 
 @media (min-width: 40rem) {
   .frame {
-    width: min(100% - 4rem, 73.75rem);
+    width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
   }
 
   .hero {
-    padding-block: 6.5rem 7rem;
+    padding-block: 5rem 3.5rem;
   }
 
   .featureMeta,
@@ -400,7 +398,7 @@
 
 @media (min-width: 56rem) {
   .section {
-    padding-block: 6.5rem;
+    padding-block: 4rem;
   }
 
   .featured {

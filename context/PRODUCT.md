@@ -9,7 +9,7 @@ This file describes current product behavior. The surfaces below are current fir
 
 `/`, `/jobs`, and `/events` are accountless views of one full-viewport Map. A results rail, geography, filters, and inspector stay synchronized around the same source-backed records.
 
-Public navigation groups Explore, Spaces, and Organizations, with a separate management entry. Jobs and Events remain direct, shareable Map views and appear in the Map's filters and footer. The Map points toward Spaces rather than making the planned working room the primary continuation.
+Public navigation groups Explore, Spaces, and Organizations, with a personal menu for Your profile, Your work, management, and account settings. Jobs and Events remain direct, shareable Map views and appear in the Map's filters and footer. The Map points toward Spaces rather than making the planned working room the primary continuation.
 
 People can search and filter the shared Map by Jobs, Events, and the places projected from those records, inspect source-backed records, save them locally without creating an account, and return to those records through the Saved view. Buffalo Projects does not yet publish a standalone Place corpus or Place product.
 
@@ -49,9 +49,13 @@ It asks for final approval for each application. Applicant data remains local; B
 
 ## Your work, authenticated Projects, and adapters
 
-The repository also contains a private continuation surface labeled **Your work**, along with authenticated Projects, Builder records and Profile views, invitations, Vouches, administration, integrations, a CLI, and an MCP server. `/join` and `/app` remain compatibility paths for existing invitations and accounts. The company mark returns to the public Map, while private navigation keeps Projects and settings local to this surface. These capabilities are implemented lineage, not the current public invitation. `Profile` remains a user-facing label for a Builder view, not a transport schema or second identity owner.
+The repository also contains a private continuation surface labeled **Your work**, along with authenticated Projects, Builder records and Profile views, invitations, Vouches, administration, integrations, a CLI, and an MCP server. `/join` and `/app` remain compatibility paths for existing invitations and accounts. The company mark returns to the public Map, while private navigation keeps Projects and settings local to this surface. Personal profiles and deliberate sharing are included in the local release under ADR 0012. Other inherited capabilities retain their existing scope. `Profile` remains a user-facing label for a Builder view, not a transport schema or second identity owner.
 
 Middleware redirects bare `/join` to `/open-cohort`. A token, `?start=account`, or an accepted local return destination preserves the existing Builder account or token-invitation handoff. `/signup` selects the separate account-only signup screen for management and Organization-claim return destinations; other destinations continue through `/join?start=account`. Sign-in and account-creation handoffs preserve the intended local destination. Accounts are not required for public Map discovery, local saving, source-owned applications, or working-room interest.
+
+## Personal profiles
+
+`/app/profile` is the dedicated owner page for name, handle, introduction, skills, photo, preview, and sharing. It reuses the existing Profile editor and authorized Builder APIs. An account without a Builder gets an explicit setup action through `/join?start=account`, returning to the profile afterward. New profiles start private. Owners can use private preview, tokenized link sharing, or public visibility; Project and work-entry publication remain separately controlled. There is no People directory in this release. `/b/[handle]` remains the shared personal page. Existing settings links remain compatible.
 
 ## Organizations and management
 
@@ -84,7 +88,7 @@ People with Organization publication permission can enable an embed for exact HT
 | `/spaces`, `/spaces/[slug]`               | Active Space projections and explicit planning compatibility                            |
 | `/open-cohort`                            | Accountless interest in the planned working room                                        |
 
-This is the implemented route map, not a proposed release navigation. On 2026-09-05 the production `/organizations` and `/manage` URLs returned 404; their local presence does not establish deployment. The release promise for personal accounts remains undecided.
+This is the implemented route map, not a proposed release navigation. On 2026-09-05 the production `/organizations` and `/manage` URLs returned 404; their local presence does not establish deployment. Personal profiles and sharing are included in the local release; a People directory is excluded.
 
 ## Existing Builder and Project persistence
 
@@ -109,9 +113,9 @@ This registry describes where existing code sits. A route, package, corpus, or p
 | `/mcp` public Map MCP                                                                             | Current product adapter              | Read-only distribution for source-attributed Jobs and Events plus their geographic projections. It does not create Projects, publish a standalone Place corpus, or expose account data.                                                                                                                 |
 | `apps/mcp` stdio MCP and Project adapter                                                          | Inherited compatibility              | Supports existing account-owned Builder, Vouch, Project, and WorkEntry records and approved integrations. Its hosted transport owns origin and credentials; model-visible inputs cannot redirect credentialed requests. Maintain privacy and portability; do not treat it as a separate public product. |
 | Organization Discovery and `/api/mcp`                                                             | Inherited compatibility, quarantined | Existing organization-authenticated search and public projections remain behind their current authority boundary. Do not add plans, dashboards, ranking, outreach, or new organization abstractions without an explicit decision and repeated stewardship evidence.                                     |
-| Builder/Profile/Project/Vouch routes (`/join`, `/app`, `/b`, `/api/builder/*`, `/api/builders/*`) | Inherited compatibility              | Preserve existing private ownership, explicit sharing, account recovery, and deletion recovery. A Profile is a Builder view, not a parallel identity aggregate. These routes are not the current public invitation or an account-first company commitment.                                              |
+| Builder/Profile/Project/Vouch routes (`/join`, `/app`, `/b`, `/api/builder/*`, `/api/builders/*`) | Personal profiles included locally; other routes retain compatibility scope | Preserve private ownership, explicit sharing, account recovery, and deletion recovery. A Profile is a Builder view, not a parallel identity aggregate. Profile setup is optional; no People directory is included.                                              |
 
-The local public compilation includes the Map, Jobs, Events, Organization records and claim entry points, publication-gated Spaces and Cohort summaries, source-owned next actions, explanatory pages, and the planned Open Cohort interest path. Deployment must be checked separately. The new Organization routes are distinct from inherited Organization Discovery and `/api/mcp`; they do not inherit its account or API-key authority. The personal release invitation remains undecided.
+The local public compilation includes the Map, Jobs, Events, Organization records and claim entry points, publication-gated Spaces and Cohort summaries, source-owned next actions, explanatory pages, and the planned Open Cohort interest path. Deployment must be checked separately. The new Organization routes are distinct from inherited Organization Discovery and `/api/mcp`; they do not inherit its account or API-key authority. Personal profile setup is an optional entry; discovery remains accountless.
 
 The generic Opportunity/Target corpus, `/api/opportunities`, `/api/targets`, CLI `targets`/`aim`, and MCP matching tools are retired. Jobs and Events remain under their distinct domain owners; a future funding, procurement, training, or other domain must establish its own records and lifecycle rather than revive the generic schema.
 

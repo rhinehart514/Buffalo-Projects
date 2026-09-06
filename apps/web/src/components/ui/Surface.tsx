@@ -191,7 +191,7 @@ export function PageHeader({
     <div
       data-slot="page-header"
       className={cn(
-        "mb-7 flex flex-wrap items-end justify-between gap-4",
+        "mb-8 flex flex-wrap items-end justify-between gap-6",
         className,
       )}
       {...props}
@@ -202,7 +202,7 @@ export function PageHeader({
         </p>
         <h1
           data-slot="page-header-title"
-          className="mt-3 max-w-[780px] text-[30px] font-semibold leading-[1.08] tracking-normal text-foreground [text-wrap:balance] sm:text-[38px]"
+          className="mt-3 max-w-[780px] text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground [text-wrap:balance] sm:text-[42px]"
         >
           {title}
         </h1>

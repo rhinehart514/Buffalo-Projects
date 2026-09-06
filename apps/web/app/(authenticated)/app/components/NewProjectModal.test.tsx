@@ -5,10 +5,26 @@ import { describe, expect, it, vi } from "vitest";
 import { NewProjectModal } from "./NewProjectModal";
 
 vi.mock("@/components/SmartProjectInput", () => ({
-  SmartProjectInput: () => <input aria-label="Describe your work" />,
+  SmartProjectInput: ({ onCreated }: { onCreated: (id: string) => void }) => (
+    <button onClick={() => onCreated("new-project")}>
+      Create private Project
+    </button>
+  ),
 }));
 
 describe("NewProjectModal", () => {
+  it("returns the created Project to its owning surface", async () => {
+    const onCreated = vi.fn();
+    const onClose = vi.fn();
+    render(<NewProjectModal open onClose={onClose} onCreated={onCreated} />);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Create private Project" }),
+    );
+    expect(onCreated).toHaveBeenCalledOnce();
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(onCreated).toHaveBeenCalledWith("new-project");
+  });
+
   it("closes with Escape and restores focus to the previously focused control", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();

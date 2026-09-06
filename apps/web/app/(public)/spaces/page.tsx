@@ -27,38 +27,40 @@ export default async function SpacesPage() {
   return (
     <article className={`${styles["page"]} bp-system`}>
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
-        <p className={styles["eyebrow"]}>Spaces</p>
         <h1 className={styles["title"]}>Spaces in Buffalo</h1>
         <p className={styles["lede"]}>
-          Each Space is run by its own operator. Find what a place currently
-          offers, then follow its published route for access and participation.
+          Find a place for what you want to do. Explore what each Space offers
+          and how to get involved.
         </p>
       </header>
 
       <section className={styles["section"]} aria-labelledby="current-spaces">
         <div className={styles["frame"]}>
-          <p className={styles["eyebrow"]}>Current Spaces</p>
-          <h2 id="current-spaces" className={styles["sectionHeading"]}>
+          <h2
+            id="current-spaces"
+            className={spaces.length > 0 ? "sr-only" : styles["sectionHeading"]}
+          >
             {spaces.length > 0
-              ? "Operator-published places."
+              ? "Find a place to get involved."
               : "No active Spaces are published yet."}
           </h2>
-          <p className={styles["sectionIntro"]}>
-            {spaces.length > 0
-              ? "Access, capabilities, and participation details come from each operator and can change there."
-              : "A Space appears here after its operator confirms the place, publishes current facts, and chooses to make it active."}
-          </p>
+          {spaces.length === 0 ? (
+            <p className={styles["sectionIntro"]}>
+              Each operator chooses when to publish their Space. In the
+              meantime, explore current events or the plans for 469 Franklin
+              below.
+            </p>
+          ) : null}
           {spaces.length > 0 ? (
             <ul className={styles["activeSpaces"]}>
               {spaces.map((space) => (
                 <li className={styles["activeSpace"]} key={space.id}>
                   <div>
-                    <p className={styles["status"]}>Active Space</p>
                     <h3>{space.displayName}</h3>
                     <p>
                       {space.authoredDescription ??
                         space.publicAccessSummary ??
-                        "See the operator-published record for current access and capabilities."}
+                        "See what you can do here and how to visit."}
                     </p>
                     <p className={styles["spaceMeta"]}>
                       {space.place.label} ·{" "}
@@ -71,7 +73,7 @@ export default async function SpacesPage() {
                     className={styles["spaceLink"]}
                     href={space.links.detail}
                   >
-                    View Space
+                    Explore {space.displayName} →
                   </Link>
                 </li>
               ))}

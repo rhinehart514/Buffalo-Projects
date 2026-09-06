@@ -8,18 +8,28 @@ import {
   isPublicNavigationCurrent,
   PUBLIC_UTILITY_LINKS,
 } from "./publicNavigation";
+import styles from "./PublicShellNav.module.css";
 
-const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]";
+import { Button } from "@/components/ui/Button";
+import { Popover } from "@/components/ui/Popover";
 
 /** Minimal public navigation for Buffalo Projects and its public utilities. */
-export function PublicShellNav() {
+export function PublicShellNav({
+  position = "fixed",
+  material,
+}: {
+  position?: "fixed" | "sticky";
+  material?: "workspace";
+}) {
   const pathname = usePathname();
   const tabs = PUBLIC_UTILITY_LINKS;
   return (
     <header
+      data-public-utility-nav={position === "sticky" || undefined}
       data-public-shell-nav
-      className="bp-system fixed inset-x-0 top-0 z-50 h-14 border-b border-[var(--bp-border)] bg-[var(--bp-surface-translucent)] text-[var(--bp-text)] backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:bg-[var(--bp-surface)] [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
+      data-position={position}
+      data-material={material}
+      className={`bp-system ${styles["header"]}`}
     >
       <a
         href="#main-content"
@@ -28,21 +38,23 @@ export function PublicShellNav() {
         Skip to content
       </a>
       <nav
-        aria-label="Main navigation"
-        className="mx-auto flex h-14 max-w-[1180px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-5 md:px-8"
+        aria-label={
+          position === "sticky"
+            ? "Buffalo Projects public tools"
+            : "Main navigation"
+        }
+        className={styles["nav"]}
       >
         <Link
           href="/"
           data-brand-link
           aria-label="Buffalo Projects home"
-          className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control text-[12px] font-semibold ${focusRing}`}
+          className={styles["brand"]}
         >
           <BuffaloProjectsMark className="size-7" />
-          <span className="hidden tracking-[.04em] lg:inline">
-            Buffalo Projects
-          </span>
+          <span>Buffalo Projects</span>
         </Link>
-        <div className="flex min-w-0 items-center justify-center gap-2 sm:gap-6">
+        <div className={styles["links"]}>
           {tabs.map((tab) => {
             const current = isPublicNavigationCurrent(tab.href, pathname);
             return (
@@ -50,21 +62,43 @@ export function PublicShellNav() {
                 key={tab.href}
                 href={tab.href}
                 aria-current={current ? "page" : undefined}
-                className={`relative inline-flex min-h-11 items-center rounded-control px-0.5 text-[12px] transition-colors duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-[var(--bp-signal-active)] after:transition-transform after:duration-[var(--bp-motion-move)] after:ease-[var(--bp-ease-settle)] motion-reduce:transition-none motion-reduce:after:transition-none ${current ? "font-semibold text-[var(--bp-text)] after:scale-x-100" : "text-[var(--bp-text-muted)] after:scale-x-0 hover:text-[var(--bp-text)] hover:after:scale-x-100"} ${focusRing}`}
+                className={styles["link"]}
               >
                 {tab.label}
               </Link>
             );
           })}
         </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <Link
-            href="/manage"
-            className={`bp-hover-control inline-flex min-h-10 shrink-0 items-center rounded-button border border-[var(--bp-border)] px-3 text-xs font-medium text-[var(--bp-text)] hover:bg-[var(--bp-surface-raised)] ${focusRing}`}
+        <Popover.Root>
+          <Popover.Trigger
+            render={
+              <Button
+                variant="ghost"
+                size="content"
+                className={styles["manage"]}
+                aria-label="Your account"
+              />
+            }
           >
-            Manage
-          </Link>
-        </div>
+            You
+          </Popover.Trigger>
+          <Popover.Content align="end" className={styles["accountPanel"]}>
+            <Popover.Title className="sr-only">Your account</Popover.Title>
+            <Popover.Description className="sr-only">
+              Your personal profile, work, and organizations.
+            </Popover.Description>
+            <nav aria-label="Your account">
+              <div className={styles["accountGroup"]}>
+                <Link href="/app">Your work</Link>
+                <Link href="/app/profile">Your profile</Link>
+              </div>
+              <div className={styles["accountGroup"]}>
+                <Link href="/manage">Manage organizations and spaces</Link>
+                <Link href="/app/settings#account">Account settings</Link>
+              </div>
+            </nav>
+          </Popover.Content>
+        </Popover.Root>
       </nav>
     </header>
   );

@@ -80,7 +80,8 @@ export function JoinAccountStep({
       /\d/.test(password) &&
       name.trim().length > 0);
   const busy = submitting || saving;
-  const canSubmit = handleReady && credentialsReady && !busy;
+  const canSubmit =
+    handleReady && credentialsReady && name.trim().length > 0 && !busy;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -104,8 +105,8 @@ export function JoinAccountStep({
   return (
     <div className="flex flex-col">
       <AuthHeader
-        title="Create your account"
-        description="Create a private Buffalo Projects account. You can add work when you are ready."
+        title={signedIn ? "Create your profile" : "Create your account"}
+        description="Start with your name and handle. Your profile starts private; you choose when to share it."
         className="mb-6 max-w-[520px]"
       />
 
@@ -132,19 +133,19 @@ export function JoinAccountStep({
           )}
         </AuthAlertPresence>
 
+        <AuthInput
+          id="join-name"
+          type="text"
+          label="Your name"
+          placeholder="How we should address you"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          autoComplete="name"
+          disabled={busy}
+          required
+        />
         {!signedIn && (
           <>
-            <AuthInput
-              id="join-name"
-              type="text"
-              label="Your name"
-              placeholder="How we should address you"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              autoComplete="name"
-              disabled={busy}
-              required
-            />
             <AuthInput
               id="join-email"
               type="email"
@@ -195,10 +196,10 @@ export function JoinAccountStep({
         <AuthSubmitButton
           disabled={!canSubmit}
           isLoading={busy}
-          loadingLabel="Creating account"
+          loadingLabel={signedIn ? "Creating profile" : "Creating account"}
           className="mt-1"
         >
-          Create account
+          {signedIn ? "Create profile" : "Create account"}
         </AuthSubmitButton>
 
         {!signedIn && (

@@ -82,10 +82,10 @@ describe("management dispatcher", () => {
     render(<ManageReadyState resources={[organization, space, cohort]} />);
 
     expect(
-      screen.getByRole("heading", { name: "Your next move" }),
+      screen.getByRole("heading", { name: "Your organizations and spaces" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Needs your attention" }),
+      screen.getByRole("heading", { name: "Managed by you" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Private draft. Complete its publication checks."),
@@ -118,7 +118,7 @@ describe("management dispatcher", () => {
     expect(emptyState).not.toBeNull();
     const links = within(emptyState as HTMLElement).getAllByRole("link");
     expect(links).toHaveLength(2);
-    expect(links[0]).toHaveTextContent("Find an Organization to steward");
+    expect(links[0]).toHaveTextContent("Find your organization");
     expect(links[0]).toHaveAttribute("href", "/organizations");
     expect(links[1]).toHaveTextContent("Return to the Map");
     expect(links[1]).toHaveAttribute("href", "/");

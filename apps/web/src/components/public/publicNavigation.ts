@@ -16,6 +16,7 @@ export function isPublicNavigationCurrent(
 }
 
 export const PUBLIC_FOOTER_LINKS = [
+  { href: "/app/profile", label: "Your profile" },
   { href: "/organizations", label: "Organizations" },
   { href: "/spaces", label: "Spaces" },
   { href: "/open-cohort", label: "Working room" },

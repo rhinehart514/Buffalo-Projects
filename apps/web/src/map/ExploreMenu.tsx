@@ -44,7 +44,7 @@ export function ExploreMenu() {
               Explore Buffalo Projects
             </Popover.Title>
             <Popover.Description className="sr-only">
-              Spaces and organizations in Buffalo.
+              Spaces, organizations, and your personal profile.
             </Popover.Description>
             {/* Adapted from shadcnui-blocks/navigation-menu-06 on 21st.dev. */}
             <ul className={styles["destinations"]}>
@@ -77,6 +77,10 @@ export function ExploreMenu() {
                 </Link>
               </li>
             </ul>
+            <Link href="/app/profile" className={styles["manageLink"]}>
+              Your profile
+              <ArrowRight aria-hidden />
+            </Link>
             <Link href="/manage" className={styles["manageLink"]}>
               Manage your organization or Space
               <ArrowRight aria-hidden />

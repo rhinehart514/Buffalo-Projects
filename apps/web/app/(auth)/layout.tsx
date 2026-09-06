@@ -12,13 +12,11 @@ const focusRing =
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <AuthProviders>
-      <div className="bp-system relative min-h-screen bg-background text-foreground selection:bg-success/20">
-        <header className="fixed left-0 right-0 top-0 z-50 px-4 pt-3 md:px-6">
-          {/* Floating chrome gets the translucent material; content surfaces
-            stay flat. Edge highlight reads as material, not decoration. */}
+      <div className="bp-system relative min-h-screen bg-background text-foreground selection:bg-primary/20">
+        <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background px-4 md:px-8">
           <nav
             aria-label="Authentication navigation"
-            className="buffalo-public-nav-shell mx-auto flex h-12 max-w-[1180px] items-center justify-between border border-border bg-background px-3.5 md:px-4"
+            className="mx-auto flex h-14 max-w-[1180px] items-center justify-between gap-4"
           >
             <Link
               href="/"

@@ -16,6 +16,8 @@ These records own accepted product and architecture boundaries. They do not prov
 | [`0010`](0010-build-sovereign-organizations-spaces-and-cohorts.md) | Accepted product and architecture direction; implementation in progress | Build Organizations as durable local actors, operator-controlled Spaces, portable private-first Cohorts, embeddable operations, and credible open-source exit without flattening Jobs, Events, Places, or authority. |
 | [`0011`](0011-connect-discovery-around-operator-controlled-spaces.md) | Accepted product direction | Connect public discovery and operator-controlled Spaces, consolidate management and publication paths, and retain independent organization websites and source authority. |
 
+| [`0012`](0012-include-personal-profiles-and-sharing.md) | Accepted release scope | Include optional personal profiles and sharing without a People directory. |
+
 ## Reading order
 
 - Read the decision that directly governs the work.

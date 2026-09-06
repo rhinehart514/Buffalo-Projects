@@ -151,6 +151,18 @@ The current shared export surface includes:
 
 The Map uses a route-specific spatial topology. Reading pages use editorial grids and measured prose. Authentication uses a narrow focus composition. Your work retains its own dark shell. Mobile styles change region order and disclosure patterns across these families.
 
+Full-document navigation is immediate. App Router and component transitions retain their owned motion; native cross-document transitions are disabled because they can prevent streamed page content from replacing its loading state.
+
+## Pages around the Map
+
+Public directories, detail pages, and reading pages share the 56px public navigation through `PublicShellNav`. Utility pages use its sticky mode; the Map retains its existing full-viewport frame and controls. `PublicReading.module.css` owns the shared heading, introduction, and responsive header layout for About, guides, methodology, and reports.
+
+Organization directory rows attach published Job/Event counts and observed location information to the organization. Identity uncertainty remains visible when contested. Space and Organization pages use related spacing and typography while retaining their distinct information. Job/Event details omit an empty media region when no source image exists, and place the next-action section before the facts on narrow screens.
+
+Management uses the shared navigation in the workspace palette, with links back to discovery. Embedded Organization and Space previews respond to their container width. Private pages retain their existing register. Shared page headings and fields carry the same type and control treatment; settings and operator information sections use open separation rather than nested containers. Authentication uses the same quiet navigation geometry with a focused form.
+
+Personal identity has a dedicated `/app/profile` editor, reusing the existing saved-profile and visibility controls. Public navigation groups personal destinations under “You”; the Map menu and private workspace also link to Your profile. No People directory is included.
+
 ## State representation
 
 Shared and product components currently represent default, loading, empty, error, degraded, disabled, permission-limited, selected, success, and recovery states.

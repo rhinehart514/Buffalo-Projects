@@ -7,7 +7,7 @@ import { PUBLIC_FOOTER_LINKS } from "./publicNavigation";
 
 const focusRing =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]";
-const linkClass = `bp-hover-link text-[12px] text-[var(--bp-text-muted)] hover:text-[var(--bp-text)] ${focusRing}`;
+const linkClass = `bp-hover-link text-[13px] text-[var(--bp-text-muted)] hover:text-[var(--bp-text)] ${focusRing}`;
 
 export function PublicShellFooter() {
   return (
@@ -25,12 +25,12 @@ export function PublicShellFooter() {
           <span>Buffalo Projects</span>
         </Link>
         <nav aria-label="Footer" className="min-w-0">
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-0 sm:grid-cols-3">
             {PUBLIC_FOOTER_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className={`${linkClass} inline-flex min-h-9 items-center`}
+                  className={`${linkClass} inline-flex min-h-11 items-center`}
                 >
                   {link.label}
                 </Link>
@@ -41,7 +41,7 @@ export function PublicShellFooter() {
                 href="https://x.com/buffaloprojects"
                 target="_blank"
                 rel="noreferrer"
-                className={`${linkClass} inline-flex min-h-9 items-center`}
+                className={`${linkClass} inline-flex min-h-11 items-center`}
               >
                 Updates on X ↗
               </a>

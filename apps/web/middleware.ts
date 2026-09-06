@@ -61,7 +61,6 @@ const LEGACY_EXACT_REDIRECTS: Readonly<Record<string, string>> = {
   "/dashboard/projects": "/app",
   "/dashboard/projects/new": "/app/projects/new",
   "/app/log": "/app",
-  "/app/profile": "/app/settings",
   "/app/project": "/app",
   "/app/projects": "/app",
   "/app/sources": "/app/settings",

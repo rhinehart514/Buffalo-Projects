@@ -100,10 +100,7 @@ export function ProfilePreviewScreen() {
             >
               Try again
             </Button>
-            <ButtonLink
-              render={<Link href="/app/settings#profile" />}
-              variant="ghost"
-            >
+            <ButtonLink render={<Link href="/app/profile" />} variant="ghost">
               Back to Profile
             </ButtonLink>
           </div>
@@ -139,7 +136,7 @@ export function ProfilePreviewScreen() {
             </p>
           </div>
           <ButtonLink
-            render={<Link href="/app/settings#profile" />}
+            render={<Link href="/app/profile" />}
             variant="secondary"
             size="sm"
           >

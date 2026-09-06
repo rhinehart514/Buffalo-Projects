@@ -67,7 +67,8 @@ const VISIBILITY_OPTIONS = [
   {
     value: "public" as const,
     label: "Public",
-    description: "Your Profile can be opened directly and indexed.",
+    description:
+      "Your profile can be opened directly and indexed by search engines.",
   },
 ];
 
@@ -147,9 +148,8 @@ export function ProfileSection({
   return (
     <SectionCard id="profile" title="Profile">
       <p className="max-w-2xl text-sm leading-6 text-foreground-secondary">
-        Shape the page that represents you, then choose who can see it. Your
-        Profile is a published view of your Builder identity—not permission to
-        see your private work.
+        Your name, introduction, skills, and photo belong here. Add what you
+        want people to know, then choose who can see your page.
       </p>
 
       <SettingsRow className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -265,7 +265,7 @@ export function ProfileSection({
           id="settings-oneliner"
           value={oneLiner}
           onChange={setOneLiner}
-          placeholder="What you build, in one line."
+          placeholder="What you do or want to work on."
         />
       </div>
 
@@ -288,6 +288,7 @@ export function ProfileSection({
           ))}
           <div className="min-w-48 flex-1">
             <Input
+              aria-label="Add a skill"
               value={skillDraft}
               onChange={(event) => setSkillDraft(event.target.value)}
               onKeyDown={(event) => {

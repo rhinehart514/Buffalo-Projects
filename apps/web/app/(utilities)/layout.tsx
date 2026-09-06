@@ -23,7 +23,7 @@ export default function PublicUtilitiesLayout({
         <PublicAnalytics />
         <ConsentBanner />
         <PublicUtilityNav />
-        {children}
+        <div id="main-content">{children}</div>
       </div>
     </SurfaceProviders>
   );

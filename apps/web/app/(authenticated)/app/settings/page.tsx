@@ -3,7 +3,7 @@
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -60,6 +60,10 @@ export default function SettingsPage() {
   const authLoading = useAuthStore((state) => state.loading);
   const initialized = useAuthStore((state) => state.initialized);
   const router = useRouter();
+  const profilePage = usePathname() === "/app/profile";
+  const profileDestination = profilePage
+    ? "/app/profile"
+    : "/app/settings#profile";
   const searchParams = useSearchParams();
   const reduce = useReducedMotion() ?? false;
   const [active, setActive] = useState<SettingsSectionId>("profile");
@@ -209,6 +213,10 @@ export default function SettingsPage() {
   }, []);
 
   useEffect(() => {
+    if (profilePage) {
+      setActive("profile");
+      return;
+    }
     if (loading) {
       return;
     }
@@ -223,7 +231,7 @@ export default function SettingsPage() {
     if (hasSection) {
       setActive(sectionId as SettingsSectionId);
     }
-  }, [loading]);
+  }, [loading, profilePage]);
 
   // ── Persist helpers ──
   const persistBuilder = useCallback(
@@ -536,13 +544,13 @@ export default function SettingsPage() {
       <div
         className="flex min-h-dvh items-center justify-center bg-background px-6 font-sans"
         role="status"
-        aria-label="Loading settings"
+        aria-label={profilePage ? "Loading your profile" : "Loading settings"}
         aria-busy="true"
       >
         <div className="flex flex-col items-center gap-3 text-center">
           <span className="size-2 rounded-full bg-foreground-secondary" />
           <span className="text-sm text-foreground-secondary">
-            Loading settings…
+            {profilePage ? "Loading your profile…" : "Loading settings…"}
           </span>
         </div>
       </div>
@@ -559,7 +567,11 @@ export default function SettingsPage() {
           <Button
             type="button"
             className="mt-5"
-            onClick={() => router.replace("/signin?redirect=/app/settings")}
+            onClick={() =>
+              router.replace(
+                `/signin?redirect=${encodeURIComponent(profileDestination)}`,
+              )
+            }
           >
             Sign in
           </Button>
@@ -576,8 +588,8 @@ export default function SettingsPage() {
             Your Profile settings could not load.
           </h1>
           <p className="mt-3 max-w-md text-sm leading-6 text-foreground-secondary">
-            We could not confirm whether this account has a Builder record. No
-            Profile or Project settings were changed.
+            We could not load your profile. Your saved information and sharing
+            settings have not changed.
           </p>
           <Button
             type="button"
@@ -597,7 +609,7 @@ export default function SettingsPage() {
       <PageShell contentClassName="max-w-3xl font-sans">
         <div className="flex min-h-[60dvh] flex-col items-center justify-center px-6 text-center">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Create your private Builder record.
+            Create your personal profile.
           </h1>
           <p className="mt-3 max-w-md text-sm leading-6 text-foreground-secondary">
             This account identifies you, but it does not have a profile. Add a
@@ -607,7 +619,9 @@ export default function SettingsPage() {
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <ButtonLink
               render={
-                <Link href="/join?start=account&redirect=%2Fapp%2Fsettings%23profile" />
+                <Link
+                  href={`/join?start=account&redirect=${encodeURIComponent(profileDestination)}`}
+                />
               }
             >
               Set up profile
@@ -624,12 +638,16 @@ export default function SettingsPage() {
 
   return (
     <PageShell
-      contentClassName="max-w-[1180px] font-sans"
+      contentClassName={
+        profilePage ? "max-w-3xl font-sans" : "max-w-[1180px] font-sans"
+      }
       header={
         <PageHeader
-          eyebrow="Profile publishing"
-          title="Launch and manage your profile."
-          description="Shape what represents you and publish it deliberately. Account security and private work remain separate."
+          eyebrow={profilePage ? "Personal profile" : "Profile publishing"}
+          title={
+            profilePage ? "Your profile" : "Launch and manage your profile."
+          }
+          description="Introduce yourself, show what you do, and choose what to share."
           className="mb-8"
           actions={
             <>
@@ -646,8 +664,16 @@ export default function SettingsPage() {
       }
     >
       <div>
-        <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-          <SettingsSidenav active={active} onSelect={onSelect} />
+        <div
+          className={
+            profilePage
+              ? "mx-auto max-w-2xl"
+              : "grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]"
+          }
+        >
+          {!profilePage ? (
+            <SettingsSidenav active={active} onSelect={onSelect} />
+          ) : null}
 
           <div className="min-w-0 max-w-2xl flex-1">
             <AnimatePresence mode="wait" initial={false}>

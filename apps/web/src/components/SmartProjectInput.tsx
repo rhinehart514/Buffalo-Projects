@@ -19,13 +19,7 @@ import type { ParsedArtifact } from "@/services/artifactParserService";
 import { storage } from "@/services/firebase";
 import { logger } from "@/utils/logger";
 
-/**
- * The one-box project input, shared by every in-app "add a project" surface.
- * Paste a link, describe what you shipped, or drop a file/screenshot — the
- * artifact engine (same as /join) extracts it and the project is created
- * IMMEDIATELY, private, with a toast linking to it for adjustments. No tabs,
- * no field forms, no confirmation step: create first, refine in the workspace.
- */
+/** Accepts an idea, link, or file and creates a private Project for continued work. */
 
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const PDF_TYPE = "application/pdf";
@@ -395,7 +389,8 @@ export function SmartProjectInput({
               void submitText();
             }
           }}
-          placeholder="Paste a link, describe what you shipped, or drop a file/screenshot…"
+          aria-label="Describe your work or paste a link"
+          placeholder="An idea, something in progress, or a link to your work…"
           rows={3}
           disabled={Boolean(busy)}
           autoFocus={autoFocus}
@@ -403,9 +398,9 @@ export function SmartProjectInput({
         />
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-3">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <p
-          className="min-h-4 flex-1 text-[11.5px] leading-4 text-foreground-tertiary"
+          className="min-h-4 basis-full text-xs leading-5 text-foreground-tertiary"
           aria-live="polite"
         >
           {busy ? (
@@ -427,7 +422,7 @@ export function SmartProjectInput({
             </>
           ) : null}
         </p>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <input
             ref={fileInputRef}
             type="file"

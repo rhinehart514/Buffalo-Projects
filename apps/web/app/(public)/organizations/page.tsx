@@ -24,6 +24,9 @@ export default async function OrganizationsPage() {
     identityState: projection.organization.identityState,
     name: projection.organization.displayName,
     slug: projection.organization.slug,
+    jobCount: projection.jobs.length,
+    eventCount: projection.events.length,
+    location: projection.observedLocations[0] ?? null,
   }));
 
   return (
@@ -34,10 +37,9 @@ export default async function OrganizationsPage() {
           <h1 className={styles["title"]}>Organizations in Buffalo</h1>
         </div>
         <p className={styles["lede"]}>
-          Each record is compiled from credited public sources. Organization
-          stewards can maintain authored information after their authority is
-          reviewed; source owners keep control of their Jobs, Events,
-          applications, and decisions.
+          Explore local organizations, see their jobs and events, and follow the
+          connections that interest you. Information comes from each
+          organization and credited public sources.
         </p>
       </header>
 

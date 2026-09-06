@@ -1,0 +1,57 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import {
+  OrganizationIndex,
+  type OrganizationIndexItem,
+} from "./OrganizationIndex";
+
+const organizations: readonly OrganizationIndexItem[] = [
+  {
+    name: "Example Workshop",
+    slug: "example-workshop",
+    identityState: "reviewed",
+    jobCount: 2,
+    eventCount: 1,
+    location: "Buffalo",
+  },
+  {
+    name: "Example Studio",
+    slug: "example-studio",
+    identityState: "contested",
+    jobCount: 0,
+    eventCount: 0,
+    location: null,
+  },
+];
+
+describe("Organization directory", () => {
+  it("shows published activity and retains identity uncertainty where it matters", () => {
+    render(<OrganizationIndex organizations={organizations} />);
+    expect(
+      screen.getByRole("link", { name: /Example Workshop.*2 jobs · 1 event/ }),
+    ).toHaveAttribute("href", "/organizations/example-workshop");
+    expect(
+      screen.getByRole("link", {
+        name: /Example Studio.*Identity under review/,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Reviewed identity")).not.toBeInTheDocument();
+  });
+
+  it("recovers from a search with no results without losing the directory", () => {
+    render(<OrganizationIndex organizations={organizations} />);
+    const search = screen.getByRole("searchbox", {
+      name: "Find an organization",
+    });
+    fireEvent.change(search, { target: { value: "No such organization" } });
+    expect(
+      screen.getByRole("heading", { name: "No organizations found" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(search).toHaveValue("");
+    expect(screen.getAllByRole("link")).toHaveLength(2);
+    fireEvent.change(search, { target: { value: "  WORKSHOP " } });
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+  });
+});

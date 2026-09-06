@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import reading from "@/components/public/PublicReading.module.css";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -48,17 +49,17 @@ export default function MethodologyPage() {
   };
 
   return (
-    <article className="bp-system mx-auto w-full max-w-[1180px] bg-[var(--bp-field)] px-5 pb-20 pt-10 text-[var(--bp-text)] [box-shadow:0_0_0_100vmax_var(--bp-field)] [clip-path:inset(0_-100vmax)] sm:px-8 sm:pb-28 sm:pt-16">
+    <article className={`bp-system ${reading["page"]}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <header className="border-t-4 border-[var(--bp-signal-active)] pt-8">
         <p className="eyebrow">Methodology / Reviewed August 14, 2026</p>
-        <h1 className="mt-5 max-w-[900px] text-[44px] font-semibold leading-[0.96] tracking-[-0.05em] text-[var(--bp-text)] sm:text-[68px]">
+        <h1 className={reading["title"]}>
           How Buffalo Projects publishes jobs and events
         </h1>
-        <p className="mt-7 max-w-[68ch] border-l-2 border-[var(--bp-signal-active)] pl-5 text-[18px] leading-8 text-[var(--bp-text)] sm:text-[20px]">
+        <p className={reading["introduction"]}>
           Every public fact should be traceable to a credited source. Missing
           facts stay missing, and thin pages are kept out of the sitemap.
         </p>

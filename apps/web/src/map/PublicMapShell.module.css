@@ -539,7 +539,7 @@
   background: transparent;
   box-shadow: none;
   color: var(--bp-text);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
@@ -2838,7 +2838,7 @@
 
 .layerLabel,
 .layerCount {
-  font-size: 0.59rem;
+  font-size: 0.75rem;
 }
 
 .layerCount {
@@ -2853,7 +2853,7 @@
   min-height: 5.25rem;
   grid-template-columns: 2.5rem minmax(0, 1fr);
   gap: 0.75rem;
-  padding: 0.875rem 2.75rem 0.875rem 0.5rem;
+  padding: 1rem 2.75rem 1rem 0.5rem;
 }
 
 .resultIdentity {

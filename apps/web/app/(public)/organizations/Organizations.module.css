@@ -7,7 +7,7 @@
 }
 
 .frame {
-  width: min(100% - 2.5rem, 74rem);
+  width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
   margin-inline: auto;
 }
 
@@ -15,8 +15,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(14rem, 0.6fr);
   gap: clamp(2rem, 7vw, 7rem);
-  padding-block: clamp(4rem, 9vw, 8rem) clamp(3rem, 7vw, 6rem);
-  border-top: 0.25rem solid var(--bp-signal-active);
+  padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem);
 }
 
 .eyebrow,
@@ -32,10 +31,10 @@
 .title {
   max-width: 13ch;
   margin: 1rem 0 0;
-  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
   font-weight: 620;
   letter-spacing: -0.055em;
-  line-height: 0.94;
+  line-height: 1.04;
 }
 
 .lede {
@@ -78,18 +77,18 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 2rem;
-  min-height: 6.5rem;
+  min-height: 6rem;
   padding-block: 1.35rem;
   border-bottom: 1px solid var(--bp-border);
   color: inherit;
   text-decoration: none;
   transition:
     color var(--bp-motion-micro) var(--bp-ease-enter),
-    padding-inline var(--bp-motion-micro) var(--bp-ease-enter);
+    background-color var(--bp-motion-micro) var(--bp-ease-enter);
 }
 
 .row:hover {
-  padding-inline: 0.5rem;
+  background: var(--bp-surface);
   color: var(--bp-signal-ink);
 }
 
@@ -105,23 +104,29 @@
 }
 
 .identity strong {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   font-size: clamp(1.15rem, 2.2vw, 1.65rem);
   font-weight: 620;
   letter-spacing: -0.025em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .identity span,
 .open {
   color: var(--bp-text-muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
 .open {
-  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.open > span {
+  color: var(--bp-text);
+  font-size: 1.25rem;
 }
 
 .empty {

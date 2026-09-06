@@ -4,7 +4,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
@@ -350,7 +349,10 @@ export function OrganizationEditor({
 
   return (
     <div className="grid gap-5">
-      <Card variant="panel" padding="lg">
+      <section
+        className="border-t border-border py-6"
+        aria-label="Organization information"
+      >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="eyebrow-strong">
@@ -364,7 +366,7 @@ export function OrganizationEditor({
               identity, and lifecycle stay outside this form.
             </p>
           </div>
-          <span className="rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground-secondary">
+          <span className="text-xs font-medium text-foreground-secondary">
             {role}
           </span>
         </div>
@@ -495,7 +497,7 @@ export function OrganizationEditor({
                 : "This Organization is not public. Its private record remains manageable, but preview and publication are unavailable."}
           </p>
         </form>
-      </Card>
+      </section>
 
       <details className="rounded-card border border-border px-5 py-4">
         <summary className="cursor-pointer text-sm font-medium text-foreground">

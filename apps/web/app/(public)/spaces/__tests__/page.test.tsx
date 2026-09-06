@@ -13,12 +13,10 @@ describe("SpacesPage", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Each Space is run by its own operator/i),
+      screen.getByText(/Find a place for what you want to do/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /Each Space is run by its own operator\. Find what a place currently offers/i,
-      ),
+      screen.getByText(/Each operator chooses when to publish their Space/i),
     ).toBeInTheDocument();
 
     expect(
@@ -35,9 +33,7 @@ describe("SpacesPage", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /A Space appears here after its operator confirms the place/i,
-      ),
+      screen.getByText(/Each operator chooses when to publish their Space/i),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "469 Franklin" }),

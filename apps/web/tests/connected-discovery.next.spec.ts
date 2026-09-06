@@ -15,7 +15,7 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     );
     await page.goto("/organizations");
     await page
-      .getByRole("searchbox", { name: "Find an Organization" })
+      .getByRole("searchbox", { name: "Find an organization" })
       .fill("Integration Review Organization");
     await page
       .getByRole("link", {
@@ -29,7 +29,7 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     await page
       .getByRole("listitem")
       .filter({ hasText: "Integration Review Space (local only)" })
-      .getByRole("link", { name: "View Space" })
+      .getByRole("link", { name: "Explore space →" })
       .click();
     await expect(page).toHaveURL(/\/spaces\/integration-review-space$/);
   });
@@ -84,7 +84,18 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
       "/spaces/jacob-design-sandbox-space",
       "/organizations/jacob-design-sandbox",
     ]) {
-      expect((await request.get(path)).status()).toBe(404);
+      const response = await request.get(path);
+      const body = await response.text();
+      if (response.status() === 200) {
+        // Production can flush the loading shell before notFound resolves.
+        // Require the actual not-found result, not merely a successful shell.
+        expect(body).toContain("NEXT_HTTP_ERROR_FALLBACK;404");
+        expect(body).toContain('content="noindex"');
+      } else {
+        expect(response.status()).toBe(404);
+      }
+      expect(body).not.toContain("Design Sandbox Organization (local only)");
+      expect(body).not.toContain("Design Sandbox Space (local only)");
     }
     const managementPath =
       "/manage/organizations/organization%3Aintegration-review";

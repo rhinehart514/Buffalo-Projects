@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import reading from "@/components/public/PublicReading.module.css";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 interface GuideFaq {
@@ -81,20 +82,16 @@ export function GuidePage({
   };
 
   return (
-    <article className="bp-system mx-auto w-full max-w-[1180px] bg-[var(--bp-field)] px-5 pb-20 pt-10 text-[var(--bp-text)] [box-shadow:0_0_0_100vmax_var(--bp-field)] [clip-path:inset(0_-100vmax)] sm:px-8 sm:pb-28 sm:pt-16">
+    <article className={`bp-system ${reading["page"]}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
-      <header className="grid gap-8 border-t-4 border-[var(--bp-signal-active)] pt-8 lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-20">
+      <header className={reading["header"]}>
         <div>
           <p className="eyebrow">{eyebrow}</p>
-          <h1 className="mt-5 max-w-[900px] text-[44px] font-semibold leading-[0.96] tracking-[-0.05em] text-[var(--bp-text)] sm:text-[68px]">
-            {title}
-          </h1>
-          <p className="mt-7 max-w-[68ch] border-l-2 border-[var(--bp-signal-active)] pl-5 text-[18px] leading-8 text-[var(--bp-text)] sm:text-[20px]">
-            {answer}
-          </p>
+          <h1 className={reading["title"]}>{title}</h1>
+          <p className={reading["introduction"]}>{answer}</p>
         </div>
         <aside className="border-t border-[var(--bp-border-strong)] pt-4 lg:border-t-0 lg:pt-0">
           <p className="eyebrow">Last reviewed</p>
@@ -129,7 +126,7 @@ export function GuidePage({
               <dt className="text-[14px] font-semibold text-[var(--bp-text)]">
                 {faq.question}
               </dt>
-              <dd className="mt-2 text-[13px] leading-6 text-[var(--bp-text-muted)]">
+              <dd className="mt-2 text-[15px] leading-7 text-[var(--bp-text-muted)]">
                 {faq.answer}
               </dd>
             </div>
@@ -147,7 +144,7 @@ export function GuidePage({
         >
           Sources and useful next steps
         </h2>
-        <ul className="mt-4 space-y-3 text-[12px] leading-5 text-[var(--bp-text-muted)]">
+        <ul className="mt-4 space-y-3 text-[14px] leading-6 text-[var(--bp-text-muted)]">
           {sources.map((source) => (
             <li key={source.href}>
               {source.href.startsWith("/") ? (

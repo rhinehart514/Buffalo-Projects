@@ -111,7 +111,7 @@ test.describe("MVP++ proof profile loop", { tag: "@emulator" }, () => {
     );
     await page
       .getByPlaceholder(
-        "Paste a link, describe what you shipped, or drop a file/screenshot…",
+        "An idea, something in progress, or a link to your work…",
       )
       .fill(
         "# Proof Loop Demo\n\nA working proof profile flow with evidence and a public page.",
@@ -123,7 +123,7 @@ test.describe("MVP++ proof profile loop", { tag: "@emulator" }, () => {
     );
     const projectId = createPayload.project.id;
 
-    await page.goto(`/app/${projectId}`, { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(new RegExp(`/app/${projectId}$`));
     await expect(
       page.getByRole("heading", { level: 1, name: "Proof Loop Demo" }),
     ).toBeVisible({ timeout: 15000 });

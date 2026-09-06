@@ -50,7 +50,7 @@ export function PublicDetail({
         <Link href={backHref} className={styles["back"]}>
           ← {backLabel}
         </Link>
-        <div className={styles["hero"]}>
+        <div className={styles["hero"]} data-has-media={Boolean(media.src)}>
           <Inset as="header" className={`${styles["card"]} ${styles["copy"]}`}>
             <p className={styles["eyebrow"]}>{eyebrow}</p>
             <h1
@@ -62,16 +62,14 @@ export function PublicDetail({
             <p className={styles["subtitle"]}>{subtitle}</p>
             <p className={styles["summary"]}>{summary}</p>
           </Inset>
-          <div
-            className={`${styles["card"]} ${styles["media"]}`}
-            data-contain={String(Boolean(media.contain))}
-          >
-            {media.src ? (
+          {media.src ? (
+            <div
+              className={`${styles["card"]} ${styles["media"]}`}
+              data-contain={String(Boolean(media.contain))}
+            >
               <img src={media.src} alt={media.alt ?? ""} />
-            ) : (
-              <div className={styles["monogram"]}>{media.monogram}</div>
-            )}
-          </div>
+            </div>
+          ) : null}
         </div>
         <div className={styles["body"]}>
           <section

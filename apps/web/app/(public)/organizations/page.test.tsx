@@ -13,6 +13,9 @@ describe("OrganizationsPage", () => {
             identityState: "reviewed",
             name: "ARCA",
             slug: "arca",
+            jobCount: 0,
+            eventCount: 0,
+            location: null,
           },
         ]}
       />,

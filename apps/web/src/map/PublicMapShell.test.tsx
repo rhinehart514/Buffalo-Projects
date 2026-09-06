@@ -631,12 +631,16 @@ describe("PublicMapShell", () => {
       name: "Explore Buffalo Projects",
     });
     expect(exploreDialog).toHaveAccessibleDescription(
-      "Spaces and organizations in Buffalo.",
+      "Spaces, organizations, and your personal profile.",
     );
     const navigation = screen.getByRole("navigation", {
       name: "Explore Buffalo Projects",
     });
-    expect(navigation.querySelectorAll("a")).toHaveLength(3);
+    expect(navigation.querySelectorAll("a")).toHaveLength(4);
+    expect(screen.getByRole("link", { name: "Your profile" })).toHaveAttribute(
+      "href",
+      "/app/profile",
+    );
     expect(screen.getByRole("link", { name: /^Spaces/ })).toHaveAttribute(
       "href",
       "/spaces",

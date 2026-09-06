@@ -14,6 +14,7 @@ const settingsMocks = vi.hoisted(() => {
     loading: false,
     initialized: true,
     search: "",
+    pathname: "/app/settings",
     replace: vi.fn(),
     toastError: vi.fn(),
     toastSuccess: vi.fn(),
@@ -22,6 +23,7 @@ const settingsMocks = vi.hoisted(() => {
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: SettingsPage reads router state through Next's client hook and has no injection seam.
 vi.mock("next/navigation", () => ({
+  usePathname: () => settingsMocks.pathname,
   useRouter: () => ({ replace: settingsMocks.replace }),
   useSearchParams: () => new URLSearchParams(settingsMocks.search),
 }));
@@ -161,6 +163,7 @@ describe("SettingsPage", () => {
     settingsMocks.loading = false;
     settingsMocks.initialized = true;
     settingsMocks.search = "";
+    settingsMocks.pathname = "/app/settings";
     settingsMocks.replace.mockClear();
     settingsMocks.toastError.mockClear();
     settingsMocks.toastSuccess.mockClear();
@@ -195,8 +198,21 @@ describe("SettingsPage", () => {
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(settingsMocks.replace).toHaveBeenCalledWith(
-      "/signin?redirect=/app/settings",
+      "/signin?redirect=%2Fapp%2Fsettings%23profile",
     );
+  });
+
+  it("provides a focused personal profile page without the settings sections", async () => {
+    settingsMocks.pathname = "/app/profile";
+    renderLoadedSettings();
+    render(<SettingsPage />);
+    expect(
+      await screen.findByRole("heading", { name: "Your profile", exact: true }),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save profile" })).toBeVisible();
+    expect(
+      screen.queryByRole("navigation", { name: "Settings sections" }),
+    ).not.toBeInTheDocument();
   });
 
   it("hydrates the builder and section navigation", async () => {
@@ -352,7 +368,7 @@ describe("SettingsPage", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Create your private Builder record.",
+        name: "Create your personal profile.",
       }),
     ).toBeVisible();
     expect(screen.getByRole("link", { name: "Set up profile" })).toBeVisible();

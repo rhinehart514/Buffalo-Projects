@@ -1,20 +1,21 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useAppData } from "./hooks/useAppData";
 import { describeActor } from "./lib/workLog";
+import styles from "./WorkIndex.module.css";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PageShell } from "@/components/ui/Surface";
 import { composePrivateWorkIndex } from "@/composition/privateWork";
-import { ArrowRight, ExternalLink, FolderOpen, Plus, Settings } from "@/icons";
+import { ArrowRight, FolderOpen, Plus } from "@/icons";
 import type { ProjectWorkProject } from "@/queries/yourWork";
 
 const NewProjectModal = dynamic(
@@ -73,6 +74,7 @@ function privacyLabel(project: ProjectWorkProject): string {
 
 export function HomeScreen() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const { viewState, setViewState, builder, projects, workEntries, fetchData } =
     useAppData();
 
@@ -118,7 +120,15 @@ export function HomeScreen() {
         : { kind: "empty" as const, projects: [] },
     [builder, projects, workEntries],
   );
-  const projectViews = workIndex.projects;
+  const projectViews = useMemo(
+    () =>
+      [...workIndex.projects].sort(
+        (left, right) =>
+          timestamp(right.project.lastActiveAt) -
+          timestamp(left.project.lastActiveAt),
+      ),
+    [workIndex.projects],
+  );
   const recentEntries = useMemo(
     () =>
       projectViews
@@ -209,42 +219,33 @@ export function HomeScreen() {
   }
 
   return (
-    <PageShell contentClassName="max-w-reading pb-20 font-sans md:pl-0">
+    <PageShell contentClassName="max-w-5xl pb-20 font-sans md:pl-0">
       <header className="flex flex-wrap items-start justify-between gap-5 border-b border-border pb-7">
         <div className="min-w-0">
           <p className="text-xs font-medium text-foreground-secondary">
             {builder.name}
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="mt-2 text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground sm:text-[42px]">
             Your work
           </h1>
           <p className="mt-2 max-w-prose text-sm leading-6 text-foreground-secondary">
-            Open a Project to edit its record, publish it, or add what changed.
+            Pick up where you left off, or bring something new.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {builder.handle ? (
-            <ButtonLink
-              render={<Link href={`/b/${builder.handle}`} />}
-              variant="secondary"
-              size="sm"
-            >
-              Public page
-              <ExternalLink size={14} aria-hidden />
-            </ButtonLink>
-          ) : null}
           <ButtonLink
-            render={<Link href="/app/settings" />}
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Settings"
+            render={<Link href="/app/profile" />}
+            variant="secondary"
+            size="sm"
           >
-            <Settings size={16} aria-hidden />
+            Your profile
           </ButtonLink>
-          <Button size="sm" onClick={openNewProject}>
-            <Plus size={15} aria-hidden />
-            Add Project
-          </Button>
+          {workIndex.kind !== "empty" ? (
+            <Button size="sm" onClick={openNewProject}>
+              <Plus size={15} aria-hidden />
+              Add Project
+            </Button>
+          ) : null}
         </div>
       </header>
 
@@ -254,7 +255,7 @@ export function HomeScreen() {
             id="projects-heading"
             className="text-base font-semibold text-foreground"
           >
-            Projects
+            {projectViews.length > 0 ? "Continue your work" : "Start a Project"}
           </h2>
           <span className="text-xs tabular-nums text-foreground-tertiary">
             {projectViews.length}
@@ -265,8 +266,8 @@ export function HomeScreen() {
           <EmptyState
             className="mt-5"
             icon={<FolderOpen />}
-            title="No Projects yet"
-            description="Add the first piece of work. It starts private and opens in the Project editor."
+            title="What are you working on?"
+            description="Start with a description or a link. Your Project stays private until you choose to share it."
             action={
               <Button size="sm" onClick={openNewProject}>
                 <Plus size={14} aria-hidden />
@@ -275,22 +276,26 @@ export function HomeScreen() {
             }
           />
         ) : (
-          <ul className="mt-4 divide-y divide-border border-y border-border">
-            {projectViews.map(({ project }) => {
+          <ul className={styles["projects"]}>
+            {projectViews.map(({ project }, index) => {
               const updated = timeAgo(project.lastActiveAt);
               const shared = project.access !== "owner";
               return (
-                <li key={`${project.ownerId}/${project.id}`}>
+                <li
+                  key={`${project.ownerId}/${project.id}`}
+                  className={styles["project"]}
+                  data-leading={index === 0 || undefined}
+                >
                   <Link
                     href={`/app/${project.id}`}
-                    className="bp-hover-surface group flex min-h-20 items-center gap-4 rounded-control px-2 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className={`${styles["projectLink"]} bp-hover-surface group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
                   >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-control bg-muted text-foreground-secondary transition-colors group-hover:text-foreground">
+                    <span className={styles["projectIcon"]}>
                       <FolderOpen size={17} strokeWidth={1.7} aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="truncate text-sm font-semibold text-foreground">
+                        <span className={styles["projectTitle"]}>
                           {project.title}
                         </span>
                         <span className="text-xs font-medium uppercase tracking-wide text-foreground-tertiary">
@@ -299,7 +304,7 @@ export function HomeScreen() {
                         </span>
                       </span>
                       {project.description ? (
-                        <span className="mt-1 line-clamp-1 block text-xs text-foreground-secondary">
+                        <span className={styles["projectDescription"]}>
                           {project.description}
                         </span>
                       ) : null}
@@ -322,18 +327,14 @@ export function HomeScreen() {
         )}
       </section>
 
-      <section aria-labelledby="recent-heading" className="mt-12">
-        <h2
-          id="recent-heading"
-          className="text-base font-semibold text-foreground"
-        >
-          Recent work
-        </h2>
-        {recentEntries.length === 0 ? (
-          <p className="mt-3 text-sm leading-6 text-foreground-secondary">
-            Updates you or your tools add to Projects will appear here.
-          </p>
-        ) : (
+      {recentEntries.length > 0 ? (
+        <section aria-labelledby="recent-heading" className="mt-12">
+          <h2
+            id="recent-heading"
+            className="text-base font-semibold text-foreground"
+          >
+            Recent work
+          </h2>
           <ul className="mt-3 divide-y divide-border">
             {recentEntries.map(({ entry, project }) => {
               const actor = describeActor(entry.source);
@@ -368,13 +369,18 @@ export function HomeScreen() {
               );
             })}
           </ul>
-        )}
-      </section>
+        </section>
+      ) : null}
 
       <NewProjectModal
         open={newProjectOpen}
         onClose={() => setNewProjectOpen(false)}
-        onCreated={() => void fetchData()}
+        onCreated={(projectId) => {
+          void fetchData();
+          if (projectId) {
+            router.push(`/app/${encodeURIComponent(projectId)}`);
+          }
+        }}
         initialValue={newProjectDraft}
         finalFocus={newProjectReturnFocusRef.current}
       />

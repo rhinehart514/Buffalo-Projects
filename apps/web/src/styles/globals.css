@@ -655,14 +655,13 @@
   }
 }
 
-/* ——— View-transition spine ———————————————————————————————————————
-   The product navigates as one continuous surface. Cross-document
-   transitions cover hard navigations (shared links, full loads) for
-   free; soft App Router navigations go through next-view-transitions'
-   Link/router, which drives the same browser API. Firefox without
-   support simply snaps — no fallback code needed. */
+/* App Router transitions are owned by next-view-transitions. Native
+   cross-document transitions can suspend the animation frame React uses to
+   reveal streamed Suspense content after an ordinary link navigation.
+   Keep full-document navigation immediate so a loaded page cannot remain
+   behind its loading fallback. */
 @view-transition {
-  navigation: auto;
+  navigation: none;
 }
 
 /* Root crossfade tuned to the house motion language (EASE.out, ~butter).

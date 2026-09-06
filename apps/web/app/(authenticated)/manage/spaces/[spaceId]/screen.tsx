@@ -462,7 +462,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
           </p>
         ) : null}
 
-        <section className="rounded-2xl border border-border p-6">
+        <section className="border-t border-border py-6">
           <h2 className="text-lg font-semibold">Relationship to confirm</h2>
           <dl className="mt-5 grid gap-5 sm:grid-cols-2">
             <div>
@@ -529,7 +529,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
           </p>
         </header>
 
-        <section className="rounded-2xl border border-border p-6">
+        <section className="border-t border-border py-6">
           <h2 className="text-lg font-semibold">Public facts</h2>
           <dl className="mt-5 grid gap-5 sm:grid-cols-2">
             <div>
@@ -578,7 +578,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
           </dl>
         </section>
 
-        <section className="rounded-2xl border border-border p-6">
+        <section className="border-t border-border py-6">
           <h2 className="text-lg font-semibold">Capabilities</h2>
           {space.publicCapabilities.length === 0 ? (
             <p className="mt-3 text-sm text-foreground-secondary">
@@ -647,7 +647,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
         </p>
       ) : null}
 
-      <section className="grid gap-5 rounded-2xl border border-border p-6 lg:grid-cols-[1fr_auto]">
+      <section className="grid gap-5 border-t border-border py-6 lg:grid-cols-[1fr_auto]">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
             {space.lifecycle === "active" ? "Public now" : "Next to publish"}
@@ -706,7 +706,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
         onSubmit={(event) => void savePublicFacts(event)}
         className="grid gap-6 lg:grid-cols-2"
       >
-        <section className="rounded-2xl border border-border p-6">
+        <section className="border-t border-border py-6">
           <h2 className="text-lg font-semibold">Public facts</h2>
           <Field.Root className="mt-5">
             <Field.Label htmlFor="space-name">Name</Field.Label>
@@ -746,7 +746,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
           </Field.Root>
         </section>
 
-        <section className="rounded-2xl border border-border p-6">
+        <section className="border-t border-border py-6">
           <h2 className="text-lg font-semibold">
             Availability and capabilities
           </h2>
@@ -861,7 +861,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
         </div>
       </form>
 
-      <section className="rounded-2xl border border-border p-6">
+      <section className="border-t border-border py-6">
         <h2 className="text-lg font-semibold">Access requests</h2>
         <p className="mt-2 text-sm text-foreground-secondary">
           Choose who may ask to use this Space. A request never grants access;
@@ -992,7 +992,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
         )}
       </section>
 
-      <details className="rounded-2xl border border-border p-6">
+      <details className="border-t border-border py-6">
         <summary className="cursor-pointer text-sm font-semibold">
           Advanced
         </summary>

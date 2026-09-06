@@ -94,78 +94,94 @@ export function SpacePublicView({
   return (
     <article className={`${styles["recordPage"]} bp-system`}>
       <div className={styles["frame"]}>
-        <header className={styles["header"]}>
-          <p className={styles["status"]}>Active Space</p>
-          <h1 className={styles["title"]}>{space.displayName}</h1>
-          <p className={styles["lede"]}>{description}</p>
-          <nav className={styles["actions"]} aria-label="Space links">
-            {space.canonicalWebsite ? (
-              <a
-                className={styles["primaryAction"]}
-                href={space.canonicalWebsite}
-                rel="noreferrer"
-                target="_blank"
-              >
-                Visit the operator ↗
-              </a>
-            ) : null}
-            {space.links.request ? (
-              <Link
-                className={styles["secondaryAction"]}
-                href={space.links.request}
-              >
-                Ask to use this Space
-              </Link>
-            ) : null}
-          </nav>
-        </header>
+        <div className={styles["opening"]}>
+          <header className={styles["header"]}>
+            <p className={styles["status"]}>
+              {space.lifecycle === "active"
+                ? "Active Space"
+                : `${space.lifecycle} Space`}
+            </p>
+            <h1 className={styles["title"]}>{space.displayName}</h1>
+            <p className={styles["lede"]}>{description}</p>
+          </header>
 
-        <section className={styles["section"]} aria-labelledby="space-facts">
-          <p className={styles["eyebrow"]}>At a glance</p>
-          <h2 id="space-facts" className={styles["sectionHeading"]}>
-            A place with an operator.
-          </h2>
-          <dl className={styles["facts"]}>
-            <div className={styles["fact"]}>
-              <dt>Place</dt>
-              <dd>{placeLabel(space)}</dd>
-            </div>
-            <div className={styles["fact"]}>
-              <dt>Operator</dt>
-              <dd>
-                <ul className={styles["inlineList"]}>
-                  {connections.operators.map((operator) => (
-                    <li key={operator.id}>{operatorContent(operator)}</li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-            <div className={styles["fact"]}>
-              <dt>Access</dt>
-              <dd>
-                {space.publicAccessSummary ??
-                  "Ask the operator for current access details."}
-              </dd>
-            </div>
-            <div className={styles["fact"]}>
-              <dt>Space requests</dt>
-              <dd>{requestLabel(space.cohortRequests)}</dd>
-            </div>
-          </dl>
-        </section>
+          <section className={styles["decision"]} aria-labelledby="space-facts">
+            <h2 id="space-facts" className={styles["sectionHeading"]}>
+              Plan your visit
+            </h2>
+            <dl className={styles["facts"]}>
+              <div className={styles["fact"]}>
+                <dt>Place</dt>
+                <dd>{placeLabel(space)}</dd>
+              </div>
+              <div className={styles["fact"]}>
+                <dt>Operator</dt>
+                <dd>
+                  <ul className={styles["inlineList"]}>
+                    {connections.operators.map((operator) => (
+                      <li key={operator.id}>{operatorContent(operator)}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+              <div className={styles["fact"]}>
+                <dt>Access</dt>
+                <dd>
+                  {space.publicAccessSummary ??
+                    "Ask the operator for current access details."}
+                </dd>
+              </div>
+              <div className={styles["fact"]}>
+                <dt>Space requests</dt>
+                <dd>{requestLabel(space.cohortRequests)}</dd>
+              </div>
+              {space.publicAvailability ? (
+                <div className={styles["fact"]}>
+                  <dt>Published availability</dt>
+                  <dd>
+                    {space.publicAvailability.summary}
+                    {space.publicAvailability.timezone
+                      ? ` Times are shown in ${space.publicAvailability.timezone}.`
+                      : ""}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+            <nav className={styles["actions"]} aria-label="Space links">
+              {space.canonicalWebsite ? (
+                <a
+                  className={
+                    styles[
+                      space.links.request ? "secondaryAction" : "primaryAction"
+                    ]
+                  }
+                  href={space.canonicalWebsite}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  Visit the operator ↗
+                </a>
+              ) : null}
+              {space.links.request ? (
+                <Link
+                  className={styles["primaryAction"]}
+                  href={space.links.request}
+                >
+                  Ask to use this Space
+                </Link>
+              ) : null}
+            </nav>
+          </section>
+        </div>
 
         <section
           className={styles["section"]}
           aria-labelledby="space-capabilities"
         >
-          <p className={styles["eyebrow"]}>Capabilities</p>
           <h2 id="space-capabilities" className={styles["sectionHeading"]}>
-            What is available here.
+            What you can do here
           </h2>
-          <p className={styles["sectionIntro"]}>
-            These capabilities come from the operator&apos;s published Space
-            record. Availability and participation remain theirs to change.
-          </p>
+
           {space.publicCapabilities.length > 0 ? (
             <ul className={styles["capabilityList"]}>
               {space.publicCapabilities.map((capability) => (
@@ -180,25 +196,15 @@ export function SpacePublicView({
               No capabilities are published for this Space yet.
             </p>
           )}
-          {space.publicAvailability ? (
-            <p className={styles["availability"]}>
-              <strong>Published availability:</strong>{" "}
-              {space.publicAvailability.summary}
-              {space.publicAvailability.timezone
-                ? ` Times are shown in ${space.publicAvailability.timezone}.`
-                : ""}
-            </p>
-          ) : null}
         </section>
 
         <section className={styles["section"]} aria-labelledby="space-activity">
-          <p className={styles["eyebrow"]}>Connected activity</p>
           <h2 id="space-activity" className={styles["sectionHeading"]}>
-            Events at this Place.
+            Events here
           </h2>
           <p className={styles["sectionIntro"]}>
-            Only Events linked to this Place appear here. Each host keeps its
-            own registration, schedule, and attendance decisions.
+            Explore the event for its schedule and the host’s registration
+            details.
           </p>
           {connections.events.length > 0 ? (
             <ul className={styles["eventList"]}>
@@ -224,44 +230,19 @@ export function SpacePublicView({
           </Link>
         </section>
 
-        <section className={styles["section"]} aria-labelledby="space-operator">
-          <div className={styles["activityGrid"]}>
-            <div className={styles["activityBlock"]}>
-              <p className={styles["eyebrow"]}>Operator</p>
-              <h2 id="space-operator" className={styles["blockHeading"]}>
-                The operator keeps the keys.
-              </h2>
-              <p className={styles["sectionIntro"]}>
-                The operator controls the Space&apos;s access, rules,
-                capabilities, availability, and participation routes. Buffalo
-                Projects publishes this projection and provides its own
-                technology where the relationship allows.
-              </p>
-              <ul className={styles["operatorList"]}>
-                {connections.operators.map((operator) => (
-                  <li className={styles["operatorRow"]} key={operator.id}>
-                    {operatorContent(operator)}
-                    <span className={styles["operatorMeta"]}>
-                      Space operator
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <aside className={styles["authority"]}>
-              <p>
-                This public page describes the operator&apos;s current record.
-                Check with the operator before relying on access, availability,
-                or participation details.
-              </p>
-              {space.links.correction ? (
-                <a className={styles["textLink"]} href={space.links.correction}>
-                  Suggest a correction
-                </a>
-              ) : null}
-            </aside>
-          </div>
-        </section>
+        <details className={styles["recordDetails"]}>
+          <summary>About this Space record</summary>
+          <p className={styles["sectionIntro"]}>
+            The operator controls access, rules, availability, and
+            participation. This page reflects their published information.
+            Confirm current details with the operator before visiting.
+          </p>
+          {space.links.correction ? (
+            <a className={styles["textLink"]} href={space.links.correction}>
+              Suggest a correction
+            </a>
+          ) : null}
+        </details>
 
         <footer className={styles["footer"]}>
           <p>

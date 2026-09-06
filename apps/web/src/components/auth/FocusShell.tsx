@@ -73,12 +73,11 @@ export function FocusShell({
         </div>
       ) : (
         <Card
-          animated
           variant="raised"
           padding="lg"
           radius="lg"
           className={cn(
-            "relative z-10 w-full border-[var(--bp-border)] shadow-[var(--bp-shadow-floating)]",
+            "relative z-10 w-full border-[var(--bp-border)] shadow-none sm:p-8",
             cardClassName,
           )}
           style={{ maxWidth, ...vt }}
@@ -117,7 +116,7 @@ function AuthEyebrow({
   ...props
 }: ComponentPropsWithoutRef<"p">) {
   return (
-    <CardMeta className={cn("text-success", className)} {...props}>
+    <CardMeta className={cn("text-primary", className)} {...props}>
       {children}
     </CardMeta>
   );
@@ -141,12 +140,12 @@ export function AuthHeader({
       {eyebrow && <AuthEyebrow>{eyebrow}</AuthEyebrow>}
       <CardTitle
         as={titleAs}
-        className="font-sans text-2xl font-semibold tracking-normal"
+        className="font-sans text-[30px] font-semibold leading-[1.12] tracking-[-0.035em]"
       >
         {title}
       </CardTitle>
       {description && (
-        <CardDescription className="text-[13px] leading-5">
+        <CardDescription className="text-sm leading-6">
           {description}
         </CardDescription>
       )}
@@ -161,7 +160,7 @@ export function AuthTextLink({
   return (
     <Link
       className={cn(
-        "font-medium text-success underline-offset-2 transition-colors hover:text-success/80 hover:underline",
+        "font-medium text-primary underline-offset-2 transition-colors hover:text-primary/80 hover:underline",
         className,
       )}
       {...props}
@@ -179,7 +178,7 @@ export function AuthInlineButton({
       variant="ghost"
       size="sm"
       className={cn(
-        "h-auto px-0 py-0 text-[12px] font-medium hover:bg-transparent hover:text-success hover:underline",
+        "h-auto px-0 py-0 text-[12px] font-medium hover:bg-transparent hover:text-primary hover:underline",
         className,
       )}
       {...props}

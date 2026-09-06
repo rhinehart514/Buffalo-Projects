@@ -79,7 +79,7 @@ export function OwnerToolbar({ handle, privacy }: Props) {
         tone="strong"
         className="flex flex-wrap items-center justify-center gap-2 rounded-shell p-2"
       >
-        <Link href="/app/settings#profile" title="Change profile publication">
+        <Link href="/app/profile" title="Change profile publication">
           <Badge
             variant={privacy === "public" ? "success" : "secondary"}
             appearance="light"

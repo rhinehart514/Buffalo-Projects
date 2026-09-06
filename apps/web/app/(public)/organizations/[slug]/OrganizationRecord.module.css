@@ -1,4 +1,5 @@
 .recordPage {
+  container-type: inline-size;
   --record-field: var(--bp-field);
   --record-ink: var(--bp-text);
   --record-muted: var(--bp-text-muted);
@@ -14,7 +15,7 @@
 }
 
 .recordFrame {
-  width: min(100% - 2.5rem, 74rem);
+  width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
   margin-inline: auto;
 }
 
@@ -22,7 +23,7 @@
   margin: 0;
   color: var(--record-faint);
   font-family: var(--font-general-sans), sans-serif;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.14em;
   line-height: 1.3;
@@ -30,25 +31,22 @@
 }
 
 .recordHeader {
-  padding-block: clamp(3.25rem, 8vw, 7rem) clamp(3.5rem, 7vw, 6rem);
-  border-top: 0.25rem solid var(--record-signal);
+  padding-block: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem);
 }
 
 .title {
   max-width: 15ch;
   margin: 1.15rem 0 0;
-  font-size: clamp(3rem, 7.5vw, 6rem);
+  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
   font-weight: 620;
   letter-spacing: -0.06em;
-  line-height: 0.9;
+  line-height: 1.04;
   text-wrap: balance;
 }
 
 .lede {
   max-width: 46rem;
   margin: 2rem 0 0;
-  padding-left: 1.25rem;
-  border-left: 2px solid var(--record-signal);
   font-size: clamp(1.05rem, 1.9vw, 1.25rem);
   line-height: 1.65;
 }
@@ -78,7 +76,7 @@
 }
 
 .section {
-  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
   border-top: 1px solid var(--record-line);
 }
 
@@ -89,10 +87,10 @@
 .sectionHeading {
   max-width: 40rem;
   margin: 0.8rem 0 0;
-  font-size: clamp(2rem, 4.5vw, 3.75rem);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 620;
   letter-spacing: -0.05em;
-  line-height: 0.98;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
@@ -190,7 +188,7 @@
   margin: 0;
   color: var(--record-faint);
   font-family: var(--font-general-sans), sans-serif;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -264,7 +262,7 @@
   outline-offset: 4px;
 }
 
-@media (max-width: 46rem) {
+@container (max-width: 46rem) {
   .recordFrame {
     width: min(100% - 2rem, 74rem);
   }
@@ -290,5 +288,30 @@
   .relationLink,
   .sourceLink {
     transition: none;
+  }
+}
+
+/* Public views also render inside an operator's preview column. */
+@container (max-width: 40rem) {
+  .recordFrame {
+    width: calc(100% - 2rem);
+  }
+
+  .recordHeader {
+    padding-block: 2rem;
+  }
+
+  .title {
+    font-size: 2.25rem;
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+  }
+
+  .section {
+    padding-block: 2rem;
+  }
+
+  .sectionHeading {
+    font-size: 1.75rem;
   }
 }

@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import type { SettingsSectionId } from "./SettingsSidenav";
 
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Surface } from "@/components/ui/Surface";
 import { Switch as ToggleSwitch } from "@/components/ui/Switch";
@@ -29,9 +28,10 @@ export function SectionCard({ id, title, danger, children }: SectionCardProps) {
       variant="panel"
       radius="lg"
       padding="xl"
-      className={
-        danger ? "border-destructive/30 bg-destructive-muted/10" : undefined
-      }
+      className={cn(
+        "scroll-mt-24 rounded-none border-x-0 border-b-0 bg-transparent px-0 py-8",
+        danger && "border-destructive/40",
+      )}
     >
       <h2
         id={`${id}-heading`}
@@ -55,14 +55,11 @@ interface SettingsRowProps {
 
 export function SettingsRow({ className, children }: SettingsRowProps) {
   return (
-    <Card
-      variant="minimal"
-      padding="sm"
-      radius="md"
-      className={cn("bg-background", className)}
+    <div
+      className={cn("border-b border-border py-4 last:border-b-0", className)}
     >
       {children}
-    </Card>
+    </div>
   );
 }
 

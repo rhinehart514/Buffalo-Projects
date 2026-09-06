@@ -7,10 +7,12 @@ import { useAppData } from "./hooks/useAppData";
 const navigationMocks = vi.hoisted(() => ({
   searchParams: new URLSearchParams(),
   newProjectModal: vi.fn(),
+  push: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => navigationMocks.searchParams,
+  useRouter: () => ({ push: navigationMocks.push }),
 }));
 
 vi.mock("./hooks/useAppData", () => ({
@@ -18,9 +20,17 @@ vi.mock("./hooks/useAppData", () => ({
 }));
 
 vi.mock("./components/NewProjectModal", () => ({
-  NewProjectModal: (props: { open: boolean; initialValue?: string }) => {
+  NewProjectModal: (props: {
+    open: boolean;
+    initialValue?: string;
+    onCreated: (id: string) => void;
+  }) => {
     navigationMocks.newProjectModal(props);
-    return null;
+    return props.open ? (
+      <button onClick={() => props.onCreated("created-project")}>
+        Finish creation
+      </button>
+    ) : null;
   },
 }));
 
@@ -135,6 +145,16 @@ describe("App HomeScreen Project index", () => {
     expect(
       screen.queryByRole("button", { name: /Preview/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it("continues directly into the created Project", async () => {
+    render(<HomeScreen />);
+    fireEvent.click(screen.getByRole("button", { name: "Add Project" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Finish creation" }),
+    );
+    expect(navigationMocks.push).toHaveBeenCalledWith("/app/created-project");
+    expect(fetchData).toHaveBeenCalledOnce();
   });
 
   it("keeps Project creation on the index", async () => {

@@ -159,7 +159,7 @@ function ResourceRow({ resource }: { resource: ManagedResource }) {
     <li className={styles["resourceRow"]}>
       <Link
         href={resource.href}
-        className={`${styles["resourceLink"]} group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/50`}
+        className={`${styles["resourceLink"]} group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring`}
       >
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-tertiary">
@@ -169,14 +169,14 @@ function ResourceRow({ resource }: { resource: ManagedResource }) {
             <span aria-hidden="true">·</span>
             <span>{titleCase(resource.role)}</span>
           </div>
-          <h3 className="mt-2 text-lg font-semibold tracking-tight text-foreground group-hover:text-success">
+          <h3 className="mt-2 text-lg font-semibold tracking-tight text-foreground group-hover:text-primary">
             {resource.name}
           </h3>
           <p className="mt-1 text-sm leading-6 text-foreground-secondary">
             {cue.detail}
           </p>
         </div>
-        <span className="shrink-0 text-sm font-medium text-success">
+        <span className="shrink-0 text-sm font-medium text-primary">
           {cue.action} →
         </span>
       </Link>
@@ -199,8 +199,8 @@ export function ManageReadyState({
     >
       <PageHeader
         eyebrow="Management"
-        title="Your next move"
-        description="Open the resource that needs your attention. Each status comes from its current lifecycle and your revocable grant."
+        title="Your organizations and spaces"
+        description="Shape what people see. Choose a resource to edit, preview, and manage within your access."
       />
 
       {managed.length > 0 ? (
@@ -211,11 +211,10 @@ export function ManageReadyState({
                 id="managed-heading"
                 className="text-base font-semibold text-foreground"
               >
-                Needs your attention
+                Managed by you
               </h2>
               <p className="mt-1 text-sm text-foreground-secondary">
-                The most relevant continuation for each resource, based on its
-                current state.
+                Choose an organization, space, or cohort to continue.
               </p>
             </div>
             <span className="text-xs tabular-nums text-foreground-tertiary">
@@ -244,7 +243,8 @@ export function ManageReadyState({
                 Available to you
               </h2>
               <p className="mt-1 text-sm text-foreground-secondary">
-                Private access without authority to operate the resource.
+                Places and groups you can access. Editing requires operator
+                permission.
               </p>
             </div>
             <span className="text-xs tabular-nums text-foreground-tertiary">
@@ -266,11 +266,11 @@ export function ManageReadyState({
         <section className="mt-10">
           <EmptyState
             title="Nothing to manage yet"
-            description="Find an Organization whose public record you are authorized to steward. A reviewed grant will bring it back here."
+            description="If you help run an organization, find its public record and request access. Approved resources will appear here."
             action={
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <ButtonLink render={<Link href="/organizations" />}>
-                  Find an Organization to steward
+                  Find your organization
                 </ButtonLink>
                 <ButtonLink render={<Link href="/" />} variant="link">
                   Return to the Map

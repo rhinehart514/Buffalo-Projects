@@ -1,5 +1,7 @@
 # How the Buffalo Projects interface is structured
 
+The accepted next-release scope and working design standard are in [next-release.md](next-release.md). It distinguishes intended direction from current implementation and keeps release publication separate from local work.
+
 Buffalo Projects uses one visual foundation across several surface types. Each surface owns the layout needed for its job. The Map, Open Cohort, public reading pages, authentication, and inherited workspace should not collapse into one universal shell.
 
 ## Structure at a glance

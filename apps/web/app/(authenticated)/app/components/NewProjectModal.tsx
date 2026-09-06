@@ -11,17 +11,12 @@ import { X } from "@/icons";
 interface NewProjectModalProps {
   open: boolean;
   onClose: () => void;
-  onCreated: () => void;
+  onCreated: (projectId: string | null) => void;
   initialValue?: string;
   finalFocus?: HTMLElement | null;
 }
 
-/**
- * One smart box, instant create. Paste a link, describe the work, or drop a
- * file/screenshot — the project exists immediately (private) and the toast
- * links to it for adjustments. The old two-tab, six-field form is gone; the
- * extraction engine (same as /join) does the typing.
- */
+/** Creates a private Project and returns it to the owning surface for continuation. */
 export function NewProjectModal({
   open,
   onClose,
@@ -51,7 +46,7 @@ export function NewProjectModal({
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm motion-reduce:backdrop-blur-none" />
         <Dialog.Popup
           finalFocus={() => finalFocus ?? null}
-          className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 font-sans focus:outline-hidden"
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto -translate-x-1/2 -translate-y-1/2 font-sans focus:outline-hidden"
         >
           <Surface
             variant="raised"
@@ -84,14 +79,14 @@ export function NewProjectModal({
               <SmartProjectInput
                 autoFocus
                 initialValue={initialValue}
-                onCreated={() => {
-                  onCreated();
+                onCreated={(projectId) => {
+                  onCreated(projectId);
                   onClose();
                 }}
               />
               <Dialog.Description className="mt-4 text-xs leading-5 text-foreground-tertiary">
-                It saves privately the moment it&apos;s added — open it to
-                adjust the name, links, or anything else.
+                Your Project starts private. You’ll go straight into it to keep
+                working.
               </Dialog.Description>
             </div>
           </Surface>

@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
-import { FolderOpen, Map, Settings } from "@/icons";
+import { FolderOpen, Map, Settings, UserRound } from "@/icons";
 
 const navItems = [
   { href: "/", label: "Map", icon: Map },
   { href: "/app", label: "Your work", icon: FolderOpen },
+  { href: "/app/profile", label: "Your profile", icon: UserRound },
   { href: "/app/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -27,7 +28,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           className="focus-blue inline-flex min-h-11 items-center gap-2 rounded-control text-sm font-semibold"
         >
           <BuffaloProjectsMark className="size-7" />
-          <span>Buffalo Projects</span>
+          <span className="hidden sm:inline">Buffalo Projects</span>
         </Link>
 
         <nav
@@ -39,12 +40,14 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               href === "/"
                 ? false
                 : href === "/app"
-                  ? !pathname.startsWith("/app/settings")
+                  ? !pathname.startsWith("/app/settings") &&
+                    !pathname.startsWith("/app/profile")
                   : pathname.startsWith(href);
             return (
               <Link
                 key={href}
                 href={href}
+                aria-label={label}
                 aria-current={active ? "page" : undefined}
                 className={[
                   "bp-hover-control focus-blue inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3 text-sm",

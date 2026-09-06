@@ -19,7 +19,7 @@ interface Params {
   params: Promise<{ slug: string }>;
 }
 
-export function spaceDescription(
+function spaceDescription(
   space: Awaited<ReturnType<typeof resolvePublicSpaceProjection>>,
 ): string {
   return (

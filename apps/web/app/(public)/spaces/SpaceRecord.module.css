@@ -1,4 +1,5 @@
 .recordPage {
+  container-type: inline-size;
   --space-field: var(--bp-field);
   --space-ink: var(--bp-text);
   --space-muted: var(--bp-text-muted);
@@ -14,13 +15,12 @@
 }
 
 .frame {
-  width: min(100% - 2.5rem, 74rem);
+  width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
   margin-inline: auto;
 }
 
 .header {
-  padding-block: clamp(3.25rem, 8vw, 7rem) clamp(3.5rem, 7vw, 6rem);
-  border-top: 0.25rem solid var(--space-signal);
+  padding-block: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem);
 }
 
 .eyebrow,
@@ -29,7 +29,7 @@
   margin: 0;
   color: var(--space-faint);
   font-family: var(--font-general-sans), sans-serif;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.14em;
   line-height: 1.35;
@@ -42,19 +42,18 @@
 
 .title {
   max-width: 15ch;
+  overflow-wrap: anywhere;
   margin: 1.15rem 0 0;
-  font-size: clamp(3rem, 7.5vw, 6rem);
+  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
   font-weight: 620;
   letter-spacing: -0.06em;
-  line-height: 0.9;
+  line-height: 1.04;
   text-wrap: balance;
 }
 
 .lede {
   max-width: 46rem;
   margin: 2rem 0 0;
-  padding-left: 1.25rem;
-  border-left: 2px solid var(--space-signal);
   font-size: clamp(1.05rem, 1.9vw, 1.25rem);
   line-height: 1.65;
 }
@@ -100,17 +99,17 @@
 }
 
 .section {
-  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
   border-top: 1px solid var(--space-line);
 }
 
 .sectionHeading {
   max-width: 40rem;
   margin: 0.8rem 0 0;
-  font-size: clamp(2rem, 4.5vw, 3.75rem);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 620;
   letter-spacing: -0.05em;
-  line-height: 0.98;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
@@ -143,7 +142,7 @@
 .fact dt {
   color: var(--space-faint);
   font-family: var(--font-general-sans), sans-serif;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -206,7 +205,7 @@
 .sourceMeta {
   margin: 0;
   color: var(--space-muted);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   line-height: 1.7;
 }
 
@@ -270,7 +269,7 @@
 .empty {
   margin: 1.35rem 0 0;
   color: var(--space-muted);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   line-height: 1.7;
 }
 
@@ -280,7 +279,7 @@
   padding-left: 1rem;
   border-left: 2px solid var(--space-signal);
   color: var(--space-muted);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   line-height: 1.7;
 }
 
@@ -308,7 +307,7 @@
 
 .sourceMeta {
   color: var(--space-faint);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .authority {
@@ -319,7 +318,7 @@
 .authority p {
   margin: 0;
   color: var(--space-muted);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   line-height: 1.7;
 }
 
@@ -353,7 +352,7 @@
   outline-offset: 4px;
 }
 
-@media (max-width: 54rem) {
+@container (max-width: 54rem) {
   .frame {
     width: min(100% - 2rem, 74rem);
   }
@@ -381,7 +380,7 @@
   }
 }
 
-@media (max-width: 40rem) {
+@container (max-width: 40rem) {
   .facts {
     grid-template-columns: 1fr;
   }
@@ -415,5 +414,92 @@
   .operatorName,
   .sourceName {
     transition: none;
+  }
+}
+
+/* Public views also render inside an operator's preview column. */
+@container (max-width: 40rem) {
+  .frame {
+    width: calc(100% - 2rem);
+  }
+
+  .header {
+    padding-block: 2rem;
+  }
+
+  .title {
+    font-size: 2.25rem;
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+  }
+
+  .section {
+    padding-block: 2rem;
+  }
+
+  .sectionHeading {
+    font-size: 1.75rem;
+  }
+}
+
+/* The invitation and access decision stay together; narrow previews reflow. */
+.opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5cqw, 5rem);
+  align-items: start;
+  padding-block: clamp(2rem, 5cqw, 4rem);
+}
+.opening .header {
+  padding-block: 0;
+}
+.decision {
+  padding: 1.5rem;
+  border: 1px solid var(--space-line);
+  border-radius: var(--bp-radius-panel);
+  background: var(--bp-surface);
+}
+.decision .sectionHeading {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.025em;
+}
+.decision .facts {
+  grid-template-columns: 1fr;
+  margin-top: 1rem;
+  border-top: 0;
+}
+.decision .fact {
+  padding: 0.875rem 0;
+  border-left: 0;
+  border-top: 0;
+}
+.decision .actions {
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 1.25rem;
+}
+.recordDetails {
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--space-line);
+}
+.recordDetails summary {
+  width: fit-content;
+  padding-block: 0.5rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.recordDetails summary:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 4px;
+}
+.recordDetails .textLink {
+  display: inline-block;
+  margin-top: 1rem;
+}
+@container (max-width: 54rem) {
+  .opening {
+    grid-template-columns: 1fr;
   }
 }

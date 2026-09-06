@@ -99,7 +99,6 @@ const forbiddenLaunchCopy = [
 const forbiddenActiveRoutePatterns = [
   /["'`](\/dashboard(?:\/[^"'`]*)?)["'`]/,
   /["'`]\/app\/log(?:[/?#"'`]|$)/,
-  /["'`]\/app\/profile(?:[/?#"'`]|$)/,
   /["'`]\/app\/project(?:[/?#"'`]|$)/,
   /["'`]\/app\/integrations(?:[/?#"'`]|$)/,
   /["'`]\/app\/opportunities(?:[/?#"'`]|$)/,
