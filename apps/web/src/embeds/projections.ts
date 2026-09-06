@@ -13,15 +13,32 @@ import {
   type PublicSpaceResolverDependencies,
 } from "@/composition/publicSpaces";
 import {
-  buildOrganizationPublicProjection,
-  projectPublicOrganization,
-} from "@/organizations/projections";
-import { findDerivedPublicOrganization } from "@/organizations/publicIndex";
-import { createOrganizationRepository } from "@/organizations/repository";
+  findPublicOrganization,
+  type OrganizationPublicRepository,
+} from "@/organizations/capabilities";
 import { getSiteUrl } from "@/utils/env";
 
 function absoluteUrl(value: string, siteUrl: string): string {
   return new URL(value, `${siteUrl}/`).toString();
+}
+
+function publicHttpsUrl(value: string | null): string | null {
+  if (!value) {
+    return null;
+  }
+  try {
+    const url = new URL(value);
+    if (
+      url.protocol !== "https:" ||
+      url.username !== "" ||
+      url.password !== ""
+    ) {
+      return null;
+    }
+    return value;
+  } catch {
+    return null;
+  }
 }
 
 function emptySections(): PublicEmbedProjectionV1["sections"] {
@@ -37,31 +54,36 @@ function emptySections(): PublicEmbedProjectionV1["sections"] {
 async function organizationProjection(
   request: EmbedProjectionRequest,
   siteUrl: string,
+  repository?: OrganizationPublicRepository,
 ): Promise<PublicEmbedProjectionV1 | null> {
-  const repository = createOrganizationRepository();
-  const persisted = await repository.get(request.configuration.resourceId);
-  const organization =
-    persisted ??
-    findDerivedPublicOrganization(request.configuration.resourceId);
-  if (!organization) {
+  const result = await findPublicOrganization(
+    { idOrSlug: request.configuration.resourceId },
+    repository,
+  );
+  if (!result.found) {
     return null;
   }
-  const options = persisted
-    ? {
-        resolutions: await repository.listIdentityResolutions(),
-        connectedSources: await repository.listSourceConnections(persisted.id),
-      }
-    : {};
-  const projected = persisted
-    ? projectPublicOrganization(organization, options)
-    : {
-        ok: true as const,
-        value: buildOrganizationPublicProjection(organization),
-      };
-  if (!projected.ok) {
-    return null;
+  const value = result.projection;
+  const identityLinks: { label: string; href: string }[] = [];
+  const seenLinks = new Set<string>();
+  const addIdentityLink = (label: string, href: string): void => {
+    const publicHref = publicHttpsUrl(href);
+    if (!publicHref) {
+      return;
+    }
+    const dedupeKey = new URL(publicHref).toString();
+    if (seenLinks.has(dedupeKey)) {
+      return;
+    }
+    seenLinks.add(dedupeKey);
+    identityLinks.push({ label, href: publicHref });
+  };
+  if (value.organization.canonicalWebsite) {
+    addIdentityLink("Website", value.organization.canonicalWebsite);
   }
-  const value = projected.value;
+  for (const link of value.organization.authoredLinks) {
+    addIdentityLink(link.label, link.url);
+  }
   return {
     schemaVersion: 1,
     projectionVersion: "organization.v1",
@@ -73,14 +95,10 @@ async function organizationProjection(
       ...emptySections(),
       identity: {
         description: value.organization.authoredDescription,
-        links: value.organization.authoredLinks.flatMap((link) =>
-          link.url.startsWith("https://")
-            ? [{ label: link.label, href: link.url }]
-            : [],
-        ),
+        links: identityLinks,
       },
       activity: {
-        jobs: value.jobs.map((job) => ({
+        jobs: value.jobs.slice(0, 24).map((job) => ({
           kind: "job" as const,
           title: job.title,
           href: absoluteUrl(job.href, siteUrl),
@@ -88,7 +106,7 @@ async function organizationProjection(
           dateLabel: null,
           sourceLabel: job.sourceId,
         })),
-        events: value.events.map((event) => ({
+        events: value.events.slice(0, 24).map((event) => ({
           kind: "event" as const,
           title: event.name,
           href: absoluteUrl(event.href, siteUrl),
@@ -124,6 +142,7 @@ async function spaceProjection(
   if (!value) {
     return null;
   }
+  const canonicalWebsite = publicHttpsUrl(value.canonicalWebsite);
   return {
     schemaVersion: 1,
     projectionVersion: "space.v1",
@@ -133,7 +152,17 @@ async function spaceProjection(
     title: value.displayName,
     sections: {
       ...emptySections(),
-      identity: { description: value.authoredDescription, links: [] },
+      identity: {
+        description: value.authoredDescription,
+        links: canonicalWebsite
+          ? [
+              {
+                label: `Visit ${value.displayName} website`,
+                href: canonicalWebsite,
+              },
+            ]
+          : [],
+      },
       availability: value.publicAvailability
         ? {
             summary: value.publicAvailability.summary,
@@ -206,6 +235,7 @@ export class BuffaloEmbedProjectionRepository implements EmbedProjectionReposito
   constructor(
     private readonly siteUrl = getSiteUrl(),
     private readonly publicSpaceDependencies?: PublicSpaceResolverDependencies,
+    private readonly organizationRepository?: OrganizationPublicRepository,
   ) {}
 
   async getPublicProjection(
@@ -213,7 +243,11 @@ export class BuffaloEmbedProjectionRepository implements EmbedProjectionReposito
   ): Promise<PublicEmbedProjectionV1 | null> {
     switch (request.configuration.resourceType) {
       case "organization":
-        return organizationProjection(request, this.siteUrl);
+        return organizationProjection(
+          request,
+          this.siteUrl,
+          this.organizationRepository,
+        );
       case "space":
         return spaceProjection(
           request,
@@ -228,6 +262,12 @@ export class BuffaloEmbedProjectionRepository implements EmbedProjectionReposito
 
 export function createEmbedProjectionRepository(
   siteUrl = getSiteUrl(),
+  publicSpaceDependencies?: PublicSpaceResolverDependencies,
+  organizationRepository?: OrganizationPublicRepository,
 ): EmbedProjectionRepository {
-  return new BuffaloEmbedProjectionRepository(siteUrl);
+  return new BuffaloEmbedProjectionRepository(
+    siteUrl,
+    publicSpaceDependencies,
+    organizationRepository,
+  );
 }

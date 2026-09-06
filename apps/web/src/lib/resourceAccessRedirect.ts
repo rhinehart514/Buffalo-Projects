@@ -1,4 +1,5 @@
 const ORGANIZATION_CLAIM_PATH = /^\/organizations\/[^/?#]+\/claim(?:[/?#]|$)/u;
+const MANAGEMENT_PATH = /^\/manage(?:[/?#]|$)/u;
 
 /** Routes that require an account identity but must not create a Builder. */
 export function isResourceAccessRedirect(
@@ -8,8 +9,7 @@ export function isResourceAccessRedirect(
     return false;
   }
   return (
-    destination === "/manage" ||
-    destination.startsWith("/manage/") ||
+    MANAGEMENT_PATH.test(destination) ||
     ORGANIZATION_CLAIM_PATH.test(destination)
   );
 }

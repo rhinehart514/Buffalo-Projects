@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { OrganizationCapabilityError } from "@/organizations/capabilities";
+
 import { createPublicOrganizationHandler } from "./handler";
 
 const projection = {
@@ -76,6 +78,26 @@ describe("GET /api/organizations/[idOrSlug]", () => {
 
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: "Organization not found" });
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+
+  it("returns 503 when the canonical public read is unavailable", async () => {
+    const findOrganization = vi
+      .fn()
+      .mockRejectedValue(
+        new OrganizationCapabilityError(
+          "repository_error",
+          "Organization public record could not be read",
+        ),
+      );
+    const GET = createPublicOrganizationHandler({ findOrganization });
+
+    const response = await GET("test-organization");
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      error: "Organization could not be read",
+    });
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
   });
 

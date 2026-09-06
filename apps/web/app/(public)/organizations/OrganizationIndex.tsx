@@ -11,24 +11,10 @@ export interface OrganizationIndexItem {
   readonly identityState: string;
   readonly name: string;
   readonly slug: string;
-  readonly updatedAt: string;
 }
 
 function stateLabel(value: string): string {
   return value === "reviewed" ? "Reviewed identity" : "Provisional identity";
-}
-
-function observedLabel(value: string): string {
-  const timestamp = Date.parse(value);
-  if (!Number.isFinite(timestamp)) {
-    return "Observation date unavailable";
-  }
-  return `Observed ${new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "America/New_York",
-  }).format(new Date(timestamp))}`;
 }
 
 export function OrganizationIndex({
@@ -79,10 +65,7 @@ export function OrganizationIndex({
               >
                 <span className={styles["identity"]}>
                   <strong>{organization.name}</strong>
-                  <span>
-                    {stateLabel(organization.identityState)} ·{" "}
-                    {observedLabel(organization.updatedAt)}
-                  </span>
+                  <span>{stateLabel(organization.identityState)}</span>
                 </span>
                 <span className={styles["open"]}>Open record →</span>
               </a>

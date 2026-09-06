@@ -542,6 +542,31 @@ test("rejects retired product paths, endpoint callers, and a parallel raw-work l
   assert.ok(result.includes("retired-storage-owner"));
 });
 
+test("permits the explicit account reset script without admitting other retired-data scripts", async () => {
+  const source =
+    'const collections = ["discoveryEvents", "proof_clicks", "builderSearchIndex", "rawWorkEvents"];\n';
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/scripts/wipe-all-accounts.ts": source,
+    "apps/web/scripts/rebuild-retired-data.ts": source,
+  });
+  const violations = await collectArchitectureViolations(root);
+  assert.equal(
+    violations.filter(
+      (item) => item.file === "apps/web/scripts/wipe-all-accounts.ts",
+    ).length,
+    0,
+  );
+  assert.equal(
+    violations.filter(
+      (item) =>
+        item.file === "apps/web/scripts/rebuild-retired-data.ts" &&
+        item.code === "retired-storage-owner",
+    ).length,
+    4,
+  );
+});
+
 test("keeps the retired proof-click ledger limited to deletion and retention work", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),

@@ -22,16 +22,14 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "A free working room in Buffalo.",
+        name: "Bring something you want to move forward.",
       }),
     ).toBeVisible();
     await expect(
       page.getByText("469 Franklin Makerspace", { exact: false }).first(),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        /Draft Space record awaiting operator confirmation\. Independently operated/,
-      ),
+      page.getByText(/The evening and operating details are not confirmed/),
     ).toBeVisible();
     await expect(
       page.getByText("Beginners are welcome.", { exact: false }).first(),
@@ -39,7 +37,7 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "Bring real work. Work beside others. Make progress.",
+        name: "Which evening could work for you?",
       }),
     ).toBeVisible();
     await expect(
@@ -79,9 +77,9 @@ test.describe("Buffalo Projects public journey", () => {
       }),
     ).toHaveValue("prototype a neighborhood tool");
     const handoff = page.getByRole("link", {
-      name: "Bring real work to the free working room",
+      name: "Explore Spaces in Buffalo",
     });
-    await expect(handoff).toHaveAttribute("href", "/open-cohort");
+    await expect(handoff).toHaveAttribute("href", "/spaces");
   });
 
   test("keeps carried Map context editable and unsaved until explicit approval", async ({

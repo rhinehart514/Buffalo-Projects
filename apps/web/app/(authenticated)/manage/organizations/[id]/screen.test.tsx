@@ -94,6 +94,14 @@ const managed = {
   organization,
   role: "owner" as const,
   permissions: ["edit", "preview", "export"] as const,
+  spaces: [
+    {
+      displayName: "Example Workshop",
+      href: "/spaces/example-workshop",
+      placeLabel: "Buffalo",
+      summary: "Published operator access.",
+    },
+  ],
 };
 
 const signedInUser: User = {
@@ -183,7 +191,10 @@ describe("Organization management screen", () => {
     expect(
       await screen.findAllByRole("heading", { name: "Example Organization" }),
     ).not.toHaveLength(0);
-    expect(screen.getByText("Live public record")).toBeInTheDocument();
+    expect(screen.getByText("Published page")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Example Workshop/ }),
+    ).toHaveAttribute("href", "/spaces/example-workshop");
     expect(screen.getByText("Example source ↗")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Authored Organization fields" }),
@@ -248,7 +259,10 @@ describe("Organization management screen", () => {
       screen.getByRole("button", { name: "Preview public revision" }),
     );
 
-    expect(await screen.findByText("Exact draft projection")).toBeVisible();
+    expect(await screen.findByText("Preview")).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: /Example Workshop/ }),
+    ).toHaveAttribute("href", "/spaces/example-workshop");
     expect(
       screen.getByRole("button", { name: "Publish reviewed revision" }),
     ).toBeEnabled();
@@ -466,8 +480,105 @@ describe("Organization management screen", () => {
     expect(
       screen.getByText(/private record remains manageable/i),
     ).toBeVisible();
-    expect(screen.queryByText("Live public record")).not.toBeInTheDocument();
+    expect(screen.queryByText("Published page")).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("previews an inactive owner draft before activating it", async () => {
+    setAuth(true);
+    const user = userEvent.setup();
+    const inactive = { ...organization, lifecycle: "inactive" as const };
+    const active = { ...organization, revision: 5 };
+    const fetchMock = stubFetch(async (input, init) => {
+      const url = String(input);
+      if (url === `${manageUrl()}/activate` && init?.method === "POST") {
+        return response({ organization: active, projection });
+      }
+      if (url.endsWith("/preview") && init?.method === "POST") {
+        return response({ projection });
+      }
+      if (url === manageUrl()) {
+        return response({
+          ...managed,
+          organization: inactive,
+          permissions: ["edit", "preview", "export", "withdraw"],
+        });
+      }
+      return response({ error: "Organization not found" }, 404);
+    });
+
+    render(<OrganizationManagementScreen organizationId={organization.id} />);
+
+    expect(
+      await screen.findByRole("button", { name: "Preview activation" }),
+    ).toBeEnabled();
+    await user.click(
+      screen.getByRole("button", { name: "Preview activation" }),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Activate reviewed revision" }),
+    ).toBeEnabled();
+    await user.click(
+      screen.getByRole("button", { name: "Activate reviewed revision" }),
+    );
+
+    expect(
+      await screen.findByText(
+        "Organization activated. The live public record is now available.",
+      ),
+    ).toBeVisible();
+    expect(
+      fetchMock.mock.calls.some(
+        ([input, init]) =>
+          String(input) === `${manageUrl()}/activate` &&
+          init?.method === "POST",
+      ),
+    ).toBe(true);
+  });
+
+  it("saves inactive Organization edits without previewing or publishing", async () => {
+    setAuth(true);
+    const user = userEvent.setup();
+    const inactive = { ...organization, lifecycle: "inactive" as const };
+    const fetchMock = stubFetch(async (input, init) => {
+      if (String(input) === manageUrl() && init?.method === "PATCH") {
+        return response({
+          organization: {
+            ...inactive,
+            authoredDescription: "Private design edit",
+            revision: 5,
+          },
+        });
+      }
+      if (String(input) === manageUrl()) {
+        return response({ ...managed, organization: inactive });
+      }
+      return response({ error: "Organization not found" }, 404);
+    });
+    render(<OrganizationManagementScreen organizationId={organization.id} />);
+    const description = await screen.findByLabelText("Authored description");
+    await user.clear(description);
+    await user.type(description, "Private design edit");
+    await user.click(
+      screen.getByRole("button", { name: "Save private changes" }),
+    );
+    expect(
+      await screen.findByText(
+        "Private changes saved. This Organization remains unpublished.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Publish reviewed revision" }),
+    ).toBeDisabled();
+    const writes = fetchMock.mock.calls.filter(
+      ([, init]) => init?.method === "PATCH" || init?.method === "POST",
+    );
+    expect(writes).toHaveLength(1);
+    expect(writes[0]?.[0]).toBe(manageUrl());
+    expect(JSON.parse(String(writes[0]?.[1]?.body))).toMatchObject({
+      expectedRevision: 4,
+      authoredDescription: "Private design edit",
+    });
   });
 
   it("shows missing only when neither management nor public state is reachable", async () => {

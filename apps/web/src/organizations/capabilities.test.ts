@@ -1,9 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   findPublicOrganization,
+  listPublicOrganizationProjections,
   type OrganizationPublicRepository,
 } from "./capabilities";
+import {
+  ORGANIZATION_NOW,
+  organizationRecordFixture,
+  organizationSourceFixture,
+} from "./testFixtures";
 import { getPublicOrganizations } from "./publicIndex";
 
 function organizationRepositoryFixture(
@@ -13,7 +19,38 @@ function organizationRepositoryFixture(
 }
 
 describe("Organization public capability", () => {
-  it("keeps source-backed Organizations readable before organizationsV2 is populated", async () => {
+  it("keeps source-backed Organizations readable after a successful canonical miss", async () => {
+    const expected = getPublicOrganizations()[0];
+    expect(expected).toBeDefined();
+    if (!expected) {
+      throw new Error(
+        "Expected current Jobs or Events to name an Organization",
+      );
+    }
+    const repository: OrganizationPublicRepository = {
+      get: async () => null,
+      getBySlug: async () => null,
+    };
+
+    const result = await findPublicOrganization(
+      { idOrSlug: expected.slug },
+      repository,
+      { generatedAt: ORGANIZATION_NOW },
+    );
+
+    expect(result).toMatchObject({
+      found: true,
+      projection: {
+        organization: {
+          id: expected.id,
+          slug: expected.slug,
+          stewardship: "unclaimed",
+        },
+      },
+    });
+  });
+
+  it("surfaces a canonical read failure instead of bypassing publication state", async () => {
     const expected = getPublicOrganizations()[0];
     expect(expected).toBeDefined();
     if (!expected) {
@@ -30,25 +67,16 @@ describe("Organization public capability", () => {
       },
     });
 
-    const result = await findPublicOrganization(
-      { idOrSlug: expected.slug },
-      unavailableRepository,
-      { generatedAt: "2026-09-02T12:00:00.000Z" },
-    );
-
-    expect(result).toMatchObject({
-      found: true,
-      projection: {
-        organization: {
-          id: expected.id,
-          slug: expected.slug,
-          stewardship: "unclaimed",
-        },
-      },
-    });
+    await expect(
+      findPublicOrganization(
+        { idOrSlug: expected.slug },
+        unavailableRepository,
+        { generatedAt: "2026-09-02T12:00:00.000Z" },
+      ),
+    ).rejects.toMatchObject({ code: "repository_error" });
   });
 
-  it("returns the source-backed fallback when the datastore read never settles", async () => {
+  it("surfaces a canonical read timeout instead of bypassing publication state", async () => {
     const expected = getPublicOrganizations()[0];
     expect(expected).toBeDefined();
     if (!expected) {
@@ -60,16 +88,132 @@ describe("Organization public capability", () => {
       getBySlug: () => never,
     });
 
+    await expect(
+      findPublicOrganization(
+        { idOrSlug: expected.slug },
+        repository,
+        { generatedAt: "2026-09-02T12:00:00.000Z" },
+        5,
+      ),
+    ).rejects.toMatchObject({ code: "repository_error" });
+  });
+
+  it("hydrates authored fields and connected Sources from the canonical record", async () => {
+    const organization = organizationRecordFixture({
+      authoredDescription: "Maintained by its steward.",
+      canonicalWebsite: "https://canonical.example",
+    });
+    const source = organizationSourceFixture({
+      organizationId: organization.id,
+      sourceId: "source:canonical",
+      canonicalUrl: "https://canonical.example/source",
+      sourceOwnerName: "Canonical source",
+    });
+    const repository: OrganizationPublicRepository = {
+      get: vi.fn().mockResolvedValue(organization),
+      getBySlug: vi.fn().mockResolvedValue(organization),
+      listIdentityResolutions: vi.fn().mockResolvedValue([]),
+      listSourceConnections: vi.fn().mockResolvedValue([source]),
+    };
+
     const result = await findPublicOrganization(
-      { idOrSlug: expected.slug },
+      { idOrSlug: organization.slug },
       repository,
-      { generatedAt: "2026-09-02T12:00:00.000Z" },
-      5,
+      { generatedAt: ORGANIZATION_NOW },
     );
 
     expect(result).toMatchObject({
       found: true,
-      projection: { organization: { id: expected.id } },
+      projection: {
+        organization: {
+          id: organization.id,
+          authoredDescription: "Maintained by its steward.",
+          canonicalWebsite: "https://canonical.example",
+        },
+        sources: [
+          {
+            sourceId: "source:canonical",
+            ownerName: "Canonical source",
+            canonicalUrl: "https://canonical.example/source",
+            status: "connected",
+          },
+        ],
+      },
     });
+    expect(repository.listIdentityResolutions).toHaveBeenCalledTimes(1);
+    expect(repository.listSourceConnections).toHaveBeenCalledWith(
+      organization.id,
+    );
+  });
+
+  it("keeps a canonical non-public Organization hidden instead of falling back to a duplicate", async () => {
+    const organization = organizationRecordFixture({
+      lifecycle: "closed",
+      stewardship: "unclaimed",
+    });
+    const repository: OrganizationPublicRepository = {
+      get: vi.fn().mockResolvedValue(organization),
+      getBySlug: vi.fn().mockResolvedValue(organization),
+    };
+
+    await expect(
+      findPublicOrganization({ idOrSlug: organization.slug }, repository),
+    ).resolves.toEqual({ found: false, projection: null });
+  });
+
+  it("propagates canonical child-read failures instead of changing public associations", async () => {
+    const organization = organizationRecordFixture();
+    const repository: OrganizationPublicRepository = {
+      get: vi.fn().mockResolvedValue(organization),
+      getBySlug: vi.fn().mockResolvedValue(organization),
+      listIdentityResolutions: vi.fn().mockRejectedValue(new Error("offline")),
+    };
+
+    await expect(
+      findPublicOrganization({ idOrSlug: organization.id }, repository),
+    ).rejects.toMatchObject({ code: "repository_error" });
+  });
+
+  it("merges canonical public records ahead of source-derived migration records", async () => {
+    const organization = organizationRecordFixture({
+      authoredDescription: "The canonical description.",
+    });
+    const repository: OrganizationPublicRepository = {
+      get: vi.fn().mockResolvedValue(organization),
+      getBySlug: vi.fn().mockResolvedValue(organization),
+      list: vi.fn().mockResolvedValue([organization]),
+      listIdentityResolutions: vi.fn().mockResolvedValue([]),
+      listSourceConnections: vi.fn().mockResolvedValue([]),
+    };
+
+    const projections = await listPublicOrganizationProjections(repository, {
+      generatedAt: ORGANIZATION_NOW,
+      readers: { listJobs: () => [], listEvents: () => [] },
+    });
+
+    expect(projections).toEqual([
+      expect.objectContaining({
+        organization: expect.objectContaining({
+          id: organization.id,
+          authoredDescription: "The canonical description.",
+        }),
+      }),
+    ]);
+  });
+
+  it("surfaces a canonical list failure instead of restoring source-derived records", async () => {
+    const repository: OrganizationPublicRepository = {
+      get: vi.fn().mockResolvedValue(null),
+      getBySlug: vi.fn().mockResolvedValue(null),
+      list: vi.fn().mockRejectedValue(new Error("offline")),
+    };
+
+    await expect(
+      listPublicOrganizationProjections(
+        repository,
+        { generatedAt: ORGANIZATION_NOW },
+        5,
+      ),
+    ).rejects.toMatchObject({ code: "repository_error" });
   });
 });

@@ -5,9 +5,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ManagementSignUpScreen } from "./management-screen";
 
-const mocks = vi.hoisted(() => ({
+const mocks = vi.hoisted<{
+  push: ReturnType<typeof vi.fn>;
+  signUp: ReturnType<typeof vi.fn>;
+  user: { email: string; emailVerified: boolean } | null;
+}>(() => ({
   push: vi.fn(),
   signUp: vi.fn(),
+  user: null,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -17,6 +22,9 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/stores/authStore", async () => {
   const React = (await vi.importActual("react")) as typeof ReactTypes;
   const state = {
+    get user() {
+      return mocks.user;
+    },
     signUp: mocks.signUp,
     error: null,
     clearError: vi.fn(),
@@ -34,7 +42,18 @@ vi.mock("@/stores/authStore", async () => {
 describe("ManagementSignUpScreen", () => {
   beforeEach(() => {
     mocks.push.mockReset();
+    mocks.user = null;
     mocks.signUp.mockReset().mockResolvedValue(undefined);
+  });
+
+  it("restores verification for an existing unverified account after reload", () => {
+    mocks.user = { email: "avery@example.org", emailVerified: false };
+    render(<ManagementSignUpScreen destination="/manage" />);
+    expect(
+      screen.getByRole("heading", { name: "Verify your email to continue" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+    expect(mocks.push).not.toHaveBeenCalled();
   });
 
   it("creates private auth identity without asking for a Builder handle", async () => {
@@ -58,6 +77,9 @@ describe("ManagementSignUpScreen", () => {
       "Strongpass1",
       { firstName: "Avery Operator" },
     );
-    expect(mocks.push).toHaveBeenCalledWith("/manage/organizations/example");
+    expect(mocks.push).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("heading", { name: "Verify your email to continue" }),
+    ).toBeInTheDocument();
   });
 });

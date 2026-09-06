@@ -73,6 +73,9 @@ jobs:
       - name: Run emulator proof-loop E2E (Chromium)
         run: pnpm --filter @buffalo/web test:e2e:emulator:proof
 
+      - name: Run connected discovery and owner publication E2E (Chromium)
+        run: pnpm --filter @buffalo/web test:e2e:connected
+
       - name: Stop emulators
         if: always()
         run: |

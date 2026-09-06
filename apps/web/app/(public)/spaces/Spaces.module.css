@@ -162,6 +162,31 @@
   line-height: 1.7;
 }
 
+.activeSpace .spaceMeta {
+  margin-top: 1.15rem;
+  color: var(--bp-text-faint);
+  font-family: var(--font-general-sans), sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+}
+
+.planned {
+  border-top: 2px solid var(--bp-text);
+  padding-top: 1.25rem;
+}
+
+.plannedActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  margin-top: 1.75rem;
+}
+
+.plannedActions .spaceLink,
+.plannedActions .textLink {
+  margin-top: 0;
+}
+
 .featured {
   display: grid;
   gap: 0;

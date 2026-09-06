@@ -1,7 +1,16 @@
 import Link from "next/link";
 
+import styles from "./OrganizationRecord.module.css";
+
 import { managedResourceHref } from "@/lib/managedResourceRoutes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+
+export interface OrganizationSpaceLink {
+  readonly displayName: string;
+  readonly href: string;
+  readonly placeLabel: string;
+  readonly summary: string | null;
+}
 
 function countLabel(count: number, singular: string, plural = `${singular}s`) {
   return `${count.toLocaleString("en-US")} ${count === 1 ? singular : plural}`;
@@ -14,6 +23,26 @@ function statusLabel(value: string): string {
     .join(" ");
 }
 
+function dateLabel(value: string): string {
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) {
+    return "Date unavailable";
+  }
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "America/New_York",
+  }).format(new Date(timestamp));
+}
+
+function sourceDateLabel(
+  status: OrganizationPublicProjectionV1["sources"][number]["status"],
+  value: string,
+): string {
+  return `${status === "connected" ? "Updated" : "Observed"} ${dateLabel(value)}`;
+}
+
 export function organizationDescription(
   projection: OrganizationPublicProjectionV1,
 ): string {
@@ -23,255 +52,243 @@ export function organizationDescription(
   );
 }
 
+function stewardshipHref(
+  organization: OrganizationPublicProjectionV1["organization"],
+): string {
+  return organization.stewardship === "stewarded"
+    ? managedResourceHref("organization", organization.id)
+    : `/organizations/${encodeURIComponent(organization.slug)}/claim`;
+}
+
+function stewardshipLabel(
+  organization: OrganizationPublicProjectionV1["organization"],
+): string {
+  if (organization.stewardship === "unclaimed") {
+    return "Request stewardship";
+  }
+  if (organization.stewardship === "pending") {
+    return "Review stewardship status";
+  }
+  return "Manage this Organization";
+}
+
 /** The single production renderer used by both the public route and draft preview. */
 export function OrganizationPublicView({
   projection,
+  spaces = [],
 }: {
   readonly projection: OrganizationPublicProjectionV1;
+  readonly spaces?: readonly OrganizationSpaceLink[];
 }) {
   const { organization, jobs, events, sources, observedLocations } = projection;
   const description = organizationDescription(projection);
-  const stewardshipHref =
-    organization.stewardship === "stewarded"
-      ? managedResourceHref("organization", organization.id)
-      : `/organizations/${encodeURIComponent(organization.slug)}/claim`;
-  const stewardshipLabel =
-    organization.stewardship === "unclaimed"
-      ? "Request stewardship"
-      : organization.stewardship === "pending"
-        ? "Review stewardship status"
-        : "Manage this Organization";
+  const officialWebsite =
+    organization.canonicalWebsite ??
+    organization.authoredLinks.find((link) => link.kind === "website")?.url ??
+    null;
+  const additionalLinks = organization.authoredLinks.filter(
+    (link) => link.url !== officialWebsite,
+  );
 
   return (
-    <article className="bp-system mx-auto w-full max-w-[1180px] bg-[var(--bp-field)] px-5 pb-20 pt-10 text-[var(--bp-text)] [box-shadow:0_0_0_100vmax_var(--bp-field)] [clip-path:inset(0_-100vmax)] sm:px-8 sm:pb-28 sm:pt-16">
-      <header className="border-t-4 border-[var(--bp-signal-active)] pt-8">
-        <p className="eyebrow">Organizations / Source-backed public record</p>
-        <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-20">
-          <div>
-            <h1 className="max-w-[900px] text-[44px] font-semibold leading-[0.96] tracking-[-0.05em] sm:text-[68px]">
-              {organization.displayName}
-            </h1>
-            <p className="mt-7 max-w-[68ch] border-l-2 border-[var(--bp-signal-active)] pl-5 text-[17px] leading-8 text-[var(--bp-text)] sm:text-[19px]">
-              {description}
-            </p>
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-[13px]">
-              {organization.canonicalWebsite ? (
+    <article className={`${styles["recordPage"]} bp-system`}>
+      <div className={styles["recordFrame"]}>
+        <header className={styles["recordHeader"]}>
+          <p className={styles["eyebrow"]}>Organization</p>
+          <h1 className={styles["title"]}>{organization.displayName}</h1>
+          <p className={styles["lede"]}>{description}</p>
+          {officialWebsite || additionalLinks.length > 0 ? (
+            <div className={styles["actions"]}>
+              {officialWebsite ? (
                 <a
-                  className="focus-blue font-semibold underline decoration-[var(--bp-border-signal)] underline-offset-4 hover:decoration-[var(--bp-signal-active)]"
-                  href={organization.canonicalWebsite}
+                  className={styles["action"]}
+                  href={officialWebsite}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Visit the organization source ↗
+                  Visit the official site ↗
                 </a>
               ) : null}
-              <Link
-                className="focus-blue font-semibold underline decoration-[var(--bp-border-signal)] underline-offset-4 hover:decoration-[var(--bp-signal-active)]"
-                href={stewardshipHref}
-              >
-                {stewardshipLabel}
-              </Link>
+              {additionalLinks.map((link) => (
+                <a
+                  className={styles["action"]}
+                  href={link.url}
+                  key={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {link.label} ↗
+                </a>
+              ))}
             </div>
-          </div>
-          <aside className="border-t border-[var(--bp-border-strong)] pt-4 lg:border-t-0 lg:pt-0">
-            <p className="eyebrow">Identity state</p>
-            <p className="mt-3 text-[15px] font-semibold text-[var(--bp-text)]">
-              {statusLabel(organization.identityState)}
-            </p>
-            <p className="mt-2 text-[12px] leading-5 text-[var(--bp-text-muted)]">
-              {organization.stewardship === "unclaimed"
-                ? "No Organization steward has claimed these authored fields."
-                : `Stewardship is ${statusLabel(organization.stewardship).toLocaleLowerCase()}.`}
-            </p>
-          </aside>
-        </div>
-      </header>
+          ) : null}
+        </header>
 
-      <section
-        className="mt-16 border-y border-[var(--bp-border)]"
-        aria-label="Organization overview"
-      >
-        <dl className="grid sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            ["Current Jobs", countLabel(jobs.length, "opening")],
-            ["Events", countLabel(events.length, "event")],
-            ["Credited Sources", countLabel(sources.length, "source")],
-            [
-              "Observed locations",
-              countLabel(observedLocations.length, "location"),
-            ],
-          ].map(([label, value]) => (
-            <div
-              key={label}
-              className="border-b border-[var(--bp-border)] py-5 sm:px-5 lg:border-b-0 lg:border-r lg:first:pl-0 lg:last:border-r-0"
-            >
-              <dt className="eyebrow">{label}</dt>
-              <dd className="mt-2 text-[22px] font-semibold tracking-[-0.03em]">
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="mt-16 grid gap-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(16rem,0.75fr)]">
-        <div className="min-w-0">
-          <p className="eyebrow">Current activity</p>
-          <h2 className="mt-3 text-[30px] font-semibold tracking-[-0.04em]">
-            What the credited sources show
-          </h2>
-          <p className="mt-4 max-w-[68ch] text-[14px] leading-6 text-[var(--bp-text-muted)]">
-            Buffalo Projects compiles these published records here. The source
-            owner remains responsible for applications, registration, timing,
-            eligibility, and decisions.
-          </p>
-          <div className="mt-8 border-t border-[var(--bp-border)]">
-            <div className="border-b border-[var(--bp-border)] py-5">
-              <h3 className="text-[16px] font-semibold">Jobs</h3>
-              {jobs.length > 0 ? (
-                <ul className="mt-3 divide-y divide-[var(--bp-border)]">
-                  {jobs.map((job) => (
-                    <li
-                      key={`${job.sourceId}:${job.recordId}`}
-                      className="py-4 first:pt-0 last:pb-0"
-                    >
-                      <Link
-                        className="focus-blue text-[14px] font-semibold underline decoration-transparent underline-offset-4 hover:text-[var(--bp-signal-ink)] hover:decoration-[var(--bp-signal-active)]"
-                        href={job.href}
-                      >
-                        {job.title}
-                      </Link>
-                      <p className="mt-1 text-[11px] leading-5 text-[var(--bp-text-muted)]">
-                        {job.locationLabel} · Checked{" "}
-                        {job.observedAt.slice(0, 10)} · {job.sourceId}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-[13px] text-[var(--bp-text-muted)]">
-                  No current Job openings are published for this Organization.
-                </p>
-              )}
-            </div>
-            <div className="border-b border-[var(--bp-border)] py-5">
-              <h3 className="text-[16px] font-semibold">Events</h3>
-              {events.length > 0 ? (
-                <ul className="mt-3 divide-y divide-[var(--bp-border)]">
-                  {events.map((event) => (
-                    <li
-                      key={`${event.sourceId}:${event.recordId}`}
-                      className="py-4 first:pt-0 last:pb-0"
-                    >
-                      <Link
-                        className="focus-blue text-[14px] font-semibold underline decoration-transparent underline-offset-4 hover:text-[var(--bp-signal-ink)] hover:decoration-[var(--bp-signal-active)]"
-                        href={event.href}
-                      >
-                        {event.name}
-                      </Link>
-                      <p className="mt-1 text-[11px] leading-5 text-[var(--bp-text-muted)]">
-                        {event.occurrenceDates[0] ?? "Date not published"}
-                        {event.venueLabel
-                          ? ` · ${event.venueLabel}`
-                          : ""} · {event.sourceId}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-[13px] text-[var(--bp-text-muted)]">
-                  No current or upcoming Events are published for this
-                  Organization.
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <aside className="min-w-0">
+        {spaces.length > 0 ? (
           <section
-            className="border-t-2 border-[var(--bp-text)] pt-4"
-            aria-labelledby="organization-sources"
+            className={styles["section"]}
+            aria-labelledby="organization-spaces"
           >
-            <p className="eyebrow">Evidence</p>
-            <h2
-              id="organization-sources"
-              className="mt-2 text-[19px] font-semibold tracking-[-0.02em]"
-            >
-              Credited sources
-            </h2>
-            {sources.length > 0 ? (
-              <ul className="mt-4 border-t border-[var(--bp-border)]">
-                {sources.map((source) => (
-                  <li
-                    key={source.sourceId}
-                    className="border-b border-[var(--bp-border)] py-4"
-                  >
-                    <a
-                      className="focus-blue text-[13px] font-semibold underline decoration-[var(--bp-border-signal)] underline-offset-4 hover:decoration-[var(--bp-signal-active)]"
-                      href={source.canonicalUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {source.ownerName} ↗
-                    </a>
-                    <p className="mt-1 text-[11px] leading-5 text-[var(--bp-text-muted)]">
-                      {statusLabel(source.status)} · Observed{" "}
-                      {source.observedAt.slice(0, 10)}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 text-[13px] leading-5 text-[var(--bp-text-muted)]">
-                Source details are not available for this public record yet.
+            <div className={styles["sectionHeader"]}>
+              <p className={styles["eyebrow"]}>Operating places</p>
+              <h2 id="organization-spaces" className={styles["sectionHeading"]}>
+                Spaces
+              </h2>
+              <p className={styles["sectionIntro"]}>
+                Places this Organization operates.
               </p>
-            )}
+            </div>
+            <ul className={styles["relationList"]}>
+              {spaces.map((space) => (
+                <li key={space.href} className={styles["relationRow"]}>
+                  <Link className={styles["relationLink"]} href={space.href}>
+                    {space.displayName}
+                  </Link>
+                  <p className={styles["relationMeta"]}>
+                    {space.placeLabel}
+                    {space.summary ? ` · ${space.summary}` : ""}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </section>
-          <section
-            className="mt-12 border-t-2 border-[var(--bp-text)] pt-4"
-            aria-labelledby="organization-locations"
-          >
-            <p className="eyebrow">Geography</p>
-            <h2
-              id="organization-locations"
-              className="mt-2 text-[19px] font-semibold tracking-[-0.02em]"
-            >
-              Observed locations
-            </h2>
-            {observedLocations.length > 0 ? (
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {observedLocations.map((location) => (
-                  <li
-                    key={location}
-                    className="border border-[var(--bp-border-strong)] px-3 py-2 text-[12px] text-[var(--bp-text-muted)]"
-                  >
-                    {location}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 text-[13px] leading-5 text-[var(--bp-text-muted)]">
-                No evidence-supported location is published here.
-              </p>
-            )}
-          </section>
-        </aside>
-      </section>
+        ) : null}
 
-      <footer className="mt-16 grid gap-6 border-t border-[var(--bp-border)] pt-7 text-[12px] leading-5 text-[var(--bp-text-muted)] sm:grid-cols-[minmax(0,1fr)_auto]">
-        <p>
-          This page is a compiled public projection. Organization-authored
-          fields can be corrected by an authorized steward; Jobs, Events, and
-          source observations retain their owners and history.
-        </p>
-        <Link
-          className="focus-blue font-semibold text-[var(--bp-signal-ink)] underline decoration-[var(--bp-border-signal)] underline-offset-4 hover:decoration-[var(--bp-signal-active)]"
-          href={projection.corrections.href}
+        <section
+          className={styles["section"]}
+          aria-labelledby="organization-events"
         >
-          Suggest a correction
-        </Link>
-      </footer>
+          <div className={styles["sectionHeader"]}>
+            <p className={styles["eyebrow"]}>Published activity</p>
+            <h2 id="organization-events" className={styles["sectionHeading"]}>
+              Events
+            </h2>
+            <p className={styles["sectionIntro"]}>
+              Event hosts keep control of registration, timing, capacity, and
+              attendance.
+            </p>
+          </div>
+          {events.length > 0 ? (
+            <ul className={styles["relationList"]}>
+              {events.map((event) => (
+                <li
+                  key={`${event.sourceId}:${event.recordId}`}
+                  className={styles["relationRow"]}
+                >
+                  <Link className={styles["relationLink"]} href={event.href}>
+                    {event.name}
+                  </Link>
+                  <p className={styles["relationMeta"]}>
+                    {event.occurrenceDates[0] ?? "Date not published"}
+                    {event.venueLabel ? ` · ${event.venueLabel}` : ""} ·{" "}
+                    Observed {dateLabel(event.observedAt)} · {event.sourceId}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles["empty"]}>
+              No current or upcoming Events are published for this Organization.
+            </p>
+          )}
+        </section>
+
+        <section
+          className={styles["section"]}
+          aria-labelledby="organization-jobs"
+        >
+          <div className={styles["sectionHeader"]}>
+            <p className={styles["eyebrow"]}>Current openings</p>
+            <h2 id="organization-jobs" className={styles["sectionHeading"]}>
+              Jobs
+            </h2>
+            <p className={styles["sectionIntro"]}>
+              Openings remain source-owned. Follow each credited source for
+              requirements and the application decision.
+            </p>
+          </div>
+          {jobs.length > 0 ? (
+            <ul className={styles["relationList"]}>
+              {jobs.map((job) => (
+                <li
+                  key={`${job.sourceId}:${job.recordId}`}
+                  className={styles["relationRow"]}
+                >
+                  <Link className={styles["relationLink"]} href={job.href}>
+                    {job.title}
+                  </Link>
+                  <p className={styles["relationMeta"]}>
+                    {job.locationLabel} · Observed {dateLabel(job.observedAt)} ·{" "}
+                    {job.sourceId}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles["empty"]}>
+              No current Job openings are published for this Organization.
+            </p>
+          )}
+        </section>
+
+        <footer className={styles["recordFooter"]}>
+          <details className={styles["details"]}>
+            <summary>Source and stewardship</summary>
+            <div className={styles["detailsBody"]}>
+              <div className={styles["detailsColumn"]}>
+                <p className={styles["detailsLabel"]}>Record state</p>
+                <p className={styles["detailsText"]}>
+                  {statusLabel(organization.identityState)} identity ·{" "}
+                  {statusLabel(organization.stewardship).toLocaleLowerCase()}
+                </p>
+                <p className={styles["detailsText"]}>
+                  {countLabel(observedLocations.length, "observed place")} ·
+                  source records retain their owners
+                </p>
+                <Link
+                  className={styles["correctionLink"]}
+                  href={projection.corrections.href}
+                >
+                  Suggest a correction
+                </Link>
+              </div>
+              <div className={styles["detailsColumn"]}>
+                <p className={styles["detailsLabel"]}>Credited sources</p>
+                {sources.length > 0 ? (
+                  <ul className={styles["sourceList"]}>
+                    {sources.map((source) => (
+                      <li key={source.sourceId}>
+                        <a
+                          className={styles["sourceLink"]}
+                          href={source.canonicalUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {source.ownerName} ↗
+                        </a>
+                        <span className={styles["sourceMeta"]}>
+                          {statusLabel(source.status)} ·{" "}
+                          {sourceDateLabel(source.status, source.observedAt)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={styles["detailsText"]}>
+                    Source details are not available yet.
+                  </p>
+                )}
+                <Link
+                  className={styles["stewardshipLink"]}
+                  href={stewardshipHref(organization)}
+                >
+                  {stewardshipLabel(organization)}
+                </Link>
+              </div>
+            </div>
+          </details>
+        </footer>
+      </div>
     </article>
   );
 }

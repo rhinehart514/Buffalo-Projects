@@ -3,6 +3,7 @@ import {
   authoredFields,
   authorizedOrganization,
   mapOrganizationError,
+  organizationActor,
   organizationRepository,
   organizationUpdateCommandSchema,
   privateJson,
@@ -12,6 +13,7 @@ import {
 } from "../../_shared";
 
 import { parseOrganizationRecord } from "@/organizations/contracts";
+import { canPublishOrganization } from "@/organizations/policy";
 import { buildOrganizationPublicProjection } from "@/organizations/projections";
 
 export const dynamic = "force-dynamic";
@@ -63,23 +65,46 @@ export async function POST(
         409,
       );
     }
-    if (managed.record.lifecycle !== "active") {
+    const previewingActivation = managed.record.lifecycle === "inactive";
+    if (managed.record.lifecycle === "closed") {
       return privateJson(
-        { ok: false, error: "Organization is not currently public" },
+        { ok: false, error: "Organization is not currently publishable" },
         409,
       );
     }
+    if (previewingActivation && managed.role !== "owner") {
+      return privateJson(
+        {
+          ok: false,
+          error: "Only the Organization owner can publish this record",
+        },
+        403,
+      );
+    }
 
-    const candidate = parseOrganizationRecord({
+    const candidateInput = {
       ...managed.record,
       ...authoredFields(command),
       updatedAt: new Date().toISOString(),
       revision: managed.record.revision + 1,
-    });
-    const [connectedSources, resolutions] = await Promise.all([
+    };
+    if (previewingActivation) {
+      candidateInput.lifecycle = "active";
+    }
+    const candidate = parseOrganizationRecord(candidateInput);
+    const [connectedSources, resolutions, grants] = await Promise.all([
       repository.listSourceConnections(managed.record.id),
       repository.listIdentityResolutions(),
+      repository.listGrants(managed.record.id),
     ]);
+    if (
+      !canPublishOrganization(organizationActor(subject), candidate, grants)
+    ) {
+      return privateJson(
+        { ok: false, error: "Organization is not publishable" },
+        422,
+      );
+    }
     const projection = buildOrganizationPublicProjection(candidate, {
       connectedSources,
       resolutions,

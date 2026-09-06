@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { PublicNetworkMcpReader } from "@/networkMcp";
+import type { OrganizationPublicRepository } from "@/organizations/capabilities";
+import {
+  ORGANIZATION_NOW,
+  organizationRecordFixture,
+  organizationSourceFixture,
+} from "@/organizations/testFixtures";
 
 import { createPublicNetworkMcpServer } from "./publicNetwork";
 import { handlePublicMcpRequest } from "./handler";
@@ -161,6 +167,59 @@ describe("public network MCP composition", () => {
     expect(body.result.contents[0].text).not.toMatch(
       /uid|token|grant|invitation/i,
     );
+  });
+
+  it("hydrates steward-authored Organization information in public MCP reads", async () => {
+    const organization = organizationRecordFixture({
+      authoredDescription: "The operator-maintained description.",
+      canonicalWebsite: "https://operator.example",
+    });
+    const source = organizationSourceFixture({
+      organizationId: organization.id,
+      sourceId: "source:operator",
+      sourceOwnerName: "Operator source",
+      canonicalUrl: "https://operator.example/source",
+    });
+    const organizationRepository: OrganizationPublicRepository = {
+      get: async () => organization,
+      getBySlug: async () => organization,
+      list: async () => [organization],
+      listIdentityResolutions: async () => [],
+      listSourceConnections: async () => [source],
+    };
+    const response = await handlePublicMcpRequest(
+      mcpRequest({
+        jsonrpc: "2.0",
+        id: 5,
+        method: "tools/call",
+        params: {
+          name: "network_get_organization",
+          arguments: { idOrSlug: organization.slug },
+        },
+      }),
+      {
+        enforceRateLimit: async () => ({ allowed: true }),
+        createServer: () =>
+          createPublicNetworkMcpServer({ organizationRepository }),
+      },
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.result.structuredContent.organization).toMatchObject({
+      name: organization.displayName,
+      summary: "The operator-maintained description.",
+      canonicalUrl: "https://operator.example/",
+      sources: [
+        expect.objectContaining({
+          id: "source:operator",
+          name: "Operator source",
+          url: "https://operator.example/source",
+          observedAt: ORGANIZATION_NOW,
+        }),
+      ],
+    });
+    expect(JSON.stringify(body)).not.toMatch(/uid|token|grant|invitation/i);
   });
 
   it("reads a published persisted Space through the public policy resolver", async () => {

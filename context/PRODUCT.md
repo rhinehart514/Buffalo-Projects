@@ -9,6 +9,8 @@ This file describes current product behavior. The surfaces below are current fir
 
 `/`, `/jobs`, and `/events` are accountless views of one full-viewport Map. A results rail, geography, filters, and inspector stay synchronized around the same source-backed records.
 
+Public navigation groups Explore, Spaces, and Organizations, with a separate management entry. Jobs and Events remain direct, shareable Map views and appear in the Map's filters and footer. The Map points toward Spaces rather than making the planned working room the primary continuation.
+
 People can search and filter the shared Map by Jobs, Events, and the places projected from those records, inspect source-backed records, save them locally without creating an account, and return to those records through the Saved view. Buffalo Projects does not yet publish a standalone Place corpus or Place product.
 
 ## Jobs
@@ -33,11 +35,11 @@ The exact evening, operating responsibility, capacity, access, equipment, conduc
 
 ## Spaces
 
-`/spaces` and `/spaces/469-franklin` publish the planned Spaces model and its first reviewed instance. A Space is an independently operated Place where Buffalo Projects has an explicit role providing technology, a working format, facilitation, or follow-through. The current registry contains one planned flagship projection, `Buffalo Projects at 469 Franklin`; no Space or Session is active.
+Under ADR 0010, a Space is an independently operated physical environment whose operator controls its identity, access, capabilities, availability, and participation. Buffalo Projects need not operate its format. The local `/spaces` route lists only published active projections and provides an empty state when none qualify. `/spaces/469-franklin` preserves planning context for the independently operated 469 Franklin Makerspace; it is not a Buffalo Projects flagship or evidence of an active Space or Session.
 
 The 469 projection uses the same reviewed Place identity as Events and keeps the operator Organization distinct from the address. An Event at that canonical Place may link to the Space while retaining its own host, source, registration, ranking, and attendance authority. Spaces are not a Map layer, every Event venue, or a source of preferred Event treatment.
 
-The public Space describes four planned technology capabilities: Project context, source-backed local Intelligence, Work Product preparation, and Session continuity. A Session readiness contract refuses confirmation until time, capacity, Host, registration, access, accessibility, equipment, conduct, safety, cancellation, emergency, communications, follow-through, facilitation, backup, and participation-term responsibilities are assigned. This establishes local operating capability, not a delivered Session or repeatable multi-Space system.
+The Space experience centers operator-authored capabilities, access, availability, and the operator’s participation destination when published. Planning compatibility does not promise equipment or operating programs. Internal Session readiness contracts remain available for a future first-party room, but they are not prerequisites for representing an independently operated Space.
 
 ## Buffalo Apply
 
@@ -49,9 +51,44 @@ It asks for final approval for each application. Applicant data remains local; B
 
 The repository also contains a private continuation surface labeled **Your work**, along with authenticated Projects, Builder records and Profile views, invitations, Vouches, administration, integrations, a CLI, and an MCP server. `/join` and `/app` remain compatibility paths for existing invitations and accounts. The company mark returns to the public Map, while private navigation keeps Projects and settings local to this surface. These capabilities are implemented lineage, not the current public invitation. `Profile` remains a user-facing label for a Builder view, not a transport schema or second identity owner.
 
-Account creation is reached deliberately through `?start=account`; bare `/join` remains part of the planned-room compatibility path. Sign-in and account-creation handoffs preserve a safe intended return destination. Accounts are not required for public Map discovery, local saving, source-owned applications, or working-room interest.
+Middleware redirects bare `/join` to `/open-cohort`. A token, `?start=account`, or an accepted local return destination preserves the existing Builder account or token-invitation handoff. `/signup` selects the separate account-only signup screen for management and Organization-claim return destinations; other destinations continue through `/join?start=account`. Sign-in and account-creation handoffs preserve the intended local destination. Accounts are not required for public Map discovery, local saving, source-owned applications, or working-room interest.
 
-The Builder document is the canonical account identity record. Server-owned services control creation, handle reservation, privacy, public-link tokens, suspension, reactivation, deletion state, and safe public or client projections. The legacy `users/{uid}` document may remain as a provider-subject binding, but it is not a browser profile copy. Public Builder reads are handle-based and allowlisted; unsafe legacy URLs and secrets are omitted.
+## Organizations and management
+
+Local design testing uses the emulator-only [design sandbox](../docs/design-sandbox.md).
+It gives Jacob explicit owner grants on fictional Organization and Space records
+without changing production permissions or adding a universal admin bypass.
+The Organization starts inactive and the Space starts as a draft; neither starts
+as a public listing. Reseeding preserves local edits.
+
+The local `/organizations` index and `/organizations/[slug]` pages compile source-backed public records. `/organizations/[slug]/claim` lets a signed-in person with a verified email request stewardship. Intake creates a pending request without granting access. The admin review API can approve or reject it; approval transactionally records the reviewer and grants scoped stewardship. This is implemented behavior, not proof of a completed production claim or a complete dispute-resolution operation.
+
+`/manage` lists Organizations, Spaces, and Cohorts available through the person's current resource grants. Organization editors support authored facts, connected Sources, preview, publication, and withdrawal; private Cohort and Space management retain their own permissions and lifecycle checks. Management signup creates a Firebase identity without creating a Builder, handle, public profile, or Project. A person authenticates; an Organization does not share a login or become an account type.
+
+Organization pages, public API reads, MCP, and embeds use the shared public Organization reader, including canonical authored facts and connected Sources. Public Organization pages connect published operator Spaces. These relationships retain the separate authority of each Organization, Space, Job, Event, and Source.
+
+People with Organization publication permission can enable an embed for exact HTTPS website origins, update that list, and revoke it. Writes recheck the resource grant and current revisions. Space embeds also require current operator embed consent and published Space information. Embed responses read current configuration and public projections without caching; local implementation does not establish an installed production embed.
+
+### Existing route responsibilities
+
+| Route                                     | Responsibility                                                                          |
+| ----------------------------------------- | --------------------------------------------------------------------------------------- |
+| `/`, `/jobs`, `/events`                   | Accountless discovery and source-owned next actions                                     |
+| `/organizations`, `/organizations/[slug]` | Public Organization records                                                             |
+| `/organizations/[slug]/claim`             | Request and inspect stewardship status                                                  |
+| `/signin`, `/signup`                      | Authentication with the intended return destination                                     |
+| `/join`                                   | Redirect to `/open-cohort` unless account or invitation handoff parameters are present  |
+| `/join?start=account`                     | Existing Builder account handoff; token invitations also bypass the bare-route redirect |
+| `/app`                                    | Existing private Project continuation                                                   |
+| `/manage` and its resource routes         | Access and management under current grants                                              |
+| `/spaces`, `/spaces/[slug]`               | Active Space projections and explicit planning compatibility                            |
+| `/open-cohort`                            | Accountless interest in the planned working room                                        |
+
+This is the implemented route map, not a proposed release navigation. On 2026-09-05 the production `/organizations` and `/manage` URLs returned 404; their local presence does not establish deployment. The release promise for personal accounts remains undecided.
+
+## Existing Builder and Project persistence
+
+The Builder document is the canonical identity record for the inherited Builder experience, not a prerequisite for management authentication. Server-owned services control creation, handle reservation, privacy, public-link tokens, suspension, reactivation, deletion state, and safe public or client projections. The legacy `users/{uid}` document may remain as a provider-subject binding, but it is not a browser profile copy. Public Builder reads are handle-based and allowlisted; unsafe legacy URLs and secrets are omitted.
 
 Projects remain stored under the inherited Builder storage tree. One repository owns hydration, storage-home resolution, editable and readable authority, and per-owner publication. Storage owners and co-owners can edit; collaborators can read but cannot mutate Project content. Project Markdown uses the same authority and persistence boundary. WorkEntry is the sole live work ledger, and linking, updating, or deleting an entry rechecks Project authority transactionally. Project membership does not make another participant's private WorkEntries visible.
 
@@ -74,7 +111,7 @@ This registry describes where existing code sits. A route, package, corpus, or p
 | Organization Discovery and `/api/mcp`                                                             | Inherited compatibility, quarantined | Existing organization-authenticated search and public projections remain behind their current authority boundary. Do not add plans, dashboards, ranking, outreach, or new organization abstractions without an explicit decision and repeated stewardship evidence.                                     |
 | Builder/Profile/Project/Vouch routes (`/join`, `/app`, `/b`, `/api/builder/*`, `/api/builders/*`) | Inherited compatibility              | Preserve existing private ownership, explicit sharing, account recovery, and deletion recovery. A Profile is a Builder view, not a parallel identity aggregate. These routes are not the current public invitation or an account-first company commitment.                                              |
 
-The current public compilation is the Map, Jobs, Events, planned Spaces information, source-owned next actions, explanatory pages, and the planned Open Cohort interest path. Inherited compatibility and uncompiled probes stay invisible or subordinate.
+The local public compilation includes the Map, Jobs, Events, Organization records and claim entry points, publication-gated Spaces and Cohort summaries, source-owned next actions, explanatory pages, and the planned Open Cohort interest path. Deployment must be checked separately. The new Organization routes are distinct from inherited Organization Discovery and `/api/mcp`; they do not inherit its account or API-key authority. The personal release invitation remains undecided.
 
 The generic Opportunity/Target corpus, `/api/opportunities`, `/api/targets`, CLI `targets`/`aim`, and MCP matching tools are retired. Jobs and Events remain under their distinct domain owners; a future funding, procurement, training, or other domain must establish its own records and lifecycle rather than revive the generic schema.
 

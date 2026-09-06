@@ -607,9 +607,9 @@ describe("PublicMapShell", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", {
-        name: "Bring real work to the free working room",
+        name: "Explore Spaces in Buffalo",
       }),
-    ).toHaveAttribute("href", "/open-cohort");
+    ).toHaveAttribute("href", "/spaces");
   });
 
   it("routes from the map into the rest of Buffalo Projects", async () => {
@@ -636,15 +636,17 @@ describe("PublicMapShell", () => {
     const navigation = screen.getByRole("navigation", {
       name: "Explore Buffalo Projects",
     });
-    expect(navigation.querySelectorAll("a")).toHaveLength(2);
+    expect(navigation.querySelectorAll("a")).toHaveLength(3);
     expect(screen.getByRole("link", { name: /^Spaces/ })).toHaveAttribute(
       "href",
       "/spaces",
     );
-    expect(screen.getByRole("link", { name: /^Orgs/ })).toHaveAttribute(
-      "href",
-      "/organizations",
-    );
+    expect(
+      screen.getByRole("link", { name: /^Organizations/ }),
+    ).toHaveAttribute("href", "/organizations");
+    expect(
+      screen.getByRole("link", { name: "Manage your organization or Space" }),
+    ).toHaveAttribute("href", "/manage");
     expect(navigation).not.toHaveTextContent("Working room");
 
     await user.keyboard("{Escape}");

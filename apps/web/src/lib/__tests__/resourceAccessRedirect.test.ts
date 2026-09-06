@@ -5,6 +5,8 @@ import { isResourceAccessRedirect } from "../resourceAccessRedirect";
 describe("isResourceAccessRedirect", () => {
   it.each([
     "/manage",
+    "/manage?from=organization",
+    "/manage#resources",
     "/manage/spaces/space%3Aexample",
     "/organizations/arca/claim",
     "/organizations/organization%3Aarca/claim?from=record",
@@ -12,10 +14,16 @@ describe("isResourceAccessRedirect", () => {
     expect(isResourceAccessRedirect(destination)).toBe(true);
   });
 
-  it.each([null, undefined, "/app", "/organizations/arca", "//example.com"])(
-    "does not classify %s as resource access",
-    (destination) => {
-      expect(isResourceAccessRedirect(destination)).toBe(false);
-    },
-  );
+  it.each([
+    null,
+    undefined,
+    "/app",
+    "/organizations/arca",
+    "//example.com",
+    "/management",
+    "/manage-other",
+    "https://example.com/manage",
+  ])("does not classify %s as resource access", (destination) => {
+    expect(isResourceAccessRedirect(destination)).toBe(false);
+  });
 });

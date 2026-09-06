@@ -4,7 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
-import { PUBLIC_UTILITY_LINKS } from "@/components/public/publicNavigation";
+import {
+  isPublicNavigationCurrent,
+  PUBLIC_UTILITY_LINKS,
+} from "@/components/public/publicNavigation";
 
 const focusRing =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]";
@@ -36,9 +39,7 @@ export function PublicUtilityNav() {
         </Link>
         <div className="mx-auto flex items-center gap-5 sm:gap-8">
           {PUBLIC_UTILITY_LINKS.map((link) => {
-            const current =
-              pathname === link.href ||
-              (link.href !== "/" && pathname.startsWith(`${link.href}/`));
+            const current = isPublicNavigationCurrent(link.href, pathname);
             return (
               <Link
                 key={link.href}

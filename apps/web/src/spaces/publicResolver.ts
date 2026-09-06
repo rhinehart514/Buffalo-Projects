@@ -13,6 +13,10 @@ import {
 } from "./publicIndex";
 import { createSpaceRepository, type SpaceRepository } from "./repository";
 
+import {
+  findPublicOrganization,
+  type OrganizationPublicRepository,
+} from "@/organizations/capabilities";
 import type { OrganizationIdentity } from "@/publicData/identity";
 
 export interface PublicSpaceResolverDependencies {
@@ -20,6 +24,8 @@ export interface PublicSpaceResolverDependencies {
     SpaceRepository,
     "get" | "getBySlug" | "list" | "listGrants"
   >;
+  /** Optional canonical Organization store used by the default operator read. */
+  readonly organizationRepository?: OrganizationPublicRepository;
   readonly resolvePlace?: (
     placeId: string,
   ) => Promise<SpacePlaceProjection | null> | SpacePlaceProjection | null;
@@ -31,6 +37,22 @@ export interface PublicSpaceResolverDependencies {
 }
 
 const DEFAULT_PUBLIC_SPACE_READ_DEADLINE_MS = 1_500;
+
+async function resolvePublicOperator(
+  organizationId: string,
+  repository?: OrganizationPublicRepository,
+): Promise<OrganizationIdentity | null> {
+  const result = await findPublicOrganization(
+    { idOrSlug: organizationId },
+    repository,
+  );
+  return result.found
+    ? {
+        id: result.projection.organization.id,
+        name: result.projection.organization.displayName,
+      }
+    : null;
+}
 
 type BoundedRead<T> =
   | { readonly status: "resolved"; readonly value: T }
@@ -122,7 +144,12 @@ export async function resolvePublicSpaceProjection(
   }
 
   const resolveOrganization =
-    dependencies.resolveOrganization ?? (() => Promise.resolve(null));
+    dependencies.resolveOrganization ??
+    ((organizationId: string) =>
+      resolvePublicOperator(
+        organizationId,
+        dependencies.organizationRepository,
+      ));
   const [placeRead, grantsRead, organizationReads] = await Promise.all([
     boundedRead(
       Promise.resolve().then(() =>

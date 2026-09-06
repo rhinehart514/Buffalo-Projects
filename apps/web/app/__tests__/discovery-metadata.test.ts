@@ -57,7 +57,7 @@ describe("public discovery metadata", () => {
     ).toBe(false);
     expect(
       entries.find((entry) => entry.url.endsWith("/open-cohort"))?.lastModified,
-    ).toBe("2026-08-24");
+    ).toBe("2026-09-05");
     expect(
       entries.some((entry) => entry.url.endsWith("/jobs/hiring-beta")),
     ).toBe(false);
@@ -119,12 +119,12 @@ describe("public discovery metadata", () => {
     expect(metadata.shortcuts?.map((shortcut) => shortcut.url)).toEqual([
       "/events",
       "/jobs",
-      "/open-cohort",
+      "/spaces",
     ]);
     expect(metadata.shortcuts?.map((shortcut) => shortcut.name)).toEqual([
       "Events",
       "Jobs",
-      "Working room",
+      "Spaces",
     ]);
     expect(metadata.description).not.toMatch(/record|MCP/i);
   });

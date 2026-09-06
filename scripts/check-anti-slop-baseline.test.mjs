@@ -7,6 +7,7 @@ import { afterEach, test } from "node:test";
 
 import {
   collectAntiSlopFindings,
+  collectOxlintDiagnostics,
   compareAntiSlopToBaseline,
   createAntiSlopBaseline,
   normalizeFingerprintText,
@@ -15,6 +16,51 @@ import {
 } from "./check-anti-slop-baseline.mjs";
 
 const fixtures = [];
+
+test("invokes Oxlint without package-manager output and accepts reported lint failures", () => {
+  const diagnostics = [{ code: "anti-slop(example)", severity: "error" }];
+  const result = collectOxlintDiagnostics(
+    "/repo",
+    (executable, args, options) => {
+      assert.equal(executable, process.execPath);
+      assert.deepEqual(args, [
+        "/repo/node_modules/oxlint/bin/oxlint",
+        "--format",
+        "json",
+        ".",
+      ]);
+      assert.equal(options.cwd, "/repo");
+      return { status: 1, stdout: JSON.stringify({ diagnostics }), stderr: "" };
+    },
+  );
+  assert.deepEqual(result, diagnostics);
+});
+
+test("does not accept an interrupted linter as a clean report", () => {
+  assert.throws(
+    () =>
+      collectOxlintDiagnostics("/repo", () => ({
+        status: null,
+        signal: "SIGTERM",
+        stdout: '{"diagnostics":[]}',
+        stderr: "",
+      })),
+    /Oxlint did not complete/,
+  );
+});
+
+test("suppression scan excludes nested agent worktrees but includes new source files", async () => {
+  const directive =
+    "// oxlint-disable-next-line anti-slop/example -- Fixture boundary.\n";
+  const root = await fixture({
+    "src/new.ts": directive,
+    ".drover-worktrees/other/src/file.ts": directive,
+  });
+  assert.deepEqual(
+    scanAntiSlopSuppressions(root).map((entry) => entry.file),
+    ["src/new.ts"],
+  );
+});
 
 afterEach(async () => {
   await Promise.all(

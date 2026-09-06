@@ -660,7 +660,7 @@
   border-inline: 1px solid var(--bp-border-strong);
   background: var(--bp-field);
   color: var(--bp-text);
-  box-shadow: 0 0 4rem rgb(0 0 0 / 28%);
+  box-shadow: 0 0 4rem hsl(var(--neutral-0) / 28%);
 }
 
 .thresholdIndex {

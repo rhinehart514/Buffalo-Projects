@@ -4,7 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
-import { PUBLIC_UTILITY_LINKS } from "./publicNavigation";
+import {
+  isPublicNavigationCurrent,
+  PUBLIC_UTILITY_LINKS,
+} from "./publicNavigation";
 
 const focusRing =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]";
@@ -12,7 +15,7 @@ const focusRing =
 /** Minimal public navigation for Buffalo Projects and its public utilities. */
 export function PublicShellNav() {
   const pathname = usePathname();
-  const tabs = PUBLIC_UTILITY_LINKS.slice(0, 3);
+  const tabs = PUBLIC_UTILITY_LINKS;
   return (
     <header
       data-public-shell-nav
@@ -39,11 +42,9 @@ export function PublicShellNav() {
             Buffalo Projects
           </span>
         </Link>
-        <div className="flex min-w-0 items-center justify-center gap-3 sm:gap-6">
+        <div className="flex min-w-0 items-center justify-center gap-2 sm:gap-6">
           {tabs.map((tab) => {
-            const current =
-              pathname === tab.href ||
-              (tab.href !== "/" && pathname.startsWith(`${tab.href}/`));
+            const current = isPublicNavigationCurrent(tab.href, pathname);
             return (
               <Link
                 key={tab.href}
@@ -58,17 +59,10 @@ export function PublicShellNav() {
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <Link
-            href="/about"
-            aria-current={pathname === "/about" ? "page" : undefined}
-            className={`relative hidden min-h-11 shrink-0 items-center rounded-control text-[12px] transition-colors duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-[var(--bp-signal-active)] after:transition-transform after:duration-[var(--bp-motion-move)] after:ease-[var(--bp-ease-settle)] motion-reduce:transition-none motion-reduce:after:transition-none lg:inline-flex ${pathname === "/about" ? "font-semibold text-[var(--bp-text)] after:scale-x-100" : "text-[var(--bp-text-muted)] after:scale-x-0 hover:text-[var(--bp-text)] hover:after:scale-x-100"} ${focusRing}`}
+            href="/manage"
+            className={`bp-hover-control inline-flex min-h-10 shrink-0 items-center rounded-button border border-[var(--bp-border)] px-3 text-xs font-medium text-[var(--bp-text)] hover:bg-[var(--bp-surface-raised)] ${focusRing}`}
           >
-            About
-          </Link>
-          <Link
-            href="/open-cohort"
-            className={`bp-hover-control hidden min-h-10 shrink-0 items-center rounded-button bg-[var(--bp-signal-active)] px-4 text-xs font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] hover:bg-[var(--bp-signal-selected)] sm:inline-flex ${focusRing}`}
-          >
-            Working room
+            Manage
           </Link>
         </div>
       </nav>

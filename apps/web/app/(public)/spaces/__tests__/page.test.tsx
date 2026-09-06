@@ -9,16 +9,16 @@ describe("SpacesPage", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "Places that can make more possible.",
+        name: "Spaces in Buffalo",
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /A Space is a real place whose operator chooses what it can support/i,
-      ),
+      screen.getByText(/Each Space is run by its own operator/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/independent operator has confirmed the relationship/i),
+      screen.getByText(
+        /Each Space is run by its own operator\. Find what a place currently offers/i,
+      ),
     ).toBeInTheDocument();
 
     expect(
@@ -26,7 +26,7 @@ describe("SpacesPage", () => {
     ).toHaveAttribute("href", "/events");
   });
 
-  it("shows one honest empty state instead of promoting the 469 draft", async () => {
+  it("keeps the active list honest while offering the planned 469 connection", async () => {
     render(await SpacesPage());
 
     expect(
@@ -34,9 +34,17 @@ describe("SpacesPage", () => {
         name: "No active Spaces are published yet.",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/authored its public facts/i)).toBeInTheDocument();
-    expect(screen.queryByText("469 Franklin")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(
+      screen.getByText(
+        /A Space appears here after its operator confirms the place/i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "469 Franklin" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Open the planning reference" }),
+    ).toHaveAttribute("href", "/spaces/469-franklin");
   });
 
   it("publishes accurate index metadata", () => {
@@ -46,6 +54,6 @@ describe("SpacesPage", () => {
     expect(metadata.alternates).toEqual({
       canonical: "https://buffaloprojects.com/spaces",
     });
-    expect(metadata.description).toMatch(/independently operated Spaces/i);
+    expect(metadata.description).toMatch(/operator-published Spaces/i);
   });
 });

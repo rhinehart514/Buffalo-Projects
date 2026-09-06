@@ -10,8 +10,11 @@ import {
   jobPath,
 } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import { getPublicOrganizations } from "@/organizations/publicIndex";
+import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import { getSiteUrl } from "@/utils/env";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const STATIC_ROUTES = [
   "/",
@@ -39,7 +42,7 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
   ["/organizations", "2026-09-03"],
   ["/spaces", "2026-09-02"],
-  ["/open-cohort", "2026-08-24"],
+  ["/open-cohort", "2026-09-05"],
   ["/guides/learn-ai-buffalo", "2026-08-24"],
   ["/guides/ai-events-buffalo", "2026-08-24"],
   ["/guides/buffalo-jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
@@ -53,7 +56,12 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
-  const publicSpaces = await listPublicSpaceProjections();
+  const [publicSpaces, publicOrganizations] = await Promise.all([
+    listPublicSpaceProjections(),
+    // A failed canonical read cannot restore a withdrawn derived listing.
+    // Other public domains can remain discoverable while this store recovers.
+    listPublicOrganizationProjections().catch(() => []),
+  ]);
 
   const staticRoutes: MetadataRoute.Sitemap = STATIC_ROUTES.map((path) => ({
     url: `${baseUrl}${path}`,
@@ -108,10 +116,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: event.isRecurring ? "weekly" : "monthly",
     priority: event.startDate ? 0.65 : 0.55,
   }));
-  const organizations: MetadataRoute.Sitemap = getPublicOrganizations().map(
-    (organization) => ({
+  const organizations: MetadataRoute.Sitemap = publicOrganizations.map(
+    ({ organization }) => ({
       url: `${baseUrl}/organizations/${organization.slug}`,
-      lastModified: organization.updatedAt,
       changeFrequency: "weekly",
       priority: 0.6,
     }),

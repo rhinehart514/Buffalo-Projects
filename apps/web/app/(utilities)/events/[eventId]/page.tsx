@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
-import { findComposedEvent } from "@/composition/runtime";
+import {
+  findComposedEvent,
+  findComposedOrganization,
+} from "@/composition/runtime";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPublicSpaceForEvent } from "@/spaces/eventLinkage";
 
@@ -77,6 +80,9 @@ export default async function EventDetailPage({ params }: Props) {
   }
   const { record, view } = composed;
   const space = getPublicSpaceForEvent(record);
+  const hostOrganization = await findComposedOrganization(
+    record.organization.id,
+  ).catch(() => null);
   const sourceContinuationUrl = view.continuationUrl ?? view.sourceUrl;
   const pageUrl = `${SITE_URL}${view.detailPath}`;
   const today = new Date().toISOString().slice(0, 10);
@@ -194,6 +200,15 @@ export default async function EventDetailPage({ params }: Props) {
           {space ? (
             <Link href={space.links.detail} className={styles["secondary"]}>
               {space.displayName} · {space.statusLabel}
+            </Link>
+          ) : null}
+          {hostOrganization ? (
+            <Link
+              href={`/organizations/${encodeURIComponent(hostOrganization.projection.organization.slug)}`}
+              className={styles["secondary"]}
+            >
+              {hostOrganization.projection.organization.displayName} ·
+              Organization
             </Link>
           ) : null}
         </aside>

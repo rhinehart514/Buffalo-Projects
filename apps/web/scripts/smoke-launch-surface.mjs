@@ -14,7 +14,7 @@ const checks = [
     status: 200,
     includes: [
       "Buffalo Projects | Make things happen in Buffalo",
-      "Open Cohort",
+      "Explore Spaces in Buffalo",
     ],
   },
   {
@@ -22,10 +22,10 @@ const checks = [
     path: "/open-cohort",
     status: 200,
     includes: [
-      "A free AI working room in Buffalo.",
-      "planned for late September",
-      "Interest is not a confirmed seat.",
-      "Hear when the evening is set",
+      "Bring something you want to move forward.",
+      "Late September 2026 is being explored",
+      "The evening and operating details are not confirmed.",
+      "Email me a confirmation link",
     ],
   },
   {
@@ -46,13 +46,35 @@ const checks = [
     name: "Buffalo calendar",
     path: "/events",
     status: 200,
-    includes: ["Events in Buffalo", "Open Cohort"],
+    includes: ["Events in Buffalo", "Explore Spaces in Buffalo"],
   },
   {
     name: "Buffalo jobs",
     path: "/jobs",
     status: 200,
-    includes: ["Jobs across Buffalo and Western New York", "Open Cohort"],
+    includes: [
+      "Jobs across Buffalo and Western New York",
+      "Explore Spaces in Buffalo",
+    ],
+  },
+  {
+    name: "Organizations",
+    path: "/organizations",
+    status: 200,
+    includes: ["Organizations"],
+  },
+  { name: "Spaces", path: "/spaces", status: 200, includes: ["Spaces"] },
+  {
+    name: "469 Franklin",
+    path: "/spaces/469-franklin",
+    status: 200,
+    includes: ["469 Franklin"],
+  },
+  {
+    name: "management sign-in",
+    path: "/signin?redirect=%2Fmanage",
+    status: 200,
+    includes: ["Sign in"],
   },
 ];
 
@@ -79,7 +101,17 @@ async function bodyText(response) {
 }
 
 for (const check of checks) {
-  const response = await fetch(`${baseUrl}${check.path}`, check.init ?? {});
+  let response;
+  try {
+    response = await fetch(`${baseUrl}${check.path}`, {
+      ...check.init,
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch (error) {
+    console.log(`FAIL ${check.name}: ${error.message}`);
+    failed = true;
+    continue;
+  }
   const text = await bodyText(response);
   const haystack = `${response.headers.get("location") ?? ""}\n${text}`;
   const statusOk = response.status === check.status;

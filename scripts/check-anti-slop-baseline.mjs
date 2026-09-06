@@ -29,6 +29,7 @@ const IGNORED_DIRECTORIES = new Set([
   ".continue",
   ".croki",
   ".cursor",
+  ".drover-worktrees",
   ".front-facing",
   ".gemini",
   ".git",
@@ -333,16 +334,28 @@ function loadBaseline(path) {
   }
 }
 
-function collectOxlintDiagnostics(root) {
-  const result = spawnSync(
-    "pnpm",
-    ["exec", "oxlint", "--format", "json", "."],
+export function collectOxlintDiagnostics(root, run = spawnSync) {
+  // Invoke the installed CLI directly so package-manager notices cannot pollute JSON.
+  const result = run(
+    process.execPath,
+    [
+      join(root, "node_modules", "oxlint", "bin", "oxlint"),
+      "--format",
+      "json",
+      ".",
+    ],
     {
       cwd: root,
       encoding: "utf8",
       maxBuffer: 50 * 1024 * 1024,
     },
   );
+  if (result.error) throw result.error;
+  if (result.status !== 0 && result.status !== 1) {
+    throw new Error(
+      `Oxlint did not complete (status ${result.status}, signal ${result.signal}).\n${result.stderr || ""}`,
+    );
+  }
   if (!result.stdout)
     throw new Error(result.stderr || "Oxlint produced no report.");
   try {

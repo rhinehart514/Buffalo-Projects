@@ -1,8 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useAuthStore } from "@/stores/authStore";
+
 import {
   ManageReadyState,
+  ManageScreen,
   type ManagedResource,
   resourceCue,
 } from "./ManageScreen";
@@ -56,6 +59,25 @@ const operatorConfirmation: ManagedResource = {
 };
 
 describe("management dispatcher", () => {
+  it("offers a recovery path when a direct management URL has no session", () => {
+    useAuthStore.setState({ user: null, loading: false, initialized: true });
+
+    render(<ManageScreen />);
+
+    expect(
+      screen.getByRole("heading", {
+        name: "Sign in to manage Organizations, Spaces, and Cohorts",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      "/signin?redirect=%2Fmanage",
+    );
+    expect(
+      screen.getByRole("link", { name: "Create an account" }),
+    ).toHaveAttribute("href", "/signup?redirect=%2Fmanage");
+  });
+
   it("turns lifecycle and authority into one honest continuation per resource", () => {
     render(<ManageReadyState resources={[organization, space, cohort]} />);
 

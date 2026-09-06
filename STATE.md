@@ -1,6 +1,16 @@
 # State
 
-**Checked:** 2026-09-02
+**Release coherence review:** 2026-09-05. Earlier evidence retains its stated date.
+
+Jacob's current direction is to connect discovery around independently operated Spaces and Organizations, with Organizations controlling their offerings and their own websites. Buffalo Projects can initially provide promotion, related activity, and optional technology. [ADR 0011](docs/adr/0011-connect-discovery-around-operator-controlled-spaces.md) records this direction. It supersedes the earlier plan to settle the product around an Organization workspace or a working-room invitation before expanding distribution.
+
+The implementation pass consolidates public navigation around Explore, Spaces, and Organizations, adds management entry in context, and reduces the working-room page to a particular planned activity with its existing consent. Jobs and Events remain focused views of the shared Map. Existing Projects, Builder accounts, and private Cohort participation retain their contracts. The four strategic investment categories are not new navigation destinations, and generalized assistance is not a release promise.
+
+Earlier verification added email verification, resend and refresh recovery to resource-access signup, sign-in, management, and Organization claims. It did not weaken API authorization or grant access. The following check record predates the current integration pass.
+
+Local checks on 2026-09-05: 52 focused auth and redirect tests passed, as did web typechecking, shared-package tests, CLI typechecking, and MCP smoke. Signup rendered at desktop and 390px widths; the homepage and Organization list/detail returned 200. The anti-slop runner now excludes nested worktrees and invokes the installed linter directly, preserving its baseline. `pnpm check:deep` stops on retired-storage references in `apps/web/scripts/wipe-all-accounts.ts`; that production reset script was not executed. Launch smoke assertions were aligned with current Open Cohort source, but the route sweep failed with a headers timeout before completion. Full web lint was stopped after a prolonged stall, and the production build was stopped when disk space became critically low; a later write failed with no space left. Checks used installed Node 24.19.0 rather than the pinned 24.18.0. This is partial local evidence, not release readiness or proof that all surfaces work.
+
+Live HTTP checks on 2026-09-05 returned 404 for `/organizations` and `/manage`, and 200 for `/join?start=account`. The corresponding Organization and management routes exist in this checkout. These responses establish a deployment gap for those URLs, not the readiness of the authenticated journeys; rendered browser verification was unavailable during the review.
 
 ## Current state
 
@@ -27,7 +37,7 @@ Current evidence against the native company model:
 
 [ADR 0010](docs/adr/0010-build-sovereign-organizations-spaces-and-cohorts.md) supersedes that Space model and the earlier treatment of a Cohort as a sequence of Incubator Sessions. Organizations connect the Map, Jobs, Events, Spaces, Cohorts, and Sources. Spaces are controlled by their operators rather than defined by Buffalo Projects' continuing involvement. Cohorts are private-first groups that choose to continue together and may meet virtually or in one or more Spaces.
 
-The implementation specification is in [`docs/specs/organization-space-cohort-network.md`](docs/specs/organization-space-cohort-network.md). The worktree includes versioned repositories and policies, public-safe reads, grant-scoped management routes, private Cohort and Space-request flows, dedicated embed boundaries, public MCP resources, and initial management interfaces. This establishes local capability, not deployment or use. Claim verification and disputes, complete operator onboarding, a configured authenticated network MCP, a self-hosted reference installation, and Organization-side payment remain unimplemented. No active Space or public Cohort has been established.
+The implementation specification is in [`docs/specs/organization-space-cohort-network.md`](docs/specs/organization-space-cohort-network.md). The worktree includes versioned repositories and policies, public-safe reads, grant-scoped management routes, private Cohort and Space-request flows, dedicated embed boundaries, public MCP resources, and management interfaces. Organization claim intake, pending and reviewed states, and an admin review API exist; approval transactionally records an attributable steward grant. Management signup creates an authenticated identity without a Builder or public profile. This establishes local capability, not a completed production claim or operator journey. Complete dispute handling, operational verification of operator onboarding, a configured authenticated network MCP, a self-hosted reference installation, and Organization-side payment remain release gaps. No active Space or public Cohort has been established.
 
 The intended accountless Project direction is not implemented. Persisted Projects still require a legacy builder UID and live under builder account storage. Public sharing still behaves largely as fields and tokens on a private Project rather than a separately authorized public representation. Current registration stores no Session, Host, participating space, attendance, or room history.
 

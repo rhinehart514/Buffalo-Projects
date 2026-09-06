@@ -1,5 +1,8 @@
 import { PUBLIC_EVENTS } from "@/events/publicIndex";
-import { findPublicOrganization } from "@/organizations/capabilities";
+import {
+  findPublicOrganization,
+  type OrganizationPublicRepository,
+} from "@/organizations/capabilities";
 import type { OrganizationIdentity } from "@/publicData/identity";
 import type { SpacePlaceProjection } from "@/spaces/projections";
 import { resolveSpacePlace } from "@/spaces/publicIndex";
@@ -31,9 +34,13 @@ export function resolveEvidenceBackedSpacePlace(
 
 async function resolvePublicOperator(
   organizationId: string,
+  repository?: OrganizationPublicRepository,
 ): Promise<OrganizationIdentity | null> {
   try {
-    const result = await findPublicOrganization({ idOrSlug: organizationId });
+    const result = await findPublicOrganization(
+      { idOrSlug: organizationId },
+      repository,
+    );
     if (!result.found) {
       return null;
     }
@@ -51,7 +58,11 @@ function withPublicSources(
 ): PublicSpaceResolverDependencies {
   return {
     resolvePlace: resolveEvidenceBackedSpacePlace,
-    resolveOrganization: resolvePublicOperator,
+    resolveOrganization: (organizationId) =>
+      resolvePublicOperator(
+        organizationId,
+        dependencies.organizationRepository,
+      ),
     ...dependencies,
   };
 }
@@ -69,4 +80,23 @@ export function listPublicSpaceProjections(
   dependencies: PublicSpaceResolverDependencies = {},
 ) {
   return listSpaceProjections(withPublicSources(dependencies));
+}
+
+/** The same published operator links accompany public pages and owner previews. */
+export async function listOrganizationPublicSpaceLinks(organizationId: string) {
+  try {
+    const spaces = await listPublicSpaceProjections({ readDeadlineMs: 500 });
+    return spaces
+      .filter((space) => space.operatorOrganizationIds.includes(organizationId))
+      .map((space) => ({
+        displayName: space.displayName,
+        href: space.links.detail,
+        placeLabel: space.place.address
+          ? `${space.place.label}, ${space.place.address}`
+          : space.place.label,
+        summary: space.authoredDescription ?? space.publicAccessSummary,
+      }));
+  } catch {
+    return [];
+  }
 }

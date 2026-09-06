@@ -45,7 +45,7 @@ test.describe(
         .getByRole("link", { name: /Buffalo Test Organization/i })
         .click();
       await expect(
-        page.getByRole("heading", { name: "Buffalo Test Organization" }),
+        page.getByRole("heading", { name: "Buffalo Test Organization" }).first(),
       ).toBeVisible();
       await page
         .getByLabel("Authored description")
@@ -58,7 +58,7 @@ test.describe(
       await page
         .getByRole("button", { name: "Preview public revision" })
         .click();
-      await expect(page.getByText("Exact draft projection")).toBeVisible();
+      await expect(page.getByText("Preview", { exact: true })).toBeVisible();
       await page
         .getByRole("button", { name: "Publish reviewed revision" })
         .click();

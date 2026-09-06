@@ -13,7 +13,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     // Current public continuation is accessible from the Map.
     await expect(
       page.getByRole("link", {
-        name: "Bring real work to the free working room",
+        name: "Explore Spaces in Buffalo",
         exact: true,
       }),
     ).toBeVisible();
@@ -99,7 +99,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     await expect(page.locator("[data-map-item-id]").first()).toBeVisible();
     await expect(
       page.getByRole("link", {
-        name: "Bring real work to the free working room",
+        name: "Explore Spaces in Buffalo",
         exact: true,
       }),
     ).toBeVisible();
@@ -136,7 +136,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     const primaryCta = page.getByRole("link", {
-      name: "Bring real work to the free working room",
+      name: "Explore Spaces in Buffalo",
       exact: true,
     });
     const ctaBox = await primaryCta.boundingBox();

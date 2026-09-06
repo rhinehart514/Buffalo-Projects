@@ -97,9 +97,10 @@ describe("OrganizationPage", () => {
     );
     expect(
       screen.getByText(
-        /Jobs, Events, and source observations retain their owners/i,
+        /Event hosts keep control of registration, timing, capacity, and attendance/i,
       ),
     ).toBeInTheDocument();
+    expect(screen.getByText("Source and stewardship")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Request stewardship" }),
     ).toHaveAttribute("href", "/organizations/test-organization/claim");

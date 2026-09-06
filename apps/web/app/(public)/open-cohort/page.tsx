@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 import { CohortInterestForm } from "../_components/CohortInterestForm";
@@ -74,7 +73,7 @@ const jsonLd = {
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-US",
-      dateModified: "2026-08-24",
+      dateModified: "2026-09-05",
     },
     {
       "@type": "FAQPage",
@@ -105,125 +104,30 @@ export default async function OpenCohortPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <header className="mx-auto w-full max-w-[1180px] px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-20">
-        <div data-bp-enter className="max-w-[900px]">
-          <h1 className="max-w-[860px] text-[52px] font-semibold leading-[0.94] tracking-[-0.04em] sm:text-[72px] lg:text-[88px]">
-            A free working room in Buffalo.
-          </h1>
-          <p className="mt-7 max-w-[650px] text-[18px] leading-8 text-[var(--bp-text-muted)] sm:text-[20px]">
-            We are planning a free evening for people who want to bring
-            something real, work beside others, and make progress.{" "}
-            {OPEN_COHORT_INTEREST.planningWindow} with{" "}
-            {OPEN_COHORT_INTEREST.place}. The independently operated Space,
-            exact evening, and operating details are not confirmed.
-          </p>
-          <a
-            href="#interest"
-            className="bp-hover-control mt-8 inline-flex min-h-11 items-center rounded-button bg-[var(--bp-signal-active)] px-6 text-sm font-semibold text-[var(--bp-on-signal)] shadow-[var(--bp-shadow-signal)] hover:bg-[var(--bp-signal-selected)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]"
-          >
-            Register interest
-          </a>
+      <header className="mx-auto w-full max-w-[1180px] px-5 pb-12 pt-12 sm:px-8 sm:pt-20">
+        <Link
+          href={OPEN_COHORT_INTEREST.spacePath}
+          className="text-sm text-[var(--bp-text-muted)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--bp-focus)]"
+        >
+          {OPEN_COHORT_INTEREST.place}
+        </Link>
+        <p className="mt-8 text-sm text-[var(--bp-signal-ink)]">
+          Working room · Register interest
+        </p>
+        <h1 className="mt-4 max-w-[860px] text-[48px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[72px]">
+          Bring something you want to move forward.
+        </h1>
+        <p className="mt-6 max-w-[680px] text-lg leading-8 text-[var(--bp-text-muted)]">
+          A planned free evening to work beside others in Buffalo. Bring a
+          question, an idea, or unfinished work. Beginners are welcome.
+        </p>
+        <div className="mt-8 max-w-[680px] border-l-2 border-[var(--bp-signal-active)] pl-5 text-sm leading-7 text-[var(--bp-text-muted)]">
+          {OPEN_COHORT_INTEREST.planningWindow} with{" "}
+          {OPEN_COHORT_INTEREST.place}. The evening and operating details are
+          not confirmed. 469 controls its own Space; this form is for updates
+          from Buffalo Projects about the planned working room.
         </div>
-
-        <figure
-          data-bp-enter
-          className="mt-12 [--bp-enter-delay:80ms] sm:mt-16"
-        >
-          <div className="relative aspect-[16/7] min-h-[260px] overflow-hidden border-b-[6px] border-[var(--bp-signal-active)] bg-background sm:min-h-0">
-            <Image
-              src="/places/469-franklin/building.webp"
-              alt="Line drawing of 469 Franklin Makerspace in Buffalo"
-              fill
-              priority
-              sizes="(min-width: 1180px) 1180px, 100vw"
-              className="object-cover object-center"
-            />
-          </div>
-          <figcaption className="flex items-center justify-between gap-5 py-5">
-            <div>
-              <p className="text-[16px] font-semibold">
-                <Link
-                  href={OPEN_COHORT_INTEREST.spacePath}
-                  className="underline decoration-[var(--bp-border-strong)] underline-offset-4 hover:decoration-current"
-                >
-                  {OPEN_COHORT_INTEREST.place}
-                </Link>
-              </p>
-              <p className="mt-1 text-[13px] text-[var(--bp-text-muted)]">
-                {OPEN_COHORT_INTEREST.spaceStatus}. Independently operated; not
-                Buffalo Projects headquarters or an owned venue.
-              </p>
-            </div>
-            <Image
-              src="/places/469-franklin/mark.png"
-              alt="469 Franklin"
-              width={56}
-              height={56}
-              className="size-14 shrink-0 rounded-control"
-            />
-          </figcaption>
-        </figure>
-
-        <dl
-          data-bp-enter
-          className="grid border-t border-[var(--bp-border)] [--bp-enter-delay:140ms] sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {[
-            ["When", OPEN_COHORT_INTEREST.planningWindow],
-            ["Time", OPEN_COHORT_INTEREST.time],
-            ["Where", `${OPEN_COHORT_INTEREST.place}, independently operated`],
-            ["Cost", `${OPEN_COHORT_INTEREST.cost} for people`],
-          ].map(([term, detail]) => (
-            <div key={term} className="py-4 sm:pr-8">
-              <dt className="text-[11px] font-medium text-[var(--bp-text-faint)]">
-                {term}
-              </dt>
-              <dd className="mt-1 text-[14px]">{detail}</dd>
-            </div>
-          ))}
-        </dl>
       </header>
-
-      <section className="border-t border-[var(--bp-border)]">
-        <div className="scroll-reveal mx-auto w-full max-w-[1180px] px-5 py-16 sm:px-8 sm:py-24">
-          <h2 className="max-w-[820px] text-[40px] font-semibold leading-[1] tracking-[-0.045em] sm:text-[58px]">
-            Bring real work. Work beside others. Make progress.
-          </h2>
-          <p className="mt-6 max-w-[650px] text-[17px] leading-8 text-[var(--bp-text-muted)]">
-            Bring a question, an idea, a Project already in motion, or something
-            you are trying to finish. Beginners are welcome. This is a planned
-            working room, not a presentation, class, membership community, or
-            promise of an outcome.
-          </p>
-          <div className="mt-12 grid border-t border-[var(--bp-border)] sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["Bring", "Bring a question, idea, or unfinished piece of work."],
-              [
-                "Work",
-                "Work beside other people building something of their own.",
-              ],
-              ["Share", "Share context or ask for help only when you choose."],
-              ["Keep", "Take your work and whatever comes next with you."],
-            ].map(([title, detail]) => (
-              <div
-                key={title}
-                className="border-b border-[var(--bp-border)] py-6 sm:px-5 sm:first:pl-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
-              >
-                <h3 className="text-[18px] font-semibold">{title}</h3>
-                <p className="mt-2 text-[14px] leading-6 text-[var(--bp-text-muted)]">
-                  {detail}
-                </p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-10 border-t border-[var(--bp-border)] pt-5 text-[15px] leading-7 text-[var(--bp-text-muted)]">
-            No pitch night. No application. No membership. No paid funnel. Your
-            work stays yours, and sharing it with the room is optional. This
-            interest form does not confirm that a room will run or that you can
-            participate.
-          </p>
-        </div>
-      </section>
 
       <section
         id="interest"
@@ -232,12 +136,12 @@ export default async function OpenCohortPage({
         <div className="mx-auto grid w-full max-w-[1180px] gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(280px,.72fr)_minmax(0,1fr)] lg:gap-24">
           <div className="scroll-reveal">
             <h2 className="max-w-[480px] text-[40px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[54px]">
-              Tell us which evening might work.
+              Which evening could work for you?
             </h2>
             <p className="mt-6 max-w-[44ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
-              Share a weekday evening that could work. We are using this to
-              decide whether and when to schedule the room. The date, operating
-              details, and participation are not confirmed.
+              We will use your preference to help plan the room and contact you
+              if it is scheduled. Registering interest does not reserve a place
+              or create a membership. Your work stays yours.
             </p>
             <nav className="mt-8 flex flex-col items-start gap-4 text-[13px] text-[var(--bp-signal-ink)]">
               <Link className="underline underline-offset-4" href="/">

@@ -69,47 +69,91 @@ const ADR_0007_PRODUCTION_COMPOSITION = new Map([
   ],
   [
     "apps/web/app/(map)/jobs/page.tsx",
-    { from: "@/queries/buffaloNow", required: ["getBuffaloNowProjection"], forbidden: ["compileBuffaloSurface("] },
+    {
+      from: "@/queries/buffaloNow",
+      required: ["getBuffaloNowProjection"],
+      forbidden: ["compileBuffaloSurface("],
+    },
   ],
   [
     "apps/web/app/(map)/events/page.tsx",
-    { from: "@/queries/buffaloNow", required: ["getBuffaloNowProjection"], forbidden: ["compileBuffaloSurface("] },
+    {
+      from: "@/queries/buffaloNow",
+      required: ["getBuffaloNowProjection"],
+      forbidden: ["compileBuffaloSurface("],
+    },
   ],
   [
     "apps/web/app/(utilities)/jobs/employer/[employer]/page.tsx",
-    { from: "@/queries/jobCollections", required: ["getJobCollectionProjection"], forbidden: ["getPublicJobs("] },
+    {
+      from: "@/queries/jobCollections",
+      required: ["getJobCollectionProjection"],
+      forbidden: ["getPublicJobs("],
+    },
   ],
   [
     "apps/web/app/(utilities)/jobs/location/[location]/page.tsx",
-    { from: "@/queries/jobCollections", required: ["getJobCollectionProjection"], forbidden: ["getPublicJobs("] },
+    {
+      from: "@/queries/jobCollections",
+      required: ["getJobCollectionProjection"],
+      forbidden: ["getPublicJobs("],
+    },
   ],
   [
     "apps/web/app/(utilities)/jobs/sector/[sector]/page.tsx",
-    { from: "@/queries/jobCollections", required: ["getJobCollectionProjection"], forbidden: ["getPublicJobs("] },
+    {
+      from: "@/queries/jobCollections",
+      required: ["getJobCollectionProjection"],
+      forbidden: ["getPublicJobs("],
+    },
   ],
   [
     "apps/web/app/api/project-field/route.ts",
-    { from: "@/composition/projectField", required: ["getProjectFieldCapabilityCatalog"], forbidden: ["PUBLIC_JOBS", "PUBLIC_EVENTS"] },
+    {
+      from: "@/composition/projectField",
+      required: ["getProjectFieldCapabilityCatalog"],
+      forbidden: ["PUBLIC_JOBS", "PUBLIC_EVENTS"],
+    },
   ],
   [
     "apps/web/app/(authenticated)/app/HomeScreen.tsx",
-    { from: "@/composition/privateWork", required: ["composePrivateWorkIndex"], forbidden: ["compileBuffaloSurface("] },
+    {
+      from: "@/composition/privateWork",
+      required: ["composePrivateWorkIndex"],
+      forbidden: ["compileBuffaloSurface("],
+    },
   ],
   [
     "apps/web/app/(authenticated)/app/components/ProjectWorkspace.tsx",
-    { from: "@/composition/privateWork", required: ["compilePrivateProjectWork"], forbidden: ["compileBuffaloSurface("] },
+    {
+      from: "@/composition/privateWork",
+      required: ["compilePrivateProjectWork"],
+      forbidden: ["compileBuffaloSurface("],
+    },
   ],
   [
     "apps/web/app/(public)/b/[handle]/page.tsx",
-    { from: "@/composition/publicBuilderReads", required: ["resolvePublicBuilderRecord"], forbidden: ["getBuilderByHandle(", "getBuilderProjects("] },
+    {
+      from: "@/composition/publicBuilderReads",
+      required: ["resolvePublicBuilderRecord"],
+      forbidden: ["getBuilderByHandle(", "getBuilderProjects("],
+    },
   ],
   [
     "apps/web/app/(public)/b/[handle]/[project]/page.tsx",
-    { from: "@/composition/publicBuilderReads", required: ["resolvePublicProjectRecord"], forbidden: ["getBuilderByHandle(", "getProjectById("] },
+    {
+      from: "@/composition/publicBuilderReads",
+      required: ["resolvePublicProjectRecord"],
+      forbidden: ["getBuilderByHandle(", "getProjectById("],
+    },
   ],
   [
     "apps/web/app/(public)/b/[handle]/json/route.ts",
-    { from: "@/composition/publicBuilderReads", required: ["resolvePublicBuilderRecord"], forbidden: ["getBuilderByHandle(", "getBuilderProjects("] },
+    {
+      from: "@/composition/publicBuilderReads",
+      required: ["resolvePublicBuilderRecord"],
+      forbidden: ["getBuilderByHandle(", "getBuilderProjects("],
+    },
   ],
 ]);
 
@@ -240,9 +284,7 @@ const PROJECT_STORAGE_OWNERS = new Set([
   "apps/web/src/services/workEntryService.ts",
 ]);
 
-const VOUCH_STORAGE_OWNERS = new Set([
-  "apps/web/src/services/vouchService.ts",
-]);
+const VOUCH_STORAGE_OWNERS = new Set(["apps/web/src/services/vouchService.ts"]);
 
 const MCP_RAW_FETCH_OWNERS = new Set([
   "apps/mcp/src/hosted.ts",
@@ -262,6 +304,7 @@ const RETIRED_STORAGE_REFERENCES = new Map([
   [
     "discoveryEvents",
     new Set([
+      "apps/web/scripts/wipe-all-accounts.ts",
       "apps/web/src/services/__tests__/accountDeletionService.test.ts",
       "apps/web/src/services/accountDeletionService.ts",
     ]),
@@ -277,6 +320,7 @@ const RETIRED_STORAGE_REFERENCES = new Map([
   [
     "proof_clicks",
     new Set([
+      "apps/web/scripts/wipe-all-accounts.ts",
       "apps/web/scripts/delete-legacy-accounts.ts",
       "apps/web/src/services/__tests__/accountDeletionService.test.ts",
       "apps/web/src/services/accountDeletionService.ts",
@@ -285,6 +329,7 @@ const RETIRED_STORAGE_REFERENCES = new Map([
   [
     "builderSearchIndex",
     new Set([
+      "apps/web/scripts/wipe-all-accounts.ts",
       "apps/web/scripts/delete-legacy-accounts.ts",
       "apps/web/src/services/__tests__/accountDeletionService.test.ts",
       "apps/web/src/services/accountDeletionService.ts",
@@ -294,6 +339,7 @@ const RETIRED_STORAGE_REFERENCES = new Map([
   [
     "rawWorkEvents",
     new Set([
+      "apps/web/scripts/wipe-all-accounts.ts",
       "apps/web/scripts/delete-legacy-accounts.ts",
       "apps/web/src/services/__tests__/accountDeletionService.test.ts",
       "apps/web/src/services/accountDeletionService.ts",

@@ -2,12 +2,14 @@
 
 **Status:** Accepted product and architecture direction; initial implementation is in progress.
 
-**Implementation boundary (2026-09-02):** The worktree contains the first
+**Implementation boundary (2026-09-05):** The worktree contains the first
 versioned Organization, Space, and Cohort contracts and repositories; public
 Organization reads; private management and public-summary route seams; the
 public read-only MCP network surface; dedicated embed responses; and a dry-run
-migration command. These are local implementation capabilities, not evidence
-of deployment, operator acceptance, a public claim flow, a configured OAuth
+migration command. Organization claim intake, reviewed status, an admin review
+API with transactional steward grants, and account-only management signup also
+exist locally. These are local implementation capabilities, not evidence
+of deployment, operator acceptance, a completed production claim, a configured OAuth
 provider, an active Space, an active Cohort, or outside adoption. Production
 release remains gated on the release checks in the implementation
 specification.

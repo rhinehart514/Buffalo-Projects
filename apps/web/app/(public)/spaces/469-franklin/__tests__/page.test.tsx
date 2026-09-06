@@ -1,74 +1,68 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import FranklinSpacePage, { metadata } from "../page";
+import FranklinSpacePage, { generateMetadata } from "../page";
 
 describe("FranklinSpacePage", () => {
-  it("states the planned relationship and keeps operating authority with 469 Franklin", () => {
-    render(<FranklinSpacePage />);
+  it("states the planned relationship and keeps operating authority with 469 Franklin", async () => {
+    render(await FranklinSpacePage());
 
     expect(
-      screen.getByRole("heading", { name: "469 Franklin" }),
+      screen.getByRole("heading", { level: 1, name: "469 Franklin" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Draft Space record")).toBeInTheDocument();
+    expect(screen.getByText("Planning connection")).toBeInTheDocument();
     expect(
-      screen.getByText(/469 Franklin decides how the place operates/i),
+      screen.getByText(/469 Franklin controls what happens in the building/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /Buffalo Projects does not own or operate the building/i,
-      ),
+      screen.getByText(/independently operated place in Allentown/i),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Visit 469 Franklin ↗" }),
+    ).toHaveAttribute("href", "https://469franklin.com/");
   });
 
-  it("explains the technology Buffalo Projects intends to provide without claiming an active Session", () => {
-    render(<FranklinSpacePage />);
+  it("keeps the operator site and Buffalo Projects interest path distinct", async () => {
+    render(await FranklinSpacePage());
 
     expect(
       screen.getByRole("heading", {
-        name: "Technology that helps the room work.",
+        name: "Visit the operator's website",
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /local discovery, room operations, and Cohort continuity/i,
-      ),
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "Working-room interest" }),
+    ).toHaveAttribute("href", "/open-cohort");
     expect(
-      screen.getByText(/not an operator-approved program or a commitment/i),
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByRole("heading", { name: "No active Sessions yet." }),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/upcoming session/i)).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: /book|reserve/i }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("link", { name: "Open the 469 Franklin site ↗" }),
+    ).toHaveAttribute("href", "https://469franklin.com/");
+    expect(screen.queryByText(/Active Space/)).not.toBeInTheDocument();
   });
 
-  it("names what must be confirmed and offers truthful routes forward", () => {
-    render(<FranklinSpacePage />);
+  it("connects source-backed activity without claiming an event", async () => {
+    render(await FranklinSpacePage());
 
     expect(
-      screen.getByRole("heading", { name: "What still has to be confirmed." }),
+      screen.getByRole("heading", { name: "Working-room interest" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/schedule and availability/i)).toBeInTheDocument();
-    expect(screen.getByText(/capacity and accessibility/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/safety, conduct, and cancellation/i),
+      screen.getByRole("heading", { name: "Events at this address" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/No current Event is linked to this Place/i),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", {
-        name: "Register interest in the working room",
+        name: "Register interest",
       }),
     ).toHaveAttribute("href", "/open-cohort");
     expect(
-      screen.getByRole("link", { name: "Browse all events" }),
+      screen.getByRole("link", { name: "Browse all Events" }),
     ).toHaveAttribute("href", "/events");
   });
 
-  it("publishes planned-detail metadata", () => {
+  it("publishes planned-detail metadata", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toEqual({
       absolute: "469 Franklin Space",
     });
@@ -76,6 +70,6 @@ describe("FranklinSpacePage", () => {
       canonical: "https://buffaloprojects.com/spaces/469-franklin",
     });
     expect(metadata.robots).toEqual({ index: false, follow: false });
-    expect(metadata.description).toMatch(/draft Space record/i);
+    expect(metadata.description).toMatch(/independently operated place/i);
   });
 });

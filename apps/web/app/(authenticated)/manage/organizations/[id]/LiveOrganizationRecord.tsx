@@ -1,6 +1,9 @@
 import Link from "next/link";
 
-import { OrganizationPublicView } from "../../../../(public)/organizations/[slug]/OrganizationPublicView";
+import {
+  OrganizationPublicView,
+  type OrganizationSpaceLink,
+} from "../../../../(public)/organizations/[slug]/OrganizationPublicView";
 
 import { ButtonLink } from "@/components/ui/Button";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
@@ -8,9 +11,11 @@ import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 export function LiveOrganizationRecord({
   projection,
   state = "live",
+  spaces = [],
 }: {
   readonly projection: OrganizationPublicProjectionV1;
   readonly state?: "live" | "preview";
+  readonly spaces?: readonly OrganizationSpaceLink[];
 }) {
   const organization = projection.organization;
   return (
@@ -18,14 +23,12 @@ export function LiveOrganizationRecord({
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-8">
         <div>
           <p className="eyebrow-strong">
-            {state === "preview"
-              ? "Exact draft projection"
-              : "Live public record"}
+            {state === "preview" ? "Preview" : "Published page"}
           </p>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-foreground-secondary">
             {state === "preview"
-              ? "This is the production renderer with the server-projected unsaved draft. Publishing commits exactly these authored fields."
-              : `Public revision ${organization.revision}. Source-owned records retain their publishers and history.`}
+              ? "This shows how the public record will look. Publishing commits this authored draft."
+              : "Source-owned records retain their publishers and history."}
           </p>
         </div>
         {state === "live" ? (
@@ -42,7 +45,7 @@ export function LiveOrganizationRecord({
           </ButtonLink>
         ) : null}
       </div>
-      <OrganizationPublicView projection={projection} />
+      <OrganizationPublicView projection={projection} spaces={spaces} />
     </section>
   );
 }

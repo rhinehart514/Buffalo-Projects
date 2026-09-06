@@ -33,7 +33,7 @@ async function waitForSettledSurface(page: Page, path: string) {
       ).toBeVisible();
       await expect(
         page.getByRole("heading", {
-          name: "A free working room in Buffalo.",
+          name: "Bring something you want to move forward.",
         }),
       ).toBeVisible();
       break;

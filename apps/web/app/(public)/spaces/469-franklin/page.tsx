@@ -1,169 +1,214 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
-import styles from "../Spaces.module.css";
+import {
+  loadSpaceRecordConnections,
+  SpacePublicView,
+} from "../SpacePublicView";
+import styles from "../SpaceRecord.module.css";
 
-import { getPublicSpaceBySlug } from "@/spaces/publicIndex";
+import { readPublishedBuffalo } from "@/composition/publicReads";
+import {
+  resolveEvidenceBackedSpacePlace,
+  resolvePublicSpaceProjection,
+} from "@/composition/publicSpaces";
+import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 
 const SITE_URL = "https://buffaloprojects.com";
+const OPERATOR_SITE = OPEN_COHORT_INTEREST.operatorSite;
 const SPACE_SLUG = "469-franklin";
-const DESCRIPTION =
-  "469 Franklin is represented by a draft Space record. The independent operator has not yet confirmed or activated it.";
+const DRAFT_DESCRIPTION =
+  "469 Franklin is an independently operated place in Allentown. Its operator controls its own website and operations. Buffalo Projects carries a planning reference while that relationship remains unconfirmed.";
 
-export const metadata: Metadata = {
-  title: { absolute: "469 Franklin Space" },
-  description: DESCRIPTION,
-  alternates: { canonical: `${SITE_URL}/spaces/${SPACE_SLUG}` },
-  robots: { index: false, follow: false },
-};
+const DRAFT_SPACE_NAME = "469 Franklin";
 
-export default function FranklinSpacePage() {
-  const space = getPublicSpaceBySlug(SPACE_SLUG);
-
-  if (!space) {
-    notFound();
+export async function generateMetadata(): Promise<Metadata> {
+  const published = await resolvePublicSpaceProjection(SPACE_SLUG);
+  if (published) {
+    const title = `${published.displayName} | Buffalo Projects`;
+    return {
+      title: { absolute: title },
+      description:
+        published.authoredDescription ??
+        "An operator-approved Space connected to local activity.",
+      alternates: { canonical: `${SITE_URL}/spaces/${published.slug}` },
+      robots: { index: true, follow: true },
+    };
   }
+  return {
+    title: { absolute: "469 Franklin Space" },
+    description: DRAFT_DESCRIPTION,
+    alternates: { canonical: `${SITE_URL}/spaces/${SPACE_SLUG}` },
+    robots: { index: false, follow: false },
+  };
+}
 
+function fallbackEvents(placeId: string) {
+  return readPublishedBuffalo(
+    new Date().toISOString().slice(0, 10),
+  ).events.filter((event) => event.placeId === placeId);
+}
+
+function draftPage() {
+  const place = resolveEvidenceBackedSpacePlace(OPEN_COHORT_INTEREST.place);
+  const events = place ? fallbackEvents(place.id) : [];
   return (
-    <article className={`${styles["page"]} bp-system`}>
-      <header className={`${styles["frame"]} ${styles["hero"]}`}>
-        <p className={styles["status"]}>Draft Space record</p>
-        <h1 className={styles["detailTitle"]}>{space.displayName}</h1>
-        <p className={styles["lede"]}>
-          This is a draft Space record awaiting 469 Franklin&apos;s
-          confirmation. 469 Franklin decides how the place operates and whether
-          it uses this technology. Buffalo Projects does not own or operate the
-          building.
-        </p>
-        <nav className={styles["actions"]} aria-label="Space next steps">
-          <Link className={styles["primaryAction"]} href={space.links.interest}>
-            Register interest in the working room
-          </Link>
-          <Link className={styles["secondaryAction"]} href="/events">
-            Browse all events
-          </Link>
-        </nav>
-      </header>
+    <article className={`${styles["recordPage"]} bp-system`}>
+      <div className={styles["frame"]}>
+        <header className={styles["header"]}>
+          <p className={styles["status"]}>Planning connection</p>
+          <h1 className={styles["title"]}>{DRAFT_SPACE_NAME}</h1>
+          <p className={styles["lede"]}>{DRAFT_DESCRIPTION}</p>
+          <nav className={styles["actions"]} aria-label="469 Franklin links">
+            <a
+              className={styles["primaryAction"]}
+              href={OPERATOR_SITE}
+              rel="noreferrer"
+              target="_blank"
+            >
+              Visit 469 Franklin ↗
+            </a>
+            <Link className={styles["secondaryAction"]} href="/open-cohort">
+              Working-room interest
+            </Link>
+          </nav>
+        </header>
 
-      <section className={styles["section"]} aria-labelledby="responsibility">
-        <div className={styles["frame"]}>
-          <p className={styles["eyebrow"]}>Ownership and responsibility</p>
-          <h2 id="responsibility" className={styles["sectionHeading"]}>
-            469 runs 469. Buffalo Projects runs its technology.
+        <section className={styles["section"]} aria-labelledby="franklin-place">
+          <p className={styles["eyebrow"]}>At this address</p>
+          <h2 id="franklin-place" className={styles["sectionHeading"]}>
+            469 Franklin
           </h2>
           <p className={styles["sectionIntro"]}>
-            469 Franklin can accept, change, or reject this Space record. Space
-            status does not make the organization a Buffalo Projects client or
-            transfer authority over its building, rules, or Events.
+            469 Franklin controls what happens in the building. Buffalo Projects
+            can point people toward it and offer its own working-room interest
+            path, but it does not set the place&apos;s access or schedule.
           </p>
-          <dl className={styles["featureMeta"]}>
+          <dl className={styles["facts"]}>
             <div className={styles["fact"]}>
-              <dt>{space.operator.organization.name}</dt>
-              <dd>{space.operator.owns.join(", ")}.</dd>
+              <dt>Place</dt>
+              <dd>{place?.address ?? OPEN_COHORT_INTEREST.place}</dd>
             </div>
             <div className={styles["fact"]}>
-              <dt>{space.buffaloProjects.organization.name}</dt>
-              <dd>{space.buffaloProjects.owns.join(", ")}.</dd>
+              <dt>Operator</dt>
+              <dd>{OPEN_COHORT_INTEREST.place}</dd>
             </div>
             <div className={styles["fact"]}>
-              <dt>Not owned by Buffalo Projects</dt>
-              <dd>{space.buffaloProjects.doesNotOwn.join(", ")}.</dd>
+              <dt>Record</dt>
+              <dd>Planning reference · not an active Space</dd>
             </div>
             <div className={styles["fact"]}>
-              <dt>Current status</dt>
-              <dd>{space.statusLabel}. Not active.</dd>
+              <dt>Operator site</dt>
+              <dd>
+                <a
+                  className={styles["factLink"]}
+                  href={OPERATOR_SITE}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  469franklin.com ↗
+                </a>
+              </dd>
             </div>
           </dl>
-        </div>
-      </section>
+        </section>
 
-      <section className={styles["section"]} aria-labelledby="technology">
-        <div className={styles["frame"]}>
-          <p className={styles["eyebrow"]}>Technology under consideration</p>
-          <h2 id="technology" className={styles["sectionHeading"]}>
-            Technology that helps the room work.
+        <section
+          className={styles["section"]}
+          aria-labelledby="franklin-operator"
+        >
+          <p className={styles["eyebrow"]}>Operator&apos;s own site</p>
+          <h2 id="franklin-operator" className={styles["sectionHeading"]}>
+            Visit the operator&apos;s website
           </h2>
           <p className={styles["sectionIntro"]}>
-            Buffalo Projects is exploring tools for local discovery, room
-            operations, and Cohort continuity. These possibilities are not an
-            operator-approved program or a commitment from 469 Franklin.
+            The operator&apos;s site is the place to check its rooms, calendar,
+            desk access, and any current way to participate. Those details can
+            change without this planning reference becoming an active Space.
           </p>
-          <ul className={styles["capabilities"]}>
-            {space.technology.capabilities.map((capability) => (
-              <li className={styles["capability"]} key={capability.id}>
-                <div className={styles["capabilityHeader"]}>
-                  <h3>{capability.name}</h3>
-                  <span className={styles["availability"]}>
-                    {capability.availability}
-                  </span>
-                </div>
-                <p>{capability.description}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+          <a
+            className={styles["textLink"]}
+            href={OPERATOR_SITE}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open the 469 Franklin site ↗
+          </a>
+        </section>
 
-      <section className={styles["section"]} aria-labelledby="activation">
-        <div className={styles["frame"]}>
-          <p className={styles["eyebrow"]}>Activation is earned</p>
-          <h2 id="activation" className={styles["sectionHeading"]}>
-            What still has to be confirmed.
+        <section
+          className={styles["section"]}
+          aria-labelledby="franklin-connections"
+        >
+          <p className={styles["eyebrow"]}>Connected paths</p>
+          <h2 id="franklin-connections" className={styles["sectionHeading"]}>
+            Working-room interest
           </h2>
-          <p className={styles["sectionIntro"]}>
-            The exact schedule and availability, capacity and accessibility,
-            equipment, participation terms, and responsibility for safety,
-            conduct, and cancellation are not confirmed. Only an authorized 469
-            Franklin manager can approve and publish these facts.
-          </p>
-          <ol className={styles["requirements"]}>
-            {space.activationRequirements.map((requirement, index) => (
-              <li className={styles["requirement"]} key={requirement}>
-                <span
-                  className={styles["requirementNumber"]}
-                  aria-hidden="true"
-                >
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span>{requirement}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+          <div className={styles["activityGrid"]}>
+            <div className={styles["activityBlock"]}>
+              <p className={styles["eyebrow"]}>Buffalo Projects</p>
+              <p className={styles["sectionIntro"]}>
+                Share interest in a possible Buffalo Projects working room. It
+                does not reserve a place or create membership.
+              </p>
+              <Link className={styles["textLink"]} href="/open-cohort">
+                Register interest
+              </Link>
+            </div>
+            <div className={styles["activityBlock"]} data-kind="operator">
+              <p className={styles["eyebrow"]}>Events</p>
+              <h3 className={styles["blockHeading"]}>Events at this address</h3>
+              {events.length > 0 ? (
+                <ul className={styles["eventList"]}>
+                  {events.map((event) => (
+                    <li className={styles["eventRow"]} key={event.id}>
+                      <Link
+                        className={styles["eventName"]}
+                        href={event.detailPath}
+                      >
+                        {event.name}
+                      </Link>
+                      <span className={styles["eventMeta"]}>
+                        {event.upcomingDate ?? event.dateOrCadence} ·{" "}
+                        {event.host}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={styles["sectionIntro"]}>
+                  No current Event is linked to this Place. Browse source-backed
+                  activity across Buffalo.
+                </p>
+              )}
+              <Link className={styles["textLink"]} href="/events">
+                Browse all Events
+              </Link>
+            </div>
+          </div>
+        </section>
 
-      <section
-        className={styles["section"]}
-        aria-label="Activity at 469 Franklin"
-      >
-        <div className={`${styles["frame"]} ${styles["split"]}`}>
-          <div className={styles["stream"]}>
-            <p className={styles["eyebrow"]}>Buffalo Projects at this Space</p>
-            <h2>No active Sessions yet.</h2>
-            <p>
-              The first working room is still being planned. Registering
-              interest does not reserve a place, confirm a schedule, or create a
-              membership.
-            </p>
-            <Link className={styles["textLink"]} href={space.links.interest}>
-              Keep me updated on the working room
-            </Link>
-          </div>
-          <div className={styles["stream"]}>
-            <p className={styles["eyebrow"]}>Happening at this Place</p>
-            <h2>Events keep their own hosts.</h2>
-            <p>
-              Buffalo Projects helps people find source-backed local Events
-              whether or not they happen at a Space. Each organizer controls its
-              event, registration, schedule, capacity, and attendance decisions.
-            </p>
-            <Link className={styles["textLink"]} href="/events">
-              Open the Events map
-            </Link>
-          </div>
-        </div>
-      </section>
+        <footer className={styles["footer"]}>
+          <p>
+            This page is a Buffalo Projects planning reference. 469 Franklin
+            retains authority over its site, operations, access, capabilities,
+            and participation.
+          </p>
+          <Link className={styles["textLink"]} href="/spaces">
+            All Spaces
+          </Link>
+        </footer>
+      </div>
     </article>
   );
+}
+
+export default async function FranklinSpacePage() {
+  const published = await resolvePublicSpaceProjection(SPACE_SLUG);
+  if (published) {
+    const connections = await loadSpaceRecordConnections(published);
+    return <SpacePublicView space={published} connections={connections} />;
+  }
+
+  return draftPage();
 }

@@ -33,8 +33,6 @@ describe("Storage product boundary", () => {
       projectId: "demo-buffalo",
       storage: {
         rules: await readFile("../../storage.rules", "utf8"),
-        host: "localhost",
-        port: 9199,
       },
     });
   });

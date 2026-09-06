@@ -79,6 +79,15 @@ export const organizationActionCommandSchema = z
   })
   .strict();
 
+export const organizationLifecycleCommandSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    expectedRevision: z.number().int().nonnegative(),
+    reason: z.string().trim().min(1).max(500),
+    requestId: z.string().trim().min(1).max(200).optional(),
+  })
+  .strict();
+
 export type OrganizationUpdateCommand = z.infer<
   typeof organizationUpdateCommandSchema
 >;
@@ -246,9 +255,11 @@ export function invalidateOrganizationProjection(
 ): void {
   try {
     revalidateTag(`organization:${organization.id}`);
+    revalidatePath("/organizations");
     revalidatePath(`/organizations/${organization.slug}`);
     revalidatePath(`/api/organizations/${organization.slug}`);
     revalidatePath(`/api/organizations/${organization.id}`);
+    revalidatePath(`/embed/organizations/${organization.id}`);
   } catch {
     // Unit tests and dynamic handlers may not have a Next cache context.
   }

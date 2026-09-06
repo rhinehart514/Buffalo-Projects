@@ -1,8 +1,19 @@
 export const PUBLIC_UTILITY_LINKS = [
-  { href: "/", label: "Map" },
-  { href: "/jobs", label: "Jobs" },
-  { href: "/events", label: "Events" },
+  { href: "/", label: "Explore" },
+  { href: "/spaces", label: "Spaces" },
+  { href: "/organizations", label: "Organizations" },
 ] as const;
+
+/** Jobs and Events are views of discovery, including their detail routes. */
+export function isPublicNavigationCurrent(
+  href: string,
+  pathname: string,
+): boolean {
+  if (href === "/") {
+    return pathname === "/" || /^\/(?:jobs|events)(?:\/|$)/u.test(pathname);
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export const PUBLIC_FOOTER_LINKS = [
   { href: "/organizations", label: "Organizations" },

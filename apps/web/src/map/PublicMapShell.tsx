@@ -1366,14 +1366,14 @@ export function PublicMapShell({
         </div>
         <div className={styles["mapTools"]}>
           <Link
-            href="/open-cohort"
+            href="/spaces"
             className={styles["mapRegion"]}
-            aria-label="Bring real work to the free working room"
+            aria-label="Explore Spaces in Buffalo"
           >
             <span className={styles["mapRegionLong"]}>
-              Bring real work to the free working room
+              Find a place to do more
             </span>
-            <span className={styles["mapRegionShort"]}>Working room</span>
+            <span className={styles["mapRegionShort"]}>Spaces</span>
             <ArrowRight aria-hidden />
           </Link>
           <Button

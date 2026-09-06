@@ -4,10 +4,8 @@ import { ManagementSignUpScreen } from "./management-screen";
 
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
 
-// D — one account funnel. /signup folds into the paste-first /join flow: this
-// route forwards to the claim step (`start=account`), preserving any post-auth
-// `redirect` the old sign-up honored (e.g. invite acceptance). The standalone
-// sign-up screen is retired so account creation has a single home.
+// Resource access creates an authenticated identity without Builder onboarding.
+// Other destinations retain the existing /join account handoff.
 export default async function SignUpPage({
   searchParams,
 }: {

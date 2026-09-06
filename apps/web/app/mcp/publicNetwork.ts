@@ -61,12 +61,12 @@ import {
   type PublicOrganization,
   type PublicSpace,
 } from "@/networkMcp";
-import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
-import { buildOrganizationPublicProjection } from "@/organizations/projections";
 import {
-  derivePublicOrganizations,
-  findDerivedPublicOrganization,
-} from "@/organizations/publicIndex";
+  findPublicOrganization,
+  listPublicOrganizationProjections,
+  type OrganizationPublicRepository,
+} from "@/organizations/capabilities";
+import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import type { PublicSpaceProjection } from "@/spaces/projections";
 
 /**
@@ -333,6 +333,7 @@ function createPublicReader(
   options: {
     readonly cohortRepository?: CohortRepository;
     readonly publicSpaceDependencies?: PublicSpaceResolverDependencies;
+    readonly organizationRepository?: OrganizationPublicRepository;
   } = {},
 ): PublicNetworkMcpReader {
   const cohortRepository =
@@ -346,6 +347,18 @@ function createPublicReader(
       options.publicSpaceDependencies,
     );
     return publishedSpacesPromise;
+  };
+
+  let publicOrganizationsPromise:
+    | Promise<readonly OrganizationPublicProjectionV1[]>
+    | undefined;
+  const getOrganizations = (): Promise<
+    readonly OrganizationPublicProjectionV1[]
+  > => {
+    publicOrganizationsPromise ??= listPublicOrganizationProjections(
+      options.organizationRepository,
+    );
+    return publicOrganizationsPromise;
   };
 
   let publishedCohortsPromise:
@@ -468,41 +481,45 @@ function createPublicReader(
     }
   };
 
+  const getPublicOrganizationProjection = async (
+    idOrSlug: string,
+  ): Promise<OrganizationPublicProjectionV1 | null> => {
+    const result = await findPublicOrganization(
+      { idOrSlug },
+      options.organizationRepository,
+    );
+    return result.found ? result.projection : null;
+  };
+
   const project = async (
-    record: ReturnType<typeof findDerivedPublicOrganization>,
+    projection: OrganizationPublicProjectionV1 | null,
   ): Promise<PublicOrganization | null> => {
-    if (!record) {
-      return null;
-    }
-    const projectionResult = (() => {
-      try {
-        return buildOrganizationPublicProjection(record);
-      } catch {
-        return null;
-      }
-    })();
-    if (!projectionResult) {
+    if (!projection) {
       return null;
     }
     const spaces = (await getSpaces()).flatMap((space) => {
-      if (!space.operatorOrganizationIds.includes(record.id)) {
+      if (!space.operatorOrganizationIds.includes(projection.organization.id)) {
         return [];
       }
       const summary = publicSpaceSummary(space);
       return summary ? [summary] : [];
     });
     const cohorts = (await getPublishedCohorts())
-      .filter((cohort) => cohort.convenerOrganizationId === record.id)
+      .filter(
+        (cohort) =>
+          cohort.convenerOrganizationId === projection.organization.id,
+      )
       .map(stripCohortOwner);
-    return publicOrganization(projectionResult, spaces, cohorts);
+    return publicOrganization(projection, spaces, cohorts);
   };
 
   return {
     async findOrganizations(input: FindOrganizationInput) {
       const query = input.query.trim().toLocaleLowerCase();
-      const records = derivePublicOrganizations();
+      const projections = await getOrganizations();
       const results: FindOrganizationOutput["results"] = [];
-      for (const record of records) {
+      for (const projection of projections) {
+        const record = projection.organization;
         const haystack = [
           record.displayName,
           ...record.aliases,
@@ -514,32 +531,32 @@ function createPublicReader(
         if (!haystack.includes(query)) {
           continue;
         }
-        const projection = await project(record);
-        if (!projection) {
+        const organization = await project(projection);
+        if (!organization) {
           continue;
         }
         results.push({
           contractVersion: "1.0.0",
           kind: "organization",
-          id: projection.id,
-          slug: projection.slug,
-          name: projection.name,
-          summary: projection.summary,
-          canonicalUrl: projection.canonicalUrl,
-          detailsUrl: projection.detailsUrl,
-          correctionUrl: projection.correctionUrl,
-          sourceCount: projection.sources.length,
-          freshness: projection.freshness,
+          id: organization.id,
+          slug: organization.slug,
+          name: organization.name,
+          summary: organization.summary,
+          canonicalUrl: organization.canonicalUrl,
+          detailsUrl: organization.detailsUrl,
+          correctionUrl: organization.correctionUrl,
+          sourceCount: organization.sources.length,
+          freshness: organization.freshness,
         });
       }
       return results;
     },
     async getOrganization(idOrSlug: string) {
-      return project(findDerivedPublicOrganization(idOrSlug));
+      return project(await getPublicOrganizationProjection(idOrSlug));
     },
     async listOrganizationActivity(input: ListOrganizationActivityInput) {
       const organization = await project(
-        findDerivedPublicOrganization(input.organizationId),
+        await getPublicOrganizationProjection(input.organizationId),
       );
       const include = new Set(input.include);
       const result: OrganizationActivityOutput = {
@@ -580,7 +597,7 @@ function createPublicReader(
     async resolveCanonicalIdentity(input) {
       const value =
         input.kind === "organization"
-          ? await project(findDerivedPublicOrganization(input.idOrSlug))
+          ? await project(await getPublicOrganizationProjection(input.idOrSlug))
           : input.kind === "space"
             ? await getPublicSpace(input.idOrSlug)
             : await getPublicCohort(input.idOrSlug);
@@ -599,6 +616,7 @@ function createPublicReader(
 export interface PublicNetworkMcpServerOptions {
   readonly cohortRepository?: CohortRepository;
   readonly publicSpaceDependencies?: PublicSpaceResolverDependencies;
+  readonly organizationRepository?: OrganizationPublicRepository;
   readonly publicReader?: PublicNetworkMcpReader;
 }
 
@@ -657,6 +675,7 @@ export function createPublicNetworkMcpServer(
     createPublicReader({
       cohortRepository: options.cohortRepository,
       publicSpaceDependencies: options.publicSpaceDependencies,
+      organizationRepository: options.organizationRepository,
     });
   const server = new McpServer(
     { name: "buffalo-projects-public", version: "0.1.0" },

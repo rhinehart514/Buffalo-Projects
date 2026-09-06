@@ -6,6 +6,8 @@ import { useRef, useState, type RefObject } from "react";
 import styles from "./LivingScore.module.css";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 
 export type Movement = "intent" | "paths" | "opportunity" | "return";
 type ProgressStatus = "working" | "stuck" | "moved";
@@ -54,10 +56,15 @@ function IntentMovement({ headingRef, transitionTo }: MovementProps) {
           Brief. Buffalo Projects can look for the local paths that matter.
         </p>
         <div className={styles["actionLine"]}>
-          <button type="button" onClick={() => transitionTo("paths")}>
+          <Button
+            variant="ghost"
+            size="content"
+            type="button"
+            onClick={() => transitionTo("paths")}
+          >
             Compile local paths
             <span aria-hidden="true">→</span>
-          </button>
+          </Button>
         </div>
       </div>
       <aside className={styles["marginNote"]} aria-label="Retention boundary">
@@ -91,9 +98,14 @@ function PathsMovement({ headingRef, transitionTo }: MovementProps) {
         <li className={styles["pathOne"]}>
           <div className={styles["pathCopy"]}>
             <span>Strongest next move</span>
-            <button type="button" onClick={() => transitionTo("opportunity")}>
+            <Button
+              variant="ghost"
+              size="content"
+              type="button"
+              onClick={() => transitionTo("opportunity")}
+            >
               Northline Hardware Voucher
-            </button>
+            </Button>
             <p>
               Prototype materials plus a validation review could remove the
               immediate testing constraint.
@@ -180,12 +192,22 @@ function OpportunityMovement({ headingRef, transitionTo }: MovementProps) {
         </dl>
 
         <div className={styles["passageActions"]}>
-          <button type="button" onClick={() => transitionTo("return")}>
+          <Button
+            variant="ghost"
+            size="content"
+            type="button"
+            onClick={() => transitionTo("return")}
+          >
             Keep this path with the Project
-          </button>
-          <button type="button" onClick={() => transitionTo("paths")}>
+          </Button>
+          <Button
+            variant="ghost"
+            size="content"
+            type="button"
+            onClick={() => transitionTo("paths")}
+          >
             Return to local paths
-          </button>
+          </Button>
         </div>
       </section>
 
@@ -246,7 +268,7 @@ function ReturnMovement({ headingRef }: Pick<MovementProps, "headingRef">) {
         <legend>How is this going?</legend>
         <div className={styles["statusChoices"]}>
           <label>
-            <input
+            <Input
               type="radio"
               name="project-progress"
               value="working"
@@ -256,7 +278,7 @@ function ReturnMovement({ headingRef }: Pick<MovementProps, "headingRef">) {
             <span>Working</span>
           </label>
           <label>
-            <input
+            <Input
               type="radio"
               name="project-progress"
               value="stuck"
@@ -266,7 +288,7 @@ function ReturnMovement({ headingRef }: Pick<MovementProps, "headingRef">) {
             <span>Stuck</span>
           </label>
           <label>
-            <input
+            <Input
               type="radio"
               name="project-progress"
               value="moved"
@@ -331,7 +353,9 @@ export function LivingScore({
         <ol>
           {MOVEMENTS.map((candidate) => (
             <li key={candidate.id}>
-              <button
+              <Button
+                variant="ghost"
+                size="content"
                 type="button"
                 aria-label={`${candidate.number}: ${candidate.label}`}
                 aria-pressed={movement === candidate.id}
@@ -339,7 +363,7 @@ export function LivingScore({
               >
                 <span>{candidate.number}</span>
                 {candidate.label}
-              </button>
+              </Button>
             </li>
           ))}
         </ol>

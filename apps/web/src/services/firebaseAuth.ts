@@ -4,6 +4,8 @@ import {
   signOut,
   updateProfile,
   sendPasswordResetEmail,
+  sendEmailVerification,
+  reload,
   onAuthStateChanged,
 } from "firebase/auth";
 import type { User as FirebaseUser, AuthError } from "firebase/auth";
@@ -200,6 +202,25 @@ class FirebaseAuthService {
       photoURL: authInstance.currentUser.photoURL,
       emailVerified: authInstance.currentUser.emailVerified,
     };
+  }
+
+  async sendVerificationEmail(): Promise<void> {
+    const user = requireFirebaseAuth().currentUser;
+    if (!user) {throw new Error("Sign in again to verify your email.");}
+    if (!user.emailVerified) {await sendEmailVerification(user);}
+  }
+
+  async refreshEmailVerification(): Promise<boolean> {
+    const authInstance = requireFirebaseAuth();
+    const user = authInstance.currentUser;
+    if (!user) {throw new Error("Sign in again to verify your email.");}
+    await reload(user);
+    await user.getIdToken(true);
+    if (authInstance.currentUser?.uid !== user.uid) {
+      throw new Error("Your account changed. Sign in again to continue.");
+    }
+    this.handleAuthStateChange(user);
+    return user.emailVerified;
   }
 
   isAuthenticated(): boolean {

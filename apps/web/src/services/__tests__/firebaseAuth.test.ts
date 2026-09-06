@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => {
     displayName: "Test User",
     photoURL: null,
     emailVerified: true,
+    getIdToken: vi.fn(),
   };
 
   return {
@@ -17,6 +18,8 @@ const mocks = vi.hoisted(() => {
     signOut: vi.fn(),
     updateProfile: vi.fn(),
     sendPasswordResetEmail: vi.fn(),
+    sendEmailVerification: vi.fn(),
+    reload: vi.fn(),
     onAuthStateChanged: vi.fn(),
     mockAuth: {
       currentUser: mockFirebaseUser,
@@ -30,6 +33,8 @@ vi.mock("firebase/auth", () => ({
   signOut: mocks.signOut,
   updateProfile: mocks.updateProfile,
   sendPasswordResetEmail: mocks.sendPasswordResetEmail,
+  sendEmailVerification: mocks.sendEmailVerification,
+  reload: mocks.reload,
   onAuthStateChanged: mocks.onAuthStateChanged,
   getAuth: vi.fn(() => mocks.mockAuth),
 }));
@@ -54,9 +59,50 @@ import { authService } from "../firebaseAuth";
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.mockAuth.currentUser = mocks.mockFirebaseUser;
+  mocks.mockFirebaseUser.emailVerified = true;
+  mocks.reload.mockReset();
 });
 
 describe("FirebaseAuthService", () => {
+  it("sends verification only for a signed-in unverified identity", async () => {
+    mocks.mockFirebaseUser.emailVerified = false;
+    await authService.sendVerificationEmail();
+    expect(mocks.sendEmailVerification).toHaveBeenCalledWith(
+      mocks.mockFirebaseUser,
+    );
+    mocks.mockFirebaseUser.emailVerified = true;
+    await authService.sendVerificationEmail();
+    expect(mocks.sendEmailVerification).toHaveBeenCalledTimes(1);
+    mocks.mockAuth.currentUser = null;
+    await expect(authService.sendVerificationEmail()).rejects.toThrow(
+      "Sign in again",
+    );
+  });
+
+  it("refreshes verification and forces a fresh token before notifying subscribers", async () => {
+    mocks.mockFirebaseUser.emailVerified = false;
+    mocks.reload.mockImplementation(async () => {
+      mocks.mockFirebaseUser.emailVerified = true;
+    });
+    const callback = vi.fn();
+    const unsubscribe = authService.onAuthStateChange(callback);
+    await expect(authService.refreshEmailVerification()).resolves.toBe(true);
+    expect(mocks.reload).toHaveBeenCalledWith(mocks.mockFirebaseUser);
+    expect(mocks.mockFirebaseUser.getIdToken).toHaveBeenCalledWith(true);
+    expect(callback).toHaveBeenCalledWith(
+      expect.objectContaining({ emailVerified: true }),
+    );
+    unsubscribe();
+  });
+
+  it("does not publish verification for an account that signed out during refresh", async () => {
+    mocks.reload.mockImplementation(async () => {
+      mocks.mockAuth.currentUser = null;
+    });
+    await expect(authService.refreshEmailVerification()).rejects.toThrow(
+      "Your account changed",
+    );
+  });
   // ─── Register ───────────────────────────────────────────────────
 
   it("registers a new Auth user without creating a duplicate profile document", async () => {

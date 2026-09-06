@@ -14,6 +14,7 @@ These records own accepted product and architecture boundaries. They do not prov
 | [`0008`](0008-introduce-spaces-as-physical-capability.md) | Partially superseded by 0010 | Introduce Spaces as Buffalo Projects' earned physical Capability and distribution presence while keeping Places independent and Events source-neutral. |
 | [`0009`](0009-operate-the-result-to-capability-production-loop.md) | Accepted company operating and product direction | Carry live triggers through delivery, Result evidence, Follow-through, authorized learning, and repeated Capability that can become Infrastructure. |
 | [`0010`](0010-build-sovereign-organizations-spaces-and-cohorts.md) | Accepted product and architecture direction; implementation in progress | Build Organizations as durable local actors, operator-controlled Spaces, portable private-first Cohorts, embeddable operations, and credible open-source exit without flattening Jobs, Events, Places, or authority. |
+| [`0011`](0011-connect-discovery-around-operator-controlled-spaces.md) | Accepted product direction | Connect public discovery and operator-controlled Spaces, consolidate management and publication paths, and retain independent organization websites and source authority. |
 
 ## Reading order
 

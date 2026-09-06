@@ -25,9 +25,9 @@ test.describe("Public Pages — Home", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("link", {
-        name: "Bring real work to the free working room",
+        name: "Explore Spaces in Buffalo",
       }),
-    ).toHaveAttribute("href", "/open-cohort");
+    ).toHaveAttribute("href", "/spaces");
     expect(errors).toEqual([]);
   });
 
@@ -129,18 +129,16 @@ test.describe("Public Pages — Spaces", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Places that can make more possible.",
+        name: "Spaces in Buffalo",
       }),
     ).toBeVisible();
+    const currentSpaces = page.locator(
+      'section[aria-labelledby="current-spaces"]',
+    );
+    await expect(currentSpaces).toBeVisible();
     await expect(
-      page.getByRole("heading", {
-        name: "No active Spaces are published yet.",
-      }),
-    ).toBeVisible();
-    await expect(page.getByText("469 Franklin")).toHaveCount(0);
-    await expect(
-      page.getByRole("link", { name: "Browse current Events" }),
-    ).toHaveAttribute("href", "/events");
+      currentSpaces.getByText("Planning reference", { exact: false }),
+    ).toHaveCount(0);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -166,18 +164,18 @@ test.describe("Public Pages — Spaces", () => {
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", {
-        name: "469 runs 469. Buffalo Projects runs its technology.",
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "No active Sessions yet." }),
+      page.getByText("Planning reference · not an active Space"),
     ).toBeVisible();
     await expect(
       page.getByRole("link", {
-        name: "Register interest in the working room",
+        name: "Working-room interest",
       }),
     ).toHaveAttribute("href", "/open-cohort");
+    await expect(
+      page
+        .getByRole("link", { name: "Visit 469 Franklin ↗", exact: true })
+        .first(),
+    ).toHaveAttribute("href", "https://469franklin.com/");
   });
 });
 

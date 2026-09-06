@@ -32,12 +32,16 @@
 }
 
 .page[data-movement="return"] {
-  --score-background: #0e1929;
-  --score-ink: #f1f5f6;
-  --score-muted: #aab8c5;
-  --score-line: rgb(220 236 248 / 25%);
-  --score-faint-line: rgb(214 232 245 / 11%);
-  --score-signal: #64b5f6;
+  --score-background: color-mix(
+    in srgb,
+    hsl(var(--blue-950)) 35%,
+    hsl(var(--neutral-50))
+  );
+  --score-ink: hsl(var(--neutral-900));
+  --score-muted: hsl(var(--neutral-600));
+  --score-line: hsl(var(--blue-50) / 25%);
+  --score-faint-line: hsl(var(--blue-100) / 11%);
+  --score-signal: hsl(var(--blue-300));
   color-scheme: dark;
 }
 
@@ -510,13 +514,17 @@
   margin-top: clamp(2.5rem, 6vh, 4.5rem);
   margin-left: var(--measure-left);
   padding: clamp(2rem, 5vw, 5rem) clamp(1.5rem, 7vw, 7rem);
-  background: #102a36;
-  color: #f5f4ef;
+  background: color-mix(
+    in srgb,
+    hsl(var(--blue-950)) 45%,
+    hsl(var(--neutral-100))
+  );
+  color: hsl(var(--neutral-900));
 }
 
 .passageSource {
   margin: 0;
-  color: #aebfc6;
+  color: hsl(var(--neutral-700));
   font-size: 0.72rem;
 }
 
@@ -532,7 +540,7 @@
 .decisionStatement {
   max-width: 47rem;
   margin: clamp(2rem, 5vh, 4rem) 0 0;
-  color: #d9e1e4;
+  color: hsl(var(--neutral-800));
   font-size: clamp(1.15rem, 2vw, 1.7rem);
   line-height: 1.4;
 }
@@ -543,8 +551,8 @@
   gap: 1px;
   max-width: 52rem;
   margin: clamp(2rem, 5vh, 4rem) 0 0;
-  border-top: 1px solid rgb(245 244 239 / 28%);
-  border-bottom: 1px solid rgb(245 244 239 / 28%);
+  border-top: 1px solid hsl(var(--neutral-900) / 28%);
+  border-bottom: 1px solid hsl(var(--neutral-900) / 28%);
 }
 
 .opportunityFacts div {
@@ -554,7 +562,7 @@
 }
 
 .opportunityFacts dt {
-  color: #aebfc6;
+  color: hsl(var(--neutral-700));
   font-size: 0.68rem;
 }
 
@@ -575,16 +583,16 @@
 .passageActions button {
   min-height: 2.75rem;
   padding: 0;
-  color: #f5f4ef;
+  color: hsl(var(--neutral-900));
   font-size: 0.82rem;
   font-weight: 620;
   text-decoration: underline;
-  text-decoration-color: rgb(245 244 239 / 38%);
+  text-decoration-color: hsl(var(--neutral-900) / 38%);
   text-underline-offset: 0.35em;
 }
 
 .passageActions button:first-child {
-  color: #86c8fb;
+  color: hsl(var(--blue-200));
 }
 
 .authorityNote {
@@ -923,7 +931,7 @@
   }
 
   .opportunityFacts div + div {
-    border-top: 1px solid rgb(245 244 239 / 14%);
+    border-top: 1px solid hsl(var(--neutral-900) / 14%);
   }
 
   .authorityNote {

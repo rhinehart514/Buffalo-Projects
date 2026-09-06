@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
+import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
 import {
   AuthAlert,
   AuthAlertPresence,
@@ -21,6 +22,7 @@ export function ManagementSignUpScreen({
   destination: string;
 }) {
   const router = useRouter();
+  const user = useAuthStore((state) => state.user);
   const signUp = useAuthStore((state) => state.signUp);
   const error = useAuthStore((state) => state.error);
   const clearError = useAuthStore((state) => state.clearError);
@@ -28,6 +30,11 @@ export function ManagementSignUpScreen({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [created, setCreated] = useState(false);
+
+  useEffect(() => {
+    if (user?.emailVerified) {router.push(destination);}
+  }, [user, router, destination]);
 
   const validPassword =
     password.length >= 8 &&
@@ -49,10 +56,21 @@ export function ManagementSignUpScreen({
     setSubmitting(true);
     try {
       await signUp(email, password, { firstName: name.trim() });
-      router.push(destination);
+      setCreated(true);
     } catch {
       setSubmitting(false);
     }
+  }
+
+  if (created || (user && !user.emailVerified)) {
+    return (
+      <FocusShell>
+        <EmailVerificationPrompt
+          email={user?.email ?? email}
+          onVerified={() => router.push(destination)}
+        />
+      </FocusShell>
+    );
   }
 
   return (

@@ -15,6 +15,8 @@ import {
   unauthorizedResponse,
 } from "../_shared";
 
+import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const runtime = "nodejs";
@@ -34,12 +36,13 @@ export async function GET(
   }
 
   const { id } = await params;
+  const repository = organizationRepository();
   try {
     const managed = await authorizedOrganization(
       id,
       subject,
       "read",
-      organizationRepository(),
+      repository,
     );
     if (!managed) {
       return unavailableResponse();
@@ -49,6 +52,8 @@ export async function GET(
       organization: managed.record,
       role: managed.role,
       permissions: permissionsForOrganizationRole(managed.role),
+      sources: await repository.listSourceConnections(managed.record.id),
+      spaces: await listOrganizationPublicSpaceLinks(managed.record.id),
     });
   } catch (error) {
     return mapOrganizationError(error);

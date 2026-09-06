@@ -15,7 +15,7 @@ test.describe("Navigation", () => {
     await expect(page.getByRole("radio", { name: "Jobs" })).toBeVisible();
     await expect(
       page.getByRole("link", {
-        name: "Bring real work to the free working room",
+        name: "Explore Spaces in Buffalo",
       }),
     ).toBeVisible();
     await expect(
@@ -192,7 +192,7 @@ test.describe("Auth Pages", () => {
 test.describe("Mobile Navigation", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("keeps the brand, public utilities, and interest action reachable", async ({
+  test("keeps the brand, public utilities, and Spaces action reachable", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -202,7 +202,7 @@ test.describe("Mobile Navigation", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("link", {
-        name: "Bring real work to the free working room",
+        name: "Explore Spaces in Buffalo",
         exact: true,
       }),
     ).toBeVisible();
@@ -211,17 +211,18 @@ test.describe("Mobile Navigation", () => {
     await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
   });
 
-  test("interest action reaches the accountless form", async ({ page }) => {
+  test("Spaces action reaches the public collection", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await page
       .getByRole("link", {
-        name: "Bring real work to the free working room",
+        name: "Explore Spaces in Buffalo",
         exact: true,
       })
       .click();
     await expect(
-      page.getByRole("button", { name: "Email me a confirmation link" }),
+      page.getByRole("heading", { name: /Spaces/i }).first(),
     ).toBeVisible();
+    await expect(page).toHaveURL(/\/spaces$/);
   });
 });

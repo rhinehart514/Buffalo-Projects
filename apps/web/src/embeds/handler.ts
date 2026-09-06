@@ -144,6 +144,7 @@ export async function createEmbedResponse({
     }),
     200,
     allowedOrigins,
-    "public, max-age=60, stale-while-revalidate=300",
+    // Origin removal and revocation must apply on the next request.
+    "no-store",
   );
 }

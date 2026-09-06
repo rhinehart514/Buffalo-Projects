@@ -1026,7 +1026,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
             {busy === "advanced" ? "Saving…" : "Save embed settings"}
           </Button>
         </form>
-        {space.lifecycle === "active" ? (
+        {space.lifecycle === "active" && data.role === "owner" ? (
           <div className="mt-8 border-t border-border pt-6">
             <h2 className="text-base font-semibold">Publication</h2>
             <p className="mt-2 text-sm text-foreground-secondary">

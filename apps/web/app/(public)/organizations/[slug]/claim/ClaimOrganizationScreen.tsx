@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
@@ -66,6 +67,15 @@ export function ClaimOrganizationScreen({ organization }: Props) {
   const initialized = useAuthStore((store) => store.initialized);
   const authLoading = useAuthStore((store) => store.loading);
   const initialize = useAuthStore((store) => store.initialize);
+
+  if (initialized && !authLoading && user && !user.emailVerified) {
+    return (
+      <EmailVerificationPrompt
+        email={user.email}
+        onVerified={() => window.location.reload()}
+      />
+    );
+  }
 
   return (
     <ClaimOrganizationFlow

@@ -330,6 +330,37 @@ export function ManageScreen() {
     return () => controller.abort();
   }, [authLoading, initialized, user]);
 
+  if (initialized && !authLoading && !user) {
+    return (
+      <PageShell contentClassName="max-w-reading font-sans">
+        <PageHeader
+          eyebrow="Management"
+          title="Sign in to manage Organizations, Spaces, and Cohorts"
+          description="Your private management list is available after you sign in. Public records remain open to everyone."
+        />
+        <section className="mt-10">
+          <EmptyState
+            title="Continue with your account"
+            description="Sign in to use current grants, or create an account if you are taking stewardship for the first time."
+            action={
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <ButtonLink render={<Link href="/signin?redirect=%2Fmanage" />}>
+                  Sign in
+                </ButtonLink>
+                <ButtonLink
+                  render={<Link href="/signup?redirect=%2Fmanage" />}
+                  variant="link"
+                >
+                  Create an account
+                </ButtonLink>
+              </div>
+            }
+          />
+        </section>
+      </PageShell>
+    );
+  }
+
   if (authLoading || !initialized || state === "loading") {
     return (
       <PageShell contentClassName="max-w-reading font-sans" aria-busy="true">

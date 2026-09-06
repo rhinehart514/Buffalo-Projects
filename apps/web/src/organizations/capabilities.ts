@@ -7,6 +7,7 @@ import {
   parseOrganizationSourceConnection,
   type OrganizationGrantV1,
   type OrganizationIdentityResolutionV1,
+  type OrganizationPublicProjectionV1,
   type OrganizationRecordV1,
   type OrganizationSourceConnectionV1,
 } from "./contracts";
@@ -19,9 +20,14 @@ import {
 import {
   buildOrganizationPublicProjection,
   projectPublicOrganization,
+  resolveOrganizationIdentityId,
+  type OrganizationProjectionResult,
   type OrganizationProjectionOptions,
 } from "./projections";
-import { findDerivedPublicOrganization } from "./publicIndex";
+import {
+  derivePublicOrganizations,
+  findDerivedPublicOrganization,
+} from "./publicIndex";
 import {
   createOrganizationRepository,
   OrganizationRepositoryError,
@@ -325,7 +331,208 @@ export interface OrganizationCapabilities {
 export type OrganizationPublicRepository = Pick<
   OrganizationRepository,
   "get" | "getBySlug"
->;
+> &
+  Partial<
+    Pick<
+      OrganizationRepository,
+      "list" | "listSourceConnections" | "listIdentityResolutions"
+    >
+  >;
+
+function optionalOrganizationList<T>(
+  read: (() => Promise<readonly T[]>) | undefined,
+): Promise<readonly T[]> {
+  if (!read) {
+    return Promise.resolve([]);
+  }
+  return Promise.resolve().then(read);
+}
+
+async function hydratedProjectionOptions(
+  repository: OrganizationPublicRepository,
+  organizationId: string,
+  defaults: OrganizationProjectionOptions,
+): Promise<OrganizationProjectionOptions> {
+  const [resolutions, connectedSources] = await Promise.all([
+    optionalOrganizationList(
+      defaults.resolutions
+        ? undefined
+        : () => repository.listIdentityResolutions?.() ?? Promise.resolve([]),
+    ),
+    defaults.connectedSources
+      ? Promise.resolve(defaults.connectedSources)
+      : optionalOrganizationList(
+          () =>
+            repository.listSourceConnections?.(organizationId) ??
+            Promise.resolve([]),
+        ),
+  ]);
+
+  const options: OrganizationProjectionOptions = {
+    ...defaults,
+    resolutions: defaults.resolutions ?? resolutions,
+    connectedSources: defaults.connectedSources ?? connectedSources,
+  };
+  return options;
+}
+
+async function projectPersistedOrganization(
+  organization: OrganizationRecordV1,
+  repository: OrganizationPublicRepository,
+  defaults: OrganizationProjectionOptions,
+): Promise<OrganizationProjectionResult> {
+  return projectPublicOrganization(
+    organization,
+    await hydratedProjectionOptions(repository, organization.id, defaults),
+  );
+}
+
+async function readPersistedOrganization(
+  identifier: string,
+  repository: OrganizationPublicRepository,
+): Promise<OrganizationRecordV1 | null> {
+  return isLikelySlug(identifier)
+    ? repository.getBySlug(identifier)
+    : repository.get(identifier);
+}
+
+function derivedOrganizationProjections(
+  options: OrganizationProjectionOptions,
+): readonly OrganizationPublicProjectionV1[] {
+  return derivePublicOrganizations({ readers: options.readers }).flatMap(
+    (organization) => {
+      const result = projectPublicOrganization(organization, options);
+      return result.ok ? [result.value] : [];
+    },
+  );
+}
+
+async function boundedPersistedOrganizationProjection(
+  organization: OrganizationRecordV1,
+  repository: OrganizationPublicRepository,
+  options: OrganizationProjectionOptions,
+  readDeadlineMs: number,
+): Promise<OrganizationProjectionResult> {
+  const projected = await boundedOrganizationRead(
+    projectPersistedOrganization(organization, repository, options),
+    readDeadlineMs,
+  );
+  if (projected.status !== "resolved") {
+    throw new OrganizationCapabilityError(
+      "repository_error",
+      "Organization public projection could not be read",
+      {
+        organizationId: organization.id,
+        cause: projected.status,
+      },
+    );
+  }
+  return projected.value;
+}
+
+/**
+ * List public Organization projections from the canonical store and the
+ * source-derived migration bridge. The bridge is used after a successful
+ * canonical miss; a failed canonical read is surfaced so it cannot bypass a
+ * withdrawal that the store has not been able to confirm.
+ */
+export async function listPublicOrganizationProjections(
+  repository: OrganizationPublicRepository = createOrganizationRepository(),
+  options: OrganizationProjectionOptions = {},
+  readDeadlineMs = DEFAULT_PUBLIC_ORGANIZATION_READ_DEADLINE_MS,
+): Promise<readonly OrganizationPublicProjectionV1[]> {
+  if (!repository.list) {
+    return derivedOrganizationProjections(options);
+  }
+
+  const listOrganizations = () =>
+    repository.list?.() ?? Promise.resolve<readonly OrganizationRecordV1[]>([]);
+  const recordsRead = await boundedOrganizationRead(
+    Promise.resolve().then(() => listOrganizations()),
+    readDeadlineMs,
+  );
+  if (recordsRead.status !== "resolved") {
+    throw new OrganizationCapabilityError(
+      "repository_error",
+      "Public Organizations could not be read",
+      { cause: recordsRead.status },
+    );
+  }
+
+  const records = recordsRead.value;
+  const resolutionsRead = await boundedOrganizationRead(
+    options.resolutions
+      ? Promise.resolve(options.resolutions)
+      : optionalOrganizationList(
+          () => repository.listIdentityResolutions?.() ?? Promise.resolve([]),
+        ),
+    readDeadlineMs,
+  );
+  if (resolutionsRead.status !== "resolved") {
+    throw new OrganizationCapabilityError(
+      "repository_error",
+      "Organization identity resolutions could not be read",
+      { cause: resolutionsRead.status },
+    );
+  }
+  const resolutions = resolutionsRead.value;
+  const canonicalIds = new Set<string>();
+  const canonicalSlugs = new Set<string>();
+  for (const record of records) {
+    canonicalSlugs.add(record.slug);
+    try {
+      canonicalIds.add(resolveOrganizationIdentityId(record.id, resolutions));
+    } catch {
+      canonicalIds.add(record.id);
+    }
+  }
+
+  const canonicalProjections = await Promise.all(
+    records.map((record) =>
+      boundedPersistedOrganizationProjection(
+        record,
+        repository,
+        { ...options, resolutions },
+        readDeadlineMs,
+      ),
+    ),
+  );
+  const projections: OrganizationPublicProjectionV1[] = canonicalProjections
+    .filter(
+      (
+        result,
+      ): result is {
+        readonly ok: true;
+        readonly value: OrganizationPublicProjectionV1;
+      } => result.ok,
+    )
+    .map((result) => result.value);
+
+  const derived = derivePublicOrganizations({ readers: options.readers });
+  for (const record of derived) {
+    let canonicalId = record.id;
+    try {
+      canonicalId = resolveOrganizationIdentityId(record.id, resolutions);
+    } catch {
+      // An invalid resolution cannot merge a source record into another
+      // Organization. The source-derived identity remains independently read.
+    }
+    if (canonicalIds.has(canonicalId) || canonicalSlugs.has(record.slug)) {
+      continue;
+    }
+    const result = projectPublicOrganization(record, {
+      ...options,
+      resolutions,
+    });
+    if (result.ok) {
+      projections.push(result.value);
+    }
+  }
+
+  return projections.sort((left, right) =>
+    left.organization.displayName.localeCompare(right.organization.displayName),
+  );
+}
 
 export async function findOrganization(
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability validates adapter input before resolving an Organization.
@@ -350,9 +557,13 @@ export async function findOrganization(
     if (!publicOrganization) {
       return { found: false, projection: null };
     }
-    const result = projectPublicOrganization(publicOrganization, {
-      ...defaultProjectionOptions,
-    });
+    const result = organization
+      ? await projectPersistedOrganization(
+          organization,
+          repository,
+          defaultProjectionOptions,
+        )
+      : projectPublicOrganization(publicOrganization, defaultProjectionOptions);
     if (!result.ok) {
       return { found: false, projection: null };
     }
@@ -737,19 +948,53 @@ export async function findPublicOrganization(
   }
 
   const persisted = await boundedOrganizationRead(
-    findOrganization({ idOrSlug: identifier }, repository, options),
+    Promise.resolve().then(() =>
+      readPersistedOrganization(identifier, repository),
+    ),
     readDeadlineMs,
   );
-  if (persisted.status === "resolved" && persisted.value.found) {
-    return persisted.value;
+  if (persisted.status !== "resolved") {
+    throw new OrganizationCapabilityError(
+      "repository_error",
+      "Organization public record could not be read",
+      {
+        organizationId: identifier,
+        cause: persisted.status,
+      },
+    );
+  }
+  if (persisted.value) {
+    const projected = await boundedOrganizationRead(
+      projectPersistedOrganization(persisted.value, repository, options),
+      readDeadlineMs,
+    );
+    if (projected.status !== "resolved") {
+      throw new OrganizationCapabilityError(
+        "repository_error",
+        "Organization public projection could not be read",
+        {
+          organizationId: persisted.value.id,
+          cause: projected.status,
+        },
+      );
+    }
+    if (!projected.value.ok) {
+      // A canonical record must remain private when its public projection is
+      // unavailable or fails policy. Never replace it with a derived duplicate.
+      return { found: false, projection: null };
+    }
+    return { found: true, projection: projected.value.value };
   }
 
-  const derived = findDerivedPublicOrganization(identifier);
-  return derived
-    ? {
-        found: true,
-        projection: buildOrganizationPublicProjection(derived, options),
-      }
+  const derived = findDerivedPublicOrganization(identifier, {
+    readers: options.readers,
+  });
+  if (!derived) {
+    return { found: false, projection: null };
+  }
+  const projected = projectPublicOrganization(derived, options);
+  return projected.ok
+    ? { found: true, projection: projected.value }
     : { found: false, projection: null };
 }
 

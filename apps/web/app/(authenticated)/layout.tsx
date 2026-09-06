@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { Providers } from "../providers";
 
+import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
 import { AuthenticatedNavigation } from "@/components/sidebar-dock";
 import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/stores/authStore";
@@ -117,6 +118,16 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   const inWorkspace = pathname === "/app" || pathname.startsWith("/app/");
   const inManagement =
     pathname === "/manage" || pathname.startsWith("/manage/");
+  if (inManagement && !user.emailVerified) {
+    return (
+      <main id="main-content" className="mx-auto max-w-xl px-6 py-16">
+        <EmailVerificationPrompt
+          email={user.email}
+          onVerified={() => router.refresh()}
+        />
+      </main>
+    );
+  }
   if (inWorkspace || inManagement) {
     return <>{children}</>;
   }

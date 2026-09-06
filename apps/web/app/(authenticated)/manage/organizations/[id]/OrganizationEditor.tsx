@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -32,6 +33,8 @@ interface Props {
     organization: OrganizationRecordV1,
     projection: OrganizationPublicProjectionV1,
   ) => void;
+  readonly onSaved: (organization: OrganizationRecordV1) => void;
+  readonly onLifecycleChanged: (organization: OrganizationRecordV1) => void;
   readonly onExport: () => Promise<void>;
   readonly notice: OrganizationEditorNotice | null;
   readonly onConflict: () => void;
@@ -44,6 +47,11 @@ const previewResponseSchema = z.object({
 const publishResponseSchema = z.object({
   organization: z.unknown(),
   projection: organizationPublicProjectionSchema,
+});
+const saveResponseSchema = z.object({ organization: z.unknown() });
+const lifecycleResponseSchema = z.object({
+  organization: z.unknown(),
+  projection: organizationPublicProjectionSchema.optional(),
 });
 
 function managePath(id: string): string {
@@ -75,6 +83,8 @@ export function OrganizationEditor({
   permissions,
   onPreviewed,
   onPublished,
+  onSaved,
+  onLifecycleChanged,
   onExport,
   notice,
   onConflict,
@@ -92,6 +102,8 @@ export function OrganizationEditor({
   const [previewing, setPreviewing] = useState(false);
   const [previewedDraft, setPreviewedDraft] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -103,7 +115,14 @@ export function OrganizationEditor({
   }, [organization]);
 
   const canExport = permissions.includes("export");
-  const canPublish = organization.lifecycle === "active";
+  const canPublish =
+    organization.lifecycle === "active" &&
+    (permissions.includes("publish") || permissions.includes("preview"));
+  const canActivate =
+    organization.lifecycle === "inactive" &&
+    role === "owner" &&
+    permissions.includes("withdraw");
+  const canPreview = canPublish || canActivate;
 
   function draftCommand() {
     return {
@@ -128,6 +147,10 @@ export function OrganizationEditor({
 
   async function preview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canPreview) {
+      setError("This Organization is not available for public preview.");
+      return;
+    }
     setPreviewing(true);
     setError(null);
     try {
@@ -167,6 +190,49 @@ export function OrganizationEditor({
     }
   }
 
+  async function savePrivate() {
+    if (organization.lifecycle === "active" || saving) {
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        throw new Error("Your session has expired. Sign in again.");
+      }
+      const response = await fetch(managePath(organization.id), {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(draftCommand()),
+      });
+      if (!response.ok) {
+        if (response.status === 409) {
+          onConflict();
+        }
+        throw new Error(
+          await responseError(
+            response,
+            "Unable to save private Organization fields.",
+          ),
+        );
+      }
+      const body = saveResponseSchema.parse(await response.json());
+      onSaved(parseOrganizationRecord(body.organization));
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to save private Organization fields.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function publish() {
     if (previewedDraft !== draftFingerprint()) {
       setError("Preview the current draft before publishing it.");
@@ -179,7 +245,8 @@ export function OrganizationEditor({
       if (!token) {
         throw new Error("Your session has expired. Sign in again.");
       }
-      const response = await fetch(`${managePath(organization.id)}/publish`, {
+      const action = canActivate ? "activate" : "publish";
+      const response = await fetch(`${managePath(organization.id)}/${action}`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -190,7 +257,9 @@ export function OrganizationEditor({
       if (!response.ok) {
         const message = await responseError(
           response,
-          "Unable to publish Organization fields.",
+          canActivate
+            ? "Unable to activate this Organization."
+            : "Unable to publish Organization fields.",
         );
         if (response.status === 409) {
           onConflict();
@@ -204,7 +273,9 @@ export function OrganizationEditor({
       setError(
         cause instanceof Error
           ? cause.message
-          : "Unable to publish Organization fields.",
+          : canActivate
+            ? "Unable to activate this Organization."
+            : "Unable to publish Organization fields.",
       );
     } finally {
       setSaving(false);
@@ -224,6 +295,56 @@ export function OrganizationEditor({
       );
     } finally {
       setExporting(false);
+    }
+  }
+
+  async function withdrawOrganization(): Promise<void> {
+    if (withdrawing || role !== "owner" || !permissions.includes("withdraw")) {
+      return;
+    }
+    setWithdrawing(true);
+    setError(null);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        throw new Error("Your session has expired. Sign in again.");
+      }
+      const response = await fetch(`${managePath(organization.id)}/withdraw`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          expectedRevision: organization.revision,
+          reason: "Withdraw public Organization record",
+        }),
+      });
+      if (!response.ok) {
+        if (response.status === 409) {
+          onConflict();
+        }
+        throw new Error(
+          await responseError(
+            response,
+            "Unable to withdraw this Organization.",
+          ),
+        );
+      }
+      const body = lifecycleResponseSchema.parse(await response.json());
+      onLifecycleChanged(parseOrganizationRecord(body.organization));
+      setWithdrawOpen(false);
+      setPreviewedDraft(null);
+      onPreviewed(null);
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to withdraw this Organization.",
+      );
+    } finally {
+      setWithdrawing(false);
     }
   }
 
@@ -336,28 +457,42 @@ export function OrganizationEditor({
             </p>
           ) : null}
           <div className="flex flex-wrap gap-2">
+            {organization.lifecycle !== "active" ? (
+              <Button
+                type="button"
+                status={saving ? "pending" : undefined}
+                disabled={saving || !displayName.trim() || !reason.trim()}
+                onClick={() => void savePrivate()}
+              >
+                Save private changes
+              </Button>
+            ) : null}
             <Button
               type="submit"
               status={previewing ? "pending" : undefined}
-              disabled={!canPublish || !displayName.trim() || !reason.trim()}
+              disabled={!canPreview || !displayName.trim() || !reason.trim()}
             >
-              Preview public revision
+              {canActivate ? "Preview activation" : "Preview public revision"}
             </Button>
             <Button
               type="button"
               status={saving ? "pending" : undefined}
               disabled={
-                !canPublish || previewedDraft !== draftFingerprint() || saving
+                !canPreview || previewedDraft !== draftFingerprint() || saving
               }
               onClick={() => void publish()}
             >
-              Publish reviewed revision
+              {canActivate
+                ? "Activate reviewed revision"
+                : "Publish reviewed revision"}
             </Button>
           </div>
           <p className="text-xs leading-5 text-foreground-tertiary">
             {canPublish
               ? "Preview compiles this unsaved draft with the current source-owned records. Publication remains unavailable until that exact draft has been reviewed."
-              : "This Organization is not public. Its private record remains manageable, but preview and publication are unavailable."}
+              : canActivate
+                ? "Preview compiles the draft as an active public record. Activation remains unavailable until that exact draft has been reviewed."
+                : "This Organization is not public. Its private record remains manageable, but preview and publication are unavailable."}
           </p>
         </form>
       </Card>
@@ -389,6 +524,41 @@ export function OrganizationEditor({
           ) : null}
         </div>
       </details>
+
+      {organization.lifecycle === "active" &&
+      role === "owner" &&
+      permissions.includes("withdraw") ? (
+        <details className="rounded-card border border-border px-5 py-4">
+          <summary className="cursor-pointer text-sm font-medium text-foreground">
+            Publication controls
+          </summary>
+          <div className="mt-4 border-t border-border pt-4">
+            <p className="max-w-2xl text-sm leading-6 text-foreground-secondary">
+              Withdraw the public Organization record while keeping its private
+              history and source connections available to its owner.
+            </p>
+            <Button
+              className="mt-5"
+              type="button"
+              variant="destructive"
+              disabled={withdrawing}
+              onClick={() => setWithdrawOpen(true)}
+            >
+              Withdraw Organization
+            </Button>
+          </div>
+        </details>
+      ) : null}
+      <ConfirmDialog
+        open={withdrawOpen}
+        onOpenChange={setWithdrawOpen}
+        title="Withdraw this Organization?"
+        description="The public record will leave discovery. Its private history and source connections remain available to the owner."
+        confirmLabel="Withdraw Organization"
+        destructive
+        loading={withdrawing}
+        onConfirm={() => void withdrawOrganization()}
+      />
     </div>
   );
 }

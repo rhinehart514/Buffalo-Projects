@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Buffalo Projects experience architecture", () => {
-  test("connects Map, Incubator, and Story and Trust without creating separate products", async ({
+  test("connects discovery and Spaces while keeping the working-room interest path accessible", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -14,23 +14,21 @@ test.describe("Buffalo Projects experience architecture", () => {
     ).toHaveCount(0);
     await page
       .getByRole("link", {
-        name: "Bring real work to the free working room",
+        name: "Explore Spaces in Buffalo",
       })
       .click();
-    await expect(page).toHaveURL(/\/open-cohort$/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/spaces$/, { timeout: 15_000 });
+    await page.goto("/open-cohort", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", {
-        name: "A free working room in Buffalo.",
+        name: "Bring something you want to move forward.",
       }),
     ).toBeVisible({ timeout: 15_000 });
     await expect(
       page.getByRole("link", { name: "Explore the Buffalo map" }),
     ).toHaveAttribute("href", "/");
 
-    await page
-      .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("link", { name: "About", exact: true })
-      .click();
+    await page.goto("/about", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/about$/, { timeout: 15_000 });
     await expect(
       page.getByRole("heading", {

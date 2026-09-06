@@ -82,6 +82,37 @@ describe("persisted public Space resolver", () => {
     });
   });
 
+  it("hydrates the operator through the canonical Organization read by default", async () => {
+    const organization = {
+      schemaVersion: 1 as const,
+      id: operator.id,
+      slug: "operator",
+      displayName: "Canonical Operator",
+      aliases: [],
+      identityState: "reviewed" as const,
+      lifecycle: "active" as const,
+      stewardship: "stewarded" as const,
+      canonicalWebsite: "https://operator.example",
+      authoredDescription: "The operator record.",
+      authoredLinks: [],
+      createdAt: now,
+      updatedAt: now,
+      revision: 1,
+    };
+    const projection = await resolvePublicSpaceProjection(record.slug, {
+      repository: repository(record),
+      organizationRepository: {
+        get: async () => organization,
+        getBySlug: async () => organization,
+      },
+      resolvePlace: async () => ({ id: record.placeId, label: "River Room" }),
+    });
+
+    expect(projection?.operatorOrganizations).toEqual([
+      { id: operator.id, name: "Canonical Operator" },
+    ]);
+  });
+
   it("does not expose a persisted draft through any public read", async () => {
     const draft = { ...record, lifecycle: "draft" as const };
     const projection = await resolvePublicSpaceProjection(draft.id, {

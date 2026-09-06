@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+import type { OrganizationSpaceLink } from "../../../../(public)/organizations/[slug]/OrganizationPublicView";
+
 import { LiveOrganizationRecord } from "./LiveOrganizationRecord";
 import {
   OrganizationEditor,
   type OrganizationEditorNotice,
 } from "./OrganizationEditor";
+import { OrganizationEmbedSettings } from "./OrganizationEmbedSettings";
+import { OrganizationSourceConnections } from "./OrganizationSourceConnections";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -17,6 +21,7 @@ import { getIdToken } from "@/lib/getIdToken";
 import type {
   OrganizationPublicProjectionV1,
   OrganizationRecordV1,
+  OrganizationSourceConnectionV1,
 } from "@/organizations/contracts";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -25,6 +30,8 @@ interface ManagedOrganizationPayload {
   readonly organization: OrganizationRecordV1;
   readonly role: "owner" | "steward";
   readonly permissions: readonly string[];
+  readonly sources?: readonly OrganizationSourceConnectionV1[];
+  readonly spaces?: readonly OrganizationSpaceLink[];
 }
 
 type LoadState = "loading" | "ready" | "redirecting" | "missing" | "error";
@@ -212,13 +219,64 @@ export function OrganizationManagementScreen({
     if (!managed) {
       return;
     }
+    const activating =
+      managed.organization.lifecycle !== "active" &&
+      nextOrganization.lifecycle === "active";
     setManaged({ ...managed, organization: nextOrganization });
     setProjection(nextProjection);
     setReviewProjection(null);
     setNotice({
       tone: "success",
-      message: "Public revision saved. The live record now reflects it.",
+      message: activating
+        ? "Organization activated. The live public record is now available."
+        : "Public revision saved. The live record now reflects it.",
     });
+  }
+
+  function lifecycleChanged(nextOrganization: OrganizationRecordV1): void {
+    if (!managed) {
+      return;
+    }
+    setManaged({ ...managed, organization: nextOrganization });
+    setProjection(null);
+    setReviewProjection(null);
+    setNotice({
+      tone: "success",
+      message: "Organization withdrawn. Its private record remains available.",
+    });
+  }
+
+  function organizationChanged(nextOrganization: OrganizationRecordV1): void {
+    if (!managed) {
+      return;
+    }
+    setManaged({ ...managed, organization: nextOrganization });
+    setReviewProjection(null);
+    setNotice({
+      tone: "success",
+      message:
+        "Source attribution updated. The public projection will use the new connection.",
+    });
+    void refreshProjection();
+  }
+
+  async function refreshProjection(): Promise<void> {
+    try {
+      const response = await fetch(organizationPath(organizationId), {
+        cache: "no-store",
+      });
+      setProjection(
+        response.ok
+          ? ((await response.json()) as OrganizationPublicProjectionV1)
+          : null,
+      );
+    } catch {
+      setNotice({
+        tone: "error",
+        message:
+          "The source changed, but the public projection could not be refreshed.",
+      });
+    }
   }
 
   if (
@@ -279,7 +337,11 @@ export function OrganizationManagementScreen({
       <PageHeader
         eyebrow="Organization stewardship"
         title={managed.organization.displayName}
-        description="Maintain authored Organization fields within your current, revocable grant. Saving creates a public revision; observed records keep their own authority."
+        description={
+          managed.organization.lifecycle === "active"
+            ? "Maintain authored Organization fields within your current, revocable grant. Saving creates a public revision; observed records keep their own authority."
+            : "Maintain private Organization fields within your current, revocable grant. Saving does not publish or reactivate this record."
+        }
         actions={
           <ButtonLink render={<Link href="/manage" />} variant="ghost">
             All management
@@ -288,26 +350,52 @@ export function OrganizationManagementScreen({
       />
 
       <div className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.78fr)]">
-        <OrganizationEditor
-          organization={managed.organization}
-          role={managed.role}
-          permissions={managed.permissions}
-          onPreviewed={setReviewProjection}
-          onPublished={published}
-          onExport={downloadExport}
-          notice={notice}
-          onConflict={() =>
-            setNotice({
-              tone: "conflict",
-              message:
-                "This Organization changed elsewhere. Reload before making another edit.",
-            })
-          }
-        />
+        <div className="grid gap-5">
+          <OrganizationEditor
+            organization={managed.organization}
+            role={managed.role}
+            permissions={managed.permissions}
+            onPreviewed={setReviewProjection}
+            onPublished={published}
+            onLifecycleChanged={lifecycleChanged}
+            onSaved={(organization) => {
+              setManaged({ ...managed, organization });
+              setReviewProjection(null);
+              setNotice({
+                tone: "success",
+                message:
+                  "Private changes saved. This Organization remains unpublished.",
+              });
+            }}
+            onExport={downloadExport}
+            notice={notice}
+            onConflict={() =>
+              setNotice({
+                tone: "conflict",
+                message:
+                  "This Organization changed elsewhere. Reload before making another edit.",
+              })
+            }
+          />
+          <OrganizationSourceConnections
+            organizationId={managed.organization.id}
+            revision={managed.organization.revision}
+            initialSources={managed.sources ?? []}
+            canConnect={managed.permissions.includes("connect-source")}
+            onChanged={organizationChanged}
+          />
+          {managed.permissions.includes("publish") ? (
+            <OrganizationEmbedSettings
+              organizationId={managed.organization.id}
+              organizationRevision={managed.organization.revision}
+            />
+          ) : null}
+        </div>
         <div className="lg:sticky lg:top-8">
           {visibleProjection ? (
             <LiveOrganizationRecord
               projection={visibleProjection}
+              spaces={managed.spaces}
               state={reviewProjection ? "preview" : "live"}
             />
           ) : (

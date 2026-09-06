@@ -3,6 +3,7 @@ export const OPEN_COHORT_INTEREST = {
   name: "Planned free working room",
   area: "Buffalo",
   place: "469 Franklin Makerspace",
+  operatorSite: "https://469franklin.com/",
   spacePath: "/spaces/469-franklin",
   spaceStatus: "Draft Space record awaiting operator confirmation",
   cost: "Free",

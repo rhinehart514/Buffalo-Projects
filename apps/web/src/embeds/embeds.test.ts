@@ -8,11 +8,20 @@ import {
   type PublicEmbedProjectionV1,
 } from "./contracts";
 import { createEmbedResponse } from "./handler";
+import { BuffaloEmbedProjectionRepository } from "./projections";
 import {
   buildEmbedContentSecurityPolicy,
   buildFrameAncestorsDirective,
   normalizeExactHttpsOrigin,
 } from "./origins";
+import type { OrganizationPublicRepository } from "@/organizations/capabilities";
+import { organizationRecordFixture } from "@/organizations/testFixtures";
+import {
+  SPACE_NOW,
+  SPACE_OPERATOR,
+  spaceGrantFixture,
+  spaceRecordFixture,
+} from "@/spaces/testFixtures";
 
 const configuration: EmbedConfigurationV1 = {
   schemaVersion: 1,
@@ -134,6 +143,7 @@ describe("createEmbedResponse", () => {
     const body = await response.text();
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.get("content-security-policy")).toContain(
       "frame-ancestors https://partner.example",
     );
@@ -193,6 +203,142 @@ describe("createEmbedResponse", () => {
       }),
     });
     expect(response.status).toBe(410);
+  });
+
+  it("uses the canonical Organization projection, including its website", async () => {
+    const organization = organizationRecordFixture({
+      id: "org-1",
+      authoredDescription: "Maintained by the operator.",
+      canonicalWebsite: "https://operator.example",
+      authoredLinks: [
+        {
+          kind: "website",
+          label: "Website",
+          url: "https://operator.example",
+        },
+        {
+          kind: "other",
+          label: "About",
+          url: "https://operator.example/about",
+        },
+      ],
+    });
+    const organizationRepository: OrganizationPublicRepository = {
+      get: async () => organization,
+      getBySlug: async () => organization,
+      listIdentityResolutions: async () => [],
+      listSourceConnections: async () => [],
+    };
+    const repository = new BuffaloEmbedProjectionRepository(
+      "https://buffaloprojects.com",
+      undefined,
+      organizationRepository,
+    );
+
+    const result = await repository.getPublicProjection({
+      configuration: { ...configuration, resourceId: organization.id },
+      requestOrigin: null,
+    });
+
+    expect(result).toMatchObject({
+      resourceType: "organization",
+      resourceId: organization.id,
+      title: organization.displayName,
+      sections: {
+        identity: {
+          description: "Maintained by the operator.",
+          links: [
+            { label: "Website", href: "https://operator.example" },
+            { label: "About", href: "https://operator.example/about" },
+          ],
+        },
+      },
+    });
+  });
+
+  it("carries an operator-controlled Space website into its identity links", async () => {
+    const space = spaceRecordFixture({
+      id: "space-1",
+      slug: "space-one",
+      canonicalWebsite: "https://space.example",
+      cohortRequests: "closed",
+      operatorAcceptances: [
+        {
+          organizationId: SPACE_OPERATOR.id,
+          acceptedBy: SPACE_OPERATOR,
+          acceptedAt: SPACE_NOW,
+        },
+      ],
+      fieldAttributions: [
+        {
+          field: "displayName",
+          author: SPACE_OPERATOR,
+          effectiveAt: SPACE_NOW,
+        },
+        {
+          field: "authoredDescription",
+          author: SPACE_OPERATOR,
+          effectiveAt: SPACE_NOW,
+        },
+        {
+          field: "canonicalWebsite",
+          author: SPACE_OPERATOR,
+          effectiveAt: SPACE_NOW,
+        },
+        {
+          field: "publicAccessSummary",
+          author: SPACE_OPERATOR,
+          effectiveAt: SPACE_NOW,
+        },
+      ],
+    });
+    const repository = new BuffaloEmbedProjectionRepository(
+      "https://buffaloprojects.com",
+      {
+        repository: {
+          get: async () => space,
+          getBySlug: async () => space,
+          list: async () => [space],
+          listGrants: async () => [spaceGrantFixture({ spaceId: space.id })],
+        },
+        resolvePlace: async () => ({
+          id: space.placeId,
+          label: "Space Place",
+        }),
+        resolveOrganization: async () => ({
+          id: SPACE_OPERATOR.id,
+          name: SPACE_OPERATOR.label,
+        }),
+      },
+    );
+
+    const result = await repository.getPublicProjection({
+      configuration: {
+        ...configuration,
+        id: "embed-space-1",
+        resourceType: "space",
+        resourceId: space.id,
+        projectionVersion: "space.v1",
+      },
+      requestOrigin: null,
+    });
+
+    expect(result).toMatchObject({
+      resourceType: "space",
+      resourceId: space.id,
+      title: space.displayName,
+      sections: {
+        identity: {
+          links: [
+            {
+              label: `Visit ${space.displayName} website`,
+              href: space.canonicalWebsite,
+            },
+          ],
+        },
+        participation: null,
+      },
+    });
   });
 });
 

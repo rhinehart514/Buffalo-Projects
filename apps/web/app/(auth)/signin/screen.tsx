@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
 import {
   AuthAlert,
   AuthAlertPresence,
@@ -56,6 +57,7 @@ export function SignInScreen() {
         redirect && redirect.startsWith("/") && !redirect.startsWith("//")
           ? redirect
           : "/app";
+      if (isResourceAccessRedirect(destination) && !user.emailVerified) {return;}
       router.push(destination);
     }
   }, [user, authLoading, searchParams, router]);
@@ -87,10 +89,8 @@ export function SignInScreen() {
 
     try {
       await signIn(email, password);
-      const raw = searchParams.get("redirect") || "/app";
-      const destination =
-        raw.startsWith("/") && !raw.startsWith("//") ? raw : "/app";
-      router.push(destination);
+      // The resolved user effect owns navigation, including verification gates.
+      setSubmitting(false);
     } catch (_err) {
       // handled by store
       setSubmitting(false);
@@ -156,6 +156,23 @@ export function SignInScreen() {
         }redirect=${encodeURIComponent(redirect)}`
       : "/join?start=account";
   const signUpLabel = "Create account";
+
+  if (
+    user &&
+    !user.emailVerified &&
+    !authLoading &&
+    isManagementAccess &&
+    redirect
+  ) {
+    return (
+      <FocusShell>
+        <EmailVerificationPrompt
+          email={user.email}
+          onVerified={() => router.push(redirect)}
+        />
+      </FocusShell>
+    );
+  }
 
   return (
     <FocusShell>

@@ -58,7 +58,7 @@ export function ExploreMenu() {
                     <ArrowRight aria-hidden />
                   </span>
                   <span className={styles["description"]}>
-                    Explore local places.
+                    Find places to make, learn, and work.
                   </span>
                 </Link>
               </li>
@@ -67,16 +67,20 @@ export function ExploreMenu() {
                   <span className={styles["destinationHeading"]}>
                     <span className={styles["label"]}>
                       <Users aria-hidden />
-                      Orgs
+                      Organizations
                     </span>{" "}
                     <ArrowRight aria-hidden />
                   </span>
                   <span className={styles["description"]}>
-                    Who’s building here.
+                    Explore the organizations behind local activity.
                   </span>
                 </Link>
               </li>
             </ul>
+            <Link href="/manage" className={styles["manageLink"]}>
+              Manage your organization or Space
+              <ArrowRight aria-hidden />
+            </Link>
           </nav>
         </Popover.Content>
       </Popover.Root>

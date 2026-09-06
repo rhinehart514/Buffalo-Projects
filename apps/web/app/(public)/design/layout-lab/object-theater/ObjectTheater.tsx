@@ -7,6 +7,7 @@ import { useState } from "react";
 import styles from "./ObjectTheater.module.css";
 
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
+import { Button } from "@/components/ui/Button";
 
 export type TheaterStage = "organization" | "space" | "profile" | "handoff";
 type ProfileAudience = "private" | "link" | "public";
@@ -218,7 +219,9 @@ function ProfileStage() {
 
       <div className={styles["audienceOrbit"]}>
         {PROFILE_AUDIENCES.map((option) => (
-          <button
+          <Button
+            variant="ghost"
+            size="content"
             type="button"
             key={option.id}
             aria-pressed={audience === option.id}
@@ -226,7 +229,7 @@ function ProfileStage() {
           >
             <span>{option.label}</span>
             <small>{option.note}</small>
-          </button>
+          </Button>
         ))}
 
         <article
@@ -327,12 +330,14 @@ function HandoffStage() {
             <dd>Control of Jobs, Events, people, or decisions</dd>
           </div>
         </dl>
-        <button
+        <Button
+          variant="ghost"
+          size="content"
           type="button"
           onClick={() => setReviewed((current) => !current)}
         >
           {reviewed ? "Boundary understood" : "Review the access boundary"}
-        </button>
+        </Button>
         <output aria-live="polite">
           {reviewed
             ? "Next step: sign in, then provide evidence of authority."
@@ -365,7 +370,9 @@ export function ObjectTheater({
 
       <nav className={styles["stageSwitch"]} aria-label="Object Theater states">
         {STAGES.map((option) => (
-          <button
+          <Button
+            variant="ghost"
+            size="content"
             type="button"
             key={option.id}
             aria-label={`${option.number} ${option.label}`}
@@ -374,7 +381,7 @@ export function ObjectTheater({
           >
             <span>{option.number}</span>
             <strong>{option.label}</strong>
-          </button>
+          </Button>
         ))}
       </nav>
 

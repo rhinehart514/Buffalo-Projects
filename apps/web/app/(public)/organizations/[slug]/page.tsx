@@ -7,6 +7,7 @@ import {
   organizationDescription,
 } from "./OrganizationPublicView";
 
+import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import {
   findPublicOrganization,
@@ -32,6 +33,8 @@ function organizationResult(
 const loadOrganization = cache(async (slug: string) => {
   return organizationResult(await findPublicOrganization({ idOrSlug: slug }));
 });
+
+const loadOrganizationSpaces = cache(listOrganizationPublicSpaceLinks);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -73,6 +76,7 @@ export default async function OrganizationPage({ params }: Props) {
   const { organization } = projection;
   const pageUrl = `${SITE_URL}/organizations/${organization.slug}`;
   const description = organizationDescription(projection);
+  const spaces = await loadOrganizationSpaces(organization.id);
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -123,7 +127,7 @@ export default async function OrganizationPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <OrganizationPublicView projection={projection} />
+      <OrganizationPublicView projection={projection} spaces={spaces} />
     </>
   );
 }

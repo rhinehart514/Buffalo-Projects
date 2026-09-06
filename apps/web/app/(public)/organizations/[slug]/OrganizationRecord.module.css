@@ -1,0 +1,294 @@
+.recordPage {
+  --record-field: var(--bp-field);
+  --record-ink: var(--bp-text);
+  --record-muted: var(--bp-text-muted);
+  --record-faint: var(--bp-text-faint);
+  --record-line: var(--bp-border);
+  --record-strong-line: var(--bp-border-strong);
+  --record-signal: var(--bp-signal-active);
+  min-height: 100%;
+  color: var(--record-ink);
+  background: var(--record-field);
+  box-shadow: 0 0 0 100vmax var(--record-field);
+  clip-path: inset(0 -100vmax);
+}
+
+.recordFrame {
+  width: min(100% - 2.5rem, 74rem);
+  margin-inline: auto;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--record-faint);
+  font-family: var(--font-general-sans), sans-serif;
+  font-size: 0.65rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.recordHeader {
+  padding-block: clamp(3.25rem, 8vw, 7rem) clamp(3.5rem, 7vw, 6rem);
+  border-top: 0.25rem solid var(--record-signal);
+}
+
+.title {
+  max-width: 15ch;
+  margin: 1.15rem 0 0;
+  font-size: clamp(3rem, 7.5vw, 6rem);
+  font-weight: 620;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 46rem;
+  margin: 2rem 0 0;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--record-signal);
+  font-size: clamp(1.05rem, 1.9vw, 1.25rem);
+  line-height: 1.65;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.3rem;
+  margin-top: 1.8rem;
+}
+
+.action {
+  color: var(--bp-signal-ink);
+  font-size: 0.83rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--bp-border-signal);
+  text-underline-offset: 0.28em;
+  transition:
+    color var(--bp-motion-micro) var(--bp-ease-enter),
+    text-decoration-color var(--bp-motion-micro) var(--bp-ease-enter);
+}
+
+.action:hover {
+  color: var(--record-ink);
+  text-decoration-color: var(--record-signal);
+}
+
+.section {
+  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+  border-top: 1px solid var(--record-line);
+}
+
+.sectionHeader {
+  max-width: 54rem;
+}
+
+.sectionHeading {
+  max-width: 40rem;
+  margin: 0.8rem 0 0;
+  font-size: clamp(2rem, 4.5vw, 3.75rem);
+  font-weight: 620;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.sectionIntro {
+  max-width: 47rem;
+  margin: 1.2rem 0 0;
+  color: var(--record-muted);
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+.relationList {
+  margin: 2.5rem 0 0;
+  padding: 0;
+  border-top: 2px solid var(--record-ink);
+  list-style: none;
+}
+
+.relationRow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+  gap: 2rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--record-line);
+}
+
+.relationLink {
+  align-self: start;
+  color: var(--record-ink);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
+  transition:
+    color var(--bp-motion-micro) var(--bp-ease-enter),
+    text-decoration-color var(--bp-motion-micro) var(--bp-ease-enter);
+}
+
+.relationLink:hover {
+  color: var(--bp-signal-ink);
+  text-decoration-color: var(--record-signal);
+}
+
+.relationMeta,
+.empty {
+  margin: 0;
+  color: var(--record-muted);
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.empty {
+  margin-top: 1.5rem;
+}
+
+.recordFooter {
+  padding-block: 1.8rem 4rem;
+  border-top: 1px solid var(--record-line);
+}
+
+.details {
+  border-top: 2px solid var(--record-ink);
+}
+
+.details summary {
+  min-height: 3.5rem;
+  padding-block: 1.05rem;
+  color: var(--record-ink);
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 650;
+  list-style-position: inside;
+}
+
+.details summary::marker {
+  color: var(--bp-signal-ink);
+}
+
+.detailsBody {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 8vw, 8rem);
+  padding-block: 1.3rem 1rem;
+  border-top: 1px solid var(--record-line);
+}
+
+.detailsColumn {
+  min-width: 0;
+}
+
+.detailsLabel {
+  margin: 0;
+  color: var(--record-faint);
+  font-family: var(--font-general-sans), sans-serif;
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.detailsText {
+  margin: 0.55rem 0 0;
+  color: var(--record-muted);
+  font-size: 0.76rem;
+  line-height: 1.65;
+}
+
+.correctionLink,
+.stewardshipLink,
+.sourceLink {
+  display: inline-block;
+  margin-top: 1rem;
+  color: var(--bp-signal-ink);
+  font-size: 0.76rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--bp-border-signal);
+  text-underline-offset: 0.25em;
+}
+
+.sourceList {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--record-line);
+  list-style: none;
+}
+
+.sourceList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--record-line);
+}
+
+.sourceLink {
+  margin: 0;
+  color: var(--record-ink);
+  text-decoration-color: transparent;
+  transition:
+    color var(--bp-motion-micro) var(--bp-ease-enter),
+    text-decoration-color var(--bp-motion-micro) var(--bp-ease-enter);
+}
+
+.sourceLink:hover {
+  color: var(--bp-signal-ink);
+  text-decoration-color: var(--record-signal);
+}
+
+.sourceMeta {
+  color: var(--record-faint);
+  font-size: 0.67rem;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.focus:focus-visible,
+.action:focus-visible,
+.relationLink:focus-visible,
+.correctionLink:focus-visible,
+.stewardshipLink:focus-visible,
+.sourceLink:focus-visible,
+.details summary:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 4px;
+}
+
+@media (max-width: 46rem) {
+  .recordFrame {
+    width: min(100% - 2rem, 74rem);
+  }
+
+  .relationRow,
+  .detailsBody {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .sourceList li {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+
+  .sourceMeta {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action,
+  .relationLink,
+  .sourceLink {
+    transition: none;
+  }
+}

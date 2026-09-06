@@ -6,6 +6,7 @@ const { verifySubject, repository } = vi.hoisted(() => {
     getBySlug: vi.fn(),
     listGrants: vi.fn(),
     updateAuthoredFields: vi.fn(),
+    save: vi.fn(),
     listSourceConnections: vi.fn(),
     listIdentityResolutions: vi.fn(),
   };
@@ -25,8 +26,10 @@ vi.mock("@/organizations/repository", () => ({
 
 import { GET, PATCH } from "./route";
 import { POST as POST_EXPORT } from "./export/route";
+import { POST as POST_ACTIVATE } from "./activate/route";
 import { POST as POST_PUBLISH } from "./publish/route";
 import { POST as POST_PREVIEW } from "./preview/route";
+import { POST as POST_WITHDRAW } from "./withdraw/route";
 
 const organization = {
   schemaVersion: 1,
@@ -93,6 +96,7 @@ describe("Organization stewardship management routes", () => {
     repository.listGrants.mockResolvedValue([grant]);
     repository.listSourceConnections.mockResolvedValue([]);
     repository.listIdentityResolutions.mockResolvedValue([]);
+    repository.save.mockResolvedValue({ ...organization, revision: 2 });
     repository.updateAuthoredFields.mockResolvedValue({
       ...organization,
       displayName: "Updated Organization",
@@ -295,7 +299,7 @@ describe("Organization stewardship management routes", () => {
     });
   });
 
-  it("keeps inactive records manageable but refuses preview and publish before mutation", async () => {
+  it("previews an inactive draft before owner-only activation", async () => {
     repository.get.mockResolvedValue({
       ...organization,
       lifecycle: "inactive",
@@ -323,9 +327,113 @@ describe("Organization stewardship management routes", () => {
       new Request("https://example.test/publish", init),
       context(),
     );
+    const activate = await POST_ACTIVATE(
+      new Request("https://example.test/activate", init),
+      context(),
+    );
 
-    expect(preview.status).toBe(409);
+    expect(preview.status).toBe(200);
     expect(publish.status).toBe(409);
+    expect(activate.status).toBe(200);
+    expect(repository.save).toHaveBeenCalledWith(
+      expect.objectContaining({ lifecycle: "active", revision: 2 }),
+      expect.objectContaining({
+        actorId: subject.uid,
+        expectedRevision: 1,
+        changedFields: expect.arrayContaining(["lifecycle"]),
+      }),
+    );
     expect(repository.updateAuthoredFields).not.toHaveBeenCalled();
+  });
+
+  it("rejects inactive activation for stewards and stale revisions", async () => {
+    repository.get.mockResolvedValue({
+      ...organization,
+      lifecycle: "inactive",
+    });
+    repository.listGrants.mockResolvedValue([{ ...grant, role: "steward" }]);
+    const body = {
+      schemaVersion: 1,
+      expectedRevision: 1,
+      reason: "Attempt to reactivate the record",
+      authoredDescription: "A reviewed draft",
+    };
+    const steward = await POST_ACTIVATE(
+      new Request("https://example.test/activate", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer token",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(body),
+      }),
+      context(),
+    );
+    expect(steward.status).toBe(404);
+    expect(repository.save).not.toHaveBeenCalled();
+
+    repository.listGrants.mockResolvedValue([grant]);
+    const stale = await POST_ACTIVATE(
+      new Request("https://example.test/activate", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer token",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ ...body, expectedRevision: 0 }),
+      }),
+      context(),
+    );
+    expect(stale.status).toBe(409);
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it("keeps Organization withdrawal owner-only and revision-bound", async () => {
+    repository.save.mockResolvedValue({
+      ...organization,
+      lifecycle: "inactive",
+      stewardship: "unclaimed",
+      revision: 2,
+    });
+    const response = await POST_WITHDRAW(
+      new Request("https://example.test/withdraw", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer token",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          expectedRevision: 1,
+          reason: "Withdraw the public record",
+        }),
+      }),
+      context(),
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      ok: true,
+      organization: { lifecycle: "inactive", revision: 2 },
+      publicImpact: "withdrawn",
+    });
+
+    repository.listGrants.mockResolvedValue([{ ...grant, role: "steward" }]);
+    const steward = await POST_WITHDRAW(
+      new Request("https://example.test/withdraw", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer token",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          expectedRevision: 1,
+          reason: "Attempt to withdraw the public record",
+        }),
+      }),
+      context(),
+    );
+    expect(steward.status).toBe(404);
   });
 });

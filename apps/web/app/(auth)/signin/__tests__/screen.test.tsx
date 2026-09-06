@@ -10,9 +10,15 @@ const navigationMocks = vi.hoisted(() => ({
   query: "",
 }));
 
-const authMocks = vi.hoisted(() => ({
+const authMocks = vi.hoisted<{
+  signIn: ReturnType<typeof vi.fn>;
+  error: string | null;
+  user: { email: string; emailVerified: boolean } | null;
+  listeners: Set<() => void>;
+}>(() => ({
   signIn: vi.fn(),
-  error: null as string | null,
+  error: null,
+  user: null,
   listeners: new Set<() => void>(),
 }));
 
@@ -32,7 +38,9 @@ vi.mock("@/services/firebaseAuth", () => ({
 vi.mock("@/stores/authStore", async () => {
   const React = (await vi.importActual("react")) as typeof ReactTypes;
   const state = {
-    user: null,
+    get user() {
+      return authMocks.user;
+    },
     signIn: async (email: string, password: string) => {
       authMocks.signIn(email, password);
       authMocks.error = "Invalid email or password";
@@ -65,6 +73,7 @@ vi.mock("@/stores/authStore", async () => {
 describe("SignInScreen", () => {
   beforeEach(() => {
     authMocks.error = null;
+    authMocks.user = null;
     authMocks.listeners.clear();
     authMocks.signIn.mockClear();
     navigationMocks.push.mockClear();
@@ -83,6 +92,27 @@ describe("SignInScreen", () => {
     await user.click(submitButton);
 
     expect(authMocks.signIn).not.toHaveBeenCalled();
+  });
+
+  it("keeps an unverified management account at verification", () => {
+    navigationMocks.query = "redirect=%2Fmanage%3Fview%3Dorganizations";
+    authMocks.user = { email: "avery@example.org", emailVerified: false };
+    render(<SignInScreen />);
+    expect(
+      screen.getByRole("heading", { name: "Verify your email to continue" }),
+    ).toBeInTheDocument();
+    expect(navigationMocks.push).not.toHaveBeenCalled();
+  });
+
+  it("returns a verified management account to its exact destination", async () => {
+    navigationMocks.query = "redirect=%2Fmanage%3Fview%3Dorganizations";
+    authMocks.user = { email: "avery@example.org", emailVerified: true };
+    render(<SignInScreen />);
+    await waitFor(() =>
+      expect(navigationMocks.push).toHaveBeenCalledWith(
+        "/manage?view=organizations",
+      ),
+    );
   });
 
   it("keeps the account handoff attached to the sign-in card", () => {

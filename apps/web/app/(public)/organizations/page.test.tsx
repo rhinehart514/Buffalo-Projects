@@ -1,20 +1,28 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import OrganizationsPage, { metadata } from "./page";
+import { OrganizationIndex } from "./OrganizationIndex";
+import { metadata } from "./page";
 
 describe("OrganizationsPage", () => {
-  it("routes source-backed Organizations to their public records", () => {
-    render(<OrganizationsPage />);
-
-    expect(
-      screen.getByRole("heading", { name: "Who is shaping current work." }),
-    ).toBeVisible();
+  it("routes published Organizations without inventing observation dates", () => {
+    render(
+      <OrganizationIndex
+        organizations={[
+          {
+            identityState: "reviewed",
+            name: "ARCA",
+            slug: "arca",
+          },
+        ]}
+      />,
+    );
     expect(screen.getByRole("link", { name: /^ARCA/i })).toHaveAttribute(
       "href",
       "/organizations/arca",
     );
-    expect(screen.getByText(/[0-9,]+ Organizations/)).toBeVisible();
+    expect(screen.getByText("1 Organization")).toBeVisible();
+    expect(screen.queryByText(/Observed/)).not.toBeInTheDocument();
   });
 
   it("publishes canonical metadata", () => {
