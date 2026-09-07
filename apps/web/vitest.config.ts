@@ -93,6 +93,8 @@ export default defineConfig(({ mode }) => {
           "**/.next*/**",
           "**/coverage/**",
           "**/dist/**",
+          // Cosmos exports are generated browser bundles, not source code.
+          "**/cosmos-export/**",
           "tmp/**",
           "**/*.test.ts",
           "**/*.test.tsx",
