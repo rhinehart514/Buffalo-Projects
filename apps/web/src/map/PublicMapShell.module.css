@@ -3266,3 +3266,39 @@
     min-height: 3.625rem;
   }
 }
+
+.shell[data-introduction] .workspacePanel {
+  display: none;
+}
+.shell[data-introduction] .mapTools {
+  display: none;
+}
+.saveNotice {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 0.75rem);
+  right: 1rem;
+  max-width: min(20rem, calc(100vw - 2rem));
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--bp-border-soft);
+  border-radius: var(--bp-radius-overlay);
+  background: var(--bp-surface-raised);
+  color: var(--bp-text);
+  box-shadow: var(--bp-shadow-floating);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.frameSaved[data-feedback] svg {
+  animation: bookmark-kept var(--bp-motion-enter) ease-out;
+}
+@keyframes bookmark-kept {
+  50% {
+    transform: translateY(-2px) scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frameSaved[data-feedback] svg {
+    animation: none;
+  }
+}

@@ -211,6 +211,10 @@ describe("PublicMapShell", () => {
     pathname = "/";
     window.history.replaceState(null, "", "/");
     window.localStorage.clear();
+    window.localStorage.setItem(
+      "buffalo-projects:map-introduction:v1",
+      "dismissed",
+    );
     if (!globalThis.CSS) {
       Object.defineProperty(globalThis, "CSS", { value: {} });
     }
@@ -668,5 +672,63 @@ describe("PublicMapShell", () => {
 
     fireEvent.keyDown(document, { key: "k", metaKey: true });
     expect(composer).toHaveFocus();
+  });
+  it("introduces a fresh visit, dismisses persistently, and replays from Explore", async () => {
+    window.localStorage.removeItem("buffalo-projects:map-introduction:v1");
+    const user = userEvent.setup();
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    expect(
+      await screen.findByRole("heading", { name: /Find something/ }),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Explore on my own" }));
+    expect(
+      screen.queryByRole("heading", { name: /Find something/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      window.localStorage.getItem("buffalo-projects:map-introduction:v1"),
+    ).toBe("dismissed");
+    expect(screen.getByRole("searchbox")).toHaveFocus();
+    await user.click(
+      screen.getByRole("button", { name: "Explore Buffalo Projects" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Map introduction" }));
+    expect(
+      screen.getByRole("heading", { name: /Find something/ }),
+    ).toBeVisible();
+  });
+
+  it("bypasses introduction for an incoming search", () => {
+    window.localStorage.removeItem("buffalo-projects:map-introduction:v1");
+    window.history.replaceState(null, "", "/?q=designer");
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    expect(
+      screen.queryByRole("heading", { name: /Find something/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("searchbox")).toHaveValue("designer");
+  });
+
+  it("opens real discovery details and explains the first save", async () => {
+    window.localStorage.removeItem("buffalo-projects:map-introduction:v1");
+    const user = userEvent.setup();
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    const intro = await screen.findByRole("region", { name: /Find something/ });
+    const discovery = Array.from(intro.querySelectorAll("button")).find(
+      (button) => button.textContent?.includes("Build night"),
+    );
+    expect(discovery).toBeDefined();
+    if (!discovery) {
+      throw new Error("Expected the published Event discovery");
+    }
+    await user.click(discovery);
+    expect(
+      await screen.findByRole("link", { name: "Continue to host" }),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Save for later" }));
+    expect(
+      screen.getByText("Kept in this browser. Find it in Saved later."),
+    ).toHaveAttribute("role", "status");
+    expect(
+      window.localStorage.getItem("buffalo-projects:public-map:saved:v1"),
+    ).toContain("event:1");
   });
 });

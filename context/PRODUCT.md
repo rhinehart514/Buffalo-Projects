@@ -11,6 +11,8 @@ This file describes current product behavior. The surfaces below are current fir
 
 Public navigation groups Explore, Spaces, and Organizations, with a personal menu for Your profile, Your work, management, and account settings. Jobs and Events remain direct, shareable Map views and appear in the Map's filters and footer. The Map points toward Spaces rather than making the planned working room the primary continuation.
 
+A first visit to the unfiltered Map offers a dismissible introduction with current Event and hiring-Organization discoveries. Event and Job shortcuts enter the existing filters; selecting a discovery opens the existing inspector. Direct links bypass the introduction, dismissal is remembered in browser storage, and Explore provides replay. Saving explains browser-local persistence; unavailable storage retains saves only for the current visit.
+
 People can search and filter the shared Map by Jobs, Events, and the places projected from those records, inspect source-backed records, save them locally without creating an account, and return to those records through the Saved view. Buffalo Projects does not yet publish a standalone Place corpus or Place product.
 
 ## Jobs

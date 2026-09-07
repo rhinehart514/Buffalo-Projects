@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
 import styles from "./ExploreMenu.module.css";
 
@@ -9,10 +10,15 @@ import { Popover } from "@/components/ui/Popover";
 import { ArrowRight, Buildings, ChevronDown, Compass, Users } from "@/icons";
 
 /** Product-owned navigation from the Map into the rest of Buffalo Projects. */
-export function ExploreMenu() {
+export function ExploreMenu({
+  onIntroduction,
+}: {
+  onIntroduction?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
   return (
     <div className={styles["menu"]}>
-      <Popover.Root>
+      <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger
           render={
             <Button
@@ -77,6 +83,19 @@ export function ExploreMenu() {
                 </Link>
               </li>
             </ul>
+            {onIntroduction ? (
+              <Button
+                variant="ghost"
+                size="content"
+                className={styles["manageLink"]}
+                onClick={() => {
+                  setOpen(false);
+                  onIntroduction();
+                }}
+              >
+                Map introduction <ArrowRight aria-hidden />
+              </Button>
+            ) : null}
             <Link href="/app/profile" className={styles["manageLink"]}>
               Your profile
               <ArrowRight aria-hidden />

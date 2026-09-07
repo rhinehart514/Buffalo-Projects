@@ -142,6 +142,10 @@
     {
       "decision": "Keep Map Explore compact with only Spaces and Orgs as two direct-link tiles, adapted from 21st.dev shadcnui-blocks/navigation-menu-06. Use small standard Phosphor icons beside the labels, with no illustration or image area. No working-room feature or promotional header.",
       "source": "Jacob correction, 2026-09-04"
+    },
+    {
+      "decision": "Introduce the unfiltered Map through a dismissible desktop panel and mobile bottom sheet with real discoveries, direct filter actions, Explore replay, and contextual first-save feedback. Direct links bypass the introduction.",
+      "source": "Jacob implementation request, 2026-09-06"
     }
   ],
   "evidence": [

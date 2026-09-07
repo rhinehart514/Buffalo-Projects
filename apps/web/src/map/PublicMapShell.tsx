@@ -22,6 +22,7 @@ import {
   type EventTimeScope,
 } from "./eventPresentation";
 import { ExploreMenu } from "./ExploreMenu";
+import { MapIntroduction } from "./MapIntroduction";
 import {
   filterPublicMapFieldItems,
   isPublicMapObjectInspectorProjection,
@@ -35,6 +36,7 @@ import type {
   PublicMapItem,
   PublicMapLayer,
 } from "./types";
+import { useMapIntroduction } from "./useMapIntroduction";
 import { useSavedMapItems } from "./useSavedMapItems";
 import { publicMapItemLayers, readPublicMapView } from "./view";
 
@@ -749,6 +751,31 @@ export function PublicMapShell({
   const composerRef = useRef<HTMLInputElement>(null);
   const selectionOriginRef = useRef<HTMLElement | null>(null);
   const { saved, toggle: toggleSaved } = useSavedMapItems();
+  const introduction = useMapIntroduction(
+    pathname === "/" && searchParams.size === 0,
+  );
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const saveExplainedRef = useRef(false);
+  function saveItem(id: string) {
+    const result = toggleSaved(id);
+    if (result === "session") {
+      setSaveNotice("Saved for this visit. Browser storage is unavailable.");
+    } else if (
+      result === "saved" &&
+      saved.size === 0 &&
+      !saveExplainedRef.current
+    ) {
+      saveExplainedRef.current = true;
+      setSaveNotice("Kept in this browser. Find it in Saved later.");
+    }
+  }
+  useEffect(() => {
+    if (!saveNotice) {
+      return;
+    }
+    const timer = window.setTimeout(() => setSaveNotice(null), 6500);
+    return () => window.clearTimeout(timer);
+  }, [saveNotice]);
   const handleMapReady = useCallback(() => setMapState("ready"), []);
   const handleMapUnavailable = useCallback(
     () => setMapState("unavailable"),
@@ -1004,6 +1031,7 @@ export function PublicMapShell({
   );
 
   function updateQuery(value: string) {
+    introduction.dismiss();
     const nextQuery = value.slice(0, 240);
     setQuery(nextQuery);
     syncUrl({ query: nextQuery });
@@ -1032,6 +1060,7 @@ export function PublicMapShell({
   }, [selectedId]);
 
   function selectItem(id: string) {
+    introduction.dismiss();
     if (selectedId === id) {
       openDetails();
       return;
@@ -1112,12 +1141,14 @@ export function PublicMapShell({
   }
 
   function showLayer(layer: PublicMapLayer) {
+    introduction.dismiss();
     const next = [layer];
     setLayers(next);
     syncUrl({ layers: next });
   }
 
   function showAllLayers() {
+    introduction.dismiss();
     const next = LAYERS.map(({ id }) => id);
     setLayers(next);
     syncUrl({ layers: next });
@@ -1132,7 +1163,7 @@ export function PublicMapShell({
       saved={saved.has(item.id)}
       hovered={hoveredId === item.id}
       onSelect={() => selectItem(item.id)}
-      onSave={() => toggleSaved(item.id)}
+      onSave={() => saveItem(item.id)}
       onHover={(hovered) => setHoveredId(hovered ? item.id : null)}
     />
   );
@@ -1144,9 +1175,14 @@ export function PublicMapShell({
       data-bp-map-shell
       data-hydrated={hydrated ? "true" : undefined}
       data-map-state={mapState}
+      data-introduction={introduction.open || undefined}
       aria-busy={mapState === "loading"}
     >
-      <a href="#map-results" className={styles["skipLink"]}>
+      <a
+        href="#map-results"
+        className={styles["skipLink"]}
+        onClick={() => introduction.dismiss()}
+      >
         Skip to results
       </a>
 
@@ -1198,9 +1234,14 @@ export function PublicMapShell({
             variant="ghost"
             size="content"
             className={styles["frameSaved"]}
+            data-feedback={Boolean(saveNotice) || undefined}
             aria-pressed={savedOnly}
             aria-label={`Saved, ${saved.size.toLocaleString("en-US")} items`}
-            onClick={() => setSavedOnly((current) => !current)}
+            onClick={() => {
+              introduction.dismiss();
+              setSaveNotice(null);
+              setSavedOnly((current) => !current);
+            }}
           >
             <BookmarkSimple
               aria-hidden
@@ -1211,11 +1252,62 @@ export function PublicMapShell({
               <small>{saved.size.toLocaleString("en-US")}</small>
             ) : null}
           </Button>
-          <ExploreMenu />
+          <ExploreMenu
+            onIntroduction={() => {
+              setDetailsOpen(false);
+              introduction.replay();
+            }}
+          />
+          {saveNotice ? (
+            <div
+              className={styles["saveNotice"]}
+              role="status"
+              aria-label="Save confirmation"
+            >
+              {saveNotice}
+            </div>
+          ) : null}
         </div>
       </header>
 
+      {introduction.open ? (
+        <MapIntroduction
+          items={items}
+          now={now}
+          onDismiss={() => {
+            introduction.dismiss();
+            composerRef.current?.focus();
+          }}
+          onHover={setHoveredId}
+          onStart={(intent) => {
+            introduction.dismiss();
+            setQuery("");
+            setSavedOnly(false);
+            setSelectedId(null);
+            setDetailsOpen(false);
+            const nextLayers: PublicMapLayer[] = [
+              intent === "events" ? "event" : "job",
+            ];
+            setLayers(nextLayers);
+            setEventTimeScope(intent === "events" ? "week" : "upcoming");
+            syncUrl({ query: "", layers: nextLayers, selectedId: null });
+            composerRef.current?.focus();
+          }}
+          onSelect={(id) => {
+            introduction.dismiss();
+            setHoveredId(null);
+            setQuery("");
+            setSavedOnly(false);
+            const nextLayers = LAYERS.map(({ id: layer }) => layer);
+            setLayers(nextLayers);
+            setSelectedId(id);
+            setDetailsOpen(true);
+            syncUrl({ query: "", layers: nextLayers, selectedId: id });
+          }}
+        />
+      ) : null}
       <aside
+        hidden={introduction.open}
         className={styles["workspacePanel"]}
         aria-label="Buffalo map controls and results"
       >
@@ -1340,7 +1432,7 @@ export function PublicMapShell({
       >
         <div className={styles["mapCanvas"]} data-bp-map-canvas>
           <PublicMapCanvas
-            items={visibleItems}
+            items={introduction.open ? items : visibleItems}
             temporalFocus={
               temporalFocus?.presentation?.markerLabel &&
               (temporalFocus.presentation.state === "happening" ||
@@ -1353,7 +1445,7 @@ export function PublicMapShell({
                   }
                 : null
             }
-            selectedId={selectedId}
+            selectedId={introduction.open ? null : selectedId}
             hoveredId={hoveredId}
             onSelect={selectItem}
             onOpenDetails={openDetails}
@@ -1419,7 +1511,7 @@ export function PublicMapShell({
             onPrevious={() => moveWithinSelectedGroup(-1)}
             onNext={() => moveWithinSelectedGroup(1)}
             saved={saved.has(selected.id)}
-            onSave={() => toggleSaved(selected.id)}
+            onSave={() => saveItem(selected.id)}
             onClose={closeInspector}
             inspectorRef={inspectorRef}
           />

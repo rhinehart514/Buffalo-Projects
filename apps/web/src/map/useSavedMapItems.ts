@@ -23,25 +23,32 @@ export function useSavedMapItems() {
         setSaved(new Set(parsed.data.ids));
       }
     } catch {
-      window.localStorage.removeItem(SAVED_KEY);
+      // Browser storage may be disabled; saving remains available for this visit.
     }
   }, []);
 
-  const toggle = useCallback((id: string) => {
-    setSaved((current) => {
-      const next = new Set(current);
-      if (next.has(id)) {
+  const toggle = useCallback(
+    (id: string) => {
+      const next = new Set(saved);
+      const removing = next.has(id);
+      if (removing) {
         next.delete(id);
       } else {
         next.add(id);
       }
-      window.localStorage.setItem(
-        SAVED_KEY,
-        JSON.stringify({ version: 1, ids: [...next] }),
-      );
-      return next;
-    });
-  }, []);
+      setSaved(next);
+      try {
+        window.localStorage.setItem(
+          SAVED_KEY,
+          JSON.stringify({ version: 1, ids: [...next] }),
+        );
+        return removing ? "removed" : "saved";
+      } catch {
+        return removing ? "removed" : "session";
+      }
+    },
+    [saved],
+  );
 
   return { saved, toggle };
 }

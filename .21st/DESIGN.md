@@ -55,3 +55,4 @@ Base UI supplies behavior through Buffalo-owned wrappers. Motion supplies purpos
 - Use one sliding selection plane with native radio-group semantics for compact exclusive choices such as the Map lens switcher.
 - Use the Continuation action consistently for sign-in, invite acceptance, publication, and settings submissions; retries and utility actions remain visually subordinate.
 - Keep Map Explore compact with only Spaces and Orgs as two direct-link tiles, adapted from 21st.dev shadcnui-blocks/navigation-menu-06. Use small standard Phosphor icons beside the labels, with no illustration or image area. No working-room feature or promotional header.
+- Introduce the unfiltered Map through a dismissible desktop panel and mobile bottom sheet with real discoveries, direct filter actions, Explore replay, and contextual first-save feedback. Direct links bypass the introduction.
