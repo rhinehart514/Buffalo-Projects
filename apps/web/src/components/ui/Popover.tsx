@@ -2,7 +2,7 @@
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { m, useReducedMotion } from "motion/react";
-import { createContext, useContext, useId } from "react";
+import { createContext, use, useId } from "react";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
@@ -22,16 +22,16 @@ function PopoverRoot({
   const id = useId();
   const reduce = useReducedMotion();
   return (
-    <MorphContext.Provider value={morph && !reduce ? id : null}>
+    <MorphContext value={morph && !reduce ? id : null}>
       <PopoverPrimitive.Root data-slot="popover" {...props} />
-    </MorphContext.Provider>
+    </MorphContext>
   );
 }
 
 function PopoverTrigger(
   props: ComponentProps<typeof PopoverPrimitive.Trigger>,
 ) {
-  const morphId = useContext(MorphContext);
+  const morphId = use(MorphContext);
   const trigger = (
     <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
   );
@@ -81,7 +81,7 @@ function PopoverContent({
   children,
   ...popupProps
 }: PopoverContentProps) {
-  const morphId = useContext(MorphContext);
+  const morphId = use(MorphContext);
   return (
     <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Positioner

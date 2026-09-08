@@ -217,6 +217,8 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
           if (!requestsResponse.ok) {
             throw new Error("Requests unavailable");
           }
+          // SAFETY: This successful authenticated endpoint serializes the typed
+          // SpaceUseRequestV1 records through spaceRequestResponse.
           setRequests(
             ((await requestsResponse.json()) as { requests: SpaceRequest[] })
               .requests,
@@ -456,6 +458,8 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
       if (!response.ok) {
         throw new Error("Requests unavailable");
       }
+      // SAFETY: This successful authenticated endpoint serializes the typed
+      // SpaceUseRequestV1 records through spaceRequestResponse.
       setRequests(
         ((await response.json()) as { requests: SpaceRequest[] }).requests,
       );

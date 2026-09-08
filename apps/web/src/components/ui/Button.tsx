@@ -9,7 +9,7 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentPropsWithRef } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import { TextMorph } from "./TextMorph";
 
@@ -80,6 +80,10 @@ interface ButtonLinkProps extends Omit<
   render?: useRender.RenderProp;
 }
 
+function isTextLabel(children: ReactNode): children is string {
+  return typeof children === "string";
+}
+
 export function Button({
   variant = "primary",
   size = "md",
@@ -101,11 +105,7 @@ export function Button({
   const statusContent = (
     <>
       <span className="ui-action-label">
-        {typeof children === "string" ? (
-          <TextMorph>{children}</TextMorph>
-        ) : (
-          children
-        )}
+        {isTextLabel(children) ? <TextMorph>{children}</TextMorph> : children}
       </span>
       <span className="ui-action-status" aria-hidden="true">
         {resolvedStatus ? (
@@ -131,7 +131,7 @@ export function Button({
       type={type ?? "button"}
     >
       {status !== undefined ||
-      (typeof children === "string" &&
+      (isTextLabel(children) &&
         (variant === "primary" || variant === "continuation"))
         ? statusContent
         : children}

@@ -20,10 +20,10 @@ export function TextMorph({ children }: { children: string }) {
   }, [children, id]);
 
   if (reduce) {
-    return <span>{children}</span>;
+    return <span data-slot="text-morph">{children}</span>;
   }
   return (
-    <span className="ui-text-morph">
+    <span className="ui-text-morph" data-slot="text-morph">
       <span className="sr-only">{children}</span>
       <span aria-hidden="true">
         <AnimatePresence initial={false} mode="popLayout">

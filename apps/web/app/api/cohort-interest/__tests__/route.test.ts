@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   enforceSpy,
@@ -74,6 +74,7 @@ function rawRequest(body: string, origin = "http://localhost"): Request {
 describe("POST /api/cohort-interest", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("COHORT_INTEREST_ENABLED", undefined);
     enforceSpy.mockResolvedValue(null);
     submitSpy.mockResolvedValue({
       ok: true,
@@ -86,6 +87,35 @@ describe("POST /api/cohort-interest", () => {
       planningToken: "planning-receipt",
     });
   });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each([undefined, "planning-receipt"])(
+    "rejects disabled intake before saving or emailing (planning token: %s)",
+    async (planningToken) => {
+      vi.stubEnv("COHORT_INTEREST_ENABLED", "false");
+      const response = await POST(
+        request({
+          email: "builder@example.com",
+          communicationConsent: true,
+          planningToken,
+        }),
+      );
+
+      expect(response.status).toBe(503);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      await expect(response.json()).resolves.toEqual({
+        error:
+          "Cohort signup is temporarily unavailable. Please check back later.",
+      });
+      expect(submitSpy).not.toHaveBeenCalled();
+      expect(savePlanningSpy).not.toHaveBeenCalled();
+      expect(verificationSpy).not.toHaveBeenCalled();
+      expect(enforceSpy).not.toHaveBeenCalled();
+    },
+  );
 
   it("registers explicitly consented interest without planning details", async () => {
     const response = await POST(
@@ -280,10 +310,13 @@ describe("POST /api/cohort-interest", () => {
   });
 
   it("returns the limiter response before touching persistence", async () => {
-    const limited = new Response(JSON.stringify({ error: "Too many requests" }), {
-      status: 429,
-      headers: { "content-type": "application/json" },
-    });
+    const limited = new Response(
+      JSON.stringify({ error: "Too many requests" }),
+      {
+        status: 429,
+        headers: { "content-type": "application/json" },
+      },
+    );
     enforceSpy.mockResolvedValue(limited);
 
     const response = await POST(

@@ -1014,10 +1014,9 @@ export function PublicMapCanvas({
     }
     mapRef.current = map;
     // The discovery list can change width without a window resize.
-    const resizeObserver =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(() => map.resize());
+    const resizeObserver = !globalThis.ResizeObserver
+      ? null
+      : new ResizeObserver(() => map.resize());
     resizeObserver?.observe(containerRef.current);
     let ready = false;
     let unavailableReported = false;

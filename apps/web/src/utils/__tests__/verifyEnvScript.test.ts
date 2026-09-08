@@ -44,6 +44,7 @@ const productionEnv = {
   ...process.env,
   ...publicValues,
   ...secretValues,
+  COHORT_INTEREST_ENABLED: "",
   NODE_ENV: "production",
 };
 
@@ -142,6 +143,39 @@ describe("production environment verification", () => {
     expect(result.status).toBe(1);
     expect(result.stdout).toContain("SMTP_PASS is not set");
   });
+
+  it("permits missing SMTP credentials only when intake is explicitly disabled", () => {
+    const result = spawnSync(process.execPath, [scriptPath, "--production"], {
+      encoding: "utf8",
+      env: {
+        ...productionEnv,
+        COHORT_INTEREST_ENABLED: "false",
+        SMTP_USER: "",
+        SMTP_PASS: "",
+      },
+    });
+
+    expect(result.status).toBe(0);
+    expect(result.stdout).not.toContain("SMTP_USER is not set");
+    expect(result.stdout).not.toContain("SMTP_PASS is not set");
+  });
+
+  it.each(["true", "FALSE", "0"])(
+    "still requires SMTP when the intake switch is %s",
+    (enabled) => {
+      const result = spawnSync(process.execPath, [scriptPath, "--production"], {
+        encoding: "utf8",
+        env: {
+          ...productionEnv,
+          COHORT_INTEREST_ENABLED: enabled,
+          SMTP_PASS: "",
+        },
+      });
+
+      expect(result.status).toBe(1);
+      expect(result.stdout).toContain("SMTP_PASS is not set");
+    },
+  );
 
   it("rejects whitespace-padded SMTP credentials", () => {
     const result = spawnSync(process.execPath, [scriptPath, "--production"], {

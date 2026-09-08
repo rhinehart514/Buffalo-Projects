@@ -92,7 +92,8 @@
 }
 .globalComposer input:focus,
 .globalComposer input:focus-visible {
-  outline: none;
+  outline: 2px solid var(--bp-signal-ink);
+  outline-offset: 2px;
   box-shadow: none;
 }
 .globalComposer kbd {
@@ -533,7 +534,7 @@
   border-radius: 24px;
   background: var(--bp-surface-raised);
   color: var(--bp-text);
-  box-shadow: 0 16px 48px -16px rgb(0 0 0 / 20%);
+  box-shadow: var(--bp-shadow-overlay);
 }
 .inspectorTopline {
   position: sticky;
@@ -978,7 +979,7 @@
     display: flex;
     gap: 8px;
     transform: translateX(-50%);
-    box-shadow: 0 4px 16px -4px rgb(0 0 0 / 20%);
+    box-shadow: var(--bp-shadow-floating);
   }
   .mobileViewToggle svg {
     width: 20px;

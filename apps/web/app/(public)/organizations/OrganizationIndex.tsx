@@ -88,14 +88,16 @@ export function OrganizationIndex({
             ["events", "Hosting events"],
           ] as const
         ).map(([value, label]) => (
-          <button
+          <Button
             key={value}
+            variant="ghost"
+            size="content"
             type="button"
             aria-pressed={activity === value}
             onClick={() => setActivity(value)}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
       {filtered.length > 0 ? (

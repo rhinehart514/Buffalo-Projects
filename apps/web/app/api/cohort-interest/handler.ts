@@ -10,6 +10,10 @@ import {
   saveCohortInterestPlanning,
   submitCohortInterest,
 } from "@/incubator/interest";
+import {
+  COHORT_INTEREST_UNAVAILABLE_MESSAGE,
+  isCohortInterestEnabled,
+} from "@/incubator/interestAvailability";
 import { sendCohortInterestVerification } from "@/incubator/interestEmail";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import { getSiteUrl } from "@/utils/env";
@@ -62,6 +66,13 @@ export async function handleCohortInterestPost(
 ) {
   if (!isSameOriginCohortInterestRequest(request)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  if (!isCohortInterestEnabled()) {
+    return NextResponse.json(
+      { error: COHORT_INTEREST_UNAVAILABLE_MESSAGE },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   let body: unknown;

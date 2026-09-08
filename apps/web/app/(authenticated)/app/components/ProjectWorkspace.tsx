@@ -241,9 +241,10 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
         body: JSON.stringify({
           title,
           description: draftDescription.trim(),
-          ...(draftAsk.trim() !== (project.currentAsk ?? "")
-            ? { currentAsk: draftAsk.trim() }
-            : {}),
+          currentAsk:
+            draftAsk.trim() !== (project.currentAsk ?? "")
+              ? draftAsk.trim()
+              : undefined,
         }),
       });
       if (!res.ok) {

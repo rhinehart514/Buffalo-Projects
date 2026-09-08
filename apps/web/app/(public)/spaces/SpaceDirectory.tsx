@@ -49,14 +49,16 @@ export function SpaceDirectory({
             onChange={(event) => setQuery(event.target.value)}
           />
         </Field.Root>
-        <button
+        <Button
+          variant="ghost"
+          size="content"
           className={styles["filterButton"]}
           type="button"
           aria-pressed={requestsOnly}
           onClick={() => setRequestsOnly((value) => !value)}
         >
           Accepting group requests
-        </button>
+        </Button>
       </div>
       <p className={styles["resultCount"]} aria-live="polite">
         {filtered.length} {filtered.length === 1 ? "Space" : "Spaces"}

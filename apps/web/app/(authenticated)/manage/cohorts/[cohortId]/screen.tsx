@@ -198,6 +198,8 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
         if (!response.ok) {
           return;
         }
+        // SAFETY: The successful same-origin Space handler returns its typed public
+        // projection, whose displayName and slug fields are strings.
         const result = (await response.json()) as {
           space?: { displayName: string; slug: string };
         };

@@ -3,13 +3,14 @@ import Link from "next/link";
 
 import { CohortInterestForm } from "../_components/CohortInterestForm";
 
+import { isCohortInterestEnabled } from "@/incubator/interestAvailability";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "A free working room in Buffalo | Buffalo Projects";
 const DESCRIPTION =
-  "Register interest in a planned free, in-person working room in Buffalo. Bring real work, work beside others, and make progress. The evening, operating details, and participation are not confirmed.";
+  "Learn about a planned free, in-person working room in Buffalo. Bring real work, work beside others, and make progress. The evening, operating details, and participation are not confirmed.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -94,6 +95,7 @@ export default async function OpenCohortPage({
   searchParams: Promise<{ from?: string; q?: string }>;
 }) {
   const params = await searchParams;
+  const intakeEnabled = isCohortInterestEnabled();
   const fromMap = params.from === "map";
   const initialExploration = fromMap ? (params.q ?? "").slice(0, 240) : "";
 
@@ -112,7 +114,8 @@ export default async function OpenCohortPage({
           {OPEN_COHORT_INTEREST.place}
         </Link>
         <p className="mt-8 text-sm text-[var(--bp-signal-ink)]">
-          Working room · Register interest
+          Working room ·{" "}
+          {intakeEnabled ? "Register interest" : "Signup unavailable"}
         </p>
         <h1 className="mt-4 max-w-[860px] text-[48px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[72px]">
           Bring something you want to move forward.
@@ -124,8 +127,9 @@ export default async function OpenCohortPage({
         <div className="mt-8 max-w-[680px] border-l-2 border-[var(--bp-signal-active)] pl-5 text-sm leading-7 text-[var(--bp-text-muted)]">
           {OPEN_COHORT_INTEREST.planningWindow} with{" "}
           {OPEN_COHORT_INTEREST.place}. The evening and operating details are
-          not confirmed. 469 controls its own Space; this form is for updates
-          from Buffalo Projects about the planned working room.
+          not confirmed. 469 controls its own Space.
+          {intakeEnabled &&
+            " This form is for updates from Buffalo Projects about the planned working room."}
         </div>
       </header>
 
@@ -136,12 +140,14 @@ export default async function OpenCohortPage({
         <div className="mx-auto grid w-full max-w-[1180px] gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(280px,.72fr)_minmax(0,1fr)] lg:gap-24">
           <div className="scroll-reveal">
             <h2 className="max-w-[480px] text-[40px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[54px]">
-              Which evening could work for you?
+              {intakeEnabled
+                ? "Which evening could work for you?"
+                : "Signup is temporarily unavailable."}
             </h2>
             <p className="mt-6 max-w-[44ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
-              We will use your preference to help plan the room and contact you
-              if it is scheduled. Registering interest does not reserve a place
-              or create a membership. Your work stays yours.
+              {intakeEnabled
+                ? "We will use your preference to help plan the room and contact you if it is scheduled. Registering interest does not reserve a place or create a membership. Your work stays yours."
+                : "We are not accepting new signups while confirmation email is unavailable. Please check back later. The room and evening are not confirmed."}
             </p>
             <nav className="mt-8 flex flex-col items-start gap-4 text-[13px] text-[var(--bp-signal-ink)]">
               <Link className="underline underline-offset-4" href="/">
@@ -153,10 +159,17 @@ export default async function OpenCohortPage({
             </nav>
           </div>
           <div className="scroll-reveal border-t border-[var(--bp-border)] pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0 [&_button[type=submit]]:bg-[var(--bp-signal-active)] [&_button[type=submit]]:text-[var(--bp-on-signal)] [&_button[type=submit]]:shadow-[var(--bp-shadow-signal)] [&_button[type=submit]]:hover:bg-[var(--bp-signal-selected)]">
-            <CohortInterestForm
-              source={fromMap ? "map" : "landing"}
-              initialExploration={initialExploration}
-            />
+            {intakeEnabled ? (
+              <CohortInterestForm
+                source={fromMap ? "map" : "landing"}
+                initialExploration={initialExploration}
+              />
+            ) : (
+              <p className="text-base leading-7 text-[var(--bp-text-muted)]">
+                You can still explore local jobs, events, organizations, and
+                spaces.
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -164,7 +177,7 @@ export default async function OpenCohortPage({
       <section className="border-t border-[var(--bp-border)]">
         <div className="mx-auto w-full max-w-[900px] px-5 py-16 sm:px-8 sm:py-20">
           <h2 className="text-[32px] font-semibold tracking-[-0.035em] sm:text-[40px]">
-            Questions before you register.
+            About the planned room.
           </h2>
           <div className="mt-8 border-t border-[var(--bp-border)]">
             {workingRoomQuestions.map(({ question, answer }) => (

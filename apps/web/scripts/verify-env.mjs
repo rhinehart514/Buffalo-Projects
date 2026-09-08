@@ -295,6 +295,12 @@ function runVerification() {
     ];
 
     for (const { name, warning } of PRODUCTION_VARS) {
+      if (
+        process.env.COHORT_INTEREST_ENABLED === "false" &&
+        (name === "SMTP_USER" || name === "SMTP_PASS")
+      ) {
+        continue;
+      }
       const value = process.env[name];
       if (isPlaceholderValue(value)) {
         reportProductionError(`${name} is not set. ${warning}`);
