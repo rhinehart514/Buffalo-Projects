@@ -58,6 +58,7 @@ const ROLE_PERMISSIONS: Readonly<
       "export",
     ],
     steward: ["read", "edit-authored-fields", "connect-source", "publish"],
+    viewer: ["read"],
   },
   space: {
     owner: [

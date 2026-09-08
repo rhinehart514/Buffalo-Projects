@@ -1,0 +1,91 @@
+.loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  animation: reveal 160ms 600ms both;
+}
+.rocket {
+  width: 96px;
+  height: 104px;
+  overflow: visible;
+  color: #51abf6;
+}
+.rocket path {
+  fill: currentColor;
+  fill-opacity: 0;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: build 7s ease-in-out infinite;
+}
+.rocket .part0 {
+  animation-delay: 600ms;
+}
+.rocket .part1 {
+  animation-delay: 900ms;
+}
+.rocket .part2 {
+  animation-delay: 1200ms;
+}
+.rocket .part3 {
+  animation-delay: 1500ms;
+}
+.message {
+  color: hsl(var(--foreground-secondary));
+  font-size: 14px;
+  line-height: 24px;
+  text-align: center;
+}
+.compact {
+  gap: 12px;
+}
+.compact .rocket {
+  width: 40px;
+  height: 44px;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes build {
+  0% {
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+    opacity: 1;
+  }
+  48% {
+    stroke-dashoffset: 0;
+    fill-opacity: 0;
+    opacity: 1;
+  }
+  68%,
+  86% {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+    opacity: 1;
+  }
+  98%,
+  100% {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation: none;
+  }
+  .rocket path {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}

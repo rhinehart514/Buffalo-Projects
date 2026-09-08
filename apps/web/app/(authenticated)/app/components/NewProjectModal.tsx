@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import styles from "./NewProjectModal.module.css";
 
 import { SmartProjectInput } from "@/components/SmartProjectInput";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { Surface } from "@/components/ui/Surface";
 import { X } from "@/icons";
 
 interface NewProjectModalProps {
@@ -25,6 +26,7 @@ export function NewProjectModal({
   finalFocus,
 }: NewProjectModalProps) {
   const wasOpenRef = useRef(open);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (wasOpenRef.current && !open) {
@@ -37,59 +39,46 @@ export function NewProjectModal({
     <Dialog.Root
       open={open}
       onOpenChange={(nextOpen) => {
-        if (!nextOpen) {
+        if (!nextOpen && !busy) {
           onClose();
         }
       }}
     >
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm motion-reduce:backdrop-blur-none" />
+        <Dialog.Backdrop className={styles["backdrop"]} />
         <Dialog.Popup
           finalFocus={() => finalFocus ?? null}
-          className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto -translate-x-1/2 -translate-y-1/2 font-sans focus:outline-hidden"
+          className={styles["popup"]}
         >
-          <Surface
-            variant="raised"
-            radius="lg"
-            padding="none"
-            className="animate-in w-full"
-          >
-            <div className="flex items-start justify-between border-b border-border px-5 py-4">
-              <div>
-                <p className="eyebrow">Project</p>
-                <Dialog.Title className="mt-1 text-lg font-semibold text-foreground">
-                  Add work
-                </Dialog.Title>
-              </div>
-              <Dialog.Close
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Close modal"
-                  >
-                    <X size={18} strokeWidth={1.8} />
-                  </Button>
-                }
-              />
-            </div>
-
-            <div className="px-5 py-5">
-              <SmartProjectInput
-                autoFocus
-                initialValue={initialValue}
-                onCreated={(projectId) => {
-                  onCreated(projectId);
-                  onClose();
-                }}
-              />
-              <Dialog.Description className="mt-4 text-xs leading-5 text-foreground-tertiary">
-                Your Project starts private. You’ll go straight into it to keep
-                working.
-              </Dialog.Description>
-            </div>
-          </Surface>
+          <header className={styles["header"]}>
+            <Dialog.Title>New project</Dialog.Title>
+            <Dialog.Close
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Close modal"
+                  disabled={busy}
+                >
+                  <X size={20} aria-hidden />
+                </Button>
+              }
+            />
+          </header>
+          <Dialog.Description className="sr-only">
+            Add a link, description, or file, then review your project before
+            creating it.
+          </Dialog.Description>
+          <SmartProjectInput
+            autoFocus
+            initialValue={initialValue}
+            onBusyChange={setBusy}
+            onCreated={(projectId) => {
+              onCreated(projectId);
+              onClose();
+            }}
+          />
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

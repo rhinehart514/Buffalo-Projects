@@ -27,8 +27,8 @@ export function LiveOrganizationRecord({
           </p>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-foreground-secondary">
             {state === "preview"
-              ? "This shows how the public record will look. Publishing commits this authored draft."
-              : "Source-owned records retain their publishers and history."}
+              ? "Review your changes before publishing."
+              : "Your organization’s current public page."}
           </p>
         </div>
         {state === "live" ? (

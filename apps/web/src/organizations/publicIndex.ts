@@ -10,6 +10,7 @@ import { getPublicJobs } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import {
   PUBLIC_IDENTITY_REGISTRY,
+  createPublicIdentityRegistry,
   organizationIdentity,
 } from "@/publicData/identity";
 
@@ -217,12 +218,38 @@ export function findDerivedPublicOrganization(
   if (!identifier) {
     return null;
   }
-  return (
-    derivePublicOrganizations(options).find(
-      (organization) =>
-        organization.id === identifier || organization.slug === identifier,
-    ) ?? null
+  const organizations = derivePublicOrganizations(options);
+  const direct = organizations.find(
+    (organization) =>
+      organization.id === identifier || organization.slug === identifier,
   );
+  if (direct) {
+    return direct;
+  }
+
+  // Keep source-scoped event links readable after a host gets a reviewed identity.
+  const unreviewed = createPublicIdentityRegistry({});
+  const events = options.readers?.listEvents?.() ?? INDEXABLE_EVENTS;
+  for (const event of events) {
+    const legacy = organizationIdentity(
+      event.organization.name,
+      { sourceId: event.source.id },
+      unreviewed,
+    );
+    if (legacy.id === event.organization.id) {
+      continue;
+    }
+    if (
+      identifier === legacy.id ||
+      identifier === provisionalOrganizationSlug(legacy.name, legacy.id, true)
+    ) {
+      return (
+        organizations.find((record) => record.id === event.organization.id) ??
+        null
+      );
+    }
+  }
+  return null;
 }
 
 export const getPublicOrganizations = derivePublicOrganizations;

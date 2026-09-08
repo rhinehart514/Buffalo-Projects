@@ -9,6 +9,7 @@ import {
 const organizations: readonly OrganizationIndexItem[] = [
   {
     name: "Example Workshop",
+    aliases: ["Workshop Collective"],
     slug: "example-workshop",
     identityState: "reviewed",
     jobCount: 2,
@@ -76,5 +77,19 @@ describe("Organization directory", () => {
     expect(
       screen.getByRole("button", { name: "All organizations" }),
     ).toHaveAttribute("aria-pressed", "true");
+  });
+  it("finds an existing alias and carries an unmatched name into an addition request", () => {
+    render(<OrganizationIndex organizations={organizations} />);
+    const search = screen.getByRole("searchbox", {
+      name: "Find an organization",
+    });
+    fireEvent.change(search, { target: { value: "Workshop Collective" } });
+    expect(
+      screen.getByRole("link", { name: /Example Workshop/ }),
+    ).toHaveAttribute("href", "/organizations/example-workshop");
+    fireEvent.change(search, { target: { value: "New & Local" } });
+    expect(
+      screen.getByRole("link", { name: "Add your organization" }),
+    ).toHaveAttribute("href", "/organizations/add?name=New%20%26%20Local");
   });
 });

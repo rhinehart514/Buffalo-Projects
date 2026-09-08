@@ -1,0 +1,210 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+
+import type { Firestore } from "firebase-admin/firestore";
+import type { z } from "zod";
+
+import {
+  offeringSchema,
+  type offeringCommandSchema,
+} from "./offeringContracts";
+import {
+  authorizeOrganizationOperation,
+  isOrganizationGrantActive,
+  isPublicOrganization,
+} from "./policy";
+import {
+  ORGANIZATIONS_COLLECTION,
+  organizationFromSnapshot,
+  parseGrantSnapshot,
+} from "./repository";
+import { OrganizationTeamError } from "./team";
+
+import type { NetworkSubject } from "@/lib/networkAuth";
+import { adminDb } from "@/services/firebaseAdmin";
+
+export function createOrganizationOfferings(db: Firestore = adminDb) {
+  function ref(id: string) {
+    if (!id || id.includes("/")) {
+      throw new OrganizationTeamError("Organization unavailable.", 404);
+    }
+    return db.collection(ORGANIZATIONS_COLLECTION).doc(id);
+  }
+  async function list(id: string, subject?: NetworkSubject) {
+    const root = ref(id);
+    return db.runTransaction(async (tx) => {
+      const organization = organizationFromSnapshot(await tx.get(root));
+      if (!organization) {
+        throw new OrganizationTeamError("Organization unavailable.", 404);
+      }
+      if (subject) {
+        const grants = (await tx.get(root.collection("grants"))).docs
+          .map((s) => parseGrantSnapshot(s, id))
+          .filter((g) => g !== null);
+        if (
+          !authorizeOrganizationOperation({
+            actor: { subjectId: subject.uid, kind: "person" },
+            organizationId: id,
+            grants,
+            operation: "read",
+          }).allowed
+        ) {
+          throw new OrganizationTeamError("Organization unavailable.", 404);
+        }
+      } else if (!isPublicOrganization(organization)) {
+        return [];
+      }
+      const offerings = (await tx.get(root.collection("offerings"))).docs.map(
+        (s) => offeringSchema.parse(s.data()),
+      );
+      return offerings
+        .map((o) =>
+          !subject && o.publishedFields && o.state !== "closed"
+            ? { ...o, ...o.publishedFields, state: "published" as const }
+            : o,
+        )
+        .filter(
+          (o) =>
+            subject ||
+            (o.state === "published" &&
+              (!o.deadline || Date.parse(o.deadline) > Date.now())),
+        )
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    });
+  }
+  async function mutate(
+    id: string,
+    subject: NetworkSubject,
+    command: z.infer<typeof offeringCommandSchema>,
+  ) {
+    const root = ref(id);
+    const offeringId = command.id ?? randomUUID();
+    const target = root.collection("offerings").doc(offeringId);
+    return db.runTransaction(async (tx) => {
+      const organization = organizationFromSnapshot(await tx.get(root));
+      const grants = (await tx.get(root.collection("grants"))).docs
+        .map((s) => parseGrantSnapshot(s, id))
+        .filter((g) => g !== null);
+      if (
+        !subject.emailVerified ||
+        !organization ||
+        !authorizeOrganizationOperation({
+          actor: { subjectId: subject.uid, kind: "person" },
+          organizationId: id,
+          grants,
+          operation:
+            command.action === "save" ? "edit-authored-fields" : "publish",
+        }).allowed
+      ) {
+        throw new OrganizationTeamError("Organization unavailable.", 404);
+      }
+      const snapshot = await tx.get(target);
+      const current = snapshot.exists
+        ? offeringSchema.parse(snapshot.data())
+        : null;
+      if ((current?.revision ?? 0) !== command.expectedRevision) {
+        throw new OrganizationTeamError(
+          "This offering changed. Reload before saving.",
+          409,
+        );
+      }
+      if (command.action !== "save" && !current) {
+        throw new OrganizationTeamError("Offering unavailable.", 404);
+      }
+      if (
+        command.action === "publish" &&
+        (!isPublicOrganization(organization) ||
+          (current?.deadline && Date.parse(current.deadline) <= Date.now()))
+      ) {
+        throw new OrganizationTeamError(
+          "The organization must be public and the deadline must be in the future before publishing.",
+          422,
+        );
+      }
+      if (
+        command.action === "save" &&
+        command.fields.maintainerId &&
+        !grants.some(
+          (g) =>
+            g.subjectId === command.fields.maintainerId &&
+            g.subjectKind === "person" &&
+            isOrganizationGrantActive(g),
+        )
+      ) {
+        throw new OrganizationTeamError(
+          "Choose a current team member to maintain this offering.",
+          400,
+        );
+      }
+      const now = new Date().toISOString();
+      const offering = offeringSchema.parse({
+        ...current,
+        ...(command.action === "save" ? command.fields : {}),
+        id: offeringId,
+        organizationId: id,
+        state:
+          command.action === "publish"
+            ? "published"
+            : command.action === "close"
+              ? "closed"
+              : "draft",
+        revision: (current?.revision ?? 0) + 1,
+        createdAt: current?.createdAt ?? now,
+        updatedAt: now,
+        publishedAt:
+          command.action === "publish" ? now : (current?.publishedAt ?? null),
+        publishedFields:
+          command.action === "publish" && current
+            ? {
+                title: current.title,
+                kind: current.kind,
+                description: current.description,
+                audience: current.audience,
+                action: current.action,
+                url: current.url,
+                deadline: current.deadline,
+                maintainerId: current.maintainerId,
+              }
+            : (current?.publishedFields ?? null),
+        clicks: current?.clicks ?? 0,
+      });
+      tx.set(target, offering);
+      return offering;
+    });
+  }
+  async function follow(id: string, offeringId: string) {
+    if (!/^[a-zA-Z0-9-]+$/.test(offeringId)) {
+      throw new OrganizationTeamError("Offering unavailable.", 404);
+    }
+    const root = ref(id);
+    const target = root.collection("offerings").doc(offeringId);
+    return db.runTransaction(async (tx) => {
+      const organization = organizationFromSnapshot(await tx.get(root));
+      const snapshot = await tx.get(target);
+      if (
+        !organization ||
+        !isPublicOrganization(organization) ||
+        !snapshot.exists
+      ) {
+        throw new OrganizationTeamError("Offering unavailable.", 404);
+      }
+      const stored = offeringSchema.parse(snapshot.data());
+      const offering =
+        stored.publishedFields && stored.state !== "closed"
+          ? { ...stored, ...stored.publishedFields, state: "published" }
+          : stored;
+      if (
+        offering.state !== "published" ||
+        (offering.deadline && Date.parse(offering.deadline) <= Date.now())
+      ) {
+        throw new OrganizationTeamError(
+          "This offering is no longer available.",
+          410,
+        );
+      }
+      tx.update(target, { clicks: offering.clicks + 1 });
+      return offering.url;
+    });
+  }
+  return { list, mutate, follow };
+}

@@ -1,0 +1,26 @@
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  border-bottom: 1px solid hsl(var(--border));
+  margin: 32px 0;
+}
+.navigation button {
+  min-height: 48px;
+  padding: 12px 0;
+  font-size: 14px;
+  line-height: 24px;
+  color: hsl(var(--foreground-secondary));
+  border-bottom: 2px solid transparent;
+}
+.navigation button[aria-current] {
+  border-color: hsl(var(--primary));
+  color: hsl(var(--foreground));
+}
+.navigation button:hover {
+  color: hsl(var(--foreground));
+}
+.navigation button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 4px;
+}

@@ -1,0 +1,67 @@
+import {
+  authenticateOrganizationSubject,
+  privateJson,
+  unauthorizedResponse,
+  mapOrganizationError,
+  readJsonObject,
+} from "../../_shared";
+
+import {
+  createOrganizationTeam,
+  OrganizationTeamError,
+  teamCommandSchema,
+} from "@/organizations/team";
+import { adminAuth } from "@/services/firebaseAdmin";
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+type Context = { params: Promise<{ id: string }> };
+export async function GET(request: Request, { params }: Context) {
+  const subject = await authenticateOrganizationSubject(request);
+  if (!subject) {
+    return unauthorizedResponse();
+  }
+  try {
+    const { id } = await params;
+    const result = await createOrganizationTeam().read(id, subject);
+    const members = await Promise.all(
+      result.grants.map(async (grant) => {
+        if (grant.subjectKind !== "person") {
+          return { ...grant, name: "Connected service", email: null };
+        }
+        try {
+          const user = await adminAuth.getUser(grant.subjectId);
+          return {
+            ...grant,
+            name: user.displayName ?? user.email ?? "Team member",
+            email: user.email ?? null,
+          };
+        } catch {
+          return { ...grant, name: "Team member", email: null };
+        }
+      }),
+    );
+    return privateJson({ ok: true, ...result, grants: undefined, members });
+  } catch (error) {
+    return error instanceof OrganizationTeamError
+      ? privateJson({ error: error.message }, error.status)
+      : mapOrganizationError(error);
+  }
+}
+export async function POST(request: Request, { params }: Context) {
+  const subject = await authenticateOrganizationSubject(request);
+  if (!subject) {
+    return unauthorizedResponse();
+  }
+  try {
+    const command = teamCommandSchema.parse(await readJsonObject(request));
+    const { id } = await params;
+    return privateJson({
+      ok: true,
+      ...(await createOrganizationTeam().mutate(id, subject, command)),
+    });
+  } catch (error) {
+    return error instanceof OrganizationTeamError
+      ? privateJson({ error: error.message }, error.status)
+      : mapOrganizationError(error);
+  }
+}

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
 import styles from "./Manage.module.css";
 
@@ -9,26 +8,14 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PageHeader, PageShell } from "@/components/ui/Surface";
-import { getIdToken } from "@/lib/getIdToken";
+import {
+  useManagedResources,
+  type ManagedResource,
+} from "@/components/workspace/ManagedResources";
+export type { ManagedResource } from "@/components/workspace/ManagedResources";
 import { useAuthStore } from "@/stores/authStore";
 
 type ResourceType = "organization" | "space" | "cohort";
-
-export interface ManagedResource {
-  readonly type: ResourceType;
-  readonly id: string;
-  readonly slug: string | null;
-  readonly name: string;
-  readonly role: string;
-  readonly lifecycle: string;
-  readonly href: string;
-  readonly permissions: readonly string[];
-  readonly canManage: boolean;
-}
-
-interface ResourceResponse {
-  readonly resources?: readonly ManagedResource[];
-}
 
 const typeLabels: Record<ResourceType, string> = {
   organization: "Organization",
@@ -60,15 +47,15 @@ export function resourceCue(resource: ManagedResource): ResourceCue {
     if (resource.lifecycle === "active") {
       return {
         detail:
-          "Live record. Review the authored facts before publishing a change.",
-        action: "Review live record",
+          "Manage offerings, keep information current, and work with your team.",
+        action: "Open organization",
       };
     }
     if (resource.lifecycle === "inactive") {
       return {
         detail:
-          "Inactive record. Review its authored facts and your current access.",
-        action: "Review inactive record",
+          "Prepare your information and offerings before making the organization public.",
+        action: "Open organization",
       };
     }
     if (resource.lifecycle === "closed") {
@@ -152,7 +139,7 @@ export function resourceCue(resource: ManagedResource): ResourceCue {
   };
 }
 
-function ResourceRow({ resource }: { resource: ManagedResource }) {
+export function ResourceRow({ resource }: { resource: ManagedResource }) {
   const label = typeLabels[resource.type];
   const cue = resourceCue(resource);
   return (
@@ -304,7 +291,7 @@ export function ManageReadyState({
         <section className="mt-10">
           <EmptyState
             title="Nothing to manage yet"
-            description="If you help run an organization, find its public record and request access. Approved resources will appear here."
+            description="If you help run an organization, find its public record and request early access. Approved resources will appear here."
             action={
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <ButtonLink render={<Link href="/organizations" />}>
@@ -332,41 +319,7 @@ export function ManageScreen() {
   const user = useAuthStore((state) => state.user);
   const initialized = useAuthStore((state) => state.initialized);
   const authLoading = useAuthStore((state) => state.loading);
-  const [resources, setResources] = useState<readonly ManagedResource[]>([]);
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
-
-  useEffect(() => {
-    if (authLoading || !initialized || !user) {
-      return;
-    }
-    const controller = new AbortController();
-    setState("loading");
-    void (async () => {
-      try {
-        const token = await getIdToken();
-        if (!token) {
-          setState("error");
-          return;
-        }
-        const response = await fetch("/api/manage/resources", {
-          headers: { Authorization: `Bearer ${token}` },
-          signal: controller.signal,
-        });
-        if (!response.ok) {
-          throw new Error("resource read failed");
-        }
-        const payload = (await response.json()) as ResourceResponse;
-        setResources(payload.resources ?? []);
-        setState("ready");
-      } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") {
-          return;
-        }
-        setState("error");
-      }
-    })();
-    return () => controller.abort();
-  }, [authLoading, initialized, user]);
+  const { resources, status: state, refresh } = useManagedResources();
 
   if (initialized && !authLoading && !user) {
     return (
@@ -427,9 +380,7 @@ export function ManageScreen() {
           variant="error"
           title="Could not load resource access"
           description="Nothing was changed. Try again, or return to the public Map."
-          action={
-            <Button onClick={() => window.location.reload()}>Retry</Button>
-          }
+          action={<Button onClick={refresh}>Retry</Button>}
         />
       </PageShell>
     );

@@ -16,7 +16,8 @@
   --bp-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.bp-system {
+.bp-system,
+body:has(.bp-system[data-material="workspace"]) {
   /* Bridge inherited utility classes into the public field while pages move
      onto the Buffalo role tokens below. */
   --background: 45 28.5714% 97.2549%;
@@ -168,72 +169,13 @@
   color: var(--bp-text-muted);
 }
 
+/* The signed-in interior shares the light Buffalo palette. The body scope
+   above also carries these tokens into portaled dialogs and menus. */
 .bp-system[data-material="workspace"] {
-  --background: 210 8% 9.8039%;
-  --foreground: 150 8.3333% 95.2941%;
-  --foreground-secondary: 150 5.6338% 72.1569%;
-  --foreground-tertiary: 211 17% 58%;
-  --card: 204 7.9365% 12.3529%;
-  --card-foreground: 150 8.3333% 95.2941%;
-  --popover: 204 7.9365% 12.3529%;
-  --popover-foreground: 150 8.3333% 95.2941%;
-  --primary: 207.1357 92.5581% 42.1569%;
-  --primary-foreground: 0 0% 100%;
-  --primary-hover: 207.3684 91.4439% 36.6667%;
-  --secondary: 205.7143 7.8652% 17.451%;
-  --secondary-foreground: 150 8.3333% 95.2941%;
-  --muted: 210 7.8947% 14.902%;
-  --muted-foreground: 150 5.6338% 72.1569%;
-  --accent: 207.272727 90.163934% 64.117647% / 0.15;
-  --accent-foreground: 150 8.3333% 95.2941%;
-  --border: 204 8.1967% 23.9216%;
-  --border-hover: 141.8182 5.314% 59.4118%;
-  --input: 147.2727 6.0109% 35.8824%;
-  --ring: 207.272727 90.163934% 64.117647%;
-  --surface: 204 7.9365% 12.3529%;
-  --surface-elevated: 205.7143 7.8652% 17.451%;
-  --surface-hover: 202.5 7.6923% 20.3922%;
-  --bp-field: #17191b;
-  --bp-field-secondary: #232629;
-  --bp-surface: #1d2022;
-  --bp-surface-raised: #292d30;
-  --bp-surface-hover: #303538;
-  --bp-surface-pressed: #383e42;
-  --bp-surface-translucent: rgb(17 31 49 / 90%);
-  --bp-surface-translucent-strong: rgb(17 31 49 / 96%);
-  --bp-surface-translucent-soft: rgb(24 40 58 / 86%);
-  --bp-surface-highlight: rgb(255 255 255 / 8%);
-  --bp-text: #f2f4f3;
-  --bp-text-muted: #b4bcb8;
-  --bp-text-faint: #929d96;
-  --bp-border: rgb(214 232 245 / 13%);
-  --bp-border-strong: rgb(220 236 248 / 25%);
-  --bp-border-soft: rgb(214 232 245 / 11%);
-  --bp-blue: #51abf6;
-  --bp-winter-sky: #dcecf2;
-  --bp-orientation: var(--bp-winter-sky);
-  --bp-border-signal: rgb(81 171 246 / 38%);
-  --bp-signal-active: hsl(var(--primary));
-  --bp-signal-selected: #64b5f6;
-  --bp-signal-ink: #64b5f6;
-  --bp-signal-surface: #232629;
-  --bp-signal-soft: rgb(81 171 246 / 15%);
-  --bp-signal-faint: rgb(81 171 246 / 8%);
-  --bp-focus: var(--bp-blue);
-  --bp-success: #7bd3b1;
-  --bp-warning: #efbd73;
-  --bp-destructive: #f19b9b;
-  --bp-on-signal: #ffffff;
-  --bp-success-surface: rgb(123 211 177 / 11%);
-  --bp-warning-surface: rgb(239 189 115 / 11%);
-  --bp-destructive-surface: rgb(241 155 155 / 11%);
-  --bp-shadow-signal: none;
-  --bp-shadow-focus: 0 0 0 3px rgb(81 171 246 / 34%);
-  --bp-shadow-hover: 0 10px 24px rgb(0 0 0 / 22%);
-  color-scheme: dark;
-  --warning: 35.8065 79.4872% 69.4118%;
-  --destructive: 0 75.4386% 77.6471%;
-  --destructive-foreground: 160 8.5714% 13.7255%;
+  --bp-radius-control: 12px;
+  --bp-radius-selection: 12px;
+  --foreground-tertiary: 153.3333 4.6632% 37.8431%;
+  --destructive-foreground: 0 0% 100%;
 }
 
 /* Precise hover feedback shared by public, auth, and workspace surfaces.

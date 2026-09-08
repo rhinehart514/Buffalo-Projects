@@ -37,9 +37,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   return {
     title: {
-      absolute: `Steward ${organization.displayName} | Buffalo Projects`,
+      absolute: `Early access for ${organization.displayName} | Buffalo Projects`,
     },
-    description: `Request authority to maintain Organization-owned information for ${organization.displayName}.`,
+    description: `Request early access to manage organization information for ${organization.displayName}.`,
     robots: { index: false, follow: true },
   };
 }
@@ -56,9 +56,9 @@ export default async function ClaimOrganizationPage({ params }: Props) {
       contentClassName="max-w-3xl py-14 font-sans sm:py-20"
       header={
         <PageHeader
-          eyebrow="Organization stewardship"
-          title={`Maintain ${organization.displayName}`}
-          description="Request review of your authority. Nothing changes publicly until the relationship is verified and an authorized steward publishes a revision."
+          eyebrow="Organization early access"
+          title={`Request early access for ${organization.displayName}`}
+          description="Organization management is in early access. We’ll review your connection to this organization before granting editing access."
         />
       }
     >

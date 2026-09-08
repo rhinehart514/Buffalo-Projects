@@ -102,7 +102,7 @@ describe("OrganizationPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Source and stewardship")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Request stewardship" }),
+      screen.getByRole("link", { name: "Request early access" }),
     ).toHaveAttribute("href", "/organizations/test-organization/claim");
   });
 

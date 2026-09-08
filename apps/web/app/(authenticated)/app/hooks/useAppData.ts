@@ -19,6 +19,7 @@ export function useAppData(projectId?: string) {
 
   const [viewState, setViewState] = useState<ViewState>("loading");
   const [builder, setBuilder] = useState<Builder | null>(null);
+  const [projectsError, setProjectsError] = useState(false);
   const [projects, setProjects] = useState<Project[]>([]);
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
@@ -80,6 +81,7 @@ export function useAppData(projectId?: string) {
         .getState()
         .setBuilderMode(builderData.builder.mode ?? "solo");
 
+      setProjectsError(!projectsRes?.ok);
       if (projectsRes?.ok) {
         const projectsData = (await projectsRes.json()) as {
           projects: Project[];
@@ -138,6 +140,7 @@ export function useAppData(projectId?: string) {
     setViewState,
     builder,
     projects,
+    projectsError,
     workEntries,
     fetchData,
   };

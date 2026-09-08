@@ -1,31 +1,24 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { NewProjectModal } from "./components/NewProjectModal";
+import { ProfileModal } from "./components/ProfileModal";
 import { useAppData } from "./hooks/useAppData";
 import { describeActor } from "./lib/workLog";
 import styles from "./WorkIndex.module.css";
 
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { PageShell } from "@/components/ui/Surface";
 import { composePrivateWorkIndex } from "@/composition/privateWork";
-import { ArrowRight, FolderOpen, Plus, Search, MapPin } from "@/icons";
+import { ArrowRight, FolderOpen, Plus, Search, LockKeyhole } from "@/icons";
+import { NextStepsSummary } from "@/next-steps/NextSteps";
 import type { ProjectWorkProject } from "@/queries/yourWork";
-
-const NewProjectModal = dynamic(
-  () =>
-    import("./components/NewProjectModal").then(
-      (module) => module.NewProjectModal,
-    ),
-  { ssr: false },
-);
 
 function timestamp(value: Date | string | undefined | null): number {
   if (!value) {
@@ -76,9 +69,18 @@ function privacyLabel(project: ProjectWorkProject): string {
 export function HomeScreen() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { viewState, setViewState, builder, projects, workEntries, fetchData } =
-    useAppData();
+  const {
+    viewState,
+    setViewState,
+    builder,
+    projects,
+    projectsError,
+    workEntries,
+    fetchData,
+  } = useAppData();
 
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileReturnFocus = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState("");
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [newProjectDraft, setNewProjectDraft] = useState("");
@@ -148,24 +150,10 @@ export function HomeScreen() {
 
   if (viewState === "loading") {
     return (
-      <PageShell
-        contentClassName="max-w-reading md:pl-0 font-sans"
-        aria-busy="true"
-      >
-        <div role="status" className="space-y-8" aria-live="polite">
-          <span className="sr-only">Loading your work…</span>
-          <div className="space-y-3">
-            <Skeleton variant="title" className="h-8 w-44" />
-            <Skeleton className="h-4 w-80 max-w-full" />
-          </div>
-          <div className="space-y-2">
-            {[0, 1, 2].map((item) => (
-              <Skeleton
-                key={item}
-                className="h-20 rounded-card border border-border bg-card"
-              />
-            ))}
-          </div>
+      <PageShell contentClassName={styles["page"]} aria-busy="true">
+        <div className={styles["loading"]} role="status">
+          <h1 className={styles["title"]}>Home</h1>
+          <p>Loading your projects…</p>
         </div>
       </PageShell>
     );
@@ -209,10 +197,10 @@ export function HomeScreen() {
     return (
       <PageShell contentClassName="max-w-reading md:pl-0 font-sans">
         <EmptyState
-          title="Start with one piece of work"
-          description="Finish account setup, then add a link, repo, screenshot, or short description as your first private Project."
+          title="Welcome to Buffalo Projects."
+          description="Create an account to save things you find and keep projects of your own."
           action={{
-            label: "Finish account setup",
+            label: "Create your account",
             href: "/join?start=account&redirect=%2Fapp",
           }}
         />
@@ -231,21 +219,28 @@ export function HomeScreen() {
       <header className={styles["header"]}>
         <div>
           <p className={styles["eyebrow"]}>{builder.name}</p>
-          <h1 className={styles["title"]}>Your work</h1>
-          <p className={styles["intro"]}>Pick up where you left off.</p>
+          <h1 className={styles["title"]}>Home</h1>
+          <p className={styles["intro"]}>
+            Your projects and saved finds around Buffalo.
+          </p>
         </div>
         <div className={styles["headerActions"]}>
-          <ButtonLink
-            render={<Link href="/app/profile" />}
+          <Button
             variant="secondary"
             size="sm"
+            onClick={(event) => {
+              profileReturnFocus.current = event.currentTarget;
+              setProfileOpen(true);
+            }}
           >
-            Your profile
-          </ButtonLink>
-          <Button size="sm" onClick={openNewProject}>
-            <Plus size={16} aria-hidden />
-            Add Project
+            Edit profile
           </Button>
+          {(projectViews.length > 0 || projectsError) && (
+            <Button size="sm" onClick={openNewProject}>
+              <Plus size={16} aria-hidden />
+              Add project
+            </Button>
+          )}
         </div>
       </header>
 
@@ -255,10 +250,10 @@ export function HomeScreen() {
           className={styles["projectSection"]}
         >
           <div className={styles["sectionHeading"]}>
-            <h2 id="projects-heading">
-              {projectViews.length ? "Your projects" : "Start a Project"}
-            </h2>
-            <span className={styles["count"]}>{projectViews.length}</span>
+            <h2 id="projects-heading">Projects</h2>
+            {!projectsError && (
+              <span className={styles["count"]}>{projectViews.length}</span>
+            )}
           </div>
           {projectViews.length > 0 ? (
             <div className={styles["search"]}>
@@ -276,19 +271,31 @@ export function HomeScreen() {
               ) : null}
             </div>
           ) : null}
-          {workIndex.kind === "empty" ? (
+          {projectsError ? (
+            <EmptyState
+              variant="error"
+              title="Your projects couldn’t load"
+              description="Try again to see your projects. Your work hasn’t been changed."
+              action={
+                <Button variant="secondary" onClick={() => void fetchData()}>
+                  Try again
+                </Button>
+              }
+            />
+          ) : workIndex.kind === "empty" ? (
             <div className={styles["empty"]}>
               <FolderOpen size={32} strokeWidth={1.5} aria-hidden />
-              <h3>What are you working on?</h3>
-              <p>
-                Bring a rough idea, a link, or something already underway. Keep
-                the details and what happens next together.
-              </p>
-              <Button variant="secondary" onClick={openNewProject}>
-                Start your first project
+              <h3>Start with what you have.</h3>
+              <p>A photograph, a link, or a few words can become a project.</p>
+              <Button onClick={openNewProject}>
+                <Plus size={20} aria-hidden />
+                Add your first project
                 <ArrowRight size={16} aria-hidden />
               </Button>
-              <span>New projects start private.</span>
+              <span className={styles["privateNote"]}>
+                <LockKeyhole size={16} aria-hidden />
+                New projects start private.
+              </span>
             </div>
           ) : filteredProjects.length === 0 ? (
             <EmptyState
@@ -357,65 +364,73 @@ export function HomeScreen() {
         </section>
 
         <aside className={styles["aside"]}>
-          <section aria-labelledby="recent-heading">
-            <div className={styles["sectionHeading"]}>
-              <h2 id="recent-heading">Recent work</h2>
-            </div>
-            {recentEntries.length > 0 ? (
-              <ul className={styles["activity"]}>
-                {recentEntries.map(({ entry, project }) => (
-                  <li key={entry.id}>
-                    <Link
-                      href={`/app/${project.id}`}
-                      className={styles["activityLink"]}
-                    >
-                      <span className={styles["activityDot"]} aria-hidden />
-                      <span className={styles["activityContent"]}>
-                        <span className={styles["activityTitle"]}>
-                          {entry.title || entry.githubMessage || "Update"}
+          <NextStepsSummary collection />
+          {recentEntries.length > 0 && (
+            <section aria-labelledby="recent-heading">
+              <div className={styles["sectionHeading"]}>
+                <h2 id="recent-heading">Recent work</h2>
+              </div>
+              {recentEntries.length > 0 ? (
+                <ul className={styles["activity"]}>
+                  {recentEntries.map(({ entry, project }) => (
+                    <li key={entry.id}>
+                      <Link
+                        href={`/app/${project.id}`}
+                        className={styles["activityLink"]}
+                      >
+                        <span className={styles["activityDot"]} aria-hidden />
+                        <span className={styles["activityContent"]}>
+                          <span className={styles["activityTitle"]}>
+                            {entry.title || entry.githubMessage || "Update"}
+                          </span>
+                          <span className={styles["activityProject"]}>
+                            {project.title}
+                          </span>
+                          <span className={styles["activityMeta"]}>
+                            {describeActor(entry.source).label} ·{" "}
+                            {timeAgo(entry.occurredAt)} ·{" "}
+                            {entry.visibility === "public"
+                              ? "Public"
+                              : "Private"}
+                          </span>
                         </span>
-                        <span className={styles["activityProject"]}>
-                          {project.title}
-                        </span>
-                        <span className={styles["activityMeta"]}>
-                          {describeActor(entry.source).label} ·{" "}
-                          {timeAgo(entry.occurredAt)} ·{" "}
-                          {entry.visibility === "public" ? "Public" : "Private"}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className={styles["quiet"]}>
-                Updates you add to your projects appear here.
-              </p>
-            )}
-          </section>
-          <section
-            className={styles["discovery"]}
-            aria-labelledby="local-heading"
-          >
-            <MapPin size={24} strokeWidth={1.5} aria-hidden />
-            <h2 id="local-heading">Find what you need nearby.</h2>
-            <p>People, places, and opportunities in Buffalo.</p>
-            <Link href="/" className={styles["discoveryLink"]}>
-              Explore the map
-              <ArrowRight size={16} aria-hidden />
-            </Link>
-            <div className={styles["discoveryLinks"]}>
-              <Link href="/spaces">Spaces</Link>
-              <Link href="/events">Events</Link>
-              <Link href="/jobs">Jobs</Link>
-            </div>
-          </section>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={styles["quiet"]}>
+                  Updates you add to your projects appear here.
+                </p>
+              )}
+            </section>
+          )}
         </aside>
       </div>
 
+      <section className={styles["encrypted"]} aria-label="Encrypted projects">
+        <Link href="/app/private">
+          <LockKeyhole size={18} aria-hidden />
+          Encrypted projects <ArrowRight size={16} aria-hidden />
+        </Link>
+      </section>
+
+      {profileOpen && (
+        <ProfileModal
+          open
+          onClose={() => {
+            setProfileOpen(false);
+            void fetchData();
+          }}
+          finalFocus={profileReturnFocus.current}
+        />
+      )}
       <NewProjectModal
         open={newProjectOpen}
-        onClose={() => setNewProjectOpen(false)}
+        onClose={() => {
+          setNewProjectOpen(false);
+          void fetchData();
+        }}
         onCreated={(projectId) => {
           void fetchData();
           if (projectId) {

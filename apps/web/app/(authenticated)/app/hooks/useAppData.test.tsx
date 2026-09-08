@@ -78,4 +78,22 @@ describe("useAppData Project reads", () => {
     );
     unmount();
   });
+  it("exposes project read failures while keeping the profile available", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url) =>
+        url === "/api/builder/projects"
+          ? { ok: false, status: 500 }
+          : response(
+              url === "/api/builder"
+                ? { builder: { uid: "viewer-1", name: "Viewer" } }
+                : { entries: [] },
+            ),
+      ),
+    );
+    const { result, unmount } = renderHook(() => useAppData());
+    await waitFor(() => expect(result.current.viewState).toBe("ready"));
+    expect(result.current.projectsError).toBe(true);
+    unmount();
+  });
 });

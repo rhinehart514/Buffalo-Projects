@@ -18,7 +18,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const OPERATOR_SITE = OPEN_COHORT_INTEREST.operatorSite;
 const SPACE_SLUG = "469-franklin";
 const DRAFT_DESCRIPTION =
-  "469 Franklin will be the first flagship Space on Buffalo Projects. This independently operated place in Allentown keeps control of its access, offerings, and operations. Visit its website for current information while its Space details are being prepared.";
+  "Buffalo Projects runs two in-person cohorts at 469 Franklin: startup people and business leaders. Spaces is in beta.";
 
 const DRAFT_SPACE_NAME = "469 Franklin";
 
@@ -64,15 +64,14 @@ function draftPage() {
         </nav>
         <div className={styles["franklinOpening"]}>
           <header className={styles["header"]}>
-            <p className={styles["status"]}>Our first flagship Space</p>
+            <p className={styles["status"]}>Spaces · Beta</p>
             <h1 className={styles["title"]}>{DRAFT_SPACE_NAME}</h1>
             <p className={styles["lede"]}>
-              An independently operated place in Allentown. Its Space page is in
-              preparation; the operator’s website has current access and
-              activity details.
+              Buffalo Projects runs two in-person cohorts here: startup people
+              and business leaders. Bring a bottleneck. No selling.
             </p>
             <p className={styles["preparationStatus"]}>
-              Space details being prepared
+              Two Buffalo Projects cohorts · In person
             </p>
             <nav className={styles["actions"]} aria-label="469 Franklin links">
               <a
@@ -122,7 +121,7 @@ function draftPage() {
             </div>
             <div className={styles["fact"]}>
               <dt>Record</dt>
-              <dd>Space details being prepared</dd>
+              <dd>Two Buffalo Projects cohorts · In person</dd>
             </div>
             <div className={styles["fact"]}>
               <dt>Operator site</dt>
@@ -175,8 +174,8 @@ function draftPage() {
             <div className={styles["activityBlock"]}>
               <p className={styles["eyebrow"]}>Buffalo Projects</p>
               <p className={styles["sectionIntro"]}>
-                Share interest in a possible Buffalo Projects working room. It
-                does not reserve a place or create membership.
+                Buffalo Projects runs two in-person cohorts here, for startup
+                people and business leaders. Bring a bottleneck. No selling.
               </p>
               <Link className={styles["textLink"]} href="/open-cohort">
                 Register interest
@@ -219,7 +218,7 @@ function draftPage() {
           <p>
             469 Franklin is the initial flagship Space for Buffalo Projects. The
             operator retains authority over access, capabilities, and
-            participation. No Buffalo Projects working-room dates are announced.
+            participation. Spaces is in beta.
           </p>
           <Link className={styles["textLink"]} href="/spaces">
             All Spaces

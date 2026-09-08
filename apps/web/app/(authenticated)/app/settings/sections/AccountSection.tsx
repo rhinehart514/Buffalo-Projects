@@ -123,7 +123,7 @@ export function AccountSection({
             <p className="text-sm font-medium text-foreground-secondary">
               Email
             </p>
-            <p className="mt-1 truncate text-sm text-foreground">
+            <p className="mt-1 break-all text-sm text-foreground">
               {userEmail ?? "—"}
             </p>
           </div>

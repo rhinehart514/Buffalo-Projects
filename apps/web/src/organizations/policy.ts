@@ -184,7 +184,11 @@ export function authorizeOrganizationOperation(
   }
 
   const allowedOperations =
-    grant.role === "owner" ? OWNER_OPERATIONS : STEWARD_OPERATIONS;
+    grant.role === "owner"
+      ? OWNER_OPERATIONS
+      : grant.role === "viewer"
+        ? new Set<OrganizationOperation>(["read", "review-projection"])
+        : STEWARD_OPERATIONS;
   if (!allowedOperations.has(request.operation)) {
     return { allowed: false, reason: "missing-grant", grant };
   }

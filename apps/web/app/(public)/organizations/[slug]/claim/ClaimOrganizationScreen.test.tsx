@@ -74,7 +74,7 @@ describe("ClaimOrganizationScreen", () => {
       />,
     );
     await user.type(
-      await screen.findByLabelText("How are you authorized?"),
+      await screen.findByLabelText("Your connection to the organization"),
       "I maintain the official Organization site.",
     );
     await user.type(
@@ -82,7 +82,7 @@ describe("ClaimOrganizationScreen", () => {
       "https://example.org/team",
     );
     await user.click(
-      screen.getByRole("button", { name: "Request stewardship" }),
+      screen.getByRole("button", { name: "Request early access" }),
     );
 
     await waitFor(() => expect(mocks.fetch).toHaveBeenCalledTimes(2));
@@ -134,7 +134,7 @@ describe("ClaimOrganizationScreen", () => {
       }),
     ).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Request stewardship" }),
+      screen.queryByRole("button", { name: "Request early access" }),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Correct a public fact" }),
@@ -163,7 +163,7 @@ describe("ClaimOrganizationScreen", () => {
       }),
     ).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Request stewardship" }),
+      screen.queryByRole("button", { name: "Request early access" }),
     ).not.toBeInTheDocument();
   });
 });

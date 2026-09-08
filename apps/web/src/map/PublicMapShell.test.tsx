@@ -17,9 +17,11 @@ import {
   type PublicMapFieldProjection,
 } from "./projections";
 
+const navigation = vi.hoisted(() => ({ push: vi.fn() }));
 let pathname = "/";
 
 vi.mock("next/navigation", () => ({
+  useRouter: () => navigation,
   usePathname: () => pathname,
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
@@ -591,6 +593,19 @@ describe("PublicMapShell", () => {
     expect(screen.queryByText("No account required")).not.toBeInTheDocument();
   });
 
+  it("keeps the current public URL when signing in from the collection menu", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/events?view=list#details");
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    await user.click(
+      screen.getByRole("button", { name: "Your account", exact: true }),
+    );
+    await user.click(screen.getByRole("button", { name: "Home", exact: true }));
+    expect(navigation.push).toHaveBeenCalledWith(
+      "/signin?redirect=%2Fevents%3Fview%3Dlist%23details",
+    );
+  });
+
   it("completes the search, save, and return loop without an account", async () => {
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
@@ -648,18 +663,13 @@ describe("PublicMapShell", () => {
     expect(
       screen.getByRole("dialog", { name: "Spaces", exact: true }),
     ).toBeVisible();
-    expect(screen.getByRole("link", { name: /469 Franklin/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Spaces\s*Beta/ })).toHaveAttribute(
       "href",
-      "/spaces/469-franklin",
+      "/spaces",
     );
     expect(
-      screen
-        .getByRole("link", { name: /Bring more Spaces/ })
-        .getAttribute("href"),
-    ).toContain("mailto:hi@buffaloprojects.com");
-    expect(
-      screen.getByRole("link", { name: /469 Franklin/ }),
-    ).toHaveTextContent("Initial flagship · planning");
+      screen.getByRole("link", { name: "Register your space" }),
+    ).toHaveAttribute("href", "/spaces/register");
     await user.click(
       screen.getByRole("button", { name: "Organizations", exact: true }),
     );
@@ -667,23 +677,20 @@ describe("PublicMapShell", () => {
     expect(
       screen.getByRole("link", { name: "Explore organizations" }),
     ).toHaveAttribute("href", "/organizations");
-    await user.click(
-      screen.getByRole("button", { name: "Your profile", exact: true }),
-    );
-    expect(
-      screen.getByRole("link", { name: "Open your profile" }),
-    ).toHaveAttribute("href", "/app/profile");
-    const manage = screen.getByRole("button", {
-      name: "Your organization",
+    const account = screen.getByRole("button", {
+      name: "Your account",
       exact: true,
     });
-    await user.click(manage);
+    await user.click(account);
     expect(
-      screen.getByRole("link", { name: "Manage your organization or Space" }),
-    ).toHaveAttribute("href", "/manage");
+      screen.getByRole("link", { name: "Your organizations" }),
+    ).toHaveAttribute("href", "/manage/organizations");
+    expect(
+      screen.getByRole("button", { name: "Home", exact: true }),
+    ).toBeVisible();
     await user.keyboard("{Escape}");
-    expect(manage).toHaveAttribute("aria-expanded", "false");
-    await waitFor(() => expect(manage).toHaveFocus());
+    expect(account).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => expect(account).toHaveFocus());
   });
 
   it("keeps intent in the frame and makes the composer immediately reachable", () => {

@@ -145,3 +145,6 @@ value-ladder.html
 
 # Local Next.js preview build output
 /apps/web/tmp/
+
+# Standalone campaign source images
+!campaigns/*/public/**/*.png

@@ -2,12 +2,11 @@
 
 import type { ReactNode } from "react";
 
-import type { SettingsSectionId } from "./SettingsSidenav";
+import type { SettingsSectionId } from "./SettingsNavigation";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Surface } from "@/components/ui/Surface";
-import { Switch as ToggleSwitch } from "@/components/ui/Switch";
 import { cn } from "@/lib/utils";
 
 // ─── SectionCard ─────────────────────────────────────────────────────
@@ -60,34 +59,6 @@ export function SettingsRow({ className, children }: SettingsRowProps) {
     >
       {children}
     </div>
-  );
-}
-
-// ─── ToggleRow ───────────────────────────────────────────────────────
-
-interface ToggleRowProps {
-  label: string;
-  description: string;
-  checked: boolean;
-  onChange: (next: boolean) => void;
-}
-
-export function ToggleRow({
-  label,
-  description,
-  checked,
-  onChange,
-}: ToggleRowProps) {
-  return (
-    <SettingsRow className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:gap-6">
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-foreground">{label}</p>
-        <p className="mt-1 text-xs leading-5 text-foreground-secondary">
-          {description}
-        </p>
-      </div>
-      <ToggleSwitch checked={checked} onChange={onChange} label={label} />
-    </SettingsRow>
   );
 }
 

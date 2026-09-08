@@ -37,12 +37,12 @@ export function authContext(destination: string | null) {
   }
   if (destination && /^\/manage\/organizations(?:[/?#]|$)/u.test(destination)) {
     return {
-      eyebrow: "Organization management",
+      eyebrow: "Organization sign in",
       title: "Sign in to manage.",
       description:
-        "Return to your organization’s page, review changes, and publish the information you are authorized to maintain.",
+        "Sign in with your own account to manage offerings, work with your team, and see activity for your organizations.",
       signupDescription:
-        "Create your personal login to access this organization. An authorized steward grants editing and publishing permissions.",
+        "Create your own account to join your organization’s team. An owner invites you and chooses your access.",
     };
   }
   if (isResourceAccessRedirect(destination)) {

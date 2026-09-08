@@ -1,0 +1,50 @@
+import { z } from "zod";
+
+import {
+  authenticateOrganizationSubject,
+  privateJson,
+  unauthorizedResponse,
+  mapOrganizationError,
+  readJsonObject,
+} from "../../_shared";
+
+import {
+  createOrganizationTeam,
+  OrganizationTeamError,
+} from "@/organizations/team";
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+const schema = z
+  .object({
+    invitationId: z.string().min(1).max(200),
+    token: z.string().max(100),
+    accept: z.boolean(),
+  })
+  .strict();
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const subject = await authenticateOrganizationSubject(request);
+  if (!subject) {
+    return unauthorizedResponse();
+  }
+  try {
+    const { id } = await params;
+    const body = schema.parse(await readJsonObject(request));
+    return privateJson({
+      ok: true,
+      ...(await createOrganizationTeam().invitation(
+        id,
+        body.invitationId,
+        body.token,
+        subject,
+        body.accept,
+      )),
+    });
+  } catch (error) {
+    return error instanceof OrganizationTeamError
+      ? privateJson({ error: error.message }, error.status)
+      : mapOrganizationError(error);
+  }
+}

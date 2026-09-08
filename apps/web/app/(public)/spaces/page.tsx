@@ -29,54 +29,38 @@ export default async function SpacesPage() {
   return (
     <article className={`${styles["page"]} bp-system`}>
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
-        <p className={styles["eyebrow"]}>Places to work, make, and meet</p>
+        <p className={styles["eyebrow"]}>Spaces · Beta</p>
         <h1 className={styles["title"]}>Spaces in Buffalo</h1>
         <p className={styles["lede"]}>
-          Find a place for what you want to do. Explore what each Space offers
-          and how to get involved.
+          Register a place you operate. Spaces is in beta, starting with Buffalo
+          Projects’ two in-person cohorts at 469 Franklin.
         </p>
         <nav
           className={styles["audienceLinks"]}
           aria-label="Choose a Space path"
         >
-          <a href="#current-spaces">
+          <a href={spaces.length ? "#current-spaces" : "#planned-space"}>
             Find a place <span aria-hidden="true">↓</span>
           </a>
           <Link href="/manage/cohorts">
             Bring a group <span aria-hidden="true">→</span>
           </Link>
-          <Link href="/manage">
-            Manage a Space <span aria-hidden="true">→</span>
+          <Link href="/spaces/register">
+            Register your space <span aria-hidden="true">→</span>
           </Link>
         </nav>
       </header>
 
-      <section className={styles["section"]} aria-labelledby="current-spaces">
-        <div className={styles["frame"]}>
-          <h2
-            id="current-spaces"
-            className={spaces.length > 0 ? "sr-only" : styles["sectionHeading"]}
-          >
-            {spaces.length > 0
-              ? "Find a place to get involved."
-              : "No active Spaces are published yet."}
-          </h2>
-          {spaces.length === 0 ? (
-            <p className={styles["sectionIntro"]}>
-              Each operator chooses when to publish their Space. In the
-              meantime, explore current events or our first flagship Space, 469
-              Franklin, below.
-            </p>
-          ) : null}
-          {spaces.length > 0 ? (
+      {spaces.length > 0 ? (
+        <section className={styles["section"]} aria-labelledby="current-spaces">
+          <div className={styles["frame"]}>
+            <h2 id="current-spaces" className="sr-only">
+              Spaces
+            </h2>
             <SpaceDirectory spaces={spaces} />
-          ) : (
-            <Link className={styles["textLink"]} href="/events">
-              Browse current Events
-            </Link>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      ) : null}
 
       {!spaces.some((space) => space.slug === "469-franklin") ? (
         <section className={styles["section"]} aria-labelledby="planned-space">
@@ -91,16 +75,14 @@ export default async function SpacesPage() {
               />
             </div>
             <div className={styles["plannedCopy"]}>
-              <p className={styles["eyebrow"]}>
-                Our first flagship Space · In preparation
-              </p>
+              <p className={styles["eyebrow"]}>469 Franklin · Spaces beta</p>
               <h2 id="planned-space" className={styles["sectionHeading"]}>
                 469 Franklin
               </h2>
               <p className={styles["sectionIntro"]}>
-                469 Franklin will be the first flagship Space on Buffalo
-                Projects. Its operator keeps control of access and activities.
-                Explore 469 Franklin while its Space details are being prepared.
+                Buffalo Projects runs two in-person cohorts here: one for
+                startup people and one for business leaders. Bring a bottleneck.
+                No selling.
               </p>
               <div className={styles["plannedActions"]}>
                 <Link

@@ -42,7 +42,7 @@ describe("NewProjectModal", () => {
       />,
     );
 
-    expect(screen.getByRole("dialog", { name: "Add work" })).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "New project" })).toBeVisible();
     await user.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledOnce();
 

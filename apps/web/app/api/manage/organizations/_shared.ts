@@ -94,7 +94,7 @@ export type OrganizationUpdateCommand = z.infer<
 
 export interface AuthorizedOrganization {
   readonly record: OrganizationRecordV1;
-  readonly role: "owner" | "steward";
+  readonly role: "owner" | "steward" | "viewer";
   readonly operation: OrganizationOperation;
 }
 
@@ -234,8 +234,11 @@ export function authoredFields(
 }
 
 export function permissionsForOrganizationRole(
-  role: "owner" | "steward",
+  role: "owner" | "steward" | "viewer",
 ): readonly OrganizationOperation[] {
+  if (role === "viewer") {
+    return ["read"];
+  }
   return role === "owner"
     ? [
         "read",

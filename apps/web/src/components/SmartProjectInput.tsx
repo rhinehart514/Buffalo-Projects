@@ -5,13 +5,23 @@ import {
   ref as storageRef,
   uploadBytesResumable,
 } from "firebase/storage";
-import { useRouter } from "next/navigation";
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import { toast } from "sonner";
+
+import styles from "./SmartProjectInput.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
-import { Upload } from "@/icons";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  FileText,
+  Trash2,
+  RotateCcw,
+  LockKeyhole,
+  Upload,
+} from "@/icons";
 import { getIdToken } from "@/lib/getIdToken";
 import { detectSource } from "@/lib/sourceDetection";
 import { cn } from "@/lib/utils";
@@ -48,29 +58,79 @@ export function SmartProjectInput({
   autoFocus,
   className,
   initialValue = "",
+  onBusyChange,
 }: {
   /** Fires after a project exists (id from the create response). */
   onCreated?: (projectId: string | null) => void;
   autoFocus?: boolean;
   className?: string;
   initialValue?: string;
+  onBusyChange?: (busy: boolean) => void;
 }) {
-  const router = useRouter();
   const [value, setValue] = useState(initialValue);
   const [busy, setBusy] = useState<Busy>(null);
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [draft, setDraft] = useState<ParsedArtifact | null>(null);
+  const [coverImageUrl, setCoverImageUrl] = useState<string | undefined>();
+  const [filename, setFilename] = useState("");
+  const [localImage, setLocalImage] = useState<string>();
+  useEffect(
+    () => () => {
+      if (localImage) {
+        URL.revokeObjectURL(localImage);
+      }
+    },
+    [localImage],
+  );
+  const [error, setError] = useState("");
+  const [created, setCreated] = useState<{
+    id: string | null;
+    title: string;
+  } | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const liveSource = detectSource(value);
+  const stage = created ? "created" : draft ? "review" : "input";
+
+  useEffect(() => {
+    onBusyChange?.(Boolean(busy));
+  }, [busy, onBusyChange]);
+  useEffect(() => {
+    if (stage !== "input") {
+      headingRef.current?.focus();
+    }
+  }, [stage]);
+
+  const reportError = (message: string) => {
+    setError(message);
+  };
+  const reviewProject = (
+    artifact: ParsedArtifact,
+    extras?: { coverImageUrl?: string },
+  ) => {
+    setDraft({
+      ...artifact,
+      title: artifact.title?.trim() ?? "",
+      description: artifact.description ?? "",
+    });
+    setCoverImageUrl(extras?.coverImageUrl);
+    if (!extras?.coverImageUrl) {
+      setLocalImage(undefined);
+    }
+    setBusy(null);
+    setError("");
+  };
 
   const createProject = async (
     artifact: ParsedArtifact,
     extras?: { coverImageUrl?: string },
   ): Promise<void> => {
-    setBusy({ label: "Adding to your work…" });
+    setError("");
+    setBusy({ label: "Creating your project…" });
     const token = await getIdToken();
     if (!token) {
-      toast.error("Sign in required.");
+      reportError("Sign in required.");
       setBusy(null);
       return;
     }
@@ -78,6 +138,7 @@ export function SmartProjectInput({
     const title = artifact.title?.trim() || "Untitled project — give it a name";
     const res = await fetch("/api/builder/projects", {
       method: "POST",
+      signal: AbortSignal.timeout(20000),
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
@@ -99,7 +160,7 @@ export function SmartProjectInput({
       }),
     });
     if (!res.ok) {
-      toast.error(
+      reportError(
         res.status === 429
           ? "Rate limit hit — wait a minute and try again."
           : "Couldn't create the project. Try again.",
@@ -117,6 +178,7 @@ export function SmartProjectInput({
     if (id) {
       void fetch("/api/builder/work-entries", {
         method: "POST",
+        signal: AbortSignal.timeout(20000),
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
@@ -131,14 +193,8 @@ export function SmartProjectInput({
         logger.error("Log entry for created project failed:", err),
       );
     }
-    toast.success(`"${title}" added — private`, {
-      action: id
-        ? { label: "Open", onClick: () => router.push(`/app/${id}`) }
-        : undefined,
-    });
-    setValue("");
+    setCreated({ id, title });
     setBusy(null);
-    onCreated?.(id);
   };
 
   const submitText = async () => {
@@ -146,16 +202,27 @@ export function SmartProjectInput({
     if (!input || busy) {
       return;
     }
-    setBusy({ label: "Reading…" });
+    setError("");
+    if (liveSource.kind === "text" && input.includes("\n")) {
+      const [firstLine = "", ...lines] = input.split("\n");
+      reviewProject({
+        type: "text",
+        title: firstLine.trim(),
+        description: lines.join("\n").trim(),
+      });
+      return;
+    }
+    setBusy({ label: "Preparing your project…" });
     try {
       const token = await getIdToken();
       if (!token) {
-        toast.error("Sign in required.");
+        reportError("Sign in required.");
         setBusy(null);
         return;
       }
       const res = await fetch("/api/artifacts/parse", {
         method: "POST",
+        signal: AbortSignal.timeout(20000),
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
@@ -163,7 +230,7 @@ export function SmartProjectInput({
         body: JSON.stringify({ input: input.slice(0, 4096) }),
       });
       if (!res.ok) {
-        toast.error(
+        reportError(
           res.status === 429
             ? "Rate limit hit — wait a minute and try again."
             : "Couldn't read that. Try a link or one sentence.",
@@ -172,10 +239,10 @@ export function SmartProjectInput({
         return;
       }
       const { artifact } = (await res.json()) as { artifact: ParsedArtifact };
-      await createProject(artifact);
+      reviewProject(artifact);
     } catch (err) {
       logger.error("Smart input parse failed:", err);
-      toast.error("Network error. Try again.");
+      reportError("Network error. Try again.");
       setBusy(null);
     }
   };
@@ -184,22 +251,39 @@ export function SmartProjectInput({
     if (busy) {
       return;
     }
+    setError("");
+    if (file.size > MAX_FILE_SIZE) {
+      reportError("Files must be under 10 MB.");
+      return;
+    }
+    if (
+      !IMAGE_TYPES.has(file.type) &&
+      file.type !== PDF_TYPE &&
+      !file.type.startsWith("text/") &&
+      !/\.(md|txt)$/i.test(file.name)
+    ) {
+      reportError("Choose an image, PDF, or text file.");
+      return;
+    }
+    const previousFilename = filename;
+    setFilename(file.name);
     try {
       if (IMAGE_TYPES.has(file.type)) {
         if (file.size > MAX_FILE_SIZE) {
-          toast.error("Image must be under 10MB.");
+          reportError("Image must be under 10MB.");
           return;
         }
         if (!storage) {
-          toast.error("Storage is not available.");
+          reportError("Storage is not available.");
           return;
         }
         const { getAuth } = await import("firebase/auth");
         const uid = getAuth().currentUser?.uid;
         if (!uid) {
-          toast.error("Sign in required.");
+          reportError("Sign in required.");
           return;
         }
+        setLocalImage(URL.createObjectURL(file));
         // Upload (becomes the cover) and AI-read (names it) in parallel.
         setBusy({ label: "Uploading…" });
         const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
@@ -228,6 +312,7 @@ export function SmartProjectInput({
             const data = await fileToBase64(file);
             const res = await fetch("/api/artifacts/extract", {
               method: "POST",
+              signal: AbortSignal.timeout(20000),
               headers: {
                 "Content-Type": "application/json",
                 ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -261,13 +346,13 @@ export function SmartProjectInput({
           title: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "),
           description: "",
         } as ParsedArtifact;
-        await createProject(artifact ?? fallback, { coverImageUrl });
+        reviewProject(artifact ?? fallback, { coverImageUrl });
         return;
       }
 
       if (file.type === PDF_TYPE) {
         if (file.size > MAX_FILE_SIZE) {
-          toast.error("PDF must be under 10MB.");
+          reportError("PDF must be under 10MB.");
           return;
         }
         setBusy({ label: "Reading with AI…" });
@@ -275,6 +360,7 @@ export function SmartProjectInput({
         const data = await fileToBase64(file);
         const res = await fetch("/api/artifacts/extract", {
           method: "POST",
+          signal: AbortSignal.timeout(20000),
           headers: {
             "Content-Type": "application/json",
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -286,7 +372,7 @@ export function SmartProjectInput({
           }),
         });
         if (!res.ok) {
-          toast.error(
+          reportError(
             res.status === 429
               ? "Rate limit hit — try again in an hour."
               : "Couldn't read that PDF.",
@@ -300,11 +386,11 @@ export function SmartProjectInput({
         };
         const artifact = parsed.artifact ?? parsed.artifacts?.[0];
         if (!artifact) {
-          toast.error("Nothing readable in that PDF.");
+          reportError("Nothing readable in that PDF.");
           setBusy(null);
           return;
         }
-        await createProject(artifact);
+        reviewProject(artifact);
         return;
       }
 
@@ -312,18 +398,19 @@ export function SmartProjectInput({
       setBusy({ label: "Reading…" });
       const text = await file.text().catch(() => "");
       if (!text.trim()) {
-        toast.error("No readable text in that file.");
+        reportError("No readable text in that file.");
         setBusy(null);
         return;
       }
       const token = await getIdToken();
       if (!token) {
-        toast.error("Sign in required.");
+        reportError("Sign in required.");
         setBusy(null);
         return;
       }
       const res = await fetch("/api/artifacts/parse", {
         method: "POST",
+        signal: AbortSignal.timeout(20000),
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
@@ -331,15 +418,17 @@ export function SmartProjectInput({
         body: JSON.stringify({ input: text.slice(0, 4096) }),
       });
       if (!res.ok) {
-        toast.error("Couldn't parse that file.");
+        reportError("Couldn't parse that file.");
         setBusy(null);
         return;
       }
       const { artifact } = (await res.json()) as { artifact: ParsedArtifact };
-      await createProject(artifact);
+      reviewProject(artifact);
     } catch (err) {
+      setLocalImage(undefined);
+      setFilename(previousFilename);
       logger.error("Smart input file ingest failed:", err);
-      toast.error("Couldn't read that file.");
+      reportError("Couldn't read that file.");
       setBusy(null);
     }
   };
@@ -358,108 +447,270 @@ export function SmartProjectInput({
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragging(false);
-    if (e.dataTransfer?.files?.length) {
+    if (!created && !busy && e.dataTransfer?.files?.length) {
       onFiles(e.dataTransfer.files);
     }
   };
 
-  return (
-    <div className={className}>
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={(e) => {
-          e.preventDefault();
-          setDragging(false);
-        }}
-        onDrop={onDrop}
-        className={cn(
-          "rounded-control transition-colors",
-          dragging && "ring-2 ring-success/40",
-        )}
-      >
-        <Textarea
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-              e.preventDefault();
-              void submitText();
-            }
-          }}
-          aria-label="Describe your work or paste a link"
-          placeholder="An idea, something in progress, or a link to your work…"
-          rows={3}
-          disabled={Boolean(busy)}
-          autoFocus={autoFocus}
-          className="text-[13.5px]"
-        />
-      </div>
+  const submitDraft = async () => {
+    if (!draft?.title.trim() || busy) {
+      return;
+    }
+    if (draft.description.length > 2000 || draft.title.length > 500) {
+      reportError(
+        "Use up to 500 characters for the name and 2,000 for the description.",
+      );
+      return;
+    }
+    try {
+      await createProject(draft, { coverImageUrl });
+    } catch (err) {
+      logger.error("Project creation failed", err);
+      reportError(
+        "Couldn’t save your project. Your edits are still here. Try again.",
+      );
+      setBusy(null);
+    }
+  };
+  const imageSource = localImage || coverImageUrl;
+  const clearMaterial = () => {
+    setCoverImageUrl(undefined);
+    setLocalImage(undefined);
+    setFilename("");
+    setError("");
+  };
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-        <p
-          className="min-h-4 basis-full text-xs leading-5 text-foreground-tertiary"
-          aria-live="polite"
-        >
-          {busy ? (
-            busy.label
-          ) : value.trim() && liveSource.kind !== "empty" ? (
-            <>
-              <span
-                className={cn(
-                  "font-medium",
-                  liveSource.variant === "success"
-                    ? "text-success"
-                    : "text-foreground-secondary",
-                )}
-              >
-                {liveSource.label} detected
-              </span>
-              {" — "}
-              {liveSource.helper}
-            </>
-          ) : null}
-        </p>
-        <div className="flex w-full flex-wrap items-center justify-between gap-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,application/pdf,.md,.txt,text/*"
-            className="hidden"
-            aria-hidden="true"
-            tabIndex={-1}
-            onChange={(e) => {
-              if (e.target.files) {
-                onFiles(e.target.files);
-              }
-              e.target.value = "";
-            }}
-          />
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label="Attach a file or screenshot"
-            disabled={Boolean(busy)}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Upload className="size-3.5" strokeWidth={1.6} aria-hidden />
-            Attach
-          </Button>
-          <Button
-            type="button"
-            variant={value.trim() ? "primary" : "secondary"}
-            size="sm"
-            disabled={!value.trim() || Boolean(busy)}
-            status={busy ? "pending" : undefined}
-            onClick={() => void submitText()}
-          >
-            Add to your work
-          </Button>
+  return (
+    <div
+      className={cn(styles["experience"], className)}
+      data-stage={stage}
+      data-has-image={Boolean(imageSource) || undefined}
+      data-dragging={dragging || undefined}
+      aria-busy={Boolean(busy)}
+      onDragOver={(event) => {
+        if (created || busy || !event.dataTransfer.types.includes("Files")) {
+          return;
+        }
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setDragging(false);
+        }
+      }}
+      onDrop={onDrop}
+    >
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,application/pdf,.md,.txt,text/*"
+        hidden
+        aria-label="Project file"
+        onChange={(event) => {
+          if (event.target.files) {
+            onFiles(event.target.files);
+          }
+          event.target.value = "";
+        }}
+      />
+      <h2 ref={headingRef} tabIndex={-1} className="sr-only">
+        {created
+          ? "Project saved."
+          : draft
+            ? "Review your project."
+            : "What are you working on?"}
+      </h2>
+      {dragging && (
+        <div className={styles["dropTarget"]}>
+          <Upload size={32} aria-hidden />
+          <span>Drop your file here</span>
+        </div>
+      )}
+      <div className={styles["work"]}>
+        {imageSource && (
+          <figure className={styles["material"]}>
+            <img
+              src={imageSource}
+              alt="Project cover"
+              className={styles["cover"]}
+            />
+            {!created && (
+              <div className={styles["materialActions"]}>
+                <Button
+                  variant="ghost"
+                  size="content"
+                  disabled={Boolean(busy)}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <RotateCcw size={18} aria-hidden />
+                  Replace
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="content"
+                  disabled={Boolean(busy)}
+                  onClick={clearMaterial}
+                >
+                  <Trash2 size={18} aria-hidden />
+                  Remove
+                </Button>
+              </div>
+            )}
+            {filename && <figcaption>{filename}</figcaption>}
+          </figure>
+        )}
+        <div className={styles["editor"]}>
+          {created ? (
+            <div className={styles["confirmation"]}>
+              <Check size={24} aria-hidden />
+              <h3>{created.title}</h3>
+              <p role="status">Your private project is ready.</p>
+            </div>
+          ) : draft ? (
+            <div className={styles["fields"]}>
+              <label htmlFor="project-draft-name">Project name</label>
+              <Textarea
+                id="project-draft-name"
+                className={styles["name"]}
+                value={draft.title}
+                rows={2}
+                maxLength={500}
+                disabled={Boolean(busy)}
+                onChange={(event) =>
+                  setDraft({ ...draft, title: event.target.value })
+                }
+              />
+              <label htmlFor="project-draft-description" className="sr-only">
+                Description (optional)
+              </label>
+              <Textarea
+                id="project-draft-description"
+                className={styles["description"]}
+                value={draft.description}
+                rows={4}
+                maxLength={2000}
+                disabled={Boolean(busy)}
+                placeholder="Add a description…"
+                onChange={(event) =>
+                  setDraft({ ...draft, description: event.target.value })
+                }
+              />
+              {(draft.sourceUrl || (filename && !imageSource)) && (
+                <div className={styles["source"]}>
+                  <FileText size={20} aria-hidden />
+                  <span>{draft.sourceUrl || filename}</span>
+                </div>
+              )}
+              <p className={styles["reviewNote"]}>
+                Review and edit before creating.
+              </p>
+            </div>
+          ) : (
+            <div className={styles["inputArea"]}>
+              <Textarea
+                value={value}
+                maxLength={4096}
+                onChange={(event) => setValue(event.target.value)}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Enter" &&
+                    (event.metaKey || event.ctrlKey)
+                  ) {
+                    event.preventDefault();
+                    void submitText();
+                  }
+                }}
+                aria-label="Describe your work or paste a link"
+                placeholder="What are you working on?"
+                rows={6}
+                disabled={Boolean(busy)}
+                autoFocus={autoFocus}
+              />
+              <p className={styles["inputHint"]}>
+                Write a few words, paste a link, or drop a file here.
+              </p>
+            </div>
+          )}
         </div>
       </div>
+      <div className={styles["status"]} aria-live="polite">
+        {busy ? busy.label : error ? <p role="alert">{error}</p> : null}
+      </div>
+      <footer className={styles["actions"]}>
+        <div className={styles["secondaryActions"]}>
+          {draft && !created ? (
+            <Button
+              variant="ghost"
+              size="content"
+              disabled={Boolean(busy)}
+              onClick={() => {
+                setValue(
+                  [draft.title, draft.description].filter(Boolean).join("\n"),
+                );
+                setDraft(null);
+                clearMaterial();
+              }}
+            >
+              <ArrowLeft size={18} aria-hidden />
+              Back
+            </Button>
+          ) : !created ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="content"
+              disabled={Boolean(busy)}
+              aria-label="Attach a file or screenshot"
+              title="Image, PDF, or text · up to 10 MB"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload size={18} aria-hidden />
+              Add a file
+            </Button>
+          ) : null}
+          <span className={styles["private"]}>
+            <LockKeyhole size={18} aria-hidden />
+            Private
+          </span>
+        </div>
+        <div className={styles["primaryActions"]}>
+          {!created && (
+            <span className={styles["saveNote"]}>
+              {draft ? "Not saved yet" : "Review before creating"}
+            </span>
+          )}
+          <Button
+            disabled={
+              !created &&
+              (Boolean(busy) || (draft ? !draft.title.trim() : !value.trim()))
+            }
+            status={busy ? "pending" : undefined}
+            onClick={() => {
+              if (created) {
+                onCreated?.(created.id);
+              } else if (draft) {
+                void submitDraft();
+              } else {
+                void submitText();
+              }
+            }}
+          >
+            {busy ? (
+              "Loading"
+            ) : (
+              <>
+                {created
+                  ? "Open project"
+                  : draft
+                    ? "Create private project"
+                    : "Continue"}
+                <ArrowRight size={18} aria-hidden />
+              </>
+            )}
+          </Button>
+        </div>
+      </footer>
     </div>
   );
 }

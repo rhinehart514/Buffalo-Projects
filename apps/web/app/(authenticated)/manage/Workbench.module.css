@@ -1,5 +1,5 @@
 .page {
-  --manage-top: 88px;
+  --manage-top: 24px;
 }
 .content {
   max-width: 1280px;
@@ -48,14 +48,16 @@
 }
 .previewColumn {
   min-width: 0;
-  position: sticky;
-  top: var(--manage-top);
-  max-height: calc(100dvh - 112px);
-  overflow-y: auto;
-  border: 1px solid hsl(var(--border));
-  border-radius: 24px;
-  background: hsl(var(--muted) / 0.18);
-  padding: 16px;
+}
+@container workspace (max-width: 960px) {
+  .editorLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .previewColumn {
+    position: static;
+    max-height: none;
+  }
 }
 .previewLabel {
   padding: 8px 8px 24px;
@@ -118,20 +120,6 @@
 }
 .cohortPage :is(section, form)[id] {
   scroll-margin-top: 120px;
-}
-.content,
-.spacePage {
-  animation: arrive 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 @media (max-width: 1023px) {
   .editorLayout {

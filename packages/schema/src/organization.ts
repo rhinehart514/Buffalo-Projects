@@ -144,7 +144,7 @@ export const organizationSourceConnectionSchema = z
   })
   .strict();
 
-export const organizationRoleSchema = z.enum(["owner", "steward"]);
+export const organizationRoleSchema = z.enum(["owner", "steward", "viewer"]);
 
 export const organizationSubjectKindSchema = z.enum(["person", "service"]);
 

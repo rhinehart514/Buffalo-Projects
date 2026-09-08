@@ -248,7 +248,7 @@ export function ClaimOrganizationFlow({
       <Surface className="border-success/35 p-6" role="status">
         <p className="eyebrow-strong text-success">Pending review</p>
         <h2 className="mt-3 text-xl font-semibold">
-          Your request is attached to this record.
+          Your early access request is pending review.
         </h2>
         <p className="mt-2 max-w-xl text-sm leading-6 text-foreground-secondary">
           {feedback ??
@@ -368,20 +368,16 @@ export function ClaimOrganizationFlow({
     <form onSubmit={(event) => void submitClaim(event)}>
       <Surface className="p-6 sm:p-8">
         <div className="max-w-2xl">
-          <p className="eyebrow-strong">Stewardship request</p>
-          <h2 className="mt-3 text-xl font-semibold">
-            Show your authority to maintain Organization-owned information.
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-            Approval lets a steward maintain the Organization&apos;s description
-            and links. It does not transfer ownership of Jobs, Events, source
-            records, applications, or decisions.
+          <p className="text-sm leading-6 text-foreground-secondary">
+            Approved access lets you edit the organization’s description and
+            links. Job applications and event registration stay with their
+            original publishers.
           </p>
         </div>
 
         <div className="mt-7 grid gap-6">
           <Field.Root>
-            <Field.Label>How are you authorized?</Field.Label>
+            <Field.Label>Your connection to the organization</Field.Label>
             <Textarea
               value={reason}
               onChange={(event) => setReason(event.target.value)}
@@ -424,7 +420,7 @@ export function ClaimOrganizationFlow({
             status={claimState === "submitting" ? "pending" : undefined}
             disabled={!reason.trim()}
           >
-            Request stewardship
+            Request early access
           </Button>
           <ButtonLink render={<Link href={recordHref} />} variant="secondary">
             Cancel

@@ -60,9 +60,9 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
       : `/organizations/${encodeURIComponent(organization.slug)}/claim`;
   const organizationActionLabel =
     organization.stewardship === "unclaimed"
-      ? "Request stewardship"
+      ? "Request early access"
       : organization.stewardship === "pending"
-        ? "Review stewardship status"
+        ? "Review access request"
         : "Manage this Organization";
 
   return (
@@ -80,7 +80,7 @@ export default async function OrganizationCorrectionsPage({ params }: Props) {
               Organization information
             </h2>
             <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-              Request stewardship or sign in if this Organization has already
+              Request early access or sign in if this Organization has already
               granted you access.
             </p>
           </div>

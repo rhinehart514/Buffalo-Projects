@@ -70,9 +70,9 @@ const subjects = {
     statement:
       "A person chooses the current work and evidence that represent them publicly.",
     facts: ["Current Projects", "Chosen capabilities", "Public evidence"],
-    publicHref: "/app/settings#privacy",
+    publicHref: "/app/profile",
     publicAction: "Prepare your profile",
-    ownerHref: "/app/settings#privacy",
+    ownerHref: "/app/profile",
     ownerAction: "Preview and publish",
   },
 } as const;

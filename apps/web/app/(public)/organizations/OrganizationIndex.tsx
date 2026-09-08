@@ -4,13 +4,14 @@ import { useMemo, useState } from "react";
 
 import styles from "./Organizations.module.css";
 
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 
 export interface OrganizationIndexItem {
   readonly identityState: string;
   readonly name: string;
+  readonly aliases?: readonly string[];
   readonly slug: string;
   readonly jobCount: number;
   readonly eventCount: number;
@@ -44,7 +45,7 @@ export function OrganizationIndex({
     return organizations.filter(
       (organization) =>
         (!normalized ||
-          `${organization.name} ${organization.location ?? ""}`
+          `${organization.name} ${(organization.aliases ?? []).join(" ")} ${organization.location ?? ""}`
             .toLocaleLowerCase()
             .includes(normalized)) &&
         (activity === "all" ||
@@ -56,50 +57,48 @@ export function OrganizationIndex({
 
   return (
     <>
-      <div className={styles["search"]}>
-        <Field.Root>
-          <Field.Label>Find an organization</Field.Label>
-          <Input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Name or location"
-            autoComplete="off"
-          />
-          <Field.Description>
-            Search the organizations behind local jobs and events.
-          </Field.Description>
-        </Field.Root>
-        <p className={styles["count"]} aria-live="polite">
-          {filtered.length.toLocaleString("en-US")}{" "}
-          {filtered.length === 1 ? "Organization" : "Organizations"}
-        </p>
-      </div>
+      <div className={styles["toolbar"]}>
+        <div className={styles["search"]}>
+          <Field.Root>
+            <Field.Label>Find an organization</Field.Label>
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search by name or location"
+              autoComplete="off"
+            />
+          </Field.Root>
+        </div>
 
-      <div
-        className={styles["filters"]}
-        role="group"
-        aria-label="Filter organizations by activity"
-      >
-        {(
-          [
-            ["all", "All organizations"],
-            ["jobs", "Hiring"],
-            ["events", "Hosting events"],
-          ] as const
-        ).map(([value, label]) => (
-          <Button
-            key={value}
-            variant="ghost"
-            size="content"
-            type="button"
-            aria-pressed={activity === value}
-            onClick={() => setActivity(value)}
-          >
-            {label}
-          </Button>
-        ))}
+        <div
+          className={styles["filters"]}
+          role="group"
+          aria-label="Filter organizations by activity"
+        >
+          {(
+            [
+              ["all", "All organizations"],
+              ["jobs", "Hiring"],
+              ["events", "Hosting events"],
+            ] as const
+          ).map(([value, label]) => (
+            <Button
+              key={value}
+              variant={activity === value ? "primary" : "outline"}
+              type="button"
+              aria-pressed={activity === value}
+              onClick={() => setActivity(value)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
       </div>
+      <p className={styles["count"]} aria-live="polite">
+        {filtered.length.toLocaleString("en-US")}{" "}
+        {filtered.length === 1 ? "Organization" : "Organizations"}
+      </p>
       {filtered.length > 0 ? (
         <ol className={styles["list"]} key={activity}>
           {filtered.map((organization) => (
@@ -134,6 +133,12 @@ export function OrganizationIndex({
           <p>
             Try a shorter name or clear your search to see all organizations.
           </p>
+          <ButtonLink
+            variant="outline"
+            href={`/organizations/add${query.trim() ? `?name=${encodeURIComponent(query.trim())}` : ""}`}
+          >
+            Request early access
+          </ButtonLink>
           {query || activity !== "all" ? (
             <Button
               variant="outline"

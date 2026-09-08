@@ -42,7 +42,23 @@ export function SignInScreen() {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    const destination = authReturnPath(searchParams.get("redirect"));
+    if (
+      destination &&
+      /^\/manage\/organizations\/[^/]+\/invitation\?/.test(destination) &&
+      window.location.hash
+    ) {
+      sessionStorage.setItem(
+        `organization-invitation:${destination}`,
+        window.location.hash.slice(1),
+      );
+      window.history.replaceState(
+        window.history.state,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    }
+  }, [searchParams]);
 
   // Show LinkedIn OAuth errors via toast
   const oauthError = searchParams.get("error");
@@ -54,8 +70,7 @@ export function SignInScreen() {
 
   useEffect(() => {
     if (user && !authLoading) {
-      const destination =
-        authReturnPath(searchParams.get("redirect")) ?? "/app";
+      const destination = authReturnPath(searchParams.get("redirect")) ?? "/";
       if (isResourceAccessRedirect(destination) && !user.emailVerified) {
         return;
       }

@@ -23,7 +23,7 @@ export interface OrganizationEditorNotice {
 
 interface Props {
   readonly organization: OrganizationRecordV1;
-  readonly role: "owner" | "steward";
+  readonly role: "owner" | "steward" | "viewer";
   readonly permissions: readonly string[];
   readonly onPreviewed: (
     projection: OrganizationPublicProjectionV1 | null,
@@ -105,13 +105,19 @@ export function OrganizationEditor({
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const organizationAliases = organization.aliases.join("\n");
   useEffect(() => {
     setDisplayName(organization.displayName);
-    setAliases(organization.aliases.join("\n"));
+    setAliases(organizationAliases);
     setWebsite(organization.canonicalWebsite ?? "");
     setDescription(organization.authoredDescription ?? "");
     setPreviewedDraft(null);
-  }, [organization]);
+  }, [
+    organization.displayName,
+    organizationAliases,
+    organization.canonicalWebsite,
+    organization.authoredDescription,
+  ]);
 
   const canExport = permissions.includes("export");
   const canPublish =
@@ -347,6 +353,30 @@ export function OrganizationEditor({
     }
   }
 
+  if (role === "viewer") {
+    return (
+      <section className="grid gap-4 border-t border-border py-6">
+        <h2 className="text-xl font-semibold">Organization information</h2>
+        <p className="text-sm text-foreground-secondary">
+          You have read-only access. Ask an owner if you need to make changes.
+        </p>
+        <dl className="grid gap-4">
+          <div>
+            <dt>Name</dt>
+            <dd>{organization.displayName}</dd>
+          </div>
+          <div>
+            <dt>Website</dt>
+            <dd>{organization.canonicalWebsite ?? "Not added"}</dd>
+          </div>
+          <div>
+            <dt>Description</dt>
+            <dd>{organization.authoredDescription ?? "Not added"}</dd>
+          </div>
+        </dl>
+      </section>
+    );
+  }
   return (
     <div className="grid gap-5">
       <section
@@ -355,15 +385,11 @@ export function OrganizationEditor({
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="eyebrow-strong">
-              {role === "owner" ? "Owner" : "Steward"} controls
-            </p>
-            <h2 className="mt-2 text-xl font-semibold text-foreground">
-              Authored Organization fields
+            <h2 className="text-xl font-semibold text-foreground">
+              Organization information
             </h2>
             <p className="mt-1 text-sm text-foreground-secondary">
-              Revision {organization.revision}. Source-owned Jobs, Events,
-              identity, and lifecycle stay outside this form.
+              Update your organization’s name, website, and description.
             </p>
           </div>
           <span className="text-xs font-medium text-foreground-secondary">
@@ -402,7 +428,7 @@ export function OrganizationEditor({
             </Field.Description>
           </Field.Root>
           <Field.Root>
-            <Field.Label>Canonical website</Field.Label>
+            <Field.Label>Website</Field.Label>
             <Input
               type="url"
               value={website}
@@ -414,7 +440,7 @@ export function OrganizationEditor({
             />
           </Field.Root>
           <Field.Root>
-            <Field.Label>Authored description</Field.Label>
+            <Field.Label>Description</Field.Label>
             <Textarea
               value={description}
               onChange={(event) => {

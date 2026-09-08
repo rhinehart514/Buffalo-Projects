@@ -25,7 +25,7 @@
   inset: 0 0 auto;
   display: grid;
   height: var(--map-frame-height);
-  grid-template-columns: auto minmax(180px, 1fr) auto auto;
+  grid-template-columns: auto minmax(160px, 1fr) auto;
   align-items: center;
   gap: 24px;
   padding: 16px 24px;
@@ -908,7 +908,7 @@
     min-height: 560px;
   }
   .topbar {
-    grid-template-columns: 32px minmax(0, 1fr) 44px;
+    grid-template-columns: 32px minmax(0, 1fr);
     grid-template-rows: 48px 48px;
     gap: 8px 12px;
     padding: 8px 16px;
@@ -1224,4 +1224,13 @@
   .shell:has(.inspector[inert]) .workspacePanel {
     visibility: visible;
   }
+}
+
+.saveNotice a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

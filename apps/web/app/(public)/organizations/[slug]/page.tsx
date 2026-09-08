@@ -13,6 +13,9 @@ import {
   findPublicOrganization,
   type FindOrganizationResult,
 } from "@/organizations/capabilities";
+import { publicOrganizationOffering } from "@/organizations/offeringContracts";
+import { createOrganizationOfferings } from "@/organizations/offerings";
+import { OrganizationTeamError } from "@/organizations/team";
 
 const SITE_URL = "https://buffaloprojects.com";
 
@@ -77,6 +80,14 @@ export default async function OrganizationPage({ params }: Props) {
   const pageUrl = `${SITE_URL}/organizations/${organization.slug}`;
   const description = organizationDescription(projection);
   const spaces = await loadOrganizationSpaces(organization.id);
+  const offerings = await createOrganizationOfferings()
+    .list(organization.id)
+    .catch((error) => {
+      if (error instanceof OrganizationTeamError && error.status === 404) {
+        return [];
+      }
+      throw error;
+    });
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -127,7 +138,11 @@ export default async function OrganizationPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <OrganizationPublicView projection={projection} spaces={spaces} />
+      <OrganizationPublicView
+        projection={projection}
+        spaces={spaces}
+        offerings={offerings.map(publicOrganizationOffering)}
+      />
     </>
   );
 }

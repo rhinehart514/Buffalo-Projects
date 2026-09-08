@@ -517,37 +517,40 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-6xl px-6 py-12" aria-busy="true">
+      <div className="mx-auto max-w-6xl px-6 py-12" aria-busy="true">
         <p className="text-sm text-foreground-secondary">
           Loading Space controls…
         </p>
-      </main>
+      </div>
     );
   }
   if (!data) {
     return (
-      <main className="mx-auto max-w-6xl px-6 py-12">
+      <div className="mx-auto max-w-6xl px-6 py-12">
         <h1 className="text-3xl font-semibold">Space unavailable</h1>
         <p role="alert" className="mt-3 text-sm text-foreground-secondary">
           {error}
         </p>
-        <Link href="/manage" className="mt-6 inline-block text-sm underline">
+        <Link
+          href="/manage/spaces"
+          className="mt-6 inline-block text-sm underline"
+        >
           Back to manage
         </Link>
-      </main>
+      </div>
     );
   }
 
   const space = data.space;
   if (data.role === "operator-steward") {
     return (
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-6 py-12 lg:px-10">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-6 py-12 lg:px-10">
         <header>
           <Link
-            href="/manage"
+            href="/manage/spaces"
             className="text-sm text-foreground-secondary underline"
           >
-            ← Manage
+            ← All spaces
           </Link>
           <p className="mt-7 text-xs font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
             Operator confirmation
@@ -609,19 +612,19 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
               : "Accept operator relationship"}
           </Button>
         </section>
-      </main>
+      </div>
     );
   }
 
   if (data.role === "service") {
     return (
-      <main className={workbench["spacePage"]}>
+      <div className={workbench["spacePage"]}>
         <header>
           <Link
-            href="/manage"
+            href="/manage/spaces"
             className="text-sm text-foreground-secondary underline"
           >
-            ← Manage
+            ← All spaces
           </Link>
           <p className="mt-7 text-xs font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
             Read-only private projection · revision {space.revision}
@@ -703,13 +706,13 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
             </ul>
           )}
         </section>
-      </main>
+      </div>
     );
   }
 
   if (preview) {
     return (
-      <main>
+      <div>
         <section
           className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6"
           aria-label="Private Space preview"
@@ -740,19 +743,19 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
           connections={preview.connections}
           preview
         />
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className={workbench["spacePage"]}>
+    <div className={workbench["spacePage"]}>
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
           <Link
-            href="/manage"
+            href="/manage/spaces"
             className="text-sm text-foreground-secondary underline"
           >
-            ← Manage
+            ← All spaces
           </Link>
           <p className="mt-7 text-xs font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
             {space.lifecycle} · {data.role} · revision {space.revision}
@@ -1269,6 +1272,6 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
           </div>
         ) : null}
       </details>
-    </main>
+    </div>
   );
 }

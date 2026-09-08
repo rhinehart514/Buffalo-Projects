@@ -33,6 +33,7 @@ export {
   CheckSquareIcon as CheckSquare,
   CaretDownIcon as ChevronDown,
   CaretLeftIcon as ChevronLeft,
+  ArrowLeftIcon as ArrowLeft,
   CaretRightIcon as ChevronRight,
   CircleDashedIcon as CircleDashed,
   CircleNotchIcon as Loader2,
@@ -111,6 +112,7 @@ export {
 export {
   ArrowSquareOutIcon as ArrowSquareOut,
   BookmarkSimpleIcon as BookmarkSimple,
+  BookmarkSimpleIcon as Bookmark,
   BriefcaseIcon as Briefcase,
   BuildingsIcon as Buildings,
   CalendarDotsIcon as CalendarDots,

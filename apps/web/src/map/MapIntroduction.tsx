@@ -5,20 +5,22 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
+import { CohortsIllustration } from "./CohortsIllustration";
 import styles from "./MapIntroduction.module.css";
+import { OrganizationIllustration } from "./OrganizationIllustration";
 
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { ArrowRight, Buildings, Lock, X } from "@/icons";
+import { ArrowRight, X } from "@/icons";
 
 const updates = [
   {
-    title: "Meet 469 Franklin.",
+    title: "Cohorts are live.",
     description:
-      "Our first flagship Space. Independently operated, with planning underway.",
-    href: "/spaces/469-franklin",
+      "Buffalo Projects runs two cohorts at 469 Franklin: startup people and business leaders. Spaces is in beta.",
+    href: "/?cohorts",
     label: "Spaces",
-    action: "Meet the Space",
+    action: "Explore cohorts",
   },
   {
     title: "Your organization.",
@@ -29,9 +31,9 @@ const updates = [
     action: "Explore organizations",
   },
   {
-    title: "Start a Project.",
+    title: "Bring your Project.",
     description:
-      "Start with a description, a link, or a repo. Develop a private Project and choose what to share.",
+      "An idea, a side project, or something already underway. Start with what you have. Choose what you share.",
     href: "/app",
     label: "Your work",
     action: "Open your work",
@@ -40,41 +42,21 @@ const updates = [
 
 function UpdatePreview({ step }: { step: number }) {
   if (step === 0) {
-    return (
-      <Image
-        src="/images/release/469-franklin.webp"
-        alt=""
-        fill
-        sizes="(max-width: 432px) calc(100vw - 48px), 384px"
-        className={styles["spaceImage"]}
-        priority
-      />
-    );
+    return <CohortsIllustration />;
   }
   if (step === 1) {
-    return (
-      <div className={styles["organization"]}>
-        <Buildings />
-        <strong>Your organization</strong>
-        <div>
-          <span>Jobs</span>
-          <span>Events</span>
-          <span>Spaces</span>
-        </div>
-      </div>
-    );
+    return <OrganizationIllustration />;
   }
   return (
     <div className={styles["project"]}>
-      <span>
-        <Lock /> Private Project
-      </span>
-      <strong>
-        Start with
-        <br />
-        what you have.
-      </strong>
-      <small>A description, a link, a repo.</small>
+      <Image
+        src="/images/release/bring-your-project.png"
+        alt=""
+        width={1254}
+        height={1254}
+        sizes="(max-width: 432px) calc(100vw - 80px), 320px"
+        className={styles["projectImage"]}
+      />
     </div>
   );
 }
@@ -83,7 +65,9 @@ export function MapIntroduction({
   animate,
   onDismiss,
   returnFocus,
+  onCohorts,
 }: {
+  onCohorts: () => void;
   animate: boolean;
   onDismiss: () => void;
   returnFocus: RefObject<HTMLInputElement | null>;
@@ -138,7 +122,14 @@ export function MapIntroduction({
             >
               <Link
                 href={update.href}
-                onClick={onDismiss}
+                onClick={(event) => {
+                  if (step === 0) {
+                    event.preventDefault();
+                    onCohorts();
+                  } else {
+                    onDismiss();
+                  }
+                }}
                 className={styles["destination"]}
                 aria-label={update.action}
               >

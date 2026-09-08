@@ -143,6 +143,11 @@ export function createPublicIdentityRegistry(
 export const PUBLIC_IDENTITY_REGISTRY = createPublicIdentityRegistry({
   organizations: [
     {
+      // The library's LibCal event pages all identify this same host.
+      key: "buffalo-and-erie-county-public-library",
+      name: "Buffalo and Erie County Public Library",
+    },
+    {
       key: "ub-hacking",
       name: "UB Hacking",
       aliases: ["UBHacking"],

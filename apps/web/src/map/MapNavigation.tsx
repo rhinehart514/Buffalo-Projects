@@ -1,21 +1,22 @@
 "use client";
 
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useRef, useState, type ReactNode } from "react";
 
 import styles from "./MapNavigation.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
 import { Buildings, Users, UserRound, Settings, Compass } from "@/icons";
+import { useAuthStore } from "@/stores/authStore";
 
 const features = [
   {
     icon: Buildings,
     id: "spaces",
     title: "Spaces",
-    description: "Find places to make, learn, and work.",
+    description: "Join a cohort or run your own.",
     href: "/spaces",
   },
   {
@@ -25,32 +26,22 @@ const features = [
     description: "Discover who’s here and what they’re doing.",
     href: "/organizations",
   },
-  {
-    icon: UserRound,
-    id: "profile",
-    title: "Your profile",
-    description: "Introduce yourself through what you do.",
-    href: "/app/profile",
-  },
-  {
-    icon: Settings,
-    id: "manage",
-    title: "Your organization",
-    description: "Make what you offer easier to discover.",
-    href: "/manage",
-  },
 ] as const;
 
-const offerSpaceHref = `mailto:hi@buffaloprojects.com?subject=${encodeURIComponent("Offer a Space in Buffalo")}&body=${encodeURIComponent("Space name:\nAddress:\nYour name and operator role:\nWhat people could do here:\nWebsite (if available):\n")}`;
-
-/** Each dock item opens its own destinations without leaving the map. */
+/** Discovery menus and personal destinations stay reachable above the map. */
 export function MapNavigation({
   onIntroduction,
+  onCohorts,
+  savedAction,
 }: {
   onIntroduction?: () => void;
+  onCohorts?: () => void;
+  savedAction?: ReactNode;
 }) {
-  const reduce = useReducedMotion();
+  const router = useRouter();
+  const user = useAuthStore((state) => state.user);
   const [active, setActive] = useState<string | null>(null);
+  const destinations = useRef(new Map<string, HTMLElement>());
   return (
     <nav className={styles["menu"]} aria-label="Explore Buffalo Projects">
       {onIntroduction ? (
@@ -68,11 +59,10 @@ export function MapNavigation({
           <span>What’s new</span>
         </Button>
       ) : null}
-      {[features[1], features[0], features[3], features[2]].map((feature) => {
+      {[features[1], features[0]].map((feature) => {
         const Icon = feature.icon;
         return (
           <Popover.Root
-            morph
             key={feature.id}
             open={active === feature.id}
             onOpenChange={(open) =>
@@ -92,31 +82,18 @@ export function MapNavigation({
               }
             >
               <Icon aria-hidden />
-              <AnimatePresence initial={false}>
-                {active === feature.id ? (
-                  <m.span
-                    className={styles["activeLabel"]}
-                    initial={{ width: 0, opacity: 0 }}
-                    animate={{ width: "auto", opacity: 1 }}
-                    exit={{ width: 0, opacity: 0 }}
-                    transition={
-                      reduce
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 420, damping: 34 }
-                    }
-                    aria-hidden="true"
-                  >
-                    <span>{feature.title}</span>
-                  </m.span>
-                ) : null}
-              </AnimatePresence>
+              <span>{feature.title}</span>
             </Popover.Trigger>
             <Popover.Content
               className={styles["panel"]}
               positionerClassName={styles["positioner"]}
               side="bottom"
               align="end"
-              initialFocus={(openType) => openType === "keyboard"}
+              initialFocus={(openType) =>
+                openType === "keyboard"
+                  ? (destinations.current.get(feature.id) ?? true)
+                  : false
+              }
               sideOffset={8}
             >
               <Popover.Title className="sr-only">{feature.title}</Popover.Title>
@@ -125,37 +102,53 @@ export function MapNavigation({
               </Popover.Description>
               {feature.id === "spaces" ? (
                 <>
-                  <Link
-                    href="/spaces/469-franklin"
+                  <Button
+                    ref={(element) => {
+                      if (element) {
+                        destinations.current.set(feature.id, element);
+                      } else {
+                        destinations.current.delete(feature.id);
+                      }
+                    }}
+                    variant="ghost"
+                    size="content"
                     className={styles["destination"]}
+                    onClick={() => {
+                      setActive(null);
+                      onCohorts?.();
+                    }}
                   >
-                    <span>469 Franklin</span>
+                    <span>Cohorts</span>
                     <span className={styles["detail"]}>
-                      Initial flagship · planning
+                      Two cohorts at 469 Franklin
                     </span>
-                  </Link>
+                  </Button>
                   <Link href="/spaces" className={styles["destination"]}>
-                    All Spaces
+                    <span>Spaces</span>
+                    <span className={styles["detail"]}>Beta</span>
                   </Link>
-                  <a
-                    href={offerSpaceHref}
+                  <Link
+                    href="/spaces/register"
                     className={styles["destination"]}
-                    aria-label="Bring more Spaces to Buffalo — offer a space you operate by email"
                   >
-                    <span>Offer a Space</span>
-                    <span className={styles["detail"]}>Email us</span>
-                  </a>
+                    Register your space
+                  </Link>
                 </>
               ) : (
                 <Link
                   href={feature.href}
+                  ref={(element) => {
+                    if (element) {
+                      destinations.current.set(feature.id, element);
+                    } else {
+                      destinations.current.delete(feature.id);
+                    }
+                  }}
                   className={styles["destination"]}
                   aria-label={
                     feature.id === "organizations"
                       ? "Explore organizations"
-                      : feature.id === "profile"
-                        ? "Open your profile"
-                        : "Manage your organization or Space"
+                      : "Explore spaces"
                   }
                 >
                   {feature.title}
@@ -165,6 +158,71 @@ export function MapNavigation({
           </Popover.Root>
         );
       })}
+      <span className={styles["divider"]} aria-hidden />
+      {savedAction}
+      <Popover.Root
+        open={active === "account"}
+        onOpenChange={(open) => setActive(open ? "account" : null)}
+      >
+        <Popover.Trigger
+          render={
+            <Button
+              variant="ghost"
+              size="content"
+              className={`${styles["trigger"]} ${styles["profileTrigger"]}`}
+              aria-label="Your account"
+            />
+          }
+        >
+          <UserRound aria-hidden />
+        </Popover.Trigger>
+        <Popover.Content
+          className={`${styles["panel"]} ${styles["accountPanel"]}`}
+          positionerClassName={styles["positioner"]}
+          side="bottom"
+          align="end"
+          sideOffset={12}
+        >
+          <Popover.Title className="sr-only">Your account</Popover.Title>
+          <Link
+            href="/manage/organizations"
+            className={`${styles["destination"]} ${styles["accountDestination"]}`}
+          >
+            <Settings aria-hidden />
+            <span>Your organizations</span>
+          </Link>
+          <Link
+            href="/organizations/add"
+            className={`${styles["destination"]} ${styles["accountDestination"]}`}
+          >
+            <span>Register your organization</span>
+          </Link>
+          <div className={styles["menuSeparator"]} />
+          {user ? (
+            <Link
+              href="/app"
+              className={`${styles["destination"]} ${styles["accountDestination"]}`}
+            >
+              <UserRound aria-hidden />
+              <span>Home</span>
+            </Link>
+          ) : (
+            <Button
+              variant="ghost"
+              size="content"
+              className={`${styles["destination"]} ${styles["accountDestination"]}`}
+              onClick={() =>
+                router.push(
+                  `/signin?redirect=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}`,
+                )
+              }
+            >
+              <UserRound aria-hidden />
+              <span>Home</span>
+            </Button>
+          )}
+        </Popover.Content>
+      </Popover.Root>
     </nav>
   );
 }

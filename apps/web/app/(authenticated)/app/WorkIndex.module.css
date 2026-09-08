@@ -2,7 +2,6 @@
   max-width: 1280px;
   padding: 32px 24px 80px;
   font-family: var(--font-sans);
-  animation: work-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .header {
   display: flex;
@@ -379,5 +378,154 @@
   }
   .projectLink:hover .continue svg {
     transform: none;
+  }
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 0;
+  margin: 16px 0 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 20px;
+  color: hsl(var(--foreground-secondary));
+}
+.title {
+  overflow-wrap: anywhere;
+}
+.intro {
+  max-width: 60ch;
+}
+.title:focus {
+  outline: none;
+}
+.title:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 4px;
+}
+
+.loading {
+  padding-block: 48px;
+  min-height: 400px;
+}
+.loading p {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid hsl(var(--border));
+  color: hsl(var(--foreground-secondary));
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.encrypted {
+  border-top: 1px solid hsl(var(--border));
+  padding-top: 24px;
+}
+.encrypted a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.encrypted p {
+  font-size: 12px;
+  line-height: 16px;
+  color: hsl(var(--foreground-secondary));
+}
+.encrypted a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 4px;
+}
+
+.collectionNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-bottom: 24px;
+}
+.collectionNav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.collectionNav a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 4px;
+}
+.page [id] {
+  scroll-margin-top: 88px;
+}
+.headerActions :is(button, a) {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+/* Collection: work first, saved material alongside it. */
+.title {
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.16;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.header {
+  align-items: center;
+  padding-bottom: 48px;
+}
+.sectionHeading h2 {
+  font-size: 20px;
+  line-height: 28px;
+}
+.empty {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 32px 0 48px;
+  gap: 24px;
+}
+.empty h3 {
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 500;
+}
+.empty button {
+  min-height: 48px;
+  border-radius: 12px;
+}
+.privateNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.encrypted {
+  margin-top: 48px;
+}
+@media (min-width: 1024px) {
+  .page {
+    padding: 48px;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr);
+    gap: 40px;
+    padding-top: 40px;
+  }
+  .aside {
+    border-left: 1px solid hsl(var(--border));
+    padding-left: 40px;
+  }
+}
+@media (max-width: 767px) {
+  .header {
+    padding-bottom: 32px;
+  }
+  .empty {
+    padding-block: 16px 24px;
+  }
+  .layout {
+    gap: 32px;
   }
 }

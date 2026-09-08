@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-import { WorkspaceShell } from "./components/WorkspaceShell";
-
 export const metadata: Metadata = {
   manifest: "/install.webmanifest",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "Buffalo Projects",
   },
 };
@@ -15,12 +13,8 @@ export const metadata: Metadata = {
 /**
  * Layout for all /app/* routes — the interior workspace.
  *
- * WorkspaceShell is the quiet persistent header. It lives in the layout so
- * navigation stays stable while route content changes.
- *
- * The first-run OnboardingTour carousel was removed earlier; first-run lands
- * straight on the workspace.
+ * The authenticated parent owns navigation for both personal and managed work.
  */
 export default function AppLayout({ children }: { children: ReactNode }) {
-  return <WorkspaceShell>{children}</WorkspaceShell>;
+  return children;
 }

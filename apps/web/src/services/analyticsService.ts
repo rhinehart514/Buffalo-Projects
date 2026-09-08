@@ -182,6 +182,8 @@ class AnalyticsService {
       capture_pageview: false,
       capture_pageleave: false,
       autocapture: false,
+      // Private Project plaintext and recovery keys must never enter replay.
+      disable_session_recording: true,
       session_recording: {
         maskTextSelector: ".sensitive-data",
       },

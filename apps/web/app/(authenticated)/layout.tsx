@@ -6,8 +6,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Providers } from "../providers";
 
 import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
-import { AuthenticatedNavigation } from "@/components/sidebar-dock";
 import { Button } from "@/components/ui/Button";
+import { ManagedResourcesProvider } from "@/components/workspace/ManagedResources";
+import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 import { useAuthStore } from "@/stores/authStore";
 
 export default function AuthenticatedLayout({
@@ -63,6 +64,15 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
       try {
         const query = searchParams.toString();
         const destination = query ? `${pathname}?${query}` : pathname;
+        if (
+          /^\/manage\/organizations\/[^/]+\/invitation$/.test(pathname) &&
+          window.location.hash
+        ) {
+          sessionStorage.setItem(
+            `organization-invitation:${destination}`,
+            window.location.hash.slice(1),
+          );
+        }
         router.replace(`/signin?redirect=${encodeURIComponent(destination)}`);
       } catch (_err) {
         // Suppress navigation error during unmount
@@ -112,32 +122,23 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
     );
   }
 
-  // /app/* and /manage/* own compact, purpose-specific chrome. Resource
-  // managers are authenticated identities but are not required to be Builders
-  // or to inherit the Builder workspace navigation.
-  const inWorkspace = pathname === "/app" || pathname.startsWith("/app/");
+  // Resource access remains grant-based; the shared shell requires no Builder.
   const inManagement =
     pathname === "/manage" || pathname.startsWith("/manage/");
-  if (inManagement && !user.emailVerified) {
-    return (
-      <main id="main-content" className="mx-auto max-w-xl px-6 py-16">
-        <EmailVerificationPrompt
-          email={user.email}
-          onVerified={() => router.refresh()}
-        />
-      </main>
-    );
-  }
-  if (inWorkspace || inManagement) {
-    return <>{children}</>;
-  }
-
   return (
-    <>
-      <AuthenticatedNavigation />
-      <main id="main-content" className="min-h-dvh bg-background md:pl-72">
-        {children}
-      </main>
-    </>
+    <ManagedResourcesProvider>
+      <WorkspaceShell>
+        {inManagement && !user.emailVerified ? (
+          <div className="mx-auto max-w-xl px-6 py-16">
+            <EmailVerificationPrompt
+              email={user.email}
+              onVerified={() => router.refresh()}
+            />
+          </div>
+        ) : (
+          children
+        )}
+      </WorkspaceShell>
+    </ManagedResourcesProvider>
   );
 }

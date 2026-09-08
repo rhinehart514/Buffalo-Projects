@@ -4,6 +4,10 @@ import styles from "./OrganizationRecord.module.css";
 
 import { managedResourceHref } from "@/lib/managedResourceRoutes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import {
+  offeringKindLabels,
+  type PublicOrganizationOffering,
+} from "@/organizations/offeringContracts";
 
 export interface OrganizationSpaceLink {
   readonly displayName: string;
@@ -64,10 +68,10 @@ function stewardshipLabel(
   organization: OrganizationPublicProjectionV1["organization"],
 ): string {
   if (organization.stewardship === "unclaimed") {
-    return "Request stewardship";
+    return "Request early access";
   }
   if (organization.stewardship === "pending") {
-    return "Review stewardship status";
+    return "Review access request";
   }
   return "Manage this Organization";
 }
@@ -76,9 +80,11 @@ function stewardshipLabel(
 export function OrganizationPublicView({
   projection,
   spaces = [],
+  offerings = [],
 }: {
   readonly projection: OrganizationPublicProjectionV1;
   readonly spaces?: readonly OrganizationSpaceLink[];
+  readonly offerings?: readonly PublicOrganizationOffering[];
 }) {
   const { organization, jobs, events, sources, observedLocations } = projection;
   const description = organizationDescription(projection);
@@ -138,14 +144,25 @@ export function OrganizationPublicView({
               className={styles["activityNav"]}
               aria-label="Organization activity"
             >
-              <a href="#organization-jobs">
-                <span>Find a role</span>
-                <strong>{jobs.length}</strong>
-              </a>
-              <a href="#organization-events">
-                <span>Attend an event</span>
-                <strong>{events.length}</strong>
-              </a>
+              {(jobs.length > 0 || offerings.length === 0) && (
+                <a href="#organization-jobs">
+                  <span>Find a role</span>
+                  <strong>{jobs.length}</strong>
+                </a>
+              )}
+              {(events.length > 0 || offerings.length === 0) && (
+                <a href="#organization-events">
+                  <span>Attend an event</span>
+                  <strong>{events.length}</strong>
+                </a>
+              )}
+              {offerings.length > 0 && (
+                <a href="#organization-offerings">
+                  <span>Explore offerings</span>
+                  <strong>{offerings.length}</strong>
+                </a>
+              )}
+
               {spaces.length > 0 ? (
                 <a href="#organization-spaces">
                   <span>Explore its Spaces</span>
@@ -155,10 +172,7 @@ export function OrganizationPublicView({
             </nav>
             <div className={styles["representative"]}>
               <h2>Represent this organization?</h2>
-              <p>
-                Manage the description, links, and information your organization
-                shares.
-              </p>
+              <p>Manage your offerings and information with your team.</p>
               <Link
                 className={styles["stewardshipLink"]}
                 href={stewardshipHref(organization)}
@@ -169,6 +183,49 @@ export function OrganizationPublicView({
             </div>
           </aside>
         </div>
+
+        {offerings.length > 0 && (
+          <section
+            className={styles["section"]}
+            aria-labelledby="organization-offerings"
+          >
+            <div className={styles["sectionHeader"]}>
+              <h2
+                id="organization-offerings"
+                className={styles["sectionHeading"]}
+              >
+                Offerings
+              </h2>
+              <p>Published by {organization.displayName}.</p>
+            </div>
+            <ul className={styles["relationList"]}>
+              {offerings.map((offering) => (
+                <li key={offering.id} className={styles["offeringRow"]}>
+                  <p className={styles["relationMeta"]}>
+                    {offeringKindLabels[offering.kind]}
+                    {offering.deadline
+                      ? ` · Until ${dateLabel(offering.deadline)}`
+                      : ""}
+                  </p>
+                  <h3>{offering.title}</h3>
+                  <p>{offering.description}</p>
+                  {offering.audience && (
+                    <p className={styles["relationMeta"]}>
+                      For: {offering.audience}
+                    </p>
+                  )}
+                  <a
+                    className={styles["relationLink"]}
+                    href={`/api/organizations/${encodeURIComponent(organization.id)}/offerings/${offering.id}/go`}
+                    rel="nofollow"
+                  >
+                    {offering.action} at {new URL(offering.url).hostname} →
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {spaces.length > 0 ? (
           <section
@@ -234,7 +291,7 @@ export function OrganizationPublicView({
             </ul>
           ) : (
             <p className={styles["empty"]}>
-              No current or upcoming Events are published for this Organization.
+              No additional events are available from connected sources.
             </p>
           )}
         </section>
@@ -272,7 +329,7 @@ export function OrganizationPublicView({
             </ul>
           ) : (
             <p className={styles["empty"]}>
-              No current Job openings are published for this Organization.
+              No additional jobs are available from connected sources.
             </p>
           )}
         </section>

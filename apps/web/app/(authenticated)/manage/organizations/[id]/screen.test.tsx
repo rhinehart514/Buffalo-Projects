@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +12,10 @@ import type {
 } from "@/organizations/contracts";
 
 import { OrganizationManagementScreen } from "./screen";
+
+vi.mock("./OrganizationWorkspace", () => ({
+  OrganizationWorkspace: ({ children }: { children: ReactNode }) => children,
+}));
 
 const originalFetch = globalThis.fetch;
 
@@ -167,9 +172,7 @@ describe("Organization management screen", () => {
 
     render(<OrganizationManagementScreen organizationId={organization.id} />);
 
-    expect(
-      screen.getByText("Loading the public record and your authority."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Loading your organization…")).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -197,7 +200,7 @@ describe("Organization management screen", () => {
     ).toHaveAttribute("href", "/spaces/example-workshop");
     expect(screen.getByText("Example source ↗")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Authored Organization fields" }),
+      screen.getByRole("heading", { name: "Organization information" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Download private export" }),
@@ -316,7 +319,7 @@ describe("Organization management screen", () => {
       ),
     );
     expect(
-      screen.getByRole("heading", { name: "Opening stewardship status." }),
+      screen.getByRole("heading", { name: "Opening your access request…" }),
     ).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -440,7 +443,7 @@ describe("Organization management screen", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Authored Organization fields",
+        name: "Organization information",
       }),
     ).toBeInTheDocument();
     expect(
@@ -450,14 +453,14 @@ describe("Organization management screen", () => {
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", {
-        name: "Could not load Organization stewardship",
+        name: "Couldn’t load your organization",
       }),
     ).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(
       screen.getByText(/does not mean your organization was withdrawn/),
     ).toBeVisible();
-    const description = screen.getByLabelText("Authored description");
+    const description = screen.getByLabelText("Description");
     await user.clear(description);
     await user.type(description, "Unsaved work stays here.");
     unavailable = false;
@@ -538,7 +541,7 @@ describe("Organization management screen", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Authored Organization fields",
+        name: "Organization information",
       }),
     ).toBeInTheDocument();
     expect(
@@ -623,7 +626,7 @@ describe("Organization management screen", () => {
       return response({ error: "Organization not found" }, 404);
     });
     render(<OrganizationManagementScreen organizationId={organization.id} />);
-    const description = await screen.findByLabelText("Authored description");
+    const description = await screen.findByLabelText("Description");
     await user.clear(description);
     await user.type(description, "Private design edit");
     await user.click(

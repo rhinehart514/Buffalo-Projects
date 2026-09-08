@@ -46,61 +46,31 @@
   background: var(--bp-field-secondary);
 }
 .preview[data-step="1"] {
+  height: auto;
+  min-height: 16.625rem;
+  padding: 0.75rem 1rem 1.25rem;
   background: var(--bp-signal-soft);
 }
 .spaceImage {
   object-fit: cover;
   object-position: 55% center;
 }
-.organization {
-  display: grid;
-  justify-items: center;
-  gap: 1rem;
-}
-.organization > svg {
-  width: 2rem;
-  height: 2rem;
-}
-.organization strong {
-  font-size: 1rem;
-  font-weight: 500;
-}
-.organization > div {
-  display: flex;
-  gap: 0.5rem;
-}
-.organization > div span {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--bp-border-soft);
-  border-radius: 0.5rem;
-  background: var(--bp-surface);
-  font-size: 0.75rem;
+.preview[data-step="2"] {
+  height: 18.625rem;
+  padding: 2rem 1rem 0.5rem;
+  background: var(--bp-signal-soft);
 }
 .project {
   display: grid;
-  gap: 1rem;
+  place-items: center;
   width: 100%;
+  height: 100%;
 }
-.project > span {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-size: 0.75rem;
-  color: var(--bp-text-muted);
-}
-.project svg {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-.project strong {
-  font-size: 2rem;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-}
-.project small {
-  font-size: 0.75rem;
-  color: var(--bp-text-muted);
+.projectImage {
+  width: 100%;
+  height: 100%;
+  max-height: 16rem;
+  object-fit: contain;
 }
 .copy {
   padding: 1.5rem 1rem 0.5rem;
@@ -209,4 +179,26 @@
   .dotMarker {
     transition: none;
   }
+}
+
+.cohortPreview {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.cohortPreview span {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--bp-text-muted);
+}
+.cohortPreview strong {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
+.preview[data-step="0"] {
+  height: auto;
+  padding: 0;
+  background: var(--bp-signal-soft);
 }

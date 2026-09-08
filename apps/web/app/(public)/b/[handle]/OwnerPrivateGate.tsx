@@ -160,7 +160,7 @@ export function OwnerPrivateGate({ children }: { children: ReactNode }) {
           <ButtonLink href="/app" variant="secondary" size="md">
             Open your work
           </ButtonLink>
-          <ButtonLink href="/app/settings#profile" variant="ghost" size="md">
+          <ButtonLink href="/app/profile" variant="ghost" size="md">
             Visibility settings
           </ButtonLink>
         </div>

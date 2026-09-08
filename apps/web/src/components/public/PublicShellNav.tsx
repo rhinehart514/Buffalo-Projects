@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Link } from "next-view-transitions";
 import { useState } from "react";
 
@@ -13,14 +13,9 @@ import styles from "./PublicShellNav.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
-import {
-  ArrowUpRight,
-  ChevronDown,
-  FolderOpen,
-  Settings,
-  Users,
-  UserRound,
-} from "@/icons";
+import { WORKSPACE_LINKS } from "@/components/workspace/navigation";
+import { ArrowUpRight, ChevronDown, Settings, Users, UserRound } from "@/icons";
+import { useAuthStore } from "@/stores/authStore";
 
 /** Minimal public navigation for Buffalo Projects and its public utilities. */
 export function PublicShellNav({
@@ -31,6 +26,8 @@ export function PublicShellNav({
   material?: "workspace";
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const user = useAuthStore((state) => state.user);
   const tabs = PUBLIC_UTILITY_LINKS;
   const [accountOpen, setAccountOpen] = useState(false);
   return (
@@ -105,36 +102,54 @@ export function PublicShellNav({
               onClick={() => setAccountOpen(false)}
             >
               <div className={styles["accountGroup"]}>
-                <Link href="/app">
-                  <FolderOpen size={20} aria-hidden />
-                  <span>
-                    <strong>Your work</strong>
-                    <small>Projects and work in progress</small>
-                  </span>
-                  <ArrowUpRight size={16} aria-hidden />
-                </Link>
-                <Link href="/app/profile">
+                <p className={styles["groupLabel"]}>Personal</p>
+                {!user && (
+                  <Button
+                    variant="ghost"
+                    onClick={() =>
+                      router.push(
+                        `/signin?redirect=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}`,
+                      )
+                    }
+                  >
+                    Sign in
+                  </Button>
+                )}
+                <Link href={WORKSPACE_LINKS.work.href}>
                   <UserRound size={20} aria-hidden />
                   <span>
-                    <strong>Your profile</strong>
-                    <small>Choose what you share</small>
+                    <strong>Home</strong>
+                    <small>Your projects and saved items</small>
                   </span>
                   <ArrowUpRight size={16} aria-hidden />
                 </Link>
               </div>
               <div className={styles["accountGroup"]}>
-                <Link href="/manage">
+                <p className={styles["groupLabel"]}>You manage</p>
+                <Link href={WORKSPACE_LINKS.overview.href}>
                   <Users size={20} aria-hidden />
                   <span>
-                    <strong>Manage organizations and spaces</strong>
-                    <small>Pages, access, and group work</small>
+                    <strong>Organizations & spaces</strong>
+                    <small>Manage pages, members, and access</small>
                   </span>
                   <ArrowUpRight size={16} aria-hidden />
                 </Link>
-                <Link href="/app/settings#account">
+              </div>
+              <div className={styles["accountGroup"]}>
+                <Link href="/organizations/add">
+                  <Users size={20} aria-hidden />
+                  <span>
+                    <strong>Register your organization</strong>
+                  </span>
+                  <ArrowUpRight size={16} aria-hidden />
+                </Link>
+              </div>
+              <div className={styles["accountGroup"]}>
+                <Link href={`${WORKSPACE_LINKS.settings.href}#account`}>
                   <Settings size={20} aria-hidden />
                   <span>
                     <strong>Account settings</strong>
+                    <small>Email and password</small>
                   </span>
                   <ArrowUpRight size={16} aria-hidden />
                 </Link>

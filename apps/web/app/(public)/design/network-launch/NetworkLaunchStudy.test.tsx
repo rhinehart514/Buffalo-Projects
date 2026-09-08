@@ -27,6 +27,6 @@ describe("NetworkLaunchStudy", () => {
     await user.click(screen.getByRole("button", { name: "Profile" }));
     expect(
       screen.getByRole("link", { name: /Prepare your profile/i }),
-    ).toHaveAttribute("href", "/app/settings#privacy");
+    ).toHaveAttribute("href", "/app/profile");
   });
 });

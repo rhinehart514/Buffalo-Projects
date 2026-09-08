@@ -354,7 +354,7 @@ function resolutionDocumentData(
   }
 }
 
-function parseGrantSnapshot(
+export function parseGrantSnapshot(
   snapshot: DocumentSnapshot,
   organizationId: string,
 ): OrganizationGrantV1 | null {
@@ -407,7 +407,7 @@ function parseSourceSnapshot(
   }
 }
 
-function parseInvitationSnapshot(
+export function parseInvitationSnapshot(
   snapshot: DocumentSnapshot,
   organizationId: string,
 ): OrganizationInvitationV1 | null {

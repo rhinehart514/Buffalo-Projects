@@ -1,0 +1,44 @@
+.page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+  color: var(--bp-text);
+}
+.page h1 {
+  margin: 8px 0 16px;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 500;
+}
+.page p {
+  font-size: 16px;
+  line-height: 24px;
+}
+.page a {
+  color: var(--bp-text);
+  text-underline-offset: 3px;
+}
+.page a:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 4px;
+}
+.eyebrow {
+  margin: 24px 0 0;
+  color: var(--bp-text-muted);
+}
+.form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+.signin {
+  color: var(--bp-text-muted);
+}
+
+.page a {
+  text-decoration: underline;
+}
+.form input,
+.form textarea {
+  border-radius: 12px;
+}

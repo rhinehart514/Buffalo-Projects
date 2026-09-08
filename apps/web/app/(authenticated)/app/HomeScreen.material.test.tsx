@@ -140,7 +140,7 @@ describe("App HomeScreen Project index", () => {
     render(<HomeScreen />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Your work" }),
+      screen.getByRole("heading", { level: 1, name: "Home" }),
     ).toBeInTheDocument();
     const campusLinks = screen.getAllByRole("link", {
       name: /Campus Launch Kit/,
@@ -165,7 +165,7 @@ describe("App HomeScreen Project index", () => {
 
   it("continues directly into the created Project", async () => {
     render(<HomeScreen />);
-    fireEvent.click(screen.getByRole("button", { name: "Add Project" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add project" }));
     fireEvent.click(
       await screen.findByRole("button", { name: "Finish creation" }),
     );
@@ -176,7 +176,7 @@ describe("App HomeScreen Project index", () => {
   it("keeps Project creation on the index", async () => {
     render(<HomeScreen />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Add Project" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add project" }));
 
     await waitFor(() =>
       expect(navigationMocks.newProjectModal).toHaveBeenLastCalledWith(
@@ -197,5 +197,38 @@ describe("App HomeScreen Project index", () => {
     expect(
       screen.getByText("A shipped tool for campus event teams."),
     ).toBeVisible();
+  });
+  it("offers one creation action for an empty collection and hides empty activity", () => {
+    mockedUseAppData.mockReturnValue({
+      ...mockedUseAppData(),
+      projects: [],
+      workEntries: [],
+    });
+    render(<HomeScreen />);
+    expect(
+      screen.getByRole("button", { name: "Add your first project" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Add project", exact: true }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Recent work" }),
+    ).not.toBeInTheDocument();
+  });
+  it("does not present an API failure as an empty collection", () => {
+    mockedUseAppData.mockReturnValue({
+      ...mockedUseAppData(),
+      projects: [],
+      projectsError: true,
+    });
+    render(<HomeScreen />);
+    expect(screen.getByText("Your projects couldn’t load")).toBeVisible();
+    expect(
+      screen.queryByText("Start with what you have."),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Try again", exact: true }),
+    );
+    expect(fetchData).toHaveBeenCalledOnce();
   });
 });

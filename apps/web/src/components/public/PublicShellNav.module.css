@@ -177,8 +177,8 @@
 }
 
 .accountGroup + .accountGroup {
-  margin-top: 0.375rem;
-  padding-top: var(--bp-padding);
+  margin-top: 16px;
+  padding-top: 16px;
   border-top: 1px solid var(--bp-border);
 }
 
@@ -236,4 +236,13 @@
   .link::after {
     transition: none;
   }
+}
+
+.groupLabel {
+  margin: 0;
+  padding: 0 12px 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--bp-text-muted);
 }

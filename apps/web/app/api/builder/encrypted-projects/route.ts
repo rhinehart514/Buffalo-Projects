@@ -1,0 +1,15 @@
+import { verifyAuth } from "@/lib/auth";
+import { encryptedProjectStore } from "@/projects/encryption/store";
+import { encryptedSyncHandlers } from "@/projects/encryption/sync";
+
+export const runtime = "nodejs";
+const handle = encryptedSyncHandlers({
+  identify: async (request) =>
+    (await verifyAuth(request, { requireBuilder: true }))?.uid ?? null,
+  store: encryptedProjectStore,
+});
+
+export const GET = handle;
+export const POST = handle;
+export const PUT = handle;
+export const DELETE = handle;

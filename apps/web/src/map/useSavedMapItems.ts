@@ -1,7 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
+
+import { nextStepsRequest } from "@/next-steps/client";
+import { useNextSteps } from "@/next-steps/useNextSteps";
+import { useAuthStore } from "@/stores/authStore";
 
 const SAVED_KEY = "buffalo-projects:public-map:saved:v1";
 const savedItemsSchema = z.object({
@@ -10,6 +14,16 @@ const savedItemsSchema = z.object({
 });
 
 export function useSavedMapItems() {
+  const uid = useAuthStore((state) => state.user?.uid);
+  const initialized = useAuthStore((state) => state.initialized);
+  const initialize = useAuthStore((state) => state.initialize);
+  useEffect(() => {
+    if (!initialized) {
+      void initialize?.();
+    }
+  }, [initialize, initialized]);
+  const account = useNextSteps();
+  const pending = useRef(new Set<string>());
   const [saved, setSaved] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
@@ -28,7 +42,27 @@ export function useSavedMapItems() {
   }, []);
 
   const toggle = useCallback(
-    (id: string) => {
+    async (id: string) => {
+      if (uid) {
+        if (pending.current.has(id)) {
+          return "pending";
+        }
+        if (account.error || account.loading) {
+          return "error";
+        }
+        if (account.data.items.some((item) => item.id === id)) {
+          return "account";
+        }
+        pending.current.add(id);
+        try {
+          await nextStepsRequest({ action: "save", id });
+          return "account";
+        } catch {
+          return "error";
+        } finally {
+          pending.current.delete(id);
+        }
+      }
       const next = new Set(saved);
       const removing = next.has(id);
       if (removing) {
@@ -47,8 +81,12 @@ export function useSavedMapItems() {
         return removing ? "removed" : "session";
       }
     },
-    [saved],
+    [saved, uid, account.error, account.loading, account.data.items],
   );
 
-  return { saved, toggle };
+  return {
+    saved: uid ? new Set(account.data.items.map((item) => item.id)) : saved,
+    toggle,
+    account: !!uid,
+  };
 }

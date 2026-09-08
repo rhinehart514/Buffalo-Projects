@@ -20,6 +20,7 @@ import {
 } from "react";
 import type { RefObject } from "react";
 
+import { CohortsIntroduction } from "./CohortsIntroduction";
 import {
   eventTimePresentation,
   groupEventResults,
@@ -52,6 +53,7 @@ import {
   Inspector as SystemInspector,
 } from "@/components/composition/SystemComposition";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
+import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -86,7 +88,11 @@ const LAYERS: ReadonlyArray<{
 
 const MAP_LENSES = [
   { value: "all", label: "All" },
-  ...LAYERS.map(({ id, label }) => ({ value: id, label })),
+  ...LAYERS.filter(({ id }) => id !== "place").map(({ id, label }) => ({
+    value: id,
+    label,
+  })),
+  { value: "cohorts", label: "Cohorts" },
 ] as const;
 
 const EVENT_TIME_SCOPES: ReadonlyArray<{
@@ -328,6 +334,7 @@ function ResultRow({
   timePresentation,
   active,
   saved,
+  accountSaves = false,
   hovered,
   onSelect,
   onSave,
@@ -337,6 +344,7 @@ function ResultRow({
   timePresentation: EventTimePresentation | null;
   active: boolean;
   saved: boolean;
+  accountSaves?: boolean;
   hovered: boolean;
   onSelect: () => void;
   onSave: () => void;
@@ -435,7 +443,11 @@ function ResultRow({
         className={styles["saveIcon"]}
         aria-pressed={saved}
         aria-label={
-          saved ? `Remove ${item.title} from saved` : `Save ${item.title}`
+          saved
+            ? accountSaves
+              ? `Open follow-up for ${item.title}`
+              : `Remove ${item.title} from saved`
+            : `Save ${item.title}`
         }
         onClick={onSave}
       >
@@ -452,6 +464,7 @@ function Inspector({
   onPrevious,
   onNext,
   saved,
+  accountSaves = false,
   onSave,
   onClose,
   inspectorRef,
@@ -462,6 +475,7 @@ function Inspector({
   onPrevious: () => void;
   onNext: () => void;
   saved: boolean;
+  accountSaves?: boolean;
   onSave: () => void;
   onClose: () => void;
   inspectorRef: RefObject<HTMLElement | null>;
@@ -742,7 +756,11 @@ function Inspector({
           onClick={onSave}
         >
           {saved ? <Check aria-hidden /> : <BookmarkSimple aria-hidden />}
-          {saved ? "Saved for later" : "Save for later"}
+          {saved
+            ? accountSaves
+              ? "Open saved item"
+              : "Saved for later"
+            : "Save for later"}
         </Button>
       </div>
     </m.aside>
@@ -762,6 +780,7 @@ export function PublicMapShell({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [hydrated, setHydrated] = useState(false);
+  const [cohortsOpen, setCohortsOpen] = useState(false);
   const initialView = useMemo(
     () =>
       readPublicMapView(pathname, new URLSearchParams(searchParams.toString())),
@@ -805,15 +824,27 @@ export function PublicMapShell({
   const inspectorRef = useRef<HTMLElement>(null);
   const composerRef = useRef<HTMLInputElement>(null);
   const selectionOriginRef = useRef<HTMLElement | null>(null);
-  const { saved, toggle: toggleSaved } = useSavedMapItems();
+  const {
+    saved,
+    toggle: toggleSaved,
+    account: accountSaves,
+  } = useSavedMapItems();
   const introduction = useMapIntroduction(
     pathname === "/" && searchParams.size === 0,
   );
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const saveExplainedRef = useRef(false);
-  function saveItem(id: string) {
-    const result = toggleSaved(id);
-    if (result === "session") {
+  async function saveItem(id: string) {
+    if (accountSaves && saved.has(id)) {
+      window.location.assign(`/app/next?item=${encodeURIComponent(id)}`);
+      return;
+    }
+    const result = await toggleSaved(id);
+    if (result === "account") {
+      setSaveNotice("Saved to your collection.");
+    } else if (result === "error") {
+      setSaveNotice("Could not save to your account. Try again.");
+    } else if (result === "session") {
       setSaveNotice("Saved for this visit. Browser storage is unavailable.");
     } else if (
       result === "saved" &&
@@ -923,10 +954,15 @@ export function PublicMapShell({
   }, [detailsOpen, inspectorProjection, selectedId]);
 
   const matchedItems = useMemo(() => {
-    const matches = filterPublicMapFieldItems(items, {
-      query: deferredQuery,
-      layers,
-    });
+    const matches = filterPublicMapFieldItems(
+      items.filter(
+        (item) => item.kind !== "venue" || item.objectType === "organization",
+      ),
+      {
+        query: deferredQuery,
+        layers,
+      },
+    );
     return savedOnly ? matches.filter((item) => saved.has(item.id)) : matches;
   }, [deferredQuery, items, layers, saved, savedOnly]);
   const eventOnly = layers.length === 1 && layers[0] === "event";
@@ -1035,9 +1071,7 @@ export function PublicMapShell({
               eventCount
                 ? `${eventCount.toLocaleString("en-US")} events`
                 : null,
-              placeCount
-                ? `${placeCount.toLocaleString("en-US")} ${placeCount === 1 ? "place" : "places"}`
-                : null,
+              "2 cohorts",
             ]
               .filter((value): value is string => Boolean(value))
               .join(" · ");
@@ -1216,9 +1250,12 @@ export function PublicMapShell({
       timePresentation={eventTimePresentation(item, now)}
       active={item.id === selectedId}
       saved={saved.has(item.id)}
+      accountSaves={accountSaves}
       hovered={hoveredId === item.id}
       onSelect={() => selectItem(item.id)}
-      onSave={() => saveItem(item.id)}
+      onSave={() => {
+        void saveItem(item.id);
+      }}
       onHover={(hovered) => setHoveredId(hovered ? item.id : null)}
     />
   );
@@ -1285,42 +1322,51 @@ export function PublicMapShell({
           )}
         </form>
 
-        <div className={styles["frameActions"]}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="content"
-            className={styles["frameSaved"]}
-            data-feedback={Boolean(saveNotice) || undefined}
-            aria-pressed={savedOnly}
-            aria-label={`Saved, ${saved.size.toLocaleString("en-US")} items`}
-            onClick={() => {
-              introduction.dismiss();
-              setSaveNotice(null);
-              setSavedOnly((current) => !current);
-            }}
-          >
-            <BookmarkSimple
-              aria-hidden
-              weight={savedOnly ? "fill" : "regular"}
-            />
-            <span>Saved</span>
-            {saved.size ? (
-              <small>{saved.size.toLocaleString("en-US")}</small>
-            ) : null}
-          </Button>
-
-          {saveNotice ? (
-            <div
-              className={styles["saveNotice"]}
-              role="status"
-              aria-label="Save confirmation"
-            >
-              {saveNotice}
-            </div>
-          ) : null}
-        </div>
         <MapNavigation
+          savedAction={
+            <div className={styles["frameActions"]}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="content"
+                className={styles["frameSaved"]}
+                data-feedback={Boolean(saveNotice) || undefined}
+                aria-pressed={savedOnly}
+                aria-label={`Saved, ${saved.size.toLocaleString("en-US")} items`}
+                onClick={() => {
+                  introduction.dismiss();
+                  setSaveNotice(null);
+                  setSavedOnly((current) => !current);
+                }}
+              >
+                <BookmarkSimple
+                  aria-hidden
+                  weight={savedOnly ? "fill" : "regular"}
+                />
+                <span>Saved</span>
+                {saved.size ? (
+                  <small>{saved.size.toLocaleString("en-US")}</small>
+                ) : null}
+              </Button>
+
+              {saveNotice ? (
+                <div
+                  className={styles["saveNotice"]}
+                  role="status"
+                  aria-label="Save confirmation"
+                >
+                  {saveNotice}
+                  {accountSaves && (
+                    <Link href="/app/next">View saved items →</Link>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          }
+          onCohorts={() => {
+            introduction.dismiss();
+            setCohortsOpen(true);
+          }}
           onIntroduction={() => {
             setDetailsOpen(false);
             introduction.replay();
@@ -1330,6 +1376,10 @@ export function PublicMapShell({
 
       {introduction.open ? (
         <MapIntroduction
+          onCohorts={() => {
+            introduction.dismiss();
+            setCohortsOpen(true);
+          }}
           animate={introduction.animate}
           returnFocus={composerRef}
           onDismiss={() => {
@@ -1343,169 +1393,180 @@ export function PublicMapShell({
         className={styles["workspacePanel"]}
         aria-label="Buffalo map controls and results"
       >
-        <section
-          className={styles["resultsRail"]}
-          id="map-results"
-          aria-label="Local results"
-          data-result-state={visibleResults.length ? "ready" : "empty"}
-          data-saved-only={savedOnly ? "true" : undefined}
-          tabIndex={-1}
-        >
-          <>
-            <header className={styles["discoveryHeading"]}>
-              <div className={styles["discoveryEyebrow"]}>
-                <MapPin aria-hidden /> Buffalo & Western New York
-              </div>
-              <h1>
-                {savedOnly
-                  ? "Saved places & opportunities"
-                  : activeLens === "job"
-                    ? "Jobs in Buffalo"
-                    : activeLens === "event"
-                      ? "Events in Buffalo"
-                      : activeLens === "place"
-                        ? "Places to go"
-                        : "Explore Buffalo"}
-              </h1>
-              <p>
-                {savedOnly
-                  ? "Return to something that caught your eye."
-                  : activeLens === "job"
-                    ? "See who’s hiring. Find a role worth applying for."
-                    : activeLens === "event"
-                      ? "Find your next reason to get out and meet people."
-                      : activeLens === "place"
-                        ? "Find somewhere to make, learn, and work."
-                        : "Local work, gatherings, and places. See what’s nearby."}
-              </p>
-            </header>
-            <p className={styles["srOnly"]} aria-live="polite">
-              {resultCountLabel}
-            </p>
-            <div className={styles["lensBar"]}>
-              <nav id="map-layer-controls" aria-label="Map lenses">
-                <SegmentedControl
-                  label="Visible map results"
-                  options={MAP_LENSES}
-                  value={activeLens}
-                  onValueChange={(value) => {
-                    if (value === "all") {
-                      showAllLayers();
-                      return;
-                    }
-                    if (
-                      value === "job" ||
-                      value === "event" ||
-                      value === "place"
-                    ) {
-                      showLayer(value);
-                    }
-                  }}
-                />
-              </nav>
-            </div>
-            {eventOnly ? (
-              <div className={styles["eventTimeRow"]}>
-                <SegmentedControl
-                  label="Event time"
-                  options={EVENT_TIME_OPTIONS}
-                  value={eventTimeScope}
-                  onValueChange={setEventTimeScope}
-                />
-              </div>
-            ) : null}
-            <div className={styles["resultToolbar"]}>
-              <span>{resultCountLabel || "No results"}</span>
-              <div
-                className={styles["viewControls"]}
-                role="group"
-                aria-label="Discovery layout"
-              >
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-pressed={displayMode === "list"}
-                  onClick={() =>
-                    setDisplayMode(displayMode === "list" ? "split" : "list")
-                  }
-                >
-                  List
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-pressed={displayMode === "map"}
-                  onClick={() =>
-                    setDisplayMode(displayMode === "map" ? "split" : "map")
-                  }
-                >
-                  Map
-                </Button>
-              </div>
-            </div>
-            {visibleResults.length ? (
-              <div className={styles["resultsList"]}>
-                {eventOnly ? (
-                  eventResultGroups.map((group) => (
-                    <section
-                      key={group.id}
-                      className={styles["eventTimeGroup"]}
-                      aria-labelledby={`event-time-${group.id}`}
-                    >
-                      <header className={styles["eventTimeGroupHeading"]}>
-                        <h2 id={`event-time-${group.id}`}>{group.label}</h2>
-                        {group.detail ? <span>{group.detail}</span> : null}
-                      </header>
-                      <ol>{group.items.map(renderResultRow)}</ol>
-                    </section>
-                  ))
-                ) : layers.length === LAYERS.length ? (
-                  mixedResultGroups.map((group) => (
-                    <section
-                      key={group.id}
-                      className={styles["mixedResultGroup"]}
-                      aria-labelledby={`mixed-results-${group.id}`}
-                    >
-                      <header className={styles["mixedResultGroupHeading"]}>
-                        <h2 id={`mixed-results-${group.id}`}>{group.label}</h2>
-                        <span>
-                          {group.items.length.toLocaleString("en-US")}
-                        </span>
-                      </header>
-                      <ol>{group.items.map(renderResultRow)}</ol>
-                    </section>
-                  ))
-                ) : (
-                  <ol>{visibleResults.map(renderResultRow)}</ol>
-                )}
-              </div>
-            ) : (
-              <div
-                className={styles["emptyState"]}
-                role="status"
-                aria-live="polite"
-              >
-                <Compass aria-hidden weight="light" />
-                <strong>
+        {cohortsOpen ? (
+          <CohortsIntroduction open onOpenChange={setCohortsOpen} />
+        ) : (
+          <section
+            className={styles["resultsRail"]}
+            id="map-results"
+            aria-label="Local results"
+            data-result-state={visibleResults.length ? "ready" : "empty"}
+            data-saved-only={savedOnly ? "true" : undefined}
+            tabIndex={-1}
+          >
+            <>
+              <header className={styles["discoveryHeading"]}>
+                <div className={styles["discoveryEyebrow"]}>
+                  <MapPin aria-hidden /> Buffalo & Western New York
+                </div>
+                <h1>
                   {savedOnly
-                    ? savedEmptyCopy(layers)
-                    : eventOnly
-                      ? eventScopeEmptyCopy(eventTimeScope).title
-                      : emptyCopy(layers)}
-                </strong>
+                    ? "Saved jobs & events"
+                    : activeLens === "job"
+                      ? "Jobs in Buffalo"
+                      : activeLens === "event"
+                        ? "Events in Buffalo"
+                        : activeLens === "place"
+                          ? "Places to go"
+                          : "Explore Buffalo"}
+                </h1>
                 <p>
                   {savedOnly
-                    ? "Turn off Saved to return to every published result."
-                    : eventOnly
-                      ? eventScopeEmptyCopy(eventTimeScope).detail
-                      : query
-                        ? "Try a shorter phrase or clear the search."
-                        : "Turn on another layer."}
+                    ? "Return to something that caught your eye."
+                    : activeLens === "job"
+                      ? "See who’s hiring. Find a role worth applying for."
+                      : activeLens === "event"
+                        ? "Find your next reason to get out and meet people."
+                        : activeLens === "place"
+                          ? "Find somewhere to make, learn, and work."
+                          : "Find local jobs, events, and cohorts."}
                 </p>
+              </header>
+              <p className={styles["srOnly"]} aria-live="polite">
+                {resultCountLabel}
+              </p>
+              <div className={styles["lensBar"]}>
+                <nav id="map-layer-controls" aria-label="Map lenses">
+                  <SegmentedControl
+                    label="Visible map results"
+                    options={MAP_LENSES}
+                    value={activeLens}
+                    onValueChange={(value) => {
+                      if (value === "cohorts") {
+                        setDetailsOpen(false);
+                        setCohortsOpen(true);
+                        return;
+                      }
+                      if (value === "all") {
+                        showAllLayers();
+                        return;
+                      }
+                      if (
+                        value === "job" ||
+                        value === "event" ||
+                        value === "place"
+                      ) {
+                        showLayer(value);
+                      }
+                    }}
+                  />
+                </nav>
               </div>
-            )}
-          </>
-        </section>
+              {eventOnly ? (
+                <div className={styles["eventTimeRow"]}>
+                  <SegmentedControl
+                    label="Event time"
+                    options={EVENT_TIME_OPTIONS}
+                    value={eventTimeScope}
+                    onValueChange={setEventTimeScope}
+                  />
+                </div>
+              ) : null}
+              <div className={styles["resultToolbar"]}>
+                <span>{resultCountLabel || "No results"}</span>
+                <div
+                  className={styles["viewControls"]}
+                  role="group"
+                  aria-label="Discovery layout"
+                >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-pressed={displayMode === "list"}
+                    onClick={() =>
+                      setDisplayMode(displayMode === "list" ? "split" : "list")
+                    }
+                  >
+                    List
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-pressed={displayMode === "map"}
+                    onClick={() =>
+                      setDisplayMode(displayMode === "map" ? "split" : "map")
+                    }
+                  >
+                    Map
+                  </Button>
+                </div>
+              </div>
+              {visibleResults.length ? (
+                <div className={styles["resultsList"]}>
+                  {eventOnly ? (
+                    eventResultGroups.map((group) => (
+                      <section
+                        key={group.id}
+                        className={styles["eventTimeGroup"]}
+                        aria-labelledby={`event-time-${group.id}`}
+                      >
+                        <header className={styles["eventTimeGroupHeading"]}>
+                          <h2 id={`event-time-${group.id}`}>{group.label}</h2>
+                          {group.detail ? <span>{group.detail}</span> : null}
+                        </header>
+                        <ol>{group.items.map(renderResultRow)}</ol>
+                      </section>
+                    ))
+                  ) : layers.length === LAYERS.length ? (
+                    mixedResultGroups.map((group) => (
+                      <section
+                        key={group.id}
+                        className={styles["mixedResultGroup"]}
+                        aria-labelledby={`mixed-results-${group.id}`}
+                      >
+                        <header className={styles["mixedResultGroupHeading"]}>
+                          <h2 id={`mixed-results-${group.id}`}>
+                            {group.label}
+                          </h2>
+                          <span>
+                            {group.items.length.toLocaleString("en-US")}
+                          </span>
+                        </header>
+                        <ol>{group.items.map(renderResultRow)}</ol>
+                      </section>
+                    ))
+                  ) : (
+                    <ol>{visibleResults.map(renderResultRow)}</ol>
+                  )}
+                </div>
+              ) : (
+                <div
+                  className={styles["emptyState"]}
+                  role="status"
+                  aria-live="polite"
+                >
+                  <Compass aria-hidden weight="light" />
+                  <strong>
+                    {savedOnly
+                      ? savedEmptyCopy(layers)
+                      : eventOnly
+                        ? eventScopeEmptyCopy(eventTimeScope).title
+                        : emptyCopy(layers)}
+                  </strong>
+                  <p>
+                    {savedOnly
+                      ? "Turn off Saved to return to every published result."
+                      : eventOnly
+                        ? eventScopeEmptyCopy(eventTimeScope).detail
+                        : query
+                          ? "Try a shorter phrase or clear the search."
+                          : "Turn on another layer."}
+                  </p>
+                </div>
+              )}
+            </>
+          </section>
+        )}
       </aside>
 
       <Frame
@@ -1515,7 +1576,15 @@ export function PublicMapShell({
       >
         <div className={styles["mapCanvas"]} data-bp-map-canvas>
           <PublicMapCanvas
-            items={introduction.open ? items : visibleItems}
+            items={
+              introduction.open
+                ? items.filter(
+                    (item) =>
+                      item.kind !== "venue" ||
+                      item.objectType === "organization",
+                  )
+                : visibleItems
+            }
             temporalFocus={
               temporalFocus?.presentation?.markerLabel &&
               (temporalFocus.presentation.state === "happening" ||
@@ -1548,8 +1617,8 @@ export function PublicMapShell({
           </div>
         ) : null}
         {mapState === "loading" ? (
-          <div className={styles["mapStatus"]} role="status">
-            <span /> Loading the public map
+          <div className={styles["mapStatus"]}>
+            <RocketLoader compact message="Loading the public map" />
           </div>
         ) : null}
         {mapState === "unavailable" ? (
@@ -1584,7 +1653,10 @@ export function PublicMapShell({
             onPrevious={() => moveWithinSelectedGroup(-1)}
             onNext={() => moveWithinSelectedGroup(1)}
             saved={saved.has(selected.id)}
-            onSave={() => saveItem(selected.id)}
+            accountSaves={accountSaves}
+            onSave={() => {
+              void saveItem(selected.id);
+            }}
             onClose={closeInspector}
             inspectorRef={inspectorRef}
           />

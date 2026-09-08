@@ -460,3 +460,28 @@
     transition: none;
   }
 }
+
+.offeringRow {
+  display: grid;
+  gap: 12px;
+  padding-block: 24px;
+  border-bottom: 1px solid var(--record-line);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.offeringRow h3 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+}
+.offeringRow > p {
+  max-width: 65ch;
+  font-size: 16px;
+  line-height: 24px;
+}
+.offeringRow .relationLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  text-decoration-color: currentColor;
+}

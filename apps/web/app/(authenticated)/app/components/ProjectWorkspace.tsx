@@ -31,6 +31,7 @@ import {
 } from "@/icons";
 import { getIdToken } from "@/lib/getIdToken";
 import { emitProjectsChanged } from "@/lib/projectEvents";
+import { NextStepsSummary } from "@/next-steps/NextSteps";
 import type { ProjectWorkEntry, ProjectWorkProject } from "@/queries/yourWork";
 
 // This authored Work surface renders one compiled, Project-scoped read. The
@@ -687,6 +688,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
           </div>
 
           <aside className={styles["context"]}>
+            <NextStepsSummary projectId={projectId} />
             <section className={styles["ask"]} aria-labelledby="ask-heading">
               <h2 id="ask-heading">Current ask</h2>
               <p>

@@ -80,6 +80,25 @@ describe("SignInScreen", () => {
     navigationMocks.query = "";
   });
 
+  it("preserves organization invitation tokens across the middleware sign-in redirect without putting them in a query", async () => {
+    const destination =
+      "/manage/organizations/organization%3Atest/invitation?invitation=one";
+    navigationMocks.query = new URLSearchParams({
+      redirect: destination,
+    }).toString();
+    window.history.replaceState({}, "", "/signin#invitation-secret");
+    render(<SignInScreen />);
+    await waitFor(() =>
+      expect(
+        sessionStorage.getItem(`organization-invitation:${destination}`),
+      ).toBe("invitation-secret"),
+    );
+    expect(window.location.hash).toBe("");
+    expect(window.location.search).not.toContain("invitation-secret");
+    sessionStorage.clear();
+    window.history.replaceState({}, "", "/");
+  });
+
   it("keeps the submit button clickable before fields are filled", async () => {
     const user = userEvent.setup();
 
@@ -115,15 +134,25 @@ describe("SignInScreen", () => {
     );
   });
 
+  it("preserves the public object, filters, and fragment after sign-in", async () => {
+    const destination = "/events?item=event%3Aone&view=list#details";
+    navigationMocks.query = `redirect=${encodeURIComponent(destination)}`;
+    authMocks.user = { email: "avery@example.org", emailVerified: true };
+    render(<SignInScreen />);
+    await waitFor(() =>
+      expect(navigationMocks.push).toHaveBeenCalledWith(destination),
+    );
+  });
+
   it.each(["/signin?redirect=/app", "/\\example.com"])(
-    "returns to work instead of following %s after sign-in",
+    "returns to discovery instead of following %s after sign-in",
     async (destination) => {
       navigationMocks.query = `redirect=${encodeURIComponent(destination)}`;
       authMocks.user = { email: "avery@example.org", emailVerified: true };
       render(<SignInScreen />);
 
       await waitFor(() =>
-        expect(navigationMocks.push).toHaveBeenCalledWith("/app"),
+        expect(navigationMocks.push).toHaveBeenCalledWith("/"),
       );
     },
   );
