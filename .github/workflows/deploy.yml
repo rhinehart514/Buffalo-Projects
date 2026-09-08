@@ -24,6 +24,7 @@ jobs:
       RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
     outputs:
       deployment_url: ${{ steps.deploy.outputs.deployment_url }}
+      cohort_interest_enabled: ${{ steps.production-env.outputs.cohort_interest_enabled }}
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -55,6 +56,7 @@ jobs:
         run: corepack enable && pnpm install --frozen-lockfile
 
       - name: Verify Vercel production environment
+        id: production-env
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -83,10 +85,18 @@ jobs:
             --yes \
             --token "$VERCEL_TOKEN"
           pnpm --filter @buffalo/web verify:production-env
+          node -e '
+            const fs = require("node:fs");
+            const { parseEnv } = require("node:util");
+            const env = parseEnv(fs.readFileSync(process.argv[1], "utf8"));
+            const enabled = env.COHORT_INTEREST_ENABLED !== "false";
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `cohort_interest_enabled=${enabled}\n`);
+          ' "$production_env"
 
       - name: Stage, verify, and promote the exact Vercel build
         id: deploy
         env:
+          COHORT_INTEREST_ENABLED: ${{ steps.production-env.outputs.cohort_interest_enabled }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
@@ -206,6 +216,7 @@ jobs:
       - name: Run launch-surface smoke against canonical origin
         env:
           BASE_URL: https://buffaloprojects.com
+          COHORT_INTEREST_ENABLED: ${{ needs.deploy-vercel.outputs.cohort_interest_enabled }}
           SMOKE_DELAY_MS: "250"
         run: pnpm --filter @buffalo/web smoke:launch
 
