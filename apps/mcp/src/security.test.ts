@@ -1,4 +1,5 @@
-import { homedir } from "node:os";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -35,7 +36,24 @@ describe("MCP adapter security helpers", () => {
     expect(redactedRootLabel(join(homedir(), "Projects", "buffalo"))).toBe(
       "~/Projects/buffalo",
     );
-    expect(realScanRoot(join(homedir(), ".ssh")).error).toContain("sensitive");
+  });
+
+  it("refuses existing sensitive roots and symlinks to them", () => {
+    const directory = mkdtempSync(join(tmpdir(), "buffalo-mcp-security-"));
+    try {
+      const sensitiveRoot = join(directory, ".ssh");
+      const linkedRoot = join(directory, "project");
+      mkdirSync(sensitiveRoot);
+      symlinkSync(sensitiveRoot, linkedRoot, "dir");
+
+      expect(realScanRoot(sensitiveRoot).error).toContain("sensitive");
+      expect(realScanRoot(linkedRoot).error).toContain("sensitive");
+      expect(realScanRoot(join(directory, "missing")).error).toBe(
+        "Root does not exist.",
+      );
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   it("uses a short deterministic root key instead of embedding local paths", () => {
