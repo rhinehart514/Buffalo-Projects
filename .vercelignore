@@ -9,3 +9,7 @@
 .env.*
 !.env.example
 !apps/web/.env.example
+
+# Local review builds and source archives are not served by Next.js.
+**/tmp
+artifacts

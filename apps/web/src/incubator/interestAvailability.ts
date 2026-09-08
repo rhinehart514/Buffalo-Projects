@@ -5,5 +5,5 @@ export const COHORT_INTEREST_UNAVAILABLE_MESSAGE =
 
 /** Intake stays enabled unless an operator explicitly disables it. */
 export function isCohortInterestEnabled(): boolean {
-  return process.env.COHORT_INTEREST_ENABLED !== "false";
+  return process.env["COHORT_INTEREST_ENABLED"] !== "false";
 }
