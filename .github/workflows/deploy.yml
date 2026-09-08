@@ -151,10 +151,30 @@ jobs:
           INSPECT_FILE="$inspect_file" node -e '
             const fs = require("node:fs");
             const value = JSON.parse(fs.readFileSync(process.env.INSPECT_FILE, "utf8"));
-            const metadata = value.meta ?? value.deployment?.meta ?? {};
-            if (metadata.releaseCommitSha !== process.env.RELEASE_SHA) {
-              throw new Error("Staged Vercel deployment does not match RELEASE_SHA.");
-            }
+            void (async () => {
+              if (typeof value.id !== "string" || !/^dpl_[A-Za-z0-9]+$/.test(value.id)) {
+                throw new Error("Vercel inspect did not return a valid deployment ID.");
+              }
+              const url = new URL(`/v13/deployments/${value.id}`, "https://api.vercel.com");
+              url.search = new URLSearchParams({ teamId: process.env.VERCEL_ORG_ID }).toString();
+              const response = await fetch(url, {
+                headers: { Authorization: `Bearer ${process.env.VERCEL_TOKEN}` },
+                signal: AbortSignal.timeout(30_000),
+              });
+              if (!response.ok) {
+                throw new Error(`Vercel deployment verification failed with HTTP ${response.status}.`);
+              }
+              const deployment = await response.json();
+              if (deployment.id !== value.id || deployment.meta?.releaseCommitSha !== process.env.RELEASE_SHA) {
+                throw new Error("Staged Vercel deployment does not match RELEASE_SHA.");
+              }
+              if (deployment.readyState !== "READY") {
+                throw new Error("Staged Vercel deployment is not ready for production smoke.");
+              }
+            })().catch((error) => {
+              console.error(error.message);
+              process.exitCode = 1;
+            });
           '
 
           BASE_URL="$deployment_url" SMOKE_DELAY_MS=250 \
