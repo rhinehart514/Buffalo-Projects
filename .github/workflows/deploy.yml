@@ -78,7 +78,7 @@ jobs:
           }
           trap cleanup EXIT
 
-          pnpm --filter @buffalo/web exec vercel env pull "$production_env" \
+          pnpm --filter @buffalo/web exec vercel env pull .env \
             --environment=production \
             --yes \
             --token "$VERCEL_TOKEN"
@@ -101,9 +101,10 @@ jobs:
 
           set +e
           deployment_output="$(
-            pnpm --filter @buffalo/web exec vercel deploy \
+            pnpm --filter @buffalo/web exec vercel deploy ../.. \
               --prod \
               --skip-domain \
+              --archive=tgz \
               --meta "releaseCommitSha=$RELEASE_SHA" \
               --yes \
               --no-color \

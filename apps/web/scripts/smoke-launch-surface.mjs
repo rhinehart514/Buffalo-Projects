@@ -6,6 +6,8 @@ const baseUrl = (process.env.BASE_URL ?? "http://localhost:3000").replace(
 );
 const delayMs = Number.parseInt(process.env.SMOKE_DELAY_MS ?? "0", 10);
 const skipSitemap = process.env.SMOKE_SKIP_SITEMAP === "1";
+// Match the deployed intake flag explicitly when the working room is paused.
+const cohortInterestEnabled = process.env.COHORT_INTEREST_ENABLED !== "false";
 
 const checks = [
   {
@@ -14,7 +16,9 @@ const checks = [
     status: 200,
     includes: [
       "Buffalo Projects | Make things happen in Buffalo",
-      "Explore Spaces in Buffalo",
+      "Explore Buffalo",
+      'aria-label="Search the Buffalo map"',
+      'aria-label="Local results"',
     ],
   },
   {
@@ -25,28 +29,53 @@ const checks = [
       "Bring something you want to move forward.",
       "Late September 2026 is being explored",
       "The evening and operating details are not confirmed.",
-      "Email me a confirmation link",
+      ...(cohortInterestEnabled
+        ? [
+            "Which evening could work for you?",
+            'name="email"',
+            "Email me a confirmation link",
+          ]
+        : [
+            "Signup is temporarily unavailable.",
+            "We are not accepting new signups while confirmation email is unavailable.",
+          ]),
     ],
+    excludes: cohortInterestEnabled
+      ? ["Signup is temporarily unavailable."]
+      : ['name="email"', "Email me a confirmation link"],
   },
   {
     name: "retired targets redirect",
     path: "/targets",
     init: { redirect: "manual" },
     status: 308,
-    includes: ["/jobs"],
+    redirectTo: "/jobs",
+    includes: [],
   },
   {
-    name: "retired join redirect",
+    name: "bare join redirects to public cohort information",
     path: "/join",
     init: { redirect: "manual" },
     status: 307,
-    includes: ["/open-cohort"],
+    redirectTo: "/open-cohort",
+    includes: [],
+  },
+  {
+    name: "legacy account handoff remains available",
+    path: "/join?start=account",
+    init: { redirect: "manual" },
+    status: 200,
+    includes: ["Account handoff", "Preparing your account"],
   },
   {
     name: "Buffalo calendar",
     path: "/events",
     status: 200,
-    includes: ["Events in Buffalo", "Explore Spaces in Buffalo"],
+    includes: [
+      "Events in Buffalo",
+      'data-lens="event"',
+      'aria-label="Local results"',
+    ],
   },
   {
     name: "Buffalo jobs",
@@ -54,27 +83,46 @@ const checks = [
     status: 200,
     includes: [
       "Jobs across Buffalo and Western New York",
-      "Explore Spaces in Buffalo",
+      "Jobs in Buffalo",
+      'data-lens="job"',
+      'aria-label="Local results"',
     ],
   },
   {
     name: "Organizations",
     path: "/organizations",
     status: 200,
-    includes: ["Organizations"],
+    includes: [
+      "Organizations in Buffalo",
+      "Find an organization",
+      'aria-label="Organization directory"',
+    ],
   },
-  { name: "Spaces", path: "/spaces", status: 200, includes: ["Spaces"] },
+  {
+    name: "Spaces",
+    path: "/spaces",
+    status: 200,
+    includes: ["Spaces in Buffalo", "Explore 469 Franklin"],
+  },
   {
     name: "469 Franklin",
     path: "/spaces/469-franklin",
     status: 200,
-    includes: ["469 Franklin"],
+    includes: ["469 Franklin", 'href="https://469franklin.com/"'],
+  },
+  {
+    name: "management requires sign-in",
+    path: "/manage",
+    init: { redirect: "manual" },
+    status: 307,
+    redirectTo: "/signin?redirect=%2Fmanage&source=middleware",
+    includes: [],
   },
   {
     name: "management sign-in",
     path: "/signin?redirect=%2Fmanage",
     status: 200,
-    includes: ["Sign in"],
+    includes: ["Sign in to manage.", 'type="email"', 'type="password"'],
   },
 ];
 
@@ -121,6 +169,18 @@ for (const check of checks) {
   );
   failed ||= !statusOk;
 
+  if (check.redirectTo) {
+    const location = response.headers.get("location");
+    const redirectOk =
+      location !== null &&
+      new URL(location, baseUrl).href ===
+        new URL(check.redirectTo, baseUrl).href;
+    console.log(
+      `${redirectOk ? "PASS" : "FAIL"} ${check.name} redirects to ${check.redirectTo}`,
+    );
+    failed ||= !redirectOk;
+  }
+
   if (response.status === 429) {
     console.log(
       "FAIL rate limited: production smoke cannot prove the launch surface while the domain returns 429.",
@@ -136,6 +196,14 @@ for (const check of checks) {
       )}`,
     );
     failed ||= !includes;
+  }
+
+  for (const unexpected of check.excludes ?? []) {
+    const excluded = !text.includes(unexpected);
+    console.log(
+      `${excluded ? "PASS" : "FAIL"} ${check.name} excludes ${JSON.stringify(unexpected)}`,
+    );
+    failed ||= !excluded;
   }
 
   if (delayMs > 0) {
