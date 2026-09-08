@@ -30,7 +30,7 @@ const RETIRED_STORAGE_PATHS = [
 describe("Storage product boundary", () => {
   beforeAll(async () => {
     testEnv = await initializeTestEnvironment({
-      projectId: "demo-buffalo",
+      projectId: "demo-buffalo-rules",
       storage: {
         rules: await readFile("../../storage.rules", "utf8"),
       },

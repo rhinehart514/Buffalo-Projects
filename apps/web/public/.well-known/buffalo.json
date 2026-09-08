@@ -5,7 +5,7 @@
   "site": "https://buffaloprojects.com",
   "current_status": {
     "organizations": "A public index, source-backed Organization pages, and an API compile published Jobs and Events without replacing the credited source. A signed-in person with a verified email may request stewardship; review never grants access automatically.",
-    "spaces": "Spaces are independently operated physical environments. No operator-approved active Space is currently published. The /spaces/469-franklin page preserves planning context for 469 Franklin Makerspace, a separate initiative that is independently owned and operated.",
+    "spaces": "Spaces are independently operated physical environments. No operator-approved active Space is currently published. The /spaces/469-franklin page preserves planning context for 469 Franklin Makerspace, a separate initiative and the initial flagship Space for Buffalo Projects. It remains independently owned and operated.",
     "cohorts": "Cohorts are private-first groups whose participants choose to continue together. They may meet virtually and later request a Space. Only authorized public summaries are exposed, and no cohort is active.",
     "open_cohort": "The /open-cohort form records interest in a planned free, in-person working room at 469 Franklin Makerspace, a separate initiative. The date, evening, capacity, and operating details are not confirmed. Interest does not create a Cohort, membership, application, selection decision, or confirmed seat.",
     "accounts_and_management": "People authenticate individually when they need account recovery, repeated private access, or authority to manage a resource. /manage shows only resources covered by a current grant. Organizations, Spaces, and Cohorts are not account types or shared logins. A management identity does not create a Builder, handle, profile, or Project.",
@@ -42,7 +42,7 @@
     "Events remain source-neutral and organizer-owned whether or not they happen at a Space.",
     "Public MCP is read-only and never returns grants, invitations, participant identity, private Cohort context, meeting links, Firebase UIDs, or unpublished fields.",
     "Embed responses are read-only, use exact HTTPS origin allowlists, and do not receive administrator credentials.",
-    "The current public site does not accept arbitrary project work, prepare it, remember a person's history, or provide ongoing project support.",
+    "Signed-in private Projects and deliberate sharing do not provide autonomous work execution or open-ended project support.",
     "Inherited developer tools are not required for participation in the planned working room."
   ],
   "inherited_developer_capabilities": {

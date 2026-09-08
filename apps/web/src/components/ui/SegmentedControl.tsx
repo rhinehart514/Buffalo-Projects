@@ -2,16 +2,31 @@
 
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
-import type { CSSProperties } from "react";
+import {
+  animate,
+  m,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "motion/react";
+import { useEffect } from "react";
 
 import { cn } from "@/lib/utils";
+
+// Adapted from 21st.dev/ddoemonn/segmented-control (23552).
+// Retain the sliding ink mask; Base UI owns selection, focus and keyboard input.
+const cellSpring = {
+  type: "spring",
+  stiffness: 520,
+  damping: 34,
+  mass: 0.45,
+} as const;
 
 interface SegmentedControlOption<Value extends string> {
   value: Value;
   label: string;
   disabled?: boolean;
 }
-
 interface SegmentedControlProps<Value extends string> {
   label: string;
   options: readonly SegmentedControlOption<Value>[];
@@ -21,7 +36,6 @@ interface SegmentedControlProps<Value extends string> {
   itemClassName?: string;
 }
 
-/** An exclusive choice with native radio semantics and one sliding selection plane. */
 export function SegmentedControl<Value extends string>({
   label,
   options,
@@ -30,54 +44,90 @@ export function SegmentedControl<Value extends string>({
   className,
   itemClassName,
 }: SegmentedControlProps<Value>) {
-  const selectedIndex = Math.max(
+  const count = Math.max(1, options.length);
+  const index = Math.max(
     0,
     options.findIndex((option) => option.value === value),
   );
-  const segmentCount = Math.max(1, options.length);
-  const gridStyle: CSSProperties = {
-    gridTemplateColumns: `repeat(${segmentCount}, minmax(0, 1fr))`,
-  };
-  const thumbStyle: CSSProperties = {
-    width: `${100 / segmentCount}%`,
-    transform: `translateX(${selectedIndex * 100}%)`,
-  };
-
+  const template = `repeat(${count}, minmax(0, 1fr))`;
+  const position = useMotionValue(index);
+  const thumbX = useTransform(position, (next) => `${next * 100}%`);
+  const maskX = useTransform(position, (next) => `${next * -100}%`);
+  const reducedMotion = useReducedMotion();
+  useEffect(() => {
+    if (reducedMotion) {
+      position.set(index);
+      return;
+    }
+    const controls = animate(position, index, cellSpring);
+    return () => controls.stop();
+  }, [index, position, reducedMotion]);
   return (
     <RadioGroupPrimitive
       aria-label={label}
       value={value}
       onValueChange={onValueChange}
       data-slot="segmented-control"
-      className={cn(
-        "relative isolate grid min-h-11 w-full overflow-hidden rounded-full border border-border bg-[var(--bp-field-secondary)] p-1 shadow-[inset_0_1px_2px_color-mix(in_srgb,var(--bp-text)_5%,transparent)]",
-        className,
-      )}
-      style={gridStyle}
+      className={cn("ui-segment", className)}
     >
-      <span aria-hidden className="pointer-events-none absolute inset-1">
-        <span
+      <div
+        className="ui-segment-grid"
+        style={{ gridTemplateColumns: template, minWidth: `${count * 64}px` }}
+      >
+        {options.map((option) => (
+          <span
+            key={option.value}
+            aria-hidden
+            className={cn("ui-segment-label", option.disabled && "ui-disabled")}
+          >
+            {option.label}
+          </span>
+        ))}
+        <m.div
+          aria-hidden
           data-slot="segmented-control-thumb"
-          className="pointer-events-none absolute inset-y-0 left-0 z-0 rounded-full border border-border bg-[var(--bp-surface-raised)] shadow-[0_1px_3px_color-mix(in_srgb,var(--bp-text)_12%,transparent),inset_0_1px_var(--bp-surface-highlight)] transition-transform duration-[var(--bp-motion-state)] ease-[var(--bp-ease-out)] motion-reduce:transition-none"
-          style={thumbStyle}
-        />
-      </span>
-      {options.map((option) => (
-        <RadioPrimitive.Root
-          key={option.value}
-          value={option.value}
-          disabled={option.disabled}
-          data-slot="segmented-control-item"
-          className={cn(
-            "focus-blue relative z-[1] flex min-h-9 min-w-0 cursor-pointer items-center justify-center rounded-full px-2 text-center text-xs font-medium text-foreground-secondary transition-colors duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] hover:text-foreground data-[checked]:font-semibold data-[checked]:text-[var(--bp-signal-ink)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 motion-reduce:transition-none pointer-coarse:min-h-11",
-            itemClassName,
-          )}
+          className="ui-segment-thumb"
+          style={{ width: `${100 / count}%`, x: thumbX }}
+          initial={false}
         >
-          {option.label}
-        </RadioPrimitive.Root>
-      ))}
+          <m.div
+            className="ui-segment-mask"
+            style={{ x: maskX }}
+            initial={false}
+          >
+            <div
+              className="ui-segment-ink"
+              style={{
+                width: `${count * 100}%`,
+                gridTemplateColumns: template,
+              }}
+            >
+              {options.map((option) => (
+                <span key={option.value} className="ui-segment-label">
+                  {option.label}
+                </span>
+              ))}
+            </div>
+          </m.div>
+        </m.div>
+        <div
+          className="ui-segment-controls"
+          style={{ gridTemplateColumns: template }}
+        >
+          {options.map((option) => (
+            <RadioPrimitive.Root
+              key={option.value}
+              value={option.value}
+              disabled={option.disabled}
+              data-slot="segmented-control-item"
+              className={cn("ui-segment-control", itemClassName)}
+            >
+              <span className="sr-only">{option.label}</span>
+            </RadioPrimitive.Root>
+          ))}
+        </div>
+      </div>
     </RadioGroupPrimitive>
   );
 }
-
 export type { SegmentedControlOption, SegmentedControlProps };

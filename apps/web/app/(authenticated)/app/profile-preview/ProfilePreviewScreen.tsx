@@ -9,6 +9,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Surface } from "@/components/ui/Surface";
 import type { PublicBuilderRecordProjection } from "@/composition/publicBuilderReads";
 import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
+import { Eye, RotateCcw } from "@/icons";
 import { curateProjects } from "@/lib/curation";
 import { getIdToken } from "@/lib/getIdToken";
 
@@ -69,17 +70,17 @@ export function ProfilePreviewScreen() {
 
   if (state.status === "loading") {
     return (
-      <main className="flex min-h-[70dvh] items-center justify-center px-6">
+      <div className="flex min-h-[70dvh] items-center justify-center px-6">
         <p role="status" className="text-sm text-foreground-secondary">
           Building your private preview…
         </p>
-      </main>
+      </div>
     );
   }
 
   if (state.status === "error") {
     return (
-      <main className="flex min-h-[70dvh] items-center justify-center px-6">
+      <div className="flex min-h-[70dvh] items-center justify-center px-6">
         <Surface
           variant="panel"
           radius="lg"
@@ -105,7 +106,7 @@ export function ProfilePreviewScreen() {
             </ButtonLink>
           </div>
         </Surface>
-      </main>
+      </div>
     );
   }
 
@@ -120,31 +121,41 @@ export function ProfilePreviewScreen() {
   );
 
   return (
-    <main
+    <div
       data-profile-theme={profile.theme ?? DEFAULT_PROFILE_THEME}
       className="min-h-screen bg-background"
     >
-      <div className="border-b border-border bg-card px-6 py-3 md:px-8">
-        <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-0 z-10 border-b border-border bg-card px-6 py-4 md:px-8">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-foreground">
-              Private Profile preview
+            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <Eye size={16} aria-hidden /> Private profile preview
             </p>
             <p className="mt-0.5 text-xs text-foreground-secondary">
-              This authenticated preview includes only work already marked
-              public. It is not a share link.
+              Only you can open this preview. It shows saved profile details and
+              public work.
             </p>
           </div>
-          <ButtonLink
-            render={<Link href="/app/profile" />}
-            variant="secondary"
-            size="sm"
-          >
-            Back to Profile
-          </ButtonLink>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setAttempt((current) => current + 1)}
+            >
+              <RotateCcw size={16} aria-hidden />
+              Refresh preview
+            </Button>
+            <ButtonLink
+              render={<Link href="/app/profile" />}
+              variant="secondary"
+              size="sm"
+            >
+              Edit profile
+            </ButtonLink>
+          </div>
         </div>
       </div>
-      <div className="relative mx-auto flex max-w-[1100px] flex-col gap-10 px-6 pb-20 pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
+      <div className="relative mx-auto flex max-w-[1180px] flex-col gap-10 px-6 pb-20 pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
         <RecordBento
           builder={profile.builder}
           handle={profile.builder.handle}
@@ -158,6 +169,6 @@ export function ProfilePreviewScreen() {
           nowMs={state.renderedAt}
         />
       </div>
-    </main>
+    </div>
   );
 }

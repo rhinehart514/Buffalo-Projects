@@ -8,10 +8,10 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Legacy CLI and MCP reference for existing Buffalo Projects accounts.";
+  "Public Jobs data, open-source software, and CLI and MCP references for Buffalo Projects.";
 
 export const metadata: Metadata = {
-  title: "Developers — Buffalo Projects",
+  title: "Developers",
   description: DESCRIPTION,
   openGraph: {
     title: "Developers — Buffalo Projects",

@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { ButtonLink } from "@/components/ui/Button";
+import { authReturnPath } from "@/lib/authReturnPath";
 import { useAuthStore } from "@/stores/authStore";
 
 const focusRing =
@@ -25,11 +26,10 @@ export function AuthNavActions() {
   const isAuthenticated = mounted && initialized && !!user;
   const isJoin = pathname.startsWith("/join");
   const isSignIn = pathname.startsWith("/signin");
-  const redirect = searchParams.get("redirect");
-  const signInHref =
-    redirect && redirect.startsWith("/") && !redirect.startsWith("//")
-      ? `/signin?redirect=${encodeURIComponent(redirect)}`
-      : "/signin";
+  const redirect = authReturnPath(searchParams.get("redirect"));
+  const signInHref = redirect
+    ? `/signin?redirect=${encodeURIComponent(redirect)}`
+    : "/signin";
 
   if (isAuthenticated) {
     return (

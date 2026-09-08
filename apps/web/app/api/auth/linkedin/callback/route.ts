@@ -7,6 +7,11 @@ import {
   LINKEDIN_HANDOFF_COOKIE,
   linkedinHandoffCookieOptions,
 } from "@/lib/linkedinHandoff";
+import {
+  LINKEDIN_RETURN_COOKIE,
+  linkedinReturnCookieOptions,
+  linkedinReturnPath,
+} from "@/lib/linkedinReturnPath";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -275,7 +280,20 @@ export async function GET(request: NextRequest) {
     // The token was minted inside the lifecycle transaction above.
 
     // ── 6. Redirect without putting credentials in the URL ───────────
-    const response = NextResponse.redirect(`${siteUrl}/linkedin-complete`);
+    const completionUrl = new URL("/linkedin-complete", siteUrl);
+    const returnTo = linkedinReturnPath(
+      request.cookies.get(LINKEDIN_RETURN_COOKIE)?.value,
+      state,
+    );
+    if (returnTo) {
+      completionUrl.searchParams.set("redirect", returnTo);
+    }
+    const response = NextResponse.redirect(completionUrl);
+    response.cookies.set(
+      LINKEDIN_RETURN_COOKIE,
+      "",
+      linkedinReturnCookieOptions(0),
+    );
     response.headers.set("Cache-Control", "no-store");
     response.cookies.set(
       LINKEDIN_HANDOFF_COOKIE,

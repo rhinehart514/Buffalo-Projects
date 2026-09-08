@@ -26,6 +26,7 @@ vi.mock("@/lib/getIdToken", () => ({
 describe("Cohort management list", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    window.history.replaceState(null, "", "/manage/cohorts");
   });
 
   it("explains the private, virtual-first empty state", async () => {
@@ -40,8 +41,46 @@ describe("Cohort management list", () => {
       await screen.findByRole("heading", { name: "No Cohorts yet" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/private, virtual-first rooms/i),
+      screen.getByText(/own private room, invitations, and meeting plans/i),
     ).toBeInTheDocument();
+  });
+
+  it("carries the selected Space through a convener’s group choice", async () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/manage/cohorts?space=space%3Astudio",
+    );
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: [
+            {
+              cohort: {
+                id: "group-1",
+                name: "Workshop group",
+                lifecycle: "active",
+                purpose: null,
+                cadence: null,
+                nextMeeting: null,
+              },
+              role: "convener",
+            },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
+    render(<CohortManagementList />);
+    expect(
+      await screen.findByRole("heading", { name: "Which group is coming?" }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole("link", {
+        name: /Workshop group.*Prepare Space request/,
+      }),
+    ).toHaveAttribute("href", "/manage/cohorts/group-1?space=space%3Astudio");
+    window.history.replaceState(null, "", "/manage/cohorts");
   });
 
   it("makes the next meeting the return point for an existing Cohort", async () => {

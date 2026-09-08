@@ -11,6 +11,51 @@ function request(headers?: HeadersInit): NextRequest {
 }
 
 describe("GET /api/auth/linkedin", () => {
+  it("keeps management sign-in in the account-only email flow", () => {
+    vi.stubEnv("LINKEDIN_CLIENT_ID", "client-123");
+    const response = GET(
+      new NextRequest(
+        "https://buffalo.example/api/auth/linkedin?redirect=%2Fmanage%2Fspaces%2Fexample",
+      ),
+    );
+    const location = new URL(response.headers.get("location") ?? "");
+
+    expect(location.origin).toBe("https://buffalo.example");
+    expect(location.pathname).toBe("/signin");
+    expect(location.searchParams.get("redirect")).toBe(
+      "/manage/spaces/example",
+    );
+    expect(response.cookies.get("linkedin_oauth_state")).toBeUndefined();
+  });
+
+  it("binds a safe return path to this OAuth attempt", () => {
+    vi.stubEnv("LINKEDIN_CLIENT_ID", "client-123");
+    const response = GET(
+      new NextRequest(
+        "https://buffalo.example/api/auth/linkedin?redirect=%2Fapp%3Fnew%3D1",
+      ),
+    );
+    const location = new URL(response.headers.get("location") ?? "");
+
+    expect(response.cookies.get("linkedin_oauth_return")?.value).toBe(
+      `${location.searchParams.get("state")}:/app?new=1`,
+    );
+    expect(response.headers.get("set-cookie")).toContain(
+      "Path=/api/auth/linkedin",
+    );
+  });
+
+  it("clears a previous return cookie when no safe destination is supplied", () => {
+    vi.stubEnv("LINKEDIN_CLIENT_ID", "client-123");
+    const response = GET(
+      new NextRequest(
+        "https://buffalo.example/api/auth/linkedin?redirect=%2F%5Cexample.com",
+      ),
+    );
+
+    expect(response.cookies.get("linkedin_oauth_return")?.value).toBe("");
+  });
+
   it("falls back to sign-in when LinkedIn is not configured", () => {
     vi.stubEnv("LINKEDIN_CLIENT_ID", "");
 

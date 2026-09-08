@@ -27,7 +27,7 @@ interface EmptyStateProps {
 }
 
 const sizeStyles: Record<EmptyStateSize, { wrap: string; icon: string }> = {
-  sm: { wrap: "py-2", icon: "size-4" },
+  sm: { wrap: "py-6", icon: "size-4" },
   md: { wrap: "py-6", icon: "size-5" },
 };
 
@@ -38,11 +38,11 @@ const variantStyles: Record<EmptyStateVariant, { wrap: string; icon: string }> =
       icon: "text-foreground-secondary",
     },
     error: {
-      wrap: "border-l-2 border-destructive/55 pl-4",
+      wrap: "border-l-2 border-destructive/55 pl-6",
       icon: "text-destructive",
     },
     permission: {
-      wrap: "border-l-2 border-warning/55 pl-4",
+      wrap: "border-l-2 border-warning/55 pl-6",
       icon: "text-warning",
     },
   };
@@ -84,10 +84,7 @@ export function EmptyState({
         className,
       )}
     >
-      <div
-        data-slot="empty-state-heading"
-        className="flex items-center gap-2.5"
-      >
+      <div data-slot="empty-state-heading" className="flex items-center gap-2">
         {icon ? (
           <span
             aria-hidden
@@ -111,7 +108,7 @@ export function EmptyState({
       {description && (
         <p
           data-slot="empty-state-description"
-          className="mt-1.5 max-w-[62ch] text-[13px] leading-relaxed text-foreground-secondary"
+          className="mt-2 max-w-[62ch] text-[13px] leading-relaxed text-foreground-secondary"
         >
           {description}
         </p>

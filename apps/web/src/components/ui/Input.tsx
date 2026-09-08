@@ -1,3 +1,4 @@
+// Adapted from 21st.dev / Origin UI input (167); Base UI owns field semantics.
 "use client";
 
 import { Input as InputPrimitive } from "@base-ui/react/input";
@@ -18,14 +19,19 @@ export interface InputProps extends BaseInputProps {
 }
 
 /** A plain Base UI input with Buffalo's field-control treatment. */
-export function Input({ className, ref, ...props }: InputProps) {
+export function Input({ className, type, ref, ...props }: InputProps) {
   return (
     <InputPrimitive
       {...props}
       ref={ref}
       data-slot="input"
+      type={type}
       className={cn(
-        "peer h-11 px-4 py-0 sm:h-9 pointer-coarse:h-11",
+        "peer",
+        type === "search" &&
+          "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
+        type === "file" &&
+          "file:mr-4 file:border-0 file:bg-transparent file:font-medium file:text-foreground",
         fieldBase,
         className,
       )}

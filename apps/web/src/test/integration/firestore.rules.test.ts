@@ -71,7 +71,7 @@ const RETIRED_PATHS = [
 describe("Firestore server-owned boundary", () => {
   beforeAll(async () => {
     testEnv = await initializeTestEnvironment({
-      projectId: "demo-buffalo",
+      projectId: "demo-buffalo-rules",
       firestore: { rules: await readFile("../../firestore.rules", "utf8") },
     });
   });

@@ -24,7 +24,7 @@ describe("SpacesPage", () => {
     ).toHaveAttribute("href", "/events");
   });
 
-  it("keeps the active list honest while offering the planned 469 connection", async () => {
+  it("introduces the flagship separately from published active Spaces", async () => {
     render(await SpacesPage());
 
     expect(
@@ -39,7 +39,7 @@ describe("SpacesPage", () => {
       screen.getByRole("heading", { name: "469 Franklin" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Open the planning reference" }),
+      screen.getByRole("link", { name: "Explore 469 Franklin" }),
     ).toHaveAttribute("href", "/spaces/469-franklin");
   });
 

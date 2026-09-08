@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import { getPublicSpaceBySlug, getPublicSpacesIndex } from "./publicIndex";
 
 describe("public Spaces index", () => {
-  it("keeps 469 Franklin as an operator-unconfirmed draft without implying delivery", () => {
+  it("recognizes the selected flagship without activating the operator-owned draft", () => {
     expect(getPublicSpacesIndex()).toEqual([
       expect.objectContaining({
         slug: "469-franklin",
         displayName: "469 Franklin",
         status: "planned",
         statusLabel: "Draft Space record",
-        flagship: false,
+        flagship: true,
         currentSessions: [],
       }),
     ]);

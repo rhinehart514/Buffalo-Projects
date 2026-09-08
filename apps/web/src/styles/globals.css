@@ -1,7 +1,4 @@
-/* General Sans is served by Fontshare's official API under the Indian Type
-   Foundry Free Font License. The license permits API-based web delivery but
-   prohibits self-hosting or redistributing the font files without consent. */
-@import url("https://api.fontshare.com/v2/css?f[]=general-sans@variable&display=swap");
+@import "./fonts.css";
 
 @import "tailwindcss";
 
@@ -47,9 +44,12 @@
 
 @layer base {
   :root {
+    --bp-grid: 8px;
+    --bp-padding: 24px;
+    --bp-radius: 24px;
     /* One family serves every role—including display and data—until a
        separately authorized type system replaces this temporary contract. */
-    --font-general-sans: "General Sans";
+    --font-inter: "Inter";
 
     --background: 0 0% 100%;
     --foreground: 0 0% 8%;
@@ -59,9 +59,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 8%;
 
-    --primary: 0 0% 8%;
+    --primary: 207.1357 92.5581% 42.1569%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 0 0% 18%;
+    --primary-hover: 207.3684 91.4439% 36.6667%;
 
     --secondary: 0 0% 94%;
     --secondary-foreground: 0 0% 8%;
@@ -75,10 +75,10 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --destructive-muted: 0 72% 51% / 0.1;
-    /* Live/active/done signal — clear Buffalo blue #2196F3. */
-    --success: 207 90% 54%;
+    /* Live/active/done signal — clear Buffalo blue #51ABF6. */
+    --success: 207.272727 90.163934% 64.117647%;
     --success-foreground: 197 54% 14%;
-    --success-glow: 207 90% 54% / 0.18;
+    --success-glow: 207.272727 90.163934% 64.117647% / 0.18;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 0%;
     --warning-muted: 38 92% 50% / 0.12;
@@ -98,42 +98,42 @@
     --border: 0 0% 92%;
     --border-hover: 0 0% 28%;
     --input: 0 0% 96%;
-    --ring: 207 90% 54%;
+    --ring: 207.272727 90.163934% 64.117647%;
     --divider: 0 0% 90%;
     --divider-strong: 0 0% 84%;
     --border-light: 0 0% 94%;
     --skeleton-base: 0 0% 93%;
     --skeleton-sheen: 0 0% 99%;
-    --primary-subtle: 207 90% 54% / 0.07;
-    --success-muted: 207 90% 54% / 0.1;
+    --primary-subtle: 207.272727 90.163934% 64.117647% / 0.07;
+    --success-muted: 207.272727 90.163934% 64.117647% / 0.1;
     --skeleton: 0 0% 0% / 0.06;
     --nav-active: 0 0% 8%;
     --nav-active-text: 0 0% 100%;
     --glow-neutral: 0 0% 0% / 0.04;
     --glow-muted: 0 0% 0% / 0.04;
-    --glow-accent: 207 90% 54% / 0.08;
+    --glow-accent: 207.272727 90.163934% 64.117647% / 0.08;
 
     /* Precision register (2026-09-02): compact controls use tighter geometry;
        progressively larger surfaces earn progressively larger corners. Pills
        remain reserved for selection and circular controls. */
-    --radius: 0.75rem;
-    --radius-sm: 0.375rem;
-    --radius-md: 0.625rem;
-    --radius-lg: 0.75rem;
-    --radius-xl: 0.875rem;
-    --radius-2xl: 1rem;
-    --radius-full: 9999px;
+    --radius: var(--bp-radius);
+    --radius-sm: var(--bp-radius);
+    --radius-md: var(--bp-radius);
+    --radius-lg: var(--bp-radius);
+    --radius-xl: var(--bp-radius);
+    --radius-2xl: var(--bp-radius);
+    --radius-full: var(--bp-radius);
 
-    --radius-button: 0.625rem;
-    --radius-card: 0.875rem;
-    --radius-input: 0.625rem;
-    --radius-badge: 0.375rem;
-    --radius-dialog: 0.875rem;
-    --radius-sheet: 0;
-    --radius-control: 0.625rem;
-    --radius-panel: 0.75rem;
-    --radius-overlay: 0.875rem;
-    --radius-shell: 1rem;
+    --radius-button: var(--bp-radius);
+    --radius-card: var(--bp-radius);
+    --radius-input: var(--bp-radius);
+    --radius-badge: var(--bp-radius);
+    --radius-dialog: var(--bp-radius);
+    --radius-sheet: var(--bp-radius);
+    --radius-control: var(--bp-radius);
+    --radius-panel: var(--bp-radius);
+    --radius-overlay: var(--bp-radius);
+    --radius-shell: var(--bp-radius);
 
     /* Neutral language markers used by public proof widgets. */
     --language-typescript: hsl(var(--foreground) / 0.88);
@@ -183,9 +183,9 @@
     --popover-foreground: var(--neutral-900);
 
     /* Primary accent — neutral ink (near-white), never blue */
-    --primary: var(--neutral-900);
-    --primary-foreground: var(--neutral-0);
-    --primary-hover: var(--neutral-700);
+    --primary: 207.1357 92.5581% 42.1569%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 207.3684 91.4439% 36.6667%;
 
     /* Secondary surfaces */
     --secondary: var(--neutral-150);
@@ -250,15 +250,15 @@
     --glow-accent: var(--blue-400) / 0.12;
 
     /* Radius — precision register; mirrors the base block. */
-    --radius-button: 0.625rem;
-    --radius-card: 0.875rem;
-    --radius-input: 0.625rem;
-    --radius-badge: 0.375rem;
-    --radius-dialog: 0.875rem;
-    --radius-control: 0.625rem;
-    --radius-panel: 0.75rem;
-    --radius-overlay: 0.875rem;
-    --radius-shell: 1rem;
+    --radius-button: var(--bp-radius);
+    --radius-card: var(--bp-radius);
+    --radius-input: var(--bp-radius);
+    --radius-badge: var(--bp-radius);
+    --radius-dialog: var(--bp-radius);
+    --radius-control: var(--bp-radius);
+    --radius-panel: var(--bp-radius);
+    --radius-overlay: var(--bp-radius);
+    --radius-shell: var(--bp-radius);
 
     /* Sidebar / dock */
     --sidebar-background: 0 0% 100% / 0.04;
@@ -497,7 +497,7 @@
 
   /* Rare mono variant for code/path/API/file keys, not page chrome. */
   .eyebrow-mono {
-    font-family: var(--font-general-sans), sans-serif;
+    font-family: var(--font-inter), sans-serif;
     font-size: 11px;
     line-height: 1;
     font-weight: 500;
@@ -982,9 +982,9 @@
     --card-foreground: 225 14% 4%;
     --popover: 0 0% 100%;
     --popover-foreground: 225 14% 4%;
-    --primary: 225 14% 4%;
+    --primary: 207.1357 92.5581% 42.1569%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 225 6% 18%;
+    --primary-hover: 207.3684 91.4439% 36.6667%;
     --secondary: 225 18% 92%;
     --secondary-foreground: 225 14% 4%;
     --muted: 225 18% 92%;
@@ -996,14 +996,14 @@
     --border: 222 14% 81%;
     --border-hover: 225 14% 24%;
     --input: 220 9% 58%;
-    --ring: 207 90% 54%;
+    --ring: 207.272727 90.163934% 64.117647%;
     --destructive: 4 76% 40%;
     --destructive-foreground: 0 0% 100%;
     --destructive-muted: 4 76% 40% / 0.09;
-    --radius-button: 0.625rem;
-    --radius-input: 0.625rem;
-    --radius-panel: 0.75rem;
-    font-family: var(--font-general-sans), sans-serif;
+    --radius-button: var(--bp-radius);
+    --radius-input: var(--bp-radius);
+    --radius-panel: var(--bp-radius);
+    font-family: var(--font-inter), sans-serif;
     color-scheme: light;
   }
 
@@ -1018,7 +1018,7 @@
     --foreground-tertiary: 45 7% 50%;
     --border: 45 14% 10% / 0.1;
     --border-strong: 45 14% 10% / 0.18;
-    --success: 207 90% 54%;
+    --success: 207.272727 90.163934% 64.117647%;
     color-scheme: light;
   }
 }

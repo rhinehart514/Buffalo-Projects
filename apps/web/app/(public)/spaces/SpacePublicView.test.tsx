@@ -50,4 +50,22 @@ describe("Space decision composition", () => {
       screen.getByText("About this Space record").closest("details"),
     ).not.toHaveAttribute("open");
   });
+  it("carries the chosen Space into Cohort selection when group requests are open", () => {
+    const space = { ...preview("active"), cohortRequests: "open" as const };
+    render(
+      <SpacePublicView
+        space={space}
+        connections={{ events: [], operators: [] }}
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: "Choose your Cohort →" }),
+    ).toHaveAttribute(
+      "href",
+      `/manage/cohorts?space=${encodeURIComponent(space.id)}`,
+    );
+    expect(
+      screen.queryByRole("link", { name: "Ask to use this Space" }),
+    ).not.toBeInTheDocument();
+  });
 });

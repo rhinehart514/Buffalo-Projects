@@ -20,7 +20,7 @@ function TabsList({
       ref={ref}
       data-slot="tabs-list"
       className={cn(
-        "relative isolate inline-flex h-11 items-center justify-center gap-0.5 overflow-x-auto rounded-full border border-border/80 bg-muted/45 p-1 text-muted-foreground shadow-[inset_0_1px_0_hsl(var(--background)/0.7)] scrollbar-hide",
+        "relative isolate inline-flex h-auto items-center justify-center gap-0 overflow-x-auto rounded-control border border-border/80 bg-muted/45 p-6 text-muted-foreground shadow-[inset_0_1px_0_hsl(var(--background)/0.7)] scrollbar-hide",
         className,
       )}
       {...props}
@@ -43,7 +43,7 @@ function TabsIndicator({
       aria-hidden="true"
       data-slot="tabs-indicator"
       className={cn(
-        "pointer-events-none absolute left-0 top-1 z-0 h-[calc(100%-0.5rem)] w-(--active-tab-width) translate-x-(--active-tab-left) rounded-full border border-[var(--bp-border-signal)] bg-[var(--bp-signal-surface)] shadow-[inset_0_1px_0_var(--bp-surface-highlight),0_1px_2px_color-mix(in_srgb,var(--bp-signal-active)_12%,transparent)] transition-[translate,width] duration-[var(--bp-motion-state)] ease-[var(--bp-ease-settle)] motion-reduce:transition-none",
+        "pointer-events-none absolute left-0 top-1 z-0 h-auto w-(--active-tab-width) translate-x-(--active-tab-left) rounded-control border border-[var(--bp-border-signal)] bg-[var(--bp-signal-surface)] shadow-[inset_0_1px_0_var(--bp-surface-highlight),0_1px_2px_color-mix(in_srgb,var(--bp-signal-active)_12%,transparent)] transition-[translate,width] duration-[var(--bp-motion-state)] ease-[var(--bp-ease-settle)] motion-reduce:transition-none",
         className,
       )}
       {...props}
@@ -61,7 +61,7 @@ function TabsTrigger({
       ref={ref}
       data-slot="tabs-trigger"
       className={cn(
-        "relative z-[1] inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium ring-offset-background transition-[color,opacity] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)]",
+        "relative z-[1] inline-flex min-h-9 shrink-0 items-center justify-center whitespace-normal rounded-control p-6 py-6 text-sm font-medium ring-offset-background transition-[color,opacity] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[active]:text-[var(--bp-signal-ink)]",
         className,

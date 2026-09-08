@@ -1,5 +1,14 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render as renderView,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactElement } from "react";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PublicMapItem } from "./types";
@@ -138,12 +147,16 @@ function fieldProjection(
   };
 }
 
+function render(ui: ReactElement) {
+  return renderView(ui, { wrapper: MotionProvider });
+}
+
 describe("PublicMapShell", () => {
   it("provides a focusable results target and announces map loading", () => {
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 
     expect(
-      screen.getByRole("heading", { name: "Map results" }),
+      screen.getByRole("heading", { name: "Explore Buffalo" }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Buffalo right now")).not.toBeInTheDocument();
     expect(
@@ -208,11 +221,12 @@ describe("PublicMapShell", () => {
         });
       }),
     );
+    vi.stubEnv("NEXT_PUBLIC_RELEASE_INTRO_UNTIL", "2999-10-01T00:00:00.000Z");
     pathname = "/";
     window.history.replaceState(null, "", "/");
     window.localStorage.clear();
     window.localStorage.setItem(
-      "buffalo-projects:map-introduction:v1",
+      "buffalo-projects:new-chapter-introduction:v1",
       "dismissed",
     );
     if (!globalThis.CSS) {
@@ -509,10 +523,10 @@ describe("PublicMapShell", () => {
     );
   });
 
-  it("focuses the selected lens from the map layer action", async () => {
+  it("supports keyboard navigation between map lenses", async () => {
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-    await user.click(screen.getByRole("button", { name: "Choose map layers" }));
+    await user.click(screen.getByRole("radio", { name: "All" }));
     expect(screen.getByRole("radio", { name: "All" })).toHaveFocus();
     await user.keyboard("{ArrowRight}");
     expect(screen.getByRole("radio", { name: "Jobs" })).toBeChecked();
@@ -610,56 +624,66 @@ describe("PublicMapShell", () => {
       screen.queryByRole("button", { name: "Ask the Buffalo map" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("link", {
+      screen.queryByRole("link", {
         name: "Explore Spaces in Buffalo",
       }),
-    ).toHaveAttribute("href", "/spaces");
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Choose map layers" }),
+    ).not.toBeInTheDocument();
   });
 
   it("routes from the map into the rest of Buffalo Projects", async () => {
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 
-    const explore = screen.getByRole("button", {
-      name: "Explore Buffalo Projects",
+    const spaces = screen.getByRole("button", { name: "Spaces", exact: true });
+    await user.click(spaces);
+    const destinations = await screen.findByRole("dialog", {
+      name: "Spaces",
+      exact: true,
     });
-    expect(explore).toHaveAttribute("aria-expanded", "false");
-
-    await user.click(explore);
-
-    expect(explore).toHaveAttribute("aria-expanded", "true");
+    expect(destinations.querySelector("img")).toBeNull();
+    expect(spaces).toHaveAttribute("aria-expanded", "true");
     expect(
-      screen.getByRole("navigation", { name: "Explore Buffalo Projects" }),
+      screen.getByRole("dialog", { name: "Spaces", exact: true }),
     ).toBeVisible();
-    const exploreDialog = screen.getByRole("dialog", {
-      name: "Explore Buffalo Projects",
-    });
-    expect(exploreDialog).toHaveAccessibleDescription(
-      "Spaces, organizations, and your personal profile.",
-    );
-    const navigation = screen.getByRole("navigation", {
-      name: "Explore Buffalo Projects",
-    });
-    expect(navigation.querySelectorAll("a")).toHaveLength(4);
-    expect(screen.getByRole("link", { name: "Your profile" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /469 Franklin/ })).toHaveAttribute(
       "href",
-      "/app/profile",
-    );
-    expect(screen.getByRole("link", { name: /^Spaces/ })).toHaveAttribute(
-      "href",
-      "/spaces",
+      "/spaces/469-franklin",
     );
     expect(
-      screen.getByRole("link", { name: /^Organizations/ }),
+      screen
+        .getByRole("link", { name: /Bring more Spaces/ })
+        .getAttribute("href"),
+    ).toContain("mailto:hi@buffaloprojects.com");
+    expect(
+      screen.getByRole("link", { name: /469 Franklin/ }),
+    ).toHaveTextContent("Initial flagship · planning");
+    await user.click(
+      screen.getByRole("button", { name: "Organizations", exact: true }),
+    );
+    expect(spaces).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.getByRole("link", { name: "Explore organizations" }),
     ).toHaveAttribute("href", "/organizations");
+    await user.click(
+      screen.getByRole("button", { name: "Your profile", exact: true }),
+    );
+    expect(
+      screen.getByRole("link", { name: "Open your profile" }),
+    ).toHaveAttribute("href", "/app/profile");
+    const manage = screen.getByRole("button", {
+      name: "Your organization",
+      exact: true,
+    });
+    await user.click(manage);
     expect(
       screen.getByRole("link", { name: "Manage your organization or Space" }),
     ).toHaveAttribute("href", "/manage");
-    expect(navigation).not.toHaveTextContent("Working room");
-
     await user.keyboard("{Escape}");
-    expect(explore).toHaveAttribute("aria-expanded", "false");
-    expect(explore).toHaveFocus();
+    expect(manage).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => expect(manage).toHaveFocus());
   });
 
   it("keeps intent in the frame and makes the composer immediately reachable", () => {
@@ -674,55 +698,91 @@ describe("PublicMapShell", () => {
     expect(composer).toHaveFocus();
   });
   it("introduces a fresh visit, dismisses persistently, and replays from Explore", async () => {
-    window.localStorage.removeItem("buffalo-projects:map-introduction:v1");
+    window.localStorage.removeItem(
+      "buffalo-projects:new-chapter-introduction:v1",
+    );
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     expect(
-      await screen.findByRole("heading", { name: /Find something/ }),
+      await screen.findByRole("region", { name: /A new chapter/ }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Explore on my own" }));
+    await user.click(screen.getByRole("button", { name: "Skip" }));
     expect(
-      screen.queryByRole("heading", { name: /Find something/ }),
+      screen.queryByRole("region", { name: /A new chapter/ }),
     ).not.toBeInTheDocument();
     expect(
-      window.localStorage.getItem("buffalo-projects:map-introduction:v1"),
+      window.localStorage.getItem(
+        "buffalo-projects:new-chapter-introduction:v1",
+      ),
     ).toBe("dismissed");
     expect(screen.getByRole("searchbox")).toHaveFocus();
-    await user.click(
-      screen.getByRole("button", { name: "Explore Buffalo Projects" }),
+    await user.click(screen.getByRole("button", { name: "What’s new" }));
+    expect(screen.getByRole("region", { name: /A new chapter/ })).toBeVisible();
+  });
+
+  it("keeps the release replayable after automatic promotion ends", async () => {
+    vi.stubEnv("NEXT_PUBLIC_RELEASE_INTRO_UNTIL", "2020-01-01T00:00:00.000Z");
+    window.localStorage.removeItem(
+      "buffalo-projects:new-chapter-introduction:v1",
     );
-    await user.click(screen.getByRole("button", { name: "Map introduction" }));
+    const user = userEvent.setup();
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     expect(
-      screen.getByRole("heading", { name: /Find something/ }),
-    ).toBeVisible();
+      screen.queryByRole("region", { name: /A new chapter/ }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "What’s new" }));
+    expect(screen.getByRole("region", { name: /A new chapter/ })).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Meet the Space" }),
+    ).toHaveAttribute("href", "/spaces/469-franklin");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(
+      screen.getByRole("heading", { name: "Your organization." }),
+    ).toHaveFocus();
+    expect(
+      screen.getByRole("link", { name: "Explore organizations" }),
+    ).toHaveAttribute("href", "/organizations");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(
+      screen.getByRole("link", { name: "Open your work" }),
+    ).toHaveAttribute("href", "/app");
+    await user.click(screen.getByRole("button", { name: "Show Spaces" }));
+    expect(screen.getByRole("link", { name: "Meet the Space" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Show Your work" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(
+      screen.queryByRole("region", { name: /A new chapter/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("bypasses introduction for an incoming search", () => {
-    window.localStorage.removeItem("buffalo-projects:map-introduction:v1");
+    window.localStorage.removeItem(
+      "buffalo-projects:new-chapter-introduction:v1",
+    );
     window.history.replaceState(null, "", "/?q=designer");
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     expect(
-      screen.queryByRole("heading", { name: /Find something/ }),
+      screen.queryByRole("region", { name: /A new chapter/ }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("searchbox")).toHaveValue("designer");
   });
 
   it("opens real discovery details and explains the first save", async () => {
-    window.localStorage.removeItem("buffalo-projects:map-introduction:v1");
+    window.localStorage.removeItem(
+      "buffalo-projects:new-chapter-introduction:v1",
+    );
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-    const intro = await screen.findByRole("region", { name: /Find something/ });
-    const discovery = Array.from(intro.querySelectorAll("button")).find(
-      (button) => button.textContent?.includes("Build night"),
+    const intro = await screen.findByRole("region", { name: /A new chapter/ });
+    await user.click(within(intro).getByRole("button", { name: "Skip" }));
+    await user.click(
+      screen.getByRole("button", { name: "Map marker Build night" }),
     );
-    expect(discovery).toBeDefined();
-    if (!discovery) {
-      throw new Error("Expected the published Event discovery");
-    }
-    await user.click(discovery);
-    expect(
-      await screen.findByRole("link", { name: "Continue to host" }),
-    ).toBeVisible();
+    await waitFor(() => {
+      expect(
+        screen.getByRole("link", { name: "Continue to host" }),
+      ).toBeVisible();
+    });
     await user.click(screen.getByRole("button", { name: "Save for later" }));
     expect(
       screen.getByText("Kept in this browser. Find it in Saved later."),

@@ -270,4 +270,32 @@ describe("ProjectWorkspace authored Work surface", () => {
     await waitFor(() => expect(composer).toHaveValue(""));
     expect(data.fetchData).toHaveBeenCalledOnce();
   });
+  it("saves a current ask with the existing Project update API", async () => {
+    mockedUseAppData.mockReturnValue(appData("owner-1"));
+    fetchSpy.mockResolvedValue(new Response(null, { status: 200 }));
+    const user = userEvent.setup();
+    render(<ProjectWorkspace projectId="project-1" />);
+    await user.click(screen.getByRole("button", { name: "Edit project" }));
+    await user.clear(screen.getByRole("textbox", { name: "Current ask" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Current ask" }),
+      "A place to test the prototype",
+    );
+    await user.click(screen.getByRole("button", { name: "Save Project" }));
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    expect(JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body))).toEqual({
+      title: project.title,
+      description: project.description,
+      currentAsk: "A place to test the prototype",
+    });
+  });
+
+  it("shows a missing Project after an authorized read completes", () => {
+    mockedUseAppData.mockReturnValue({ ...appData("owner-1"), projects: [] });
+    render(<ProjectWorkspace projectId="missing-project" />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Project not found");
+    expect(
+      screen.getByRole("link", { name: "Back to your work" }),
+    ).toHaveAttribute("href", "/app");
+  });
 });

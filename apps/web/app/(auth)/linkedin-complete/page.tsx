@@ -1,7 +1,7 @@
 "use client";
 
 import { getAuth, signInWithCustomToken } from "firebase/auth";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -14,6 +14,7 @@ import {
 } from "@/components/auth/FocusShell";
 import { type HandleStatus } from "@/components/auth/HandleInput";
 import { Loader2 } from "@/icons";
+import { authReturnPath } from "@/lib/authReturnPath";
 import { suggestHandle } from "@/lib/handle";
 import { auth } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
@@ -28,6 +29,8 @@ interface BuilderProfile {
 
 function LinkedInCompleteInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const destination = authReturnPath(searchParams.get("redirect")) ?? "/app";
   const user = useAuthStore((state) => state.user);
   const [error, setError] = useState<string | null>(null);
   const [tokenExchangeDone, setTokenExchangeDone] = useState(false);
@@ -89,7 +92,7 @@ function LinkedInCompleteInner() {
         if (res.ok) {
           const data = (await res.json()) as { builder: BuilderProfile | null };
           if (data.builder?.handle) {
-            router.replace("/app");
+            router.replace(destination);
             return;
           }
           setProfile(data.builder ?? null);
@@ -109,7 +112,7 @@ function LinkedInCompleteInner() {
     return () => {
       cancelled = true;
     };
-  }, [router, tokenExchangeDone, user]);
+  }, [destination, router, tokenExchangeDone, user]);
 
   const suggestions = useMemo(() => {
     const source = name || user?.displayName || "";
@@ -171,7 +174,7 @@ function LinkedInCompleteInner() {
         setSubmitting(false);
         return;
       }
-      router.replace("/app");
+      router.replace(destination);
     } catch (err) {
       logger.error("Failed to claim handle:", err);
       toast.error("Something went wrong. Please try again.");
@@ -183,7 +186,10 @@ function LinkedInCompleteInner() {
     return (
       <FocusShell>
         <AuthHeader title="Sign-in failed." description={error} />
-        <AuthTextLink href="/signin" className="inline-block text-[13px]">
+        <AuthTextLink
+          href={`/signin?redirect=${encodeURIComponent(destination)}`}
+          className="inline-block text-[13px]"
+        >
           Back to sign in &rarr;
         </AuthTextLink>
       </FocusShell>

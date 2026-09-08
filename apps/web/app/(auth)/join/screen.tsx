@@ -10,6 +10,7 @@ import { JoinTokenInvite } from "./JoinTokenInvite";
 import { FocusShell } from "@/components/auth/FocusShell";
 import type { HandleStatus } from "@/components/auth/useHandleAvailability";
 import { Loader2 } from "@/icons";
+import { authReturnPath } from "@/lib/authReturnPath";
 import { suggestHandle } from "@/lib/handle";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -29,10 +30,7 @@ export function JoinScreen() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const redirectParam = searchParams.get("redirect");
-  const safeRedirect =
-    redirectParam?.startsWith("/") && !redirectParam.startsWith("//")
-      ? redirectParam
-      : null;
+  const safeRedirect = authReturnPath(redirectParam);
   const signInHref = safeRedirect
     ? `/signin?redirect=${encodeURIComponent(safeRedirect)}`
     : "/signin";

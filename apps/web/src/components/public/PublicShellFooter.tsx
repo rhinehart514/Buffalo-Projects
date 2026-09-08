@@ -15,7 +15,7 @@ export function PublicShellFooter() {
       data-public-shell-footer
       className="bp-system border-t border-[var(--bp-border)] bg-[var(--bp-field)] text-[var(--bp-text)]"
     >
-      <div className="mx-auto grid max-w-[1180px] gap-8 px-5 py-10 sm:px-8 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:items-start md:py-12">
+      <div className="mx-auto grid max-w-[1180px] gap-8 px-6 py-6 sm:px-6 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:items-start md:py-6">
         <Link
           href="/"
           data-brand-link

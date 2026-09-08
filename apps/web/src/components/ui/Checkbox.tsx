@@ -53,15 +53,7 @@ export function Checkbox({
       aria-labelledby={ariaLabelledBy ?? (label ? labelId : undefined)}
       aria-describedby={describedBy}
       aria-invalid={error ? true : undefined}
-      className={cn(
-        "peer mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-badge border border-input bg-background text-[var(--bp-signal-ink)]",
-        "transition-[background-color,border-color,color,box-shadow] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
-        "hover:border-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        "data-[checked]:border-[var(--bp-signal-active)] data-[checked]:bg-[var(--bp-signal-surface)] data-[checked]:shadow-[0_1px_2px_color-mix(in_srgb,var(--bp-signal-active)_18%,transparent)] data-[indeterminate]:border-[var(--bp-signal-active)] data-[indeterminate]:bg-[var(--bp-signal-surface)]",
-        "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
-        error && "border-destructive focus-visible:ring-destructive",
-        controlClassName,
-      )}
+      className={cn("ui-checkbox", error && "ui-invalid", controlClassName)}
       {...props}
     >
       <CheckboxPrimitive.Indicator
@@ -69,9 +61,9 @@ export function Checkbox({
         className="flex items-center justify-center"
       >
         {props.indeterminate ? (
-          <Minus aria-hidden className="size-3" strokeWidth={3} />
+          <Minus aria-hidden className="size-4" strokeWidth={3} />
         ) : (
-          <Check aria-hidden className="size-3" strokeWidth={3} />
+          <Check aria-hidden className="size-4" strokeWidth={3} />
         )}
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
@@ -86,7 +78,7 @@ export function Checkbox({
       data-slot="checkbox-field"
       htmlFor={checkboxId}
       className={cn(
-        "flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-relaxed",
+        "flex min-h-11 cursor-pointer items-start gap-4 text-sm leading-relaxed",
         props.disabled && "cursor-not-allowed opacity-70",
         className,
       )}
@@ -106,7 +98,7 @@ export function Checkbox({
           <span
             id={descriptionId}
             data-slot="checkbox-description"
-            className="mt-0.5 block text-xs text-foreground-secondary"
+            className="mt-0 block text-xs text-foreground-secondary"
           >
             {description}
           </span>
@@ -115,7 +107,7 @@ export function Checkbox({
           <span
             id={errorId}
             data-slot="checkbox-error"
-            className="mt-1 block text-xs text-destructive"
+            className="mt-2 block text-xs text-destructive"
           >
             {error}
           </span>

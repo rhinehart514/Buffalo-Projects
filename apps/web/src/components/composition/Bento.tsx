@@ -38,7 +38,7 @@ export function Bento({
         // `dense` backfills interior holes with later small tiles so the wall
         // packs tight (a trailing ragged edge is normal bento, interior gaps
         // are not).
-        "grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5 [grid-auto-flow:dense] [grid-auto-rows:minmax(10.5rem,auto)]",
+        "grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6 [grid-auto-flow:dense] [grid-auto-rows:minmax(10.5rem,auto)]",
         className,
       )}
       {...props}
@@ -53,7 +53,7 @@ const bentoTileVariants = cva(
   // hairline and one restrained depth step keep the object legible without
   // making a wall of cards float. Column spans are LITERAL classes so Tailwind
   // keeps them.
-  "flex min-h-[10.5rem] flex-col overflow-hidden rounded-shell border border-border",
+  "flex min-h-[10.5rem] flex-col overflow-hidden rounded-control border border-border",
   {
     variants: {
       // How many of the 4 columns this tile occupies at `lg`. Everything is
@@ -91,9 +91,9 @@ const bentoTileVariants = cva(
       },
       padding: {
         none: "p-0",
-        sm: "p-5",
+        sm: "p-6",
         md: "p-6",
-        lg: "p-7",
+        lg: "p-6",
       },
       // Tactile lift: one pixel is enough to acknowledge a pointer. The tile
       // rests still until interaction and returns immediately on press.

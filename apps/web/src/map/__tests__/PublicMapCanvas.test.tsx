@@ -686,7 +686,7 @@ describe("PublicMapCanvas", () => {
     expect(map.easeTo).toHaveBeenCalledWith(
       expect.objectContaining({
         duration: 0,
-        padding: { top: 72, right: 36, bottom: 330, left: 36 },
+        padding: { top: 48, right: 24, bottom: 96, left: 24 },
       }),
     );
     fireEvent.click(screen.getByRole("button", { name: "View place" }));

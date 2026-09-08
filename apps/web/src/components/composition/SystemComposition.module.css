@@ -65,7 +65,7 @@
 @media (max-width: 720px) {
   :where(.field) {
     display: block;
-    padding-block-end: calc(4.5rem + env(safe-area-inset-bottom));
+    padding-block-end: var(--bp-padding);
   }
 
   :where(.rail) {
@@ -74,7 +74,7 @@
     z-index: var(--bp-layer-sticky);
     width: auto;
     height: calc(4.5rem + env(safe-area-inset-bottom));
-    padding-block-end: env(safe-area-inset-bottom);
+    padding-block-end: var(--bp-padding);
     border-block-start: 1px solid var(--bp-border-strong);
     border-inline-end: 0;
     background: var(--bp-surface-translucent);

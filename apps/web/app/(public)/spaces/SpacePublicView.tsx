@@ -3,11 +3,8 @@ import type { ReactNode } from "react";
 
 import styles from "./SpaceRecord.module.css";
 
-import {
-  readPublishedBuffalo,
-  type PublishedEventRead,
-} from "@/composition/publicReads";
-import { findComposedOrganization } from "@/composition/runtime";
+import type { PublishedEventRead } from "@/composition/publicReads";
+import { managedResourceHref } from "@/lib/managedResourceRoutes";
 import type { PublicSpaceProjection } from "@/spaces/projections";
 
 export interface SpaceOperatorLink {
@@ -21,30 +18,6 @@ export interface SpaceRecordConnections {
   readonly operators: readonly SpaceOperatorLink[];
 }
 
-export async function loadSpaceRecordConnections(
-  space: PublicSpaceProjection,
-): Promise<SpaceRecordConnections> {
-  const today = new Date().toISOString().slice(0, 10);
-  const events = readPublishedBuffalo(today).events.filter(
-    (event) => event.placeId === space.placeId,
-  );
-  const operators = await Promise.all(
-    space.operatorOrganizations.map(async (operator) => {
-      const composed = await findComposedOrganization(operator.id).catch(
-        () => null,
-      );
-      return {
-        id: operator.id,
-        name: operator.name,
-        href: composed
-          ? `/organizations/${encodeURIComponent(composed.projection.organization.slug)}`
-          : null,
-      } satisfies SpaceOperatorLink;
-    }),
-  );
-  return { events, operators };
-}
-
 function requestLabel(value: PublicSpaceProjection["cohortRequests"]): string {
   if (value === "open") {
     return "Requests open";
@@ -56,6 +29,9 @@ function requestLabel(value: PublicSpaceProjection["cohortRequests"]): string {
 }
 
 function placeLabel(space: PublicSpaceProjection): string {
+  if (space.place.address?.startsWith(space.place.label)) {
+    return space.place.address;
+  }
   return space.place.address
     ? `${space.place.label}, ${space.place.address}`
     : space.place.label;
@@ -66,7 +42,7 @@ function eventDate(event: PublishedEventRead): string {
 }
 
 function eventSourceLabel(event: PublishedEventRead): string {
-  return `${event.host} · ${event.sourceId}`;
+  return event.host;
 }
 
 function operatorContent(operator: SpaceOperatorLink): ReactNode {
@@ -83,9 +59,11 @@ function operatorContent(operator: SpaceOperatorLink): ReactNode {
 export function SpacePublicView({
   space,
   connections,
+  preview = false,
 }: {
   readonly space: PublicSpaceProjection;
   readonly connections: SpaceRecordConnections;
+  readonly preview?: boolean;
 }) {
   const description =
     space.authoredDescription ??
@@ -94,6 +72,11 @@ export function SpacePublicView({
   return (
     <article className={`${styles["recordPage"]} bp-system`}>
       <div className={styles["frame"]}>
+        <nav className={styles["breadcrumb"]} aria-label="Breadcrumb">
+          <Link href="/spaces">Spaces</Link>
+          <span aria-hidden="true">/</span>
+          <span>{space.displayName}</span>
+        </nav>
         <div className={styles["opening"]}>
           <header className={styles["header"]}>
             <p className={styles["status"]}>
@@ -103,6 +86,34 @@ export function SpacePublicView({
             </p>
             <h1 className={styles["title"]}>{space.displayName}</h1>
             <p className={styles["lede"]}>{description}</p>
+            <nav className={styles["pageNav"]} aria-label="Explore this Space">
+              <a href="#space-capabilities">
+                What you can do <span aria-hidden="true">↓</span>
+              </a>
+              {!preview ? (
+                <a href="#space-activity">
+                  Events here <span aria-hidden="true">↓</span>
+                </a>
+              ) : null}
+            </nav>
+            <div className={styles["groupPath"]}>
+              <p className={styles["eyebrow"]}>Coming with a group?</p>
+              <p>
+                {space.cohortRequests === "open"
+                  ? "Bring your Cohort’s work, group size, and intended dates to the operator. Requests start from your managed Cohort."
+                  : space.cohortRequests === "invited"
+                    ? "The operator accepts group requests by invitation. Contact them before planning a group visit."
+                    : "Group requests are closed. Check the operator’s site for other ways to take part."}
+              </p>
+              {space.cohortRequests === "open" ? (
+                <Link
+                  className={styles["textLink"]}
+                  href={`/manage/cohorts?space=${encodeURIComponent(space.id)}`}
+                >
+                  Choose your Cohort →
+                </Link>
+              ) : null}
+            </div>
           </header>
 
           <section className={styles["decision"]} aria-labelledby="space-facts">
@@ -198,44 +209,53 @@ export function SpacePublicView({
           )}
         </section>
 
-        <section className={styles["section"]} aria-labelledby="space-activity">
-          <h2 id="space-activity" className={styles["sectionHeading"]}>
-            Events here
-          </h2>
-          <p className={styles["sectionIntro"]}>
-            Explore the event for its schedule and the host’s registration
-            details.
-          </p>
-          {connections.events.length > 0 ? (
-            <ul className={styles["eventList"]}>
-              {connections.events.map((event) => (
-                <li className={styles["eventRow"]} key={event.id}>
-                  <Link className={styles["eventName"]} href={event.detailPath}>
-                    {event.name}
-                  </Link>
-                  <p className={styles["eventMeta"]}>
-                    {eventDate(event)} · {eventSourceLabel(event)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles["empty"]}>
-              No current Events are linked to this Place. Browse the full
-              calendar for source-backed activity across Buffalo.
+        {!preview ? (
+          <section
+            className={styles["section"]}
+            aria-labelledby="space-activity"
+          >
+            <h2 id="space-activity" className={styles["sectionHeading"]}>
+              Events here
+            </h2>
+            <p className={styles["sectionIntro"]}>
+              Explore the event for its schedule and the host’s registration
+              details.
             </p>
-          )}
-          <Link className={styles["textLink"]} href="/events">
-            Browse all Events
-          </Link>
-        </section>
+            {connections.events.length > 0 ? (
+              <ul className={styles["eventList"]}>
+                {connections.events.map((event) => (
+                  <li className={styles["eventRow"]} key={event.id}>
+                    <Link
+                      className={styles["eventName"]}
+                      href={event.detailPath}
+                    >
+                      {event.name}
+                    </Link>
+                    <p className={styles["eventMeta"]}>
+                      {eventDate(event)} · {eventSourceLabel(event)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles["empty"]}>
+                No current Events are linked to this Place. Browse the full
+                calendar for source-backed activity across Buffalo.
+              </p>
+            )}
+            <Link className={styles["textLink"]} href="/events">
+              Browse all Events
+            </Link>
+          </section>
+        ) : null}
 
         <details className={styles["recordDetails"]}>
           <summary>About this Space record</summary>
           <p className={styles["sectionIntro"]}>
             The operator controls access, rules, availability, and
-            participation. This page reflects their published information.
-            Confirm current details with the operator before visiting.
+            participation. This page reflects their{" "}
+            {preview ? "saved" : "published"} information. Confirm current
+            details with the operator before visiting.
           </p>
           {space.links.correction ? (
             <a className={styles["textLink"]} href={space.links.correction}>
@@ -255,9 +275,19 @@ export function SpacePublicView({
             })}
             .
           </p>
-          <Link className={styles["textLink"]} href="/spaces">
-            All Spaces
-          </Link>
+          <div className={styles["footerActions"]}>
+            <Link className={styles["textLink"]} href="/spaces">
+              All Spaces
+            </Link>
+            {!preview ? (
+              <Link
+                className={styles["textLink"]}
+                href={managedResourceHref("space", space.id)}
+              >
+                Operator management →
+              </Link>
+            ) : null}
+          </div>
         </footer>
       </div>
     </article>

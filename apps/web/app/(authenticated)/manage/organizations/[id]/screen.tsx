@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import type { OrganizationSpaceLink } from "../../../../(public)/organizations/[slug]/OrganizationPublicView";
+import workbench from "../../Workbench.module.css";
 
 import { LiveOrganizationRecord } from "./LiveOrganizationRecord";
 import {
@@ -77,6 +78,7 @@ export function OrganizationManagementScreen({
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [projection, setProjection] =
     useState<OrganizationPublicProjectionV1 | null>(null);
+  const [projectionError, setProjectionError] = useState(false);
   const [reviewProjection, setReviewProjection] =
     useState<OrganizationPublicProjectionV1 | null>(null);
   const [managed, setManaged] = useState<ManagedOrganizationPayload | null>(
@@ -87,17 +89,23 @@ export function OrganizationManagementScreen({
   const load = useCallback(async () => {
     setLoadState("loading");
     setNotice(null);
+    setProjectionError(false);
     try {
       const token = await getIdToken();
       if (!token) {
         const publicResponse = await fetch(organizationPath(organizationId), {
           cache: "no-store",
         });
-        if (!publicResponse.ok) {
+        if (publicResponse.status === 404) {
           setManaged(null);
           setProjection(null);
           setLoadState("missing");
           return;
+        }
+        if (!publicResponse.ok) {
+          throw new Error(
+            "Organization information could not be loaded. Try again.",
+          );
         }
         const nextProjection =
           (await publicResponse.json()) as OrganizationPublicProjectionV1;
@@ -114,11 +122,16 @@ export function OrganizationManagementScreen({
         const publicResponse = await fetch(organizationPath(organizationId), {
           cache: "no-store",
         });
-        if (!publicResponse.ok) {
+        if (publicResponse.status === 404) {
           setManaged(null);
           setProjection(null);
           setLoadState("missing");
           return;
+        }
+        if (!publicResponse.ok) {
+          throw new Error(
+            "Organization information could not be loaded. Try again.",
+          );
         }
         const nextProjection =
           (await publicResponse.json()) as OrganizationPublicProjectionV1;
@@ -141,6 +154,7 @@ export function OrganizationManagementScreen({
       const publicResponse = await fetch(organizationPath(organizationId), {
         cache: "no-store",
       });
+      setProjectionError(!publicResponse.ok && publicResponse.status !== 404);
       setProjection(
         publicResponse.ok
           ? ((await publicResponse.json()) as OrganizationPublicProjectionV1)
@@ -224,6 +238,7 @@ export function OrganizationManagementScreen({
       nextOrganization.lifecycle === "active";
     setManaged({ ...managed, organization: nextOrganization });
     setProjection(nextProjection);
+    setProjectionError(false);
     setReviewProjection(null);
     setNotice({
       tone: "success",
@@ -239,6 +254,7 @@ export function OrganizationManagementScreen({
     }
     setManaged({ ...managed, organization: nextOrganization });
     setProjection(null);
+    setProjectionError(false);
     setReviewProjection(null);
     setNotice({
       tone: "success",
@@ -265,17 +281,15 @@ export function OrganizationManagementScreen({
       const response = await fetch(organizationPath(organizationId), {
         cache: "no-store",
       });
+      setProjectionError(!response.ok && response.status !== 404);
       setProjection(
         response.ok
           ? ((await response.json()) as OrganizationPublicProjectionV1)
           : null,
       );
     } catch {
-      setNotice({
-        tone: "error",
-        message:
-          "The source changed, but the public projection could not be refreshed.",
-      });
+      setProjection(null);
+      setProjectionError(true);
     }
   }
 
@@ -333,14 +347,17 @@ export function OrganizationManagementScreen({
   const visibleProjection = reviewProjection ?? projection;
 
   return (
-    <PageShell contentClassName="max-w-reading pb-20 font-sans">
+    <PageShell
+      className={workbench["page"]}
+      contentClassName={workbench["content"]}
+    >
       <PageHeader
         eyebrow="Organization stewardship"
         title={managed.organization.displayName}
         description={
           managed.organization.lifecycle === "active"
-            ? "Maintain authored Organization fields within your current, revocable grant. Saving creates a public revision; observed records keep their own authority."
-            : "Maintain private Organization fields within your current, revocable grant. Saving does not publish or reactivate this record."
+            ? "Update what people can learn about your organization. Review the public page beside your changes before publishing."
+            : "Work on your organization’s information privately. Saving does not publish or reactivate its page."
         }
         actions={
           <ButtonLink render={<Link href="/manage" />} variant="ghost">
@@ -349,49 +366,69 @@ export function OrganizationManagementScreen({
         }
       />
 
-      <div className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.78fr)]">
-        <div className="grid gap-5">
-          <OrganizationEditor
-            organization={managed.organization}
-            role={managed.role}
-            permissions={managed.permissions}
-            onPreviewed={setReviewProjection}
-            onPublished={published}
-            onLifecycleChanged={lifecycleChanged}
-            onSaved={(organization) => {
-              setManaged({ ...managed, organization });
-              setReviewProjection(null);
-              setNotice({
-                tone: "success",
-                message:
-                  "Private changes saved. This Organization remains unpublished.",
-              });
-            }}
-            onExport={downloadExport}
-            notice={notice}
-            onConflict={() =>
-              setNotice({
-                tone: "conflict",
-                message:
-                  "This Organization changed elsewhere. Reload before making another edit.",
-              })
-            }
-          />
-          <OrganizationSourceConnections
-            organizationId={managed.organization.id}
-            revision={managed.organization.revision}
-            initialSources={managed.sources ?? []}
-            canConnect={managed.permissions.includes("connect-source")}
-            onChanged={organizationChanged}
-          />
-          {managed.permissions.includes("publish") ? (
-            <OrganizationEmbedSettings
-              organizationId={managed.organization.id}
-              organizationRevision={managed.organization.revision}
+      <nav
+        className={workbench["navigation"]}
+        aria-label="Organization management sections"
+      >
+        <a href="#organization-information">Information</a>
+        <a href="#organization-sources">Sources</a>
+        {managed.permissions.includes("publish") ? (
+          <a href="#organization-embedding">Website embed</a>
+        ) : null}
+        <a href="#organization-preview">Page preview</a>
+      </nav>
+      <div className={workbench["editorLayout"]}>
+        <div className={workbench["editorColumn"]}>
+          <div id="organization-information" className="scroll-mt-28">
+            <OrganizationEditor
+              organization={managed.organization}
+              role={managed.role}
+              permissions={managed.permissions}
+              onPreviewed={setReviewProjection}
+              onPublished={published}
+              onLifecycleChanged={lifecycleChanged}
+              onSaved={(organization) => {
+                setManaged({ ...managed, organization });
+                setReviewProjection(null);
+                setNotice({
+                  tone: "success",
+                  message:
+                    "Private changes saved. This Organization remains unpublished.",
+                });
+              }}
+              onExport={downloadExport}
+              notice={notice}
+              onConflict={() =>
+                setNotice({
+                  tone: "conflict",
+                  message:
+                    "This Organization changed elsewhere. Reload before making another edit.",
+                })
+              }
             />
+          </div>
+          <div id="organization-sources" className="scroll-mt-28">
+            <OrganizationSourceConnections
+              organizationId={managed.organization.id}
+              revision={managed.organization.revision}
+              initialSources={managed.sources ?? []}
+              canConnect={managed.permissions.includes("connect-source")}
+              onChanged={organizationChanged}
+            />
+          </div>
+          {managed.permissions.includes("publish") ? (
+            <div id="organization-embedding" className="scroll-mt-28">
+              <OrganizationEmbedSettings
+                organizationId={managed.organization.id}
+                organizationRevision={managed.organization.revision}
+              />
+            </div>
           ) : null}
         </div>
-        <div className="lg:sticky lg:top-8">
+        <div id="organization-preview" className={workbench["previewColumn"]}>
+          <p className={workbench["previewLabel"]}>
+            {reviewProjection ? "Preview of your changes" : "What people see"}
+          </p>
           {visibleProjection ? (
             <LiveOrganizationRecord
               projection={visibleProjection}
@@ -400,15 +437,28 @@ export function OrganizationManagementScreen({
             />
           ) : (
             <Surface className="p-6">
-              <p className="eyebrow-strong">Not publicly rendered</p>
+              <p className="eyebrow-strong">
+                {projectionError
+                  ? "Could not load public information"
+                  : "Not publicly rendered"}
+              </p>
               <h2 className="mt-2 text-xl font-semibold">
                 This Organization remains manageable.
               </h2>
               <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-                Its private record and active grants remain available, but an
-                inactive or closed Organization has no public projection to
-                preview or publish.
+                {projectionError
+                  ? "Your access is confirmed, but we couldn’t load the public information. You can keep editing. This does not mean your organization was withdrawn."
+                  : "Its private record and active grants remain available, but an inactive or closed Organization has no public projection to preview or publish."}
               </p>
+              {projectionError ? (
+                <Button
+                  className="mt-4"
+                  variant="secondary"
+                  onClick={() => void refreshProjection()}
+                >
+                  Retry public information
+                </Button>
+              ) : null}
             </Surface>
           )}
         </div>

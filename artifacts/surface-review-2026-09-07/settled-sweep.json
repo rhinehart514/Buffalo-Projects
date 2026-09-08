@@ -1,0 +1,810 @@
+[
+  {
+    "route": "/manage/spaces/space%3Ajacob-design-sandbox",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/manage/spaces/space%3Ajacob-design-sandbox",
+    "text": "Skip to content\nBuffalo Projects\nExplore\nSpaces\nOrganizations\nYou\n← Manage\n\nDRAFT · OWNER · REVISION 1\n\nDesign Sandbox Space (local only)\n\nPlace place:jacob-design-sandbox. The operator controls access, rules, publication, and every public fact.\n\nNEXT TO PUBLISH\n\nResolve canonical Place\n\nThe Space must reference an evidence-supported Place.\n\nReview public facts\nPublic facts\nName\nDescription\nOperator website\nAccess summary\nAvailability and capabilities\nAvailability summary\nTimezone\nCapabilities\nAdd capability\n\nNo public capabilities listed.\n\nSave public facts\nAccess requests\n\nChoose who may ask to use this Space. A request never grants access; the operator makes every decision.\n\nWho can request access\nClosed\nSave request setting\nOpen request inbox\nAdvanced",
+    "links": [
+      {
+        "text": "← Manage",
+        "url": "/manage"
+      },
+      {
+        "text": "Review public facts",
+        "url": "#public-facts"
+      }
+    ],
+    "axe": [
+      {
+        "id": "aria-valid-attr-value",
+        "impact": "critical",
+        "nodes": [
+          {
+            "target": [
+              "button[aria-controls=\"space-request-inbox\"]"
+            ],
+            "summary": "Fix all of the following:\n  Invalid ARIA attribute value: aria-controls=\"space-request-inbox\""
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              ".bg-primary"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.46 (foreground color: #ffffff, background color: #51abf6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "route": "/app/profile",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/app/profile",
+    "text": "Create your personal profile.\n\nThis account identifies you, but it does not have a profile. Add a name and handle first; nothing becomes public until you choose a publication setting.\n\nSet up profile",
+    "links": [
+      {
+        "text": "Set up profile",
+        "url": "/join?start=account&redirect=%2Fapp%2Fprofile"
+      }
+    ],
+    "axe": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              ".ui-action"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.46 (foreground color: #ffffff, background color: #51abf6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "route": "/app/settings",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/app/settings",
+    "text": "Create your personal profile.\n\nThis account identifies you, but it does not have a profile. Add a name and handle first; nothing becomes public until you choose a publication setting.\n\nSet up profile",
+    "links": [
+      {
+        "text": "Set up profile",
+        "url": "/join?start=account&redirect=%2Fapp%2Fsettings%23profile"
+      }
+    ],
+    "axe": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              ".ui-action"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.46 (foreground color: #ffffff, background color: #51abf6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "route": "/app",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/app",
+    "text": "Start with one piece of work\n\nFinish account setup, then add a link, repo, screenshot, or short description as your first private Project.\n\nFinish account setup",
+    "links": [
+      {
+        "text": "Finish account setup",
+        "url": "/join?start=account&redirect=%2Fapp"
+      }
+    ],
+    "axe": []
+  },
+  {
+    "route": "/app/projects/new",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/app/projects/new",
+    "text": "Application error: a client-side exception has occurred while loading localhost (see the browser console for more information).",
+    "links": [],
+    "axe": [
+      {
+        "id": "document-title",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              "#__next_error__"
+            ],
+            "summary": "Fix any of the following:\n  Document does not have a non-empty <title> element"
+          }
+        ]
+      },
+      {
+        "id": "html-has-lang",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              "#__next_error__"
+            ],
+            "summary": "Fix any of the following:\n  The <html> element does not have a lang attribute"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "route": "/manage/cohorts",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/manage/cohorts",
+    "text": "Skip to content\nExplore\nSpaces\nOrganizations\nYou\n\nMANAGEMENT · COHORTS\n\nKeep the group going.\n\nCohorts begin as private, virtual-first rooms. Return to the people and next meeting before deciding whether the group needs a Space.\n\nStart a Cohort\nYour Cohorts\n\nEach room appears because you hold a current grant.\n\nRefresh\nNo Cohorts yet\n\nStart a private Cohort here, or accept an invitation from someone you trust.\n\nStart a Cohort",
+    "links": [],
+    "axe": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              "div[data-slot=\"page-header-actions\"] > .bg-primary.text-primary-foreground.hover\\:bg-\\[hsl\\(var\\(--primary-hover\\)\\)\\]"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.46 (foreground color: #ffffff, background color: #51abf6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "div[data-slot=\"empty-state-action\"] > .bg-primary.text-primary-foreground.hover\\:bg-\\[hsl\\(var\\(--primary-hover\\)\\)\\]"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.46 (foreground color: #ffffff, background color: #51abf6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "route": "/admin",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/admin",
+    "text": "Home\nNew\nProfile\n\nOPERATIONS\n\nAdmin\n\nAccount and cohort operations\n\nCohort\nUsers\nAccess\nStewardship\nVouches\nLogs\nCohort interest\n0 active\n\nThese records capture interest and availability. Dates and invitations are confirmed separately. We may email these people only about this event. They can remove themselves anytime. Do not use this list for marketing or referrals.\n\nLoading cohort interest…",
+    "links": [],
+    "axe": [
+      {
+        "id": "aria-allowed-attr",
+        "impact": "critical",
+        "nodes": [
+          {
+            "target": [
+              "#admin-tab-cohort"
+            ],
+            "summary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-pressed=\"true\""
+          },
+          {
+            "target": [
+              "#admin-tab-users"
+            ],
+            "summary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-pressed=\"false\""
+          },
+          {
+            "target": [
+              "#admin-tab-access"
+            ],
+            "summary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-pressed=\"false\""
+          },
+          {
+            "target": [
+              "#admin-tab-stewardship"
+            ],
+            "summary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-pressed=\"false\""
+          },
+          {
+            "target": [
+              "#admin-tab-vouches"
+            ],
+            "summary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-pressed=\"false\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "route": "/organizations/integration-review-organization",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/organizations/integration-review-organization",
+    "text": "Skip to content\nExplore\nSpaces\nOrganizations\nYou\n\nORGANIZATION\n\nIntegration Review Organization (local only)\n\nFictional organization for the local design audit. No affiliation, access, or service is offered.\n\nVisit the official site ↗\n\nOPERATING PLACES\n\nSpaces\n\nPlaces this Organization operates.\n\nIntegration Review Space (local only)\n\n469 Franklin Street, 469 Franklin Street, Buffalo, NY · Fictional published layout fixture using an existing Place reference. This is not a real Space or an assertion about 469 Franklin.\n\nPUBLISHED ACTIVITY\n\nEvents\n\nEvent hosts keep control of registration, timing, capacity, and attendance.\n\nNo current or upcoming Events are published for this Organization.\n\nCURRENT OPENINGS\n\nJobs\n\nOpenings remain source-owned. Follow each credited source for requirements and the application decision.\n\nNo current Job openings are published for this Organization.\n\nSource and stewardship\nBuffalo Projects\nYour profile\nOrganizations\nSpaces\nWorking room\nBuffalo calendar\nBuffalo jobs\nBuffalo AI guide\nJobs report\nMethodology\nAbout\nPrivacy\nTerms\nUpdates on X ↗",
+    "links": [
+      {
+        "text": "Visit the official site ↗",
+        "url": "https://example.org"
+      },
+      {
+        "text": "Integration Review Space (local only)",
+        "url": "/spaces/integration-review-space"
+      },
+      {
+        "text": "Suggest a correction",
+        "url": "/organizations/integration-review-organization/corrections"
+      },
+      {
+        "text": "Manage this Organization",
+        "url": "/manage/organizations/organization%3Aintegration-review"
+      }
+    ],
+    "axe": []
+  },
+  {
+    "route": "/spaces/integration-review-space",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/spaces/integration-review-space",
+    "text": "Skip to content\nExplore\nSpaces\nOrganizations\nYou\n\nACTIVE SPACE\n\nIntegration Review Space (local only)\n\nFictional published layout fixture using an existing Place reference. This is not a real Space or an assertion about 469 Franklin.\n\nPlan your visit\nPLACE\n469 Franklin Street, 469 Franklin Street, Buffalo, NY\nOPERATOR\nIntegration Review Organization (local only)\nACCESS\nLocal design fixture only. No attendance or booking is offered.\nSPACE REQUESTS\nRequests closed\nVisit the operator ↗\nWhat you can do here\nReview the published experience\n\nInspect layout, sources, and operator links with representative content.\n\nEvents here\n\nExplore the event for its schedule and the host’s registration details.\n\nNo current Events are linked to this Place. Browse the full calendar for source-backed activity across Buffalo.\n\nBrowse all Events\nAbout this Space record\n\nSpace record updated Sep 2, 2026.\n\nAll Spaces\nBuffalo Projects\nYour profile\nOrganizations\nSpaces\nWorking room\nBuffalo calendar\nBuffalo jobs\nBuffalo AI guide\nJobs report\nMethodology\nAbout\nPrivacy\nTerms\nUpdates on X ↗",
+    "links": [
+      {
+        "text": "Integration Review Organization (local only)",
+        "url": "/organizations/integration-review-organization"
+      },
+      {
+        "text": "Visit the operator ↗",
+        "url": "https://example.org"
+      },
+      {
+        "text": "Browse all Events",
+        "url": "/events"
+      },
+      {
+        "text": "All Spaces",
+        "url": "/spaces"
+      }
+    ],
+    "axe": []
+  },
+  {
+    "route": "/jobs/tapecon-1st-shift-machine-operator-5ykdhi",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/jobs/tapecon-1st-shift-machine-operator-5ykdhi",
+    "text": "Skip to content\nExplore\nSpaces\nOrganizations\nYou\n← Back to jobs on the map\n\nSOURCE-CHECKED OPENING\n\n1st Shift Machine Operator\n\nTapecon · Location not listed\n\nThis source currently confirms 8 practical facts, including employer, location, compensation. Buffalo Projects checked the listing on August 26, 2026.\n\nKnown facts\n\nWhat the published source tells us. Unknown details stay unknown.\n\nEmployer\nTapecon\nLocation\nLocation not listed\nCompensation\n$18–$21 per hour\nEmployment type\nUnknown\nWork mode\nUnknown\nSector\nTechnology\nPosted\nAugust 20, 2026\nDeadline\nNot listed\nLast checked\nAugust 26, 2026\nBuffalo Projects indexes this opening and credits its source. It does not accept the application, represent the employer, or fill in facts that were not published. Confirm every detail at the source before applying.\nVerify before applying. The published source did not give Buffalo Projects a reliable deadline. Check those details on the employer’s listing before you apply.\nContinue at the source\n\nBuffalo Projects helps you inspect the listing. The employer owns the application and remains final authority.\n\nApply at source ↗\nJobs at Tapecon\nTechnology jobs\nAll Buffalo and WNY jobs",
+    "links": [
+      {
+        "text": "← Back to jobs on the map",
+        "url": "/jobs"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4436219"
+      },
+      {
+        "text": "Jobs at Tapecon",
+        "url": "/jobs/employer/tapecon"
+      },
+      {
+        "text": "Technology jobs",
+        "url": "/jobs/sector/technology"
+      },
+      {
+        "text": "All Buffalo and WNY jobs",
+        "url": "/jobs"
+      }
+    ],
+    "axe": []
+  },
+  {
+    "route": "/jobs/employer/moog",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/jobs/employer/moog",
+    "text": "Skip to content\nExplore\nSpaces\nOrganizations\nYou\n\nBUFFALO PROJECTS / JOBS / EMPLOYER\n\nJobs at Moog\n\nCurrent openings attributed to Moog. Buffalo Projects sends every application to the credited listing source.\n\n174 CURRENT OPENINGS\n\nBuffalo Projects credits the listing source and sends applications there. Missing facts stay unknown; the source is final authority.\nWhat the current sources show\nCURRENT OPENINGS\n174\nPUBLISHED LOCATIONS\n1\nFIELDS REPRESENTED\n1\nLISTINGS WITH PAY\n0\n\n1 credited source · Most recently checked August 26, 2026\n\nPlaces represented\nBuffalo\n174\nFields represented\nManufacturing\n174\nA&T Engineering Technician- 1st or 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician I - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - 1st Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - 3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - Sub Assembly\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II- 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAdditive Manufacturing Technician\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAdvanced Manufacturing Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAdvanced Manufacturing Engineering Manager\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAftermarket and Sustainment Director\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAI Program Manager\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAI Systems Analyst\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAssistant Corporate Counsel, Supply Chain\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAssociate Conceptual Design Engineer, Electronics Packaging\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAssociate Project Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nBusiness Modernization - Project Manager - ERP Operations -\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nBusiness Modernization - Project Manager - Finance\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nBusiness Modernization - Project Manager - Planning\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nBusiness Modernization, Project Manager - Sales & Services\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nBusiness Systems Quality Manager\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nBusinesss Modernization - Project Manager - MES Operations\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nChief Security Officer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nCNC Programmer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nCompensation Specialist\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nConfiguration Management Coordinator II\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nContract Administrator\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nContract Security Program Officer (CPSO)\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nContracts Lead\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nContracts Manager\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nControls Governance, Manager\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nCorporate AI Security Architect\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nCorporate AI Security Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nCost Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nData Product Owner\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nDesign Drafter\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nDevelopment Systems Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nDirector of Product Engineering & New Product Introduction (NPI)\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nDirector, SAP Technology & Solutions\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nEDM Machinist - 3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nEDM Machinist I - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nEDM Machinist I - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nEDM Machinist II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nElectrical Design Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nElectrical Design Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nElectronic Calibration Technician\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nElectronics Assembler I - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nElectronics Assembler II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nElectronics Product Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nElectronics Technician II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nEngineer Sr., Systems\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nEngineering Continuous Improvement & Process Manager\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nEnterprise Controls Integration, Manager\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nEnterprise Risk and Compliance Program Manager\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nERP Process Analyst - Cost Accounting\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nFabrication & Maintenance B - 3rd shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nFinish/Deburr Technician I - 3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nFinisher III\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nFinisher III - 1st Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nFinisher III - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nGlobal Business Process Owner - SAP Operations\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nGlobal Compensation Partner\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nGlobal HR Business Partner\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nGlobal Trade Compliance Manager - Commercial Aircraft Group\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nGlobal Trade Compliance Manager - Defense Division\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nGrind Machinist - 2nd/3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nGrind Machinist I - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nGrind Machinist I - 3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nGrind Machinist II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nGrind Machinist II - 2nd/3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nIndustrial Hydraulic Mechanic - 3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nInformation Systems Security Officer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nIntern, Electrical Engineering\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nIPT Lead Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nIPT Lead Engineer - Development\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nKnowledge Management Engineering Manager\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nLathe Machinist I - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nLathe Machinist II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nLathe Machinist II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nLathe Machinist II - 3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nLathe Machinist II - Mazak - 3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nMachinist I - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nMachinist I - 2nd/3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nMachinist I - 3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nMachinist II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nMachinist II - 3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nMachinist III - 2nd/3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nMachinist III - 3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nMachinist III- 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nMachinist IV - 3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nMachinist IV -2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nManager, Subcontracts Management\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nManufacturing Automation Lead Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nManufacturing Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nManufacturing Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nManufacturing Engineer/CNC Programmer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nManufacturing Engineer/CNC Programmer - Milling\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nMan",
+    "links": [
+      {
+        "text": "Buffalo174",
+        "url": "/jobs/location/buffalo"
+      },
+      {
+        "text": "Manufacturing174",
+        "url": "/jobs/sector/manufacturing"
+      },
+      {
+        "text": "A&T Engineering Technician- 1st or 2nd Shift",
+        "url": "/jobs/moog-a-and-t-engineering-technician-1st-or-2nd-shift-1dx6fni"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/A-T-Engineering-Technician--1st-or-2nd-Shift_R-25-14807-1"
+      },
+      {
+        "text": "A&T Technician I - 2nd Shift",
+        "url": "/jobs/moog-a-and-t-technician-i-2nd-shift-1gtjnam"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/A-T-Technician-I---2nd-Shift_R-26-18146"
+      },
+      {
+        "text": "A&T Technician II - 1st Shift",
+        "url": "/jobs/moog-a-and-t-technician-ii-1st-shift-7yulmz"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/A-T-Technician-II---1st-Shift_R-26-19698-1"
+      },
+      {
+        "text": "A&T Technician II - 2nd Shift",
+        "url": "/jobs/moog-a-and-t-technician-ii-2nd-shift-1p4fwc8"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/A-T-Technician-II---2nd-Shift_R-26-17945"
+      },
+      {
+        "text": "A&T Technician II - 2nd Shift",
+        "url": "/jobs/moog-a-and-t-technician-ii-2nd-shift-38491n"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/A-T-Technician-II---2nd-Shift_R-26-18787"
+      },
+      {
+        "text": "A&T Technician II - 2nd Shift",
+        "url": "/jobs/moog-a-and-t-technician-ii-2nd-shift-1l01zsg"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/A-T-Technician-II---2nd-Shift_R-26-19095"
+      },
+      {
+        "text": "A&T Technician II - 2nd Shift",
+        "url": "/jobs/moog-a-and-t-technician-ii-2nd-shift-fol2s2"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/A-T-Technician-II---2nd-Shift_R-26-19699"
+      },
+      {
+        "text": "A&T Technician II - 3rd Shift",
+        "url": "/jobs/moog-a-and-t-technician-ii-3rd-shift-6m595r"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/A-T-Technician-II---3rd-Shift_R-26-17946"
+      },
+      {
+        "text": "A&T Technician II - Sub Assembly",
+        "url": "/jobs/moog-a-and-t-technician-ii-sub-assembly-111dmcq"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/A-T-Technician-II---Sub-Assembly_R-26-19714"
+      },
+      {
+        "text": "A&T Technician II- 2nd Shift",
+        "url": "/jobs/moog-a-and-t-technician-ii-2nd-shift-1smpri1"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/A-T-Technician-II--2nd-Shift_R-26-18869-1"
+      },
+      {
+        "text": "Additive Manufacturing Technician",
+        "url": "/jobs/moog-additive-manufacturing-technician-1a5w31s"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/Additive-Manufacturing-Technician_R-26-19521"
+      },
+      {
+        "text": "Advanced Manufacturing Engineer",
+        "url": "/jobs/moog-advanced-manufacturing-engineer-djth7h"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/Advanced-Manufacturing-Engineer_R-26-18369"
+      },
+      {
+        "text": "Advanced Manufacturing Engineering Manager",
+        "url": "/jobs/moog-advanced-manufacturing-engineering-manager-1mgbt0f"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/Advanced-Manufacturing-Engineering-Manager_R-25-15179"
+      },
+      {
+        "text": "Aftermarket and Sustainment Director",
+        "url": "/jobs/moog-aftermarket-and-sustainment-director-g4mdyk"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/Sustainment-Mega-Pursuit-Director_R-25-14596-1"
+      }
+    ],
+    "axe": []
+  },
+  {
+    "route": "/jobs/location/buffalo",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/jobs/location/buffalo",
+    "text": "Skip to content\nExplore\nSpaces\nOrganizations\nYou\n\nBUFFALO PROJECTS / JOBS / LOCATION\n\nJobs in Buffalo\n\nCurrent openings whose published location includes Buffalo. Unknown and remote details stay exactly as the source supplied them.\n\n290 CURRENT OPENINGS\n\nBuffalo Projects credits the listing source and sends applications there. Missing facts stay unknown; the source is final authority.\nWhat the current sources show\nCURRENT OPENINGS\n290\nEMPLOYERS HIRING\n28\nFIELDS REPRESENTED\n5\nLISTINGS WITH PAY\n46\n\n7 credited sources · Most recently checked August 26, 2026\n\nEmployers hiring here\nMoog\n174\nSeneca Buffalo Creek Casino / Seneca Gaming Corporation\n37\nGeneral Mills\n10\nPeeva\n7\nFounders Software\n6\nHeronAI\n6\nM&T Bank\n6\nThe Bonadio Group\n6\nFields represented\nManufacturing\n184\nTechnology\n56\nRetail Hospitality Food\n37\nFinance Insurance\n7\nProfessional Services\n6\nEnterprise Account Executive\n\nAireXpert · Buffalo, New York\n\n$80,000–$280,000 per year\n\nApply at source ↗\nSenior Implementation Leader\n\nAireXpert · Buffalo, New York\n\nNot listed\n\nApply at source ↗\nTech Ops Insights Manager & MRO Partnerships\n\nAireXpert · Buffalo, New York\n\nNot listed\n\nApply at source ↗\nAccount Manager/Customer Success Manager – Remix Logistics\n\nARCA · Buffalo\n\n$70,000–$70,000 per year\n\nApply at source ↗\nBusiness Development Representative\n\nARCA · Buffalo\n\n$80,000–$140,000 per year\n\nApply at source ↗\nDirector of Operations – Remix Logistics\n\nARCA · Buffalo\n\n$95,000–$125,000 per year\n\nApply at source ↗\nFulfillment Team/Warehouse – Remix\n\nARCA · Buffalo\n\nNot listed\n\nApply at source ↗\nInside Sales Account Manager (Buffalo, NY)\n\nARCA · Buffalo\n\n$91,000–$111,000 per year\n\nApply at source ↗\nSenior GNC Engineer\n\nBechamo · Buffalo, New York\n\n$110,000–$200,000 per year\n\nApply at source ↗\nCoachMePlus - DevOps Engineer\n\nCoachMePlus · Buffalo, NY\n\n$120,000–$160,000 per year\n\nApply at source ↗\nCoachMePlus - Senior Backend Engineer\n\nCoachMePlus · Buffalo, NY\n\n$120,000–$160,000 per year\n\nApply at source ↗\nCoachMePlus - Senior Frontend Engineer\n\nCoachMePlus · Buffalo, NY\n\n$120,000–$160,000 per year\n\nApply at source ↗\nCoachMePlus - Senior Software Engineer (AI/ML)\n\nCoachMePlus · Buffalo, NY\n\n$150,000–$175,000 per year\n\nApply at source ↗\nCoachMePlus - Senior Test Automation Engineer\n\nCoachMePlus · Buffalo, NY\n\n$120,000–$160,000 per year\n\nApply at source ↗\nAccount Manager\n\nFitzMark · Buffalo, New York\n\n$50,000–$60,000 per year\n\nApply at source ↗\nBusiness Development Representative\n\nFitzMark · Buffalo, New York\n\n$50,000–$50,000 per year\n\nApply at source ↗\nCarrier Sales Representative\n\nFitzMark · Buffalo, New York\n\n$45,000–$45,000 per year\n\nApply at source ↗\nEnterprise Business Development Representative\n\nFitzMark · Buffalo, New York\n\n$70,000–$80,000 per year\n\nApply at source ↗\nFloe - Associate Product Engineer\n\nFloe · Buffalo\n\n$90,000–$220,000 per year\n\nApply at source ↗\nFloe - Founding Field Operations Lead\n\nFloe · Buffalo\n\nNot listed\n\nApply at source ↗\nFloe - Strategic Accounts Manager\n\nFloe · Buffalo\n\n$70,000–$110,000 per year\n\nApply at source ↗\nCUSTOMER IMPLEMENTATION SPECIALIST\n\nFounders Software · Buffalo, New York\n\n$45,000–$185,000 per year\n\nApply at source ↗\nCUSTOMER SOFTWARE SUPPORT SPECIALIST\n\nFounders Software · Buffalo, New York\n\n$35,000–$130,000 per year\n\nApply at source ↗\nNET DEVELOPER\n\nFounders Software · Buffalo, New York\n\n$140,000–$205,000 per year\n\nApply at source ↗\nQUALITY ASSURANCE TESTER\n\nFounders Software · Buffalo, New York\n\nNot listed\n\nApply at source ↗\nSALES DEVELOPMENT REPRESENTATIVE\n\nFounders Software · Buffalo, New York\n\n$50,000–$90,000 per year\n\nApply at source ↗\nSENIOR ACCOUNT EXECUTIVE\n\nFounders Software · Buffalo, New York\n\n$80,000–$80,000 per year\n\nApply at source ↗\nControls Electrician Technician - Flour Mill\n\nGeneral Mills · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nFood Safety and Quality Lab Technician - Day Shift - Buffalo Plant\n\nGeneral Mills · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nFood Safety and Quality Lab Technician - Night Shift - Buffalo Plant\n\nGeneral Mills · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nGeneral Maintenance Mechanic - Flour Mill\n\nGeneral Mills · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nLogistics Supervisor - Nights - Buffalo, NY\n\nGeneral Mills · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nLogistics Supervisor (Swing shift) - Buffalo, NY\n\nGeneral Mills · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nManufacturing Maintenance Planner - Buffalo, NY\n\nGeneral Mills · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nPacking Mechanic – Cereal\n\nGeneral Mills · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nSr. Project Engineer - Buffalo, NY\n\nGeneral Mills · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nStationary Engineer - Cereal\n\nGeneral Mills · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nKitchen Porter\n\nGo Veggies · Buffalo, New York\n\nNot listed\n\nApply at source ↗\nDirect Sales Associate\n\nGreenlight Networks · Buffalo, NY\n\n$20–$20 per hour\n\nApply at source ↗\nFull Stack Developer\n\nHelm · Buffalo, New York\n\n$130,000–$220,000 per year\n\nApply at source ↗\nBackend Developer\n\nHeronAI · Buffalo, New York\n\n$145,000–$230,000 per year\n\nApply at source ↗\nData Developer\n\nHeronAI · Buffalo, New York\n\n$140,000–$205,000 per year\n\nApply at source ↗\nDevOps Developer\n\nHeronAI · Buffalo, New York\n\n$105,000–$205,000 per year\n\nApply at source ↗\nFrontend Developer\n\nHeronAI · Buffalo, New York\n\n$130,000–$220,000 per year\n\nApply at source ↗\nHead of Engineering\n\nHeronAI · Buffalo, New York\n\n$170,000–$280,000 per year\n\nApply at source ↗\nSolutions Developer (Accounting/FinTech)\n\nHeronAI · Buffalo, New York\n\n$70,000–$250,000 per year\n\nApply at source ↗\nProduct Owner\n\nImmersed Games · Buffalo, New York\n\n$135,000–$220,000 per year\n\nApply at source ↗\nMid-Level Front-End Developer\n\nInfiuss Health · Buffalo, New York\n\n$130,000–$220,000 per year\n\nApply at source ↗\nSenior Full Stack Developer (Remote)\n\nInfiuss Health · Buffalo, New York\n\n$140,000–$220,000 per year\n\nApply at source ↗\nKangarootime - Customer Experience Specialist\n\nKangarootime · Buffalo\n\n$24–$25 per hour\n\nApply at source ↗\n2027 Summer Commercial Bank Internship - Buffalo (Credit)\n\nKeyBank · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nCommercial Credit Associate\n\nM&T Bank · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nCommercial Credit Associate, Private Banking\n\nM&T Bank · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nConsumer Credit Representative III - M&T Center/ Buffalo NY\n\nM&T Bank · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nDesign Producer - Enterprise Design System\n\nM&T Bank · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nLead Software Engineer\n\nM&T Bank · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nTalent Acquisition Coordinator\n\nM&T Bank · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nFront End Developer\n\nMean Guppy · Buffalo, New York\n\n$130,000–$220,000 per year\n\nApply at source ↗\nA&T Engineering Technician- 1st or 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician I - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - 1st Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - 3rd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II - Sub Assembly\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nA&T Technician II- 2nd Shift\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAdditive Manufacturing Technician\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAdvanced Manufacturing Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAdvanced Manufacturing Engineering Manager\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAftermarket and Sustainment Director\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAI Program Manager\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAI Systems Analyst\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAssistant Corporate Counsel, Supply Chain\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAssociate Conceptual Design Engineer, Electronics Packaging\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nAssociate Project Engineer\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nBusiness Modernization - Project Manager - ERP Operations -\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nBusiness Modernization - Project Manager - Finance\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nBusiness Modernization - Project Manager - Planning\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nBusiness Modernization, Project Manager - Sales & Services\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nBusiness Systems Quality Manager\n\nMoog · Buffalo, NY\n\nNot listed\n\nApply at source ↗\nBusinesss Modernization - Project Manager - MES Operations\n\nMoog · Buffa",
+    "links": [
+      {
+        "text": "Moog174",
+        "url": "/jobs/employer/moog"
+      },
+      {
+        "text": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation37",
+        "url": "/jobs/employer/seneca-buffalo-creek-casino-seneca-gaming-corporation"
+      },
+      {
+        "text": "General Mills10",
+        "url": "/jobs/employer/general-mills"
+      },
+      {
+        "text": "Peeva7",
+        "url": "/jobs/employer/peeva"
+      },
+      {
+        "text": "Founders Software6",
+        "url": "/jobs/employer/founders-software"
+      },
+      {
+        "text": "HeronAI6",
+        "url": "/jobs/employer/heronai"
+      },
+      {
+        "text": "M&T Bank6",
+        "url": "/jobs/employer/m-and-t-bank"
+      },
+      {
+        "text": "The Bonadio Group6",
+        "url": "/jobs/employer/the-bonadio-group"
+      },
+      {
+        "text": "Manufacturing184",
+        "url": "/jobs/sector/manufacturing"
+      },
+      {
+        "text": "Technology56",
+        "url": "/jobs/sector/technology"
+      },
+      {
+        "text": "Retail Hospitality Food37",
+        "url": "/jobs/sector/retail-hospitality-food"
+      },
+      {
+        "text": "Finance Insurance7",
+        "url": "/jobs/sector/finance-insurance"
+      },
+      {
+        "text": "Professional Services6",
+        "url": "/jobs/sector/professional-services"
+      },
+      {
+        "text": "Enterprise Account Executive",
+        "url": "/jobs/airexpert-enterprise-account-executive-1g7p7v"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://www.airexpert.net/careers/enterprise-account-executive"
+      },
+      {
+        "text": "Senior Implementation Leader",
+        "url": "/jobs/airexpert-senior-implementation-leader-17mvixf"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://www.airexpert.net/careers/implementation-lead"
+      },
+      {
+        "text": "Tech Ops Insights Manager & MRO Partnerships",
+        "url": "/jobs/airexpert-tech-ops-insights-manager-and-mro-partnerships-y5c4gb"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://www.airexpert.net/careers/tech-ops-insights-manager-mro-partnerships"
+      },
+      {
+        "text": "Account Manager/Customer Success Manager – Remix Logistics",
+        "url": "/jobs/arca-account-manager-customer-success-manager-remix-logistics-1hud06c"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://www.arcaindustries.com/jobs/account-manager-customer-success-manager-remix-logistics/"
+      },
+      {
+        "text": "Business Development Representative",
+        "url": "/jobs/arca-business-development-representative-xy7z7q"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://www.arcaindustries.com/jobs/business-development-representative/"
+      },
+      {
+        "text": "Director of Operations – Remix Logistics",
+        "url": "/jobs/arca-director-of-operations-remix-logistics-1qq05fa"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://www.arcaindustries.com/jobs/director-of-operations-remix-logistics/"
+      },
+      {
+        "text": "Fulfillment Team/Warehouse – Remix",
+        "url": "/jobs/arca-fulfillment-team-warehouse-remix-1sqe6ez"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://www.arcaindustries.com/jobs/fulfillment-team-warehouse-remix/"
+      },
+      {
+        "text": "Inside Sales Account Manager (Buffalo, NY)",
+        "url": "/jobs/arca-inside-sales-account-manager-buffalo-ny-esmr0n"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://www.arcaindustries.com/jobs/inside-sales-account-manager-buffalo-ny/"
+      },
+      {
+        "text": "Senior GNC Engineer",
+        "url": "/jobs/bechamo-senior-gnc-engineer-1lzyigt"
+      }
+    ],
+    "axe": []
+  },
+  {
+    "route": "/jobs/sector/technology",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/jobs/sector/technology",
+    "text": "Skip to content\nExplore\nSpaces\nOrganizations\nYou\n\nBUFFALO PROJECTS / JOBS / SECTOR\n\nTechnology jobs in Buffalo and WNY\n\nCurrent technology openings collected from credited employer, public, and local sources.\n\n154 CURRENT OPENINGS\n\nBuffalo Projects credits the listing source and sends applications there. Missing facts stay unknown; the source is final authority.\nWhat the current sources show\nCURRENT OPENINGS\n154\nEMPLOYERS HIRING\n34\nPUBLISHED LOCATIONS\n1\nLISTINGS WITH PAY\n138\n\n1 credited source · Most recently checked August 26, 2026\n\nEmployers hiring\nACV Auctions\n38\nCentivo\n17\nRich Products Corporation\n16\nARCA\n10\nPeeva\n7\nFounders Software\n6\nHeronAI\n6\nCoachMePlus\n5\nPlaces represented\nBuffalo\n56\nAccount Manager (9:30AM- 6:00PM EST) BASE PAY+UNCAPPED COMMISSION\n\nACV Auctions · USA\n\n$70,000–$125,000 per year\n\nApply at source ↗\nAccount Support Representative - Titles\n\nACV Auctions · USA\n\n$80,000–$160,000 per year\n\nApply at source ↗\nAccount Support Representative 11:30a-8p\n\nACV Auctions · USA\n\n$80,000–$160,000 per year\n\nApply at source ↗\nAccount Support Representative 11:30a-8p\n\nACV Auctions · USA\n\n$80,000–$160,000 per year\n\nApply at source ↗\nAI Application Security Architect\n\nACV Auctions · USA\n\n$120,000–$220,000 per year\n\nApply at source ↗\nAnalytics Engineer III, Assurance\n\nACV Auctions · USA\n\n$115,000–$195,000 per year\n\nApply at source ↗\nBilingual, Account Manager (BASE PAY+UNCAPPED COMMISSION)\n\nACV Auctions · USA\n\n$70,000–$125,000 per year\n\nApply at source ↗\nCapital Sales - Customer Relationship Manager - Capital\n\nACV Auctions · USA\n\n$40,000–$185,000 per year\n\nApply at source ↗\nCommercial Analytics Director\n\nACV Auctions · USA\n\nNot listed\n\nApply at source ↗\nCustomer Experience Analyst I\n\nACV Auctions · USA\n\n$35,000–$105,000 per year\n\nApply at source ↗\nDealmaker (3:30 PM- 12:00 AM EST) BASE PAY+UNCAPPED COMMISSION\n\nACV Auctions · USA\n\n$135,000–$220,000 per year\n\nApply at source ↗\nDocument Management Administrator\n\nACV Auctions · USA\n\n$75,000–$130,000 per year\n\nApply at source ↗\nDocument Management Administrator, Titles\n\nACV Auctions · USA\n\n$75,000–$130,000 per year\n\nApply at source ↗\nElectrical Engineer IV\n\nACV Auctions · USA\n\n$90,000–$175,000 per year\n\nApply at source ↗\nEmbedded Systems Engineer IV, R&D\n\nACV Auctions · USA\n\n$95,000–$205,000 per year\n\nApply at source ↗\nEngineering Change Analyst III\n\nACV Auctions · USA\n\n$65,000–$120,000 per year\n\nApply at source ↗\nLead Product Manager, Inspections\n\nACV Auctions · USA\n\n$135,000–$230,000 per year\n\nApply at source ↗\nLead Product Manager, Marketplace\n\nACV Auctions · USA\n\n$135,000–$230,000 per year\n\nApply at source ↗\nLead Transportation Specialist - Dispatch Operations\n\nACV Auctions · USA\n\nNot listed\n\nApply at source ↗\nMachine Learning Engineer III, Data\n\nACV Auctions · USA\n\n$135,000–$270,000 per year\n\nApply at source ↗\nMachine Learning Engineer IV, Data\n\nACV Auctions · USA\n\n$135,000–$270,000 per year\n\nApply at source ↗\nMarket Strategy Analyst I\n\nACV Auctions · USA\n\nNot listed\n\nApply at source ↗\nNetwork Engineer II\n\nACV Auctions · USA\n\n$105,000–$190,000 per year\n\nApply at source ↗\nPayment Specialist\n\nACV Auctions · USA\n\n$45,000–$80,000 per year\n\nApply at source ↗\nSenior Associate, Corporate Development & Strategy\n\nACV Auctions · USA\n\n$105,000–$180,000 per year\n\nApply at source ↗\nSenior Director, Product Management\n\nACV Auctions · USA\n\n$180,000–$285,000 per year\n\nApply at source ↗\nSenior Product Manager, Order Management Systems\n\nACV Auctions · USA\n\n$135,000–$230,000 per year\n\nApply at source ↗\nSenior Sales Executive\n\nACV Auctions · USA\n\n$95,000–$185,000 per year\n\nApply at source ↗\nSoftware Engineer III, Vehicle Intelligence\n\nACV Auctions · USA\n\n$140,000–$205,000 per year\n\nApply at source ↗\nSoftware Engineer IV, Data\n\nACV Auctions · USA\n\n$140,000–$205,000 per year\n\nApply at source ↗\nSoftware Engineer IV, Data\n\nACV Auctions · USA\n\n$140,000–$205,000 per year\n\nApply at source ↗\nSoftware Engineer IV, Viper Engineering\n\nACV Auctions · USA\n\n$140,000–$205,000 per year\n\nApply at source ↗\nSr People Operations Business Partner, Product & Technology\n\nACV Auctions · USA\n\n$120,000–$235,000 per year\n\nApply at source ↗\nStaff Database Engineer, MAX Digital\n\nACV Auctions · USA\n\n$100,000–$205,000 per year\n\nApply at source ↗\nStaff Software Engineer, Capital\n\nACV Auctions · USA\n\n$150,000–$250,000 per year\n\nApply at source ↗\nTransportation Admin - Dispatch Operations\n\nACV Auctions · USA\n\nNot listed\n\nApply at source ↗\nTransportation Specialist, Auction Services\n\nACV Auctions · USA\n\nNot listed\n\nApply at source ↗\nTreasury Manager\n\nACV Auctions · USA\n\n$110,000–$185,000 per year\n\nApply at source ↗\nEnterprise Account Executive\n\nAireXpert · Buffalo, New York\n\n$80,000–$280,000 per year\n\nApply at source ↗\nSenior Implementation Leader\n\nAireXpert · Buffalo, New York\n\nNot listed\n\nApply at source ↗\nTech Ops Insights Manager & MRO Partnerships\n\nAireXpert · Buffalo, New York\n\nNot listed\n\nApply at source ↗\nMechanical Engineer\n\nAMPAworks · United States\n\n$95,000–$160,000 per year\n\nApply at source ↗\nMechanical Engineer Intern\n\nAMPAworks · United States\n\n$40,000–$85,000 per year\n\nApply at source ↗\nOperations Specialist/Associate (On-site Rochester or Buffalo)\n\nAMPAworks · United States\n\n$45,000–$120,000 per year\n\nApply at source ↗\nSoftware Engineer\n\nArbol · New York Area\n\n$80,000–$120,000 per year\n\nApply at source ↗\nAccount Manager/Customer Success Manager – Remix Logistics\n\nARCA · Buffalo\n\n$70,000–$70,000 per year\n\nApply at source ↗\nBusiness Development Representative\n\nARCA · Buffalo\n\n$80,000–$140,000 per year\n\nApply at source ↗\nDirector of Operations – Remix Logistics\n\nARCA · Buffalo\n\n$95,000–$125,000 per year\n\nApply at source ↗\nElectrical Intake Technician L1\n\nARCA · Location not listed\n\n$40,000–$75,000 per year\n\nApply at source ↗\nFinancial Controller\n\nARCA · Location not listed\n\n$100,000–$150,000 per year\n\nApply at source ↗\nFulfillment Team/Warehouse – Remix\n\nARCA · Buffalo\n\nNot listed\n\nApply at source ↗\nInside Sales Account Manager (Buffalo, NY)\n\nARCA · Buffalo\n\n$91,000–$111,000 per year\n\nApply at source ↗\nLiquidation Channel Manager\n\nARCA · Location not listed\n\n$70,000–$175,000 per year\n\nApply at source ↗\nVice President\n\nARCA · Location not listed\n\n$150,000–$225,000 per year\n\nApply at source ↗\nWaste Management, Account Manager\n\nARCA · Location not listed\n\n$100,000–$120,000 per year\n\nApply at source ↗\nEmbedded Software Engineer\n\nBechamo · New York Area\n\n$120,000–$205,000 per year\n\nApply at source ↗\nSenior GNC Engineer\n\nBechamo · Buffalo, New York\n\n$110,000–$200,000 per year\n\nApply at source ↗\nCentivo On-site Hiring Event for Member Care Specialists\n\nCentivo · United States; Buffalo\n\n$20–$23 per hour\n\nApply at source ↗\nClaims Adjustor\n\nCentivo · United States; Buffalo\n\n$19–$23 per hour\n\nApply at source ↗\nClaims Auditor\n\nCentivo · United States; Buffalo\n\n$55,000–$60,000 per year\n\nApply at source ↗\nClaims Business Analyst\n\nCentivo · United States;\n\n$80,000–$100,000 per year\n\nApply at source ↗\nClaims Supervisor\n\nCentivo · United States; Buffalo\n\n$70,000–$77,000 per year\n\nApply at source ↗\nClient Success Executive - Middle Market\n\nCentivo · United States;\n\n$110,000–$125,000 per year\n\nApply at source ↗\nClient Success Executive - National Accounts\n\nCentivo · United States;\n\n$115,000–$135,000 per year\n\nApply at source ↗\nClient Success Manager\n\nCentivo · United States;\n\n$75,000–$80,000 per year\n\nApply at source ↗\nCustomer Service Supervisor (Healthcare)\n\nCentivo · United States; Buffalo\n\n$70,000–$75,000 per year\n\nApply at source ↗\nDirector Claims Management Ancillary Services (CMAS)\n\nCentivo · United States;\n\n$135,000–$145,000 per year\n\nApply at source ↗\nDirector Product Management - Risk Management\n\nCentivo · United States;\n\n$175,000–$175,000 per year\n\nApply at source ↗\nIT Help Desk Technician I\n\nCentivo · United States; Buffalo\n\n$28–$30 per hour\n\nApply at source ↗\nMember Care Specialist\n\nCentivo · United States; Buffalo\n\n$20–$23 per hour\n\nApply at source ↗\nPlan Documents Manager\n\nCentivo · United States;\n\n$105,000–$120,000 per year\n\nApply at source ↗\nSenior Plan Documents Specialist\n\nCentivo · United States;\n\n$75,000–$85,000 per year\n\nApply at source ↗\nSubmit a Resume\n\nCentivo · United States;\n\nNot listed\n\nApply at source ↗\nVP Data Architecture & Integration\n\nCentivo · United States;\n\n$240,000–$240,000 per year\n\nApply at source ↗\nCoachMePlus - DevOps Engineer\n\nCoachMePlus · Buffalo, NY\n\n$120,000–$160,000 per year\n\nApply at source ↗\nCoachMePlus - Senior Backend Engineer\n\nCoachMePlus · Buffalo, NY\n\n$120,000–$160,000 per year\n\nApply at source ↗\nCoachMePlus - Senior Frontend Engineer\n\nCoachMePlus · Buffalo, NY\n\n$120,000–$160,000 per year\n\nApply at source ↗\nCoachMePlus - Senior Software Engineer (AI/ML)\n\nCoachMePlus · Buffalo, NY\n\n$150,000–$175,000 per year\n\nApply at source ↗\nCoachMePlus - Senior Test Automation Engineer\n\nCoachMePlus · Buffalo, NY\n\n$120,000–$160,000 per year\n\nApply at source ↗\nAccount Manager\n\nFitzMark · Buffalo, New York\n\n$50,000–$60,000 per year\n\nApply at source ↗\nBusiness Development Representative\n\nFitzMark · Buf",
+    "links": [
+      {
+        "text": "ACV Auctions38",
+        "url": "/jobs/employer/acv-auctions"
+      },
+      {
+        "text": "Centivo17",
+        "url": "/jobs/employer/centivo"
+      },
+      {
+        "text": "Rich Products Corporation16",
+        "url": "/jobs/employer/rich-products-corporation"
+      },
+      {
+        "text": "ARCA10",
+        "url": "/jobs/employer/arca"
+      },
+      {
+        "text": "Peeva7",
+        "url": "/jobs/employer/peeva"
+      },
+      {
+        "text": "Founders Software6",
+        "url": "/jobs/employer/founders-software"
+      },
+      {
+        "text": "HeronAI6",
+        "url": "/jobs/employer/heronai"
+      },
+      {
+        "text": "CoachMePlus5",
+        "url": "/jobs/employer/coachmeplus"
+      },
+      {
+        "text": "Buffalo56",
+        "url": "/jobs/location/buffalo"
+      },
+      {
+        "text": "Account Manager (9:30AM- 6:00PM EST) BASE PAY+UNCAPPED COMMISSION",
+        "url": "/jobs/acv-auctions-account-manager-9-30am-6-00pm-est-base-pay-uncapped-commiss-z67g8z"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/37602"
+      },
+      {
+        "text": "Account Support Representative - Titles",
+        "url": "/jobs/acv-auctions-account-support-representative-titles-1hbr2kv"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/33654"
+      },
+      {
+        "text": "Account Support Representative 11:30a-8p",
+        "url": "/jobs/acv-auctions-account-support-representative-11-30a-8p-dh05iq"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/36886"
+      },
+      {
+        "text": "Account Support Representative 11:30a-8p",
+        "url": "/jobs/acv-auctions-account-support-representative-11-30a-8p-glb0dc"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/37872"
+      },
+      {
+        "text": "AI Application Security Architect",
+        "url": "/jobs/acv-auctions-ai-application-security-architect-1wbxac9"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/38267"
+      },
+      {
+        "text": "Analytics Engineer III, Assurance",
+        "url": "/jobs/acv-auctions-analytics-engineer-iii-assurance-i5e38r"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/38546"
+      },
+      {
+        "text": "Bilingual, Account Manager (BASE PAY+UNCAPPED COMMISSION)",
+        "url": "/jobs/acv-auctions-bilingual-account-manager-base-pay-uncapped-commission-drro2b"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/38557"
+      },
+      {
+        "text": "Capital Sales - Customer Relationship Manager - Capital",
+        "url": "/jobs/acv-auctions-capital-sales-customer-relationship-manager-capital-1ru01wj"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/37128"
+      },
+      {
+        "text": "Commercial Analytics Director",
+        "url": "/jobs/acv-auctions-commercial-analytics-director-1es6c4z"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/37640"
+      },
+      {
+        "text": "Customer Experience Analyst I",
+        "url": "/jobs/acv-auctions-customer-experience-analyst-i-1tofp76"
+      },
+      {
+        "text": "Apply at source ↗",
+        "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/37436"
+      },
+      {
+        "text": "Dealmaker (3:30 PM- 12:00 AM EST) BASE PAY+UNCAPPED COMMISSION",
+        "url": "/jobs/acv-auctions-dealmaker-3-30-pm-12-00-am-est-base-pay-uncapped-commission-1bahi06"
+      }
+    ],
+    "axe": []
+  }
+]

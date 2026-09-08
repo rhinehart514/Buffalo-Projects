@@ -6,14 +6,7 @@ import type { ComponentPropsWithRef } from "react";
 import { Check, ChevronDown } from "@/icons";
 import { cn } from "@/lib/utils";
 
-const triggerStyles = cn(
-  "flex h-11 w-full items-center justify-between gap-2 rounded-input sm:h-9 pointer-coarse:h-11",
-  "border border-input bg-background px-4 text-left text-base text-foreground sm:text-[0.9375rem]",
-  "transition-[background-color,border-color,box-shadow] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none hover:border-border-hover",
-  "focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-  "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
-  "data-[invalid]:border-destructive/60 data-[invalid]:focus-visible:border-destructive data-[invalid]:focus-visible:ring-destructive/35",
-);
+const triggerStyles = "ui-input ui-select-trigger";
 
 const popupMotion =
   "origin-[var(--transform-origin)] transition-[opacity,transform,translate,scale] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:scale-[.985] data-[ending-style]:scale-[.985] data-[starting-style]:translate-y-0.5 data-[ending-style]:translate-y-0.5 data-[side=bottom]:data-[starting-style]:-translate-y-0.5 data-[side=bottom]:data-[ending-style]:-translate-y-0.5 data-[side=top]:data-[starting-style]:translate-y-0.5 data-[side=top]:data-[ending-style]:translate-y-0.5 data-[side=left]:data-[starting-style]:translate-x-0.5 data-[side=left]:data-[ending-style]:translate-x-0.5 data-[side=right]:data-[starting-style]:-translate-x-0.5 data-[side=right]:data-[ending-style]:-translate-x-0.5 data-[ending-style]:duration-[calc(var(--bp-motion-micro)_-_30ms)] data-[ending-style]:ease-[var(--bp-ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
@@ -85,7 +78,7 @@ export function SelectPopup({ className, ref, ...props }: SelectPopupProps) {
       ref={ref}
       data-slot="select-popup"
       className={cn(
-        "max-h-[min(24rem,var(--available-height))] min-w-[var(--anchor-width)] overflow-y-auto rounded-dialog border border-border bg-card p-1.5 text-foreground shadow-lg",
+        "max-h-[min(24rem,var(--available-height))] min-w-[var(--anchor-width)] overflow-y-auto rounded-control border border-border bg-card p-6 text-foreground shadow-lg",
         popupMotion,
         className,
       )}
@@ -110,12 +103,12 @@ export function SelectItem({
       ref={ref}
       data-slot="select-item"
       className={cn(
-        "relative flex cursor-default select-none items-center gap-2 rounded-control py-2 pl-8 pr-3 text-[13px] outline-hidden transition-colors data-[highlighted]:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-default select-none items-center gap-2 rounded-control py-6 pl-6 pr-6 text-[13px] outline-hidden transition-colors data-[highlighted]:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}
     >
-      <span className="absolute left-2 flex size-3.5 items-center justify-center">
+      <span className="mr-2 flex size-4 items-center justify-center">
         <SelectPrimitive.ItemIndicator data-slot="select-item-indicator">
           <Check aria-hidden className="size-4 text-success" />
         </SelectPrimitive.ItemIndicator>
@@ -150,7 +143,7 @@ export function SelectGroupLabel({
       ref={ref}
       data-slot="select-group-label"
       className={cn(
-        "px-3 py-2 text-xs font-medium text-foreground-secondary",
+        "px-6 py-6 text-xs font-medium text-foreground-secondary",
         className,
       )}
       {...props}
@@ -172,7 +165,7 @@ export function SelectSeparator({
     <SelectPrimitive.Separator
       ref={ref}
       data-slot="select-separator"
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
+      className={cn("-mx-1 my-2 h-px bg-border", className)}
       {...props}
     />
   );

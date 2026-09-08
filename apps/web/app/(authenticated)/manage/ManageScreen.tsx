@@ -195,61 +195,99 @@ export function ManageReadyState({
   return (
     <PageShell
       className={styles["page"]}
-      contentClassName="max-w-reading pb-20 font-sans"
+      contentClassName={styles["overviewContent"]}
     >
-      <PageHeader
-        eyebrow="Management"
-        title="Your organizations and spaces"
-        description="Shape what people see. Choose a resource to edit, preview, and manage within your access."
-      />
+      <header className={styles["overviewHeader"]}>
+        <div>
+          <p className="eyebrow-strong">Manage</p>
+          <h1 className={styles["overviewTitle"]}>
+            Your organizations and spaces
+          </h1>
+          <p className={styles["overviewIntro"]}>
+            Keep public information useful, respond to requests, and bring your
+            group back together.
+          </p>
+        </div>
+        <ButtonLink
+          render={<Link href="/manage/cohorts" />}
+          variant="secondary"
+        >
+          Your Cohorts →
+        </ButtonLink>
+      </header>
 
       {managed.length > 0 ? (
-        <section aria-labelledby="managed-heading" className="mt-10">
-          <div className="flex items-baseline justify-between gap-4">
-            <div>
-              <h2
-                id="managed-heading"
-                className="text-base font-semibold text-foreground"
-              >
-                Managed by you
-              </h2>
-              <p className="mt-1 text-sm text-foreground-secondary">
-                Choose an organization, space, or cohort to continue.
-              </p>
-            </div>
-            <span className="text-xs tabular-nums text-foreground-tertiary">
-              {managed.length}
-            </span>
-          </div>
-          <ul className={styles["resourceList"]}>
-            {managed.map((resource) => (
-              <ResourceRow
-                key={`${resource.type}:${resource.id}`}
-                resource={resource}
-              />
-            ))}
-          </ul>
+        <section
+          aria-labelledby="managed-heading"
+          className={styles["managedSection"]}
+        >
+          <h2 id="managed-heading" className="sr-only">
+            Managed by you
+          </h2>
+          {(["organization", "space", "cohort"] as const).map((type) => {
+            const items = managed.filter((resource) => resource.type === type);
+            if (!items.length) {
+              return null;
+            }
+            const descriptions = {
+              organization: {
+                title: "Organizations",
+                description: "What people should know about your organization.",
+                task: "Edit information · Review public page",
+              },
+              space: {
+                title: "Spaces",
+                description:
+                  "The places you operate and the people asking to use them.",
+                task: "Review requests · Maintain access details",
+              },
+              cohort: {
+                title: "Cohorts",
+                description: "The groups you bring together to keep working.",
+                task: "Arrange meetings · Invite participants",
+              },
+            };
+            const section = descriptions[type];
+            return (
+              <div key={type} className={styles["resourceGroup"]}>
+                <div className={styles["groupContext"]}>
+                  <p className={styles["groupCount"]}>
+                    {String(items.length).padStart(2, "0")}
+                  </p>
+                  <h3>{section.title}</h3>
+                  <p>{section.description}</p>
+                  <span>{section.task}</span>
+                </div>
+                <ul className={styles["resourceList"]}>
+                  {items.map((resource) => (
+                    <ResourceRow
+                      key={`${resource.type}:${resource.id}`}
+                      resource={resource}
+                    />
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </section>
       ) : null}
 
       {participating.length > 0 ? (
-        <section aria-labelledby="participating-heading" className="mt-12">
-          <div className="flex items-baseline justify-between gap-4">
-            <div>
-              <h2
-                id="participating-heading"
-                className="text-base font-semibold text-foreground"
-              >
-                Available to you
-              </h2>
-              <p className="mt-1 text-sm text-foreground-secondary">
-                Places and groups you can access. Editing requires operator
-                permission.
-              </p>
-            </div>
-            <span className="text-xs tabular-nums text-foreground-tertiary">
-              {participating.length}
-            </span>
+        <section
+          aria-labelledby="participating-heading"
+          className={styles["participation"]}
+        >
+          <div>
+            <p className="eyebrow-strong">Participating</p>
+            <h2
+              id="participating-heading"
+              className="mt-3 text-2xl font-semibold"
+            >
+              Available to you
+            </h2>
+            <p className="mt-2 text-sm text-foreground-secondary">
+              Return to your group or the places you can access.
+            </p>
           </div>
           <ul className={styles["resourceList"]}>
             {participating.map((resource) => (

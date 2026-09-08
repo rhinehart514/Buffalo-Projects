@@ -94,6 +94,7 @@ function makeBuilder(overrides: Partial<Builder> = {}): Builder {
 }
 
 interface FetchOptions {
+  privacyPostResponse?: Promise<Response>;
   builderGetResponses?: Response[];
   builderPutResponses?: Response[];
   deleteResponse?: Response;
@@ -105,6 +106,9 @@ function setupFetch(builderResponse: Response, options: FetchOptions = {}) {
   const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const url = input.toString();
     if (url === "/api/builder/me/privacy" && init?.method === "POST") {
+      if (options.privacyPostResponse) {
+        return options.privacyPostResponse;
+      }
       const privacy =
         init.body === JSON.stringify({ privacy: "link" })
           ? "link"
@@ -213,6 +217,66 @@ describe("SettingsPage", () => {
     expect(
       screen.queryByRole("navigation", { name: "Settings sections" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("keeps the confirmed visibility and prevents competing changes while saving", async () => {
+    let finishPublication = (_response: Response) => {};
+    const privacyPostResponse = new Promise<Response>((resolve) => {
+      finishPublication = resolve;
+    });
+    settingsMocks.pathname = "/app/profile";
+    renderLoadedSettings({ privacyPostResponse });
+    render(<SettingsPage />);
+    await screen.findByRole("link", { name: "Open share link" });
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("radio", { name: /^Private/i }));
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Saving your sharing choice",
+    );
+    expect(
+      screen.getByRole("radio", { name: /^Anyone with the link/i }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: /^Public/i })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Replace link" })).toBeDisabled();
+
+    finishPublication(Response.json({ privacy: "private" }));
+    await screen.findByRole("link", { name: "Preview privately" });
+    expect(screen.getByRole("radio", { name: /^Private/i })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    expect(
+      screen.queryByRole("link", { name: "Open share link" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("retains the existing share link when a visibility change fails", async () => {
+    settingsMocks.pathname = "/app/profile";
+    renderLoadedSettings({
+      privacyPostResponse: Promise.resolve(new Response(null, { status: 500 })),
+    });
+    render(<SettingsPage />);
+    await screen.findByRole("link", { name: "Open share link" });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("radio", { name: /^Private/i }));
+    await waitFor(() =>
+      expect(settingsMocks.toastError).toHaveBeenCalledWith(
+        "Failed to update Profile visibility.",
+      ),
+    );
+    expect(
+      screen.getByRole("link", { name: "Open share link" }),
+    ).toHaveAttribute("href", "/b/jordan?token=profile-share-token");
+    expect(
+      screen.getByRole("radio", { name: /^Anyone with the link/i }),
+    ).toHaveAttribute("aria-checked", "true");
   });
 
   it("hydrates the builder and section navigation", async () => {

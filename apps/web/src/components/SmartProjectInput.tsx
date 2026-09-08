@@ -376,7 +376,7 @@ export function SmartProjectInput({
         }}
         onDrop={onDrop}
         className={cn(
-          "rounded-card transition-colors",
+          "rounded-control transition-colors",
           dragging && "ring-2 ring-success/40",
         )}
       >
@@ -398,7 +398,7 @@ export function SmartProjectInput({
         />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
         <p
           className="min-h-4 basis-full text-xs leading-5 text-foreground-tertiary"
           aria-live="polite"

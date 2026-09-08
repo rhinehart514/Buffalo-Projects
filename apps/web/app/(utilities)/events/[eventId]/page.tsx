@@ -25,6 +25,23 @@ function eventDescription(
   return `${view.name}, hosted by ${view.host}. ${view.dateOrCadence}. ${view.venue}. Check the credited organizer source for final details.`;
 }
 
+function readableSchedule(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:\s+(.+))?$/.exec(value);
+  if (!match) {
+    return value;
+  }
+  const [, year, month, day, time] = match;
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  const label = new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+  return time ? `${label} · ${time}` : label;
+}
+
 export function generateStaticParams() {
   return getBuffaloNowProjection().data.events.map((event) => ({
     eventId: event.id,
@@ -149,7 +166,7 @@ export default async function EventDetailPage({ params }: Props) {
 
   const facts = [
     ["Host", view.host],
-    ["Date or cadence", view.dateOrCadence],
+    ["Date or cadence", readableSchedule(view.dateOrCadence)],
     ["Venue", view.venue],
     ["Audience", view.audience],
     ["Type", view.type],
@@ -160,11 +177,12 @@ export default async function EventDetailPage({ params }: Props) {
     <PublicDetail
       structuredData={[schema]}
       backHref="/events"
-      backLabel="Back to events on the map"
+      kind="event"
+      backLabel="All events"
       eyebrow="Independently hosted event"
       title={view.name}
-      subtitle={`Hosted by ${view.host} · ${view.dateOrCadence}`}
-      summary="Buffalo Projects makes this event easier to find. The organizer owns the event and remains the final source for attendance details."
+      subtitle={`Hosted by ${view.host} · ${readableSchedule(view.dateOrCadence)}`}
+      summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)} for ${view.audience}. Hosted at ${view.venue}.`}
       media={{
         src: view.imagePath ?? undefined,
         alt: view.imageAlt ?? "",
@@ -177,14 +195,14 @@ export default async function EventDetailPage({ params }: Props) {
         lead: "Published information from the credited organizer source.",
         facts,
         notices: [
-          "This is external context, not Buffalo Projects programming. Check time, access, cost, and availability with the organizer before going.",
+          "Check the time, cost, and available places with the organizer before going.",
         ],
       }}
       aside={
         <aside className={`${styles["card"]} ${styles["aside"]}`}>
-          <h2 className={styles["asideTitle"]}>Confirm with the organizer</h2>
+          <h2 className={styles["asideTitle"]}>Plan your visit</h2>
           <p className={styles["trust"]}>
-            The credited source remains final authority for this event.
+            See the organizer’s page for registration and the latest details.
           </p>
           <a
             href={sourceContinuationUrl}
@@ -192,7 +210,7 @@ export default async function EventDetailPage({ params }: Props) {
             rel="noreferrer"
             className={styles["primary"]}
           >
-            Open {view.host} ↗
+            View event & registration ↗
           </a>
           <Link href="/events" className={styles["secondary"]}>
             Browse all events

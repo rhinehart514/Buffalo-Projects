@@ -1,3 +1,5 @@
+import { BUFFALO_BRAND } from "@/tokens/brand";
+import { PUBLIC_EDITORIAL } from "@/tokens/semantic/colors";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/incubator/interestToken", () => ({
@@ -36,9 +38,9 @@ describe("/api/cohort-interest/unsubscribe/[token]", () => {
     expect(response.status).toBe(200);
     expect(html).toContain("Remove cohort interest?");
     expect(html).toContain('method="post"');
-    expect(html).toContain("background: #2196F3");
-    expect(html).toContain("color: #102A36");
-    expect(html).toContain("background:#f5f4ef");
+    expect(html).toContain(`background: ${BUFFALO_BRAND.accent.primary}`);
+    expect(html).toContain(`color: ${BUFFALO_BRAND.accent.foreground}`);
+    expect(html).toContain(`background:${PUBLIC_EDITORIAL.canvas}`);
     expect(unsubscribeCohortInterest).not.toHaveBeenCalled();
   });
 

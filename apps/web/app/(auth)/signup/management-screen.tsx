@@ -14,6 +14,7 @@ import {
   FocusShell,
 } from "@/components/auth/FocusShell";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
+import { authContext } from "@/lib/authContext";
 import { useAuthStore } from "@/stores/authStore";
 
 export function ManagementSignUpScreen({
@@ -31,9 +32,12 @@ export function ManagementSignUpScreen({
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState(false);
+  const context = authContext(destination);
 
   useEffect(() => {
-    if (user?.emailVerified) {router.push(destination);}
+    if (user?.emailVerified) {
+      router.push(destination);
+    }
   }, [user, router, destination]);
 
   const validPassword =
@@ -76,9 +80,9 @@ export function ManagementSignUpScreen({
   return (
     <FocusShell>
       <AuthHeader
-        eyebrow="Resource access"
+        eyebrow={context.eyebrow}
         title="Create an account to continue"
-        description="This account identifies you when an Organization, Space, or Cohort grants access. It does not create a public profile or give you authority over a resource."
+        description={context.signupDescription}
       />
 
       <form

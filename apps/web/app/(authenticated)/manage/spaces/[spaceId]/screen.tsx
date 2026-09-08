@@ -1,7 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+
+import { SpacePublicView } from "../../../../(public)/spaces/SpacePublicView";
+import workbench from "../../Workbench.module.css";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -9,6 +18,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { getIdToken } from "@/lib/getIdToken";
+import { readSpaceManagementPreview } from "@/spaces/managementPreview";
 
 interface Capability {
   id: string;
@@ -115,6 +125,7 @@ function responseMessage(status: number, fallback: string): string {
 export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
   const [data, setData] = useState<ManagementPayload | null>(null);
   const [requests, setRequests] = useState<SpaceRequest[]>([]);
+  const [requestError, setRequestError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -130,6 +141,36 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
   const [capabilities, setCapabilities] = useState<Capability[]>([]);
   const [origins, setOrigins] = useState("");
   const [requestInboxOpen, setRequestInboxOpen] = useState(false);
+  const [preview, setPreview] = useState<Awaited<
+    ReturnType<typeof readSpaceManagementPreview>
+  > | null>(null);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (preview) {
+      window.scrollTo(0, 0);
+      previewHeading.current?.focus();
+    }
+  }, [preview]);
+
+  const unsavedChanges =
+    data !== null &&
+    (name !== data.space.displayName ||
+      description !== (data.space.authoredDescription ?? "") ||
+      website !== (data.space.canonicalWebsite ?? "") ||
+      access !== (data.space.publicAccessSummary ?? "") ||
+      availability !== (data.space.publicAvailability?.summary ?? "") ||
+      timezone !== (data.space.publicAvailability?.timezone ?? "") ||
+      requestMode !== data.space.cohortRequests ||
+      origins !== data.space.allowedEmbedOrigins.join("\n") ||
+      JSON.stringify(capabilities) !==
+        JSON.stringify(
+          data.space.publicCapabilities.map(({ id, name, description }) => ({
+            id,
+            name,
+            description,
+          })),
+        ));
 
   const apply = useCallback((payload: ManagementPayload) => {
     setData(payload);
@@ -165,18 +206,25 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
       }
       const payload = (await spaceResponse.json()) as ManagementPayload;
       apply(payload);
+      setRequestError(false);
       if (payload.role === "service" || payload.role === "operator-steward") {
         setRequests([]);
       } else {
-        const requestsResponse = await authorizedFetch(
-          `/api/manage/spaces/${encodeURIComponent(spaceId)}/requests`,
-        );
-        setRequests(
-          requestsResponse.ok
-            ? ((await requestsResponse.json()) as { requests: SpaceRequest[] })
-                .requests
-            : [],
-        );
+        try {
+          const requestsResponse = await authorizedFetch(
+            `/api/manage/spaces/${encodeURIComponent(spaceId)}/requests`,
+          );
+          if (!requestsResponse.ok) {
+            throw new Error("Requests unavailable");
+          }
+          setRequests(
+            ((await requestsResponse.json()) as { requests: SpaceRequest[] })
+              .requests,
+          );
+        } catch {
+          setRequestError(true);
+          setRequests([]);
+        }
       }
     } catch (cause) {
       setData(null);
@@ -311,6 +359,12 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
     if (!data) {
       return;
     }
+    if (unsavedChanges) {
+      setError(
+        "Save your changes before changing publication. Your edits are still here.",
+      );
+      return;
+    }
     setBusy(action);
     setError(null);
     setConflict(false);
@@ -339,6 +393,33 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
     }
   }
 
+  async function showPreview() {
+    setBusy("preview");
+    setError(null);
+    try {
+      const response = await authorizedFetch(
+        `/api/manage/spaces/${encodeURIComponent(spaceId)}/preview`,
+      );
+      if (!response.ok) {
+        throw new Error(
+          responseMessage(
+            response.status,
+            "Unable to preview this Space. Confirm its place and operator, then try again.",
+          ),
+        );
+      }
+      setPreview(await readSpaceManagementPreview(response));
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to preview this Space.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function confirmOperatorAcceptance() {
     if (!data) {
       return;
@@ -361,6 +442,27 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
           ? cause.message
           : "Unable to confirm the operator relationship.",
       );
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function reloadRequests() {
+    setBusy("reload-requests");
+    try {
+      const response = await authorizedFetch(
+        `/api/manage/spaces/${encodeURIComponent(spaceId)}/requests`,
+      );
+      if (!response.ok) {
+        throw new Error("Requests unavailable");
+      }
+      setRequests(
+        ((await response.json()) as { requests: SpaceRequest[] }).requests,
+      );
+      setRequestError(false);
+      setRequestInboxOpen(true);
+    } catch {
+      setRequestError(true);
     } finally {
       setBusy(null);
     }
@@ -509,7 +611,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
 
   if (data.role === "service") {
     return (
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12 lg:px-10">
+      <main className={workbench["spacePage"]}>
         <header>
           <Link
             href="/manage"
@@ -601,8 +703,45 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
     );
   }
 
+  if (preview) {
+    return (
+      <main>
+        <section
+          className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6"
+          aria-label="Private Space preview"
+        >
+          <div>
+            <h1
+              ref={previewHeading}
+              tabIndex={-1}
+              className="text-lg font-semibold"
+            >
+              Private preview
+            </h1>
+            <p className="mt-2 text-sm text-foreground-secondary">
+              Saved revision {preview.space.revision}. Previewing does not
+              publish this Space. Related events appear on the published page.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setPreview(null)}
+          >
+            Back to editing
+          </Button>
+        </section>
+        <SpacePublicView
+          space={preview.space}
+          connections={preview.connections}
+          preview
+        />
+      </main>
+    );
+  }
+
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12 lg:px-10">
+    <main className={workbench["spacePage"]}>
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
           <Link
@@ -618,11 +757,27 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
             {space.displayName}
           </h1>
           <p className="mt-2 text-sm text-foreground-secondary">
-            Place {space.placeId}. The operator controls access, rules,
-            publication, and every public fact.
+            Manage requests to use your Space, then keep its public details up
+            to date.
           </p>
         </div>
       </header>
+
+      <nav
+        className={workbench["navigation"]}
+        aria-label="Space management sections"
+      >
+        <a href="#access-requests">
+          Requests
+          {requests.filter((request) => request.status === "requested").length >
+          0
+            ? ` (${requests.filter((request) => request.status === "requested").length})`
+            : ""}
+        </a>
+        <a href="#public-facts">Public information</a>
+        <a href="#space-publication">Publication</a>
+        <a href="#space-settings">Settings</a>
+      </nav>
 
       {conflict ? (
         <section
@@ -647,7 +802,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
         </p>
       ) : null}
 
-      <section className="grid gap-5 border-t border-border py-6 lg:grid-cols-[1fr_auto]">
+      <section id="space-publication" className={workbench["publication"]}>
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
             {space.lifecycle === "active" ? "Public now" : "Next to publish"}
@@ -668,7 +823,15 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
                   "The record stays private until this check is resolved.")}
           </p>
         </div>
-        <div className="flex items-start gap-3">
+        <div className="flex flex-wrap items-start gap-3">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={busy !== null || unsavedChanges}
+            onClick={() => void showPreview()}
+          >
+            {busy === "preview" ? "Opening preview…" : "Preview saved Space"}
+          </Button>
           {space.lifecycle === "active" ? (
             <ButtonLink render={<Link href={`/spaces/${space.slug}`} />}>
               View public Space
@@ -676,7 +839,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
           ) : data.publication.ready ? (
             <Button
               type="button"
-              disabled={busy !== null}
+              disabled={busy !== null || unsavedChanges}
               status={busy === "publish" ? "pending" : undefined}
               onClick={() => void changeLifecycle("publish")}
             >
@@ -699,6 +862,193 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
             </ButtonLink>
           )}
         </div>
+      </section>
+
+      {unsavedChanges ? (
+        <p role="status" className="text-sm text-foreground-secondary">
+          You have unsaved changes. Save each edited section before previewing
+          or publishing.
+        </p>
+      ) : null}
+
+      <section id="access-requests" className={workbench["requestSection"]}>
+        <h2 className="text-lg font-semibold">Access requests</h2>
+        <p className="mt-2 text-sm text-foreground-secondary">
+          Choose who may ask to use this Space. A request never grants access;
+          the operator makes every decision.
+        </p>
+        <details className="mt-5 rounded-xl border border-border p-4">
+          <summary className="cursor-pointer text-sm font-medium">
+            Request access: {cohortRequestModes[space.cohortRequests]} · Change
+          </summary>
+          <div className="mt-4 max-w-md">
+            <Field.Root>
+              <Field.Label nativeLabel={false}>
+                Who can request access
+              </Field.Label>
+              <Select.Root
+                value={requestMode}
+                items={cohortRequestModes}
+                onValueChange={(value) => {
+                  if (
+                    value === "closed" ||
+                    value === "invited" ||
+                    value === "open"
+                  ) {
+                    setRequestMode(value);
+                  }
+                }}
+              >
+                <Select.Trigger id="space-request-mode">
+                  <Select.Value />
+                </Select.Trigger>
+                <Select.Portal>
+                  <Select.Positioner>
+                    <Select.Popup>
+                      <Select.Item value="closed">Closed</Select.Item>
+                      <Select.Item value="invited">
+                        Invited Cohorts only
+                      </Select.Item>
+                      <Select.Item value="open">Open</Select.Item>
+                    </Select.Popup>
+                  </Select.Positioner>
+                </Select.Portal>
+              </Select.Root>
+            </Field.Root>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={busy !== null}
+              status={busy === "requests" ? "pending" : undefined}
+              className="mt-4"
+              onClick={() => void saveRequestSetting()}
+            >
+              {busy === "requests" ? "Saving…" : "Save request setting"}
+            </Button>
+          </div>
+        </details>
+
+        {requestError ? (
+          <div className="mt-6 rounded-xl border border-border p-4">
+            <p role="alert" className="text-sm">
+              Could not load requests. Your Space information is still
+              available.
+            </p>
+            <Button
+              type="button"
+              variant="secondary"
+              className="mt-4"
+              disabled={busy !== null}
+              onClick={() => void reloadRequests()}
+            >
+              {busy === "reload-requests"
+                ? "Loading requests…"
+                : "Retry requests"}
+            </Button>
+          </div>
+        ) : requests.length === 0 && !requestInboxOpen ? (
+          <Button
+            type="button"
+            variant="link"
+            className="mt-6"
+            onClick={() => setRequestInboxOpen(true)}
+          >
+            Open request inbox
+          </Button>
+        ) : (
+          <div
+            id="space-request-inbox"
+            className="mt-8 border-t border-border pt-6"
+          >
+            <h3 className="text-sm font-semibold">
+              Request inbox{requests.length > 0 ? ` (${requests.length})` : ""}
+            </h3>
+            <p className="mt-2 text-sm text-foreground-secondary">
+              Requests carry scheduling context only. The operator decides
+              access.
+            </p>
+            {requests.length === 0 ? (
+              <p className="mt-5 rounded-lg bg-foreground/5 p-4 text-sm text-foreground-secondary">
+                No Space requests.
+              </p>
+            ) : (
+              <ul className={workbench["requestList"]}>
+                {requests.map((request) => (
+                  <li key={request.id} className={workbench["requestItem"]}>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="font-medium">{request.purposeSummary}</p>
+                        <p className="mt-1 text-sm text-foreground-secondary">
+                          {new Date(request.requestedStartsAt).toLocaleString()}{" "}
+                          to{" "}
+                          {new Date(request.requestedEndsAt).toLocaleString()} ·
+                          about {request.approximateGroupSize} people
+                        </p>
+                        <p className="mt-2 text-sm">
+                          Contact: {request.contact}
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-foreground/5 px-3 py-1 text-xs font-semibold uppercase">
+                        {request.status}
+                      </span>
+                    </div>
+                    {request.accessNeeds || request.equipmentNeeds ? (
+                      <dl className="mt-4 grid gap-3 text-sm">
+                        {request.accessNeeds ? (
+                          <div>
+                            <dt className="text-foreground-secondary">
+                              Access needs
+                            </dt>
+                            <dd className="mt-1">{request.accessNeeds}</dd>
+                          </div>
+                        ) : null}
+                        {request.equipmentNeeds ? (
+                          <div>
+                            <dt className="text-foreground-secondary">
+                              Equipment
+                            </dt>
+                            <dd className="mt-1">{request.equipmentNeeds}</dd>
+                          </div>
+                        ) : null}
+                      </dl>
+                    ) : null}
+                    {request.operatorResponse ? (
+                      <p className="mt-4 text-sm">
+                        Response: {request.operatorResponse}
+                      </p>
+                    ) : null}
+                    {request.conditions ? (
+                      <p className="mt-2 text-sm">
+                        Conditions: {request.conditions}
+                      </p>
+                    ) : null}
+                    {request.status === "requested" ? (
+                      <div className="mt-4 flex gap-3">
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={busy !== null}
+                          onClick={() => void decide(request, "accepted")}
+                        >
+                          Accept
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          disabled={busy !== null}
+                          onClick={() => void decide(request, "declined")}
+                        >
+                          Decline
+                        </Button>
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </section>
 
       <form
@@ -861,138 +1211,7 @@ export function SpaceManagementDetail({ spaceId }: { spaceId: string }) {
         </div>
       </form>
 
-      <section className="border-t border-border py-6">
-        <h2 className="text-lg font-semibold">Access requests</h2>
-        <p className="mt-2 text-sm text-foreground-secondary">
-          Choose who may ask to use this Space. A request never grants access;
-          the operator makes every decision.
-        </p>
-        <div className="mt-5 max-w-md">
-          <Field.Root>
-            <Field.Label nativeLabel={false}>
-              Who can request access
-            </Field.Label>
-            <Select.Root
-              value={requestMode}
-              items={cohortRequestModes}
-              onValueChange={(value) => {
-                if (
-                  value === "closed" ||
-                  value === "invited" ||
-                  value === "open"
-                ) {
-                  setRequestMode(value);
-                }
-              }}
-            >
-              <Select.Trigger id="space-request-mode">
-                <Select.Value />
-              </Select.Trigger>
-              <Select.Portal>
-                <Select.Positioner>
-                  <Select.Popup>
-                    <Select.Item value="closed">Closed</Select.Item>
-                    <Select.Item value="invited">
-                      Invited Cohorts only
-                    </Select.Item>
-                    <Select.Item value="open">Open</Select.Item>
-                  </Select.Popup>
-                </Select.Positioner>
-              </Select.Portal>
-            </Select.Root>
-          </Field.Root>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={busy !== null}
-            status={busy === "requests" ? "pending" : undefined}
-            className="mt-4"
-            onClick={() => void saveRequestSetting()}
-          >
-            {busy === "requests" ? "Saving…" : "Save request setting"}
-          </Button>
-        </div>
-
-        {requests.length === 0 && !requestInboxOpen ? (
-          <Button
-            type="button"
-            variant="link"
-            className="mt-6"
-            aria-controls="space-request-inbox"
-            onClick={() => setRequestInboxOpen(true)}
-          >
-            Open request inbox
-          </Button>
-        ) : (
-          <div
-            id="space-request-inbox"
-            className="mt-8 border-t border-border pt-6"
-          >
-            <h3 className="text-sm font-semibold">
-              Request inbox{requests.length > 0 ? ` (${requests.length})` : ""}
-            </h3>
-            <p className="mt-2 text-sm text-foreground-secondary">
-              Requests carry scheduling context only. The operator decides
-              access.
-            </p>
-            {requests.length === 0 ? (
-              <p className="mt-5 rounded-lg bg-foreground/5 p-4 text-sm text-foreground-secondary">
-                No Space requests.
-              </p>
-            ) : (
-              <ul className="mt-5 space-y-4">
-                {requests.map((request) => (
-                  <li
-                    key={request.id}
-                    className="rounded-xl border border-border p-4"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="font-medium">{request.purposeSummary}</p>
-                        <p className="mt-1 text-sm text-foreground-secondary">
-                          {new Date(request.requestedStartsAt).toLocaleString()}{" "}
-                          to{" "}
-                          {new Date(request.requestedEndsAt).toLocaleString()} ·
-                          about {request.approximateGroupSize} people
-                        </p>
-                        <p className="mt-2 text-sm">
-                          Contact: {request.contact}
-                        </p>
-                      </div>
-                      <span className="rounded-full bg-foreground/5 px-3 py-1 text-xs font-semibold uppercase">
-                        {request.status}
-                      </span>
-                    </div>
-                    {request.status === "requested" ? (
-                      <div className="mt-4 flex gap-3">
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={busy !== null}
-                          onClick={() => void decide(request, "accepted")}
-                        >
-                          Accept
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="sm"
-                          disabled={busy !== null}
-                          onClick={() => void decide(request, "declined")}
-                        >
-                          Decline
-                        </Button>
-                      </div>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-      </section>
-
-      <details className="border-t border-border py-6">
+      <details id="space-settings" className="border-t border-border py-6">
         <summary className="cursor-pointer text-sm font-semibold">
           Advanced
         </summary>

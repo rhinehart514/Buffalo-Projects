@@ -1,4 +1,8 @@
 :root {
+  --bp-blue: var(--color-blue-500);
+  --bp-signal-active: hsl(var(--primary));
+  --bp-on-signal: #ffffff;
+  --bp-signal-selected: var(--color-blue-400);
   /* Settle motion grammar. These roles are shared by public, map, auth, and
      workspace surfaces so interaction timing does not drift by route. */
   --bp-motion-micro: 150ms;
@@ -6,7 +10,7 @@
   --bp-motion-move: 300ms;
   --bp-motion-enter: 320ms;
   --bp-motion-settle: 420ms;
-  --bp-ease-enter: cubic-bezier(0, 0, 0.58, 1);
+  --bp-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
   --bp-ease-exit: cubic-bezier(0.42, 0, 1, 1);
   --bp-ease-move: cubic-bezier(0.42, 0, 0.58, 1);
   --bp-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
@@ -15,35 +19,35 @@
 .bp-system {
   /* Bridge inherited utility classes into the public field while pages move
      onto the Buffalo role tokens below. */
-  --background: 50 23% 95%;
-  --foreground: 197 54% 14%;
-  --foreground-secondary: 198 16% 39%;
+  --background: 45 28.5714% 97.2549%;
+  --foreground: 160 8.5714% 13.7255%;
+  --foreground-secondary: 153.3333 4.6632% 37.8431%;
   --foreground-tertiary: 198 12% 48%;
-  --card: 48 38% 97%;
-  --card-foreground: 197 54% 14%;
-  --popover: 48 38% 97%;
-  --popover-foreground: 197 54% 14%;
-  --primary: 207 90% 54%;
-  --primary-foreground: 197 54% 14%;
-  --primary-hover: 207 90% 61%;
-  --secondary: 60 12% 92%;
-  --secondary-foreground: 197 54% 14%;
-  --muted: 60 12% 92%;
-  --muted-foreground: 198 16% 39%;
-  --accent: 207 90% 54% / 0.11;
-  --accent-foreground: 197 54% 14%;
-  --border: 195 18% 78%;
-  --border-hover: 207 90% 54% / 0.42;
-  --input: 195 18% 78%;
-  --ring: 207 90% 54%;
-  --surface: 48 38% 97%;
+  --card: 0 0% 100%;
+  --card-foreground: 160 8.5714% 13.7255%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 160 8.5714% 13.7255%;
+  --primary: 207.1357 92.5581% 42.1569%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 207.3684 91.4439% 36.6667%;
+  --secondary: 45 11.7647% 93.3333%;
+  --secondary-foreground: 160 8.5714% 13.7255%;
+  --muted: 45 11.7647% 93.3333%;
+  --muted-foreground: 153.3333 4.6632% 37.8431%;
+  --accent: 207.272727 90.163934% 64.117647% / 0.11;
+  --accent-foreground: 160 8.5714% 13.7255%;
+  --border: 120 6.25% 87.451%;
+  --border-hover: 144 5.6818% 65.4902%;
+  --input: 140 5.7692% 79.6078%;
+  --ring: 207.272727 90.163934% 64.117647%;
+  --surface: 0 0% 100%;
   --surface-elevated: 0 0% 100%;
-  --surface-hover: 50 19% 94%;
+  --surface-hover: 45 11.7647% 93.3333%;
 
   /* Color roles */
-  --bp-field: #f5f4ef;
-  --bp-field-secondary: #eeeee8;
-  --bp-surface: #fbfaf6;
+  --bp-field: #faf9f6;
+  --bp-field-secondary: #f0efec;
+  --bp-surface: #ffffff;
   --bp-surface-raised: #ffffff;
   --bp-surface-hover: #f2f1eb;
   --bp-surface-pressed: #e9e8e1;
@@ -51,29 +55,29 @@
   --bp-surface-translucent-strong: rgb(255 255 255 / 96%);
   --bp-surface-translucent-soft: rgb(251 250 246 / 88%);
   --bp-surface-highlight: rgb(255 255 255 / 76%);
-  --bp-text: #102a36;
-  --bp-text-muted: #536872;
+  --bp-text: #202624;
+  --bp-text-muted: #5c6561;
   /* Faint text still carries information. Keep it on the readable side of
      the neutral ramp so small map metadata does not fall below WCAG AA. */
-  --bp-text-faint: #536872;
+  --bp-text-faint: #5c6561;
   --bp-border: rgb(16 28 47 / 14%);
   --bp-border-strong: rgb(16 28 47 / 28%);
   --bp-border-soft: rgb(16 28 47 / 10%);
-  --bp-blue: #2196f3;
+  --bp-blue: #51abf6;
   --bp-winter-sky: #dcecf2;
   --bp-orientation: var(--bp-winter-sky);
-  --bp-border-signal: rgb(33 150 243 / 32%);
-  --bp-signal-active: var(--bp-blue);
-  --bp-signal-selected: #42a5f5;
-  --bp-signal-ink: #0d47a1;
+  --bp-border-signal: rgb(81 171 246 / 32%);
+  --bp-signal-active: hsl(var(--primary));
+  --bp-signal-selected: #64b5f6;
+  --bp-signal-ink: #075b9f;
   --bp-signal-surface: var(--bp-winter-sky);
-  --bp-signal-soft: rgb(33 150 243 / 11%);
-  --bp-signal-faint: rgb(33 150 243 / 6%);
+  --bp-signal-soft: rgb(81 171 246 / 11%);
+  --bp-signal-faint: rgb(81 171 246 / 6%);
   --bp-focus: var(--bp-blue);
   --bp-success: #187255;
   --bp-warning: #9b5d13;
   --bp-destructive: #a33737;
-  --bp-on-signal: #102a36;
+  --bp-on-signal: #ffffff;
   --bp-success-surface: rgb(24 114 85 / 9%);
   --bp-warning-surface: rgb(155 93 19 / 10%);
   --bp-destructive-surface: rgb(163 55 55 / 9%);
@@ -81,15 +85,15 @@
   /* Material roles */
   --bp-shadow-overlay: 0 20px 56px rgb(16 42 54 / 14%);
   --bp-shadow-floating: 0 16px 42px rgb(16 42 54 / 12%);
-  --bp-shadow-control: 0 10px 28px rgb(16 42 54 / 11%);
+  --bp-shadow-control: 0 1px 3px rgb(16 42 54 / 6%);
   --bp-shadow-hover: 0 8px 22px rgb(16 42 54 / 10%);
-  --bp-shadow-signal: 0 8px 22px rgb(33 150 243 / 24%);
-  --bp-shadow-focus: 0 0 0 3px rgb(33 150 243 / 30%);
+  --bp-shadow-signal: none;
+  --bp-shadow-focus: 0 0 0 3px rgb(81 171 246 / 30%);
   --bp-blur-overlay: 22px;
-  --bp-radius-control: 0.625rem;
-  --bp-radius-selection: 999px;
-  --bp-radius-frame: 0.75rem;
-  --bp-radius-overlay: 0.875rem;
+  --bp-radius-control: 9999px;
+  --bp-radius-selection: 9999px;
+  --bp-radius-frame: var(--bp-radius);
+  --bp-radius-overlay: var(--bp-radius);
 
   /* Map identity roles */
   --bp-map-mark-surface: rgb(255 253 247 / 96%);
@@ -101,9 +105,9 @@
   --bp-map-event: #d9553d;
 
   /* Spatial roles */
-  --bp-space-1: 0.25rem;
+  --bp-space-1: 0.5rem;
   --bp-space-2: 0.5rem;
-  --bp-space-3: 0.75rem;
+  --bp-space-3: 1rem;
   --bp-space-4: 1rem;
   --bp-space-5: 1.5rem;
   --bp-space-6: 2rem;
@@ -119,12 +123,10 @@
   --bp-inspector-width: 19rem;
 
   /* Type roles */
-  /* General Sans is intentionally shared across display, interface, and
-     data roles for the current migration. Data keeps a named role so it can
-     regain a fixed-width family later without changing component contracts. */
-  --bp-type-display: var(--font-general-sans), sans-serif;
-  --bp-type-interface: var(--font-general-sans), sans-serif;
-  --bp-type-data: var(--font-general-sans), sans-serif;
+  /* Inter is shared across every text role. */
+  --bp-type-display: var(--font-inter), sans-serif;
+  --bp-type-interface: var(--font-inter), sans-serif;
+  --bp-type-data: var(--font-inter), sans-serif;
   --bp-size-display: clamp(2rem, 3.4vw, 3rem);
   --bp-size-statement: clamp(2.625rem, 6vw, 4.75rem);
   --bp-size-headline: clamp(1.4rem, 2.2vw, 2rem);
@@ -149,6 +151,8 @@
   background: var(--bp-field);
   color-scheme: light;
   font-family: var(--bp-type-interface);
+  --warning: 32.6471 78.1609% 34.1176%;
+  --destructive: 0 49.5413% 42.7451%;
 }
 
 /* `--success` remains the clear blue fill/signal. Text that uses the legacy
@@ -165,68 +169,71 @@
 }
 
 .bp-system[data-material="workspace"] {
-  --background: 215 49% 11%;
-  --foreground: 192 22% 95%;
-  --foreground-secondary: 210 18% 72%;
+  --background: 210 8% 9.8039%;
+  --foreground: 150 8.3333% 95.2941%;
+  --foreground-secondary: 150 5.6338% 72.1569%;
   --foreground-tertiary: 211 17% 58%;
-  --card: 215 48% 13%;
-  --card-foreground: 192 22% 95%;
-  --popover: 215 48% 13%;
-  --popover-foreground: 192 22% 95%;
-  --primary: 207 90% 54%;
-  --primary-foreground: 197 54% 14%;
-  --primary-hover: 207 90% 61%;
-  --secondary: 213 31% 16%;
-  --secondary-foreground: 192 22% 95%;
-  --muted: 213 31% 16%;
-  --muted-foreground: 210 18% 72%;
-  --accent: 207 90% 54% / 0.15;
-  --accent-foreground: 192 22% 95%;
-  --border: 207 61% 90% / 0.13;
-  --border-hover: 207 90% 61% / 0.42;
-  --input: 207 61% 90% / 0.16;
-  --ring: 207 90% 54%;
-  --surface: 215 48% 13%;
-  --surface-elevated: 213 31% 16%;
-  --surface-hover: 213 31% 20%;
-  --bp-field: #0e1929;
-  --bp-field-secondary: #15283c;
-  --bp-surface: #111f31;
-  --bp-surface-raised: #18283a;
-  --bp-surface-hover: #1f3852;
-  --bp-surface-pressed: #294966;
+  --card: 204 7.9365% 12.3529%;
+  --card-foreground: 150 8.3333% 95.2941%;
+  --popover: 204 7.9365% 12.3529%;
+  --popover-foreground: 150 8.3333% 95.2941%;
+  --primary: 207.1357 92.5581% 42.1569%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 207.3684 91.4439% 36.6667%;
+  --secondary: 205.7143 7.8652% 17.451%;
+  --secondary-foreground: 150 8.3333% 95.2941%;
+  --muted: 210 7.8947% 14.902%;
+  --muted-foreground: 150 5.6338% 72.1569%;
+  --accent: 207.272727 90.163934% 64.117647% / 0.15;
+  --accent-foreground: 150 8.3333% 95.2941%;
+  --border: 204 8.1967% 23.9216%;
+  --border-hover: 141.8182 5.314% 59.4118%;
+  --input: 147.2727 6.0109% 35.8824%;
+  --ring: 207.272727 90.163934% 64.117647%;
+  --surface: 204 7.9365% 12.3529%;
+  --surface-elevated: 205.7143 7.8652% 17.451%;
+  --surface-hover: 202.5 7.6923% 20.3922%;
+  --bp-field: #17191b;
+  --bp-field-secondary: #232629;
+  --bp-surface: #1d2022;
+  --bp-surface-raised: #292d30;
+  --bp-surface-hover: #303538;
+  --bp-surface-pressed: #383e42;
   --bp-surface-translucent: rgb(17 31 49 / 90%);
   --bp-surface-translucent-strong: rgb(17 31 49 / 96%);
   --bp-surface-translucent-soft: rgb(24 40 58 / 86%);
   --bp-surface-highlight: rgb(255 255 255 / 8%);
-  --bp-text: #f1f5f6;
-  --bp-text-muted: #aab8c5;
-  --bp-text-faint: #8193a5;
+  --bp-text: #f2f4f3;
+  --bp-text-muted: #b4bcb8;
+  --bp-text-faint: #929d96;
   --bp-border: rgb(214 232 245 / 13%);
   --bp-border-strong: rgb(220 236 248 / 25%);
   --bp-border-soft: rgb(214 232 245 / 11%);
-  --bp-blue: #2196f3;
+  --bp-blue: #51abf6;
   --bp-winter-sky: #dcecf2;
   --bp-orientation: var(--bp-winter-sky);
-  --bp-border-signal: rgb(33 150 243 / 38%);
-  --bp-signal-active: var(--bp-blue);
+  --bp-border-signal: rgb(81 171 246 / 38%);
+  --bp-signal-active: hsl(var(--primary));
   --bp-signal-selected: #64b5f6;
   --bp-signal-ink: #64b5f6;
-  --bp-signal-surface: #15283c;
-  --bp-signal-soft: rgb(33 150 243 / 15%);
-  --bp-signal-faint: rgb(33 150 243 / 8%);
+  --bp-signal-surface: #232629;
+  --bp-signal-soft: rgb(81 171 246 / 15%);
+  --bp-signal-faint: rgb(81 171 246 / 8%);
   --bp-focus: var(--bp-blue);
   --bp-success: #7bd3b1;
   --bp-warning: #efbd73;
   --bp-destructive: #f19b9b;
-  --bp-on-signal: #0e1929;
+  --bp-on-signal: #ffffff;
   --bp-success-surface: rgb(123 211 177 / 11%);
   --bp-warning-surface: rgb(239 189 115 / 11%);
   --bp-destructive-surface: rgb(241 155 155 / 11%);
-  --bp-shadow-signal: 0 8px 22px rgb(33 150 243 / 26%);
-  --bp-shadow-focus: 0 0 0 3px rgb(33 150 243 / 34%);
+  --bp-shadow-signal: none;
+  --bp-shadow-focus: 0 0 0 3px rgb(81 171 246 / 34%);
   --bp-shadow-hover: 0 10px 24px rgb(0 0 0 / 22%);
   color-scheme: dark;
+  --warning: 35.8065 79.4872% 69.4118%;
+  --destructive: 0 75.4386% 77.6471%;
+  --destructive-foreground: 160 8.5714% 13.7255%;
 }
 
 /* Precise hover feedback shared by public, auth, and workspace surfaces.

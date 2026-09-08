@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import reading from "@/components/public/PublicReading.module.css";
+import styles from "./About.module.css";
+
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
 const ABOUT_DESCRIPTION =
-  "Buffalo Projects helps people build more in Buffalo and Western New York through free source-backed Jobs and Events, technology, and planned physical Spaces.";
+  "Buffalo Projects builds technology to increase what people can make happen in Buffalo and Western New York. Explore the new chapter.";
 
 export const metadata: Metadata = {
   title: { absolute: "About Buffalo Projects" },
@@ -24,108 +25,160 @@ export default function AboutPage() {
     founder: { "@type": "Person", name: "Jacob Rhinehart" },
     areaServed: ["Buffalo, New York", "Western New York"],
     description:
-      "Buffalo Projects exists to increase what people can make happen in Buffalo and Western New York. Its public Map provides free source-backed Jobs and Events, and its planned Spaces will make Buffalo Projects technology available in person. People stay in charge.",
+      "Buffalo Projects exists to increase what people can make happen in Buffalo and Western New York. Its software connects public Jobs and Events, independently operated Spaces, Organizations, and owner-controlled project work. People stay in charge.",
   };
 
   return (
-    <article className={`bp-system ${reading["page"]}`}>
+    <article className={`bp-system ${styles["page"]}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
-      <header className={reading["header"]}>
+      <header className={styles["header"]}>
         <div>
-          <p className="eyebrow">About / Buffalo and Western New York</p>
-          <h1 className={reading["title"]}>
+          <p className="eyebrow">Buffalo Projects</p>
+          <h1 className={styles["title"]}>
             People should be able to build more in Buffalo.
           </h1>
-          <p className={reading["introduction"]}>
+          <p className={styles["introduction"]}>
             Buffalo Projects exists to increase what people can make happen in
-            Buffalo and Western New York. Today, the free Map brings together
-            source-backed Jobs and Events. You stay in charge.
+            Buffalo and Western New York. We want to build technology that helps
+            people, small teams, and organizations take on work they couldn’t
+            reasonably attempt before.
           </p>
         </div>
-        <aside className="border-t border-[var(--bp-border-strong)] pt-4 lg:border-t-0 lg:pt-0">
-          <p className="eyebrow">Direction</p>
+        <aside className={styles["principles"]}>
+          <p className="eyebrow">Built here. For people here.</p>
           <p className="mt-3 text-[13px] leading-6 text-[var(--bp-text-muted)]">
-            Buffalo Projects keeps releasing useful technology for Buffalo and
-            Western New York. The Map, Jobs, and Events are the current public
-            releases. Spaces is the planned physical layer for making Buffalo
-            Projects technology available in person.
+            Everything Buffalo Projects provides to an individual is free. Your
+            work stays yours. Organizations and Space operators keep control of
+            what they offer.
           </p>
         </aside>
       </header>
 
-      <div className="mt-16 max-w-[68ch] space-y-12 text-[16px] leading-8 text-[var(--bp-text-muted)]">
-        <section>
+      <div className={styles["story"]}>
+        <section id="new-chapter" className={styles["chapter"]}>
+          <p className="eyebrow">The next Buffalo Projects</p>
           <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
-            Start with what is already here
+            A new chapter for Buffalo Projects.
           </h2>
           <p className="mt-4">
-            Jobs and events are spread across Buffalo and Western New York. The
-            Map brings together source-backed Jobs and Events so you can see
-            what is available and follow the source that owns each one.
+            Buffalo Projects started with students who wanted a place to develop
+            their ideas and show their work. Since then, we’ve built project
+            tools, launched Jobs and Events, and kept pushing on what this could
+            become.
           </p>
-          <div className="mt-5 flex flex-wrap gap-5 text-[13px]">
-            <Link className="underline underline-offset-4" href="/">
-              Explore the map
+          <p className="mt-4">
+            Now we’re bringing much more of that work into Buffalo Projects:
+            Spaces, tools for Organizations, personal profiles, and better ways
+            to develop and share your projects. Organizations can maintain their
+            own information and use supported embeds on their own websites.
+          </p>
+          <p className="mt-4">
+            Our ambition is to increase what people can make happen in Buffalo.
+            This release puts more of that ambition into your hands.
+          </p>
+        </section>
+        <nav className={styles["releaseNav"]} aria-label="In this release">
+          <a href="#spaces">
+            <span>01</span>Spaces<span aria-hidden="true">↘</span>
+          </a>
+          <a href="#organizations">
+            <span>02</span>Organizations<span aria-hidden="true">↘</span>
+          </a>
+          <a href="#your-work">
+            <span>03</span>Your work<span aria-hidden="true">↘</span>
+          </a>
+          <a href="#discovery">
+            <span>04</span>Jobs + Events<span aria-hidden="true">↘</span>
+          </a>
+        </nav>
+        <section id="spaces">
+          <p className="eyebrow">01 / Spaces</p>
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+            469 Franklin, our initial flagship Space
+          </h2>
+          <p className="mt-4">
+            469 Franklin Makerspace is independently owned and operated. It is
+            the initial flagship for Buffalo Projects Spaces. Its operator
+            decides what happens there, who can participate, and what to publish
+            about equipment, access, and availability.
+          </p>
+          <p className="mt-4">
+            The Space is being prepared. A planned free working room has no
+            confirmed date, capacity, or access details. Registering interest
+            does not reserve a place.
+          </p>
+          <p className="mt-5">
+            <Link
+              className="underline underline-offset-4"
+              href="/spaces/469-franklin"
+            >
+              Meet 469 Franklin
             </Link>
-            <Link className="underline underline-offset-4" href="/open-cohort">
-              See the planned working room
+          </p>
+        </section>
+        <section id="organizations">
+          <p className="eyebrow">02 / Organizations</p>
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+            More control over what you offer
+          </h2>
+          <p className="mt-4">
+            Organization pages bring source-backed public information together.
+            Authorized stewards can edit their own information, preview it,
+            publish it, and choose where an embed can appear. An organization
+            keeps its identity and decisions. Requesting stewardship starts a
+            review; it does not grant editing access.
+          </p>
+          <p className="mt-5">
+            <Link
+              className="underline underline-offset-4"
+              href="/organizations"
+            >
+              Explore Organizations
             </Link>
-            <Link className="underline underline-offset-4" href="/spaces">
-              Explore Spaces
+          </p>
+        </section>
+        <section id="your-work">
+          <p className="eyebrow">03 / Your work</p>
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
+            Room for your own work
+          </h2>
+          <p className="mt-4">
+            Start a private project, return to your work, and choose what to
+            share. Your profile is another way to show what you do. Creating an
+            account or a project does not publish it, and you do not need either
+            to explore Jobs and Events.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-5">
+            <Link className="underline underline-offset-4" href="/app">
+              Your work
+            </Link>
+            <Link className="underline underline-offset-4" href="/app/profile">
+              Your profile
             </Link>
           </div>
         </section>
-        <section>
+        <section id="discovery">
+          <p className="eyebrow">04 / Jobs + Events</p>
           <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
-            Technology that works in a real place
+            Keep finding what’s happening here
           </h2>
           <p className="mt-4">
-            Spaces are independently operated places where Buffalo Projects has
-            an explicit role in providing technology, working formats,
-            facilitation, and follow-through. Events remain open discovery:
-            Space status does not buy inclusion or turn an organizer&apos;s
-            Event into Buffalo Projects programming.
+            Jobs and Events remain free to explore without an account. Search,
+            save in your browser, and continue with the employer or organizer
+            responsible for the opportunity. Those sources keep control of
+            applications, registration, and participation.
           </p>
-        </section>
-        <section>
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
-            What exists today
-          </h2>
-          <p className="mt-4">
-            You can search the free Map, browse source-backed Jobs and Events,
-            use local guides, and register interest in a planned free working
-            room at 469 Franklin Makerspace. Employers and event hosts speak for
-            what they provide; Buffalo Projects links you to them.
-          </p>
-        </section>
-        <section>
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
-            The working room is still a plan
-          </h2>
-          <p className="mt-4">
-            We are planning a free, in-person working room at 469 Franklin
-            Makerspace, a separate initiative. The date, evening, capacity, and
-            operating details are not confirmed, and no room is active. It is
-            intended for people learning and building with AI. Registering
-            interest is not an application, selection decision, membership, or
-            confirmed seat.
-          </p>
-        </section>
-        <section>
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">
-            What we are building toward
-          </h2>
-          <p className="mt-4">
-            The Map, Jobs, and Events are the current public releases, not a
-            permanent product map. We are exploring what more useful help could
-            look like for people building something real. That work is still
-            ahead: the current site does not accept arbitrary project work,
-            prepare it, remember a person&apos;s history, or provide ongoing
-            project support.
-          </p>
+          <div className="mt-5 flex flex-wrap gap-5">
+            <Link className="underline underline-offset-4" href="/jobs">
+              Find Jobs
+            </Link>
+            <Link className="underline underline-offset-4" href="/events">
+              Explore Events
+            </Link>
+          </div>
         </section>
         <section>
           <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[var(--bp-text)]">

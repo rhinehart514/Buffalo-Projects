@@ -6,7 +6,7 @@ function ContinuationButtonStudy() {
     <main className="mx-auto grid max-w-3xl gap-8 py-6">
       <header className="max-w-2xl">
         <p className="eyebrow-strong">Selected button direction</p>
-        <h1 className="mt-3 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
+        <h1 className="mt-4 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
           Continuation
         </h1>
         <p className="mt-4 text-sm leading-6 text-[var(--bp-text-muted)]">
@@ -16,14 +16,14 @@ function ContinuationButtonStudy() {
         </p>
       </header>
 
-      <section className="grid gap-6 rounded-card bg-[var(--bp-surface)] p-5 shadow-[var(--bp-shadow-floating)] sm:p-7">
-        <div className="flex flex-wrap items-center gap-3">
+      <section className="grid gap-6 rounded-control bg-[var(--bp-surface)] p-6 shadow-[var(--bp-shadow-floating)] sm:p-6">
+        <div className="flex flex-wrap items-center gap-4">
           <Button variant="continuation" className="px-6 font-semibold">
             Move this forward <ArrowRight aria-hidden />
           </Button>
           <Button
             variant="ghost"
-            className="rounded-full border-transparent bg-transparent px-4 text-[var(--bp-text-muted)] shadow-none hover:!translate-y-0 hover:bg-[var(--bp-signal-faint)] hover:text-[var(--bp-signal-ink)] active:!scale-[0.97]"
+            className="rounded-control border-transparent bg-transparent px-6 text-[var(--bp-text-muted)] shadow-none hover:!translate-y-0 hover:bg-[var(--bp-signal-faint)] hover:text-[var(--bp-signal-ink)] active:!scale-[0.97]"
           >
             See the source
           </Button>
@@ -36,7 +36,7 @@ function ContinuationButtonStudy() {
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 rounded-overlay bg-[var(--bp-field-secondary)] p-4">
+        <div className="flex flex-wrap items-center gap-4 rounded-control bg-[var(--bp-field-secondary)] p-6">
           <Button variant="continuation" className="px-6" disabled>
             Unavailable
           </Button>

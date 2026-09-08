@@ -46,9 +46,10 @@ describe("JobCollectionPage", () => {
     expect(
       screen.getByRole("navigation", { name: "Related job collections" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Browse all Buffalo and WNY jobs" }),
-    ).toHaveAttribute("href", "/jobs");
+    expect(screen.getByRole("link", { name: "← All jobs" })).toHaveAttribute(
+      "href",
+      "/jobs",
+    );
 
     const structuredData = structuredDataSchema.parse(
       JSON.parse(

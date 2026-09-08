@@ -59,7 +59,7 @@ const FRANKLIN_PLACE: SpacePlaceProjection & { readonly address: string } = {
 
 /**
  * The only checked-in record is a migration seed. It is a draft owned by the
- * 469 operator relationship, not a Buffalo Projects-owned flagship. The
+ * 469 operator relationship. Flagship selection does not activate it. The
  * operator must accept, author, and publish it before it enters the modern
  * public projection.
  */
@@ -173,7 +173,7 @@ const FRANKLIN_COMPATIBILITY: LegacySpaceCompatibility = {
     correction: "mailto:hi@buffaloprojects.com?subject=Space%20correction",
   },
   // This is a temporary page compatibility hint, not canonical domain state.
-  flagship: false,
+  flagship: true,
 };
 
 const PUBLIC_COMPATIBILITY_INDEX: readonly PublicSpace[] = Object.freeze(

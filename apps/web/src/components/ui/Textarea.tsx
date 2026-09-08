@@ -18,7 +18,7 @@ export function Textarea({ className, ref, ...props }: TextareaProps) {
           {...props}
           ref={ref}
           data-slot="textarea"
-          className={cn(fieldBase, "resize-none px-4 py-3", className)}
+          className={cn(fieldBase, "resize-none px-6 py-6", className)}
         />
       }
     />

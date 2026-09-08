@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Buffalo Projects experience architecture", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "buffalo-projects:new-chapter-introduction:v1",
+        "dismissed",
+      );
+    });
+  });
   test("connects discovery and Spaces while keeping the working-room interest path accessible", async ({
     page,
   }) => {
@@ -12,11 +20,8 @@ test.describe("Buffalo Projects experience architecture", () => {
     await expect(
       page.getByRole("button", { name: "Ask the Buffalo map" }),
     ).toHaveCount(0);
-    await page
-      .getByRole("link", {
-        name: "Explore Spaces in Buffalo",
-      })
-      .click();
+    await page.getByRole("button", { name: "Spaces", exact: true }).click();
+    await page.getByRole("link", { name: "All Spaces", exact: true }).click();
     await expect(page).toHaveURL(/\/spaces$/, { timeout: 15_000 });
     await page.goto("/open-cohort", { waitUntil: "domcontentloaded" });
     await expect(
@@ -35,47 +40,70 @@ test.describe("Buffalo Projects experience architecture", () => {
         name: "People should be able to build more in Buffalo.",
       }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Explore the map" }),
-    ).toHaveAttribute("href", "/");
-    await expect(
-      page.getByRole("link", { name: "See the planned working room" }),
-    ).toHaveAttribute("href", "/open-cohort");
-  });
-
-  test("opens and dismisses the Explore layer", async ({ page }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.locator('[data-hydrated="true"]')).toBeVisible();
-
-    const exploreTrigger = page.getByRole("button", {
-      name: "Explore Buffalo Projects",
-    });
-    await exploreTrigger.click();
-    await expect(exploreTrigger).toHaveAttribute("aria-expanded", "true");
-
-    const exploreNavigation = page.getByRole("navigation", {
-      name: "Explore Buffalo Projects",
-    });
-    await expect(exploreNavigation).toBeVisible();
-    await expect(page.getByRole("dialog")).not.toHaveAttribute(
-      "data-starting-style",
-      "",
+    await expect(page.getByRole("link", { name: "Find Jobs" })).toHaveAttribute(
+      "href",
+      "/jobs",
     );
     await expect(
-      exploreNavigation.getByRole("link", {
-        name: "How Jobs and Events are sourced",
-      }),
-    ).toHaveAttribute("href", "/methodology/jobs-and-events");
-    await expect(
-      exploreNavigation.getByRole("link", { name: /^Spaces/ }),
-    ).toHaveAttribute("href", "/spaces");
-    await expect(
-      exploreNavigation.getByRole("link", { name: /^About Buffalo Projects/ }),
-    ).toHaveAttribute("href", "/about");
+      page.getByRole("link", { name: "Meet 469 Franklin" }),
+    ).toHaveAttribute("href", "/spaces/469-franklin");
+  });
 
+  test("replays the new chapter and closes destination menus without losing discovery", async ({
+    page,
+  }) => {
+    await page.goto("/?q=designer", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('[data-hydrated="true"]')).toBeVisible();
+
+    const search = page.getByRole("searchbox", {
+      name: "Search the Buffalo map",
+    });
+    const introduction = page.getByRole("region", {
+      name: "A new chapter for Buffalo Projects.",
+    });
+    await expect(introduction).toHaveCount(0);
+    await page.getByRole("button", { name: "What’s new" }).click();
+    await expect(introduction).toBeVisible();
+    await expect(
+      introduction.getByRole("link", { name: "Meet the Space" }),
+    ).toHaveAttribute("href", "/spaces/469-franklin");
+    await introduction.getByRole("button", { name: "Next" }).click();
+    await expect(
+      introduction.getByRole("heading", { name: "Your organization." }),
+    ).toBeFocused();
+    await expect(
+      introduction.getByRole("link", { name: "Explore organizations" }),
+    ).toHaveAttribute("href", "/organizations");
+    await introduction.getByRole("button", { name: "Next" }).click();
+    await expect(
+      introduction.getByRole("link", { name: "Open your work" }),
+    ).toHaveAttribute("href", "/app");
+    await expect(
+      introduction.getByRole("button", { name: "Done" }),
+    ).toBeVisible();
+    await introduction.getByRole("button", { name: "Show Spaces" }).click();
+    await expect(
+      introduction.getByRole("link", { name: "Meet the Space" }),
+    ).toBeVisible();
+    await introduction
+      .getByRole("button", { name: "Dismiss introduction" })
+      .click();
+    await expect(introduction).toHaveCount(0);
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue("designer");
+
+    const spaces = page.getByRole("button", { name: "Spaces", exact: true });
+    await spaces.focus();
+    await page.keyboard.press("Enter");
+    await expect(spaces).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      page.getByRole("link", { name: "All Spaces", exact: true }),
+    ).toHaveAttribute("href", "/spaces");
     await page.keyboard.press("Escape");
-    await expect(exploreTrigger).toHaveAttribute("aria-expanded", "false");
-    await expect(exploreTrigger).toBeFocused();
+    await expect(spaces).toHaveAttribute("aria-expanded", "false");
+    await expect(spaces).toBeFocused();
+    await expect(search).toHaveValue("designer");
+    await expect(page).toHaveURL(/q=designer/);
   });
 
   for (const entry of [

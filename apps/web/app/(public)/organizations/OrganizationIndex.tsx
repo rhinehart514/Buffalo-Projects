@@ -38,15 +38,21 @@ export function OrganizationIndex({
   readonly organizations: readonly OrganizationIndexItem[];
 }) {
   const [query, setQuery] = useState("");
+  const [activity, setActivity] = useState<"all" | "jobs" | "events">("all");
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
-    if (!normalized) {
-      return organizations;
-    }
-    return organizations.filter((organization) =>
-      organization.name.toLocaleLowerCase().includes(normalized),
+    return organizations.filter(
+      (organization) =>
+        (!normalized ||
+          `${organization.name} ${organization.location ?? ""}`
+            .toLocaleLowerCase()
+            .includes(normalized)) &&
+        (activity === "all" ||
+          (activity === "jobs"
+            ? organization.jobCount > 0
+            : organization.eventCount > 0)),
     );
-  }, [organizations, query]);
+  }, [organizations, query, activity]);
 
   return (
     <>
@@ -57,11 +63,11 @@ export function OrganizationIndex({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by name"
+            placeholder="Name or location"
             autoComplete="off"
           />
           <Field.Description>
-            Find the people behind local jobs and events.
+            Search the organizations behind local jobs and events.
           </Field.Description>
         </Field.Root>
         <p className={styles["count"]} aria-live="polite">
@@ -70,14 +76,39 @@ export function OrganizationIndex({
         </p>
       </div>
 
+      <div
+        className={styles["filters"]}
+        role="group"
+        aria-label="Filter organizations by activity"
+      >
+        {(
+          [
+            ["all", "All organizations"],
+            ["jobs", "Hiring"],
+            ["events", "Hosting events"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={activity === value}
+            onClick={() => setActivity(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {filtered.length > 0 ? (
-        <ol className={styles["list"]}>
+        <ol className={styles["list"]} key={activity}>
           {filtered.map((organization) => (
             <li key={organization.slug}>
               <a
                 className={styles["row"]}
                 href={`/organizations/${encodeURIComponent(organization.slug)}`}
               >
+                <span className={styles["monogram"]} aria-hidden="true">
+                  {organization.name.slice(0, 1)}
+                </span>
                 <span className={styles["identity"]}>
                   <strong>{organization.name}</strong>
                   {organization.location ? (
@@ -101,11 +132,14 @@ export function OrganizationIndex({
           <p>
             Try a shorter name or clear your search to see all organizations.
           </p>
-          {query ? (
+          {query || activity !== "all" ? (
             <Button
               variant="outline"
               className="mt-5"
-              onClick={() => setQuery("")}
+              onClick={() => {
+                setQuery("");
+                setActivity("all");
+              }}
             >
               Clear search
             </Button>

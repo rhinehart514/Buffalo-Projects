@@ -60,10 +60,10 @@ export function FocusShell({
   return (
     <div
       className={cn(
-        "relative flex min-h-[100dvh] flex-col items-center overflow-x-hidden bg-background px-4 text-foreground",
+        "relative flex min-h-[100dvh] flex-col items-center overflow-x-hidden bg-background px-6 text-foreground",
         align === "top"
-          ? "justify-start pb-12 pt-24"
-          : "justify-center pb-12 pt-24",
+          ? "justify-start pb-6 pt-6"
+          : "justify-center pb-6 pt-6",
       )}
     >
       {/* Brand wordmark lives in the (auth) nav header — no duplicate here. */}
@@ -77,7 +77,7 @@ export function FocusShell({
           padding="lg"
           radius="lg"
           className={cn(
-            "relative z-10 w-full border-[var(--bp-border)] shadow-none sm:p-8",
+            "relative z-10 w-full border-[var(--bp-border)] shadow-none sm:p-6",
             cardClassName,
           )}
           style={{ maxWidth, ...vt }}
@@ -100,7 +100,7 @@ export function FocusShell({
 
 export function AuthDivider({ label = "or" }: { label?: string }) {
   return (
-    <div className="relative my-6 flex items-center gap-3">
+    <div className="relative my-6 flex items-center gap-4">
       <div className="h-px flex-1 bg-border" />
       <span className="text-[12px] font-medium text-foreground-secondary">
         {label}
@@ -136,7 +136,7 @@ export function AuthHeader({
   className?: string;
 }) {
   return (
-    <CardHeader className={cn("mb-6 gap-1.5", className)}>
+    <CardHeader className={cn("mb-6 gap-2", className)}>
       {eyebrow && <AuthEyebrow>{eyebrow}</AuthEyebrow>}
       <CardTitle
         as={titleAs}
@@ -284,7 +284,7 @@ export function AuthInput({
   ...props
 }: AuthInputProps) {
   return (
-    <Field.Root className="flex flex-col gap-1.5" invalid={Boolean(error)}>
+    <Field.Root className="flex flex-col gap-2" invalid={Boolean(error)}>
       <div className="flex items-center justify-between">
         <Field.Label
           htmlFor={id}
@@ -300,8 +300,8 @@ export function AuthInput({
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
           className={cn(
-            "h-11 rounded-button bg-card px-3.5 py-0 text-[14px] disabled:opacity-60",
-            rightSlot && "pr-10",
+            "h-11 rounded-control bg-card px-6 py-0 text-[14px] disabled:opacity-60",
+            rightSlot && "pr-6",
             className,
           )}
           {...props}

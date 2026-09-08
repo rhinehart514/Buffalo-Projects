@@ -281,8 +281,8 @@ function focusMapItem(map: MapLibreMap, geometry: PublicMapGeometry): void {
       ? 0
       : 560,
     padding: isNarrow
-      ? { top: 72, right: 36, bottom: 330, left: 36 }
-      : { top: 76, right: 410, bottom: 110, left: 72 },
+      ? { top: 48, right: 24, bottom: 96, left: 24 }
+      : { top: 72, right: 48, bottom: 72, left: 48 },
   });
 }
 
@@ -1013,6 +1013,12 @@ export function PublicMapCanvas({
       return;
     }
     mapRef.current = map;
+    // The discovery list can change width without a window resize.
+    const resizeObserver =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => map.resize());
+    resizeObserver?.observe(containerRef.current);
     let ready = false;
     let unavailableReported = false;
     const reportUnavailable = () => {
@@ -1493,6 +1499,7 @@ export function PublicMapCanvas({
       selectedPopupRef.current?.remove();
       selectedPopupRef.current = null;
       map.off("moveend", publishViewport);
+      resizeObserver?.disconnect();
       map.remove();
       mapRef.current = null;
     };

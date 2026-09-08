@@ -34,6 +34,10 @@
     "noEmit": true
   },
   "include": [
+    ".next-explore-review/types/**/*.ts",
+    ".next-new-chapter/types/**/*.ts",
+    ".next-release-surfaces/types/**/*.ts",
+    ".next-surface-audit/types/**/*.ts",
     ".next/types/**/*.ts",
     "app",
     "app/.well-known/**/*.ts",
@@ -41,7 +45,8 @@
     "playwright.config.ts",
     "src",
     "tailwind.config.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    ".next-release-turbo/types/**/*.ts"
   ],
   "exclude": [
     "tests",

@@ -111,33 +111,24 @@ describe("shared primitive contracts", () => {
     );
   });
 
-  it("gives the default button a comfortable label and gutter", () => {
-    render(<Button>Button</Button>);
-
-    expect(screen.getByRole("button", { name: "Button" })).toHaveClass(
-      "h-10",
-      "px-4",
-      "text-sm",
-    );
-  });
-
-  it("keeps selection controls legible without changing their semantics", () => {
+  it("keeps the shared action and selection recipes attached to their semantics", () => {
     render(
       <>
+        <Button>Continue</Button>
         <ToggleChip pressed>Jobs</ToggleChip>
         <FilterToggle pressed>Saved</FilterToggle>
       </>,
     );
-
-    expect(screen.getByRole("button", { name: "Jobs" })).toHaveClass(
-      "h-8",
-      "px-3.5",
-      "text-[0.8125rem]",
+    expect(screen.getByRole("button", { name: "Continue" })).toHaveClass(
+      "ui-action",
     );
-    expect(screen.getByRole("button", { name: "Saved" })).toHaveClass(
-      "h-10",
-      "px-[1.125rem]",
-      "text-sm",
+    expect(screen.getByRole("button", { name: "Jobs" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Saved" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
   });
 

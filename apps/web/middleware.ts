@@ -140,6 +140,15 @@ export function middleware(request: NextRequest) {
   // URL REDIRECTS - Legacy routes → Clean unified IA
   // ============================================
 
+  // Resolve Project creation before the authenticated layout mounts. Keeping
+  // this here avoids competing framework redirects and preserves return context.
+  if (pathname === "/app/projects/new") {
+    const destination = new URL("/app", request.url);
+    destination.search = request.nextUrl.search;
+    destination.searchParams.set("new", "1");
+    return applySecurityHeaders(NextResponse.redirect(destination, 307));
+  }
+
   if (pathname === "/join" && !isLegacyJoinHandoff(request)) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/open-cohort", request.url), 307),

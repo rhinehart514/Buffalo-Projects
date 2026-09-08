@@ -25,7 +25,7 @@
   height: 2rem;
   place-items: center;
   border-radius: var(--bp-radius-control);
-  background: var(--bp-blue);
+  background: var(--bp-signal-active);
   color: var(--bp-on-signal);
   font-size: var(--bp-size-label);
   font-weight: 700;

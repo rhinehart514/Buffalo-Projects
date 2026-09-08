@@ -100,6 +100,7 @@ vi.mock("@/organizations/capabilities", () => ({}));
 
 import { GET, PATCH } from "../route";
 import { POST as acceptOperator } from "../operator-acceptance/route";
+import { GET as previewSpace } from "../preview/route";
 
 function context() {
   return { params: Promise.resolve({ spaceId: "space:studio" }) };
@@ -145,6 +146,28 @@ describe("management Space route", () => {
       displayName: "The Studio",
       revision: 3,
     });
+  });
+
+  it("keeps saved preview private and denies an ungranted reader", async () => {
+    verifySubject.mockResolvedValueOnce(null);
+    const anonymous = await previewSpace(
+      new Request(
+        "https://example.com/api/manage/spaces/space%3Astudio/preview",
+      ),
+      context(),
+    );
+    expect(anonymous.status).toBe(401);
+    expect(anonymous.headers.get("cache-control")).toBe("private, no-store");
+
+    repository.listGrants.mockResolvedValueOnce([]);
+    const ungranted = await previewSpace(
+      new Request(
+        "https://example.com/api/manage/spaces/space%3Astudio/preview",
+      ),
+      context(),
+    );
+    expect(ungranted.status).toBe(404);
+    expect(await ungranted.json()).toEqual({ error: "Space not found" });
   });
 
   it("requires Firebase subject authentication", async () => {

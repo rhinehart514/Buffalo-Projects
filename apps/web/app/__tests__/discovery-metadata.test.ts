@@ -170,7 +170,12 @@ describe("public discovery metadata", () => {
     expect(machineText).toContain("469 Franklin Makerspace");
     expect(machineText).toContain("a separate initiative");
     expect(machineText).toContain("operating details are not confirmed");
-    expect(machineText).toContain("does not accept arbitrary project work");
+    expect(machineText).toContain(
+      "Signed-in people can develop private Projects",
+    );
+    expect(machineText).toContain(
+      "does not provide autonomous work execution or open-ended project support",
+    );
     expect(machineText).not.toMatch(
       /Buffalo Projects at 469|planned first and flagship Space/i,
     );
@@ -194,6 +199,9 @@ describe("public discovery metadata", () => {
       expect(machineText).toContain("469 Franklin Makerspace");
       expect(machineText).toContain("separate initiative");
       expect(machineText).toContain("independently owned and operated");
+      expect(machineText).toContain(
+        "initial flagship Space for Buffalo Projects",
+      );
       expect(machineText).toContain(
         "No operator-approved active Space is currently published",
       );

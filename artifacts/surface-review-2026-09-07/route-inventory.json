@@ -1,0 +1,230 @@
+[
+  {
+    "route": "/join",
+    "file": "apps/web/app/(auth)/join/page.tsx"
+  },
+  {
+    "route": "/linkedin-complete",
+    "file": "apps/web/app/(auth)/linkedin-complete/page.tsx"
+  },
+  {
+    "route": "/signin",
+    "file": "apps/web/app/(auth)/signin/page.tsx"
+  },
+  {
+    "route": "/signup",
+    "file": "apps/web/app/(auth)/signup/page.tsx"
+  },
+  {
+    "route": "/admin",
+    "file": "apps/web/app/(authenticated)/admin/page.tsx"
+  },
+  {
+    "route": "/app/[projectId]",
+    "file": "apps/web/app/(authenticated)/app/[projectId]/page.tsx"
+  },
+  {
+    "route": "/app",
+    "file": "apps/web/app/(authenticated)/app/page.tsx"
+  },
+  {
+    "route": "/app/profile",
+    "file": "apps/web/app/(authenticated)/app/profile/page.tsx"
+  },
+  {
+    "route": "/app/profile-preview",
+    "file": "apps/web/app/(authenticated)/app/profile-preview/page.tsx"
+  },
+  {
+    "route": "/app/projects/new",
+    "file": "apps/web/app/(authenticated)/app/projects/new/page.tsx"
+  },
+  {
+    "route": "/app/settings",
+    "file": "apps/web/app/(authenticated)/app/settings/page.tsx"
+  },
+  {
+    "route": "/manage/cohorts/[cohortId]/invitations/[invitationId]",
+    "file": "apps/web/app/(authenticated)/manage/cohorts/[cohortId]/invitations/[invitationId]/page.tsx"
+  },
+  {
+    "route": "/manage/cohorts/[cohortId]",
+    "file": "apps/web/app/(authenticated)/manage/cohorts/[cohortId]/page.tsx"
+  },
+  {
+    "route": "/manage/cohorts",
+    "file": "apps/web/app/(authenticated)/manage/cohorts/page.tsx"
+  },
+  {
+    "route": "/manage/organizations/[id]",
+    "file": "apps/web/app/(authenticated)/manage/organizations/[id]/page.tsx"
+  },
+  {
+    "route": "/manage",
+    "file": "apps/web/app/(authenticated)/manage/page.tsx"
+  },
+  {
+    "route": "/manage/spaces/[spaceId]",
+    "file": "apps/web/app/(authenticated)/manage/spaces/[spaceId]/page.tsx"
+  },
+  {
+    "route": "/events",
+    "file": "apps/web/app/(map)/events/page.tsx"
+  },
+  {
+    "route": "/field",
+    "file": "apps/web/app/(map)/field/page.tsx"
+  },
+  {
+    "route": "/jobs",
+    "file": "apps/web/app/(map)/jobs/page.tsx"
+  },
+  {
+    "route": "/",
+    "file": "apps/web/app/(map)/page.tsx"
+  },
+  {
+    "route": "/about",
+    "file": "apps/web/app/(public)/about/page.tsx"
+  },
+  {
+    "route": "/b/[handle]/[project]",
+    "file": "apps/web/app/(public)/b/[handle]/[project]/page.tsx"
+  },
+  {
+    "route": "/b/[handle]",
+    "file": "apps/web/app/(public)/b/[handle]/page.tsx"
+  },
+  {
+    "route": "/cohorts/[slug]",
+    "file": "apps/web/app/(public)/cohorts/[slug]/page.tsx"
+  },
+  {
+    "route": "/design/experience-study",
+    "file": "apps/web/app/(public)/design/experience-study/page.tsx"
+  },
+  {
+    "route": "/design/frontier-lab",
+    "file": "apps/web/app/(public)/design/frontier-lab/page.tsx"
+  },
+  {
+    "route": "/design/layout-lab/city-field",
+    "file": "apps/web/app/(public)/design/layout-lab/city-field/page.tsx"
+  },
+  {
+    "route": "/design/layout-lab/living-score",
+    "file": "apps/web/app/(public)/design/layout-lab/living-score/page.tsx"
+  },
+  {
+    "route": "/design/layout-lab/object-theater",
+    "file": "apps/web/app/(public)/design/layout-lab/object-theater/page.tsx"
+  },
+  {
+    "route": "/design/layout-lab",
+    "file": "apps/web/app/(public)/design/layout-lab/page.tsx"
+  },
+  {
+    "route": "/design/network-launch",
+    "file": "apps/web/app/(public)/design/network-launch/page.tsx"
+  },
+  {
+    "route": "/developers",
+    "file": "apps/web/app/(public)/developers/page.tsx"
+  },
+  {
+    "route": "/guides/ai-events-buffalo",
+    "file": "apps/web/app/(public)/guides/ai-events-buffalo/page.tsx"
+  },
+  {
+    "route": "/guides/buffalo-jobs",
+    "file": "apps/web/app/(public)/guides/buffalo-jobs/page.tsx"
+  },
+  {
+    "route": "/guides/learn-ai-buffalo",
+    "file": "apps/web/app/(public)/guides/learn-ai-buffalo/page.tsx"
+  },
+  {
+    "route": "/guides/wny-ai-resources",
+    "file": "apps/web/app/(public)/guides/wny-ai-resources/page.tsx"
+  },
+  {
+    "route": "/invite/[token]",
+    "file": "apps/web/app/(public)/invite/[token]/page.tsx"
+  },
+  {
+    "route": "/legal/privacy",
+    "file": "apps/web/app/(public)/legal/privacy/page.tsx"
+  },
+  {
+    "route": "/legal/terms",
+    "file": "apps/web/app/(public)/legal/terms/page.tsx"
+  },
+  {
+    "route": "/methodology/jobs-and-events",
+    "file": "apps/web/app/(public)/methodology/jobs-and-events/page.tsx"
+  },
+  {
+    "route": "/open-cohort",
+    "file": "apps/web/app/(public)/open-cohort/page.tsx"
+  },
+  {
+    "route": "/organizations/[slug]/claim",
+    "file": "apps/web/app/(public)/organizations/[slug]/claim/page.tsx"
+  },
+  {
+    "route": "/organizations/[slug]/corrections",
+    "file": "apps/web/app/(public)/organizations/[slug]/corrections/page.tsx"
+  },
+  {
+    "route": "/organizations/[slug]",
+    "file": "apps/web/app/(public)/organizations/[slug]/page.tsx"
+  },
+  {
+    "route": "/organizations",
+    "file": "apps/web/app/(public)/organizations/page.tsx"
+  },
+  {
+    "route": "/reports/buffalo-jobs-august-2026",
+    "file": "apps/web/app/(public)/reports/buffalo-jobs-august-2026/page.tsx"
+  },
+  {
+    "route": "/spaces/469-franklin",
+    "file": "apps/web/app/(public)/spaces/469-franklin/page.tsx"
+  },
+  {
+    "route": "/spaces/[slug]",
+    "file": "apps/web/app/(public)/spaces/[slug]/page.tsx"
+  },
+  {
+    "route": "/spaces",
+    "file": "apps/web/app/(public)/spaces/page.tsx"
+  },
+  {
+    "route": "/vouch/[token]",
+    "file": "apps/web/app/(public)/vouch/[token]/page.tsx"
+  },
+  {
+    "route": "/events/[eventId]",
+    "file": "apps/web/app/(utilities)/events/[eventId]/page.tsx"
+  },
+  {
+    "route": "/jobs/[jobId]",
+    "file": "apps/web/app/(utilities)/jobs/[jobId]/page.tsx"
+  },
+  {
+    "route": "/jobs/employer/[employer]",
+    "file": "apps/web/app/(utilities)/jobs/employer/[employer]/page.tsx"
+  },
+  {
+    "route": "/jobs/location/[location]",
+    "file": "apps/web/app/(utilities)/jobs/location/[location]/page.tsx"
+  },
+  {
+    "route": "/jobs/sector/[sector]",
+    "file": "apps/web/app/(utilities)/jobs/sector/[sector]/page.tsx"
+  },
+  {
+    "route": "/cli/login",
+    "file": "apps/web/app/cli/login/page.tsx"
+  }
+]

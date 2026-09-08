@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
-import {
-  loadSpaceRecordConnections,
-  SpacePublicView,
-} from "../SpacePublicView";
+import { loadSpaceRecordConnections } from "../spaceConnections";
+import { SpacePublicView } from "../SpacePublicView";
 import styles from "../SpaceRecord.module.css";
 
 import { readPublishedBuffalo } from "@/composition/publicReads";
@@ -13,12 +12,13 @@ import {
   resolvePublicSpaceProjection,
 } from "@/composition/publicSpaces";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
+import { LEGACY_469_SPACE_RECORD } from "@/spaces/publicIndex";
 
 const SITE_URL = "https://buffaloprojects.com";
 const OPERATOR_SITE = OPEN_COHORT_INTEREST.operatorSite;
 const SPACE_SLUG = "469-franklin";
 const DRAFT_DESCRIPTION =
-  "469 Franklin is an independently operated place in Allentown. Its operator controls its own website and operations. Buffalo Projects carries a planning reference while that relationship remains unconfirmed.";
+  "469 Franklin will be the first flagship Space on Buffalo Projects. This independently operated place in Allentown keeps control of its access, offerings, and operations. Visit its website for current information while its Space details are being prepared.";
 
 const DRAFT_SPACE_NAME = "469 Franklin";
 
@@ -50,29 +50,56 @@ function fallbackEvents(placeId: string) {
 }
 
 function draftPage() {
-  const place = resolveEvidenceBackedSpacePlace(OPEN_COHORT_INTEREST.place);
+  const place = resolveEvidenceBackedSpacePlace(
+    LEGACY_469_SPACE_RECORD.placeId,
+  );
   const events = place ? fallbackEvents(place.id) : [];
   return (
     <article className={`${styles["recordPage"]} bp-system`}>
       <div className={styles["frame"]}>
-        <header className={styles["header"]}>
-          <p className={styles["status"]}>Planning connection</p>
-          <h1 className={styles["title"]}>{DRAFT_SPACE_NAME}</h1>
-          <p className={styles["lede"]}>{DRAFT_DESCRIPTION}</p>
-          <nav className={styles["actions"]} aria-label="469 Franklin links">
-            <a
-              className={styles["primaryAction"]}
-              href={OPERATOR_SITE}
-              rel="noreferrer"
-              target="_blank"
-            >
-              Visit 469 Franklin ↗
-            </a>
-            <Link className={styles["secondaryAction"]} href="/open-cohort">
-              Working-room interest
-            </Link>
-          </nav>
-        </header>
+        <nav className={styles["breadcrumb"]} aria-label="Breadcrumb">
+          <Link href="/spaces">Spaces</Link>
+          <span aria-hidden="true">/</span>
+          <span>469 Franklin</span>
+        </nav>
+        <div className={styles["franklinOpening"]}>
+          <header className={styles["header"]}>
+            <p className={styles["status"]}>Our first flagship Space</p>
+            <h1 className={styles["title"]}>{DRAFT_SPACE_NAME}</h1>
+            <p className={styles["lede"]}>
+              An independently operated place in Allentown. Its Space page is in
+              preparation; the operator’s website has current access and
+              activity details.
+            </p>
+            <p className={styles["preparationStatus"]}>
+              Space details being prepared
+            </p>
+            <nav className={styles["actions"]} aria-label="469 Franklin links">
+              <a
+                className={styles["primaryAction"]}
+                href={OPERATOR_SITE}
+                rel="noreferrer"
+                target="_blank"
+              >
+                Visit 469 Franklin ↗
+              </a>
+              <Link className={styles["secondaryAction"]} href="/open-cohort">
+                Working-room interest
+              </Link>
+            </nav>
+          </header>
+          <figure className={styles["franklinImage"]}>
+            <Image
+              src="/places/469-franklin/building.webp"
+              alt="Illustration of the building at 469 Franklin"
+              width={1672}
+              height={941}
+              priority
+              sizes="(max-width: 768px) 100vw, 60vw"
+            />
+            <figcaption>469 Franklin · Allentown, Buffalo</figcaption>
+          </figure>
+        </div>
 
         <section className={styles["section"]} aria-labelledby="franklin-place">
           <p className={styles["eyebrow"]}>At this address</p>
@@ -80,9 +107,9 @@ function draftPage() {
             469 Franklin
           </h2>
           <p className={styles["sectionIntro"]}>
-            469 Franklin controls what happens in the building. Buffalo Projects
-            can point people toward it and offer its own working-room interest
-            path, but it does not set the place&apos;s access or schedule.
+            469 Franklin controls what happens in the building. Its operator
+            will publish what the Space offers and how to participate. For
+            current access and activities, visit 469 Franklin’s own website.
           </p>
           <dl className={styles["facts"]}>
             <div className={styles["fact"]}>
@@ -95,7 +122,7 @@ function draftPage() {
             </div>
             <div className={styles["fact"]}>
               <dt>Record</dt>
-              <dd>Planning reference · not an active Space</dd>
+              <dd>Space details being prepared</dd>
             </div>
             <div className={styles["fact"]}>
               <dt>Operator site</dt>
@@ -122,9 +149,9 @@ function draftPage() {
             Visit the operator&apos;s website
           </h2>
           <p className={styles["sectionIntro"]}>
-            The operator&apos;s site is the place to check its rooms, calendar,
-            desk access, and any current way to participate. Those details can
-            change without this planning reference becoming an active Space.
+            Check the operator’s website for current activities and ways to
+            participate. Access, equipment, and availability will appear here
+            when the operator publishes them.
           </p>
           <a
             className={styles["textLink"]}
@@ -190,9 +217,9 @@ function draftPage() {
 
         <footer className={styles["footer"]}>
           <p>
-            This page is a Buffalo Projects planning reference. 469 Franklin
-            retains authority over its site, operations, access, capabilities,
-            and participation.
+            469 Franklin is the initial flagship Space for Buffalo Projects. The
+            operator retains authority over access, capabilities, and
+            participation. No Buffalo Projects working-room dates are announced.
           </p>
           <Link className={styles["textLink"]} href="/spaces">
             All Spaces

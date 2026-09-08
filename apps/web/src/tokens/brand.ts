@@ -24,24 +24,24 @@ export const BUFFALO_BRAND = {
    * Used for focus, selection, links, and primary action.
    */
   accent: {
-    primary: "#2196F3",
-    foreground: "#102A36",
-    hover: "#42A5F5",
+    primary: "#51ABF6",
+    foreground: "#202624",
+    hover: "#64B5F6",
     active: "#1E88E5",
     light: "#E3F2FD",
     dark: "#0D47A1",
-    subtle: "rgba(33, 150, 243, 0.1)",
-    glow: "rgba(33, 150, 243, 0.24)",
+    subtle: "rgba(81, 171, 246, 0.1)",
+    glow: "rgba(81, 171, 246, 0.24)",
   },
 
   /**
    * Surface system for dense project and evidence workspaces.
    */
   surface: {
-    primary: "#0E1929",
-    secondary: "#111F31",
-    elevated: "#18283A",
-    hover: "#15283C",
+    primary: "#17191B",
+    secondary: "#1D2022",
+    elevated: "#292D30",
+    hover: "#232629",
   },
 
   /**
@@ -49,9 +49,9 @@ export const BUFFALO_BRAND = {
    * Text hierarchy.
    */
   text: {
-    primary: "#F1F5F6",
-    secondary: "#AAB8C5",
-    tertiary: "#8193A5",
+    primary: "#F2F4F3",
+    secondary: "#B4BCB8",
+    tertiary: "#929D96",
     inverse: "#101C2F",
   },
 
@@ -62,7 +62,7 @@ export const BUFFALO_BRAND = {
     default: "rgba(214, 232, 245, 0.13)",
     hover: "rgba(214, 232, 245, 0.18)",
     strong: "rgba(220, 236, 248, 0.25)",
-    accent: "rgba(33, 150, 243, 0.38)",
+    accent: "rgba(81, 171, 246, 0.38)",
   },
 
   /**
@@ -70,10 +70,10 @@ export const BUFFALO_BRAND = {
    * Semantic status colors.
    */
   status: {
-    success: "#2196F3", // clear Buffalo blue — live/active/done
+    success: "#51ABF6", // clear Buffalo blue — live/active/done
     warning: "#D99126",
     error: "#C76060",
-    info: "#AAB8C5",
+    info: "#B4BCB8",
   },
 } as const;
 
@@ -82,4 +82,4 @@ export const BUFFALO_BRAND = {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const BUFFALO_ACCENT = BUFFALO_BRAND.accent.primary;
-export const BUFFALO_BLUE = "#2196F3";
+export const BUFFALO_BLUE = "#51ABF6";

@@ -43,25 +43,10 @@ export function Switch({
       aria-label={label}
       disabled={disabled}
       data-slot="switch"
-      className={cn(
-        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border",
-        "transition-[background-color,border-color,box-shadow] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
-        "border-border bg-muted",
-        "data-[checked]:border-[var(--bp-border-signal)] data-[checked]:bg-[var(--bp-signal-surface)] data-[checked]:shadow-[0_1px_2px_color-mix(in_srgb,var(--bp-signal-active)_18%,transparent)]",
-        "outline-hidden focus-visible:ring-2 focus-visible:ring-ring/35",
-        "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        className,
-      )}
+      className={cn("ui-switch", className)}
       {...props}
     >
-      <SwitchPrimitive.Thumb
-        className={cn(
-          "pointer-events-none ml-px inline-block size-5 origin-center rounded-full bg-foreground shadow-sm",
-          "transition-[transform,background-color,box-shadow] duration-[var(--bp-motion-state)] ease-[var(--bp-ease-settle)] motion-reduce:transition-none",
-          "data-[checked]:translate-x-[20px] data-[checked]:bg-[var(--bp-signal-active)]",
-        )}
-      />
+      <SwitchPrimitive.Thumb className={cn("ui-switch-thumb")} />
     </SwitchPrimitive.Root>
   );
 }

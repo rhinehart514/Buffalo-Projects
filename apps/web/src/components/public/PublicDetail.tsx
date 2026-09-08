@@ -7,6 +7,7 @@ import { Inset } from "@/components/composition/SystemComposition";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 interface PublicDetailProps {
+  kind?: "job" | "event";
   structuredData: readonly unknown[];
   backHref: string;
   backLabel: string;
@@ -26,6 +27,7 @@ interface PublicDetailProps {
 }
 
 export function PublicDetail({
+  kind = "job",
   structuredData,
   backHref,
   backLabel,
@@ -38,7 +40,7 @@ export function PublicDetail({
   aside,
 }: PublicDetailProps) {
   return (
-    <main className={styles["page"]}>
+    <main className={styles["page"]} data-kind={kind}>
       {structuredData.map((value, index) => (
         <script
           key={index}

@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
-import {
-  loadSpaceRecordConnections,
-  SpacePublicView,
-} from "../SpacePublicView";
+import { loadSpaceRecordConnections } from "../spaceConnections";
+import { SpacePublicView } from "../SpacePublicView";
 
 import { resolvePublicSpaceProjection } from "@/composition/publicSpaces";
 

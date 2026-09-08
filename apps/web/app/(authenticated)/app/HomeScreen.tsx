@@ -12,10 +12,11 @@ import styles from "./WorkIndex.module.css";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PageShell } from "@/components/ui/Surface";
 import { composePrivateWorkIndex } from "@/composition/privateWork";
-import { ArrowRight, FolderOpen, Plus } from "@/icons";
+import { ArrowRight, FolderOpen, Plus, Search, MapPin } from "@/icons";
 import type { ProjectWorkProject } from "@/queries/yourWork";
 
 const NewProjectModal = dynamic(
@@ -78,18 +79,19 @@ export function HomeScreen() {
   const { viewState, setViewState, builder, projects, workEntries, fetchData } =
     useAppData();
 
+  const [query, setQuery] = useState("");
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [newProjectDraft, setNewProjectDraft] = useState("");
   const newProjectReturnFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (searchParams.get("new") !== "1") {
+    if (viewState !== "ready" || !builder || searchParams.get("new") !== "1") {
       return;
     }
     setNewProjectDraft(searchParams.get("draft")?.slice(0, 4096) ?? "");
     setNewProjectOpen(true);
     window.history.replaceState({}, "", "/app");
-  }, [searchParams]);
+  }, [builder, searchParams, viewState]);
 
   useEffect(() => {
     const github = searchParams.get("github");
@@ -218,21 +220,21 @@ export function HomeScreen() {
     );
   }
 
+  const filteredProjects = projectViews.filter(({ project }) =>
+    `${project.title} ${project.description} ${project.currentAsk ?? ""}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+
   return (
-    <PageShell contentClassName="max-w-5xl pb-20 font-sans md:pl-0">
-      <header className="flex flex-wrap items-start justify-between gap-5 border-b border-border pb-7">
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-foreground-secondary">
-            {builder.name}
-          </p>
-          <h1 className="mt-2 text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground sm:text-[42px]">
-            Your work
-          </h1>
-          <p className="mt-2 max-w-prose text-sm leading-6 text-foreground-secondary">
-            Pick up where you left off, or bring something new.
-          </p>
+    <PageShell contentClassName={styles["page"]}>
+      <header className={styles["header"]}>
+        <div>
+          <p className={styles["eyebrow"]}>{builder.name}</p>
+          <h1 className={styles["title"]}>Your work</h1>
+          <p className={styles["intro"]}>Pick up where you left off.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={styles["headerActions"]}>
           <ButtonLink
             render={<Link href="/app/profile" />}
             variant="secondary"
@@ -240,137 +242,176 @@ export function HomeScreen() {
           >
             Your profile
           </ButtonLink>
-          {workIndex.kind !== "empty" ? (
-            <Button size="sm" onClick={openNewProject}>
-              <Plus size={15} aria-hidden />
-              Add Project
-            </Button>
-          ) : null}
+          <Button size="sm" onClick={openNewProject}>
+            <Plus size={16} aria-hidden />
+            Add Project
+          </Button>
         </div>
       </header>
 
-      <section aria-labelledby="projects-heading" className="mt-9">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2
-            id="projects-heading"
-            className="text-base font-semibold text-foreground"
-          >
-            {projectViews.length > 0 ? "Continue your work" : "Start a Project"}
-          </h2>
-          <span className="text-xs tabular-nums text-foreground-tertiary">
-            {projectViews.length}
-          </span>
-        </div>
-
-        {workIndex.kind === "empty" ? (
-          <EmptyState
-            className="mt-5"
-            icon={<FolderOpen />}
-            title="What are you working on?"
-            description="Start with a description or a link. Your Project stays private until you choose to share it."
-            action={
-              <Button size="sm" onClick={openNewProject}>
-                <Plus size={14} aria-hidden />
-                Add Project
+      <div className={styles["layout"]}>
+        <section
+          aria-labelledby="projects-heading"
+          className={styles["projectSection"]}
+        >
+          <div className={styles["sectionHeading"]}>
+            <h2 id="projects-heading">
+              {projectViews.length ? "Your projects" : "Start a Project"}
+            </h2>
+            <span className={styles["count"]}>{projectViews.length}</span>
+          </div>
+          {projectViews.length > 0 ? (
+            <div className={styles["search"]}>
+              <Search size={18} aria-hidden />
+              <Input
+                aria-label="Find a project"
+                placeholder="Find a project…"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              {query ? (
+                <Button variant="ghost" size="sm" onClick={() => setQuery("")}>
+                  Clear
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+          {workIndex.kind === "empty" ? (
+            <div className={styles["empty"]}>
+              <FolderOpen size={32} strokeWidth={1.5} aria-hidden />
+              <h3>What are you working on?</h3>
+              <p>
+                Bring a rough idea, a link, or something already underway. Keep
+                the details and what happens next together.
+              </p>
+              <Button variant="secondary" onClick={openNewProject}>
+                Start your first project
+                <ArrowRight size={16} aria-hidden />
               </Button>
-            }
-          />
-        ) : (
-          <ul className={styles["projects"]}>
-            {projectViews.map(({ project }, index) => {
-              const updated = timeAgo(project.lastActiveAt);
-              const shared = project.access !== "owner";
-              return (
+              <span>New projects start private.</span>
+            </div>
+          ) : filteredProjects.length === 0 ? (
+            <EmptyState
+              title="No matching projects"
+              description="Try another name, description, or current ask."
+              action={
+                <Button variant="secondary" onClick={() => setQuery("")}>
+                  Clear search
+                </Button>
+              }
+            />
+          ) : (
+            <ul className={styles["projects"]}>
+              {filteredProjects.map(({ project, entries }, index) => (
                 <li
                   key={`${project.ownerId}/${project.id}`}
                   className={styles["project"]}
-                  data-leading={index === 0 || undefined}
+                  data-leading={(index === 0 && !query) || undefined}
                 >
                   <Link
                     href={`/app/${project.id}`}
-                    className={`${styles["projectLink"]} bp-hover-surface group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                    className={styles["projectLink"]}
                   >
-                    <span className={styles["projectIcon"]}>
-                      <FolderOpen size={17} strokeWidth={1.7} aria-hidden />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className={styles["projectTitle"]}>
-                          {project.title}
-                        </span>
-                        <span className="text-xs font-medium uppercase tracking-wide text-foreground-tertiary">
-                          {shared ? "Shared · " : ""}
-                          {privacyLabel(project)}
-                        </span>
+                    <span className={styles["projectMeta"]}>
+                      <span>
+                        {index === 0 && !query ? "Last active" : "Project"}
                       </span>
-                      {project.description ? (
-                        <span className={styles["projectDescription"]}>
-                          {project.description}
-                        </span>
-                      ) : null}
+                      <span>
+                        {project.access !== "owner" ? "Shared · " : ""}
+                        {privacyLabel(project)}
+                      </span>
                     </span>
-                    {updated ? (
-                      <span className="hidden shrink-0 text-xs text-foreground-tertiary sm:block">
-                        {updated}
+                    <span className={styles["projectTitle"]}>
+                      {project.title}
+                    </span>
+                    {project.description ? (
+                      <span className={styles["projectDescription"]}>
+                        {project.description}
                       </span>
                     ) : null}
-                    <ArrowRight
-                      size={15}
-                      className="shrink-0 text-foreground-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
-                      aria-hidden
-                    />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-      {recentEntries.length > 0 ? (
-        <section aria-labelledby="recent-heading" className="mt-12">
-          <h2
-            id="recent-heading"
-            className="text-base font-semibold text-foreground"
-          >
-            Recent work
-          </h2>
-          <ul className="mt-3 divide-y divide-border">
-            {recentEntries.map(({ entry, project }) => {
-              const actor = describeActor(entry.source);
-              const content = (
-                <>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm text-foreground">
-                      {entry.title || entry.githubMessage || "Update"}
-                    </span>
-                    <span className="mt-1 flex flex-wrap gap-x-2 text-xs text-foreground-tertiary">
-                      <span>{project.title}</span>
-                      <span>{actor.label}</span>
+                    {index === 0 && !query && project.currentAsk ? (
+                      <span className={styles["currentAsk"]}>
+                        <span>Current ask</span>
+                        {project.currentAsk}
+                      </span>
+                    ) : null}
+                    <span className={styles["projectFoot"]}>
                       <span>
-                        {entry.visibility === "public" ? "Public" : "Private"}
+                        {timeAgo(project.lastActiveAt)}
+                        {entries.length > 0
+                          ? ` · ${entries.length} ${entries.length === 1 ? "update" : "updates"}`
+                          : ""}
+                      </span>
+                      <span className={styles["continue"]}>
+                        {index === 0 && !query
+                          ? "Continue project"
+                          : "Open project"}
+                        <ArrowRight size={18} aria-hidden />
                       </span>
                     </span>
-                  </span>
-                  <span className="shrink-0 text-xs text-foreground-tertiary">
-                    {timeAgo(entry.occurredAt)}
-                  </span>
-                </>
-              );
-              return (
-                <li key={entry.id}>
-                  <Link
-                    href={`/app/${project.id}`}
-                    className="flex min-h-14 items-center gap-4 rounded-control px-1 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {content}
                   </Link>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          )}
         </section>
-      ) : null}
+
+        <aside className={styles["aside"]}>
+          <section aria-labelledby="recent-heading">
+            <div className={styles["sectionHeading"]}>
+              <h2 id="recent-heading">Recent work</h2>
+            </div>
+            {recentEntries.length > 0 ? (
+              <ul className={styles["activity"]}>
+                {recentEntries.map(({ entry, project }) => (
+                  <li key={entry.id}>
+                    <Link
+                      href={`/app/${project.id}`}
+                      className={styles["activityLink"]}
+                    >
+                      <span className={styles["activityDot"]} aria-hidden />
+                      <span className={styles["activityContent"]}>
+                        <span className={styles["activityTitle"]}>
+                          {entry.title || entry.githubMessage || "Update"}
+                        </span>
+                        <span className={styles["activityProject"]}>
+                          {project.title}
+                        </span>
+                        <span className={styles["activityMeta"]}>
+                          {describeActor(entry.source).label} ·{" "}
+                          {timeAgo(entry.occurredAt)} ·{" "}
+                          {entry.visibility === "public" ? "Public" : "Private"}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles["quiet"]}>
+                Updates you add to your projects appear here.
+              </p>
+            )}
+          </section>
+          <section
+            className={styles["discovery"]}
+            aria-labelledby="local-heading"
+          >
+            <MapPin size={24} strokeWidth={1.5} aria-hidden />
+            <h2 id="local-heading">Find what you need nearby.</h2>
+            <p>People, places, and opportunities in Buffalo.</p>
+            <Link href="/" className={styles["discoveryLink"]}>
+              Explore the map
+              <ArrowRight size={16} aria-hidden />
+            </Link>
+            <div className={styles["discoveryLinks"]}>
+              <Link href="/spaces">Spaces</Link>
+              <Link href="/events">Events</Link>
+              <Link href="/jobs">Jobs</Link>
+            </div>
+          </section>
+        </aside>
+      </div>
 
       <NewProjectModal
         open={newProjectOpen}

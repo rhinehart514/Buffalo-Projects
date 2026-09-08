@@ -15,7 +15,7 @@ function Direction({
   note: string;
 }) {
   return (
-    <section className="grid min-h-64 content-center rounded-panel bg-[var(--bp-surface)] p-6 shadow-[var(--bp-shadow-floating)] sm:p-10">
+    <section className="grid min-h-64 content-center rounded-control bg-[var(--bp-surface)] p-6 shadow-[var(--bp-shadow-floating)] sm:p-6">
       <p className="mb-8 text-xs font-medium text-[var(--bp-text-faint)]">
         {name} · {note}
       </p>
@@ -26,10 +26,10 @@ function Direction({
 
 function Comparison() {
   return (
-    <main className="mx-auto grid max-w-5xl gap-7 py-6">
+    <main className="mx-auto grid max-w-5xl gap-8 py-6">
       <header className="max-w-3xl">
         <p className="eyebrow-strong">Absence and recovery</p>
-        <h1 className="mt-3 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
+        <h1 className="mt-4 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
           Empty is a condition, not decoration.
         </h1>
         <p className="mt-4 text-sm leading-6 text-[var(--bp-text-muted)]">
@@ -38,7 +38,7 @@ function Comparison() {
         </p>
       </header>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         <Direction name="A · First use" note="one constructive next move">
           <EmptyState
             icon={<Inbox />}
@@ -100,12 +100,12 @@ function Comparison() {
         <div
           aria-label="Loading records"
           aria-busy="true"
-          className="grid gap-5"
+          className="grid gap-6"
         >
           {["w-2/5", "w-3/5", "w-1/2"].map((titleWidth, index) => (
             <div
               key={titleWidth}
-              className="grid gap-2 border-b border-[var(--bp-border)] pb-5 last:border-0"
+              className="grid gap-2 border-b border-[var(--bp-border)] pb-6 last:border-0"
             >
               <Skeleton className="w-28 bg-[var(--bp-field-secondary)]" />
               <Skeleton

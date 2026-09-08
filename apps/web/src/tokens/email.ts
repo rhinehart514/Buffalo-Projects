@@ -4,8 +4,8 @@ export const EMAIL_THEME = {
   surfaceElevated: "#FFFFFF",
   border: "rgba(16,28,47,0.14)",
   divider: "rgba(16,28,47,0.1)",
-  primary: "#2196F3",
-  primarySoft: "rgba(33,150,243,0.1)",
+  primary: "#51ABF6",
+  primarySoft: "rgba(81,171,246,0.1)",
   warning: "#9B5D13",
   text: {
     primary: "#101C2F",

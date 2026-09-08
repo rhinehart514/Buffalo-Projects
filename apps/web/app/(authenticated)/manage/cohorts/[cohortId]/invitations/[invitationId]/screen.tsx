@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import workbench from "../../../../Workbench.module.css";
+
 import { Alert } from "@/components/ui/Alert";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -71,7 +73,9 @@ export function CohortInvitationAcceptance({
 
   if (!token) {
     return (
-      <PageShell contentClassName="max-w-reading font-sans">
+      <PageShell
+        contentClassName={`${workbench["content"]} ${workbench["invitation"]}`}
+      >
         <EmptyState
           variant="error"
           title="Invitation link incomplete"
@@ -87,7 +91,9 @@ export function CohortInvitationAcceptance({
   }
 
   return (
-    <PageShell contentClassName="max-w-reading font-sans">
+    <PageShell
+      contentClassName={`${workbench["content"]} ${workbench["invitation"]}`}
+    >
       <PageHeader
         eyebrow="Private Cohort invitation"
         title="Join this Cohort"
@@ -100,6 +106,15 @@ export function CohortInvitationAcceptance({
         </Alert>
       ) : null}
 
+      <div className="mb-8 border-y border-border py-6">
+        <p className="text-sm font-medium">
+          Use the email address that received this invitation.
+        </p>
+        <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+          You’ll enter the group’s private room after accepting. Its convener
+          manages invitations and your role.
+        </p>
+      </div>
       <div className="flex flex-wrap gap-3">
         <Button
           onClick={() => void acceptInvitation()}

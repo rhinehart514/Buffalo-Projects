@@ -3,21 +3,16 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-const alertVariants = cva(
-  "relative w-full rounded-panel border px-4 py-3 text-sm",
-  {
-    variants: {
-      variant: {
-        default: "border-border bg-card text-foreground",
-        destructive:
-          "border-destructive/45 bg-destructive/10 text-foreground [&_[data-slot=alert-description]]:text-destructive",
-        success:
-          "border-success/40 bg-success/10 text-foreground [&_[data-slot=alert-description]]:text-foreground-secondary",
-      },
+const alertVariants = cva("ui-alert", {
+  variants: {
+    variant: {
+      default: "",
+      destructive: "ui-tone-danger",
+      success: "ui-tone-success",
     },
-    defaultVariants: { variant: "default" },
   },
-);
+  defaultVariants: { variant: "default" },
+});
 
 export interface AlertProps
   extends
@@ -48,7 +43,7 @@ export function Alert({
       {children ? (
         <div
           data-slot="alert-description"
-          className={cn("leading-relaxed", title && "mt-1")}
+          className={cn("leading-relaxed", title && "mt-2")}
         >
           {children}
         </div>

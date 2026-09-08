@@ -61,7 +61,7 @@ export function FeaturedProjectProof({
 
   const body = (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-xl font-semibold tracking-normal text-foreground">
             {title}
@@ -76,9 +76,9 @@ export function FeaturedProjectProof({
       </div>
 
       {strongestArtifact && (
-        <div className="mt-5 border-t border-border pt-4">
+        <div className="mt-6 border-t border-border pt-6">
           <p className="eyebrow-strong">{artifactLabel}</p>
-          <div className="mt-1 text-sm leading-6 text-foreground">
+          <div className="mt-2 text-sm leading-6 text-foreground">
             {strongestArtifact}
           </div>
         </div>

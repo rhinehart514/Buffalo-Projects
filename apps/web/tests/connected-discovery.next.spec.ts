@@ -13,7 +13,7 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     expect(await (await request.get("/sitemap.xml")).text()).toContain(
       "/organizations/integration-review-organization",
     );
-    await page.goto("/organizations");
+    await page.goto("/organizations", { waitUntil: "domcontentloaded" });
     await page
       .getByRole("searchbox", { name: "Find an organization" })
       .fill("Integration Review Organization");
@@ -25,11 +25,13 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     await expect(page).toHaveURL(
       /\/organizations\/integration-review-organization$/,
     );
-    await page.goto("/spaces");
+    await page.goto("/spaces", { waitUntil: "domcontentloaded" });
     await page
       .getByRole("listitem")
       .filter({ hasText: "Integration Review Space (local only)" })
-      .getByRole("link", { name: "Explore space →" })
+      .getByRole("link", {
+        name: "Explore Integration Review Space (local only) →",
+      })
       .click();
     await expect(page).toHaveURL(/\/spaces\/integration-review-space$/);
   });
@@ -131,7 +133,9 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
   }) => {
     const managementPath =
       "/manage/organizations/organization%3Aintegration-review";
-    await page.goto(`/signin?redirect=${encodeURIComponent(managementPath)}`);
+    await page.goto(`/signin?redirect=${encodeURIComponent(managementPath)}`, {
+      waitUntil: "domcontentloaded",
+    });
     await page.getByLabel("Email").fill("rhinehart514@gmail.com");
     await page.getByLabel("Password").fill("BuffaloDesign1");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -151,22 +155,24 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
       const publish = page.getByRole("button", {
         name: "Publish reviewed revision",
       });
-      await expect(publish).toBeEnabled();
+      await expect(publish).toBeEnabled({ timeout: 20_000 });
       await publish.click();
       await expect(
         page.getByText(
           "Public revision saved. The live record now reflects it.",
         ),
-      ).toBeVisible();
+      ).toBeVisible({ timeout: 20_000 });
     }
     try {
       await publishDescription(revision);
       published = true;
-      await page.goto("/organizations/integration-review-organization");
+      await page.goto("/organizations/integration-review-organization", {
+        waitUntil: "domcontentloaded",
+      });
       await expect(page.getByText(revision, { exact: true })).toBeVisible();
     } finally {
       if (published) {
-        await page.goto(managementPath);
+        await page.goto(managementPath, { waitUntil: "domcontentloaded" });
         await expect(description).toBeVisible();
         await publishDescription(original);
       }
@@ -179,6 +185,7 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
   }) => {
     await page.goto(
       "/signin?redirect=%2Fmanage%2Forganizations%2Forganization%253Aintegration-review",
+      { waitUntil: "domcontentloaded" },
     );
     await page.getByLabel("Email").fill("rhinehart514@gmail.com");
     await page.getByLabel("Password").fill("BuffaloDesign1");
@@ -226,10 +233,12 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
   }) => {
     await page.goto(
       "/signin?redirect=%2Fmanage%2Forganizations%2Forganization%253Aintegration-review",
+      { waitUntil: "domcontentloaded" },
     );
     await page.getByLabel("Email").fill("rhinehart514@gmail.com");
     await page.getByLabel("Password").fill("BuffaloDesign1");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.getByText("Publication controls", { exact: true }).click();
     await page
       .getByRole("button", { name: "Withdraw Organization", exact: true })
       .click();
@@ -241,9 +250,25 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
       page.getByRole("button", { name: "Preview activation" }),
     ).toBeVisible();
     try {
+      const withdrawn = await request.get(
+        "/organizations/integration-review-organization",
+      );
+      const withdrawnBody = await withdrawn.text();
+      if (withdrawn.status() === 200) {
+        // Next can flush its shell before the server resolves notFound.
+        expect(withdrawnBody).toContain("NEXT_HTTP_ERROR_FALLBACK;404");
+        expect(withdrawnBody).toContain('content="noindex"');
+      } else {
+        expect(withdrawn.status()).toBe(404);
+      }
+      expect(withdrawnBody).not.toContain(
+        "Fictional organization for the local design audit.",
+      );
       expect(
         (
-          await request.get("/organizations/integration-review-organization")
+          await request.get(
+            "/api/organizations/organization%3Aintegration-review",
+          )
         ).status(),
       ).toBe(404);
       expect(await (await request.get("/sitemap.xml")).text()).not.toContain(

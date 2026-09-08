@@ -315,3 +315,148 @@
     font-size: 1.75rem;
   }
 }
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 1.5rem;
+  color: var(--record-muted);
+  font-size: 0.875rem;
+}
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.identityLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 0.8fr);
+  gap: clamp(2rem, 5cqw, 5rem);
+  align-items: center;
+}
+.recordHeader {
+  padding-block: 3rem;
+}
+.participation {
+  border: 1px solid var(--record-line);
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  margin-block: 2rem;
+  background: var(--bp-surface);
+}
+.activityNav {
+  margin-top: 1rem;
+}
+.activityNav a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.5rem;
+  border-bottom: 1px solid var(--record-line);
+  font-size: 0.875rem;
+  color: var(--record-ink);
+  text-decoration: none;
+  transition:
+    color 200ms,
+    padding 200ms;
+}
+.activityNav a:hover {
+  color: var(--bp-signal-ink);
+  padding-left: 0.25rem;
+}
+.activityNav strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.representative {
+  padding-top: 1.5rem;
+}
+.representative h2 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.representative p {
+  color: var(--record-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin: 0.5rem 0 0;
+}
+.representative .stewardshipLink {
+  font-size: 0.875rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.section {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.6fr) minmax(0, 1.4fr);
+  gap: 3rem;
+  scroll-margin-top: 6rem;
+}
+.sectionIntro {
+  font-size: 0.875rem;
+}
+.relationList {
+  margin-top: 0;
+  border-top: 0;
+}
+.relationRow {
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  padding-block: 1.5rem;
+}
+.relationLink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-size: 1.125rem;
+}
+.relationMeta {
+  font-size: 0.875rem;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--record-line);
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+}
+.title {
+  overflow-wrap: anywhere;
+}
+.breadcrumb a:focus-visible,
+.activityNav a:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 4px;
+}
+@container (max-width: 50rem) {
+  .identityLayout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .participation {
+    margin-top: 0;
+  }
+  .section {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .recordFrame {
+    width: calc(100% - 3rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activityNav a {
+    transition: none;
+  }
+}

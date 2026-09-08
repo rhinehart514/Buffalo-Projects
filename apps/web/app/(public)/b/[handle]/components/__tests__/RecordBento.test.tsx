@@ -193,9 +193,9 @@ describe("RecordBento", () => {
     });
 
     expect(
-      screen.getByRole("heading", { name: "Jordan ships, consistently." }),
+      screen.getByRole("heading", { name: "Public code activity" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("commits this year")).toBeInTheDocument();
+    expect(screen.getByText("commits")).toBeInTheDocument();
     expect(screen.getByText("active weeks")).toBeInTheDocument();
     expect(screen.getByText("TypeScript · CSS · HTML")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /@jordan/ })).toHaveAttribute(
@@ -325,10 +325,14 @@ describe("RecordBento", () => {
       githubStats: stats,
     });
 
-    expect(screen.getByRole("heading", { name: "Cadence" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Cadence" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("3 commits")).toBeInTheDocument();
     expect(screen.getByText(/1 repo/)).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /ships, consistently/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Public code activity" }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders a minimal project without inventing status, evidence, or freshness", () => {

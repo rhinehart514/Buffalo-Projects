@@ -1,20 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { Link } from "next-view-transitions";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useAppData } from "../hooks/useAppData";
 import { describeActor, type LogActorKind } from "../lib/workLog";
+
+import styles from "./ProjectWorkspace.module.css";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -25,7 +20,10 @@ import {
   Bot,
   ChevronLeft,
   ChevronRight,
-  FolderOpen,
+  ArrowRight,
+  ArrowUpRight,
+  Lock,
+  MapPin,
   Github,
   PenLine,
   Pencil,
@@ -152,118 +150,6 @@ function deriveEvidence(
   return items.slice(0, 4);
 }
 
-function RecordBlock({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <div className="mb-2 flex items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-foreground-tertiary">
-          {label}
-        </span>
-      </div>
-      <div className="text-sm leading-6 text-foreground-secondary">
-        {children}
-      </div>
-    </div>
-  );
-}
-
-interface ProjectRecordProps {
-  projectView: ProjectWorkProject;
-  previewHref: string | null;
-}
-
-function ProjectRecord({ projectView, previewHref }: ProjectRecordProps) {
-  return (
-    <>
-      <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-4 sm:px-5">
-        <h2 className="text-sm font-semibold text-foreground">
-          Project record
-        </h2>
-        {previewHref ? (
-          <a
-            href={previewHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bp-hover-link text-xs font-medium text-foreground-secondary"
-          >
-            Preview
-          </a>
-        ) : (
-          <span className="text-xs text-foreground-tertiary">
-            {visibilityLabel(projectView.privacy)}
-          </span>
-        )}
-      </div>
-
-      <div className="px-4 pb-6 sm:px-5">
-        {projectView.coverImageUrl ? (
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-card ring-1 ring-inset ring-border">
-            <Image
-              src={projectView.coverImageUrl}
-              alt=""
-              fill
-              sizes="(min-width: 1280px) 304px, 100vw"
-              unoptimized
-              className="object-cover"
-            />
-          </div>
-        ) : (
-          <div className="grid aspect-[16/7] w-full place-items-center rounded-card border border-border bg-muted text-foreground-tertiary">
-            <FolderOpen size={24} strokeWidth={1.5} aria-hidden />
-          </div>
-        )}
-
-        <h3 className="mt-4 text-base font-semibold tracking-tight text-foreground">
-          {projectView.title}
-        </h3>
-        {projectView.description ? (
-          <p className="mt-1.5 text-sm leading-6 text-foreground-secondary">
-            {projectView.description}
-          </p>
-        ) : null}
-
-        <div className="mt-5 flex flex-col gap-4">
-          {projectView.proofStatements.length > 0 ? (
-            <RecordBlock label="What we shipped">
-              <ul className="flex flex-col gap-1.5">
-                {projectView.proofStatements.map((statement, index) => (
-                  <li key={index} className="flex gap-2">
-                    <span className="mt-2 size-1 shrink-0 rounded-full bg-success/70" />
-                    <span>{statement}</span>
-                  </li>
-                ))}
-              </ul>
-            </RecordBlock>
-          ) : null}
-
-          {projectView.currentAsk ? (
-            <RecordBlock label="Current ask">
-              {projectView.currentAsk}
-            </RecordBlock>
-          ) : null}
-
-          {projectView.metricLabel && projectView.metricValue ? (
-            <RecordBlock label="Why it matters">
-              <span className="text-base font-semibold text-foreground">
-                {projectView.metricValue}
-              </span>{" "}
-              <span className="text-foreground-tertiary">
-                {projectView.metricLabel.toLowerCase()}
-              </span>
-            </RecordBlock>
-          ) : null}
-        </div>
-      </div>
-    </>
-  );
-}
-
 // ─── main ─────────────────────────────────────────────────────────────
 
 export function ProjectWorkspace({ projectId }: { projectId: string }) {
@@ -278,6 +164,8 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const [draftTitle, setDraftTitle] = useState("");
   const [draftDescription, setDraftDescription] = useState("");
   const [savingDetails, setSavingDetails] = useState(false);
+  const [draftAsk, setDraftAsk] = useState("");
+  const [visibleEntries, setVisibleEntries] = useState(8);
 
   // useAppData loads the three workspace reads behind a 20s abort. On a cold dev
   // server (or a transient hiccup) that can trip into "error" once; retry a few
@@ -304,6 +192,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     }
     setDraftTitle(project.title);
     setDraftDescription(project.description ?? "");
+    setDraftAsk(project.currentAsk ?? "");
   }, [editingDetails, project]);
 
   const projectEntries = useMemo(
@@ -352,6 +241,9 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
         body: JSON.stringify({
           title,
           description: draftDescription.trim(),
+          ...(draftAsk.trim() !== (project.currentAsk ?? "")
+            ? { currentAsk: draftAsk.trim() }
+            : {}),
         }),
       });
       if (!res.ok) {
@@ -367,7 +259,14 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     } finally {
       setSavingDetails(false);
     }
-  }, [draftDescription, draftTitle, fetchData, project, savingDetails]);
+  }, [
+    draftAsk,
+    draftDescription,
+    draftTitle,
+    fetchData,
+    project,
+    savingDetails,
+  ]);
 
   const handleAdd = useCallback(async () => {
     const text = draft.trim();
@@ -411,6 +310,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     try {
       const token = await getIdToken();
       if (!token) {
+        toast.error("Sign in required");
         return;
       }
       const res = await fetch(`/api/builder/projects/${project.id}`, {
@@ -437,11 +337,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
 
   // ── loading / missing (fills the content slot; the shell supplies chrome) ──
   const retrying = viewState === "error" && retryRef.current < 4;
-  if (
-    viewState === "loading" ||
-    retrying ||
-    (viewState === "ready" && !project)
-  ) {
+  if (viewState === "loading" || retrying) {
     return (
       <div
         className="flex h-full min-h-64 flex-col items-center justify-center gap-3 bg-background px-6 font-sans"
@@ -507,293 +403,397 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       : null;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-background font-sans text-foreground xl:flex-row xl:overflow-hidden">
-      {/* ── Center detail ── */}
-      <section className="flex min-w-0 flex-none flex-col overflow-visible xl:flex-1 xl:overflow-y-auto">
-        {/* breadcrumb bar */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-1.5 text-xs text-foreground-tertiary">
-            <Link href="/app" className="bp-hover-link shrink-0">
-              Your work
-            </Link>
-            <span aria-hidden>/</span>
-            <span className="min-w-0 truncate font-medium text-foreground-secondary">
-              {projectView.title}
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5 text-foreground-tertiary">
-            <Button
-              type="button"
-              variant="ghost"
-              size="content"
-              onClick={() => go(-1)}
-              disabled={activeIndex <= 0}
-              aria-label="Previous project"
-              className="bp-hover-control focus-blue grid size-8 place-items-center rounded-control text-foreground-secondary hover:bg-muted hover:text-foreground disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
-            >
-              <ChevronLeft size={15} />
-            </Button>
-            <span className="text-xs tabular-nums">
-              {activeIndex + 1} / {siblings.length}
-            </span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="content"
-              onClick={() => go(1)}
-              disabled={activeIndex >= siblings.length - 1}
-              aria-label="Next project"
-              className="bp-hover-control focus-blue grid size-8 place-items-center rounded-control text-foreground-secondary hover:bg-muted hover:text-foreground disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
-            >
-              <ChevronRight size={15} />
-            </Button>
-          </div>
+    <div className={styles["workspace"]}>
+      <div className={styles["breadcrumb"]}>
+        <nav aria-label="Breadcrumb">
+          <Link href="/app">Your work</Link>
+          <span aria-hidden>/</span>
+          <span aria-current="page">{projectView.title}</span>
+        </nav>
+        <div className={styles["projectNavigation"]}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => go(-1)}
+            disabled={activeIndex <= 0}
+            aria-label="Previous project"
+          >
+            <ChevronLeft size={16} aria-hidden />
+          </Button>
+          <span>
+            {activeIndex + 1} / {siblings.length}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => go(1)}
+            disabled={activeIndex >= siblings.length - 1}
+            aria-label="Next project"
+          >
+            <ChevronRight size={16} aria-hidden />
+          </Button>
         </div>
+      </div>
 
-        <div className="w-full max-w-3xl px-4 py-6 sm:px-7 sm:py-8">
-          {/* title row */}
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-2">
-              <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                {projectView.title}
-              </h1>
-              {projectView.canEdit ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="content"
-                  aria-label="Edit project"
-                  aria-expanded={editingDetails}
-                  onClick={() => setEditingDetails(true)}
-                  className="bp-hover-control focus-blue grid size-8 place-items-center rounded-control text-foreground-tertiary hover:bg-muted hover:text-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11"
-                >
-                  <Pencil size={14} strokeWidth={1.8} />
-                </Button>
-              ) : null}
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {lastUpdated ? (
-                <span className="text-xs text-foreground-tertiary">
-                  Saved {timeAgo(lastUpdated)}
-                </span>
-              ) : null}
-              {projectView.canEdit ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={isPublic ? "secondary" : "primary"}
-                  disabled={publishing}
-                  status={publishing ? "pending" : undefined}
-                  onClick={() => void handlePublish()}
-                >
-                  {isPublic
-                    ? publishing
-                      ? "Updating…"
-                      : "Published"
-                    : publishing
-                      ? "Publishing…"
-                      : "Publish"}
-                </Button>
-              ) : null}
-            </div>
+      <div className={styles["content"]}>
+        <header className={styles["header"]}>
+          <div className={styles["headerMeta"]}>
+            <span>
+              <Lock size={14} aria-hidden />
+              {visibilityLabel(projectView.privacy)} project
+            </span>
+            {lastUpdated ? <span>Updated {timeAgo(lastUpdated)}</span> : null}
           </div>
+          <div className={styles["titleRow"]}>
+            <h1>{projectView.title}</h1>
+            {projectView.canEdit ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                aria-label="Edit project"
+                aria-expanded={editingDetails}
+                onClick={() => setEditingDetails(true)}
+              >
+                <Pencil size={16} aria-hidden />
+                Edit details
+              </Button>
+            ) : null}
+          </div>
+          {projectView.description ? (
+            <p className={styles["description"]}>{projectView.description}</p>
+          ) : null}
+          {projectView.coverImageUrl ? (
+            <div className={styles["cover"]}>
+              <Image
+                src={projectView.coverImageUrl}
+                alt=""
+                fill
+                sizes="(min-width: 1280px) 1000px, 100vw"
+                unoptimized
+                className="object-cover"
+              />
+            </div>
+          ) : null}
+        </header>
 
-          {editingDetails ? (
-            <section
-              aria-label="Edit Project details"
-              className="mt-5 rounded-card border border-border bg-surface-elevated/60 p-4"
-            >
-              <div className="grid gap-4">
-                <div className="grid gap-1.5">
-                  <label
-                    htmlFor="project-title"
-                    className="text-xs font-medium text-foreground-secondary"
-                  >
-                    Project name
-                  </label>
-                  <Input
-                    id="project-title"
-                    value={draftTitle}
-                    onChange={(event) => setDraftTitle(event.target.value)}
-                    maxLength={120}
-                    className="h-10 px-3 text-sm"
-                  />
-                </div>
-                <div className="grid gap-1.5">
-                  <label
-                    htmlFor="project-description"
-                    className="text-xs font-medium text-foreground-secondary"
-                  >
-                    Description
-                  </label>
-                  <Textarea
-                    id="project-description"
-                    value={draftDescription}
-                    onChange={(event) =>
-                      setDraftDescription(event.target.value)
-                    }
-                    maxLength={2000}
-                    rows={4}
-                    placeholder="What it does, what changed because of it."
-                    className="min-h-24 resize-y px-3 py-2 text-sm leading-6"
-                  />
-                </div>
+        {editingDetails ? (
+          <section
+            aria-label="Edit Project details"
+            className={styles["editor"]}
+          >
+            <div className={styles["editorHeading"]}>
+              <h2>Project details</h2>
+              <span>Changes save to this project.</span>
+            </div>
+            <div className={styles["fields"]}>
+              <div>
+                <label htmlFor="project-title">Project name</label>
+                <Input
+                  id="project-title"
+                  value={draftTitle}
+                  onChange={(event) => setDraftTitle(event.target.value)}
+                  maxLength={120}
+                />
               </div>
-              <div className="mt-4 flex gap-2">
+              <div>
+                <label htmlFor="project-description">Description</label>
+                <Textarea
+                  id="project-description"
+                  value={draftDescription}
+                  onChange={(event) => setDraftDescription(event.target.value)}
+                  maxLength={2000}
+                  rows={3}
+                  placeholder="What are you making, and who is it for?"
+                />
+              </div>
+              <div>
+                <label htmlFor="project-ask">Current ask</label>
+                <Textarea
+                  id="project-ask"
+                  value={draftAsk}
+                  onChange={(event) => setDraftAsk(event.target.value)}
+                  maxLength={500}
+                  rows={2}
+                  placeholder="What would help you move this forward?"
+                />
+                <p className={styles["fieldHint"]}>
+                  Included on your project page if you publish it.
+                </p>
+              </div>
+            </div>
+            <div className={styles["editorActions"]}>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={savingDetails}
+                onClick={() => setEditingDetails(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={!draftTitle.trim() || savingDetails}
+                status={savingDetails ? "pending" : undefined}
+                onClick={() => void handleSaveDetails()}
+              >
+                {savingDetails ? "Saving…" : "Save Project"}
+              </Button>
+            </div>
+          </section>
+        ) : null}
+
+        <div className={styles["columns"]}>
+          <div className={styles["main"]}>
+            <section aria-labelledby="record-heading">
+              <div className={styles["sectionHeading"]}>
+                <h2 id="record-heading">Work record</h2>
+                <span>
+                  {entries.length} {entries.length === 1 ? "update" : "updates"}
+                </span>
+              </div>
+              {projectView.canEdit ? (
+                <div className={styles["composer"]}>
+                  <label htmlFor="project-update">What changed?</label>
+                  <Textarea
+                    id="project-update"
+                    aria-label="Add to record"
+                    value={draft}
+                    onChange={(event) => setDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (
+                        (event.metaKey || event.ctrlKey) &&
+                        event.key === "Enter"
+                      ) {
+                        event.preventDefault();
+                        void handleAdd();
+                      }
+                    }}
+                    rows={3}
+                    placeholder="A decision, something you tried, or what you need to do next…"
+                  />
+                  <div className={styles["composerFooter"]}>
+                    <span>⌘ / Ctrl + Enter to add</span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!draft.trim() || adding}
+                      status={adding ? "pending" : undefined}
+                      onClick={() => void handleAdd()}
+                    >
+                      {adding ? "Adding…" : "Add to record"}
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <p className={styles["readOnly"]}>
+                  You can read this Project. A Project Owner or co-owner
+                  controls changes and publication.
+                </p>
+              )}
+              {entries.length === 0 ? (
+                <div className={styles["emptyRecord"]}>
+                  <PenLine size={24} strokeWidth={1.5} aria-hidden />
+                  <p>No updates yet.</p>
+                  <span>
+                    Keep decisions and progress here so you can pick up where
+                    you left off.
+                  </span>
+                </div>
+              ) : (
+                <ul className={styles["timeline"]}>
+                  {entries.slice(0, visibleEntries).map((entry) => {
+                    const actor = describeActor(entry.source);
+                    return (
+                      <li key={entry.id}>
+                        <span className={styles["actorIcon"]} aria-hidden>
+                          {actorIcon(actor.kind, 18)}
+                        </span>
+                        <div className={styles["entry"]}>
+                          <div className={styles["entryMeta"]}>
+                            <span>{actor.label}</span>
+                            <span>{timeAgo(entry.occurredAt)}</span>
+                            <span>
+                              {entry.visibility === "public"
+                                ? "Public"
+                                : "Private"}
+                            </span>
+                          </div>
+                          <p>
+                            {entry.title || entry.githubMessage || "Update"}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {entries.length > visibleEntries ? (
                 <Button
-                  type="button"
                   variant="secondary"
                   size="sm"
-                  onClick={() => {
-                    setDraftTitle(project.title);
-                    setDraftDescription(project.description ?? "");
-                    setEditingDetails(false);
-                  }}
+                  onClick={() => setVisibleEntries((count) => count + 8)}
                 >
-                  Cancel
+                  Show earlier updates
                 </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={!draftTitle.trim() || savingDetails}
-                  status={savingDetails ? "pending" : undefined}
-                  onClick={() => void handleSaveDetails()}
-                >
-                  {savingDetails ? "Saving…" : "Save Project"}
-                </Button>
-              </div>
+              ) : null}
             </section>
-          ) : null}
-
-          {projectView.canEdit ? (
-            <div className="mt-5 rounded-card border border-border bg-surface-elevated/60 p-3 transition-colors focus-within:border-border-hover">
-              <Textarea
-                aria-label="Add to record"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                    void handleAdd();
-                  }
-                }}
-                rows={2}
-                placeholder="Describe what changed or add a source link…"
-                className="w-full border-transparent bg-transparent px-1 text-sm leading-6 shadow-none placeholder:text-foreground-tertiary focus:border-transparent focus:ring-0"
-              />
-              <div className="mt-2 flex justify-end">
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={!draft.trim() || adding}
-                  status={adding ? "pending" : undefined}
-                  onClick={() => void handleAdd()}
-                >
-                  {adding ? "Adding…" : "Add to record"}
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <p className="mt-5 rounded-card border border-border bg-surface-elevated/40 px-4 py-3 text-sm leading-6 text-foreground-secondary">
-              You can read this Project. A Project Owner or co-owner controls
-              changes and publication.
-            </p>
-          )}
-
-          {/* evidence */}
-          {evidence.length > 0 ? (
-            <section className="mt-8">
-              <h3 className="mb-3 text-sm font-semibold text-foreground">
-                Evidence{" "}
-                <span className="font-normal text-foreground-tertiary">
-                  ({evidence.length})
-                </span>
-              </h3>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {evidence.map((item) => {
-                  const card = (
-                    <span className="flex items-start justify-between gap-2 p-3">
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium text-foreground">
-                          {item.label}
+            {evidence.length > 0 ? (
+              <section
+                className={styles["materials"]}
+                aria-labelledby="materials-heading"
+              >
+                <div className={styles["sectionHeading"]}>
+                  <h2 id="materials-heading">Links & materials</h2>
+                  <span>{evidence.length}</span>
+                </div>
+                <div className={styles["materialList"]}>
+                  {evidence.map((item) => {
+                    const content = (
+                      <>
+                        <span className={styles["materialTag"]}>
+                          {item.tag}
                         </span>
-                        <span className="mt-0.5 block truncate text-xs text-foreground-tertiary">
-                          {item.meta}
+                        <span className={styles["materialContent"]}>
+                          <span>{item.label}</span>
+                          <span>{item.meta}</span>
                         </span>
-                      </span>
-                      <span className="shrink-0 rounded-badge border border-border px-1.5 py-1 text-xs font-medium uppercase tracking-wide text-foreground-secondary">
-                        {item.tag}
-                      </span>
-                    </span>
-                  );
-                  return item.href ? (
-                    <a
-                      key={item.id}
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bp-hover-surface overflow-hidden rounded-card border border-border bg-surface-elevated/50"
-                    >
-                      {card}
-                    </a>
-                  ) : (
-                    <div
-                      key={item.id}
-                      className="overflow-hidden rounded-card border border-border bg-surface-elevated/50"
-                    >
-                      {card}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          ) : null}
+                        {item.href ? (
+                          <ArrowUpRight size={18} aria-hidden />
+                        ) : null}
+                      </>
+                    );
+                    return item.href ? (
+                      <a
+                        key={item.id}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {content}
+                      </a>
+                    ) : (
+                      <div key={item.id}>{content}</div>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null}
+          </div>
 
-          {/* recent builds */}
-          <section className="mt-8">
-            <h3 className="mb-3 text-sm font-semibold text-foreground">
-              Recent builds
-            </h3>
-            {entries.length === 0 ? (
-              <p className="rounded-card border border-dashed border-border px-4 py-6 text-center text-sm text-foreground-tertiary">
-                Nothing logged yet. Add the first thing you shipped above.
+          <aside className={styles["context"]}>
+            <section className={styles["ask"]} aria-labelledby="ask-heading">
+              <h2 id="ask-heading">Current ask</h2>
+              <p>
+                {projectView.currentAsk ||
+                  "What would help this project move forward?"}
               </p>
-            ) : (
-              <ul className="flex flex-col gap-1.5">
-                {entries.slice(0, 8).map((e) => {
-                  const actor = describeActor(e.source);
-                  return (
-                    <li
-                      key={e.id}
-                      className="group flex items-start gap-3 rounded-card border border-transparent px-2.5 py-3 transition-colors hover:border-border hover:bg-surface-elevated/40"
-                    >
-                      <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-control bg-muted text-foreground-secondary">
-                        {actorIcon(actor.kind, 15)}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm leading-snug text-foreground">
-                          {e.title || e.githubMessage || "Update"}
-                        </span>
-                        <span className="mt-1 flex items-center gap-1.5 text-xs text-foreground-tertiary">
-                          <span className="font-medium text-foreground-secondary">
-                            {actor.label}
-                          </span>
-                          <span aria-hidden>·</span>
-                          <span>{timeAgo(e.occurredAt)}</span>
-                        </span>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
+              {!projectView.currentAsk && projectView.canEdit ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setEditingDetails(true)}
+                >
+                  Add an ask
+                  <ArrowRight size={16} aria-hidden />
+                </Button>
+              ) : null}
+            </section>
+            {projectView.proofStatements.length > 0 ? (
+              <section className={styles["contextSection"]}>
+                <h2>What we shipped</h2>
+                <ul className={styles["proof"]}>
+                  {projectView.proofStatements.map((statement, index) => (
+                    <li key={index}>{statement}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {projectView.metricLabel && projectView.metricValue ? (
+              <section className={styles["metric"]}>
+                <strong>{projectView.metricValue}</strong>
+                <span>{projectView.metricLabel}</span>
+              </section>
+            ) : null}
+            <section
+              className={styles["contextSection"]}
+              aria-labelledby="local-help-heading"
+            >
+              <h2 id="local-help-heading">
+                <MapPin size={18} aria-hidden />
+                Find local help
+              </h2>
+              <p>
+                Find a place to work, an organization to talk to, or an event to
+                attend.
+              </p>
+              <nav aria-label="Local resources">
+                <Link href="/spaces">
+                  <span>Spaces</span>
+                  <ArrowUpRight size={16} aria-hidden />
+                </Link>
+                <Link href="/organizations">
+                  <span>Organizations</span>
+                  <ArrowUpRight size={16} aria-hidden />
+                </Link>
+                <Link href="/events">
+                  <span>Events</span>
+                  <ArrowUpRight size={16} aria-hidden />
+                </Link>
+              </nav>
+            </section>
+            <section
+              className={styles["contextSection"]}
+              aria-labelledby="sharing-heading"
+            >
+              <h2 id="sharing-heading">Project visibility</h2>
+              <p>
+                {isPublic
+                  ? "Your project page is public. Private work entries stay private."
+                  : "Your project page is not public. You choose when to publish it."}
+              </p>
+              <div className={styles["sharingActions"]}>
+                {previewHref ? (
+                  <ButtonLink
+                    render={
+                      <a
+                        href={previewHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    }
+                    variant="secondary"
+                    size="sm"
+                  >
+                    View page
+                    <ArrowUpRight size={16} aria-hidden />
+                  </ButtonLink>
+                ) : null}
+                {projectView.canEdit ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={publishing}
+                    status={publishing ? "pending" : undefined}
+                    onClick={() => void handlePublish()}
+                  >
+                    {publishing
+                      ? "Updating…"
+                      : isPublic
+                        ? "Make private"
+                        : "Publish"}
+                  </Button>
+                ) : null}
+              </div>
+            </section>
+          </aside>
         </div>
-      </section>
-
-      {/* ── Project record (right rail) ── */}
-      <aside className="flex w-full shrink-0 flex-col border-t border-border bg-surface xl:w-[var(--bp-inspector-width)] xl:overflow-y-auto xl:border-l xl:border-t-0">
-        <ProjectRecord projectView={projectView} previewHref={previewHref} />
-      </aside>
+      </div>
     </div>
   );
 }

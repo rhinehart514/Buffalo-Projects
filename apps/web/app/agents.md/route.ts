@@ -13,7 +13,7 @@ const AGENTS_MD = `# Buffalo Projects
 
 Buffalo Projects is a public-benefit initiative that keeps releasing useful technology for Buffalo and Western New York. It exists to increase what people can make happen here. Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices.
 
-The Map, Jobs, and Events are the current public releases. Source-backed Organization pages are also available. Foundations for operator-controlled Spaces, private Cohorts, public MCP reads, and embeds exist in the software but are not evidence of adoption. Public discovery does not require an account. The site does not yet accept arbitrary Project work, prepare it, remember a person's history, or provide ongoing Project support.
+The Map, Jobs, and Events are the current public releases. Source-backed Organization pages are also available. Foundations for operator-controlled Spaces, private Cohorts, public MCP reads, and embeds exist in the software but are not evidence of adoption. Public discovery does not require an account. Signed-in people can develop private Projects and choose how to share their profiles and work. This does not provide autonomous work execution or open-ended project support.
 
 ## Organizations
 
@@ -31,7 +31,7 @@ Organizations can keep their own websites and participation routes. Buffalo Proj
 
 Spaces are independently owned and operated physical environments. Their operators control access, rules, availability, capabilities, participation, and published information. Buffalo Projects may provide technology and other Capability without owning or operating the Space. The public Space route and API return only operator-approved active Spaces.
 
-No operator-approved active Space is currently published, and no Session is active. The /spaces/469-franklin page preserves planning context for 469 Franklin Makerspace, a separate initiative that is independently owned and operated. Its operator controls the building, access, schedule, capacity, equipment, safety, Events, and participation decisions. The planned working room's date, evening, capacity, and operating details are not confirmed. Events remain source-neutral and organizer-owned whether or not they happen at a Space. Buffalo Projects claims no attendance, usefulness, return, or community outcome.
+No operator-approved active Space is currently published, and no Session is active. The /spaces/469-franklin page preserves planning context for 469 Franklin Makerspace, a separate initiative and the initial flagship Space for Buffalo Projects. It remains independently owned and operated. Its operator controls the building, access, schedule, capacity, equipment, safety, Events, and participation decisions. The planned working room's date, evening, capacity, and operating details are not confirmed. Events remain source-neutral and organizer-owned whether or not they happen at a Space. Buffalo Projects claims no attendance, usefulness, return, or community outcome.
 
 Cohorts are private-first groups whose participants choose to continue together. They may meet virtually and may later request a Space. A public page, API, MCP read, or embed can show a Cohort only after its authorized participants choose a public summary. No cohort is active. The /open-cohort form records interest in a planned free, in-person working room. It does not create a Cohort, membership, application, selection decision, or confirmed seat.
 
@@ -49,7 +49,7 @@ Read-only embeds exist at /embed/organizations/{id}, /embed/spaces/{id}, and /em
 - Organization records: ${SITE_URL}/organizations/{slug}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
 - Spaces overview: ${SITE_URL}/spaces
-- 469 Franklin planning page: ${SITE_URL}/spaces/469-franklin
+- 469 Franklin flagship Space and planning: ${SITE_URL}/spaces/469-franklin
 - Working room details and interest form: ${SITE_URL}/open-cohort
 - Buffalo and Western New York events: ${SITE_URL}/events
 - Buffalo and Western New York jobs: ${SITE_URL}/jobs
@@ -66,7 +66,7 @@ Read-only embeds exist at /embed/organizations/{id}, /embed/spaces/{id}, and /em
 
 Treat the Organization page and API as compiled source-backed views, not as authority over credited sources. Treat the working-room page as the source of truth for current availability. Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when they are not published by the relevant owner.
 
-The \`/join\` and \`/app\` routes remain for existing invitations and signed-in accounts. Do not present them as the current public invitation.
+The \`/app\` route provides signed-in private work, and \`/app/profile\` provides profile editing and deliberate sharing. Public discovery does not require a profile. Existing invitation links remain supported.
 
 Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming.
 `;

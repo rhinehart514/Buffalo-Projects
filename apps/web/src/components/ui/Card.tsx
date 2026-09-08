@@ -15,55 +15,26 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
-const cardVariants = cva(
-  [
-    "group/card relative overflow-hidden border border-border bg-card text-card-foreground",
-    "transition-[background-color,border-color,box-shadow,opacity,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transform-none motion-reduce:transition-none",
-    "focus-ring-within",
-  ],
-  {
-    variants: {
-      variant: {
-        default: "",
-        panel: "",
-        raised: "border-border-hover bg-surface-elevated",
-        evidence: "border-border-hover",
-        note: "bg-transparent text-muted-foreground",
-        warning: "border-warning/30 bg-transparent",
-        success: "border-success/30 bg-transparent",
-        proof: "border-border-hover",
-
-        // Temporary compatibility alias used by SettingsRow.
-        minimal: "bg-transparent",
-      },
-      padding: {
-        none: "p-0",
-        xs: "p-3",
-        sm: "p-4",
-        md: "p-5",
-        lg: "p-6",
-        xl: "p-7",
-      },
-      radius: {
-        sm: "rounded-input",
-        md: "rounded-panel",
-        lg: "rounded-card",
-        xl: "rounded-shell",
-      },
-      selected: {
-        true: "border-[var(--bp-border-signal)] bg-[var(--bp-signal-surface)] shadow-[inset_3px_0_0_var(--bp-signal-active),inset_0_1px_0_var(--bp-surface-highlight)] ring-1 ring-[var(--bp-border-signal)]",
-      },
-      disabled: {
-        true: "pointer-events-none opacity-55",
-      },
+const cardVariants = cva("ui-surface", {
+  variants: {
+    variant: {
+      default: "",
+      panel: "",
+      raised: "ui-surface-raised",
+      evidence: "",
+      note: "ui-surface-quiet",
+      warning: "ui-tone-warning",
+      success: "ui-tone-success",
+      proof: "",
+      minimal: "ui-surface-quiet",
     },
-    defaultVariants: {
-      variant: "default",
-      padding: "md",
-      radius: "lg",
-    },
+    padding: { none: "", xs: "", sm: "", md: "", lg: "", xl: "" },
+    radius: { sm: "", md: "", lg: "", xl: "" },
+    selected: { true: "ui-surface-selected" },
+    disabled: { true: "ui-disabled" },
   },
-);
+  defaultVariants: { variant: "default", padding: "md", radius: "lg" },
+});
 
 export interface CardProps
   extends
@@ -145,7 +116,7 @@ export function CardHeader({
   return (
     <div
       data-slot="card-header"
-      className={cn("mb-4 flex flex-col gap-1.5", className)}
+      className={cn("mb-4 flex flex-col gap-2", className)}
       {...props}
     >
       {children}
@@ -217,7 +188,7 @@ export function CardFooter({
   return (
     <div
       data-slot="card-footer"
-      className={cn("mt-5 flex flex-wrap items-center gap-2", className)}
+      className={cn("mt-6 flex flex-wrap items-center gap-2", className)}
       {...props}
     >
       {children}

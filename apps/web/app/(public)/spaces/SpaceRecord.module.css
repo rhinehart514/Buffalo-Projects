@@ -503,3 +503,191 @@
     grid-template-columns: 1fr;
   }
 }
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  padding-top: 1.5rem;
+  color: var(--space-muted);
+  font-size: 0.875rem;
+}
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.pageNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.pageNav a {
+  display: inline-flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--space-line);
+  color: var(--space-ink);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: border-color 200ms;
+}
+.pageNav a:hover {
+  border-color: var(--space-signal);
+}
+.groupPath {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--space-line);
+}
+.groupPath > p:not(.eyebrow) {
+  max-width: 34rem;
+  color: var(--space-muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  margin: 0.75rem 0;
+}
+.groupPath .textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+}
+.section {
+  scroll-margin-top: 6rem;
+}
+.decision {
+  border-radius: 1.5rem;
+}
+.decision .fact {
+  padding-block: 1rem;
+}
+.fact dd {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.primaryAction,
+.secondaryAction {
+  min-height: 3rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  padding: 0.75rem 1rem;
+  text-align: center;
+}
+.capabilityList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 3rem;
+  border-top: 0;
+  margin-top: 1.5rem;
+}
+.capability {
+  display: block;
+  padding-block: 1.5rem;
+}
+.capability h3 {
+  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+}
+.eventName {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.footer {
+  font-size: 0.875rem;
+}
+.footerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.footerActions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.franklinOpening {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 3rem;
+  align-items: center;
+  padding-bottom: 3rem;
+}
+.franklinOpening .title {
+  font-size: clamp(2.5rem, 5.5cqw, 5rem);
+}
+.franklinImage {
+  margin: 0;
+  min-width: 0;
+}
+.franklinImage img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.1;
+  object-fit: cover;
+  border: 1px solid var(--space-line);
+  border-radius: 1.5rem;
+}
+.franklinImage figcaption {
+  font-size: 0.75rem;
+  color: var(--space-muted);
+  margin-top: 0.75rem;
+}
+.preparationStatus {
+  display: inline-flex;
+  padding: 0.5rem 0.75rem;
+  margin-top: 1.5rem;
+  border: 1px solid var(--space-line);
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--space-muted);
+}
+.breadcrumb a:focus-visible,
+.pageNav a:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 4px;
+}
+.opening,
+.franklinOpening {
+  animation: recordEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes recordEnter {
+  from {
+    opacity: 0.5;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@container (max-width: 50rem) {
+  .frame {
+    width: calc(100% - 3rem);
+  }
+  .franklinOpening {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .franklinImage img {
+    aspect-ratio: 1.5;
+  }
+  .capabilityList {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening,
+  .franklinOpening {
+    animation: none;
+  }
+  .pageNav a {
+    transition: none;
+  }
+}

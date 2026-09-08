@@ -1,7 +1,7 @@
 /**
  * Display — the editorial display-scale type primitive.
  *
- * The product's restrained authored headline voice. General Sans currently
+ * The product's restrained authored headline voice. Inter
  * carries the shared display role.
  *
  * Reserve this for a page argument or editorial moment, never ordinary UI.
@@ -13,7 +13,7 @@ import type { ComponentPropsWithoutRef, ElementType } from "react";
 import { cn } from "@/lib/utils";
 
 export const displayVariants = cva(
-  "text-balance [font-family:var(--bp-type-display,var(--font-geist-sans))] font-semibold text-foreground tracking-[-0.025em]",
+  "text-balance [font-family:var(--bp-type-display,var(--font-inter))] font-semibold text-foreground tracking-[-0.025em]",
   {
     variants: {
       size: {

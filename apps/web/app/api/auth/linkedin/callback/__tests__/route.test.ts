@@ -129,7 +129,7 @@ beforeEach(() => {
 
 // ── Import under test ────────────────────────────────────────────────
 import { GET } from "../route";
-import type { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 
 // ── Helpers ──────────────────────────────────────────────────────────
 function createMockRequest(
@@ -372,6 +372,28 @@ describe("GET /api/auth/linkedin/callback", () => {
     }
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain("/linkedin-complete");
+  });
+
+  it("carries the verified attempt's destination into completion without credentials in the URL", async () => {
+    mockSuccessfulTokenExchange();
+    mockAdminAuth.getUserByEmail.mockRejectedValueOnce(
+      Object.assign(new Error("User not found"), {
+        code: "auth/user-not-found",
+      }),
+    );
+    const request = new NextRequest(
+      "http://localhost/api/auth/linkedin/callback?code=valid-code&state=valid-state",
+    );
+    request.cookies.set("linkedin_oauth_state", "valid-state");
+    request.cookies.set("linkedin_oauth_return", "valid-state:/app?new=1");
+
+    const response = await GET(request);
+    const location = new URL(response.headers.get("location") ?? "");
+
+    expect(location.pathname).toBe("/linkedin-complete");
+    expect(location.searchParams.get("redirect")).toBe("/app?new=1");
+    expect([...location.searchParams.keys()]).toEqual(["redirect"]);
+    expect(response.cookies.get("linkedin_oauth_return")?.value).toBe("");
   });
 
   it("removes a newly created Auth user when provider binding persistence fails", async () => {

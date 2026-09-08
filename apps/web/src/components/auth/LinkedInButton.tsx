@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Linkedin } from "@/icons";
+import { authReturnPath } from "@/lib/authReturnPath";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,15 +17,20 @@ import { cn } from "@/lib/utils";
 export function LinkedInButton({
   label = "Continue with LinkedIn",
   className,
+  returnTo,
 }: {
   label?: string;
   className?: string;
+  returnTo?: string | null;
 }) {
   const [loading, setLoading] = useState(false);
 
   const handleClick = () => {
     setLoading(true);
-    window.location.href = "/api/auth/linkedin";
+    const destination = authReturnPath(returnTo);
+    window.location.href = destination
+      ? `/api/auth/linkedin?redirect=${encodeURIComponent(destination)}`
+      : "/api/auth/linkedin";
   };
 
   return (

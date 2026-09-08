@@ -101,7 +101,7 @@ function NavSectionLabel({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-2 flex items-center justify-between px-3">
+    <div className="mb-2 flex items-center justify-between px-6">
       <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
         {children}
       </p>
@@ -129,10 +129,10 @@ function NavLink({
         // Calm chrome: only background/border/color transition, 150ms, no
         // scale/translate. Blue is the single rationed signal — it marks the
         // selected route via the indicator bar and ink, never a filled tab.
-        "bp-hover-control group relative flex min-h-10 items-center gap-3 rounded-control px-3 text-sm font-medium",
+        "bp-hover-control group relative flex min-h-10 items-center gap-4 rounded-control px-6 text-sm font-medium",
         "focus-visible:border-success focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active
-          ? "bg-muted text-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-success"
+          ? "bg-muted text-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-control before:bg-success"
           : "text-foreground-secondary hover:bg-muted hover:text-foreground",
       )}
       onClick={onClick}
@@ -174,17 +174,17 @@ function ProjectNavLink({
         // Same neutral-ink + rationed-blue active language as NavLink: a thin
         // blue indicator bar marks the selected project, calm 150ms color
         // motion only, the one blue focus ring.
-        "bp-hover-control relative block rounded-control px-3 py-2",
+        "bp-hover-control relative block rounded-control px-6 py-6",
         "focus-visible:border-success focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active
-          ? "bg-muted text-foreground before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-success"
+          ? "bg-muted text-foreground before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-control before:bg-success"
           : "text-foreground-secondary hover:bg-muted hover:text-foreground",
       )}
     >
       <span className="block truncate text-sm font-medium">
         {project.title || "Untitled project"}
       </span>
-      <span className="mt-1 block truncate text-[11px] text-foreground-secondary">
+      <span className="mt-2 block truncate text-[11px] text-foreground-secondary">
         {sublabel}
       </span>
     </Link>
@@ -364,9 +364,9 @@ function AccountFooter({
         onClick={() => setOpen((value) => !value)}
         aria-label="Account menu"
         aria-expanded={open}
-        className="h-auto w-full justify-start gap-3 px-3 py-2 text-left hover:bg-muted"
+        className="h-auto w-full justify-start gap-4 px-6 py-6 text-left hover:bg-muted"
       >
-        <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-semibold text-foreground ring-1 ring-inset ring-border">
+        <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-control bg-muted text-xs font-semibold text-foreground ring-1 ring-inset ring-border">
           {avatarSrc ? (
             <Image
               src={avatarSrc}
@@ -400,7 +400,7 @@ function AccountFooter({
               variant="ghost"
               size="md"
               aria-label="Close account menu"
-              className="fixed inset-0 z-40 h-auto w-auto cursor-default rounded-none bg-transparent p-0 hover:bg-transparent"
+              className="fixed inset-0 z-40 h-auto w-auto cursor-default rounded-control bg-transparent p-0 hover:bg-transparent"
               onClick={() => setOpen(false)}
             />
             <m.div
@@ -408,7 +408,7 @@ function AccountFooter({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.98 }}
               transition={ANIMATIONS.transition.micro}
-              className="absolute bottom-full left-0 z-50 mb-2 w-full rounded-panel border border-border bg-card p-2 shadow-sm"
+              className="absolute bottom-full left-0 z-50 mb-2 w-full rounded-control border border-border bg-card p-6 shadow-sm"
             >
               <ButtonLink
                 render={
@@ -419,7 +419,7 @@ function AccountFooter({
                 }
                 variant="ghost"
                 size="sm"
-                className="w-full justify-start px-2.5 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
+                className="w-full justify-start px-6 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
               >
                 <UserRound size={16} strokeWidth={1.8} aria-hidden />
                 {profileLabel}
@@ -430,7 +430,7 @@ function AccountFooter({
                 }
                 variant="ghost"
                 size="sm"
-                className="w-full justify-start px-2.5 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
+                className="w-full justify-start px-6 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
               >
                 <Settings size={16} strokeWidth={1.8} aria-hidden />
                 Settings
@@ -439,7 +439,7 @@ function AccountFooter({
                 render={<Link href="/manage" onClick={() => setOpen(false)} />}
                 variant="ghost"
                 size="sm"
-                className="w-full justify-start px-2.5 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
+                className="w-full justify-start px-6 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
               >
                 <FolderOpen size={16} strokeWidth={1.8} aria-hidden />
                 Manage resources
@@ -452,7 +452,7 @@ function AccountFooter({
                   setOpen(false);
                   void handleSignOut();
                 }}
-                className="w-full justify-start px-2.5 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
+                className="w-full justify-start px-6 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
               >
                 <LogOut size={16} strokeWidth={1.8} aria-hidden />
                 Sign out
@@ -482,12 +482,12 @@ export function SidebarDock({ data }: { data: SidebarData }) {
         "border-r border-border bg-background",
       )}
     >
-      <div className="flex min-h-0 flex-1 flex-col p-4">
+      <div className="flex min-h-0 flex-1 flex-col p-6">
         <Link
           href="/app"
           aria-label="Buffalo Projects"
           data-brand-link
-          className="bp-hover-control flex min-h-12 items-center gap-3 rounded-control px-2 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="bp-hover-control flex min-h-12 items-center gap-4 rounded-control px-6 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <BuffaloProjectsMark className="size-8" />
           <span className="min-w-0">
@@ -500,10 +500,10 @@ export function SidebarDock({ data }: { data: SidebarData }) {
           </span>
         </Link>
 
-        <nav className="mt-5 flex flex-col gap-5" aria-label="Workspace">
+        <nav className="mt-6 flex flex-col gap-6" aria-label="Workspace">
           <div>
             <NavSectionLabel>Workspace</NavSectionLabel>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
               <NavLink
                 item={{ href: "/app", label: "Home", icon: Home, exact: true }}
                 active={isActive(pathname, "/app", true)}
@@ -517,7 +517,7 @@ export function SidebarDock({ data }: { data: SidebarData }) {
                 <Link
                   href="/app/projects/new"
                   aria-label="New project"
-                  className="bp-hover-control rounded-control p-1 text-foreground-secondary hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="bp-hover-control rounded-control p-6 text-foreground-secondary hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <FilePlus2 size={15} strokeWidth={1.8} />
                 </Link>
@@ -525,7 +525,7 @@ export function SidebarDock({ data }: { data: SidebarData }) {
             >
               Projects
             </NavSectionLabel>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
               {recentProjects.map((project) => (
                 <ProjectNavLink
                   key={project.id}
@@ -536,7 +536,7 @@ export function SidebarDock({ data }: { data: SidebarData }) {
               {loaded && recentProjects.length === 0 && (
                 <Link
                   href="/app/projects/new"
-                  className="bp-hover-surface block rounded-control border border-dashed border-border px-3 py-3 text-sm text-foreground-secondary hover:border-border-hover hover:bg-muted/45 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="bp-hover-surface block rounded-control border border-dashed border-border px-6 py-6 text-sm text-foreground-secondary hover:border-border-hover hover:bg-muted/45 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   Add your first project
                 </Link>
@@ -547,7 +547,7 @@ export function SidebarDock({ data }: { data: SidebarData }) {
 
         {/* View page + Settings live in the account menu (click the profile
             below), so the rail does not repeat them as standalone links. */}
-        <div className="mt-auto pt-5">
+        <div className="mt-auto pt-6">
           <AccountFooter
             profileNavigation={profileNavigation}
             avatarUrl={builder?.avatarUrl}
@@ -586,9 +586,9 @@ export function MobileCommandBar({ data }: { data: SidebarData }) {
       className={cn(
         // This bar is the lowest fixed element on mobile, so it owns the
         // home-indicator clearance via the safe-area inset (the action dock
-        // above no longer carries it). 56px total height (min-h-12 + p-1) is
+        // above no longer carries it). 56px total height (min-h-12 + p-6) is
         // load-bearing for the dock's bottom-20 offset.
-        "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 grid grid-cols-3 gap-1 rounded-shell p-1 md:hidden",
+        "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 grid grid-cols-3 gap-2 rounded-control p-6 md:hidden",
         "border border-border bg-card/95 shadow-sm",
       )}
     >
@@ -604,7 +604,7 @@ export function MobileCommandBar({ data }: { data: SidebarData }) {
               // Rationed-blue active language: selected tab tints ink + icon
               // blue (success token) over a quiet muted fill, never a filled
               // blue tab. Calm 150ms color motion, the one blue focus ring.
-              "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-overlay text-[10px] font-medium",
+              "flex min-h-12 flex-col items-center justify-center gap-0 rounded-control text-[10px] font-medium",
               "transition-[background-color,color] duration-150",
               "focus-visible:border-success focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               active

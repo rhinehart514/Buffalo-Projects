@@ -132,9 +132,9 @@ const config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-general-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-general-sans)", "system-ui", "sans-serif"],
-        display: ["var(--font-general-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        mono: ["var(--font-inter)", "system-ui", "sans-serif"],
+        display: ["var(--font-inter)", "system-ui", "sans-serif"],
       },
       // Canonical column widths — name the two load-bearing measures so they
       // stop being per-page arbitrary values. `reading` (~1000px) is the calm
@@ -160,8 +160,8 @@ const config = {
       },
       borderRadius: {
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 4px)",
-        sm: "calc(var(--radius) - 6px)",
+        md: "var(--bp-radius)",
+        sm: "var(--bp-radius)",
         button: "var(--radius-button)",
         card: "var(--radius-card)",
         input: "var(--radius-input)",

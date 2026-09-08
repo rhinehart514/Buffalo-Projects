@@ -40,7 +40,7 @@ function ChoiceContent({
         {description ? (
           <span
             data-slot="choice-card-description"
-            className="mt-0.5 block text-[13px] leading-5 text-foreground-secondary"
+            className="mt-0 block text-[13px] leading-5 text-foreground-secondary"
           >
             {description}
           </span>
@@ -53,23 +53,15 @@ function ChoiceContent({
 
 function choiceCardClassName(indicatorPosition: IndicatorPosition) {
   return cn(
-    "group bp-hover-surface focus-blue flex w-full cursor-pointer rounded-panel border px-4 py-3 text-left",
-    "transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
-    indicatorPosition === "end"
-      ? "items-center justify-between gap-3"
-      : "items-start gap-3",
-    "border-border bg-transparent text-foreground-secondary hover:border-border-hover hover:text-foreground",
-    "data-[checked]:border-[var(--bp-border-signal)] data-[checked]:bg-[var(--bp-signal-surface)] data-[checked]:text-foreground data-[checked]:ring-1 data-[checked]:ring-[var(--bp-border-signal)] data-[checked]:shadow-[inset_0_1px_0_var(--bp-surface-highlight)]",
-    "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
+    "ui-choice",
+    indicatorPosition === "end" ? "ui-choice-end" : "ui-choice-start",
   );
 }
 
 function indicatorClassName(indicatorPosition: IndicatorPosition) {
   return cn(
-    "flex shrink-0 items-center justify-center border border-foreground-secondary bg-transparent",
-    "transition-[background-color,border-color,box-shadow,color] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
-    "group-data-[checked]:border-[var(--bp-signal-active)] group-data-[checked]:bg-[var(--bp-signal-surface)] group-data-[checked]:text-[var(--bp-signal-ink)] group-data-[checked]:shadow-[0_1px_2px_color-mix(in_srgb,var(--bp-signal-active)_18%,transparent)]",
-    indicatorPosition === "end" ? "mt-0" : "mt-1",
+    "ui-choice-indicator",
+    indicatorPosition === "end" ? "self-center" : "self-start",
   );
 }
 
@@ -112,10 +104,10 @@ export function RadioChoiceCard<Value>({
       data-slot="radio-choice-card-indicator"
       className={cn(
         indicatorClassName(indicatorPosition),
-        "size-3 rounded-full",
+        "size-3 rounded-control",
       )}
     >
-      <RadioPrimitive.Indicator className="size-1.5 rounded-full bg-[var(--bp-signal-active)]" />
+      <RadioPrimitive.Indicator className="size-1.5 rounded-control bg-[var(--bp-signal-active)]" />
     </span>
   );
 

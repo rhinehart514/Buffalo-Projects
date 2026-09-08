@@ -4,6 +4,28 @@ const HYDRATION_PATTERN =
   /hydration|hydrating|did not match|text content does not match|server rendered html/i;
 
 test.describe("Auth pages (Next)", () => {
+  test("LinkedIn sign-in carries the requested work destination", async ({
+    page,
+  }) => {
+    let requestedPath = "";
+    await page.route("**/api/auth/linkedin?*", async (route) => {
+      requestedPath =
+        new URL(route.request().url()).searchParams.get("redirect") ?? "";
+      await route.fulfill({
+        status: 200,
+        body: "OAuth start intercepted for local verification.",
+      });
+    });
+    await page.goto("/signin?redirect=%2Fapp%3Fnew%3D1", {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(
+      page.getByRole("button", { name: "Sign in", exact: true }),
+    ).toBeEnabled();
+    await page.getByRole("button", { name: "Continue with LinkedIn" }).click();
+    await expect.poll(() => requestedPath).toBe("/app?new=1");
+  });
+
   test("Sign in screen renders form controls", async ({ page }) => {
     await page.goto("/signin");
     await expect(

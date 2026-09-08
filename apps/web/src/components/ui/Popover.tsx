@@ -1,6 +1,8 @@
 "use client";
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
+import { m, useReducedMotion } from "motion/react";
+import { createContext, useContext, useId } from "react";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
@@ -9,14 +11,44 @@ import { cn } from "@/lib/utils";
  * The compound popover is the behavior boundary for feature-owned contextual
  * layers. Base UI owns positioning, dismissal, focus, and popup semantics.
  */
-function PopoverRoot(props: ComponentProps<typeof PopoverPrimitive.Root>) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
+const MorphContext = createContext<string | null>(null);
+
+// Shared-layout surface continuity from 21st.dev / Motion Primitives' morphing
+// popover. Base UI retains focus, dismissal, positioning and keyboard behavior.
+function PopoverRoot({
+  morph = false,
+  ...props
+}: ComponentProps<typeof PopoverPrimitive.Root> & { morph?: boolean }) {
+  const id = useId();
+  const reduce = useReducedMotion();
+  return (
+    <MorphContext.Provider value={morph && !reduce ? id : null}>
+      <PopoverPrimitive.Root data-slot="popover" {...props} />
+    </MorphContext.Provider>
+  );
 }
 
 function PopoverTrigger(
   props: ComponentProps<typeof PopoverPrimitive.Trigger>,
 ) {
-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
+  const morphId = useContext(MorphContext);
+  const trigger = (
+    <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
+  );
+  return morphId ? (
+    <div className="ui-popover-origin">
+      <m.span
+        aria-hidden="true"
+        layoutId={`popover-surface-${morphId}`}
+        className="ui-popover-shape"
+        style={{ borderRadius: 24 }}
+        transition={{ type: "spring", stiffness: 420, damping: 38, mass: 0.7 }}
+      />
+      {trigger}
+    </div>
+  ) : (
+    trigger
+  );
 }
 
 type PopoverPositionerProps = ComponentProps<
@@ -46,8 +78,10 @@ function PopoverContent({
   positionerClassName,
   side = "bottom",
   sideOffset = 8,
+  children,
   ...popupProps
 }: PopoverContentProps) {
+  const morphId = useContext(MorphContext);
   return (
     <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Positioner
@@ -58,7 +92,27 @@ function PopoverContent({
         side={side}
         sideOffset={sideOffset}
       >
-        <PopoverPrimitive.Popup data-slot="popover-popup" {...popupProps} />
+        <PopoverPrimitive.Popup
+          data-slot="popover-popup"
+          data-morph={morphId ? "true" : undefined}
+          render={
+            morphId ? (
+              <m.div
+                layoutId={`popover-surface-${morphId}`}
+                style={{ borderRadius: 24 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 420,
+                  damping: 38,
+                  mass: 0.7,
+                }}
+              />
+            ) : undefined
+          }
+          {...popupProps}
+        >
+          {morphId ? <m.div layout="position">{children}</m.div> : children}
+        </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>
   );

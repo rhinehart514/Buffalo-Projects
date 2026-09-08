@@ -25,13 +25,13 @@ interface SkeletonProps extends ComponentPropsWithoutRef<"div"> {
 }
 
 const variantStyles: Record<SkeletonVariant, string> = {
-  text: "h-3 w-full rounded-badge",
-  title: "h-6 w-2/3 rounded-badge",
-  avatar: "size-10 rounded-full",
+  text: "h-3 w-full rounded-control",
+  title: "h-6 w-2/3 rounded-control",
+  avatar: "size-10 rounded-control",
   card: "h-40 w-full rounded-control",
-  row: "h-14 w-full rounded-badge",
-  chip: "h-6 w-16 rounded-badge",
-  button: "h-9 w-28 rounded-button",
+  row: "h-14 w-full rounded-control",
+  chip: "h-6 w-16 rounded-control",
+  button: "h-9 w-28 rounded-control",
   block: "h-24 w-full rounded-control",
 };
 

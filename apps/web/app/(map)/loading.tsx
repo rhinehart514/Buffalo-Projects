@@ -27,10 +27,9 @@ export default function MapLoading() {
           <div className={styles["searchPlaceholder"]} />
           <div className={styles["rule"]} />
           <p className={styles["eyebrow"]}>Buffalo &amp; Western New York</p>
-          <h1 className={styles["title"]}>Opening the local field.</h1>
+          <h1 className={styles["title"]}>Loading Buffalo.</h1>
           <p className={styles["detail"]}>
-            Jobs, events, places, and the complete results list are settling
-            into view.
+            Finding jobs, events, and places for the map.
           </p>
         </div>
       </div>

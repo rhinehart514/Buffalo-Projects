@@ -54,4 +54,27 @@ describe("Organization directory", () => {
     fireEvent.change(search, { target: { value: "  WORKSHOP " } });
     expect(screen.getAllByRole("link")).toHaveLength(1);
   });
+  it("combines activity and location filters and can clear both", () => {
+    render(<OrganizationIndex organizations={organizations} />);
+    fireEvent.click(screen.getByRole("button", { name: "Hiring" }));
+    expect(screen.getByRole("button", { name: "Hiring" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    const search = screen.getByRole("searchbox", {
+      name: "Find an organization",
+    });
+    fireEvent.change(search, { target: { value: "Buffalo" } });
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    fireEvent.change(search, { target: { value: "Studio" } });
+    expect(
+      screen.getByRole("heading", { name: "No organizations found" }),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(
+      screen.getByRole("button", { name: "All organizations" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
 });

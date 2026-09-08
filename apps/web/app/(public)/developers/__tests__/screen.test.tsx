@@ -6,14 +6,14 @@ import mcpPackage from "../../../../../mcp/package.json";
 import { DevelopersScreen } from "../screen";
 
 describe("DevelopersScreen", () => {
-  it("renders a compact, accurate existing-account compatibility contract", () => {
+  it("offers public data without removing existing-account adapters", () => {
     render(<DevelopersScreen />);
 
     expect(
-      screen.getByRole("heading", { name: "Tools for existing accounts." }),
+      screen.getByRole("heading", { name: "Build with Buffalo Projects." }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Owner-authorized continuity." }),
+      screen.getByRole("heading", { name: "Your account and your work." }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
@@ -21,8 +21,22 @@ describe("DevelopersScreen", () => {
       }),
     ).toBeInTheDocument();
 
+    expect(
+      screen.getByRole("link", { name: "Open the JSON response" }),
+    ).toHaveAttribute("href", "/api/jobs?limit=5");
+    expect(
+      screen.getByRole("link", { name: "Explore the source" }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/rhinehart514/Buffalo-Projects",
+    );
+    expect(screen.getByText(/No account or API key is/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/supported independent installation/),
+    ).toBeInTheDocument();
+
     const examples = document.querySelectorAll("pre[tabindex='0']");
-    expect(examples).toHaveLength(3);
+    expect(examples).toHaveLength(4);
     for (const example of examples) {
       expect(example).toHaveAttribute("tabindex", "0");
     }

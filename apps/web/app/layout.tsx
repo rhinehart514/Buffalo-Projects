@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import "@/styles/tokens.generated.css";
 import "@/styles/globals.css";
 import "@/styles/buffalo-foundation.css";
+import "@/styles/component-foundation.css";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { BUFFALO_BRAND } from "@/tokens";
 

@@ -4,13 +4,13 @@ import { describe, expect, it } from "vitest";
 import FranklinSpacePage, { generateMetadata } from "../page";
 
 describe("FranklinSpacePage", () => {
-  it("states the planned relationship and keeps operating authority with 469 Franklin", async () => {
+  it("introduces the flagship and keeps operating authority with 469 Franklin", async () => {
     render(await FranklinSpacePage());
 
     expect(
       screen.getByRole("heading", { level: 1, name: "469 Franklin" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Planning connection")).toBeInTheDocument();
+    expect(screen.getByText("Our first flagship Space")).toBeInTheDocument();
     expect(
       screen.getByText(/469 Franklin controls what happens in the building/i),
     ).toBeInTheDocument();
@@ -61,7 +61,7 @@ describe("FranklinSpacePage", () => {
     ).toHaveAttribute("href", "/events");
   });
 
-  it("publishes planned-detail metadata", async () => {
+  it("keeps the unpublished flagship out of search indexing", async () => {
     const metadata = await generateMetadata();
     expect(metadata.title).toEqual({
       absolute: "469 Franklin Space",

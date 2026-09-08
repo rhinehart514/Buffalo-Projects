@@ -96,10 +96,9 @@ function defaultLinks(record: SpaceRecordV1): SpacePublicLinks {
   return {
     detail: `/spaces/${record.slug}`,
     correction: null,
-    request:
-      record.cohortRequests === "closed"
-        ? null
-        : `/spaces/${record.slug}/request`,
+    // Requests are currently initiated from a managed Cohort. A Space does
+    // not have a public booking route; adapters may supply a supported link.
+    request: null,
   };
 }
 

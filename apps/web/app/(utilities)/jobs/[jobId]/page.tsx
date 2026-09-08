@@ -140,14 +140,18 @@ export default async function JobDetailPage({ params }: Props) {
     ["Employer", employer],
     ["Location", compiledJob.location],
     ["Compensation", compiledJob.compensation],
-    ["Employment type", compiledJob.employmentType],
+    [
+      "Employment type",
+      compiledJob.employmentType === "Unknown"
+        ? "Not listed"
+        : compiledJob.employmentType,
+    ],
     ["Work mode", compiledJob.workMode],
     ["Sector", compiledJob.sector],
     ["Posted", formatDate(compiledJob.postedAt)],
     ["Deadline", formatDate(compiledJob.deadline)],
     ["Last checked", formatDate(compiledJob.checkedAt)],
   ] as const;
-  const confirmedFacts = facts.filter(([, value]) => value !== "Not listed");
   const missingFacts = facts
     .filter(([, value]) => value === "Not listed")
     .map(([label]) => label.toLowerCase());
@@ -160,22 +164,12 @@ export default async function JobDetailPage({ params }: Props) {
         ...(jobPostingSchema ? [jobPostingSchema] : []),
       ]}
       backHref="/jobs"
-      backLabel="Back to jobs on the map"
-      eyebrow="Source-checked opening"
+      kind="job"
+      backLabel="All jobs"
+      eyebrow="Job opening"
       title={compiledJob.title}
       subtitle={`${employer} · ${compiledJob.location}`}
-      summary={
-        <>
-          This source currently confirms {confirmedFacts.length} practical
-          facts, including{" "}
-          {confirmedFacts
-            .slice(0, 3)
-            .map(([label]) => label.toLowerCase())
-            .join(", ")}
-          . Buffalo Projects checked the listing on{" "}
-          {formatDate(compiledJob.checkedAt)}.
-        </>
-      }
+      summary={`Source: ${compiledJob.sourceLabel}. Checked ${formatDate(compiledJob.checkedAt)}.`}
       media={{
         src: sourceImage?.localPath,
         alt: sourceImage?.alt,
@@ -184,18 +178,15 @@ export default async function JobDetailPage({ params }: Props) {
       }}
       section={{
         id: "known-facts",
-        title: "Known facts",
-        lead: "What the published source tells us. Unknown details stay unknown.",
+        title: "About this role",
+        lead: "Details from the published listing.",
         facts,
         notices: [
-          "Buffalo Projects indexes this opening and credits its source. It does not accept the application, represent the employer, or fill in facts that were not published. Confirm every detail at the source before applying.",
           ...(missingFacts.length > 0
             ? [
                 <span key="missing">
-                  <strong>Verify before applying.</strong> The published source
-                  did not give Buffalo Projects a reliable{" "}
-                  {missingFacts.join(", ")}. Check those details on the
-                  employer’s listing before you apply.
+                  <strong>Not published:</strong> {missingFacts.join(", ")}. Ask
+                  the employer about these details before applying.
                 </span>,
               ]
             : []),
@@ -203,10 +194,10 @@ export default async function JobDetailPage({ params }: Props) {
       }}
       aside={
         <aside className={`${styles["card"]} ${styles["aside"]}`}>
-          <h2 className={styles["asideTitle"]}>Continue at the source</h2>
+          <h2 className={styles["asideTitle"]}>Apply for this role</h2>
           <p className={styles["trust"]}>
-            Buffalo Projects helps you inspect the listing. The employer owns
-            the application and remains final authority.
+            Applications go directly to the employer’s listing. Check the
+            current requirements and availability there.
           </p>
           {applyAt ? (
             <a

@@ -50,7 +50,7 @@ export function PasswordStrengthIndicator({
     <div
       data-slot="password-strength"
       data-strength={strengthMeta.label.toLowerCase()}
-      className="mt-2 flex flex-col gap-3"
+      className="mt-2 flex flex-col gap-4"
     >
       <div
         role="meter"
@@ -59,9 +59,9 @@ export function PasswordStrengthIndicator({
         aria-valuemax={4}
         aria-valuenow={strength}
         aria-valuetext={strengthMeta.label}
-        className="flex flex-col gap-1.5"
+        className="flex flex-col gap-2"
       >
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-4">
           <span className="text-[12px] text-foreground-secondary">
             Password strength
           </span>
@@ -69,12 +69,12 @@ export function PasswordStrengthIndicator({
             {strengthMeta.label}
           </span>
         </div>
-        <div className="flex gap-1.5" aria-hidden>
+        <div className="flex gap-2" aria-hidden>
           {[1, 2, 3, 4].map((level) => (
             <div
               key={level}
               className={cn(
-                "h-1 flex-1 rounded-full transition-colors duration-[var(--bp-motion-state)] motion-reduce:transition-none",
+                "h-1 flex-1 rounded-control transition-colors duration-[var(--bp-motion-state)] motion-reduce:transition-none",
                 level <= strength ? strengthMeta.bar : "bg-muted",
               )}
             />
@@ -94,7 +94,7 @@ export function PasswordStrengthIndicator({
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-[var(--bp-motion-micro)] motion-reduce:transition-none",
+                    "flex size-4 shrink-0 items-center justify-center rounded-control border transition-colors duration-[var(--bp-motion-micro)] motion-reduce:transition-none",
                     passed
                       ? "border-success/35 bg-success/10 text-success"
                       : "border-border text-transparent",

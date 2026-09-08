@@ -42,7 +42,7 @@ function AllControls() {
       </header>
 
       <FixtureSection title="Buttons">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <Button>Primary</Button>
           <Button variant="secondary">Secondary</Button>
           <Button variant="outline">Outline</Button>
@@ -78,7 +78,7 @@ function AllControls() {
       </FixtureSection>
 
       <FixtureSection title="Fields">
-        <div className="grid max-w-lg gap-5">
+        <div className="grid max-w-lg gap-6">
           <Field.Root>
             <Field.Label>What are you trying to move forward?</Field.Label>
             <Field.Control placeholder="Describe the work in ordinary language" />

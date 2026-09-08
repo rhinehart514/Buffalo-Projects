@@ -33,13 +33,17 @@ export function EmailVerificationPrompt({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!cooldown) {return;}
+    if (!cooldown) {
+      return;
+    }
     const timer = setTimeout(() => setCooldown(false), 60_000);
     return () => clearTimeout(timer);
   }, [cooldown]);
 
   async function send() {
-    if (busy || cooldown) {return;}
+    if (busy || cooldown) {
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -59,7 +63,9 @@ export function EmailVerificationPrompt({
   }
 
   async function check() {
-    if (busy) {return;}
+    if (busy) {
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -98,7 +104,7 @@ export function EmailVerificationPrompt({
       <p role="status" className="mb-4 text-sm text-foreground-secondary">
         {message}
       </p>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-4">
         <Button disabled={busy || cooldown} onClick={() => void send()}>
           {sent ? "Resend verification email" : "Send verification email"}
         </Button>
@@ -111,7 +117,7 @@ export function EmailVerificationPrompt({
         </Button>
       </div>
       {cooldown ? (
-        <p className="mt-3 text-sm text-foreground-secondary">
+        <p className="mt-4 text-sm text-foreground-secondary">
           You can resend after one minute. Check your spam folder too.
         </p>
       ) : null}

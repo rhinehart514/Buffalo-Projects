@@ -48,7 +48,7 @@ export function organizationDescription(
 ): string {
   return (
     projection.organization.authoredDescription?.trim() ||
-    `${projection.organization.displayName} appears in Buffalo Projects' source-backed public record. Current Jobs and Events remain owned by their credited publishers.`
+    `Find jobs and events connected to ${projection.organization.displayName}. Check each listing for details from its publisher.`
   );
 }
 
@@ -93,36 +93,82 @@ export function OrganizationPublicView({
   return (
     <article className={`${styles["recordPage"]} bp-system`}>
       <div className={styles["recordFrame"]}>
-        <header className={styles["recordHeader"]}>
-          <p className={styles["eyebrow"]}>Organization</p>
-          <h1 className={styles["title"]}>{organization.displayName}</h1>
-          <p className={styles["lede"]}>{description}</p>
-          {officialWebsite || additionalLinks.length > 0 ? (
-            <div className={styles["actions"]}>
-              {officialWebsite ? (
-                <a
-                  className={styles["action"]}
-                  href={officialWebsite}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Visit the official site ↗
+        <nav className={styles["breadcrumb"]} aria-label="Breadcrumb">
+          <Link href="/organizations">Organizations</Link>
+          <span aria-hidden="true">/</span>
+          <span>{organization.displayName}</span>
+        </nav>
+        <div className={styles["identityLayout"]}>
+          <header className={styles["recordHeader"]}>
+            <p className={styles["eyebrow"]}>Organization</p>
+            <h1 className={styles["title"]}>{organization.displayName}</h1>
+            <p className={styles["lede"]}>{description}</p>
+            {officialWebsite || additionalLinks.length > 0 ? (
+              <div className={styles["actions"]}>
+                {officialWebsite ? (
+                  <a
+                    className={styles["action"]}
+                    href={officialWebsite}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Visit the official site ↗
+                  </a>
+                ) : null}
+                {additionalLinks.map((link) => (
+                  <a
+                    className={styles["action"]}
+                    href={link.url}
+                    key={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {link.label} ↗
+                  </a>
+                ))}
+              </div>
+            ) : null}
+          </header>
+          <aside
+            className={styles["participation"]}
+            aria-label="Organization actions"
+          >
+            <p className={styles["eyebrow"]}>Get involved</p>
+            <nav
+              className={styles["activityNav"]}
+              aria-label="Organization activity"
+            >
+              <a href="#organization-jobs">
+                <span>Find a role</span>
+                <strong>{jobs.length}</strong>
+              </a>
+              <a href="#organization-events">
+                <span>Attend an event</span>
+                <strong>{events.length}</strong>
+              </a>
+              {spaces.length > 0 ? (
+                <a href="#organization-spaces">
+                  <span>Explore its Spaces</span>
+                  <strong>{spaces.length}</strong>
                 </a>
               ) : null}
-              {additionalLinks.map((link) => (
-                <a
-                  className={styles["action"]}
-                  href={link.url}
-                  key={link.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {link.label} ↗
-                </a>
-              ))}
+            </nav>
+            <div className={styles["representative"]}>
+              <h2>Represent this organization?</h2>
+              <p>
+                Manage the description, links, and information your organization
+                shares.
+              </p>
+              <Link
+                className={styles["stewardshipLink"]}
+                href={stewardshipHref(organization)}
+              >
+                {stewardshipLabel(organization)}{" "}
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
-          ) : null}
-        </header>
+          </aside>
+        </div>
 
         {spaces.length > 0 ? (
           <section
@@ -181,7 +227,7 @@ export function OrganizationPublicView({
                   <p className={styles["relationMeta"]}>
                     {event.occurrenceDates[0] ?? "Date not published"}
                     {event.venueLabel ? ` · ${event.venueLabel}` : ""} ·{" "}
-                    Observed {dateLabel(event.observedAt)} · {event.sourceId}
+                    Observed {dateLabel(event.observedAt)}
                   </p>
                 </li>
               ))}
@@ -267,7 +313,9 @@ export function OrganizationPublicView({
                           {source.ownerName} ↗
                         </a>
                         <span className={styles["sourceMeta"]}>
-                          {statusLabel(source.status)} ·{" "}
+                          {source.status === "observed"
+                            ? ""
+                            : `${statusLabel(source.status)} · `}
                           {sourceDateLabel(source.status, source.observedAt)}
                         </span>
                       </li>
@@ -278,12 +326,6 @@ export function OrganizationPublicView({
                     Source details are not available yet.
                   </p>
                 )}
-                <Link
-                  className={styles["stewardshipLink"]}
-                  href={stewardshipHref(organization)}
-                >
-                  {stewardshipLabel(organization)}
-                </Link>
               </div>
             </div>
           </details>

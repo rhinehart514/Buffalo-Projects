@@ -46,7 +46,7 @@ function DirectionSpecimen({
   risk,
 }: DirectionSpecimenProps) {
   return (
-    <section className="grid gap-6 rounded-panel bg-[var(--bp-surface)] p-5 shadow-[var(--bp-shadow-floating)] sm:p-7">
+    <section className="grid gap-6 rounded-control bg-[var(--bp-surface)] p-6 shadow-[var(--bp-shadow-floating)] sm:p-6">
       <header className="grid gap-2">
         <h2 className="text-xl font-semibold tracking-[-0.02em]">{name}</h2>
         <p className="max-w-[64ch] text-sm leading-6 text-[var(--bp-text-muted)]">
@@ -75,7 +75,7 @@ function RegisterDirection() {
         value={value}
         onValueChange={setValue}
         aria-label="Starting direction"
-        className="overflow-hidden rounded-panel bg-[var(--bp-field-secondary)] p-1"
+        className="overflow-hidden rounded-control bg-[var(--bp-field-secondary)] p-6"
       >
         {options.map((option) => (
           <RadioChoiceCard
@@ -84,7 +84,7 @@ function RegisterDirection() {
             title={option.title}
             description={option.description}
             indicatorPosition="end"
-            className="relative rounded-control border-transparent bg-transparent py-3.5 pl-5 shadow-none before:absolute before:inset-y-3 before:left-1.5 before:w-0.5 before:rounded-full before:bg-transparent hover:bg-[var(--bp-surface-highlight)] data-[checked]:border-transparent data-[checked]:bg-[var(--bp-surface)] data-[checked]:ring-0 data-[checked]:shadow-[var(--bp-shadow-control)] data-[checked]:before:bg-[var(--bp-signal-active)]"
+            className="relative rounded-control border-transparent bg-transparent py-6 pl-6 shadow-none before:absolute before:inset-y-3 before:left-1.5 before:w-0.5 before:rounded-control before:bg-transparent hover:bg-[var(--bp-surface-highlight)] data-[checked]:border-transparent data-[checked]:bg-[var(--bp-surface)] data-[checked]:ring-0 data-[checked]:shadow-[var(--bp-shadow-control)] data-[checked]:before:bg-[var(--bp-signal-active)]"
           />
         ))}
       </RadioChoiceGroup>
@@ -106,7 +106,7 @@ function TileDirection() {
         value={value}
         onValueChange={setValue}
         aria-label="Starting direction"
-        className="grid gap-2.5 sm:grid-cols-3"
+        className="grid gap-2 sm:grid-cols-3"
       >
         {options.map((option) => (
           <RadioChoiceCard
@@ -122,7 +122,7 @@ function TileDirection() {
             }
             description={option.description}
             indicatorPosition="end"
-            className="min-h-48 items-start rounded-panel border-transparent bg-[var(--bp-field-secondary)] p-4 shadow-none hover:bg-[var(--bp-surface-highlight)] data-[checked]:border-transparent data-[checked]:bg-[var(--bp-text)] data-[checked]:text-[var(--bp-field)] data-[checked]:ring-0 data-[checked]:shadow-[var(--bp-shadow-floating)] data-[checked]:[&_[data-slot=choice-card-description]]:text-[color-mix(in_srgb,var(--bp-field)_72%,transparent)] data-[checked]:[&_[data-slot=choice-card-title]_span]:text-[var(--bp-field)]"
+            className="min-h-48 items-start rounded-control border-transparent bg-[var(--bp-field-secondary)] p-6 shadow-none hover:bg-[var(--bp-surface-highlight)] data-[checked]:border-transparent data-[checked]:bg-[var(--bp-text)] data-[checked]:text-[var(--bp-field)] data-[checked]:ring-0 data-[checked]:shadow-[var(--bp-shadow-floating)] data-[checked]:[&_[data-slot=choice-card-description]]:text-[color-mix(in_srgb,var(--bp-field)_72%,transparent)] data-[checked]:[&_[data-slot=choice-card-title]_span]:text-[var(--bp-field)]"
           />
         ))}
       </RadioChoiceGroup>
@@ -160,7 +160,7 @@ function DisclosureDirection() {
             }
             description={option.description}
             indicatorPosition="end"
-            className="rounded-none border-x-0 border-b border-t-0 border-[var(--bp-border)] bg-transparent px-1 py-4 shadow-none last:border-b-0 hover:bg-transparent hover:pl-3 data-[checked]:border-[var(--bp-border)] data-[checked]:bg-transparent data-[checked]:py-6 data-[checked]:ring-0 data-[checked]:shadow-none [&_[data-slot=choice-card-description]]:hidden [&_[data-slot=choice-card-description]]:pl-10 data-[checked]:[&_[data-slot=choice-card-description]]:block data-[checked]:[&_[data-slot=choice-card-title]]:text-[var(--bp-signal-ink)]"
+            className="rounded-control border-x-0 border-b border-t-0 border-[var(--bp-border)] bg-transparent px-6 py-6 shadow-none last:border-b-0 hover:bg-transparent hover:pl-6 data-[checked]:border-[var(--bp-border)] data-[checked]:bg-transparent data-[checked]:py-6 data-[checked]:ring-0 data-[checked]:shadow-none [&_[data-slot=choice-card-description]]:hidden [&_[data-slot=choice-card-description]]:pl-6 data-[checked]:[&_[data-slot=choice-card-description]]:block data-[checked]:[&_[data-slot=choice-card-title]]:text-[var(--bp-signal-ink)]"
           />
         ))}
       </RadioChoiceGroup>
@@ -181,7 +181,7 @@ function Comparison() {
     <main className="mx-auto grid max-w-5xl gap-8 py-6">
       <header className="max-w-3xl">
         <p className="eyebrow-strong">Choice-card structure study</p>
-        <h1 className="mt-3 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
+        <h1 className="mt-4 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
           Three ways to make one choice.
         </h1>
         <p className="mt-4 text-sm leading-6 text-[var(--bp-text-muted)]">
@@ -198,12 +198,12 @@ function Comparison() {
           ["disclosure", DisclosureDirection],
         ] as const
       ).map(([direction, Specimen]) => (
-        <div key={direction} className="grid gap-3">
+        <div key={direction} className="grid gap-4">
           <Specimen />
           <Button
             variant="ghost"
             size="sm"
-            className={`justify-self-start rounded-full px-4 shadow-none hover:!translate-y-0 active:!scale-[0.98] ${selected === direction ? "bg-[var(--bp-text)] text-[var(--bp-field)]" : "bg-[var(--bp-field-secondary)] text-[var(--bp-text)]"}`}
+            className={`justify-self-start rounded-control px-6 shadow-none hover:!translate-y-0 active:!scale-[0.98] ${selected === direction ? "bg-[var(--bp-text)] text-[var(--bp-field)]" : "bg-[var(--bp-field-secondary)] text-[var(--bp-text)]"}`}
             onClick={() => setSelected(direction)}
           >
             {selected === direction ? (
@@ -229,7 +229,7 @@ function Comparison() {
 function IsolatedDirection({ direction }: { direction: Direction }) {
   const Specimen = directionComponents[direction];
   return (
-    <main className="mx-auto max-w-3xl py-8">
+    <main className="mx-auto max-w-3xl py-6">
       <Specimen />
     </main>
   );

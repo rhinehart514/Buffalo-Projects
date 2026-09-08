@@ -5,9 +5,12 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FormEvent,
 } from "react";
+
+import workbench from "../../Workbench.module.css";
 
 import { Alert } from "@/components/ui/Alert";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -174,6 +177,42 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
   const [inviting, setInviting] = useState(false);
   const [showSpaceForm, setShowSpaceForm] = useState(false);
   const [spaceId, setSpaceId] = useState("");
+  const [linkedSpace, setLinkedSpace] = useState<{
+    name: string;
+    slug: string;
+  } | null>(null);
+  useEffect(() => {
+    const requestedSpace = new URLSearchParams(window.location.search).get(
+      "space",
+    );
+    if (!requestedSpace) {
+      return;
+    }
+    setSpaceId(requestedSpace);
+    setShowSpaceForm(true);
+    const controller = new AbortController();
+    void fetch(`/api/spaces/${encodeURIComponent(requestedSpace)}`, {
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          return;
+        }
+        const result = (await response.json()) as {
+          space?: { displayName: string; slug: string };
+        };
+        if (result.space) {
+          setLinkedSpace({
+            name: result.space.displayName,
+            slug: result.space.slug,
+          });
+        }
+      })
+      .catch(() => {
+        /* The request endpoint checks the current Space state on submission. */
+      });
+    return () => controller.abort();
+  }, []);
   const [spacePurpose, setSpacePurpose] = useState("");
   const [groupSize, setGroupSize] = useState("8");
   const [contactName, setContactName] = useState("");
@@ -191,6 +230,23 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
   const canInvite = role === "convener";
   const canManageMeetings = role === "convener" || role === "facilitator";
   const canRequestSpace = role === "convener";
+  const requestFocused = useRef(false);
+  useEffect(() => {
+    if (
+      state !== "ready" ||
+      !linkedSpace ||
+      !canRequestSpace ||
+      requestFocused.current
+    ) {
+      return;
+    }
+    const heading = document.getElementById("space-heading");
+    if (heading) {
+      requestFocused.current = true;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start" });
+    }
+  }, [state, linkedSpace, canRequestSpace]);
 
   const load = useCallback(
     async (quiet = false) => {
@@ -603,7 +659,8 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
 
   return (
     <PageShell
-      contentClassName="max-w-reading pb-24 font-sans"
+      className={workbench["cohortPage"]}
+      contentClassName={workbench["content"]}
       header={
         <>
           <ButtonLink
@@ -619,7 +676,7 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
             title={projection.cohort.name}
             description={
               projection.cohort.purpose ??
-              "This group has not written its shared reason yet."
+              "Add what you’re working on together."
             }
             actions={
               canEdit ? (
@@ -635,6 +692,12 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
         </>
       }
     >
+      <nav className={workbench["navigation"]} aria-label="Cohort sections">
+        <a href="#next-meeting-heading">Next meeting</a>
+        <a href="#people-heading">People</a>
+        <a href="#space-heading">Meet in person</a>
+        <a href="#records-heading">Records</a>
+      </nav>
       {notice ? (
         <Alert
           variant={notice.kind === "success" ? "success" : "destructive"}
@@ -708,7 +771,11 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
               id="next-meeting-heading"
               className="mt-3 text-2xl font-semibold tracking-tight"
             >
-              {nextMeeting ? nextMeeting.title : "Set the next meeting"}
+              {nextMeeting
+                ? nextMeeting.title
+                : role === "participant"
+                  ? "No meeting scheduled"
+                  : "Set the next meeting"}
             </h2>
             {nextMeeting ? (
               <>
@@ -731,8 +798,8 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
               </>
             ) : (
               <p className="mt-3 max-w-xl text-sm leading-6 text-foreground-secondary">
-                A Cohort can continue without a building, a public page, or a
-                Project. Put the next conversation on the calendar first.
+                Choose a time and add a meeting link so everyone knows when to
+                return.
               </p>
             )}
           </div>
@@ -991,7 +1058,11 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div className="max-w-2xl">
             <p className="eyebrow-strong">Optional later step</p>
-            <h2 id="space-heading" className="mt-3 text-xl font-semibold">
+            <h2
+              id="space-heading"
+              tabIndex={-1}
+              className="mt-3 text-xl font-semibold"
+            >
               Ask a Space to host the group
             </h2>
             <p className="mt-2 text-sm leading-6 text-foreground-secondary">
@@ -1018,17 +1089,39 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
             onSubmit={(event) => void requestSpace(event)}
             className="mt-8 grid max-w-2xl gap-5 border-l-2 border-border-hover pl-5"
           >
-            <Field.Root>
-              <Field.Label>Space id</Field.Label>
-              <Input
-                value={spaceId}
-                onChange={(event) => setSpaceId(event.target.value)}
-                required
-              />
-              <Field.Description>
-                Use the Space&apos;s stable id from its page.
-              </Field.Description>
-            </Field.Root>
+            {linkedSpace ? (
+              <div className="rounded-xl border border-border p-4">
+                <p className="text-xs text-foreground-secondary">
+                  Selected Space
+                </p>
+                <p className="mt-1 text-base font-medium">{linkedSpace.name}</p>
+                <Link
+                  className="mt-2 inline-flex min-h-10 items-center text-sm text-[var(--bp-signal-ink)]"
+                  href={`/spaces/${linkedSpace.slug}`}
+                >
+                  Review Space details →
+                </Link>
+              </div>
+            ) : (
+              <Field.Root>
+                <Field.Label>Space id</Field.Label>
+                <Input
+                  value={spaceId}
+                  onChange={(event) => setSpaceId(event.target.value)}
+                  required
+                />
+                <Field.Description>
+                  <Link
+                    href="/spaces"
+                    className="text-[var(--bp-signal-ink)] underline"
+                  >
+                    Browse Spaces
+                  </Link>{" "}
+                  and choose a group from the Space’s page to fill this in
+                  automatically.
+                </Field.Description>
+              </Field.Root>
+            )}
             <Field.Root>
               <Field.Label>What would the room make possible?</Field.Label>
               <Textarea

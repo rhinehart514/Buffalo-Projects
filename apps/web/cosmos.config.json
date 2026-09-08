@@ -4,7 +4,8 @@
   "globalImports": [
     "./src/styles/tokens.generated.css",
     "./src/styles/globals.css",
-    "./src/styles/buffalo-foundation.css"
+    "./src/styles/buffalo-foundation.css",
+    "./src/styles/component-foundation.css"
   ],
   "ignore": ["**/.next/**", "**/coverage/**", "**/node_modules/**"],
   "lazy": true,
@@ -15,9 +16,21 @@
   "ui": {
     "responsivePreview": {
       "devices": [
-        { "label": "Narrow", "width": 375, "height": 812 },
-        { "label": "Tablet", "width": 768, "height": 1024 },
-        { "label": "Desktop", "width": 1440, "height": 900 }
+        {
+          "label": "Narrow",
+          "width": 375,
+          "height": 812
+        },
+        {
+          "label": "Tablet",
+          "width": 768,
+          "height": 1024
+        },
+        {
+          "label": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
       ]
     }
   }

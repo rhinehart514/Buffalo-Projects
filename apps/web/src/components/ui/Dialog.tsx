@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { useEffect, useRef } from "react";
 import type { ComponentProps } from "react";
 
 import { Button } from "./Button";
@@ -29,8 +30,21 @@ function DialogBackdrop(
   return <DialogPrimitive.Backdrop data-slot="dialog-backdrop" {...props} />;
 }
 
-function DialogPopup(props: ComponentProps<typeof DialogPrimitive.Popup>) {
-  return <DialogPrimitive.Popup data-slot="dialog-popup" {...props} />;
+// Adapted from Origin UI's 21st.dev dialog: viewport-bounded scrolling.
+function DialogPopup({
+  className,
+  ...props
+}: ComponentProps<typeof DialogPrimitive.Popup>) {
+  return (
+    <DialogPrimitive.Popup
+      data-slot="dialog-popup"
+      className={cn(
+        "max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain rounded-control p-6",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 function DialogTitle(props: ComponentProps<typeof DialogPrimitive.Title>) {
@@ -64,7 +78,7 @@ const dialogBackdropClassName =
   "fixed inset-0 z-50 bg-foreground/45 transition-opacity duration-[var(--bp-motion-enter)] ease-[var(--bp-ease-enter)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-[var(--bp-motion-exit)] data-[ending-style]:ease-[var(--bp-ease-exit)] data-[instant]:transition-none motion-reduce:transition-none";
 
 const dialogPopupClassName =
-  "fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm origin-center [transform:translate(-50%,-50%)] rounded-dialog border border-border bg-card [background:var(--bp-surface-translucent-strong)] p-6 text-card-foreground shadow-lg [box-shadow:var(--bp-shadow-overlay)] backdrop-blur-[var(--bp-blur-overlay)] transition-[opacity,transform] duration-[var(--bp-motion-enter)] ease-[var(--bp-ease-enter)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:[transform:translate(-50%,-50%)_translateY(3px)_scale(.985)] data-[ending-style]:[transform:translate(-50%,-50%)_translateY(3px)_scale(.985)] data-[ending-style]:duration-[var(--bp-motion-exit)] data-[ending-style]:ease-[var(--bp-ease-exit)] data-[instant]:transition-none motion-reduce:transition-none [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none";
+  "ui-confirm-dialog fixed left-1/2 top-1/2 z-50 w-[calc(100vw-3rem)] max-w-lg origin-center [transform:translate(-50%,-50%)] rounded-control border border-border bg-card [background:var(--bp-surface-translucent-strong)] p-6 text-card-foreground shadow-lg [box-shadow:var(--bp-shadow-overlay)] backdrop-blur-[var(--bp-blur-overlay)] transition-[opacity,transform] duration-[var(--bp-motion-enter)] ease-[var(--bp-ease-enter)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:[transform:translate(-50%,-50%)_translateY(3px)_scale(.985)] data-[ending-style]:[transform:translate(-50%,-50%)_translateY(3px)_scale(.985)] data-[ending-style]:duration-[var(--bp-motion-exit)] data-[ending-style]:ease-[var(--bp-ease-exit)] data-[instant]:transition-none motion-reduce:transition-none [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none";
 
 /** Blocking confirmation dialog with Buffalo's established visual treatment. */
 
@@ -91,11 +105,33 @@ export function ConfirmDialog({
   loading = false,
   onConfirm,
 }: ConfirmDialogProps) {
+  const returnFocus = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (open) {
+      return;
+    }
+    const rememberFocus = () => {
+      const element = document.activeElement;
+      if (
+        element instanceof HTMLElement &&
+        element !== document.body &&
+        !element.closest('[role="dialog"]')
+      ) {
+        returnFocus.current = element;
+      }
+    };
+    rememberFocus();
+    document.addEventListener("focusin", rememberFocus);
+    return () => document.removeEventListener("focusin", rememberFocus);
+  }, [open]);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className={dialogBackdropClassName} />
         <Dialog.Popup
+          finalFocus={() =>
+            returnFocus.current?.isConnected ? returnFocus.current : false
+          }
           className={`${dialogPopupClassName} focus:outline-hidden`}
         >
           <Dialog.Title className="text-base font-semibold text-foreground">
@@ -106,7 +142,7 @@ export function ConfirmDialog({
               {description}
             </Dialog.Description>
           )}
-          <div className="mt-6 flex justify-end gap-2">
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Dialog.Close
               render={
                 <Button

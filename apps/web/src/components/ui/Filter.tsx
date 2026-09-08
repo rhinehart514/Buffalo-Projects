@@ -10,27 +10,10 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
-const filterToggleVariants = cva(
-  [
-    "focus-blue inline-flex items-center justify-center rounded-full border border-border bg-transparent text-foreground-secondary",
-    "font-medium transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transition-none",
-    "hover:border-border-hover hover:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-    "data-[pressed]:border-[var(--bp-border-signal)] data-[pressed]:bg-[var(--bp-signal-surface)] data-[pressed]:text-[var(--bp-signal-ink)]",
-    "data-[pressed]:shadow-[inset_0_1px_0_hsl(var(--background)/0.14),0_1px_2px_hsl(var(--foreground)/0.12)]",
-    "pointer-coarse:min-h-11",
-  ],
-  {
-    variants: {
-      size: {
-        sm: "h-9 px-3.5 text-[0.8125rem]",
-        md: "h-10 px-[1.125rem] text-sm",
-      },
-    },
-    defaultVariants: {
-      size: "md",
-    },
-  },
-);
+const filterToggleVariants = cva("ui-selection h-auto p-6", {
+  variants: { size: { sm: "ui-size-sm", md: "ui-size-md text-sm" } },
+  defaultVariants: { size: "md" },
+});
 
 export interface FilterToggleProps
   extends

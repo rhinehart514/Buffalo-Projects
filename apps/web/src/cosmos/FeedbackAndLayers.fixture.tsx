@@ -30,7 +30,7 @@ function FeedbackAndLayers() {
         </h1>
       </header>
 
-      <section className="grid gap-3" aria-labelledby="alerts-heading">
+      <section className="grid gap-4" aria-labelledby="alerts-heading">
         <h2 id="alerts-heading" className="text-lg font-semibold">
           Alerts
         </h2>
@@ -82,7 +82,7 @@ function FeedbackAndLayers() {
           Static loading reservations
         </h2>
         <div
-          className="grid max-w-2xl gap-3"
+          className="grid max-w-2xl gap-4"
           aria-busy="true"
           aria-label="Loading example"
         >
@@ -101,16 +101,16 @@ function FeedbackAndLayers() {
         <h2 id="layers-heading" className="text-lg font-semibold">
           Popover, menu, dialog, and toast
         </h2>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <Popover.Root>
             <Popover.Trigger render={<Button variant="outline" />}>
               Show provenance
             </Popover.Trigger>
-            <Popover.Content className="w-72 rounded-dialog border border-border bg-card p-4 shadow-lg">
+            <Popover.Content className="w-72 rounded-control border border-border bg-card p-6 shadow-lg">
               <Popover.Title className="text-sm font-semibold">
                 Source claim
               </Popover.Title>
-              <Popover.Description className="mt-1 text-sm text-foreground-secondary">
+              <Popover.Description className="mt-2 text-sm text-foreground-secondary">
                 Observed on the employer’s official careers page.
               </Popover.Description>
               <Popover.Close

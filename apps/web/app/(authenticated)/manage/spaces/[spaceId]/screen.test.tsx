@@ -85,6 +85,33 @@ describe("Space operator console", () => {
     expect(screen.getByText("No Space requests.")).toBeInTheDocument();
   });
 
+  it("keeps editing available when requests fail and retries without discarding edits", async () => {
+    let requestsAvailable = false;
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockImplementation((input: RequestInfo | URL) =>
+          String(input).endsWith("/requests")
+            ? requestsAvailable
+              ? json({ requests: [] })
+              : json({ error: "unavailable" }, 503)
+            : json(payload),
+        ),
+    );
+    render(<SpaceManagementDetail spaceId="space:studio" />);
+    const user = userEvent.setup();
+    expect(
+      await screen.findByRole("button", { name: "Retry requests" }),
+    ).toBeVisible();
+    expect(screen.queryByText("No Space requests.")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Name"), " edited");
+    requestsAvailable = true;
+    await user.click(screen.getByRole("button", { name: "Retry requests" }));
+    expect(await screen.findByText("No Space requests.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Name")).toHaveValue("Studio edited");
+  });
+
   it("leads with the first publication blocker", async () => {
     vi.stubGlobal(
       "fetch",
@@ -325,5 +352,34 @@ describe("Space operator console", () => {
     expect(
       screen.getByRole("button", { name: "Reload current record" }),
     ).toBeInTheDocument();
+  });
+
+  it("keeps unsaved edits in place and prevents publishing an older revision", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation((input: RequestInfo | URL) =>
+        String(input).endsWith("/requests")
+          ? json({ requests: [] })
+          : json(payload),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SpaceManagementDetail spaceId="space:studio" />);
+    const user = userEvent.setup();
+    await user.type(
+      await screen.findByLabelText("Description"),
+      "Useful new details.",
+    );
+
+    expect(screen.getByRole("button", { name: "Publish" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Preview saved Space" }),
+    ).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent("unsaved changes");
+    expect(screen.getByLabelText("Description")).toHaveValue(
+      "Useful new details.",
+    );
+    expect(
+      fetchMock.mock.calls.some(([, init]) => init?.method === "POST"),
+    ).toBe(false);
   });
 });

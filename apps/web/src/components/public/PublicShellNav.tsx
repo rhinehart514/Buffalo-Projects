@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Link } from "next-view-transitions";
+import { useState } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
 import {
@@ -12,6 +13,14 @@ import styles from "./PublicShellNav.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  FolderOpen,
+  Settings,
+  Users,
+  UserRound,
+} from "@/icons";
 
 /** Minimal public navigation for Buffalo Projects and its public utilities. */
 export function PublicShellNav({
@@ -23,6 +32,7 @@ export function PublicShellNav({
 }) {
   const pathname = usePathname();
   const tabs = PUBLIC_UTILITY_LINKS;
+  const [accountOpen, setAccountOpen] = useState(false);
   return (
     <header
       data-public-utility-nav={position === "sticky" || undefined}
@@ -33,7 +43,7 @@ export function PublicShellNav({
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-control focus:border focus:border-[var(--bp-border)] focus:bg-[var(--bp-surface-raised)] focus:px-3 focus:py-2 focus:text-[var(--bp-text)]"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-control focus:border focus:border-[var(--bp-border)] focus:bg-[var(--bp-surface-raised)] focus:px-6 focus:py-6 focus:text-[var(--bp-text)]"
       >
         Skip to content
       </a>
@@ -69,7 +79,7 @@ export function PublicShellNav({
             );
           })}
         </div>
-        <Popover.Root>
+        <Popover.Root open={accountOpen} onOpenChange={setAccountOpen}>
           <Popover.Trigger
             render={
               <Button
@@ -81,20 +91,53 @@ export function PublicShellNav({
             }
           >
             You
+            <ChevronDown size={14} aria-hidden />
           </Popover.Trigger>
           <Popover.Content align="end" className={styles["accountPanel"]}>
-            <Popover.Title className="sr-only">Your account</Popover.Title>
+            <Popover.Title className={styles["panelTitle"]}>
+              Your Buffalo Projects
+            </Popover.Title>
             <Popover.Description className="sr-only">
               Your personal profile, work, and organizations.
             </Popover.Description>
-            <nav aria-label="Your account">
+            <nav
+              aria-label="Your account"
+              onClick={() => setAccountOpen(false)}
+            >
               <div className={styles["accountGroup"]}>
-                <Link href="/app">Your work</Link>
-                <Link href="/app/profile">Your profile</Link>
+                <Link href="/app">
+                  <FolderOpen size={20} aria-hidden />
+                  <span>
+                    <strong>Your work</strong>
+                    <small>Projects and work in progress</small>
+                  </span>
+                  <ArrowUpRight size={16} aria-hidden />
+                </Link>
+                <Link href="/app/profile">
+                  <UserRound size={20} aria-hidden />
+                  <span>
+                    <strong>Your profile</strong>
+                    <small>Choose what you share</small>
+                  </span>
+                  <ArrowUpRight size={16} aria-hidden />
+                </Link>
               </div>
               <div className={styles["accountGroup"]}>
-                <Link href="/manage">Manage organizations and spaces</Link>
-                <Link href="/app/settings#account">Account settings</Link>
+                <Link href="/manage">
+                  <Users size={20} aria-hidden />
+                  <span>
+                    <strong>Manage organizations and spaces</strong>
+                    <small>Pages, access, and group work</small>
+                  </span>
+                  <ArrowUpRight size={16} aria-hidden />
+                </Link>
+                <Link href="/app/settings#account">
+                  <Settings size={20} aria-hidden />
+                  <span>
+                    <strong>Account settings</strong>
+                  </span>
+                  <ArrowUpRight size={16} aria-hidden />
+                </Link>
               </div>
             </nav>
           </Popover.Content>

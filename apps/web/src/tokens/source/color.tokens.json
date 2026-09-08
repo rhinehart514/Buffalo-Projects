@@ -28,7 +28,7 @@
     },
     "400": {
       "$value": "oklch(0.440 0.005 220)",
-      "$description": "Quaternary / disabled ink (distinct from tertiary — fixes the old 400==500 dead step)"
+      "$description": "Quaternary / disabled ink (distinct from tertiary \u2014 fixes the old 400==500 dead step)"
     },
     "500": {
       "$value": "oklch(0.600 0.004 220)",
@@ -38,7 +38,10 @@
       "$value": "oklch(0.720 0.004 220)",
       "$description": "Secondary ink (APCA Lc 53 on surface)"
     },
-    "700": { "$value": "oklch(0.870 0.003 220)", "$description": "Light ink" },
+    "700": {
+      "$value": "oklch(0.870 0.003 220)",
+      "$description": "Light ink"
+    },
     "800": {
       "$value": "oklch(0.922 0.002 220)",
       "$description": "Lighter ink"
@@ -51,152 +54,367 @@
       "$value": "oklch(0.985 0.001 220)",
       "$description": "Almost white"
     },
-    "1000": { "$value": "oklch(1 0 220)", "$description": "Pure white" }
+    "1000": {
+      "$value": "oklch(1 0 220)",
+      "$description": "Pure white"
+    }
   },
   "blue": {
     "$type": "color",
-    "$description": "Buffalo blue. The clear sky-blue family anchored at #2196F3 for identity, interaction, selected state, and focus.",
-    "50": { "$value": "#e3f2fd" },
-    "100": { "$value": "#bbdefb" },
-    "200": { "$value": "#90caf9" },
-    "300": { "$value": "#64b5f6" },
+    "$description": "Buffalo blue. The clear sky-blue family anchored at #51ABF6 for identity, interaction, selected state, and focus.",
+    "50": {
+      "$value": "#e3f2fd"
+    },
+    "100": {
+      "$value": "#bbdefb"
+    },
+    "200": {
+      "$value": "#90caf9"
+    },
+    "300": {
+      "$value": "#64b5f6"
+    },
     "400": {
-      "$value": "#42a5f5",
+      "$value": "#64b5f6",
       "$description": "Lifted component blue for legibility on near-black surfaces"
     },
     "500": {
-      "$value": "#2196f3",
+      "$value": "#51abf6",
       "$description": "Primary clear Buffalo blue"
     },
-    "600": { "$value": "#1e88e5" },
-    "700": { "$value": "#1976d2" },
-    "800": { "$value": "#1565c0" },
-    "900": { "$value": "#0d47a1" },
-    "950": { "$value": "#082f6b" }
+    "600": {
+      "$value": "#1e88e5"
+    },
+    "700": {
+      "$value": "#1976d2"
+    },
+    "800": {
+      "$value": "#1565c0"
+    },
+    "900": {
+      "$value": "#0d47a1"
+    },
+    "950": {
+      "$value": "#082f6b"
+    }
   },
   "amber": {
     "$type": "color",
     "$description": "Warning only. Muted repair amber. Real status, never decoration.",
-    "50": { "$value": "#fffbeb" },
-    "100": { "$value": "#fef3c7" },
-    "200": { "$value": "#fde68a" },
-    "300": { "$value": "#fcd34d" },
-    "400": { "$value": "#e0a33a" },
-    "500": { "$value": "#d99126" },
-    "600": { "$value": "#b8771e" },
-    "700": { "$value": "#965e18" },
-    "800": { "$value": "#754812" },
-    "900": { "$value": "#54330c" },
-    "950": { "$value": "#2e1c06" }
+    "50": {
+      "$value": "#fffbeb"
+    },
+    "100": {
+      "$value": "#fef3c7"
+    },
+    "200": {
+      "$value": "#fde68a"
+    },
+    "300": {
+      "$value": "#fcd34d"
+    },
+    "400": {
+      "$value": "#e0a33a"
+    },
+    "500": {
+      "$value": "#d99126"
+    },
+    "600": {
+      "$value": "#b8771e"
+    },
+    "700": {
+      "$value": "#965e18"
+    },
+    "800": {
+      "$value": "#754812"
+    },
+    "900": {
+      "$value": "#54330c"
+    },
+    "950": {
+      "$value": "#2e1c06"
+    }
   },
   "red": {
     "$type": "color",
     "$description": "Error only. Desaturated brick red. Real status, never decoration.",
-    "50": { "$value": "#fef2f2" },
-    "100": { "$value": "#fee2e2" },
-    "200": { "$value": "#fecaca" },
-    "300": { "$value": "#fca5a5" },
-    "400": { "$value": "#c76060" },
-    "500": { "$value": "#c76060" },
-    "600": { "$value": "#a84f4f" },
-    "700": { "$value": "#883f3f" },
-    "800": { "$value": "#682f2f" },
-    "900": { "$value": "#481f1f" },
-    "950": { "$value": "#2b1414" }
+    "50": {
+      "$value": "#fef2f2"
+    },
+    "100": {
+      "$value": "#fee2e2"
+    },
+    "200": {
+      "$value": "#fecaca"
+    },
+    "300": {
+      "$value": "#fca5a5"
+    },
+    "400": {
+      "$value": "#c76060"
+    },
+    "500": {
+      "$value": "#c76060"
+    },
+    "600": {
+      "$value": "#a84f4f"
+    },
+    "700": {
+      "$value": "#883f3f"
+    },
+    "800": {
+      "$value": "#682f2f"
+    },
+    "900": {
+      "$value": "#481f1f"
+    },
+    "950": {
+      "$value": "#2b1414"
+    }
   },
   "orange": {
     "$type": "color",
     "$description": "Legacy warning alt. Kept for compatibility; prefer amber.",
-    "50": { "$value": "#fff7ed" },
-    "100": { "$value": "#ffedd5" },
-    "200": { "$value": "#fed7aa" },
-    "300": { "$value": "#fdba74" },
-    "400": { "$value": "#fb923c" },
-    "500": { "$value": "#f97316" },
-    "600": { "$value": "#ea580c" },
-    "700": { "$value": "#c2410c" },
-    "800": { "$value": "#9a3412" },
-    "900": { "$value": "#7c2d12" },
-    "950": { "$value": "#431407" }
+    "50": {
+      "$value": "#fff7ed"
+    },
+    "100": {
+      "$value": "#ffedd5"
+    },
+    "200": {
+      "$value": "#fed7aa"
+    },
+    "300": {
+      "$value": "#fdba74"
+    },
+    "400": {
+      "$value": "#fb923c"
+    },
+    "500": {
+      "$value": "#f97316"
+    },
+    "600": {
+      "$value": "#ea580c"
+    },
+    "700": {
+      "$value": "#c2410c"
+    },
+    "800": {
+      "$value": "#9a3412"
+    },
+    "900": {
+      "$value": "#7c2d12"
+    },
+    "950": {
+      "$value": "#431407"
+    }
   },
   "green": {
     "$type": "color",
     "$description": "RETIRED as an accent (2026-05-29). Not wired into any semantic token. Use blue for live/active/done. Kept defined only so a stray reference does not crash; safe to delete once nothing imports it.",
-    "50": { "$value": "#f0fdf4" },
-    "100": { "$value": "#dcfce7" },
-    "200": { "$value": "#bbf7d0" },
-    "300": { "$value": "#86efac" },
-    "400": { "$value": "#5ca368" },
-    "500": { "$value": "#5ca368" },
-    "600": { "$value": "#4c8b5a" },
-    "700": { "$value": "#3d7349" },
-    "800": { "$value": "#2e5538" },
-    "900": { "$value": "#1f3a26" },
-    "950": { "$value": "#142918" }
+    "50": {
+      "$value": "#f0fdf4"
+    },
+    "100": {
+      "$value": "#dcfce7"
+    },
+    "200": {
+      "$value": "#bbf7d0"
+    },
+    "300": {
+      "$value": "#86efac"
+    },
+    "400": {
+      "$value": "#5ca368"
+    },
+    "500": {
+      "$value": "#5ca368"
+    },
+    "600": {
+      "$value": "#4c8b5a"
+    },
+    "700": {
+      "$value": "#3d7349"
+    },
+    "800": {
+      "$value": "#2e5538"
+    },
+    "900": {
+      "$value": "#1f3a26"
+    },
+    "950": {
+      "$value": "#142918"
+    }
   },
   "editorial": {
     "$type": "color",
     "$description": "Public register: warm paper surfaces, midnight ink, Lake Erie orientation, and clear Buffalo blue.",
-    "canvas": { "$value": "#f5f4ef" },
-    "canvasSubtle": { "$value": "#eeeee8" },
-    "surface": { "$value": "#fbfaf6" },
-    "surfaceRaised": { "$value": "#ffffff" },
-    "surfaceHover": { "$value": "#f2f1eb" },
-    "surfacePressed": { "$value": "#e9e8e1" },
-    "ink": { "$value": "#102a36" },
-    "muted": { "$value": "#536872" },
-    "line": { "$value": "#bccbd0" },
-    "accent": { "$value": "#2196f3" },
-    "accentInk": { "$value": "#102a36" },
-    "accentText": { "$value": "#0d47a1" },
-    "orientation": { "$value": "#dcecf2" },
-    "success": { "$value": "#187255" },
-    "warning": { "$value": "#9b5d13" },
-    "danger": { "$value": "#a33737" },
-    "mapLand": { "$value": "#f5f4ef" },
-    "mapWater": { "$value": "#dcecf2" },
-    "mapPark": { "$value": "#dcebd5" },
-    "mapBuilding": { "$value": "#e5ddd1" },
-    "mapRoad": { "$value": "#ccc8bf" },
-    "mapBoundary": { "$value": "#b7c6ce" },
-    "mapLabel": { "$value": "#465c6d" },
-    "mapHalo": { "$value": "#f5f4ef" },
-    "mapEvent": { "$value": "#d9553d" }
+    "canvas": {
+      "$value": "#faf9f6"
+    },
+    "canvasSubtle": {
+      "$value": "#f0efec"
+    },
+    "surface": {
+      "$value": "#ffffff"
+    },
+    "surfaceRaised": {
+      "$value": "#ffffff"
+    },
+    "surfaceHover": {
+      "$value": "#f2f1eb"
+    },
+    "surfacePressed": {
+      "$value": "#e9e8e1"
+    },
+    "ink": {
+      "$value": "#202624"
+    },
+    "muted": {
+      "$value": "#5c6561"
+    },
+    "line": {
+      "$value": "#c8ceca"
+    },
+    "accent": {
+      "$value": "#51abf6"
+    },
+    "accentInk": {
+      "$value": "#202624"
+    },
+    "accentText": {
+      "$value": "#0d47a1"
+    },
+    "orientation": {
+      "$value": "#dcecf2"
+    },
+    "success": {
+      "$value": "#187255"
+    },
+    "warning": {
+      "$value": "#9b5d13"
+    },
+    "danger": {
+      "$value": "#a33737"
+    },
+    "mapLand": {
+      "$value": "#faf9f6"
+    },
+    "mapWater": {
+      "$value": "#dcecf2"
+    },
+    "mapPark": {
+      "$value": "#dcebd5"
+    },
+    "mapBuilding": {
+      "$value": "#e5ddd1"
+    },
+    "mapRoad": {
+      "$value": "#ccc8bf"
+    },
+    "mapBoundary": {
+      "$value": "#b7c6ce"
+    },
+    "mapLabel": {
+      "$value": "#465c6d"
+    },
+    "mapHalo": {
+      "$value": "#faf9f6"
+    },
+    "mapEvent": {
+      "$value": "#d9553d"
+    }
   },
   "graphite": {
     "$type": "color",
-    "$description": "Profile theme 'graphite' — pure neutral gray on the SAME OKLCH L-curve as `neutral` (hue 0, chroma 0). Emits --graphite-* CSS vars consumed by [data-profile-theme=graphite] in globals.css. Identical L steps → identical APCA across all profile themes; brand blue accent stays the base token.",
-    "0": { "$value": "oklch(0.134 0 0)" },
-    "50": { "$value": "oklch(0.178 0 0)" },
-    "100": { "$value": "oklch(0.205 0 0)" },
-    "150": { "$value": "oklch(0.235 0 0)" },
-    "200": { "$value": "oklch(0.269 0 0)" },
-    "300": { "$value": "oklch(0.321 0 0)" },
-    "400": { "$value": "oklch(0.440 0 0)" },
-    "500": { "$value": "oklch(0.600 0 0)" },
-    "600": { "$value": "oklch(0.720 0 0)" },
-    "700": { "$value": "oklch(0.870 0 0)" },
-    "800": { "$value": "oklch(0.922 0 0)" },
-    "900": { "$value": "oklch(0.970 0 0)" },
-    "950": { "$value": "oklch(0.985 0 0)" },
-    "1000": { "$value": "oklch(1 0 0)" }
+    "$description": "Profile theme 'graphite' \u2014 pure neutral gray on the SAME OKLCH L-curve as `neutral` (hue 0, chroma 0). Emits --graphite-* CSS vars consumed by [data-profile-theme=graphite] in globals.css. Identical L steps \u2192 identical APCA across all profile themes; brand blue accent stays the base token.",
+    "0": {
+      "$value": "oklch(0.134 0 0)"
+    },
+    "50": {
+      "$value": "oklch(0.178 0 0)"
+    },
+    "100": {
+      "$value": "oklch(0.205 0 0)"
+    },
+    "150": {
+      "$value": "oklch(0.235 0 0)"
+    },
+    "200": {
+      "$value": "oklch(0.269 0 0)"
+    },
+    "300": {
+      "$value": "oklch(0.321 0 0)"
+    },
+    "400": {
+      "$value": "oklch(0.440 0 0)"
+    },
+    "500": {
+      "$value": "oklch(0.600 0 0)"
+    },
+    "600": {
+      "$value": "oklch(0.720 0 0)"
+    },
+    "700": {
+      "$value": "oklch(0.870 0 0)"
+    },
+    "800": {
+      "$value": "oklch(0.922 0 0)"
+    },
+    "900": {
+      "$value": "oklch(0.970 0 0)"
+    },
+    "950": {
+      "$value": "oklch(0.985 0 0)"
+    },
+    "1000": {
+      "$value": "oklch(1 0 0)"
+    }
   },
   "lake": {
     "$type": "color",
-    "$description": "Profile theme 'lake' — a restrained baby-blue surface family drawn from Buffalo winter sky. Emits --lake-* CSS vars consumed by [data-profile-theme=lake].",
-    "0": { "$value": "#0e1929" },
-    "50": { "$value": "#122033" },
-    "100": { "$value": "#15283c" },
-    "150": { "$value": "#192e45" },
-    "200": { "$value": "#1f3852" },
-    "300": { "$value": "#294966" },
-    "400": { "$value": "#3f6580" },
-    "500": { "$value": "#6388a5" },
-    "600": { "$value": "#8aa9bf" },
-    "700": { "$value": "#b3cbdc" },
-    "800": { "$value": "#d1e2ec" },
-    "900": { "$value": "#eaf3f8" },
-    "950": { "$value": "#f3f8fb" },
-    "1000": { "$value": "#ffffff" }
+    "$description": "Profile theme 'lake' \u2014 a restrained baby-blue surface family drawn from Buffalo winter sky. Emits --lake-* CSS vars consumed by [data-profile-theme=lake].",
+    "0": {
+      "$value": "#0e1929"
+    },
+    "50": {
+      "$value": "#122033"
+    },
+    "100": {
+      "$value": "#15283c"
+    },
+    "150": {
+      "$value": "#192e45"
+    },
+    "200": {
+      "$value": "#1f3852"
+    },
+    "300": {
+      "$value": "#294966"
+    },
+    "400": {
+      "$value": "#3f6580"
+    },
+    "500": {
+      "$value": "#6388a5"
+    },
+    "600": {
+      "$value": "#8aa9bf"
+    },
+    "700": {
+      "$value": "#b3cbdc"
+    },
+    "800": {
+      "$value": "#d1e2ec"
+    },
+    "900": {
+      "$value": "#eaf3f8"
+    },
+    "950": {
+      "$value": "#f3f8fb"
+    },
+    "1000": {
+      "$value": "#ffffff"
+    }
   }
 }

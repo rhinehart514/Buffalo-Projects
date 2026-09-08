@@ -14,7 +14,7 @@ describe("Button", () => {
     expect(button).toBe(ref.current);
     expect(button).toHaveAttribute("type", "button");
     expect(button).toHaveAttribute("data-slot", "button");
-    expect(button.firstElementChild).toBeNull();
+    expect(button).toHaveAccessibleName("Save");
   });
 
   it("keeps a pending action named and unavailable", () => {

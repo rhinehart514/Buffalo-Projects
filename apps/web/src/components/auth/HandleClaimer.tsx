@@ -103,7 +103,7 @@ export function HandleClaimer({
   })();
 
   return (
-    <div data-slot="handle-claimer" className="flex flex-col gap-3">
+    <div data-slot="handle-claimer" className="flex flex-col gap-4">
       <label
         htmlFor={inputId}
         className="text-[13px] font-medium text-foreground"
@@ -118,7 +118,7 @@ export function HandleClaimer({
           }
         }}
         className={cn(
-          "group flex min-h-14 w-full items-center gap-2 rounded-input border bg-background px-4 py-3 text-left transition-[border-color,box-shadow,background-color] duration-[var(--bp-motion-micro)] motion-reduce:transition-none",
+          "group flex min-h-14 w-full items-center gap-2 rounded-control border bg-background px-4 py-3 text-left transition-[border-color,box-shadow,background-color] duration-[var(--bp-motion-micro)] motion-reduce:transition-none",
           focused
             ? available
               ? "border-success ring-2 ring-success/20"
@@ -154,7 +154,7 @@ export function HandleClaimer({
               aria-busy={status === "checking" || undefined}
               style={{ width }}
               className={cn(
-                "h-auto min-h-0 w-auto rounded-none border-0 bg-transparent p-0 font-sans text-[19px] outline-hidden placeholder:text-foreground-tertiary hover:border-transparent focus-visible:border-transparent sm:h-auto sm:text-[22px]",
+                "ui-handle-inline h-auto min-h-0 w-auto rounded-control border-0 bg-transparent p-0 font-sans text-[19px] outline-hidden placeholder:text-foreground-tertiary hover:border-transparent focus-visible:border-transparent sm:h-auto sm:text-[22px]",
                 available ? "text-success" : "text-foreground",
               )}
             />
@@ -172,7 +172,7 @@ export function HandleClaimer({
           <span
             aria-hidden
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium",
+              "inline-flex shrink-0 items-center gap-2 text-[12px] font-medium",
               available && "text-success",
               (taken || invalid) && "text-destructive",
               status === "checking" && "text-foreground-secondary",
@@ -205,7 +205,7 @@ export function HandleClaimer({
               variant="ghost"
               size="content"
               onClick={() => onChange(sanitizeHandle(s))}
-              className="focus-blue inline-flex min-h-8 items-center rounded-button border border-border bg-transparent px-2.5 font-sans text-[12px] text-foreground-secondary transition-colors hover:border-border-hover hover:bg-accent hover:text-foreground pointer-coarse:min-h-11"
+              className="focus-blue inline-flex min-h-8 items-center rounded-control border border-border bg-transparent px-6 font-sans text-[12px] text-foreground-secondary transition-colors hover:border-border-hover hover:bg-accent hover:text-foreground pointer-coarse:min-h-11"
             >
               Try @{s}
             </Button>

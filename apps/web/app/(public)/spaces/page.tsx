@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
+import { SpaceDirectory } from "./SpaceDirectory";
 import styles from "./Spaces.module.css";
 
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
@@ -27,11 +29,26 @@ export default async function SpacesPage() {
   return (
     <article className={`${styles["page"]} bp-system`}>
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
+        <p className={styles["eyebrow"]}>Places to work, make, and meet</p>
         <h1 className={styles["title"]}>Spaces in Buffalo</h1>
         <p className={styles["lede"]}>
           Find a place for what you want to do. Explore what each Space offers
           and how to get involved.
         </p>
+        <nav
+          className={styles["audienceLinks"]}
+          aria-label="Choose a Space path"
+        >
+          <a href="#current-spaces">
+            Find a place <span aria-hidden="true">↓</span>
+          </a>
+          <Link href="/manage/cohorts">
+            Bring a group <span aria-hidden="true">→</span>
+          </Link>
+          <Link href="/manage">
+            Manage a Space <span aria-hidden="true">→</span>
+          </Link>
+        </nav>
       </header>
 
       <section className={styles["section"]} aria-labelledby="current-spaces">
@@ -47,37 +64,12 @@ export default async function SpacesPage() {
           {spaces.length === 0 ? (
             <p className={styles["sectionIntro"]}>
               Each operator chooses when to publish their Space. In the
-              meantime, explore current events or the plans for 469 Franklin
-              below.
+              meantime, explore current events or our first flagship Space, 469
+              Franklin, below.
             </p>
           ) : null}
           {spaces.length > 0 ? (
-            <ul className={styles["activeSpaces"]}>
-              {spaces.map((space) => (
-                <li className={styles["activeSpace"]} key={space.id}>
-                  <div>
-                    <h3>{space.displayName}</h3>
-                    <p>
-                      {space.authoredDescription ??
-                        space.publicAccessSummary ??
-                        "See what you can do here and how to visit."}
-                    </p>
-                    <p className={styles["spaceMeta"]}>
-                      {space.place.label} ·{" "}
-                      {space.operatorOrganizations
-                        .map((operator) => operator.name)
-                        .join(", ")}
-                    </p>
-                  </div>
-                  <Link
-                    className={styles["spaceLink"]}
-                    href={space.links.detail}
-                  >
-                    Explore {space.displayName} →
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <SpaceDirectory spaces={spaces} />
           ) : (
             <Link className={styles["textLink"]} href="/events">
               Browse current Events
@@ -86,30 +78,46 @@ export default async function SpacesPage() {
         </div>
       </section>
 
-      {spaces.length === 0 ? (
+      {!spaces.some((space) => space.slug === "469-franklin") ? (
         <section className={styles["section"]} aria-labelledby="planned-space">
           <div className={`${styles["frame"]} ${styles["planned"]}`}>
-            <p className={styles["eyebrow"]}>One planned connection</p>
-            <h2 id="planned-space" className={styles["sectionHeading"]}>
-              469 Franklin
-            </h2>
-            <p className={styles["sectionIntro"]}>
-              469 Franklin controls its own website and operations. Buffalo
-              Projects keeps a planning reference for a possible working-room
-              connection; the record is not an active Space.
-            </p>
-            <div className={styles["plannedActions"]}>
-              <Link className={styles["spaceLink"]} href="/spaces/469-franklin">
-                Open the planning reference
-              </Link>
-              <a
-                className={styles["textLink"]}
-                href={OPERATOR_SITE}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Visit 469 Franklin ↗
-              </a>
+            <div className={styles["plannedImage"]}>
+              <Image
+                src="/places/469-franklin/building.webp"
+                alt="Illustration of the building at 469 Franklin"
+                width={1672}
+                height={941}
+                sizes="(max-width: 768px) 100vw, 55vw"
+              />
+            </div>
+            <div className={styles["plannedCopy"]}>
+              <p className={styles["eyebrow"]}>
+                Our first flagship Space · In preparation
+              </p>
+              <h2 id="planned-space" className={styles["sectionHeading"]}>
+                469 Franklin
+              </h2>
+              <p className={styles["sectionIntro"]}>
+                469 Franklin will be the first flagship Space on Buffalo
+                Projects. Its operator keeps control of access and activities.
+                Explore 469 Franklin while its Space details are being prepared.
+              </p>
+              <div className={styles["plannedActions"]}>
+                <Link
+                  className={styles["spaceLink"]}
+                  href="/spaces/469-franklin"
+                >
+                  Explore 469 Franklin
+                </Link>
+                <a
+                  className={styles["textLink"]}
+                  href={OPERATOR_SITE}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Visit 469 Franklin ↗
+                </a>
+              </div>
             </div>
           </div>
         </section>

@@ -1,6 +1,22 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Auth guard — middleware redirects", () => {
+  test("Project creation survives the compatibility and sign-in redirects", async ({
+    page,
+  }) => {
+    await page.goto("/app/projects/new?from=profile", {
+      waitUntil: "domcontentloaded",
+    });
+    const destination = new URL(page.url());
+    expect(destination.pathname).toBe("/signin");
+    expect(destination.searchParams.get("redirect")).toBe(
+      "/app?from=profile&new=1",
+    );
+    await expect(
+      page.getByRole("button", { name: "Sign in", exact: true }),
+    ).toBeEnabled();
+  });
+
   test("GET /app without auth redirects to /signin with redirect param", async ({
     page,
   }) => {
@@ -61,6 +77,16 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
 });
 
 test.describe("Signup is consolidated into the join flow", () => {
+  test("/signup drops an external escape from its return destination", async ({
+    page,
+  }) => {
+    await page.goto("/signup?redirect=%2F%5Cexample.com", {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(page).toHaveURL(/\/join\?/, { timeout: 30_000 });
+    expect(new URL(page.url()).searchParams.has("redirect")).toBe(false);
+  });
+
   // The standalone /signup screen ("Claim the page" + its own password
   // strength meter) was retired: account creation now has a single home in
   // the paste-first /join flow (start=account). /signup forwards there,

@@ -6,15 +6,15 @@ import { PUBLIC_EDITORIAL } from "./semantic";
 
 describe("Buffalo brand color", () => {
   it("keeps clear Buffalo blue as the shared interaction accent", () => {
-    expect(BUFFALO_BRAND.accent.primary).toBe("#2196F3");
-    expect(BUFFALO_BRAND.accent.foreground).toBe("#102A36");
-    expect(BUFFALO_ACCENT).toBe("#2196F3");
-    expect(BUFFALO_BLUE).toBe("#2196F3");
+    expect(BUFFALO_BRAND.accent.primary).toBe("#51ABF6");
+    expect(BUFFALO_BRAND.accent.foreground).toBe("#202624");
+    expect(BUFFALO_ACCENT).toBe("#51ABF6");
+    expect(BUFFALO_BLUE).toBe("#51ABF6");
   });
 
   it("keeps brand text and actions readable on the public field", () => {
-    expect(PUBLIC_EDITORIAL.canvas).toBe("#f5f4ef");
-    expect(PUBLIC_EDITORIAL.accent).toBe("#2196f3");
+    expect(PUBLIC_EDITORIAL.canvas).toBe("#faf9f6");
+    expect(PUBLIC_EDITORIAL.accent).toBe("#51abf6");
     expect(
       wcagContrast(PUBLIC_EDITORIAL.ink, PUBLIC_EDITORIAL.canvas),
     ).toBeGreaterThanOrEqual(4.5);

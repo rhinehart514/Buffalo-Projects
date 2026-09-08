@@ -18,15 +18,15 @@ const colorRoles = [
 
 function Foundation() {
   return (
-    <main className="mx-auto grid max-w-5xl gap-12 py-8">
+    <main className="mx-auto grid max-w-5xl gap-12 py-6">
       <header className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--bp-text-muted)]">
           Buffalo Projects design system
         </p>
-        <h1 className="mt-3 max-w-[14ch] text-4xl font-semibold leading-none sm:text-6xl">
+        <h1 className="mt-4 max-w-[14ch] text-4xl font-semibold leading-none sm:text-6xl">
           A quiet shell for work that matters.
         </h1>
-        <p className="mt-5 max-w-[62ch] text-base leading-relaxed text-[var(--bp-text-muted)]">
+        <p className="mt-6 max-w-[62ch] text-base leading-relaxed text-[var(--bp-text-muted)]">
           Warm field, precise ink, and clear blue reserved for action, focus,
           selection, connection, and live activity.
         </p>
@@ -36,11 +36,11 @@ function Foundation() {
         <h2 id="color-heading" className="text-xl font-semibold">
           Color roles
         </h2>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {colorRoles.map(([label, color]) => (
             <div key={label} className="text-sm">
               <div
-                className="h-24 rounded-lg border border-[var(--bp-border)]"
+                className="h-24 rounded-control border border-[var(--bp-border)]"
                 style={{ background: color }}
               />
               <p className="mt-2 font-medium">{label}</p>
@@ -52,7 +52,7 @@ function Foundation() {
         </div>
       </section>
 
-      <section aria-labelledby="type-heading" className="grid gap-5">
+      <section aria-labelledby="type-heading" className="grid gap-6">
         <h2 id="type-heading" className="text-xl font-semibold">
           Typography
         </h2>
@@ -69,7 +69,7 @@ function Foundation() {
         <h2 id="language-heading" className="text-xl font-semibold">
           Interface language
         </h2>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-4">
           <Button variant="continuation">Move this forward</Button>
           <Button>Primary utility</Button>
           <Button variant="outline">See the source</Button>

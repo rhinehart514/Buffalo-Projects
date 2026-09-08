@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
+import workbench from "../Workbench.module.css";
+
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -64,6 +66,7 @@ export function CohortManagementList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [requestedSpaceId, setRequestedSpaceId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [purpose, setPurpose] = useState("");
   const [creating, setCreating] = useState(false);
@@ -88,6 +91,9 @@ export function CohortManagementList() {
   }, []);
 
   useEffect(() => {
+    setRequestedSpaceId(
+      new URLSearchParams(window.location.search).get("space"),
+    );
     void load();
   }, [load]);
 
@@ -116,7 +122,9 @@ export function CohortManagementList() {
       }
       const payload = (await response.json()) as { data?: { id?: string } };
       if (payload.data?.id) {
-        window.location.assign(`/manage/cohorts/${payload.data.id}`);
+        window.location.assign(
+          `/manage/cohorts/${payload.data.id}${requestedSpaceId ? `?space=${encodeURIComponent(requestedSpaceId)}` : ""}`,
+        );
         return;
       }
       await load();
@@ -132,10 +140,7 @@ export function CohortManagementList() {
 
   if (loading) {
     return (
-      <PageShell
-        contentClassName="max-w-reading pb-20 font-sans"
-        aria-busy="true"
-      >
+      <PageShell contentClassName={workbench["content"]} aria-busy="true">
         <PageHeader
           eyebrow="Management · Cohorts"
           title="Loading your Cohorts."
@@ -156,7 +161,7 @@ export function CohortManagementList() {
 
   if (error && cohorts.length === 0) {
     return (
-      <PageShell contentClassName="max-w-reading pb-20 font-sans">
+      <PageShell contentClassName={workbench["content"]}>
         <EmptyState
           variant="error"
           title="Could not load your Cohorts"
@@ -169,12 +174,20 @@ export function CohortManagementList() {
 
   return (
     <PageShell
-      contentClassName="max-w-reading pb-20 font-sans"
+      contentClassName={workbench["content"]}
       header={
         <PageHeader
           eyebrow="Management · Cohorts"
-          title="Keep the group going."
-          description="Cohorts begin as private, virtual-first rooms. Return to the people and next meeting before deciding whether the group needs a Space."
+          title={
+            requestedSpaceId
+              ? "Which group is coming?"
+              : "Keep the group going."
+          }
+          description={
+            requestedSpaceId
+              ? "Choose a Cohort you convene to prepare its Space request. You can also start a private group here."
+              : "Return to your people and the next meeting. Each Cohort has its own private room, invitations, and meeting plans."
+          }
           actions={
             <Button
               variant={showCreate ? "ghost" : "primary"}
@@ -240,7 +253,7 @@ export function CohortManagementList() {
               Your Cohorts
             </h2>
             <p className="mt-1 text-sm text-foreground-secondary">
-              Each room appears because you hold a current grant.
+              Groups you convene and groups you participate in.
             </p>
           </div>
           <Button variant="link" size="sm" onClick={() => void load()}>
@@ -264,8 +277,8 @@ export function CohortManagementList() {
             {cohorts.map(({ cohort, role }) => (
               <li key={cohort.id}>
                 <Link
-                  href={`/manage/cohorts/${cohort.id}`}
-                  className="group grid gap-5 py-6 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[1fr_auto] sm:items-center"
+                  href={`/manage/cohorts/${cohort.id}${requestedSpaceId ? `?space=${encodeURIComponent(requestedSpaceId)}` : ""}`}
+                  className="group grid gap-5 rounded-xl px-4 py-6 outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none sm:grid-cols-[1fr_auto] sm:items-center"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-3">
@@ -286,13 +299,23 @@ export function CohortManagementList() {
                     ) : null}
                   </div>
                   <div className="sm:text-right">
-                    <p className="eyebrow-strong">Next</p>
-                    <p className="mt-1 text-sm font-medium text-foreground">
-                      {cohort.nextMeeting
-                        ? formatMeeting(cohort.nextMeeting.startsAt)
-                        : "Set the next meeting"}
+                    <p className="eyebrow-strong">
+                      {requestedSpaceId ? "Your role" : "Next"}
                     </p>
-                    <p className="mt-2 text-xs text-success">Open room →</p>
+                    <p className="mt-1 text-sm font-medium text-foreground">
+                      {requestedSpaceId
+                        ? titleCase(role)
+                        : cohort.nextMeeting
+                          ? formatMeeting(cohort.nextMeeting.startsAt)
+                          : role === "participant"
+                            ? "No meeting scheduled"
+                            : "Set the next meeting"}
+                    </p>
+                    <p className="mt-2 text-xs text-success">
+                      {requestedSpaceId && role === "convener"
+                        ? "Prepare Space request →"
+                        : "Open room →"}
+                    </p>
                   </div>
                 </Link>
               </li>

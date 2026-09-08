@@ -17,6 +17,8 @@ import {
   FocusShell,
 } from "@/components/auth/FocusShell";
 import { LinkedInButton } from "@/components/auth/LinkedInButton";
+import { authContext } from "@/lib/authContext";
+import { authReturnPath } from "@/lib/authReturnPath";
 import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
 import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
@@ -52,12 +54,11 @@ export function SignInScreen() {
 
   useEffect(() => {
     if (user && !authLoading) {
-      const redirect = searchParams.get("redirect");
       const destination =
-        redirect && redirect.startsWith("/") && !redirect.startsWith("//")
-          ? redirect
-          : "/app";
-      if (isResourceAccessRedirect(destination) && !user.emailVerified) {return;}
+        authReturnPath(searchParams.get("redirect")) ?? "/app";
+      if (isResourceAccessRedirect(destination) && !user.emailVerified) {
+        return;
+      }
       router.push(destination);
     }
   }, [user, authLoading, searchParams, router]);
@@ -147,14 +148,14 @@ export function SignInScreen() {
   const liveMessage = passwordError
     ? "Sign in failed. Incorrect email or password."
     : formError;
-  const redirect = searchParams.get("redirect");
+  const redirect = authReturnPath(searchParams.get("redirect"));
   const isManagementAccess = isResourceAccessRedirect(redirect);
-  const signUpHref =
-    redirect && redirect.startsWith("/") && !redirect.startsWith("//")
-      ? `${isManagementAccess ? "/signup" : "/join?start=account"}${
-          isManagementAccess ? "?" : "&"
-        }redirect=${encodeURIComponent(redirect)}`
-      : "/join?start=account";
+  const context = authContext(redirect);
+  const signUpHref = redirect
+    ? `${isManagementAccess ? "/signup" : "/join?start=account"}${
+        isManagementAccess ? "?" : "&"
+      }redirect=${encodeURIComponent(redirect)}`
+    : "/join?start=account";
   const signUpLabel = "Create account";
 
   if (
@@ -177,22 +178,14 @@ export function SignInScreen() {
   return (
     <FocusShell>
       <AuthHeader
-        eyebrow={isManagementAccess ? "Resource access" : "My work"}
-        title={
-          isManagementAccess
-            ? "Manage what you have authority to manage."
-            : "Pick up where you left off."
-        }
-        description={
-          isManagementAccess
-            ? "Your account identifies you. Access still comes from a specific Organization, Space, or Cohort grant."
-            : "Keep turning shipped projects, vouches, and outcomes into work people can find."
-        }
+        eyebrow={context.eyebrow}
+        title={context.title}
+        description={context.description}
       />
 
       {!isManagementAccess ? (
         <>
-          <LinkedInButton />
+          <LinkedInButton returnTo={redirect} />
           <AuthDivider />
         </>
       ) : null}

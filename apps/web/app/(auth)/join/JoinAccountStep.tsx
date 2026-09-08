@@ -178,9 +178,6 @@ export function JoinAccountStep({
         )}
 
         <div className="flex flex-col gap-1.5">
-          <span className="block text-[13px] font-medium text-foreground-secondary">
-            Choose your handle
-          </span>
           <HandleClaimer
             value={handle}
             onChange={(next) => {

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { MotionProvider } from "@/components/motion/MotionProvider";
+
 interface DesignSystemDecoratorProps {
   children: ReactNode;
 }
@@ -8,8 +10,10 @@ export default function DesignSystemDecorator({
   children,
 }: DesignSystemDecoratorProps) {
   return (
-    <div className="bp-system min-h-screen bg-[var(--bp-field)] p-5 text-[var(--bp-text)] sm:p-8">
-      {children}
-    </div>
+    <MotionProvider>
+      <div className="bp-system min-h-screen bg-[var(--bp-field)] p-6 text-[var(--bp-text)] sm:p-6">
+        {children}
+      </div>
+    </MotionProvider>
   );
 }

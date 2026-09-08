@@ -75,7 +75,7 @@ function ToggleGroup({
       }}
       data-slot="toggle-group"
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-0.5 rounded-full border border-border/80 bg-muted/45 p-1 text-muted-foreground shadow-[inset_0_1px_0_hsl(var(--background)/0.7)]",
+        "inline-flex min-h-11 items-center justify-center gap-0 rounded-control border border-border/80 bg-muted/45 p-6 text-muted-foreground shadow-[inset_0_1px_0_hsl(var(--background)/0.7)]",
         className,
       )}
       {...props}
@@ -108,7 +108,7 @@ function ToggleGroupItem({
           variant: variant ?? context.variant,
           size: size ?? context.size,
         }),
-        "relative z-0 rounded-full data-[pressed]:z-[1]",
+        "relative z-0 rounded-control data-[pressed]:z-[1]",
         className,
       )}
       {...props}

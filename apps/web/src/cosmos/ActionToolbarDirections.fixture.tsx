@@ -20,8 +20,8 @@ function Specimen({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-5 rounded-panel bg-[var(--bp-surface)] p-5 shadow-[var(--bp-shadow-floating)] sm:p-7">
-      <header className="grid gap-1.5">
+    <section className="grid gap-6 rounded-control bg-[var(--bp-surface)] p-6 shadow-[var(--bp-shadow-floating)] sm:p-6">
+      <header className="grid gap-2">
         <h2 className="text-lg font-semibold tracking-[-0.02em]">{name}</h2>
         <p className="max-w-[66ch] text-sm leading-6 text-[var(--bp-text-muted)]">
           {note}
@@ -40,17 +40,14 @@ function InlineRegister() {
       name="A · Inline register"
       note="Search and scope read as one sentence. Best when the collection is the primary object and only one or two actions remain relevant."
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">Search current records</span>
           <Search
             aria-hidden
             className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--bp-text-faint)]"
           />
-          <Input
-            className="w-full pl-10"
-            placeholder="Search current records"
-          />
+          <Input className="w-full pl-6" placeholder="Search current records" />
         </label>
         <FilterToggleGroup
           aria-label="Collection"
@@ -85,7 +82,7 @@ function BoundedToolbar() {
       <div
         role="toolbar"
         aria-label="Collection tools"
-        className="flex flex-wrap items-center gap-2 rounded-control bg-[var(--bp-field-secondary)] p-1.5 shadow-[var(--bp-shadow-control)]"
+        className="flex flex-wrap items-center gap-2 rounded-control bg-[var(--bp-field-secondary)] p-6 shadow-[var(--bp-shadow-control)]"
       >
         <label className="relative min-w-[12rem] flex-1">
           <span className="sr-only">Search the collection</span>
@@ -94,7 +91,7 @@ function BoundedToolbar() {
             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--bp-text-faint)]"
           />
           <Input
-            className="w-full border-transparent bg-transparent pl-9 shadow-none"
+            className="w-full border-transparent bg-transparent pl-6 shadow-none"
             placeholder="Search the collection"
           />
         </label>
@@ -124,7 +121,7 @@ function ModeThenAction() {
       name="C · Mode, then action"
       note="View mode is isolated from the consequential action. Best when the same records have two legitimate spatial readings."
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <ToggleGroup
           aria-label="View mode"
           value={mode}
@@ -141,7 +138,7 @@ function ModeThenAction() {
           <Button size="sm">Open selected</Button>
         </div>
       </div>
-      <div className="min-h-28 rounded-card bg-[var(--bp-field-secondary)] p-5 text-sm text-[var(--bp-text-muted)]">
+      <div className="min-h-28 rounded-control bg-[var(--bp-field-secondary)] p-6 text-sm text-[var(--bp-text-muted)]">
         {mode === "list"
           ? "List mode gives source facts the reading order."
           : "Map mode gives geography the center of gravity."}
@@ -152,10 +149,10 @@ function ModeThenAction() {
 
 function Comparison() {
   return (
-    <main className="mx-auto grid max-w-5xl gap-7 py-6">
+    <main className="mx-auto grid max-w-5xl gap-8 py-6">
       <header className="max-w-3xl">
         <p className="eyebrow-strong">Toolbar directions</p>
-        <h1 className="mt-3 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
+        <h1 className="mt-4 text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-5xl">
           Choose how local controls gather.
         </h1>
         <p className="mt-4 text-sm leading-6 text-[var(--bp-text-muted)]">
@@ -173,17 +170,17 @@ function Comparison() {
 export default {
   "00 · Compare all": <Comparison />,
   "A · Inline register": (
-    <main className="mx-auto max-w-4xl py-8">
+    <main className="mx-auto max-w-4xl py-6">
       <InlineRegister />
     </main>
   ),
   "B · Bounded toolbar": (
-    <main className="mx-auto max-w-4xl py-8">
+    <main className="mx-auto max-w-4xl py-6">
       <BoundedToolbar />
     </main>
   ),
   "C · Mode, then action": (
-    <main className="mx-auto max-w-4xl py-8">
+    <main className="mx-auto max-w-4xl py-6">
       <ModeThenAction />
     </main>
   ),

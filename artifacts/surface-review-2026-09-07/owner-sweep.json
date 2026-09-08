@@ -1,0 +1,209 @@
+[
+  {
+    "route": "/manage",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/manage",
+    "text": "Skip to content\nBuffalo Projects\nExplore\nSpaces\nOrganizations\nYou\n\nMANAGEMENT\n\nYour organizations and spaces\n\nShape what people see. Choose a resource to edit, preview, and manage within your access.\n\nManaged by you\n\nChoose an organization, space, or cohort to continue.\n\n4\nORGANIZATION\n·\nINACTIVE\n·\nOWNER\nDesign Sandbox Organization (local only)\n\nInactive record. Review its authored facts and your current access.\n\nReview inactive record →\nSPACE\n·\nDRAFT\n·\nOWNER\nDesign Sandbox Space (local only)\n\nPrivate draft. Complete its publication checks.\n\nContinue draft →\nORGANIZATION\n·\nACTIVE\n·\nOWNER\nIntegration Review Organization (local only)\n\nLive record. Review the authored facts before publishing a change.\n\nReview live record →\nSPACE\n·\nACTIVE\n·\nOWNER\nIntegration Review Space (local only)\n\nPublic Space is live. Review its access details and use requests.\n\nReview live Space →\n\nBuffalo Projects provides the software and compiles public information. The Organization, Space, or Cohort keeps authority over its own work and decisions. Contact its owner or operator to change your access.",
+    "links": [],
+    "axe": []
+  },
+  {
+    "route": "/manage/organizations/organization%3Ajacob-design-sandbox",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/manage/organizations/organization%3Ajacob-design-sandbox",
+    "text": "Skip to content\nExplore\nSpaces\nOrganizations\nYou\n\nORGANIZATION STEWARDSHIP\n\nLoading the public record and your authority.\n\nManagement opens only after the server confirms an active Organization grant.",
+    "links": [],
+    "axe": []
+  },
+  {
+    "route": "/manage/spaces/space%3Ajacob-design-sandbox",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/manage/spaces/space%3Ajacob-design-sandbox",
+    "text": "Loading your work…",
+    "links": [],
+    "axe": []
+  },
+  {
+    "route": "/manage/organizations/organization%3Aintegration-review",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/manage/organizations/organization%3Aintegration-review",
+    "text": "Loading Buffalo Projects",
+    "links": [],
+    "axe": []
+  },
+  {
+    "route": "/manage/spaces/space%3Aintegration-review",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/manage/spaces/space%3Aintegration-review",
+    "text": "Skip to content\nExplore\nSpaces\nOrganizations\nYou\n\nLoading Space controls…",
+    "links": [],
+    "axe": []
+  },
+  {
+    "route": "/manage/cohorts",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/manage/cohorts",
+    "text": "Loading your work…",
+    "links": [],
+    "axe": []
+  },
+  {
+    "route": "/manage/cohorts/review-missing",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/manage/cohorts/review-missing",
+    "text": "Loading your work…",
+    "links": [],
+    "axe": []
+  },
+  {
+    "route": "/app",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/app",
+    "text": "Loading your work…",
+    "links": [],
+    "axe": []
+  },
+  {
+    "route": "/app/profile",
+    "sizes": [
+      {
+        "width": 1280,
+        "scrollWidth": 1280
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320
+      }
+    ],
+    "status": 200,
+    "url": "http://localhost:3110/app/profile",
+    "text": "Loading your work…",
+    "links": [],
+    "axe": []
+  },
+  {
+    "route": "/app/profile-preview",
+    "sizes": [],
+    "failure": "page.goto: net::ERR_ABORTED at http://localhost:3110/app/profile-preview\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3110/app/profile-preview\", waiting until \"domcontentloaded\"\u001b[22m\n"
+  },
+  {
+    "route": "/app/settings",
+    "sizes": [],
+    "failure": "page.goto: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3110/app/settings\", waiting until \"domcontentloaded\"\u001b[22m\n"
+  },
+  {
+    "route": "/app/projects/new",
+    "sizes": [],
+    "failure": "page.goto: Target page, context or browser has been closed"
+  },
+  {
+    "route": "/app/review-missing",
+    "sizes": [],
+    "failure": "page.goto: Target page, context or browser has been closed"
+  },
+  {
+    "route": "/admin",
+    "sizes": [],
+    "failure": "page.goto: Target page, context or browser has been closed"
+  },
+  {
+    "route": "/organizations/integration-review-organization",
+    "sizes": [],
+    "failure": "page.goto: Target page, context or browser has been closed"
+  },
+  {
+    "route": "/spaces/integration-review-space",
+    "sizes": [],
+    "failure": "page.goto: Target page, context or browser has been closed"
+  },
+  {
+    "route": "/organizations/43north/claim",
+    "sizes": [],
+    "failure": "page.goto: Target page, context or browser has been closed"
+  },
+  {
+    "route": "/organizations/43north/corrections",
+    "sizes": [],
+    "failure": "page.goto: Target page, context or browser has been closed"
+  }
+]

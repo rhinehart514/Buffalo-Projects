@@ -418,11 +418,16 @@ describe("Organization management screen", () => {
 
   it("keeps authorized private management available when the public read fails", async () => {
     setAuth(true);
+    const user = userEvent.setup();
+    let unavailable = true;
     const fetchMock = stubFetch(async (input) => {
       if (String(input) === manageUrl()) {
         return response(managed);
       }
       if (String(input) === publicUrl()) {
+        if (!unavailable) {
+          return response(projection);
+        }
         return response(
           { error: "Public record is temporarily unavailable" },
           503,
@@ -449,7 +454,69 @@ describe("Organization management screen", () => {
       }),
     ).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(
+      screen.getByText(/does not mean your organization was withdrawn/),
+    ).toBeVisible();
+    const description = screen.getByLabelText("Authored description");
+    await user.clear(description);
+    await user.type(description, "Unsaved work stays here.");
+    unavailable = false;
+    await user.click(
+      screen.getByRole("button", { name: "Retry public information" }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Retry public information" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(description).toHaveValue("Unsaved work stays here.");
+    expect(
+      screen.getByText("A source-backed local organization."),
+    ).toBeVisible();
   });
+
+  it.each([false, true])(
+    "offers retry instead of claiming an Organization is missing after a public read failure (signed in: %s)",
+    async (signedIn) => {
+      setAuth(signedIn);
+      const user = userEvent.setup();
+      let unavailable = true;
+      stubFetch(async (input) => {
+        if (String(input) === manageUrl()) {
+          return response({ error: "Organization not found" }, 404);
+        }
+        if (String(input) === publicUrl()) {
+          return unavailable
+            ? response({ error: "Temporarily unavailable" }, 503)
+            : response(projection);
+        }
+        throw new Error(`Unexpected request: ${String(input)}`);
+      });
+      const redirect = vi.fn();
+      render(
+        <OrganizationManagementScreen
+          organizationId={organization.id}
+          onAccessRedirect={redirect}
+        />,
+      );
+      expect(
+        await screen.findByRole("button", { name: "Retry" }),
+      ).toBeVisible();
+      expect(
+        screen.queryByRole("heading", {
+          name: "Organization record unavailable",
+        }),
+      ).not.toBeInTheDocument();
+      expect(redirect).not.toHaveBeenCalled();
+      unavailable = false;
+      await user.click(screen.getByRole("button", { name: "Retry" }));
+      await waitFor(() =>
+        expect(redirect).toHaveBeenCalledWith(
+          "/organizations/example-organization/claim",
+        ),
+      );
+    },
+  );
 
   it("opens an inactive Organization for its grant holder without inventing a public projection", async () => {
     setAuth(true);

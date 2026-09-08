@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>469 Franklin · 3D miniature</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+  </head>
+  <body>
+    <main>
+      <article class="card" aria-labelledby="building-title">
+        <div class="scene" id="scene" aria-label="Interactive exterior miniature of 469 Franklin">
+          <img id="poster" src="./poster.png" alt="Miniature brick building with a gabled roof, dormer, ivy and two stone columns." hidden>
+          <span class="loading" id="loading" role="status">Building the miniature…</span>
+        </div>
+        <div class="caption">
+          <div><h1 id="building-title">469 Franklin</h1><p>Allentown, Buffalo</p></div>
+          <div class="controls" aria-label="Model view">
+            <button id="left" aria-label="Rotate left" title="Rotate left" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m10 7-5 5 5 5M5 12h14"/></svg></button>
+            <button id="reset" aria-label="Reset view" title="Reset view" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 9a7 7 0 1 1 0 7M5 4v5h5"/></svg></button>
+            <button id="right" aria-label="Rotate right" title="Rotate right" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m14 7 5 5-5 5M19 12H5"/></svg></button>
+          </div>
+        </div>
+        <section class="tour" aria-label="Building history">
+          <div class="tour-toolbar"><span>20-second history</span><button id="tour-toggle" disabled aria-label="Play 20-second historical tour">Play tour</button></div>
+          <div class="tour-copy" aria-live="polite" aria-atomic="true">
+            <div class="tour-heading"><h2 id="tour-title">Four parts of 469</h2><span id="tour-date"></span></div>
+            <p id="tour-description">A house, an artist’s studio, and pieces of a lost Buffalo bank.</p>
+          </div>
+          <div class="tour-footer"><span id="tour-counter">4 stops</span><a href="https://469franklin.com/history.html" target="_blank" rel="noopener">Historical sources ↗</a></div>
+          <div class="tour-track" aria-hidden="true"><div id="tour-progress"></div></div>
+        </section>
+      </article>
+      <p class="hint" id="hint">Drag to turn. Arrow keys work, too.</p>
+      <div class="extras"><button id="export" disabled>Download 3D model <span aria-hidden="true">↗</span></button><button id="png" disabled>Save image <span aria-hidden="true">↗</span></button></div>
+      <p class="status" id="status" role="status"></p>
+      <details>
+        <summary>About this miniature</summary>
+        <p>A playful exterior study, proportioned for a small UI card. The exterior follows reference photographs received September 7, 2026, alongside street imagery. Dimensions, concealed connections, colors and planting remain approximate.</p>
+        <p>References: <a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;pano=0nLvB__tsr86XQKyldu9kQ&amp;heading=85&amp;pitch=10&amp;fov=90">the street-level photograph</a>, <a href="https://469franklin.com/">469 Franklin’s side-view illustration</a>, its <a href="https://469franklin.com/history.html">column history</a>, and <a href="https://commons.wikimedia.org/wiki/File:Sisti_Gallery,_Franklin_Street,_Buffalo,_New_York,_April_1980.jpg">Gerd Eichmann’s 1980 photograph</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Historical sculptures and gallery signs have been omitted.</p>
+      </details>
+    </main>
+    <script type="module">
+      import('./viewer.js').catch(() => {
+        document.querySelector('#loading').textContent = 'The 3D view could not load. Reload to try again.';
+        document.querySelector('#poster').hidden = false;
+      });
+    </script>
+  </body>
+</html>

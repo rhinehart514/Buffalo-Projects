@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  AnimatePresence,
+  m,
+  useIsPresent,
+  useReducedMotion,
+} from "motion/react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,8 +27,8 @@ import {
   type EventTimePresentation,
   type EventTimeScope,
 } from "./eventPresentation";
-import { ExploreMenu } from "./ExploreMenu";
 import { MapIntroduction } from "./MapIntroduction";
+import { MapNavigation } from "./MapNavigation";
 import {
   filterPublicMapFieldItems,
   isPublicMapObjectInspectorProjection,
@@ -336,6 +342,7 @@ function ResultRow({
   onSave: () => void;
   onHover: (hovered: boolean) => void;
 }) {
+  const reduce = useReducedMotion();
   const geometries = itemMapGeometries(item);
   const hasAddress = geometries.some(
     (geometry) => geometry.precision === "address",
@@ -381,7 +388,17 @@ function ResultRow({
         ) : null}
         <span className={styles["resultCopy"]}>
           <span className={styles["resultKind"]}>{itemKindLabel(item)}</span>
-          <strong>{item.title}</strong>
+          <m.strong
+            layoutId={reduce ? undefined : `map-result-title-${item.id}`}
+            transition={{
+              type: "spring",
+              stiffness: 360,
+              damping: 38,
+              mass: 0.8,
+            }}
+          >
+            {item.title}
+          </m.strong>
           {timePresentation ? (
             <span
               className={styles["resultTime"]}
@@ -393,7 +410,17 @@ function ResultRow({
               ) : null}
             </span>
           ) : null}
-          <span>{item.organization}</span>
+          {item.organization !== item.title &&
+          !(item.objectType === "organization" && item.recordCount > 0) ? (
+            <span>{item.organization}</span>
+          ) : null}
+          {item.objectType === "organization" && item.recordCount > 0 ? (
+            <span className={styles["openingCount"]}>
+              {item.recordCount.toLocaleString("en-US")}{" "}
+              {item.recordCount === 1 ? "open role" : "open roles"}{" "}
+              <ArrowRight aria-hidden />
+            </span>
+          ) : null}
           <span className={styles["resultLocation"]}>
             <MapPin aria-hidden weight={hasAddress ? "fill" : "light"} />
             {item.locationLabel}
@@ -439,6 +466,8 @@ function Inspector({
   onClose: () => void;
   inspectorRef: RefObject<HTMLElement | null>;
 }) {
+  const reduce = useReducedMotion();
+  const present = useIsPresent();
   const geometries = itemMapGeometries(item);
   const placementCount = geometries.length;
   const primaryGeometry = geometries[0] ?? null;
@@ -480,8 +509,21 @@ function Inspector({
     </>
   );
   return (
-    <SystemInspector
+    <m.aside
       ref={inspectorRef}
+      data-slot="system-inspector"
+      layoutId={reduce ? undefined : "map-inspector-surface"}
+      initial={reduce ? false : { opacity: 0, scale: 0.96, y: 16 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 12 }}
+      transition={
+        reduce
+          ? { duration: 0 }
+          : { type: "spring", stiffness: 360, damping: 38, mass: 0.8 }
+      }
+      style={{ borderRadius: 24 }}
+      inert={!present}
+      aria-hidden={!present || undefined}
       className={styles["inspector"]}
       data-bp-map-inspector
       data-inspector-state="ready"
@@ -553,7 +595,17 @@ function Inspector({
       ) : null}
 
       <div className={styles["inspectorBody"]}>
-        <h2>{item.title}</h2>
+        <m.h2
+          layoutId={reduce ? undefined : `map-result-title-${item.id}`}
+          transition={{
+            type: "spring",
+            stiffness: 360,
+            damping: 38,
+            mass: 0.8,
+          }}
+        >
+          {item.title}
+        </m.h2>
         <p className={styles["inspectorMeta"]}>
           <span>{formatInspectorFact(primaryFact)}</span>
           <span aria-hidden>·</span>
@@ -693,7 +745,7 @@ function Inspector({
           {saved ? "Saved for later" : "Save for later"}
         </Button>
       </div>
-    </SystemInspector>
+    </m.aside>
   );
 }
 
@@ -719,6 +771,9 @@ export function PublicMapShell({
   const [query, setQuery] = useState(initialView.query);
   const deferredQuery = useDeferredValue(query);
   const [savedOnly, setSavedOnly] = useState(false);
+  const [displayMode, setDisplayMode] = useState<"split" | "list" | "map">(
+    "split",
+  );
   const [eventTimeScope, setEventTimeScope] =
     useState<EventTimeScope>("upcoming");
   const [now, setNow] = useState(() => new Date(nowIso));
@@ -968,7 +1023,7 @@ export function PublicMapShell({
   );
   const resultCountLabel =
     layers.length === 1 && layers[0] === "job"
-      ? `${openingCount.toLocaleString("en-US")} openings · ${resultItems.length.toLocaleString("en-US")} organizations`
+      ? `${openingCount.toLocaleString("en-US")} openings · ${resultItems.length.toLocaleString("en-US")} ${resultItems.length === 1 ? "organization" : "organizations"}`
       : layers.length === 1 && layers[0] === "event"
         ? `${eventCount.toLocaleString("en-US")} events`
         : layers.length === 1 && layers[0] === "place"
@@ -1173,6 +1228,8 @@ export function PublicMapShell({
       as="div"
       className={`${styles["shell"]} bp-system`}
       data-bp-map-shell
+      data-lens={activeLens}
+      data-display={displayMode}
       data-hydrated={hydrated ? "true" : undefined}
       data-map-state={mapState}
       data-introduction={introduction.open || undefined}
@@ -1252,12 +1309,7 @@ export function PublicMapShell({
               <small>{saved.size.toLocaleString("en-US")}</small>
             ) : null}
           </Button>
-          <ExploreMenu
-            onIntroduction={() => {
-              setDetailsOpen(false);
-              introduction.replay();
-            }}
-          />
+
           {saveNotice ? (
             <div
               className={styles["saveNotice"]}
@@ -1268,41 +1320,21 @@ export function PublicMapShell({
             </div>
           ) : null}
         </div>
+        <MapNavigation
+          onIntroduction={() => {
+            setDetailsOpen(false);
+            introduction.replay();
+          }}
+        />
       </header>
 
       {introduction.open ? (
         <MapIntroduction
-          items={items}
-          now={now}
+          animate={introduction.animate}
+          returnFocus={composerRef}
           onDismiss={() => {
             introduction.dismiss();
             composerRef.current?.focus();
-          }}
-          onHover={setHoveredId}
-          onStart={(intent) => {
-            introduction.dismiss();
-            setQuery("");
-            setSavedOnly(false);
-            setSelectedId(null);
-            setDetailsOpen(false);
-            const nextLayers: PublicMapLayer[] = [
-              intent === "events" ? "event" : "job",
-            ];
-            setLayers(nextLayers);
-            setEventTimeScope(intent === "events" ? "week" : "upcoming");
-            syncUrl({ query: "", layers: nextLayers, selectedId: null });
-            composerRef.current?.focus();
-          }}
-          onSelect={(id) => {
-            introduction.dismiss();
-            setHoveredId(null);
-            setQuery("");
-            setSavedOnly(false);
-            const nextLayers = LAYERS.map(({ id: layer }) => layer);
-            setLayers(nextLayers);
-            setSelectedId(id);
-            setDetailsOpen(true);
-            syncUrl({ query: "", layers: nextLayers, selectedId: id });
           }}
         />
       ) : null}
@@ -1320,15 +1352,39 @@ export function PublicMapShell({
           tabIndex={-1}
         >
           <>
-            <h1 className={styles["srOnly"]}>Map results</h1>
+            <header className={styles["discoveryHeading"]}>
+              <div className={styles["discoveryEyebrow"]}>
+                <MapPin aria-hidden /> Buffalo & Western New York
+              </div>
+              <h1>
+                {savedOnly
+                  ? "Saved places & opportunities"
+                  : activeLens === "job"
+                    ? "Jobs in Buffalo"
+                    : activeLens === "event"
+                      ? "Events in Buffalo"
+                      : activeLens === "place"
+                        ? "Places to go"
+                        : "Explore Buffalo"}
+              </h1>
+              <p>
+                {savedOnly
+                  ? "Return to something that caught your eye."
+                  : activeLens === "job"
+                    ? "See who’s hiring. Find a role worth applying for."
+                    : activeLens === "event"
+                      ? "Find your next reason to get out and meet people."
+                      : activeLens === "place"
+                        ? "Find somewhere to make, learn, and work."
+                        : "Local work, gatherings, and places. See what’s nearby."}
+              </p>
+            </header>
             <p className={styles["srOnly"]} aria-live="polite">
               {resultCountLabel}
             </p>
             <div className={styles["lensBar"]}>
               <nav id="map-layer-controls" aria-label="Map lenses">
                 <SegmentedControl
-                  className={styles["lensSwitcher"]}
-                  itemClassName={styles["lensOption"]}
                   label="Visible map results"
                   options={MAP_LENSES}
                   value={activeLens}
@@ -1351,8 +1407,6 @@ export function PublicMapShell({
             {eventOnly ? (
               <div className={styles["eventTimeRow"]}>
                 <SegmentedControl
-                  className={styles["eventTimeScopes"]}
-                  itemClassName={styles["eventTimeOption"]}
                   label="Event time"
                   options={EVENT_TIME_OPTIONS}
                   value={eventTimeScope}
@@ -1360,6 +1414,35 @@ export function PublicMapShell({
                 />
               </div>
             ) : null}
+            <div className={styles["resultToolbar"]}>
+              <span>{resultCountLabel || "No results"}</span>
+              <div
+                className={styles["viewControls"]}
+                role="group"
+                aria-label="Discovery layout"
+              >
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={displayMode === "list"}
+                  onClick={() =>
+                    setDisplayMode(displayMode === "list" ? "split" : "list")
+                  }
+                >
+                  List
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={displayMode === "map"}
+                  onClick={() =>
+                    setDisplayMode(displayMode === "map" ? "split" : "map")
+                  }
+                >
+                  Map
+                </Button>
+              </div>
+            </div>
             {visibleResults.length ? (
               <div className={styles["resultsList"]}>
                 {eventOnly ? (
@@ -1456,37 +1539,14 @@ export function PublicMapShell({
             onViewportChange={setViewportBounds}
           />
         </div>
-        <div className={styles["mapTools"]}>
-          <Link
-            href="/spaces"
-            className={styles["mapRegion"]}
-            aria-label="Explore Spaces in Buffalo"
-          >
-            <span className={styles["mapRegionLong"]}>
-              Find a place to do more
-            </span>
-            <span className={styles["mapRegionShort"]}>Spaces</span>
-            <ArrowRight aria-hidden />
-          </Link>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={styles["mapToolButton"]}
-            aria-label="Choose map layers"
-            title="Choose map layers"
-            onClick={() => {
-              document
-                .querySelector<HTMLElement>(
-                  '#map-layer-controls [role="radio"][aria-checked="true"]',
-                )
-                ?.focus({ preventScroll: true });
-            }}
-          >
-            <MapTrifold aria-hidden />
-          </Button>
-        </div>
         <div className={styles["mapAtmosphere"]} aria-hidden />
+        {!introduction.open ? (
+          <div className={styles["mapContext"]}>
+            <MapPin aria-hidden />
+            <span>Buffalo & WNY</span>
+            <span>Explore the map</span>
+          </div>
+        ) : null}
         {mapState === "loading" ? (
           <div className={styles["mapStatus"]} role="status">
             <span /> Loading the public map
@@ -1501,7 +1561,20 @@ export function PublicMapShell({
         ) : null}
       </Frame>
 
-      {selected && detailsOpen ? (
+      {!introduction.open ? (
+        <Button
+          variant="primary"
+          size="lg"
+          className={styles["mobileViewToggle"]}
+          onClick={() => setDisplayMode(displayMode === "map" ? "list" : "map")}
+        >
+          <MapTrifold aria-hidden />
+          {displayMode === "map" ? "Show results" : "Show map"}
+        </Button>
+      ) : null}
+      <AnimatePresence initial={false}>
+        {selected &&
+        detailsOpen &&
         inspectorProjection?.data.item.id === selected.id ? (
           <Inspector
             key={selected.id}
@@ -1515,90 +1588,93 @@ export function PublicMapShell({
             onClose={closeInspector}
             inspectorRef={inspectorRef}
           />
-        ) : (
-          <SystemInspector
-            ref={inspectorRef}
-            className={styles["inspector"]}
-            data-bp-map-inspector
-            data-inspector-state={
-              inspectorState === "error" ? "error" : "loading"
-            }
-            aria-label={`${selected.title} details`}
-            aria-busy={inspectorState !== "error"}
-            tabIndex={-1}
-          >
-            <div className={styles["inspectorTopline"]}>
-              <span>{itemKindLabel(selected)}</span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={closeInspector}
-                aria-label="Close details"
-                title="Close details"
-              >
-                <X aria-hidden />
-              </Button>
+        ) : null}
+      </AnimatePresence>
+      {selected &&
+      detailsOpen &&
+      inspectorProjection?.data.item.id !== selected.id ? (
+        <SystemInspector
+          ref={inspectorRef}
+          className={styles["inspector"]}
+          data-bp-map-inspector
+          data-inspector-state={
+            inspectorState === "error" ? "error" : "loading"
+          }
+          aria-label={`${selected.title} details`}
+          aria-busy={inspectorState !== "error"}
+          tabIndex={-1}
+        >
+          <div className={styles["inspectorTopline"]}>
+            <span>{itemKindLabel(selected)}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={closeInspector}
+              aria-label="Close details"
+              title="Close details"
+            >
+              <X aria-hidden />
+            </Button>
+          </div>
+          {inspectorState !== "error" ? (
+            <div className={styles["inspectorLoadingMedia"]} aria-hidden>
+              <span />
             </div>
-            {inspectorState !== "error" ? (
-              <div className={styles["inspectorLoadingMedia"]} aria-hidden>
-                <span />
+          ) : null}
+          <div className={styles["inspectorBody"]}>
+            <h2>{selected.title}</h2>
+            {inspectorState === "error" ? (
+              <>
+                <p role="alert">Details could not be loaded.</p>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="content"
+                  className={styles["sourceAction"]}
+                  onClick={() => setInspectorRetry((value) => value + 1)}
+                >
+                  Try again
+                </Button>
+              </>
+            ) : (
+              <div className={styles["inspectorLoading"]} role="status">
+                <span className={styles["srOnly"]}>
+                  Loading source-backed details…
+                </span>
+                <span
+                  className={styles["inspectorLoadingMeta"]}
+                  aria-hidden="true"
+                />
+                <span
+                  className={styles["inspectorLoadingLine"]}
+                  aria-hidden="true"
+                />
+                <span
+                  className={styles["inspectorLoadingLine"]}
+                  aria-hidden="true"
+                />
+                <span
+                  className={styles["inspectorLoadingDisclosure"]}
+                  aria-hidden
+                >
+                  <i />
+                  <i />
+                </span>
+                <span className={styles["inspectorLoadingList"]} aria-hidden>
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span
+                  className={styles["inspectorLoadingAction"]}
+                  aria-hidden
+                />
               </div>
-            ) : null}
-            <div className={styles["inspectorBody"]}>
-              <h2>{selected.title}</h2>
-              {inspectorState === "error" ? (
-                <>
-                  <p role="alert">Details could not be loaded.</p>
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="content"
-                    className={styles["sourceAction"]}
-                    onClick={() => setInspectorRetry((value) => value + 1)}
-                  >
-                    Try again
-                  </Button>
-                </>
-              ) : (
-                <div className={styles["inspectorLoading"]} role="status">
-                  <span className={styles["srOnly"]}>
-                    Loading source-backed details…
-                  </span>
-                  <span
-                    className={styles["inspectorLoadingMeta"]}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className={styles["inspectorLoadingLine"]}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className={styles["inspectorLoadingLine"]}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className={styles["inspectorLoadingDisclosure"]}
-                    aria-hidden
-                  >
-                    <i />
-                    <i />
-                  </span>
-                  <span className={styles["inspectorLoadingList"]} aria-hidden>
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <span
-                    className={styles["inspectorLoadingAction"]}
-                    aria-hidden
-                  />
-                </div>
-              )}
-            </div>
-          </SystemInspector>
-        )
+            )}
+          </div>
+        </SystemInspector>
       ) : null}
     </Field>
   );

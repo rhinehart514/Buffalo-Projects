@@ -41,7 +41,7 @@
     "cycles": "madge --circular --warning --extensions ts,tsx --ts-config tsconfig.json --exclude '(^|/)(__tests__/|.*\\.(test|spec)\\.)' app src",
     "//2": "—— Tests ——",
     "test": "vitest run --coverage",
-    "test:rules": "firebase emulators:exec --config ../../firebase.test.json --project demo-buffalo --only firestore,storage \"vitest run --config vitest.rules.config.ts\"",
+    "test:rules": "node scripts/test-rules-isolated.mjs",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",

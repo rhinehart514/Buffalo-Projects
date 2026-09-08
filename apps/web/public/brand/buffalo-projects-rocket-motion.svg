@@ -16,7 +16,7 @@
     :root {
       --field: #f5f4ef;
       --ink: #102a36;
-      --buffalo-blue: #2196f3;
+      --buffalo-blue: #51abf6;
       --enter: cubic-bezier(0, 0, 0.58, 1);
       --settle: cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -58,7 +58,7 @@
 
     svg:hover #field,
     svg:focus-visible #field {
-      stroke: rgb(33 150 243 / 42%);
+      stroke: rgb(81 171 246 / 42%);
     }
 
     svg:hover #rocket,
@@ -104,7 +104,7 @@
 
       svg:hover #field,
       svg:focus-visible #field {
-        stroke: rgb(33 150 243 / 42%);
+        stroke: rgb(81 171 246 / 42%);
       }
 
       svg:hover #rocket,
@@ -152,10 +152,10 @@
 
   <g aria-hidden="true">
     <rect x="220" y="832" width="584" height="4" rx="2" fill="#102A36" opacity="0.12" />
-    <rect id="signal-fill" x="220" y="832" width="584" height="4" rx="2" fill="#2196F3" opacity="0.92" />
-    <circle cx="220" cy="834" r="7" fill="#2196F3" />
+    <rect id="signal-fill" x="220" y="832" width="584" height="4" rx="2" fill="#51ABF6" opacity="0.92" />
+    <circle cx="220" cy="834" r="7" fill="#51ABF6" />
     <circle cx="512" cy="834" r="7" fill="#F5F4EF" stroke="#102A36" stroke-opacity="0.18" stroke-width="3" />
     <circle cx="804" cy="834" r="7" fill="#F5F4EF" stroke="#102A36" stroke-opacity="0.18" stroke-width="3" />
-    <circle id="signal-node" cx="424" cy="834" r="9" fill="#F5F4EF" stroke="#2196F3" stroke-width="4" />
+    <circle id="signal-node" cx="424" cy="834" r="9" fill="#F5F4EF" stroke="#51ABF6" stroke-width="4" />
   </g>
 </svg>

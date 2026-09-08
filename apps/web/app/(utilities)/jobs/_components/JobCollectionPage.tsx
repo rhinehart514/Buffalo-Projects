@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import styles from "./JobCollectionPage.module.css";
+
 import { serializeJsonLd } from "@/lib/jsonLd";
 import type { JobCollectionProjection } from "@/queries/jobCollections";
 
@@ -86,152 +88,108 @@ export function JobCollectionPage({
   };
 
   return (
-    <main className="bp-system min-h-screen bg-[var(--bp-field)] text-[var(--bp-text)]">
+    <main className={`${styles["page"]} bp-system`}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(structuredData),
-        }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <header className="border-b border-[var(--bp-border)]">
-        <div className="mx-auto w-full max-w-[1180px] border-t-4 border-[var(--bp-signal-active)] px-5 py-10 sm:px-8 sm:py-16">
-          <p className="eyebrow">{eyebrow}</p>
-          <h1 className="mt-5 max-w-[850px] text-[38px] font-semibold leading-[0.98] tracking-[-0.045em] text-[var(--bp-text)] sm:text-[56px]">
-            {title}
-          </h1>
-          <p className="mt-5 max-w-[720px] text-[14px] leading-6 text-[var(--bp-text-muted)] sm:text-[15px]">
-            {description}
-          </p>
-          <p className="eyebrow mt-7">
-            {jobs.length.toLocaleString("en-US")} current opening
-            {jobs.length === 1 ? "" : "s"}
-          </p>
-        </div>
-      </header>
-
-      <section className="mx-auto w-full max-w-[1180px] px-5 pb-16 sm:px-8">
-        <div className="border-b border-[var(--bp-border)] py-4 text-[11px] text-[var(--bp-text-muted)]">
-          Buffalo Projects credits the listing source and sends applications
-          there. Missing facts stay unknown; the source is final authority.
-        </div>
-
-        <section
-          className="border-b border-[var(--bp-border)] py-8"
-          aria-labelledby="collection-facts"
-        >
-          <h2
-            id="collection-facts"
-            className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--bp-text)]"
-          >
-            What the current sources show
-          </h2>
-          <dl className="mt-5 grid border-y border-[var(--bp-border)] sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["Current openings", jobs.length],
-              ...scopeFacts,
-              ["Listings with pay", facts.listingsWithPay],
-            ].map(([label, value]) => (
-              <div
-                key={label}
-                className="border-b border-[var(--bp-border)] py-5 sm:px-5 sm:first:pl-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
-              >
-                <dt className="eyebrow">{label}</dt>
-                <dd className="mt-2 text-[28px] font-semibold tracking-[-0.04em] text-[var(--bp-text)]">
-                  {Number(value).toLocaleString("en-US")}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-4 text-[11px] leading-5 text-[var(--bp-text-muted)]">
-            {facts.sources.toLocaleString("en-US")} credited source
-            {facts.sources === 1 ? "" : "s"}
-            {facts.latestCheck
-              ? ` · Most recently checked ${formatCheckedAt(facts.latestCheck)}`
-              : ""}
-          </p>
-        </section>
-
-        {groups.length > 0 ? (
-          <nav
-            className="grid gap-8 border-b border-[var(--bp-border)] py-8 md:grid-cols-2"
-            aria-label="Related job collections"
-          >
-            {groups.map((group) => (
-              <div key={group.title}>
-                <h2 className="text-[14px] font-semibold text-[var(--bp-text)]">
-                  {group.title}
-                </h2>
-                <ul className="mt-3 border-t border-[var(--bp-border)]">
-                  {group.links.map((link) => (
-                    <li
-                      key={link.href}
-                      className="border-b border-[var(--bp-border)]"
-                    >
-                      <Link
-                        href={link.href}
-                        className="focus-blue flex min-h-11 items-center justify-between gap-5 py-2 text-[12px] text-[var(--bp-text)] hover:text-[var(--bp-signal-ink)]"
+      <div className={styles["wrap"]}>
+        <Link href="/jobs" className={styles["back"]}>
+          ← All jobs
+        </Link>
+        <header className={styles["heading"]}>
+          <p className={styles["eyebrow"]}>{eyebrow}</p>
+          <h1>{title}</h1>
+          <p className={styles["description"]}>{description}</p>
+        </header>
+        <div className={styles["layout"]}>
+          <section aria-label="Current openings">
+            <div className={styles["listHeading"]}>
+              <h2>
+                {jobs.length.toLocaleString("en-US")} current opening
+                {jobs.length === 1 ? "" : "s"}
+              </h2>
+              <span>By employer</span>
+            </div>
+            <ol className={styles["jobs"]} aria-label={title}>
+              {orderedJobs.map((job) => (
+                <li key={job.detailPath}>
+                  <div className={styles["jobCopy"]}>
+                    <span>{job.employer}</span>
+                    <Link href={job.detailPath}>{job.title}</Link>
+                    <p>{job.location}</p>
+                  </div>
+                  <div className={styles["jobAction"]}>
+                    <span>{job.pay ?? "Pay not listed"}</span>
+                    <Link href={job.detailPath}>
+                      View role <span aria-hidden>→</span>
+                    </Link>
+                    {job.applicationUrl ? (
+                      <a
+                        href={job.applicationUrl}
+                        target="_blank"
+                        rel="noreferrer"
                       >
-                        <span>{link.label}</span>
-                        <span className="eyebrow text-[var(--bp-text-faint)]">
-                          {link.count.toLocaleString("en-US")}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        ) : null}
-
-        <ol
-          className="m-0 list-none border-t border-[var(--bp-border)] py-4"
-          aria-label={title}
-        >
-          {orderedJobs.map((job) => {
-            const applyAt = job.applicationUrl;
-            return (
-              <li
-                key={job.detailPath}
-                className="grid gap-3 border-b border-[var(--bp-border)] py-5 sm:grid-cols-[minmax(0,1.5fr)_minmax(160px,0.7fr)_auto] sm:items-center sm:gap-6"
+                        Apply at source ↗
+                      </a>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className={styles["sourceNote"]}>
+              Applications go to the credited listing source. Check the current
+              requirements and availability there.
+            </p>
+          </section>
+          <aside className={styles["context"]}>
+            <section aria-labelledby="collection-facts">
+              <h2 id="collection-facts">What the current sources show</h2>
+              <dl className={styles["facts"]}>
+                {[
+                  ["Current openings", jobs.length],
+                  ...scopeFacts,
+                  ["Listings with pay", facts.listingsWithPay],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{Number(value).toLocaleString("en-US")}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className={styles["checked"]}>
+                {facts.sources.toLocaleString("en-US")} credited source
+                {facts.sources === 1 ? "" : "s"}
+                {facts.latestCheck
+                  ? ` · Most recently checked ${formatCheckedAt(facts.latestCheck)}`
+                  : ""}
+              </p>
+            </section>
+            {groups.length ? (
+              <nav
+                className={styles["related"]}
+                aria-label="Related job collections"
               >
-                <div className="min-w-0">
-                  <Link
-                    href={job.detailPath}
-                    className="focus-blue text-[14px] font-semibold text-[var(--bp-text)] underline decoration-transparent underline-offset-4 hover:text-[var(--bp-signal-ink)] hover:decoration-[var(--bp-signal-active)]"
-                  >
-                    {job.title}
-                  </Link>
-                  <p className="mt-1 text-[11px] leading-5 text-[var(--bp-text-muted)]">
-                    {job.employer} · {job.location}
-                  </p>
-                </div>
-                <p className="text-[11px] text-[var(--bp-text-muted)]">
-                  {job.pay ?? "Not listed"}
-                </p>
-                {applyAt ? (
-                  <a
-                    href={applyAt}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="focus-blue inline-flex min-h-11 items-center justify-start text-[12px] font-semibold text-[var(--bp-signal-ink)] underline decoration-[var(--bp-border-signal)] underline-offset-4 hover:decoration-[var(--bp-signal-active)] sm:justify-end"
-                  >
-                    Apply at source ↗
-                  </a>
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-        <div className="py-8">
-          <Link
-            href="/jobs"
-            className="focus-blue inline-flex min-h-11 items-center text-[12px] font-semibold text-[var(--bp-signal-ink)] underline decoration-[var(--bp-border-signal)] underline-offset-4 hover:decoration-[var(--bp-signal-active)]"
-          >
-            Browse all Buffalo and WNY jobs
-          </Link>
+                {groups.map((group) => (
+                  <section key={group.title}>
+                    <h2>{group.title}</h2>
+                    <ul>
+                      {group.links.map((link) => (
+                        <li key={link.href}>
+                          <Link href={link.href}>
+                            <span>{link.label}</span>
+                            <span>{link.count.toLocaleString("en-US")}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </nav>
+            ) : null}
+          </aside>
         </div>
-      </section>
+      </div>
     </main>
   );
 }

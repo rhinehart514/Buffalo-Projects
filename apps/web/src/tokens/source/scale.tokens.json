@@ -1,159 +1,306 @@
 {
   "duration": {
     "$type": "duration",
-    "instant": { "$value": "0ms" },
-    "micro": { "$value": "100ms" },
-    "fast": { "$value": "200ms" },
-    "DEFAULT": { "$value": "300ms" },
-    "medium": { "$value": "350ms" },
-    "slow": { "$value": "400ms" },
-    "slower": { "$value": "500ms" },
-    "tooltip": { "$value": "150ms" },
-    "dropdown": { "$value": "250ms" },
-    "modal": { "$value": "350ms" },
-    "sheet": { "$value": "400ms" },
-    "page": { "$value": "350ms" }
+    "instant": {
+      "$value": "0ms"
+    },
+    "micro": {
+      "$value": "100ms"
+    },
+    "fast": {
+      "$value": "200ms"
+    },
+    "DEFAULT": {
+      "$value": "300ms"
+    },
+    "medium": {
+      "$value": "350ms"
+    },
+    "slow": {
+      "$value": "400ms"
+    },
+    "slower": {
+      "$value": "500ms"
+    },
+    "tooltip": {
+      "$value": "150ms"
+    },
+    "dropdown": {
+      "$value": "250ms"
+    },
+    "modal": {
+      "$value": "350ms"
+    },
+    "sheet": {
+      "$value": "400ms"
+    },
+    "page": {
+      "$value": "350ms"
+    }
   },
   "easing": {
     "$type": "cubicBezier",
-    "appleOut": { "$value": "cubic-bezier(0, 0, 0.58, 1)" },
-    "appleIn": { "$value": "cubic-bezier(0.42, 0, 1, 1)" },
-    "appleInOut": { "$value": "cubic-bezier(0.42, 0, 0.58, 1)" },
-    "linear": { "$value": "linear" },
-    "in": { "$value": "cubic-bezier(0.42, 0, 1, 1)" },
-    "out": { "$value": "cubic-bezier(0, 0, 0.58, 1)" },
-    "inOut": { "$value": "cubic-bezier(0.42, 0, 0.58, 1)" },
-    "spring": { "$value": "cubic-bezier(0.22, 1, 0.36, 1)" },
-    "springGentle": { "$value": "cubic-bezier(0.22, 1.0, 0.36, 1)" },
-    "bounce": { "$value": "cubic-bezier(0.22, 1, 0.36, 1)" },
-    "elastic": { "$value": "cubic-bezier(0.22, 1, 0.36, 1)" }
+    "appleOut": {
+      "$value": "cubic-bezier(0, 0, 0.58, 1)"
+    },
+    "appleIn": {
+      "$value": "cubic-bezier(0.42, 0, 1, 1)"
+    },
+    "appleInOut": {
+      "$value": "cubic-bezier(0.42, 0, 0.58, 1)"
+    },
+    "linear": {
+      "$value": "linear"
+    },
+    "in": {
+      "$value": "cubic-bezier(0.42, 0, 1, 1)"
+    },
+    "out": {
+      "$value": "cubic-bezier(0, 0, 0.58, 1)"
+    },
+    "inOut": {
+      "$value": "cubic-bezier(0.42, 0, 0.58, 1)"
+    },
+    "spring": {
+      "$value": "cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "springGentle": {
+      "$value": "cubic-bezier(0.22, 1.0, 0.36, 1)"
+    },
+    "bounce": {
+      "$value": "cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "elastic": {
+      "$value": "cubic-bezier(0.22, 1, 0.36, 1)"
+    }
   },
   "delay": {
     "$type": "duration",
-    "0": { "$value": "0ms" },
-    "50": { "$value": "50ms" },
-    "100": { "$value": "100ms" },
-    "150": { "$value": "150ms" },
-    "200": { "$value": "200ms" },
-    "300": { "$value": "300ms" },
-    "500": { "$value": "500ms" }
+    "0": {
+      "$value": "0ms"
+    },
+    "50": {
+      "$value": "50ms"
+    },
+    "100": {
+      "$value": "100ms"
+    },
+    "150": {
+      "$value": "150ms"
+    },
+    "200": {
+      "$value": "200ms"
+    },
+    "300": {
+      "$value": "300ms"
+    },
+    "500": {
+      "$value": "500ms"
+    }
   },
-
   "fontFamily": {
     "$type": "fontFamily",
     "sans": {
-      "$value": [
-        "var(--font-general-sans)",
-        "-apple-system",
-        "BlinkMacSystemFont",
-        "Segoe UI",
-        "Roboto",
-        "Helvetica Neue",
-        "Arial",
-        "sans-serif"
-      ]
+      "$value": ["var(--font-inter)", "sans-serif"]
     },
     "mono": {
-      "$value": [
-        "var(--font-general-sans)",
-        "-apple-system",
-        "BlinkMacSystemFont",
-        "Segoe UI",
-        "Roboto",
-        "Helvetica Neue",
-        "Arial",
-        "sans-serif"
-      ]
+      "$value": ["var(--font-inter)", "sans-serif"]
     },
     "display": {
-      "$value": [
-        "var(--font-general-sans)",
-        "-apple-system",
-        "BlinkMacSystemFont",
-        "Segoe UI",
-        "Roboto",
-        "Helvetica Neue",
-        "Arial",
-        "sans-serif"
-      ]
+      "$value": ["var(--font-inter)", "sans-serif"]
     }
   },
   "fontSize": {
     "$type": "dimension",
-    "xs": { "$value": "0.75rem" },
-    "sm": { "$value": "0.875rem" },
-    "base": { "$value": "1rem" },
-    "lg": { "$value": "1.125rem" },
-    "xl": { "$value": "1.25rem" },
-    "2xl": { "$value": "1.5rem" },
-    "3xl": { "$value": "1.875rem" },
-    "4xl": { "$value": "2.25rem" },
-    "5xl": { "$value": "3rem" },
-    "6xl": { "$value": "3.75rem" },
-    "7xl": { "$value": "4.5rem" },
-    "8xl": { "$value": "6rem" },
-    "9xl": { "$value": "8rem" }
+    "xs": {
+      "$value": "0.75rem"
+    },
+    "sm": {
+      "$value": "0.875rem"
+    },
+    "base": {
+      "$value": "1rem"
+    },
+    "lg": {
+      "$value": "1.125rem"
+    },
+    "xl": {
+      "$value": "1.25rem"
+    },
+    "2xl": {
+      "$value": "1.5rem"
+    },
+    "3xl": {
+      "$value": "1.875rem"
+    },
+    "4xl": {
+      "$value": "2.25rem"
+    },
+    "5xl": {
+      "$value": "3rem"
+    },
+    "6xl": {
+      "$value": "3.75rem"
+    },
+    "7xl": {
+      "$value": "4.5rem"
+    },
+    "8xl": {
+      "$value": "6rem"
+    },
+    "9xl": {
+      "$value": "8rem"
+    }
   },
   "fontWeight": {
     "$type": "fontWeight",
-    "thin": { "$value": "100" },
-    "extralight": { "$value": "200" },
-    "light": { "$value": "300" },
-    "normal": { "$value": "400" },
-    "medium": { "$value": "500" },
-    "semibold": { "$value": "600" },
-    "bold": { "$value": "700" },
-    "extrabold": { "$value": "800" },
-    "black": { "$value": "900" }
+    "thin": {
+      "$value": "400"
+    },
+    "extralight": {
+      "$value": "400"
+    },
+    "light": {
+      "$value": "400"
+    },
+    "normal": {
+      "$value": "400"
+    },
+    "medium": {
+      "$value": "500"
+    },
+    "semibold": {
+      "$value": "600"
+    },
+    "bold": {
+      "$value": "600"
+    },
+    "extrabold": {
+      "$value": "600"
+    },
+    "black": {
+      "$value": "600"
+    }
   },
   "lineHeight": {
     "$type": "number",
-    "none": { "$value": "1" },
-    "tight": { "$value": "1.25" },
-    "snug": { "$value": "1.375" },
-    "normal": { "$value": "1.5" },
-    "relaxed": { "$value": "1.625" },
-    "loose": { "$value": "2" },
-    "3": { "$value": "0.75rem" },
-    "4": { "$value": "1rem" },
-    "5": { "$value": "1.25rem" },
-    "6": { "$value": "1.5rem" },
-    "7": { "$value": "1.75rem" },
-    "8": { "$value": "2rem" },
-    "9": { "$value": "2.25rem" },
-    "10": { "$value": "2.5rem" }
+    "none": {
+      "$value": "1"
+    },
+    "tight": {
+      "$value": "1.25"
+    },
+    "snug": {
+      "$value": "1.375"
+    },
+    "normal": {
+      "$value": "1.5"
+    },
+    "relaxed": {
+      "$value": "1.625"
+    },
+    "loose": {
+      "$value": "2"
+    },
+    "3": {
+      "$value": "0.75rem"
+    },
+    "4": {
+      "$value": "1rem"
+    },
+    "5": {
+      "$value": "1.25rem"
+    },
+    "6": {
+      "$value": "1.5rem"
+    },
+    "7": {
+      "$value": "1.75rem"
+    },
+    "8": {
+      "$value": "2rem"
+    },
+    "9": {
+      "$value": "2.25rem"
+    },
+    "10": {
+      "$value": "2.5rem"
+    }
   },
   "letterSpacing": {
     "$type": "dimension",
-    "tighter": { "$value": "-0.05em" },
-    "tight": { "$value": "-0.025em" },
-    "body": { "$value": "-0.011em" },
-    "normal": { "$value": "0em" },
-    "wide": { "$value": "0.025em" },
-    "wider": { "$value": "0.05em" },
-    "widest": { "$value": "0.1em" },
-    "label": { "$value": "0.24em" }
+    "tighter": {
+      "$value": "-0.05em"
+    },
+    "tight": {
+      "$value": "-0.025em"
+    },
+    "body": {
+      "$value": "-0.011em"
+    },
+    "normal": {
+      "$value": "0em"
+    },
+    "wide": {
+      "$value": "0.025em"
+    },
+    "wider": {
+      "$value": "0.05em"
+    },
+    "widest": {
+      "$value": "0.1em"
+    },
+    "label": {
+      "$value": "0.24em"
+    }
   },
-
   "radius": {
     "$type": "dimension",
     "$description": "Named radius scale. The semantic --radius-* CSS vars in globals.css stay separate until the v4 @theme pass.",
-    "none": { "$value": "0" },
-    "sm": { "$value": "0.125rem" },
-    "DEFAULT": { "$value": "0.25rem" },
-    "md": { "$value": "0.375rem" },
-    "lg": { "$value": "0.5rem" },
-    "xl": { "$value": "0.75rem" },
-    "2xl": { "$value": "1rem" },
-    "3xl": { "$value": "1.5rem" },
-    "full": { "$value": "9999px" }
+    "none": {
+      "$value": "0"
+    },
+    "sm": {
+      "$value": "24px"
+    },
+    "DEFAULT": {
+      "$value": "24px"
+    },
+    "md": {
+      "$value": "24px"
+    },
+    "lg": {
+      "$value": "24px"
+    },
+    "xl": {
+      "$value": "24px"
+    },
+    "2xl": {
+      "$value": "24px"
+    },
+    "3xl": {
+      "$value": "24px"
+    },
+    "full": {
+      "$value": "24px"
+    }
   },
   "borderWidth": {
     "$type": "dimension",
-    "0": { "$value": "0" },
-    "DEFAULT": { "$value": "1px" },
-    "2": { "$value": "2px" },
-    "4": { "$value": "4px" },
-    "8": { "$value": "8px" }
+    "0": {
+      "$value": "0"
+    },
+    "DEFAULT": {
+      "$value": "1px"
+    },
+    "2": {
+      "$value": "2px"
+    },
+    "4": {
+      "$value": "4px"
+    },
+    "8": {
+      "$value": "8px"
+    }
   }
 }

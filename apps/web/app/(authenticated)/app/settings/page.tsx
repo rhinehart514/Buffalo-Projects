@@ -72,6 +72,7 @@ export default function SettingsPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPublication, setSavingPublication] = useState(false);
   const [originalBuilder, setOriginalBuilder] = useState<Builder | null>(null);
 
   const [connectingGithub, setConnectingGithub] = useState(false);
@@ -401,13 +402,14 @@ export default function SettingsPage() {
 
   // Privacy toggles save immediately
   const onVisibilityChange = (next: ProfileVisibility) => {
-    const previous = visibility;
-    setVisibility(next);
+    if (savingPublication || next === visibility) {
+      return;
+    }
+    setSavingPublication(true);
     void (async () => {
       try {
         const token = await getIdToken();
         if (!token) {
-          setVisibility(previous);
           toast.error("Not authenticated.");
           return;
         }
@@ -424,12 +426,13 @@ export default function SettingsPage() {
           : null;
         if (
           !publication?.success ||
+          publication.data.privacy !== next ||
           (next === "link" && !publication.data.shareToken)
         ) {
-          setVisibility(previous);
           toast.error("Failed to update Profile visibility.");
           return;
         }
+        setVisibility(publication.data.privacy);
         setProfileShareToken(publication.data.shareToken ?? null);
         setOriginalBuilder((builder) =>
           builder ? { ...builder, privacy: publication.data.privacy } : builder,
@@ -437,13 +440,18 @@ export default function SettingsPage() {
         emitBuilderChanged();
         toast.success("Profile visibility updated.");
       } catch {
-        setVisibility(previous);
         toast.error("Failed to update Profile visibility.");
+      } finally {
+        setSavingPublication(false);
       }
     })();
   };
 
   const rotateProfileShareLink = async () => {
+    if (savingPublication) {
+      return;
+    }
+    setSavingPublication(true);
     try {
       const token = await getIdToken();
       if (!token) {
@@ -469,6 +477,8 @@ export default function SettingsPage() {
       toast.success("Profile share link replaced.");
     } catch {
       toast.error("Failed to replace the Profile share link.");
+    } finally {
+      setSavingPublication(false);
     }
   };
 
@@ -638,9 +648,7 @@ export default function SettingsPage() {
 
   return (
     <PageShell
-      contentClassName={
-        profilePage ? "max-w-3xl font-sans" : "max-w-[1180px] font-sans"
-      }
+      contentClassName="max-w-[1180px] font-sans"
       header={
         <PageHeader
           eyebrow={profilePage ? "Personal profile" : "Profile publishing"}
@@ -667,7 +675,7 @@ export default function SettingsPage() {
         <div
           className={
             profilePage
-              ? "mx-auto max-w-2xl"
+              ? "mx-auto w-full"
               : "grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]"
           }
         >
@@ -675,7 +683,11 @@ export default function SettingsPage() {
             <SettingsSidenav active={active} onSelect={onSelect} />
           ) : null}
 
-          <div className="min-w-0 max-w-2xl flex-1">
+          <div
+            className={
+              profilePage ? "min-w-0 flex-1" : "min-w-0 max-w-2xl flex-1"
+            }
+          >
             <AnimatePresence mode="wait" initial={false}>
               <m.div
                 key={active}
@@ -713,6 +725,7 @@ export default function SettingsPage() {
                     logVisible={logVisible}
                     vouchPolicy={vouchPolicy}
                     savingProfile={savingProfile}
+                    savingPublication={savingPublication}
                     onSaveProfile={() => void handleSaveProfile()}
                     onVisibilityChange={onVisibilityChange}
                     onRotateShareLink={() => void rotateProfileShareLink()}

@@ -99,7 +99,7 @@ function DropdownMenuContent({
           ref={ref}
           data-slot="dropdown-menu-content"
           className={cn(
-            "min-w-[180px] overflow-hidden rounded-dialog border border-border bg-card/95 p-2 text-foreground shadow-lg",
+            "min-w-[180px] overflow-hidden rounded-control border border-border bg-card/95 p-6 text-foreground shadow-lg",
             popupMotion,
             className,
           )}
@@ -138,9 +138,9 @@ function DropdownMenuItem({
         onSelect?.(event.nativeEvent);
       }}
       className={cn(
-        "relative flex cursor-default select-none items-center gap-2 rounded-control px-3 py-2 text-[13px] outline-hidden transition-colors",
+        "relative flex cursor-default select-none items-center gap-2 rounded-control px-6 py-6 text-[13px] outline-hidden transition-colors",
         "data-[highlighted]:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-        inset && "pl-8",
+        inset && "pl-6",
         destructive
           ? "text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive"
           : "text-foreground",

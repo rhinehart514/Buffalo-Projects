@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import cliPackage from "../../../../cli/package.json";
 import mcpPackage from "../../../../mcp/package.json";
 
+import { PublicDeveloperTools } from "./PublicDeveloperTools";
+
 import { ButtonLink } from "@/components/ui/Button";
 import { Surface } from "@/components/ui/Surface";
 
@@ -76,18 +78,16 @@ function ContractItem({
 
 export function DevelopersScreen() {
   return (
-    <main className="bg-background text-foreground">
+    <div className="bg-background text-foreground">
       <section className="border-b border-border">
         <div className="mx-auto max-w-[1040px] px-6 pb-14 pt-20 md:px-10 md:pb-16 md:pt-28">
-          <p className="eyebrow">Compatibility reference</p>
+          <p className="eyebrow">Developers</p>
           <h1 className="mt-6 max-w-[14ch] text-balance text-[44px] font-semibold leading-[1.02] tracking-normal sm:text-[64px] md:text-[76px]">
-            Tools for existing accounts.
+            Build with Buffalo Projects.
           </h1>
           <p className="mt-7 max-w-[64ch] text-[16px] leading-[1.65] text-foreground-secondary md:text-[18px]">
-            The published CLI and MCP adapters keep authenticated Projects and
-            work records available to existing users and clients. They are
-            maintained compatibility, not an account requirement for the Map,
-            Jobs, Events, or the planned working room.
+            Use public Jobs data in your own work, inspect the source, or
+            connect an existing account through the CLI and MCP adapters.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <ButtonLink render={<Link href="/" />} size="lg">
@@ -104,12 +104,14 @@ export function DevelopersScreen() {
         </div>
       </section>
 
+      <PublicDeveloperTools />
+
       <section id="install" className="border-b border-border">
         <div className="mx-auto max-w-[1040px] px-6 py-14 md:px-10 md:py-18">
           <span id="auth" aria-hidden="true" className="block scroll-mt-24" />
           <p className="eyebrow">Install</p>
           <h2 className="mt-5 max-w-[24ch] text-[28px] font-semibold leading-[1.12] sm:text-[36px]">
-            Two adapters. One account boundary.
+            Tools for existing accounts.
           </h2>
           <p className="mt-5 max-w-[66ch] text-[15px] leading-[1.65] text-foreground-secondary">
             Both adapters use the same Buffalo Projects API token for hosted
@@ -164,7 +166,7 @@ export function DevelopersScreen() {
           <div>
             <p className="eyebrow">Contract</p>
             <h2 className="mt-5 max-w-[26ch] text-[28px] font-semibold leading-[1.12] sm:text-[36px]">
-              Owner-authorized continuity.
+              Your account and your work.
             </h2>
             <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.65] text-foreground-secondary">
               These adapters are ways to use the inherited Projects boundary.
@@ -230,6 +232,6 @@ export function DevelopersScreen() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

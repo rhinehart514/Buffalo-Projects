@@ -24,12 +24,12 @@ export function FullPageLoader({
     <div
       data-slot="full-page-loader"
       data-size={fullHeight ? "full" : "section"}
-      className={`flex ${containerClass} items-center justify-center bg-background px-5 text-foreground-secondary`}
+      className={`flex ${containerClass} items-center justify-center bg-background px-6 text-foreground-secondary`}
       role="status"
       aria-live="polite"
       aria-busy="true"
     >
-      <div className="flex w-full max-w-sm items-center gap-3 border-t border-border pt-4">
+      <div className="flex w-full max-w-sm items-center gap-4 border-t border-border pt-6">
         <CircleDashed
           className="size-4 shrink-0 text-foreground-tertiary"
           aria-hidden

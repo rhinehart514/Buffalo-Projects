@@ -28,7 +28,7 @@ function FormsAndSelection() {
         </h1>
       </header>
 
-      <section className="grid max-w-xl gap-5" aria-labelledby="fields-heading">
+      <section className="grid max-w-xl gap-6" aria-labelledby="fields-heading">
         <h2 id="fields-heading" className="text-lg font-semibold">
           Fields
         </h2>

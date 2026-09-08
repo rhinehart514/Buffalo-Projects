@@ -120,6 +120,22 @@ describe("App HomeScreen Project index", () => {
     );
   });
 
+  it("keeps the creation intent until the workspace is ready", async () => {
+    const ready = mockedUseAppData();
+    navigationMocks.searchParams = new URLSearchParams({ new: "1" });
+    mockedUseAppData.mockReturnValue({ ...ready, viewState: "loading" });
+    const replace = vi.spyOn(window.history, "replaceState");
+    const view = render(<HomeScreen />);
+    expect(replace).not.toHaveBeenCalled();
+    mockedUseAppData.mockReturnValue(ready);
+    view.rerender(<HomeScreen />);
+    await waitFor(() =>
+      expect(screen.getByText("Finish creation")).toBeInTheDocument(),
+    );
+    expect(replace).toHaveBeenCalledWith({}, "", "/app");
+    replace.mockRestore();
+  });
+
   it("is a Project index with recent work, not a second editor", () => {
     render(<HomeScreen />);
 
@@ -167,5 +183,19 @@ describe("App HomeScreen Project index", () => {
         expect.objectContaining({ open: true }),
       ),
     );
+  });
+  it("filters projects by their description and clears the search", () => {
+    render(<HomeScreen />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a project" }), {
+      target: { value: "smaller thing" },
+    });
+    expect(screen.getByRole("link", { name: /Side Experiment/ })).toBeVisible();
+    expect(
+      screen.queryByText("A shipped tool for campus event teams."),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(
+      screen.getByText("A shipped tool for campus event teams."),
+    ).toBeVisible();
   });
 });

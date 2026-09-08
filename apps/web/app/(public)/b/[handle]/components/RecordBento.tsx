@@ -1,27 +1,6 @@
 "use client";
 
-/**
- * RecordBento — the public record as ONE monumental proof, then a quiet wall.
- *
- * This is the layout of `/b/[handle]`: a slim identity row (name at editorial
- * display scale, track, skills, counts), then the builder's STRONGEST work
- * rendered as a single featured `RecordCard` at editorial scale — the one focal
- * a stranger's eye hits, so the "this person ships" verdict lands in three
- * seconds. Everything else (about, a vouch, outbound
- * links, the rest of the work) sits beneath it, deliberately quiet.
- *
- * SPARSE STATE (the founder's literal state, and the common new-builder case):
- * when no project is public, the page is not allowed to read as half-loaded.
- * The GitHub ship-signal (commit cadence, repos, languages) becomes the proof
- * focal; the cadence beat reads as "this person ships continuously"; and the
- * record's owner gets an in-place publish prompt. Outbound links are demoted
- * beneath the work, never the de-facto hero.
- *
- * Client component: the surface owns its one-shot settle entrance, the
- * rationed-blue atmospheric light, and the owner publish gate. Each tile is
- * still gated on real data; a sparse record renders a smaller, honest wall and
- * never fills with decorative squares (the no-filler rule).
- */
+/** Public personal page: an introduction, selected work, and supporting context. */
 
 import { m, useReducedMotion } from "motion/react";
 import { Link } from "next-view-transitions";
@@ -42,7 +21,7 @@ import {
 } from "./RecordCard";
 import { StatCard } from "./StatCard";
 
-import { Bento, BentoTile } from "@/components/composition/Bento";
+import { BentoTile } from "@/components/composition/Bento";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Display } from "@/components/ui/Display";
@@ -116,20 +95,24 @@ export function RecordBento({
     : ANIMATIONS.variants.staggerContainer;
   const itemVariants = reduce ? undefined : staggerSettle;
 
+  const hasContext = Boolean(
+    aboutLine ||
+    ledgerVouches.length ||
+    links.length ||
+    (!githubFocal && hasGithubSignal),
+  );
+
   return (
     <m.section
-      className="relative flex flex-col gap-8 md:gap-10"
+      className="relative space-y-10 md:space-y-12"
       initial={reduce ? undefined : "initial"}
       animate={reduce ? undefined : "animate"}
       variants={containerVariants}
     >
-      {/* Atmosphere: a single restrained light source behind the identity +
-          focal — the rationed blue only when something is genuinely live,
-          otherwise a quiet neutral wash. Not a generic gradient-orb hero; a
-          soft top-anchored light that gives the record depth and a place. */}
-      <AtmosphereLight active={hasGithubSignal || !isSparse} reduce={reduce} />
-
-      <m.div variants={itemVariants} className="relative">
+      <m.div
+        variants={itemVariants}
+        className="border-b border-border pb-8 md:pb-12"
+      >
         <RecordIdentityRow
           builder={builder}
           projectCount={projectCount}
@@ -139,119 +122,92 @@ export function RecordBento({
           nowMs={nowMs}
         />
       </m.div>
-
-      {/* The one monumental focal — the strongest work at editorial scale, on
-          its own row above the quiet wall so nothing competes with it. */}
-      {featuredProject ? (
-        <m.div variants={itemVariants} className="relative">
-          <FeaturedRecord
-            project={featuredProject}
-            handle={handle}
-            token={token}
-            nowMs={nowMs}
-          />
-        </m.div>
-      ) : githubFocal && cadence ? (
-        <m.div variants={itemVariants} className="relative">
-          <GithubShipFocal cadence={cadence} builder={builder} />
-        </m.div>
-      ) : null}
-
-      {/* The quiet wall — supporting facets of the record, none of which is
-          allowed to read as loud as the focal above. */}
-      <m.div variants={itemVariants} className="relative">
-        <Bento>
-          {/* GitHub ship-signal as a supporting cadence tile when work IS the
-              focal (so the green still reads, just demoted). */}
-          {!githubFocal && cadence && cadence.total > 0 ? (
-            <CadenceTile cadence={cadence} />
+      <div
+        className={cn(
+          "grid items-start gap-10 md:gap-12",
+          hasContext && !isSparse && "lg:grid-cols-[minmax(0,1fr)_280px]",
+        )}
+      >
+        <div
+          className={cn(
+            "min-w-0 space-y-8",
+            isSparse && !githubFocal && "hidden",
+          )}
+        >
+          {featuredProject ? (
+            <m.div variants={itemVariants} className="min-w-0">
+              <div className="mb-4 flex items-center justify-between gap-4">
+                <h2 className="text-sm font-medium text-foreground">
+                  Selected work
+                </h2>
+                <span className="text-xs tabular-nums text-foreground-secondary">
+                  {projectCount} {projectCount === 1 ? "project" : "projects"}
+                </span>
+              </div>
+              <FeaturedRecord
+                project={featuredProject}
+                handle={handle}
+                token={token}
+                nowMs={nowMs}
+              />
+            </m.div>
+          ) : githubFocal && cadence ? (
+            <m.div variants={itemVariants}>
+              <GithubShipFocal cadence={cadence} builder={builder} />
+            </m.div>
           ) : null}
-
-          {/* About — the longer self-description. */}
-          {aboutLine ? (
-            <BentoTile span={2} className="self-start">
-              <h2 className="eyebrow">About</h2>
-              <p className="mt-3 text-[15px] leading-7 text-foreground-secondary [text-wrap:pretty]">
-                {aboutLine}
-              </p>
-            </BentoTile>
-          ) : null}
-
-          {/* Named witnesses to the work — provenance, not endorsement or
-              identity verification — rendered as the canonical proof ledger. */}
-          {ledgerVouches.length > 0 ? (
-            <BentoTile
-              span={2}
-              tone="bare"
-              padding="none"
-              className="self-start"
+          {otherProjects.length > 0 ? (
+            <m.div
+              variants={itemVariants}
+              className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 [&>*]:min-w-0 [&>*]:col-span-1"
             >
-              <VouchLedger vouches={ledgerVouches} />
-            </BentoTile>
+              {otherProjects.map((project) => (
+                <ProjectRecord
+                  key={project.id}
+                  project={project}
+                  handle={handle}
+                  token={token}
+                  nowMs={nowMs}
+                />
+              ))}
+            </m.div>
           ) : null}
-
-          {/* The rest of the work — one standard RecordCard per project. */}
-          {otherProjects.map((project) => (
-            <ProjectRecord
-              key={project.id}
-              project={project}
-              handle={handle}
-              token={token}
-              nowMs={nowMs}
-            />
-          ))}
-
-          {/* Outbound links — collapsed into ONE compact "Links" tile so social
-              links never out-weigh the work (work-first deference). */}
-          {links.length > 0 ? <LinksTile links={links} /> : null}
-        </Bento>
-      </m.div>
-
-      {/* Owner-only publish prompt on a thin record — wired into the live body,
-          not a dead component tree. A stranger never sees this. */}
+        </div>
+        {hasContext ? (
+          <m.aside
+            variants={itemVariants}
+            aria-label="About and connections"
+            className={cn(
+              "grid min-w-0 gap-8 [&>*]:min-w-0 [&>*]:col-span-1",
+              isSparse ? "sm:grid-cols-2" : "lg:sticky lg:top-24",
+            )}
+          >
+            {aboutLine ? (
+              <section>
+                <h2 className="text-sm font-medium text-foreground">About</h2>
+                <p className="mt-3 break-words text-sm leading-7 text-foreground-secondary">
+                  {aboutLine}
+                </p>
+              </section>
+            ) : null}
+            {links.length > 0 ? <LinksTile links={links} /> : null}
+            {ledgerVouches.length > 0 ? (
+              <VouchLedger vouches={ledgerVouches} />
+            ) : null}
+            {!githubFocal && cadence && cadence.total > 0 ? (
+              <CadenceTile cadence={cadence} />
+            ) : null}
+          </m.aside>
+        ) : null}
+      </div>
       {isSparse ? (
-        <m.div variants={itemVariants} className="relative">
+        <m.div variants={itemVariants}>
           <OwnerPublishPrompt handle={handle} hasAnyProof={sparseHasAnyProof} />
         </m.div>
       ) : null}
     </m.section>
   );
 }
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// ATMOSPHERE — one restrained light source (rationed blue when live)
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-function AtmosphereLight({
-  active,
-  reduce,
-}: {
-  active: boolean;
-  reduce: boolean;
-}) {
-  // A soft top-anchored wash that gives the flat canvas depth and a sense of
-  // place. When the record is genuinely live, the wash carries a faint rationed
-  // blue (the success/live channel); otherwise it's a neutral lift. Pointer-
-  // events-none and aria-hidden — pure atmosphere, never interactive.
-  return (
-    <m.div
-      aria-hidden
-      initial={reduce ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={
-        reduce ? undefined : { duration: 1.0, ease: ANIMATIONS.ease.out }
-      }
-      className={cn(
-        "pointer-events-none absolute -inset-x-8 -top-16 -z-10 h-[24rem]",
-        active ? "bg-success/[0.06]" : "bg-foreground/[0.03]",
-      )}
-    />
-  );
-}
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// GITHUB SHIP-SIGNAL — the sparse-state proof focal (and a quiet tile)
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 interface CadenceModel {
   /** 52 weekly commit counts, oldest → newest. */
@@ -366,13 +322,12 @@ function GithubShipFocal({
   return (
     <BentoTile span={4} tall tone="raised" padding="lg" className="relative">
       <div className="flex flex-col">
-        <p className="eyebrow">Ship signal</p>
+        <p className="eyebrow">GitHub activity</p>
         <Display as="h2" size="md" className="mt-2">
-          {builder.name.split(/\s+/)[0]} ships, consistently.
+          Public code activity
         </Display>
         <p className="mt-2 max-w-[42ch] text-[15px] leading-7 text-foreground-secondary [text-wrap:pretty]">
-          Public commit activity from connected sources — the work showing up
-          before a single project is set public.
+          Commit activity from connected public repositories.
         </p>
       </div>
 
@@ -389,7 +344,7 @@ function GithubShipFocal({
           ratio, so it reads as the meter layout — the showcase of the new card
           system, fed by real ship-signal. */}
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <StatCard label="commits this year" value={cadence.total} />
+        <StatCard label="commits" value={cadence.total} />
         <StatCard
           layout="meter"
           label="active weeks"
@@ -611,17 +566,17 @@ function OwnerPublishPrompt({
       <p className="eyebrow">Only you can see this</p>
       <h2 className="mt-2 text-[20px] font-semibold tracking-tight text-foreground sm:text-[24px]">
         {hasAnyProof
-          ? "Make your strongest work the first thing they see."
-          : "Publish your first project to make this record undeniable."}
+          ? "Choose which projects appear on your profile."
+          : "You haven’t shared a project here yet."}
       </h2>
       <p className="mt-2 max-w-[52ch] text-[14px] leading-6 text-foreground-secondary [text-wrap:pretty]">
-        A public project becomes the monumental focal at the top of this page —
-        the proof a stranger reads in three seconds. Private projects and work
-        entries stay private.
+        You can keep working privately and publish a project when you want
+        people to see it. Changing your profile visibility does not publish
+        private projects or work entries.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-2.5">
-        <ButtonLink render={<Link href="/app" />}>Publish a project</ButtonLink>
-        <ButtonLink render={<Link href="/app/settings" />} variant="ghost">
+        <ButtonLink render={<Link href="/app" />}>Your work</ButtonLink>
+        <ButtonLink render={<Link href="/app/profile" />} variant="ghost">
           <Lock size={14} strokeWidth={1.8} aria-hidden />
           Visibility settings
         </ButtonLink>
@@ -702,7 +657,7 @@ function ProjectRecord({
       prefetch={false}
       aria-label={`Open ${project.title}`}
       className={[
-        "group/proj contents",
+        "group/proj block min-w-0 [&>*]:h-full",
         "[&>*]:cursor-pointer [&>*]:transition-[transform,box-shadow] [&>*]:duration-200 [&>*]:ease-out",
         "hover:[&>*]:-translate-y-px hover:[&>*]:shadow-[var(--bp-shadow-hover)]",
         "focus-visible:outline-hidden focus-visible:[&>*]:ring-2 focus-visible:[&>*]:ring-ring/50 focus-visible:[&>*]:ring-offset-2 focus-visible:[&>*]:ring-offset-background",
@@ -796,13 +751,14 @@ function RecordIdentityRow({
   const liveness = shipLiveness(lastShippedMs, nowMs);
 
   return (
-    <div className="flex flex-wrap items-start gap-4 sm:gap-5">
+    <div className="flex flex-col items-start gap-6 sm:flex-row sm:gap-8">
       <Avatar src={builder.avatarUrl} name={builder.name} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <Display
             as="h1"
             size="md"
+            className="break-words text-[clamp(2.5rem,5vw,4rem)] leading-[1.1]"
             style={{ viewTransitionName: "vt-record-identity" }}
           >
             {formatDisplayName(builder.name)}
@@ -812,7 +768,7 @@ function RecordIdentityRow({
           </Badge>
         </div>
         {oneLiner ? (
-          <p className="mt-2.5 max-w-[44ch] text-[16px] leading-7 text-foreground-secondary [text-wrap:pretty]">
+          <p className="mt-4 max-w-[48ch] break-words text-lg leading-7 text-foreground-secondary [text-wrap:pretty]">
             {oneLiner}
           </p>
         ) : null}
@@ -886,7 +842,7 @@ function Avatar({ src, name }: { src?: string; name: string }) {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const staggerSettle = {
-  initial: { opacity: 0, y: 14 },
+  initial: { opacity: 0, y: 8 },
   animate: {
     opacity: 1,
     y: 0,

@@ -1,11 +1,4 @@
-/**
- * Surface — the flat base panel everything builds on.
- *
- * Hairline border on a content background; resting elevation steps come from a
- * stronger border, never a box-shadow or translucent material. `Card` is a
- * Surface preset for a single inspectable object; `PageShell` and `PageHeader`
- * compose on it.
- */
+/** Surface owns panel geometry and material; callers own layout. */
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { createElement } from "react";
@@ -13,40 +6,18 @@ import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-const surfaceVariants = cva(
-  "relative border bg-card text-card-foreground transition-[background-color,border-color,box-shadow,transform] duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] motion-reduce:transform-none motion-reduce:transition-none",
-  {
-    variants: {
-      // Surface stays flat — elevation is a border
-      // step, never a resting shadow. Depth/atmosphere lives in the Bento
-      // expressive register (RecordCard/BentoTile) and on focal content
-      // objects that opt into `shadow-card` locally.
-      variant: {
-        panel: "border-border bg-card",
-        raised: "border-border-hover/60 bg-card",
-        accent: "border-border-hover/50 bg-muted/45",
-      },
-      radius: {
-        sm: "rounded-input",
-        md: "rounded-overlay",
-        lg: "rounded-card",
-        xl: "rounded-card",
-      },
-      padding: {
-        none: "p-0",
-        sm: "p-3",
-        md: "p-4",
-        lg: "p-5",
-        xl: "p-6",
-      },
+const surfaceVariants = cva("ui-surface", {
+  variants: {
+    variant: {
+      panel: "",
+      raised: "ui-surface-raised",
+      accent: "ui-surface-selected",
     },
-    defaultVariants: {
-      variant: "panel",
-      radius: "lg",
-      padding: "lg",
-    },
+    radius: { sm: "", md: "", lg: "", xl: "" },
+    padding: { none: "", sm: "", md: "", lg: "", xl: "" },
   },
-);
+  defaultVariants: { variant: "panel", radius: "lg", padding: "lg" },
+});
 
 type SurfaceOwnProps<T extends ElementType> = VariantProps<
   typeof surfaceVariants
@@ -90,7 +61,7 @@ interface PageShellProps extends ComponentPropsWithoutRef<"div"> {
   /**
    * Desktop navigation rail (e.g. `Rail`). When provided, PageShell owns the
    * responsive switch: the rail shows on `md+` and the content column flows
-   * beside it. When omitted, PageShell keeps its legacy `md:pl-24` gutter so a
+   * beside it. When omitted, PageShell keeps its legacy `md:pl-6` gutter so a
    * nav rendered by the route layout (today's `SidebarDock`) still gets room.
    */
   nav?: ReactNode;
@@ -120,8 +91,8 @@ export function PageShell({
         // The content column. With no `nav`, keep the legacy centered gutter
         // (the route layout owns the rail). With a `nav`, the flex parent owns
         // spacing, so drop the auto-margins and the left gutter.
-        "relative z-10 w-full px-4 py-8 sm:px-8 sm:py-10",
-        nav ? "min-w-0 flex-1" : "mx-auto max-w-[1180px] md:pl-24",
+        "relative z-10 w-full px-6 py-6 sm:px-6 sm:py-6",
+        nav ? "min-w-0 flex-1" : "mx-auto max-w-[1180px] md:pl-6",
         contentClassName,
       )}
     >
@@ -158,7 +129,7 @@ export function PageShell({
         >
           <div
             data-slot="page-shell-navigation"
-            className="hidden shrink-0 py-8 sm:py-10 md:block"
+            className="hidden shrink-0 py-6 sm:py-6 md:block"
           >
             {nav}
           </div>
@@ -202,14 +173,14 @@ export function PageHeader({
         </p>
         <h1
           data-slot="page-header-title"
-          className="mt-3 max-w-[780px] text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground [text-wrap:balance] sm:text-[42px]"
+          className="mt-4 max-w-[780px] text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground [text-wrap:balance] sm:text-[42px]"
         >
           {title}
         </h1>
         {description && (
           <p
             data-slot="page-header-description"
-            className="mt-3 max-w-[660px] text-[15px] leading-6 text-foreground-secondary [text-wrap:pretty]"
+            className="mt-4 max-w-[660px] text-[15px] leading-6 text-foreground-secondary [text-wrap:pretty]"
           >
             {description}
           </p>

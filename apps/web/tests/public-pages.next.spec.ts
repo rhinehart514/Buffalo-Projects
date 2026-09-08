@@ -4,6 +4,14 @@ const HYDRATION_PATTERN =
   /hydration|hydrating|did not match|text content does not match|server rendered html/i;
 
 test.describe("Public Pages — Home", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "buffalo-projects:new-chapter-introduction:v1",
+        "dismissed",
+      );
+    });
+  });
   test("loads without errors and leads with the current Buffalo map", async ({
     page,
   }) => {
@@ -23,10 +31,9 @@ test.describe("Public Pages — Home", () => {
     await expect(
       page.getByRole("searchbox", { name: "Search the Buffalo map" }),
     ).toBeVisible();
+    await page.getByRole("button", { name: "Spaces", exact: true }).click();
     await expect(
-      page.getByRole("link", {
-        name: "Explore Spaces in Buffalo",
-      }),
+      page.getByRole("link", { name: "All Spaces", exact: true }),
     ).toHaveAttribute("href", "/spaces");
     expect(errors).toEqual([]);
   });
@@ -71,10 +78,17 @@ test.describe("Public Pages — Home", () => {
 });
 
 test.describe("Public Pages — Developers", () => {
-  test("labels tooling as an existing-account reference", async ({ page }) => {
+  test("offers public developer entry and preserves the existing-account reference", async ({
+    page,
+  }) => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1")).toContainText("existing accounts");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Build with Buffalo Projects.",
+    );
+    await expect(
+      page.getByRole("heading", { name: "Tools for existing accounts." }),
+    ).toBeVisible();
     await expect(page.locator("#mcp-tools")).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Explore Buffalo Projects" }),
@@ -107,17 +121,27 @@ test.describe("Public Pages — About", () => {
         name: "People should be able to build more in Buffalo.",
       }),
     ).toBeVisible();
-    await expect(page.getByText("What exists today")).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "The working room is still a plan" }),
+      page.getByRole("heading", {
+        name: "A new chapter for Buffalo Projects.",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: "469 Franklin, our initial flagship Space",
+      }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByText(
+          /Everything Buffalo Projects provides to an individual is free/,
+        )
+        .first(),
     ).toBeVisible();
     await expect(
       page.getByText(
-        /Everything Buffalo Projects provides to an individual is free/,
+        /A planned free working room has no confirmed date, capacity, or access details/,
       ),
-    ).toBeVisible();
-    await expect(
-      page.getByText(/does not accept arbitrary project work/),
     ).toBeVisible();
   });
 });
@@ -164,11 +188,15 @@ test.describe("Public Pages — Spaces", () => {
       }),
     ).toBeVisible();
     await expect(
-      page.getByText("Planning reference · not an active Space"),
+      page.getByText("Our first flagship Space", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Space details being prepared", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", {
         name: "Working-room interest",
+        exact: true,
       }),
     ).toHaveAttribute("href", "/open-cohort");
     await expect(
@@ -199,6 +227,7 @@ test.describe("Public Pages — Organizations", () => {
     ]);
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("ARCA");
+    await page.getByText("Source and stewardship", { exact: true }).click();
     const stewardship = page.getByRole("link", {
       name: "Request stewardship",
     });

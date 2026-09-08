@@ -115,6 +115,19 @@ describe("SignInScreen", () => {
     );
   });
 
+  it.each(["/signin?redirect=/app", "/\\example.com"])(
+    "returns to work instead of following %s after sign-in",
+    async (destination) => {
+      navigationMocks.query = `redirect=${encodeURIComponent(destination)}`;
+      authMocks.user = { email: "avery@example.org", emailVerified: true };
+      render(<SignInScreen />);
+
+      await waitFor(() =>
+        expect(navigationMocks.push).toHaveBeenCalledWith("/app"),
+      );
+    },
+  );
+
   it("keeps the account handoff attached to the sign-in card", () => {
     render(<SignInScreen />);
 
@@ -137,7 +150,7 @@ describe("SignInScreen", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "Manage what you have authority to manage.",
+        name: "Sign in to manage.",
       }),
     ).toBeInTheDocument();
     expect(
@@ -159,7 +172,7 @@ describe("SignInScreen", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "Manage what you have authority to manage.",
+        name: "Sign in to manage.",
       }),
     ).toBeInTheDocument();
     expect(

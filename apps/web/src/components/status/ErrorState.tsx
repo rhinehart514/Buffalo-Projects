@@ -41,22 +41,22 @@ export function ErrorState({
 
   return (
     <m.div
-      className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-4 text-center"
+      className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center"
       role="alert"
       variants={enter.resolve(prefersReduced ?? false)}
       initial="initial"
       animate="animate"
     >
-      <div className="flex size-11 items-center justify-center rounded-full border border-destructive/30 bg-background text-destructive">
+      <div className="flex size-11 items-center justify-center rounded-control border border-destructive/30 bg-background text-destructive">
         <AlertTriangle className="size-5" aria-hidden />
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <h2 className="text-[15px] font-semibold text-foreground">{title}</h2>
         <p className="max-w-md text-[13px] leading-relaxed text-foreground-secondary">
           {description}
         </p>
         {error?.digest ? (
-          <p className="mt-1 text-xs text-foreground-secondary/70">
+          <p className="mt-2 text-xs text-foreground-secondary/70">
             Error reference: {error.digest}
           </p>
         ) : null}

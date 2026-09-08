@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { OrganizationIndex } from "./OrganizationIndex";
 import styles from "./Organizations.module.css";
@@ -43,12 +44,37 @@ export default async function OrganizationsPage() {
         </p>
       </header>
 
-      <section
-        className={`${styles["frame"]} ${styles["directory"]}`}
-        aria-label="Organization directory"
-      >
-        <OrganizationIndex organizations={organizations} />
-      </section>
+      <div className={`${styles["frame"]} ${styles["directoryLayout"]}`}>
+        <aside className={styles["directoryGuide"]}>
+          <p className={styles["eyebrow"]}>Find your way in</p>
+          <h2>
+            Who’s doing what
+            <br />
+            in Buffalo.
+          </h2>
+          <p>
+            Start with an organization. Find its openings, meet people at an
+            event, or explore a place it operates.
+          </p>
+          <div className={styles["stewardGuide"]}>
+            <h3>Represent an organization?</h3>
+            <p>
+              Open its page to request stewardship or manage the information you
+              publish.
+            </p>
+            <Link href="/manage">
+              Your managed organizations <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </aside>
+        <section
+          id="directory"
+          className={styles["directory"]}
+          aria-label="Organization directory"
+        >
+          <OrganizationIndex organizations={organizations} />
+        </section>
+      </div>
     </article>
   );
 }

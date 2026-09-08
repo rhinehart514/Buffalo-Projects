@@ -172,7 +172,7 @@ export default async function BuilderProofPage({
           nav; a second large top pad here pushed identity below the fold on
           a sent link. Keep generous bottom breathing room, lead with the
           subject up top. */}
-      <div className="relative mx-auto flex max-w-[1100px] flex-col gap-10 px-6 pb-14 pt-6 sm:pb-20 sm:pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
+      <div className="relative mx-auto flex max-w-[1180px] flex-col gap-10 px-6 pb-14 pt-6 sm:pb-20 sm:pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
         <div className="flex flex-col gap-10 md:gap-12">
           {/* The record as a wall of inspectable tiles — identity, featured
                 work, about, cadence, skills, a vouch,

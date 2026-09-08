@@ -79,7 +79,7 @@ export function HandleInput({
     ) : null;
 
   return (
-    <Field.Root className="flex flex-col gap-1.5" invalid={showError}>
+    <Field.Root className="flex flex-col gap-2" invalid={showError}>
       <Field.Label
         htmlFor={id}
         className="mb-0 text-[13px] text-foreground-secondary"
@@ -100,7 +100,7 @@ export function HandleInput({
           spellCheck={false}
           aria-invalid={showError || undefined}
           aria-describedby={`${id}-status`}
-          className="h-11 rounded-button bg-muted/45 py-0 pl-10 pr-10 text-[14px]"
+          className="h-11 rounded-control bg-muted/45 py-0 pl-6 pr-6 text-[14px]"
         />
         <span
           className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13px] font-medium text-foreground-secondary transition-colors duration-[var(--bp-motion-micro)] ease-[var(--bp-ease-enter)] select-none peer-focus:text-foreground/80 motion-reduce:transition-none"

@@ -79,10 +79,10 @@ if (typeof window !== "undefined") {
   });
 }
 
-// Mock window.matchMedia
+// Use a stable browser shim so resetAllMocks/restoreAllMocks cannot erase it.
 Object.defineProperty(window, "matchMedia", {
   writable: true,
-  value: vi.fn().mockImplementation((query: string) => ({
+  value: (query: string) => ({
     matches: false,
     media: query,
     onchange: null,
@@ -91,7 +91,7 @@ Object.defineProperty(window, "matchMedia", {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
-  })),
+  }),
 });
 
 // Mock IntersectionObserver

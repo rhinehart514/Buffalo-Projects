@@ -34,10 +34,10 @@
   "design": {
     "colorMode": "light and dark",
     "colors": {
-      "field": "#f5f4ef",
-      "surface": "#fbfaf6",
-      "ink": "#102a36",
-      "signal": "#2196f3",
+      "field": "#faf9f6",
+      "surface": "#ffffff",
+      "ink": "#202624",
+      "signal": "#51abf6",
       "orientation": "#dcecf2",
       "event": "#d9553d"
     },
@@ -146,6 +146,14 @@
     {
       "decision": "Introduce the unfiltered Map through a dismissible desktop panel and mobile bottom sheet with real discoveries, direct filter actions, Explore replay, and contextual first-save feedback. Direct links bypass the introduction.",
       "source": "Jacob implementation request, 2026-09-06"
+    },
+    {
+      "decision": "Use #51ABF6 as Buffalo blue across identity, shared component fills, selection, focus, and signal overlays. Retain darker ink for readable text on light surfaces.",
+      "source": "Jacob explicit direction, 2026-09-07"
+    },
+    {
+      "decision": "Rebuild shared components from shadcn base-nova with existing 21st.dev source and OpenAI references. Use Inter 400/500/600, 8px grid, 24px padding and corners everywhere, warm neutral light surfaces, charcoal dark surfaces, and #51ABF6 for primary actions.",
+      "source": "Jacob explicit direction and geometry reconfirmation, 2026-09-07"
     }
   ],
   "evidence": [
