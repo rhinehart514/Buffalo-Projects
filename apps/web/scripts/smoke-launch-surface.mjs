@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { chromium, expect } from "@playwright/test";
+
 const baseUrl = (process.env.BASE_URL ?? "http://localhost:3000").replace(
   /\/$/,
   "",
@@ -14,12 +16,7 @@ const checks = [
     name: "home",
     path: "/",
     status: 200,
-    includes: [
-      "Buffalo Projects | Make things happen in Buffalo",
-      "Explore Buffalo",
-      'aria-label="Search the Buffalo map"',
-      'aria-label="Local results"',
-    ],
+    includes: ["Buffalo Projects | Make things happen in Buffalo"],
   },
   {
     name: "Open Cohort",
@@ -71,22 +68,13 @@ const checks = [
     name: "Buffalo calendar",
     path: "/events",
     status: 200,
-    includes: [
-      "Events in Buffalo",
-      'data-lens="event"',
-      'aria-label="Local results"',
-    ],
+    includes: ["Events in Buffalo"],
   },
   {
     name: "Buffalo jobs",
     path: "/jobs",
     status: 200,
-    includes: [
-      "Jobs across Buffalo and Western New York",
-      "Jobs in Buffalo",
-      'data-lens="job"',
-      'aria-label="Local results"',
-    ],
+    includes: ["Jobs across Buffalo and Western New York"],
   },
   {
     name: "Organizations",
@@ -235,6 +223,78 @@ if (!skipSitemap) {
     console.log(`${excluded ? "PASS" : "FAIL"} sitemap excludes ${path}`);
     failed ||= !excluded;
   }
+}
+
+// Production streams a loading shell before these client-rendered routes.
+// HTTP metadata alone cannot prove that discovery actually becomes usable.
+const discoveryChecks = [
+  { path: "/", heading: "Explore Buffalo", lens: "all" },
+  { path: "/jobs", heading: "Jobs in Buffalo", lens: "job" },
+  { path: "/events", heading: "Events in Buffalo", lens: "event" },
+];
+let browser;
+try {
+  browser = await chromium.launch({
+    args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  });
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+  });
+  for (const check of discoveryChecks) {
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    try {
+      const response = await page.goto(`${baseUrl}${check.path}`, {
+        waitUntil: "domcontentloaded",
+        timeout: 60_000,
+      });
+      expect(response?.status()).toBe(200);
+      const shell = page.locator('[data-bp-map-shell][data-hydrated="true"]');
+      await expect(shell).toBeVisible({ timeout: 60_000 });
+      const introduction = page.getByRole("button", {
+        name: "Dismiss introduction",
+      });
+      if (await introduction.isVisible()) await introduction.click();
+      await expect(shell).toHaveAttribute("data-lens", check.lens);
+      const results = page.getByRole("region", {
+        name: "Local results",
+        exact: true,
+      });
+      await expect(results).toBeVisible({ timeout: 30_000 });
+      await expect(
+        results.getByRole("heading", { name: check.heading, exact: true }),
+      ).toBeVisible();
+      await expect(results).toHaveAttribute(
+        "data-result-state",
+        /^(ready|empty)$/,
+      );
+      await expect(
+        page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+      ).toBeEnabled();
+      await expect(
+        page.getByRole("heading", { name: "Loading Buffalo.", exact: true }),
+      ).toHaveCount(0);
+      expect(errors, `Browser errors on ${check.path}`).toEqual([]);
+      console.log(
+        `PASS browser ${check.path}: hydrated ${check.heading}, visible results, usable search, no browser errors`,
+      );
+    } catch (error) {
+      failed = true;
+      console.log(`FAIL browser ${check.path}: ${error.message}`);
+    } finally {
+      await page.close();
+    }
+  }
+  await context.close();
+} catch (error) {
+  failed = true;
+  console.log(`FAIL discovery browser smoke: ${error.message}`);
+} finally {
+  await browser?.close();
 }
 
 process.exit(failed ? 1 : 0);

@@ -55,6 +55,9 @@ jobs:
       - name: Install dependencies
         run: corepack enable && pnpm install --frozen-lockfile
 
+      - name: Install Chromium for production browser smoke
+        run: pnpm --filter @buffalo/web exec playwright install --with-deps chromium
+
       - name: Verify Vercel production environment
         id: production-env
         env:
@@ -232,6 +235,9 @@ jobs:
 
       - name: Install dependencies
         run: corepack enable && pnpm install --frozen-lockfile
+
+      - name: Install Chromium for production browser smoke
+        run: pnpm --filter @buffalo/web exec playwright install --with-deps chromium
 
       - name: Run launch-surface smoke against canonical origin
         env:
