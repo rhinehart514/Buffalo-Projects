@@ -248,10 +248,16 @@ export async function findMachineProjects(
   };
 }
 
-export async function buildResumeBrief(
-  input: z.infer<typeof buildResumeBriefInputSchema>,
+type MachineProjectInventory = Awaited<ReturnType<typeof findMachineProjects>>;
+
+interface DiscoveryDependencies {
+  findMachineProjects?: typeof findMachineProjects;
+}
+
+function buildResumeBriefFromInventory(
+  inventory: MachineProjectInventory,
+  audienceInput: z.infer<typeof buildResumeBriefInputSchema>["audience"],
 ) {
-  const inventory = await findMachineProjects(input);
   const candidates = inventory.candidates;
   const skills = topCounts(
     candidates.flatMap((candidate) => candidate.skills),
@@ -268,7 +274,7 @@ export async function buildResumeBrief(
   const activeProjects = candidates.filter(
     (candidate) => candidate.recency.commitCount > 0,
   ).length;
-  const audience = audienceFrame(input.audience);
+  const audience = audienceFrame(audienceInput);
   const strongest = candidates.slice(0, 6);
   // Aggregate the real accomplishment signal (commit subjects) across the
   // strongest projects, deduped — this is what the co-pilot synthesizes from.
@@ -357,6 +363,16 @@ export async function buildResumeBrief(
     nextStep:
       "Synthesize accomplishment-first bullets per the `synthesis` block using each highlight's recentWork + readmeExcerpt, show them to the builder, then use approved projectHighlights to update Buffalo project descriptions or resume copy.",
   };
+}
+
+export async function buildResumeBrief(
+  input: z.infer<typeof buildResumeBriefInputSchema>,
+  dependencies: DiscoveryDependencies = {},
+) {
+  const findProjects =
+    dependencies.findMachineProjects ?? findMachineProjects;
+  const inventory = await findProjects(input);
+  return buildResumeBriefFromInventory(inventory, input.audience);
 }
 
 function evidenceId(value: string): string {
@@ -589,8 +605,11 @@ function projectProofGaps(
 
 export async function buildEvidenceGraph(
   input: z.infer<typeof buildEvidenceGraphInputSchema>,
+  dependencies: DiscoveryDependencies = {},
 ) {
-  const inventory = await findMachineProjects(input);
+  const findProjects =
+    dependencies.findMachineProjects ?? findMachineProjects;
+  const inventory = await findProjects(input);
   const evidence = inventory.candidates.flatMap(candidateEvidenceItems);
   const skills = topCounts(
     inventory.candidates.flatMap((candidate) => candidate.skills),
@@ -658,7 +677,7 @@ export async function buildEvidenceGraph(
   });
   const proofGaps = inventory.candidates.flatMap(projectProofGaps);
   const resumeBrief = input.includeResumeBrief
-    ? await buildResumeBrief(input)
+    ? buildResumeBriefFromInventory(inventory, undefined)
     : undefined;
 
   return {

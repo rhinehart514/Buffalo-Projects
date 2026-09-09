@@ -7,7 +7,7 @@ import {
 import { readPublishedBuffalo } from "@/composition/publicReads";
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { LocalEventTiming } from "@/events/eventTiming";
-import { findDerivedPublicOrganization } from "@/organizations/publicIndex";
+import { createDerivedPublicOrganizationLookup } from "@/organizations/publicIndex";
 
 export interface BuffaloNowJob {
   readonly id: string;
@@ -173,11 +173,12 @@ export function getBuffaloNowProjection(
   const events: BuffaloNowEvent[] = [];
   const evidence: ProjectionEvidence[] = [];
   const published = readPublishedBuffalo(today);
+  const findOrganization = createDerivedPublicOrganizationLookup();
 
   for (const job of published.jobs) {
     const employer = job.employer;
     const organizationSlug =
-      findDerivedPublicOrganization(job.organizationId)?.slug ??
+      findOrganization(job.organizationId)?.slug ??
       fallbackOrganizationSlug(employer);
     const verifiedBrand = VERIFIED_JOB_BRAND_BY_EMPLOYER.get(employer);
     const sourceImage = JOB_MARKER_IMAGE_BY_SOURCE.get(job.sourceId);

@@ -66,36 +66,18 @@ function checkedInProjection(identifier: string): PublicSpaceProjection | null {
 }
 
 /**
- * Resolve a public Space from spacesV2. The same publication assessment used
- * by writes is run again at read time, so revoked grants, missing operators,
- * drafts, and unsupported Places disappear without waiting for a deployment.
+ * Resolve a record that has already been loaded by the caller.
+ *
+ * Keeping the record read outside this function lets list callers reuse their
+ * initial collection read while retaining the same Place, grant, operator,
+ * deadline, and publication checks as an identifier lookup.
  */
-export async function resolvePublicSpaceProjection(
-  idOrSlug: string,
-  dependencies: PublicSpaceResolverDependencies = {},
+async function resolvePublicSpaceRecordProjection(
+  record: SpaceRecordV1,
+  dependencies: PublicSpaceResolverDependencies,
+  repository: Pick<SpaceRepository, "listGrants">,
+  deadlineMs: number,
 ): Promise<PublicSpaceProjection | null> {
-  const identifier = idOrSlug.trim();
-  if (!identifier) {
-    return null;
-  }
-  const repository = dependencies.repository ?? createSpaceRepository();
-  const deadlineMs =
-    dependencies.readDeadlineMs ?? DEFAULT_PUBLIC_SPACE_READ_DEADLINE_MS;
-  const recordRead = await boundedRead(
-    repository
-      .get(identifier)
-      .then((record) => record ?? repository.getBySlug(identifier)),
-    deadlineMs,
-  );
-  if (recordRead.status !== "resolved") {
-    // Checked-in projections remain available during a datastore outage.
-    return checkedInProjection(identifier);
-  }
-  const record: SpaceRecordV1 | null = recordRead.value;
-  if (!record) {
-    return checkedInProjection(identifier);
-  }
-
   const resolveOrganization =
     dependencies.resolveOrganization ??
     ((organizationId: string) =>
@@ -155,6 +137,45 @@ export async function resolvePublicSpaceProjection(
   });
 }
 
+/**
+ * Resolve a public Space from spacesV2. The same publication assessment used
+ * by writes is run again at read time, so revoked grants, missing operators,
+ * drafts, and unsupported Places disappear without waiting for a deployment.
+ */
+export async function resolvePublicSpaceProjection(
+  idOrSlug: string,
+  dependencies: PublicSpaceResolverDependencies = {},
+): Promise<PublicSpaceProjection | null> {
+  const identifier = idOrSlug.trim();
+  if (!identifier) {
+    return null;
+  }
+  const repository = dependencies.repository ?? createSpaceRepository();
+  const deadlineMs =
+    dependencies.readDeadlineMs ?? DEFAULT_PUBLIC_SPACE_READ_DEADLINE_MS;
+  const recordRead = await boundedRead(
+    repository
+      .get(identifier)
+      .then((record) => record ?? repository.getBySlug(identifier)),
+    deadlineMs,
+  );
+  if (recordRead.status !== "resolved") {
+    // Checked-in projections remain available during a datastore outage.
+    return checkedInProjection(identifier);
+  }
+  const record: SpaceRecordV1 | null = recordRead.value;
+  if (!record) {
+    return checkedInProjection(identifier);
+  }
+
+  return resolvePublicSpaceRecordProjection(
+    record,
+    dependencies,
+    repository,
+    deadlineMs,
+  );
+}
+
 /** List every persisted Space that still satisfies public policy at read time. */
 export async function listPublicSpaceProjections(
   dependencies: PublicSpaceResolverDependencies = {},
@@ -169,10 +190,12 @@ export async function listPublicSpaceProjections(
   const records: readonly SpaceRecordV1[] = recordsRead.value;
   const projections = await Promise.all(
     records.map((record) =>
-      resolvePublicSpaceProjection(record.id, {
-        ...dependencies,
+      resolvePublicSpaceRecordProjection(
+        record,
+        dependencies,
         repository,
-      }),
+        deadlineMs,
+      ),
     ),
   );
   return projections.filter(

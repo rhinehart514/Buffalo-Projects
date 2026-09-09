@@ -210,24 +210,22 @@ export function derivePublicOrganizations(
     .sort((left, right) => left.displayName.localeCompare(right.displayName));
 }
 
-export function findDerivedPublicOrganization(
-  idOrSlug: string,
+/** Build one operation-scoped index, preserving canonical and legacy lookups. */
+export function createDerivedPublicOrganizationLookup(
   options: DerivedOrganizationOptions = {},
-): OrganizationRecordV1 | null {
-  const identifier = idOrSlug.trim();
-  if (!identifier) {
-    return null;
-  }
+): (idOrSlug: string) => OrganizationRecordV1 | null {
   const organizations = derivePublicOrganizations(options);
-  const direct = organizations.find(
-    (organization) =>
-      organization.id === identifier || organization.slug === identifier,
-  );
-  if (direct) {
-    return direct;
+  const byIdentifier = new Map<string, OrganizationRecordV1 | null>();
+  const byId = new Map(organizations.map((record) => [record.id, record]));
+  for (const organization of organizations) {
+    for (const identifier of [organization.id, organization.slug]) {
+      if (!byIdentifier.has(identifier)) {
+        byIdentifier.set(identifier, organization);
+      }
+    }
   }
 
-  // Keep source-scoped event links readable after a host gets a reviewed identity.
+  // Canonical IDs/slugs take precedence over source-scoped legacy aliases.
   const unreviewed = createPublicIdentityRegistry({});
   const events = options.readers?.listEvents?.() ?? INDEXABLE_EVENTS;
   for (const event of events) {
@@ -239,17 +237,26 @@ export function findDerivedPublicOrganization(
     if (legacy.id === event.organization.id) {
       continue;
     }
-    if (
-      identifier === legacy.id ||
-      identifier === provisionalOrganizationSlug(legacy.name, legacy.id, true)
-    ) {
-      return (
-        organizations.find((record) => record.id === event.organization.id) ??
-        null
-      );
+    for (const identifier of [
+      legacy.id,
+      provisionalOrganizationSlug(legacy.name, legacy.id, true),
+    ]) {
+      if (!byIdentifier.has(identifier)) {
+        byIdentifier.set(identifier, byId.get(event.organization.id) ?? null);
+      }
     }
   }
-  return null;
+  return (idOrSlug) => byIdentifier.get(idOrSlug.trim()) ?? null;
+}
+
+export function findDerivedPublicOrganization(
+  idOrSlug: string,
+  options: DerivedOrganizationOptions = {},
+): OrganizationRecordV1 | null {
+  if (!idOrSlug.trim()) {
+    return null;
+  }
+  return createDerivedPublicOrganizationLookup(options)(idOrSlug);
 }
 
 export const getPublicOrganizations = derivePublicOrganizations;

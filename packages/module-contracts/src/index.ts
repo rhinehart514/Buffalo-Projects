@@ -239,6 +239,7 @@ function checkSerializable<T>(
     value.forEach((item, index) =>
       checkSerializable(item, `${path}[${index}]`, issues, seen),
     );
+    seen.delete(value);
     return;
   }
   if (isObject(value)) {
@@ -250,11 +251,13 @@ function checkSerializable<T>(
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) {
       issues.push(`${path} must contain only plain serializable objects`);
+      seen.delete(value);
       return;
     }
     for (const [key, item] of Object.entries(value)) {
       checkSerializable(item, `${path}.${key}`, issues, seen);
     }
+    seen.delete(value);
     return;
   }
   const typeName = Object.prototype.toString

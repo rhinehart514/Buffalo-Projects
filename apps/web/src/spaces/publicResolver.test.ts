@@ -62,6 +62,26 @@ function repository(value: SpaceRecordV1 | null) {
   };
 }
 
+function repositoryForRecords(
+  records: readonly SpaceRecordV1[],
+  grantsBySpaceId: ReadonlyMap<string, readonly SpaceGrantV1[]>,
+) {
+  return {
+    get: vi.fn(
+      async (identifier: string) =>
+        records.find((candidate) => candidate.id === identifier) ?? null,
+    ),
+    getBySlug: vi.fn(
+      async (identifier: string) =>
+        records.find((candidate) => candidate.slug === identifier) ?? null,
+    ),
+    list: vi.fn(async () => records),
+    listGrants: vi.fn(
+      async (spaceId: string) => grantsBySpaceId.get(spaceId) ?? [],
+    ),
+  };
+}
+
 describe("persisted public Space resolver", () => {
   it("publishes an active persisted Space only through its Place and operator evidence", async () => {
     const projection = await resolvePublicSpaceProjection(record.slug, {
@@ -80,6 +100,125 @@ describe("persisted public Space resolver", () => {
       place: { id: record.placeId },
       operatorOrganizations: [{ id: operator.id }],
     });
+  });
+
+  it("reuses listed records instead of rereading each persisted Space", async () => {
+    const persistedRepository = repository(record);
+    const projections = await listPublicSpaceProjections({
+      repository: persistedRepository,
+      resolvePlace: async () => ({ id: record.placeId, label: "River Room" }),
+      resolveOrganization: async () => ({
+        id: operator.id,
+        name: operator.label,
+      }),
+    });
+
+    expect(projections).toHaveLength(1);
+    expect(persistedRepository.list).toHaveBeenCalledTimes(1);
+    expect(persistedRepository.get).not.toHaveBeenCalled();
+    expect(persistedRepository.getBySlug).not.toHaveBeenCalled();
+    expect(persistedRepository.listGrants).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves identifier-resolution output and publication policy for listed records", async () => {
+    const draft = {
+      ...record,
+      id: "space:draft-room",
+      slug: "draft-room",
+      lifecycle: "draft" as const,
+    };
+    const unsupportedPlace = {
+      ...record,
+      id: "space:unsupported-place",
+      slug: "unsupported-place",
+      placeId: "place:unsupported",
+    };
+    const missingOperator = {
+      ...record,
+      id: "space:missing-operator",
+      slug: "missing-operator",
+      operatorOrganizationIds: ["organization:missing"],
+      operatorAcceptances: [],
+    };
+    const revoked = {
+      ...record,
+      id: "space:revoked-grant",
+      slug: "revoked-grant",
+    };
+    const records = [record, draft, unsupportedPlace, missingOperator, revoked];
+    const grantsBySpaceId = new Map<string, readonly SpaceGrantV1[]>([
+      [record.id, [grant]],
+      [draft.id, [{ ...grant, id: "space-grant:draft", spaceId: draft.id }]],
+      [
+        unsupportedPlace.id,
+        [
+          {
+            ...grant,
+            id: "space-grant:unsupported",
+            spaceId: unsupportedPlace.id,
+          },
+        ],
+      ],
+      [
+        missingOperator.id,
+        [
+          {
+            ...grant,
+            id: "space-grant:missing-operator",
+            spaceId: missingOperator.id,
+          },
+        ],
+      ],
+      [
+        revoked.id,
+        [
+          {
+            ...grant,
+            id: "space-grant:revoked",
+            spaceId: revoked.id,
+            status: "revoked" as const,
+          },
+        ],
+      ],
+    ]);
+    const createDependencies = () => {
+      const repository = repositoryForRecords(records, grantsBySpaceId);
+      return {
+        repository,
+        resolvePlace: vi.fn(async (placeId: string) =>
+          placeId === unsupportedPlace.placeId
+            ? null
+            : { id: placeId, label: placeId },
+        ),
+        resolveOrganization: vi.fn(async (organizationId: string) =>
+          organizationId === operator.id
+            ? { id: operator.id, name: operator.label }
+            : null,
+        ),
+      };
+    };
+
+    const directDependencies = createDependencies();
+    const directProjections = await Promise.all(
+      records.map((candidate) =>
+        resolvePublicSpaceProjection(candidate.id, directDependencies),
+      ),
+    );
+    const listedDependencies = createDependencies();
+    const listedProjections =
+      await listPublicSpaceProjections(listedDependencies);
+
+    expect(listedProjections).toEqual(
+      directProjections.filter(
+        (projection): projection is NonNullable<typeof projection> =>
+          projection !== null,
+      ),
+    );
+    expect(listedDependencies.repository.get).not.toHaveBeenCalled();
+    expect(listedDependencies.repository.getBySlug).not.toHaveBeenCalled();
+    expect(listedDependencies.repository.listGrants).toHaveBeenCalledTimes(
+      records.length,
+    );
   });
 
   it("hydrates the operator through the canonical Organization read by default", async () => {
