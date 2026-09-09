@@ -15,11 +15,11 @@ import { ArrowRight, X } from "@/icons";
 
 const updates = [
   {
-    title: "Cohorts are live.",
+    title: "Introducing Cohorts.",
     description:
-      "Buffalo Projects runs two cohorts at 469 Franklin: startup people and business leaders. Spaces is in beta.",
+      "Interest is open for startup and business leader cohorts at 469 Franklin. You can also create your own cohort for free.",
     href: "/?cohorts",
-    label: "Spaces",
+    label: "Cohorts",
     action: "Explore cohorts",
   },
   {

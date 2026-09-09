@@ -19,12 +19,12 @@ export const metadata: Metadata = {
 const faqs = [
   {
     question: "Is there a free in-person AI group for beginners in Buffalo?",
-    answer: `Buffalo Projects is gathering interest in a planned free, in-person working room at ${OPEN_COHORT_INTEREST.place}. Beginners are welcome. ${OPEN_COHORT_INTEREST.planningWindow}, but the date and operating details are not confirmed and no room is active.`,
+    answer: `Check independently hosted event listings for beginner requirements. Buffalo Projects is gathering interest for startup and business leader cohorts at ${OPEN_COHORT_INTEREST.place}. ${OPEN_COHORT_INTEREST.planningWindow}; these are not scheduled AI classes.`,
   },
   {
     question: "Do I need coding experience to register interest?",
     answer:
-      "No. Buffalo Projects does not require coding experience, a startup, a GitHub account, a finished project, or professional credentials.",
+      "No coding experience is required to register interest in the startup or business leader cohorts. For AI events, check the requirements published by each organizer.",
   },
   {
     question: "Are other Buffalo AI groups operated by Buffalo Projects?",
@@ -38,16 +38,16 @@ export default function LearnAiBuffaloGuide() {
     <GuidePage
       eyebrow="Buffalo AI guide / Beginner learning"
       title={TITLE}
-      answer={`A beginner in Buffalo can register interest in the planned free Buffalo Projects working room, follow independently hosted AI meetups, and check University at Buffalo AI events. ${OPEN_COHORT_INTEREST.planningWindow}, but the date and operating details are not confirmed.`}
+      answer={`A beginner in Buffalo can follow independently hosted AI meetups and check University at Buffalo AI events. Check the organizer’s current audience, prerequisites, and dates. Buffalo Projects also has planned cohorts for startup people and business leaders; they are not scheduled AI classes.`}
       path="/guides/learn-ai-buffalo"
       reviewed="August 24, 2026"
       reviewedAt="2026-08-24"
       faqs={faqs}
       sources={[
         {
-          label: "Buffalo Projects working room interest",
-          href: "/open-cohort",
-          note: "planned free room; date and operating details unconfirmed",
+          label: "Buffalo Projects cohort interest",
+          href: "/cohorts/interest",
+          note: "startup and business leader groups starting October 13, 2026",
         },
         {
           label: "Buffalo and WNY events calendar",
@@ -72,10 +72,10 @@ export default function LearnAiBuffaloGuide() {
           Start with the kind of room you want
         </h2>
         <p className="mt-4">
-          Buffalo Projects is planning a small room for people to bring an idea,
-          an unfinished project, or simple curiosity and learn through shared
-          trial and error. It is not a certification course, networking pitch,
-          selective accelerator, or paid funnel.
+          Buffalo Projects is planning two in-person cohorts at 469 Franklin for
+          startup people and business leaders to work through challenges
+          together. Cohorts start October 13, 2026; meeting times and
+          participation will be confirmed separately.
         </p>
         <p className="mt-4">
           Independently hosted meetups and university events may offer talks,

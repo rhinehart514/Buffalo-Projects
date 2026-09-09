@@ -8,9 +8,10 @@ import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE = "A free working room in Buffalo | Buffalo Projects";
+const TITLE =
+  "Startup and business leader cohorts in Buffalo | Buffalo Projects";
 const DESCRIPTION =
-  "Learn about a planned free, in-person working room in Buffalo. Bring real work, work beside others, and make progress. The evening, operating details, and participation are not confirmed.";
+  "Two planned in-person cohorts at 469 Franklin for startup people and business leaders. Cohorts start October 13, 2026. Meeting times and participation will be confirmed separately.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: "A free working room in Buffalo from Buffalo Projects",
+        alt: "Startup and business leader cohorts from Buffalo Projects",
       },
     ],
     type: "website",
@@ -42,23 +43,23 @@ export const metadata: Metadata = {
 
 const workingRoomQuestions = [
   {
-    question: "What is the working room?",
+    question: "What are the cohorts?",
     answer:
-      "It is a planned free, in-person room in Buffalo for people who want to bring real work, work beside others, and make progress. Beginners are welcome. It is not a course, accelerator, application process, or paid funnel.",
+      "Two planned in-person groups at 469 Franklin: startup people and business leaders. Bring a challenge to work through together. No selling.",
   },
   {
-    question: "Is the room scheduled yet?",
-    answer: `Not yet. ${OPEN_COHORT_INTEREST.planningWindow} with ${OPEN_COHORT_INTEREST.place}. The independently operated Space, exact evening, and operating details are not confirmed.`,
+    question: "Are meetings scheduled yet?",
+    answer: `${OPEN_COHORT_INTEREST.planningWindow} at ${OPEN_COHORT_INTEREST.place}. Meeting times and participation will be confirmed separately. 469 Franklin is independently operated.`,
   },
   {
-    question: "Can complete beginners participate?",
+    question: "Which group should I choose?",
     answer:
-      "Yes. Beginners are welcome. No coding experience, startup, finished project, GitHub account, or professional title is required.",
+      "Choose startup people, business leaders, or both. Registering interest helps us organize the groups and keep you informed.",
   },
   {
     question: "Does registering interest confirm participation?",
     answer:
-      "No. Interest is not an application, membership, invitation, selection decision, or confirmed participation. It only lets Buffalo Projects contact you if a room is scheduled.",
+      "No. Registering interest lets Buffalo Projects send updates about the groups you select. Meeting times and participation will be confirmed separately.",
   },
 ] as const;
 
@@ -74,7 +75,7 @@ const jsonLd = {
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-US",
-      dateModified: "2026-09-05",
+      dateModified: "2026-09-09",
     },
     {
       "@type": "FAQPage",
@@ -114,22 +115,21 @@ export default async function OpenCohortPage({
           {OPEN_COHORT_INTEREST.place}
         </Link>
         <p className="mt-8 text-sm text-[var(--bp-signal-ink)]">
-          Working room ·{" "}
-          {intakeEnabled ? "Register interest" : "Signup unavailable"}
+          Cohorts · {intakeEnabled ? "Register interest" : "Signup unavailable"}
         </p>
         <h1 className="mt-4 max-w-[860px] text-[48px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[72px]">
-          Bring something you want to move forward.
+          Find your people.
         </h1>
         <p className="mt-6 max-w-[680px] text-lg leading-8 text-[var(--bp-text-muted)]">
-          A planned free evening to work beside others in Buffalo. Bring a
-          question, an idea, or unfinished work. Beginners are welcome.
+          Two planned cohorts: startup people and business leaders. Bring a
+          challenge to work through together in person. No selling.
         </p>
         <div className="mt-8 max-w-[680px] border-l-2 border-[var(--bp-signal-active)] pl-5 text-sm leading-7 text-[var(--bp-text-muted)]">
-          {OPEN_COHORT_INTEREST.planningWindow} with{" "}
-          {OPEN_COHORT_INTEREST.place}. The evening and operating details are
-          not confirmed. 469 controls its own Space.
+          {OPEN_COHORT_INTEREST.planningWindow} at {OPEN_COHORT_INTEREST.place}.
+          Meeting times and participation will be confirmed separately. 469
+          controls its own Space.
           {intakeEnabled &&
-            " This form is for updates from Buffalo Projects about the planned working room."}
+            " This form is for updates from Buffalo Projects about the cohorts you select."}
         </div>
       </header>
 
@@ -141,13 +141,13 @@ export default async function OpenCohortPage({
           <div className="scroll-reveal">
             <h2 className="max-w-[480px] text-[40px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[54px]">
               {intakeEnabled
-                ? "Which evening could work for you?"
+                ? "Which cohort interests you?"
                 : "Signup is temporarily unavailable."}
             </h2>
             <p className="mt-6 max-w-[44ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
               {intakeEnabled
-                ? "We will use your preference to help plan the room and contact you if it is scheduled. Registering interest does not reserve a place or create a membership. Your work stays yours."
-                : "We are not accepting new signups while confirmation email is unavailable. Please check back later. The room and evening are not confirmed."}
+                ? "Choose one or both groups. Cohorts start October 13, 2026; meeting times will be announced. Registering interest does not reserve a place."
+                : "We are not accepting new signups while confirmation email is unavailable. Please check back later. Meeting times and participation are not confirmed."}
             </p>
             <nav className="mt-8 flex flex-col items-start gap-4 text-[13px] text-[var(--bp-signal-ink)]">
               <Link className="underline underline-offset-4" href="/">
@@ -161,6 +161,7 @@ export default async function OpenCohortPage({
           <div className="scroll-reveal border-t border-[var(--bp-border)] pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0 [&_button[type=submit]]:bg-[var(--bp-signal-active)] [&_button[type=submit]]:text-[var(--bp-on-signal)] [&_button[type=submit]]:shadow-[var(--bp-shadow-signal)] [&_button[type=submit]]:hover:bg-[var(--bp-signal-selected)]">
             {intakeEnabled ? (
               <CohortInterestForm
+                cohortGroups={[]}
                 source={fromMap ? "map" : "landing"}
                 initialExploration={initialExploration}
               />
@@ -177,7 +178,7 @@ export default async function OpenCohortPage({
       <section className="border-t border-[var(--bp-border)]">
         <div className="mx-auto w-full max-w-[900px] px-5 py-16 sm:px-8 sm:py-20">
           <h2 className="text-[32px] font-semibold tracking-[-0.035em] sm:text-[40px]">
-            About the planned room.
+            About the planned cohorts.
           </h2>
           <div className="mt-8 border-t border-[var(--bp-border)]">
             {workingRoomQuestions.map(({ question, answer }) => (

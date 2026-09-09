@@ -37,53 +37,13 @@ import {
   type OrganizationRepositoryMutationOptions,
 } from "./repository";
 
+import { boundedRead } from "@/lib/boundedRead";
+
 export interface FindOrganizationInput {
   readonly idOrSlug: string;
 }
 
 const DEFAULT_PUBLIC_ORGANIZATION_READ_DEADLINE_MS = 1_500;
-
-type BoundedOrganizationRead<T> =
-  | { readonly status: "resolved"; readonly value: T }
-  | { readonly status: "failed" | "timed-out" };
-
-function boundedOrganizationRead<T>(
-  operation: Promise<T>,
-  deadlineMs: number,
-): Promise<BoundedOrganizationRead<T>> {
-  return new Promise((resolve) => {
-    let settled = false;
-    const timer = setTimeout(
-      () => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        clearTimeout(timer);
-        resolve({ status: "timed-out" });
-      },
-      Math.max(1, deadlineMs),
-    );
-    void operation.then(
-      (value) => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        clearTimeout(timer);
-        resolve({ status: "resolved", value });
-      },
-      () => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        clearTimeout(timer);
-        resolve({ status: "failed" });
-      },
-    );
-  });
-}
 
 export type FindOrganizationResult =
   | {
@@ -413,7 +373,7 @@ async function boundedPersistedOrganizationProjection(
   options: OrganizationProjectionOptions,
   readDeadlineMs: number,
 ): Promise<OrganizationProjectionResult> {
-  const projected = await boundedOrganizationRead(
+  const projected = await boundedRead(
     projectPersistedOrganization(organization, repository, options),
     readDeadlineMs,
   );
@@ -447,7 +407,7 @@ export async function listPublicOrganizationProjections(
 
   const listOrganizations = () =>
     repository.list?.() ?? Promise.resolve<readonly OrganizationRecordV1[]>([]);
-  const recordsRead = await boundedOrganizationRead(
+  const recordsRead = await boundedRead(
     Promise.resolve().then(() => listOrganizations()),
     readDeadlineMs,
   );
@@ -460,7 +420,7 @@ export async function listPublicOrganizationProjections(
   }
 
   const records = recordsRead.value;
-  const resolutionsRead = await boundedOrganizationRead(
+  const resolutionsRead = await boundedRead(
     options.resolutions
       ? Promise.resolve(options.resolutions)
       : optionalOrganizationList(
@@ -947,7 +907,7 @@ export async function findPublicOrganization(
     return { found: false, projection: null };
   }
 
-  const persisted = await boundedOrganizationRead(
+  const persisted = await boundedRead(
     Promise.resolve().then(() =>
       readPersistedOrganization(identifier, repository),
     ),
@@ -964,7 +924,7 @@ export async function findPublicOrganization(
     );
   }
   if (persisted.value) {
-    const projected = await boundedOrganizationRead(
+    const projected = await boundedRead(
       projectPersistedOrganization(persisted.value, repository, options),
       readDeadlineMs,
     );

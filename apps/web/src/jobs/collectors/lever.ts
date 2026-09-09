@@ -1,12 +1,12 @@
 import type { RawJobPosting } from "../types";
 
+import { opportunityKindFromEmployment } from "./employment";
 import {
   arrayValue,
   boundedInteger,
   buildSource,
   canonicalUrl,
   collectorFailure,
-  collectorJobsWithEvidence,
   collectorResult,
   employmentTypeFromText,
   externalIdFromUrl,
@@ -22,7 +22,6 @@ import {
 import {
   DEFAULT_MAX_PAGES,
   type CollectorFailure,
-  type CollectorJobArray,
   type CollectorFetchOptions,
   type CollectorResult,
   type LeverCollectorConfig,
@@ -83,22 +82,6 @@ function timestampValue(value: unknown): string | null {
   }
   const date = new Date(value);
   return Number.isNaN(date.valueOf()) ? null : date.toISOString();
-}
-
-function opportunityKindFromEmployment(
-  type: ReturnType<typeof employmentTypeFromText>,
-): RawJobPosting["opportunityKind"] {
-  switch (type) {
-    case "internship":
-      return "internship";
-    case "contract":
-      return "contract";
-    case "temporary":
-    case "seasonal":
-      return "temporary";
-    default:
-      return "job";
-  }
 }
 
 function leverRawPosting(
@@ -260,14 +243,5 @@ export async function collectLeverJobsResult(
     httpStatus,
     detailFailures,
     failures,
-  );
-}
-
-export async function collectLeverJobs(
-  config: LeverCollectorConfig,
-  options: CollectorFetchOptions = {},
-): Promise<CollectorJobArray> {
-  return collectorJobsWithEvidence(
-    await collectLeverJobsResult(config, options),
   );
 }

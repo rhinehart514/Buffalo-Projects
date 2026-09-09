@@ -213,13 +213,6 @@ export function compileSpaceManagementPreview(
   });
 }
 
-/** Static composition-root renderer reference for the module manifest. */
-export function renderSpaceObject(
-  projection: PublicSpaceProjectionV1,
-): PublicSpaceProjectionV1 {
-  return projection;
-}
-
 export interface SpaceOperatorRoleCompatibility {
   readonly organization: OrganizationIdentity;
   readonly role: "independent operator";

@@ -335,7 +335,10 @@ describe("middleware — legacy redirects", () => {
     const cohortIndex = middleware(
       createMockRequest("http://localhost:3000/cohorts") as any,
     );
-    expect(new URL(cohortIndex.redirectUrl).pathname).toBe("/open-cohort");
+    expect(new URL(cohortIndex.redirectUrl).pathname).toBe("/");
+    expect(new URL(cohortIndex.redirectUrl).searchParams.get("cohorts")).toBe(
+      "1",
+    );
 
     const publicCohort = middleware(
       createMockRequest("http://localhost:3000/cohorts/first-room") as any,

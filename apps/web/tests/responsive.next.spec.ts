@@ -12,8 +12,8 @@ test.describe("Responsive — Mobile Viewport", () => {
 
     // Current public continuation is accessible from the Map.
     await expect(
-      page.getByRole("link", {
-        name: "Explore Spaces in Buffalo",
+      page.getByRole("button", {
+        name: "Our first space",
         exact: true,
       }),
     ).toBeVisible();
@@ -77,29 +77,26 @@ test.describe("Responsive — Mobile Viewport", () => {
     const savedBox = await saved.boundingBox();
     expect(savedBox?.height).toBeGreaterThanOrEqual(44);
     const explore = page.getByRole("button", {
-      name: "Explore Buffalo Projects",
+      name: "Our first space",
     });
     const exploreBox = await explore.boundingBox();
     expect(exploreBox?.height).toBeGreaterThanOrEqual(44);
     await explore.click();
-    const exploreNavigation = page.getByRole("navigation", {
-      name: "Explore Buffalo Projects",
+    const exploreNavigation = page.getByRole("dialog", {
+      name: "469 Franklin",
     });
     await expect(exploreNavigation).toBeVisible();
     await expect(
-      exploreNavigation.getByRole("link", { name: /^Spaces/ }),
-    ).toHaveAttribute("href", "/spaces");
-    await expect(
-      exploreNavigation.getByRole("link", { name: /^About Buffalo Projects/ }),
-    ).toHaveAttribute("href", "/about");
+      exploreNavigation.getByRole("link", { name: "Register your space" }),
+    ).toHaveAttribute("href", "/spaces/register");
     const exploreNavigationBox = await exploreNavigation.boundingBox();
     expect(exploreNavigationBox?.x).toBeGreaterThanOrEqual(0);
     expect(exploreNavigationBox?.width).toBeLessThanOrEqual(390);
     await page.keyboard.press("Escape");
     await expect(page.locator("[data-map-item-id]").first()).toBeVisible();
     await expect(
-      page.getByRole("link", {
-        name: "Explore Spaces in Buffalo",
+      page.getByRole("button", {
+        name: "Our first space",
         exact: true,
       }),
     ).toBeVisible();
@@ -117,7 +114,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     await page.goto("/join", { waitUntil: "domcontentloaded" });
     expect(new URL(page.url()).pathname).toBe("/open-cohort");
     await expect(
-      page.getByRole("link", { name: "Register interest" }).first(),
+      page.getByRole("button", { name: "Send confirmation link" }),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -135,8 +132,8 @@ test.describe("Responsive — Mobile Viewport", () => {
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    const primaryCta = page.getByRole("link", {
-      name: "Explore Spaces in Buffalo",
+    const primaryCta = page.getByRole("button", {
+      name: "Our first space",
       exact: true,
     });
     const ctaBox = await primaryCta.boundingBox();

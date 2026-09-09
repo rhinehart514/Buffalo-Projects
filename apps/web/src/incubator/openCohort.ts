@@ -1,6 +1,6 @@
-/** Public planning facts for the proposed first free working room. */
+/** Public planning facts for the planned startup and business leader cohorts. */
 export const OPEN_COHORT_INTEREST = {
-  name: "Planned free working room",
+  name: "Planned startup and business leader cohorts",
   area: "Buffalo",
   place: "469 Franklin Makerspace",
   operatorSite: "https://469franklin.com/",
@@ -9,6 +9,6 @@ export const OPEN_COHORT_INTEREST = {
     "Initial flagship Space; operating details awaiting operator confirmation",
   cost: "Free",
   time: "Not confirmed",
-  planningWindow: "Late September 2026 is being explored",
-  status: "Interest intake open; no room is scheduled",
+  planningWindow: "Cohorts start October 13, 2026",
+  status: "Interest intake open; meeting times will be announced",
 } as const;

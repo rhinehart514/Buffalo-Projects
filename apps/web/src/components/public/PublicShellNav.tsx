@@ -5,6 +5,7 @@ import { Link } from "next-view-transitions";
 import { useState } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
+import { FirstSpacePopover } from "./FirstSpacePopover";
 import {
   isPublicNavigationCurrent,
   PUBLIC_UTILITY_LINKS,
@@ -29,6 +30,7 @@ export function PublicShellNav({
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const tabs = PUBLIC_UTILITY_LINKS;
+  const [spaceOpen, setSpaceOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   return (
     <header
@@ -63,6 +65,22 @@ export function PublicShellNav({
         </Link>
         <div className={styles["links"]}>
           {tabs.map((tab) => {
+            if (tab.label === "Our first space") {
+              return (
+                <FirstSpacePopover
+                  key={tab.href}
+                  open={spaceOpen}
+                  onOpenChange={(open) => {
+                    setSpaceOpen(open);
+                    if (open) {
+                      setAccountOpen(false);
+                    }
+                  }}
+                  triggerClassName={styles["link"]}
+                  showIcon={false}
+                />
+              );
+            }
             const current = isPublicNavigationCurrent(tab.href, pathname);
             return (
               <Link
@@ -76,7 +94,15 @@ export function PublicShellNav({
             );
           })}
         </div>
-        <Popover.Root open={accountOpen} onOpenChange={setAccountOpen}>
+        <Popover.Root
+          open={accountOpen}
+          onOpenChange={(open) => {
+            setAccountOpen(open);
+            if (open) {
+              setSpaceOpen(false);
+            }
+          }}
+        >
           <Popover.Trigger
             render={
               <Button

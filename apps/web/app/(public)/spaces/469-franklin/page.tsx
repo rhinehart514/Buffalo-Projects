@@ -18,7 +18,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const OPERATOR_SITE = OPEN_COHORT_INTEREST.operatorSite;
 const SPACE_SLUG = "469-franklin";
 const DRAFT_DESCRIPTION =
-  "Buffalo Projects runs two in-person cohorts at 469 Franklin: startup people and business leaders. Spaces is in beta.";
+  "Buffalo Projects is planning two in-person cohorts at 469 Franklin: startup people and business leaders. Spaces is in beta.";
 
 const DRAFT_SPACE_NAME = "469 Franklin";
 
@@ -67,11 +67,11 @@ function draftPage() {
             <p className={styles["status"]}>Spaces · Beta</p>
             <h1 className={styles["title"]}>{DRAFT_SPACE_NAME}</h1>
             <p className={styles["lede"]}>
-              Buffalo Projects runs two in-person cohorts here: startup people
-              and business leaders. Bring a bottleneck. No selling.
+              Buffalo Projects is planning two in-person cohorts here: startup
+              people and business leaders. Bring a bottleneck. No selling.
             </p>
             <p className={styles["preparationStatus"]}>
-              Two Buffalo Projects cohorts · In person
+              Two planned Buffalo Projects cohorts · In person
             </p>
             <nav className={styles["actions"]} aria-label="469 Franklin links">
               <a
@@ -82,8 +82,11 @@ function draftPage() {
               >
                 Visit 469 Franklin ↗
               </a>
-              <Link className={styles["secondaryAction"]} href="/open-cohort">
-                Working-room interest
+              <Link
+                className={styles["secondaryAction"]}
+                href="/cohorts/interest"
+              >
+                Cohort interest
               </Link>
             </nav>
           </header>
@@ -121,7 +124,7 @@ function draftPage() {
             </div>
             <div className={styles["fact"]}>
               <dt>Record</dt>
-              <dd>Two Buffalo Projects cohorts · In person</dd>
+              <dd>Two planned Buffalo Projects cohorts · In person</dd>
             </div>
             <div className={styles["fact"]}>
               <dt>Operator site</dt>
@@ -168,16 +171,17 @@ function draftPage() {
         >
           <p className={styles["eyebrow"]}>Connected paths</p>
           <h2 id="franklin-connections" className={styles["sectionHeading"]}>
-            Working-room interest
+            Cohort interest
           </h2>
           <div className={styles["activityGrid"]}>
             <div className={styles["activityBlock"]}>
               <p className={styles["eyebrow"]}>Buffalo Projects</p>
               <p className={styles["sectionIntro"]}>
-                Buffalo Projects runs two in-person cohorts here, for startup
-                people and business leaders. Bring a bottleneck. No selling.
+                Buffalo Projects is planning two in-person cohorts here, for
+                startup people and business leaders. Bring a bottleneck. No
+                selling.
               </p>
-              <Link className={styles["textLink"]} href="/open-cohort">
+              <Link className={styles["textLink"]} href="/cohorts/interest">
                 Register interest
               </Link>
             </div>

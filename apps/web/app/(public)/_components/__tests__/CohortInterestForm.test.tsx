@@ -18,6 +18,63 @@ describe("CohortInterestForm", () => {
       { status: 200 },
     );
 
+  it("preserves the chosen cohort and saves both selections with registration", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockImplementation(successResponse);
+    global.fetch = fetchMock;
+    render(<CohortInterestForm cohortGroups={["business"]} />);
+    expect(
+      screen.getByRole("checkbox", { name: "Business leaders" }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole("checkbox", { name: "Startup people" }),
+    ).not.toBeChecked();
+    await user.click(screen.getByRole("checkbox", { name: "Startup people" }));
+    await user.type(screen.getByLabelText("Email"), "builder@example.com");
+    await user.click(
+      screen.getByRole("checkbox", { name: /Email me about these cohorts/ }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Send confirmation link" }),
+    );
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(JSON.parse(fetchMock.mock.calls[0]?.[1].body)).toMatchObject({
+      groups: ["business", "startup"],
+      participation: "in_person",
+    });
+  });
+
+  it("requires a cohort selection and preserves answers after a failed request", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response("", { status: 500 }));
+    global.fetch = fetchMock;
+    render(<CohortInterestForm cohortGroups={[]} />);
+    await user.type(screen.getByLabelText("Email"), "builder@example.com");
+    await user.click(
+      screen.getByRole("checkbox", { name: /Email me about these cohorts/ }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Send confirmation link" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Choose at least one cohort.",
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("checkbox", { name: "Startup people" }));
+    await user.click(
+      screen.getByRole("button", { name: "Send confirmation link" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Your answers are still here",
+    );
+    expect(
+      screen.getByRole("checkbox", { name: "Startup people" }),
+    ).toBeChecked();
+    expect(screen.getByLabelText("Email")).toHaveValue("builder@example.com");
+  });
+
   it("keeps a Map search editable and unsaved until planning approval", async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn().mockImplementation(successResponse);
@@ -129,7 +186,9 @@ describe("CohortInterestForm", () => {
     expect(
       await screen.findByRole("heading", { name: "Check your email." }),
     ).toHaveFocus();
-    expect(screen.getByText(/stays inactive until you confirm/i)).toBeVisible();
+    expect(
+      screen.getByText(/Confirm your email to receive updates/i),
+    ).toBeVisible();
 
     await user.type(
       screen.getByLabelText(/What would you like to learn or build/i),
@@ -139,7 +198,7 @@ describe("CohortInterestForm", () => {
       screen.getByRole("checkbox", { name: "Tuesday evenings" }),
     );
     await user.type(
-      screen.getByLabelText(/Anything that would make the room easier/i),
+      screen.getByLabelText(/Anything that would make it easier/i),
       "Clear arrival instructions",
     );
     await user.click(

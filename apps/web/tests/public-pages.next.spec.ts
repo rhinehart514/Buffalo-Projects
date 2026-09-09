@@ -22,7 +22,7 @@ test.describe("Public Pages — Home", () => {
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toHaveText("Map results");
+    await expect(h1).toHaveText("Explore Buffalo");
     const askButton = page.getByRole("button", {
       name: "Ask the Buffalo map",
     });
@@ -31,10 +31,12 @@ test.describe("Public Pages — Home", () => {
     await expect(
       page.getByRole("searchbox", { name: "Search the Buffalo map" }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Spaces", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Our first space", exact: true })
+      .click();
     await expect(
-      page.getByRole("link", { name: "All Spaces", exact: true }),
-    ).toHaveAttribute("href", "/spaces");
+      page.getByRole("link", { name: "Register your space", exact: true }),
+    ).toHaveAttribute("href", "/spaces/register");
     expect(errors).toEqual([]);
   });
 
@@ -72,7 +74,7 @@ test.describe("Public Pages — Home", () => {
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1").first()).toHaveText("Map results");
+    await expect(page.locator("h1").first()).toHaveText("Explore Buffalo");
     expect(hydrationMessages).toEqual([]);
   });
 });
@@ -140,7 +142,7 @@ test.describe("Public Pages — About", () => {
     ).toBeVisible();
     await expect(
       page.getByText(
-        /A planned free working room has no confirmed date, capacity, or access details/,
+        /Startup and business leader cohorts start October 13, 2026/,
       ),
     ).toBeVisible();
   });
@@ -157,9 +159,9 @@ test.describe("Public Pages — Spaces", () => {
       }),
     ).toBeVisible();
     const currentSpaces = page.locator(
-      'section[aria-labelledby="current-spaces"]',
+      'section[aria-labelledby="current-spaces"], section[aria-labelledby="planned-space"]',
     );
-    await expect(currentSpaces).toBeVisible();
+    await expect(currentSpaces.first()).toBeVisible();
     await expect(
       currentSpaces.getByText("Planning reference", { exact: false }),
     ).toHaveCount(0);
@@ -188,17 +190,21 @@ test.describe("Public Pages — Spaces", () => {
       }),
     ).toBeVisible();
     await expect(
-      page.getByText("Our first flagship Space", { exact: true }),
+      page.getByText("Spaces · Beta", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("Space details being prepared", { exact: true }),
+      page
+        .getByText("Two planned Buffalo Projects cohorts · In person", {
+          exact: true,
+        })
+        .first(),
     ).toBeVisible();
     await expect(
       page.getByRole("link", {
-        name: "Working-room interest",
+        name: "Cohort interest",
         exact: true,
       }),
-    ).toHaveAttribute("href", "/open-cohort");
+    ).toHaveAttribute("href", "/cohorts/interest");
     await expect(
       page
         .getByRole("link", { name: "Visit 469 Franklin ↗", exact: true })
@@ -214,7 +220,7 @@ test.describe("Public Pages — Organizations", () => {
     await page.goto("/organizations", { waitUntil: "domcontentloaded" });
 
     const search = page.getByRole("searchbox", {
-      name: "Find an Organization",
+      name: "Find an organization",
     });
     await expect(search).toBeVisible();
     await search.fill("ARCA");
@@ -229,7 +235,7 @@ test.describe("Public Pages — Organizations", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("ARCA");
     await page.getByText("Source and stewardship", { exact: true }).click();
     const stewardship = page.getByRole("link", {
-      name: "Request stewardship",
+      name: "Request early access",
     });
     await expect(stewardship).toHaveAttribute(
       "href",
@@ -303,7 +309,7 @@ test.describe("Public Pages — Events", () => {
 
     const eventsHeading = page.getByRole("heading", {
       level: 1,
-      name: "Map results",
+      name: "Events in Buffalo",
       exact: true,
     });
     await expect(eventsHeading).toBeVisible();
@@ -335,7 +341,7 @@ test.describe("Public Pages — Jobs", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Map results",
+        name: "Jobs in Buffalo",
         exact: true,
       }),
     ).toBeVisible();

@@ -1,0 +1,972 @@
+{
+  "code": [
+    {
+      "rule": "anti-slop(no-unknown-returns)",
+      "file": "apps/web/app/(authenticated)/app/profile/Introduction.test.tsx",
+      "context": "useAuthStore: (select: (s: { user: { uid: string } }) => unknown) =>",
+      "message": "This function exposes `unknown` to its caller. Parse the value at its boundary and return a named domain type.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/(authenticated)/app/profile/Introduction.test.tsx",
+      "context": "vi.mock(\"./AvatarUpload\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/(authenticated)/app/profile/Introduction.test.tsx",
+      "context": "vi.mock(\"@/lib/getIdToken\", () => ({ getIdToken: async () => \"token\" }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/(authenticated)/app/profile/Introduction.test.tsx",
+      "context": "vi.mock(\"@/stores/authStore\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/app/(authenticated)/app/profile/Introduction.tsx",
+      "context": "...(body ? { body: JSON.stringify(body) } : {}),",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-parameters)",
+      "file": "apps/web/app/(authenticated)/app/profile/Introduction.tsx",
+      "context": "async function request(path: string, method = \"GET\", body?: unknown) {",
+      "message": "Parameter `body` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/app/(authenticated)/app/profile/Introduction.tsx",
+      "context": "const data = (await response.json()) as { error?: string; builder?: Builder };",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-returns)",
+      "file": "apps/web/app/(authenticated)/app/settings/__tests__/page.test.tsx",
+      "context": "useAuthStore: (selector: (s: typeof state) => unknown) => selector(state),",
+      "message": "This function exposes `unknown` to its caller. Parse the value at its boundary and return a named domain type.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/(authenticated)/app/settings/__tests__/page.test.tsx",
+      "context": "vi.mock(\"@/lib/getIdToken\", () => ({ getIdToken: async () => \"token\" }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/(authenticated)/app/settings/__tests__/page.test.tsx",
+      "context": "vi.mock(\"@/stores/authStore\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/(authenticated)/app/settings/__tests__/page.test.tsx",
+      "context": "vi.mock(\"next/navigation\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/app/(authenticated)/app/settings/page.tsx",
+      "context": "const data = (await response.json()) as { builder: Builder | null };",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/OrganizationOfferings.tsx",
+      "context": "...(current ? { id: current.id } : {}),",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-object-parameters)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/OrganizationOfferings.tsx",
+      "context": "async function action(body: object, success: string) {",
+      "message": "Parameter `body` uses the broad `object` type. Accept a named owner type; parse external input at its boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-runtime-typeof)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/OrganizationOfferings.tsx",
+      "context": "const deadline = typeof rawDeadline === \"string\" ? rawDeadline : \"\";",
+      "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/organizationRequest.ts",
+      "context": "...(body ? { \"Content-Type\": \"application/json\" } : {}),",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-object-parameters)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/organizationRequest.ts",
+      "context": "body?: object,",
+      "message": "Parameter `body` uses the broad `object` type. Accept a named owner type; parse external input at its boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/organizationRequest.ts",
+      "context": "return payload as T;",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-runtime-typeof)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/organizationRequest.ts",
+      "context": "typeof payload === \"object\" &&",
+      "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-runtime-typeof)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/organizationRequest.ts",
+      "context": "typeof payload.error === \"string\"",
+      "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/OrganizationTeam.tsx",
+      "context": "...(confirmation.role ? { role: confirmation.role } : {}),",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-object-parameters)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/OrganizationTeam.tsx",
+      "context": "async function change(command: object) {",
+      "message": "Parameter `command` uses the broad `object` type. Accept a named owner type; parse external input at its boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/OrganizationWorkspace.test.tsx",
+      "context": "(path === \"offerings\" ? { offerings: [] } : { members: [] }) as never,",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/OrganizationWorkspace.test.tsx",
+      "context": "vi.mock(\"./organizationRequest\", () => ({ organizationRequest: vi.fn() }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/OrganizationWorkspace.test.tsx",
+      "context": "vi.mock(\"@/components/workspace/ManagedResources\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/OrganizationWorkspace.test.tsx",
+      "context": "vi.mock(\"@/components/workspace/useWorkspaceScroll\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/OrganizationWorkspace.test.tsx",
+      "context": "vi.mock(\"next/navigation\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/(authenticated)/manage/organizations/[id]/screen.test.tsx",
+      "context": "vi.mock(\"./OrganizationWorkspace\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
+      "context": "...(isCohortSignup",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
+      "context": "...(isCohortSignup ? { groups } : {}),",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-runtime-typeof)",
+      "file": "apps/web/app/(public)/organizations/add/screen.tsx",
+      "context": "typeof data.error === \"string\"",
+      "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-runtime-typeof)",
+      "file": "apps/web/app/(public)/organizations/add/screen.tsx",
+      "context": "typeof data.href === \"string\" &&",
+      "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/app/(public)/spaces/register/screen.tsx",
+      "context": "const result = (await response.json()) as { error?: string };",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-returns)",
+      "file": "apps/web/app/api/builder/next-steps/__tests__/route.test.ts",
+      "context": "(fn: (tx: typeof mocks.transaction) => unknown) => fn(mocks.transaction),",
+      "message": "This function exposes `unknown` to its caller. Parse the value at its boundary and return a named domain type.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-parameters)",
+      "file": "apps/web/app/api/builder/next-steps/__tests__/route.test.ts",
+      "context": "const req = (body: unknown) =>",
+      "message": "Parameter `body` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/builder/next-steps/__tests__/route.test.ts",
+      "context": "vi.mock(\"@/composition/publicMap\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/builder/next-steps/__tests__/route.test.ts",
+      "context": "vi.mock(\"@/lib/auth\", () => ({ verifyAuth: mocks.verifyAuth }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/builder/next-steps/__tests__/route.test.ts",
+      "context": "vi.mock(\"@/projects/repository\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/builder/next-steps/__tests__/route.test.ts",
+      "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-parameters)",
+      "file": "apps/web/app/api/builder/next-steps/route.ts",
+      "context": "const json = (data: unknown, status = 200) =>",
+      "message": "Parameter `data` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/app/api/cohort-interest/handler.ts",
+      "context": "...(fields[\"groups\"] !== undefined ? { groups: fields[\"groups\"] } : {}),",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-parameters)",
+      "file": "apps/web/app/api/early-access/route.test.ts",
+      "context": "body: unknown = details,",
+      "message": "Parameter `body` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/early-access/route.test.ts",
+      "context": "vi.mock(\"@/lib/rateLimit\", () => ({ enforce, ipIdentifier: () => \"ip:test\" }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/early-access/route.test.ts",
+      "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/early-access/route.test.ts",
+      "context": "vi.mock(\"@/utils/env\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-object-parameters)",
+      "file": "apps/web/app/api/early-access/route.ts",
+      "context": "function json(body: object, status = 200) {",
+      "message": "Parameter `body` uses the broad `object` type. Accept a named owner type; parse external input at its boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-object-parameters)",
+      "file": "apps/web/app/api/organizations/requests/handler.test.ts",
+      "context": "body: object = {",
+      "message": "Parameter `body: object = { name: \"Example Workshop\", website: \"https://example.org\", reason: \"I am the director of this organization.\", }` uses the broad `object` type. Accept a named owner type; parse external input at its boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/app/api/organizations/requests/handler.test.ts",
+      "context": "repository: { getBySlug } as never,",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/app/api/organizations/requests/handler.test.ts",
+      "context": "store: { createPending, getForSubject } as never,",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/organizations/requests/handler.test.ts",
+      "context": "vi.mock(\"@/middleware/rateLimit\", () => ({ enforceApiRateLimit: vi.fn() }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/organizations/requests/handler.test.ts",
+      "context": "vi.mock(\"@/organizations/capabilities\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/organizations/requests/handler.test.ts",
+      "context": "vi.mock(\"@/organizations/claimRequests\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/organizations/requests/handler.test.ts",
+      "context": "vi.mock(\"@/organizations/repository\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/organizations/requests/handler.test.ts",
+      "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({ adminDb: {}, adminAuth: {} }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/organizations/requests/handler.test.ts",
+      "context": "vi.mock(\"server-only\", () => ({}));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-object-parameters)",
+      "file": "apps/web/app/api/organizations/requests/handler.ts",
+      "context": "const json = (body: object, status = 200) =>",
+      "message": "Parameter `body` uses the broad `object` type. Accept a named owner type; parse external input at its boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/spaces/register/route.test.ts",
+      "context": "vi.mock(\"@/lib/networkAuth\", () => ({ verifyNetworkSubject: auth }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/api/spaces/register/route.test.ts",
+      "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/scripts/e2ee-verify-local.ts",
+      "context": "...(payload.records[0] as object),",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/scripts/e2ee-verify-local.ts",
+      "context": "const { idToken } = (await auth.json()) as { idToken?: string };",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/scripts/e2ee-verify-local.ts",
+      "context": "const payload = (await response.json()) as { records: unknown[] };",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/components/SmartProjectInput.test.tsx",
+      "context": "vi.mock(\"@/lib/getIdToken\", () => ({ getIdToken: async () => \"test-token\" }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/components/SmartProjectInput.test.tsx",
+      "context": "vi.mock(\"@/services/firebase\", () => ({ storage: null }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/components/workspace/ManagedResources.test.tsx",
+      "context": "vi.mock(\"@/lib/getIdToken\", () => ({ getIdToken: async () => \"test-token\" }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/components/workspace/ManagedResources.test.tsx",
+      "context": "vi.mock(\"@/stores/authStore\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/components/workspace/ManagedResources.test.tsx",
+      "context": "vi.mock(\"next/navigation\", () => ({ usePathname: () => mocks.pathname }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/src/components/workspace/ManagedResources.tsx",
+      "context": "const payload = (await response.json()) as {",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-parameters)",
+      "file": "apps/web/src/components/workspace/WorkspaceShell.test.tsx",
+      "context": "useAuthStore: (selector: (state: unknown) => unknown) =>",
+      "message": "Parameter `state` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-returns)",
+      "file": "apps/web/src/components/workspace/WorkspaceShell.test.tsx",
+      "context": "useAuthStore: (selector: (state: unknown) => unknown) =>",
+      "message": "This function exposes `unknown` to its caller. Parse the value at its boundary and return a named domain type.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/components/workspace/WorkspaceShell.test.tsx",
+      "context": "vi.mock(\"./useWorkspaceScroll\", () => ({ useWorkspaceScroll: vi.fn() }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/components/workspace/WorkspaceShell.test.tsx",
+      "context": "vi.mock(\"@/stores/authStore\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/components/workspace/WorkspaceShell.test.tsx",
+      "context": "vi.mock(\"next/navigation\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/src/incubator/interest.ts",
+      "context": "...(groups ? { groups } : {}),",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 2
+    },
+    {
+      "rule": "anti-slop(no-unknown-returns)",
+      "file": "apps/web/src/map/MapNavigation.test.tsx",
+      "context": "useAuthStore: (selector: (state: typeof auth) => unknown) => selector(auth),",
+      "message": "This function exposes `unknown` to its caller. Parse the value at its boundary and return a named domain type.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/src/map/MapNavigation.test.tsx",
+      "context": "user: null as null | { photoURL?: string },",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/map/MapNavigation.test.tsx",
+      "context": "vi.mock(\"@/components/public/FirstSpacePopover\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/map/MapNavigation.test.tsx",
+      "context": "vi.mock(\"@/stores/authStore\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/map/MapNavigation.test.tsx",
+      "context": "vi.mock(\"sonner\", () => ({ toast }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/map/PublicMapShell.test.tsx",
+      "context": "vi.mock(\"next/dynamic\", async () => {",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-returns)",
+      "file": "apps/web/src/map/useSavedMapItems.test.tsx",
+      "context": "useAuthStore: (select: (s: { user: null }) => unknown) =>",
+      "message": "This function exposes `unknown` to its caller. Parse the value at its boundary and return a named domain type.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/map/useSavedMapItems.test.tsx",
+      "context": "vi.mock(\"@/next-steps/useNextSteps\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/map/useSavedMapItems.test.tsx",
+      "context": "vi.mock(\"@/stores/authStore\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/src/next-steps/client.ts",
+      "context": "...(mutation ? { body: JSON.stringify(mutation) } : {}),",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(require-safety-comment-for-type-assertion)",
+      "file": "apps/web/src/next-steps/client.ts",
+      "context": "const data = (await response.json()) as NextStepsData & { error?: string };",
+      "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/next-steps/NextSteps.test.tsx",
+      "context": "vi.mock(\"./client\", () => ({ nextStepsRequest: vi.fn() }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/next-steps/NextSteps.test.tsx",
+      "context": "vi.mock(\"./useNextSteps\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-returns)",
+      "file": "apps/web/src/next-steps/useNextSteps.test.tsx",
+      "context": "useAuthStore: (selector: (s: typeof auth) => unknown) => selector(auth),",
+      "message": "This function exposes `unknown` to its caller. Parse the value at its boundary and return a named domain type.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/next-steps/useNextSteps.test.tsx",
+      "context": "vi.mock(\"./client\", () => ({ nextStepsRequest: vi.fn() }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/next-steps/useNextSteps.test.tsx",
+      "context": "vi.mock(\"@/stores/authStore\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/src/organizations/offerings.ts",
+      "context": "...(command.action === \"save\" ? command.fields : {}),",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/src/organizations/team.ts",
+      "context": "...(invitation",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-parameters)",
+      "file": "apps/web/src/projects/encryption/envelope.ts",
+      "context": "input: unknown,",
+      "message": "Parameter `input` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/src/projects/encryption/PrivateProjects.tsx",
+      "context": "...(body === undefined ? {} : { body: JSON.stringify(body) }),",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-parameters)",
+      "file": "apps/web/src/projects/encryption/PrivateProjects.tsx",
+      "context": "async function sync(uid: string, method = \"GET\", body?: unknown) {",
+      "message": "Parameter `body` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-conditional-empty-object-spread)",
+      "file": "apps/web/src/projects/encryption/sync.test.ts",
+      "context": "...(body === undefined ? {} : { body: JSON.stringify(body) }),",
+      "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-parameters)",
+      "file": "apps/web/src/projects/encryption/sync.test.ts",
+      "context": "function request(method: string, body?: unknown, uid = \"owner\") {",
+      "message": "Parameter `body` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-parameters)",
+      "file": "apps/web/src/projects/encryption/sync.ts",
+      "context": "const respond = (body: unknown, status = 200) =>",
+      "message": "Parameter `body` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-object-parameters)",
+      "file": "campaigns/early-access/app/api/early-access/route.ts",
+      "context": "function json(body: object, status = 200) {",
+      "message": "Parameter `body` uses the broad `object` type. Accept a named owner type; parse external input at its boundary before calling this function.",
+      "count": 1
+    }
+  ],
+  "ui": [
+    {
+      "name": "native product control",
+      "file": "app/(authenticated)/app/profile/Introduction.tsx",
+      "value": "textarea",
+      "sample": "<textarea",
+      "count": 1
+    },
+    {
+      "name": "native product control",
+      "file": "app/(authenticated)/app/profile/Introduction.tsx",
+      "value": "select",
+      "sample": "<select",
+      "count": 1
+    },
+    {
+      "name": "native product control",
+      "file": "app/(authenticated)/app/settings/components/SettingsNavigation.tsx",
+      "value": "button",
+      "sample": "<button",
+      "count": 1
+    },
+    {
+      "name": "native product control",
+      "file": "app/(authenticated)/manage/organizations/[id]/OrganizationOfferings.tsx",
+      "value": "select",
+      "sample": "<select",
+      "count": 4
+    },
+    {
+      "name": "native product control",
+      "file": "app/(authenticated)/manage/organizations/[id]/OrganizationTeam.tsx",
+      "value": "select",
+      "sample": "<select",
+      "count": 2
+    },
+    {
+      "name": "native product control",
+      "file": "app/(authenticated)/manage/organizations/[id]/OrganizationWorkspace.tsx",
+      "value": "select",
+      "sample": "<select",
+      "count": 1
+    },
+    {
+      "name": "native product control",
+      "file": "app/(authenticated)/manage/organizations/[id]/OrganizationWorkspace.tsx",
+      "value": "button",
+      "sample": "<button",
+      "count": 1
+    },
+    {
+      "name": "native product control",
+      "file": "app/(public)/early-access/screen.tsx",
+      "value": "textarea",
+      "sample": "<textarea",
+      "count": 1
+    },
+    {
+      "name": "native product control",
+      "file": "app/(public)/early-access/screen.tsx",
+      "value": "select",
+      "sample": "<select id=\"early-lightcast\" name=\"lightcast\" defaultValue=\"exploring\">",
+      "count": 1
+    },
+    {
+      "name": "native product control",
+      "file": "app/(public)/early-access/screen.tsx",
+      "value": "input",
+      "sample": "<input",
+      "count": 1
+    },
+    {
+      "name": "native product control",
+      "file": "app/(public)/early-access/screen.tsx",
+      "value": "input",
+      "sample": "<input type=\"checkbox\" name=\"consent\" required />",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/SourceSketch.module.css",
+      "value": "#e1f0f9",
+      "sample": "#e1f0f9 0%,",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/SourceSketch.module.css",
+      "value": "#eaf1f4",
+      "sample": "#eaf1f4 70%,",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/SourceSketch.module.css",
+      "value": "#edf2f2",
+      "sample": "#edf2f2 100%",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/SourceSketch.module.css",
+      "value": "#354c54",
+      "sample": "color: #354c54;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/SourceSketch.module.css",
+      "value": "#19232c",
+      "sample": "color: #19232c;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/SourceSketch.module.css",
+      "value": "#fff",
+      "sample": "--sketch-note-paper: #fff;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/SourceSketch.module.css",
+      "value": "#e9edeb",
+      "sample": "background: #e9edeb;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/SourceSketch.module.css",
+      "value": "#f0f2ef",
+      "sample": "background: #f0f2ef;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/styles.module.css",
+      "value": "#faf9f6",
+      "sample": "--paper: #faf9f6;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/styles.module.css",
+      "value": "#202624",
+      "sample": "--ink: #202624;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/styles.module.css",
+      "value": "#5a6562",
+      "sample": "--muted: #5a6562;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/styles.module.css",
+      "value": "#51abf6",
+      "sample": "--blue: #51abf6;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/styles.module.css",
+      "value": "#17649e",
+      "sample": "--blue-ink: #17649e;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/styles.module.css",
+      "value": "#dce2df",
+      "sample": "--line: #dce2df;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/styles.module.css",
+      "value": "#344540",
+      "sample": "background: #344540;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/styles.module.css",
+      "value": "#a53030",
+      "sample": "border-left: 2px solid #a53030;",
+      "count": 1
+    },
+    {
+      "name": "hardcoded color",
+      "file": "app/(public)/early-access/styles.module.css",
+      "value": "#8c2424",
+      "sample": "color: #8c2424;",
+      "count": 1
+    },
+    {
+      "name": "legacy React wrapper pattern",
+      "file": "src/components/ui/Sidebar.tsx",
+      "value": "React.forwardRef<",
+      "sample": "const SidebarHeader = React.forwardRef<",
+      "count": 1
+    },
+    {
+      "name": "legacy React wrapper pattern",
+      "file": "src/components/ui/Sidebar.tsx",
+      "value": "React.forwardRef<",
+      "sample": "const SidebarContent = React.forwardRef<",
+      "count": 1
+    },
+    {
+      "name": "legacy React wrapper pattern",
+      "file": "src/components/ui/Sidebar.tsx",
+      "value": "React.forwardRef<",
+      "sample": "const SidebarFooter = React.forwardRef<",
+      "count": 1
+    },
+    {
+      "name": "legacy React wrapper pattern",
+      "file": "src/components/ui/Sidebar.tsx",
+      "value": "React.forwardRef<",
+      "sample": "const SidebarGroup = React.forwardRef<",
+      "count": 1
+    },
+    {
+      "name": "ui primitive data-slot missing",
+      "file": "src/components/ui/Sidebar.tsx",
+      "value": "Sidebar.tsx",
+      "sample": "owned UI primitive has no stable data-slot",
+      "count": 1
+    },
+    {
+      "name": "native product control",
+      "file": "src/components/workspace/WorkspaceShell.tsx",
+      "value": "button",
+      "sample": "<button",
+      "count": 1
+    },
+    {
+      "name": "suppressed focus style",
+      "file": "src/map/PublicMapShell.module.css",
+      "value": ":focus-visible {\n  outline: none",
+      "sample": ".globalComposer input:focus-visible {",
+      "count": 1
+    },
+    {
+      "name": "native product control",
+      "file": "src/next-steps/NextSteps.tsx",
+      "value": "select",
+      "sample": "<select",
+      "count": 2
+    },
+    {
+      "name": "native product control",
+      "file": "src/next-steps/NextSteps.tsx",
+      "value": "textarea",
+      "sample": "<textarea",
+      "count": 2
+    },
+    {
+      "name": "native product control",
+      "file": "src/next-steps/NextSteps.tsx",
+      "value": "button",
+      "sample": "<button",
+      "count": 1
+    },
+    {
+      "name": "native product control",
+      "file": "src/projects/encryption/PrivateProjects.tsx",
+      "value": "input",
+      "sample": "<input",
+      "count": 1
+    },
+    {
+      "name": "native product control",
+      "file": "src/projects/encryption/PrivateProjects.tsx",
+      "value": "button",
+      "sample": "<button",
+      "count": 1
+    }
+  ]
+}

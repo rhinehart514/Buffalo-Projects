@@ -26,9 +26,3 @@ export const NETWORK_COMMIT_ANNOTATIONS = Object.freeze({
   idempotentHint: true,
   openWorldHint: false,
 } satisfies ToolAnnotations);
-
-export const NETWORK_MCP_TOOL_ANNOTATIONS = Object.freeze({
-  publicRead: PUBLIC_NETWORK_READ_ANNOTATIONS,
-  preview: NETWORK_PREVIEW_ANNOTATIONS,
-  commit: NETWORK_COMMIT_ANNOTATIONS,
-});

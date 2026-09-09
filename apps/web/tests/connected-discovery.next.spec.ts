@@ -30,10 +30,12 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
       .getByRole("listitem")
       .filter({ hasText: "Integration Review Space (local only)" })
       .getByRole("link", {
-        name: "Explore Integration Review Space (local only) →",
+        name: "Explore Integration Review Space (local only)",
       })
       .click();
-    await expect(page).toHaveURL(/\/spaces\/integration-review-space$/);
+    await expect(page).toHaveURL(/\/spaces\/integration-review-space$/, {
+      timeout: 30_000,
+    });
   });
 
   for (const width of [1440, 390]) {
@@ -109,10 +111,13 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     await page.getByLabel("Email").fill("rhinehart514@gmail.com");
     await page.getByLabel("Password").fill("BuffaloDesign1");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Information", exact: true })
+      .click();
     await expect(page).toHaveURL(/\/manage\/organizations\//, {
       timeout: 20_000,
     });
-    await expect(page.getByLabel("Authored description")).toBeVisible({
+    await expect(page.getByLabel("Description", { exact: true })).toBeVisible({
       timeout: 20_000,
     });
     await page.goto("/manage", { waitUntil: "domcontentloaded" });
@@ -139,7 +144,10 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     await page.getByLabel("Email").fill("rhinehart514@gmail.com");
     await page.getByLabel("Password").fill("BuffaloDesign1");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    const description = page.getByLabel("Authored description");
+    await page
+      .getByRole("button", { name: "Information", exact: true })
+      .click();
+    const description = page.getByLabel("Description", { exact: true });
     await expect(description).toBeVisible({ timeout: 20_000 });
     const original = await description.inputValue();
     const revision = `${original}\nLocal browser publication check.`;
@@ -173,6 +181,9 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     } finally {
       if (published) {
         await page.goto(managementPath, { waitUntil: "domcontentloaded" });
+        await page
+          .getByRole("button", { name: "Information", exact: true })
+          .click();
         await expect(description).toBeVisible();
         await publishDescription(original);
       }
@@ -190,6 +201,9 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     await page.getByLabel("Email").fill("rhinehart514@gmail.com");
     await page.getByLabel("Password").fill("BuffaloDesign1");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Information", exact: true })
+      .click();
     const code = page.getByLabel("Website embed code");
     const embedPath = "/embed/organizations/organization%3Aintegration-review";
     try {
@@ -238,6 +252,9 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     await page.getByLabel("Email").fill("rhinehart514@gmail.com");
     await page.getByLabel("Password").fill("BuffaloDesign1");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Information", exact: true })
+      .click();
     await page.getByText("Publication controls", { exact: true }).click();
     await page
       .getByRole("button", { name: "Withdraw Organization", exact: true })

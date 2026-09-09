@@ -237,21 +237,6 @@ export function isGrantActive(
   return grant.expiresAt === null || nowMs < Date.parse(grant.expiresAt);
 }
 
-export function assertGrantActive(
-  grant: Pick<CohortGrantV1, "status" | "effectiveAt" | "expiresAt"> | null,
-  now = new Date(),
-): asserts grant is Pick<
-  CohortGrantV1,
-  "status" | "effectiveAt" | "expiresAt"
-> {
-  if (!grant || !isGrantActive(grant, now)) {
-    throw new CohortPolicyError(
-      "grant-inactive",
-      "The Cohort grant is missing, expired, or revoked",
-    );
-  }
-}
-
 export function normalizeInvitationAddress(address: string): string {
   return address.trim().toLowerCase();
 }
@@ -305,15 +290,4 @@ export function isPublicCohortSummary(
   return (
     cohort.visibility === "public-summary" && cohort.lifecycle !== "closed"
   );
-}
-
-export function assertPublicCohortSummary(
-  cohort: Pick<CohortRecordV1, "visibility" | "lifecycle"> | null,
-): void {
-  if (!cohort || !isPublicCohortSummary(cohort)) {
-    throw new CohortPolicyError(
-      "public-summary-unavailable",
-      "This Cohort has no public summary",
-    );
-  }
 }

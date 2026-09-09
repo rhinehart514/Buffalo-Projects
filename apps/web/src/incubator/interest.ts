@@ -91,6 +91,7 @@ export async function submitCohortInterest(
     experience,
     participation,
     availability,
+    groups,
   } = parsed.data;
   const id = cohortInterestId(email);
   const ref = adminDb.collection(COLLECTION).doc(id);
@@ -124,6 +125,7 @@ export async function submitCohortInterest(
         ...(experience ? { experience } : {}),
         ...(participation ? { participation } : {}),
         ...(availability ? { availability } : {}),
+        ...(groups ? { groups } : {}),
         source,
         status: "pending",
         communicationConsentRequested: communicationConsent,
@@ -182,6 +184,7 @@ export async function saveCohortInterestPlanning(
     experience,
     participation,
     availability,
+    groups,
   } = parsed.data;
   const ref = adminDb.collection(COLLECTION).doc(cohortInterestId(email));
   return adminDb.runTransaction(async (transaction) => {
@@ -208,6 +211,7 @@ export async function saveCohortInterestPlanning(
       ...(experience ? { experience } : {}),
       ...(participation ? { participation } : {}),
       ...(availability ? { availability } : {}),
+      ...(groups ? { groups } : {}),
       planningTokenHash: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
     });
@@ -264,6 +268,7 @@ export async function unsubscribeCohortInterest(id: string): Promise<boolean> {
       experience: FieldValue.delete(),
       participation: FieldValue.delete(),
       availability: FieldValue.delete(),
+      groups: FieldValue.delete(),
       communicationConsent: FieldValue.delete(),
       communicationConsentAt: FieldValue.delete(),
       communicationConsentRequested: FieldValue.delete(),

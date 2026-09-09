@@ -54,6 +54,7 @@ apps/web/artifacts/
 
 # Generated sitemap (produced by next-sitemap on build)
 apps/web/public/sitemap.xml
+apps/web/public/vendor/maplibre/
 apps/web/public/sitemap-*.xml
 *.tsbuildinfo
 

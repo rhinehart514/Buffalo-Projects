@@ -91,6 +91,9 @@ export function CohortManagementList() {
   }, []);
 
   useEffect(() => {
+    setShowCreate(
+      new URLSearchParams(window.location.search).get("create") === "1",
+    );
     setRequestedSpaceId(
       new URLSearchParams(window.location.search).get("space"),
     );

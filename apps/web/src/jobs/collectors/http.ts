@@ -1,8 +1,10 @@
+import {
+  normalizeImageProvenance as imageProvenance,
+  normalizeImageReviewState as imageReviewState,
+} from "../imageMetadata";
 import type {
   EmploymentType,
-  ImageProvenance,
   ImageReference,
-  ImageReviewState,
   RawJobPosting,
   RawJobSource,
   RawLocation,
@@ -17,7 +19,6 @@ import {
   DEFAULT_USER_AGENT,
   type CollectorFailure,
   type CollectorFailureCode,
-  type CollectorJobArray,
   type CollectorResult,
   type CollectorFetcher,
   type CollectorRequestOptions,
@@ -95,25 +96,6 @@ export function collectorResult(
   };
 }
 
-/** Preserve the original array API while exposing collection evidence safely. */
-export function collectorJobsWithEvidence(
-  result: CollectorResult,
-): CollectorJobArray {
-  const jobs = result.jobs as CollectorJobArray;
-  for (const [key, value] of Object.entries(result)) {
-    if (key === "jobs") {
-      continue;
-    }
-    Object.defineProperty(jobs, key, {
-      configurable: true,
-      enumerable: false,
-      value,
-      writable: false,
-    });
-  }
-  return jobs;
-}
-
 function errorMessage(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause);
 }
@@ -137,30 +119,6 @@ function safeUrl(
     options.allowedHostRelation = allowedHostRelation ?? "exact";
   }
   return normalizeSafeUrl(value, options);
-}
-
-function imageProvenance(value: string | null): ImageProvenance {
-  switch (value) {
-    case "employer":
-    case "official_careers_page":
-    case "official_ats":
-    case "source_page":
-    case "third_party":
-      return value;
-    default:
-      return "unknown";
-  }
-}
-
-function imageReviewState(value: string | null): ImageReviewState {
-  switch (value) {
-    case "unreviewed":
-    case "reviewed":
-    case "rejected":
-      return value;
-    default:
-      return "unknown";
-  }
 }
 
 export function safeImageReference(
@@ -497,14 +455,6 @@ export async function fetchTextWithStatus(
     }
     options.signal?.removeEventListener("abort", abortExternal);
   }
-}
-
-export async function fetchText(
-  url: string,
-  options: CollectorRequestOptions = {},
-): Promise<string> {
-  const response = await fetchTextWithStatus(url, options);
-  return response.text;
 }
 
 export async function fetchJson<T>(

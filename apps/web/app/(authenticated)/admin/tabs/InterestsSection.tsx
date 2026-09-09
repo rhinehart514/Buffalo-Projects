@@ -18,6 +18,7 @@ interface InterestsSectionProps {
 
 const STATE_LABEL: Record<CohortInterestWire["status"], string> = {
   active: "Active",
+  pending: "Awaiting confirmation",
   unsubscribed: "Removed",
 };
 
@@ -98,6 +99,7 @@ export function InterestsSection({
                   <tr className="text-xs font-semibold uppercase tracking-wide text-foreground-secondary">
                     <th className="py-2 pr-4">Name</th>
                     <th className="py-2 pr-4">Email</th>
+                    <th className="py-2 pr-4">Cohorts</th>
                     <th className="py-2 pr-4">Note</th>
                     <th className="py-2 pr-4">Access</th>
                     <th className="py-2 pr-4">Mode</th>
@@ -112,32 +114,43 @@ export function InterestsSection({
                   {interests.map((interest) => (
                     <tr key={interest.id} className="border-t border-border/60">
                       <td className="py-3 pr-4 text-sm font-medium text-foreground">
-                        {interest.status === "active"
+                        {interest.status !== "unsubscribed"
                           ? interest.name || "—"
                           : "Removed"}
                       </td>
                       <td className="py-3 pr-4 text-sm font-medium text-foreground">
-                        {interest.status === "active"
+                        {interest.status !== "unsubscribed"
                           ? interest.email
                           : "Removed"}
                       </td>
+                      <td className="py-3 pr-4 text-sm text-foreground-secondary">
+                        {interest.status !== "unsubscribed"
+                          ? interest.groups
+                              ?.map((group) =>
+                                group === "startup"
+                                  ? "Startup people"
+                                  : "Business leaders",
+                              )
+                              .join(", ") || "Working room"
+                          : "—"}
+                      </td>
                       <td className="max-w-md py-3 pr-4 text-sm text-foreground-secondary">
-                        {interest.status === "active"
+                        {interest.status !== "unsubscribed"
                           ? interest.exploration || "—"
                           : "—"}
                       </td>
                       <td className="max-w-md py-3 pr-4 text-sm text-foreground-secondary">
-                        {interest.status === "active"
+                        {interest.status !== "unsubscribed"
                           ? interest.accessNeeds || "—"
                           : "—"}
                       </td>
                       <td className="py-3 pr-4 text-xs text-foreground-secondary">
-                        {interest.status === "active"
+                        {interest.status !== "unsubscribed"
                           ? interest.participation?.replace("_", " ") || "—"
                           : "—"}
                       </td>
                       <td className="max-w-xs py-3 pr-4 text-xs text-foreground-secondary">
-                        {interest.status === "active"
+                        {interest.status !== "unsubscribed"
                           ? interest.availability?.join(", ") || "—"
                           : "—"}
                       </td>

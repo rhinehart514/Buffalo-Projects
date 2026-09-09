@@ -13,6 +13,7 @@ import {
   type CohortParticipantV1,
   type CohortRecordV1,
 } from "./contracts";
+import { freezeDeep } from "./freezeDeep";
 import { isPublicCohortSummary } from "./policy";
 
 export const COHORT_PUBLIC_PROJECTION_VERSION = "1.0.0" as const;
@@ -83,18 +84,6 @@ export interface CohortPrivateProjectionV1 {
   readonly meetings: readonly CohortPrivateMeetingProjectionV1[];
 }
 
-function freezeDeep<T>(value: T, seen: WeakSet<object> = new WeakSet()): T {
-  if (typeof value !== "object" || value === null || seen.has(value)) {
-    return value;
-  }
-  seen.add(value);
-  for (const nested of Object.values(value)) {
-    freezeDeep(nested, seen);
-  }
-  Object.freeze(value);
-  return value;
-}
-
 /**
  * Compile only the intentionally public fields. No participant, grant,
  * invitation, revision, contact, or meeting-link value is copied here.
@@ -141,20 +130,6 @@ export function projectParticipantForCohort(
   );
 }
 
-/** Public summaries may show only participant-chosen display names. */
-export function projectPublicParticipantDisplay(
-  participant: CohortParticipantV1,
-): { readonly name: string } | null {
-  if (
-    participant.status !== "active" ||
-    !participant.publicDisplay.enabled ||
-    !participant.publicDisplay.name
-  ) {
-    return null;
-  }
-  return { name: participant.publicDisplay.name };
-}
-
 function projectPrivateMeeting(
   meeting: CohortMeetingV1,
 ): CohortPrivateMeetingProjectionV1 {
@@ -193,51 +168,10 @@ export function projectPrivateCohort(
   return freezeDeep(projection);
 }
 
-/**
- * A public summary's intentionally small field set is regression-checked by
- * this helper. It is useful to adapters before sending a response to a
- * browser, embed, or public MCP client.
- */
-export function serializePublicCohortSummary(
-  cohort: CohortRecordV1,
-  options: { readonly generatedAt?: string } = {},
-): Record<string, unknown> | null {
-  const projection = projectPublicCohortSummary(cohort, options);
-  return projection ? { ...projection } : null;
-}
-
 /** No accidental raw child record can be passed as a public summary. */
 export function isPublicCohortSummaryProjection(
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard validates an untrusted projection before public use.
   value: unknown,
 ): value is CohortPublicSummaryV1 {
   return publicSummarySchema.safeParse(value).success;
-}
-
-export function isPrivateCohortProjection(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard validates an untrusted projection before private use.
-  value: unknown,
-): value is CohortPrivateProjectionV1 {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const candidate = value as Record<string, unknown>;
-  if (
-    candidate["schemaVersion"] !== 1 ||
-    candidate["projectionVersion"] !== COHORT_PRIVATE_PROJECTION_VERSION ||
-    candidate["kind"] !== "cohort-private"
-  ) {
-    return false;
-  }
-  return (
-    cohortRecordSchema.safeParse(candidate["cohort"]).success &&
-    Array.isArray(candidate["participants"]) &&
-    candidate["participants"].every(
-      (item) => participantProjectionSchema.safeParse(item).success,
-    ) &&
-    Array.isArray(candidate["meetings"]) &&
-    candidate["meetings"].every(
-      (item) => privateMeetingProjectionSchema.safeParse(item).success,
-    )
-  );
 }

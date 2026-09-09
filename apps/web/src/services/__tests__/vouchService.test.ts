@@ -26,6 +26,12 @@ const submission = {
   outcome: "A useful result was delivered",
 };
 
+// These adapter tests replace collection/transaction behavior below. Never
+// initialize the production Admin SDK just to capture its original methods.
+vi.mock("@/services/firebaseAdmin", () => ({
+  adminDb: { collection: vi.fn(), runTransaction: vi.fn() },
+}));
+
 interface FakeTransactionReference {
   collection: string;
   id: string;

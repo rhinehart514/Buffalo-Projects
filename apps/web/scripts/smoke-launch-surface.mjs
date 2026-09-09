@@ -23,14 +23,14 @@ const checks = [
     path: "/open-cohort",
     status: 200,
     includes: [
-      "Bring something you want to move forward.",
-      "Late September 2026 is being explored",
-      "The evening and operating details are not confirmed.",
+      "Find your people.",
+      "Cohorts start October 13, 2026",
+      "Meeting times and participation will be",
       ...(cohortInterestEnabled
         ? [
-            "Which evening could work for you?",
+            "Which cohort interests you?",
             'name="email"',
-            "Email me a confirmation link",
+            "Send confirmation link",
           ]
         : [
             "Signup is temporarily unavailable.",
@@ -39,7 +39,7 @@ const checks = [
     ],
     excludes: cohortInterestEnabled
       ? ["Signup is temporarily unavailable."]
-      : ['name="email"', "Email me a confirmation link"],
+      : ['name="email"', "Send confirmation link"],
   },
   {
     name: "retired targets redirect",
@@ -83,7 +83,7 @@ const checks = [
     includes: [
       "Organizations in Buffalo",
       "Find an organization",
-      'aria-label="Organization directory"',
+      'aria-labelledby="directory-title"',
     ],
   },
   {

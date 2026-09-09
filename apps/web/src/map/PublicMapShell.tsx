@@ -20,7 +20,6 @@ import {
 } from "react";
 import type { RefObject } from "react";
 
-import { CohortsIntroduction } from "./CohortsIntroduction";
 import {
   eventTimePresentation,
   groupEventResults,
@@ -28,7 +27,6 @@ import {
   type EventTimePresentation,
   type EventTimeScope,
 } from "./eventPresentation";
-import { MapIntroduction } from "./MapIntroduction";
 import { MapNavigation } from "./MapNavigation";
 import {
   filterPublicMapFieldItems,
@@ -37,6 +35,7 @@ import {
   type PublicMapObjectInspectorProjection,
 } from "./projections";
 import styles from "./PublicMapShell.module.css";
+import { RotatingSearchHint } from "./RotatingSearchHint";
 import type {
   PublicMapBounds,
   PublicMapFieldItem,
@@ -75,6 +74,30 @@ import {
 const PublicMapCanvas = dynamic(
   () => import("./PublicMapCanvas").then((module) => module.PublicMapCanvas),
   { ssr: false },
+);
+
+const MapIntroduction = dynamic(
+  () => import("./MapIntroduction").then((module) => module.MapIntroduction),
+  {
+    loading: () => (
+      <p className={styles["panelLoading"]} role="status">
+        Loading what’s new…
+      </p>
+    ),
+  },
+);
+const CohortsIntroduction = dynamic(
+  () =>
+    import("./CohortsIntroduction").then(
+      (module) => module.CohortsIntroduction,
+    ),
+  {
+    loading: () => (
+      <p className={styles["panelLoading"]} role="status">
+        Loading cohorts…
+      </p>
+    ),
+  },
 );
 
 const LAYERS: ReadonlyArray<{
@@ -780,7 +803,11 @@ export function PublicMapShell({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [hydrated, setHydrated] = useState(false);
-  const [cohortsOpen, setCohortsOpen] = useState(false);
+  const cohortsRequested = searchParams.has("cohorts");
+  const [cohortsOpen, setCohortsVisible] = useState(cohortsRequested);
+  useEffect(() => {
+    setCohortsVisible(cohortsRequested);
+  }, [cohortsRequested]);
   const initialView = useMemo(
     () =>
       readPublicMapView(pathname, new URLSearchParams(searchParams.toString())),
@@ -788,8 +815,36 @@ export function PublicMapShell({
   );
   const [layers, setLayers] = useState<PublicMapLayer[]>(initialView.layers);
   const [query, setQuery] = useState(initialView.query);
+  const [composerFocused, setComposerFocused] = useState(false);
   const deferredQuery = useDeferredValue(query);
-  const [savedOnly, setSavedOnly] = useState(false);
+  const savedRequested = searchParams.has("saved") && !cohortsRequested;
+  const [savedOnly, setSavedOnly] = useState(savedRequested);
+  useEffect(() => {
+    setSavedOnly(savedRequested);
+  }, [savedRequested]);
+
+  function setMapPanel(panel: "cohorts" | "saved" | null) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("cohorts");
+    url.searchParams.delete("saved");
+    if (panel) {
+      url.searchParams.set(panel, "1");
+    }
+    setCohortsVisible(panel === "cohorts");
+    setSavedOnly(panel === "saved");
+    setDetailsOpen(false);
+    const destination = `${url.pathname}${url.search}${url.hash}`;
+    if (
+      destination !==
+      `${window.location.pathname}${window.location.search}${window.location.hash}`
+    ) {
+      window.history.pushState(null, "", destination);
+    }
+  }
+
+  function setCohortsOpen(open: boolean) {
+    setMapPanel(open ? "cohorts" : null);
+  }
   const [displayMode, setDisplayMode] = useState<"split" | "list" | "map">(
     "split",
   );
@@ -884,11 +939,23 @@ export function PublicMapShell({
   }, []);
 
   useEffect(() => {
-    if (liveClock) {
-      setNow(new Date());
-    }
-    const interval = window.setInterval(() => setNow(new Date()), 60_000);
-    return () => window.clearInterval(interval);
+    let interval: number | undefined;
+    const syncVisibility = () => {
+      window.clearInterval(interval);
+      if (document.visibilityState === "hidden") {
+        return;
+      }
+      if (liveClock) {
+        setNow(new Date());
+      }
+      interval = window.setInterval(() => setNow(new Date()), 60_000);
+    };
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
   }, [liveClock]);
 
   useEffect(() => {
@@ -1264,6 +1331,7 @@ export function PublicMapShell({
     <Field
       as="div"
       className={`${styles["shell"]} bp-system`}
+      data-cohorts={cohortsOpen ? "true" : undefined}
       data-bp-map-shell
       data-lens={activeLens}
       data-display={displayMode}
@@ -1297,15 +1365,23 @@ export function PublicMapShell({
           onSubmit={(event) => event.preventDefault()}
         >
           <MagnifyingGlass aria-hidden />
-          <Input
-            ref={composerRef}
-            type="search"
-            value={query}
-            onChange={(event) => updateQuery(event.target.value)}
-            placeholder="Search Buffalo"
-            aria-label="Search the Buffalo map"
-            autoComplete="off"
-          />
+          <div
+            className={styles["searchEntry"]}
+            data-hint={(!query && !composerFocused) || undefined}
+          >
+            <Input
+              ref={composerRef}
+              type="search"
+              value={query}
+              onChange={(event) => updateQuery(event.target.value)}
+              onFocus={() => setComposerFocused(true)}
+              onBlur={() => setComposerFocused(false)}
+              placeholder="Search Buffalo"
+              aria-label="Search the Buffalo map"
+              autoComplete="off"
+            />
+            <RotatingSearchHint active={!query && !composerFocused} />
+          </div>
           {query ? (
             <Button
               type="button"
@@ -1336,7 +1412,7 @@ export function PublicMapShell({
                 onClick={() => {
                   introduction.dismiss();
                   setSaveNotice(null);
-                  setSavedOnly((current) => !current);
+                  setMapPanel(savedOnly ? null : "saved");
                 }}
               >
                 <BookmarkSimple
@@ -1365,6 +1441,7 @@ export function PublicMapShell({
           }
           onCohorts={() => {
             introduction.dismiss();
+            setDisplayMode("split");
             setCohortsOpen(true);
           }}
           onIntroduction={() => {
@@ -1378,6 +1455,7 @@ export function PublicMapShell({
         <MapIntroduction
           onCohorts={() => {
             introduction.dismiss();
+            setDisplayMode("split");
             setCohortsOpen(true);
           }}
           animate={introduction.animate}
@@ -1394,7 +1472,15 @@ export function PublicMapShell({
         aria-label="Buffalo map controls and results"
       >
         {cohortsOpen ? (
-          <CohortsIntroduction open onOpenChange={setCohortsOpen} />
+          <CohortsIntroduction
+            open
+            onOpenChange={(open) => {
+              setCohortsOpen(open);
+              if (!open) {
+                composerRef.current?.focus();
+              }
+            }}
+          />
         ) : (
           <section
             className={styles["resultsRail"]}
@@ -1444,6 +1530,7 @@ export function PublicMapShell({
                     onValueChange={(value) => {
                       if (value === "cohorts") {
                         setDetailsOpen(false);
+                        setDisplayMode("split");
                         setCohortsOpen(true);
                         return;
                       }
@@ -1630,7 +1717,7 @@ export function PublicMapShell({
         ) : null}
       </Frame>
 
-      {!introduction.open ? (
+      {!introduction.open && !cohortsOpen ? (
         <Button
           variant="primary"
           size="lg"

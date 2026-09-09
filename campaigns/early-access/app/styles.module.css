@@ -53,9 +53,6 @@
   color: var(--muted);
   margin-top: 24px;
 }
-.desktopBreak {
-  display: none;
-}
 .heroActions {
   display: flex;
   flex-direction: column;
@@ -111,22 +108,6 @@
   line-height: 26px;
   color: var(--muted);
   margin-top: 24px;
-}
-.expectation {
-  margin-top: 32px;
-  padding-left: 0;
-  font-size: 14px;
-  line-height: 22px;
-  max-width: 380px;
-}
-.expectation strong {
-  display: block;
-  margin-top: 24px;
-  font-weight: 500;
-}
-.expectation p {
-  color: var(--muted);
-  margin-top: 8px;
 }
 .form {
   display: grid;

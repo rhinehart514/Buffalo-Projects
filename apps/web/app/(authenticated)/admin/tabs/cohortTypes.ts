@@ -15,9 +15,10 @@ interface CohortInterestBaseWire {
 
 export type CohortInterestWire =
   | (CohortInterestBaseWire & {
-      status: "active";
+      status: "active" | "pending";
       email: string;
       name?: string;
+      groups?: Array<"startup" | "business">;
       exploration?: string;
       accessNeeds?: string;
       experience?: "new" | "experimenting" | "building";
@@ -33,8 +34,8 @@ export type CohortInterestWire =
         | "flexible"
         | "other"
       >;
-      communicationConsent: true;
-      communicationConsentAt: string;
+      communicationConsent?: true;
+      communicationConsentAt?: string;
       unsubscribedAt: null;
     })
   | (CohortInterestBaseWire & {

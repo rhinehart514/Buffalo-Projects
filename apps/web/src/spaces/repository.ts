@@ -27,7 +27,6 @@ import { adminDb } from "@/services/firebaseAdmin";
 /** Versioned aggregate locations. Legacy `orgs` and Builder trees are never read. */
 export const SPACES_COLLECTION = "spacesV2" as const;
 export const SPACE_GRANTS_SUBCOLLECTION = "grants" as const;
-export const SPACE_INVITATIONS_SUBCOLLECTION = "invitations" as const;
 export const SPACE_REQUESTS_SUBCOLLECTION = "useRequests" as const;
 export const SPACE_REVISIONS_SUBCOLLECTION = "revisions" as const;
 export const SPACE_SLUG_CLAIMS_COLLECTION = "spaceSlugClaims" as const;
@@ -85,9 +84,6 @@ export type SpacePatch = Partial<
 export function spacesCollection(db: Firestore = adminDb): CollectionReference {
   return db.collection(SPACES_COLLECTION);
 }
-
-/** Alias retained for callers that use the singular domain name. */
-export const spaceCollection = spacesCollection;
 
 export function spaceDocument(
   spaceId: string,
@@ -635,20 +631,4 @@ export function createSpaceRepository(
   options: SpaceRepositoryOptions = {},
 ): SpaceRepository {
   return new SpaceRepository(options);
-}
-
-export async function getSpace(spaceId: string): Promise<SpaceRecordV1 | null> {
-  return new SpaceRepository().get(spaceId);
-}
-
-export async function getSpaceBySlug(
-  slug: string,
-): Promise<SpaceRecordV1 | null> {
-  return new SpaceRepository().getBySlug(slug);
-}
-
-export async function getSpaces(
-  options: { readonly includeClosed?: boolean; readonly limit?: number } = {},
-): Promise<readonly SpaceRecordV1[]> {
-  return new SpaceRepository().list(options);
 }

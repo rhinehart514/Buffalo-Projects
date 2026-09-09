@@ -9,7 +9,6 @@
 
 export const SPACE_SCHEMA_VERSION = 1 as const;
 export const SPACE_GRANT_SCHEMA_VERSION = 1 as const;
-export const SPACE_INVITATION_SCHEMA_VERSION = 1 as const;
 export const SPACE_REQUEST_SCHEMA_VERSION = 1 as const;
 export const SPACE_REVISION_SCHEMA_VERSION = 1 as const;
 
@@ -130,20 +129,6 @@ export interface SpaceGrantV1 {
   readonly updatedAt: string;
   readonly expiresAt: string | null;
   readonly revokedAt?: string | null;
-}
-
-export interface SpaceInvitationV1 {
-  readonly schemaVersion: typeof SPACE_INVITATION_SCHEMA_VERSION;
-  readonly id: string;
-  readonly spaceId: string;
-  readonly intendedRole: SpaceRole;
-  readonly invitedAddress: string | null;
-  readonly tokenHash: string;
-  readonly inviterId: string;
-  readonly createdAt: string;
-  readonly expiresAt: string;
-  readonly acceptedSubjectId: string | null;
-  readonly status: "pending" | "accepted" | "expired" | "revoked";
 }
 
 /**

@@ -95,7 +95,7 @@ describe("management dispatcher", () => {
     ).toHaveAttribute("href", "/manage/spaces/space%3A469-franklin");
     expect(
       screen.getByText(
-        "Live record. Review the authored facts before publishing a change.",
+        "Manage offerings, keep information current, and work with your team.",
       ),
     ).toBeInTheDocument();
     expect(

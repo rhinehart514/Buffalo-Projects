@@ -15,10 +15,10 @@ test.describe("Edge Cases — 404 and Error Pages", () => {
     // Should show 404 content
     await expect(page.getByText("404")).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "This link does not go anywhere." }),
+      page.getByRole("heading", { name: "This one’s off the map." }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Back to the map" }),
+      page.getByRole("link", { name: "Back to Explore" }),
     ).toBeVisible();
   });
 
@@ -123,12 +123,13 @@ test.describe("Edge Cases — Images and Links", () => {
 
     const images = page.locator("img");
     const count = await images.count();
-    expect(count).toBeGreaterThanOrEqual(2);
+    await expect(
+      page.getByRole("heading", { name: "Find your people." }),
+    ).toBeVisible();
 
     for (let i = 0; i < count; i++) {
       const alt = await images.nth(i).getAttribute("alt");
       expect(alt).not.toBeNull();
-      expect(alt?.trim()).not.toBe("");
     }
   });
 

@@ -27,9 +27,6 @@ export const verifiedAccessTokenClaimsSchema = z
     resource: urlClaimSchema.optional(),
   })
   .passthrough();
-export type VerifiedAccessTokenClaims = z.infer<
-  typeof verifiedAccessTokenClaimsSchema
->;
 
 export const protectedResourceMetadataSchema = z
   .object({
@@ -39,9 +36,6 @@ export const protectedResourceMetadataSchema = z
     bearer_methods_supported: z.array(z.literal("header")).min(1).max(1),
   })
   .strict();
-export type ProtectedResourceMetadata = z.infer<
-  typeof protectedResourceMetadataSchema
->;
 
 export type AccessTokenValidationFailure =
   | "malformed_claims"
@@ -325,10 +319,4 @@ export function validateMcpAuthInfo(
       issuer: "unknown",
     },
   };
-}
-
-export interface VerifiedTokenProvider {
-  /** Implemented by the chosen OAuth/JWT provider; never by this contract package. */
-  // oxlint-disable-next-line anti-slop/no-unknown-returns -- Provider output remains untrusted until validateVerifiedAccessToken parses it.
-  verify(token: string): Promise<unknown>;
 }

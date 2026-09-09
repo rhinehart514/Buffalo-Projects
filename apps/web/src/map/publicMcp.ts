@@ -1,6 +1,5 @@
 import "server-only";
 
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { getPublicMapItems } from "./data";
@@ -222,50 +221,4 @@ export async function findWhatMatters(
         "This search is accountless and read-only. It does not create a Project, save the request, or publish a person's identity or work.",
     },
   });
-}
-
-const SERVER_INSTRUCTIONS =
-  "Use find_what_matters to find current jobs or events in Buffalo or Western New York, including locations connected to those records. Return only relevant published records, explain why each fits, include the credited source and direct action link, and state important gaps. If the person asks for help building, learning, solving, or contributing, return a job or event only when it directly fits; this tool does not perform or continue their work. Buffalo Projects does not control an employer's or event host's rules or decisions. The tool is free, accountless, read-only, and does not save the person's request.";
-
-export function createPublicBuffaloMcpServer(
-  dependencies: FindWhatMattersDependencies = {},
-): McpServer {
-  const server = new McpServer(
-    { name: "buffalo-projects-public", version: "0.1.0" },
-    { instructions: SERVER_INSTRUCTIONS },
-  );
-
-  server.registerTool(
-    "find_what_matters",
-    {
-      title: "Find what matters in Buffalo",
-      description:
-        "Find current jobs or events in Buffalo or Western New York, including locations connected to those records. Returns source links, freshness, relevance reasons, and known gaps. It does not perform the person's work, save the request, or make source-owned decisions.",
-      inputSchema: findWhatMattersInputSchema,
-      outputSchema: findWhatMattersOutputSchema,
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: true,
-      },
-    },
-    async (input) => {
-      const result = await findWhatMatters(input, dependencies);
-      return {
-        structuredContent: result,
-        content: [
-          {
-            type: "text",
-            text:
-              result.results.length === 0
-                ? `No current public results matched: ${result.interpretation}. Say that plainly, preserve the stated criteria, and do not invent an alternative.`
-                : `Found ${result.results.length} current source-attributed result${result.results.length === 1 ? "" : "s"}: ${result.interpretation}. Use the structured result to explain fit, gaps, freshness, and the real source-owned next action.`,
-          },
-        ],
-      };
-    },
-  );
-
-  return server;
 }

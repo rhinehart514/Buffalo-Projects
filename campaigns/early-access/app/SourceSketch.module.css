@@ -170,11 +170,6 @@
   font-size: 12px;
   line-height: 20px;
 }
-.replay {
-  gap: 8px;
-  color: var(--muted);
-  min-height: 44px;
-}
 .details {
   max-width: 1280px;
   margin: 72px auto 0;
@@ -340,9 +335,6 @@
     :is(.provider, .rocket, .notebook, .note, .building, .door, .pencil) {
     animation: none;
   }
-  .replay {
-    display: none;
-  }
   .choice,
   .plus {
     transition: none;
@@ -386,11 +378,6 @@
   .public a {
     font-size: 12px;
   }
-}
-
-.replay {
-  flex-shrink: 0;
-  white-space: nowrap;
 }
 @media (max-width: 767px) {
   .choices {

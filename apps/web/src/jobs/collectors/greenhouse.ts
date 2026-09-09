@@ -6,7 +6,6 @@ import {
   buildSource,
   canonicalUrl,
   collectorFailure,
-  collectorJobsWithEvidence,
   collectorResult,
   employmentTypeFromText,
   externalIdFromUrl,
@@ -23,7 +22,6 @@ import {
 import {
   DEFAULT_MAX_PAGES,
   type CollectorFailure,
-  type CollectorJobArray,
   type CollectorFetchOptions,
   type CollectorResult,
   type GreenhouseCollectorConfig,
@@ -261,14 +259,5 @@ export async function collectGreenhouseJobsResult(
     httpStatus,
     detailFailures,
     failures,
-  );
-}
-
-export async function collectGreenhouseJobs(
-  config: GreenhouseCollectorConfig,
-  options: CollectorFetchOptions = {},
-): Promise<CollectorJobArray> {
-  return collectorJobsWithEvidence(
-    await collectGreenhouseJobsResult(config, options),
   );
 }

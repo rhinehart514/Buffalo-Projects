@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildLocalSearchIntent } from "@/map/publicSearch";
-import { createPublicBuffaloMcpServer } from "@/map/publicMcp";
+import { createPublicNetworkMcpServer } from "./publicNetwork";
 
 import { DELETE, GET, OPTIONS } from "./route";
 import { handlePublicMcpRequest } from "./handler";
@@ -35,17 +35,19 @@ function post(request: Request): Promise<Response> {
   return handlePublicMcpRequest(request, {
     enforceRateLimit: async () => ({ allowed: true }),
     createServer: () =>
-      createPublicBuffaloMcpServer({
-        interpret: async (request) => ({
-          intent: buildLocalSearchIntent(request),
-          mode: "local",
-        }),
+      createPublicNetworkMcpServer({
+        discoveryDependencies: {
+          interpret: async (request) => ({
+            intent: buildLocalSearchIntent(request),
+            mode: "local",
+          }),
+        },
       }),
   });
 }
 
 describe("/mcp", () => {
-  it("negotiates MCP and advertises only the public read-only tool", async () => {
+  it("negotiates MCP and advertises the production public read-only tools", async () => {
     const initialized = await post(
       mcpRequest({
         jsonrpc: "2.0",
@@ -73,8 +75,22 @@ describe("/mcp", () => {
     const listedBody = await listed.json();
 
     expect(listed.status).toBe(200);
-    expect(listedBody.result.tools).toHaveLength(1);
-    expect(listedBody.result.tools[0]).toMatchObject({
+    expect(
+      listedBody.result.tools.map((tool: { name: string }) => tool.name),
+    ).toContain("network_find_organization");
+    expect(
+      listedBody.result.tools.every(
+        (tool: {
+          annotations: { readOnlyHint: boolean; destructiveHint: boolean };
+        }) =>
+          tool.annotations.readOnlyHint && !tool.annotations.destructiveHint,
+      ),
+    ).toBe(true);
+    expect(
+      listedBody.result.tools.find(
+        (tool: { name: string }) => tool.name === "find_what_matters",
+      ),
+    ).toMatchObject({
       name: "find_what_matters",
       annotations: {
         readOnlyHint: true,

@@ -1,8 +1,11 @@
+import {
+  filterPublicMapFieldItems,
+  projectPublicMapFieldItem,
+} from "./projections";
 import { describe, expect, it } from "vitest";
 
 import {
   buildPublicMapItems,
-  filterPublicMapItems,
   locatePublicPlaces,
   readPublicMapView,
 } from "./publicMap";
@@ -379,12 +382,16 @@ describe("public map boundary", () => {
       "Engineer",
     ]);
     expect(
-      filterPublicMapItems(records, { query: "engineer", layers: ["job"] }),
-    ).toContain(organization);
+      filterPublicMapFieldItems(records.map(projectPublicMapFieldItem), {
+        query: "engineer",
+        layers: ["job"],
+      }),
+    ).toContainEqual(expect.objectContaining({ id: organization?.id }));
     expect(
-      filterPublicMapItems(records, { query: "", layers: ["place"] }).map(
-        (item) => item.id,
-      ),
+      filterPublicMapFieldItems(records.map(projectPublicMapFieldItem), {
+        query: "",
+        layers: ["place"],
+      }).map((item) => item.id),
     ).toContain(organization?.id);
   });
 
@@ -471,9 +478,10 @@ describe("public map boundary", () => {
     });
 
     expect(
-      filterPublicMapItems(records, { query: "", layers: ["place"] }).map(
-        (item) => item.title,
-      ),
+      filterPublicMapFieldItems(records.map(projectPublicMapFieldItem), {
+        query: "",
+        layers: ["place"],
+      }).map((item) => item.title),
     ).not.toContain("Regional employer");
   });
 
@@ -511,10 +519,13 @@ describe("public map boundary", () => {
       events: [],
     });
 
-    const place = filterPublicMapItems(records, {
-      query: "",
-      layers: ["place"],
-    }).find((item) => item.title === "Example Works");
+    const place = filterPublicMapFieldItems(
+      records.map(projectPublicMapFieldItem),
+      {
+        query: "",
+        layers: ["place"],
+      },
+    ).find((item) => item.title === "Example Works");
     expect(place?.mapPlacements).toEqual([
       expect.objectContaining({
         geometry: expect.objectContaining({
@@ -897,9 +908,10 @@ describe("public map boundary", () => {
 describe("public map query", () => {
   it("filters by layer and ordinary-language text while preserving stable order", () => {
     expect(
-      filterPublicMapItems(items, { query: "builder", layers: ["event"] }).map(
-        (item) => item.id,
-      ),
+      filterPublicMapFieldItems(items.map(projectPublicMapFieldItem), {
+        query: "builder",
+        layers: ["event"],
+      }).map((item) => item.id),
     ).toEqual(["event:1"]);
   });
 

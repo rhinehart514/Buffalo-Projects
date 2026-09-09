@@ -1,11 +1,14 @@
 import type { CollectorFetcher, CollectorResponse } from "../types";
-import { fetchText } from "../http";
+import { fetchTextWithStatus } from "../http";
 import type { CollectorError } from "../http";
-import { collectGreenhouseJobs } from "../greenhouse";
-import { collectJsonLdJobs, extractJsonLdJobPostings } from "../jsonld";
-import { collectLeverJobs } from "../lever";
+import { collectGreenhouseJobsResult } from "../greenhouse";
+import {
+  collectJsonLdJobsResult,
+  extractJsonLdJobPostingsWithEvidence,
+} from "../jsonld";
+import { collectLeverJobsResult } from "../lever";
 import { collectConsiderJobsResult } from "../consider";
-import { collectWorkdayJobs, collectWorkdayJobsResult } from "../workday";
+import { collectWorkdayJobsResult } from "../workday";
 import {
   greenhousePage,
   jsonLdHtml,
@@ -57,19 +60,21 @@ describe("public jobs collectors", () => {
       return jsonResponse(workdayDetail);
     };
 
-    const jobs = await collectWorkdayJobs(
-      {
-        host: "https://careers.example.test",
-        tenant: "example",
-        board: "External_Career_Site",
-        sourceId: "example-workday",
-        organization: "Example Employer",
-        pageSize: 1,
-        maxPages: 2,
-        includeDetails: true,
-      },
-      { fetcher },
-    );
+    const jobs = (
+      await collectWorkdayJobsResult(
+        {
+          host: "https://careers.example.test",
+          tenant: "example",
+          board: "External_Career_Site",
+          sourceId: "example-workday",
+          organization: "Example Employer",
+          pageSize: 1,
+          maxPages: 2,
+          includeDetails: true,
+        },
+        { fetcher },
+      )
+    ).jobs;
 
     expect(calls).toHaveLength(2);
     expect(calls[0]?.url).toBe(
@@ -110,16 +115,18 @@ describe("public jobs collectors", () => {
         : jsonResponse(greenhousePage);
     };
 
-    const jobs = await collectGreenhouseJobs(
-      {
-        boardToken: "example",
-        sourceId: "example-greenhouse",
-        organization: "Example Media",
-        pageSize: 2,
-        maxPages: 2,
-      },
-      { fetcher },
-    );
+    const jobs = (
+      await collectGreenhouseJobsResult(
+        {
+          boardToken: "example",
+          sourceId: "example-greenhouse",
+          organization: "Example Media",
+          pageSize: 2,
+          maxPages: 2,
+        },
+        { fetcher },
+      )
+    ).jobs;
 
     expect(calls).toHaveLength(2);
     expect(jobs).toHaveLength(2);
@@ -144,16 +151,18 @@ describe("public jobs collectors", () => {
         : jsonResponse(leverPage);
     };
 
-    const jobs = await collectLeverJobs(
-      {
-        companySlug: "example",
-        sourceId: "example-lever",
-        organization: "Example Company",
-        pageSize: 2,
-        maxPages: 2,
-      },
-      { fetcher },
-    );
+    const jobs = (
+      await collectLeverJobsResult(
+        {
+          companySlug: "example",
+          sourceId: "example-lever",
+          organization: "Example Company",
+          pageSize: 2,
+          maxPages: 2,
+        },
+        { fetcher },
+      )
+    ).jobs;
 
     expect(calls).toHaveLength(2);
     expect(jobs).toHaveLength(2);
@@ -168,6 +177,35 @@ describe("public jobs collectors", () => {
     expect(jobs[0]?.applicationUrl).not.toContain("/apply");
   });
 
+  it.each(["TEMPORARY", "SEASONAL"])(
+    "keeps %s employer postings in temporary opportunities",
+    (employmentType) => {
+      const html = `<script type="application/ld+json">${JSON.stringify({
+        "@type": "JobPosting",
+        title: "Seasonal operations assistant",
+        description: "Support the Buffalo office during its busy season.",
+        url: "https://careers.example.test/jobs/seasonal-assistant",
+        employmentType,
+        hiringOrganization: { name: "Example Company" },
+      })}</script>`;
+      const result = extractJsonLdJobPostingsWithEvidence(
+        html,
+        "https://careers.example.test/jobs/seasonal-assistant",
+        {
+          source: {
+            sourceId: "example-jsonld",
+            organization: "Example Company",
+            sourceUrl: "https://careers.example.test/jobs",
+            sourceTier: "canonical-employer",
+            sector: "education",
+          },
+        },
+      );
+      expect(result.jobs).toHaveLength(1);
+      expect(result.jobs[0]?.opportunityKind).toBe("temporary");
+    },
+  );
+
   it("extracts generic JobPosting JSON-LD without inventing missing fields", async () => {
     const source = {
       sourceId: "example-jsonld",
@@ -176,11 +214,11 @@ describe("public jobs collectors", () => {
       sourceTier: "canonical-employer" as const,
       sector: "education" as const,
     };
-    const extracted = extractJsonLdJobPostings(
+    const extracted = extractJsonLdJobPostingsWithEvidence(
       jsonLdHtml,
       "https://careers.example.test/jobs/research-coordinator-R-7788",
       { source },
-    );
+    ).jobs;
 
     expect(extracted).toHaveLength(1);
     expect(extracted[0]).toMatchObject({
@@ -202,13 +240,15 @@ describe("public jobs collectors", () => {
     });
     expect(extracted[0]?.location).toMatchObject({ country: "US" });
 
-    const jobs = await collectJsonLdJobs(
-      {
-        url: "https://careers.example.test/jobs/research-coordinator-R-7788",
-        source,
-      },
-      { fetcher: async () => htmlResponse(jsonLdHtml) },
-    );
+    const jobs = (
+      await collectJsonLdJobsResult(
+        {
+          url: "https://careers.example.test/jobs/research-coordinator-R-7788",
+          source,
+        },
+        { fetcher: async () => htmlResponse(jsonLdHtml) },
+      )
+    ).jobs;
     expect(jobs).toHaveLength(1);
   });
 
@@ -222,11 +262,11 @@ describe("public jobs collectors", () => {
       hiringOrganization: { name: "Example Employer" },
     })}</script>`;
 
-    const [posting] = extractJsonLdJobPostings(
+    const [posting] = extractJsonLdJobPostingsWithEvidence(
       html,
       "https://careers.example.test/jobs",
       { organization: "Example Employer" },
-    );
+    ).jobs;
 
     expect(posting).toMatchObject({
       url: null,
@@ -244,17 +284,26 @@ describe("public jobs collectors", () => {
       hiringOrganization: { name: "Embedded Alias LLC" },
     })}</script>`;
 
-    expect(() =>
-      extractJsonLdJobPostings(html, "https://careers.example.test/jobs", {
-        organization: "Configured Employer",
-      }),
+    expect(
+      () =>
+        extractJsonLdJobPostingsWithEvidence(
+          html,
+          "https://careers.example.test/jobs",
+          {
+            organization: "Configured Employer",
+          },
+        ).jobs,
     ).toThrow(/does not match configured organization/);
 
     expect(
-      extractJsonLdJobPostings(html, "https://careers.example.test/jobs", {
-        organization: "Configured Employer",
-        organizationAliases: ["Embedded Alias LLC"],
-      }),
+      extractJsonLdJobPostingsWithEvidence(
+        html,
+        "https://careers.example.test/jobs",
+        {
+          organization: "Configured Employer",
+          organizationAliases: ["Embedded Alias LLC"],
+        },
+      ).jobs,
     ).toHaveLength(1);
   });
 
@@ -274,9 +323,13 @@ describe("public jobs collectors", () => {
       value,
     )}</script>`;
     expect(
-      extractJsonLdJobPostings(html, "https://careers.example.test/jobs", {
-        maxDepth: 16,
-      }),
+      extractJsonLdJobPostingsWithEvidence(
+        html,
+        "https://careers.example.test/jobs",
+        {
+          maxDepth: 16,
+        },
+      ).jobs,
     ).toHaveLength(0);
   });
 
@@ -423,7 +476,7 @@ describe("public jobs collectors", () => {
     const fetcher: CollectorFetcher = async () =>
       jsonResponse({ ok: true }, 10);
     await expect(
-      fetchText("https://careers.example.test/large", {
+      fetchTextWithStatus("https://careers.example.test/large", {
         fetcher,
         maxResponseBytes: 5,
         ...approvedFetchPolicy,
@@ -442,7 +495,7 @@ describe("public jobs collectors", () => {
       });
 
     await expect(
-      fetchText("https://careers.example.test/slow", {
+      fetchTextWithStatus("https://careers.example.test/slow", {
         fetcher,
         timeoutMs: 5,
         ...approvedFetchPolicy,
@@ -458,7 +511,7 @@ describe("public jobs collectors", () => {
     };
 
     await expect(
-      fetchText("https://public.example.test/jobs", {
+      fetchTextWithStatus("https://public.example.test/jobs", {
         fetcher,
         ...approvedFetchPolicy,
       }),
@@ -481,7 +534,7 @@ describe("public jobs collectors", () => {
     });
 
     await expect(
-      fetchText("https://careers.example.test/jobs", {
+      fetchTextWithStatus("https://careers.example.test/jobs", {
         fetcher,
         ...approvedFetchPolicy,
       }),
@@ -503,7 +556,7 @@ describe("public jobs collectors", () => {
     });
 
     await expect(
-      fetchText("https://careers.example.test/jobs", {
+      fetchTextWithStatus("https://careers.example.test/jobs", {
         fetcher,
         ...approvedFetchPolicy,
       }),

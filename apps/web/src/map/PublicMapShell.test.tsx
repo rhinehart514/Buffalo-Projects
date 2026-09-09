@@ -7,6 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type * as NextDynamic from "next/dynamic";
 import type { ReactElement } from "react";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,46 +27,54 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 
-vi.mock("next/dynamic", () => ({
-  default: () =>
-    function MapStub({
-      items,
-      hoveredId,
-      temporalFocus,
-      onSelect,
-    }: {
-      items: readonly PublicMapItem[];
-      hoveredId: string | null;
-      temporalFocus: {
-        id: string;
-        state: "happening" | "soon";
-        label: string;
-      } | null;
-      onSelect: (id: string) => void;
-    }) {
-      return (
-        <div
-          aria-label="Map stub"
-          data-hovered-id={hoveredId ?? undefined}
-          data-temporal-focus={temporalFocus?.id}
-          data-temporal-state={temporalFocus?.state}
-          data-temporal-label={temporalFocus?.label}
-        >
-          {items
-            .filter((item) => item.geometry)
-            .map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelect(item.id)}
+vi.mock("next/dynamic", async () => {
+  const actual = await vi.importActual<typeof NextDynamic>("next/dynamic");
+  return {
+    default: (
+      loader: Parameters<typeof actual.default>[0],
+      options?: Parameters<typeof actual.default>[1],
+    ) =>
+      options?.ssr !== false
+        ? actual.default(loader, options)
+        : function MapStub({
+            items,
+            hoveredId,
+            temporalFocus,
+            onSelect,
+          }: {
+            items: readonly PublicMapItem[];
+            hoveredId: string | null;
+            temporalFocus: {
+              id: string;
+              state: "happening" | "soon";
+              label: string;
+            } | null;
+            onSelect: (id: string) => void;
+          }) {
+            return (
+              <div
+                aria-label="Map stub"
+                data-hovered-id={hoveredId ?? undefined}
+                data-temporal-focus={temporalFocus?.id}
+                data-temporal-state={temporalFocus?.state}
+                data-temporal-label={temporalFocus?.label}
               >
-                Map marker {item.title}
-              </button>
-            ))}
-        </div>
-      );
-    },
-}));
+                {items
+                  .filter((item) => item.geometry)
+                  .map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onSelect(item.id)}
+                    >
+                      Map marker {item.title}
+                    </button>
+                  ))}
+              </div>
+            );
+          },
+  };
+});
 
 import { PublicMapShell } from "./PublicMapShell";
 
@@ -195,9 +204,86 @@ describe("PublicMapShell", () => {
         "data-temporal-state",
         "happening",
       );
+      const visibility = vi.spyOn(document, "visibilityState", "get");
+      try {
+        visibility.mockReturnValue("hidden");
+        act(() => {
+          document.dispatchEvent(new Event("visibilitychange"));
+        });
+        act(() => {
+          vi.advanceTimersByTime(3 * 60 * 60 * 1000);
+        });
+        expect(screen.getByLabelText("Map stub")).toHaveAttribute(
+          "data-temporal-state",
+          "happening",
+        );
+        visibility.mockReturnValue("visible");
+        act(() => {
+          document.dispatchEvent(new Event("visibilitychange"));
+        });
+        expect(screen.getByLabelText("Map stub")).not.toHaveAttribute(
+          "data-temporal-state",
+          "happening",
+        );
+      } finally {
+        visibility.mockRestore();
+      }
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("opens the cohort deep link and returns keyboard focus when dismissed", async () => {
+    window.history.replaceState(null, "", "/?cohorts");
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    const heading = await screen.findByRole("heading", {
+      name: /Introducing.*Cohorts/s,
+    });
+    expect(heading).toHaveFocus();
+    expect(
+      screen.getByRole("link", { name: "Register interest: Business leaders" }),
+    ).toHaveAttribute("href", "/cohorts/interest?group=business");
+    expect(
+      screen.queryByRole("button", { name: "Show map" }),
+    ).not.toBeInTheDocument();
+    fireEvent.keyDown(heading, { key: "Escape" });
+    expect(new URLSearchParams(window.location.search).has("cohorts")).toBe(
+      false,
+    );
+    expect(screen.getByLabelText("Search the Buffalo map")).toHaveFocus();
+    expect(
+      screen.queryByRole("heading", { name: /Introducing.*Cohorts/s }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("routes from cohorts to Saved and clears the cohort panel", async () => {
+    window.history.replaceState(null, "", "/?cohorts=1");
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Saved, 0 items" }));
+    expect(new URLSearchParams(window.location.search).has("cohorts")).toBe(
+      false,
+    );
+    expect(new URLSearchParams(window.location.search).get("saved")).toBe("1");
+    expect(
+      screen.queryByRole("heading", { name: /Introducing.*Cohorts/s }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Saved, 0 items" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("restores Saved from its URL and clears it when toggled off", async () => {
+    window.history.replaceState(null, "", "/?saved=1");
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    const user = userEvent.setup();
+    const savedButton = screen.getByRole("button", { name: "Saved, 0 items" });
+    expect(savedButton).toHaveAttribute("aria-pressed", "true");
+    await user.click(savedButton);
+    expect(new URLSearchParams(window.location.search).has("saved")).toBe(
+      false,
+    );
+    expect(savedButton).toHaveAttribute("aria-pressed", "false");
   });
 
   beforeEach(() => {
@@ -580,30 +666,24 @@ describe("PublicMapShell", () => {
     expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
   });
 
-  it("shows Places without duplicating the lens as a result heading", async () => {
-    const user = userEvent.setup();
+  it("keeps the retired Places lens out of the public filters", () => {
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
-
-    await user.click(screen.getByRole("radio", { name: "Places" }));
-
-    expect(screen.getByRole("radio", { name: "Places" })).toBeChecked();
     expect(
-      screen.queryByRole("heading", { name: "Places" }),
+      screen.queryByRole("radio", { name: "Places" }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByText("No account required")).not.toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Cohorts" })).toBeInTheDocument();
   });
 
-  it("keeps the current public URL when signing in from the collection menu", async () => {
+  it("opens profile onboarding from the account menu", async () => {
     const user = userEvent.setup();
     window.history.replaceState(null, "", "/events?view=list#details");
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     await user.click(
       screen.getByRole("button", { name: "Your account", exact: true }),
     );
-    await user.click(screen.getByRole("button", { name: "Home", exact: true }));
-    expect(navigation.push).toHaveBeenCalledWith(
-      "/signin?redirect=%2Fevents%3Fview%3Dlist%23details",
-    );
+    expect(
+      screen.getByRole("link", { name: "Create a profile", exact: true }),
+    ).toHaveAttribute("href", "/join?redirect=%2Fapp%2Fprofile");
   });
 
   it("completes the search, save, and return loop without an account", async () => {
@@ -652,41 +732,40 @@ describe("PublicMapShell", () => {
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 
-    const spaces = screen.getByRole("button", { name: "Spaces", exact: true });
-    await user.click(spaces);
-    const destinations = await screen.findByRole("dialog", {
-      name: "Spaces",
+    const spaces = screen.getByRole("button", {
+      name: "Our first space",
       exact: true,
     });
-    expect(destinations.querySelector("img")).toBeNull();
-    expect(spaces).toHaveAttribute("aria-expanded", "true");
+    await user.click(spaces);
     expect(
-      screen.getByRole("dialog", { name: "Spaces", exact: true }),
+      await screen.findByRole("dialog", { name: "469 Franklin", exact: true }),
     ).toBeVisible();
-    expect(screen.getByRole("link", { name: /Spaces\s*Beta/ })).toHaveAttribute(
-      "href",
-      "/spaces",
-    );
     expect(
       screen.getByRole("link", { name: "Register your space" }),
     ).toHaveAttribute("href", "/spaces/register");
     await user.click(
-      screen.getByRole("button", { name: "Organizations", exact: true }),
+      screen.getByRole("button", { name: "Explore the cohorts" }),
     );
-    expect(spaces).toHaveAttribute("aria-expanded", "false");
+    expect(new URLSearchParams(window.location.search).get("cohorts")).toBe(
+      "1",
+    );
     expect(
-      screen.getByRole("link", { name: "Explore organizations" }),
-    ).toHaveAttribute("href", "/organizations");
+      screen.getByRole("heading", { name: /Introducing.*Cohorts/s }),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Back to map" }));
+    expect(new URLSearchParams(window.location.search).has("cohorts")).toBe(
+      false,
+    );
     const account = screen.getByRole("button", {
       name: "Your account",
       exact: true,
     });
     await user.click(account);
     expect(
-      screen.getByRole("link", { name: "Your organizations" }),
-    ).toHaveAttribute("href", "/manage/organizations");
+      screen.queryByRole("link", { name: "Your organizations" }),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Home", exact: true }),
+      screen.getByRole("link", { name: "Create a profile", exact: true }),
     ).toBeVisible();
     await user.keyboard("{Escape}");
     expect(account).toHaveAttribute("aria-expanded", "false");
@@ -740,8 +819,8 @@ describe("PublicMapShell", () => {
     await user.click(screen.getByRole("button", { name: "What’s new" }));
     expect(screen.getByRole("region", { name: /A new chapter/ })).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "Meet the Space" }),
-    ).toHaveAttribute("href", "/spaces/469-franklin");
+      screen.getByRole("link", { name: "Explore cohorts" }),
+    ).toHaveAttribute("href", "/?cohorts");
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(
       screen.getByRole("heading", { name: "Your organization." }),
@@ -753,8 +832,8 @@ describe("PublicMapShell", () => {
     expect(
       screen.getByRole("link", { name: "Open your work" }),
     ).toHaveAttribute("href", "/app");
-    await user.click(screen.getByRole("button", { name: "Show Spaces" }));
-    expect(screen.getByRole("link", { name: "Meet the Space" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Show Cohorts" }));
+    expect(screen.getByRole("link", { name: "Explore cohorts" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Show Your work" }));
     await user.click(screen.getByRole("button", { name: "Done" }));
     expect(

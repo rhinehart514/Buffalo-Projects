@@ -1,6 +1,6 @@
 .page {
-  --next-accent: hsl(218 64% 35%);
-  --next-paper: hsl(44 38% 94%);
+  --next-accent: var(--bp-signal-ink);
+  --next-paper: var(--bp-field);
   max-width: 1280px;
   margin: 0 auto;
   padding: 32px 48px 80px;

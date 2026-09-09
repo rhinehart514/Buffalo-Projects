@@ -1,32 +1,17 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import styles from "./MapNavigation.module.css";
 
+import { FirstSpacePopover } from "@/components/public/FirstSpacePopover";
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
-import { Buildings, Users, UserRound, Settings, Compass } from "@/icons";
+import { UserRound, Compass } from "@/icons";
 import { useAuthStore } from "@/stores/authStore";
-
-const features = [
-  {
-    icon: Buildings,
-    id: "spaces",
-    title: "Spaces",
-    description: "Join a cohort or run your own.",
-    href: "/spaces",
-  },
-  {
-    icon: Users,
-    id: "organizations",
-    title: "Organizations",
-    description: "Discover who’s here and what they’re doing.",
-    href: "/organizations",
-  },
-] as const;
 
 /** Discovery menus and personal destinations stay reachable above the map. */
 export function MapNavigation({
@@ -38,10 +23,11 @@ export function MapNavigation({
   onCohorts?: () => void;
   savedAction?: ReactNode;
 }) {
-  const router = useRouter();
   const user = useAuthStore((state) => state.user);
+  const signOut = useAuthStore((state) => state.signOut);
+  const [signingOut, setSigningOut] = useState(false);
+  const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
-  const destinations = useRef(new Map<string, HTMLElement>());
   return (
     <nav className={styles["menu"]} aria-label="Explore Buffalo Projects">
       {onIntroduction ? (
@@ -59,105 +45,12 @@ export function MapNavigation({
           <span>What’s new</span>
         </Button>
       ) : null}
-      {[features[1], features[0]].map((feature) => {
-        const Icon = feature.icon;
-        return (
-          <Popover.Root
-            key={feature.id}
-            open={active === feature.id}
-            onOpenChange={(open) =>
-              setActive((current) =>
-                open ? feature.id : current === feature.id ? null : current,
-              )
-            }
-          >
-            <Popover.Trigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="content"
-                  className={styles["trigger"]}
-                  aria-label={feature.title}
-                />
-              }
-            >
-              <Icon aria-hidden />
-              <span>{feature.title}</span>
-            </Popover.Trigger>
-            <Popover.Content
-              className={styles["panel"]}
-              positionerClassName={styles["positioner"]}
-              side="bottom"
-              align="end"
-              initialFocus={(openType) =>
-                openType === "keyboard"
-                  ? (destinations.current.get(feature.id) ?? true)
-                  : false
-              }
-              sideOffset={8}
-            >
-              <Popover.Title className="sr-only">{feature.title}</Popover.Title>
-              <Popover.Description className="sr-only">
-                {feature.description}
-              </Popover.Description>
-              {feature.id === "spaces" ? (
-                <>
-                  <Button
-                    ref={(element) => {
-                      if (element) {
-                        destinations.current.set(feature.id, element);
-                      } else {
-                        destinations.current.delete(feature.id);
-                      }
-                    }}
-                    variant="ghost"
-                    size="content"
-                    className={styles["destination"]}
-                    onClick={() => {
-                      setActive(null);
-                      onCohorts?.();
-                    }}
-                  >
-                    <span>Cohorts</span>
-                    <span className={styles["detail"]}>
-                      Two cohorts at 469 Franklin
-                    </span>
-                  </Button>
-                  <Link href="/spaces" className={styles["destination"]}>
-                    <span>Spaces</span>
-                    <span className={styles["detail"]}>Beta</span>
-                  </Link>
-                  <Link
-                    href="/spaces/register"
-                    className={styles["destination"]}
-                  >
-                    Register your space
-                  </Link>
-                </>
-              ) : (
-                <Link
-                  href={feature.href}
-                  ref={(element) => {
-                    if (element) {
-                      destinations.current.set(feature.id, element);
-                    } else {
-                      destinations.current.delete(feature.id);
-                    }
-                  }}
-                  className={styles["destination"]}
-                  aria-label={
-                    feature.id === "organizations"
-                      ? "Explore organizations"
-                      : "Explore spaces"
-                  }
-                >
-                  {feature.title}
-                </Link>
-              )}
-            </Popover.Content>
-          </Popover.Root>
-        );
-      })}
+      <FirstSpacePopover
+        open={active === "space"}
+        onOpenChange={(open) => setActive(open ? "space" : null)}
+        triggerClassName={styles["trigger"]}
+        onCohorts={onCohorts}
+      />
       <span className={styles["divider"]} aria-hidden />
       {savedAction}
       <Popover.Root
@@ -174,7 +67,19 @@ export function MapNavigation({
             />
           }
         >
-          <UserRound aria-hidden />
+          {user?.photoURL && failedAvatar !== user.photoURL ? (
+            <Image
+              src={user.photoURL}
+              alt=""
+              width={32}
+              height={32}
+              unoptimized
+              className={styles["avatar"]}
+              onError={() => setFailedAvatar(user.photoURL ?? null)}
+            />
+          ) : (
+            <UserRound aria-hidden />
+          )}
         </Popover.Trigger>
         <Popover.Content
           className={`${styles["panel"]} ${styles["accountPanel"]}`}
@@ -184,41 +89,40 @@ export function MapNavigation({
           sideOffset={12}
         >
           <Popover.Title className="sr-only">Your account</Popover.Title>
-          <Link
-            href="/manage/organizations"
-            className={`${styles["destination"]} ${styles["accountDestination"]}`}
-          >
-            <Settings aria-hidden />
-            <span>Your organizations</span>
-          </Link>
-          <Link
-            href="/organizations/add"
-            className={`${styles["destination"]} ${styles["accountDestination"]}`}
-          >
-            <span>Register your organization</span>
-          </Link>
-          <div className={styles["menuSeparator"]} />
-          {user ? (
+          {user && (
             <Link
               href="/app"
+              onClick={() => setActive(null)}
               className={`${styles["destination"]} ${styles["accountDestination"]}`}
             >
-              <UserRound aria-hidden />
-              <span>Home</span>
+              Home
             </Link>
-          ) : (
+          )}
+          <Link
+            href={user ? "/app/profile" : "/join?redirect=%2Fapp%2Fprofile"}
+            className={`${styles["destination"]} ${styles["accountDestination"]}`}
+            onClick={() => setActive(null)}
+          >
+            <UserRound aria-hidden />
+            <span>{user ? "Your profile" : "Create a profile"}</span>
+          </Link>
+          {user && (
             <Button
               variant="ghost"
               size="content"
+              disabled={signingOut}
               className={`${styles["destination"]} ${styles["accountDestination"]}`}
-              onClick={() =>
-                router.push(
-                  `/signin?redirect=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}`,
-                )
-              }
+              onClick={() => {
+                setSigningOut(true);
+                void signOut()
+                  .then(() => setActive(null))
+                  .catch(() =>
+                    toast.error("Could not sign out. Please try again."),
+                  )
+                  .finally(() => setSigningOut(false));
+              }}
             >
-              <UserRound aria-hidden />
-              <span>Home</span>
+              {signingOut ? "Signing out…" : "Sign out"}
             </Button>
           )}
         </Popover.Content>

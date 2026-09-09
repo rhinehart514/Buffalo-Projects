@@ -95,6 +95,9 @@ export default defineConfig(({ mode }) => {
           "**/dist/**",
           // Cosmos exports are generated browser bundles, not source code.
           "**/cosmos-export/**",
+          // Generated third-party browser bundles; authored integration remains covered.
+          "public/places/469-franklin/model/model.js",
+          "public/vendor/maplibre/**",
           "tmp/**",
           "**/*.test.ts",
           "**/*.test.tsx",

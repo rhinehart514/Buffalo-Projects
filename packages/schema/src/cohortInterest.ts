@@ -38,6 +38,8 @@ export const cohortAvailabilitySchema = z.enum([
   "other",
 ]);
 
+export const cohortGroupSchema = z.enum(["startup", "business"]);
+
 /**
  * Low-ceremony interest contract. Email and consent register interest;
  * planning details can be added after that first useful result.
@@ -50,6 +52,7 @@ export const cohortInterestSubmissionSchema = z.object({
   name: z.string().trim().min(1).max(100).optional(),
   experience: cohortExperienceSchema.optional(),
   participation: cohortParticipationSchema.optional(),
+  groups: z.array(cohortGroupSchema).min(1).max(2).optional(),
   availability: z.array(cohortAvailabilitySchema).min(1).max(5).optional(),
 });
 
@@ -74,6 +77,7 @@ export const cohortInterestSchema = z.discriminatedUnion("status", [
     name: z.string().max(100).optional(),
     experience: cohortExperienceSchema.optional(),
     participation: cohortParticipationSchema.optional(),
+    groups: z.array(cohortGroupSchema).min(1).max(2).optional(),
     availability: z.array(cohortAvailabilitySchema).max(5).optional(),
     communicationConsentRequested: z.literal(true),
     communicationConsentRequestedAt: z.coerce.date(),
@@ -87,6 +91,7 @@ export const cohortInterestSchema = z.discriminatedUnion("status", [
     name: z.string().max(100).optional(),
     experience: cohortExperienceSchema.optional(),
     participation: cohortParticipationSchema.optional(),
+    groups: z.array(cohortGroupSchema).min(1).max(2).optional(),
     availability: z.array(cohortAvailabilitySchema).max(5).optional(),
     communicationConsent: z.literal(true),
     communicationConsentAt: z.coerce.date(),
@@ -107,3 +112,5 @@ export type CohortInterestSubmission = z.infer<
   typeof cohortInterestSubmissionSchema
 >;
 export type CohortInterest = z.infer<typeof cohortInterestSchema>;
+
+export type CohortGroup = z.infer<typeof cohortGroupSchema>;

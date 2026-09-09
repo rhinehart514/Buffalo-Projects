@@ -1,12 +1,14 @@
+import {
+  normalizeImageProvenance,
+  normalizeImageReviewState,
+} from "./imageMetadata";
 import type {
   Compensation,
   CompensationPeriod,
   CompensationProvenance,
   EmploymentType,
   Freshness,
-  ImageProvenance,
   ImageReference,
-  ImageReviewState,
   JobPosting,
   JobSource,
   NormalizedLocation,
@@ -631,30 +633,6 @@ function normalizeFreshness(value: unknown): Freshness {
     case "current":
     case "stale":
     case "expired":
-      return value;
-    default:
-      return "unknown";
-  }
-}
-
-function normalizeImageProvenance(value: unknown): ImageProvenance {
-  switch (value) {
-    case "employer":
-    case "official_careers_page":
-    case "official_ats":
-    case "source_page":
-    case "third_party":
-      return value;
-    default:
-      return "unknown";
-  }
-}
-
-function normalizeImageReviewState(value: unknown): ImageReviewState {
-  switch (value) {
-    case "unreviewed":
-    case "reviewed":
-    case "rejected":
       return value;
     default:
       return "unknown";

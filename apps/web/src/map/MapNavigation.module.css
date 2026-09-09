@@ -50,23 +50,6 @@
 .panel[data-slot="popover-popup"][data-ending-style] {
   pointer-events: none;
 }
-.label {
-  position: absolute;
-  top: calc(100% + 0.75rem);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 90;
-  width: max-content;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--bp-radius-control);
-  background: var(--bp-surface-raised);
-  box-shadow: var(--bp-shadow-control);
-  color: var(--bp-text);
-  font-size: 0.875rem;
-  font-weight: 500;
-  opacity: 0;
-  pointer-events: none;
-}
 .trigger:hover:not([data-popup-open]) .label,
 .trigger:focus-visible:not([data-popup-open]) .label {
   opacity: 1;
@@ -105,25 +88,10 @@
 .destination:hover {
   background: var(--bp-field-secondary);
 }
-.detail {
-  font-size: 0.75rem;
-  line-height: 1rem;
-  font-weight: 400;
-  color: var(--bp-text-muted);
-}
 .trigger:focus-visible,
 .destination:focus-visible {
   outline: 2px solid var(--bp-text);
   outline-offset: 2px;
-}
-.trigger:first-child .label {
-  left: 0;
-  transform: none;
-}
-.trigger:last-child .label {
-  left: auto;
-  right: 0;
-  transform: none;
 }
 @media (max-width: 840px) {
   .menu {
@@ -275,4 +243,11 @@
   .divider {
     display: none;
   }
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  object-fit: cover;
 }

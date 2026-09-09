@@ -20,6 +20,8 @@ import { PUBLIC_EDITORIAL } from "@/tokens";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
+maplibregl.setWorkerUrl("/vendor/maplibre/maplibre-gl-worker.mjs");
+
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 const MAP_READY_TIMEOUT_MS = 10_000;
 const OPPORTUNITIES_SOURCE = "buffalo-address-opportunities";

@@ -1,5 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "buffalo-projects:new-chapter-introduction:v1",
+      "dismissed",
+    );
+  });
+});
+
 test.describe("Navigation", () => {
   test("brand links to home", async ({ page }) => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });
@@ -14,8 +23,8 @@ test.describe("Navigation", () => {
     await expect(page.getByRole("radio", { name: "Events" })).toBeVisible();
     await expect(page.getByRole("radio", { name: "Jobs" })).toBeVisible();
     await expect(
-      page.getByRole("link", {
-        name: "Explore Spaces in Buffalo",
+      page.getByRole("button", {
+        name: "Our first space",
       }),
     ).toBeVisible();
     await expect(
@@ -81,7 +90,11 @@ test.describe("Legacy Redirects", () => {
     await expect(page).toHaveURL(/\/signin|\/app/);
 
     await page.goto("/cohorts", { waitUntil: "domcontentloaded" });
-    expect(new URL(page.url()).pathname).toBe("/open-cohort");
+    expect(new URL(page.url()).pathname).toBe("/");
+    expect(new URL(page.url()).searchParams.get("cohorts")).toBe("1");
+    await expect(
+      page.getByRole("heading", { name: /Introducing.*Cohorts/s }),
+    ).toBeVisible();
   });
 
   test("parks public application routes but keeps account handoffs", async ({
@@ -201,8 +214,8 @@ test.describe("Mobile Navigation", () => {
       page.getByRole("link", { name: "Buffalo Projects map home" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", {
-        name: "Explore Spaces in Buffalo",
+      page.getByRole("button", {
+        name: "Our first space",
         exact: true,
       }),
     ).toBeVisible();
@@ -211,18 +224,33 @@ test.describe("Mobile Navigation", () => {
     await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
   });
 
-  test("Spaces action reaches the public collection", async ({ page }) => {
+  test("Our first space opens its model and routes to cohorts", async ({
+    page,
+  }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
+    await expect(
+      page.locator('[data-bp-map-shell][data-hydrated="true"]'),
+    ).toBeVisible();
+
     await page
-      .getByRole("link", {
-        name: "Explore Spaces in Buffalo",
+      .getByRole("button", {
+        name: "Our first space",
         exact: true,
       })
       .click();
     await expect(
-      page.getByRole("heading", { name: /Spaces/i }).first(),
+      page.getByRole("dialog", { name: "469 Franklin", exact: true }),
     ).toBeVisible();
-    await expect(page).toHaveURL(/\/spaces$/);
+    await expect(
+      page.getByRole("link", { name: "Register your space" }),
+    ).toHaveAttribute("href", "/spaces/register");
+    await page.getByRole("button", { name: "Explore the cohorts" }).click();
+    await expect(page).toHaveURL(/cohorts=1/);
+    await expect(
+      page.getByRole("heading", { name: /Introducing.*Cohorts/s }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Back to map" }).click();
+    await expect(page).not.toHaveURL(/cohorts=/);
   });
 });

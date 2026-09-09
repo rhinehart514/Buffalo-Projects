@@ -5,11 +5,11 @@ import type {
   RawLocation,
 } from "../types";
 
+import { opportunityKindFromEmployment } from "./employment";
 import {
   buildSource,
   canonicalUrl,
   collectorFailure,
-  collectorJobsWithEvidence,
   collectorResult,
   CollectorError,
   employmentTypeFromText,
@@ -25,7 +25,6 @@ import {
   workModeFromText,
 } from "./http";
 import type {
-  CollectorJobArray,
   CollectorFetchOptions,
   JsonLdCollectorConfig,
   JsonLdExtractionOptions,
@@ -296,22 +295,6 @@ function jsonLdPay(value: unknown): RawCompensation | string | null {
   };
 }
 
-function opportunityKindFromEmployment(
-  type: ReturnType<typeof employmentTypeFromText>,
-): RawJobPosting["opportunityKind"] {
-  switch (type) {
-    case "internship":
-      return "internship";
-    case "contract":
-      return "contract";
-    case "temporary":
-    case "seasonal":
-      return "temporary";
-    default:
-      return "job";
-  }
-}
-
 function jsonLdJobPosting(
   record: JsonRecord,
   pageUrl: string,
@@ -397,7 +380,7 @@ function jsonLdJobPosting(
   };
 }
 
-function extractJsonLdJobPostingsWithEvidence(
+export function extractJsonLdJobPostingsWithEvidence(
   html: string,
   pageUrl: string,
   options: JsonLdExtractionOptions = {},
@@ -449,14 +432,6 @@ function extractJsonLdJobPostingsWithEvidence(
       .filter((posting): posting is RawJobPosting => posting !== null),
     truncated,
   };
-}
-
-export function extractJsonLdJobPostings(
-  html: string,
-  pageUrl: string,
-  options: JsonLdExtractionOptions = {},
-): RawJobPosting[] {
-  return extractJsonLdJobPostingsWithEvidence(html, pageUrl, options).jobs;
 }
 
 export async function collectJsonLdJobsResult(
@@ -514,13 +489,4 @@ export async function collectJsonLdJobsResult(
       [collectorFailure(error, kind, canonicalUrl(config.url))],
     );
   }
-}
-
-export async function collectJsonLdJobs(
-  config: JsonLdCollectorConfig,
-  options: CollectorFetchOptions = {},
-): Promise<CollectorJobArray> {
-  return collectorJobsWithEvidence(
-    await collectJsonLdJobsResult(config, options),
-  );
 }

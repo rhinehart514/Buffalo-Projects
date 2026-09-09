@@ -59,7 +59,7 @@ export function createCohortInterestConfirmationHandlers(
         expired
           ? "Submit your email again to request a new confirmation."
           : "No cohort interest was activated.",
-        `<a href="${dependencies.siteUrl}/open-cohort">Return to the working room</a>`,
+        `<a href="${dependencies.siteUrl}/cohorts/interest">Explore cohorts</a>`,
       ),
       { status: expired ? 410 : 400, headers: responseHeaders },
     );
@@ -73,8 +73,8 @@ export function createCohortInterestConfirmationHandlers(
     }
     return new NextResponse(
       page(
-        "Confirm working-room interest?",
-        "Confirm that you own this email address and want updates about this planned working room.",
+        "Confirm your interest?",
+        "Confirm that you own this email address and want updates about the group you registered interest in.",
         `<form method="post" action="/api/cohort-interest/confirm/${encodeURIComponent(token)}"><button type="submit">Confirm my interest</button></form>`,
       ),
       { status: 200, headers: responseHeaders },
@@ -94,7 +94,7 @@ export function createCohortInterestConfirmationHandlers(
           page(
             "Interest was not activated",
             "This request is no longer pending. Submit your email again if you still want to register.",
-            `<a href="${dependencies.siteUrl}/open-cohort">Return to the working room</a>`,
+            `<a href="${dependencies.siteUrl}/cohorts/interest">Explore cohorts</a>`,
           ),
           { status: 409, headers: responseHeaders },
         );
@@ -102,7 +102,7 @@ export function createCohortInterestConfirmationHandlers(
       return new NextResponse(
         page(
           "Interest confirmed",
-          "Your email is verified. We will contact you only about this planned working room and its next steps.",
+          "Your email is verified. We will contact you only about the group you registered interest in and its next steps.",
           `<a href="${dependencies.siteUrl}">Return to Buffalo Projects</a>`,
         ),
         { status: 200, headers: responseHeaders },

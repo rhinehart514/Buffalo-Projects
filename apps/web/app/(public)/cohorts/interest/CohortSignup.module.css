@@ -1,0 +1,138 @@
+.page {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 32px 64px;
+  color: var(--bp-text);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bp-text-muted);
+  font-size: 14px;
+  text-underline-offset: 4px;
+}
+.back:hover {
+  text-decoration: underline;
+}
+.header {
+  margin: 16px 0 32px;
+}
+.title {
+  margin: 0;
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.form [data-slot="input"] {
+  border-radius: 12px;
+  min-height: 48px;
+}
+.form button[type="submit"] {
+  min-height: 48px;
+  border-radius: 12px;
+}
+.host {
+  margin-top: 24px;
+}
+.trigger[data-slot="button"] {
+  display: inline-flex;
+  gap: 8px;
+  min-height: 48px;
+  margin-left: -8px;
+  padding: 12px 8px;
+  border-radius: 8px;
+  color: var(--bp-signal-ink);
+  font-size: 16px;
+  line-height: 24px;
+}
+.vertical {
+  transform-origin: center;
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+.trigger[aria-expanded="true"] .vertical {
+  opacity: 0;
+  transform: scaleY(0);
+}
+.disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 200ms ease,
+    opacity 200ms ease;
+}
+.disclosure[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.clip {
+  overflow: hidden;
+  min-height: 0;
+}
+.hostContent {
+  padding: 8px 0 4px 28px;
+  max-width: 56ch;
+  color: var(--bp-text-muted);
+  font-size: 14px;
+  line-height: 24px;
+}
+.hostLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--bp-signal-ink);
+  font-weight: 500;
+}
+.hostLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.page a:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+@media (max-width: 639px) {
+  .page {
+    padding: 16px 24px 48px;
+  }
+  .title {
+    font-size: 32px;
+    line-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vertical,
+  .disclosure {
+    transition: none;
+  }
+}
+
+.intro {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+  max-width: 60ch;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--bp-text-muted);
+}
+.intro p {
+  margin: 0;
+}
+.intro a {
+  color: var(--bp-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.intro time {
+  color: var(--bp-text);
+  font-weight: 500;
+}

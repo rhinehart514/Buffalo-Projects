@@ -18,7 +18,7 @@ test.describe("Public Pages — Events", () => {
     await expect(
       page.getByRole("radio", { name: "Jobs" }).first(),
     ).toHaveAttribute("aria-checked", "false");
-    await expect(page.getByText(/\d+ events/)).toBeVisible();
+    await expect(page.getByText(/\d+ events/).first()).toBeVisible();
     await expect(
       page
         .locator(".maplibregl-canvas")

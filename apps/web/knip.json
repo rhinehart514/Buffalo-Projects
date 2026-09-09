@@ -5,7 +5,6 @@
     "app/{manifest,robots,sitemap}.{ts,tsx}",
     "tests/**/*.ts",
     "vitest.rules.config.ts",
-    "src/components/ui/index.ts",
     "src/composition/runtime.ts",
     "bp-shot.mjs",
     "scripts/**/*.{ts,mjs}",
@@ -17,13 +16,6 @@
     "scripts/**/*.{ts,mjs}"
   ],
   "ignoreExportsUsedInFile": true,
-  "ignoreIssues": {
-    "src/cohorts/**/*.ts": ["exports", "types"],
-    "src/embeds/**/*.ts": ["exports", "types"],
-    "src/networkMcp/**/*.ts": ["exports", "types"],
-    "src/organizations/**/*.ts": ["exports", "types"],
-    "src/spaces/**/*.ts": ["exports", "types"]
-  },
   "ignoreDependencies": [
     "@buffalo/capability-runtime",
     "@buffalo/module-contracts",
@@ -36,5 +28,8 @@
   ],
   "rules": {
     "duplicates": "off"
+  },
+  "ignoreIssues": {
+    "src/networkMcp/portable.ts": ["exports"]
   }
 }

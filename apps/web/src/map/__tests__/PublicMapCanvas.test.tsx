@@ -260,6 +260,7 @@ const maplibreMock = vi.hoisted(() => {
   class ScaleControlMock {}
 
   return {
+    setWorkerUrl: vi.fn(),
     GeoJSONSource: GeoJSONSourceMock,
     Map: MapMock,
     Marker: MarkerMock,

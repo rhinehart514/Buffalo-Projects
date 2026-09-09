@@ -1,40 +1,16 @@
 import { createHash } from "node:crypto";
 
-import { z } from "zod";
-
-import type {
-  AuthenticatedMcpPrincipal,
-  NetworkGrant,
-  NetworkGrantRole,
-  ResourceGrantResolver,
-} from "./authorization";
+import type { AuthenticatedMcpPrincipal } from "./authorization";
 import {
-  networkMcpCommandSchema,
   networkMcpCommitInputSchema,
   networkMcpPreviewOutputSchema,
   networkMcpCommitOutputSchema,
   networkResourceRefSchema,
-  type NetworkMcpCommand,
   type NetworkMcpCommitInput,
   type NetworkMcpCommitOutput,
   type NetworkMcpPreviewInput,
   type NetworkMcpPreviewOutput,
-  type NetworkResourceRef,
-  type NetworkRevision,
 } from "./contracts";
-
-export const commandRequestIdSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(200)
-  .regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/u);
-
-export const commandPreviewTtlSecondsSchema = z
-  .number()
-  .int()
-  .min(1)
-  .max(15 * 60);
 
 export interface NetworkMcpCommandContext {
   readonly principal: AuthenticatedMcpPrincipal;
@@ -58,72 +34,6 @@ export interface NetworkMcpCommitService {
 
 export interface NetworkMcpCommandService
   extends NetworkMcpPreviewService, NetworkMcpCommitService {}
-
-export interface NetworkRevisionStore {
-  getCurrentRevision(resource: NetworkResourceRef): Promise<number>;
-  appendIfCurrent(input: {
-    readonly resource: NetworkResourceRef;
-    readonly expectedRevision: number;
-    readonly revision: NetworkRevision;
-  }): Promise<{
-    readonly committed: boolean;
-    readonly currentRevision: number;
-  }>;
-}
-
-export interface NetworkIdempotencyRecord {
-  readonly resource: NetworkResourceRef;
-  readonly subject: string;
-  readonly key: string;
-  readonly fingerprint: string;
-  readonly status: "reserved" | "committed" | "failed";
-  readonly createdAt: string;
-  readonly expiresAt: string;
-  readonly result?: NetworkMcpCommitOutput;
-}
-
-/** Reserve and complete are expected to be atomic in the backing store. */
-export interface NetworkIdempotencyStore {
-  get(input: {
-    readonly resource: NetworkResourceRef;
-    readonly subject: string;
-    readonly key: string;
-  }): Promise<NetworkIdempotencyRecord | null>;
-  reserve(input: {
-    readonly resource: NetworkResourceRef;
-    readonly subject: string;
-    readonly key: string;
-    readonly fingerprint: string;
-    readonly expiresAt: string;
-  }): Promise<{
-    readonly created: boolean;
-    readonly record: NetworkIdempotencyRecord;
-  }>;
-  complete(input: {
-    readonly resource: NetworkResourceRef;
-    readonly subject: string;
-    readonly key: string;
-    readonly fingerprint: string;
-    readonly result: NetworkMcpCommitOutput;
-  }): Promise<void>;
-}
-
-export interface NetworkCommandAuthorization {
-  readonly grant: NetworkGrant;
-  readonly role: NetworkGrantRole;
-}
-
-export interface NetworkCommandDependencies {
-  readonly grantResolver: ResourceGrantResolver;
-  readonly revisions: NetworkRevisionStore;
-  readonly idempotency: NetworkIdempotencyStore;
-}
-
-/** Parse a command again at the service boundary, even if an MCP SDK parsed it. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- MCP command input is parsed again at the service boundary.
-export function parseNetworkMcpCommand(value: unknown): NetworkMcpCommand {
-  return networkMcpCommandSchema.parse(value);
-}
 
 /**
  * Canonical JSON used for idempotency and preview binding. It accepts only
@@ -169,55 +79,6 @@ export function sha256NetworkJson(value: unknown): string {
   return createHash("sha256")
     .update(canonicalizeNetworkJson(value), "utf8")
     .digest("hex");
-}
-
-/** The idempotency fingerprint binds the caller, resource, command, and revision precondition. */
-export function fingerprintNetworkCommand(input: {
-  readonly subject: string;
-  readonly command: NetworkMcpCommand;
-  readonly expectedRevision: number;
-  readonly idempotencyKey: string;
-}): string {
-  return sha256NetworkJson({
-    subject: input.subject,
-    command: input.command,
-    expectedRevision: input.expectedRevision,
-    idempotencyKey: input.idempotencyKey,
-  });
-}
-
-export type NetworkPublicImpact =
-  | "none"
-  | "projection"
-  | "publication"
-  | "withdrawal";
-
-/** Every command has an explicit public-impact class for confirmation UX and invalidation. */
-export function publicImpactForNetworkCommand(
-  command: NetworkMcpCommand,
-): NetworkPublicImpact {
-  switch (command.operation) {
-    case "organization.update":
-    case "organization.connect_source":
-    case "space.update":
-    case "cohort.update":
-      return "projection";
-    case "organization.publish":
-      return "publication";
-    case "space.lifecycle":
-      return command.status === "closed" ? "withdrawal" : "publication";
-    case "cohort.close":
-      return "withdrawal";
-    case "organization.grant":
-    case "organization.invite":
-    case "space.accept_request":
-    case "space.grant":
-    case "space.invite":
-    case "cohort.invite":
-    case "cohort.grant":
-    case "cohort.request_space":
-      return "none";
-  }
 }
 
 /**

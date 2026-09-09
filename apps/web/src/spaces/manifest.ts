@@ -108,6 +108,3 @@ export const SPACES_MODULE_MANIFEST = defineBuffaloModule({
     },
   ],
 } as const satisfies BuffaloModuleManifest);
-
-/** Singular alias for callers that name the module after the domain noun. */
-export const SPACE_MODULE_MANIFEST = SPACES_MODULE_MANIFEST;

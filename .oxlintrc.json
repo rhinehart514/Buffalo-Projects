@@ -19,7 +19,9 @@
     "apps/web/.next*/**",
     "apps/web/tmp/**",
     "scripts/check-anti-slop-baseline.mjs",
-    "tools/oxlint/anti-slop/**"
+    "tools/oxlint/anti-slop/**",
+    "apps/web/public/places/469-franklin/model/model.js",
+    "apps/web/public/vendor/maplibre/"
   ],
   "jsPlugins": [
     {

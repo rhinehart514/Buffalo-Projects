@@ -13,28 +13,20 @@ describe("SpacesPage", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Find a place for what you want to do/i),
+      screen.getByText(/Register a place you operate/i),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Each operator chooses when to publish their Space/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Spaces · Beta")).toBeInTheDocument();
 
     expect(
-      screen.getByRole("link", { name: "Browse current Events" }),
-    ).toHaveAttribute("href", "/events");
+      screen.getByRole("link", { name: "Register your space" }),
+    ).toHaveAttribute("href", "/spaces/register");
   });
 
   it("introduces the flagship separately from published active Spaces", async () => {
     render(await SpacesPage());
 
-    expect(
-      screen.getByRole("heading", {
-        name: "No active Spaces are published yet.",
-      }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Each operator chooses when to publish their Space/i),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(screen.getByText("Spaces · Beta")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "469 Franklin" }),
     ).toBeInTheDocument();

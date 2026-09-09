@@ -253,4 +253,3 @@ export function findDerivedPublicOrganization(
 }
 
 export const getPublicOrganizations = derivePublicOrganizations;
-export const getPublicOrganizationByIdOrSlug = findDerivedPublicOrganization;

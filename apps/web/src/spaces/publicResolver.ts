@@ -13,6 +13,7 @@ import {
 } from "./publicIndex";
 import { createSpaceRepository, type SpaceRepository } from "./repository";
 
+import { boundedRead } from "@/lib/boundedRead";
 import {
   findPublicOrganization,
   type OrganizationPublicRepository,
@@ -52,54 +53,6 @@ async function resolvePublicOperator(
         name: result.projection.organization.displayName,
       }
     : null;
-}
-
-type BoundedRead<T> =
-  | { readonly status: "resolved"; readonly value: T }
-  | { readonly status: "failed" | "timed-out" };
-
-/**
- * Settle a datastore read without leaving an active timeout or an unhandled
- * late rejection. Firestore reads are not abortable, so late results are
- * deliberately observed and ignored after the public response has fallen back.
- */
-function boundedRead<T>(
-  operation: Promise<T>,
-  deadlineMs: number,
-): Promise<BoundedRead<T>> {
-  return new Promise((resolve) => {
-    let settled = false;
-    const timer = setTimeout(
-      () => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        clearTimeout(timer);
-        resolve({ status: "timed-out" });
-      },
-      Math.max(1, deadlineMs),
-    );
-
-    void operation.then(
-      (value) => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        clearTimeout(timer);
-        resolve({ status: "resolved", value });
-      },
-      () => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        clearTimeout(timer);
-        resolve({ status: "failed" });
-      },
-    );
-  });
 }
 
 function checkedInProjection(identifier: string): PublicSpaceProjection | null {

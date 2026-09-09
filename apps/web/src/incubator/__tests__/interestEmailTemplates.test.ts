@@ -5,7 +5,7 @@ import { renderCohortInterestEmail } from "../interestEmailTemplates";
 
 const requiredPromise = [
   "If a schedule is confirmed",
-  "only about this planned working room",
+  "only about the group you registered interest in",
   "remove your interest anytime",
   "not use it for marketing or referrals",
 ];
@@ -16,9 +16,7 @@ describe("cohort interest email templates", () => {
       confirmUrl: "https://example.com/confirm?a=1&b=2",
     });
 
-    expect(rendered.subject).toBe(
-      "Confirm your working-room interest — Buffalo Projects",
-    );
+    expect(rendered.subject).toBe("Confirm your interest — Buffalo Projects");
     expect(rendered.text).toContain("before Buffalo Projects registers");
     expect(rendered.text).toContain("ignore this message");
     expect(rendered.html).toContain("https://example.com/confirm?a=1&amp;b=2");
@@ -34,13 +32,13 @@ describe("cohort interest email templates", () => {
       template: "cohort.interestConfirmed",
       subject: "Interest registered — Buffalo Projects",
       confirmation:
-        "Thanks. Your interest in the planned Buffalo Projects working room is registered.",
+        "Thanks. Your interest in a Buffalo Projects group is registered.",
     },
     {
       template: "cohort.interestResubscribed",
       subject: "Interest registered again — Buffalo Projects",
       confirmation:
-        "Your interest in the planned Buffalo Projects working room is registered again.",
+        "Your interest in a Buffalo Projects group is registered again.",
     },
   ] as const)(
     "states the in-person planning and consent boundaries in $template",

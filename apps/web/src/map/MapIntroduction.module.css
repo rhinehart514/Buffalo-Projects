@@ -51,10 +51,6 @@
   padding: 0.75rem 1rem 1.25rem;
   background: var(--bp-signal-soft);
 }
-.spaceImage {
-  object-fit: cover;
-  object-position: 55% center;
-}
 .preview[data-step="2"] {
   height: 18.625rem;
   padding: 2rem 1rem 0.5rem;
@@ -179,22 +175,6 @@
   .dotMarker {
     transition: none;
   }
-}
-
-.cohortPreview {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-}
-.cohortPreview span {
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--bp-text-muted);
-}
-.cohortPreview strong {
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 500;
 }
 
 .preview[data-step="0"] {

@@ -161,6 +161,3 @@ export const ORGANIZATIONS_MODULE_MANIFEST = defineBuffaloModule({
     },
   ],
 } as const satisfies BuffaloModuleManifest);
-
-export const ORGANIZATION_MODULE_MANIFEST: BuffaloModuleManifest =
-  ORGANIZATIONS_MODULE_MANIFEST;

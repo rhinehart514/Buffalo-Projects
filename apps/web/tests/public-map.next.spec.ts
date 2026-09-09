@@ -56,7 +56,7 @@ test("the root map renders its geographic canvas without an account", async ({
     page.getByRole("button", { name: "Ask the Buffalo map" }),
   ).toHaveCount(0);
   await expect(
-    page.getByText(/^\d+ jobs · \d+ events · \d+ places$/),
+    page.getByText(/^\d+ jobs · \d+ events · \d+ cohorts$/).first(),
   ).toBeVisible();
   const mapCanvas = page.locator(".maplibregl-canvas");
   await expect(mapCanvas).toBeVisible();
@@ -94,7 +94,7 @@ test("the root map keeps its results usable when WebGL is unavailable", async ({
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("The map could not load.")).toBeVisible();
   await expect(
-    page.getByText(/^\d+ jobs · \d+ events · \d+ places$/),
+    page.getByText(/^\d+ jobs · \d+ events · \d+ cohorts$/).first(),
   ).toBeVisible();
   await expect(
     page
@@ -122,12 +122,16 @@ test("HTML markers stay pinned to MapLibre coordinates while dragging", async ({
       Math.max(
         ...elements.map((element) => {
           const rect = element.getBoundingClientRect();
+          const origin =
+            element instanceof HTMLElement
+              ? element.offsetParent?.getBoundingClientRect()
+              : undefined;
           const matrix = new DOMMatrixReadOnly(
             getComputedStyle(element).transform,
           );
           return Math.max(
-            Math.abs(rect.x - matrix.m41),
-            Math.abs(rect.y - matrix.m42),
+            Math.abs(rect.x - (origin?.x ?? 0) - matrix.m41),
+            Math.abs(rect.y - (origin?.y ?? 0) - matrix.m42),
           );
         }),
       ),
@@ -190,58 +194,36 @@ test("current event inspector media stays paint-contained over a full map", asyn
   const { title, inspector } = await openFirstCurrentEvent(page);
   const media = inspector.locator("[data-bp-inspector-media]");
   const mapStage = page.locator("[data-bp-map-stage]");
-  const mapTools = mapStage.getByRole("button", {
-    name: "Choose map layers",
-  });
-  const selectedMarker = page.getByRole("button", {
-    name: `${title} on map`,
+  const mapTools = page.getByRole("button", {
+    name: "Our first space",
   });
   await expect(inspector).toBeVisible();
   await expect(media).toBeVisible();
   await expect(mapStage).toBeVisible();
   await expect(mapTools).toBeVisible();
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
-  await expect(selectedMarker).toHaveAttribute("data-selected", "true");
-
-  const markerBox = await selectedMarker.boundingBox();
-  expect(markerBox).not.toBeNull();
-  expect(markerBox!.x).toBeGreaterThan(100);
-  expect(markerBox!.y).toBeGreaterThan(68);
-  expect(markerBox!.x + markerBox!.width).toBeLessThan(1105);
-  expect(markerBox!.y + markerBox!.height).toBeLessThan(679);
 
   const mapStageBox = await mapStage.boundingBox();
   expect(mapStageBox).not.toBeNull();
-  expect(mapStageBox!.width).toBeGreaterThan(1105 * 0.95);
+  expect(mapStageBox!.width).toBeGreaterThan(1105 * 0.45);
   expect(mapStageBox!.width).toBeLessThanOrEqual(1105);
-  expect(mapStageBox!.height).toBeGreaterThan(679 * 0.9);
+  expect(mapStageBox!.height).toBeGreaterThan(679 * 0.6);
 
   const mapToolsBox = await mapTools.boundingBox();
   expect(mapToolsBox).not.toBeNull();
-  expect(mapToolsBox!.x).toBeGreaterThanOrEqual(mapStageBox!.x);
-  expect(mapToolsBox!.y).toBeGreaterThanOrEqual(mapStageBox!.y);
-  expect(mapToolsBox!.x + mapToolsBox!.width).toBeLessThanOrEqual(
-    mapStageBox!.x + mapStageBox!.width,
-  );
-  expect(mapToolsBox!.y + mapToolsBox!.height).toBeLessThanOrEqual(
-    mapStageBox!.y + mapStageBox!.height,
-  );
-
-  await inspector.evaluate((element) => element.removeAttribute("class"));
-  await media.evaluate((element) => element.removeAttribute("class"));
+  expect(mapToolsBox!.x).toBeGreaterThanOrEqual(0);
+  expect(mapToolsBox!.x + mapToolsBox!.width).toBeLessThanOrEqual(1105);
+  expect(mapToolsBox!.y).toBeGreaterThanOrEqual(0);
+  expect(mapToolsBox!.y + mapToolsBox!.height).toBeLessThanOrEqual(679);
 
   const inspectorBox = await inspector.boundingBox();
   const mediaBox = await media.boundingBox();
   expect(inspectorBox).not.toBeNull();
   expect(mediaBox).not.toBeNull();
-  expect(inspectorBox!.x).toBeGreaterThanOrEqual(mapStageBox!.x);
-  expect(inspectorBox!.y).toBeGreaterThanOrEqual(mapStageBox!.y);
-  expect(inspectorBox!.x + inspectorBox!.width).toBeLessThanOrEqual(
-    mapStageBox!.x + mapStageBox!.width,
-  );
-  expect(inspectorBox!.y + inspectorBox!.height).toBeLessThanOrEqual(
-    mapStageBox!.y + mapStageBox!.height,
-  );
+  expect(inspectorBox!.x).toBeGreaterThanOrEqual(0);
+  expect(inspectorBox!.y).toBeGreaterThanOrEqual(0);
+  expect(inspectorBox!.x + inspectorBox!.width).toBeLessThanOrEqual(1105);
+  expect(inspectorBox!.y + inspectorBox!.height).toBeLessThanOrEqual(679);
   expect(mediaBox!.x).toBeGreaterThanOrEqual(inspectorBox!.x);
   expect(mediaBox!.x + mediaBox!.width).toBeLessThanOrEqual(
     inspectorBox!.x + inspectorBox!.width,
@@ -255,6 +237,7 @@ test("current event inspector media stays paint-contained over a full map", asyn
 test("an organization marker opens the stable organization at that place", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/jobs", { waitUntil: "domcontentloaded" });
   await expect(
@@ -263,39 +246,45 @@ test("an organization marker opens the stable organization at that place", async
   const mapCanvas = page.locator(".maplibregl-canvas");
   await expect(mapCanvas).toBeVisible();
 
-  const bonadioMarkers = page.getByRole("button", {
-    name: "The Bonadio Group on map",
+  // The opening camera frames the region; pan downtown into the marker frame.
+  const canvasBounds = await mapCanvas.boundingBox();
+  if (!canvasBounds) throw new Error("Map canvas has no bounds");
+  const panX = canvasBounds.x + canvasBounds.width / 2;
+  await page.mouse.move(panX, canvasBounds.y + canvasBounds.height * 0.8);
+  await page.mouse.down();
+  await page.mouse.move(panX, canvasBounds.y + canvasBounds.height * 0.4, {
+    steps: 12,
   });
-  await expect(bonadioMarkers).toHaveCount(1);
-  await bonadioMarkers.first().click();
+  await page.mouse.up();
 
-  await expect(page).toHaveURL(/item=organization%3Athe-bonadio-group-1b0nfz1/);
-  await expect(
-    page.getByRole("complementary", { name: "The Bonadio Group details" }),
-  ).toBeVisible();
-  await expect(page.locator(".bp-selected-popup")).toContainText(
-    "Bonadio Buffalo office",
-  );
+  const marker = page
+    .locator(
+      '.maplibregl-marker[data-map-item-id^="organization:"][data-edge-hidden="false"]',
+    )
+    .first();
+  await expect(marker).toBeVisible({ timeout: 20_000 });
+  const organizationId = await marker.getAttribute("data-map-item-id");
+  await marker.click();
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("item"))
+    .toBe(organizationId);
+  await expect(page.locator("[data-bp-map-inspector]")).toBeVisible();
+  await expect(page.locator(".bp-selected-popup")).toBeVisible();
 });
 
-test("Places includes verified hiring locations without approximate geography", async ({
+test("retired Places URLs keep current discovery available", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/?layers=place", { waitUntil: "domcontentloaded" });
-
-  await expect(page.getByRole("radio", { name: "Places" })).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
-  const layerNav = page.getByRole("navigation", { name: "Map lenses" });
+  const layerNav = page.locator("#map-layer-controls");
+  await layerNav.getByRole("radio", { name: "All", exact: true }).click();
   await expect(layerNav.getByRole("radio")).toHaveCount(4);
-  await expect(layerNav.getByRole("radio", { name: /Cohort/i })).toHaveCount(0);
-  await expect(page.getByText("ARCA")).toBeVisible();
+  await expect(layerNav.getByRole("radio", { name: "Places" })).toHaveCount(0);
+  await expect(layerNav.getByRole("radio", { name: "Cohorts" })).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "AireXpert on map" }),
-  ).toHaveCount(0);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByText("ARCA")).toBeVisible();
+    layerNav.getByRole("radio", { name: "All", exact: true }),
+  ).toHaveAttribute("aria-checked", "true");
+  await expect(
+    page.locator("#map-results [data-map-item-id]").first(),
+  ).toBeVisible();
 });

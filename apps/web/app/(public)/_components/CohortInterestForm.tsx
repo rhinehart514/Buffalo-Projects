@@ -1,6 +1,6 @@
 "use client";
 
-import type { CohortAvailability } from "@buffalo/schema";
+import type { CohortAvailability, CohortGroup } from "@buffalo/schema";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { Alert } from "@/components/ui/Alert";
@@ -27,6 +27,7 @@ const EVENING_OPTIONS = [
 interface CohortInterestFormProps {
   source?: "landing" | "map";
   initialExploration?: string;
+  cohortGroups?: CohortGroup[];
 }
 
 interface CohortInterestPostBody {
@@ -39,6 +40,7 @@ interface CohortInterestPostBody {
   name?: string;
   participation?: "in_person";
   planningToken?: string;
+  groups?: CohortGroup[];
 }
 
 function endpointFor(source: CohortInterestFormProps["source"]): string {
@@ -55,7 +57,10 @@ function endpointFor(source: CohortInterestFormProps["source"]): string {
 export function CohortInterestForm({
   source = "landing",
   initialExploration = "",
+  cohortGroups,
 }: CohortInterestFormProps) {
+  const [groups, setGroups] = useState<CohortGroup[]>(cohortGroups ?? []);
+  const isCohortSignup = cohortGroups !== undefined;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [communicationConsent, setCommunicationConsent] = useState(false);
@@ -93,6 +98,10 @@ export function CohortInterestForm({
   async function handleRegistration(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    if (isCohortSignup && groups.length === 0) {
+      setError("Choose at least one cohort.");
+      return;
+    }
     setStatus("submitting");
 
     try {
@@ -100,6 +109,9 @@ export function CohortInterestForm({
         email,
         communicationConsent,
         company,
+        ...(isCohortSignup
+          ? { groups, participation: "in_person" as const }
+          : {}),
         ...(name.trim() ? { name } : {}),
       });
       setPlanningToken(receipt.planningToken);
@@ -145,6 +157,7 @@ export function CohortInterestForm({
         communicationConsent: true,
         planningToken,
         participation: "in_person",
+        ...(isCohortSignup ? { groups } : {}),
         ...(name.trim() ? { name } : {}),
         ...(exploration.trim() ? { exploration } : {}),
         ...(accessNeeds.trim() ? { accessNeeds } : {}),
@@ -189,9 +202,8 @@ export function CohortInterestForm({
             Check your email.
           </h3>
           <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-foreground-secondary">
-            We sent a confirmation link to {email}. Your interest stays inactive
-            until you confirm that the address belongs to you. Interest is not
-            an application, membership, invitation, or confirmed participation.
+            Check {email} for a confirmation link. Confirm your email to receive
+            updates. Registering interest does not reserve a place.
           </p>
         </div>
 
@@ -201,9 +213,8 @@ export function CohortInterestForm({
               Planning details saved.
             </h3>
             <p className="mt-2 max-w-[54ch] text-sm leading-relaxed text-foreground-secondary">
-              Thanks. These details are saved with your interest while the room
-              is being planned. They do not reserve a place or confirm
-              participation.
+              Thanks. These details are saved with your interest while we plan.
+              They do not reserve a place or confirm participation.
             </p>
           </div>
         ) : (
@@ -245,14 +256,26 @@ export function CohortInterestForm({
 
               <fieldset>
                 <legend className="text-sm font-medium text-foreground">
-                  Which weekday evenings usually work?
+                  {isCohortSignup
+                    ? "When could you meet?"
+                    : "Which weekday evenings usually work?"}
                 </legend>
                 <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">
-                  Choose any that may work. The evening and operating details
-                  are not confirmed.
+                  {isCohortSignup
+                    ? "Choose any that may work. We’ll confirm meeting times separately."
+                    : "Choose any that may work. Meeting dates and details are not confirmed."}
                 </p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  {EVENING_OPTIONS.map((option) => (
+                  {(isCohortSignup
+                    ? [
+                        ...EVENING_OPTIONS,
+                        {
+                          value: "weekday_morning" as const,
+                          label: "Weekday mornings",
+                        },
+                      ]
+                    : EVENING_OPTIONS
+                  ).map((option) => (
                     <Checkbox
                       key={option.value}
                       name="availability"
@@ -268,7 +291,7 @@ export function CohortInterestForm({
 
               <Field.Root>
                 <Field.Label htmlFor="cohort-access-needs">
-                  Anything that would make the room easier to attend?
+                  Anything that would make it easier to attend?
                 </Field.Label>
                 <Textarea
                   id="cohort-access-needs"
@@ -334,6 +357,40 @@ export function CohortInterestForm({
         </div>
       ) : null}
 
+      {isCohortSignup && (
+        <fieldset className="mb-6">
+          <legend className="text-base font-semibold">
+            I’m interested in
+            <span className="ml-3 inline-block text-sm font-normal text-foreground-secondary">
+              Choose one or both.
+            </span>
+          </legend>
+          <div className="mt-3 grid">
+            {(
+              [
+                { id: "startup", label: "Startup people" },
+                { id: "business", label: "Business leaders" },
+              ] as const
+            ).map((group) => (
+              <Checkbox
+                key={group.id}
+                name="groups"
+                value={group.id}
+                checked={groups.includes(group.id)}
+                onCheckedChange={(checked) =>
+                  setGroups((current) =>
+                    checked
+                      ? [...current, group.id]
+                      : current.filter((value) => value !== group.id),
+                  )
+                }
+                label={group.label}
+                className="min-h-12 items-center gap-3 py-2"
+              />
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field.Root>
           <Field.Label htmlFor="cohort-name">Name (optional)</Field.Label>
@@ -368,14 +425,20 @@ export function CohortInterestForm({
         required
         checked={communicationConsent}
         onCheckedChange={setCommunicationConsent}
-        label="Email me about the planned working room. I can unsubscribe at any time."
+        label={
+          isCohortSignup
+            ? "Email me about these cohorts. Unsubscribe anytime."
+            : "Email me about the planned working room. I can unsubscribe at any time."
+        }
         className="mt-5 text-foreground-secondary"
       />
 
-      <p className="mt-3 max-w-[58ch] text-xs leading-relaxed text-foreground-tertiary">
-        This is only a request for updates. It is not an application,
-        membership, invitation, or confirmed participation.
-      </p>
+      {!isCohortSignup && (
+        <p className="mt-3 max-w-[58ch] text-xs leading-relaxed text-foreground-tertiary">
+          Registering interest lets us send you updates. Meeting dates and
+          participation will be confirmed separately.
+        </p>
+      )}
 
       <div className="sr-only" aria-hidden="true">
         <label htmlFor="cohort-company">Company</label>
@@ -397,7 +460,13 @@ export function CohortInterestForm({
         </Alert>
       ) : null}
 
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div
+        className={
+          isCohortSignup
+            ? "mt-5 flex flex-col items-start gap-3"
+            : "mt-5 flex flex-col gap-3 sm:flex-row sm:items-center"
+        }
+      >
         <Button
           type="submit"
           size="lg"
@@ -407,10 +476,14 @@ export function CohortInterestForm({
         >
           {status === "submitting"
             ? "Requesting confirmation…"
-            : "Email me a confirmation link"}
+            : isCohortSignup
+              ? "Send confirmation link"
+              : "Email me a confirmation link"}
         </Button>
         <p className="text-xs leading-relaxed text-foreground-tertiary">
-          We’ll send one email to verify this address first.
+          {isCohortSignup
+            ? "Verify your email to receive updates. Meeting times and participation confirmed separately."
+            : "We’ll send one email to verify this address first."}
         </p>
       </div>
     </form>

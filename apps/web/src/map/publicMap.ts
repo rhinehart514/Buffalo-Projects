@@ -2,11 +2,8 @@ import type {
   PublicMapGeometry,
   PublicMapItem,
   PublicMapPlacement,
-  PublicMapLayer,
   PublicMapSpaceReference,
-  PublicMapView,
 } from "./types";
-import { publicMapItemLayers } from "./view";
 
 export { publicMapItemLayers, readPublicMapView } from "./view";
 
@@ -1148,59 +1145,4 @@ export function buildPublicMapItems({
     ...collapseEventOccurrences(events, spacesByPlaceId),
     ...collapseJobsByOrganization(jobs),
   ];
-}
-
-export function filterPublicMapItems(
-  items: readonly PublicMapItem[],
-  view: Pick<PublicMapView, "query" | "layers">,
-): PublicMapItem[] {
-  const layers = new Set(view.layers);
-  const query = view.query.trim().toLocaleLowerCase();
-  return items.flatMap((item) => {
-    if (!publicMapItemLayers(item).some((layer) => layers.has(layer))) {
-      return [];
-    }
-    if (!query) {
-      return projectItemForLayers(item, layers);
-    }
-    return [
-      item.title,
-      item.organization,
-      item.summary,
-      item.locationLabel,
-      item.sourceName,
-      ...item.facts,
-      ...(item.openings?.flatMap((opening) => [
-        opening.title,
-        opening.locationLabel,
-        opening.compensation ?? "",
-      ]) ?? []),
-    ]
-      .join(" ")
-      .toLocaleLowerCase()
-      .includes(query)
-      ? [projectItemForLayers(item, layers)]
-      : [];
-  });
-}
-
-function projectItemForLayers(
-  item: PublicMapItem,
-  layers: ReadonlySet<PublicMapLayer>,
-): PublicMapItem {
-  if (item.kind !== "job" || layers.has("job") || !layers.has("place")) {
-    return item;
-  }
-  const placePlacements = item.mapPlacements?.filter(
-    (placement) => placement.geometry.precision === "address",
-  );
-  if (!placePlacements?.length) {
-    return item;
-  }
-  return {
-    ...item,
-    geometry:
-      placePlacements.length === 1 ? placePlacements[0]!.geometry : null,
-    mapPlacements: placePlacements,
-  };
 }

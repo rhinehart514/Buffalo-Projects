@@ -24,6 +24,7 @@ import {
   findWhatMattersInputSchema,
   findWhatMattersOutputSchema,
   type FindWhatMattersInput,
+  type FindWhatMattersDependencies,
 } from "@/map/publicMcp";
 import {
   NETWORK_MCP_CONTRACT_VERSION,
@@ -61,6 +62,7 @@ import {
   type PublicOrganization,
   type PublicSpace,
 } from "@/networkMcp";
+import { publicResourceContents } from "@/networkMcp/publicResourceContents";
 import {
   findPublicOrganization,
   listPublicOrganizationProjections,
@@ -614,6 +616,7 @@ function createPublicReader(
 }
 
 export interface PublicNetworkMcpServerOptions {
+  discoveryDependencies?: FindWhatMattersDependencies;
   readonly cohortRepository?: CohortRepository;
   readonly publicSpaceDependencies?: PublicSpaceResolverDependencies;
   readonly organizationRepository?: OrganizationPublicRepository;
@@ -624,27 +627,6 @@ function publicTextResult(output: Record<string, unknown>, summary: string) {
   return {
     structuredContent: output,
     content: [{ type: "text" as const, text: summary }],
-  };
-}
-
-function publicResourceContents(
-  uri: URL,
-  value: PublicOrganization | PublicSpace | PublicCohort,
-) {
-  const parsed =
-    value.kind === "organization"
-      ? publicOrganizationSchema.parse(value)
-      : value.kind === "space"
-        ? publicSpaceSchema.parse(value)
-        : publicCohortSchema.parse(value);
-  return {
-    contents: [
-      {
-        uri: uri.href,
-        mimeType: "application/json",
-        text: JSON.stringify(parsed),
-      },
-    ],
   };
 }
 
@@ -930,7 +912,10 @@ export function createPublicNetworkMcpServer(
       },
     },
     async (input: FindWhatMattersInput) => {
-      const result = await findWhatMatters(input);
+      const result = await findWhatMatters(
+        input,
+        options.discoveryDependencies,
+      );
       return {
         structuredContent: result,
         content: [

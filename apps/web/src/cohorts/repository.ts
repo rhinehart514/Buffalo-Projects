@@ -295,8 +295,6 @@ export class CohortNotFoundError extends CohortRepositoryError {
   }
 }
 
-export const RevisionConflictError = CohortRevisionConflictError;
-
 type Clock = () => Date;
 
 function nowFromContext(

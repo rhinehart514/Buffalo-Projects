@@ -1,4 +1,21 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
+import { copyFileSync, mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+
+// MapLibre 6's worker imports a sibling module. Next's asset bundling does
+// not preserve that relationship, so serve both installed files together.
+const require = createRequire(import.meta.url);
+const mapWorkerDirectory = new URL(
+  "./public/vendor/maplibre/",
+  import.meta.url,
+);
+mkdirSync(mapWorkerDirectory, { recursive: true });
+for (const file of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"]) {
+  copyFileSync(
+    require.resolve(`maplibre-gl/dist/${file}`),
+    new URL(file, mapWorkerDirectory),
+  );
+}
 
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === "true",

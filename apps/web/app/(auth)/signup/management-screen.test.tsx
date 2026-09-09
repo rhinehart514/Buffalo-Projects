@@ -64,9 +64,7 @@ describe("ManagementSignUpScreen", () => {
 
     expect(screen.queryByLabelText(/handle/i)).not.toBeInTheDocument();
     expect(
-      screen.getByText(
-        /an authorized steward grants editing and publishing permissions/i,
-      ),
+      screen.getByText(/An owner invites you and chooses your access/i),
     ).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Your name"), "Avery Operator");

@@ -9,93 +9,91 @@ const {
   setListDocs,
   getPlanningTokenHash,
 } = vi.hoisted(() => {
-    let existing = false;
-    type ExistingInterestData = {
-      planningTokenHash?: string;
-      status?: string;
-    };
-    let existingData: ExistingInterestData | undefined;
-    type FakeRef = { id: string };
-    const ref: FakeRef = { id: "interest-ref" };
-    const docSpy = vi.fn(() => ref);
-    const getSpy = vi.fn(async () => ({
-      exists: existing,
-      data: () => existingData,
-    }));
-    let savedPlanningTokenHash: string | undefined;
-    const setSpy = vi.fn(
-      (_ref: FakeRef, updates: { planningTokenHash?: string }) => {
-        if (updates.planningTokenHash !== undefined) {
-          savedPlanningTokenHash = updates.planningTokenHash;
-        }
-      },
-    );
-    const updateSpy = vi.fn(
-      (_ref: FakeRef, updates: { planningTokenHash?: string }) => {
-        if (updates.planningTokenHash === "DELETE_FIELD" && existingData) {
-          existingData = { ...existingData, planningTokenHash: undefined };
-        }
-      },
-    );
-    type FakeDateValue = Date | { toDate: () => Date } | null | undefined;
-    type InterestDocData = {
-      communicationConsent?: boolean;
-      communicationConsentAt?: FakeDateValue;
-      createdAt?: FakeDateValue;
-      email?: string;
-      migratedAt?: FakeDateValue;
-      source?: string;
-      status?: string;
-      updatedAt?: FakeDateValue;
-      unsubscribedAt?: FakeDateValue;
-    };
-    type FakeDoc = { id: string; data: () => InterestDocData };
-    let listDocs: FakeDoc[] = [];
-    const query = {
-      get: vi.fn(async () => ({ docs: listDocs })),
-      limit: vi.fn(),
-      orderBy: vi.fn(),
-      startAfter: vi.fn(),
-      where: vi.fn(),
-    };
-    query.limit.mockReturnValue(query);
-    query.orderBy.mockReturnValue(query);
-    query.startAfter.mockReturnValue(query);
-    query.where.mockReturnValue(query);
-    const collection = {
-      doc: docSpy,
-      limit: query.limit,
-      orderBy: query.orderBy,
-      startAfter: query.startAfter,
-      where: query.where,
-    };
-    const collectionSpy = vi.fn(() => collection);
-    const transaction = { get: getSpy, set: setSpy, update: updateSpy };
-    const runTransaction = <T>(
-      callback: (value: typeof transaction) => Promise<T>,
-    ) => callback(transaction);
-    const runTransactionSpy = vi.fn(runTransaction);
-    return {
-      collectionSpy,
-      setSpy,
-      updateSpy,
-      runTransactionSpy,
-      setExisting: (
-        value: boolean,
-        status?: string,
-        data: ExistingInterestData = {},
-      ) => {
-        existing = value;
-        existingData = status ? { ...data, status } : undefined;
-      },
-      getPlanningTokenHash: () => savedPlanningTokenHash,
-      setListDocs: (
-      docs: FakeDoc[],
-      ) => {
-        listDocs = docs;
-      },
-    };
-  });
+  let existing = false;
+  type ExistingInterestData = {
+    planningTokenHash?: string;
+    status?: string;
+  };
+  let existingData: ExistingInterestData | undefined;
+  type FakeRef = { id: string };
+  const ref: FakeRef = { id: "interest-ref" };
+  const docSpy = vi.fn(() => ref);
+  const getSpy = vi.fn(async () => ({
+    exists: existing,
+    data: () => existingData,
+  }));
+  let savedPlanningTokenHash: string | undefined;
+  const setSpy = vi.fn(
+    (_ref: FakeRef, updates: { planningTokenHash?: string }) => {
+      if (updates.planningTokenHash !== undefined) {
+        savedPlanningTokenHash = updates.planningTokenHash;
+      }
+    },
+  );
+  const updateSpy = vi.fn(
+    (_ref: FakeRef, updates: { planningTokenHash?: string }) => {
+      if (updates.planningTokenHash === "DELETE_FIELD" && existingData) {
+        existingData = { ...existingData, planningTokenHash: undefined };
+      }
+    },
+  );
+  type FakeDateValue = Date | { toDate: () => Date } | null | undefined;
+  type InterestDocData = {
+    communicationConsent?: boolean;
+    communicationConsentAt?: FakeDateValue;
+    createdAt?: FakeDateValue;
+    email?: string;
+    migratedAt?: FakeDateValue;
+    source?: string;
+    status?: string;
+    updatedAt?: FakeDateValue;
+    unsubscribedAt?: FakeDateValue;
+  };
+  type FakeDoc = { id: string; data: () => InterestDocData };
+  let listDocs: FakeDoc[] = [];
+  const query = {
+    get: vi.fn(async () => ({ docs: listDocs })),
+    limit: vi.fn(),
+    orderBy: vi.fn(),
+    startAfter: vi.fn(),
+    where: vi.fn(),
+  };
+  query.limit.mockReturnValue(query);
+  query.orderBy.mockReturnValue(query);
+  query.startAfter.mockReturnValue(query);
+  query.where.mockReturnValue(query);
+  const collection = {
+    doc: docSpy,
+    limit: query.limit,
+    orderBy: query.orderBy,
+    startAfter: query.startAfter,
+    where: query.where,
+  };
+  const collectionSpy = vi.fn(() => collection);
+  const transaction = { get: getSpy, set: setSpy, update: updateSpy };
+  const runTransaction = <T>(
+    callback: (value: typeof transaction) => Promise<T>,
+  ) => callback(transaction);
+  const runTransactionSpy = vi.fn(runTransaction);
+  return {
+    collectionSpy,
+    setSpy,
+    updateSpy,
+    runTransactionSpy,
+    setExisting: (
+      value: boolean,
+      status?: string,
+      data: ExistingInterestData = {},
+    ) => {
+      existing = value;
+      existingData = status ? { ...data, status } : undefined;
+    },
+    getPlanningTokenHash: () => savedPlanningTokenHash,
+    setListDocs: (docs: FakeDoc[]) => {
+      listDocs = docs;
+    },
+  };
+});
 
 vi.mock("firebase-admin/firestore", () => ({
   FieldValue: {
@@ -136,6 +134,25 @@ describe("incubator interest", () => {
     vi.stubEnv(
       "COHORT_INTEREST_ID_SECRET",
       "test-open-cohorts-secret-at-least-32-chars",
+    );
+  });
+
+  it("stores cohort selections and removes them on unsubscribe", async () => {
+    await submitCohortInterest({
+      email: "builder@example.com",
+      communicationConsent: true,
+      groups: ["startup", "business"],
+    });
+    expect(setSpy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ groups: ["startup", "business"] }),
+      { merge: true },
+    );
+    setExisting(true, "active");
+    await unsubscribeCohortInterest("ci_example");
+    expect(updateSpy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ groups: "DELETE_FIELD" }),
     );
   });
 
@@ -333,6 +350,7 @@ describe("incubator interest", () => {
     expect(updateSpy).toHaveBeenCalledWith(expect.anything(), {
       status: "unsubscribed",
       email: "DELETE_FIELD",
+      groups: "DELETE_FIELD",
       exploration: "DELETE_FIELD",
       accessNeeds: "DELETE_FIELD",
       name: "DELETE_FIELD",

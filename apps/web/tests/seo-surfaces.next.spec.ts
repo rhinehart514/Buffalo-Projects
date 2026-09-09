@@ -79,7 +79,7 @@ test.describe("Searchable public inventory", () => {
       page.getByRole("heading", { level: 1, name: openingTitle }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Known facts" }),
+      page.getByRole("heading", { name: "About this role" }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: /Apply at source/i }),
@@ -130,9 +130,7 @@ test.describe("Searchable public inventory", () => {
     await expect(
       page.getByRole("heading", { name: "Event details" }),
     ).toBeVisible();
-    await expect(
-      page.getByText(/not Buffalo Projects programming/i),
-    ).toBeVisible();
+    await expect(page.getByText(/Independently hosted event/i)).toBeVisible();
     expect(
       await page.locator('script[type="application/ld+json"]').textContent(),
     ).toContain("BreadcrumbList");
@@ -148,7 +146,7 @@ test.describe("Searchable public inventory", () => {
       "beginners",
     );
     await expect(
-      page.getByText(/date and operating details are not confirmed/i).first(),
+      page.getByText(/Cohorts start October 13, 2026/i).first(),
     ).toBeVisible();
     expect(
       await page.locator('script[type="application/ld+json"]').textContent(),
@@ -176,7 +174,7 @@ test.describe("Searchable public inventory", () => {
       await expect(
         page.getByRole("heading", {
           level: 1,
-          name: "This link does not go anywhere.",
+          name: "This one’s off the map.",
         }),
       ).toBeVisible();
       const robotsDirectives = await page
@@ -229,7 +227,7 @@ test.describe("Searchable public inventory", () => {
     await firstJob.click();
     await expect(page).toHaveURL(new RegExp(`${detailPath}$`));
     await expect(
-      page.getByRole("heading", { name: "Known facts" }),
+      page.getByRole("heading", { name: "About this role" }),
     ).toBeVisible();
   });
 });

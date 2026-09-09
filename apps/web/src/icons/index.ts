@@ -8,7 +8,6 @@
 export type { Icon as LucideIcon } from "@phosphor-icons/react";
 export {
   AnimatedActionStatusIcon,
-  AnimatedCopyIcon,
   AnimatedDisclosureIcon,
 } from "./AnimatedStateIcon";
 

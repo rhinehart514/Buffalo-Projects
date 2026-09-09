@@ -96,10 +96,6 @@ function timestamp(value: Date | string | undefined): number {
   return Date.now();
 }
 
-function nonEmpty(value: string): boolean {
-  return value.trim().length > 0;
-}
-
 function grantMatchesActor(
   grant: OrganizationGrantV1,
   actor: OrganizationActor,
@@ -235,51 +231,6 @@ export function canEditOrganization(
   }).allowed;
 }
 
-export function canManageOrganizationGrants(
-  actor: OrganizationActor,
-  organizationId: string,
-  grants: readonly OrganizationGrantV1[],
-  now?: Date | string,
-): boolean {
-  return authorizeOrganizationOperation({
-    actor,
-    organizationId,
-    grants,
-    operation: "manage-grants",
-    now,
-  }).allowed;
-}
-
-export function canWithdrawOrganization(
-  actor: OrganizationActor,
-  organizationId: string,
-  grants: readonly OrganizationGrantV1[],
-  now?: Date | string,
-): boolean {
-  return authorizeOrganizationOperation({
-    actor,
-    organizationId,
-    grants,
-    operation: "withdraw",
-    now,
-  }).allowed;
-}
-
-export function canConnectOrganizationSource(
-  actor: OrganizationActor,
-  organizationId: string,
-  grants: readonly OrganizationGrantV1[],
-  now?: Date | string,
-): boolean {
-  return authorizeOrganizationOperation({
-    actor,
-    organizationId,
-    grants,
-    operation: "connect-source",
-    now,
-  }).allowed;
-}
-
 export function canPublishOrganization(
   actor: OrganizationActor,
   organization: OrganizationRecordV1,
@@ -311,53 +262,6 @@ export function isPublicOrganization(
     organization.identityState !== "contested" &&
     organization.stewardship !== "disputed"
   );
-}
-
-export type OrganizationLifecycleTransition =
-  | {
-      readonly from: OrganizationRecordV1["lifecycle"];
-      readonly to: OrganizationRecordV1["lifecycle"];
-    }
-  | {
-      readonly from: OrganizationRecordV1["stewardship"];
-      readonly to: OrganizationRecordV1["stewardship"];
-    };
-
-const LIFECYCLE_TRANSITIONS: Readonly<
-  Record<
-    OrganizationRecordV1["lifecycle"],
-    ReadonlySet<OrganizationRecordV1["lifecycle"]>
-  >
-> = {
-  active: new Set(["active", "inactive", "closed"]),
-  inactive: new Set(["inactive", "active", "closed"]),
-  closed: new Set(["closed"]),
-};
-
-const STEWARDSHIP_TRANSITIONS: Readonly<
-  Record<
-    OrganizationRecordV1["stewardship"],
-    ReadonlySet<OrganizationRecordV1["stewardship"]>
-  >
-> = {
-  unclaimed: new Set(["unclaimed", "pending", "stewarded", "disputed"]),
-  pending: new Set(["pending", "unclaimed", "stewarded", "disputed"]),
-  stewarded: new Set(["stewarded", "unclaimed", "disputed"]),
-  disputed: new Set(["disputed", "stewarded", "unclaimed"]),
-};
-
-export function canTransitionOrganizationLifecycle(
-  from: OrganizationRecordV1["lifecycle"],
-  to: OrganizationRecordV1["lifecycle"],
-): boolean {
-  return LIFECYCLE_TRANSITIONS[from].has(to);
-}
-
-export function canTransitionOrganizationStewardship(
-  from: OrganizationRecordV1["stewardship"],
-  to: OrganizationRecordV1["stewardship"],
-): boolean {
-  return STEWARDSHIP_TRANSITIONS[from].has(to);
 }
 
 export interface OrganizationPolicyIssue {
@@ -404,20 +308,4 @@ export function validateOrganizationPolicy(
     });
   }
   return issues;
-}
-
-/** Small helper for callers that need a safe operation label. */
-export function isOrganizationOperation(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows an adapter operation before policy evaluation.
-  value: unknown,
-): value is OrganizationOperation {
-  return (
-    typeof value === "string" && Object.keys(OPERATION_SCOPE).includes(value)
-  );
-}
-
-// Keep this local helper used by callers validating actor input without
-// exporting a broader identity schema.
-export function hasOrganizationSubject(actor: OrganizationActor): boolean {
-  return nonEmpty(actor.subjectId);
 }

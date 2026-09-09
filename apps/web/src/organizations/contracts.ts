@@ -1,6 +1,5 @@
 import {
   organizationAuthoredFieldsSchema,
-  organizationCreateInputSchema,
   organizationGrantSchema,
   organizationIdentityResolutionSchema,
   organizationInvitationSchema,
@@ -8,9 +7,7 @@ import {
   organizationRecordSchema,
   organizationRevisionSchema,
   organizationSourceConnectionSchema,
-  organizationUpdateInputSchema,
   type OrganizationAuthoredFields,
-  type OrganizationCreateInput,
   type OrganizationGrant,
   type OrganizationIdentityResolution,
   type OrganizationInvitation,
@@ -23,7 +20,6 @@ import {
 import { z } from "zod";
 
 export const ORGANIZATION_CONTRACT_VERSION = 1 as const;
-export const ORGANIZATION_MODULE_VERSION = "1.0.0" as const;
 
 export type OrganizationLinkV1 = Readonly<OrganizationLink>;
 export type OrganizationRecordV1 = Omit<
@@ -34,7 +30,6 @@ export type OrganizationRecordV1 = Omit<
   readonly authoredLinks: readonly OrganizationLinkV1[];
 };
 export type OrganizationAuthoredFieldsV1 = OrganizationAuthoredFields;
-export type OrganizationCreateInputV1 = OrganizationCreateInput;
 export type OrganizationUpdateInputV1 = OrganizationUpdateInput;
 export type OrganizationGrantV1 = OrganizationGrant;
 export type OrganizationInvitationV1 = OrganizationInvitation;
@@ -177,33 +172,9 @@ export interface OrganizationRevisionCommandV1 {
   readonly requestId?: string;
 }
 
-export interface OrganizationIdentityResolutionSetV1 {
-  readonly schemaVersion: typeof ORGANIZATION_CONTRACT_VERSION;
-  readonly resolutions: readonly OrganizationIdentityResolutionV1[];
-}
-
-export interface OrganizationPublicReadSourceV1 {
-  readonly listJobs: () => readonly unknown[];
-  readonly listEvents: () => readonly unknown[];
-}
-
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
 export function parseOrganizationRecord(value: unknown): OrganizationRecordV1 {
   return organizationRecordSchema.parse(value);
-}
-
-export function parseOrganizationCreateInput(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
-  value: unknown,
-): OrganizationCreateInputV1 {
-  return organizationCreateInputSchema.parse(value);
-}
-
-export function parseOrganizationUpdateInput(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
-  value: unknown,
-): OrganizationUpdateInputV1 {
-  return organizationUpdateInputSchema.parse(value);
 }
 
 export function parseOrganizationAuthoredFields(

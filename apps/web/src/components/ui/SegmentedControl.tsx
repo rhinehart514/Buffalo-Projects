@@ -2,26 +2,12 @@
 
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
-import {
-  animate,
-  m,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-} from "motion/react";
-import { useEffect } from "react";
+import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 // Adapted from 21st.dev/ddoemonn/segmented-control (23552).
 // Retain the sliding ink mask; Base UI owns selection, focus and keyboard input.
-const cellSpring = {
-  type: "spring",
-  stiffness: 520,
-  damping: 34,
-  mass: 0.45,
-} as const;
-
 interface SegmentedControlOption<Value extends string> {
   value: Value;
   label: string;
@@ -50,24 +36,16 @@ export function SegmentedControl<Value extends string>({
     options.findIndex((option) => option.value === value),
   );
   const template = `repeat(${count}, minmax(0, 1fr))`;
-  const position = useMotionValue(index);
-  const thumbX = useTransform(position, (next) => `${next * 100}%`);
-  const maskX = useTransform(position, (next) => `${next * -100}%`);
-  const reducedMotion = useReducedMotion();
-  useEffect(() => {
-    if (reducedMotion) {
-      position.set(index);
-      return;
-    }
-    const controls = animate(position, index, cellSpring);
-    return () => controls.stop();
-  }, [index, position, reducedMotion]);
+  const [pointerMotion, setPointerMotion] = useState(false);
   return (
     <RadioGroupPrimitive
       aria-label={label}
       value={value}
       onValueChange={onValueChange}
       data-slot="segmented-control"
+      data-pointer-motion={pointerMotion || undefined}
+      onPointerDownCapture={() => setPointerMotion(true)}
+      onKeyDownCapture={() => setPointerMotion(false)}
       className={cn("ui-segment", className)}
     >
       <div
@@ -83,17 +61,18 @@ export function SegmentedControl<Value extends string>({
             {option.label}
           </span>
         ))}
-        <m.div
+        <div
           aria-hidden
           data-slot="segmented-control-thumb"
           className="ui-segment-thumb"
-          style={{ width: `${100 / count}%`, x: thumbX }}
-          initial={false}
+          style={{
+            width: `${100 / count}%`,
+            transform: `translateX(${index * 100}%)`,
+          }}
         >
-          <m.div
+          <div
             className="ui-segment-mask"
-            style={{ x: maskX }}
-            initial={false}
+            style={{ transform: `translateX(${index * -100}%)` }}
           >
             <div
               className="ui-segment-ink"
@@ -108,8 +87,8 @@ export function SegmentedControl<Value extends string>({
                 </span>
               ))}
             </div>
-          </m.div>
-        </m.div>
+          </div>
+        </div>
         <div
           className="ui-segment-controls"
           style={{ gridTemplateColumns: template }}

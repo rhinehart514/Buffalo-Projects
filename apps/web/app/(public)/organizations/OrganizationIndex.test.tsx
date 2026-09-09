@@ -89,7 +89,7 @@ describe("Organization directory", () => {
     ).toHaveAttribute("href", "/organizations/example-workshop");
     fireEvent.change(search, { target: { value: "New & Local" } });
     expect(
-      screen.getByRole("link", { name: "Add your organization" }),
+      screen.getByRole("link", { name: "Request early access" }),
     ).toHaveAttribute("href", "/organizations/add?name=New%20%26%20Local");
   });
 });

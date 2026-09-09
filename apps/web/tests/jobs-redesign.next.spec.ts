@@ -32,9 +32,7 @@ test("jobs opens as an accountless filtered map and keeps source actions reachab
     "aria-checked",
     "false",
   );
-  await expect(
-    page.getByText(/\d+ openings · \d+ organizations/),
-  ).toBeVisible();
+  await expect(page.getByText(/\d+ jobs/).first()).toBeVisible();
   await expect(
     page
       .locator(".maplibregl-canvas")

@@ -15,7 +15,7 @@ async function waitForSettledSurface(page: Page, path: string) {
       ).toBeVisible();
       await expect(
         page.getByRole("heading", {
-          name: "Bring something you want to move forward.",
+          name: "Find your people.",
         }),
       ).toBeVisible();
       break;
@@ -40,6 +40,9 @@ async function waitForSettledSurface(page: Page, path: string) {
 }
 
 test.describe("Accessibility — axe-core Audits", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+  });
   test("home page has no accessibility violations", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await waitForSettledSurface(page, "/");
@@ -138,21 +141,9 @@ test.describe("Accessibility — Keyboard Navigation", () => {
   test("focus visible on interactive elements", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    const explore = page.getByRole("button", {
-      name: "Explore Buffalo Projects",
-    });
-    await expect(explore).toBeVisible();
-    await explore.click();
-
-    const methodology = page.getByRole("link", {
-      name: /How Jobs and Events are sourced/,
-    });
+    const methodology = page.getByRole("button", { name: "Our first space" });
     await expect(methodology).toBeVisible();
-    // Move focus through the menu with the keyboard so the browser applies
-    // :focus-visible (programmatic focus alone intentionally does not).
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
+    await page.getByRole("button", { name: "What’s new" }).focus();
     await page.keyboard.press("Tab");
     await expect(methodology).toBeFocused();
     const hasFocusStyle = await methodology.evaluate((element) => {

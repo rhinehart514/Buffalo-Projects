@@ -5,7 +5,7 @@ import { authContext } from "../authContext";
 describe("destination-specific authentication context", () => {
   it.each([
     ["/organizations/tech-buffalo/claim", "Organization stewardship"],
-    ["/manage/organizations/one", "Organization management"],
+    ["/manage/organizations/one", "Organization sign in"],
     ["/manage/spaces/one", "Space operations"],
     ["/manage/cohorts/one/invitations/two?token=local", "Group work"],
     ["/manage", "Manage"],

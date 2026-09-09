@@ -121,9 +121,6 @@ export interface CollectorResult {
   evidence?: CollectorEvidence;
 }
 
-/** Array-compatible result for existing callers, with non-enumerable evidence. */
-export type CollectorJobArray = RawJobPosting[] & Omit<CollectorResult, "jobs">;
-
 export interface WorkdayCollectorConfig extends CollectorSourceOptions {
   host: string;
   tenant: string;

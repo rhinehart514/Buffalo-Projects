@@ -21,7 +21,7 @@ export default function WnyAiResourcesGuide() {
     <GuidePage
       eyebrow="Buffalo AI guide / Regional resources"
       title={TITLE}
-      answer="Western New York residents can combine university AI programming, independently hosted meetups, regional technology organizations, current events, and the planned Buffalo Projects working room. Check each source for its current audience, dates, and requirements."
+      answer="Western New York residents can combine university AI programming, independently hosted meetups, regional technology organizations, current events, and the planned Buffalo Projects cohorts. Check each source for its current audience, dates, and requirements."
       path="/guides/wny-ai-resources"
       reviewed="August 24, 2026"
       reviewedAt="2026-08-24"
@@ -30,16 +30,16 @@ export default function WnyAiResourcesGuide() {
           question:
             "Where should a complete AI beginner start in Western New York?",
           answer:
-            "Start with a beginner-labeled event or register interest in the planned Buffalo Projects working room. Do not assume a technical meetup, university event, or professional program is beginner-oriented unless its organizer says so.",
+            "Start with an event explicitly described by its organizer as suitable for beginners. Do not assume a technical meetup, university event, or professional program is beginner-oriented unless its organizer says so.",
         },
         {
           question: "Is Buffalo Projects an official regional AI authority?",
           answer:
-            "No. Buffalo Projects helps people make things happen in Buffalo and is gathering interest for a planned free working room. Universities, community organizations, and event hosts speak only for what they provide.",
+            "No. Buffalo Projects helps people make things happen in Buffalo and is gathering interest for a planned startup and business leader cohorts. Universities, community organizations, and event hosts speak only for what they provide.",
         },
         {
-          question: "Are Buffalo Projects working-room dates available?",
-          answer: `${OPEN_COHORT_INTEREST.planningWindow} at ${OPEN_COHORT_INTEREST.place}, but the date and operating details are not confirmed and no room is active.`,
+          question: "Are Buffalo Projects cohort meeting dates available?",
+          answer: `${OPEN_COHORT_INTEREST.planningWindow} for the startup and business leader cohorts at ${OPEN_COHORT_INTEREST.place}. Meeting times and participation will be confirmed separately.`,
         },
       ]}
       sources={[
@@ -61,7 +61,7 @@ export default function WnyAiResourcesGuide() {
         {
           label: "Buffalo Projects beginner AI guide",
           href: "/guides/learn-ai-buffalo",
-          note: "current working-room status and independently hosted options",
+          note: "current cohort status and independently hosted options",
         },
         {
           label: "Buffalo Projects events calendar",

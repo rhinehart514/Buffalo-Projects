@@ -6,7 +6,6 @@ import {
   buildSource,
   canonicalUrl,
   collectorFailure,
-  collectorJobsWithEvidence,
   collectorResult,
   employmentTypeFromText,
   fetchJson,
@@ -22,7 +21,6 @@ import {
 import {
   DEFAULT_MAX_PAGES,
   type CollectorFailure,
-  type CollectorJobArray,
   type CollectorFetchOptions,
   type CollectorResult,
   type WorkdayCollectorConfig,
@@ -294,14 +292,5 @@ export async function collectWorkdayJobsResult(
     httpStatus,
     detailFailures,
     failures,
-  );
-}
-
-export async function collectWorkdayJobs(
-  config: WorkdayCollectorConfig,
-  options: CollectorFetchOptions = {},
-): Promise<CollectorJobArray> {
-  return collectorJobsWithEvidence(
-    await collectWorkdayJobsResult(config, options),
   );
 }

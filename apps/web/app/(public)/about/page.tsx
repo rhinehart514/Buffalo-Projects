@@ -106,9 +106,9 @@ export default function AboutPage() {
             about equipment, access, and availability.
           </p>
           <p className="mt-4">
-            The Space is being prepared. A planned free working room has no
-            confirmed date, capacity, or access details. Registering interest
-            does not reserve a place.
+            Startup and business leader cohorts start October 13, 2026. Meeting
+            times and participation will be confirmed separately. Registering
+            interest does not reserve a place.
           </p>
           <p className="mt-5">
             <Link

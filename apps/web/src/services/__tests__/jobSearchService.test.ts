@@ -1,3 +1,4 @@
+import { toPublicJob } from "@/jobs/searchHelpers";
 import { describe, expect, it } from "vitest";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
@@ -7,7 +8,6 @@ import {
   InvalidJobSearchCursorError,
   JOB_SEARCH_DEFAULT_LIMIT,
   searchPublishedJobs,
-  toPublicJob,
   type JobSearchQuery,
 } from "../jobSearchService";
 

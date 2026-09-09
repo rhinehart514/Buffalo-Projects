@@ -27,7 +27,7 @@ describe("cohort interest confirmation route", () => {
     const html = await response.text();
 
     expect(response.status).toBe(200);
-    expect(html).toContain("Confirm working-room interest?");
+    expect(html).toContain("Confirm your interest?");
     expect(html).toContain('method="post"');
     expect(html).toContain(`background: ${BUFFALO_BRAND.accent.primary}`);
     expect(html).toContain(`color: ${BUFFALO_BRAND.accent.foreground}`);

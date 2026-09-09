@@ -6,7 +6,6 @@ import {
   cohortCreateCommandSchema,
   cohortIdSchema,
   cohortMeetingCreateCommandSchema,
-  cohortParticipantCreateCommandSchema,
   cohortParticipantUpdateCommandSchema,
   cohortSpaceRequestCreateCommandSchema,
   cohortUpdateCommandSchema,
@@ -15,7 +14,6 @@ import {
   type CohortInvitationV1,
   type CohortMeetingCreateCommandV1,
   type CohortMeetingV1,
-  type CohortParticipantCreateCommandV1,
   type CohortParticipantUpdateCommandV1,
   type CohortParticipantV1,
   type CohortRecordV1,
@@ -357,19 +355,6 @@ export async function acceptInvitation(
   );
 }
 
-export async function createParticipant(
-  context: CohortCapabilityMutationContext,
-  cohortId: string,
-  input: CohortParticipantCreateCommandV1,
-): Promise<CohortParticipantV1> {
-  cohortParticipantCreateCommandSchema.parse(input);
-  await authorize(context, cohortId, "manage-participants");
-  throw new CohortCapabilityError(
-    "forbidden",
-    "Cohort membership requires invitation acceptance by the invited subject",
-  );
-}
-
 export async function updateParticipant(
   context: CohortCapabilityMutationContext,
   cohortId: string,
@@ -522,31 +507,6 @@ export async function cancelSpaceRequest(
   });
 }
 
-export interface SpaceManagerAuthorizer {
-  readonly isManager: (spaceId: string, subjectId: string) => Promise<boolean>;
-}
-
-export async function respondToSpaceRequest(
-  context: CohortCapabilityMutationContext,
-  cohortId: string,
-  requestId: string,
-  input: {
-    readonly state: "accepted" | "declined";
-    readonly message: string | null;
-    readonly conditions: readonly string[];
-  },
-  authorization: SpaceManagerAuthorizer,
-): Promise<never> {
-  await loadCohortOrUnavailable(context, cohortId);
-  void requestId;
-  void input;
-  void authorization;
-  throw new CohortCapabilityError(
-    "space-manager-unavailable",
-    "Space operators decide requests in the authoritative Space queue",
-  );
-}
-
 export async function getPublicCohortProjection(
   repository: CohortRepository,
   idOrSlug: string,
@@ -603,11 +563,3 @@ export async function exportCohortForSubject(
     exportedAt: timestampFor(context),
   });
 }
-
-// Explicit aliases make the capability boundary discoverable to route and
-// MCP adapters without introducing another persistence or identity owner.
-export const createPrivateCohort = createCohort;
-export const readPrivateCohort = getPrivateCohort;
-export const getPublicCohort = getPublicCohortProjection;
-export const requestCohortSpace = requestSpace;
-export const exportCohort = exportCohortForSubject;

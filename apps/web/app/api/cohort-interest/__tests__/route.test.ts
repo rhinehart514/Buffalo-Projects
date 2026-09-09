@@ -38,6 +38,7 @@ import { isSameOriginCohortInterestRequest } from "../handler";
 import { POST } from "../route";
 
 interface TestRequestBody {
+  groups?: string[];
   accessNeeds?: string;
   availability?: string[];
   communicationConsent?: boolean;
@@ -116,6 +117,31 @@ describe("POST /api/cohort-interest", () => {
       expect(enforceSpy).not.toHaveBeenCalled();
     },
   );
+
+  it("passes selected cohorts to storage and rejects unknown groups", async () => {
+    const response = await POST(
+      request({
+        email: "builder@example.com",
+        communicationConsent: true,
+        groups: ["startup", "business"],
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(submitSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ groups: ["startup", "business"] }),
+      expect.any(String),
+    );
+    submitSpy.mockClear();
+    const invalid = await POST(
+      request({
+        email: "builder@example.com",
+        communicationConsent: true,
+        groups: ["unknown"],
+      }),
+    );
+    expect(invalid.status).toBe(400);
+    expect(submitSpy).not.toHaveBeenCalled();
+  });
 
   it("registers explicitly consented interest without planning details", async () => {
     const response = await POST(

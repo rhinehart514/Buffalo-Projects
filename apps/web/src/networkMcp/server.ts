@@ -41,9 +41,6 @@ import {
   organizationActivityOutputSchema,
   resolveCanonicalIdentityInputSchema,
   resolveCanonicalIdentityOutputSchema,
-  publicCohortSchema,
-  publicOrganizationSchema,
-  publicSpaceSchema,
   type FindOrganizationInput,
   type FindOrganizationOutput,
   type GetOrganizationInput,
@@ -64,6 +61,7 @@ import {
   type PublicOrganization,
   type PublicSpace,
 } from "./contracts";
+import { publicResourceContents as resourceContents } from "./publicResourceContents";
 
 /** Public projections are supplied by the owning domain modules. */
 export interface PublicNetworkMcpReader {
@@ -119,27 +117,6 @@ function textResult(output: Record<string, unknown>, summary: string) {
   return {
     structuredContent: output,
     content: [{ type: "text" as const, text: summary }],
-  };
-}
-
-function resourceContents(
-  uri: URL,
-  value: PublicOrganization | PublicSpace | PublicCohort,
-) {
-  const parsed =
-    value.kind === "organization"
-      ? publicOrganizationSchema.parse(value)
-      : value.kind === "space"
-        ? publicSpaceSchema.parse(value)
-        : publicCohortSchema.parse(value);
-  return {
-    contents: [
-      {
-        uri: uri.href,
-        mimeType: "application/json",
-        text: JSON.stringify(parsed),
-      },
-    ],
   };
 }
 

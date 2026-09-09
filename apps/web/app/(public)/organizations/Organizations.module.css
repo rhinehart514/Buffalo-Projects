@@ -275,9 +275,6 @@
   font-size: 1rem;
   line-height: 1.5rem;
 }
-.offeringColumns .futureNote {
-  margin-top: 1.5rem;
-}
 .offeringLinks {
   display: flex;
   flex-wrap: wrap;

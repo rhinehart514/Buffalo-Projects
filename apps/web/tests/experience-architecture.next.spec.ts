@@ -15,18 +15,19 @@ test.describe("Buffalo Projects experience architecture", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await expect(
-      page.getByRole("heading", { name: "Map results" }),
+      page.getByRole("heading", { name: "Explore Buffalo" }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Ask the Buffalo map" }),
     ).toHaveCount(0);
-    await page.getByRole("button", { name: "Spaces", exact: true }).click();
-    await page.getByRole("link", { name: "All Spaces", exact: true }).click();
-    await expect(page).toHaveURL(/\/spaces$/, { timeout: 15_000 });
+    await page.getByRole("button", { name: "Our first space" }).focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Explore the cohorts" }).click();
+    await expect(page).toHaveURL(/cohorts/);
     await page.goto("/open-cohort", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", {
-        name: "Bring something you want to move forward.",
+        name: "Find your people.",
       }),
     ).toBeVisible({ timeout: 15_000 });
     await expect(
@@ -65,8 +66,8 @@ test.describe("Buffalo Projects experience architecture", () => {
     await page.getByRole("button", { name: "What’s new" }).click();
     await expect(introduction).toBeVisible();
     await expect(
-      introduction.getByRole("link", { name: "Meet the Space" }),
-    ).toHaveAttribute("href", "/spaces/469-franklin");
+      introduction.getByRole("link", { name: "Explore cohorts" }),
+    ).toHaveAttribute("href", "/?cohorts");
     await introduction.getByRole("button", { name: "Next" }).click();
     await expect(
       introduction.getByRole("heading", { name: "Your organization." }),
@@ -81,9 +82,9 @@ test.describe("Buffalo Projects experience architecture", () => {
     await expect(
       introduction.getByRole("button", { name: "Done" }),
     ).toBeVisible();
-    await introduction.getByRole("button", { name: "Show Spaces" }).click();
+    await introduction.getByRole("button", { name: "Show Cohorts" }).click();
     await expect(
-      introduction.getByRole("link", { name: "Meet the Space" }),
+      introduction.getByRole("link", { name: "Explore cohorts" }),
     ).toBeVisible();
     await introduction
       .getByRole("button", { name: "Dismiss introduction" })
@@ -92,13 +93,16 @@ test.describe("Buffalo Projects experience architecture", () => {
     await expect(search).toBeFocused();
     await expect(search).toHaveValue("designer");
 
-    const spaces = page.getByRole("button", { name: "Spaces", exact: true });
+    const spaces = page.getByRole("button", {
+      name: "Our first space",
+      exact: true,
+    });
     await spaces.focus();
     await page.keyboard.press("Enter");
     await expect(spaces).toHaveAttribute("aria-expanded", "true");
     await expect(
-      page.getByRole("link", { name: "All Spaces", exact: true }),
-    ).toHaveAttribute("href", "/spaces");
+      page.getByRole("link", { name: "Register your space", exact: true }),
+    ).toHaveAttribute("href", "/spaces/register");
     await page.keyboard.press("Escape");
     await expect(spaces).toHaveAttribute("aria-expanded", "false");
     await expect(spaces).toBeFocused();
@@ -107,8 +111,8 @@ test.describe("Buffalo Projects experience architecture", () => {
   });
 
   for (const entry of [
-    { path: "/jobs", heading: "Map results", activeLayer: "Jobs" },
-    { path: "/events", heading: "Map results", activeLayer: "Events" },
+    { path: "/jobs", heading: "Jobs in Buffalo", activeLayer: "Jobs" },
+    { path: "/events", heading: "Events in Buffalo", activeLayer: "Events" },
   ]) {
     test(`${entry.path} remains a distinct Map entrance`, async ({ page }) => {
       await page.goto(entry.path, { waitUntil: "domcontentloaded" });

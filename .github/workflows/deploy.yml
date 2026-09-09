@@ -87,12 +87,15 @@ jobs:
             --environment=production \
             --yes \
             --token "$VERCEL_TOKEN"
-          pnpm --filter @buffalo/web verify:production-env
+          VERCEL=0 pnpm --filter @buffalo/web verify:production-env --allow-redacted
           node -e '
             const fs = require("node:fs");
             const { parseEnv } = require("node:util");
             const env = parseEnv(fs.readFileSync(process.argv[1], "utf8"));
-            const enabled = env.COHORT_INTEREST_ENABLED !== "false";
+            if (!["true", "false"].includes(env.COHORT_INTEREST_ENABLED)) {
+              throw new Error("COHORT_INTEREST_ENABLED must be a readable true/false operational flag, not a sensitive secret.");
+            }
+            const enabled = env.COHORT_INTEREST_ENABLED === "true";
             fs.appendFileSync(process.env.GITHUB_OUTPUT, `cohort_interest_enabled=${enabled}\n`);
           ' "$production_env"
 

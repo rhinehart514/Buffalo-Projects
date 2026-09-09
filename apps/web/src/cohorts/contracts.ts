@@ -6,7 +6,6 @@ import { z } from "zod";
  * consent records and from Builder, Project, and membership storage.
  */
 export const COHORT_SCHEMA_VERSION = 1 as const;
-export const COHORT_CONTRACT_VERSION = "1.0.0" as const;
 /** Version 2 exports only Cohort-owned records; Space queues remain Space-owned. */
 export const COHORT_EXPORT_VERSION = "2.0.0" as const;
 
@@ -65,7 +64,6 @@ export const cohortVisibilitySchema = z.enum([
   "unlisted",
   "public-summary",
 ]);
-export type CohortVisibility = z.infer<typeof cohortVisibilitySchema>;
 
 export const cohortMeetingSummarySchema = z
   .object({
@@ -82,7 +80,6 @@ export const cohortMeetingSummarySchema = z
       });
     }
   });
-export type CohortMeetingSummaryV1 = z.infer<typeof cohortMeetingSummarySchema>;
 
 export const cohortRecordSchema = z
   .object({
@@ -126,9 +123,6 @@ export const cohortNotificationPermissionSchema = z.enum([
   "updates",
   "all",
 ]);
-export type CohortNotificationPermission = z.infer<
-  typeof cohortNotificationPermissionSchema
->;
 
 export const cohortPublicDisplaySchema = z
   .object({
@@ -169,7 +163,6 @@ export const cohortGrantRoleSchema = cohortParticipantRoleSchema;
 export type CohortGrantRole = z.infer<typeof cohortGrantRoleSchema>;
 
 export const cohortGrantStatusSchema = z.enum(["active", "revoked"]);
-export type CohortGrantStatus = z.infer<typeof cohortGrantStatusSchema>;
 
 export const cohortGrantSchema = z
   .object({
@@ -226,9 +219,6 @@ export const cohortInvitationStatusSchema = z.enum([
   "expired",
   "revoked",
 ]);
-export type CohortInvitationStatus = z.infer<
-  typeof cohortInvitationStatusSchema
->;
 
 export const cohortInvitationSchema = z
   .object({
@@ -289,10 +279,8 @@ export const cohortMeetingStatusSchema = z.enum([
   "cancelled",
   "completed",
 ]);
-export type CohortMeetingStatus = z.infer<typeof cohortMeetingStatusSchema>;
 
 export const cohortMeetingProviderSchema = z.enum(["external", "livekit"]);
-export type CohortMeetingProvider = z.infer<typeof cohortMeetingProviderSchema>;
 
 export const cohortMeetingSchema = z
   .object({
@@ -496,42 +484,6 @@ export const cohortExportSchema = z
   })
   .strict();
 export type CohortExportV1 = z.infer<typeof cohortExportSchema>;
-
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
-export function parseCohortRecord(value: unknown): CohortRecordV1 {
-  return cohortRecordSchema.parse(value);
-}
-
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
-export function parseCohortParticipant(value: unknown): CohortParticipantV1 {
-  return cohortParticipantSchema.parse(value);
-}
-
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
-export function parseCohortGrant(value: unknown): CohortGrantV1 {
-  return cohortGrantSchema.parse(value);
-}
-
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
-export function parseCohortInvitation(value: unknown): CohortInvitationV1 {
-  return cohortInvitationSchema.parse(value);
-}
-
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
-export function parseCohortMeeting(value: unknown): CohortMeetingV1 {
-  return cohortMeetingSchema.parse(value);
-}
-
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
-export function parseCohortRevision(value: unknown): CohortRevisionV1 {
-  return cohortRevisionSchema.parse(value);
-}
-
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.
-export function parseCohortExport(value: unknown): CohortExportV1 {
-  return cohortExportSchema.parse(value);
-}
 
 /** Deep JSON-safe guard used by public adapters before serialization. */
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard rejects non-JSON values before public serialization.

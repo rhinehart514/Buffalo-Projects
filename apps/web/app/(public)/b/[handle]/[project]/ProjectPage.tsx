@@ -12,7 +12,7 @@ import type {
 import { ProjectFooter } from "./components/ProjectFooter";
 import { toEntryDate } from "./components/workEntryHelpers";
 
-import { type PublicProofVisibility } from "@/components/public/PublicProofSurfaces";
+type PublicProofVisibility = "public" | "link-only" | "private";
 import { Bot, Github, PenLine, Terminal } from "@/icons";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 

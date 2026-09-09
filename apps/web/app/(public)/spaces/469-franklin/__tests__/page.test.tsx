@@ -10,12 +10,12 @@ describe("FranklinSpacePage", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "469 Franklin" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Our first flagship Space")).toBeInTheDocument();
+    expect(screen.getByText("Spaces · Beta")).toBeInTheDocument();
     expect(
       screen.getByText(/469 Franklin controls what happens in the building/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/independently operated place in Allentown/i),
+      screen.getAllByText(/planning two in-person cohorts here/i)[0],
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Visit 469 Franklin ↗" }),
@@ -31,8 +31,8 @@ describe("FranklinSpacePage", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Working-room interest" }),
-    ).toHaveAttribute("href", "/open-cohort");
+      screen.getByRole("link", { name: "Cohort interest" }),
+    ).toHaveAttribute("href", "/cohorts/interest");
     expect(
       screen.getByRole("link", { name: "Open the 469 Franklin site ↗" }),
     ).toHaveAttribute("href", "https://469franklin.com/");
@@ -43,7 +43,7 @@ describe("FranklinSpacePage", () => {
     render(await FranklinSpacePage());
 
     expect(
-      screen.getByRole("heading", { name: "Working-room interest" }),
+      screen.getByRole("heading", { name: "Cohort interest" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Events at this address" }),
@@ -55,7 +55,7 @@ describe("FranklinSpacePage", () => {
       screen.getByRole("link", {
         name: "Register interest",
       }),
-    ).toHaveAttribute("href", "/open-cohort");
+    ).toHaveAttribute("href", "/cohorts/interest");
     expect(
       screen.getByRole("link", { name: "Browse all Events" }),
     ).toHaveAttribute("href", "/events");
@@ -70,6 +70,6 @@ describe("FranklinSpacePage", () => {
       canonical: "https://buffaloprojects.com/spaces/469-franklin",
     });
     expect(metadata.robots).toEqual({ index: false, follow: false });
-    expect(metadata.description).toMatch(/independently operated place/i);
+    expect(metadata.description).toMatch(/planning two in-person cohorts/i);
   });
 });

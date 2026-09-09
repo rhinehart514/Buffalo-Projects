@@ -221,5 +221,3 @@ export const COHORTS_MODULE_MANIFEST = defineBuffaloModule({
     },
   ],
 } as const satisfies BuffaloModuleManifest);
-
-export const COHORT_MODULE_MANIFEST = COHORTS_MODULE_MANIFEST;

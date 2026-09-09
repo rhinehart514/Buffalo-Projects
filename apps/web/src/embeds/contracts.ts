@@ -42,10 +42,8 @@ export const embedSectionSchema = z.enum([
 export type EmbedSection = z.infer<typeof embedSectionSchema>;
 
 export const embedThemeSchema = z.enum(["light", "dark", "system"]);
-export type EmbedTheme = z.infer<typeof embedThemeSchema>;
 
 export const embedLocaleSchema = z.enum(["en", "en-US"]);
-export type EmbedLocale = z.infer<typeof embedLocaleSchema>;
 
 const nonEmptyText = (max: number) => z.string().trim().min(1).max(max);
 

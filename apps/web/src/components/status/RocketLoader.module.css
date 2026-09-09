@@ -9,7 +9,7 @@
   width: 96px;
   height: 104px;
   overflow: visible;
-  color: #51abf6;
+  color: var(--bp-signal-active);
 }
 .rocket path {
   fill: currentColor;

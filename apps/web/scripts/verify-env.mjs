@@ -246,6 +246,7 @@ function runVerification() {
     process.env.VERCEL === "1" && process.env.VERCEL_ENV !== "production";
   const isProduction =
     process.argv.includes("--production") ||
+    process.env.VERCEL_ENV === "production" ||
     (!isVercelPreview && process.env.NODE_ENV === "production");
 
   if (isProduction) {
@@ -302,7 +303,20 @@ function runVerification() {
         continue;
       }
       const value = process.env[name];
-      if (isPlaceholderValue(value)) {
+      // Vercel redacts sensitive values in env downloads. Only the remote
+      // preflight may defer format checks; the production build must validate
+      // the actual injected value before it can be promoted.
+      if (
+        value === "[SENSITIVE]" &&
+        process.argv.includes("--allow-redacted") &&
+        process.env.VERCEL !== "1"
+      ) {
+        console.log(
+          `✅ ${name}: configured in Vercel; format checked during remote build`,
+        );
+        continue;
+      }
+      if (value === "[SENSITIVE]" || isPlaceholderValue(value)) {
         reportProductionError(`${name} is not set. ${warning}`);
       } else {
         const validationError =

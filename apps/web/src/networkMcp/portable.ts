@@ -43,7 +43,6 @@ export const networkExportRecordSchema = z
     data: z.record(z.string(), z.json()),
   })
   .strict();
-export type NetworkExportRecord = z.infer<typeof networkExportRecordSchema>;
 
 export const networkExportSchema = z
   .object({
@@ -141,10 +140,6 @@ export function parseNetworkExport(value: unknown): NetworkExport {
   return parsed;
 }
 
-export function digestNetworkExport(value: NetworkExport): string {
-  return sha256NetworkJson(parseNetworkExport(value));
-}
-
 export const networkFeedPayloadSchema = z
   .object({
     contractVersion: z.literal(NETWORK_FEED_CONTRACT_VERSION),
@@ -157,7 +152,6 @@ export const networkFeedPayloadSchema = z
     document: z.record(z.string(), z.json()),
   })
   .strict();
-export type NetworkFeedPayload = z.infer<typeof networkFeedPayloadSchema>;
 
 export const networkFeedSignatureSchema = z
   .object({
@@ -325,10 +319,5 @@ export async function verifySignedNetworkFeed(
     ? { valid: true }
     : { valid: false, reason: "invalid_signature" };
 }
-
-export const NETWORK_PORTABLE_MEDIA_TYPES = {
-  export: "application/vnd.buffalo.network-export+json",
-  feed: "application/vnd.buffalo.network-feed+json",
-} as const;
 
 export { cohortResourceRefSchema, networkRevisionSchema };

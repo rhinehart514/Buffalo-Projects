@@ -18,17 +18,6 @@ import {
   type SourceIdentity,
 } from "@/publicData/identity";
 
-/** Compatibility status retained for the existing public page. */
-export type PublicSpaceStatus = "planned" | "active";
-
-export type SpaceOperatorRole = LegacySpaceCompatibility["operator"];
-export type BuffaloProjectsSpaceRole =
-  LegacySpaceCompatibility["buffaloProjects"];
-export type SpaceTechnologyCapability =
-  LegacySpaceCompatibility["technology"]["capabilities"][number];
-export type PublicSpaceSession =
-  LegacySpaceCompatibility["currentSessions"][number];
-
 /** Existing page callers continue to receive this adapter shape. */
 export type PublicSpace = LegacyPublicSpace;
 
@@ -221,17 +210,8 @@ export function getPublicSpaceByPlaceId(placeId: string): PublicSpace | null {
   );
 }
 
-/** Canonical migration records, without page-only Buffalo Projects fields. */
-export function getSpaceRecords(): readonly SpaceRecordV1[] {
-  return SPACE_RECORDS;
-}
-
 export function getSpaceRecordById(spaceId: string): SpaceRecordV1 | null {
   return SPACE_RECORDS.find((record) => record.id === spaceId.trim()) ?? null;
-}
-
-export function getSpaceRecordBySlug(slug: string): SpaceRecordV1 | null {
-  return SPACE_RECORDS.find((record) => record.slug === slug.trim()) ?? null;
 }
 
 /**
@@ -278,8 +258,5 @@ export function resolveSpacePlace(
 ): SpacePlaceProjection | null {
   return PLACES.get(placeId.trim()) ?? null;
 }
-
-/** Compatibility alias for Event linkage callers. */
-export { getPublicSpacesIndex as getPublishedSpacesIndex };
 
 export type { PlaceIdentity, SourceIdentity };

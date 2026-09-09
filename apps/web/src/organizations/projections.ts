@@ -300,5 +300,3 @@ export function projectPublicOrganization(
   }
   return { ok: true, value: organizationProjection(organization, options) };
 }
-
-export const projectOrganizationPublic = buildOrganizationPublicProjection;

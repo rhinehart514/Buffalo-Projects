@@ -91,6 +91,7 @@ export async function handleCohortInterestPost(
     communicationConsent?: unknown;
     company?: unknown;
     email?: unknown;
+    groups?: unknown;
     experience?: unknown;
     exploration?: unknown;
     name?: unknown;
@@ -110,6 +111,7 @@ export async function handleCohortInterestPost(
       : undefined;
   const submission = {
     email: fields["email"],
+    ...(fields["groups"] !== undefined ? { groups: fields["groups"] } : {}),
     communicationConsent: fields["communicationConsent"],
     ...(exploration ? { exploration } : {}),
     ...(typeof fields["accessNeeds"] === "string" &&

@@ -1,13 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import styles from "./CohortsIntroduction.module.css";
 import { Sketch } from "./OrganizationIllustration";
 
 import { Button } from "@/components/ui/Button";
-import { ArrowRight, MapPin, Plus, X } from "@/icons";
+import { ArrowLeft, ArrowRight } from "@/icons";
+
+const groups = [
+  {
+    id: "startup",
+    name: "Startup people",
+    description: "Work through what’s next for your startup.",
+  },
+  {
+    id: "business",
+    name: "Business leaders",
+    description: "Work through the challenges of running a business.",
+  },
+] as const;
 
 export function CohortsIntroduction({
   open,
@@ -16,17 +29,16 @@ export function CohortsIntroduction({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [hosting, setHosting] = useState(false);
-  const [about, setAbout] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (open) {
       headingRef.current?.focus({ preventScroll: true });
     }
-  }, [about, hosting, open]);
+  }, [open]);
   if (!open) {
     return null;
   }
+
   return (
     <section
       id="map-results"
@@ -45,112 +57,95 @@ export function CohortsIntroduction({
         className={styles["back"]}
         onClick={() => onOpenChange(false)}
       >
-        Back to map <X aria-hidden />
+        <span>
+          <ArrowLeft aria-hidden /> Back to map
+        </span>
       </Button>
-      {about ? (
-        <div className={styles["copy"]}>
-          <p className={styles["topline"]}>Beta</p>
-          <h1 ref={headingRef} tabIndex={-1} className={styles["title"]}>
-            Spaces
+      <header className={styles["introduction"]}>
+        <p className={styles["eyebrow"]}>New on Buffalo Projects</p>
+        <div className={styles["hero"]}>
+          <h1 ref={headingRef} tabIndex={-1}>
+            Introducing
+            <br />
+            Cohorts.
           </h1>
-          <p className={styles["intro"]}>
-            We’re building Spaces for free or low-cost cohorts and events, with
-            one schedule shared on Buffalo Projects and your own website.
-          </p>
-          <div className={styles["hosting"]}>
-            <Link href="/spaces/register">
-              Register your space <ArrowRight aria-hidden />
-            </Link>
-            <Link href="/spaces/469-franklin">Explore 469 Franklin</Link>
-            <Button
-              variant="ghost"
-              size="content"
-              onClick={() => setAbout(false)}
-            >
-              Back to cohorts
-            </Button>
+          <div className={styles["rocket"]} aria-hidden="true">
+            <Sketch crop={[700, 670, 470, 530]} source="company-sketches" />
           </div>
         </div>
-      ) : hosting ? (
-        <div className={styles["copy"]}>
-          <p className={styles["topline"]}>Hosting with Spaces</p>
-          <h1 ref={headingRef} tabIndex={-1} className={styles["title"]}>
-            Run your own cohort
-          </h1>
-          <p className={styles["intro"]}>
-            Create your cohort, invite participants, and manage your meetings.
-          </p>
-          <div className={styles["hosting"]}>
-            <Link href="/manage/cohorts">
-              Create or manage a cohort <ArrowRight aria-hidden />
-            </Link>
-            <Button
-              variant="ghost"
-              size="content"
-              onClick={() => setHosting(false)}
-            >
-              Back to cohorts
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className={styles["copy"]}>
-          <p className={styles["topline"]}>Buffalo Projects · Live</p>
-          <h1 ref={headingRef} tabIndex={-1} className={styles["title"]}>
-            Cohorts
-          </h1>
-          <p className={styles["intro"]}>
-            Bring a bottleneck to work through with other people. In person. No
-            selling.
-          </p>
-          <div className={styles["cohorts"]}>
-            <div className={styles["cohort"]}>
-              <div className={styles["people"]} data-scene="startup">
-                <Sketch crop={[700, 670, 470, 530]} source="company-sketches" />
-              </div>
-              <div>
-                <h3>Startup people</h3>
-                <span>469 Franklin</span>
-              </div>
-            </div>
-            <div className={styles["cohort"]}>
-              <div className={styles["people"]} data-scene="business">
-                <Sketch crop={[700, 670, 470, 375]} source="company-sketches" />
-                <div className={styles["pennant"]}>
+        <p className={styles["lead"]}>Bring a challenge. Find your people.</p>
+        <p className={styles["muted"]}>
+          Small groups. Shared progress. No selling.
+        </p>
+      </header>
+      <section
+        className={styles["groups"]}
+        aria-labelledby="cohort-groups-heading"
+      >
+        <p className={styles["eyebrow"]}>Interest open</p>
+        <h2 id="cohort-groups-heading">Two groups. Starting here.</h2>
+        <p className={styles["muted"]}>
+          In person at <Link href="/spaces/469-franklin">469 Franklin</Link>.
+        </p>
+        <ul className={styles["groupList"]}>
+          {groups.map((group) => (
+            <li key={group.id}>
+              <Link
+                className={styles["group"]}
+                href={`/cohorts/interest?group=${group.id}`}
+                aria-label={`Register interest: ${group.name}`}
+              >
+                <div className={styles["groupSketch"]} aria-hidden="true">
                   <Sketch
-                    crop={[50, 470, 280, 330]}
-                    source="buffalo-sketches"
+                    crop={[700, 670, 470, 530]}
+                    source="company-sketches"
                   />
                 </div>
-              </div>
-              <div>
-                <h3>Business leaders</h3>
-                <span>469 Franklin</span>
-              </div>
-            </div>
+                <div className={styles["groupCopy"]}>
+                  <h3>{group.name}</h3>
+                  <p>{group.description}</p>
+                </div>
+                <span className={styles["interestAction"]}>
+                  Register interest <ArrowRight aria-hidden />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className={styles["planning"]}>
+          Cohorts start October 13, 2026. Open houses at 469 Franklin begin in
+          late September; dates and times to be announced.
+        </p>
+      </section>
+      <section
+        className={styles["hostInvitation"]}
+        aria-labelledby="host-cohort-heading"
+      >
+        <div className={styles["hostHeading"]}>
+          <h2 id="host-cohort-heading">
+            Your people.
+            <br />
+            Your cohort.
+            <br />
+            <span>Free.</span>
+          </h2>
+          <div className={styles["pennant"]} aria-hidden="true">
+            <Sketch crop={[50, 470, 280, 330]} source="buffalo-sketches" />
           </div>
-          <p className={styles["note"]}>
-            <MapPin aria-hidden />
-            <span>Two in-person cohorts run by Buffalo Projects.</span>
-          </p>
-          <Button
-            variant="primary"
-            size="content"
-            className={styles["host"]}
-            onClick={() => setHosting((current) => !current)}
-          >
-            <Plus aria-hidden /> Run your own cohort
-          </Button>
-          <Button
-            variant="ghost"
-            size="content"
-            className={styles["about"]}
-            onClick={() => setAbout(true)}
-          >
-            Spaces · Beta <ArrowRight aria-hidden />
-          </Button>
         </div>
-      )}
+        <p className={styles["hostLead"]}>
+          Choose who it’s for and how you’ll meet.
+        </p>
+        <p className={styles["hostDetails"]}>
+          Create a cohort, invite people, and manage meetings.
+        </p>
+        <Link className={styles["hostAction"]} href="/manage/cohorts?create=1">
+          Create your cohort <ArrowRight aria-hidden />
+        </Link>
+      </section>
+      <Link className={styles["about"]} href="/spaces">
+        Explore Spaces · Beta <ArrowRight aria-hidden />
+      </Link>
     </section>
   );
 }

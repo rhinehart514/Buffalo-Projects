@@ -56,60 +56,6 @@ export function AnimatedActionStatusIcon({
   );
 }
 
-export function AnimatedCopyIcon({
-  copied,
-  size = 16,
-  className,
-  ...props
-}: AnimatedIconProps & { copied: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      className={className}
-      style={{ width: size, height: size }}
-      {...props}
-    >
-      <rect
-        x="7"
-        y="5"
-        width="12"
-        height="14"
-        rx="2"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        className={cn(stateTransition, copied ? "opacity-40" : "opacity-100")}
-      />
-      <path
-        d="M5 9H4.75A1.75 1.75 0 0 0 3 10.75v8.5C3 20.22 3.78 21 4.75 21h8.5"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        opacity=".42"
-      />
-      <path
-        d="m10 12 2 2 4-4.25"
-        pathLength="1"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeDasharray="1"
-        strokeDashoffset={copied ? 0 : 1}
-        className={cn(stateTransition, copied ? "opacity-100" : "opacity-0")}
-      />
-      <g className={cn(stateTransition, copied ? "opacity-0" : "opacity-100")}>
-        <path
-          d="M10 10h6M10 13h4"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      </g>
-    </svg>
-  );
-}
-
 export function AnimatedDisclosureIcon({
   open,
   size = 16,

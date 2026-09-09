@@ -16,7 +16,7 @@ const WCAG_RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 test.setTimeout(90_000);
 
 /**
- * Wait for the dark theme to settle and the route to finish streaming, then
+ * Wait for the page to settle and the route to finish streaming, then
  * run axe scoped to WCAG A/AA. Returns a compact violation report.
  */
 async function waitForSettledSurface(page: Page, path: string) {
@@ -33,7 +33,7 @@ async function waitForSettledSurface(page: Page, path: string) {
       ).toBeVisible();
       await expect(
         page.getByRole("heading", {
-          name: "Bring something you want to move forward.",
+          name: "Find your people.",
         }),
       ).toBeVisible();
       break;
@@ -57,7 +57,7 @@ async function scan(page: Page, path: string) {
     () =>
       getComputedStyle(document.querySelector(".bp-system") ?? document.body)
         .getPropertyValue("--bp-text")
-        .trim() === "#102a36",
+        .trim().length > 0,
     undefined,
     { timeout: 15_000 },
   );

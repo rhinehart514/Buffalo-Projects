@@ -22,31 +22,31 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Bring something you want to move forward.",
+        name: "Find your people.",
       }),
     ).toBeVisible();
     await expect(
       page.getByText("469 Franklin Makerspace", { exact: false }).first(),
     ).toBeVisible();
     await expect(
-      page.getByText(/The evening and operating details are not confirmed/),
+      page.getByText(/Cohorts start October 13, 2026/).first(),
     ).toBeVisible();
     await expect(
-      page.getByText("Beginners are welcome.", { exact: false }).first(),
+      page.getByText("No selling.", { exact: false }).first(),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "Which evening could work for you?",
+        name: "Which cohort interests you?",
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "Questions before you register.",
+        name: "About the planned cohorts.",
       }),
     ).toBeVisible();
-    await expect(page.getByText("Is the room scheduled yet?")).toBeVisible();
+    await expect(page.getByText("Are meetings scheduled yet?")).toBeVisible();
     expect(
       await page.locator('script[type="application/ld+json"]').textContent(),
     ).toContain("FAQPage");
@@ -55,7 +55,7 @@ test.describe("Buffalo Projects public journey", () => {
       page.getByRole("textbox", { name: "Email", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Email me a confirmation link" }),
+      page.getByRole("button", { name: "Send confirmation link" }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Explore the Buffalo map" }),
@@ -76,10 +76,13 @@ test.describe("Buffalo Projects public journey", () => {
         name: "Search the Buffalo map",
       }),
     ).toHaveValue("prototype a neighborhood tool");
-    const handoff = page.getByRole("link", {
-      name: "Explore Spaces in Buffalo",
-    });
-    await expect(handoff).toHaveAttribute("href", "/spaces");
+    await page.getByRole("button", { name: "Our first space" }).click();
+    const handoff = page.getByRole("button", { name: "Explore the cohorts" });
+    await expect(handoff).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("searchbox", { name: "Search the Buffalo map" }),
+    ).toHaveValue("prototype a neighborhood tool");
   });
 
   test("keeps carried Map context editable and unsaved until explicit approval", async ({
@@ -110,13 +113,14 @@ test.describe("Buffalo Projects public journey", () => {
       .getByRole("textbox", { name: "Email", exact: true })
       .fill("map@example.com");
     await page
-      .getByRole("checkbox", {
-        name: /Email me about the planned working room/,
-      })
+      .getByRole("checkbox", { name: "Startup people", exact: true })
       .check();
     await page
-      .getByRole("button", { name: "Email me a confirmation link" })
-      .click();
+      .getByRole("checkbox", {
+        name: /Email me about these cohorts/,
+      })
+      .check();
+    await page.getByRole("button", { name: "Send confirmation link" }).click();
 
     await expect(
       page.getByRole("heading", { name: "Check your email." }),
@@ -194,28 +198,13 @@ test.describe("Buffalo Projects public journey", () => {
     expect(errors).toEqual([]);
   });
 
-  test("uses the shared motion grammar for actions and disclosures", async ({
-    page,
-  }) => {
-    const action = page.getByRole("link", {
-      name: "Register interest",
-    });
-    const transition = await action.evaluate((element) => {
-      const style = getComputedStyle(element);
-      return {
-        duration: style.transitionDuration,
-        timing: style.transitionTimingFunction,
-      };
-    });
-    expect(transition.duration).toContain("0.15s");
-    expect(transition.timing).toContain("cubic-bezier(0, 0, 0.58, 1)");
-
-    const disclosure = page.locator("details").filter({
-      hasText: "What is the working room?",
-    });
+  test("opens the cohort explanation", async ({ page }) => {
+    const disclosure = page
+      .locator("details")
+      .filter({ hasText: "What are the cohorts?" });
     await disclosure.locator("summary").click();
     await expect(
-      page.getByText("It is not a course, accelerator", { exact: false }),
+      disclosure.getByText(/Two planned in-person groups/),
     ).toBeVisible();
   });
 });
@@ -231,14 +220,13 @@ test.describe("In-person Open Cohort entry on mobile", () => {
       waitUntil: "domcontentloaded",
       timeout: 45_000,
     });
-    const primaryAction = page
-      .getByRole("link", { name: "Register interest" })
-      .first();
-    await expect(primaryAction).toBeVisible();
-    await primaryAction.click();
-    await expect(page.locator("#interest")).toBeInViewport();
+    const primaryAction = page.getByRole("button", {
+      name: "Send confirmation link",
+    });
+    await primaryAction.scrollIntoViewIfNeeded();
+    await expect(primaryAction).toBeInViewport();
     await expect(
-      page.getByRole("button", { name: "Email me a confirmation link" }),
+      page.getByRole("button", { name: "Send confirmation link" }),
     ).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

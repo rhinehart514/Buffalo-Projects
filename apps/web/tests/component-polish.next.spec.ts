@@ -8,8 +8,10 @@ for (const width of [390, 1440]) {
     await page.goto("/events", { waitUntil: "domcontentloaded" });
     await expect(page.locator('[data-hydrated="true"]')).toBeVisible();
 
-    const lens = page.getByRole("radiogroup", { name: "Visible map results" });
-    await page.getByRole("button", { name: "Choose map layers" }).click();
+    const lens = page
+      .locator("#map-layer-controls")
+      .getByRole("radiogroup", { name: "Visible map results" });
+    await lens.getByRole("radio", { name: "Events" }).focus();
     await expect(lens.getByRole("radio", { name: "Events" })).toBeFocused();
     await page.keyboard.press("ArrowLeft");
     await expect(lens.getByRole("radio", { name: "Jobs" })).toBeChecked();

@@ -42,7 +42,6 @@ export const networkResourceKindSchema = z.enum([
   "space",
   "cohort",
 ]);
-export type NetworkResourceKind = z.infer<typeof networkResourceKindSchema>;
 
 export const networkResourceRefSchema = z
   .object({
@@ -72,7 +71,6 @@ export const publicSourceSchema = z
     freshness: z.enum(["current", "stale", "failed", "unknown"]),
   })
   .strict();
-export type PublicSource = z.infer<typeof publicSourceSchema>;
 
 const publicFreshnessSchema = z
   .object({
@@ -123,7 +121,6 @@ export const publicSpaceSummarySchema = z
     detailsUrl: httpUrlSchema,
   })
   .strict();
-export type PublicSpaceSummary = z.infer<typeof publicSpaceSummarySchema>;
 
 export const publicCohortSummarySchema = z
   .object({
@@ -138,7 +135,6 @@ export const publicCohortSummarySchema = z
     correctionUrl: httpUrlSchema.nullable(),
   })
   .strict();
-export type PublicCohortSummary = z.infer<typeof publicCohortSummarySchema>;
 
 /** Public Organization data. The shape intentionally excludes grants, users, and drafts. */
 export const publicOrganizationSchema = z
@@ -218,13 +214,6 @@ export const publicCohortSchema = z
   .strict();
 export type PublicCohort = z.infer<typeof publicCohortSchema>;
 
-export const publicNetworkResourceSchema = z.discriminatedUnion("kind", [
-  publicOrganizationSchema,
-  publicSpaceSchema,
-  publicCohortSchema,
-]);
-export type PublicNetworkResource = z.infer<typeof publicNetworkResourceSchema>;
-
 export const findOrganizationInputSchema = z
   .object({
     query: z.string().trim().min(1).max(240),
@@ -298,9 +287,6 @@ export const publicOrganizationCardSchema = z
     freshness: publicFreshnessSchema,
   })
   .strict();
-export type PublicOrganizationCard = z.infer<
-  typeof publicOrganizationCardSchema
->;
 
 export const findOrganizationOutputSchema = z
   .object({
@@ -463,7 +449,6 @@ const grantRoleSchema = z.enum([
   "participant",
   "service",
 ]);
-export type NetworkCommandGrantRole = z.infer<typeof grantRoleSchema>;
 
 export const grantChangeSchema = z
   .object({
@@ -627,7 +612,6 @@ export const networkRevisionSchema = z
     committedAt: timestampSchema,
   })
   .strict();
-export type NetworkRevision = z.infer<typeof networkRevisionSchema>;
 
 export const networkMcpPreviewInputSchema = z
   .object({
@@ -690,68 +674,3 @@ export const networkMcpCommitOutputSchema = z
 export type NetworkMcpCommitOutput = z.infer<
   typeof networkMcpCommitOutputSchema
 >;
-
-export const networkMcpResourceUriSchema = z
-  .string()
-  .regex(/^buffalo:\/\/(organizations|spaces|cohorts)\/[A-Za-z0-9%._~:-]+$/u);
-
-export function networkMcpResourceUri(
-  kind: NetworkResourceKind,
-  id: string,
-): string {
-  const parsedId = networkIdSchema.parse(id);
-  const collection = `${kind}s`;
-  return networkMcpResourceUriSchema.parse(
-    `buffalo://${collection}/${encodeURIComponent(parsedId)}`,
-  );
-}
-
-export const networkOpenSourceBoundarySchema = z
-  .object({
-    contractVersion: z.literal(NETWORK_MCP_CONTRACT_VERSION),
-    license: z.literal("MIT"),
-    open: z.array(z.string().trim().min(1).max(240)).min(1).max(100),
-    operatedOnly: z.array(z.string().trim().min(1).max(240)).max(100),
-    portability: z
-      .object({
-        exports: z.literal(true),
-        imports: z.literal(true),
-        signedPublicFeeds: z.literal(true),
-        sharedPrivateState: z.literal(false),
-      })
-      .strict(),
-  })
-  .strict();
-export type NetworkOpenSourceBoundary = z.infer<
-  typeof networkOpenSourceBoundarySchema
->;
-
-export const NETWORK_OPEN_SOURCE_BOUNDARY =
-  networkOpenSourceBoundarySchema.parse({
-    contractVersion: NETWORK_MCP_CONTRACT_VERSION,
-    license: "MIT",
-    open: [
-      "versioned domain and MCP contracts",
-      "pure validation and authorization policies",
-      "aggregate repository interfaces",
-      "reference server and embed adapters",
-      "export, import, and conformance tooling",
-      "signed public feed contracts",
-    ],
-    operatedOnly: [
-      "production credentials and private records",
-      "licensed or contract-restricted source data",
-      "live compiled Buffalo dataset and editorial queues",
-      "private abuse and evaluation records",
-    ],
-    portability: {
-      exports: true,
-      imports: true,
-      signedPublicFeeds: true,
-      sharedPrivateState: false,
-    },
-  });
-
-export type NetworkId = z.infer<typeof networkIdSchema>;
-export type NetworkSlug = z.infer<typeof networkSlugSchema>;
-export type NetworkGrantChange = z.infer<typeof grantChangeSchema>;

@@ -9,6 +9,7 @@ import {
   type CohortParticipantV1,
   type CohortRecordV1,
 } from "./contracts";
+import { freezeDeep } from "./freezeDeep";
 import { assertRoleCanPerform } from "./policy";
 
 export interface CohortExportInput {
@@ -20,18 +21,6 @@ export interface CohortExportInput {
   readonly actorSubjectId: string;
   readonly actorRole: CohortGrantRole;
   readonly exportedAt?: string;
-}
-
-function freezeDeep<T>(value: T, seen: WeakSet<object> = new WeakSet()): T {
-  if (typeof value !== "object" || value === null || seen.has(value)) {
-    return value;
-  }
-  seen.add(value);
-  for (const nested of Object.values(value)) {
-    freezeDeep(nested, seen);
-  }
-  Object.freeze(value);
-  return value;
 }
 
 /**
@@ -70,27 +59,4 @@ export function buildCohortExport(input: CohortExportInput): CohortExportV1 {
     },
   });
   return freezeDeep(exportRecord);
-}
-
-export const exportCohort = buildCohortExport;
-
-/**
- * Parse a serialized export before import. The strict contract rejects extra
- * fields, raw tokens in the wrong shape, unknown versions, and malformed
- * child records before any persistence operation is attempted.
- */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This importer validates serialized data before persistence.
-export function parseCohortExport(value: unknown): CohortExportV1 {
-  return cohortExportSchema.parse(value);
-}
-
-/** Return a JSON-safe export without adding private fields or credentials. */
-export function serializeCohortExport(
-  input: CohortExportInput | CohortExportV1,
-): string {
-  const exportRecord =
-    "data" in input
-      ? cohortExportSchema.parse(input)
-      : buildCohortExport(input);
-  return JSON.stringify(exportRecord);
 }

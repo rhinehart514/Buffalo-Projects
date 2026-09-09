@@ -82,35 +82,35 @@ const renderers: Record<
   (data: Record<string, unknown>) => RenderedCohortInterestEmail
 > = {
   "cohort.interestVerify": (data) => ({
-    subject: "Confirm your working-room interest — Buffalo Projects",
+    subject: "Confirm your interest — Buffalo Projects",
     html: emailWrapper(`
       <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Confirm your interest</h1>
       <p style="color: ${EMAIL.text.secondary}; margin: 0 0 16px;">Confirm that this email address belongs to you before Buffalo Projects registers your interest.</p>
-      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">We will email you only about this planned working room. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">We will email you only about the group you registered interest in. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
       <a href="${html(data, "confirmUrl")}" style="${buttonStyle}">Confirm my interest</a>
       <p style="color: ${EMAIL.text.tertiary}; margin: 24px 0 0; font-size: 13px;">If you did not request this, ignore this message. Your address will not be activated.</p>
     `),
-    text: `Confirm that this email address belongs to you before Buffalo Projects registers your interest: ${text(data, "confirmUrl")} We will email you only about this planned working room. You can remove your interest anytime. We will not use it for marketing or referrals. If you did not request this, ignore this message.`,
+    text: `Confirm that this email address belongs to you before Buffalo Projects registers your interest: ${text(data, "confirmUrl")} We will email you only about the group you registered interest in. You can remove your interest anytime. We will not use it for marketing or referrals. If you did not request this, ignore this message.`,
   }),
   "cohort.interestConfirmed": (data) => ({
     subject: "Interest registered — Buffalo Projects",
     html: emailWrapper(`
       <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Thanks. Your interest is registered.</h1>
       <p style="color: ${EMAIL.text.secondary}; margin: 0 0 16px;">When the schedule is ready, we’ll email you with the format, time, and next steps.</p>
-      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">We will email you only about this planned working room. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">We will email you only about the group you registered interest in. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
       <a href="${html(data, "removeUrl")}" style="color: ${EMAIL.text.secondary}; text-decoration: underline;">Remove my interest</a>
     `),
-    text: `Thanks. Your interest in the planned Buffalo Projects working room is registered. If a schedule is confirmed, we’ll email you the details and next steps. We will email you only about this planned working room. You can remove your interest anytime. We will not use it for marketing or referrals. Remove your interest: ${text(data, "removeUrl")}`,
+    text: `Thanks. Your interest in a Buffalo Projects group is registered. If a schedule is confirmed, we’ll email you the details and next steps. We will email you only about the group you registered interest in. You can remove your interest anytime. We will not use it for marketing or referrals. Remove your interest: ${text(data, "removeUrl")}`,
   }),
   "cohort.interestResubscribed": (data) => ({
     subject: "Interest registered again — Buffalo Projects",
     html: emailWrapper(`
       <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Your interest is registered again.</h1>
       <p style="color: ${EMAIL.text.secondary}; margin: 0 0 16px;">If a schedule is confirmed, we’ll email you with the format, time, and next steps.</p>
-      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">We will email you only about this planned working room. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">We will email you only about the group you registered interest in. You can remove your interest anytime. We will not use it for marketing or referrals.</p>
       <a href="${html(data, "removeUrl")}" style="color: ${EMAIL.text.secondary}; text-decoration: underline;">Remove my interest</a>
     `),
-    text: `Your interest in the planned Buffalo Projects working room is registered again. If a schedule is confirmed, we’ll email you the details and next steps. We will email you only about this planned working room. You can remove your interest anytime. We will not use it for marketing or referrals. Remove your interest: ${text(data, "removeUrl")}`,
+    text: `Your interest in a Buffalo Projects group is registered again. If a schedule is confirmed, we’ll email you the details and next steps. We will email you only about the group you registered interest in. You can remove your interest anytime. We will not use it for marketing or referrals. Remove your interest: ${text(data, "removeUrl")}`,
   }),
 };
 

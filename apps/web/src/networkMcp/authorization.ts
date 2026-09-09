@@ -9,7 +9,6 @@ import {
 } from "./contracts";
 
 export const networkGrantStatusSchema = z.enum(["active", "revoked"]);
-export type NetworkGrantStatus = z.infer<typeof networkGrantStatusSchema>;
 
 /** Resource-local roles. A role is never treated as a global account type. */
 export const networkGrantRoleSchema = z.enum([
@@ -202,19 +201,4 @@ export function allowedRolesForNetworkCommand(
     return SPACE_WRITE_ROLES;
   }
   return COHORT_WRITE_ROLES;
-}
-
-/** Parse and deduplicate a scope list supplied by an OAuth adapter. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- OAuth adapter scope data is validated at this boundary.
-export function parseNetworkScopes(value: unknown): readonly NetworkMcpScope[] {
-  const raw = Array.isArray(value)
-    ? value
-    : typeof value === "string"
-      ? value.split(/\s+/u).filter(Boolean)
-      : [];
-  const parsed = raw.flatMap((scope) => {
-    const result = networkMcpScopeSchema.safeParse(scope);
-    return result.success ? [result.data] : [];
-  });
-  return [...new Set(parsed)];
 }

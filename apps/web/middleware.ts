@@ -197,7 +197,7 @@ export function middleware(request: NextRequest) {
 
   if (pathname === "/cohorts") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/open-cohort", request.url), 307),
+      NextResponse.redirect(new URL("/?cohorts=1", request.url), 307),
     );
   }
 

@@ -27,7 +27,7 @@ describe("Open Cohort availability", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "Which evening could work for you?",
+        name: "Which cohort interests you?",
       }),
     ).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Email" })).toBeInTheDocument();
