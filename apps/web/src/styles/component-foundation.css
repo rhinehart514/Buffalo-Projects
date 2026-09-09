@@ -44,12 +44,12 @@
   line-height: 1.5;
   box-shadow: none;
   transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
-    opacity 160ms ease,
-    box-shadow 240ms var(--ui-ease),
-    transform 320ms var(--ui-ease);
+    background-color var(--bp-motion-micro) var(--bp-ease-enter),
+    border-color var(--bp-motion-micro) var(--bp-ease-enter),
+    color var(--bp-motion-micro) var(--bp-ease-enter),
+    opacity var(--bp-motion-micro) var(--bp-ease-enter),
+    box-shadow var(--bp-motion-exit) var(--bp-ease-enter),
+    transform var(--bp-motion-exit) var(--bp-ease-enter);
 }
 .ui-action,
 .ui-selection,
@@ -832,9 +832,9 @@
 ) {
   transform-origin: var(--transform-origin, top center);
   transition:
-    opacity 180ms ease,
-    scale 360ms var(--ui-ease),
-    translate 360ms var(--ui-ease);
+    opacity var(--bp-motion-exit) var(--bp-ease-enter),
+    scale var(--bp-motion-exit) var(--bp-ease-enter),
+    translate var(--bp-motion-exit) var(--bp-ease-enter);
   background: hsl(var(--card) / 96%);
   border-color: hsl(var(--border));
 }
@@ -844,8 +844,8 @@
   [data-slot="select-popup"]
 ):is([data-starting-style], [data-ending-style]) {
   opacity: 0;
-  scale: 0.94;
-  translate: 0 -8px;
+  scale: 0.98;
+  translate: 0 -4px;
 }
 :is(
   [data-slot="dropdown-menu-item"],

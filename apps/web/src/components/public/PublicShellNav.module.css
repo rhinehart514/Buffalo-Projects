@@ -65,6 +65,21 @@
   background: var(--bp-signal-active);
   content: "";
   transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--bp-motion-exit) var(--bp-ease-enter);
+}
+
+.link:hover::after,
+.link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.manage svg {
+  transition: rotate var(--bp-motion-exit) var(--bp-ease-enter);
+}
+
+.manage[data-popup-open] svg {
+  rotate: 180deg;
 }
 
 .link[aria-current="page"] {
@@ -125,7 +140,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .link {
+  .link,
+  .link::after,
+  .manage svg {
     transition: none;
   }
 }

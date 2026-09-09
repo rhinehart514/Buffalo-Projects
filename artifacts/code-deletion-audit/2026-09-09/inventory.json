@@ -1,0 +1,1969 @@
+{
+  "scope": {
+    "files": 1675,
+    "jsTsFiles": 1206,
+    "cssModules": 48
+  },
+  "unusedWebExports": [
+    {
+      "file": "apps/web/src/organizations/contracts.ts",
+      "name": "ORGANIZATION_MODULE_VERSION",
+      "line": 26,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/organizations/contracts.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/organizations/contracts.ts",
+      "name": "parseOrganizationCreateInput",
+      "line": 195,
+      "declarationLines": 6,
+      "identifierFiles": [
+        "apps/web/src/organizations/contracts.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/organizations/contracts.ts",
+      "name": "parseOrganizationUpdateInput",
+      "line": 202,
+      "declarationLines": 6,
+      "identifierFiles": [
+        "apps/web/src/organizations/contracts.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/organizations/publicIndex.ts",
+      "name": "getPublicOrganizationByIdOrSlug",
+      "line": 256,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/organizations/publicIndex.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/organizations/policy.ts",
+      "name": "canTransitionOrganizationLifecycle",
+      "line": 304,
+      "declarationLines": 6,
+      "identifierFiles": [
+        "apps/web/src/organizations/policy.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/organizations/policy.ts",
+      "name": "canTransitionOrganizationStewardship",
+      "line": 311,
+      "declarationLines": 6,
+      "identifierFiles": [
+        "apps/web/src/organizations/policy.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/organizations/policy.ts",
+      "name": "isOrganizationOperation",
+      "line": 365,
+      "declarationLines": 8,
+      "identifierFiles": [
+        "apps/web/src/organizations/policy.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/organizations/policy.ts",
+      "name": "hasOrganizationSubject",
+      "line": 376,
+      "declarationLines": 3,
+      "identifierFiles": [
+        "apps/web/src/organizations/policy.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/capabilities.ts",
+      "name": "createParticipant",
+      "line": 360,
+      "declarationLines": 12,
+      "identifierFiles": [
+        "apps/web/src/cohorts/repository.test.ts",
+        "apps/web/src/cohorts/capabilities.ts",
+        "apps/web/src/cohorts/repository.ts",
+        "apps/web/app/api/manage/cohorts/unauthorized-boundaries.test.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/capabilities.ts",
+      "name": "respondToSpaceRequest",
+      "line": 529,
+      "declarationLines": 20,
+      "identifierFiles": [
+        "apps/web/src/cohorts/capabilities.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/capabilities.ts",
+      "name": "createPrivateCohort",
+      "line": 609,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/cohorts/capabilities.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/capabilities.ts",
+      "name": "readPrivateCohort",
+      "line": 610,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/cohorts/capabilities.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/capabilities.ts",
+      "name": "getPublicCohort",
+      "line": 611,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/cohorts/capabilities.ts",
+        "apps/web/src/networkMcp/server.ts",
+        "apps/web/src/networkMcp/server.test.ts",
+        "apps/web/app/mcp/publicNetwork.ts",
+        "apps/web/app/mcp/publicNetwork.test.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/capabilities.ts",
+      "name": "requestCohortSpace",
+      "line": 612,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/cohorts/capabilities.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/capabilities.ts",
+      "name": "exportCohort",
+      "line": 613,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/app/(authenticated)/manage/cohorts/[cohortId]/screen.tsx",
+        "apps/web/src/cohorts/capabilities.ts",
+        "apps/web/app/api/manage/cohorts/unauthorized-boundaries.test.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "COHORT_CONTRACT_VERSION",
+      "line": 9,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/cohorts/contracts.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "parseCohortRecord",
+      "line": 501,
+      "declarationLines": 3,
+      "identifierFiles": [
+        "apps/web/src/cohorts/contracts.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "parseCohortParticipant",
+      "line": 506,
+      "declarationLines": 3,
+      "identifierFiles": [
+        "apps/web/src/cohorts/contracts.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "parseCohortGrant",
+      "line": 511,
+      "declarationLines": 3,
+      "identifierFiles": [
+        "apps/web/src/cohorts/contracts.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "parseCohortInvitation",
+      "line": 516,
+      "declarationLines": 3,
+      "identifierFiles": [
+        "apps/web/src/cohorts/contracts.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "parseCohortMeeting",
+      "line": 521,
+      "declarationLines": 3,
+      "identifierFiles": [
+        "apps/web/src/cohorts/contracts.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "parseCohortRevision",
+      "line": 527,
+      "declarationLines": 3,
+      "identifierFiles": [
+        "apps/web/src/cohorts/contracts.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/policy.ts",
+      "name": "assertGrantActive",
+      "line": 240,
+      "declarationLines": 14,
+      "identifierFiles": [
+        "apps/web/src/cohorts/policy.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/policy.ts",
+      "name": "assertPublicCohortSummary",
+      "line": 310,
+      "declarationLines": 10,
+      "identifierFiles": [
+        "apps/web/src/cohorts/policy.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/projections.ts",
+      "name": "projectPublicParticipantDisplay",
+      "line": 145,
+      "declarationLines": 12,
+      "identifierFiles": [
+        "apps/web/src/cohorts/projections.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/projections.ts",
+      "name": "serializePublicCohortSummary",
+      "line": 201,
+      "declarationLines": 7,
+      "identifierFiles": [
+        "apps/web/src/cohorts/projections.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/projections.ts",
+      "name": "isPrivateCohortProjection",
+      "line": 217,
+      "declarationLines": 27,
+      "identifierFiles": [
+        "apps/web/src/cohorts/projections.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/repository.ts",
+      "name": "RevisionConflictError",
+      "line": 298,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/cohorts/repository.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/organizations/projections.ts",
+      "name": "projectOrganizationPublic",
+      "line": 304,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/organizations/projections.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/spaces/projections.ts",
+      "name": "renderSpaceObject",
+      "line": 217,
+      "declarationLines": 5,
+      "identifierFiles": [
+        "apps/web/src/spaces/projections.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/networkMcp/authorization.ts",
+      "name": "parseNetworkScopes",
+      "line": 209,
+      "declarationLines": 12,
+      "identifierFiles": [
+        "apps/web/src/networkMcp/authorization.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/networkMcp/commands.ts",
+      "name": "commandRequestIdSchema",
+      "line": 26,
+      "declarationLines": 6,
+      "identifierFiles": [
+        "apps/web/src/networkMcp/commands.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/networkMcp/commands.ts",
+      "name": "commandPreviewTtlSecondsSchema",
+      "line": 33,
+      "declarationLines": 5,
+      "identifierFiles": [
+        "apps/web/src/networkMcp/commands.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/networkMcp/commands.ts",
+      "name": "parseNetworkMcpCommand",
+      "line": 124,
+      "declarationLines": 3,
+      "identifierFiles": [
+        "apps/web/src/networkMcp/commands.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/networkMcp/commands.ts",
+      "name": "fingerprintNetworkCommand",
+      "line": 175,
+      "declarationLines": 13,
+      "identifierFiles": [
+        "apps/web/src/networkMcp/commands.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/networkMcp/commands.ts",
+      "name": "publicImpactForNetworkCommand",
+      "line": 196,
+      "declarationLines": 26,
+      "identifierFiles": [
+        "apps/web/src/networkMcp/commands.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/networkMcp/portable.ts",
+      "name": "digestNetworkExport",
+      "line": 144,
+      "declarationLines": 3,
+      "identifierFiles": [
+        "apps/web/src/networkMcp/portable.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/networkMcp/portable.ts",
+      "name": "verifySignedNetworkFeed",
+      "line": 260,
+      "declarationLines": 68,
+      "identifierFiles": [
+        "apps/web/src/networkMcp/portable.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/networkMcp/portable.ts",
+      "name": "NETWORK_PORTABLE_MEDIA_TYPES",
+      "line": 329,
+      "declarationLines": 4,
+      "identifierFiles": [
+        "apps/web/src/networkMcp/portable.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/networkMcp/contracts.ts",
+      "name": "networkMcpResourceUri",
+      "line": 698,
+      "declarationLines": 10,
+      "identifierFiles": [
+        "apps/web/src/networkMcp/contracts.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/networkMcp/contracts.ts",
+      "name": "NETWORK_OPEN_SOURCE_BOUNDARY",
+      "line": 729,
+      "declarationLines": 25,
+      "identifierFiles": [
+        "apps/web/src/networkMcp/contracts.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/spaces/repository.ts",
+      "name": "SPACE_INVITATIONS_SUBCOLLECTION",
+      "line": 30,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/spaces/repository.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/spaces/repository.ts",
+      "name": "spaceCollection",
+      "line": 90,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/spaces/repository.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/spaces/repository.ts",
+      "name": "getSpace",
+      "line": 640,
+      "declarationLines": 3,
+      "identifierFiles": [
+        "apps/web/src/spaces/repository.ts",
+        "apps/web/src/networkMcp/server.ts",
+        "apps/web/src/networkMcp/server.test.ts",
+        "apps/web/app/mcp/publicNetwork.ts",
+        "apps/web/app/mcp/publicNetwork.test.ts",
+        "apps/web/app/api/spaces/[idOrSlug]/handler.ts",
+        "apps/web/app/api/spaces/[idOrSlug]/route.test.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/spaces/repository.ts",
+      "name": "getSpaceBySlug",
+      "line": 644,
+      "declarationLines": 5,
+      "identifierFiles": [
+        "apps/web/src/spaces/repository.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/spaces/repository.ts",
+      "name": "getSpaces",
+      "line": 650,
+      "declarationLines": 5,
+      "identifierFiles": [
+        "apps/web/src/spaces/repository.ts",
+        "apps/web/app/mcp/publicNetwork.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/cohorts/manifest.ts",
+      "name": "COHORT_MODULE_MANIFEST",
+      "line": 225,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/cohorts/manifest.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/organizations/manifest.ts",
+      "name": "ORGANIZATION_MODULE_MANIFEST",
+      "line": 165,
+      "declarationLines": 2,
+      "identifierFiles": [
+        "apps/web/src/organizations/manifest.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/spaces/manifest.ts",
+      "name": "SPACE_MODULE_MANIFEST",
+      "line": 113,
+      "declarationLines": 1,
+      "identifierFiles": [
+        "apps/web/src/spaces/manifest.ts"
+      ]
+    },
+    {
+      "file": "apps/web/src/networkMcp/annotations.ts",
+      "name": "NETWORK_MCP_TOOL_ANNOTATIONS",
+      "line": 30,
+      "declarationLines": 5,
+      "identifierFiles": [
+        "apps/web/src/networkMcp/annotations.ts"
+      ]
+    }
+  ],
+  "unusedWebTypes": [
+    {
+      "file": "apps/web/src/organizations/contracts.ts",
+      "name": "OrganizationIdentityResolutionSetV1",
+      "line": 180
+    },
+    {
+      "file": "apps/web/src/organizations/contracts.ts",
+      "name": "OrganizationPublicReadSourceV1",
+      "line": 185
+    },
+    {
+      "file": "apps/web/src/organizations/policy.ts",
+      "name": "OrganizationLifecycleTransition",
+      "line": 271
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "CohortVisibility",
+      "line": 68
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "CohortMeetingSummaryV1",
+      "line": 85
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "CohortNotificationPermission",
+      "line": 129
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "CohortGrantStatus",
+      "line": 172
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "CohortInvitationStatus",
+      "line": 229
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "CohortMeetingStatus",
+      "line": 292
+    },
+    {
+      "file": "apps/web/src/cohorts/contracts.ts",
+      "name": "CohortMeetingProvider",
+      "line": 295
+    },
+    {
+      "file": "apps/web/src/networkMcp/authorization.ts",
+      "name": "NetworkGrantStatus",
+      "line": 12
+    },
+    {
+      "file": "apps/web/src/networkMcp/commands.ts",
+      "name": "NetworkCommandAuthorization",
+      "line": 111
+    },
+    {
+      "file": "apps/web/src/networkMcp/commands.ts",
+      "name": "NetworkCommandDependencies",
+      "line": 116
+    },
+    {
+      "file": "apps/web/src/networkMcp/portable.ts",
+      "name": "NetworkExportRecord",
+      "line": 46
+    },
+    {
+      "file": "apps/web/src/networkMcp/portable.ts",
+      "name": "NetworkFeedPayload",
+      "line": 160
+    },
+    {
+      "file": "apps/web/src/networkMcp/contracts.ts",
+      "name": "PublicSource",
+      "line": 75
+    },
+    {
+      "file": "apps/web/src/networkMcp/contracts.ts",
+      "name": "PublicSpaceSummary",
+      "line": 126
+    },
+    {
+      "file": "apps/web/src/networkMcp/contracts.ts",
+      "name": "PublicCohortSummary",
+      "line": 141
+    },
+    {
+      "file": "apps/web/src/networkMcp/contracts.ts",
+      "name": "PublicNetworkResource",
+      "line": 226
+    },
+    {
+      "file": "apps/web/src/networkMcp/contracts.ts",
+      "name": "PublicOrganizationCard",
+      "line": 301
+    },
+    {
+      "file": "apps/web/src/networkMcp/contracts.ts",
+      "name": "NetworkCommandGrantRole",
+      "line": 466
+    },
+    {
+      "file": "apps/web/src/networkMcp/contracts.ts",
+      "name": "NetworkOpenSourceBoundary",
+      "line": 725
+    },
+    {
+      "file": "apps/web/src/networkMcp/contracts.ts",
+      "name": "NetworkId",
+      "line": 755
+    },
+    {
+      "file": "apps/web/src/networkMcp/contracts.ts",
+      "name": "NetworkSlug",
+      "line": 756
+    },
+    {
+      "file": "apps/web/src/networkMcp/contracts.ts",
+      "name": "NetworkGrantChange",
+      "line": 757
+    },
+    {
+      "file": "apps/web/src/spaces/contracts.ts",
+      "name": "SpaceInvitationV1",
+      "line": 135
+    },
+    {
+      "file": "apps/web/src/spaces/publicIndex.ts",
+      "name": "PublicSpaceStatus",
+      "line": 22
+    },
+    {
+      "file": "apps/web/src/spaces/publicIndex.ts",
+      "name": "SpaceOperatorRole",
+      "line": 24
+    },
+    {
+      "file": "apps/web/src/spaces/publicIndex.ts",
+      "name": "BuffaloProjectsSpaceRole",
+      "line": 25
+    },
+    {
+      "file": "apps/web/src/spaces/publicIndex.ts",
+      "name": "SpaceTechnologyCapability",
+      "line": 27
+    },
+    {
+      "file": "apps/web/src/spaces/publicIndex.ts",
+      "name": "PublicSpaceSession",
+      "line": 29
+    },
+    {
+      "file": "apps/web/src/embeds/contracts.ts",
+      "name": "EmbedTheme",
+      "line": 45
+    },
+    {
+      "file": "apps/web/src/embeds/contracts.ts",
+      "name": "EmbedLocale",
+      "line": 48
+    },
+    {
+      "file": "apps/web/src/networkMcp/auth.ts",
+      "name": "VerifiedAccessTokenClaims",
+      "line": 30
+    },
+    {
+      "file": "apps/web/src/networkMcp/auth.ts",
+      "name": "ProtectedResourceMetadata",
+      "line": 42
+    },
+    {
+      "file": "apps/web/src/networkMcp/auth.ts",
+      "name": "VerifiedTokenProvider",
+      "line": 330
+    }
+  ],
+  "testOnlyFunctions": [
+    {
+      "file": "apps/web/src/organizations/claimRequests.ts",
+      "name": "organizationClaimRequestId",
+      "line": 666,
+      "lines": 6,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/organizations/claimRequests.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/organizations/policy.ts",
+      "name": "canReadOrganization",
+      "line": 208,
+      "lines": 14,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/composition/manifestReferences.test.ts"
+      ],
+      "classification": "manifest/manifest-validation boundary; retain unless its contract is intentionally revised"
+    },
+    {
+      "file": "apps/web/src/organizations/policy.ts",
+      "name": "canEditOrganization",
+      "line": 223,
+      "lines": 14,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/composition/manifestReferences.test.ts"
+      ],
+      "classification": "manifest/manifest-validation boundary; retain unless its contract is intentionally revised"
+    },
+    {
+      "file": "apps/web/src/queries/projectField.ts",
+      "name": "compileObjectInspector",
+      "line": 471,
+      "lines": 34,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/queries/projectBrief.test.ts",
+        "apps/web/src/queries/projectField.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/spaces/eventLinkage.ts",
+      "name": "eventsAtPublicSpace",
+      "line": 26,
+      "lines": 6,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/spaces/eventLinkage.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/spaces/capabilities.ts",
+      "name": "findOperatorSpaceProjection",
+      "line": 72,
+      "lines": 3,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/spaces/capabilities.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/spaces/capabilities.ts",
+      "name": "readSpace",
+      "line": 171,
+      "lines": 13,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/spaces/capabilities.test.ts",
+        "apps/web/src/composition/manifestReferences.test.ts"
+      ],
+      "classification": "manifest/manifest-validation boundary; retain unless its contract is intentionally revised"
+    },
+    {
+      "file": "apps/web/src/spaces/capabilities.ts",
+      "name": "createSpace",
+      "line": 185,
+      "lines": 20,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/spaces/capabilities.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/spaces/capabilities.ts",
+      "name": "findSpaceAtPlace",
+      "line": 497,
+      "lines": 3,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/spaces/capabilities.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/spaces/capabilities.ts",
+      "name": "findSpaceRecord",
+      "line": 502,
+      "lines": 3,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/spaces/capabilities.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/spaces/contracts.ts",
+      "name": "isSpaceRecord",
+      "line": 671,
+      "lines": 3,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/spaces/contracts.validation.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/evals/projectField/evaluator.ts",
+      "name": "runProjectFieldEvaluationSuite",
+      "line": 442,
+      "lines": 27,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/evals/projectField/evaluator.test.ts"
+      ],
+      "classification": "evaluation harness; operational decision, not dead product code"
+    },
+    {
+      "file": "apps/web/src/projects/encryption/envelope.ts",
+      "name": "generateProjectSecret",
+      "line": 74,
+      "lines": 3,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/projects/encryption/envelope.test.ts",
+        "apps/web/src/projects/encryption/sync.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/projects/encryption/envelope.ts",
+      "name": "importProjectSecret",
+      "line": 78,
+      "lines": 14,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/projects/encryption/envelope.test.ts",
+        "apps/web/src/projects/encryption/sync.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/incubator/interest.ts",
+      "name": "resubscribeCohortInterest",
+      "line": 284,
+      "lines": 6,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/incubator/__tests__/interest.test.ts"
+      ],
+      "classification": "interest flow is being edited; recheck after in-flight changes; retain removal-token verification for issued links"
+    },
+    {
+      "file": "apps/web/src/incubator/interestToken.ts",
+      "name": "generateCohortInterestRemovalToken",
+      "line": 23,
+      "lines": 14,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/incubator/__tests__/interestToken.test.ts"
+      ],
+      "classification": "interest flow is being edited; recheck after in-flight changes; retain removal-token verification for issued links"
+    },
+    {
+      "file": "apps/web/src/embeds/contracts.ts",
+      "name": "parseEmbedMessage",
+      "line": 308,
+      "lines": 12,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/embeds/embeds.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/jobs/collectors/jsonld.ts",
+      "name": "extractJsonLdJobPostings",
+      "line": 454,
+      "lines": 7,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/jobs/collectors/__tests__/collectors.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/jobs/collectors/jsonld.ts",
+      "name": "collectJsonLdJobs",
+      "line": 519,
+      "lines": 8,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/jobs/collectors/__tests__/collectors.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/jobs/collectors/lever.ts",
+      "name": "collectLeverJobs",
+      "line": 266,
+      "lines": 8,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/jobs/collectors/__tests__/collectors.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/jobs/collectors/greenhouse.ts",
+      "name": "collectGreenhouseJobs",
+      "line": 267,
+      "lines": 8,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/jobs/collectors/__tests__/collectors.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/jobs/collectors/workday.ts",
+      "name": "collectWorkdayJobs",
+      "line": 300,
+      "lines": 8,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/jobs/collectors/__tests__/collectors.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/jobs/collectors/http.ts",
+      "name": "fetchText",
+      "line": 502,
+      "lines": 7,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/jobs/collectors/__tests__/collectors.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/jobs/urlSafety.ts",
+      "name": "isSafeUrl",
+      "line": 291,
+      "lines": 6,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/jobs/__tests__/urlSafety.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/cohorts/policy.ts",
+      "name": "assertCanActivateCohort",
+      "line": 182,
+      "lines": 14,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/composition/manifestReferences.test.ts"
+      ],
+      "classification": "manifest/manifest-validation boundary; retain unless its contract is intentionally revised"
+    },
+    {
+      "file": "apps/web/src/cohorts/projections.ts",
+      "name": "isPublicCohortSummaryProjection",
+      "line": 210,
+      "lines": 6,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/composition/manifestReferences.test.ts"
+      ],
+      "classification": "manifest/manifest-validation boundary; retain unless its contract is intentionally revised"
+    },
+    {
+      "file": "apps/web/src/networkMcp/portable.ts",
+      "name": "createSignedNetworkFeed",
+      "line": 208,
+      "lines": 34,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/networkMcp/portable.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/networkMcp/commands.ts",
+      "name": "validateNetworkCommitBinding",
+      "line": 227,
+      "lines": 37,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/networkMcp/networkMcp.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/utils/env.ts",
+      "name": "allowDemoContent",
+      "line": 268,
+      "lines": 7,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/utils/__tests__/env.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/utils/env.ts",
+      "name": "getGeminiApiKey",
+      "line": 332,
+      "lines": 3,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/utils/__tests__/env.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/utils/env.ts",
+      "name": "validateEnvironment",
+      "line": 456,
+      "lines": 34,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/utils/__tests__/env.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/utils/logger.ts",
+      "name": "setErrorReporter",
+      "line": 15,
+      "lines": 3,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/utils/__tests__/logger.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/map/publicMap.ts",
+      "name": "filterPublicMapItems",
+      "line": 1153,
+      "lines": 33,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/map/publicMap.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/map/publicMcp.ts",
+      "name": "createPublicBuffaloMcpServer",
+      "line": 230,
+      "lines": 42,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/app/mcp/route.test.ts"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    },
+    {
+      "file": "apps/web/src/components/public/PublicProofSurfaces.tsx",
+      "name": "FeaturedProjectProof",
+      "line": 40,
+      "lines": 83,
+      "kind": "FunctionDeclaration",
+      "references": [
+        "apps/web/src/components/public/PublicProofSurfaces.test.tsx"
+      ],
+      "classification": "test-only identifier references; review manifests, operational contracts, and tests before deletion"
+    }
+  ],
+  "cssCandidates": [
+    {
+      "file": "campaigns/early-access/app/styles.module.css",
+      "names": [
+        "desktopBreak",
+        "expectation"
+      ],
+      "importers": [
+        "campaigns/early-access/app/screen.tsx"
+      ]
+    },
+    {
+      "file": "campaigns/early-access/app/SourceSketch.module.css",
+      "names": [
+        "replay"
+      ],
+      "importers": [
+        "campaigns/early-access/app/SourceSketch.tsx"
+      ]
+    },
+    {
+      "file": "apps/web/src/map/MapIntroduction.module.css",
+      "names": [
+        "spaceImage",
+        "cohortPreview"
+      ],
+      "importers": [
+        "apps/web/src/map/MapIntroduction.tsx"
+      ]
+    },
+    {
+      "file": "apps/web/src/map/MapNavigation.module.css",
+      "names": [
+        "label",
+        "detail"
+      ],
+      "importers": [
+        "apps/web/src/map/MapNavigation.tsx"
+      ]
+    },
+    {
+      "file": "apps/web/app/(authenticated)/manage/Workbench.module.css",
+      "names": [
+        "previewLabel",
+        "grid"
+      ],
+      "importers": [
+        "apps/web/app/(authenticated)/manage/cohorts/screen.tsx",
+        "apps/web/app/(authenticated)/manage/spaces/[spaceId]/screen.tsx",
+        "apps/web/app/(authenticated)/manage/organizations/[id]/screen.tsx",
+        "apps/web/app/(authenticated)/manage/cohorts/[cohortId]/screen.tsx",
+        "apps/web/app/(authenticated)/manage/cohorts/[cohortId]/invitations/[invitationId]/screen.tsx"
+      ]
+    },
+    {
+      "file": "apps/web/app/(authenticated)/app/WorkIndex.module.css",
+      "names": [
+        "discovery",
+        "discoveryLink",
+        "discoveryLinks",
+        "skills",
+        "collectionNav"
+      ],
+      "importers": [
+        "apps/web/app/(authenticated)/app/HomeScreen.tsx"
+      ]
+    },
+    {
+      "file": "apps/web/app/(public)/organizations/Organizations.module.css",
+      "names": [
+        "futureNote"
+      ],
+      "importers": [
+        "apps/web/app/(public)/organizations/page.tsx",
+        "apps/web/app/(public)/organizations/OrganizationIndex.tsx",
+        "apps/web/app/(public)/organizations/add/screen.tsx"
+      ]
+    },
+    {
+      "file": "apps/web/app/(public)/spaces/Spaces.module.css",
+      "names": [
+        "actions",
+        "primaryAction",
+        "secondaryAction",
+        "spaceDirectory",
+        "featured",
+        "featureMain",
+        "spaceName",
+        "spaceSummary",
+        "principles",
+        "capabilities",
+        "requirements",
+        "principle",
+        "capability",
+        "requirement",
+        "capabilityHeader",
+        "availability",
+        "requirementNumber",
+        "split",
+        "stream"
+      ],
+      "importers": [
+        "apps/web/app/(public)/spaces/SpaceDirectory.tsx",
+        "apps/web/app/(public)/spaces/page.tsx",
+        "apps/web/app/(public)/cohorts/[slug]/page.tsx"
+      ]
+    },
+    {
+      "file": "apps/web/app/(public)/organizations/[slug]/OrganizationRecord.module.css",
+      "names": [
+        "focus"
+      ],
+      "importers": [
+        "apps/web/app/(public)/organizations/[slug]/OrganizationPublicView.tsx"
+      ]
+    }
+  ],
+  "duplicateFunctionGroups": [
+    [
+      {
+        "file": "campaigns/early-access/app/SourceSketch.tsx",
+        "name": "SourceDetails",
+        "line": 207,
+        "lines": 59
+      },
+      {
+        "file": "apps/web/app/(public)/early-access/SourceSketch.tsx",
+        "name": "SourceDetails",
+        "line": 218,
+        "lines": 59
+      }
+    ],
+    [
+      {
+        "file": "apps/web/src/organizations/capabilities.ts",
+        "name": "boundedOrganizationRead",
+        "line": 50,
+        "lines": 34
+      },
+      {
+        "file": "apps/web/src/spaces/publicResolver.ts",
+        "name": "boundedRead",
+        "line": 66,
+        "lines": 35
+      }
+    ],
+    [
+      {
+        "file": "apps/web/app/api/cohort-interest/unsubscribe/[token]/route.ts",
+        "name": "page",
+        "line": 19,
+        "lines": 24
+      },
+      {
+        "file": "apps/web/app/api/cohort-interest/confirm/[token]/handler.ts",
+        "name": "page",
+        "line": 24,
+        "lines": 24
+      }
+    ],
+    [
+      {
+        "file": "tools/oxlint/anti-slop/rules/no-module-mocking.ts",
+        "name": "resolveVariable",
+        "line": 7,
+        "lines": 9
+      },
+      {
+        "file": "tools/oxlint/anti-slop/rules/no-known-value-widening.ts",
+        "name": "resolveVariable",
+        "line": 29,
+        "lines": 9
+      },
+      {
+        "file": "tools/oxlint/anti-slop/shared/reflect-method.ts",
+        "name": "resolveVariable",
+        "line": 3,
+        "lines": 9
+      }
+    ],
+    [
+      {
+        "file": "apps/web/app/api/invites/[token]/route.ts",
+        "name": "noStoreJson",
+        "line": 17,
+        "lines": 9
+      },
+      {
+        "file": "apps/web/app/api/builder/projects/[projectId]/co-owners/route.ts",
+        "name": "noStoreJson",
+        "line": 12,
+        "lines": 9
+      },
+      {
+        "file": "apps/web/app/api/builder/projects/[projectId]/ownership/route.ts",
+        "name": "noStoreJson",
+        "line": 24,
+        "lines": 9
+      }
+    ],
+    [
+      {
+        "file": "apps/web/src/networkMcp/server.ts",
+        "name": "resourceContents",
+        "line": 125,
+        "lines": 17
+      },
+      {
+        "file": "apps/web/app/mcp/publicNetwork.ts",
+        "name": "publicResourceContents",
+        "line": 630,
+        "lines": 17
+      }
+    ],
+    [
+      {
+        "file": "apps/web/src/map/projections.ts",
+        "name": "projectFieldItemForLayers",
+        "line": 119,
+        "lines": 17
+      },
+      {
+        "file": "apps/web/src/map/publicMap.ts",
+        "name": "projectItemForLayers",
+        "line": 1187,
+        "lines": 17
+      }
+    ],
+    [
+      {
+        "file": "apps/web/app/(map)/events/page.tsx",
+        "name": "EventsMapPage",
+        "line": 53,
+        "lines": 15
+      },
+      {
+        "file": "apps/web/app/(map)/jobs/page.tsx",
+        "name": "JobsMapPage",
+        "line": 47,
+        "lines": 15
+      }
+    ],
+    [
+      {
+        "file": "apps/web/src/incubator/interestConfirmationToken.ts",
+        "name": "generateCohortInterestConfirmationToken",
+        "line": 23,
+        "lines": 14
+      },
+      {
+        "file": "apps/web/src/incubator/interestToken.ts",
+        "name": "generateCohortInterestRemovalToken",
+        "line": 23,
+        "lines": 14
+      }
+    ],
+    [
+      {
+        "file": "apps/web/src/jobs/collectors/jsonld.ts",
+        "name": "opportunityKindFromEmployment",
+        "line": 299,
+        "lines": 13
+      },
+      {
+        "file": "apps/web/src/jobs/collectors/lever.ts",
+        "name": "opportunityKindFromEmployment",
+        "line": 88,
+        "lines": 13
+      }
+    ],
+    [
+      {
+        "file": "tools/oxlint/anti-slop/rules/no-object-parameters.ts",
+        "name": "parameterAnnotation",
+        "line": 17,
+        "lines": 12
+      },
+      {
+        "file": "tools/oxlint/anti-slop/rules/no-unknown-parameters.ts",
+        "name": "parameterAnnotation",
+        "line": 14,
+        "lines": 12
+      }
+    ],
+    [
+      {
+        "file": "apps/web/src/services/artifactParserService.ts",
+        "name": "bytesFor",
+        "line": 346,
+        "lines": 12
+      },
+      {
+        "file": "apps/web/src/jobs/collectors/responseBody.ts",
+        "name": "chunkBytes",
+        "line": 91,
+        "lines": 12
+      }
+    ],
+    [
+      {
+        "file": "apps/web/src/organizations/publicIndex.ts",
+        "name": "slugPart",
+        "line": 26,
+        "lines": 12
+      },
+      {
+        "file": "apps/web/src/queries/buffaloNow.ts",
+        "name": "fallbackOrganizationSlug",
+        "line": 154,
+        "lines": 12
+      }
+    ],
+    [
+      {
+        "file": "apps/web/src/jobs/normalize.ts",
+        "name": "normalizeImageProvenance",
+        "line": 640,
+        "lines": 12
+      },
+      {
+        "file": "apps/web/src/jobs/collectors/http.ts",
+        "name": "imageProvenance",
+        "line": 142,
+        "lines": 12
+      }
+    ],
+    [
+      {
+        "file": "apps/cli/src/index.ts",
+        "name": "invokedAsBin",
+        "line": 203,
+        "lines": 11
+      },
+      {
+        "file": "apps/mcp/src/index.ts",
+        "name": "invokedAsBin",
+        "line": 29,
+        "lines": 11
+      }
+    ],
+    [
+      {
+        "file": "apps/web/src/cohorts/export.ts",
+        "name": "freezeDeep",
+        "line": 25,
+        "lines": 11
+      },
+      {
+        "file": "apps/web/src/cohorts/projections.ts",
+        "name": "freezeDeep",
+        "line": 86,
+        "lines": 11
+      }
+    ],
+    [
+      {
+        "file": "packages/module-contracts/src/index.ts",
+        "name": "deepFreeze",
+        "line": 506,
+        "lines": 10
+      },
+      {
+        "file": "packages/projection-contracts/src/index.ts",
+        "name": "deepFreeze",
+        "line": 339,
+        "lines": 10
+      }
+    ],
+    [
+      {
+        "file": "apps/web/src/jobs/normalize.ts",
+        "name": "normalizeImageReviewState",
+        "line": 653,
+        "lines": 10
+      },
+      {
+        "file": "apps/web/src/jobs/collectors/http.ts",
+        "name": "imageReviewState",
+        "line": 155,
+        "lines": 10
+      }
+    ],
+    [
+      {
+        "file": "apps/web/app/(public)/b/[handle]/components/RecordBento.tsx",
+        "name": "monogram",
+        "line": 860,
+        "lines": 10
+      },
+      {
+        "file": "apps/web/app/(public)/b/[handle]/components/RecordCard.tsx",
+        "name": "monogram",
+        "line": 356,
+        "lines": 10
+      }
+    ],
+    [
+      {
+        "file": "tools/oxlint/anti-slop/rules/no-unknown-type-aliases.ts",
+        "name": "referencedAliasName",
+        "line": 5,
+        "lines": 9
+      },
+      {
+        "file": "tools/oxlint/anti-slop/rules/no-unknown-returns.ts",
+        "name": "referencedAliasName",
+        "line": 16,
+        "lines": 9
+      }
+    ],
+    [
+      {
+        "file": "apps/mcp/src/discovery.ts",
+        "name": "joinForBrief",
+        "line": 693,
+        "lines": 9
+      },
+      {
+        "file": "packages/scanner/src/scan.ts",
+        "name": "joinHuman",
+        "line": 440,
+        "lines": 9
+      }
+    ],
+    [
+      {
+        "file": "apps/web/app/(authenticated)/app/settings/sections/WebhookSourceCard.tsx",
+        "name": "copy",
+        "line": 21,
+        "lines": 9
+      },
+      {
+        "file": "apps/web/app/(authenticated)/app/settings/sections/SourcesSection.tsx",
+        "name": "copy",
+        "line": 48,
+        "lines": 9
+      }
+    ],
+    [
+      {
+        "file": "apps/web/scripts/verify-env.mjs",
+        "name": "isHttpUrl",
+        "line": 152,
+        "lines": 8
+      },
+      {
+        "file": "apps/web/src/lib/evidenceBindings.ts",
+        "name": "isHttpUrl",
+        "line": 30,
+        "lines": 8
+      }
+    ],
+    [
+      {
+        "file": "apps/web/src/organizations/publicIndex.ts",
+        "name": "stableHash",
+        "line": 39,
+        "lines": 8
+      },
+      {
+        "file": "apps/web/src/publicData/identity.ts",
+        "name": "stableHash",
+        "line": 68,
+        "lines": 8
+      }
+    ],
+    [
+      {
+        "file": "apps/web/src/incubator/interestConfirmationToken.ts",
+        "name": "secretKey",
+        "line": 6,
+        "lines": 8
+      },
+      {
+        "file": "apps/web/src/incubator/interestToken.ts",
+        "name": "secretKey",
+        "line": 6,
+        "lines": 8
+      }
+    ],
+    [
+      {
+        "file": "artifacts/469-franklin-card/viewer.js",
+        "name": "rotate",
+        "line": 76,
+        "lines": 8
+      },
+      {
+        "file": "artifacts/469-franklin-card/model-only.js",
+        "name": "rotate",
+        "line": 102,
+        "lines": 8
+      }
+    ]
+  ],
+  "similarFiles": [
+    {
+      "files": [
+        "apps/web/app/(public)/early-access/styles.module.css",
+        "campaigns/early-access/app/styles.module.css"
+      ],
+      "lineSimilarity": 0.789,
+      "lines": [
+        299,
+        446
+      ]
+    },
+    {
+      "files": [
+        "apps/web/app/(public)/early-access/sources.ts",
+        "campaigns/early-access/app/sources.ts"
+      ],
+      "lineSimilarity": 0.884,
+      "lines": [
+        121,
+        121
+      ]
+    },
+    {
+      "files": [
+        "apps/web/app/(public)/early-access/SourceSketch.module.css",
+        "campaigns/early-access/app/SourceSketch.module.css"
+      ],
+      "lineSimilarity": 0.972,
+      "lines": [
+        418,
+        413
+      ]
+    },
+    {
+      "files": [
+        "apps/web/app/(public)/early-access/SourceSketch.tsx",
+        "campaigns/early-access/app/SourceSketch.tsx"
+      ],
+      "lineSimilarity": 0.954,
+      "lines": [
+        276,
+        265
+      ]
+    },
+    {
+      "files": [
+        "apps/web/app/(public)/early-access/screen.tsx",
+        "campaigns/early-access/app/screen.tsx"
+      ],
+      "lineSimilarity": 0.882,
+      "lines": [
+        248,
+        242
+      ]
+    }
+  ],
+  "scripts": [
+    {
+      "file": ".autoresearch/config.js",
+      "lines": 65,
+      "refs": [
+        ".autoresearch/runner.js",
+        "apps/cli/package.json",
+        "apps/mcp/package.json",
+        "packages/module-contracts/package.json",
+        "packages/projection-contracts/package.json",
+        "packages/core/package.json",
+        "packages/ui/package.json",
+        "packages/capability-runtime/package.json",
+        "packages/scanner/package.json",
+        "apps/web/package.json",
+        "packages/surface-runtime/package.json",
+        "apps/web/eslint.config.mjs",
+        "packages/projectmd/package.json",
+        "packages/schema/package.json",
+        "packages/project-client/package.json",
+        "artifacts/maintenance/build.py",
+        "packages/density/package.json",
+        "apps/web/tsconfig.eslint.json"
+      ]
+    },
+    {
+      "file": ".autoresearch/server.js",
+      "lines": 48,
+      "refs": [
+        "apps/mcp/src/index.ts",
+        "apps/web/scripts/start-standalone.mjs"
+      ]
+    },
+    {
+      "file": ".autoresearch/runner.js",
+      "lines": 415,
+      "refs": [
+        ".anti-slop-baseline.json"
+      ]
+    },
+    {
+      "file": ".autoresearch/mutations.js",
+      "lines": 196,
+      "refs": [
+        ".autoresearch/runner.js"
+      ]
+    },
+    {
+      "file": "scripts/verify-adapter-packages.mjs",
+      "lines": 70,
+      "refs": [
+        "package.json"
+      ]
+    },
+    {
+      "file": "scripts/check-architecture-boundaries.mjs",
+      "lines": 1420,
+      "refs": [
+        ".anti-slop-baseline.json",
+        "scripts/check-architecture-boundaries.test.mjs",
+        "scripts/lint-workspace.mjs"
+      ]
+    },
+    {
+      "file": "scripts/verify-runtime-packages.mjs",
+      "lines": 120,
+      "refs": [
+        "package.json"
+      ]
+    },
+    {
+      "file": "scripts/check-anti-slop-baseline.mjs",
+      "lines": 531,
+      "refs": [
+        ".oxlintrc.json",
+        "package.json",
+        "scripts/check-anti-slop-baseline.test.mjs"
+      ]
+    },
+    {
+      "file": "scripts/check-changed-coverage.mjs",
+      "lines": 155,
+      "refs": [
+        "package.json",
+        "scripts/check-changed-coverage.test.mjs"
+      ]
+    },
+    {
+      "file": "scripts/lint-workspace.mjs",
+      "lines": 49,
+      "refs": [
+        "package.json"
+      ]
+    },
+    {
+      "file": "apps/mcp/scripts/build-app.mjs",
+      "lines": 62,
+      "refs": [
+        "apps/mcp/package.json",
+        "apps/mcp/src/app/profile-card.ts"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/audit-ui-drift.mjs",
+      "lines": 427,
+      "refs": [
+        ".21st/design.json",
+        "apps/web/package.json",
+        "apps/web/scripts/audit-ui-drift.test.mjs"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/coverage-summary.mjs",
+      "lines": 43,
+      "refs": [
+        "apps/web/package.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/cache-job-source-images.mjs",
+      "lines": 673,
+      "refs": [
+        ".anti-slop-baseline.json",
+        "apps/web/src/data/job-source-images.ts"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/verify-env.mjs",
+      "lines": 387,
+      "refs": [
+        ".anti-slop-baseline.json",
+        "apps/web/package.json",
+        "apps/web/src/lib/oauthState.ts",
+        "apps/web/src/utils/__tests__/verifyEnvScript.test.ts"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/check-no-emoji-commit-msg.mjs",
+      "lines": 22,
+      "refs": [
+        "lefthook.yml",
+        "apps/web/knip.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/ui-architecture-policy.mjs",
+      "lines": 224,
+      "refs": [
+        "apps/web/scripts/audit-ui-drift.mjs"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/delete-legacy-accounts.ts",
+      "lines": 367,
+      "refs": [
+        ".anti-slop-baseline.json",
+        "scripts/check-architecture-boundaries.mjs",
+        "apps/web/package.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/sync-job-organizations.ts",
+      "lines": 47,
+      "refs": [
+        "apps/web/package.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/e2ee-verify-local.ts",
+      "lines": 70,
+      "refs": []
+    },
+    {
+      "file": "apps/web/scripts/shadcn-safe.mjs",
+      "lines": 40,
+      "refs": [
+        "apps/web/package.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/assert-launch-surface.mjs",
+      "lines": 398,
+      "refs": [
+        "apps/web/package.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/smoke-launch-surface.mjs",
+      "lines": 301,
+      "refs": [
+        "apps/web/package.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/generate-job-collector-configs.mjs",
+      "lines": 785,
+      "refs": [
+        ".anti-slop-baseline.json",
+        "apps/web/src/jobs/collectorConfigs.ts"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/generate-jobs-data.mjs",
+      "lines": 1848,
+      "refs": [
+        ".anti-slop-baseline.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/generate-events-data.mjs",
+      "lines": 217,
+      "refs": []
+    },
+    {
+      "file": "apps/web/scripts/seed-design-sandbox.ts",
+      "lines": 92,
+      "refs": [
+        "apps/web/package.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/design-sandbox.ts",
+      "lines": 195,
+      "refs": [
+        "apps/web/package.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/test-rules-isolated.mjs",
+      "lines": 93,
+      "refs": [
+        "apps/web/package.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/snapshot-43north-jobs.ts",
+      "lines": 98,
+      "refs": []
+    },
+    {
+      "file": "apps/web/scripts/refresh-jobs.ts",
+      "lines": 581,
+      "refs": [
+        ".anti-slop-baseline.json",
+        "apps/web/tsconfig.jobs.json",
+        "apps/web/package.json",
+        "apps/web/src/jobs/publishedSnapshot.ts"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/start-standalone.mjs",
+      "lines": 90,
+      "refs": [
+        "apps/web/package.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/seed-emulator.mjs",
+      "lines": 706,
+      "refs": [
+        ".anti-slop-baseline.json",
+        "scripts/check-architecture-boundaries.test.mjs",
+        "apps/web/package.json",
+        "apps/web/scripts/assert-launch-surface.mjs"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/prepare-codex-runtime.mjs",
+      "lines": 42,
+      "refs": [
+        "apps/web/package.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/build-tokens.mjs",
+      "lines": 283,
+      "refs": [
+        "apps/web/package.json",
+        "apps/web/src/tokens/primitives/colors.ts",
+        "apps/web/src/tokens/generated/scales.ts",
+        "apps/web/src/tokens/generated/colors.ts",
+        "apps/web/src/styles/theme.generated.css",
+        "apps/web/src/styles/tokens.generated.css"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/migrate-network-foundations.ts",
+      "lines": 172,
+      "refs": [
+        ".anti-slop-baseline.json",
+        "apps/web/package.json"
+      ]
+    },
+    {
+      "file": "apps/web/scripts/e2ee-audit-local.ts",
+      "lines": 47,
+      "refs": []
+    },
+    {
+      "file": "artifacts/experience-study-2026-09-06/audit.cjs",
+      "lines": 73,
+      "refs": []
+    },
+    {
+      "file": "artifacts/experience-study-2026-09-06/failures.cjs",
+      "lines": 27,
+      "refs": []
+    },
+    {
+      "file": "artifacts/469-franklin-card/interior-model.js",
+      "lines": 103,
+      "refs": [
+        "artifacts/469-franklin-card/walkthrough.js"
+      ]
+    },
+    {
+      "file": "artifacts/469-franklin-card/history-tour.js",
+      "lines": 121,
+      "refs": [
+        "artifacts/469-franklin-card/viewer.js"
+      ]
+    },
+    {
+      "file": "artifacts/469-franklin-card/model.js",
+      "lines": 434,
+      "refs": [
+        "artifacts/469-franklin-card/spaces-exterior.js",
+        "artifacts/469-franklin-card/film.js",
+        "artifacts/469-franklin-card/viewer.js",
+        "artifacts/469-franklin-card/walkthrough.js",
+        "artifacts/469-franklin-card/model-only.js",
+        "apps/web/public/places/469-franklin/model/embed.js",
+        "apps/web/public/places/469-franklin/model/index.html"
+      ]
+    },
+    {
+      "file": "artifacts/469-franklin-card/spaces-exterior.js",
+      "lines": 202,
+      "refs": [
+        "artifacts/469-franklin-card/index.html"
+      ]
+    },
+    {
+      "file": "artifacts/469-franklin-card/film.js",
+      "lines": 179,
+      "refs": [
+        "artifacts/469-franklin-card/exterior.html"
+      ]
+    },
+    {
+      "file": "artifacts/469-franklin-card/viewer.js",
+      "lines": 131,
+      "refs": [
+        "artifacts/469-franklin-card/card.html"
+      ]
+    },
+    {
+      "file": "artifacts/469-franklin-card/walkthrough.js",
+      "lines": 42,
+      "refs": [
+        "artifacts/469-franklin-card/walkthrough.html"
+      ]
+    },
+    {
+      "file": "artifacts/469-franklin-card/model-only.js",
+      "lines": 128,
+      "refs": []
+    }
+  ]
+}

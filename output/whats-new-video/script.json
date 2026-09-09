@@ -1,0 +1,47 @@
+[
+  {
+    "start": 0,
+    "end": 4,
+    "title": "After the event.",
+    "lines": [
+      "You met. You talked. You left with an idea.",
+      "What happens next?"
+    ]
+  },
+  {
+    "start": 4,
+    "end": 9,
+    "title": "Introducing Cohorts.",
+    "lines": [
+      "Small groups. In person.",
+      "Working alongside each other over time."
+    ]
+  },
+  {
+    "start": 9,
+    "end": 14,
+    "title": "Introducing Spaces.",
+    "lines": [
+      "Places to meet and keep building.",
+      "469 Franklin is the first."
+    ]
+  },
+  {
+    "start": 14,
+    "end": 19,
+    "title": "Start with what you care about.",
+    "lines": [
+      "Start a cohort. Bring your work.",
+      "Build it from the ground up."
+    ]
+  },
+  {
+    "start": 19,
+    "end": 24,
+    "title": "A reason. And a place.",
+    "lines": [
+      "To come back. To keep working together.",
+      "Cohorts + Spaces / Buffalo Projects"
+    ]
+  }
+]

@@ -5,7 +5,7 @@
   --bp-signal-selected: var(--color-blue-400);
   /* Settle motion grammar. These roles are shared by public, map, auth, and
      workspace surfaces so interaction timing does not drift by route. */
-  --bp-motion-micro: 150ms;
+  --bp-motion-micro: 120ms;
   --bp-motion-exit: 200ms;
   --bp-motion-move: 300ms;
   --bp-motion-enter: 320ms;

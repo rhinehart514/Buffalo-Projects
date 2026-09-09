@@ -1,0 +1,366 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "final": "/",
+    "title": "Buffalo Projects | Make things happen in Buffalo",
+    "error": false
+  },
+  {
+    "path": "/about",
+    "status": 200,
+    "final": "/about",
+    "title": "About Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/admin",
+    "status": 200,
+    "final": "/signin?redirect=%2Fadmin&source=middleware",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/app",
+    "status": 200,
+    "final": "/signin?redirect=%2Fapp&source=middleware",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/app/next",
+    "status": 200,
+    "final": "/signin?redirect=%2Fapp%2Fnext&source=middleware",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/app/private",
+    "status": 200,
+    "final": "/signin?redirect=%2Fapp%2Fprivate&source=middleware",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/app/profile",
+    "status": 200,
+    "final": "/signin?redirect=%2Fapp%2Fprofile&source=middleware",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/app/profile-preview",
+    "status": 200,
+    "final": "/signin?redirect=%2Fapp%2Fprofile-preview&source=middleware",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/app/projects/new",
+    "status": 200,
+    "final": "/signin?redirect=%2Fapp%3Fnew%3D1&source=middleware",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/app/settings",
+    "status": 200,
+    "final": "/signin?redirect=%2Fapp%2Fsettings&source=middleware",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/cli/login",
+    "status": 200,
+    "final": "/cli/login",
+    "title": "Connect Buffalo CLI \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/cohorts/interest",
+    "status": 200,
+    "final": "/cohorts/interest",
+    "title": "Register interest in Cohorts | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/design/experience-study",
+    "status": 200,
+    "final": "/design/experience-study",
+    "title": "Experience comparison \u2014 Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/design/frontier-lab",
+    "status": 200,
+    "final": "/design/frontier-lab",
+    "title": "Product system interface study \u2014 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/design/layout-lab",
+    "status": 200,
+    "final": "/design/layout-lab",
+    "title": "Layout transition studies \u2014 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/design/layout-lab/city-field",
+    "status": 200,
+    "final": "/design/layout-lab/city-field",
+    "title": "City Field interface study \u2014 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/design/layout-lab/living-score",
+    "status": 200,
+    "final": "/design/layout-lab/living-score",
+    "title": "Living Score interface study \u2014 Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/design/layout-lab/object-theater",
+    "status": 200,
+    "final": "/design/layout-lab/object-theater",
+    "title": "Object Theater \u2014 Buffalo Projects layout study",
+    "error": false
+  },
+  {
+    "path": "/design/network-launch",
+    "status": 200,
+    "final": "/design/network-launch",
+    "title": "Organization, Space, and Profile launch study \u2014 Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/design/organizations-start",
+    "status": 200,
+    "final": "/design/organizations-start",
+    "title": "Organizations \u2014 release layout study",
+    "error": false
+  },
+  {
+    "path": "/design/release-sections",
+    "status": 200,
+    "final": "/design/release-sections",
+    "title": "Release sections \u2014 Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/design/rocket-loading",
+    "status": 200,
+    "final": "/design/rocket-loading",
+    "title": "Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/developers",
+    "status": 200,
+    "final": "/developers",
+    "title": "Developers | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/early-access",
+    "status": 200,
+    "final": "/early-access",
+    "title": "More to work with \u00b7 Buffalo Projects early access",
+    "error": false
+  },
+  {
+    "path": "/events",
+    "status": 200,
+    "final": "/events",
+    "title": "Events in Buffalo",
+    "error": false
+  },
+  {
+    "path": "/field",
+    "status": 200,
+    "final": "/field",
+    "title": "Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/guides/ai-events-buffalo",
+    "status": 200,
+    "final": "/guides/ai-events-buffalo",
+    "title": "AI and technology events in Buffalo and Western New York",
+    "error": false
+  },
+  {
+    "path": "/guides/buffalo-jobs",
+    "status": 200,
+    "final": "/guides/buffalo-jobs",
+    "title": "How to find current jobs across Buffalo and Western New York",
+    "error": false
+  },
+  {
+    "path": "/guides/learn-ai-buffalo",
+    "status": 200,
+    "final": "/guides/learn-ai-buffalo",
+    "title": "Where beginners can learn AI with other people in Buffalo",
+    "error": false
+  },
+  {
+    "path": "/guides/wny-ai-resources",
+    "status": 200,
+    "final": "/guides/wny-ai-resources",
+    "title": "Western New York AI learning and community resources",
+    "error": false
+  },
+  {
+    "path": "/jobs",
+    "status": 200,
+    "final": "/jobs",
+    "title": "Jobs across Buffalo and Western New York",
+    "error": false
+  },
+  {
+    "path": "/join",
+    "status": 200,
+    "final": "/open-cohort",
+    "title": "A free working room in Buffalo | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/legal/privacy",
+    "status": 200,
+    "final": "/legal/privacy",
+    "title": "Privacy Policy \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/legal/terms",
+    "status": 200,
+    "final": "/legal/terms",
+    "title": "Terms of Service \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/linkedin-complete",
+    "status": 200,
+    "final": "/linkedin-complete",
+    "title": "Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/manage",
+    "status": 200,
+    "final": "/signin?redirect=%2Fmanage&source=middleware",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/manage/cohorts",
+    "status": 200,
+    "final": "/signin?redirect=%2Fmanage%2Fcohorts&source=middleware",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/manage/organizations",
+    "status": 200,
+    "final": "/signin?redirect=%2Fmanage%2Forganizations&source=middleware",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/manage/spaces",
+    "status": 200,
+    "final": "/signin?redirect=%2Fmanage%2Fspaces&source=middleware",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/methodology/jobs-and-events",
+    "status": 200,
+    "final": "/methodology/jobs-and-events",
+    "title": "Jobs and events publishing methodology \u2014 Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/open-cohort",
+    "status": 200,
+    "final": "/open-cohort",
+    "title": "A free working room in Buffalo | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/organizations",
+    "status": 200,
+    "final": "/organizations",
+    "title": "Organizations in Buffalo | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/organizations/add",
+    "status": 200,
+    "final": "/organizations/add",
+    "title": "Register your organization | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/organizations/arca",
+    "status": 200,
+    "final": "/organizations/arca",
+    "title": "",
+    "error": false
+  },
+  {
+    "path": "/organizations/arca/corrections",
+    "status": 200,
+    "final": "/organizations/arca/corrections",
+    "title": "Correct ARCA | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/reports/buffalo-jobs-august-2026",
+    "status": 200,
+    "final": "/reports/buffalo-jobs-august-2026",
+    "title": "Buffalo and WNY jobs snapshot \u2014 August 2026",
+    "error": false
+  },
+  {
+    "path": "/reports/buffalo-jobs-august-2026.csv",
+    "status": 200,
+    "final": "/reports/buffalo-jobs-august-2026.csv",
+    "title": "",
+    "error": false
+  },
+  {
+    "path": "/signin",
+    "status": 200,
+    "final": "/signin",
+    "title": "Sign in \u2022 Buffalo Projects | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/signup",
+    "status": 200,
+    "final": "/signup",
+    "title": "Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/spaces",
+    "status": 200,
+    "final": "/spaces",
+    "title": "Spaces in Buffalo | Buffalo Projects",
+    "error": false
+  },
+  {
+    "path": "/spaces/469-franklin",
+    "status": 200,
+    "final": "/spaces/469-franklin",
+    "title": "469 Franklin Space",
+    "error": false
+  },
+  {
+    "path": "/spaces/register",
+    "status": 200,
+    "final": "/spaces/register",
+    "title": "Register your Space | Buffalo Projects | Buffalo Projects",
+    "error": false
+  }
+]

@@ -736,7 +736,24 @@
 
 /* One-shot entry and disclosure feedback. These are opt-in because motion
    should identify a real arrival or reveal, not make every block perform. */
+.bp-page-arrival {
+  display: contents;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* Opacity only: reading pages can own fixed and sticky descendants. */
+  .bp-page-arrival > :not(script, style) {
+    animation: bp-page-fade var(--bp-motion-enter) var(--bp-ease-enter);
+  }
+
+  [data-slot="tabs-content"]:not([hidden]) {
+    animation: bp-disclosure-in var(--bp-motion-exit) var(--bp-ease-enter);
+  }
+
+  [data-slot="checkbox-indicator"][data-checked] {
+    animation: bp-check-in var(--bp-motion-micro) var(--bp-ease-enter);
+  }
+
   [data-bp-enter] {
     animation: bp-settle-in var(--bp-motion-enter) var(--bp-ease-enter) both;
     animation-delay: var(--bp-enter-delay, 0ms);
@@ -747,10 +764,30 @@
   }
 }
 
+@keyframes bp-page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bp-check-in {
+  from {
+    opacity: 0;
+    scale: 0.75;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
 @keyframes bp-settle-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;

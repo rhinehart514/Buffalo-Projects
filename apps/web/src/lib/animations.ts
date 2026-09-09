@@ -33,7 +33,7 @@ import { COLOR_PRIMITIVES } from "@/tokens/primitives/colors";
 
 export const EASE = {
   // easeOut — aggressive deceleration. Entering elements arrive and rest.
-  out: [0, 0, 0.58, 1] as const,
+  out: [0.2, 0.8, 0.2, 1] as const,
 
   // easeIn — elements leaving; accelerate away, no travel back.
   in: [0.42, 0, 1, 1] as const,
@@ -92,7 +92,7 @@ export const SPRING = {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const DURATION = {
-  micro: 0.15, // press / focus / quiet micro-interaction
+  micro: 0.12, // press / focus / quiet micro-interaction
   enter: 0.32, // content arriving
   exit: 0.2, // content leaving — faster than enter
   move: 0.3, // reposition / reflow
@@ -101,8 +101,8 @@ export const DURATION = {
 
 // Small travel distances (px) — motion is felt, not flung.
 const TRAVEL = {
-  enter: 12,
-  settle: 10,
+  enter: 8,
+  settle: 8,
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
