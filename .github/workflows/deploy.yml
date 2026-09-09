@@ -99,6 +99,12 @@ jobs:
             fs.appendFileSync(process.env.GITHUB_OUTPUT, `cohort_interest_enabled=${enabled}\n`);
           ' "$production_env"
 
+      - name: Deploy Firebase rules and verify required indexes
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_SERVICE_ACCOUNT_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BASE64 }}
+        run: node apps/web/scripts/deploy-firebase.mjs
+
       - name: Stage, verify, and promote the exact Vercel build
         id: deploy
         env:
@@ -191,30 +197,6 @@ jobs:
 
           echo "deployment_url=$deployment_url" >> "$GITHUB_OUTPUT"
           echo "Promoted verified production result: $deployment_url"
-
-      - name: Deploy Firebase rules and indexes after web promotion
-        env:
-          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-          FIREBASE_SERVICE_ACCOUNT_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BASE64 }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -z "$FIREBASE_PROJECT_ID" || -z "$FIREBASE_SERVICE_ACCOUNT_BASE64" ]]; then
-            echo "Firebase production deployment credentials are required." >&2
-            exit 1
-          fi
-          umask 077
-          credentials_file="$(mktemp)"
-          cleanup_credentials() { rm -f "$credentials_file"; }
-          trap cleanup_credentials EXIT
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_BASE64" |
-            base64 --decode > "$credentials_file"
-          export GOOGLE_APPLICATION_CREDENTIALS="$credentials_file"
-          pnpm --filter @buffalo/web exec firebase deploy \
-            --config ../../firebase.json \
-            --project "$FIREBASE_PROJECT_ID" \
-            --only firestore:rules,firestore:indexes,storage \
-            --non-interactive
 
   smoke-launch:
     needs: deploy-vercel
