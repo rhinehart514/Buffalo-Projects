@@ -1,7 +1,5 @@
 import { createHmac } from "node:crypto";
 
-import type { RateLimitOutcome } from "./rateLimit";
-
 import { adminDb } from "@/services/firebaseAdmin";
 
 /** A shared sliding window; transactions serialize simultaneous requests. */
@@ -10,7 +8,7 @@ export async function checkFirestoreRateLimit(
   identifier: string,
   limit: number,
   windowSeconds: number,
-): Promise<RateLimitOutcome> {
+) {
   const encoded = process.env["FIREBASE_SERVICE_ACCOUNT_BASE64"];
   const secret = encoded
     ? (
