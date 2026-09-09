@@ -200,6 +200,77 @@ describe("defineBuffaloModule", () => {
     );
   });
 
+  it("does not misclassify shared nested object and array references as cycles", () => {
+    const sharedObject = { label: "shared metadata" };
+    const sharedArray = ["jobs.opening"];
+    const aliases = {
+      ...jobsManifest,
+      sources: [
+        {
+          ...jobsManifest.sources[0],
+          supportsRecords: sharedArray,
+        },
+      ],
+      changes: [
+        {
+          ...jobsManifest.changes[0],
+          subjectRecords: sharedArray,
+        },
+      ],
+      metadata: {
+        first: sharedObject,
+        second: sharedObject,
+        refs: sharedArray,
+        refsAgain: sharedArray,
+      },
+    };
+
+    const issues = validateBuffaloModuleManifest(aliases);
+
+    expect(issues).toEqual([
+      "manifest.metadata is not an allowed contract field",
+    ]);
+  });
+
+  it("accepts a valid manifest with a shared array reference", () => {
+    const sharedRecords = ["jobs.opening"] as const;
+    const aliases = {
+      ...jobsManifest,
+      sources: [
+        {
+          ...jobsManifest.sources[0],
+          supportsRecords: sharedRecords,
+        },
+      ],
+      changes: [
+        {
+          ...jobsManifest.changes[0],
+          subjectRecords: sharedRecords,
+        },
+      ],
+    } satisfies BuffaloModuleManifest;
+
+    expect(() => defineBuffaloModule(aliases)).not.toThrow();
+  });
+
+  it("rejects a self-referential array", () => {
+    const circularRecords: unknown[] = ["jobs.opening"];
+    circularRecords.push(circularRecords);
+    const circular = {
+      ...jobsManifest,
+      sources: [
+        {
+          ...jobsManifest.sources[0],
+          supportsRecords: circularRecords,
+        },
+      ],
+    } as unknown as BuffaloModuleManifest;
+
+    expect(validateBuffaloModuleManifest(circular)).toContain(
+      "manifest.sources[0].supportsRecords[1] must not contain circular references",
+    );
+  });
+
   it("rejects malformed serialized manifests with structured issues", () => {
     const malformed = JSON.parse(`{
       "contractVersion": "1.0.0",
