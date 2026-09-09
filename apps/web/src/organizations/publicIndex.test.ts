@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   EVENT_SOURCE_RECORDS,
@@ -11,6 +11,7 @@ import {
 } from "@/publicData/identity";
 import { projectPublicOrganization } from "./projections";
 import {
+  createDerivedPublicOrganizationLookup,
   derivePublicOrganizations,
   findDerivedPublicOrganization,
   provisionalOrganizationSlug,
@@ -54,5 +55,49 @@ describe("library organization identity", () => {
         organization.id,
       );
     }
+  });
+
+  it("reuses a snapshot for canonical and legacy lookups without rereading sources", () => {
+    const listJobs = vi.fn(() => []);
+    const listEvents = vi.fn(() => events);
+    const lookup = createDerivedPublicOrganizationLookup({
+      readers: { listJobs, listEvents },
+    });
+    const sourceReadCounts = [
+      listJobs.mock.calls.length,
+      listEvents.mock.calls.length,
+    ];
+    const organization = derivePublicOrganizations({ readers })[0]!;
+    for (let index = 0; index < 10; index += 1) {
+      expect(lookup(organization.id)).toEqual(organization);
+      expect(lookup(` ${organization.slug} `)).toEqual(organization);
+      expect(lookup("unknown-organization")).toBeNull();
+      expect(lookup(" ")).toBeNull();
+      for (const event of events) {
+        const old = organizationIdentity(
+          event.organization.name,
+          { sourceId: event.source.id },
+          createPublicIdentityRegistry({}),
+        );
+        expect(lookup(old.id)?.id).toBe(organization.id);
+        expect(
+          lookup(provisionalOrganizationSlug(old.name, old.id, true))?.id,
+        ).toBe(organization.id);
+      }
+    }
+    expect([listJobs.mock.calls.length, listEvents.mock.calls.length]).toEqual(
+      sourceReadCounts,
+    );
+    expect(listJobs).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps lookups independent when source data changes between operations", () => {
+    const lookup = createDerivedPublicOrganizationLookup({ readers });
+    const emptyLookup = createDerivedPublicOrganizationLookup({
+      readers: { listJobs: () => [], listEvents: () => [] },
+    });
+    const organization = derivePublicOrganizations({ readers })[0]!;
+    expect(lookup(organization.id)).toEqual(organization);
+    expect(emptyLookup(organization.id)).toBeNull();
   });
 });
