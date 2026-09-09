@@ -8,6 +8,9 @@ const { findPublicOrganization } = vi.hoisted(() => ({
 vi.mock("@/organizations/capabilities", () => ({
   findPublicOrganization,
 }));
+vi.mock("@/organizations/offerings", () => ({
+  createOrganizationOfferings: () => ({ list: vi.fn().mockResolvedValue([]) }),
+}));
 import OrganizationPage, { generateMetadata } from "./page";
 
 const projection = {

@@ -1,3 +1,9 @@
+vi.mock("../firestoreRateLimit", () => ({
+  checkFirestoreRateLimit: vi.fn(async () => {
+    throw new Error("Firestore unavailable");
+  }),
+}));
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { loggerWarn, remoteLimit } = vi.hoisted(() => ({
@@ -34,10 +40,33 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { checkRateLimit } from "../rateLimit";
+import { checkFirestoreRateLimit } from "../firestoreRateLimit";
 
 describe("checkRateLimit during a distributed limiter outage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("uses the shared Firestore budget without contacting dead Redis in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.mocked(checkFirestoreRateLimit).mockResolvedValueOnce({
+      allowed: true,
+      limit: 60,
+      remaining: 59,
+      resetEpochMs: 100_000,
+      retryAfterSeconds: 0,
+    });
+    await expect(
+      checkRateLimit("api.cohort-interest-public", "ip:signup"),
+    ).resolves.toMatchObject({ allowed: true, remaining: 59 });
+    expect(checkFirestoreRateLimit).toHaveBeenCalledWith(
+      "api.cohort-interest-public",
+      "ip:signup",
+      60,
+      3600,
+    );
+    expect(remoteLimit).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
   });
 
   it.each(["api.extract-public", "api.webhook-inbound"] as const)(

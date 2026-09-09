@@ -1,3 +1,9 @@
+vi.mock("../firestoreRateLimit", () => ({
+  checkFirestoreRateLimit: vi.fn(async () => {
+    throw new Error("Firestore unavailable");
+  }),
+}));
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { rateLimitConfig } = vi.hoisted(() => ({
@@ -16,7 +22,7 @@ vi.mock("@/utils/env", () => ({
 }));
 
 vi.mock("@/utils/logger", () => ({
-  logger: { warn: vi.fn(), info: vi.fn() },
+  logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
 import {

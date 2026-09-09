@@ -216,20 +216,34 @@ function unavailableOutcome(cfg: ClassConfig): RateLimitOutcome {
 /**
  * Check the limiter for a class + identifier. Ordinary authenticated reads
  * and writes keep their middleware safety net when Upstash is absent. Public
- * paid or side-effecting work uses a bounded process-local budget only in
- * development; production configuration or runtime failures fail closed.
+ * paid or side-effecting work uses Firestore in production and a bounded
+ * process-local budget in development. A failed production transaction fails closed.
  */
 export async function checkRateLimit(
   cls: RateLimitClass,
   identifier: string,
 ): Promise<RateLimitOutcome> {
-  const limiter = getLimiter(cls);
   const cfg = CLASS_CONFIG[cls];
+  if (
+    process.env.NODE_ENV === "production" &&
+    LOCALLY_BOUNDED_PUBLIC_CLASSES.has(cls)
+  ) {
+    try {
+      const { checkFirestoreRateLimit } = await import("./firestoreRateLimit");
+      return await checkFirestoreRateLimit(
+        cls,
+        identifier,
+        cfg.limit,
+        cfg.windowSeconds,
+      );
+    } catch (err) {
+      logger.error(`rate limiter ${cls} unavailable; failing closed`, err);
+      return unavailableOutcome(cfg);
+    }
+  }
+  const limiter = getLimiter(cls);
   if (!limiter) {
     if (LOCALLY_BOUNDED_PUBLIC_CLASSES.has(cls)) {
-      if (process.env.NODE_ENV === "production") {
-        return unavailableOutcome(cfg);
-      }
       return localFallback(cls, identifier);
     }
     return {
@@ -254,10 +268,6 @@ export async function checkRateLimit(
     };
   } catch (err) {
     if (LOCALLY_BOUNDED_PUBLIC_CLASSES.has(cls)) {
-      if (process.env.NODE_ENV === "production") {
-        logger.error(`rate limiter ${cls} unavailable; failing closed`, err);
-        return unavailableOutcome(cfg);
-      }
       logger.warn(`rate limiter ${cls} errored; using local budget`, err);
       return localFallback(cls, identifier);
     }
