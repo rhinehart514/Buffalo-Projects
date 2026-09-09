@@ -13,3 +13,11 @@
 # Local review builds and source archives are not served by Next.js.
 **/tmp
 artifacts
+
+# Separate campaigns, design references, and local review outputs.
+campaigns
+design
+output
+.artifacts
+.codex
+.agents
