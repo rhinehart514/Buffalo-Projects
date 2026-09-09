@@ -264,7 +264,12 @@ test("an organization marker opens the stable organization at that place", async
     .first();
   await expect(marker).toBeVisible({ timeout: 20_000 });
   const organizationId = await marker.getAttribute("data-map-item-id");
-  await marker.click();
+  await page
+    .locator(
+      `.maplibregl-marker[data-map-item-id="${organizationId}"][data-edge-hidden="false"]`,
+    )
+    .first()
+    .click();
   await expect
     .poll(() => new URL(page.url()).searchParams.get("item"))
     .toBe(organizationId);

@@ -681,7 +681,8 @@ export function PublicMapCanvas({
         count.setAttribute("aria-hidden", "true");
         element.append(count);
       }
-      element.addEventListener("click", () => {
+      element.addEventListener("click", (event) => {
+        event.stopPropagation();
         const item = itemsRef.current.find(
           (candidate) => candidate.id === feature.properties.id,
         );

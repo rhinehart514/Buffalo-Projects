@@ -481,8 +481,12 @@ describe("PublicMapCanvas", () => {
     expect(venueMarker).toHaveTextContent("469");
     expect(areaMarker).toHaveAttribute("data-close", "false");
 
+    const mapLayerClick = vi.fn();
+    jobMarker.parentElement?.addEventListener("click", mapLayerClick);
     fireEvent.click(jobMarker);
     expect(props.onSelect).toHaveBeenCalledWith("job:1");
+    expect(mapLayerClick).not.toHaveBeenCalled();
+    jobMarker.parentElement?.removeEventListener("click", mapLayerClick);
     fireEvent.focus(jobMarker);
     fireEvent.blur(jobMarker);
     expect(props.onHover).toHaveBeenNthCalledWith(1, "job:1");
