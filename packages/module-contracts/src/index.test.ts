@@ -264,7 +264,7 @@ describe("defineBuffaloModule", () => {
           supportsRecords: circularRecords,
         },
       ],
-    } as unknown as BuffaloModuleManifest;
+    };
 
     expect(validateBuffaloModuleManifest(circular)).toContain(
       "manifest.sources[0].supportsRecords[1] must not contain circular references",

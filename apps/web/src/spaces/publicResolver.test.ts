@@ -146,7 +146,7 @@ describe("persisted public Space resolver", () => {
       slug: "revoked-grant",
     };
     const records = [record, draft, unsupportedPlace, missingOperator, revoked];
-    const grantsBySpaceId = new Map<string, readonly SpaceGrantV1>([
+    const grantsBySpaceId = new Map<string, readonly SpaceGrantV1[]>([
       [record.id, [grant]],
       [draft.id, [{ ...grant, id: "space-grant:draft", spaceId: draft.id }]],
       [
