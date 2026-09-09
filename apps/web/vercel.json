@@ -1,10 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "pnpm --filter @buffalo/web build",
+  "buildCommand": "pnpm build",
   "installCommand": "pnpm install --frozen-lockfile",
-  "devCommand": "pnpm --filter @buffalo/web dev",
-  "outputDirectory": "apps/web/.next",
+  "devCommand": "pnpm dev",
+  "outputDirectory": ".next",
   "headers": [
     {
       "source": "/api/(.*)",
