@@ -22,7 +22,7 @@ async function request(url, method = "GET", body) {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
-    ...(body ? { body: JSON.stringify(body) } : {}),
+    body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(30_000),
   });
   if (!response.ok)

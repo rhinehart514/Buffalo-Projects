@@ -10,6 +10,8 @@ export async function checkFirestoreRateLimit(
   windowSeconds: number,
 ) {
   const encoded = process.env["FIREBASE_SERVICE_ACCOUNT_BASE64"];
+  // SAFETY: this is the server's Firebase credential JSON, also consumed by
+  // firebase-admin. Missing or invalid keys make HMAC/initialization fail closed.
   const secret = encoded
     ? (
         JSON.parse(Buffer.from(encoded, "base64").toString("utf8")) as {

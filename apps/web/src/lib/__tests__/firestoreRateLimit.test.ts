@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { RateLimitOutcome } from "../rateLimit";
+
 const { documents, adminDb } = vi.hoisted(() => {
   const documents = new Map<string, { requests: number[]; expiresAt: Date }>();
   let queue = Promise.resolve();
@@ -14,7 +16,7 @@ const { documents, adminDb } = vi.hoisted(() => {
     adminDb: {
       collection: vi.fn(() => ({ doc: (key: string) => key })),
       runTransaction: vi.fn(
-        (operation: (tx: typeof transaction) => Promise<unknown>) => {
+        (operation: (tx: typeof transaction) => Promise<RateLimitOutcome>) => {
           const next = queue.then(() => operation(transaction));
           queue = next.then(
             () => undefined,

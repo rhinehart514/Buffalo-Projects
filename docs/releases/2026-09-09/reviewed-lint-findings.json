@@ -685,6 +685,48 @@
       "context": "function json(body: object, status = 200) {",
       "message": "Parameter `body` uses the broad `object` type. Accept a named owner type; parse external input at its boundary before calling this function.",
       "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/app/(public)/organizations/[slug]/page.test.tsx",
+      "context": "vi.mock(\"@/organizations/offerings\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/lib/__tests__/firestoreRateLimit.test.ts",
+      "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({ adminDb }));",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/lib/__tests__/rateLimit.test.ts",
+      "context": "vi.mock(\"../firestoreRateLimit\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-module-mocking)",
+      "file": "apps/web/src/lib/__tests__/rateLimitOutage.test.ts",
+      "context": "vi.mock(\"../firestoreRateLimit\", () => ({",
+      "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-runtime-typeof)",
+      "file": "apps/web/src/lib/firestoreRateLimit.ts",
+      "context": "typeof value === \"number\" && Number.isFinite(value),",
+      "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
+      "count": 1
+    },
+    {
+      "rule": "anti-slop(no-unknown-parameters)",
+      "file": "apps/web/src/lib/firestoreRateLimit.ts",
+      "context": "(value: unknown) =>",
+      "message": "Parameter `value` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
+      "count": 1
     }
   ],
   "ui": [
