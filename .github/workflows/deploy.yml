@@ -97,13 +97,14 @@ jobs:
             }
             const enabled = env.COHORT_INTEREST_ENABLED === "true";
             fs.appendFileSync(process.env.GITHUB_OUTPUT, `cohort_interest_enabled=${enabled}\n`);
+            const { spawnSync } = require("node:child_process");
+            const project = JSON.parse(fs.readFileSync(".firebaserc", "utf8")).projects.production;
+            const firebase = spawnSync(process.execPath, ["apps/web/scripts/deploy-firebase.mjs"], {
+              stdio: "inherit",
+              env: { ...process.env, FIREBASE_PROJECT_ID: project, FIREBASE_SERVICE_ACCOUNT_BASE64: env.FIREBASE_SERVICE_ACCOUNT_BASE64 },
+            });
+            if (firebase.status !== 0) throw new Error("Firebase release verification failed");
           ' "$production_env"
-
-      - name: Deploy Firebase rules and verify required indexes
-        env:
-          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-          FIREBASE_SERVICE_ACCOUNT_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BASE64 }}
-        run: node apps/web/scripts/deploy-firebase.mjs
 
       - name: Stage, verify, and promote the exact Vercel build
         id: deploy
