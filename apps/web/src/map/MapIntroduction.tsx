@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +13,14 @@ import { OrganizationIllustration } from "./OrganizationIllustration";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { ArrowRight, X } from "@/icons";
+
+const CohortInterestForm = dynamic(
+  () =>
+    import("../../app/(public)/_components/CohortInterestForm").then(
+      (module) => module.CohortInterestForm,
+    ),
+  { loading: () => <p role="status">Loading signup…</p> },
+);
 
 const updates = [
   {
@@ -73,13 +82,17 @@ export function MapIntroduction({
   returnFocus: RefObject<HTMLInputElement | null>;
 }) {
   const [step, setStep] = useState(0);
+  const [signupOpen, setSignupOpen] = useState(false);
+  const cohortHeadingRef = useRef<HTMLHeadingElement>(null);
   const [moved, setMoved] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const update = updates[step] ?? updates[0];
   const last = step === updates.length - 1;
   useEffect(() => {
-    headingRef.current?.focus({ preventScroll: true });
-  }, [step]);
+    (step === 0 ? cohortHeadingRef : headingRef).current?.focus({
+      preventScroll: true,
+    });
+  }, [step, signupOpen]);
 
   function selectStep(next: number) {
     setMoved(true);
@@ -99,7 +112,7 @@ export function MapIntroduction({
         <Dialog.Backdrop className={styles["backdrop"]} />
         <Dialog.Popup
           className={`${styles["introduction"]} bp-system`}
-          initialFocus={headingRef}
+          initialFocus={cohortHeadingRef}
           finalFocus={returnFocus}
         >
           <Dialog.Title className="sr-only">
@@ -116,38 +129,105 @@ export function MapIntroduction({
               <X aria-hidden />
             </Button>
             <div
-              key={step}
-              className={styles["update"]}
-              data-arrive={animate || moved || undefined}
+              hidden={step !== 0}
+              className={styles["cohortSlide"]}
+              data-signup={signupOpen || undefined}
             >
-              <Link
-                href={update.href}
-                onClick={(event) => {
-                  if (step === 0) {
-                    event.preventDefault();
-                    onCohorts();
-                  } else {
-                    onDismiss();
-                  }
-                }}
-                className={styles["destination"]}
-                aria-label={update.action}
+              <div
+                className={styles["preview"]}
+                data-step="0"
+                aria-hidden="true"
               >
-                <div
-                  className={styles["preview"]}
-                  data-step={step}
-                  aria-hidden="true"
-                >
-                  <UpdatePreview step={step} />
-                </div>
-                <div className={styles["copy"]}>
-                  <h2 ref={headingRef} tabIndex={-1}>
-                    {update.title}
-                  </h2>
-                  <p>{update.description}</p>
-                </div>
-              </Link>
+                <CohortsIllustration />
+              </div>
+              <div className={styles["cohortCopy"]}>
+                <h2 ref={cohortHeadingRef} tabIndex={-1}>
+                  {signupOpen ? "Sign up for cohorts." : "Introducing Cohorts."}
+                </h2>
+                <p>
+                  {signupOpen
+                    ? "Choose your groups. We’ll email dates and details."
+                    : "Small groups for startup people and business leaders to work through challenges and keep projects moving."}
+                </p>
+                <p className={styles["facts"]}>
+                  Free · In person at 469 Franklin
+                </p>
+                <details className={styles["details"]}>
+                  <summary>How it works</summary>
+                  <p>
+                    <strong>Startup people:</strong> Bring a project or
+                    bottleneck. Find useful feedback, connections, and a next
+                    step.
+                  </p>
+                  <p>
+                    <strong>Business leaders:</strong> Talk openly about running
+                    a business with peers. No selling.
+                  </p>
+                  <p>
+                    First cohorts start October 13, 2026. Open houses begin in
+                    late September. We’ll email details September 29; meeting
+                    times will be confirmed separately.
+                  </p>
+                  <p>
+                    Date doesn’t work? Sign up to hear about groups on other
+                    days too.
+                  </p>
+                  <Button variant="ghost" size="content" onClick={onCohorts}>
+                    Explore cohorts on the map <ArrowRight aria-hidden />
+                  </Button>
+                </details>
+                {signupOpen ? (
+                  <CohortInterestForm compact source="map" cohortGroups={[]} />
+                ) : (
+                  <>
+                    <Button
+                      className={styles["signupAction"]}
+                      onClick={() => setSignupOpen(true)}
+                    >
+                      Sign up for cohorts <ArrowRight aria-hidden />
+                    </Button>
+                    <p className={styles["signupNote"]}>
+                      Starts October 13. Other days are being planned.
+                    </p>
+                  </>
+                )}
+              </div>
             </div>
+            {step !== 0 ? (
+              <div
+                key={step}
+                className={styles["update"]}
+                data-arrive={animate || moved || undefined}
+              >
+                <Link
+                  href={update.href}
+                  onClick={(event) => {
+                    if (step === 0) {
+                      event.preventDefault();
+                      onCohorts();
+                    } else {
+                      onDismiss();
+                    }
+                  }}
+                  className={styles["destination"]}
+                  aria-label={update.action}
+                >
+                  <div
+                    className={styles["preview"]}
+                    data-step={step}
+                    aria-hidden="true"
+                  >
+                    <UpdatePreview step={step} />
+                  </div>
+                  <div className={styles["copy"]}>
+                    <h2 ref={headingRef} tabIndex={-1}>
+                      {update.title}
+                    </h2>
+                    <p>{update.description}</p>
+                  </div>
+                </Link>
+              </div>
+            ) : null}
             <footer className={styles["footer"]}>
               <nav className={styles["progress"]} aria-label="Release updates">
                 {updates.map((entry, index) => (

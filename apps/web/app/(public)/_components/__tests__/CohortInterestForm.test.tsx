@@ -18,6 +18,50 @@ describe("CohortInterestForm", () => {
       { status: 200 },
     );
 
+  it("registers from the compact map form and expands private planning only on request", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockImplementation(successResponse);
+    global.fetch = fetchMock;
+    render(<CohortInterestForm compact source="map" cohortGroups={[]} />);
+    expect(screen.queryByLabelText("Name (optional)")).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole("checkbox", { name: "Business leaders" }),
+    );
+    await user.type(screen.getByLabelText("Email"), "leader@example.com");
+    await user.click(
+      screen.getByRole("checkbox", { name: /Email me about these cohorts/ }),
+    );
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    expect(
+      await screen.findByRole("heading", { name: "You’re signed up." }),
+    ).toHaveFocus();
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/cohort-interest/map");
+    expect(JSON.parse(fetchMock.mock.calls[0]?.[1].body)).toMatchObject({
+      groups: ["business"],
+      communicationConsent: true,
+    });
+    expect(
+      screen.getByLabelText("What would you like to learn or build?"),
+    ).not.toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: "Add planning details (optional)" }),
+    );
+    await user.type(
+      screen.getByLabelText("What would you like to learn or build?"),
+      "Improve our hiring process",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Save planning details" }),
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Planning details saved." }),
+    ).toBeVisible();
+    expect(JSON.parse(fetchMock.mock.calls[1]?.[1].body)).toMatchObject({
+      planningToken: "planning-receipt",
+      exploration: "Improve our hiring process",
+    });
+  });
+
   it("keeps the signup label readable and prevents duplicate requests while pending", async () => {
     const user = userEvent.setup();
     let finish!: (response: Response) => void;

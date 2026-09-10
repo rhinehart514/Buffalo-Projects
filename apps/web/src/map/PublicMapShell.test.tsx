@@ -819,8 +819,8 @@ describe("PublicMapShell", () => {
     await user.click(screen.getByRole("button", { name: "What’s new" }));
     expect(screen.getByRole("region", { name: /A new chapter/ })).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "Explore cohorts" }),
-    ).toHaveAttribute("href", "/?cohorts");
+      screen.getByRole("button", { name: "Sign up for cohorts" }),
+    ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(
       screen.getByRole("heading", { name: "Your organization. Coming soon." }),
@@ -833,7 +833,9 @@ describe("PublicMapShell", () => {
       screen.getByRole("link", { name: "Open your work" }),
     ).toHaveAttribute("href", "/app");
     await user.click(screen.getByRole("button", { name: "Show Cohorts" }));
-    expect(screen.getByRole("link", { name: "Explore cohorts" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Sign up for cohorts" }),
+    ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Show Your work" }));
     await user.click(screen.getByRole("button", { name: "Done" }));
     expect(

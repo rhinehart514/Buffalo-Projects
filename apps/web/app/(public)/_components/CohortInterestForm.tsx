@@ -27,6 +27,7 @@ const EVENING_OPTIONS = [
 
 interface CohortInterestFormProps {
   source?: "landing" | "map";
+  compact?: boolean;
   initialExploration?: string;
   cohortGroups?: CohortGroup[];
 }
@@ -56,9 +57,11 @@ function endpointFor(source: CohortInterestFormProps["source"]): string {
  */
 export function CohortInterestForm({
   source = "landing",
+  compact = false,
   initialExploration = "",
   cohortGroups,
 }: CohortInterestFormProps) {
+  const [planningExpanded, setPlanningExpanded] = useState(false);
   const [groups, setGroups] = useState<CohortGroup[]>(cohortGroups ?? []);
   const isCohortSignup = cohortGroups !== undefined;
   const [name, setName] = useState("");
@@ -184,10 +187,10 @@ export function CohortInterestForm({
 
   if (stage !== "registration") {
     return (
-      <div className="space-y-8">
+      <div className={compact ? "space-y-4" : "space-y-8"}>
         <div
           role="status"
-          className="border-y border-border py-6"
+          className={compact ? "py-2" : "border-y border-border py-6"}
           aria-live="polite"
         >
           <h3
@@ -214,110 +217,131 @@ export function CohortInterestForm({
             </p>
           </div>
         ) : (
-          <form onSubmit={(event) => void handlePlanning(event)}>
-            <div>
-              <h3 className="text-lg font-semibold text-foreground">
-                Share optional planning details.
-              </h3>
-              <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-foreground-secondary">
-                These answers are optional and private. They help us plan groups
-                and meeting times.
-              </p>
-            </div>
-
-            <div className="mt-6 space-y-6">
-              <Field.Root>
-                <Field.Label htmlFor="cohort-exploration">
-                  What would you like to learn or build?
-                </Field.Label>
-                <Textarea
-                  id="cohort-exploration"
-                  name="exploration"
-                  rows={3}
-                  maxLength={280}
-                  value={exploration}
-                  onChange={(event) => setExploration(event.target.value)}
-                  placeholder="You can be unsure or just getting started"
-                  className="min-h-24 resize-y"
-                />
-                <Field.Description>{exploration.length}/280</Field.Description>
-              </Field.Root>
-              {initialExploration.trim() ? (
-                <p className="text-xs leading-relaxed text-foreground-secondary">
-                  Brought from your Map search. Edit or remove it before saving;
-                  Buffalo Projects will not store it unless you choose Save
-                  planning details.
-                </p>
-              ) : null}
-
-              <fieldset>
-                <legend className="text-sm font-medium text-foreground">
-                  {isCohortSignup
-                    ? "When could you meet?"
-                    : "Which weekday evenings usually work?"}
-                </legend>
-                <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">
-                  {isCohortSignup
-                    ? "Choose any that may work. We’ll confirm meeting times separately."
-                    : "Choose any that may work. Meeting dates and details are not confirmed."}
-                </p>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  {(isCohortSignup
-                    ? [
-                        ...EVENING_OPTIONS,
-                        {
-                          value: "weekday_morning" as const,
-                          label: "Weekday mornings",
-                        },
-                      ]
-                    : EVENING_OPTIONS
-                  ).map((option) => (
-                    <Checkbox
-                      key={option.value}
-                      name="availability"
-                      value={option.value}
-                      checked={availability.includes(option.value)}
-                      onCheckedChange={() => toggleAvailability(option.value)}
-                      label={option.label}
-                      className="rounded-input border border-border px-3 py-2.5 hover:bg-muted/30"
-                    />
-                  ))}
-                </div>
-              </fieldset>
-
-              <Field.Root>
-                <Field.Label htmlFor="cohort-access-needs">
-                  Anything that would make it easier to attend?
-                </Field.Label>
-                <Textarea
-                  id="cohort-access-needs"
-                  name="accessNeeds"
-                  rows={3}
-                  maxLength={280}
-                  value={accessNeeds}
-                  onChange={(event) => setAccessNeeds(event.target.value)}
-                  placeholder="Access needs, arrival questions, or anything else that would help us plan"
-                  className="min-h-24 resize-y"
-                />
-                <Field.Description>{accessNeeds.length}/280</Field.Description>
-              </Field.Root>
-
-              {error ? (
-                <Alert role="alert" variant="destructive">
-                  {error}
-                </Alert>
-              ) : null}
-
+          <div>
+            {compact ? (
               <Button
-                type="submit"
-                size="lg"
-                className="min-h-11"
-                status={status === "submitting" ? "pending" : "idle"}
+                type="button"
+                variant="ghost"
+                aria-expanded={planningExpanded}
+                onClick={() => setPlanningExpanded(!planningExpanded)}
               >
-                <span>Save planning details</span>
+                {planningExpanded
+                  ? "Hide planning questions"
+                  : "Add planning details (optional)"}
               </Button>
-            </div>
-          </form>
+            ) : null}
+            <form
+              hidden={compact && !planningExpanded}
+              onSubmit={(event) => void handlePlanning(event)}
+            >
+              <div>
+                <h3 className="text-lg font-semibold text-foreground">
+                  Share optional planning details.
+                </h3>
+                <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-foreground-secondary">
+                  These answers are optional and private. They help us plan
+                  groups and meeting times.
+                </p>
+              </div>
+
+              <div className="mt-6 space-y-6">
+                <Field.Root>
+                  <Field.Label htmlFor="cohort-exploration">
+                    What would you like to learn or build?
+                  </Field.Label>
+                  <Textarea
+                    id="cohort-exploration"
+                    name="exploration"
+                    rows={3}
+                    maxLength={280}
+                    value={exploration}
+                    onChange={(event) => setExploration(event.target.value)}
+                    placeholder="You can be unsure or just getting started"
+                    className="min-h-24 resize-y"
+                  />
+                  <Field.Description>
+                    {exploration.length}/280
+                  </Field.Description>
+                </Field.Root>
+                {initialExploration.trim() ? (
+                  <p className="text-xs leading-relaxed text-foreground-secondary">
+                    Brought from your Map search. Edit or remove it before
+                    saving; Buffalo Projects will not store it unless you choose
+                    Save planning details.
+                  </p>
+                ) : null}
+
+                <fieldset>
+                  <legend className="text-sm font-medium text-foreground">
+                    {isCohortSignup
+                      ? "When could you meet?"
+                      : "Which weekday evenings usually work?"}
+                  </legend>
+                  <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">
+                    {isCohortSignup
+                      ? "Choose any that may work. We’ll confirm meeting times separately."
+                      : "Choose any that may work. Meeting dates and details are not confirmed."}
+                  </p>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {(isCohortSignup
+                      ? [
+                          ...EVENING_OPTIONS,
+                          {
+                            value: "weekday_morning" as const,
+                            label: "Weekday mornings",
+                          },
+                        ]
+                      : EVENING_OPTIONS
+                    ).map((option) => (
+                      <Checkbox
+                        key={option.value}
+                        name="availability"
+                        value={option.value}
+                        checked={availability.includes(option.value)}
+                        onCheckedChange={() => toggleAvailability(option.value)}
+                        label={option.label}
+                        className="rounded-input border border-border px-3 py-2.5 hover:bg-muted/30"
+                      />
+                    ))}
+                  </div>
+                </fieldset>
+
+                <Field.Root>
+                  <Field.Label htmlFor="cohort-access-needs">
+                    Anything that would make it easier to attend?
+                  </Field.Label>
+                  <Textarea
+                    id="cohort-access-needs"
+                    name="accessNeeds"
+                    rows={3}
+                    maxLength={280}
+                    value={accessNeeds}
+                    onChange={(event) => setAccessNeeds(event.target.value)}
+                    placeholder="Access needs, arrival questions, or anything else that would help us plan"
+                    className="min-h-24 resize-y"
+                  />
+                  <Field.Description>
+                    {accessNeeds.length}/280
+                  </Field.Description>
+                </Field.Root>
+
+                {error ? (
+                  <Alert role="alert" variant="destructive">
+                    {error}
+                  </Alert>
+                ) : null}
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="min-h-11"
+                  status={status === "submitting" ? "pending" : "idle"}
+                >
+                  <span>Save planning details</span>
+                </Button>
+              </div>
+            </form>
+          </div>
         )}
       </div>
     );
@@ -325,7 +349,7 @@ export function CohortInterestForm({
 
   return (
     <form onSubmit={(event) => void handleRegistration(event)}>
-      {isCohortSignup ? (
+      {isCohortSignup && !compact ? (
         <p className="mb-6 max-w-prose text-sm leading-relaxed text-foreground-secondary">
           {OPEN_COHORT_INTEREST.otherDays}
         </p>
@@ -356,14 +380,16 @@ export function CohortInterestForm({
       ) : null}
 
       {isCohortSignup && (
-        <fieldset className="mb-6">
+        <fieldset className={compact ? "mb-3" : "mb-6"}>
           <legend className="text-base font-semibold">
             I’m interested in
             <span className="ml-3 inline-block text-sm font-normal text-foreground-secondary">
               Choose one or both.
             </span>
           </legend>
-          <div className="mt-3 grid">
+          <div
+            className={compact ? "mt-1 grid grid-cols-2 gap-2" : "mt-3 grid"}
+          >
             {(
               [
                 { id: "startup", label: "Startup people" },
@@ -389,19 +415,21 @@ export function CohortInterestForm({
           </div>
         </fieldset>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field.Root>
-          <Field.Label htmlFor="cohort-name">Name (optional)</Field.Label>
-          <Input
-            id="cohort-name"
-            name="name"
-            autoComplete="name"
-            maxLength={100}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Your name"
-          />
-        </Field.Root>
+      <div className={compact ? "grid gap-3" : "grid gap-4 sm:grid-cols-2"}>
+        {!compact ? (
+          <Field.Root>
+            <Field.Label htmlFor="cohort-name">Name (optional)</Field.Label>
+            <Input
+              id="cohort-name"
+              name="name"
+              autoComplete="name"
+              maxLength={100}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Your name"
+            />
+          </Field.Root>
+        ) : null}
         <Field.Root>
           <Field.Label htmlFor="cohort-email">Email</Field.Label>
           <Input
@@ -428,7 +456,11 @@ export function CohortInterestForm({
             ? "Email me about these cohorts. Unsubscribe anytime."
             : "Email me about the planned working room. I can unsubscribe at any time."
         }
-        className="mt-5 text-foreground-secondary"
+        className={
+          compact
+            ? "mt-3 text-sm text-foreground-secondary"
+            : "mt-5 text-foreground-secondary"
+        }
       />
 
       {!isCohortSignup && (
@@ -468,13 +500,15 @@ export function CohortInterestForm({
         <Button
           type="submit"
           size="lg"
-          className="min-h-11"
+          className={compact ? "min-h-11 w-full" : "min-h-11"}
           status={status === "submitting" ? "pending" : "idle"}
         >
           <span>Sign up</span>
         </Button>
         <p className="text-xs leading-relaxed text-foreground-tertiary">
-          You’re signed up as soon as you submit. Unsubscribe anytime.
+          {compact
+            ? "You’re signed up as soon as you submit."
+            : "You’re signed up as soon as you submit. Unsubscribe anytime."}
         </p>
       </div>
     </form>
