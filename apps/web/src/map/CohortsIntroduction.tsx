@@ -6,7 +6,6 @@ import { useEffect, useRef } from "react";
 import styles from "./CohortsIntroduction.module.css";
 import { Sketch } from "./OrganizationIllustration";
 
-import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft, ArrowRight } from "@/icons";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
@@ -123,7 +122,6 @@ export function CohortsIntroduction({
         </p>
         <p className={styles["planning"]}>{OPEN_COHORT_INTEREST.otherDays}</p>
       </section>
-      <PublicCohortList />
       <Link className={styles["about"]} href="/spaces">
         Explore Spaces · Beta <ArrowRight aria-hidden />
       </Link>

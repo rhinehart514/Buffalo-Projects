@@ -119,6 +119,7 @@ describe("POST /api/cohort-interest", () => {
           "Cohort signup is temporarily unavailable. Please check back later.",
       });
       expect(submitSpy).not.toHaveBeenCalled();
+      expect(accountSpy).not.toHaveBeenCalled();
       expect(savePlanningSpy).not.toHaveBeenCalled();
       expect(verificationSpy).not.toHaveBeenCalled();
       expect(enforceSpy).not.toHaveBeenCalled();
@@ -148,6 +149,22 @@ describe("POST /api/cohort-interest", () => {
     );
     expect(invalid.status).toBe(400);
     expect(submitSpy).not.toHaveBeenCalled();
+  });
+
+  it("allows a retry when account provisioning fails without activating interest", async () => {
+    accountSpy.mockRejectedValueOnce(new Error("Auth unavailable"));
+    const input = { email: "builder@example.com", communicationConsent: true };
+    const failed = await POST(request(input));
+    expect(failed.status).toBe(500);
+    expect(submitSpy).not.toHaveBeenCalled();
+    expect(verificationSpy).not.toHaveBeenCalled();
+
+    const retried = await POST(request(input));
+    expect(retried.status).toBe(200);
+    expect(submitSpy).toHaveBeenCalledOnce();
+    const body = await retried.json();
+    expect(body).not.toHaveProperty("customToken");
+    expect(body).not.toHaveProperty("uid");
   });
 
   it("registers explicitly consented interest without planning details", async () => {
