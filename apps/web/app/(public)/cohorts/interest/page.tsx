@@ -43,7 +43,7 @@ export default async function CohortSignupPage({
           <p>
             Open houses begin in late September. Come use the space and meet the
             people building here. Dates and times to be announced. We’ll email
-            confirmed registrants on September 29 with details for October 13.
+            registrants on September 29 with details for October 13.
           </p>
         </div>
       </header>

@@ -14,13 +14,16 @@ import {
   COHORT_INTEREST_UNAVAILABLE_MESSAGE,
   isCohortInterestEnabled,
 } from "@/incubator/interestAvailability";
-import { sendCohortInterestVerification } from "@/incubator/interestEmail";
+import { ensureCohortSignupAccount } from "@/incubator/signupAccount";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
 function success(planningToken = randomBytes(32).toString("base64url")) {
-  return NextResponse.json({ success: true, planningToken });
+  return NextResponse.json(
+    { success: true, planningToken },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }
 
 function originOf(value: string): string | null {
@@ -160,6 +163,7 @@ export async function handleCohortInterestPost(
 
   let result;
   try {
+    await ensureCohortSignupAccount(parsed.data.email);
     result = await submitCohortInterest(parsed.data, source);
     if (!result.ok) {
       return NextResponse.json(
@@ -173,19 +177,6 @@ export async function handleCohortInterestPost(
       { error: "Could not save right now" },
       { status: 500 },
     );
-  }
-
-  if (result.shouldSendVerification) {
-    try {
-      await sendCohortInterestVerification({
-        id: result.id,
-        email: result.email,
-      });
-    } catch (error) {
-      // Persistence succeeded. A notification transport issue must not invite
-      // repeat submissions or misrepresent the saved consent state.
-      logger.warn("Cohort interest saved without confirmation", error);
-    }
   }
 
   // Deliberately generic for first-time, duplicate, and resubmitted interest.

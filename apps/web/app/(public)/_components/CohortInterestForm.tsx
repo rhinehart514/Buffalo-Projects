@@ -52,8 +52,7 @@ function endpointFor(source: CohortInterestFormProps["source"]): string {
 }
 
 /**
- * Request email verification first, then offer optional room-planning
- * questions. Communication stays inactive until the mailbox owner confirms.
+ * Register interest immediately, then offer optional room-planning questions.
  */
 export function CohortInterestForm({
   source = "landing",
@@ -119,18 +118,14 @@ export function CohortInterestForm({
       setStatus("idle");
       setStage("planning");
       if (AnalyticsService.getConsentState() === "granted") {
-        AnalyticsService.trackConversion(
-          "cohort_interest_verification_requested",
-          1,
-          {
-            source,
-          },
-        );
+        AnalyticsService.trackConversion("cohort_interest_registered", 1, {
+          source,
+        });
       }
     } catch {
       setStatus("error");
       setError(
-        "We couldn’t request confirmation. Your answers are still here. Try again.",
+        "We couldn’t save your signup. Your answers are still here. Try again.",
       );
     }
   }
@@ -174,7 +169,7 @@ export function CohortInterestForm({
     } catch {
       setStatus("error");
       setError(
-        "We requested confirmation, but couldn’t save these planning details. Your answers are still here. Try again.",
+        "You’re signed up, but we couldn’t save these planning details. Your answers are still here. Try again.",
       );
     }
   }
@@ -200,11 +195,11 @@ export function CohortInterestForm({
             tabIndex={-1}
             className="text-xl font-semibold text-foreground focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bp-focus)]"
           >
-            Check your email.
+            You’re signed up.
           </h3>
           <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-foreground-secondary">
-            Check {email} for a confirmation link. Confirm your email to receive
-            updates. Registering interest does not reserve a place.
+            We’ll send updates to {email}. Meeting times and participation will
+            be confirmed separately.
           </p>
         </div>
 
@@ -225,8 +220,8 @@ export function CohortInterestForm({
                 Share optional planning details.
               </h3>
               <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-foreground-secondary">
-                These answers are optional and private. We will use them only
-                after you confirm your email address.
+                These answers are optional and private. They help us plan groups
+                and meeting times.
               </p>
             </div>
 
@@ -354,8 +349,8 @@ export function CohortInterestForm({
           </Field.Root>
           <p className="text-xs leading-relaxed text-foreground-secondary">
             Brought from your Map search. Edit or remove it. These words are not
-            saved when you request confirmation; they are saved only if you
-            later choose Save planning details.
+            saved when you sign up; they are saved only if you later choose Save
+            planning details.
           </p>
         </div>
       ) : null}
@@ -476,16 +471,10 @@ export function CohortInterestForm({
           className="min-h-11"
           status={status === "submitting" ? "pending" : "idle"}
         >
-          <span>
-            {isCohortSignup
-              ? "Send confirmation link"
-              : "Email me a confirmation link"}
-          </span>
+          <span>Sign up</span>
         </Button>
         <p className="text-xs leading-relaxed text-foreground-tertiary">
-          {isCohortSignup
-            ? "Verify your email to receive updates. Meeting times and participation confirmed separately."
-            : "We’ll send one email to verify this address first."}
+          You’re signed up as soon as you submit. Unsubscribe anytime.
         </p>
       </div>
     </form>

@@ -127,11 +127,11 @@ export async function submitCohortInterest(
         ...(availability ? { availability } : {}),
         ...(groups ? { groups } : {}),
         source,
-        status: "pending",
-        communicationConsentRequested: communicationConsent,
-        communicationConsentRequestedAt: now,
-        communicationConsent: FieldValue.delete(),
-        communicationConsentAt: FieldValue.delete(),
+        status: "active",
+        communicationConsentRequested: FieldValue.delete(),
+        communicationConsentRequestedAt: FieldValue.delete(),
+        communicationConsent,
+        communicationConsentAt: now,
         planningTokenHash,
         updatedAt: now,
         unsubscribedAt: null,
@@ -143,8 +143,9 @@ export async function submitCohortInterest(
     return {
       isNew,
       resubscribed,
-      verificationRequired: true,
-      shouldSendVerification: isNew || resubscribed,
+      verificationRequired: false,
+      shouldSendVerification: false,
+      planningToken,
     };
   });
 
@@ -153,7 +154,6 @@ export async function submitCohortInterest(
     id,
     email,
     ...state,
-    ...(state.isNew || state.resubscribed ? { planningToken } : {}),
   };
 }
 

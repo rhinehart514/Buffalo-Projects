@@ -18,7 +18,7 @@ describe("CohortInterestForm", () => {
       { status: 200 },
     );
 
-  it("keeps the confirmation label readable and prevents duplicate requests while pending", async () => {
+  it("keeps the signup label readable and prevents duplicate requests while pending", async () => {
     const user = userEvent.setup();
     let finish!: (response: Response) => void;
     const fetchMock = vi.fn(
@@ -34,10 +34,10 @@ describe("CohortInterestForm", () => {
       screen.getByRole("checkbox", { name: /Email me about these cohorts/ }),
     );
     const button = screen.getByRole("button", {
-      name: "Send confirmation link",
+      name: "Sign up",
     });
     await user.click(button);
-    expect(button).toHaveAccessibleName("Send confirmation link");
+    expect(button).toHaveAccessibleName("Sign up");
     expect(button).toHaveAttribute("aria-busy", "true");
     expect(button).toHaveAttribute("data-status", "pending");
     expect(button).toBeDisabled();
@@ -47,7 +47,7 @@ describe("CohortInterestForm", () => {
     finish(new Response("", { status: 500 }));
     await waitFor(() => expect(button).toBeEnabled());
     expect(button).not.toHaveAttribute("aria-busy");
-    expect(button).toHaveAccessibleName("Send confirmation link");
+    expect(button).toHaveAccessibleName("Sign up");
     expect(screen.getByLabelText("Email")).toHaveValue("builder@example.com");
   });
 
@@ -67,9 +67,7 @@ describe("CohortInterestForm", () => {
     await user.click(
       screen.getByRole("checkbox", { name: /Email me about these cohorts/ }),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Send confirmation link" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(JSON.parse(fetchMock.mock.calls[0]?.[1].body)).toMatchObject({
       groups: ["business", "startup"],
@@ -88,17 +86,13 @@ describe("CohortInterestForm", () => {
     await user.click(
       screen.getByRole("checkbox", { name: /Email me about these cohorts/ }),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Send confirmation link" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Choose at least one cohort.",
     );
     expect(fetchMock).not.toHaveBeenCalled();
     await user.click(screen.getByRole("checkbox", { name: "Startup people" }));
-    await user.click(
-      screen.getByRole("button", { name: "Send confirmation link" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Your answers are still here",
     );
@@ -124,9 +118,7 @@ describe("CohortInterestForm", () => {
       /What would you like to learn or build/i,
     );
     expect(carriedWords).toHaveValue("Prototype a neighborhood history tool");
-    expect(
-      screen.getByText(/not saved when you request confirmation/i),
-    ).toBeVisible();
+    expect(screen.getByText(/not saved when you sign up/i)).toBeVisible();
     await user.clear(carriedWords);
     await user.type(carriedWords, "Make a neighborhood history tool");
 
@@ -136,9 +128,7 @@ describe("CohortInterestForm", () => {
         name: /Email me about the planned working room/i,
       }),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Email me a confirmation link" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/cohort-interest/map", {
@@ -199,9 +189,7 @@ describe("CohortInterestForm", () => {
         name: /Email me about the planned working room/i,
       }),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Email me a confirmation link" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/cohort-interest", {
@@ -217,10 +205,10 @@ describe("CohortInterestForm", () => {
     });
 
     expect(
-      await screen.findByRole("heading", { name: "Check your email." }),
+      await screen.findByRole("heading", { name: "You’re signed up." }),
     ).toHaveFocus();
     expect(
-      screen.getByText(/Confirm your email to receive updates/i),
+      screen.getByText(/We’ll send updates to jacob@example.com/i),
     ).toBeVisible();
 
     await user.type(
@@ -273,9 +261,7 @@ describe("CohortInterestForm", () => {
         name: /Email me about the planned working room/i,
       }),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Email me a confirmation link" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Your answers are still here",
@@ -298,10 +284,8 @@ describe("CohortInterestForm", () => {
         name: /Email me about the planned working room/i,
       }),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Email me a confirmation link" }),
-    );
-    await screen.findByRole("heading", { name: "Check your email." });
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    await screen.findByRole("heading", { name: "You’re signed up." });
 
     await user.click(
       screen.getByRole("checkbox", { name: "I’m not sure yet" }),
@@ -311,10 +295,10 @@ describe("CohortInterestForm", () => {
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "We requested confirmation",
+      "You’re signed up",
     );
     expect(
-      screen.getByRole("heading", { name: "Check your email." }),
+      screen.getByRole("heading", { name: "You’re signed up." }),
     ).toBeVisible();
     expect(global.fetch).toHaveBeenNthCalledWith(
       1,

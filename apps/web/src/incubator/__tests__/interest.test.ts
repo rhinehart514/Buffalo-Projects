@@ -166,7 +166,7 @@ describe("incubator interest", () => {
     expect(first).not.toContain("@");
   });
 
-  it("creates pending interest without activating communication", async () => {
+  it("activates explicitly consented interest immediately", async () => {
     const result = await submitCohortInterest({
       email: " Builder@Example.com ",
       communicationConsent: true,
@@ -179,8 +179,8 @@ describe("incubator interest", () => {
       email: "builder@example.com",
       isNew: true,
       resubscribed: false,
-      verificationRequired: true,
-      shouldSendVerification: true,
+      verificationRequired: false,
+      shouldSendVerification: false,
     });
     expect(collectionSpy).toHaveBeenCalledWith("cohortInterest");
     expect(setSpy).toHaveBeenCalledWith(
@@ -190,11 +190,11 @@ describe("incubator interest", () => {
         exploration: "Building an agent debugger",
         accessNeeds: "Step-free arrival instructions",
         source: "open_cohorts_landing",
-        status: "pending",
-        communicationConsentRequested: true,
-        communicationConsentRequestedAt: "SERVER_TIMESTAMP",
-        communicationConsent: "DELETE_FIELD",
-        communicationConsentAt: "DELETE_FIELD",
+        status: "active",
+        communicationConsentRequested: "DELETE_FIELD",
+        communicationConsentRequestedAt: "DELETE_FIELD",
+        communicationConsent: true,
+        communicationConsentAt: "SERVER_TIMESTAMP",
         planningTokenHash: expect.any(String),
         createdAt: "SERVER_TIMESTAMP",
         updatedAt: "SERVER_TIMESTAMP",
@@ -217,7 +217,7 @@ describe("incubator interest", () => {
       ok: true,
       isNew: false,
       resubscribed: false,
-      verificationRequired: true,
+      verificationRequired: false,
       shouldSendVerification: false,
     });
     expect(setSpy.mock.calls[0]?.[1]).not.toHaveProperty("createdAt");
@@ -235,8 +235,8 @@ describe("incubator interest", () => {
       ok: true,
       isNew: false,
       resubscribed: true,
-      verificationRequired: true,
-      shouldSendVerification: true,
+      verificationRequired: false,
+      shouldSendVerification: false,
     });
   });
 
@@ -374,7 +374,7 @@ describe("incubator interest", () => {
     expect(updateSpy).not.toHaveBeenCalled();
   });
 
-  it("routes resubscription through the same pending and verification boundary", async () => {
+  it("activates an explicit resubscription immediately", async () => {
     setExisting(true, "unsubscribed");
 
     const result = await resubscribeCohortInterest(
@@ -388,12 +388,12 @@ describe("incubator interest", () => {
     expect(result).toMatchObject({
       ok: true,
       resubscribed: true,
-      verificationRequired: true,
-      shouldSendVerification: true,
+      verificationRequired: false,
+      shouldSendVerification: false,
     });
     expect(setSpy.mock.calls[0]?.[1]).toMatchObject({
       source: "events_calendar",
-      status: "pending",
+      status: "active",
     });
   });
 

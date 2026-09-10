@@ -18,7 +18,7 @@ interface InterestsSectionProps {
 }
 
 const STATE_LABEL: Record<CohortInterestWire["status"], string> = {
-  active: "Email confirmed",
+  active: "Signed up",
   pending: "Awaiting confirmation",
   unsubscribed: "Removed",
 };
@@ -47,7 +47,7 @@ export function InterestsSection({
         <CardHeader className="flex-row items-center justify-between">
           <CardTitle>Cohort interest</CardTitle>
           <span className="text-xs text-foreground-secondary">
-            {activeCount} confirmed
+            {activeCount} signed up
           </span>
         </CardHeader>
         <CardContent className="gap-3">

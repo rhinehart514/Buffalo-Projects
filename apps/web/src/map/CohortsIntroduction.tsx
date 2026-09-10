@@ -119,7 +119,7 @@ export function CohortsIntroduction({
         <p className={styles["planning"]}>
           Our first cohorts start October 13, 2026. Open houses at 469 Franklin
           begin in late September; dates and times to be announced. Details go
-          to confirmed registrants September 29.
+          to registrants September 29.
         </p>
         <p className={styles["planning"]}>{OPEN_COHORT_INTEREST.otherDays}</p>
       </section>

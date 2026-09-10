@@ -1,10 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { GET } from "./route";
 
+vi.mock("@/cohorts/sessions", () => ({
+  listPublishedCohortSessions: vi.fn(async () => []),
+}));
+
 describe("GET /events/calendar.ics", () => {
   it("serves the public event calendar with cache and download metadata", async () => {
-    const response = GET();
+    const response = await GET();
     const body = await response.text();
 
     expect(response.status).toBe(200);
@@ -15,7 +19,7 @@ describe("GET /events/calendar.ics", () => {
       'inline; filename="buffalo-events.ics"',
     );
     expect(response.headers.get("cache-control")).toBe(
-      "public, max-age=3600, stale-while-revalidate=86400",
+      "public, max-age=60, must-revalidate",
     );
     expect(body).toMatch(/^BEGIN:VCALENDAR\r\n/);
     expect(body).toMatch(/\r\nEND:VCALENDAR\r\n$/);

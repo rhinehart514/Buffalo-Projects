@@ -67,7 +67,7 @@ describe("private Cohort room", () => {
     vi.restoreAllMocks();
   });
 
-  it("gives a participant the private meeting and visibly gates operator controls", async () => {
+  it("gives a participant the private meeting without host-only controls", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = String(input);
       if (url.endsWith("/api/manage/cohorts/cohort-1")) {
@@ -79,7 +79,11 @@ describe("private Cohort room", () => {
           data: [{ cohort: { id: "cohort-1" }, role: "participant" }],
         });
       }
-      if (url.endsWith("/space-requests")) {
+      if (
+        ["/space-requests", "/requests", "/work", "/sessions"].some((suffix) =>
+          url.endsWith(suffix),
+        )
+      ) {
         return json({ ok: true, data: [] });
       }
       throw new Error(`Unexpected request: ${url}`);
@@ -88,17 +92,20 @@ describe("private Cohort room", () => {
     render(<CohortManagementDetail cohortId="cohort-1" />);
 
     expect(
-      await screen.findByRole("heading", { name: "Weekly continuation" }),
+      await screen.findByRole("heading", {
+        name: "Weekly continuation",
+        level: 2,
+      }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Join private meeting" }),
     ).toHaveAttribute("href", "https://meet.example/private-room");
     expect(
-      screen.getByText("Invitation controls are unavailable"),
-    ).toBeInTheDocument();
+      screen.queryByRole("heading", { name: "Invitations" }),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByText("Only a convener can contact a Space for the group."),
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "Request a Space" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Export my participation" }),
     ).toBeInTheDocument();
@@ -142,7 +149,15 @@ describe("private Cohort room", () => {
           data: [{ cohort: { id: "cohort-1" }, role: "convener" }],
         });
       }
-      if (url.endsWith("/space-requests") || url.endsWith("/invitations")) {
+      if (
+        [
+          "/space-requests",
+          "/invitations",
+          "/requests",
+          "/work",
+          "/sessions",
+        ].some((suffix) => url.endsWith(suffix))
+      ) {
         return json({ ok: true, data: [] });
       }
       throw new Error(`Unexpected request: ${url}`);
@@ -186,7 +201,15 @@ describe("private Cohort room", () => {
           data: [{ cohort: { id: "cohort-1" }, role: "convener" }],
         });
       }
-      if (url.endsWith("/space-requests") || url.endsWith("/invitations")) {
+      if (
+        [
+          "/space-requests",
+          "/invitations",
+          "/requests",
+          "/work",
+          "/sessions",
+        ].some((suffix) => url.endsWith(suffix))
+      ) {
         return json({ ok: true, data: [] });
       }
       throw new Error(`Unexpected request: ${url}`);

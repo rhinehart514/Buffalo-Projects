@@ -54,9 +54,7 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(
       page.getByRole("textbox", { name: "Email", exact: true }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Send confirmation link" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign up" })).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Explore the Buffalo map" }),
     ).toHaveAttribute("href", "/");
@@ -120,10 +118,10 @@ test.describe("Buffalo Projects public journey", () => {
         name: /Email me about these cohorts/,
       })
       .check();
-    await page.getByRole("button", { name: "Send confirmation link" }).click();
+    await page.getByRole("button", { name: "Sign up" }).click();
 
     await expect(
-      page.getByRole("heading", { name: "Check your email." }),
+      page.getByRole("heading", { name: "You’re signed up." }),
     ).toBeVisible();
     expect(submissions).toHaveLength(1);
     expect(submissions[0]).not.toHaveProperty("exploration");
@@ -221,13 +219,11 @@ test.describe("In-person Open Cohort entry on mobile", () => {
       timeout: 45_000,
     });
     const primaryAction = page.getByRole("button", {
-      name: "Send confirmation link",
+      name: "Sign up",
     });
     await primaryAction.scrollIntoViewIfNeeded();
     await expect(primaryAction).toBeInViewport();
-    await expect(
-      page.getByRole("button", { name: "Send confirmation link" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign up" })).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,

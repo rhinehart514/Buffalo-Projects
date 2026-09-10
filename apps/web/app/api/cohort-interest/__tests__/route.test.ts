@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
+  accountSpy,
   enforceSpy,
   loggerErrorSpy,
   loggerWarnSpy,
@@ -8,6 +9,7 @@ const {
   submitSpy,
   verificationSpy,
 } = vi.hoisted(() => ({
+  accountSpy: vi.fn().mockResolvedValue(undefined),
   enforceSpy: vi.fn().mockResolvedValue(null),
   loggerErrorSpy: vi.fn(),
   loggerWarnSpy: vi.fn(),
@@ -24,6 +26,10 @@ vi.mock("@/lib/rateLimit", () => ({
 vi.mock("@/incubator/interest", () => ({
   saveCohortInterestPlanning: savePlanningSpy,
   submitCohortInterest: submitSpy,
+}));
+
+vi.mock("@/incubator/signupAccount", () => ({
+  ensureCohortSignupAccount: accountSpy,
 }));
 
 vi.mock("@/incubator/interestEmail", () => ({
@@ -77,14 +83,15 @@ describe("POST /api/cohort-interest", () => {
     vi.clearAllMocks();
     vi.stubEnv("COHORT_INTEREST_ENABLED", undefined);
     enforceSpy.mockResolvedValue(null);
+    accountSpy.mockResolvedValue(undefined);
     submitSpy.mockResolvedValue({
       ok: true,
       id: "ci_opaque",
       email: "builder@example.com",
       isNew: true,
       resubscribed: false,
-      verificationRequired: true,
-      shouldSendVerification: true,
+      verificationRequired: false,
+      shouldSendVerification: false,
       planningToken: "planning-receipt",
     });
   });
@@ -164,10 +171,9 @@ describe("POST /api/cohort-interest", () => {
       },
       "open_cohorts_landing",
     );
-    expect(verificationSpy).toHaveBeenCalledWith({
-      id: "ci_opaque",
-      email: "builder@example.com",
-    });
+    expect(accountSpy).toHaveBeenCalledWith("builder@example.com");
+    expect(verificationSpy).not.toHaveBeenCalled();
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 
   it("saves optional in-person planning details with the continuation receipt", async () => {
@@ -403,7 +409,7 @@ describe("POST /api/cohort-interest", () => {
     expect(verificationSpy).not.toHaveBeenCalled();
   });
 
-  it("keeps a saved registration successful when verification transport fails", async () => {
+  it("does not depend on verification email delivery", async () => {
     verificationSpy.mockRejectedValue(new Error("SMTP unavailable"));
 
     const response = await POST(
@@ -415,9 +421,7 @@ describe("POST /api/cohort-interest", () => {
       success: true,
       planningToken: "planning-receipt",
     });
-    expect(loggerWarnSpy).toHaveBeenCalledWith(
-      "Cohort interest saved without confirmation",
-      expect.any(Error),
-    );
+    expect(verificationSpy).not.toHaveBeenCalled();
+    expect(loggerWarnSpy).not.toHaveBeenCalled();
   });
 });

@@ -823,7 +823,7 @@ describe("PublicMapShell", () => {
     ).toHaveAttribute("href", "/?cohorts");
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(
-      screen.getByRole("heading", { name: "Your organization." }),
+      screen.getByRole("heading", { name: "Your organization. Coming soon." }),
     ).toHaveFocus();
     expect(
       screen.getByRole("link", { name: "Explore organizations" }),
