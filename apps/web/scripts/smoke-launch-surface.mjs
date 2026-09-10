@@ -27,11 +27,7 @@ const checks = [
       "Cohorts start October 13, 2026",
       "Meeting times and participation will be",
       ...(cohortInterestEnabled
-        ? [
-            "Which cohort interests you?",
-            'name="email"',
-            "Send confirmation link",
-          ]
+        ? ["Which cohort interests you?", 'name="email"', "Sign up"]
         : [
             "Signup is temporarily unavailable.",
             "We are not accepting new signups while confirmation email is unavailable.",
@@ -39,7 +35,7 @@ const checks = [
     ],
     excludes: cohortInterestEnabled
       ? ["Signup is temporarily unavailable."]
-      : ['name="email"', "Send confirmation link"],
+      : ['name="email"', "Sign up"],
   },
   {
     name: "retired targets redirect",
