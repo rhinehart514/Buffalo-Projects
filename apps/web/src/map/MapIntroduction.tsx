@@ -17,15 +17,15 @@ const updates = [
   {
     title: "Introducing Cohorts.",
     description:
-      "Interest is open for startup and business leader cohorts at 469 Franklin. You can also create your own cohort for free.",
+      "Interest is open for startup and business leader cohorts at 469 Franklin.",
     href: "/?cohorts",
     label: "Cohorts",
     action: "Explore cohorts",
   },
   {
-    title: "Your organization.",
+    title: "Your organization. Coming soon.",
     description:
-      "Make what you offer easier to find. Manage your organization, its openings, and its Spaces.",
+      "An easy way to share job openings and events, and connect your opportunities with cohorts and spaces.",
     href: "/organizations",
     label: "Organizations",
     action: "Explore organizations",

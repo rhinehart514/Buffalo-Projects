@@ -70,7 +70,9 @@ test.describe("Buffalo Projects experience architecture", () => {
     ).toHaveAttribute("href", "/?cohorts");
     await introduction.getByRole("button", { name: "Next" }).click();
     await expect(
-      introduction.getByRole("heading", { name: "Your organization." }),
+      introduction.getByRole("heading", {
+        name: "Your organization. Coming soon.",
+      }),
     ).toBeFocused();
     await expect(
       introduction.getByRole("link", { name: "Explore organizations" }),

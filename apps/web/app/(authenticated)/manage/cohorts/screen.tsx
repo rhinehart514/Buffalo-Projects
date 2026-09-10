@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import workbench from "../Workbench.module.css";
 
+import { COHORT_CREATION_ENABLED } from "@/cohorts/release";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -188,23 +189,25 @@ export function CohortManagementList() {
           }
           description={
             requestedSpaceId
-              ? "Choose a Cohort you convene to prepare its Space request. You can also start a private group here."
+              ? "Choose a Cohort you convene to prepare its Space request."
               : "Return to your people and the next meeting. Each Cohort has its own private room, invitations, and meeting plans."
           }
           actions={
-            <Button
-              variant={showCreate ? "ghost" : "primary"}
-              onClick={() => setShowCreate((open) => !open)}
-            >
-              {showCreate ? "Cancel" : "Start a Cohort"}
-            </Button>
+            COHORT_CREATION_ENABLED ? (
+              <Button
+                variant={showCreate ? "ghost" : "primary"}
+                onClick={() => setShowCreate((open) => !open)}
+              >
+                {showCreate ? "Cancel" : "Start a Cohort"}
+              </Button>
+            ) : undefined
           }
         />
       }
     >
       {error ? <Alert variant="destructive">{error}</Alert> : null}
 
-      {showCreate ? (
+      {COHORT_CREATION_ENABLED && showCreate ? (
         <Surface
           as="form"
           onSubmit={(event) => void create(event)}
@@ -268,11 +271,13 @@ export function CohortManagementList() {
           <EmptyState
             className="mt-8"
             title="No Cohorts yet"
-            description="Start a private Cohort here, or accept an invitation from someone you trust."
+            description="Your groups will appear here when you accept an invitation."
             action={
-              <Button onClick={() => setShowCreate(true)}>
-                Start a Cohort
-              </Button>
+              COHORT_CREATION_ENABLED ? (
+                <Button onClick={() => setShowCreate(true)}>
+                  Start a Cohort
+                </Button>
+              ) : undefined
             }
           />
         ) : (

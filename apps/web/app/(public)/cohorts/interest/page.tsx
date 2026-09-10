@@ -5,7 +5,6 @@ import Link from "next/link";
 import { CohortInterestForm } from "../../_components/CohortInterestForm";
 
 import styles from "./CohortSignup.module.css";
-import { RunYourOwn } from "./RunYourOwn";
 
 import { isCohortInterestEnabled } from "@/incubator/interestAvailability";
 
@@ -54,7 +53,6 @@ export default async function CohortSignupPage({
           </p>
         )}
       </section>
-      <RunYourOwn />
     </article>
   );
 }

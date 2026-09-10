@@ -117,32 +117,6 @@ export function CohortsIntroduction({
           late September; dates and times to be announced.
         </p>
       </section>
-      <section
-        className={styles["hostInvitation"]}
-        aria-labelledby="host-cohort-heading"
-      >
-        <div className={styles["hostHeading"]}>
-          <h2 id="host-cohort-heading">
-            Your people.
-            <br />
-            Your cohort.
-            <br />
-            <span>Free.</span>
-          </h2>
-          <div className={styles["pennant"]} aria-hidden="true">
-            <Sketch crop={[50, 470, 280, 330]} source="buffalo-sketches" />
-          </div>
-        </div>
-        <p className={styles["hostLead"]}>
-          Choose who it’s for and how you’ll meet.
-        </p>
-        <p className={styles["hostDetails"]}>
-          Create a cohort, invite people, and manage meetings.
-        </p>
-        <Link className={styles["hostAction"]} href="/manage/cohorts?create=1">
-          Create your cohort <ArrowRight aria-hidden />
-        </Link>
-      </section>
       <Link className={styles["about"]} href="/spaces">
         Explore Spaces · Beta <ArrowRight aria-hidden />
       </Link>
