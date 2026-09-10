@@ -229,6 +229,10 @@ export function invalidateSpaceProjection(space: SpaceRecordV1): void {
   try {
     revalidateTag(`space:${space.id}`);
     revalidatePath(`/spaces/${space.slug}`);
+    revalidatePath("/", "page");
+    revalidatePath("/events", "page");
+    revalidatePath("/events/calendar.ics");
+    revalidatePath("/cohorts/[slug]", "page");
     revalidatePath(`/api/spaces/${space.slug}`);
   } catch {
     // A dynamic route has no stale cache to invalidate. Keep the write result.

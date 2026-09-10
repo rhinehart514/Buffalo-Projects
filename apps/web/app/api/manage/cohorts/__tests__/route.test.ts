@@ -11,6 +11,7 @@ const {
   const repository = {
     listCohorts: vi.fn(),
     listGrants: vi.fn(),
+    listMeetings: vi.fn().mockResolvedValue([]),
   };
   return {
     createCohortSpy: vi.fn(),
@@ -27,6 +28,7 @@ vi.mock("@/lib/networkAuth", () => ({
 
 vi.mock("@/cohorts/repository", () => ({
   createFirestoreCohortRepository: vi.fn(() => repository),
+  nextScheduledMeeting: vi.fn(() => null),
   CohortRepositoryError: class CohortRepositoryError extends Error {
     code = "invariant-violation";
     expectedRevision = null;

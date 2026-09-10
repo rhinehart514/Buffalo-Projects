@@ -16,6 +16,7 @@ import {
   type CohortRecordV1,
 } from "@/cohorts/contracts";
 import { hasExactCohortScopes, isGrantActive } from "@/cohorts/policy";
+import { nextScheduledMeeting } from "@/cohorts/repository";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -34,7 +35,9 @@ export async function GET(request: Request): Promise<Response> {
 
   try {
     const repository = getCohortRepository();
-    const cohorts = await repository.listCohorts();
+    const cohorts = repository.listCohortsForSubject
+      ? await repository.listCohortsForSubject(subject.uid)
+      : await repository.listCohorts();
     const now = new Date();
     const visible = (
       await Promise.all(
@@ -49,7 +52,16 @@ export async function GET(request: Request): Promise<Response> {
           if (!grant) {
             return null;
           }
-          return { cohort, role: grant.role };
+          return {
+            cohort: {
+              ...cohort,
+              nextMeeting: nextScheduledMeeting(
+                await repository.listMeetings(cohort.id),
+                now.toISOString(),
+              ),
+            },
+            role: grant.role,
+          };
         }),
       )
     ).filter(

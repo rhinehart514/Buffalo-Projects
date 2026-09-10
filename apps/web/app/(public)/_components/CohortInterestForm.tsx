@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import AnalyticsService from "@/services/analyticsService";
 
 type SubmissionStatus = "idle" | "submitting" | "error";
@@ -316,12 +317,9 @@ export function CohortInterestForm({
                 type="submit"
                 size="lg"
                 className="min-h-11"
-                disabled={status === "submitting"}
-                aria-busy={status === "submitting" || undefined}
+                status={status === "submitting" ? "pending" : "idle"}
               >
-                {status === "submitting"
-                  ? "Saving planning details…"
-                  : "Save planning details"}
+                <span>Save planning details</span>
               </Button>
             </div>
           </form>
@@ -332,6 +330,11 @@ export function CohortInterestForm({
 
   return (
     <form onSubmit={(event) => void handleRegistration(event)}>
+      {isCohortSignup ? (
+        <p className="mb-6 max-w-prose text-sm leading-relaxed text-foreground-secondary">
+          {OPEN_COHORT_INTEREST.otherDays}
+        </p>
+      ) : null}
       {initialExploration.trim() ? (
         <div className="mb-6 space-y-2 border-y border-border py-5">
           <Field.Root>
@@ -471,14 +474,13 @@ export function CohortInterestForm({
           type="submit"
           size="lg"
           className="min-h-11"
-          disabled={status === "submitting"}
-          aria-busy={status === "submitting" || undefined}
+          status={status === "submitting" ? "pending" : "idle"}
         >
-          {status === "submitting"
-            ? "Requesting confirmation…"
-            : isCohortSignup
+          <span>
+            {isCohortSignup
               ? "Send confirmation link"
               : "Email me a confirmation link"}
+          </span>
         </Button>
         <p className="text-xs leading-relaxed text-foreground-tertiary">
           {isCohortSignup

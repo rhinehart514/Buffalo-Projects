@@ -50,9 +50,6 @@ export default async function OrganizationsPage() {
             <ButtonLink href="#directory">
               Find your organization <span aria-hidden="true">↓</span>
             </ButtonLink>
-            <ButtonLink variant="ghost" href="/manage/organizations">
-              Organization sign in <span aria-hidden="true">→</span>
-            </ButtonLink>
           </div>
         </div>
         <div className={styles["heroArt"]}>

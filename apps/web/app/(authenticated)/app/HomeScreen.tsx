@@ -11,6 +11,7 @@ import { useAppData } from "./hooks/useAppData";
 import { describeActor } from "./lib/workLog";
 import styles from "./WorkIndex.module.css";
 
+import { YourCohorts } from "@/cohorts/CohortConnections";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
@@ -196,11 +197,13 @@ export function HomeScreen() {
   if (viewState === "not-builder" || !builder) {
     return (
       <PageShell contentClassName="max-w-reading md:pl-0 font-sans">
+        <h1 className="text-4xl font-semibold">Home</h1>
+        <YourCohorts />
         <EmptyState
-          title="Welcome to Buffalo Projects."
-          description="Create an account to save things you find and keep projects of your own."
+          title="Keep your own projects"
+          description="Add a builder profile when you want to keep project work. Your cohort participation is already available."
           action={{
-            label: "Create your account",
+            label: "Add your builder profile",
             href: "/join?start=account&redirect=%2Fapp",
           }}
         />
@@ -243,6 +246,7 @@ export function HomeScreen() {
           )}
         </div>
       </header>
+      <YourCohorts />
 
       <div className={styles["layout"]}>
         <section

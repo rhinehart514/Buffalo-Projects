@@ -5,7 +5,6 @@ import Link from "next/link";
 import { CohortInterestForm } from "../../_components/CohortInterestForm";
 
 import styles from "./CohortSignup.module.css";
-import { RunYourOwn } from "./RunYourOwn";
 
 import { isCohortInterestEnabled } from "@/incubator/interestAvailability";
 
@@ -34,14 +33,17 @@ export default async function CohortSignupPage({
         <h1 className={styles["title"]}>Find your people.</h1>
         <div className={styles["intro"]}>
           <p>
-            Two in-person cohorts at{" "}
+            Our first in-person cohorts at{" "}
             <Link href="/spaces/469-franklin">469 Franklin</Link>, starting{" "}
             <time dateTime="2026-10-13">October 13, 2026</time>. Bring a
-            challenge to work through together. No selling.
+            challenge to work through together. Groups form around interests and
+            availability; more than one group can form for each audience. No
+            selling.
           </p>
           <p>
-            Open houses begin in late September. Come see the space and meet the
-            people building here. Dates and times to be announced.
+            Open houses begin in late September. Come use the space and meet the
+            people building here. Dates and times to be announced. We’ll email
+            confirmed registrants on September 29 with details for October 13.
           </p>
         </div>
       </header>
@@ -54,7 +56,6 @@ export default async function CohortSignupPage({
           </p>
         )}
       </section>
-      <RunYourOwn />
     </article>
   );
 }

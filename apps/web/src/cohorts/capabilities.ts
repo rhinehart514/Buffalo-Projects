@@ -6,6 +6,8 @@ import {
   cohortCreateCommandSchema,
   cohortIdSchema,
   cohortMeetingCreateCommandSchema,
+  cohortMeetingUpdateSchema,
+  type CohortMeetingUpdate,
   cohortParticipantUpdateCommandSchema,
   cohortSpaceRequestCreateCommandSchema,
   cohortUpdateCommandSchema,
@@ -35,6 +37,7 @@ import {
   type CohortPublicSummaryV1,
 } from "./projections";
 import {
+  nextScheduledMeeting,
   type CohortInvitationAcceptanceResult,
   type CohortInvitationCreateRepositoryInput,
   type CohortMutationContext,
@@ -49,7 +52,8 @@ export type CohortAccessRepository = Pick<
 export type CohortReadRepository = Pick<
   CohortRepository,
   "getCohort" | "listGrants" | "listParticipants" | "listMeetings"
->;
+> &
+  Partial<Pick<CohortRepository, "listInvitations">>;
 
 export interface CohortCapabilityContext<
   Repository extends CohortAccessRepository = CohortRepository,
@@ -64,6 +68,7 @@ export interface CohortCapabilityMutationContext extends CohortCapabilityContext
   readonly expectedRevision: number;
   readonly requestId?: string | null;
   readonly reason?: string;
+  readonly authorizeOrganization?: (organizationId: string) => Promise<void>;
 }
 
 export interface CohortSpaceContext extends CohortCapabilityContext<CohortAccessRepository> {
@@ -238,15 +243,35 @@ export async function getPrivateCohort(
     context.repository.listParticipants(cohort.id),
     context.repository.listMeetings(cohort.id),
   ]);
+  const invitations =
+    role === "convener" && context.repository.listInvitations
+      ? await context.repository.listInvitations(cohort.id)
+      : [];
   const visibleParticipants =
     role === "participant"
       ? participants.filter(
           (participant) => participant.subjectId === context.subjectId,
         )
       : participants;
-  return projectPrivateCohort(cohort, visibleParticipants, meetings, {
-    generatedAt: timestampFor(context),
-  });
+  return projectPrivateCohort(
+    {
+      ...cohort,
+      nextMeeting: nextScheduledMeeting(meetings, timestampFor(context)),
+    },
+    visibleParticipants,
+    meetings,
+    {
+      generatedAt: timestampFor(context),
+      viewerSubjectId: context.subjectId,
+      invitationAddresses: new Map(
+        invitations
+          .filter(
+            (item) => item.status === "accepted" && item.acceptedSubjectId,
+          )
+          .map((item) => [item.acceptedSubjectId!, item.invitedAddress]),
+      ),
+    },
+  );
 }
 
 export async function updateCohort(
@@ -256,6 +281,18 @@ export async function updateCohort(
 ): Promise<CohortRecordV1> {
   const parsed = cohortUpdateCommandSchema.parse(input);
   const cohort = await authorize(context, cohortId, "manage-participants");
+  if (
+    parsed.convenerOrganizationId &&
+    parsed.convenerOrganizationId !== cohort.convenerOrganizationId
+  ) {
+    if (!context.authorizeOrganization) {
+      throw new CohortCapabilityError(
+        "forbidden",
+        "Organization authority is required",
+      );
+    }
+    await context.authorizeOrganization(parsed.convenerOrganizationId);
+  }
   if (parsed.lifecycle === "closed") {
     await authorize(context, cohort.id, "close");
   }
@@ -430,6 +467,27 @@ export async function closeCohort(
   );
 }
 
+export async function updateMeeting(
+  context: CohortCapabilityMutationContext,
+  cohortId: string,
+  meetingId: string,
+  input: CohortMeetingUpdate,
+) {
+  const cohort = await authorize(context, cohortId, "manage-meetings");
+  if (!context.repository.updateMeeting) {
+    throw new CohortCapabilityError(
+      "unavailable",
+      "Session editing is unavailable",
+    );
+  }
+  return context.repository.updateMeeting(
+    cohort.id,
+    meetingId,
+    cohortMeetingUpdateSchema.parse(input),
+    mutationContext(context, "Update session"),
+  );
+}
+
 export async function createMeeting(
   context: CohortCapabilityMutationContext,
   cohortId: string,
@@ -519,7 +577,20 @@ export async function getPublicCohortProjection(
       (item) => item.slug === idOrSlug.trim(),
     ) ??
     null;
-  return cohort ? projectPublicCohortSummary(cohort, options) : null;
+  if (!cohort || !projectPublicCohortSummary(cohort, options)) {
+    return null;
+  }
+  const meetings = await repository.listMeetings(cohort.id);
+  return projectPublicCohortSummary(
+    {
+      ...cohort,
+      nextMeeting: nextScheduledMeeting(
+        meetings,
+        options.generatedAt ?? new Date().toISOString(),
+      ),
+    },
+    options,
+  );
 }
 
 export async function listPublicCohortProjections(
@@ -527,10 +598,27 @@ export async function listPublicCohortProjections(
   options: { readonly generatedAt?: string } = {},
 ): Promise<readonly CohortPublicSummaryV1[]> {
   const cohorts = await repository.listCohorts();
-  return cohorts.flatMap((cohort) => {
-    const projection = projectPublicCohortSummary(cohort, options);
-    return projection ? [projection] : [];
-  });
+  const projections = await Promise.all(
+    cohorts.map(async (cohort) => {
+      if (!projectPublicCohortSummary(cohort, options)) {
+        return null;
+      }
+      const meetings = await repository.listMeetings(cohort.id);
+      return projectPublicCohortSummary(
+        {
+          ...cohort,
+          nextMeeting: nextScheduledMeeting(
+            meetings,
+            options.generatedAt ?? new Date().toISOString(),
+          ),
+        },
+        options,
+      );
+    }),
+  );
+  return projections.filter(
+    (item): item is CohortPublicSummaryV1 => item !== null,
+  );
 }
 
 export async function exportCohortForSubject(

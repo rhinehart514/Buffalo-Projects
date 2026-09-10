@@ -51,7 +51,7 @@ interface SearchRateLimitResult {
 
 interface PublicMapSearchDependencies {
   enforceRateLimit: (request: Request) => Promise<SearchRateLimitResult>;
-  getItems: () => readonly PublicMapItem[];
+  getItems: () => readonly PublicMapItem[] | Promise<readonly PublicMapItem[]>;
   interpretQuery: (
     query: string,
     history: readonly PublicSearchConversationTurn[],
@@ -104,7 +104,7 @@ export function createPublicMapSearchHandler({
       mode,
       interpretation: describeIntent(intent),
       criteria: intent.criteria,
-      matches: rankPublicMapItems(getItems(), intent, layers, limit),
+      matches: rankPublicMapItems(await getItems(), intent, layers, limit),
     };
     const headers = new Headers({
       "Cache-Control": "private, no-store",

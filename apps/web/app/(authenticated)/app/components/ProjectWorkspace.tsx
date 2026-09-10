@@ -11,6 +11,7 @@ import { describeActor, type LogActorKind } from "../lib/workLog";
 
 import styles from "./ProjectWorkspace.module.css";
 
+import { ProjectCohortShare } from "@/cohorts/CohortWorkPanel";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -695,6 +696,12 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                 {projectView.currentAsk ||
                   "What would help this project move forward?"}
               </p>
+              {projectView.canEdit ? (
+                <ProjectCohortShare
+                  title={project.title}
+                  body={projectView.currentAsk ?? ""}
+                />
+              ) : null}
               {!projectView.currentAsk && projectView.canEdit ? (
                 <Button
                   variant="secondary"

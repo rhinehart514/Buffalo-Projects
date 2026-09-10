@@ -204,7 +204,7 @@ test.describe("Buffalo Projects public journey", () => {
       .filter({ hasText: "What are the cohorts?" });
     await disclosure.locator("summary").click();
     await expect(
-      disclosure.getByText(/Two planned in-person groups/),
+      disclosure.getByText(/Planned in-person groups/),
     ).toBeVisible();
   });
 });

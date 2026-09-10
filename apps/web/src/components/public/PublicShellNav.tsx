@@ -151,12 +151,12 @@ export function PublicShellNav({
                 </Link>
               </div>
               <div className={styles["accountGroup"]}>
-                <p className={styles["groupLabel"]}>You manage</p>
-                <Link href={WORKSPACE_LINKS.overview.href}>
+                <p className={styles["groupLabel"]}>Early access</p>
+                <Link href="/organizations">
                   <Users size={20} aria-hidden />
                   <span>
                     <strong>Organizations & spaces</strong>
-                    <small>Manage pages, members, and access</small>
+                    <small>Request access to organization editing</small>
                   </span>
                   <ArrowUpRight size={16} aria-hidden />
                 </Link>

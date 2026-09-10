@@ -15,6 +15,8 @@ import {
   cohortGrantSchema,
   cohortInvitationSchema,
   cohortMeetingSchema,
+  cohortMeetingUpdateSchema,
+  type CohortMeetingUpdate,
   cohortParticipantCreateCommandSchema,
   cohortParticipantSchema,
   cohortParticipantUpdateCommandSchema,
@@ -39,7 +41,6 @@ import {
   assertCanAcceptInvitation,
   assertCohortLifecycleTransition,
   assertParticipantTransition,
-  canActivateCohort,
   canRolePerform,
   cohortScopesForRole,
   hasIntentionalContinuation,
@@ -49,6 +50,20 @@ import {
 } from "./policy";
 
 import { adminDb } from "@/services/firebaseAdmin";
+
+export function nextScheduledMeeting(
+  meetings: readonly CohortMeetingV1[],
+  now: string,
+) {
+  const next = meetings
+    .filter(
+      (meeting) =>
+        meeting.status === "scheduled" &&
+        Date.parse(meeting.endsAt) > Date.parse(now),
+    )
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
+  return next ? { startsAt: next.startsAt, endsAt: next.endsAt } : null;
+}
 
 export const COHORTS_COLLECTION = "cohortsV2" as const;
 export const COHORT_PARTICIPANTS_COLLECTION = "participants" as const;
@@ -92,6 +107,8 @@ export interface CohortMeetingCreateRepositoryInput {
   readonly endsAt: string;
   readonly provider: CohortMeetingV1["provider"];
   readonly meetingUrl: string | null;
+  readonly location?: string | null;
+  readonly agenda?: string | null;
 }
 
 export interface CohortInvitationAcceptanceInput {
@@ -110,6 +127,7 @@ export interface CohortInvitationAcceptanceResult {
 export interface CohortRepository {
   getCohort(id: string): Promise<CohortRecordV1 | null>;
   listCohorts(): Promise<readonly CohortRecordV1[]>;
+  listCohortsForSubject?(subjectId: string): Promise<readonly CohortRecordV1[]>;
   createCohort(
     input: CohortCreateRepositoryInput,
     context: Omit<CohortMutationContext, "expectedRevision"> & {
@@ -192,6 +210,12 @@ export interface CohortRepository {
     input: CohortMeetingCreateRepositoryInput,
     context: CohortMutationContext,
   ): Promise<CohortMeetingV1>;
+  updateMeeting?(
+    cohortId: string,
+    meetingId: string,
+    input: CohortMeetingUpdate,
+    context: CohortMutationContext,
+  ): Promise<CohortMeetingV1>;
   updateMeetingStatus(
     cohortId: string,
     meetingId: string,
@@ -208,7 +232,7 @@ export function cohortDocument(
   id: string,
   db: Firestore = adminDb,
 ): CohortDocumentReference {
-  return db.collection(COHORTS_COLLECTION).doc(id);
+  return db.collection(COHORTS_COLLECTION).doc(cohortIdSchema.parse(id));
 }
 
 export function cohortChildCollection(
@@ -633,6 +657,36 @@ export class FirestoreCohortRepository implements CohortRepository {
     return sortByCreatedAt(snapshot.docs.map(parseCohortSnapshot));
   }
 
+  async listCohortsForSubject(
+    subjectId: string,
+  ): Promise<readonly CohortRecordV1[]> {
+    const snapshot = await this.db
+      .collectionGroup("grants")
+      .where("subjectId", "==", subjectId)
+      .get();
+    const ids = new Set<string>();
+    for (const doc of snapshot.docs) {
+      const parent = doc.ref.parent.parent;
+      if (!parent || parent.parent.id !== COHORTS_COLLECTION) {
+        continue;
+      }
+      const parsed = cohortGrantSchema.safeParse(doc.data());
+      if (
+        parsed.success &&
+        parsed.data.resourceId === parent.id &&
+        parsed.data.subjectId === subjectId &&
+        isGrantActive(parsed.data) &&
+        hasExactCohortScopes(parsed.data)
+      ) {
+        ids.add(parent.id);
+      }
+    }
+    const cohorts = await Promise.all([...ids].map((id) => this.getCohort(id)));
+    return cohorts.filter(
+      (cohort): cohort is CohortRecordV1 => cohort !== null,
+    );
+  }
+
   async createCohort(
     input: CohortCreateRepositoryInput,
     context: Omit<CohortMutationContext, "expectedRevision"> & {
@@ -788,7 +842,7 @@ export class FirestoreCohortRepository implements CohortRepository {
         const values = participants.docs.map((doc) =>
           parseParticipantSnapshot(doc, id),
         );
-        if (!canActivateCohort(current, values)) {
+        if (!hasIntentionalContinuation(values)) {
           throw new CohortRepositoryError(
             "invariant-violation",
             "A Cohort needs an active convener and another active participant before activation",
@@ -1441,6 +1495,11 @@ export class FirestoreCohortRepository implements CohortRepository {
       const updatedCohort = bumpCohort(cohort, {}, timestamp);
       transaction.set(cohortDocument(cohortId, this.db), updatedCohort);
       transaction.set(invitationRef, acceptedInvitation);
+      transaction.delete(
+        cohortDocument(cohortId, this.db)
+          .collection("joinRequests")
+          .doc(createHash("sha256").update(input.subjectId).digest("hex")),
+      );
       transaction.create(participantRef, participant);
       transaction.create(grantRef, grant);
       writeRevision(
@@ -1552,21 +1611,26 @@ export class FirestoreCohortRepository implements CohortRepository {
       }
       const cohort = parseCohortSnapshot(parent);
       assertExpectedRevision(cohort, context.expectedRevision);
+      if (cohort.lifecycle === "closed") {
+        throw new CohortRepositoryError(
+          "invariant-violation",
+          "This cohort is closed",
+          { cohortId },
+        );
+      }
       const ref = cohortMeetings(cohortId, this.db).doc(id);
       const existing = await transaction.get(ref);
       if (existing.exists) {
         return parseMeetingSnapshot(existing, cohortId);
       }
-      const currentNext = cohort.nextMeeting;
-      const candidateSummary = {
-        startsAt: meeting.startsAt,
-        endsAt: meeting.endsAt,
-      };
-      const nextMeeting =
-        !currentNext ||
-        Date.parse(candidateSummary.startsAt) < Date.parse(currentNext.startsAt)
-          ? candidateSummary
-          : currentNext;
+      const meetings = await transaction.get(cohortMeetings(cohortId, this.db));
+      const nextMeeting = nextScheduledMeeting(
+        [
+          ...meetings.docs.map((doc) => parseMeetingSnapshot(doc, cohortId)),
+          meeting,
+        ],
+        timestamp,
+      );
       const updatedCohort = bumpCohort(cohort, { nextMeeting }, timestamp);
       transaction.set(cohortDocument(cohortId, this.db), updatedCohort);
       transaction.create(ref, meeting);
@@ -1590,6 +1654,16 @@ export class FirestoreCohortRepository implements CohortRepository {
     status: CohortMeetingV1["status"],
     context: CohortMutationContext,
   ): Promise<CohortMeetingV1> {
+    return this.updateMeeting(cohortId, meetingId, { status }, context);
+  }
+
+  async updateMeeting(
+    cohortId: string,
+    meetingId: string,
+    input: CohortMeetingUpdate,
+    context: CohortMutationContext,
+  ): Promise<CohortMeetingV1> {
+    const parsed = cohortMeetingUpdateSchema.parse(input);
     const timestamp = nowFromContext(context, this.clock);
     const result = await this.db.runTransaction(async (transaction) => {
       const parent = await transaction.get(cohortDocument(cohortId, this.db));
@@ -1608,13 +1682,33 @@ export class FirestoreCohortRepository implements CohortRepository {
       const current = parseMeetingSnapshot(snapshot, cohortId);
       const updated = cohortMeetingSchema.parse({
         ...current,
-        status,
+        ...parsed,
         updatedAt: timestamp,
         revision: current.revision + 1,
       });
-      const updatedCohort = bumpCohort(cohort, {}, timestamp);
+      const meetings = await transaction.get(cohortMeetings(cohortId, this.db));
+      const nextMeeting = nextScheduledMeeting(
+        meetings.docs.map((doc) =>
+          doc.id === meetingId ? updated : parseMeetingSnapshot(doc, cohortId),
+        ),
+        timestamp,
+      );
+      const updatedCohort = bumpCohort(cohort, { nextMeeting }, timestamp);
       transaction.set(cohortDocument(cohortId, this.db), updatedCohort);
       transaction.set(ref, updated);
+      const publicationChanged =
+        updated.title !== current.title ||
+        updated.startsAt !== current.startsAt ||
+        updated.endsAt !== current.endsAt ||
+        updated.provider !== current.provider ||
+        updated.location !== current.location;
+      if (publicationChanged || updated.status !== "scheduled") {
+        transaction.delete(
+          cohortDocument(cohortId, this.db)
+            .collection("sessionPublications")
+            .doc(meetingId),
+        );
+      }
       writeRevision(
         transaction,
         cohortId,

@@ -6,8 +6,10 @@ import { useEffect, useRef } from "react";
 import styles from "./CohortsIntroduction.module.css";
 import { Sketch } from "./OrganizationIllustration";
 
+import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft, ArrowRight } from "@/icons";
+import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 
 const groups = [
   {
@@ -83,7 +85,9 @@ export function CohortsIntroduction({
         aria-labelledby="cohort-groups-heading"
       >
         <p className={styles["eyebrow"]}>Interest open</p>
-        <h2 id="cohort-groups-heading">Two groups. Starting here.</h2>
+        <h2 id="cohort-groups-heading">
+          Two starting points. Groups form around the people.
+        </h2>
         <p className={styles["muted"]}>
           In person at <Link href="/spaces/469-franklin">469 Franklin</Link>.
         </p>
@@ -113,36 +117,13 @@ export function CohortsIntroduction({
           ))}
         </ul>
         <p className={styles["planning"]}>
-          Cohorts start October 13, 2026. Open houses at 469 Franklin begin in
-          late September; dates and times to be announced.
+          Our first cohorts start October 13, 2026. Open houses at 469 Franklin
+          begin in late September; dates and times to be announced. Details go
+          to confirmed registrants September 29.
         </p>
+        <p className={styles["planning"]}>{OPEN_COHORT_INTEREST.otherDays}</p>
       </section>
-      <section
-        className={styles["hostInvitation"]}
-        aria-labelledby="host-cohort-heading"
-      >
-        <div className={styles["hostHeading"]}>
-          <h2 id="host-cohort-heading">
-            Your people.
-            <br />
-            Your cohort.
-            <br />
-            <span>Free.</span>
-          </h2>
-          <div className={styles["pennant"]} aria-hidden="true">
-            <Sketch crop={[50, 470, 280, 330]} source="buffalo-sketches" />
-          </div>
-        </div>
-        <p className={styles["hostLead"]}>
-          Choose who it’s for and how you’ll meet.
-        </p>
-        <p className={styles["hostDetails"]}>
-          Create a cohort, invite people, and manage meetings.
-        </p>
-        <Link className={styles["hostAction"]} href="/manage/cohorts?create=1">
-          Create your cohort <ArrowRight aria-hidden />
-        </Link>
-      </section>
+      <PublicCohortList />
       <Link className={styles["about"]} href="/spaces">
         Explore Spaces · Beta <ArrowRight aria-hidden />
       </Link>

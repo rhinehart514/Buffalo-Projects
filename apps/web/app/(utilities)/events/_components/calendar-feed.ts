@@ -1,4 +1,10 @@
 import type { EventSourceRecord } from "@/data/buffalo-events";
+import type { LocalEventTiming } from "@/events/eventTiming";
+
+type CalendarRecord = Pick<
+  EventSourceRecord,
+  "id" | "name" | "dateOrCadence" | "host" | "venue" | "sourceUrl" | "startDate"
+> & { timing?: LocalEventTiming | null };
 
 const CALENDAR_TIME_ZONE = "America/New_York";
 
@@ -62,13 +68,13 @@ function timeParts(hourText: string, minuteText: string, meridiem: string) {
   return { hour, minute: Number(minuteText || "0") };
 }
 
-function calendarDates(room: EventSourceRecord): string[] {
+function calendarDates(room: CalendarRecord): string[] {
   return [...room.dateOrCadence.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)].map(
     ([date]) => date,
   );
 }
 
-function calendarTiming(room: EventSourceRecord): string[] | null {
+function calendarTiming(room: CalendarRecord): string[] | null {
   const [startDate, endDateFromText] = calendarDates(room);
   if (!startDate) {
     return null;
@@ -152,8 +158,15 @@ function calendarTiming(room: EventSourceRecord): string[] | null {
   ];
 }
 
-function eventLines(room: EventSourceRecord, stamp: string): string[] {
-  const timing = calendarTiming(room);
+function eventLines(room: CalendarRecord, stamp: string): string[] {
+  const authored = room.timing;
+  const timing =
+    authored && authored.startMinutes !== null && authored.endMinutes !== null
+      ? [
+          `DTSTART;TZID=${CALENDAR_TIME_ZONE}:${localDateTime(authored.startDate, Math.floor(authored.startMinutes / 60), authored.startMinutes % 60)}`,
+          `DTEND;TZID=${CALENDAR_TIME_ZONE}:${localDateTime(authored.endDate, Math.floor(authored.endMinutes / 60), authored.endMinutes % 60)}`,
+        ]
+      : calendarTiming(room);
   if (!timing) {
     return [];
   }
@@ -173,13 +186,13 @@ function eventLines(room: EventSourceRecord, stamp: string): string[] {
 }
 
 export function buildCalendarFeed(
-  rooms: readonly EventSourceRecord[],
+  rooms: readonly CalendarRecord[],
   today: string,
   generatedAt: string,
 ): string {
   const stamp = feedTimestamp(generatedAt);
   const upcoming = rooms
-    .filter((room): room is EventSourceRecord & { startDate: string } =>
+    .filter((room): room is CalendarRecord & { startDate: string } =>
       Boolean(room.startDate && room.startDate >= today),
     )
     .sort(

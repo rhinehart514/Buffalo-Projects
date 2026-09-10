@@ -1,10 +1,19 @@
+import { listPublishedCohortSessions } from "@/cohorts/sessions";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
+import { boundedRead } from "@/lib/boundedRead";
 import {
   getPublicMapFieldProjection,
+  renderBuffaloNowMap,
   getPublicMapObjectInspectorProjection,
 } from "@/map/data";
 import type { PublicMapSpaceReference } from "@/map/types";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPublicSpacesIndex } from "@/spaces/publicIndex";
+
+async function loadSessions() {
+  const result = await boundedRead(listPublishedCohortSessions(), 1500);
+  return result.status === "resolved" ? result.value : [];
+}
 
 async function loadPublicSpaceReferences() {
   const spaces = await listPublicSpaceProjections();
@@ -39,6 +48,7 @@ export async function getPublicMapFieldProjectionWithPublishedSpaces(
     today,
     generatedAt,
     await loadPublicSpaceReferences(),
+    await loadSessions(),
   );
 }
 
@@ -51,5 +61,19 @@ export async function getPublicMapObjectInspectorWithPublishedSpaces(
     generatedAt.slice(0, 10),
     generatedAt,
     await loadPublicSpaceReferences(),
+    await loadSessions(),
+  );
+}
+
+/** Search and initial Map discovery use the same published sessions and Space identities. */
+export async function getPublicMapItemsWithPublishedSessions() {
+  const now = new Date().toISOString();
+  const [spaces, sessions] = await Promise.all([
+    loadPublicSpaceReferences(),
+    loadSessions(),
+  ]);
+  return renderBuffaloNowMap(
+    getBuffaloNowProjection(now.slice(0, 10), now, sessions),
+    spaces,
   );
 }

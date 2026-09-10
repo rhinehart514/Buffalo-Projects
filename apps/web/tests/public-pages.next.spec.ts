@@ -194,7 +194,7 @@ test.describe("Public Pages — Spaces", () => {
     ).toBeVisible();
     await expect(
       page
-        .getByText("Two planned Buffalo Projects cohorts · In person", {
+        .getByText("Planned Buffalo Projects cohorts · In person", {
           exact: true,
         })
         .first(),

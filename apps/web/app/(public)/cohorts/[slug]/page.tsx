@@ -5,7 +5,9 @@ import { cache } from "react";
 import styles from "../../spaces/Spaces.module.css";
 
 import { getPublicCohortProjection } from "@/cohorts/capabilities";
+import { JoinCohort } from "@/cohorts/JoinCohort";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
+import { listPublishedCohortSessions } from "@/cohorts/sessions";
 
 const SITE_URL = "https://buffaloprojects.com";
 
@@ -58,6 +60,9 @@ export default async function PublicCohortPage({ params }: Params) {
     notFound();
   }
 
+  const sessions = (await listPublishedCohortSessions()).filter(
+    (event) => event.sourceId === `cohort:${summary.id}`,
+  );
   return (
     <article className={`${styles["page"]} bp-system`}>
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
@@ -74,12 +79,32 @@ export default async function PublicCohortPage({ params }: Params) {
         <div className={styles["frame"]}>
           <p className={styles["eyebrow"]}>Shared by this Cohort</p>
           <h2 id="cohort-context" className={styles["sectionHeading"]}>
-            Only this summary is public
+            How the group works
           </h2>
           <p className={styles["sectionIntro"]}>
-            Participation, invitations, meetings, and working context remain
-            visible only to people with access.
+            Return to the group with current work, a useful question, or a next
+            step. Working conversations stay inside the cohort.
           </p>
+          {sessions.map((session) => (
+            <section
+              className="my-8"
+              key={session.id}
+              id={session.detailPath.split("#")[1]}
+            >
+              <h2 className="text-2xl font-semibold">{session.name}</h2>
+              <p className="mt-3">
+                {session.dateOrCadence} · {session.venue}
+              </p>
+              <p className="mt-3">{session.audience}</p>
+              <a
+                className="mt-4 inline-block underline underline-offset-4"
+                href={session.sourceUrl}
+              >
+                Register for this session
+              </a>
+            </section>
+          ))}
+          <JoinCohort cohortId={summary.id} slug={summary.slug ?? slug} />
           <dl className={styles["featureMeta"]}>
             <div className={styles["fact"]}>
               <dt>Cadence</dt>
@@ -93,7 +118,14 @@ export default async function PublicCohortPage({ params }: Params) {
               <dt>Next meeting</dt>
               <dd>
                 {summary.nextMeeting
-                  ? new Date(summary.nextMeeting.startsAt).toLocaleString()
+                  ? new Date(summary.nextMeeting.startsAt).toLocaleString(
+                      "en-US",
+                      {
+                        timeZone: "America/New_York",
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      },
+                    ) + " Eastern"
                   : "Not published"}
               </dd>
             </div>
@@ -108,9 +140,8 @@ export default async function PublicCohortPage({ params }: Params) {
             What stays private
           </h2>
           <p className={styles["sectionIntro"]}>
-            A Cohort is not a public roster or a Project. It can ask to use an
-            independently operated Space when its participants and the Space
-            operator agree.
+            You choose what to share. Joining does not publish your profile or
+            open your projects. Hosts publish session announcements separately.
           </p>
         </div>
       </section>

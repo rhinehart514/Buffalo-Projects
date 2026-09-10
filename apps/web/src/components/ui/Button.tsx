@@ -11,8 +11,6 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
-import { TextMorph } from "./TextMorph";
-
 import { AnimatedActionStatusIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 
@@ -104,9 +102,7 @@ export function Button({
   // Keep the caller's label readable while the indicator enters its own slot.
   const statusContent = (
     <>
-      <span className="ui-action-label">
-        {isTextLabel(children) ? <TextMorph>{children}</TextMorph> : children}
-      </span>
+      <span className="ui-action-label">{children}</span>
       <span className="ui-action-status" aria-hidden="true">
         {resolvedStatus ? (
           <AnimatedActionStatusIcon
@@ -126,7 +122,7 @@ export function Button({
       data-slot="button"
       data-variant={variant}
       data-status={resolvedStatus}
-      aria-busy={isPending || undefined}
+      aria-busy={isPending || props["aria-busy"] || undefined}
       disabled={isDisabled}
       type={type ?? "button"}
     >

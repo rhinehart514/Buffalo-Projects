@@ -13,6 +13,7 @@ import {
 import type { CohortSpaceRequest } from "@/cohorts/spaceRequests";
 import { createCohortSpaceRequests } from "@/composition/cohortSpaceRequests";
 import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
+import { OrganizationCapabilityError } from "@/organizations/capabilities";
 import { SpaceCapabilityError } from "@/spaces/capabilities";
 
 /** Keep management route handlers small and make their auth/error behavior identical. */
@@ -108,6 +109,14 @@ export function invalidateCohortProjection(
 ): void {
   try {
     revalidateTag(`cohort:${cohortId}`);
+    revalidatePath("/", "page");
+    revalidatePath("/events", "page");
+    revalidatePath("/api/cohorts");
+    revalidatePath("/api/cohorts/sessions");
+    revalidatePath("/events/calendar.ics");
+    revalidatePath("/cohorts/[slug]", "page");
+    revalidatePath("/organizations/[slug]", "page");
+    revalidatePath("/spaces/[slug]", "page");
     revalidateTag(`cohort-public:${cohortId}`);
     revalidatePath(`/api/cohorts/${cohortId}/public`);
     revalidatePath(`/api/cohorts/${cohortId}`);
@@ -121,6 +130,15 @@ export function invalidateCohortProjection(
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Route failures are normalized into a safe response at this boundary.
 export function mapCohortError(error: unknown): NextResponse {
+  if (error instanceof OrganizationCapabilityError) {
+    return NextResponse.json(
+      {
+        error:
+          "You need publishing authority for that organization to attach it.",
+      },
+      { status: 403 },
+    );
+  }
   if (error instanceof SpaceCapabilityError) {
     if (error.code === "unauthorized" || error.code === "not-found") {
       return privateUnavailableResponse();
@@ -258,6 +276,8 @@ export function privateMeetingView(
     endsAt: meeting.endsAt,
     provider: meeting.provider,
     meetingUrl: meeting.meetingUrl,
+    location: meeting.location ?? null,
+    agenda: meeting.agenda ?? null,
     status: meeting.status,
   };
 }

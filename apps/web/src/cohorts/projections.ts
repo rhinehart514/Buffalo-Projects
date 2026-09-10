@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   cohortIdSchema,
+  cohortMeetingProviderSchema,
   cohortLifecycleSchema,
   cohortMeetingSummarySchema,
   cohortNotificationPermissionSchema,
@@ -17,7 +18,7 @@ import { freezeDeep } from "./freezeDeep";
 import { isPublicCohortSummary } from "./policy";
 
 export const COHORT_PUBLIC_PROJECTION_VERSION = "1.0.0" as const;
-export const COHORT_PRIVATE_PROJECTION_VERSION = "2.0.0" as const;
+export const COHORT_PRIVATE_PROJECTION_VERSION = "2.1.0" as const;
 
 const publicSummarySchema = z
   .object({
@@ -47,6 +48,8 @@ const participantProjectionSchema = z
     role: cohortParticipantRoleSchema,
     status: cohortParticipantStatusSchema,
     notificationPermission: cohortNotificationPermissionSchema,
+    isSelf: z.boolean().optional(),
+    invitationAddress: z.string().optional(),
     publicDisplay: z
       .object({
         enabled: z.boolean(),
@@ -65,7 +68,9 @@ const privateMeetingProjectionSchema = z
     title: z.string().min(1),
     startsAt: cohortTimestampSchema,
     endsAt: cohortTimestampSchema,
-    provider: z.enum(["external", "livekit"]),
+    provider: cohortMeetingProviderSchema,
+    location: z.string().nullable().optional(),
+    agenda: z.string().nullable().optional(),
     meetingUrl: z.string().url().nullable(),
     status: z.enum(["scheduled", "cancelled", "completed"]),
   })
@@ -140,6 +145,8 @@ function projectPrivateMeeting(
     endsAt: meeting.endsAt,
     provider: meeting.provider,
     meetingUrl: meeting.meetingUrl,
+    location: meeting.location ?? null,
+    agenda: meeting.agenda ?? null,
     status: meeting.status,
   });
 }
@@ -153,7 +160,11 @@ export function projectPrivateCohort(
   cohort: CohortRecordV1,
   participants: readonly CohortParticipantV1[],
   meetings: readonly CohortMeetingV1[],
-  options: { readonly generatedAt?: string } = {},
+  options: {
+    readonly generatedAt?: string;
+    readonly viewerSubjectId?: string;
+    readonly invitationAddresses?: ReadonlyMap<string, string>;
+  } = {},
 ): CohortPrivateProjectionV1 {
   cohortRecordSchema.parse(cohort);
   const projection: CohortPrivateProjectionV1 = {
@@ -162,7 +173,17 @@ export function projectPrivateCohort(
     kind: "cohort-private",
     generatedAt: options.generatedAt ?? new Date().toISOString(),
     cohort,
-    participants: participants.map(projectParticipantForCohort),
+    participants: participants.map((participant) => ({
+      ...projectParticipantForCohort(participant),
+      isSelf: participant.subjectId === options.viewerSubjectId,
+      ...(options.invitationAddresses?.get(participant.subjectId)
+        ? {
+            invitationAddress: options.invitationAddresses.get(
+              participant.subjectId,
+            ),
+          }
+        : {}),
+    })),
     meetings: meetings.map(projectPrivateMeeting),
   };
   return freezeDeep(projection);

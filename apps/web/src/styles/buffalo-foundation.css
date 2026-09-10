@@ -100,7 +100,7 @@ body:has(.bp-system[data-material="workspace"]) {
   --bp-map-mark-surface: rgb(255 253 247 / 96%);
   --bp-map-mark-artwork: #ffffff;
   --bp-map-mark-border: rgb(16 42 54 / 24%);
-  --bp-map-mark-shadow: 0 6px 18px rgb(16 42 54 / 18%);
+  --bp-map-mark-shadow: 0 2px 5px rgb(16 42 54 / 12%);
   --bp-map-mark-size: 2.65rem;
   --bp-map-anchor-size: 3rem;
   --bp-map-event: #d9553d;

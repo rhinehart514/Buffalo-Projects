@@ -18,6 +18,7 @@ import {
   cohortRevisionNumberSchema,
   cohortUpdateCommandSchema,
 } from "@/cohorts/contracts";
+import { authorizeOrganizationCapability } from "@/organizations/capabilities";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -66,6 +67,16 @@ export async function PATCH(
     const input = cohortUpdateCommandSchema.parse({
       schemaVersion: body["schemaVersion"],
       expectedRevision: body["expectedRevision"],
+      ...(body["convenerOrganizationId"] === undefined
+        ? {}
+        : { convenerOrganizationId: body["convenerOrganizationId"] }),
+      ...(body["lifecycle"] === undefined
+        ? {}
+        : { lifecycle: body["lifecycle"] }),
+      ...(body["visibility"] === undefined
+        ? {}
+        : { visibility: body["visibility"] }),
+      ...(body["slug"] === undefined ? {} : { slug: body["slug"] }),
       ...(body["name"] === undefined ? {} : { name: body["name"] }),
       ...(body["purpose"] === undefined ? {} : { purpose: body["purpose"] }),
       ...(body["cadence"] === undefined ? {} : { cadence: body["cadence"] }),
@@ -77,6 +88,13 @@ export async function PATCH(
         subjectId: subject.uid,
         expectedRevision: input.expectedRevision,
         requestId: requestIdFrom(body),
+        authorizeOrganization: async (organizationId) => {
+          await authorizeOrganizationCapability(
+            organizationId,
+            { subjectId: subject.uid, kind: "person" },
+            "publish",
+          );
+        },
       },
       cohortId,
       input,

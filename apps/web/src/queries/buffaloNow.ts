@@ -168,6 +168,7 @@ function fallbackOrganizationSlug(value: string): string {
 export function getBuffaloNowProjection(
   today = new Date().toISOString().slice(0, 10),
   generatedAt = new Date().toISOString(),
+  additionalEvents: readonly BuffaloNowEvent[] = [],
 ): BuffaloNowProjection {
   const jobs: BuffaloNowJob[] = [];
   const events: BuffaloNowEvent[] = [];
@@ -225,7 +226,7 @@ export function getBuffaloNowProjection(
     });
   }
 
-  for (const event of published.events) {
+  for (const event of [...published.events, ...additionalEvents]) {
     events.push({
       id: event.id,
       seriesKey: event.seriesKey,

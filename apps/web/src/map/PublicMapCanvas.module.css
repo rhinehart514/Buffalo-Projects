@@ -52,7 +52,7 @@
   z-index: 0;
   display: flex;
   min-height: 2.75rem;
-  max-width: 11.5rem;
+  max-width: 13.5rem;
   align-items: center;
   gap: 0.55rem;
   padding: 0.38rem 0.72rem 0.38rem 0.42rem;
@@ -60,14 +60,12 @@
     color-mix(in srgb, var(--bp-signal-active) 24%, var(--bp-border));
   border-radius: var(--bp-radius-selection);
   outline: 1px solid color-mix(in srgb, var(--bp-surface) 88%, transparent);
-  background: color-mix(in srgb, var(--bp-surface) 91%, transparent);
+  background: var(--bp-surface);
   box-shadow:
-    0 0.45rem 1.5rem color-mix(in srgb, var(--bp-text) 12%, transparent),
+    var(--bp-map-mark-shadow),
     inset 0 1px var(--bp-surface-highlight);
   color: var(--bp-text);
   text-align: left;
-  -webkit-backdrop-filter: blur(18px) saturate(125%);
-  backdrop-filter: blur(18px) saturate(125%);
   animation: areaMarkerArrival var(--bp-motion-exit) var(--bp-ease-out) both;
   animation-delay: calc(var(--area-index) * 16ms);
   transition:
@@ -121,14 +119,14 @@
 }
 
 .areaCopy strong {
-  font-size: 0.67rem;
+  font-size: 0.75rem;
   font-weight: 720;
   letter-spacing: -0.012em;
 }
 
 .areaCopy small {
   color: var(--bp-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.6875rem;
   font-weight: 540;
 }
 
@@ -244,7 +242,7 @@
   height: 2.25rem;
   padding: 0.14rem;
   outline-width: 1px;
-  box-shadow: 0 5px 16px color-mix(in srgb, var(--bp-text) 13%, transparent);
+  box-shadow: var(--bp-map-mark-shadow);
 }
 
 .logoMarker[data-precision="area"] .markerInitials {
@@ -265,7 +263,7 @@
   border: 1px solid color-mix(in srgb, var(--bp-signal-active) 30%, transparent);
   border-radius: var(--bp-radius-control);
   background: color-mix(in srgb, var(--bp-surface) 94%, transparent);
-  box-shadow: 0 5px 14px color-mix(in srgb, var(--bp-text) 12%, transparent);
+  box-shadow: var(--bp-map-mark-shadow);
   color: var(--bp-signal-active);
   font-size: 0.54rem;
   font-weight: 760;
@@ -286,7 +284,7 @@
     color-mix(in srgb, var(--bp-signal-active) 22%, var(--bp-border));
   border-radius: var(--bp-radius-selection);
   background: color-mix(in srgb, var(--bp-surface-raised) 96%, transparent);
-  box-shadow: 0 5px 16px color-mix(in srgb, var(--bp-text) 12%, transparent);
+  box-shadow: var(--bp-map-mark-shadow);
   color: var(--bp-text);
   font-size: 0.6rem;
   font-weight: 650;

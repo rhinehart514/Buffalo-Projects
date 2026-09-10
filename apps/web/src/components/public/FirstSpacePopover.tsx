@@ -84,7 +84,7 @@ export function FirstSpacePopover({
             more people can meet, work together, and build lasting connections.
           </p>
           <p className={styles["plan"]}>
-            We’re starting at 469 Franklin with two in-person cohorts: startup
+            We’re starting at 469 Franklin with in-person cohorts: startup
             people and business leaders.
           </p>
           <p className={styles["plan"]}>

@@ -1,7 +1,7 @@
 import { createPublicMapSearchHandler } from "./handler";
 
+import { getPublicMapItemsWithPublishedSessions } from "@/composition/publicMap";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
-import { getPublicMapItems } from "@/map/data";
 import { interpretPublicSearchQuery } from "@/map/publicSearchAi";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 
@@ -22,7 +22,7 @@ export const POST = createPublicMapSearchHandler({
     );
     return response ? { allowed: false, response } : generic;
   },
-  getItems: getPublicMapItems,
+  getItems: getPublicMapItemsWithPublishedSessions,
   interpretQuery: (query, history, request) =>
     interpretPublicSearchQuery(query, ipIdentifier(request), history),
 });

@@ -72,7 +72,7 @@ export default function LearnAiBuffaloGuide() {
           Start with the kind of room you want
         </h2>
         <p className="mt-4">
-          Buffalo Projects is planning two in-person cohorts at 469 Franklin for
+          Buffalo Projects is planning in-person cohorts at 469 Franklin for
           startup people and business leaders to work through challenges
           together. Cohorts start October 13, 2026; meeting times and
           participation will be confirmed separately.

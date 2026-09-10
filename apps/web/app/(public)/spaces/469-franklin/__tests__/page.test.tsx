@@ -15,7 +15,7 @@ describe("FranklinSpacePage", () => {
       screen.getByText(/469 Franklin controls what happens in the building/i),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByText(/planning two in-person cohorts here/i)[0],
+      screen.getAllByText(/planning in-person cohorts here/i)[0],
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Visit 469 Franklin ↗" }),
@@ -70,6 +70,6 @@ describe("FranklinSpacePage", () => {
       canonical: "https://buffaloprojects.com/spaces/469-franklin",
     });
     expect(metadata.robots).toEqual({ index: false, follow: false });
-    expect(metadata.description).toMatch(/planning two in-person cohorts/i);
+    expect(metadata.description).toMatch(/planning in-person cohorts/i);
   });
 });

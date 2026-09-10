@@ -11,6 +11,7 @@ import type { PublicMapItem, PublicMapSpaceReference } from "./types";
 import {
   getBuffaloNowProjection,
   type BuffaloNowProjection,
+  type BuffaloNowEvent,
 } from "@/queries/buffaloNow";
 
 /** Render a Buffalo Now read model as the accountless geographic surface. */
@@ -37,8 +38,13 @@ export function getPublicMapFieldProjection(
   today = new Date().toISOString().slice(0, 10),
   generatedAt = new Date().toISOString(),
   spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
+  additionalEvents: readonly BuffaloNowEvent[] = [],
 ): PublicMapFieldProjection {
-  const buffaloNow = getBuffaloNowProjection(today, generatedAt);
+  const buffaloNow = getBuffaloNowProjection(
+    today,
+    generatedAt,
+    additionalEvents,
+  );
   const items = renderBuffaloNowMap(buffaloNow, spacesByPlaceId).map(
     projectPublicMapFieldItem,
   );
@@ -71,8 +77,13 @@ export function getPublicMapObjectInspectorProjection(
   today = new Date().toISOString().slice(0, 10),
   generatedAt = new Date().toISOString(),
   spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
+  additionalEvents: readonly BuffaloNowEvent[] = [],
 ): PublicMapObjectInspectorProjection | null {
-  const buffaloNow = getBuffaloNowProjection(today, generatedAt);
+  const buffaloNow = getBuffaloNowProjection(
+    today,
+    generatedAt,
+    additionalEvents,
+  );
   const item = renderBuffaloNowMap(buffaloNow, spacesByPlaceId).find(
     (candidate) => candidate.id === itemId,
   );

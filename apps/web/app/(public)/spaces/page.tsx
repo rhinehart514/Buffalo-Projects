@@ -33,7 +33,7 @@ export default async function SpacesPage() {
         <h1 className={styles["title"]}>Spaces in Buffalo</h1>
         <p className={styles["lede"]}>
           Register a place you operate. Spaces is in beta, starting with Buffalo
-          Projects’ two planned in-person cohorts at 469 Franklin.
+          Projects’ planned in-person cohorts at 469 Franklin.
         </p>
         <nav
           className={styles["audienceLinks"]}
@@ -80,9 +80,8 @@ export default async function SpacesPage() {
                 469 Franklin
               </h2>
               <p className={styles["sectionIntro"]}>
-                Buffalo Projects is planning two in-person cohorts here: one for
-                startup people and one for business leaders. Bring a bottleneck.
-                No selling.
+                Buffalo Projects is planning in-person cohorts here: for startup
+                people and business leaders. Bring a bottleneck. No selling.
               </p>
               <div className={styles["plannedActions"]}>
                 <Link

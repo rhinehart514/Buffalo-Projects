@@ -11,8 +11,11 @@ import {
   unauthorizedResponse,
 } from "../../../_shared";
 
-import { updateMeetingStatus } from "@/cohorts/capabilities";
-import { cohortMeetingStatusSchema } from "@/cohorts/contracts";
+import { updateMeetingStatus, updateMeeting } from "@/cohorts/capabilities";
+import {
+  cohortMeetingStatusSchema,
+  cohortMeetingUpdateSchema,
+} from "@/cohorts/contracts";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -35,19 +38,39 @@ export async function PATCH(
 
   try {
     const body = await readJsonRecord(request);
-    const status = cohortMeetingStatusSchema.parse(body["status"]);
-    const repository = getCohortRepository();
-    const meeting = await updateMeetingStatus(
-      {
-        repository,
-        subjectId: subject.uid,
-        expectedRevision: expectedRevisionFrom(body),
-        requestId: requestIdFrom(body),
-      },
-      cohortId,
-      meetingId,
-      status,
+    const details = Object.fromEntries(
+      Object.entries(body).filter(
+        ([key]) =>
+          !["schemaVersion", "expectedRevision", "requestId"].includes(key),
+      ),
     );
+    const updates = cohortMeetingUpdateSchema.parse(details);
+    const repository = getCohortRepository();
+    const context = {
+      repository,
+      subjectId: subject.uid,
+      expectedRevision: expectedRevisionFrom(body),
+      requestId: requestIdFrom(body),
+    };
+    const meeting =
+      Object.keys(updates).length === 1 && updates.status
+        ? await updateMeetingStatus(
+            context,
+            cohortId,
+            meetingId,
+            cohortMeetingStatusSchema.parse(updates.status),
+          )
+        : await updateMeeting(
+            {
+              repository,
+              subjectId: subject.uid,
+              expectedRevision: expectedRevisionFrom(body),
+              requestId: requestIdFrom(body),
+            },
+            cohortId,
+            meetingId,
+            updates,
+          );
     invalidateCohortProjection(cohortId);
     return dataResponse(privateMeetingView(meeting));
   } catch (error) {

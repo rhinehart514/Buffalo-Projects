@@ -12,6 +12,12 @@ import {
 
 import workbench from "../../Workbench.module.css";
 
+import { cohortFetch } from "@/cohorts/CohortConnections";
+import { CohortSessions } from "@/cohorts/CohortSessions";
+import { CohortChoice } from "@/cohorts/CohortWorkPanel";
+import { CohortWorkPanel, CohortOutcome } from "@/cohorts/CohortWorkPanel";
+import { ParticipantActions } from "@/cohorts/ParticipantActions";
+import type { CohortPrivateMeetingProjectionV1 } from "@/cohorts/projections";
 import { Alert } from "@/components/ui/Alert";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
@@ -32,6 +38,9 @@ interface CohortProjection {
     id: string;
     name: string;
     lifecycle: string;
+    visibility: string;
+    slug: string | null;
+    convenerOrganizationId: string | null;
     purpose: string | null;
     cadence: string | null;
     revision: number;
@@ -41,17 +50,11 @@ interface CohortProjection {
     id: string;
     role: CohortRole;
     status: string;
+    isSelf?: boolean;
+    invitationAddress?: string;
     publicDisplay: { enabled: boolean; name: string | null };
   }>;
-  meetings: Array<{
-    id: string;
-    title: string;
-    startsAt: string;
-    endsAt: string;
-    provider: string;
-    meetingUrl: string | null;
-    status: string;
-  }>;
+  meetings: CohortPrivateMeetingProjectionV1[];
   spaceRequests: Array<{
     id: string;
     spaceId: string;
@@ -162,6 +165,53 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
   const [name, setName] = useState("");
   const [purpose, setPurpose] = useState("");
   const [cadence, setCadence] = useState("");
+  const [lifecycle, setLifecycle] = useState("forming");
+  const [visibility, setVisibility] = useState("private");
+  const [slug, setSlug] = useState("");
+  const [joinRequests, setJoinRequests] = useState<
+    Array<{ id: string; name: string; email: string; question: string }>
+  >([]);
+  const [organizationId, setOrganizationId] = useState("");
+  const [organizationOptions, setOrganizationOptions] = useState<
+    Record<string, string>
+  >({ "": "Independent group" });
+  useEffect(() => {
+    void cohortFetch<{
+      resources: Array<{
+        type: string;
+        id: string;
+        name: string;
+        canManage: boolean;
+      }>;
+    }>("/api/manage/resources")
+      .then(
+        (result: {
+          resources: Array<{
+            type: string;
+            id: string;
+            name: string;
+            canManage: boolean;
+          }>;
+        }) => {
+          setOrganizationOptions({
+            "": "Independent group",
+            ...Object.fromEntries(
+              result.resources
+                .filter(
+                  (item) => item.type === "organization" && item.canManage,
+                )
+                .map((item) => [item.id, item.name]),
+            ),
+          });
+        },
+      )
+      .catch(() => {
+        /* Independent groups remain available; association is checked on save. */
+      });
+  }, []);
+  const [meetingProvider, setMeetingProvider] = useState("in-person");
+  const [meetingLocation, setMeetingLocation] = useState("");
+  const [meetingAgenda, setMeetingAgenda] = useState("");
   const [saving, setSaving] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showMeetingForm, setShowMeetingForm] = useState(false);
@@ -225,13 +275,18 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
     string | null
   >(null);
   const [exporting, setExporting] = useState(false);
+  const [closeOpen, setCloseOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
-  const canEdit = role === "convener";
-  const canInvite = role === "convener";
-  const canManageMeetings = role === "convener" || role === "facilitator";
-  const canRequestSpace = role === "convener";
+  const canEdit =
+    role === "convener" && projection?.cohort.lifecycle !== "closed";
+  const canInvite = canEdit;
+  const canManageMeetings =
+    (role === "convener" || role === "facilitator") &&
+    projection?.cohort.lifecycle !== "closed";
+  const canRequestSpace = canEdit;
   const requestFocused = useRef(false);
   useEffect(() => {
     if (
@@ -291,6 +346,12 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
           const invitationResponse = await authorizedFetch(
             `/api/manage/cohorts/${cohortId}/invitations`,
           );
+          const requests = await authorizedFetch(
+            `/api/manage/cohorts/${cohortId}/requests`,
+          );
+          setJoinRequests(
+            await readData(requests, "Unable to load requests to join."),
+          );
           nextInvitations = await readData<Invitation[]>(
             invitationResponse,
             "Unable to load invitations.",
@@ -302,6 +363,10 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
         setName(detail.cohort.name);
         setPurpose(detail.cohort.purpose ?? "");
         setCadence(detail.cohort.cadence ?? "");
+        setLifecycle(detail.cohort.lifecycle);
+        setVisibility(detail.cohort.visibility);
+        setSlug(detail.cohort.slug ?? "");
+        setOrganizationId(detail.cohort.convenerOrganizationId ?? "");
         setState("ready");
       } catch (cause) {
         if (cause instanceof CohortRequestError && cause.status === 404) {
@@ -376,6 +441,10 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
             name: name.trim(),
             purpose: purpose.trim() || null,
             cadence: cadence.trim() || null,
+            lifecycle,
+            visibility,
+            slug: slug.trim() || null,
+            convenerOrganizationId: organizationId || null,
           }),
         },
       );
@@ -409,7 +478,9 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
             title: meetingTitle.trim(),
             startsAt: new Date(meetingTimes.startsAt).toISOString(),
             endsAt: new Date(meetingTimes.endsAt).toISOString(),
-            provider: "external",
+            provider: meetingProvider,
+            location: meetingLocation.trim() || null,
+            agenda: meetingAgenda.trim() || null,
             meetingUrl: meetingUrl.trim() || null,
           }),
         },
@@ -674,7 +745,7 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
           </ButtonLink>
           <PageHeader
             className="mt-7"
-            eyebrow={`${titleCase(projection.cohort.lifecycle)} · Private Cohort · ${titleCase(role)}`}
+            eyebrow={`${titleCase(projection.cohort.lifecycle)} · ${projection.cohort.visibility === "public-summary" ? "Public summary" : "Private Cohort"} · ${titleCase(role)}`}
             title={projection.cohort.name}
             description={
               projection.cohort.purpose ??
@@ -697,7 +768,9 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
       <nav className={workbench["navigation"]} aria-label="Cohort sections">
         <a href="#next-meeting-heading">Next meeting</a>
         <a href="#people-heading">People</a>
-        <a href="#space-heading">Meet in person</a>
+        {canRequestSpace || projection.spaceRequests.length > 0 ? (
+          <a href="#space-heading">Meet in person</a>
+        ) : null}
         <a href="#records-heading">Records</a>
       </nav>
       {notice ? (
@@ -722,7 +795,9 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
           className="mb-10 max-w-2xl"
           padding="xl"
         >
-          <h2 className="text-lg font-semibold">Shared context</h2>
+          <h2 className="text-lg font-semibold">
+            Shared context and publication
+          </h2>
           <div className="mt-6 grid gap-5">
             <Field.Root>
               <Field.Label>Cohort name</Field.Label>
@@ -740,6 +815,100 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
                 rows={4}
               />
             </Field.Root>
+            <CohortChoice
+              label="Host organization"
+              value={organizationId}
+              onChange={setOrganizationId}
+              items={organizationOptions}
+            />
+            <Field.Root>
+              <Field.Label>Group status</Field.Label>
+              <Select.Root
+                value={lifecycle}
+                onValueChange={(value) => {
+                  if (value) {
+                    setLifecycle(value);
+                    if (value !== "active") {
+                      setVisibility("private");
+                    }
+                  }
+                }}
+                items={{
+                  forming: "Forming",
+                  active: "Active",
+                  paused: "Paused",
+                  closed: "Closed",
+                }}
+              >
+                <Select.Trigger>
+                  <Select.Value />
+                </Select.Trigger>
+                <Select.Portal>
+                  <Select.Positioner>
+                    <Select.Popup>
+                      {projection.cohort.lifecycle === "forming" ? (
+                        <Select.Item value="forming">Forming</Select.Item>
+                      ) : null}
+                      <Select.Item value="active">Active</Select.Item>
+                      <Select.Item value="paused">Paused</Select.Item>
+                    </Select.Popup>
+                  </Select.Positioner>
+                </Select.Portal>
+              </Select.Root>
+              <Field.Description>
+                Activation requires a convener and another person to accept
+                participation. Pausing also withdraws the public summary.
+              </Field.Description>
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>Discovery</Field.Label>
+              <Select.Root
+                value={visibility}
+                onValueChange={(value) => {
+                  if (value) {
+                    setVisibility(value);
+                  }
+                }}
+                items={{
+                  private: "Private",
+                  "public-summary": "Publish a summary",
+                }}
+              >
+                <Select.Trigger>
+                  <Select.Value />
+                </Select.Trigger>
+                <Select.Portal>
+                  <Select.Positioner>
+                    <Select.Popup>
+                      <Select.Item value="private">Private</Select.Item>
+                      <Select.Item value="public-summary">
+                        Publish a summary
+                      </Select.Item>
+                    </Select.Popup>
+                  </Select.Positioner>
+                </Select.Portal>
+              </Select.Root>
+              <Field.Description>
+                Only active groups can publish. The name, purpose, rhythm, and
+                next meeting time become public. People, locations, links, and
+                shared work stay private.
+              </Field.Description>
+            </Field.Root>
+            {visibility === "public-summary" ? (
+              <Field.Root>
+                <Field.Label>Public page address</Field.Label>
+                <Input
+                  value={slug}
+                  onChange={(event) => setSlug(event.target.value)}
+                  required
+                  pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                  placeholder="your-cohort"
+                />
+                <Field.Description>
+                  buffaloprojects.com/cohorts/{slug || "your-cohort"}
+                </Field.Description>
+              </Field.Root>
+            ) : null}
             <Field.Root>
               <Field.Label>Rhythm</Field.Label>
               <Input
@@ -768,7 +937,7 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
       >
         <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
-            <p className="eyebrow-strong">Continue virtually</p>
+            <p className="eyebrow-strong">Next session</p>
             <h2
               id="next-meeting-heading"
               className="mt-3 text-2xl font-semibold tracking-tight"
@@ -784,6 +953,14 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
                 <p className="mt-3 text-base text-foreground-secondary">
                   {formatDate(nextMeeting.startsAt)}
                 </p>
+                {nextMeeting.agenda ? (
+                  <p className="mt-4 whitespace-pre-wrap text-foreground-secondary">
+                    {nextMeeting.agenda}
+                  </p>
+                ) : null}
+                {nextMeeting.meetingUrl && nextMeeting.location ? (
+                  <p className="mt-4">{nextMeeting.location}</p>
+                ) : null}
                 {nextMeeting.meetingUrl ? (
                   <ButtonLink
                     className="mt-5"
@@ -794,14 +971,14 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
                   </ButtonLink>
                 ) : (
                   <p className="mt-4 text-sm text-foreground-tertiary">
-                    No meeting link has been added.
+                    {nextMeeting.location ??
+                      "The host will confirm how to attend."}
                   </p>
                 )}
               </>
             ) : (
               <p className="mt-3 max-w-xl text-sm leading-6 text-foreground-secondary">
-                Choose a time and add a meeting link so everyone knows when to
-                return.
+                Set a time, meeting place, and a useful question to prepare for.
               </p>
             )}
           </div>
@@ -867,6 +1044,51 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
               </Field.Root>
             </div>
             <Field.Root>
+              <Field.Label>How you’ll meet</Field.Label>
+              <Select.Root
+                value={meetingProvider}
+                onValueChange={(value) => {
+                  if (value) {
+                    setMeetingProvider(value);
+                  }
+                }}
+                items={{ "in-person": "In person", external: "Online" }}
+              >
+                <Select.Trigger>
+                  <Select.Value />
+                </Select.Trigger>
+                <Select.Portal>
+                  <Select.Positioner>
+                    <Select.Popup>
+                      <Select.Item value="in-person">In person</Select.Item>
+                      <Select.Item value="external">Online</Select.Item>
+                    </Select.Popup>
+                  </Select.Positioner>
+                </Select.Portal>
+              </Select.Root>
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>Meeting location</Field.Label>
+              <Input
+                value={meetingLocation}
+                onChange={(event) => setMeetingLocation(event.target.value)}
+                required={meetingProvider === "in-person"}
+              />
+              <Field.Description>
+                Confirm use with the Space operator before scheduling. Entering
+                a location does not reserve it.
+              </Field.Description>
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>What to bring or work through</Field.Label>
+              <Textarea
+                value={meetingAgenda}
+                onChange={(event) => setMeetingAgenda(event.target.value)}
+                maxLength={2000}
+                rows={3}
+              />
+            </Field.Root>
+            <Field.Root>
               <Field.Label>Private meeting link</Field.Label>
               <Input
                 type="url"
@@ -875,7 +1097,7 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
                 placeholder="https://"
               />
               <Field.Description>
-                Optional. This link is never returned by public Cohort routes.
+                Required for online meetings. Visible only to this group.
               </Field.Description>
             </Field.Root>
             <Button
@@ -889,15 +1111,65 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
         ) : null}
       </section>
 
+      <CohortSessions
+        cohortId={cohortId}
+        revision={projection.cohort.revision}
+        meetings={projection.meetings}
+        canManage={canManageMeetings}
+        canPublish={canEdit}
+        requests={projection.spaceRequests}
+        onChanged={() => load(true)}
+      />
+      <CohortWorkPanel
+        cohortId={cohortId}
+        readOnly={projection.cohort.lifecycle === "closed"}
+      />
+      <CohortOutcome cohortId={cohortId} />
+      {canInvite && joinRequests.length ? (
+        <section className="my-8" aria-labelledby="join-requests-heading">
+          <h2 id="join-requests-heading" className="text-2xl font-semibold">
+            Requests to join
+          </h2>
+          <p className="mt-3 text-foreground-secondary">
+            These people asked to join this group. Review fit and availability
+            before creating an invitation.
+          </p>
+          <ul className="mt-4 divide-y divide-border">
+            {joinRequests.map((request) => (
+              <li key={request.id} className="py-4">
+                <h3 className="font-semibold">{request.name}</h3>
+                <p className="mt-2 whitespace-pre-wrap">{request.question}</p>
+                <p className="mt-2 text-sm">{request.email}</p>
+                <Button
+                  variant="secondary"
+                  className="mt-3"
+                  onClick={() => {
+                    setInviteAddress(request.email);
+                    document
+                      .getElementById("people-heading")
+                      ?.scrollIntoView({ block: "start" });
+                  }}
+                >
+                  Prepare invitation
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <div className="mt-12 grid gap-12 lg:grid-cols-[1.05fr_0.95fr]">
         <section aria-labelledby="people-heading">
           <div className="flex items-baseline justify-between gap-3">
             <div>
               <h2 id="people-heading" className="text-lg font-semibold">
-                People continuing
+                {role === "participant"
+                  ? "Your participation"
+                  : "People continuing"}
               </h2>
               <p className="mt-1 text-sm text-foreground-secondary">
-                Identity stays private unless a member chose a display name.
+                Conveners can see the addresses used for accepted invitations.
+                The roster is never public.
               </p>
             </div>
             <span className="text-xs tabular-nums text-foreground-tertiary">
@@ -916,337 +1188,365 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
               {projection.participants.map((participant) => (
                 <li
                   key={participant.id}
-                  className="flex items-center justify-between gap-4 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-4 py-3 text-sm"
                 >
                   <span className="font-medium">
-                    {participant.publicDisplay.enabled &&
-                    participant.publicDisplay.name
-                      ? participant.publicDisplay.name
-                      : "Private member"}
+                    {participant.isSelf
+                      ? "You"
+                      : participant.publicDisplay.enabled &&
+                          participant.publicDisplay.name
+                        ? participant.publicDisplay.name
+                        : (participant.invitationAddress ?? "Private member")}
                   </span>
                   <span className="text-foreground-tertiary">
                     {titleCase(participant.role)} ·{" "}
                     {titleCase(participant.status)}
                   </span>
+                  {canEdit &&
+                  !participant.isSelf &&
+                  participant.status === "active" ? (
+                    <ParticipantActions
+                      cohortId={cohortId}
+                      participantId={participant.id}
+                      label={
+                        participant.publicDisplay.name ??
+                        participant.invitationAddress ??
+                        "this participant"
+                      }
+                      role={participant.role}
+                      revision={projection.cohort.revision}
+                      onChanged={() => load(true)}
+                    />
+                  ) : null}
                 </li>
               ))}
             </ul>
           )}
         </section>
 
-        <section aria-labelledby="invitations-heading">
-          <h2 id="invitations-heading" className="text-lg font-semibold">
-            Invitations
-          </h2>
-          {canInvite ? (
-            <>
-              <form
-                onSubmit={(event) => void invite(event)}
-                className="mt-5 grid gap-4"
+        {canInvite ? (
+          <section aria-labelledby="invitations-heading">
+            <h2 id="invitations-heading" className="text-lg font-semibold">
+              Invitations
+            </h2>
+            {canInvite ? (
+              <>
+                <form
+                  onSubmit={(event) => void invite(event)}
+                  className="mt-5 grid gap-4"
+                >
+                  <Field.Root>
+                    <Field.Label>Email</Field.Label>
+                    <Input
+                      type="email"
+                      value={inviteAddress}
+                      onChange={(event) => setInviteAddress(event.target.value)}
+                      required
+                    />
+                  </Field.Root>
+                  <Field.Root>
+                    <Field.Label nativeLabel={false}>Role</Field.Label>
+                    <Select.Root
+                      value={inviteRole}
+                      items={{
+                        participant: "Participant",
+                        facilitator: "Facilitator",
+                      }}
+                      onValueChange={(value) => {
+                        if (
+                          value === "participant" ||
+                          value === "facilitator"
+                        ) {
+                          setInviteRole(value);
+                        }
+                      }}
+                    >
+                      <Select.Trigger>
+                        <Select.Value />
+                      </Select.Trigger>
+                      <Select.Portal>
+                        <Select.Positioner>
+                          <Select.Popup>
+                            <Select.Item value="participant">
+                              Participant
+                            </Select.Item>
+                            <Select.Item value="facilitator">
+                              Facilitator
+                            </Select.Item>
+                          </Select.Popup>
+                        </Select.Positioner>
+                      </Select.Portal>
+                    </Select.Root>
+                  </Field.Root>
+                  <Button
+                    type="submit"
+                    variant="secondary"
+                    status={inviting ? "pending" : undefined}
+                    disabled={!inviteAddress.trim()}
+                  >
+                    Issue seven-day invitation
+                  </Button>
+                </form>
+                {inviteHref ? (
+                  <div
+                    className="mt-5 border-l-2 border-success/50 pl-4"
+                    role="status"
+                  >
+                    <p className="text-sm font-medium">
+                      Copy this private invitation link now. It will not appear
+                      again.
+                    </p>
+                    <code className="mt-2 block break-all text-xs text-foreground-secondary">
+                      {inviteHref}
+                    </code>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="mt-2"
+                      onClick={() =>
+                        void navigator.clipboard.writeText(inviteHref)
+                      }
+                    >
+                      Copy invitation link
+                    </Button>
+                  </div>
+                ) : null}
+                {invitations.length === 0 ? (
+                  <EmptyState
+                    className="mt-7"
+                    size="sm"
+                    title="No open invitations"
+                    description="Invitations are deliberate, expiring grants. They do not create public profiles."
+                  />
+                ) : (
+                  <ul className="mt-7 divide-y divide-border">
+                    {invitations.map((invitation) => (
+                      <li key={invitation.id} className="py-3 text-sm">
+                        <span className="font-medium">
+                          {invitation.invitedAddress}
+                        </span>
+                        <span className="mt-1 block text-xs text-foreground-tertiary">
+                          {titleCase(invitation.intendedRole)} ·{" "}
+                          {titleCase(invitation.status)} · expires{" "}
+                          {new Date(invitation.expiresAt).toLocaleDateString()}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : (
+              <EmptyState
+                className="mt-5"
+                variant="permission"
+                size="sm"
+                title="Invitation controls are unavailable"
+                description="Only a convener can issue or review invitations. Your current role can still use this room."
+              />
+            )}
+          </section>
+        ) : null}
+      </div>
+
+      {canRequestSpace || projection.spaceRequests.length > 0 ? (
+        <section
+          aria-labelledby="space-heading"
+          className="mt-14 border-t border-border pt-9"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="max-w-2xl">
+              <p className="eyebrow-strong">Space access</p>
+              <h2
+                id="space-heading"
+                tabIndex={-1}
+                className="mt-3 text-xl font-semibold"
               >
+                Ask a Space to host the group
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+                A Space request is useful when meeting in person changes what
+                the group can do. It does not transfer the Cohort or its roster
+                to the Space operator.
+              </p>
+            </div>
+            {canRequestSpace ? (
+              <Button
+                variant="secondary"
+                onClick={() => setShowSpaceForm((open) => !open)}
+              >
+                {showSpaceForm ? "Cancel request" : "Request a Space"}
+              </Button>
+            ) : (
+              <p className="max-w-xs text-sm text-foreground-tertiary">
+                Only a convener can contact a Space for the group.
+              </p>
+            )}
+          </div>
+          {showSpaceForm && canRequestSpace ? (
+            <form
+              onSubmit={(event) => void requestSpace(event)}
+              className="mt-8 grid max-w-2xl gap-5 border-l-2 border-border-hover pl-5"
+            >
+              {linkedSpace ? (
+                <div className="rounded-xl border border-border p-4">
+                  <p className="text-xs text-foreground-secondary">
+                    Selected Space
+                  </p>
+                  <p className="mt-1 text-base font-medium">
+                    {linkedSpace.name}
+                  </p>
+                  <Link
+                    className="mt-2 inline-flex min-h-10 items-center text-sm text-[var(--bp-signal-ink)]"
+                    href={`/spaces/${linkedSpace.slug}`}
+                  >
+                    Review Space details →
+                  </Link>
+                </div>
+              ) : (
                 <Field.Root>
-                  <Field.Label>Email</Field.Label>
+                  <Field.Label>Space id</Field.Label>
                   <Input
-                    type="email"
-                    value={inviteAddress}
-                    onChange={(event) => setInviteAddress(event.target.value)}
+                    value={spaceId}
+                    onChange={(event) => setSpaceId(event.target.value)}
+                    required
+                  />
+                  <Field.Description>
+                    <Link
+                      href="/spaces"
+                      className="text-[var(--bp-signal-ink)] underline"
+                    >
+                      Browse Spaces
+                    </Link>{" "}
+                    and choose a group from the Space’s page to fill this in
+                    automatically.
+                  </Field.Description>
+                </Field.Root>
+              )}
+              <Field.Root>
+                <Field.Label>What would the room make possible?</Field.Label>
+                <Textarea
+                  value={spacePurpose}
+                  onChange={(event) => setSpacePurpose(event.target.value)}
+                  rows={3}
+                  required
+                />
+              </Field.Root>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field.Root>
+                  <Field.Label>Starts</Field.Label>
+                  <Input
+                    type="datetime-local"
+                    value={spaceTimes.startsAt}
+                    onChange={(event) =>
+                      setSpaceTimes((current) => ({
+                        ...current,
+                        startsAt: event.target.value,
+                      }))
+                    }
                     required
                   />
                 </Field.Root>
                 <Field.Root>
-                  <Field.Label nativeLabel={false}>Role</Field.Label>
-                  <Select.Root
-                    value={inviteRole}
-                    items={{
-                      participant: "Participant",
-                      facilitator: "Facilitator",
-                    }}
-                    onValueChange={(value) => {
-                      if (value === "participant" || value === "facilitator") {
-                        setInviteRole(value);
-                      }
-                    }}
-                  >
-                    <Select.Trigger>
-                      <Select.Value />
-                    </Select.Trigger>
-                    <Select.Portal>
-                      <Select.Positioner>
-                        <Select.Popup>
-                          <Select.Item value="participant">
-                            Participant
-                          </Select.Item>
-                          <Select.Item value="facilitator">
-                            Facilitator
-                          </Select.Item>
-                        </Select.Popup>
-                      </Select.Positioner>
-                    </Select.Portal>
-                  </Select.Root>
-                </Field.Root>
-                <Button
-                  type="submit"
-                  variant="secondary"
-                  status={inviting ? "pending" : undefined}
-                  disabled={!inviteAddress.trim()}
-                >
-                  Issue seven-day invitation
-                </Button>
-              </form>
-              {inviteHref ? (
-                <div
-                  className="mt-5 border-l-2 border-success/50 pl-4"
-                  role="status"
-                >
-                  <p className="text-sm font-medium">
-                    Copy this private invitation link now. It will not appear
-                    again.
-                  </p>
-                  <code className="mt-2 block break-all text-xs text-foreground-secondary">
-                    {inviteHref}
-                  </code>
-                  <Button
-                    variant="link"
-                    size="sm"
-                    className="mt-2"
-                    onClick={() =>
-                      void navigator.clipboard.writeText(inviteHref)
+                  <Field.Label>Ends</Field.Label>
+                  <Input
+                    type="datetime-local"
+                    value={spaceTimes.endsAt}
+                    onChange={(event) =>
+                      setSpaceTimes((current) => ({
+                        ...current,
+                        endsAt: event.target.value,
+                      }))
                     }
-                  >
-                    Copy invitation link
-                  </Button>
-                </div>
-              ) : null}
-              {invitations.length === 0 ? (
-                <EmptyState
-                  className="mt-7"
-                  size="sm"
-                  title="No open invitations"
-                  description="Invitations are deliberate, expiring grants. They do not create public profiles."
+                    required
+                  />
+                </Field.Root>
+              </div>
+              <Field.Root>
+                <Field.Label>Approximate group size</Field.Label>
+                <Input
+                  type="number"
+                  min="1"
+                  value={groupSize}
+                  onChange={(event) => setGroupSize(event.target.value)}
+                  required
                 />
-              ) : (
-                <ul className="mt-7 divide-y divide-border">
-                  {invitations.map((invitation) => (
-                    <li key={invitation.id} className="py-3 text-sm">
-                      <span className="font-medium">
-                        {invitation.invitedAddress}
-                      </span>
-                      <span className="mt-1 block text-xs text-foreground-tertiary">
-                        {titleCase(invitation.intendedRole)} ·{" "}
-                        {titleCase(invitation.status)} · expires{" "}
-                        {new Date(invitation.expiresAt).toLocaleDateString()}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
+              </Field.Root>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field.Root>
+                  <Field.Label>Contact name</Field.Label>
+                  <Input
+                    value={contactName}
+                    onChange={(event) => setContactName(event.target.value)}
+                    required
+                  />
+                </Field.Root>
+                <Field.Root>
+                  <Field.Label>Contact email or phone</Field.Label>
+                  <Input
+                    value={contactAddress}
+                    onChange={(event) => setContactAddress(event.target.value)}
+                    required
+                  />
+                </Field.Root>
+              </div>
+              <Button
+                type="submit"
+                variant="secondary"
+                status={requestingSpace ? "pending" : undefined}
+                disabled={
+                  !spaceId.trim() ||
+                  !spacePurpose.trim() ||
+                  !contactName.trim() ||
+                  !contactAddress.trim()
+                }
+              >
+                Send private request
+              </Button>
+            </form>
+          ) : null}
+          {projection.spaceRequests.length === 0 ? (
+            <p className="mt-7 text-sm text-foreground-tertiary">
+              No Space requests yet. Confirm access with an operator before
+              meeting in their Space.
+            </p>
           ) : (
-            <EmptyState
-              className="mt-5"
-              variant="permission"
-              size="sm"
-              title="Invitation controls are unavailable"
-              description="Only a convener can issue or review invitations. Your current role can still use this room."
-            />
+            <ul className="mt-7 divide-y divide-border">
+              {projection.spaceRequests.map((request) => (
+                <li
+                  key={request.id}
+                  className="grid gap-2 py-4 text-sm sm:grid-cols-[1fr_auto]"
+                >
+                  <div>
+                    <span className="font-medium">{request.spaceId}</span>
+                    <p className="mt-1 text-foreground-secondary">
+                      {request.purposeSummary}
+                    </p>
+                    {canRequestSpace && request.state === "requested" ? (
+                      <Button
+                        variant="link"
+                        size="sm"
+                        status={
+                          withdrawingRequestId === request.id
+                            ? "pending"
+                            : undefined
+                        }
+                        className="mt-2"
+                        onClick={() => void withdrawSpaceRequest(request)}
+                      >
+                        Withdraw request
+                      </Button>
+                    ) : null}
+                  </div>
+                  <span className="text-foreground-tertiary">
+                    {titleCase(request.state)} ·{" "}
+                    {formatDate(request.requestedWindow.startsAt)}
+                  </span>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
-      </div>
-
-      <section
-        aria-labelledby="space-heading"
-        className="mt-14 border-t border-border pt-9"
-      >
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div className="max-w-2xl">
-            <p className="eyebrow-strong">Optional later step</p>
-            <h2
-              id="space-heading"
-              tabIndex={-1}
-              className="mt-3 text-xl font-semibold"
-            >
-              Ask a Space to host the group
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-              A Space request is useful when meeting in person changes what the
-              group can do. It does not transfer the Cohort or its roster to the
-              Space operator.
-            </p>
-          </div>
-          {canRequestSpace ? (
-            <Button
-              variant="secondary"
-              onClick={() => setShowSpaceForm((open) => !open)}
-            >
-              {showSpaceForm ? "Cancel request" : "Request a Space"}
-            </Button>
-          ) : (
-            <p className="max-w-xs text-sm text-foreground-tertiary">
-              Only a convener can contact a Space for the group.
-            </p>
-          )}
-        </div>
-        {showSpaceForm && canRequestSpace ? (
-          <form
-            onSubmit={(event) => void requestSpace(event)}
-            className="mt-8 grid max-w-2xl gap-5 border-l-2 border-border-hover pl-5"
-          >
-            {linkedSpace ? (
-              <div className="rounded-xl border border-border p-4">
-                <p className="text-xs text-foreground-secondary">
-                  Selected Space
-                </p>
-                <p className="mt-1 text-base font-medium">{linkedSpace.name}</p>
-                <Link
-                  className="mt-2 inline-flex min-h-10 items-center text-sm text-[var(--bp-signal-ink)]"
-                  href={`/spaces/${linkedSpace.slug}`}
-                >
-                  Review Space details →
-                </Link>
-              </div>
-            ) : (
-              <Field.Root>
-                <Field.Label>Space id</Field.Label>
-                <Input
-                  value={spaceId}
-                  onChange={(event) => setSpaceId(event.target.value)}
-                  required
-                />
-                <Field.Description>
-                  <Link
-                    href="/spaces"
-                    className="text-[var(--bp-signal-ink)] underline"
-                  >
-                    Browse Spaces
-                  </Link>{" "}
-                  and choose a group from the Space’s page to fill this in
-                  automatically.
-                </Field.Description>
-              </Field.Root>
-            )}
-            <Field.Root>
-              <Field.Label>What would the room make possible?</Field.Label>
-              <Textarea
-                value={spacePurpose}
-                onChange={(event) => setSpacePurpose(event.target.value)}
-                rows={3}
-                required
-              />
-            </Field.Root>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field.Root>
-                <Field.Label>Starts</Field.Label>
-                <Input
-                  type="datetime-local"
-                  value={spaceTimes.startsAt}
-                  onChange={(event) =>
-                    setSpaceTimes((current) => ({
-                      ...current,
-                      startsAt: event.target.value,
-                    }))
-                  }
-                  required
-                />
-              </Field.Root>
-              <Field.Root>
-                <Field.Label>Ends</Field.Label>
-                <Input
-                  type="datetime-local"
-                  value={spaceTimes.endsAt}
-                  onChange={(event) =>
-                    setSpaceTimes((current) => ({
-                      ...current,
-                      endsAt: event.target.value,
-                    }))
-                  }
-                  required
-                />
-              </Field.Root>
-            </div>
-            <Field.Root>
-              <Field.Label>Approximate group size</Field.Label>
-              <Input
-                type="number"
-                min="1"
-                value={groupSize}
-                onChange={(event) => setGroupSize(event.target.value)}
-                required
-              />
-            </Field.Root>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field.Root>
-                <Field.Label>Contact name</Field.Label>
-                <Input
-                  value={contactName}
-                  onChange={(event) => setContactName(event.target.value)}
-                  required
-                />
-              </Field.Root>
-              <Field.Root>
-                <Field.Label>Contact email or phone</Field.Label>
-                <Input
-                  value={contactAddress}
-                  onChange={(event) => setContactAddress(event.target.value)}
-                  required
-                />
-              </Field.Root>
-            </div>
-            <Button
-              type="submit"
-              variant="secondary"
-              status={requestingSpace ? "pending" : undefined}
-              disabled={
-                !spaceId.trim() ||
-                !spacePurpose.trim() ||
-                !contactName.trim() ||
-                !contactAddress.trim()
-              }
-            >
-              Send private request
-            </Button>
-          </form>
-        ) : null}
-        {projection.spaceRequests.length === 0 ? (
-          <p className="mt-7 text-sm text-foreground-tertiary">
-            No Space requests. The Cohort remains virtual-first.
-          </p>
-        ) : (
-          <ul className="mt-7 divide-y divide-border">
-            {projection.spaceRequests.map((request) => (
-              <li
-                key={request.id}
-                className="grid gap-2 py-4 text-sm sm:grid-cols-[1fr_auto]"
-              >
-                <div>
-                  <span className="font-medium">{request.spaceId}</span>
-                  <p className="mt-1 text-foreground-secondary">
-                    {request.purposeSummary}
-                  </p>
-                  {canRequestSpace && request.state === "requested" ? (
-                    <Button
-                      variant="link"
-                      size="sm"
-                      status={
-                        withdrawingRequestId === request.id
-                          ? "pending"
-                          : undefined
-                      }
-                      className="mt-2"
-                      onClick={() => void withdrawSpaceRequest(request)}
-                    >
-                      Withdraw request
-                    </Button>
-                  ) : null}
-                </div>
-                <span className="text-foreground-tertiary">
-                  {titleCase(request.state)} ·{" "}
-                  {formatDate(request.requestedWindow.startsAt)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      ) : null}
 
       <section
         aria-labelledby="records-heading"
@@ -1267,12 +1567,41 @@ export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
           >
             Export {role === "convener" ? "Cohort" : "my participation"}
           </Button>
+          {canEdit ? (
+            <Button variant="destructive" onClick={() => setCloseOpen(true)}>
+              Close cohort
+            </Button>
+          ) : null}
           <Button variant="destructive" onClick={() => setLeaveOpen(true)}>
             Leave Cohort
           </Button>
         </div>
       </section>
 
+      <ConfirmDialog
+        open={closeOpen}
+        onOpenChange={setCloseOpen}
+        title="Close this cohort permanently?"
+        description="Participants can still read and export their records. The public summary and sessions disappear. This group cannot be reopened; pause it in settings if you intend to return."
+        confirmLabel="Close permanently"
+        destructive
+        loading={closing}
+        onConfirm={() => {
+          setClosing(true);
+          void cohortFetch(`/api/manage/cohorts/${cohortId}`, {
+            method: "DELETE",
+            body: JSON.stringify({
+              expectedRevision: projection.cohort.revision,
+            }),
+          })
+            .then(async () => {
+              setCloseOpen(false);
+              await load(true);
+            })
+            .catch((cause) => handleFailure(cause, "Unable to close cohort."))
+            .finally(() => setClosing(false));
+        }}
+      />
       <ConfirmDialog
         open={leaveOpen}
         onOpenChange={setLeaveOpen}

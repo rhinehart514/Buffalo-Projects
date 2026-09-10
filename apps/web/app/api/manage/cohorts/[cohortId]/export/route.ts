@@ -8,6 +8,7 @@ import {
 } from "../../_shared";
 
 import { exportCohortForSubject } from "@/cohorts/capabilities";
+import { listCohortWork } from "@/cohorts/work";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -33,12 +34,20 @@ export async function GET(
       { repository: getCohortRepository(), subjectId: subject.uid },
       cohortId,
     );
-    return NextResponse.json(data, {
-      headers: {
-        "content-disposition": `attachment; filename="cohort-${cohortId}-export.json"`,
-        "cache-control": "no-store",
+    const sharedWork = (
+      await listCohortWork(cohortId, subject.uid, undefined, { all: true })
+    )
+      .filter((item) => data.exportedRole === "convener" || item.canWithdraw)
+      .map(({ canWithdraw: _canWithdraw, ...item }) => item);
+    return NextResponse.json(
+      { ...data, data: { ...data.data, sharedWork } },
+      {
+        headers: {
+          "content-disposition": `attachment; filename="cohort-${cohortId}-export.json"`,
+          "cache-control": "no-store",
+        },
       },
-    });
+    );
   } catch (error) {
     return mapCohortError(error);
   }

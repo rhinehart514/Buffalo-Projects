@@ -18,6 +18,39 @@ describe("CohortInterestForm", () => {
       { status: 200 },
     );
 
+  it("keeps the confirmation label readable and prevents duplicate requests while pending", async () => {
+    const user = userEvent.setup();
+    let finish!: (response: Response) => void;
+    const fetchMock = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    global.fetch = fetchMock;
+    render(<CohortInterestForm cohortGroups={["startup"]} />);
+    await user.type(screen.getByLabelText("Email"), "builder@example.com");
+    await user.click(
+      screen.getByRole("checkbox", { name: /Email me about these cohorts/ }),
+    );
+    const button = screen.getByRole("button", {
+      name: "Send confirmation link",
+    });
+    await user.click(button);
+    expect(button).toHaveAccessibleName("Send confirmation link");
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toHaveAttribute("data-status", "pending");
+    expect(button).toBeDisabled();
+    expect(button.querySelector('[data-slot="text-morph"]')).toBeNull();
+    await user.click(button);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    finish(new Response("", { status: 500 }));
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(button).not.toHaveAttribute("aria-busy");
+    expect(button).toHaveAccessibleName("Send confirmation link");
+    expect(screen.getByLabelText("Email")).toHaveValue("builder@example.com");
+  });
+
   it("preserves the chosen cohort and saves both selections with registration", async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn().mockImplementation(successResponse);

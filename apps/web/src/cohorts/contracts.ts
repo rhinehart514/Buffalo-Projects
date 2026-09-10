@@ -7,7 +7,7 @@ import { z } from "zod";
  */
 export const COHORT_SCHEMA_VERSION = 1 as const;
 /** Version 2 exports only Cohort-owned records; Space queues remain Space-owned. */
-export const COHORT_EXPORT_VERSION = "2.0.0" as const;
+export const COHORT_EXPORT_VERSION = "2.1.0" as const;
 
 const opaqueIdPattern = /^[A-Za-z0-9][A-Za-z0-9:_-]{0,199}$/u;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
@@ -280,7 +280,11 @@ export const cohortMeetingStatusSchema = z.enum([
   "completed",
 ]);
 
-export const cohortMeetingProviderSchema = z.enum(["external", "livekit"]);
+export const cohortMeetingProviderSchema = z.enum([
+  "external",
+  "livekit",
+  "in-person",
+]);
 
 export const cohortMeetingSchema = z
   .object({
@@ -293,6 +297,8 @@ export const cohortMeetingSchema = z
     provider: cohortMeetingProviderSchema,
     /** Private meeting URL. It must never enter a public projection. */
     meetingUrl: z.string().url().nullable(),
+    location: optionalText(500).optional(),
+    agenda: optionalText(2_000).optional(),
     status: cohortMeetingStatusSchema,
     createdBySubjectId: cohortIdSchema,
     createdAt: cohortTimestampSchema,
@@ -308,6 +314,13 @@ export const cohortMeetingSchema = z
         message: "must be after startsAt",
       });
     }
+    if (meeting.provider === "in-person" && !meeting.location?.trim()) {
+      context.addIssue({
+        code: "custom",
+        path: ["location"],
+        message: "In-person sessions require a meeting location",
+      });
+    }
     if (meeting.provider === "external" && !meeting.meetingUrl) {
       context.addIssue({
         code: "custom",
@@ -317,6 +330,21 @@ export const cohortMeetingSchema = z
     }
   });
 export type CohortMeetingV1 = z.infer<typeof cohortMeetingSchema>;
+
+export const cohortMeetingUpdateSchema = z
+  .object({
+    title: nonEmptyText(200).optional(),
+    startsAt: cohortTimestampSchema.optional(),
+    endsAt: cohortTimestampSchema.optional(),
+    provider: cohortMeetingProviderSchema.optional(),
+    meetingUrl: z.string().url().nullable().optional(),
+    location: optionalText(500).optional(),
+    agenda: optionalText(2_000).optional(),
+    status: cohortMeetingStatusSchema.optional(),
+  })
+  .strict()
+  .refine((value) => Object.keys(value).length > 0, "Choose a session change");
+export type CohortMeetingUpdate = z.infer<typeof cohortMeetingUpdateSchema>;
 
 export const cohortRequestedWindowSchema = z
   .object({
@@ -425,6 +453,8 @@ export const cohortMeetingCreateCommandSchema = z
     endsAt: cohortTimestampSchema,
     provider: cohortMeetingProviderSchema,
     meetingUrl: z.string().url().nullable(),
+    location: optionalText(500).optional(),
+    agenda: optionalText(2_000).optional(),
   })
   .strict()
   .superRefine((meeting, context) => {
@@ -433,6 +463,13 @@ export const cohortMeetingCreateCommandSchema = z
         code: "custom",
         path: ["endsAt"],
         message: "must be after startsAt",
+      });
+    }
+    if (meeting.provider === "in-person" && !meeting.location?.trim()) {
+      context.addIssue({
+        code: "custom",
+        path: ["location"],
+        message: "In-person sessions require a meeting location",
       });
     }
     if (meeting.provider === "external" && !meeting.meetingUrl) {
@@ -479,6 +516,22 @@ export const cohortExportSchema = z
         meetings: z.array(cohortMeetingSchema),
         grants: z.array(cohortGrantSchema),
         invitations: z.array(cohortInvitationSchema),
+        sharedWork: z
+          .array(
+            z
+              .object({
+                id: z.string().uuid(),
+                title: z.string(),
+                authorName: z.string(),
+                kind: z.enum(["ask", "progress", "resource", "decision"]),
+                body: z.string(),
+                url: z.string().url().nullable(),
+                meetingId: cohortIdSchema.nullable(),
+                createdAt: cohortTimestampSchema,
+              })
+              .strict(),
+          )
+          .optional(),
       })
       .strict(),
   })

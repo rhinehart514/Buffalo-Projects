@@ -27,6 +27,29 @@ describe("Button", () => {
     expect(button).toHaveAttribute("data-status", "pending");
   });
 
+  it("replaces changing action labels as intact text", () => {
+    const { rerender } = render(<Button>Save Project</Button>);
+    rerender(<Button status="pending">Saving…</Button>);
+    const button = screen.getByRole("button", { name: "Saving…" });
+    expect(button.textContent).toBe("Saving…");
+    expect(button.querySelector('[data-slot="text-morph"]')).toBeNull();
+    rerender(<Button status="success">Saved</Button>);
+    expect(button.textContent).toBe("Saved");
+    expect(button).toHaveAccessibleName("Saved");
+  });
+
+  it("preserves busy semantics supplied by a caller", () => {
+    render(
+      <Button aria-busy disabled>
+        Sending…
+      </Button>,
+    );
+    expect(screen.getByRole("button", { name: "Sending…" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+  });
+
   it("gives styled links native link semantics", () => {
     const ref = createRef<HTMLAnchorElement>();
 

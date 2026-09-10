@@ -32,6 +32,22 @@ import {
 } from "./[cohortId]/space-requests/route";
 import { DELETE as cancelSpaceRequest } from "./[cohortId]/space-requests/[requestId]/route";
 
+import {
+  GET as listWork,
+  POST as shareWork,
+  DELETE as withdrawWork,
+} from "./[cohortId]/work/route";
+import {
+  GET as listPublications,
+  POST as publishSession,
+  DELETE as withdrawSession,
+} from "./[cohortId]/sessions/route";
+import {
+  GET as listJoinRequests,
+  POST as requestToJoin,
+  DELETE as withdrawJoinRequest,
+} from "./[cohortId]/requests/route";
+
 const context = {
   params: Promise.resolve({
     cohortId: "cohort-1",
@@ -61,6 +77,15 @@ async function expectUnauthorized(result: Promise<Response>): Promise<void> {
 
 describe("Cohort management authentication boundary", () => {
   it("rejects every private management operation without a bearer subject", async () => {
+    await expectUnauthorized(listWork(request("GET"), context));
+    await expectUnauthorized(shareWork(request("POST"), context));
+    await expectUnauthorized(withdrawWork(request("DELETE"), context));
+    await expectUnauthorized(listPublications(request("GET"), context));
+    await expectUnauthorized(publishSession(request("POST"), context));
+    await expectUnauthorized(withdrawSession(request("DELETE"), context));
+    await expectUnauthorized(listJoinRequests(request("GET"), context));
+    await expectUnauthorized(requestToJoin(request("POST"), context));
+    await expectUnauthorized(withdrawJoinRequest(request("DELETE"), context));
     await expectUnauthorized(listCohorts(request("GET")));
     await expectUnauthorized(createCohort(request("POST")));
     await expectUnauthorized(getCohort(request("GET"), context));

@@ -65,6 +65,8 @@ export async function POST(
       endsAt: body["endsAt"],
       provider: body["provider"],
       meetingUrl: body["meetingUrl"],
+      location: body["location"],
+      agenda: body["agenda"],
     });
     const repository = getCohortRepository();
     const meeting = await createMeeting(

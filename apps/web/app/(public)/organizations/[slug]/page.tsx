@@ -7,6 +7,7 @@ import {
   organizationDescription,
 } from "./OrganizationPublicView";
 
+import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import {
@@ -143,6 +144,9 @@ export default async function OrganizationPage({ params }: Props) {
         spaces={spaces}
         offerings={offerings.map(publicOrganizationOffering)}
       />
+      <div className="mx-auto max-w-5xl px-6">
+        <PublicCohortList organizationId={organization.id} />
+      </div>
     </>
   );
 }

@@ -11,7 +11,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const TITLE =
   "Startup and business leader cohorts in Buffalo | Buffalo Projects";
 const DESCRIPTION =
-  "Two planned in-person cohorts at 469 Franklin for startup people and business leaders. Cohorts start October 13, 2026. Meeting times and participation will be confirmed separately.";
+  "Planned in-person cohorts at 469 Franklin for startup people and business leaders. Cohorts start October 13, 2026. Meeting times and participation will be confirmed separately.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -45,7 +45,7 @@ const workingRoomQuestions = [
   {
     question: "What are the cohorts?",
     answer:
-      "Two planned in-person groups at 469 Franklin: startup people and business leaders. Bring a challenge to work through together. No selling.",
+      "Planned in-person groups at 469 Franklin: startup people and business leaders. Bring a challenge to work through together. No selling.",
   },
   {
     question: "Are meetings scheduled yet?",
@@ -121,8 +121,8 @@ export default async function OpenCohortPage({
           Find your people.
         </h1>
         <p className="mt-6 max-w-[680px] text-lg leading-8 text-[var(--bp-text-muted)]">
-          Two planned cohorts: startup people and business leaders. Bring a
-          challenge to work through together in person. No selling.
+          Cohorts for startup people and business leaders. Bring a challenge to
+          work through together in person. No selling.
         </p>
         <div className="mt-8 max-w-[680px] border-l-2 border-[var(--bp-signal-active)] pl-5 text-sm leading-7 text-[var(--bp-text-muted)]">
           {OPEN_COHORT_INTEREST.planningWindow} at {OPEN_COHORT_INTEREST.place}.

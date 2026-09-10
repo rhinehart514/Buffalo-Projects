@@ -172,7 +172,10 @@ export function OrganizationPublicView({
             </nav>
             <div className={styles["representative"]}>
               <h2>Represent this organization?</h2>
-              <p>Manage your offerings and information with your team.</p>
+              <p>
+                Organization editing is in early access. Request access for your
+                team.
+              </p>
               <Link
                 className={styles["stewardshipLink"]}
                 href={stewardshipHref(organization)}
