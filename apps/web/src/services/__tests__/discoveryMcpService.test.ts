@@ -48,6 +48,12 @@ vi.mock("@/services/workEntryService", () => ({
   getWorkEntries: vi.fn(),
 }));
 
+vi.mock("@/services/discoverySavedSearchService", () => ({
+  deleteDiscoverySavedSearch: vi.fn(),
+  listDiscoverySavedSearches: vi.fn(),
+  saveDiscoverySearch: vi.fn(),
+}));
+
 import {
   getDiscoveryBuilderProfileByHandle,
   searchBuildersForDiscovery,
@@ -56,6 +62,7 @@ import { getBuilderProjects, getProjectById } from "@/projects/repository";
 import { getBuilder } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/services/vouchService";
 import { getWorkEntries } from "@/services/workEntryService";
+import { saveDiscoverySearch } from "@/services/discoverySavedSearchService";
 import { callDiscoveryMcpTool } from "../discoveryMcpService";
 
 const identity = {
@@ -109,6 +116,27 @@ describe("discovery MCP project responses", () => {
     vi.clearAllMocks();
   });
 
+  it("keeps saved searches inside the authenticated organization", async () => {
+    vi.mocked(saveDiscoverySearch).mockResolvedValue({
+      id: "search-1",
+      name: "React founders",
+      filters: { skills: ["React"] },
+      createdAt: "2026-09-11T00:00:00.000Z",
+      updatedAt: "2026-09-11T00:00:00.000Z",
+    });
+
+    const result = await callDiscoveryMcpTool(identity, "save_builder_search", {
+      name: "React founders",
+      filters: { skills: ["React"] },
+    });
+
+    expect(saveDiscoverySearch).toHaveBeenCalledWith("org-1", {
+      name: "React founders",
+      filters: { skills: ["React"] },
+    });
+    expect(result).toMatchObject({ savedSearch: { id: "search-1" } });
+  });
+
   it("does not inherit recruiter consent for an unclassified organization", async () => {
     await expect(
       callDiscoveryMcpTool(
@@ -120,7 +148,7 @@ describe("discovery MCP project responses", () => {
         {},
       ),
     ).rejects.toThrow(
-      "Organization type is not supported by this compatibility endpoint.",
+      "Organization type is not supported by this Discovery endpoint.",
     );
   });
 

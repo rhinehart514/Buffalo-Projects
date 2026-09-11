@@ -130,18 +130,24 @@ describe("/api/jobs/mcp", () => {
     expect(body.result.capabilities.tools).toBeDefined();
   });
 
-  it("lists one read-only jobs search tool", async () => {
+  it("lists the read-only jobs tools", async () => {
     const response = await POST(
       mcpRequest({ id: 2, method: "tools/list", params: {} }),
     );
     const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(body.result.tools).toHaveLength(1);
-    expect(body.result.tools[0]).toMatchObject({
-      name: "search_jobs",
-      annotations: { readOnlyHint: true, destructiveHint: false },
-    });
+    expect(
+      body.result.tools.map((tool: { name: string }) => tool.name),
+    ).toEqual(["search_jobs", "get_job", "list_job_sources"]);
+    expect(
+      body.result.tools.every(
+        (tool: {
+          annotations: { readOnlyHint: boolean; destructiveHint: boolean };
+        }) =>
+          tool.annotations.readOnlyHint && !tool.annotations.destructiveHint,
+      ),
+    ).toBe(true);
   });
 
   it("searches with non-identifying criteria and returns source authority", async () => {
@@ -298,6 +304,6 @@ describe("/api/jobs/mcp", () => {
 
     expect(body.authentication.required).toBe(false);
     expect(body.privacy).toContain("does not accept resumes");
-    expect(body.tools).toEqual(["search_jobs"]);
+    expect(body.tools).toEqual(["search_jobs", "get_job", "list_job_sources"]);
   });
 });

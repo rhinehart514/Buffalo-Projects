@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { AccessBoundariesTab } from "./tabs/AccessBoundariesTab";
 import { CohortsTab } from "./tabs/CohortsTab";
+import { DiscoveryOrgsTab } from "./tabs/DiscoveryOrgsTab";
 import { LogsTab } from "./tabs/LogsTab";
 import { OrganizationClaimsTab } from "./tabs/OrganizationClaimsTab";
 import { UsersTab } from "./tabs/UsersTab";
@@ -33,6 +34,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "users", label: "Users" },
   { key: "access", label: "Access" },
   { key: "stewardship", label: "Stewardship" },
+  { key: "discovery", label: "Discovery" },
   { key: "vouches", label: "Vouches" },
   { key: "logs", label: "Logs" },
 ];
@@ -320,6 +322,8 @@ export function AdminDashboard() {
           {tab === "vouches" && <VouchesTab />}
 
           {tab === "cohort" && <CohortsTab />}
+
+          {tab === "discovery" && <DiscoveryOrgsTab />}
 
           {tab === "logs" && <LogsTab />}
         </m.div>

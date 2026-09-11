@@ -9,6 +9,8 @@ import {
   JOB_SECTORS,
   JOB_SOURCE_TIERS,
   JOB_WORK_MODES,
+  getPublishedJobById,
+  listPublishedJobSources,
   searchPublishedJobs,
   type JobSearchQuery,
 } from "@/services/jobSearchService";
@@ -59,6 +61,10 @@ export const searchJobsMcpInputSchema = z
   .strict();
 
 export type SearchJobsMcpInput = z.infer<typeof searchJobsMcpInputSchema>;
+
+const getJobMcpInputSchema = z
+  .object({ id: z.string().min(1).max(512) })
+  .strict();
 
 interface JobsMcpServerOptions {
   onSearchCompleted?: (result: {
@@ -127,20 +133,24 @@ function toAgentJob(
   };
 }
 
+function jobsGuidance() {
+  return {
+    applicationAuthority:
+      "The job seeker decides whether to apply. This tool never submits applications.",
+    sourceAuthority:
+      "Open the canonical application URL before acting; the credited source remains authoritative.",
+    privacy:
+      "Search with non-identifying criteria. Do not send names, contact details, resumes, case notes, disability information, or immigration status.",
+  };
+}
+
 export async function searchJobsForMcp(input: SearchJobsMcpInput) {
   const result = await searchPublishedJobs(toSearchQuery(input));
   return {
     jobs: result.jobs.map(toAgentJob),
     pagination: result.pagination,
     coverage: result.coverage,
-    guidance: {
-      applicationAuthority:
-        "The job seeker decides whether to apply. This tool never submits applications.",
-      sourceAuthority:
-        "Open the canonical application URL before acting; the credited source remains authoritative.",
-      privacy:
-        "Search with non-identifying criteria. Do not send names, contact details, resumes, case notes, disability information, or immigration status.",
-    },
+    guidance: jobsGuidance(),
   };
 }
 
@@ -186,6 +196,59 @@ export function createJobsMcpServer(
             text: JSON.stringify(result, null, 2),
           },
         ],
+        structuredContent: result,
+      };
+    },
+  );
+
+  server.registerTool(
+    "get_job",
+    {
+      title: "Get a Buffalo job",
+      description:
+        "Load one active, source-backed opening by an ID returned from search_jobs.",
+      inputSchema: getJobMcpInputSchema,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    ({ id }) => {
+      const job = getPublishedJobById(id);
+      if (!job) {
+        return {
+          content: [{ type: "text", text: "No active job matched that ID." }],
+          structuredContent: { job: null, guidance: jobsGuidance() },
+        };
+      }
+      const result = { job: toAgentJob(job), guidance: jobsGuidance() };
+      return {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        structuredContent: result,
+      };
+    },
+  );
+
+  server.registerTool(
+    "list_job_sources",
+    {
+      title: "List Buffalo Jobs sources",
+      description:
+        "List source health, check times, and published posting counts for the current Jobs snapshot.",
+      inputSchema: z.object({}).strict(),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    () => {
+      const result = listPublishedJobSources();
+      return {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
         structuredContent: result,
       };
     },

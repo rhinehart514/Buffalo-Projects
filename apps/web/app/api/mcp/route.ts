@@ -1,140 +1,138 @@
+import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { NextResponse } from "next/server";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
-  callDiscoveryMcpTool,
+  createDiscoveryMcpServer,
   discoveryMcpTools,
 } from "@/services/discoveryMcpService";
 import {
   reserveDiscoveryOrgQuery,
   verifyDiscoveryOrgRequest,
 } from "@/services/discoveryOrgService";
-import { logger } from "@/utils/logger";
 
-interface JsonRpcRequest {
-  jsonrpc?: string;
-  id?: string | number | null;
-  method?: string;
-  params?: {
-    name?: string;
-    arguments?: unknown;
-  };
-  tool?: string;
-  arguments?: unknown;
-}
+// Request-scoped reads and writes only. `force-dynamic` keeps Next's
+// `private, no-store` response header on every reply, which is what stops a CDN
+// from ever holding one visitor's answer now that `vercel.json` no longer blanks
+// out caching for the whole `/api` tree.
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
-function jsonRpcResult(id: JsonRpcRequest["id"], result: unknown) {
-  return NextResponse.json({
-    jsonrpc: "2.0",
-    id: id ?? null,
-    result,
+const RESPONSE_HEADERS = {
+  "Cache-Control": "private, no-store",
+  "X-Content-Type-Options": "nosniff",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers":
+    "Authorization, Content-Type, MCP-Protocol-Version, MCP-Session-Id",
+  "Access-Control-Expose-Headers": "MCP-Session-Id",
+} as const;
+
+function withHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(RESPONSE_HEADERS)) {
+    headers.set(name, value);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
   });
 }
 
 function jsonRpcError(
-  id: JsonRpcRequest["id"],
+  id: string | number | null,
   code: number,
   message: string,
   status = 400,
 ) {
-  return NextResponse.json(
-    {
-      jsonrpc: "2.0",
-      id: id ?? null,
-      error: { code, message },
-    },
-    { status },
+  return withHeaders(
+    NextResponse.json(
+      { jsonrpc: "2.0", id, error: { code, message } },
+      { status },
+    ),
   );
 }
 
-export function GET() {
-  return NextResponse.json({
-    name: "Buffalo Discovery MCP",
-    mode: "read-only-compatibility",
-    canonicalWrites: false,
-    tools: discoveryMcpTools,
-  });
+async function requestEnvelope(request: Request) {
+  try {
+    const body = (await request.clone().json()) as Record<string, unknown>;
+    const rawId = body["id"];
+    return {
+      id: typeof rawId === "string" || typeof rawId === "number" ? rawId : null,
+      method: typeof body["method"] === "string" ? body["method"] : null,
+    };
+  } catch {
+    return { id: null, method: null };
+  }
+}
+
+export function GET(request?: Request) {
+  return withHeaders(
+    NextResponse.json({
+      name: "Buffalo Discovery MCP",
+      endpoint: request
+        ? new URL("/api/mcp", request.url).toString()
+        : "https://buffaloprojects.com/api/mcp",
+      transport: "MCP Streamable HTTP",
+      authentication: "Bearer organization key required",
+      canonicalWrites: false,
+      organizationStateWrites: [
+        "save_builder_search",
+        "delete_saved_builder_search",
+      ],
+      tools: discoveryMcpTools.map((tool) => tool.name),
+    }),
+  );
+}
+
+export function OPTIONS() {
+  return new Response(null, { status: 204, headers: RESPONSE_HEADERS });
 }
 
 export async function POST(request: Request) {
-  const identity = await verifyDiscoveryOrgRequest(request);
+  const [identity, envelope] = await Promise.all([
+    verifyDiscoveryOrgRequest(request),
+    requestEnvelope(request),
+  ]);
   if (!identity) {
-    return jsonRpcError(null, -32001, "Unauthorized", 401);
+    return jsonRpcError(envelope.id, -32001, "Unauthorized", 401);
   }
 
   // Per-org burst protection (keyed by org, not IP, so a shared agent runtime
   // can't be throttled by another org's traffic).
   const rateLimit = await enforceApiRateLimit(request, `mcp:${identity.orgId}`);
   if (!rateLimit.allowed && rateLimit.response) {
-    return rateLimit.response;
+    return withHeaders(rateLimit.response);
   }
 
-  let body: JsonRpcRequest;
-  try {
-    body = (await request.json()) as JsonRpcRequest;
-  } catch {
-    return jsonRpcError(null, -32700, "Invalid JSON");
-  }
-
-  try {
-    if (body.method === "initialize") {
-      return jsonRpcResult(body.id, {
-        protocolVersion: "2024-11-05",
-        serverInfo: {
-          name: "buffalo-discovery",
-          version: "0.1.0",
-        },
-        capabilities: {
-          tools: {},
-        },
-      });
-    }
-
-    if (body.method === "tools/list") {
-      return jsonRpcResult(body.id, { tools: discoveryMcpTools });
-    }
-
-    const directTool = body.tool;
-    const calledTool =
-      body.method === "tools/call" ? body.params?.name : directTool;
-    if (!calledTool) {
-      return jsonRpcError(body.id, -32601, "Unsupported MCP method");
-    }
-
-    // Billable tool calls reserve quota atomically; initialize/tools/list are
-    // not billable. Re-reading in the transaction prevents concurrent calls
-    // from all consuming the last available slot.
+  if (
+    envelope.method === "tools/call" ||
+    envelope.method === "resources/read"
+  ) {
     const reservation = await reserveDiscoveryOrgQuery(identity.orgId);
     if (!reservation.ok && reservation.reason === "quota-exceeded") {
       return jsonRpcError(
-        body.id,
+        envelope.id,
         -32002,
         "Query quota exceeded. Contact Buffalo Projects to raise your limit.",
         429,
       );
     }
     if (!reservation.ok) {
-      return jsonRpcError(body.id, -32001, "Unauthorized", 401);
+      return jsonRpcError(envelope.id, -32001, "Unauthorized", 401);
     }
+  }
 
-    const args =
-      body.method === "tools/call" ? body.params?.arguments : body.arguments;
-    const result = await callDiscoveryMcpTool(identity, calledTool, args);
-
-    if (body.method === "tools/call") {
-      return jsonRpcResult(body.id, {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify(result, null, 2),
-          },
-        ],
-      });
-    }
-
-    return NextResponse.json({ result });
-  } catch (err) {
-    logger.error("Discovery MCP request failed:", err);
-    return jsonRpcError(body.id, -32603, "MCP tool failed", 500);
+  const server = createDiscoveryMcpServer(identity);
+  const transport = new WebStandardStreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true,
+  });
+  await server.connect(transport);
+  try {
+    return withHeaders(await transport.handleRequest(request));
+  } finally {
+    await server.close();
   }
 }

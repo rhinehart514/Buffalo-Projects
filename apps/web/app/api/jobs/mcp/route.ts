@@ -91,7 +91,7 @@ export function GET(request: Request) {
       },
       privacy:
         "Send non-identifying search criteria only. Buffalo Jobs does not accept resumes, candidate identities, contact details, or case notes.",
-      tools: ["search_jobs"],
+      tools: ["search_jobs", "get_job", "list_job_sources"],
     }),
   );
 }

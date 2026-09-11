@@ -1,3 +1,7 @@
+import {
+  McpServer,
+  ResourceTemplate,
+} from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import {
@@ -6,6 +10,11 @@ import {
   isProjectVisibleOnBuilderPage,
 } from "@/projects/repository";
 import type { DiscoveryOrgIdentity } from "@/services/discoveryOrgService";
+import {
+  deleteDiscoverySavedSearch,
+  listDiscoverySavedSearches,
+  saveDiscoverySearch,
+} from "@/services/discoverySavedSearchService";
 import {
   filterVouchesToDiscoveryScope,
   getDiscoveryBuilderProfileByHandle,
@@ -54,6 +63,19 @@ const getProjectInputSchema = z
     message: "handle is required",
     path: ["handle"],
   });
+
+const savedSearchFiltersSchema = searchBuildersInputSchema.omit({
+  offset: true,
+});
+const saveSearchInputSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    filters: savedSearchFiltersSchema,
+  })
+  .strict();
+const savedSearchIdInputSchema = z
+  .object({ id: z.string().min(1).max(512) })
+  .strict();
 
 export const discoveryMcpTools = [
   {
@@ -112,12 +134,41 @@ export const discoveryMcpTools = [
       },
     },
   },
+  {
+    name: "save_builder_search",
+    description:
+      "Save Builder search criteria privately for the authenticated organization.",
+    inputSchema: {
+      type: "object",
+      required: ["name", "filters"],
+      properties: {
+        name: { type: "string" },
+        filters: { type: "object" },
+      },
+    },
+  },
+  {
+    name: "list_saved_builder_searches",
+    description:
+      "List private saved searches for the authenticated organization.",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "delete_saved_builder_search",
+    description:
+      "Delete one private saved search for the authenticated organization.",
+    inputSchema: {
+      type: "object",
+      required: ["id"],
+      properties: { id: { type: "string" } },
+    },
+  },
 ] as const;
 
 function orgTypeForDiscovery(identity: DiscoveryOrgIdentity): DiscoveryOrgType {
   if (identity.org.type === "other") {
     throw new Error(
-      "Organization type is not supported by this compatibility endpoint.",
+      "Organization type is not supported by this Discovery endpoint.",
     );
   }
   return identity.org.type;
@@ -204,6 +255,28 @@ export async function callDiscoveryMcpTool(
   name: string,
   args: unknown,
 ): Promise<unknown> {
+  if (name === "save_builder_search") {
+    const input = saveSearchInputSchema.parse(args ?? {});
+    return {
+      savedSearch: await saveDiscoverySearch(identity.orgId, input),
+    };
+  }
+
+  if (name === "list_saved_builder_searches") {
+    z.object({})
+      .strict()
+      .parse(args ?? {});
+    return { savedSearches: await listDiscoverySavedSearches(identity.orgId) };
+  }
+
+  if (name === "delete_saved_builder_search") {
+    const input = savedSearchIdInputSchema.parse(args ?? {});
+    return {
+      id: input.id,
+      deleted: await deleteDiscoverySavedSearch(identity.orgId, input.id),
+    };
+  }
+
   const orgType = orgTypeForDiscovery(identity);
 
   if (name === "search_builders") {
@@ -347,4 +420,244 @@ export async function callDiscoveryMcpTool(
   }
 
   throw new Error(`Unknown discovery MCP tool: ${name}`);
+}
+
+interface DiscoveryMcpServerOptions {
+  callTool?: typeof callDiscoveryMcpTool;
+}
+
+function discoveryToolResult(result: unknown) {
+  return {
+    content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
+    structuredContent: result as Record<string, unknown>,
+  };
+}
+
+function resourceVariable(
+  variables: Record<string, string | string[]>,
+  name: string,
+) {
+  const value = variables[name];
+  if (typeof value !== "string" || !value) {
+    throw new Error("Discovery resource identifier is required.");
+  }
+  return decodeURIComponent(value);
+}
+
+async function callDiscoveryToolSafely(
+  callTool: typeof callDiscoveryMcpTool,
+  identity: DiscoveryOrgIdentity,
+  name: string,
+  input: unknown,
+) {
+  try {
+    return discoveryToolResult(await callTool(identity, name, input));
+  } catch {
+    return {
+      content: [{ type: "text" as const, text: "Discovery tool failed." }],
+      isError: true,
+    };
+  }
+}
+
+export function createDiscoveryMcpServer(
+  identity: DiscoveryOrgIdentity,
+  options: DiscoveryMcpServerOptions = {},
+): McpServer {
+  const callTool = options.callTool ?? callDiscoveryMcpTool;
+  const server = new McpServer(
+    { name: "buffalo-discovery", version: "1.0.0" },
+    {
+      instructions:
+        "Use the discovery tools to find Builders and public Projects who explicitly consented to discovery by this organization type. Saved-search tools only manage this organization's private search criteria. Never infer consent, expose storage identifiers, or treat a result as permission to contact someone.",
+    },
+  );
+  const annotations = {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  } as const;
+
+  server.registerTool(
+    "search_builders",
+    {
+      title: "Search consented Builders",
+      description: discoveryMcpTools[0].description,
+      inputSchema: searchBuildersInputSchema,
+      annotations,
+    },
+    async (input) =>
+      callDiscoveryToolSafely(callTool, identity, "search_builders", input),
+  );
+
+  server.registerResource(
+    "discovery-builder",
+    new ResourceTemplate("buffalo://discovery/builders/{handle}", {
+      list: undefined,
+    }),
+    {
+      title: "Consented Builder profile",
+      description:
+        "A Builder profile and public Projects within this organization's consent scope.",
+      mimeType: "application/json",
+    },
+    async (uri, variables) => {
+      try {
+        const result = await callTool(identity, "get_builder", {
+          handle: resourceVariable(variables, "handle"),
+        });
+        return {
+          contents: [
+            {
+              uri: uri.href,
+              mimeType: "application/json",
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      } catch {
+        throw new Error("Discovery Builder resource is unavailable.");
+      }
+    },
+  );
+
+  server.registerResource(
+    "discovery-project",
+    new ResourceTemplate(
+      "buffalo://discovery/builders/{handle}/projects/{projectId}",
+      { list: undefined },
+    ),
+    {
+      title: "Public Builder Project",
+      description:
+        "A public Project owned by a Builder within this organization's consent scope.",
+      mimeType: "application/json",
+    },
+    async (uri, variables) => {
+      try {
+        const result = await callTool(identity, "get_project", {
+          handle: resourceVariable(variables, "handle"),
+          projectId: resourceVariable(variables, "projectId"),
+        });
+        return {
+          contents: [
+            {
+              uri: uri.href,
+              mimeType: "application/json",
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      } catch {
+        throw new Error("Discovery Project resource is unavailable.");
+      }
+    },
+  );
+
+  server.registerPrompt(
+    "plan_builder_search",
+    {
+      title: "Plan a consent-aware Builder search",
+      description:
+        "Turn an organization need into a narrow Builder search while preserving consent and contact boundaries.",
+      argsSchema: {
+        need: z.string().min(1).max(500),
+      },
+    },
+    ({ need }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              `Find Builders for this need: ${need}`,
+              "Use search_builders with the narrowest supported filters.",
+              "Explain why each result matches using only returned evidence.",
+              "Consent to discovery is not permission to contact. Do not expose storage identifiers or infer private details.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerTool(
+    "save_builder_search",
+    {
+      title: "Save a Builder search",
+      description: discoveryMcpTools[3].description,
+      inputSchema: saveSearchInputSchema,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async (input) =>
+      callDiscoveryToolSafely(callTool, identity, "save_builder_search", input),
+  );
+  server.registerTool(
+    "list_saved_builder_searches",
+    {
+      title: "List saved Builder searches",
+      description: discoveryMcpTools[4].description,
+      inputSchema: z.object({}).strict(),
+      annotations,
+    },
+    async (input) =>
+      callDiscoveryToolSafely(
+        callTool,
+        identity,
+        "list_saved_builder_searches",
+        input,
+      ),
+  );
+  server.registerTool(
+    "delete_saved_builder_search",
+    {
+      title: "Delete a saved Builder search",
+      description: discoveryMcpTools[5].description,
+      inputSchema: savedSearchIdInputSchema,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (input) =>
+      callDiscoveryToolSafely(
+        callTool,
+        identity,
+        "delete_saved_builder_search",
+        input,
+      ),
+  );
+  server.registerTool(
+    "get_builder",
+    {
+      title: "Get a consented Builder",
+      description: discoveryMcpTools[1].description,
+      inputSchema: getBuilderInputSchema,
+      annotations,
+    },
+    async (input) =>
+      callDiscoveryToolSafely(callTool, identity, "get_builder", input),
+  );
+  server.registerTool(
+    "get_project",
+    {
+      title: "Get a public Builder project",
+      description: discoveryMcpTools[2].description,
+      inputSchema: getProjectInputSchema,
+      annotations,
+    },
+    async (input) =>
+      callDiscoveryToolSafely(callTool, identity, "get_project", input),
+  );
+
+  return server;
 }

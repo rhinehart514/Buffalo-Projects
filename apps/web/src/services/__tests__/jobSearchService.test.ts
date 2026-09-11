@@ -1,8 +1,11 @@
 import { toPublicJob } from "@/jobs/searchHelpers";
+import { normalizeJobPosting } from "@/jobs/normalize";
 import { describe, expect, it } from "vitest";
 
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import type { NormalizedJobPosting } from "@/jobs/types";
+import type {
+  PublishedJob,
+  PublishedJobsSnapshot,
+} from "@/jobs/publishedSnapshot";
 
 import {
   InvalidJobSearchCursorError,
@@ -12,6 +15,81 @@ import {
 } from "../jobSearchService";
 
 const NOW = new Date("2026-08-26T18:00:00.000Z");
+
+function fixturePosting(
+  id: string,
+  overrides: Parameters<typeof normalizeJobPosting>[0] = {},
+): PublishedJob {
+  return {
+    ...normalizeJobPosting({
+      id,
+      externalId: id,
+      title: `Fixture opening ${id}`,
+      employer: "Fixture employer",
+      applicationUrl: `https://example.com/jobs/${id}`,
+      location: { city: "Rochester", region: "NY", country: "US" },
+      opportunityKind: "job",
+      sector: "technology",
+      workMode: "onsite",
+      sourceTier: "canonical-employer",
+      employmentType: "full_time",
+      freshness: "current",
+      postedAt: "2026-08-20T12:00:00.000Z",
+      source: {
+        sourceId: `source-${id}`,
+        organization: "Fixture source",
+        sourceUrl: `https://example.com/sources/${id}`,
+        sourceTier: "canonical-employer",
+        sector: "technology",
+        verifiedAt: "2026-08-26T17:00:00.000Z",
+      },
+      ...overrides,
+    }),
+    checkedAt: "2026-08-26T17:00:00.000Z",
+    evidenceBasis: "checked-at-source",
+  };
+}
+
+const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
+  schemaVersion: 1,
+  generatedAt: "2026-08-26T18:00:00.000Z",
+  jobs: [
+    fixturePosting("text", { title: "Tapecon operator" }),
+    fixturePosting("location", {
+      location: { city: "Buffalo", region: "NY", country: "US" },
+    }),
+    fixturePosting("sector", { sector: "healthcare" }),
+    fixturePosting("work-mode", { workMode: "hybrid" }),
+    fixturePosting("source-tier", { sourceTier: "official-public" }),
+    fixturePosting("pay", {
+      compensation: {
+        original: "$80,000 per year",
+        min: 80_000,
+        max: 90_000,
+        period: "year",
+        currency: "USD",
+        provenance: "disclosed",
+      },
+    }),
+    fixturePosting("new-since", {
+      postedAt: "2026-08-22T12:00:00.000Z",
+    }),
+    fixturePosting("second-page", {
+      postedAt: "2026-08-19T12:00:00.000Z",
+    }),
+  ],
+  coverage: {
+    activePostingCount: 8,
+    sourceReportedPostingCount: 8,
+    checkedPostingCount: 8,
+    retainedPostingCount: 0,
+    sourceCount: 8,
+    healthySourceCount: 8,
+    retainedSourceCount: 0,
+    failedSourceCount: 0,
+  },
+  sourceRuns: [],
+};
 
 function query(overrides: Partial<JobSearchQuery> = {}): JobSearchQuery {
   return {
@@ -30,8 +108,8 @@ function query(overrides: Partial<JobSearchQuery> = {}): JobSearchQuery {
   };
 }
 
-function seedPosting(): NormalizedJobPosting {
-  const posting = PUBLISHED_JOBS_SNAPSHOT.jobs[0];
+function seedPosting(): PublishedJob {
+  const posting = FIXTURE_SNAPSHOT.jobs[0];
   if (!posting) {
     throw new Error("The published jobs snapshot needs at least one posting");
   }
@@ -40,10 +118,13 @@ function seedPosting(): NormalizedJobPosting {
 
 describe("published Jobs search", () => {
   it("uses the cursor to continue without repeating the previous page", async () => {
-    const first = await searchPublishedJobs(query({ limit: 2 }), { now: NOW });
+    const first = await searchPublishedJobs(query({ limit: 2 }), {
+      now: NOW,
+      snapshot: FIXTURE_SNAPSHOT,
+    });
     const second = await searchPublishedJobs(
       query({ cursor: first.pagination.nextCursor, limit: 2 }),
-      { now: NOW },
+      { now: NOW, snapshot: FIXTURE_SNAPSHOT },
     );
 
     expect(second.pagination.cursor).toBe("provided");
@@ -55,18 +136,21 @@ describe("published Jobs search", () => {
   });
 
   it.each([
-    ["text", { search: "tapecon" }, 5],
-    ["location", { location: "buffalo" }, 336],
-    ["sector", { sector: "healthcare" }, 129],
-    ["work mode", { workMode: "hybrid" }, 65],
-    ["source tier", { sourceTier: "official-public" }, 133],
-    ["compensation period", { compensationPeriod: "year" }, 187],
-    ["minimum disclosed pay", { minPay: 1 }, 0],
-    ["new since", { newSince: new Date("2026-08-21T00:00:00.000Z") }, 48],
+    ["text", { search: "tapecon" }, 1],
+    ["location", { location: "buffalo" }, 1],
+    ["sector", { sector: "healthcare" }, 1],
+    ["work mode", { workMode: "hybrid" }, 1],
+    ["source tier", { sourceTier: "official-public" }, 1],
+    ["compensation period", { compensationPeriod: "year" }, 1],
+    ["minimum disclosed pay", { minPay: 85_000 }, 0],
+    ["new since", { newSince: new Date("2026-08-21T00:00:00.000Z") }, 1],
   ] as const)(
     "filters by %s using the published corpus",
     async (_label, filters, expected) => {
-      const result = await searchPublishedJobs(query(filters), { now: NOW });
+      const result = await searchPublishedJobs(query(filters), {
+        now: NOW,
+        snapshot: FIXTURE_SNAPSHOT,
+      });
 
       expect(result.pagination.totalMatching).toBe(expected);
       expect(result.coverage.matchingPostingCount).toBe(expected);
@@ -77,7 +161,10 @@ describe("published Jobs search", () => {
     "rejects an invalid cursor (%s)",
     async (cursor) => {
       await expect(
-        searchPublishedJobs(query({ cursor }), { now: NOW }),
+        searchPublishedJobs(query({ cursor }), {
+          now: NOW,
+          snapshot: FIXTURE_SNAPSHOT,
+        }),
       ).rejects.toBeInstanceOf(InvalidJobSearchCursorError);
     },
   );

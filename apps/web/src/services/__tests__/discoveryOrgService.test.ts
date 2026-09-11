@@ -6,6 +6,8 @@ const state = vi.hoisted(() => ({
   verified: true,
   mcpEnabled: true,
   type: "accelerator",
+  queryWindowStartedAt: new Date("2026-09-01T00:00:00.000Z"),
+  queryWindowDays: 30,
 }));
 
 const mocks = vi.hoisted(() => {
@@ -15,7 +17,10 @@ const mocks = vi.hoisted(() => {
     <T>(
       callback: (transaction: {
         get: () => Promise<{ exists: boolean; data: () => typeof state }>;
-        update: (_ref: unknown, patch: { queryCount: number }) => void;
+        update: (
+          _ref: unknown,
+          patch: { queryCount: number; queryWindowStartedAt?: Date },
+        ) => void;
       }) => Promise<T>,
     ) => {
       const run = transactionQueue.then(() =>
@@ -23,6 +28,9 @@ const mocks = vi.hoisted(() => {
           get: async () => ({ exists: true, data: () => ({ ...state }) }),
           update: (_ref, patch) => {
             state.queryCount = patch.queryCount;
+            if (patch.queryWindowStartedAt) {
+              state.queryWindowStartedAt = patch.queryWindowStartedAt;
+            }
           },
         }),
       );
@@ -55,7 +63,23 @@ describe("Discovery organization query quota", () => {
     state.queryLimit = 1;
     state.verified = true;
     state.mcpEnabled = true;
+    state.queryWindowStartedAt = new Date("2026-09-01T00:00:00.000Z");
     mocks.runTransaction.mockClear();
+  });
+
+  it("starts a fresh quota window after the configured period", async () => {
+    state.queryCount = 1;
+    state.queryWindowStartedAt = new Date("2026-08-01T00:00:00.000Z");
+
+    const reservation = await reserveDiscoveryOrgQuery("org-1", {
+      now: new Date("2026-09-01T00:00:00.000Z"),
+    });
+
+    expect(reservation).toEqual({ ok: true });
+    expect(state.queryCount).toBe(1);
+    expect(state.queryWindowStartedAt).toEqual(
+      new Date("2026-09-01T00:00:00.000Z"),
+    );
   });
 
   it("atomically admits only one concurrent call for the last quota slot", async () => {

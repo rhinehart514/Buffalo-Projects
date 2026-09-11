@@ -1,4 +1,7 @@
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import {
+  PUBLISHED_JOBS_SNAPSHOT,
+  type PublishedJobsSnapshot,
+} from "@/jobs/publishedSnapshot";
 import {
   postingCursorKey,
   cursorDate,
@@ -227,18 +230,19 @@ function matchesQuery(
 }
 
 function publicCoverage(
+  snapshot: PublishedJobsSnapshot,
   activeCount: number,
   matchingCount: number,
   returnedCount: number,
 ) {
   return {
-    checkedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    checkedAt: snapshot.generatedAt,
     cacheReadStatus: "not-applicable" as const,
     cacheError: null,
     cacheDocumentsRead: 0,
-    healthySourceCount: PUBLISHED_JOBS_SNAPSHOT.coverage.healthySourceCount,
+    healthySourceCount: snapshot.coverage.healthySourceCount,
     quarantinedSourceCount: 0,
-    failedSourceCount: PUBLISHED_JOBS_SNAPSHOT.coverage.failedSourceCount,
+    failedSourceCount: snapshot.coverage.failedSourceCount,
     staleSourceCount: 0,
     seedPostingCount: 0,
     cachedPostingCount: 0,
@@ -253,11 +257,12 @@ function publicCoverage(
 // eslint-disable-next-line @typescript-eslint/require-await
 export async function searchPublishedJobs(
   query: JobSearchQuery,
-  options: { now?: Date } = {},
+  options: { now?: Date; snapshot?: PublishedJobsSnapshot } = {},
 ) {
   const now = options.now ?? new Date();
+  const snapshot = options.snapshot ?? PUBLISHED_JOBS_SNAPSHOT;
   const cursor = decodeCursor(query.cursor);
-  const activePostings = PUBLISHED_JOBS_SNAPSHOT.jobs.filter((posting) =>
+  const activePostings = snapshot.jobs.filter((posting) =>
     isPublishableActive(posting, now),
   );
   const matchingPostings = activePostings
@@ -273,7 +278,7 @@ export async function searchPublishedJobs(
   const page = afterCursor.slice(0, query.limit);
   const hasMore = afterCursor.length > page.length;
   const last = page.at(-1);
-  const checkedAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt;
+  const checkedAt = snapshot.generatedAt;
 
   return {
     jobs: page.map((posting) =>
@@ -287,9 +292,47 @@ export async function searchPublishedJobs(
       totalMatching: matchingPostings.length,
     },
     coverage: publicCoverage(
+      snapshot,
       activePostings.length,
       matchingPostings.length,
       page.length,
     ),
+  };
+}
+
+export function getPublishedJobById(
+  id: string,
+  options: { now?: Date; snapshot?: PublishedJobsSnapshot } = {},
+) {
+  const now = options.now ?? new Date();
+  const snapshot = options.snapshot ?? PUBLISHED_JOBS_SNAPSHOT;
+  const posting = snapshot.jobs.find(
+    (candidate) => candidate.id === id && isPublishableActive(candidate, now),
+  );
+  if (!posting) {
+    return null;
+  }
+  return toPublicJob(
+    posting,
+    posting.source.verifiedAt ?? snapshot.generatedAt,
+  );
+}
+
+export function listPublishedJobSources(
+  options: { snapshot?: PublishedJobsSnapshot } = {},
+) {
+  const snapshot = options.snapshot ?? PUBLISHED_JOBS_SNAPSHOT;
+  return {
+    checkedAt: snapshot.generatedAt,
+    coverage: snapshot.coverage,
+    sources: snapshot.sourceRuns.map((run) => ({
+      sourceId: run.sourceId,
+      organization: run.organization,
+      status: run.status,
+      attemptedAt: run.attemptedAt,
+      lastSuccessfulAt: run.lastSuccessfulAt,
+      publishedPostingCount: run.published,
+      reason: run.reason,
+    })),
   };
 }

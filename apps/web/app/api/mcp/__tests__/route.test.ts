@@ -1,20 +1,31 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type * as DiscoveryMcpService from "@/services/discoveryMcpService";
+
 vi.mock("@/services/discoveryOrgService", () => ({
   verifyDiscoveryOrgRequest: vi.fn(),
   reserveDiscoveryOrgQuery: vi.fn().mockResolvedValue({ ok: true }),
 }));
 
-vi.mock("@/services/discoveryMcpService", () => ({
-  discoveryMcpTools: [
-    {
-      name: "search_builders",
-      description: "Search builders",
-      inputSchema: { type: "object" },
-    },
-  ],
-  callDiscoveryMcpTool: vi.fn(),
+vi.mock("@/middleware/rateLimit", () => ({
+  enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
 }));
+
+const mockCallDiscoveryMcpTool = vi.hoisted(() => vi.fn());
+
+vi.mock("@/services/discoveryMcpService", async (importOriginal) => {
+  const actual = await importOriginal<typeof DiscoveryMcpService>();
+  return {
+    ...actual,
+    callDiscoveryMcpTool: mockCallDiscoveryMcpTool,
+    createDiscoveryMcpServer: (
+      identity: Parameters<typeof actual.createDiscoveryMcpServer>[0],
+    ) =>
+      actual.createDiscoveryMcpServer(identity, {
+        callTool: mockCallDiscoveryMcpTool,
+      }),
+  };
+});
 
 import { GET, POST } from "../route";
 import { callDiscoveryMcpTool } from "@/services/discoveryMcpService";
@@ -45,6 +56,7 @@ function makeRequest(body: Record<string, unknown>): Request {
     method: "POST",
     headers: {
       Authorization: "Bearer bd_live_secret",
+      Accept: "application/json, text/event-stream",
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
@@ -58,14 +70,41 @@ describe("/api/mcp", () => {
     vi.mocked(reserveDiscoveryOrgQuery).mockResolvedValue({ ok: true });
   });
 
-  it("advertises its read-only compatibility boundary", async () => {
+  it("advertises the standard Streamable HTTP transport", async () => {
     const res = GET();
     const data = await res.json();
 
     expect(data).toMatchObject({
       name: "Buffalo Discovery MCP",
-      mode: "read-only-compatibility",
+      transport: "MCP Streamable HTTP",
       canonicalWrites: false,
+    });
+  });
+
+  it("negotiates the current MCP protocol and SDK capabilities", async () => {
+    const response = await POST(
+      makeRequest({
+        jsonrpc: "2.0",
+        id: 8,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-11-25",
+          capabilities: {},
+          clientInfo: { name: "route-test", version: "1.0.0" },
+        },
+      }),
+    );
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.result).toMatchObject({
+      protocolVersion: "2025-11-25",
+      serverInfo: { name: "buffalo-discovery", version: "1.0.0" },
+      capabilities: {
+        tools: {},
+        resources: {},
+        prompts: {},
+      },
     });
   });
 
@@ -76,7 +115,48 @@ describe("/api/mcp", () => {
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(data.result.tools[0].name).toBe("search_builders");
+    expect(
+      data.result.tools.map((tool: { name: string }) => tool.name),
+    ).toEqual(
+      expect.arrayContaining([
+        "search_builders",
+        "get_builder",
+        "get_project",
+        "save_builder_search",
+        "list_saved_builder_searches",
+        "delete_saved_builder_search",
+      ]),
+    );
+    expect(
+      data.result.tools.find(
+        (tool: { name: string }) => tool.name === "delete_saved_builder_search",
+      ).annotations,
+    ).toMatchObject({ readOnlyHint: false, destructiveHint: true });
+  });
+
+  it("advertises consent-scoped resources and a search-planning prompt", async () => {
+    const resources = await POST(
+      makeRequest({
+        jsonrpc: "2.0",
+        id: 6,
+        method: "resources/templates/list",
+      }),
+    );
+    const resourcesBody = await resources.json();
+    const prompts = await POST(
+      makeRequest({ jsonrpc: "2.0", id: 7, method: "prompts/list" }),
+    );
+    const promptsBody = await prompts.json();
+
+    expect(
+      resourcesBody.result.resourceTemplates.map(
+        (resource: { name: string }) => resource.name,
+      ),
+    ).toEqual(
+      expect.arrayContaining(["discovery-builder", "discovery-project"]),
+    );
+    expect(promptsBody.result.prompts[0].name).toBe("plan_builder_search");
+    expect(reserveDiscoveryOrgQuery).not.toHaveBeenCalled();
   });
 
   it("calls discovery MCP tools through JSON-RPC", async () => {
@@ -147,7 +227,7 @@ describe("/api/mcp", () => {
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(data.tools[0].name).toBe("search_builders");
+    expect(data.tools[0]).toBe("search_builders");
   });
 
   it("does not expose internal tool errors", async () => {
@@ -165,8 +245,11 @@ describe("/api/mcp", () => {
     );
     const data = await res.json();
 
-    expect(res.status).toBe(500);
-    expect(data.error).toEqual({ code: -32603, message: "MCP tool failed" });
+    expect(res.status).toBe(200);
+    expect(data.result).toMatchObject({
+      isError: true,
+      content: [{ text: "Discovery tool failed." }],
+    });
     expect(JSON.stringify(data)).not.toContain("Firestore");
   });
 });
