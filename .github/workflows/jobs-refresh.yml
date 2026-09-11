@@ -82,6 +82,9 @@ jobs:
 
           git config user.name "buffalo-projects-jobs-bot"
           git config user.email "actions@users.noreply.github.com"
-          git commit -m "chore(jobs): refresh snapshot"
-          git push origin "HEAD:${DEFAULT_BRANCH}"
+          # The workflow already ran the focused tests and both typechecks above.
+          # Skip local lefthook commit/push hooks here so publishing does not run
+          # the repository-wide test suite a second time.
+          git commit --no-verify -m "chore(jobs): refresh snapshot"
+          git push --no-verify origin "HEAD:${DEFAULT_BRANCH}"
           echo "changed=true" >> "$GITHUB_OUTPUT"
