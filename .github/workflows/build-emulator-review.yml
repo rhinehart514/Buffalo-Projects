@@ -1,0 +1,33 @@
+name: Build emulator verification material
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/build-emulator-review.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/buffalo-build-workflows'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the pinned public emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/buffalo-emulator
+          curl --fail --silent --show-error --location --proto '=https' --max-time 120 \
+            'https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.22.0.jar' \
+            --output /tmp/buffalo-emulator/cloud-firestore-emulator-v1.22.0.jar
+          sha256sum /tmp/buffalo-emulator/cloud-firestore-emulator-v1.22.0.jar > /tmp/buffalo-emulator/SHA256SUMS
+      - name: Retain temporary private verification material
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: buffalo-build-firestore-emulator
+          path: /tmp/buffalo-emulator
+          retention-days: 1
+          compression-level: 0
