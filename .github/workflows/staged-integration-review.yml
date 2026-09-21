@@ -1,0 +1,51 @@
+name: Private integration review material
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/staged-integration-review.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/buffalo-build-integration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+        with:
+          version: 10.33.4
+          run_install: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.18.0'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Download the public Firestore emulator runtime, without cloud credentials
+        run: pnpm --filter @buffalo/web exec firebase setup:emulators:firestore
+      - name: Package the exact source diff and local-only verification tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/integration-review/emulators
+          git diff --binary 1c56daf3786e05ac45e3c5c7c156048676b63595 HEAD -- > /tmp/integration-review/integration.patch
+          git rev-parse HEAD > /tmp/integration-review/head-sha.txt
+          pnpm_script="$(readlink -f "$(command -v pnpm)")"
+          pnpm_package="$(dirname "$(dirname "$pnpm_script")")"
+          test -f "$pnpm_package/package.json"
+          tar -C "$pnpm_package" -czf /tmp/integration-review/pnpm.tar.gz .
+          cp "$HOME"/.cache/firebase/emulators/cloud-firestore-emulator-*.jar /tmp/integration-review/emulators/
+          (cd /tmp/integration-review && sha256sum integration.patch pnpm.tar.gz emulators/*.jar > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: buffalo-integration-review-${{ github.event.pull_request.head.sha }}
+          path: /tmp/integration-review/
+          retention-days: 1
+          compression-level: 1
