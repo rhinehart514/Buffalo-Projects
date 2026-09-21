@@ -27,21 +27,41 @@ jobs:
           node-version: '24.18.0'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Package tracked source and locked dependency files, without credentials or Git configuration
+      - name: Package source and dependencies without credentials or Git configuration
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/buffalo-review
-          git archive --format=tar HEAD | gzip -1 > /tmp/buffalo-review/source.tar.gz
+          mkdir -p /tmp/buffalo-review/source /tmp/buffalo-review/runtime
+          git archive --format=tar HEAD | gzip -1 > /tmp/buffalo-review/source/source.tar.gz
           find . -name .git -prune -o -type d -name node_modules -prune -print0 > /tmp/buffalo-review/dependency-paths
           tar --null -T /tmp/buffalo-review/dependency-paths -czf /tmp/buffalo-review/dependencies.tar.gz
-          cp "$(command -v node)" /tmp/buffalo-review/node
-          git rev-parse HEAD > /tmp/buffalo-review/source-sha.txt
+          cp "$(command -v node)" /tmp/buffalo-review/source/node
+          git rev-parse HEAD > /tmp/buffalo-review/source/source-sha.txt
+          (cd /tmp/buffalo-review && sha256sum source/source.tar.gz source/node dependencies.tar.gz > source/SHA256SUMS)
+          split -b 300M -d /tmp/buffalo-review/dependencies.tar.gz /tmp/buffalo-review/runtime/dependencies.part
           rm /tmp/buffalo-review/dependency-paths
-          (cd /tmp/buffalo-review && sha256sum source.tar.gz dependencies.tar.gz node > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: buffalo-private-review-${{ github.event.pull_request.head.sha }}
-          path: /tmp/buffalo-review/
+          name: buffalo-review-source-${{ github.event.pull_request.head.sha }}
+          path: /tmp/buffalo-review/source/
           retention-days: 1
           compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: buffalo-review-runtime-00-${{ github.event.pull_request.head.sha }}
+          path: /tmp/buffalo-review/runtime/dependencies.part00
+          retention-days: 1
+          compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: buffalo-review-runtime-01-${{ github.event.pull_request.head.sha }}
+          path: /tmp/buffalo-review/runtime/dependencies.part01
+          retention-days: 1
+          compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: buffalo-review-runtime-02-${{ github.event.pull_request.head.sha }}
+          path: /tmp/buffalo-review/runtime/dependencies.part02
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: ignore
