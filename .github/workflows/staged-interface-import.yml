@@ -49,14 +49,34 @@ jobs:
           execFileSync('git', ['checkout', source, '--', ...paths]);
           writeFileSync('/tmp/buffalo-interface-paths.json', JSON.stringify(paths));
           JS
-      - name: Normalize only the imported files
+      - name: Apply reviewed import and form-boundary corrections
         run: |
           node --input-type=module <<'JS'
           import { readFileSync, writeFileSync } from 'node:fs';
+          const root = 'apps/web/src/building/';
+          const patch = (path, before, after) => {
+            const text = readFileSync(path, 'utf8');
+            if (text.split(before).length !== 2) throw new Error('Expected one known correction in ' + path);
+            writeFileSync(path, text.replace(before, after));
+          };
+          patch(root + 'workspace.ts', 'import { getBuilderProjects, resolveReadableProject } from "@/services/projectService";', 'import { getBuilderProjects } from "@/projects/repository";\nimport { resolveReadableProject } from "@/services/projectService";');
+          patch(root + 'ui/Fields.tsx', 'import { useId, useState, type ReactNode } from "react";', 'import { useId, useState, type ReactNode } from "react";\nimport { z } from "zod";');
+          patch(root + 'ui/Fields.tsx', 'publish(): Promise<boolean>; withdraw(): Promise<boolean>;', 'publish: () => Promise<boolean>; withdraw: () => Promise<boolean>;');
+          patch(root + 'ui/Fields.tsx', 'String(data.get(name) ?? "").trim()', 'z.string().parse(data.get(name) ?? "").trim()');
+          patch(root + 'ui/client.ts', 'const payload = await response.json();', 'const payload: unknown = await response.json();');
+          patch(root + 'ui/building.css', 'header,nav,footer,.build-no-print', 'nav,footer,.build-no-print');
+          const paths = JSON.parse(readFileSync('/tmp/buffalo-interface-paths.json', 'utf8'));
+          for (const path of paths.filter(path => path.endsWith('.tsx'))) {
+            const text = readFileSync(path, 'utf8').replaceAll('crypto.randomUUID()', 'globalThis.crypto.randomUUID()').replace(/\b([A-Za-z]+)'s\b/g, '$1’s');
+            writeFileSync(path, text);
+          }
+          JS
+      - name: Normalize only the imported files
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
           import { execFileSync } from 'node:child_process';
           const paths = JSON.parse(readFileSync('/tmp/buffalo-interface-paths.json', 'utf8'));
-          const css = 'apps/web/src/building/ui/building.css';
-          writeFileSync(css, readFileSync(css,'utf8').replace('header,nav,footer,.build-no-print', 'nav,footer,.build-no-print'));
           execFileSync('pnpm', ['--filter', '@buffalo/web', 'exec', 'prettier', '--write', ...paths.map(p => p.replace(/^apps\/web\//,''))], {stdio:'inherit'});
           execFileSync('pnpm', ['--filter', '@buffalo/web', 'exec', 'eslint', '--fix', '--max-warnings=0', ...paths.filter(p => /\.tsx?$/.test(p)).map(p => p.replace(/^apps\/web\//,''))], {stdio:'inherit'});
           JS
