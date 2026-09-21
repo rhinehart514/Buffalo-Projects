@@ -1,0 +1,45 @@
+name: Build persistence integration
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  persistence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_FIREBASE_EMULATOR: '1'
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-buffalo-staged
+      FIRESTORE_EMULATOR_HOST: 127.0.0.1:8180
+      FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:9099
+      FIREBASE_AUTH_EMULATOR_URL: http://127.0.0.1:9099
+      FIREBASE_STORAGE_EMULATOR_HOST: 127.0.0.1:9199
+      GCLOUD_PROJECT: demo-buffalo-staged
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+        with:
+          version: 10.33.4
+          run_install: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.18.0'
+          cache: pnpm
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: pnpm install --frozen-lockfile
+      - name: Verify real auth, transactions, revocation and private persistence
+        run: >-
+          pnpm --filter @buffalo/web exec firebase emulators:exec
+          --config ../../firebase.test.json --only firestore,auth --project demo-buffalo-staged
+          'pnpm exec vitest run --config vitest.build-emulator.config.ts'
+      - name: Typecheck integration and application
+        if: ${{ !cancelled() }}
+        run: pnpm --filter @buffalo/web typecheck

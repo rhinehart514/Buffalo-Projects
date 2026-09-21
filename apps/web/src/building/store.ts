@@ -25,63 +25,47 @@ export type ProjectAuthority = z.infer<typeof projectAuthoritySchema>;
 
 export function projectFingerprint(project: ProjectAuthority): string {
   return createHash("sha256")
-    .update(
-      JSON.stringify({
-        title: project.title,
-        currentAsk: project.currentAsk ?? "",
-      }),
-    )
+    .update(JSON.stringify({ title: project.title, currentAsk: project.currentAsk ?? "" }))
     .digest("hex");
 }
 
+/** Collection access stays lazy so importing a route never requires service credentials. */
 export function createOwnedStore<T extends OwnedRecord>(
   collection: string,
   schema: z.ZodType<T>,
   database: Firestore = adminDb,
 ) {
-  const records = database.collection(collection);
+  const records = () => database.collection(collection);
   return {
     async get(id: string): Promise<T | null> {
-      const document = await records.doc(id).get();
-      if (!document.exists) {return null;}
+      const document = await records().doc(id).get();
+      if (!document.exists) {
+        return null;
+      }
       const parsed = schema.safeParse(document.data());
-      return parsed.success && parsed.data.id === document.id
-        ? parsed.data
-        : null;
+      return parsed.success && parsed.data.id === document.id ? parsed.data : null;
     },
     async listOwner(ownerId: string): Promise<T[]> {
-      const snapshot = await records
-        .where("ownerId", "==", ownerId)
-        .limit(100)
-        .get();
+      const snapshot = await records().where("ownerId", "==", ownerId).limit(100).get();
       return snapshot.docs.flatMap((document) => {
         const parsed = schema.safeParse(document.data());
-        return parsed.success &&
-          parsed.data.id === document.id &&
-          parsed.data.ownerId === ownerId
-          ? [parsed.data]
-          : [];
+        return parsed.success && parsed.data.id === document.id && parsed.data.ownerId === ownerId
+          ? [parsed.data] : [];
       });
     },
-    async listPublished(
-      after: string | null = null,
-    ): Promise<{ records: T[]; nextCursor: string | null }> {
-      let query = records
-        .where("publication", "==", "published")
-        .orderBy("__name__")
-        .limit(51);
-      if (after) {query = query.startAfter(after);}
+    async listPublished(after: string | null = null): Promise<{ records: T[]; nextCursor: string | null }> {
+      let query = records().where("publication", "==", "published").orderBy("__name__").limit(51);
+      if (after) {
+        query = query.startAfter(after);
+      }
       const snapshot = await query.get();
       const page = snapshot.docs.slice(0, 50);
       return {
         records: page.flatMap((document) => {
           const parsed = schema.safeParse(document.data());
-          return parsed.success && parsed.data.id === document.id
-            ? [parsed.data]
-            : [];
+          return parsed.success && parsed.data.id === document.id ? [parsed.data] : [];
         }),
-        nextCursor:
-          snapshot.docs.length > 50 ? (page.at(-1)?.id ?? null) : null,
+        nextCursor: snapshot.docs.length > 50 ? page.at(-1)?.id ?? null : null,
       };
     },
     async mutate(
@@ -92,7 +76,7 @@ export function createOwnedStore<T extends OwnedRecord>(
     ): Promise<T> {
       return database.runTransaction(async (transaction) => {
         const [document, actor] = await Promise.all([
-          transaction.get(records.doc(id)),
+          transaction.get(records().doc(id)),
           transaction.get(database.collection("builders").doc(actorId)),
         ]);
         if (!actor.exists || isBuilderAccountDisabled(actor.data() ?? {})) {
@@ -103,27 +87,21 @@ export function createOwnedStore<T extends OwnedRecord>(
           throw new BuildForbidden("Record is unavailable");
         }
         if ((current?.revision ?? 0) !== expectedRevision) {
-          throw new BuildConflict(
-            "This record changed. Reload before editing.",
-          );
+          throw new BuildConflict("This record changed. Reload before editing.");
         }
         const next = schema.parse(await update(current, transaction));
-        if (
-          next.id !== id ||
-          next.ownerId !== actorId ||
-          next.revision !== expectedRevision + 1 ||
-          (current && next.createdAt !== current.createdAt)
-        ) {
+        if (next.id !== id || next.ownerId !== actorId || next.revision !== expectedRevision + 1 ||
+          (current && next.createdAt !== current.createdAt)) {
           throw new BuildInvalid("Record identity cannot change");
         }
-        transaction.set(records.doc(id), next);
+        transaction.set(records().doc(id), next);
         return next;
       });
     },
   };
 }
 
-/** Re-read grant and account state inside the same transaction as the write. */
+/** Grant and account state are read inside the same transaction as the write. */
 export async function requireProjectAccess(
   transaction: Transaction,
   reference: ProjectReference,
@@ -136,15 +114,13 @@ export async function requireProjectAccess(
     transaction.get(ownerRef),
     transaction.get(ownerRef.collection("projects").doc(reference.projectId)),
   ]);
-  if (
-    !owner.exists ||
-    isBuilderAccountDisabled(owner.data() ?? {}) ||
-    !document.exists
-  ) {
+  if (!owner.exists || isBuilderAccountDisabled(owner.data() ?? {}) || !document.exists) {
     throw new BuildForbidden("Project is unavailable");
   }
   const parsed = projectAuthoritySchema.safeParse(document.data());
-  if (!parsed.success) {throw new BuildForbidden("Project is unavailable");}
+  if (!parsed.success) {
+    throw new BuildForbidden("Project is unavailable");
+  }
   const project = parsed.data;
   const owns = reference.ownerId === actorId;
   const edits = owns || project.coOwnerIds?.includes(actorId) === true;
@@ -155,7 +131,7 @@ export async function requireProjectAccess(
   return project;
 }
 
-/** Public projections recheck source publication on every read, without CDN caching. */
+/** Every public read checks current source visibility; no CDN stores private authority. */
 export async function currentPublicProject(
   reference: ProjectReference,
   fingerprint: string,
@@ -163,16 +139,9 @@ export async function currentPublicProject(
 ): Promise<boolean> {
   const ownerRef = database.collection("builders").doc(reference.ownerId);
   const [owner, document] = await Promise.all([
-    ownerRef.get(),
-    ownerRef.collection("projects").doc(reference.projectId).get(),
+    ownerRef.get(), ownerRef.collection("projects").doc(reference.projectId).get(),
   ]);
   const project = projectAuthoritySchema.safeParse(document.data());
-  return (
-    owner.exists &&
-    !isBuilderAccountDisabled(owner.data() ?? {}) &&
-    document.exists &&
-    project.success &&
-    project.data.privacy === "public" &&
-    projectFingerprint(project.data) === fingerprint
-  );
+  return owner.exists && !isBuilderAccountDisabled(owner.data() ?? {}) && document.exists &&
+    project.success && project.data.privacy === "public" && projectFingerprint(project.data) === fingerprint;
 }
