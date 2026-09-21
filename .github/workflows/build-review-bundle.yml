@@ -11,31 +11,43 @@ permissions:
 
 jobs:
   bundle:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/buffalo-build-foundation'
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/buffalo-build-workflows'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Check out the review branch without persisted credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - name: Assemble source-only offline review material
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+        with:
+          version: 10.33.4
+          run_install: false
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.18.0'
+          cache: pnpm
+      - name: Install the locked review dependencies without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Assemble private offline verification material
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p /tmp/buffalo-review
-          git archive --format=tar.gz -o /tmp/buffalo-review/source.tar.gz HEAD \
-            apps/web/src apps/web/app apps/web/tests apps/web/scripts apps/web/package.json \
-            apps/web/tsconfig.json apps/web/vitest.config.ts apps/web/eslint.config.mjs \
-            packages scripts package.json pnpm-lock.yaml pnpm-workspace.yaml \
-            tsconfig.base.json firestore.rules
+          git archive --format=tar.gz -o /tmp/buffalo-review/source.tar.gz HEAD
+          find . -type d -name node_modules -prune -print0 > /tmp/module-paths
+          tar --null -T /tmp/module-paths -czf /tmp/buffalo-review/dependencies.tar.gz
+          cp "$(command -v node)" /tmp/buffalo-review/node
           cd /tmp/buffalo-review
-          npm pack zod@4.1.12 --ignore-scripts --silent
-          printf '%s\n' 'Private implementation review only. No .git history, runtime credentials, or production environment files are included.' > README.txt
-      - name: Upload private review material
+          npm pack pnpm@10.33.4 --ignore-scripts --silent
+          printf '%s\n' 'Private implementation verification only. Runtime dependencies are from the frozen lockfile. No Git history, credential environment, or production secrets were exported. Remove this temporary workflow before review.' > README.txt
+      - name: Upload private verification material
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: buffalo-build-review
+          name: buffalo-build-runtime
           path: /tmp/buffalo-review
           retention-days: 1
+          compression-level: 0
