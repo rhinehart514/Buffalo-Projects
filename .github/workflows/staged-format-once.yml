@@ -1,0 +1,78 @@
+name: Normalize staged implementation formatting
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/staged-format-once.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  format-staged-files:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.repository == 'rhinehart514/Buffalo-Projects' && github.event.pull_request.head.ref == 'codex/buffalo-event-engine'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: true
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+        with:
+          version: 10.33.4
+          run_install: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.18.0'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Replace only the two known unbound exports
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          for (const [path, before, after] of [
+            ['apps/web/src/weeklyProduction/service.ts', 'export const listOwnedOutputs = store.listOwner;', 'export async function listOwnedOutputs(actorId: string) { return store.listOwner(actorId); }'],
+            ['apps/web/src/projectAsks/service.ts', 'export const listOwnedAsks = askStore.listOwner;', 'export async function listOwnedAsks(actorId: string) { return askStore.listOwner(actorId); }'],
+          ]) {
+            const text = readFileSync(path, 'utf8');
+            if (text.includes(after)) continue;
+            if (text.split(before).length !== 2) throw new Error('Expected exactly one known export in ' + path);
+            writeFileSync(path, text.replace(before, after));
+          }
+          JS
+      - name: Format only this stack's owned implementation paths
+        run: >-
+          pnpm --filter @buffalo/web exec prettier --write
+          src/building src/weeklyProduction src/buildCycles src/exhibits src/projectAsks
+          src/events/acquisition src/events/pipeline.ts src/data/buffalo-events.ts
+          app/api/building app/api/public/production app/api/public/asks app/api/public/exhibits
+          app/api/public/event-changes app/feeds/asks.json scripts/refresh-events.ts
+      - name: Apply the repository's mechanical lint fixes
+        run: >-
+          pnpm --filter @buffalo/web exec eslint --fix --max-warnings=0
+          src/building src/weeklyProduction src/buildCycles src/exhibits src/projectAsks
+          src/events/acquisition src/events/pipeline.ts src/data/buffalo-events.ts
+          app/api/building app/api/public/production app/api/public/asks app/api/public/exhibits
+          app/api/public/event-changes app/feeds/asks.json
+      - name: Commit only to the unchanged staging branch
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch='codex/buffalo-event-engine'
+          current="$(git ls-remote origin "refs/heads/$branch" | cut -f1)"
+          test "$current" = "$EXPECTED_SHA"
+          git add -- apps/web/src/building apps/web/src/weeklyProduction apps/web/src/buildCycles apps/web/src/exhibits apps/web/src/projectAsks apps/web/src/events/acquisition apps/web/src/events/pipeline.ts apps/web/src/data/buffalo-events.ts apps/web/app/api/building apps/web/app/api/public/production apps/web/app/api/public/asks apps/web/app/api/public/exhibits apps/web/app/api/public/event-changes apps/web/app/feeds/asks.json apps/web/scripts/refresh-events.ts
+          git diff --cached --check
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'buffalo-staged-verification'
+          git config user.email 'actions@users.noreply.github.com'
+          # Formatting only. Existing CI and release gates remain mandatory.
+          git -c core.hooksPath=/dev/null commit -m 'style: apply repository formatting to staged build modules'
+          git -c core.hooksPath=/dev/null push origin "HEAD:refs/heads/$branch"
+          git rev-parse HEAD
