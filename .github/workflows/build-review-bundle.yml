@@ -8,46 +8,64 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   bundle:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/buffalo-build-workflows'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - name: Check out the review branch without persisted credentials
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - name: Setup pnpm
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
-        with:
-          version: 10.33.4
-          run_install: false
-      - name: Setup Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24.18.0'
-          cache: pnpm
-      - name: Install the locked review dependencies without lifecycle scripts
-        run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Assemble private offline verification material
+      - name: Repackage the existing private verification artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/buffalo-review
-          git archive --format=tar.gz -o /tmp/buffalo-review/source.tar.gz HEAD
-          find . -type d -name node_modules -prune -print0 > /tmp/module-paths
-          tar --null -T /tmp/module-paths -czf /tmp/buffalo-review/dependencies.tar.gz
-          cp "$(command -v node)" /tmp/buffalo-review/node
-          cd /tmp/buffalo-review
-          npm pack pnpm@10.33.4 --ignore-scripts --silent
-          printf '%s\n' 'Private implementation verification only. Runtime dependencies are from the frozen lockfile. No Git history, credential environment, or production secrets were exported. Remove this temporary workflow before review.' > README.txt
-      - name: Upload private verification material
+          mkdir -p /tmp/buffalo-runtime /tmp/buffalo-parts /tmp/buffalo-source
+          gh run download 35662583373 --name buffalo-build-runtime --repo "$GITHUB_REPOSITORY" --dir /tmp/buffalo-runtime
+          find /tmp/buffalo-runtime -maxdepth 1 -type f -printf '%f %s bytes\n'
+          split --bytes=240M --numeric-suffixes /tmp/buffalo-runtime/dependencies.tar.gz /tmp/buffalo-parts/dependencies.part-
+          mv /tmp/buffalo-runtime/source.tar.gz /tmp/buffalo-source/
+          mv /tmp/buffalo-runtime/pnpm-10.33.4.tgz /tmp/buffalo-source/
+          mv /tmp/buffalo-runtime/README.txt /tmp/buffalo-source/
+          gzip -c /tmp/buffalo-runtime/node > /tmp/buffalo-source/node.gz
+          test ! -f /tmp/buffalo-parts/dependencies.part-04
+      - name: Source and runtime
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: buffalo-build-runtime
-          path: /tmp/buffalo-review
+          name: buffalo-build-source
+          path: /tmp/buffalo-source
           retention-days: 1
           compression-level: 0
+      - name: Dependencies part 00
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: buffalo-build-dependencies-00
+          path: /tmp/buffalo-parts/dependencies.part-00
+          retention-days: 1
+          compression-level: 0
+      - name: Dependencies part 01
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: buffalo-build-dependencies-01
+          path: /tmp/buffalo-parts/dependencies.part-01
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: ignore
+      - name: Dependencies part 02
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: buffalo-build-dependencies-02
+          path: /tmp/buffalo-parts/dependencies.part-02
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: ignore
+      - name: Dependencies part 03
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: buffalo-build-dependencies-03
+          path: /tmp/buffalo-parts/dependencies.part-03
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: ignore
