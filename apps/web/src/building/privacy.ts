@@ -18,7 +18,14 @@ export const BUILDING_ACCOUNT_LINKS = [
   { collection: "projectAskResponses", fields: ["ownerId", "recipientId"] },
 ] as const;
 
-export const buildExportSectionSchema = z.enum(["outputs", "cycles", "asks", "exhibits", "sent", "received"]);
+export const buildExportSectionSchema = z.enum([
+  "outputs",
+  "cycles",
+  "asks",
+  "exhibits",
+  "sent",
+  "received",
+]);
 export type BuildExportSection = z.infer<typeof buildExportSectionSchema>;
 const exportSources = {
   outputs: { collection: "weeklyProductionOutputs", field: "ownerId" },
@@ -29,9 +36,14 @@ const exportSources = {
   received: { collection: "projectAskResponses", field: "recipientId" },
 } as const;
 const exportRecordSchema = z.union([
-  productionRecordSchema, cycleRecordSchema, askRecordSchema, exhibitRecordSchema,
+  productionRecordSchema,
+  cycleRecordSchema,
+  askRecordSchema,
+  exhibitRecordSchema,
 ]);
-type ExportRecord = z.infer<typeof exportRecordSchema> | ReturnType<typeof responseForParticipant>;
+type ExportRecord =
+  | z.infer<typeof exportRecordSchema>
+  | ReturnType<typeof responseForParticipant>;
 
 /** Each bounded page is owner-authorized; absence of a cursor is never presented as a full export. */
 export async function readBuildExport(
@@ -41,7 +53,11 @@ export async function readBuildExport(
   database: Firestore = adminDb,
 ) {
   const source = exportSources[section];
-  let query = database.collection(source.collection).where(source.field, "==", actorId).orderBy("__name__").limit(51);
+  let query = database
+    .collection(source.collection)
+    .where(source.field, "==", actorId)
+    .orderBy("__name__")
+    .limit(51);
   if (cursor) {
     query = query.startAfter(cursor);
   }
@@ -51,7 +67,11 @@ export async function readBuildExport(
   for (const document of page) {
     if (section === "sent" || section === "received") {
       const response = responseRecordSchema.parse(document.data());
-      if (response.id !== document.id || (section === "sent" ? response.ownerId : response.recipientId) !== actorId) {
+      if (
+        response.id !== document.id ||
+        (section === "sent" ? response.ownerId : response.recipientId) !==
+          actorId
+      ) {
         throw new Error("Export ownership mismatch");
       }
       if (section !== "received" || response.status !== "withdrawn") {
@@ -69,8 +89,9 @@ export async function readBuildExport(
     schemaVersion: 1,
     section,
     records,
-    nextCursor: snapshot.docs.length > 50 ? page.at(-1)?.id ?? null : null,
+    nextCursor: snapshot.docs.length > 50 ? (page.at(-1)?.id ?? null) : null,
     exportedAt: new Date().toISOString(),
-    scope: "Your build-program records and private exchanges only. Original Projects and WorkEntries remain in their existing owner-controlled system.",
+    scope:
+      "Your build-program records and private exchanges only. Original Projects and WorkEntries remain in their existing owner-controlled system.",
   };
 }
