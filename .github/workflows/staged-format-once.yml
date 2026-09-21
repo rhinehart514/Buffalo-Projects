@@ -30,17 +30,19 @@ jobs:
           node-version: '24.18.0'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Replace only the two known unbound exports
+      - name: Correct the known callback and unbound-method findings
         run: |
           node --input-type=module <<'JS'
           import { readFileSync, writeFileSync } from 'node:fs';
           for (const [path, before, after] of [
             ['apps/web/src/weeklyProduction/service.ts', 'export const listOwnedOutputs = store.listOwner;', 'export async function listOwnedOutputs(actorId: string) { return store.listOwner(actorId); }'],
             ['apps/web/src/projectAsks/service.ts', 'export const listOwnedAsks = askStore.listOwner;', 'export async function listOwnedAsks(actorId: string) { return askStore.listOwner(actorId); }'],
+            ['apps/web/src/building/store.ts', 'update: (current: T | null, transaction: Transaction) => Promise<T>,', 'update: (current: T | null, transaction: Transaction) => T | Promise<T>,'],
+            ['apps/web/src/projectAsks/responses.ts', 'command.expectedRevision, async (current) => {', 'command.expectedRevision, (current) => {'],
           ]) {
             const text = readFileSync(path, 'utf8');
             if (text.includes(after)) continue;
-            if (text.split(before).length !== 2) throw new Error('Expected exactly one known export in ' + path);
+            if (text.split(before).length !== 2) throw new Error('Expected exactly one known replacement in ' + path);
             writeFileSync(path, text.replace(before, after));
           }
           JS
@@ -58,6 +60,10 @@ jobs:
           src/events/acquisition src/events/pipeline.ts src/data/buffalo-events.ts
           app/api/building app/api/public/production app/api/public/asks app/api/public/exhibits
           app/api/public/event-changes app/feeds/asks.json
+      - name: Verify the exact formatted tree
+        run: |
+          pnpm --filter @buffalo/web typecheck
+          pnpm --filter @buffalo/web exec vitest run src/building src/weeklyProduction src/buildCycles src/exhibits src/projectAsks src/events app/mcp
       - name: Commit only to the unchanged staging branch
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
@@ -72,7 +78,7 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'buffalo-staged-verification'
           git config user.email 'actions@users.noreply.github.com'
-          # Formatting only. Existing CI and release gates remain mandatory.
-          git -c core.hooksPath=/dev/null commit -m 'style: apply repository formatting to staged build modules'
+          # Existing full CI and release gates remain mandatory.
+          git -c core.hooksPath=/dev/null commit -m 'style: apply verified repository formatting to staged build modules'
           git -c core.hooksPath=/dev/null push origin "HEAD:refs/heads/$branch"
           git rev-parse HEAD
