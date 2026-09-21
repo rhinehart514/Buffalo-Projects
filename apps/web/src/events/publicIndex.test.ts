@@ -1,11 +1,32 @@
 import { describe, expect, it } from "vitest";
 
+import { normalizeEventRecord } from "./pipeline";
 import {
   eventSeriesKey,
   eventUpcomingDate,
   findPublicEvent,
   PUBLIC_EVENTS,
 } from "./publicIndex";
+
+import type { EventSourceRecord } from "@/data/buffalo-events";
+
+const seriesFixture: EventSourceRecord = {
+  id: "fixture-wnyva-series",
+  name: "Company Presentation Forums",
+  eventFamily: "WNY Venture Association",
+  type: "community",
+  status: "scheduled",
+  dateOrCadence: "2026-09-16 and 2026-10-21",
+  host: "WNY Venture Association",
+  venue: "Fixture workshop",
+  audience: "Builders",
+  sourceUrl: "https://example.org/fixture-forums",
+  imagePath: null,
+  imageAlt: null,
+  imageSourceUrl: null,
+  startDate: "2026-09-16",
+  isRecurring: true,
+};
 
 describe("public events index", () => {
   it("publishes only events with a verified upcoming occurrence", () => {
@@ -32,20 +53,32 @@ describe("public events index", () => {
   });
 
   it("provides stable series identity and upcoming dates to the map", () => {
-    const recurring = PUBLIC_EVENTS.find(
-      (event) => event.id === "wnyva-forums-2026",
-    );
-    const dated = PUBLIC_EVENTS.find(
-      (event) => event.id === "wnyva-forum-20260916",
-    );
-    const infosec = PUBLIC_EVENTS.filter((event) =>
-      event.id.startsWith("infosec-716-"),
+    // Series behavior uses fixed source fixtures, not an expired live listing.
+    const checkedAt = "2026-08-17T12:00:00.000Z";
+    const recurring = normalizeEventRecord(seriesFixture, checkedAt);
+    const dated = normalizeEventRecord({
+      ...seriesFixture,
+      id: "fixture-wnyva-dated",
+      dateOrCadence: "2026-09-16",
+      isRecurring: false,
+    }, checkedAt);
+    const infosec = ["2026-09-16", "2026-10-21"].map((date) =>
+      normalizeEventRecord({
+        ...seriesFixture,
+        id: `fixture-infosec-${date}`,
+        name: "Infosec 716 Meetup",
+        eventFamily: "Infosec 716",
+        host: "Infosec 716",
+        dateOrCadence: date,
+        startDate: date,
+        isRecurring: false,
+      }, checkedAt),
     );
 
-    expect(recurring).toBeDefined();
-    expect(dated).toBeDefined();
-    expect(eventSeriesKey(recurring!)).toBe(eventSeriesKey(dated!));
+    expect(eventSeriesKey(recurring)).toBe(eventSeriesKey(dated));
     expect(new Set(infosec.map(eventSeriesKey)).size).toBe(1);
-    expect(eventUpcomingDate(recurring!, "2026-08-17")).toBe("2026-09-16");
+    expect(eventUpcomingDate(recurring, "2026-08-17")).toBe("2026-09-16");
+    expect(eventUpcomingDate(dated, "2026-09-17")).toBeNull();
+    expect(eventUpcomingDate(recurring, "2026-09-17")).toBe("2026-10-21");
   });
 });

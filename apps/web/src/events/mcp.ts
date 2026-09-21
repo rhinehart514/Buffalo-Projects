@@ -2,7 +2,6 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { buildPublishedEventsSnapshot } from "./pipeline";
-import { EVENTS_SOURCE_GENERATED_AT, EVENT_SOURCE_RECORDS } from "@/data/buffalo-events";
 import {
   buffaloCalendarDate,
   EVENT_SEARCH_DEFAULT_LIMIT,
@@ -13,6 +12,8 @@ import {
   searchPublicEvents,
   type EventSearchCatalog,
 } from "./search";
+
+import { EVENTS_SOURCE_GENERATED_AT, EVENT_SOURCE_RECORDS } from "@/data/buffalo-events";
 
 const calendarDate = z.string().refine(isCalendarDate, "Use a real YYYY-MM-DD date");
 export const searchEventsInputSchema = z.object({

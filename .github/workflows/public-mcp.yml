@@ -33,4 +33,12 @@ jobs:
       - name: Test public MCP and Jobs compatibility
         run: pnpm --filter @buffalo/web exec vitest run app/mcp src/events app/api/jobs/mcp
       - name: Typecheck web package
+        if: ${{ !cancelled() }}
         run: pnpm --filter @buffalo/web typecheck
+      - name: Lint changed protocol and Event files
+        if: ${{ !cancelled() }}
+        run: >-
+          pnpm --filter @buffalo/web exec eslint --max-warnings=0
+          app/mcp/handler.ts app/mcp/publicServer.ts app/mcp/publicServer.test.ts
+          src/events/search.ts src/events/search.test.ts src/events/mcp.ts
+          src/events/publicIndex.test.ts src/services/jobsMcpService.ts

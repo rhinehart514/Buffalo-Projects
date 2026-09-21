@@ -36,3 +36,11 @@ The local execution environment could not resolve GitHub/package hosts and did n
 ## Remaining acceptance
 
 Passing branch CI, verified public tool-list/call behavior on an authorized deployment, and resolved release credentials are still needed. Automatic Event acquisition, weekly-output persistence, rolling enrollment, exhibits, partner syndication and community experiments remain in #44–49. No real participant or customer data is used in the new test fixtures.
+
+## First GitHub CI run
+
+For `a802d929131341860c05262f723e60e1c3e05f55`, [Public MCP contracts](https://github.com/rhinehart514/Buffalo-Projects/actions/runs/35660895327) executed all 31 standalone tests successfully on pinned Node 24.18.0. Vitest passed the 14 new HTTP/MCP tests and 17 new Event-core cases. Across the focused selection it reported 63 passed and one failed: an existing public-index test required a September 16 event to remain in the current upcoming corpus.
+
+The follow-up replaces that expired-listing dependency with explicit source fixtures, retains the original series assertions, and adds assertions for expiry and the next occurrence. It does not skip the failing test or weaken the live-corpus checks.
+
+[Full CI](https://github.com/rhinehart514/Buffalo-Projects/actions/runs/35660895271) passed dependency installation and the production audit, then stopped in the anti-slop ratchet. One new test dictionary type is corrected to a concrete tool-call shape in the follow-up. Findings in unchanged files are tracked in [#52](https://github.com/rhinehart514/Buffalo-Projects/issues/52). No baseline or release gate was relaxed. Typecheck, full suite, build and browser acceptance remain unverified until subsequent checks execute.

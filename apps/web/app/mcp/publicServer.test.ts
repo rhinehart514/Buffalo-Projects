@@ -44,9 +44,22 @@ const publicReader: PublicNetworkMcpReader = {
   }),
 };
 
+interface ToolCallParameters {
+  readonly name: string;
+  readonly arguments?: {
+    readonly id?: string;
+    readonly query?: string;
+    readonly from?: string;
+    readonly through?: string;
+    readonly limit?: number;
+    // Deliberately invalid input used to prove the public schema rejects it.
+    readonly resume?: string;
+  };
+}
+
 async function post(
   method: string,
-  params?: Record<string, unknown>,
+  params?: ToolCallParameters,
   jobsOnly = false,
 ) {
   return handlePublicMcpRequest(new Request("https://buffaloprojects.com/mcp", {
