@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
-import { createPublicNetworkMcpServer } from "./publicNetwork";
+import { createPublicMcpServer } from "./publicServer";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 
@@ -28,7 +28,7 @@ interface PublicMcpRouteDependencies {
 
 const defaultDependencies: PublicMcpRouteDependencies = {
   enforceRateLimit: enforceApiRateLimit,
-  createServer: createPublicNetworkMcpServer,
+  createServer: createPublicMcpServer,
 };
 
 export async function handlePublicMcpRequest(
