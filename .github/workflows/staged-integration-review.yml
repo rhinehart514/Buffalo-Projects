@@ -37,9 +37,8 @@ jobs:
           mkdir -p /tmp/integration-review/emulators
           git diff --binary 1c56daf3786e05ac45e3c5c7c156048676b63595 HEAD -- > /tmp/integration-review/integration.patch
           git rev-parse HEAD > /tmp/integration-review/head-sha.txt
-          pnpm_script="$(readlink -f "$(command -v pnpm)")"
-          pnpm_package="$(dirname "$(dirname "$pnpm_script")")"
-          test -f "$pnpm_package/package.json"
+          pnpm_package="$(realpath "$PNPM_HOME/../pnpm")"
+          test -f "$pnpm_package/bin/pnpm.cjs"
           tar -C "$pnpm_package" -czf /tmp/integration-review/pnpm.tar.gz .
           cp "$HOME"/.cache/firebase/emulators/cloud-firestore-emulator-*.jar /tmp/integration-review/emulators/
           (cd /tmp/integration-review && sha256sum integration.patch pnpm.tar.gz emulators/*.jar > SHA256SUMS)
