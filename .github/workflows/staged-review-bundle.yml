@@ -38,6 +38,7 @@ jobs:
           cp "$(command -v node)" /tmp/buffalo-review/node
           git rev-parse HEAD > /tmp/buffalo-review/source-sha.txt
           rm /tmp/buffalo-review/dependency-paths
+          (cd /tmp/buffalo-review && sha256sum source.tar.gz dependencies.tar.gz node > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: buffalo-private-review-${{ github.event.pull_request.head.sha }}
