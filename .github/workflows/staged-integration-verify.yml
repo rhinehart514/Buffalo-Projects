@@ -16,14 +16,6 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      NEXT_PUBLIC_FIREBASE_EMULATOR: '1'
-      NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-buffalo-staged
-      FIRESTORE_EMULATOR_HOST: 127.0.0.1:8180
-      FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:9099
-      FIREBASE_AUTH_EMULATOR_URL: http://127.0.0.1:9099
-      FIREBASE_STORAGE_EMULATOR_HOST: 127.0.0.1:9199
-      GCLOUD_PROJECT: demo-buffalo-staged
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -58,11 +50,19 @@ jobs:
         run: |
           pnpm --filter @buffalo/web exec prettier --write src/building/store.ts src/building/privacy.ts src/projectAsks/responses.ts src/projectAsks/responseProjection.ts src/projectAsks/responseProjection.test.ts app/api/building/export tests/building vitest.build-emulator.config.ts src/services/accountDeletionService.ts
           pnpm --filter @buffalo/web exec eslint --fix --max-warnings=0 src/building/store.ts src/building/privacy.ts src/projectAsks/responses.ts src/projectAsks/responseProjection.ts src/projectAsks/responseProjection.test.ts app/api/building/export src/services/accountDeletionService.ts
-      - name: Verify application types and domain contracts
+      - name: Verify application types and domain contracts without emulator overrides
         run: |
           pnpm --filter @buffalo/web typecheck
           pnpm --filter @buffalo/web exec vitest run src/building src/weeklyProduction src/buildCycles src/exhibits src/projectAsks src/events app/mcp
       - name: Verify real persistence, auth and account deletion
+        env:
+          NEXT_PUBLIC_FIREBASE_EMULATOR: '1'
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-buffalo-staged
+          FIRESTORE_EMULATOR_HOST: 127.0.0.1:8180
+          FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:9099
+          FIREBASE_AUTH_EMULATOR_URL: http://127.0.0.1:9099
+          FIREBASE_STORAGE_EMULATOR_HOST: 127.0.0.1:9199
+          GCLOUD_PROJECT: demo-buffalo-staged
         run: >-
           pnpm --filter @buffalo/web exec firebase emulators:exec
           --config ../../firebase.test.json --only firestore,auth --project demo-buffalo-staged
