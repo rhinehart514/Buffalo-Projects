@@ -1,0 +1,41 @@
+name: Build implementation review bundle
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/build-review-bundle.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/buffalo-build-foundation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the review branch without persisted credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Assemble source-only offline review material
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/buffalo-review
+          git archive --format=tar.gz -o /tmp/buffalo-review/source.tar.gz HEAD \
+            apps/web/src apps/web/app apps/web/tests apps/web/scripts apps/web/package.json \
+            apps/web/tsconfig.json apps/web/vitest.config.ts apps/web/eslint.config.mjs \
+            packages scripts package.json pnpm-lock.yaml pnpm-workspace.yaml \
+            tsconfig.base.json firestore.rules
+          cd /tmp/buffalo-review
+          npm pack zod@4.1.12 --ignore-scripts --silent
+          printf '%s\n' 'Private implementation review only. No .git history, runtime credentials, or production environment files are included.' > README.txt
+      - name: Upload private review material
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: buffalo-build-review
+          path: /tmp/buffalo-review
+          retention-days: 1
