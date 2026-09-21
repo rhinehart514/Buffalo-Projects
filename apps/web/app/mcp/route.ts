@@ -13,15 +13,12 @@ export const maxDuration = 30;
 export async function POST(request: Request): Promise<Response> {
   return handlePublicMcpRequest(request);
 }
-
-export function GET(): Response {
-  return getPublicMcpResponse();
+export function GET(request: Request): Response {
+  return getPublicMcpResponse(request);
 }
-
-export function DELETE(): Response {
-  return deletePublicMcpResponse();
+export function DELETE(request: Request): Response {
+  return deletePublicMcpResponse(request);
 }
-
-export function OPTIONS(): Response {
-  return optionsPublicMcpResponse();
+export function OPTIONS(request: Request): Response {
+  return optionsPublicMcpResponse(request);
 }

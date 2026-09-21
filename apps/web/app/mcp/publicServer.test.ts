@@ -57,11 +57,7 @@ interface ToolCallParameters {
   };
 }
 
-async function post(
-  method: string,
-  params?: ToolCallParameters,
-  jobsOnly = false,
-) {
+async function post(method: string, params?: ToolCallParameters, jobsOnly = false) {
   return handlePublicMcpRequest(new Request("https://buffaloprojects.com/mcp", {
     method: "POST",
     headers: {
@@ -84,31 +80,28 @@ const expectedTools = [
   "network_list_public_cohorts", "network_get_public_cohort",
   "network_resolve_canonical_identity", "search_jobs", "get_job",
   "list_job_sources", "search_events", "get_event", "list_event_sources",
+  "list_project_asks", "get_project_ask", "list_weekly_outputs", "get_weekly_output",
+  "list_project_exhibits", "get_project_exhibit",
 ].sort();
 
 describe("public MCP domain composition", () => {
-  it("exposes fourteen read tools without authentication or private mutation", async () => {
+  it("exposes twenty read tools without authentication or private mutation", async () => {
     const response = await post("tools/list");
     const body = await response.json();
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(body.result.tools.map((tool: { name: string }) => tool.name).sort())
-      .toEqual(expectedTools);
+    expect(body.result.tools.map((tool: { name: string }) => tool.name).sort()).toEqual(expectedTools);
     expect(body.result.tools.every((tool: {
       annotations: { readOnlyHint: boolean; destructiveHint: boolean };
-    }) => tool.annotations.readOnlyHint && !tool.annotations.destructiveHint))
-      .toBe(true);
+    }) => tool.annotations.readOnlyHint && !tool.annotations.destructiveHint)).toBe(true);
   });
-
   it("preserves Jobs-only schemas and descriptions exactly", async () => {
     const combined = await (await post("tools/list")).json();
     const legacy = await (await post("tools/list", undefined, true)).json();
     for (const tool of legacy.result.tools as Array<{ name: string }>) {
-      expect(combined.result.tools.find((item: { name: string }) => item.name === tool.name))
-        .toEqual(tool);
+      expect(combined.result.tools.find((item: { name: string }) => item.name === tool.name)).toEqual(tool);
     }
   });
-
   it("returns the existing Jobs search result on either server", async () => {
     const params = { name: "search_jobs", arguments: { limit: 1 } };
     const combined = await (await post("tools/call", params)).json();
@@ -116,21 +109,18 @@ describe("public MCP domain composition", () => {
     expect(combined.result.isError).not.toBe(true);
     expect(combined.result.structuredContent).toEqual(legacy.result.structuredContent);
   });
-
   it("returns a null missing Job rather than fabricating an opening", async () => {
     const body = await (await post("tools/call", {
       name: "get_job", arguments: { id: "fixture-job-that-does-not-exist" },
     })).json();
     expect(body.result.structuredContent.job).toBeNull();
   });
-
   it("preserves the Jobs source-list result", async () => {
     const params = { name: "list_job_sources", arguments: {} };
     const combined = await (await post("tools/call", params)).json();
     const legacy = await (await post("tools/call", params, true)).json();
     expect(combined.result.structuredContent).toEqual(legacy.result.structuredContent);
   });
-
   it("searches Events with original source-review evidence", async () => {
     const body = await (await post("tools/call", {
       name: "search_events", arguments: { query: "build", through: "2026-10-13" },
@@ -142,7 +132,6 @@ describe("public MCP domain composition", () => {
     });
     expect(body.result.structuredContent.coverage.liveRevalidated).toBe(false);
   });
-
   it("reads the same Event and returns null for a missing ID", async () => {
     for (const id of ["fixture-build-night", "missing"]) {
       const body = await (await post("tools/call", {
@@ -155,7 +144,6 @@ describe("public MCP domain composition", () => {
       }
     }
   });
-
   it("exposes Event source processing without claiming a live check", async () => {
     const body = await (await post("tools/call", {
       name: "list_event_sources", arguments: {},
@@ -164,28 +152,19 @@ describe("public MCP domain composition", () => {
     expect(body.result.structuredContent.coverage.snapshotReviewedAt).toBe(reviewedAt);
     expect(body.result.structuredContent.coverage.liveRevalidated).toBe(false);
   });
-
   it.each([
     { from: "2026-02-30" }, { limit: 51 }, { from: "2026-10-20", through: "2026-10-13" },
     { resume: "private material" },
   ])("rejects invalid or unsupported Event inputs: %j", async (args) => {
-    const body = await (await post("tools/call", {
-      name: "search_events", arguments: args,
-    })).json();
+    const body = await (await post("tools/call", { name: "search_events", arguments: args })).json();
     expect(Boolean(body.error) || body.result?.isError === true).toBe(true);
   });
-
   it("does not add protected commands to the public server", async () => {
-    const body = await (await post("tools/call", {
-      name: "network_commit_change", arguments: {},
-    })).json();
+    const body = await (await post("tools/call", { name: "network_commit_change", arguments: {} })).json();
     expect(Boolean(body.error) || body.result?.isError === true).toBe(true);
   });
-
   it("does not require private storage to list public Cohorts", async () => {
-    const body = await (await post("tools/call", {
-      name: "network_list_public_cohorts", arguments: {},
-    })).json();
+    const body = await (await post("tools/call", { name: "network_list_public_cohorts", arguments: {} })).json();
     expect(body.result.structuredContent.results).toEqual([]);
   });
 });
