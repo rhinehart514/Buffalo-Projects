@@ -10,7 +10,6 @@ import { responseForParticipant } from "@/projectAsks/responseProjection";
 import { adminDb } from "@/services/firebaseAdmin";
 import { productionRecordSchema } from "@/weeklyProduction/contracts";
 
-/** Account deletion removes private exchanges when either participant deletes their account. */
 export const BUILDING_ACCOUNT_LINKS = [
   { collection: "weeklyProductionOutputs", fields: ["ownerId"] },
   { collection: "rollingBuildCycles", fields: ["ownerId"] },
@@ -21,7 +20,6 @@ export const BUILDING_ACCOUNT_LINKS = [
 
 export const buildExportSectionSchema = z.enum(["outputs", "cycles", "asks", "exhibits", "sent", "received"]);
 export type BuildExportSection = z.infer<typeof buildExportSectionSchema>;
-
 const exportSources = {
   outputs: { collection: "weeklyProductionOutputs", field: "ownerId" },
   cycles: { collection: "rollingBuildCycles", field: "ownerId" },
@@ -30,11 +28,12 @@ const exportSources = {
   sent: { collection: "projectAskResponses", field: "ownerId" },
   received: { collection: "projectAskResponses", field: "recipientId" },
 } as const;
-
 const exportRecordSchema = z.union([
-  productionRecordSchema, cycleRecordSchema, askRecordSchema, exhibitRecordSchema, responseRecordSchema,
+  productionRecordSchema, cycleRecordSchema, askRecordSchema, exhibitRecordSchema,
 ]);
+type ExportRecord = z.infer<typeof exportRecordSchema> | ReturnType<typeof responseForParticipant>;
 
+/** Each bounded page is owner-authorized; absence of a cursor is never presented as a full export. */
 export async function readBuildExport(
   actorId: string,
   section: BuildExportSection,
@@ -48,20 +47,24 @@ export async function readBuildExport(
   }
   const snapshot = await query.get();
   const page = snapshot.docs.slice(0, 50);
-  const records = page.flatMap((document) => {
+  const records: ExportRecord[] = [];
+  for (const document of page) {
     if (section === "sent" || section === "received") {
       const response = responseRecordSchema.parse(document.data());
       if (response.id !== document.id || (section === "sent" ? response.ownerId : response.recipientId) !== actorId) {
         throw new Error("Export ownership mismatch");
       }
-      return section === "received" && response.status === "withdrawn" ? [] : [responseForParticipant(response)];
+      if (section !== "received" || response.status !== "withdrawn") {
+        records.push(responseForParticipant(response));
+      }
+    } else {
+      const record = exportRecordSchema.parse(document.data());
+      if (record.id !== document.id || record.ownerId !== actorId) {
+        throw new Error("Export ownership mismatch");
+      }
+      records.push(record);
     }
-    const record = exportRecordSchema.parse(document.data());
-    if (record.id !== document.id || record.ownerId !== actorId) {
-      throw new Error("Export ownership mismatch");
-    }
-    return [record];
-  });
+  }
   return {
     schemaVersion: 1,
     section,
