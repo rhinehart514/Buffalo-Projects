@@ -8,11 +8,15 @@ export const runtime = "nodejs";
 
 export async function GET(request: Request) {
   const rate = await enforceApiRateLimit(request);
-  if (!rate.allowed) return rate.response ?? buildJson({ error: "Rate limited" }, 429);
+  if (!rate.allowed)
+    {return rate.response ?? buildJson({ error: "Rate limited" }, 429);}
   const params = new URL(request.url).searchParams;
   const id = params.get("id");
   const cursor = params.get("cursor");
-  if ((id && !recordIdSchema.safeParse(id).success) || (cursor && !recordIdSchema.safeParse(cursor).success)) {
+  if (
+    (id && !recordIdSchema.safeParse(id).success) ||
+    (cursor && !recordIdSchema.safeParse(cursor).success)
+  ) {
     return buildJson({ error: "Invalid identifier" }, 400);
   }
   try {
@@ -22,6 +26,9 @@ export async function GET(request: Request) {
     }
     return buildJson(await listPublicOutputs(cursor));
   } catch {
-    return buildJson({ error: "The production record is temporarily unavailable" }, 503);
+    return buildJson(
+      { error: "The production record is temporarily unavailable" },
+      503,
+    );
   }
 }

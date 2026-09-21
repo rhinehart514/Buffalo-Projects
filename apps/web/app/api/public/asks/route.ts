@@ -7,12 +7,17 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export async function GET(request: Request) {
   const rate = await enforceApiRateLimit(request);
-  if (!rate.allowed) return rate.response ?? buildJson({ error: "Rate limited" }, 429);
+  if (!rate.allowed)
+    {return rate.response ?? buildJson({ error: "Rate limited" }, 429);}
   const params = new URL(request.url).searchParams;
   const id = params.get("id");
   const cursor = params.get("cursor");
   const query = params.get("query") ?? "";
-  if ((id && !recordIdSchema.safeParse(id).success) || (cursor && !recordIdSchema.safeParse(cursor).success) || query.length > 120) {
+  if (
+    (id && !recordIdSchema.safeParse(id).success) ||
+    (cursor && !recordIdSchema.safeParse(cursor).success) ||
+    query.length > 120
+  ) {
     return buildJson({ error: "Invalid search parameters" }, 400);
   }
   try {

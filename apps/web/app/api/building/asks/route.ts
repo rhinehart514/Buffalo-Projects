@@ -1,11 +1,17 @@
-import { authenticatedBuildRequest, buildJson, readBuildBody } from "@/building/http";
+import {
+  authenticatedBuildRequest,
+  buildJson,
+  readBuildBody,
+} from "@/building/http";
 import { askCommandSchema } from "@/projectAsks/contracts";
 import { executeAsk, listOwnedAsks } from "@/projectAsks/service";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export function GET(request: Request) {
-  return authenticatedBuildRequest(request, async (actorId) => buildJson({ asks: await listOwnedAsks(actorId) }));
+  return authenticatedBuildRequest(request, async (actorId) =>
+    buildJson({ asks: await listOwnedAsks(actorId) }),
+  );
 }
 export function POST(request: Request) {
   return authenticatedBuildRequest(request, async (actorId) => {

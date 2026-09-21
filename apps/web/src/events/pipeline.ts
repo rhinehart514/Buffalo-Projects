@@ -56,10 +56,15 @@ function required(value: string, label: string): string {
 function occurrenceDates(value: string): string[] {
   return [
     ...new Set(
-      [...value.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)].map(([date]) => date).filter((day) => {
-        const parsed = new Date(`${day}T00:00:00.000Z`);
-        return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === day;
-      }),
+      [...value.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)]
+        .map(([date]) => date)
+        .filter((day) => {
+          const parsed = new Date(`${day}T00:00:00.000Z`);
+          return (
+            Number.isFinite(parsed.getTime()) &&
+            parsed.toISOString().slice(0, 10) === day
+          );
+        }),
     ),
   ].sort();
 }
@@ -117,7 +122,11 @@ export function normalizeEventRecord(
   const host = required(record.host, "a source owner");
   const sourceUrl = required(record.sourceUrl, "an official source URL");
   const dates = occurrenceDates(record.dateOrCadence);
-  const source = sourceIdentity(host, record.collectorSourceUrl ?? sourceUrl, registry);
+  const source = sourceIdentity(
+    host,
+    record.collectorSourceUrl ?? sourceUrl,
+    registry,
+  );
   return {
     ...record,
     id,
@@ -134,7 +143,11 @@ export function normalizeEventRecord(
 }
 
 function inactive(event: PublishedEvent, today: string): boolean {
-  if (/\b(?:archived?|past|stale|inactive|closed|cancelled|canceled|postponed)\b/i.test(event.status)) {
+  if (
+    /\b(?:archived?|past|stale|inactive|closed|cancelled|canceled|postponed)\b/i.test(
+      event.status,
+    )
+  ) {
     return true;
   }
   return !event.occurrenceDates.some((date) => date >= today);
@@ -178,7 +191,11 @@ export function buildPublishedEventsSnapshot(
   for (const record of records) {
     let source: SourceIdentity | null = null;
     try {
-      source = sourceIdentity(record.host, record.collectorSourceUrl ?? record.sourceUrl, registry);
+      source = sourceIdentity(
+        record.host,
+        record.collectorSourceUrl ?? record.sourceUrl,
+        registry,
+      );
     } catch {
       // A row without a trustworthy source identity remains quarantined
       // globally instead of being attributed to the wrong source owner.
@@ -235,7 +252,9 @@ export function buildPublishedEventsSnapshot(
           : group.quarantined > 0
             ? "partial"
             : "healthy";
-      const observationTimes = group.events.map((event) => event.checkedAt).sort();
+      const observationTimes = group.events
+        .map((event) => event.checkedAt)
+        .sort();
       // This ledger describes publication processing, not the collector's live
       // health. Acquisition attempts and retained sources have a separate ledger.
       const observedAt = observationTimes.at(-1) ?? options.generatedAt;
@@ -243,7 +262,8 @@ export function buildPublishedEventsSnapshot(
         sourceId: group.source.id,
         organization: group.source.ownerName,
         collector: group.events.some((event) => event.collectorSourceUrl)
-          ? "collected-event-records" : "curated-event-records",
+          ? "collected-event-records"
+          : "curated-event-records",
         status,
         attemptedAt: observedAt,
         lastSuccessfulAt: group.events.length === 0 ? null : observedAt,

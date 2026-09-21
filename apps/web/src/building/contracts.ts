@@ -2,17 +2,39 @@ import { z } from "zod";
 
 import { dayNumber } from "./calendar";
 
-export const recordIdSchema = z.string().min(1).max(128).regex(/^[A-Za-z0-9_-]+$/u);
+export const recordIdSchema = z
+  .string()
+  .min(1)
+  .max(128)
+  .regex(/^[A-Za-z0-9_-]+$/u);
 export const calendarDaySchema = z.string().refine((day) => {
-  try { dayNumber(day); return true; } catch { return false; }
+  try {
+    dayNumber(day);
+    return true;
+  } catch {
+    return false;
+  }
 }, "Use a real YYYY-MM-DD calendar date");
-export const publicUrlSchema = z.string().trim().min(1).max(2048).url().refine((value) => {
-  const url = new URL(value);
-  return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password;
-}, "Use an HTTP URL without credentials");
-export const projectReferenceSchema = z.object({
-  ownerId: recordIdSchema, projectId: recordIdSchema,
-}).strict();
+export const publicUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(2048)
+  .url()
+  .refine((value) => {
+    const url = new URL(value);
+    return (
+      ["https:", "http:"].includes(url.protocol) &&
+      !url.username &&
+      !url.password
+    );
+  }, "Use an HTTP URL without credentials");
+export const projectReferenceSchema = z
+  .object({
+    ownerId: recordIdSchema,
+    projectId: recordIdSchema,
+  })
+  .strict();
 export type ProjectReference = z.infer<typeof projectReferenceSchema>;
 
 export const recordFields = {
