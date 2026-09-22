@@ -4,7 +4,7 @@ This implementation adds a shared discovery and private-watch system beneath the
 
 ## What a person can do
 
-Open `/chat` (or the original `/intelligence` entry), describe an objective, and inspect mixed public results with explicit source evidence and coverage gaps. Search is accountless and does not save the request. `/intelligence/[id]` shows related records connected by actual published organization or place identifiers, not invented partnerships. The chat presentation remains source-backed discovery rather than a general conversational model; public requests do not invoke Jev.
+Open `/chat` (or the original `/intelligence` entry), describe an objective, and inspect mixed public results with explicit source evidence and coverage gaps. Search is accountless and does not save the request. `/intelligence/[id]` shows related records connected by actual published organization or place identifiers, not invented partnerships. When the separate chat-model flag and AI Gateway key are configured, `/chat` may ask a model to summarize only the revalidated public shortlist. Retrieval, citations, source authority and every consequential action remain deterministic. Public requests never invoke Jev.
 
 At `/app/intelligence`, explicitly save a private intention, edit, pause, resume, remove or check it. Match receipts retain identities and versions rather than copies of other owners' content. Results are re-read before display; unavailable or changed source material is not reconstructed. Record an outcome, export retained data, or clear the workspace. Deletion of an account recursively removes this nested state through the existing deletion service. Confirmations are in-page and keyboard-accessible.
 

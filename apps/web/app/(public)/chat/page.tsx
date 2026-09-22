@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { intelligenceEnabled } from "@/intelligence/runtime";
-import { DiscoverySearch } from "@/intelligence/ui/DiscoverySearch";
+import { ChatDiscovery } from "@/intelligence/ui/ChatDiscovery";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -18,21 +18,21 @@ export default function BuffaloChatPage() {
   }
 
   return (
-    <div className="intel-page">
-      <header className="intel-heading">
-        <p className="intel-eyebrow">Buffalo Projects</p>
-        <h1>Chat with Buffalo.</h1>
-        <p>
-          Tell us what you are trying to do. Buffalo Projects will search
-          current public evidence for a useful next step.
-        </p>
-        <p className="intel-note">
-          This is source-backed discovery, not a general AI assistant. Public
-          requests are not saved or sent to a model.
-        </p>
-        <a href="/">Back to the map</a>
+    <div className="intel-page intel-chat-page">
+      <header className="intel-chat-header">
+        <div className="intel-chat-title">
+          <span>Buffalo Projects</span>
+          <span aria-hidden="true">/</span>
+          <h1>Chat</h1>
+        </div>
+        <a href="/">
+          Explore the map
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+          </svg>
+        </a>
       </header>
-      <DiscoverySearch />
+      <ChatDiscovery />
     </div>
   );
 }

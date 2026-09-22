@@ -2,13 +2,14 @@
 
 ## Default state
 
-All new HTTP/UI/MCP entry points are disabled unless `BUFFALO_INTELLIGENCE_ENABLED=1`. The current production homepage, source pipeline and prior MCP tools are unchanged. No new paid service, scheduled job or external delivery has been activated.
+All new HTTP/UI/MCP entry points are disabled unless `BUFFALO_INTELLIGENCE_ENABLED=1`. The current production homepage, source pipeline and prior MCP tools are unchanged. Chat synthesis additionally requires `BUFFALO_CHAT_MODEL_ENABLED=1` and a server-only `AI_GATEWAY_API_KEY`; without both, it returns deterministic local wording. No scheduled job or external delivery has been activated.
 
 For an authorized isolated preview, use existing demo Auth/Firestore emulators and enable the feature. Routes:
 
 | Route                                                 | Access and behavior                                                                             |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `GET /chat`                                           | Public chat-style entry to the same accountless, local discovery operation.                     |
+| `GET /chat`                                           | Public chat-style entry; optional model synthesis is separately flagged and source-grounded.    |
+| `POST /api/intelligence/chat`                         | Rate-limited retrieval plus bounded Gateway synthesis, with deterministic local fallback.       |
 | `POST /api/intelligence/discover`                     | Public, rate-limited, strict bounded body. Local baseline only; does not persist the request.   |
 | `GET /api/intelligence/context?id=...`                | Current public record and bounded source-backed neighbors.                                      |
 | `GET /api/intelligence/changes?source=...&before=...` | Public index-version history with pagination.                                                   |
