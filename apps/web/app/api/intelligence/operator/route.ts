@@ -1,0 +1,61 @@
+import { z } from "zod";
+
+import { buildJson, readBuildBody } from "@/building/http";
+import { POLICY_VERSION, QUESTION_VERSION } from "@/intelligence/contracts";
+import { privateIntelligenceRequest } from "@/intelligence/http";
+import {
+  createKnowledgeStore,
+  refreshKnowledge,
+} from "@/intelligence/knowledgeStore";
+import { JEV_MODEL } from "@/intelligence/providers/jev";
+import { runDueWatches } from "@/intelligence/runtime";
+import { createPublicCorpusReader } from "@/intelligence/sources";
+import { verifyAdmin } from "@/lib/adminAuth";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+const commandSchema = z.discriminatedUnion("action", [
+  z
+    .object({
+      action: z.literal("refresh_sources"),
+      dryRun: z.boolean().default(true),
+    })
+    .strict(),
+  z.object({ action: z.literal("run_watches") }).strict(),
+]);
+export function GET(request: Request) {
+  return privateIntelligenceRequest(request, async () => {
+    if (!(await verifyAdmin(request))) {
+      return buildJson({ error: "Operator access required" }, 403);
+    }
+    const [health, corpus] = await Promise.all([
+      createKnowledgeStore().health(),
+      createPublicCorpusReader().read(new Date()),
+    ]);
+    return buildJson({
+      health,
+      coverage: corpus.coverage,
+      policyVersion: POLICY_VERSION,
+      questionVersion: QUESTION_VERSION,
+      configuredModel: JEV_MODEL,
+      modelConfigured: Boolean(process.env["TYPESAFE_API_KEY"]),
+      shadowEnabled: process.env["BUFFALO_JEV_SHADOW_ENABLED"] === "1",
+      modelRankingEnabled: false,
+      externalDeliveryEnabled: false,
+      evaluatedAt: new Date().toISOString(),
+    });
+  });
+}
+export function POST(request: Request) {
+  return privateIntelligenceRequest(request, async () => {
+    if (!(await verifyAdmin(request))) {
+      return buildJson({ error: "Operator access required" }, 403);
+    }
+    const command = await readBuildBody(request, commandSchema);
+    return buildJson(
+      command.action === "refresh_sources"
+        ? await refreshKnowledge(command.dryRun)
+        : await runDueWatches(),
+    );
+  });
+}

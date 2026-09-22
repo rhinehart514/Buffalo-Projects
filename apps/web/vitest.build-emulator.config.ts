@@ -49,7 +49,10 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["tests/building/*.integration.test.ts"],
+    include: [
+      "tests/building/*.integration.test.ts",
+      "tests/intelligence/*.integration.test.ts",
+    ],
     setupFiles: [],
     fileParallelism: false,
     testTimeout: 30_000,

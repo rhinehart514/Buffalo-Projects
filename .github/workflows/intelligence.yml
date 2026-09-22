@@ -1,0 +1,51 @@
+name: Intelligence contracts and typed boundaries
+
+on:
+  pull_request:
+    paths:
+      - "apps/web/src/intelligence/**"
+      - "apps/web/app/api/intelligence/**"
+      - "apps/web/app/api/cron/intelligence-watches/**"
+      - "apps/web/app/**/intelligence/**"
+      - "apps/web/app/mcp/**"
+      - "apps/web/tests/intelligence/**"
+      - "apps/web/*intelligence*"
+      - "apps/web/scripts/intelligence-eval.ts"
+      - ".github/workflows/intelligence.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+        with:
+          version: 10.33.4
+          run_install: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.18.0"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @buffalo/web test:intelligence
+      - run: pnpm --filter @buffalo/web typecheck:intelligence-tests
+      - run: pnpm --filter @buffalo/web typecheck
+      - name: Preserve staged domain and MCP behavior
+        run: >-
+          pnpm --filter @buffalo/web exec vitest run
+          src/building src/weeklyProduction src/buildCycles src/exhibits
+          src/projectAsks src/events app/mcp app/api/building
+      - name: Lint intelligence boundaries and interfaces
+        run: >-
+          pnpm --filter @buffalo/web exec eslint --max-warnings=0
+          src/intelligence app/api/intelligence app/api/cron/intelligence-watches
+          'app/(public)/intelligence' 'app/(authenticated)/app/intelligence'
+          'app/(authenticated)/manage/intelligence' app/mcp/publicServer.ts
+      - name: Evaluate synthetic regression cases without paid calls
+        run: pnpm --filter @buffalo/web eval:intelligence
