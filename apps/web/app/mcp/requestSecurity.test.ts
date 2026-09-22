@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 import { describe, expect, it } from "vitest";
 
 import { assertPublicMcpOrigin, boundedPublicMcpRequest, PUBLIC_MCP_BODY_LIMIT } from "./requestSecurity";

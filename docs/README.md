@@ -6,6 +6,7 @@
 | --- | --- |
 | [Operating model](product/operating-model.md) | What has Jacob decided, and what remains a choice? |
 | [Execution roadmap](roadmap/README.md) | Which project owns the next outcome, and what proves it works? |
+| [Buffalo intelligence](intelligence/README.md) | What is implemented in discovery, judgments, private intentions and watches? |
 | [Codebase map](architecture/codebase.md) | Where does behavior live, and what is actually connected? |
 | [Public MCP](architecture/public-mcp.md) | Which endpoint should a client use, and what can it do? |
 | [Ship or open](runbooks/ship-or-open.md) | What qualifies for the weekly obligation without exposing others' work? |
