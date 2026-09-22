@@ -5,6 +5,9 @@ import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 import { chatOutputSchema, type ChatOutput } from "../chatContracts";
 import { discoverInputSchema, type DiscoveryInput } from "../contracts";
+
+import { Button } from "@/components/ui/Button";
+
 import "./intelligence.css";
 
 const prompts = [
@@ -139,7 +142,9 @@ export function ChatDiscovery({
             </p>
             <div className="intel-chat-prompts" aria-label="Example prompts">
               {prompts.map((prompt) => (
-                <button
+                <Button
+                  variant="ghost"
+                  size="content"
                   type="button"
                   key={prompt}
                   onClick={() => {
@@ -148,7 +153,7 @@ export function ChatDiscovery({
                 >
                   <span>{prompt}</span>
                   <ArrowUpIcon />
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -272,13 +277,14 @@ export function ChatDiscovery({
             required
             placeholder="Ask what’s happening in Buffalo"
           />
-          <button
+          <Button
+            size="icon"
             type="submit"
             disabled={busy || draft.trim().length < 2}
             aria-label="Send message"
           >
             <ArrowUpIcon />
-          </button>
+          </Button>
         </div>
         <p>
           Buffalo can make mistakes. Check the linked sources. Messages may be

@@ -20,9 +20,13 @@ describe("Buffalo chat presentation", () => {
     expect(
       screen.getByRole("textbox", { name: "Message Buffalo" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /I know CAD/ })).toHaveAttribute(
+      "data-variant",
+      "ghost",
+    );
     expect(
-      screen.getByRole("button", { name: /I know CAD/ }),
-    ).toBeInTheDocument();
+      screen.getByRole("button", { name: "Send message" }),
+    ).toHaveAttribute("data-slot", "button");
     expect(screen.getByText(/keeps the sources attached/i)).toBeInTheDocument();
   });
 
