@@ -32,7 +32,7 @@ export function createIntelligenceRuntime(
   const reader = options.reader ?? createPublicCorpusReader();
   const store = options.store ?? createIntelligenceStore();
   const clock = options.now ?? (() => new Date());
-  function providerOptions(allowProvider: boolean) {
+  function providerOptions(allowProvider: boolean, mode: "shadow" | "rank") {
     const key = process.env["TYPESAFE_API_KEY"];
     const allowedSourceIds = (
       process.env["BUFFALO_JEV_ALLOWED_SOURCE_IDS"] ?? ""
@@ -42,14 +42,17 @@ export function createIntelligenceRuntime(
       .filter(Boolean);
     const enabled =
       allowProvider &&
-      process.env["BUFFALO_JEV_SHADOW_ENABLED"] === "1" &&
+      process.env[
+        mode === "rank"
+          ? "BUFFALO_JEV_MCP_RANKING_ENABLED"
+          : "BUFFALO_JEV_SHADOW_ENABLED"
+      ] === "1" &&
       key &&
       allowedSourceIds.length > 0;
-    // Ranking activation is intentionally not exposed until local evaluation approves it.
     return enabled
       ? {
           provider: createJevProvider({ apiKey: key, allowedSourceIds }),
-          mode: "shadow" as const,
+          mode,
         }
       : { mode: "baseline" as const };
   }
@@ -57,9 +60,15 @@ export function createIntelligenceRuntime(
     async inspect(input: unknown) {
       return inspectContext(input, reader, clock());
     },
-    async discover(input: unknown) {
-      // Accountless access remains free. Never spend a model budget from a public request.
-      return discover(input, { reader, now: clock, mode: "baseline" });
+    async discover(
+      input: unknown,
+      options: { judgment?: "baseline" | "mcp_rank" } = {},
+    ) {
+      const provider =
+        options.judgment === "mcp_rank"
+          ? providerOptions(true, "rank")
+          : { mode: "baseline" as const };
+      return discover(input, { reader, now: clock, ...provider });
     },
     async command(ownerId: string, raw: unknown) {
       const command = workspaceCommandSchema.parse(raw);
@@ -135,6 +144,7 @@ export function createIntelligenceRuntime(
       });
       const provider = providerOptions(
         allowProvider && intent.allowExternalProcessing,
+        "shadow",
       );
       if (provider.provider) {
         current = await store.update(ownerId, expectedRevision, (workspace) => {

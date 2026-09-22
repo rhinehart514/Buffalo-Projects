@@ -20,7 +20,7 @@ For an authorized isolated preview, use existing demo Auth/Firestore emulators a
 | `GET/POST /api/intelligence/operator`                 | Verified operator; public coverage/history and counts-only processing controls.                 |
 | `GET /api/cron/intelligence-watches`                  | Feature flag, cron flag and exact secret. No paid provider or outbound delivery.                |
 
-MCP additions are `discover_buffalo` and `inspect_buffalo_context`, both public reads. They call the same runtime. No private watch or mutation tools are added to the accountless MCP server. Existing SDK, HTTP transport, manifest and tool contracts remain intact.
+MCP additions are `discover_buffalo` and `inspect_buffalo_context`, both public reads. They call the same runtime. `discover_buffalo` owns retrieval, deterministic constraints, optional internal Jev ranking, policy, revalidation and evidence packaging; Jev is not exposed as a separate tool. No private watch or mutation tools are added to the accountless MCP server. Existing SDK, HTTP transport and manifest contracts remain intact.
 
 ## Local verification
 
@@ -44,7 +44,8 @@ The emulator suite requires the exact demo project `demo-buffalo-staged`, local 
 3. Verify private save/edit/pause/remove/clear/export and account deletion with isolated test accounts. Smoke-test unchanged public MCP tools and the two new read tools.
 4. For optional scheduled checks, configure an authorized scheduler separately. Set `BUFFALO_INTELLIGENCE_CRON_ENABLED=1` and a server-only `CRON_SECRET`. Each invocation handles at most five accounts and one active intention per account. Five-minute `nextDueAt` spacing is a queue hint, not a promised delivery SLA. Measure backlog before increasing adoption. No scheduler entry has been added to the deployment config.
 5. For paid shadow review, separately approve provider use and source rights. Configure server-only `TYPESAFE_API_KEY`, exact comma-separated `BUFFALO_JEV_ALLOWED_SOURCE_IDS`, and `BUFFALO_JEV_SHADOW_ENABLED=1`. Explicitly opt the owner's intention into external processing. A verified operator can request that owner's refresh with `shadow: true`. A key alone grants no source rights or spend authority. At most 20 reviews per owner per UTC day are reserved transactionally; each review may retry within its separate bounded attempt budget.
-6. Collect consentful, human-labeled Buffalo cases before proposing model-controlled ranking. Evaluate against the local baseline, missing-source cases, expiry, adversarial records and difficult negatives. Do not promote model scores to notification authority. Global spend caps, real provider integration acceptance and calibration remain release requirements for broader paid use.
+6. MCP ranking is a separate activation. Keep `BUFFALO_JEV_MCP_RANKING_ENABLED=0` until the public MCP rate limit, a global paid-call budget and consent disclosure have been accepted for the deployment. Then configure the same credential and exact source allowlist and enable the flag. A call still uses Jev only when `allowExternalProcessing: true`; otherwise `discover_buffalo` remains local. Provider failure returns bounded local results and unknown usage rather than failing the tool. Do not add a `jev_score` or provider-routing MCP tool.
+7. Collect consentful, human-labeled Buffalo cases before proposing model-controlled ranking. Evaluate against the local baseline, missing-source cases, expiry, adversarial records and difficult negatives. Do not promote model scores to notification authority. Global spend caps, real provider integration acceptance and calibration remain release requirements for broader paid use.
 
 ## Recovery
 

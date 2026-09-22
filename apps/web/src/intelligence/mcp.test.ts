@@ -68,6 +68,12 @@ describe("real MCP SDK journeys", () => {
         ),
     ).toBe(true);
     expect(JSON.stringify(tools)).not.toContain("save_intent");
+    const discovery = tools.find((tool) => tool.name === "discover_buffalo");
+    expect(discovery?.description).toContain("internal judgment provider");
+    expect(JSON.stringify(discovery?.inputSchema)).toContain(
+      "allowExternalProcessing",
+    );
+    expect(tools.some((tool) => tool.name.includes("jev"))).toBe(false);
   });
   it("runs discovery through the protocol and returns the same core contract", async () => {
     const client = await connect();
