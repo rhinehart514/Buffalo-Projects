@@ -8,6 +8,7 @@ For an authorized isolated preview, use existing demo Auth/Firestore emulators a
 
 | Route                                                 | Access and behavior                                                                             |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `GET /chat`                                           | Public chat-style entry to the same accountless, local discovery operation.                     |
 | `POST /api/intelligence/discover`                     | Public, rate-limited, strict bounded body. Local baseline only; does not persist the request.   |
 | `GET /api/intelligence/context?id=...`                | Current public record and bounded source-backed neighbors.                                      |
 | `GET /api/intelligence/changes?source=...&before=...` | Public index-version history with pagination.                                                   |
