@@ -45,8 +45,18 @@ const checks = [
     includes: [
       "Every Tuesday,",
       "Upcoming Tuesdays",
-      "Come build",
+      "come build.",
       "/cohorts/october-13/calendar.ics",
+    ],
+  },
+  {
+    name: "October 13 essay",
+    path: "/cohorts/october-13/why",
+    status: 200,
+    includes: [
+      "What exists on Wednesday",
+      "I was born in Buffalo in 2003.",
+      "/cohorts/interest",
     ],
   },
   {

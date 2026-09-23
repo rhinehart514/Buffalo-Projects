@@ -6,17 +6,26 @@ import { useEffect } from "react";
 
 /**
  * Page motion: Lenis smooth scrolling, plus time-based reveals. Elements
- * marked `data-reveal` get `data-shown` once they scroll into view and the
- * CSS plays their rise-in. Until this runs, nothing is hidden, so the page
- * reads fine without JavaScript.
+ * marked `data-reveal` or `data-moment` get `data-shown` once they scroll
+ * into view and the CSS plays their motion. Until this runs, nothing is
+ * hidden, so the page reads fine without JavaScript. A lower `lerp` makes
+ * the scroll glide more slowly.
  */
-export function October13Motion({ rootId }: { rootId: string }) {
+export function October13Motion({
+  rootId,
+  lerp,
+}: {
+  rootId: string;
+  lerp?: number;
+}) {
   useEffect(() => {
     const root = document.getElementById(rootId);
     if (!root) {
       return;
     }
-    const reveals = root.querySelectorAll<HTMLElement>("[data-reveal]");
+    const reveals = root.querySelectorAll<HTMLElement>(
+      "[data-reveal], [data-moment]",
+    );
     if (!("IntersectionObserver" in window)) {
       return;
     }
@@ -24,7 +33,14 @@ export function October13Motion({ rootId }: { rootId: string }) {
     const reduced = window.matchMedia?.(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const lenis = reduced ? null : new Lenis({ autoRaf: true });
+    const lenis = reduced
+      ? null
+      : new Lenis({
+          autoRaf: true,
+          ...(lerp ? { lerp } : {}),
+          // Glide to in-page links (e.g. "Learn more"), clearing the fixed nav.
+          anchors: { offset: -72 },
+        });
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -45,7 +61,7 @@ export function October13Motion({ rootId }: { rootId: string }) {
       lenis?.destroy();
       delete root.dataset["motion"];
     };
-  }, [rootId]);
+  }, [rootId, lerp]);
 
   return null;
 }

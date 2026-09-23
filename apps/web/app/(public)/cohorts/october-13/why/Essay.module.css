@@ -1,0 +1,738 @@
+/* The essay, set like a long-form blog post: a ~70-character measure, one
+   reading column, short paragraphs set as beats, and motion
+   tied to moments in the story. Everything here is slow on purpose: one
+   gentle ease-out, 1.2–2.4s movements, beats that hold a breath first, and
+   wide staggers. Moments carry `data-moment`; October13Motion adds
+   `data-shown` when they scroll into view. Shares tokens and flaps with the
+   October 13 page (October13.module.css). */
+.essay {
+  --ease-slow: cubic-bezier(0.16, 1, 0.3, 1);
+  --slow: 1400ms;
+  --hold: 400ms;
+  /* Wide lines break out of the reading column to the right, but stop at
+     the page gutter: halfway between the column and the viewport edge. */
+  --column: min(38rem, calc(100cqi - 2 * var(--bp-layout-gutter)));
+  --reach: min(
+    50rem,
+    calc((100cqi + var(--column)) / 2 - var(--bp-layout-gutter))
+  );
+}
+
+.essay :where(h1, h2, p, figure) {
+  margin: 0;
+  font-family: inherit;
+}
+
+.column {
+  width: var(--column);
+  margin-inline: auto;
+}
+
+/* Reading progress, driven by page scroll where supported. */
+.progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .progress {
+    position: fixed;
+    z-index: 30;
+    inset: 3.5rem 0 auto;
+    display: block;
+    height: 2px;
+    background: color-mix(in oklab, var(--signal) 70%, var(--bp-field));
+    transform-origin: left;
+    transition:
+      height 1.2s var(--ease-slow),
+      background-color 1.2s var(--ease-slow);
+    animation: read linear both;
+    animation-timeline: scroll(root);
+  }
+
+  /* Once "you have to take off" lands, the bar lifts. */
+  .essay:has(.takeoff[data-shown]) .progress {
+    height: 3px;
+    background: var(--signal);
+  }
+}
+
+@keyframes read {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Hero */
+.hero {
+  padding-block: clamp(4rem, 10cqi, 7rem) clamp(2.5rem, 5cqi, 3.5rem);
+}
+
+.title {
+  margin-top: 1.25rem;
+  font-size: clamp(2.75rem, 7.5cqi, 5.5rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.dek {
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: clamp(1.25rem, 2.2cqi, 1.5rem);
+  line-height: 1.4;
+}
+
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.meta {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.skip {
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.skip:hover {
+  color: var(--ink);
+}
+
+/* Body */
+.body {
+  padding-bottom: clamp(4rem, 9cqi, 7rem);
+}
+
+.body .column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.body p {
+  font-size: clamp(1.1875rem, 1.6cqi, 1.3125rem);
+  line-height: 1.7;
+  text-wrap: pretty;
+  hanging-punctuation: first;
+}
+
+/* One-line paragraphs land as beats: they break out of the reading
+   column, wider and larger, so the page alternates reading and statement. */
+.body .beat {
+  width: var(--reach);
+  margin-block: 2rem;
+  font-size: clamp(1.75rem, 4cqi, 2.875rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+/* A chapter's first beat sits right under its mark. */
+.body .chapter + .beat {
+  margin-top: 0.5rem;
+}
+
+/* The ending builds: the last lines grow step by step. */
+.body .crescendo {
+  margin-block: 1.5rem;
+  font-size: clamp(1.5rem, 3cqi, 2.125rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.body .closing {
+  width: var(--reach);
+  margin-top: 2.5rem;
+  font-size: clamp(2.25rem, 5.4cqi, 4rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+/* The end mark, as in a magazine. */
+.body .closing::after {
+  color: var(--signal);
+  content: "\00a0∎";
+  font-size: 0.5em;
+  vertical-align: 0.15em;
+}
+
+/* Opening line, set like the first line of a book. */
+.lede {
+  font-weight: 600;
+}
+
+/* Chapters: a numeral, a rule, and a phrase from the chapter. */
+.chapter {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-top: clamp(3rem, 7cqi, 5rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  transform-origin: left;
+}
+
+.body .column > .chapter:first-child {
+  margin-top: 0;
+}
+
+.numeral {
+  color: var(--signal);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.chapterLabel {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Output, as a ledger. */
+.body .outputs {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.ledger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.ledger > span {
+  padding-block: 0.75rem;
+  line-height: 1.3;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ledger > span:last-child {
+  grid-column: 1 / -1;
+  color: var(--signal);
+}
+
+/* Top-down | bottom-up, side by side. */
+.body .split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  width: min(58rem, var(--reach));
+  margin-block: 1.5rem;
+  font-size: clamp(1.375rem, 2.6cqi, 1.875rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.split > span {
+  padding-top: 1rem;
+  border-top: 2px solid var(--rule);
+}
+
+.split > span:first-child {
+  color: var(--muted);
+}
+
+.split > span:last-child {
+  border-top-color: var(--signal);
+}
+
+/* The manifesto: five imperatives, numbered. */
+.body .manifesto {
+  display: grid;
+  margin-block: 1rem;
+  border-top: 1px solid var(--rule);
+  counter-reset: step;
+  font-size: clamp(1.25rem, 2.4cqi, 1.625rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.manifesto > span {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--rule);
+  counter-increment: step;
+}
+
+.manifesto > span::before {
+  color: var(--muted);
+  content: counter(step, decimal-leading-zero);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 2.3;
+}
+
+.manifesto > span:last-child {
+  color: var(--signal);
+}
+
+.rise {
+  display: inline-block;
+}
+
+/* The drawing */
+.drawing {
+  margin-block: 1.5rem;
+}
+
+.drawing img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 0.25rem;
+  background: var(--bp-surface);
+}
+
+.drawing figcaption {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* Costs collapsing */
+.collapse {
+  margin-block: 0.5rem 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.collapseRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr);
+  align-items: baseline;
+  gap: 1.25rem;
+  padding-block: 1.125rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.was {
+  justify-self: start;
+  color: var(--muted);
+  font-size: clamp(1.0625rem, 1.6cqi, 1.25rem);
+  background: linear-gradient(currentcolor, currentcolor) left 55% / 100% 1.5px
+    no-repeat;
+}
+
+.arrow {
+  color: var(--signal);
+}
+
+.now {
+  font-size: clamp(1.25rem, 2.2cqi, 1.625rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Monday to Wednesday */
+.flip {
+  display: grid;
+  gap: 1.75rem;
+  margin-block: 1.5rem;
+}
+
+.days {
+  font-size: clamp(2.5rem, 7cqi, 4.5rem);
+}
+
+.days > * {
+  display: grid;
+}
+
+.from,
+.to {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+
+.to {
+  color: var(--on-ink-signal);
+}
+
+.body .pullQuote {
+  color: var(--signal);
+  font-size: clamp(1.75rem, 4cqi, 2.625rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+/* Scaffolding: poles and ledgers around one sentence. */
+.scaffold {
+  position: relative;
+  margin-block: 1.75rem;
+}
+
+.scaffold::before,
+.scaffold::after {
+  position: absolute;
+  inset: -1.5rem -1.25rem;
+  content: "";
+  pointer-events: none;
+  opacity: 0;
+}
+
+.scaffold::before {
+  border-inline: 2px solid color-mix(in oklab, var(--muted) 45%, transparent);
+}
+
+.scaffold::after {
+  border-block: 1px solid color-mix(in oklab, var(--muted) 45%, transparent);
+  inset: -0.875rem -2rem;
+}
+
+/* Things that exist */
+.body .things {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.things > span {
+  display: block;
+}
+
+/* Invitation */
+.invite {
+  scroll-margin-top: 3.5rem;
+  padding-block: clamp(4rem, 8cqi, 6rem);
+  border-top: 1px solid var(--rule);
+}
+
+.inviteRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem 3rem;
+  margin-top: clamp(2.5rem, 5cqi, 3.5rem);
+}
+
+.inviteTitle {
+  font-size: clamp(2.75rem, 5.6cqi, 4.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.inviteAside {
+  display: grid;
+  gap: 1.5rem;
+  width: min(25rem, 100%);
+}
+
+.inviteLead {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@container (max-width: 44rem) {
+  .actions > * {
+    flex: 1 1 100%;
+  }
+
+  .collapseRow,
+  .body .split,
+  .ledger {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+
+  .arrow {
+    display: none;
+  }
+}
+
+/* Motion */
+@keyframes rise-slow {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(24px);
+  }
+}
+
+@keyframes develop {
+  from {
+    opacity: 0;
+    filter: blur(12px) grayscale(1);
+    clip-path: inset(0 0 100% 0);
+    transform: scale(1.03);
+  }
+
+  60% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes strike {
+  from {
+    background-size: 0% 1.5px;
+  }
+}
+
+@keyframes dim {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes leaf-out {
+  to {
+    opacity: 0;
+    transform: rotateX(90deg);
+  }
+}
+
+@keyframes leaf-in {
+  from {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes scaffold-up {
+  from {
+    opacity: 0;
+    transform: scaleY(0.85);
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaffold-fall {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+@keyframes draw-rule {
+  from {
+    border-top-color: transparent;
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero: each line rises in turn, slowly. */
+  .hero .column > * {
+    animation: rise-slow var(--slow) var(--ease-slow) both;
+  }
+
+  .hero .column > :nth-child(2) {
+    animation-delay: 160ms;
+  }
+
+  .hero .column > :nth-child(3) {
+    animation-delay: 420ms;
+  }
+
+  .hero .column > :nth-child(4) {
+    animation-delay: 680ms;
+  }
+
+  /* Before a moment is reached, it waits out of sight. */
+  .essay[data-motion] [data-moment]:not([data-shown]) :is(.rise, .from, .to),
+  .essay[data-motion] .beat[data-moment]:not([data-shown]),
+  .essay[data-motion] .closing[data-moment]:not([data-shown]),
+  .essay[data-motion] .drawing:not([data-shown]),
+  .essay[data-motion] .collapse:not([data-shown]) > *,
+  .essay[data-motion] .flip:not([data-shown]) .pullQuote,
+  .essay[data-motion] .scaffold:not([data-shown]) > p,
+  .essay[data-motion] .things:not([data-shown]) > span,
+  .essay[data-motion] .invite [data-moment]:not([data-shown]) > *,
+  .essay[data-motion] .chapter:not([data-shown]),
+  .essay[data-motion] .crescendo:not([data-shown]),
+  .essay[data-motion] .outputs:not([data-shown]) .ledger > span,
+  .essay[data-motion] :is(.split, .manifesto):not([data-shown]) > span {
+    opacity: 0;
+  }
+
+  /* Chapters: the rule draws across, then the label settles. */
+  .essay .chapter[data-shown] {
+    animation: draw-rule 1.4s var(--ease-slow) both;
+  }
+
+  .essay .chapter[data-shown] > * {
+    animation: rise-slow 1.2s var(--ease-slow) 500ms both;
+  }
+
+  .essay .crescendo[data-shown] {
+    animation: rise-slow 1.6s var(--ease-slow) var(--hold) both;
+  }
+
+  /* Outputs tick into the ledger, two by two. */
+  .essay .outputs[data-shown] .ledger > span {
+    animation: rise-slow 1s var(--ease-slow) both;
+    animation-delay: calc(500ms + var(--k) * 260ms);
+  }
+
+  /* Top-down first; bottom-up answers it. */
+  .essay .split[data-shown] > span {
+    animation: rise-slow var(--slow) var(--ease-slow) both;
+    animation-delay: calc(var(--hold) + var(--k) * 900ms);
+  }
+
+  /* The manifesto, one imperative at a time. */
+  .essay .manifesto[data-shown] > span {
+    animation: rise-slow 1.1s var(--ease-slow) both;
+    animation-delay: calc(300ms + var(--k) * 520ms);
+  }
+
+  /* Beats hold a breath, then rise. */
+  .essay .beat[data-shown],
+  .essay .closing[data-shown] {
+    animation: rise-slow 1.6s var(--ease-slow) var(--hold) both;
+  }
+
+  /* startups, cranes, new buildings: going up one by one. */
+  .essay [data-shown] .rise {
+    animation: rise-slow 1.2s var(--ease-slow) both;
+    animation-delay: calc(var(--hold) + var(--k) * 280ms);
+  }
+
+  /* The drawing develops like ink settling. */
+  .essay .drawing[data-shown] {
+    animation: develop 2.4s var(--ease-slow) both;
+  }
+
+  /* Each old cost dims and strikes through, then the new one settles. */
+  .essay .collapse[data-shown] > * {
+    animation: fade 1s var(--ease-slow) both;
+    animation-delay: calc(var(--k) * 900ms);
+  }
+
+  .essay .collapse[data-shown] .was {
+    animation:
+      strike 1.2s var(--ease-slow) both,
+      dim 1.2s var(--ease-slow) forwards;
+    animation-delay: calc(var(--k) * 900ms + 500ms);
+  }
+
+  .essay .collapse[data-shown] :is(.arrow, .now) {
+    animation: rise-slow 1.2s var(--ease-slow) both;
+    animation-delay: calc(var(--k) * 900ms + 1300ms);
+  }
+
+  /* MON → WED: each leaf falls slowly, left to right. */
+  .essay .flip[data-shown] .from {
+    animation: leaf-out 450ms cubic-bezier(0.55, 0, 0.8, 0.2) both;
+    animation-delay: calc(700ms + var(--k) * 500ms);
+  }
+
+  .essay .flip[data-shown] .to {
+    animation: leaf-in 650ms var(--ease-slow) both;
+    animation-delay: calc(1150ms + var(--k) * 500ms);
+  }
+
+  .essay .flip[data-shown] .pullQuote {
+    animation: rise-slow 1.4s var(--ease-slow) 2.6s both;
+  }
+
+  /* The sentence arrives inside scaffolding that later falls away. */
+  .essay .scaffold[data-shown] > p {
+    animation: rise-slow var(--slow) var(--ease-slow) both;
+  }
+
+  .essay .scaffold[data-shown]::before,
+  .essay .scaffold[data-shown]::after {
+    animation:
+      scaffold-up 900ms var(--ease-slow) both,
+      scaffold-fall 1.6s cubic-bezier(0.55, 0, 0.8, 0.2) 2.8s forwards;
+  }
+
+  /* Things that exist tick in like rows arriving on a board. */
+  .essay .things[data-shown] > span {
+    animation: rise-slow 1s var(--ease-slow) both;
+    animation-delay: calc(300ms + var(--k) * 450ms);
+  }
+
+  /* The invitation: the board flips in slowly, then the ask. */
+  .essay .board .char,
+  .essay .board .label {
+    animation: none;
+  }
+
+  .essay .invite [data-shown] .board .char {
+    animation: leaf-in 900ms var(--ease-slow) both;
+    animation-delay: calc(400ms + var(--flap) * 90ms);
+  }
+
+  .essay .invite [data-shown] > * {
+    animation: rise-slow var(--slow) var(--ease-slow) both;
+  }
+
+  .essay .invite [data-shown] > :nth-child(2) {
+    animation-delay: 1.4s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .column > *,
+  .essay [data-shown] {
+    animation: fade 300ms linear both;
+  }
+
+  /* Show the landed state: Wednesday, and the old costs struck. */
+  .from {
+    visibility: hidden;
+  }
+
+  .was {
+    opacity: 0.45;
+  }
+
+  .progress {
+    display: none;
+  }
+}

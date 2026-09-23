@@ -5,12 +5,9 @@ import type { CSSProperties } from "react";
 
 import styles from "./October13.module.css";
 
-// The drum each tile spins through, in board order.
-const DRUM = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:";
-const TICK_MS = 60;
-const STAGGER_MS = 45;
-// A tile spins at most this many characters before landing.
-const MAX_SPIN = 9;
+const TICK_MS = 50;
+// Changing tiles flip one after another, left to right.
+const STAGGER_MS = 60;
 // How long the board has to be in view before it starts counting down.
 const DWELL_MS = 4000;
 const HOLD_MS = 7000;
@@ -35,19 +32,6 @@ function countdown(startsAt: number, endsAt: number, now: number) {
   return `IN ${two(minutes)}M ${two(Math.floor(left / 1000) % 60)}S`;
 }
 
-/** The next character a tile shows on its way from `from` to `to`. */
-function spin(from: string, to: string) {
-  const start = DRUM.indexOf(from);
-  const end = DRUM.indexOf(to);
-  if (start < 0 || end < 0) {
-    return to;
-  }
-  const distance = (end - start + DRUM.length) % DRUM.length;
-  return distance > MAX_SPIN
-    ? (DRUM[(end - MAX_SPIN + DRUM.length) % DRUM.length] ?? to)
-    : (DRUM[(start + 1) % DRUM.length] ?? to);
-}
-
 interface Tiles {
   chars: string[];
   // Flips per tile; keys the character so each flip replays its animation.
@@ -56,8 +40,8 @@ interface Tiles {
 
 /**
  * The board's big row. It renders the date, and once it has been watched for
- * a few seconds it spins through to a live countdown and back, like a split-
- * flap board cycling messages. Decorative: the date is read from the sr-only
+ * a few seconds it flips to a live countdown and back, like a split-flap
+ * board cycling messages. Only the tiles that change flip, once each. Decorative: the date is read from the sr-only
  * text beside it.
  */
 export function CountdownFlaps({
@@ -98,7 +82,7 @@ export function CountdownFlaps({
           return char;
         }
         moved = true;
-        return spin(char, goal);
+        return goal;
       });
       if (!moved) {
         return previous;

@@ -24,6 +24,7 @@ Every item above is a promise with a date on it. Nothing below should break one 
 | September 29 details email | **Not written or scheduled** |
 | Open-house dates and times | **Not decided** |
 | 469 Franklin | Venue confirmed. The stale "awaiting operator confirmation" status and the "date not confirmed" lines for AI tools were fixed on September 23 and need a deploy |
+| `/cohorts/october-13` and the essay at `/cohorts/october-13/why` | Live. The page's "Up next · Learn more" link leads to the essay, and the essay ends at Join |
 | Production groups, sessions, and conveners | **Not created** |
 | Assigning registrants to groups and sending invitations | **Not done.** No invitation sends email automatically |
 | Full remote CI green | Not confirmed in the September 9 release notes |

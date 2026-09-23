@@ -7,6 +7,7 @@ vi.mock("next/font/google", () => ({
 
 import { buildWeeklyNightCalendar } from "../calendar.ics/route";
 import October13Page, { metadata } from "../page";
+import { ESSAY } from "../why/essay";
 
 import {
   holidayWeek,
@@ -61,29 +62,32 @@ describe("October13Page", () => {
       );
     // Thanksgiving week is skipped, so the next night is December 1.
     expect(rows).toEqual([
-      "Nov 24 | 18:00 | No night — Thanksgiving week | — | No night",
-      "Dec 1 | 18:00 | Come build until 21:00 | 469 Franklin | Up next",
-      "Dec 8 | 18:00 | Come build until 21:00 | 469 Franklin | Open",
-      "Dec 15 | 18:00 | Come build until 21:00 | 469 Franklin | Open",
-      "Dec 22 | 18:00 | No night — Christmas week | — | No night",
-      "Dec 29 | 18:00 | No night — New Year’s week | — | No night",
-      "Jan 5 | 18:00 | Come build until 21:00 | 469 Franklin | Open",
-      "Jan 12 | 18:00 | Come build until 21:00 | 469 Franklin | Open",
-      "Jan 19 | 18:00 | Come build until 21:00 | 469 Franklin | Open",
-      "Jan 26 | 18:00 | Come build until 21:00 | 469 Franklin | Open",
-      "Feb 2 | 18:00 | Come build until 21:00 | 469 Franklin | Open",
+      "Nov 24 | — | No night · Thanksgiving",
+      "Dec 1 | 6–9 pm | Up next · Learn more",
+      "Dec 8 | 6–9 pm | Open",
+      "Dec 15 | 6–9 pm | Open",
+      "Dec 22 | — | No night · Christmas",
+      "Dec 29 | — | No night · New Year’s",
+      "Jan 5 | 6–9 pm | Open",
+      "Jan 12 | 6–9 pm | Open",
+      "Jan 19 | 6–9 pm | Open",
+      "Jan 26 | 6–9 pm | Open",
+      "Feb 2 | 6–9 pm | Open",
     ]);
     vi.useRealTimers();
   });
 
-  it("reads the doors and last call from the night's hours", () => {
+  it("leads from the next night to the essay", () => {
     render(<October13Page />);
     expect(
-      screen.getByRole("heading", {
-        level: 2,
-        name: "Doors at six. Last call at nine.",
-      }),
+      screen.getByRole("link", { name: "Up next · Learn more" }),
+    ).toHaveAttribute("href", "#learn-more");
+    expect(
+      screen.getByRole("heading", { level: 2, name: ESSAY.title }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Read the essay" }),
+    ).toHaveAttribute("href", ESSAY.path);
   });
 
   it("describes 469 Franklin without claiming ownership", () => {
