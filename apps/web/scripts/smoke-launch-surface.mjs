@@ -25,7 +25,8 @@ const checks = [
     includes: [
       "Find your people.",
       "Cohorts start October 13, 2026",
-      "Meeting times and participation will be",
+      "meet Tuesdays, 6–9 pm",
+      "Participation will be confirmed separately.",
       ...(cohortInterestEnabled
         ? ["Which cohort interests you?", 'name="email"', "Sign up"]
         : [
@@ -36,6 +37,23 @@ const checks = [
     excludes: cohortInterestEnabled
       ? ["Signup is temporarily unavailable."]
       : ['name="email"', "Sign up"],
+  },
+  {
+    name: "October 13 cohort night",
+    path: "/cohorts/october-13",
+    status: 200,
+    includes: [
+      "Every Tuesday,",
+      "Upcoming Tuesdays",
+      "Come build",
+      "/cohorts/october-13/calendar.ics",
+    ],
+  },
+  {
+    name: "October 13 calendar feed",
+    path: "/cohorts/october-13/calendar.ics",
+    status: 200,
+    includes: ["BEGIN:VCALENDAR", "RRULE:FREQ=WEEKLY;BYDAY=TU"],
   },
   {
     name: "retired targets redirect",
