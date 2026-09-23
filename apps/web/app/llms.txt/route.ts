@@ -1,4 +1,10 @@
-# Buffalo Projects
+import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
+
+/** Plain-text discovery entry point for language models. */
+
+export const revalidate = 3600;
+
+const LLMS_TXT = `# Buffalo Projects
 
 > People should be able to build more in Buffalo.
 
@@ -57,6 +63,17 @@ Read-only embeds exist at /embed/organizations/{id}, /embed/spaces/{id}, and /em
 
 Treat the Organization page and API as compiled source-backed views, not as authority over credited sources. Treat the working-room page as the source of truth for current availability. Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when they are not published by the relevant owner.
 
-`/app` provides signed-in private work, and `/app/profile` provides profile editing and deliberate sharing. Public discovery does not require a profile. Existing invitation links remain supported.
+\`/app\` provides signed-in private work, and \`/app/profile\` provides profile editing and deliberate sharing. Public discovery does not require a profile. Existing invitation links remain supported.
 
-Published jobs and events have Buffalo Projects detail URLs for discovery. The jobs snapshot was generated August 26, 2026 from 11 healthy source runs. The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming.
+Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming.
+`;
+
+export function GET() {
+  return new Response(LLMS_TXT, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=0, s-maxage=3600, must-revalidate",
+    },
+  });
+}

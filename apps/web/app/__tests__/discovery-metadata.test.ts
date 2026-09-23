@@ -9,24 +9,20 @@ import {
 } from "@/components/public/publicNavigation";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 
+import { GET as getPublicFacts } from "../.well-known/buffalo.json/route";
 import { GET as getAgentsGuide } from "../agents.md/route";
+import { GET as getLlmsText } from "../llms.txt/route";
 import manifest from "../manifest";
 import sitemap from "../sitemap";
 
-const llmsText = readFileSync(
-  resolve(process.cwd(), "public/llms.txt"),
-  "utf8",
-);
+const llmsText = await getLlmsText().text();
 const homepageSource = readFileSync(
   resolve(process.cwd(), "app/(map)/page.tsx"),
   "utf8",
 );
-const machineManifest = JSON.parse(
-  readFileSync(
-    resolve(process.cwd(), "public/.well-known/buffalo.json"),
-    "utf8",
-  ),
-) as {
+// SAFETY: the route serializes its own PUBLIC_FACTS literal, and the assertions
+// below fail if any of these fields are missing.
+const machineManifest = (await getPublicFacts().json()) as {
   description: string;
   current_status: {
     jobs: string;

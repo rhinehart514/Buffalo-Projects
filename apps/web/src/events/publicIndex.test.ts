@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
 
+import { buildPublishedEventsSnapshot } from "./pipeline";
 import {
   eventSeriesKey,
   eventUpcomingDate,
   findPublicEvent,
   PUBLIC_EVENTS,
 } from "./publicIndex";
+
+import {
+  EVENTS_SOURCE_GENERATED_AT,
+  EVENT_SOURCE_RECORDS,
+} from "@/data/buffalo-events";
 
 describe("public events index", () => {
   it("publishes only events with a verified upcoming occurrence", () => {
@@ -32,13 +38,13 @@ describe("public events index", () => {
   });
 
   it("provides stable series identity and upcoming dates to the map", () => {
-    const recurring = PUBLIC_EVENTS.find(
-      (event) => event.id === "wnyva-forums-2026",
-    );
-    const dated = PUBLIC_EVENTS.find(
-      (event) => event.id === "wnyva-forum-20260916",
-    );
-    const infosec = PUBLIC_EVENTS.filter((event) =>
+    const { events } = buildPublishedEventsSnapshot(EVENT_SOURCE_RECORDS, {
+      generatedAt: EVENTS_SOURCE_GENERATED_AT,
+      today: "2026-08-17",
+    });
+    const recurring = events.find((event) => event.id === "wnyva-forums-2026");
+    const dated = events.find((event) => event.id === "wnyva-forum-20260916");
+    const infosec = events.filter((event) =>
       event.id.startsWith("infosec-716-"),
     );
 
