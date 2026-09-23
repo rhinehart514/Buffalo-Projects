@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { GuidePage } from "../_components/GuidePage";
 
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
+import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 
 const TITLE = "Where beginners can learn AI with other people in Buffalo";
 const DESCRIPTION =
@@ -74,8 +75,8 @@ export default function LearnAiBuffaloGuide() {
         <p className="mt-4">
           Buffalo Projects is planning in-person cohorts at 469 Franklin for
           startup people and business leaders to work through challenges
-          together. Cohorts start October 13, 2026; meeting times and
-          participation will be confirmed separately.
+          together. Cohorts start October 13, 2026 and meet{" "}
+          {WEEKLY_MEETING_TIME}; participation will be confirmed separately.
         </p>
         <p className="mt-4">
           Independently hosted meetups and university events may offer talks,

@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
+import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 import AnalyticsService from "@/services/analyticsService";
 
 type SubmissionStatus = "idle" | "submitting" | "error";
@@ -201,8 +202,8 @@ export function CohortInterestForm({
             You’re signed up.
           </h3>
           <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-foreground-secondary">
-            We’ll send updates to {email}. Meeting times and participation will
-            be confirmed separately.
+            We’ll send updates to {email}. Cohorts meet {WEEKLY_MEETING_TIME};
+            participation will be confirmed separately.
           </p>
         </div>
 
@@ -279,8 +280,8 @@ export function CohortInterestForm({
                   </legend>
                   <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">
                     {isCohortSignup
-                      ? "Choose any that may work. We’ll confirm meeting times separately."
-                      : "Choose any that may work. Meeting dates and details are not confirmed."}
+                      ? `Choose any that may work. The first cohorts meet ${WEEKLY_MEETING_TIME}; this helps us plan groups on other days.`
+                      : "Choose any that may work. It helps us plan groups on other evenings."}
                   </p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {(isCohortSignup

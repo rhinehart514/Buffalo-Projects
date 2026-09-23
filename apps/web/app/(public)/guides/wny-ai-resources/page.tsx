@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { GuidePage } from "../_components/GuidePage";
 
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
+import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 
 const TITLE = "Western New York AI learning and community resources";
 const DESCRIPTION =
@@ -39,7 +40,7 @@ export default function WnyAiResourcesGuide() {
         },
         {
           question: "Are Buffalo Projects cohort meeting dates available?",
-          answer: `${OPEN_COHORT_INTEREST.planningWindow} for the startup and business leader cohorts at ${OPEN_COHORT_INTEREST.place}. Meeting times and participation will be confirmed separately.`,
+          answer: `${OPEN_COHORT_INTEREST.planningWindow} for the startup and business leader cohorts at ${OPEN_COHORT_INTEREST.place}, meeting ${WEEKLY_MEETING_TIME}. Participation will be confirmed separately.`,
         },
       ]}
       sources={[

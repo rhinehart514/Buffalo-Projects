@@ -5,13 +5,14 @@ import { CohortInterestForm } from "../_components/CohortInterestForm";
 
 import { isCohortInterestEnabled } from "@/incubator/interestAvailability";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
+import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE =
   "Startup and business leader cohorts in Buffalo | Buffalo Projects";
 const DESCRIPTION =
-  "Planned in-person cohorts at 469 Franklin for startup people and business leaders. Cohorts start October 13, 2026. Meeting times and participation will be confirmed separately.";
+  "Planned in-person cohorts at 469 Franklin for startup people and business leaders. Cohorts start October 13, 2026 and meet Tuesdays, 6–9 pm. Participation will be confirmed separately.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -49,7 +50,7 @@ const workingRoomQuestions = [
   },
   {
     question: "Are meetings scheduled yet?",
-    answer: `${OPEN_COHORT_INTEREST.planningWindow} at ${OPEN_COHORT_INTEREST.place}. Meeting times and participation will be confirmed separately. 469 Franklin is independently operated.`,
+    answer: `${OPEN_COHORT_INTEREST.planningWindow} at ${OPEN_COHORT_INTEREST.place} and meet ${WEEKLY_MEETING_TIME}. Participation will be confirmed separately. 469 Franklin is independently operated.`,
   },
   {
     question: "Which group should I choose?",
@@ -59,7 +60,7 @@ const workingRoomQuestions = [
   {
     question: "Does registering interest confirm participation?",
     answer:
-      "No. Registering interest lets Buffalo Projects send updates about the groups you select. Meeting times and participation will be confirmed separately.",
+      "No. Registering interest lets Buffalo Projects send updates about the groups you select. Participation will be confirmed separately.",
   },
 ] as const;
 
@@ -125,9 +126,9 @@ export default async function OpenCohortPage({
           work through together in person. No selling.
         </p>
         <div className="mt-8 max-w-[680px] border-l-2 border-[var(--bp-signal-active)] pl-5 text-sm leading-7 text-[var(--bp-text-muted)]">
-          {OPEN_COHORT_INTEREST.planningWindow} at {OPEN_COHORT_INTEREST.place}.
-          Meeting times and participation will be confirmed separately. 469
-          controls its own Space.
+          {OPEN_COHORT_INTEREST.planningWindow} at {OPEN_COHORT_INTEREST.place}{" "}
+          and meet {WEEKLY_MEETING_TIME}. Participation will be confirmed
+          separately. 469 controls its own Space.
           {intakeEnabled &&
             " This form is for updates from Buffalo Projects about the cohorts you select."}
         </div>
@@ -146,8 +147,8 @@ export default async function OpenCohortPage({
             </h2>
             <p className="mt-6 max-w-[44ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
               {intakeEnabled
-                ? "Choose one or both groups. Cohorts start October 13, 2026; meeting times will be announced. Registering interest does not reserve a place."
-                : "We are not accepting new signups while confirmation email is unavailable. Please check back later. Meeting times and participation are not confirmed."}
+                ? `Choose one or both groups. Cohorts start October 13, 2026 and meet ${WEEKLY_MEETING_TIME}. Registering interest does not reserve a place.`
+                : "We are not accepting new signups while confirmation email is unavailable. Please check back later. Participation is not confirmed."}
             </p>
             <nav className="mt-8 flex flex-col items-start gap-4 text-[13px] text-[var(--bp-signal-ink)]">
               <Link className="underline underline-offset-4" href="/">

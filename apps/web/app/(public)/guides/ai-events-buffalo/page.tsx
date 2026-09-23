@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { GuidePage } from "../_components/GuidePage";
 
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
+import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 
 const TITLE = "AI and technology events in Buffalo and Western New York";
 const DESCRIPTION =
@@ -38,7 +39,7 @@ export default function AiEventsBuffaloGuide() {
         },
         {
           question: "Does Buffalo Projects run every listed event?",
-          answer: `No. External events remain independently hosted and are labeled with their actual organizer. ${OPEN_COHORT_INTEREST.planningWindow} for our startup and business leader cohorts; meeting times will be announced.`,
+          answer: `No. External events remain independently hosted and are labeled with their actual organizer. ${OPEN_COHORT_INTEREST.planningWindow} for our startup and business leader cohorts, meeting ${WEEKLY_MEETING_TIME}.`,
         },
       ]}
       sources={[
