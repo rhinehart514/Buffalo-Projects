@@ -8,7 +8,7 @@ Written September 23, 2026. Facts come from the repo: `docs/cohort-integration.m
 
 - The first cohorts start October 13, 2026.
 - Open houses at 469 Franklin begin in late September. Dates and times are still "to be announced."
-- Registrants get details by email on September 29.
+- Registrants get details by email on October 6.
 - Cohorts are free. Meeting time is "not confirmed." Groups on other days are "being planned."
 - Cohorts meet at 469 Franklin, an independently operated makerspace. The venue is confirmed. Public copy keeps calling it independent and doesn't describe how closely the two are tied.
 
@@ -21,7 +21,7 @@ Every item above is a promise with a date on it. Nothing below should break one 
 | Cohort product (groups, sessions, invitations, join requests, private work, Map and calendar) | Deployed September 10 |
 | Direct signup on the Map introduction | Live. It no longer sends a confirmation email |
 | Production email (Resend, `hello@mail.buffaloprojects.com`) | Verified September 9 |
-| September 29 details email | **Not written or scheduled** |
+| October 6 details email | **Not written or scheduled** |
 | Open-house dates and times | **Not decided** |
 | 469 Franklin | Venue confirmed. The stale "awaiting operator confirmation" status and the "date not confirmed" lines for AI tools were fixed on September 23 and need a deploy |
 | `/cohorts/october-13` and the essay at `/cohorts/october-13/why` | Live. The page's "Up next · Learn more" link leads to the essay, and the essay ends at Join |
@@ -34,8 +34,8 @@ Every item above is a promise with a date on it. Nothing below should break one 
 These come in order. The first two block everything after them.
 
 1. **Set the first-group format.** The venue is settled. Agree on the room, the slot, and the capacity with 469 Franklin. Decide how many groups open on October 13 (one startup group and one business-leader group is the smallest honest version), the meeting time, the session length, and the number of weeks. Each group needs a named convener.
-2. **Pick the open-house dates.** The open houses are the main move for filling the room. People see the space and meet the conveners before they commit. Two short dates before October 13 are enough, for example one weekday evening and one weekend daytime. Put them on the Events/Map calendar so the September 29 email can link to them.
-3. **Send the September 29 email.** It goes to every consented registrant and includes the open-house dates, the October 13 time and place, what the first session is for, and a single action: accept an invitation, or say that Tuesday doesn't work. The "other days" answer builds the waitlist for the second wave.
+2. **Pick the open-house dates.** The open houses are the main move for filling the room. People see the space and meet the conveners before they commit. Two short dates before October 13 are enough, for example one weekday evening and one weekend daytime. Put them on the Events/Map calendar so the October 6 email can link to them.
+3. **Send the October 6 email.** It goes to every consented registrant and includes the open-house dates, the October 13 time and place, what the first session is for, and a single action: accept an invitation, or say that Tuesday doesn't work. The "other days" answer builds the waitlist for the second wave.
 4. **Fill the room on purpose.** Use `gtm/local-events-directory.csv` to show up at 3–5 relevant Buffalo events between now and October 13. The goal is a few people who will actually attend, not reach. Ask each partner organization for one introduction to a likely participant.
 5. **Line up affiliated organizations.** One or two organizations with publishing authority can affiliate with a group. This gives the group credibility on their page and ours without giving them roster access.
 6. **Plan the first session so people come back.** Each person brings one ask, one piece of progress, or one decision. It ends with every participant saving a private next step. People return in week two because of that next step, not because of the launch.
@@ -50,7 +50,7 @@ Must do before October 12:
 - **Create the production cohorts** in admin: the groups, the conveners and facilitators, and the first session with location and agenda. Publish the October 13 session so it shows up on the Map, in event inspectors, and in the ICS feed.
 - **Walk the invitation flow in production** with a real test address, from interest placement through invitation, acceptance, Home showing the group and the next session, and then removal of the test record.
 - **Make a written plan for invitation delivery.** Invitations don't send email, so decide who sends the links and how (a manual Resend batch or personal emails), and track who has accepted.
-- **Update public copy on each date.** After September 29: "details sent." After the open-house dates are set: show the real dates. On October 13: change "start October 13" to "open now" and point to join requests for the next groups. The strings live in `openCohort.ts`, `CohortsIntroduction.tsx`, and `MapIntroduction.tsx`.
+- **Update public copy on each date.** After October 6: "details sent." After the open-house dates are set: show the real dates. On October 13: change "start October 13" to "open now" and point to join requests for the next groups. The strings live in `openCohort.ts`, `CohortsIntroduction.tsx`, and `MapIntroduction.tsx`.
 - **Get CI green** and run the release smoke checks against production at least 48 hours before October 13.
 - **Test the session-day screens on a phone** at 360px: the participant view, contribution sharing, and saving a private next step. That's the device people will have in the room.
 

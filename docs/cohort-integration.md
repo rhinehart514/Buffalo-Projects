@@ -72,7 +72,7 @@ The script refuses non-emulator targets and leaves inspectable local fixtures. I
 
 ## Launch requirements and remaining judgment
 
-BP launch copy states October 13, 2026 for cohorts, late September for open houses to use 469 Franklin, and September 29 for details to registrants. Exact open-house times and actual group/session assignments still need host decisions. The September 29 send is not scheduled by this implementation. The application is deployed. Production group setup, invitation delivery and email operations remain separate launch actions.
+BP launch copy states October 13, 2026 for cohorts, late September for open houses to use 469 Franklin, and October 6 for details to registrants. Exact open-house times and actual group/session assignments still need host decisions. The October 6 send is not scheduled by this implementation. The application is deployed. Production group setup, invitation delivery and email operations remain separate launch actions.
 
 The intake-to-invitation flow deliberately lets hosts assign people to separate groups; automatic matching and mandatory cohort templates are not implemented. Public session registration currently links to the host’s chosen destination; group membership and session registration are not silently treated as the same action.
 

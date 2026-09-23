@@ -165,8 +165,8 @@ export function MapIntroduction({
                   </p>
                   <p>
                     First cohorts start October 13, 2026. Open houses begin in
-                    late September. We’ll email details September 29; meeting
-                    times will be confirmed separately.
+                    late September. We’ll email details October 6; meeting times
+                    will be confirmed separately.
                   </p>
                   <p>
                     Date doesn’t work? Sign up to hear about groups on other
