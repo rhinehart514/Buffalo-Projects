@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { Board } from "./Board";
+import { FAQ } from "./faq";
 import styles from "./October13.module.css";
 import { October13Motion } from "./October13Motion";
 import { ESSAY } from "./why/essay";
@@ -15,6 +16,7 @@ import {
   buffaloToday,
   upcomingTuesdays,
 } from "@/incubator/weeklyNight";
+import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Cohorts start October 13 | Buffalo Projects";
@@ -46,7 +48,18 @@ export const metadata: Metadata = {
 
 const NIGHTS_SHOWN = 8;
 
-const { hours, place, address, day } = WEEKLY_COHORT_NIGHT;
+const { hours, place, address, day, cost } = WEEKLY_COHORT_NIGHT;
+
+const FAQ_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": `${SITE_URL}${WEEKLY_COHORT_NIGHT.path}#faq`,
+  mainEntity: FAQ.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
+};
 
 /** Lines that rise in one after another. */
 function Lines({ lines }: { lines: readonly string[] }) {
@@ -98,6 +111,10 @@ export default function October13Page() {
       className={`${styles["page"]} ${franklin.variable}`}
     >
       <October13Motion rootId="october-13" />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(FAQ_JSON_LD) }}
+      />
 
       <header className={styles["hero"]}>
         <div className={styles["frame"]}>
@@ -108,8 +125,8 @@ export default function October13Page() {
             </h1>
             <div className={styles["leadColumn"]}>
               <p className={styles["lead"]}>
-                {hours} at {place}. Free. Three hours with startup people and
-                business leaders. Come any week and start wherever you are.
+                {cost}, every {day}, {hours} at {place}. Come talk, meet people,
+                build something. 12 weeks, ending with a demo night.
               </p>
               <div className={styles["actions"]}>
                 <JoinAction />
@@ -177,6 +194,30 @@ export default function October13Page() {
               })}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section
+        id="faq"
+        className={styles["section"]}
+        aria-labelledby="faq-heading"
+      >
+        <div className={`${styles["frame"]} ${styles["learn"]}`}>
+          <div data-reveal="self">
+            <p className={styles["label"]}>Questions</p>
+            <h2 id="faq-heading" className={styles["sectionTitle"]}>
+              What to expect
+            </h2>
+          </div>
+          {/* Each question settles in after the one above it. */}
+          <dl className={styles["faq"]} data-reveal="group">
+            {FAQ.map(({ question, answer }, index) => (
+              <div key={question} style={stagger(index + 1)}>
+                <dt>{question}</dt>
+                <dd>{answer}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
