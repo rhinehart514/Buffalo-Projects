@@ -674,16 +674,14 @@ describe("PublicMapShell", () => {
     expect(screen.getByRole("radio", { name: "Cohorts" })).toBeInTheDocument();
   });
 
-  it("opens profile onboarding from the account menu", async () => {
+  it("offers sign-in from the You menu", async () => {
     const user = userEvent.setup();
     window.history.replaceState(null, "", "/events?view=list#details");
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     await user.click(
       screen.getByRole("button", { name: "Your account", exact: true }),
     );
-    expect(
-      screen.getByRole("link", { name: "Create a profile", exact: true }),
-    ).toHaveAttribute("href", "/join?redirect=%2Fapp%2Fprofile");
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
   });
 
   it("completes the search, save, and return loop without an account", async () => {
@@ -764,9 +762,7 @@ describe("PublicMapShell", () => {
     expect(
       screen.queryByRole("link", { name: "Your organizations" }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Create a profile", exact: true }),
-    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
     await user.keyboard("{Escape}");
     expect(account).toHaveAttribute("aria-expanded", "false");
     await waitFor(() => expect(account).toHaveFocus());
