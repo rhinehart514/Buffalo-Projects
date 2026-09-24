@@ -1,0 +1,200 @@
+/* Who you are, your Tuesday, where you go — three layers, one accent. */
+.panel {
+  display: grid;
+  width: min(23rem, calc(100vw - 2rem));
+  padding: 8px;
+  border: 1px solid var(--bp-border);
+  border-radius: 20px;
+  background: var(--bp-field);
+  box-shadow: var(--bp-shadow-floating);
+  color: var(--bp-text);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 16px 12px;
+}
+
+.who {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  margin: -4px;
+  padding: 4px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background-color var(--bp-motion-micro) var(--bp-ease-enter);
+}
+
+.who:hover {
+  background: var(--bp-surface-hover);
+}
+
+.avatar {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bp-surface-pressed);
+  font-size: 13px;
+  font-weight: 600;
+  object-fit: cover;
+}
+
+.name {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.name strong,
+.name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.name small {
+  color: var(--bp-text-muted);
+  font-size: 12px;
+}
+
+.settings {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--bp-text-muted);
+  transition:
+    background-color var(--bp-motion-micro) var(--bp-ease-enter),
+    color var(--bp-motion-micro) var(--bp-ease-enter);
+}
+
+.settings:hover {
+  background: var(--bp-surface-hover);
+  color: var(--bp-text);
+}
+
+.places {
+  display: grid;
+  padding-block: 8px;
+}
+
+.places a {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color var(--bp-motion-micro) var(--bp-ease-enter);
+}
+
+.places a:hover {
+  background: var(--bp-surface-hover);
+}
+
+.places svg {
+  flex-shrink: 0;
+  color: var(--bp-text-muted);
+}
+
+.places span {
+  flex: 1;
+}
+
+.places small {
+  padding: 2px 8px;
+  border: 1px solid var(--bp-border);
+  border-radius: 8px;
+  color: var(--bp-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 12px 4px;
+  border-top: 1px solid var(--bp-border);
+}
+
+.footer a,
+.footer button {
+  color: var(--bp-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--bp-motion-micro) var(--bp-ease-enter);
+}
+
+.footer a:hover,
+.footer button:hover:not(:disabled) {
+  color: var(--bp-text);
+}
+
+.who:focus-visible,
+.settings:focus-visible,
+.places a:focus-visible,
+.footer a:focus-visible,
+.footer button:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: -2px;
+}
+
+/* Layers settle in top to bottom once the popup lands. */
+@media (prefers-reduced-motion: no-preference) {
+  .panel > :not(h2) {
+    animation: you-rise var(--bp-motion-enter) var(--bp-ease-settle) both;
+  }
+
+  .panel > :nth-child(3) {
+    animation-delay: 40ms;
+  }
+
+  .panel > :nth-child(4) {
+    animation-delay: 80ms;
+  }
+
+  .panel > :nth-child(5) {
+    animation-delay: 120ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .who,
+  .settings,
+  .places a,
+  .footer a,
+  .footer button {
+    transition: none;
+  }
+}
+
+@keyframes you-rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* Above the map's floating controls, like the other nav layers. */
+.positioner[data-slot="popover-positioner"] {
+  z-index: 80;
+}

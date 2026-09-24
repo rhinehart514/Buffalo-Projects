@@ -85,7 +85,7 @@ it("requires an explicit sharing save and preserves private visibility on failur
 
 it("reports unsaved modal edits, including a sharing choice, without saving them", async () => {
   const dirty = vi.fn();
-  render(<Introduction modal onDirtyChange={dirty} />);
+  render(<Introduction onDirtyChange={dirty} />);
   const name = await screen.findByLabelText("Name");
   expect(
     screen.queryByRole("link", { name: "Your collection" }),

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Libre_Franklin } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -12,18 +11,13 @@ import { ESSAY, MOMENTS, NUMERALS, isBeat, readingMinutes } from "./essay";
 import styles from "./Essay.module.css";
 
 import { ButtonLink } from "@/components/ui/Button";
+import { franklin } from "@/fonts/franklin";
 import {
   WEEKLY_COHORT_NIGHT,
   WEEKLY_MEETING_TIME,
   buffaloToday,
   upcomingTuesdays,
 } from "@/incubator/weeklyNight";
-
-const franklin = Libre_Franklin({
-  subsets: ["latin"],
-  variable: "--font-franklin",
-  display: "swap",
-});
 
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = `${ESSAY.title} | Buffalo Projects`;

@@ -1,27 +1,20 @@
 import type { Metadata } from "next";
-import { Libre_Franklin } from "next/font/google";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { Board } from "./Board";
-import { flapDate, monthDay, nightTime } from "./night";
 import styles from "./October13.module.css";
 import { October13Motion } from "./October13Motion";
 import { ESSAY } from "./why/essay";
 
 import { ButtonLink } from "@/components/ui/Button";
+import { franklin } from "@/fonts/franklin";
+import { flapDate, monthDay, nightTime } from "@/incubator/night";
 import {
   WEEKLY_COHORT_NIGHT,
   buffaloToday,
   upcomingTuesdays,
 } from "@/incubator/weeklyNight";
-
-// Display face for this page only; the rest of the site stays on Inter.
-const franklin = Libre_Franklin({
-  subsets: ["latin"],
-  variable: "--font-franklin",
-  display: "swap",
-});
 
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Cohorts start October 13 | Buffalo Projects";

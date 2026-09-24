@@ -1,10 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("next/font/google", () => ({
-  Libre_Franklin: () => ({ className: "franklin", variable: "font-franklin" }),
-}));
-
 import { buildWeeklyNightCalendar } from "../calendar.ics/route";
 import October13Page, { metadata } from "../page";
 import { ESSAY } from "../why/essay";

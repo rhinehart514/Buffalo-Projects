@@ -3,6 +3,7 @@
 import type { CohortAvailability, CohortGroup } from "@buffalo/schema";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
+import { forgetCohortMembership } from "@/components/public/cohort/useCohortMembership";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -119,6 +120,7 @@ export function CohortInterestForm({
         ...(name.trim() ? { name } : {}),
       });
       setPlanningToken(receipt.planningToken);
+      forgetCohortMembership();
       setStatus("idle");
       setStage("planning");
       if (AnalyticsService.getConsentState() === "granted") {

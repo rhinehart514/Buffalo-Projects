@@ -1,7 +1,12 @@
 import { CountdownFlaps } from "./CountdownFlaps";
-import { boardDate, buffaloEpoch, longDate, nightTime } from "./night";
 import styles from "./October13.module.css";
 
+import {
+  boardDate,
+  buffaloEpoch,
+  longDate,
+  nightTime,
+} from "@/incubator/night";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 
 /** The next night as split-flap tiles; flips to a countdown once watched. */

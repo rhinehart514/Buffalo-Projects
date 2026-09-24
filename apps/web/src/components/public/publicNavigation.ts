@@ -1,3 +1,5 @@
+import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
+
 export const PUBLIC_UTILITY_LINKS = [
   { href: "/", label: "Explore" },
   { href: "/places/469-franklin/model/index.html", label: "Our first space" },
@@ -17,7 +19,7 @@ export function isPublicNavigationCurrent(
 export const PUBLIC_FOOTER_LINKS = [
   { href: "/app/profile", label: "Your profile" },
   { href: "/spaces", label: "Spaces" },
-  { href: "/cohorts/interest", label: "Cohorts" },
+  { href: WEEKLY_COHORT_NIGHT.path, label: "Cohorts" },
   { href: "/events", label: "Buffalo calendar" },
   { href: "/jobs", label: "Buffalo jobs" },
   { href: "/guides/learn-ai-buffalo", label: "Buffalo AI guide" },

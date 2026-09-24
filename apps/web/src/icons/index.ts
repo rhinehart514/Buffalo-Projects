@@ -25,6 +25,7 @@ export {
   CubeIcon as Box,
   BracketsCurlyIcon as Braces,
   CalendarIcon as Calendar,
+  CalendarPlusIcon as CalendarPlus,
   CameraIcon as Camera,
   CheckIcon as Check,
   CheckCircleIcon as CheckCircle,

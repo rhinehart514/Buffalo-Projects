@@ -181,25 +181,6 @@
   background: var(--bp-border-soft);
   flex: none;
 }
-.accountPanel[data-slot="popover-popup"] {
-  min-width: 248px;
-  border-radius: 24px;
-}
-.accountDestination,
-.accountDestination[data-slot="button"] {
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 12px 16px;
-}
-.accountDestination svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
 .menuSeparator {
   height: 1px;
   margin: 4px 12px;

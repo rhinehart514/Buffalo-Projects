@@ -12,14 +12,27 @@
   position: sticky;
 }
 
+/* Three columns so the links hold the center while the end group changes
+   width (the next-night chip fills in after hydration). */
 .nav {
-  display: flex;
+  display: grid;
   width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
   height: 100%;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 2rem;
   margin-inline: auto;
+}
+
+.brand {
+  justify-self: start;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 12px;
 }
 
 .brand {
@@ -49,6 +62,7 @@
 .link {
   position: relative;
   display: inline-flex;
+  white-space: nowrap;
   min-height: 2.75rem;
   align-items: center;
   color: var(--bp-text-muted);
@@ -117,9 +131,16 @@
 }
 
 @media (max-width: 48rem) {
+  /* Phones have no room to hold a centered column; the row just packs. */
   .nav {
+    display: flex;
     width: calc(100% - 2rem);
-    gap: 1rem;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .end {
+    gap: 4px;
   }
 
   .brand span {
@@ -147,37 +168,6 @@
   }
 }
 
-.accountPanel {
-  width: min(23rem, calc(100vw - 2rem));
-  padding: var(--bp-padding);
-  background: var(--bp-field);
-  color: var(--bp-text);
-  border: 1px solid var(--bp-border);
-  border-radius: var(--bp-radius);
-  box-shadow: var(--bp-shadow-floating);
-}
-.accountPanel nav {
-  display: flex;
-  flex-direction: column;
-}
-.accountPanel a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  min-height: 48px;
-  border-radius: 12px;
-  font-size: 14px;
-  text-decoration: none;
-  transition: background-color 120ms ease;
-}
-.accountPanel a:hover {
-  background: var(--bp-surface);
-}
-.accountPanel a:focus-visible {
-  outline: 2px solid var(--bp-focus);
-  outline-offset: -2px;
-}
 @media (max-width: 48rem) {
   .nav,
   .links {
@@ -188,15 +178,11 @@
   }
 }
 
-.accountGroup {
-  display: flex;
-  flex-direction: column;
-}
-
-.accountGroup + .accountGroup {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--bp-border);
+/* The chevron goes before anything else does on the narrowest phones. */
+@media (max-width: 30rem) {
+  .manage svg {
+    display: none;
+  }
 }
 
 @media (max-width: 24rem) {
@@ -207,33 +193,6 @@
   }
 }
 
-.panelTitle {
-  margin: 0;
-  padding: 0 12px 16px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--bp-text);
-}
-.accountPanel a > span {
-  min-width: 0;
-  flex: 1;
-}
-.accountPanel a > svg {
-  flex-shrink: 0;
-  color: var(--bp-text-muted);
-}
-.accountPanel strong {
-  display: block;
-  font-weight: 500;
-  line-height: 24px;
-}
-.accountPanel small {
-  display: block;
-  color: var(--bp-text-muted);
-  font-size: 12px;
-  line-height: 16px;
-  margin-top: 4px;
-}
 .manage {
   gap: 4px;
 }
@@ -248,18 +207,8 @@
   transform-origin: left;
 }
 @media (prefers-reduced-motion: reduce) {
-  .accountPanel a,
   .manage svg,
   .link::after {
     transition: none;
   }
-}
-
-.groupLabel {
-  margin: 0;
-  padding: 0 12px 8px;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--bp-text-muted);
 }

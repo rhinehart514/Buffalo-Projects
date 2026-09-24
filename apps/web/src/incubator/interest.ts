@@ -247,6 +247,26 @@ export async function confirmCohortInterest(id: string): Promise<boolean> {
   });
 }
 
+/** Whether `email` has a live signup (pending or confirmed) for the weekly night. */
+export async function isCohortMember(email: string): Promise<boolean> {
+  const snapshot = await adminDb
+    .collection(COLLECTION)
+    .doc(cohortInterestId(email))
+    .get();
+  const status = snapshot.data()?.["status"] as string | undefined;
+  return status === "pending" || status === "active";
+}
+
+/** How many live signups the weekly night has — a count, never who. */
+export async function countCohortMembers(): Promise<number> {
+  const snapshot = await adminDb
+    .collection(COLLECTION)
+    .where("status", "in", ["pending", "active"])
+    .count()
+    .get();
+  return snapshot.data().count;
+}
+
 /**
  * Consent-safe removal used by signed email management links. The row remains
  * as a suppression record so a duplicate import cannot re-enable messaging.

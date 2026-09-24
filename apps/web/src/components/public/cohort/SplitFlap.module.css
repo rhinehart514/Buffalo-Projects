@@ -1,0 +1,89 @@
+/* Split-flap tiles, sized in em so one font-size scales a row. The leaf is a
+   near-black tile with a hinge line through the middle; changed characters
+   flip down into place one after another. */
+.flaps {
+  --leaf: color-mix(in oklab, var(--bp-text) 92%, white);
+  --ink: var(--bp-field);
+  --ink-accent: color-mix(in oklab, var(--bp-signal-active) 62%, white);
+
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 0.38em;
+  font-family: var(--font-franklin), var(--font-inter), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.flaps[data-tone="signal"] {
+  --leaf: var(--bp-signal-active);
+  --ink-accent: var(--ink);
+}
+
+.word {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.flap {
+  position: relative;
+  display: inline-grid;
+  width: 1.15em;
+  height: 1.7em;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--leaf);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  perspective: 4em;
+  transition: background-color var(--bp-motion-move) var(--bp-ease-move);
+}
+
+.word[data-accent] .flap {
+  color: var(--ink-accent);
+}
+
+/* The hinge runs behind the glyph, so it reads as a seam, not a strike. */
+.flap::after {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: color-mix(in oklab, var(--leaf) 60%, black);
+  content: "";
+  pointer-events: none;
+}
+
+.char {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .char {
+    animation: flap-in var(--bp-motion-enter) var(--bp-ease-settle) both;
+    animation-delay: calc(var(--delay, 0ms) + var(--tile, 0) * 35ms);
+    backface-visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .char {
+    animation: flap-fade var(--bp-motion-micro) linear both;
+  }
+}
+
+@keyframes flap-in {
+  from {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes flap-fade {
+  from {
+    opacity: 0;
+  }
+}

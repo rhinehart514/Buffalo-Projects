@@ -11,26 +11,6 @@
   font-size: 14px;
   line-height: 20px;
 }
-.heading {
-  margin: 48px 0;
-}
-.heading > p {
-  font-size: 14px;
-  line-height: 20px;
-  color: hsl(var(--foreground-secondary));
-}
-.heading h1 {
-  font-size: clamp(40px, 5vw, 64px);
-  line-height: 1.12;
-  letter-spacing: -0.045em;
-  font-weight: 500;
-  margin-top: 16px;
-}
-.heading em {
-  font-family: Baskerville, "Times New Roman", serif;
-  font-weight: 400;
-  color: var(--bp-signal-ink);
-}
 .composition {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -222,9 +202,6 @@
 @media (max-width: 767px) {
   .page {
     padding: 24px 24px 64px;
-  }
-  .heading {
-    margin: 32px 0;
   }
   .composition,
   .sharing {

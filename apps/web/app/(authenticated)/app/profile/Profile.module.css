@@ -1,0 +1,330 @@
+/* The full-size You: who you are, the room, your work, what Buffalo has for it. */
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 56px 48px 96px;
+  color: var(--bp-text);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 384px);
+  gap: 48px;
+  align-items: end;
+  padding-bottom: 48px;
+}
+
+.who {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.handle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--bp-text-muted);
+}
+
+.avatar {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bp-surface-pressed);
+  color: var(--bp-text);
+  font-size: 14px;
+  font-weight: 600;
+  object-fit: cover;
+}
+
+.name {
+  font-size: clamp(44px, 7vw, 80px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.intro {
+  max-width: 40ch;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+}
+
+.quiet {
+  color: var(--bp-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--bp-text);
+}
+
+.room {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--bp-border);
+  border-radius: 20px;
+  background: var(--bp-field);
+}
+
+.roomHead {
+  display: grid;
+  gap: 4px;
+  padding: 12px 12px 8px;
+}
+
+.roomHead strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.roomHead p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--bp-text-muted);
+}
+
+.invite {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color var(--bp-motion-micro) var(--bp-ease-enter);
+}
+
+.invite:hover {
+  background: var(--bp-surface-hover);
+}
+
+.section {
+  display: grid;
+  gap: 24px;
+  padding: 48px 0;
+  border-top: 1px solid var(--bp-border-soft);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.sectionHead h2 {
+  font-size: clamp(32px, 4vw, 40px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.sectionHead p {
+  max-width: 62ch;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--bp-text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr));
+  gap: 16px;
+}
+
+.grid > li {
+  display: grid;
+}
+
+.project,
+.start,
+.opening,
+.openings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  border-radius: 20px;
+  text-decoration: none;
+  transition:
+    background-color var(--bp-motion-micro) var(--bp-ease-enter),
+    border-color var(--bp-motion-micro) var(--bp-ease-enter);
+}
+
+.project,
+.opening {
+  border: 1px solid var(--bp-border);
+  background: var(--bp-field);
+}
+
+.project:hover,
+.opening:hover {
+  border-color: var(--bp-border-strong);
+}
+
+.project small,
+.start small,
+.opening small {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bp-text-muted);
+}
+
+.project h3,
+.start h3 {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.project p,
+.start p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--bp-text-muted);
+}
+
+.project p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.ask {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bp-field-secondary);
+}
+
+.ask small {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+}
+
+.ask span {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.start {
+  background: var(--bp-field-secondary);
+}
+
+.start:hover {
+  background: var(--bp-surface-pressed);
+}
+
+.start .textLink {
+  margin-top: auto;
+}
+
+.opening h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.opening > span {
+  font-size: 13px;
+  color: var(--bp-text-muted);
+}
+
+.because {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--bp-border-soft);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--bp-text-muted);
+}
+
+.nothing {
+  align-content: center;
+  padding: 24px;
+  border: 1px dashed var(--bp-border);
+  border-radius: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--bp-text-muted);
+}
+
+.openings {
+  justify-content: flex-end;
+  background: var(--bp-text);
+  color: var(--bp-field);
+}
+
+.openings strong {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--bp-signal-selected);
+}
+
+.openings span {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.openings .textLink {
+  color: var(--bp-field);
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .page {
+    padding: 32px 20px 72px;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invite,
+  .project,
+  .start,
+  .opening,
+  .openings {
+    transition: none;
+  }
+}

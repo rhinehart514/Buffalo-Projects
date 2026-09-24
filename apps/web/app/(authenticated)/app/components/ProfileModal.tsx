@@ -73,7 +73,7 @@ export function ProfileModal({
               </Button>
             </div>
           )}
-          <Introduction modal onDirtyChange={setDirty} onBusyChange={setBusy} />
+          <Introduction onDirtyChange={setDirty} onBusyChange={setBusy} />
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

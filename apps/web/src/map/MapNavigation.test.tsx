@@ -1,18 +1,31 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MapNavigation } from "./MapNavigation";
 
 const auth = vi.hoisted(() => ({
-  user: null as null | { photoURL?: string },
+  user: null as null | {
+    uid?: string;
+    displayName?: string | null;
+    email?: string | null;
+    photoURL?: string | null;
+  },
   signOut: vi.fn(),
 }));
+const membership = vi.hoisted(() => ({ joined: false as boolean | null }));
 const toast = vi.hoisted(() => ({ error: vi.fn() }));
 vi.mock("@/stores/authStore", () => ({
   useAuthStore: (selector: (state: typeof auth) => unknown) => selector(auth),
 }));
+vi.mock("@/components/public/cohort/useCohortMembership", () => ({
+  useCohortMembership: () => membership.joined,
+}));
 vi.mock("sonner", () => ({ toast }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock("@/components/public/FirstSpacePopover", () => ({
   FirstSpacePopover: () => null,
 }));
@@ -27,15 +40,28 @@ async function openAccount() {
 
 describe("MapNavigation account", () => {
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-09-23T12:00:00-04:00"));
     auth.user = null;
+    membership.joined = false;
     vi.clearAllMocks();
   });
-  it("offers profile creation while signed out and restores focus on Escape", async () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("offers sign-in and the next night while signed out, and restores focus on Escape", async () => {
     render(<MapNavigation />);
     const user = await openAccount();
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "Create a profile" }),
-    ).toHaveAttribute("href", "/join?redirect=%2Fapp%2Fprofile");
+      screen.getByRole("link", { name: /Join the cohort/u }),
+    ).toHaveAttribute("href", "/cohorts/interest");
+    expect(
+      screen.getByRole("region", {
+        name: "Next night: Tuesday, October 13, 6–9 pm at 469 Franklin",
+      }),
+    ).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "Sign out" }),
     ).not.toBeInTheDocument();
@@ -46,23 +72,25 @@ describe("MapNavigation account", () => {
       ).toHaveFocus(),
     );
   });
-  it("links the signed-in profile and signs out", async () => {
-    auth.user = {};
+
+  it("shows who you are, your places, and signs out", async () => {
+    auth.user = { uid: "u1", displayName: "Ada Lovelace", email: "a@b.co" };
     auth.signOut.mockResolvedValue(undefined);
     render(<MapNavigation />);
     const user = await openAccount();
-    expect(screen.getByRole("link", { name: "Your profile" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Ada Lovelace/u })).toHaveAttribute(
       "href",
       "/app/profile",
     );
-    expect(
-      screen.getByRole("link", { name: "Home", exact: true }),
-    ).toHaveAttribute("href", "/app");
-    expect(screen.queryByText("Your organizations")).not.toBeInTheDocument();
-    expect(screen.queryByText("Create a profile")).not.toBeInTheDocument();
-    await user.click(
-      screen.getByRole("button", { name: "Sign out", exact: true }),
+    expect(screen.getByText("a@b.co")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
+      "href",
+      "/app",
     );
+    expect(
+      screen.getByRole("link", { name: /Organizations & spaces/u }),
+    ).toHaveAttribute("href", "/organizations");
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(auth.signOut).toHaveBeenCalledOnce();
     await waitFor(() =>
       expect(
@@ -70,23 +98,52 @@ describe("MapNavigation account", () => {
       ).toHaveAttribute("aria-expanded", "false"),
     );
   });
+
+  it("turns the ticket into your calendar and directions once you have joined", async () => {
+    auth.user = { uid: "u1", email: "a@b.co" };
+    membership.joined = true;
+    render(<MapNavigation />);
+    await openAccount();
+    const ticket = screen.getByRole("region", { name: /^Your Tuesday/u });
+    expect(ticket).toHaveTextContent("You’re on");
+    expect(
+      screen.getByRole("link", { name: "Add to calendar" }),
+    ).toHaveAttribute("href", "/cohorts/october-13/calendar.ics");
+    expect(screen.getByRole("link", { name: "Directions" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("google.com/maps"),
+    );
+    expect(
+      screen.queryByRole("link", { name: /Join the cohort/u }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("leads with directions on the night itself", async () => {
+    vi.setSystemTime(new Date("2026-10-13T18:30:00-04:00"));
+    auth.user = { uid: "u1", email: "a@b.co" };
+    membership.joined = true;
+    render(<MapNavigation />);
+    await openAccount();
+    const ticket = screen.getByRole("region", { name: /^Tonight/u });
+    expect(ticket).toHaveTextContent("Doors open");
+    const actions = ticket.querySelectorAll("a");
+    expect(actions[0]).toHaveTextContent("Directions");
+  });
+
   it("keeps the menu available when sign-out fails", async () => {
-    auth.user = {};
+    auth.user = { uid: "u1", email: "a@b.co" };
     auth.signOut.mockRejectedValue(new Error("offline"));
     render(<MapNavigation />);
     const user = await openAccount();
-    await user.click(
-      screen.getByRole("button", { name: "Sign out", exact: true }),
-    );
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(toast.error).toHaveBeenCalledWith(
       "Could not sign out. Please try again.",
     );
-    expect(
-      screen.getByRole("button", { name: "Sign out", exact: true }),
-    ).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeEnabled();
   });
+
   it("falls back to the profile icon if the avatar cannot load", () => {
-    auth.user = { photoURL: "https://example.com/avatar.png" };
+    auth.user = { uid: "u1", photoURL: "https://example.com/avatar.png" };
     render(<MapNavigation />);
     const trigger = screen.getByRole("button", {
       name: "Your account",
@@ -95,5 +152,42 @@ describe("MapNavigation account", () => {
     fireEvent.error(trigger.querySelector("img")!);
     expect(trigger.querySelector("img")).toBeNull();
     expect(trigger.querySelector("svg")).not.toBeNull();
+  });
+});
+
+describe("MapNavigation next night", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    auth.user = null;
+    membership.joined = false;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("names the next night and unfolds the next three", async () => {
+    vi.setSystemTime(new Date("2026-09-23T12:00:00-04:00"));
+    render(<MapNavigation />);
+    const chip = screen.getByRole("button", {
+      name: "Next night: Tuesday, October 13, 6–9 pm at 469 Franklin",
+    });
+    await userEvent.setup().click(chip);
+    const rows = screen.getAllByRole("listitem");
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toHaveTextContent("Tuesday, October 13");
+    expect(rows[0]).toHaveTextContent("Up next");
+    expect(rows[2]).toHaveTextContent("Tuesday, October 27");
+    expect(screen.getByRole("link", { name: "All nights" })).toHaveAttribute(
+      "href",
+      "/cohorts/october-13",
+    );
+  });
+
+  it("says open now while doors are open", () => {
+    vi.setSystemTime(new Date("2026-10-13T19:00:00-04:00"));
+    render(<MapNavigation />);
+    expect(
+      screen.getByRole("button", { name: /^Open now: Tuesday, October 13/u }),
+    ).toBeVisible();
   });
 });

@@ -1,4 +1,8 @@
-import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
+import {
+  WEEKLY_COHORT_NIGHT,
+  buffaloToday,
+  upcomingCohortNights,
+} from "@/incubator/weeklyNight";
 
 /** Formats a YYYY-MM-DD date without shifting it across time zones. */
 export function formatDate(date: string, options: Intl.DateTimeFormatOptions) {
@@ -46,3 +50,41 @@ export function buffaloEpoch(date: string, time: string) {
     Math.sign(Number(offsetHours)) * Number(offsetMinutes);
   return asUtc - offset * 60_000;
 }
+
+/** Where the next night stands: days away, later today, or doors open now. */
+export type NightPhase = "ahead" | "today" | "open";
+
+export interface NextNight {
+  readonly date: string;
+  readonly phase: NightPhase;
+}
+
+/** The night to show at `now`; it rolls to the next Tuesday once doors close. */
+export function nextNight(now = Date.now()): NextNight {
+  const today = buffaloToday(new Date(now));
+  const [first = today, second = first] = upcomingCohortNights(today, 2);
+  if (first !== today) {
+    return { date: first, phase: "ahead" };
+  }
+  if (now >= buffaloEpoch(first, WEEKLY_COHORT_NIGHT.endTime)) {
+    return { date: second, phase: "ahead" };
+  }
+  const open = now >= buffaloEpoch(first, WEEKLY_COHORT_NIGHT.startTime);
+  return { date: first, phase: open ? "open" : "today" };
+}
+
+/** "TUE 06 OCT" — fixed-width tiles for the nav, so the chip never changes width. */
+export const ticketDate = (date: string) =>
+  `${formatDate(date, { weekday: "short" })} ${flapDate(date)}`.toUpperCase();
+
+/** "6 pm" — when doors open. */
+export const doorsTime = new Date(
+  `1970-01-01T${WEEKLY_COHORT_NIGHT.startTime}:00Z`,
+)
+  .toLocaleTimeString("en-US", { hour: "numeric", timeZone: "UTC" })
+  .toLowerCase();
+
+/** Walking, transit, or driving directions to the door. */
+export const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+  WEEKLY_COHORT_NIGHT.address,
+)}`;

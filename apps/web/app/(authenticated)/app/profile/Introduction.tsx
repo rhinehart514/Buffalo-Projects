@@ -40,12 +40,11 @@ async function request(path: string, method = "GET", body?: unknown) {
   return data;
 }
 
+/** The introduction editor, opened from the profile's Edit button. */
 export function Introduction({
-  modal = false,
   onDirtyChange,
   onBusyChange,
 }: {
-  modal?: boolean;
   onDirtyChange?: (dirty: boolean) => void;
   onBusyChange?: (busy: boolean) => void;
 }) {
@@ -82,12 +81,7 @@ export function Introduction({
     };
   }, [uid, attempt]);
   return (
-    <div className={`${styles["page"]} ${modal ? styles["modal"] : ""}`}>
-      {!modal && (
-        <Link className={styles["back"]} href="/app">
-          Your collection <ArrowUpRight size={16} aria-hidden />
-        </Link>
-      )}
+    <div className={`${styles["page"]} ${styles["modal"]}`}>
       {loading ? (
         <p role="status">Loading your introduction…</p>
       ) : error ? (
@@ -100,7 +94,6 @@ export function Introduction({
           key={builder.uid}
           builder={builder}
           onSaved={setBuilder}
-          modal={modal}
           onDirtyChange={onDirtyChange}
           onBusyChange={onBusyChange}
         />
@@ -118,13 +111,11 @@ export function Introduction({
 function IntroductionEditor({
   builder,
   onSaved,
-  modal = false,
   onDirtyChange,
   onBusyChange,
 }: {
   builder: Builder;
   onSaved: (builder: Builder) => void;
-  modal?: boolean;
   onDirtyChange?: (dirty: boolean) => void;
   onBusyChange?: (busy: boolean) => void;
 }) {
@@ -170,14 +161,6 @@ function IntroductionEditor({
   };
   return (
     <>
-      {!modal && (
-        <header className={styles["heading"]}>
-          <p>Your introduction</p>
-          <h1>
-            Your <em>profile.</em>
-          </h1>
-        </header>
-      )}
       <div className={styles["composition"]}>
         <section
           className={styles["preview"]}
@@ -343,22 +326,14 @@ function IntroductionEditor({
           {error && <p role="alert">{error}</p>}
         </form>
       </div>
-      {modal ? (
-        <details>
-          <summary>Profile visibility</summary>
-          <Sharing
-            builder={builder}
-            onDirtyChange={setSharingDirty}
-            onBusyChange={setSharingBusy}
-          />
-        </details>
-      ) : (
+      <details>
+        <summary>Profile visibility</summary>
         <Sharing
           builder={builder}
           onDirtyChange={setSharingDirty}
           onBusyChange={setSharingBusy}
         />
-      )}
+      </details>
     </>
   );
 }
