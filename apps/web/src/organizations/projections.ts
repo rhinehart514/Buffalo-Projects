@@ -54,14 +54,7 @@ function sourceIdForJob(job: PublishedJob): string {
 
 function observedJobOrganizationId(job: PublishedJob): string | null {
   const name = job.employer?.trim();
-  if (!name || !sourceIdForJob(job)) {
-    return null;
-  }
-  try {
-    return organizationIdentity(name, { sourceId: sourceIdForJob(job) }).id;
-  } catch {
-    return null;
-  }
+  return name ? organizationIdentity(name).id : null;
 }
 
 function applyResolution(

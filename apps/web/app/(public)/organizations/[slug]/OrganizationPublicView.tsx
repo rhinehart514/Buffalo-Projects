@@ -20,13 +20,6 @@ function countLabel(count: number, singular: string, plural = `${singular}s`) {
   return `${count.toLocaleString("en-US")} ${count === 1 ? singular : plural}`;
 }
 
-function statusLabel(value: string): string {
-  return value
-    .split("-")
-    .map((part) => `${part.slice(0, 1).toUpperCase()}${part.slice(1)}`)
-    .join(" ");
-}
-
 function dateLabel(value: string): string {
   const timestamp = Date.parse(value);
   if (!Number.isFinite(timestamp)) {
@@ -40,11 +33,73 @@ function dateLabel(value: string): string {
   }).format(new Date(timestamp));
 }
 
+/** Event dates are calendar days (YYYY-MM-DD), so format them without a zone shift. */
+function eventDateLabel(value: string | undefined): string {
+  const timestamp = value ? Date.parse(`${value}T12:00:00Z`) : Number.NaN;
+  if (!Number.isFinite(timestamp)) {
+    return "Date to be announced";
+  }
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(timestamp));
+}
+
+function venueLabel(value: string | null): string | null {
+  return value?.replace(/,\s*(USA|United States)$/u, "").trim() || null;
+}
+
 function sourceDateLabel(
   status: OrganizationPublicProjectionV1["sources"][number]["status"],
   value: string,
 ): string {
-  return `${status === "connected" ? "Updated" : "Observed"} ${dateLabel(value)}`;
+  return `${status === "connected" ? "Updated" : "Checked"} ${dateLabel(value)}`;
+}
+
+interface SourceSite {
+  readonly host: string;
+  readonly href: string;
+  readonly label: string;
+}
+
+/** One line per site, however many pages on it were read, newest check first. */
+function sourceSites(
+  sources: OrganizationPublicProjectionV1["sources"],
+): readonly SourceSite[] {
+  const byHost = new Map<
+    string,
+    OrganizationPublicProjectionV1["sources"][number]
+  >();
+  for (const source of sources) {
+    const host = new URL(source.canonicalUrl).hostname.replace(/^www\./u, "");
+    const known = byHost.get(host);
+    if (
+      !known ||
+      Date.parse(source.observedAt) > Date.parse(known.observedAt)
+    ) {
+      byHost.set(host, source);
+    }
+  }
+  return [...byHost]
+    .map(([host, source]) => ({
+      host,
+      href: source.canonicalUrl,
+      label: sourceDateLabel(source.status, source.observedAt),
+    }))
+    .sort((left, right) => left.host.localeCompare(right.host));
+}
+
+function listingSummary(projection: OrganizationPublicProjectionV1): string {
+  const { organization, jobs, events } = projection;
+  const listed = [
+    jobs.length > 0 ? countLabel(jobs.length, "open role") : null,
+    events.length > 0 ? countLabel(events.length, "upcoming event") : null,
+  ].filter(Boolean);
+  return listed.length > 0
+    ? `${organization.displayName} has ${listed.join(" and ")} listed on Buffalo Projects.`
+    : `${organization.displayName} has nothing listed on Buffalo Projects right now.`;
 }
 
 export function organizationDescription(
@@ -52,7 +107,7 @@ export function organizationDescription(
 ): string {
   return (
     projection.organization.authoredDescription?.trim() ||
-    `Find jobs and events connected to ${projection.organization.displayName}. Check each listing for details from its publisher.`
+    listingSummary(projection)
   );
 }
 
@@ -68,12 +123,33 @@ function stewardshipLabel(
   organization: OrganizationPublicProjectionV1["organization"],
 ): string {
   if (organization.stewardship === "unclaimed") {
-    return "Request early access";
+    return "Request access";
   }
   if (organization.stewardship === "pending") {
     return "Review access request";
   }
-  return "Manage this Organization";
+  return "Manage this organization";
+}
+
+function stewardshipPrompt(
+  organization: OrganizationPublicProjectionV1["organization"],
+): { readonly heading: string; readonly body: string } {
+  if (organization.stewardship === "pending") {
+    return {
+      heading: "Access requested",
+      body: "A request to manage this page is being reviewed.",
+    };
+  }
+  if (organization.stewardship === "stewarded") {
+    return {
+      heading: "Managed by its team",
+      body: `${organization.displayName} keeps this page and its listings up to date.`,
+    };
+  }
+  return {
+    heading: `Run ${organization.displayName}?`,
+    body: "Add a description, your website, and your own listings. Organization editing is in early access.",
+  };
 }
 
 /** The single production renderer used by both the public route and draft preview. */
@@ -86,7 +162,7 @@ export function OrganizationPublicView({
   readonly spaces?: readonly OrganizationSpaceLink[];
   readonly offerings?: readonly PublicOrganizationOffering[];
 }) {
-  const { organization, jobs, events, sources, observedLocations } = projection;
+  const { organization, jobs, events, sources } = projection;
   const description = organizationDescription(projection);
   const officialWebsite =
     organization.canonicalWebsite ??
@@ -95,6 +171,22 @@ export function OrganizationPublicView({
   const additionalLinks = organization.authoredLinks.filter(
     (link) => link.url !== officialWebsite,
   );
+  const activity = [
+    {
+      href: "#organization-offerings",
+      label: "Offerings",
+      count: offerings.length,
+    },
+    { href: "#organization-jobs", label: "Open roles", count: jobs.length },
+    {
+      href: "#organization-events",
+      label: "Upcoming events",
+      count: events.length,
+    },
+    { href: "#organization-spaces", label: "Spaces", count: spaces.length },
+  ].filter((item) => item.count > 0);
+  const prompt = stewardshipPrompt(organization);
+  const sites = sourceSites(sources);
 
   return (
     <article className={`${styles["recordPage"]} bp-system`}>
@@ -139,43 +231,19 @@ export function OrganizationPublicView({
             className={styles["participation"]}
             aria-label="Organization actions"
           >
-            <p className={styles["eyebrow"]}>Get involved</p>
-            <nav
-              className={styles["activityNav"]}
-              aria-label="Organization activity"
-            >
-              {(jobs.length > 0 || offerings.length === 0) && (
-                <a href="#organization-jobs">
-                  <span>Find a role</span>
-                  <strong>{jobs.length}</strong>
-                </a>
-              )}
-              {(events.length > 0 || offerings.length === 0) && (
-                <a href="#organization-events">
-                  <span>Attend an event</span>
-                  <strong>{events.length}</strong>
-                </a>
-              )}
-              {offerings.length > 0 && (
-                <a href="#organization-offerings">
-                  <span>Explore offerings</span>
-                  <strong>{offerings.length}</strong>
-                </a>
-              )}
-
-              {spaces.length > 0 ? (
-                <a href="#organization-spaces">
-                  <span>Explore its Spaces</span>
-                  <strong>{spaces.length}</strong>
-                </a>
-              ) : null}
-            </nav>
+            {activity.length > 0 ? (
+              <nav className={styles["activityNav"]} aria-label="On this page">
+                {activity.map((item) => (
+                  <a href={item.href} key={item.href}>
+                    <span>{item.label}</span>
+                    <strong>{item.count.toLocaleString("en-US")}</strong>
+                  </a>
+                ))}
+              </nav>
+            ) : null}
             <div className={styles["representative"]}>
-              <h2>Represent this organization?</h2>
-              <p>
-                Organization editing is in early access. Request access for your
-                team.
-              </p>
+              <h2>{prompt.heading}</h2>
+              <p>{prompt.body}</p>
               <Link
                 className={styles["stewardshipLink"]}
                 href={stewardshipHref(organization)}
@@ -199,7 +267,6 @@ export function OrganizationPublicView({
               >
                 Offerings
               </h2>
-              <p>Published by {organization.displayName}.</p>
             </div>
             <ul className={styles["relationList"]}>
               {offerings.map((offering) => (
@@ -230,19 +297,73 @@ export function OrganizationPublicView({
           </section>
         )}
 
+        {jobs.length > 0 ? (
+          <section
+            className={styles["section"]}
+            aria-labelledby="organization-jobs"
+          >
+            <div className={styles["sectionHeader"]}>
+              <h2 id="organization-jobs" className={styles["sectionHeading"]}>
+                Open roles
+              </h2>
+            </div>
+            <ul className={styles["relationList"]}>
+              {jobs.map((job) => (
+                <li
+                  key={`${job.sourceId}:${job.recordId}`}
+                  className={styles["relationRow"]}
+                >
+                  <Link className={styles["relationLink"]} href={job.href}>
+                    {job.title}
+                  </Link>
+                  <p className={styles["relationMeta"]}>{job.locationLabel}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {events.length > 0 ? (
+          <section
+            className={styles["section"]}
+            aria-labelledby="organization-events"
+          >
+            <div className={styles["sectionHeader"]}>
+              <h2 id="organization-events" className={styles["sectionHeading"]}>
+                Upcoming events
+              </h2>
+            </div>
+            <ul className={styles["relationList"]}>
+              {events.map((event) => {
+                const venue = venueLabel(event.venueLabel);
+                return (
+                  <li
+                    key={`${event.sourceId}:${event.recordId}`}
+                    className={styles["relationRow"]}
+                  >
+                    <Link className={styles["relationLink"]} href={event.href}>
+                      {event.name}
+                    </Link>
+                    <p className={styles["relationMeta"]}>
+                      {eventDateLabel(event.occurrenceDates[0])}
+                      {venue ? ` · ${venue}` : ""}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+
         {spaces.length > 0 ? (
           <section
             className={styles["section"]}
             aria-labelledby="organization-spaces"
           >
             <div className={styles["sectionHeader"]}>
-              <p className={styles["eyebrow"]}>Operating places</p>
               <h2 id="organization-spaces" className={styles["sectionHeading"]}>
                 Spaces
               </h2>
-              <p className={styles["sectionIntro"]}>
-                Places this Organization operates.
-              </p>
             </div>
             <ul className={styles["relationList"]}>
               {spaces.map((space) => (
@@ -260,96 +381,15 @@ export function OrganizationPublicView({
           </section>
         ) : null}
 
-        <section
-          className={styles["section"]}
-          aria-labelledby="organization-events"
-        >
-          <div className={styles["sectionHeader"]}>
-            <p className={styles["eyebrow"]}>Published activity</p>
-            <h2 id="organization-events" className={styles["sectionHeading"]}>
-              Events
-            </h2>
-            <p className={styles["sectionIntro"]}>
-              Event hosts keep control of registration, timing, capacity, and
-              attendance.
-            </p>
-          </div>
-          {events.length > 0 ? (
-            <ul className={styles["relationList"]}>
-              {events.map((event) => (
-                <li
-                  key={`${event.sourceId}:${event.recordId}`}
-                  className={styles["relationRow"]}
-                >
-                  <Link className={styles["relationLink"]} href={event.href}>
-                    {event.name}
-                  </Link>
-                  <p className={styles["relationMeta"]}>
-                    {event.occurrenceDates[0] ?? "Date not published"}
-                    {event.venueLabel ? ` · ${event.venueLabel}` : ""} ·{" "}
-                    Observed {dateLabel(event.observedAt)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles["empty"]}>
-              No additional events are available from connected sources.
-            </p>
-          )}
-        </section>
-
-        <section
-          className={styles["section"]}
-          aria-labelledby="organization-jobs"
-        >
-          <div className={styles["sectionHeader"]}>
-            <p className={styles["eyebrow"]}>Current openings</p>
-            <h2 id="organization-jobs" className={styles["sectionHeading"]}>
-              Jobs
-            </h2>
-            <p className={styles["sectionIntro"]}>
-              Openings remain source-owned. Follow each credited source for
-              requirements and the application decision.
-            </p>
-          </div>
-          {jobs.length > 0 ? (
-            <ul className={styles["relationList"]}>
-              {jobs.map((job) => (
-                <li
-                  key={`${job.sourceId}:${job.recordId}`}
-                  className={styles["relationRow"]}
-                >
-                  <Link className={styles["relationLink"]} href={job.href}>
-                    {job.title}
-                  </Link>
-                  <p className={styles["relationMeta"]}>
-                    {job.locationLabel} · Observed {dateLabel(job.observedAt)} ·{" "}
-                    {job.sourceId}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles["empty"]}>
-              No additional jobs are available from connected sources.
-            </p>
-          )}
-        </section>
-
         <footer className={styles["recordFooter"]}>
           <details className={styles["details"]}>
-            <summary>Source and stewardship</summary>
+            <summary>Where this comes from</summary>
             <div className={styles["detailsBody"]}>
               <div className={styles["detailsColumn"]}>
-                <p className={styles["detailsLabel"]}>Record state</p>
                 <p className={styles["detailsText"]}>
-                  {statusLabel(organization.identityState)} identity ·{" "}
-                  {statusLabel(organization.stewardship).toLocaleLowerCase()}
-                </p>
-                <p className={styles["detailsText"]}>
-                  {countLabel(observedLocations.length, "observed place")} ·
-                  source records retain their owners
+                  This page is built from {organization.displayName}’s public
+                  listings. Each role and event links back to where it was
+                  published.
                 </p>
                 <Link
                   className={styles["correctionLink"]}
@@ -358,35 +398,28 @@ export function OrganizationPublicView({
                   Suggest a correction
                 </Link>
               </div>
-              <div className={styles["detailsColumn"]}>
-                <p className={styles["detailsLabel"]}>Credited sources</p>
-                {sources.length > 0 ? (
+              {sites.length > 0 ? (
+                <div className={styles["detailsColumn"]}>
+                  <p className={styles["detailsLabel"]}>Sources</p>
                   <ul className={styles["sourceList"]}>
-                    {sources.map((source) => (
-                      <li key={source.sourceId}>
+                    {sites.map((site) => (
+                      <li key={site.host}>
                         <a
                           className={styles["sourceLink"]}
-                          href={source.canonicalUrl}
+                          href={site.href}
                           target="_blank"
                           rel="noreferrer"
                         >
-                          {source.ownerName} ↗
+                          {site.host} ↗
                         </a>
                         <span className={styles["sourceMeta"]}>
-                          {source.status === "observed"
-                            ? ""
-                            : `${statusLabel(source.status)} · `}
-                          {sourceDateLabel(source.status, source.observedAt)}
+                          {site.label}
                         </span>
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <p className={styles["detailsText"]}>
-                    Source details are not available yet.
-                  </p>
-                )}
-              </div>
+                </div>
+              ) : null}
             </div>
           </details>
         </footer>
