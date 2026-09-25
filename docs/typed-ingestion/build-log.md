@@ -191,3 +191,7 @@ After the backbone landed, twelve follow-on ideas were built in parallel: five g
 - `refresh-events.ts` was rewritten by both the relevance branch and the registry branch. The merge keeps one reader (`readEventFeed`, now with Squarespace), then relevance classification, then the Firestore registry, then dedupe.
 
 **Result.** The fully merged tree passes 2,453 tests across 354 files, typechecks under both configs, and lints clean. A live dry run: 9 community feeds healthy. The erie.gov page and the three broad feeds are skipped because there's no key; they have 271 events waiting for a relevance verdict. The Firestore registry is skipped because there are no credentials. Each skip keeps the source's previous records, so nothing is lost.
+
+## Entry 8: Jev triage, a shared host throttle, and the job contract
+
+See [entries/jev-ops.md](entries/jev-ops.md). Triage now asks Jev to choose a cause from a typed runbook and to score severity, with rules as the fallback. Four Workday tenants turned out to share one rate limit on wd5 (32 HTTP 429s before, 0 after a shared per-host throttle). Jobs got `/schemas/job.json` and MCP output schemas.
