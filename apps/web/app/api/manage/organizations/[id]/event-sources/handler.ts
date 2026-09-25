@@ -25,6 +25,7 @@ import {
   readEventFeed,
   type EventReaderOptions,
 } from "@/events/sourceReader";
+import { screenEventSource } from "@/events/sourceScreening";
 import {
   createEventSourceStore,
   EventSourceStoreError,
@@ -35,6 +36,7 @@ import { enforce } from "@/lib/rateLimit";
 import type { OrganizationRecordV1 } from "@/organizations/contracts";
 import type { OrganizationRepository } from "@/organizations/repository";
 import { adminDb } from "@/services/firebaseAdmin";
+import { jevRunner, type JevRunner } from "@/services/jev";
 
 export interface EventSourceRouteContext {
   readonly params: Promise<{ id: string }>;
@@ -46,6 +48,8 @@ export interface EventSourceRouteDependencies {
   readonly store: EventSourceStore;
   /** Fetcher and model seams; production refuses private addresses. */
   readonly reader: Omit<EventReaderOptions, "now">;
+  /** Screens submissions; null (no key) sends everything to the admin as is. */
+  readonly jev: JevRunner | null;
   /** Returns a 429 response when the caller is over budget. */
   readonly limit: (key: string) => Promise<Response | null>;
   readonly now: () => Date;
@@ -184,10 +188,16 @@ async function preview(
   }
 }
 
+/** What an organizer sees when Jev is confident a link is spam. */
+export const SPAM_REJECTION =
+  "This link doesn't look like an events calendar: it reads as spam or content unrelated to events, so it was not sent for review. If that's wrong, submit the page that lists your events, or contact us.";
+
 /**
  * Stores a pending source. Detection runs again here (a client's preview is
  * not trusted), but only the deterministic readers are counted: the model
  * runs at preview time and in the daily refresh, not twice per submission.
+ * Jev screens the page: confident spam is refused, everything else reaches
+ * the admin queue with Jev's probabilities attached.
  */
 async function submit(
   request: Request,
@@ -230,6 +240,10 @@ async function submit(
               .length;
       return { detected, feed, previewEventCount };
     });
+    const screened = await screenEventSource(detected, dependencies.jev);
+    if (screened.action === "reject") {
+      return privateJson({ ok: false, error: SPAM_REJECTION }, 422);
+    }
     const at = now.toISOString();
     const submission: EventSourceSubmission = {
       feed,
@@ -238,6 +252,7 @@ async function submit(
       submittedBy: access.subject.uid,
       detectedVia: detected.detectedVia,
       previewEventCount,
+      screening: screened.screening,
       status: "pending",
       createdAt: at,
       updatedAt: at,
@@ -278,6 +293,7 @@ export function productionEventSourceHandlers() {
     repository: organizationRepository(),
     store: createEventSourceStore(adminDb),
     reader: { fetcher: publicFetcher },
+    jev: jevRunner(),
     // Previews can spend a model call, so they share the agent budget.
     limit: (key) => enforce("api.agent", key),
     now: () => new Date(),

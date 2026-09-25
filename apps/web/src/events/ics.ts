@@ -12,10 +12,10 @@ export interface FeedParseResult {
   outOfScopeCount: number;
   cancelledCount: number;
   pastCount: number;
-  /** Dropped by the keyword pre-filter before any model call ("classify" feeds). */
-  prefilteredCount: number;
-  /** Classified as not relevant to Buffalo builders ("classify" feeds). */
+  /** Rejected by the Jev relevance gate ("classify" feeds). */
   notRelevantCount: number;
+  /** Between the relevance gate's thresholds: held for review, not published. */
+  awaitingReviewCount: number;
   /** Events the reader cannot represent yet, with the reason. */
   rejected: string[];
   /**
@@ -36,8 +36,8 @@ export function emptyFeedResult(): FeedParseResult {
     outOfScopeCount: 0,
     cancelledCount: 0,
     pastCount: 0,
-    prefilteredCount: 0,
     notRelevantCount: 0,
+    awaitingReviewCount: 0,
     rejected: [],
     listingText: new Map(),
   };

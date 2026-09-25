@@ -27,6 +27,7 @@ function submission(
     submittedBy: "person:operator",
     detectedVia: "The link is a calendar feed (.ics).",
     previewEventCount: 3,
+    screening: { publicCalendar: 0.97, westernNewYork: 0.93, spam: 0.02 },
     status: "pending",
     createdAt: "2026-09-24T12:00:00.000Z",
     updatedAt: "2026-09-24T12:00:00.000Z",

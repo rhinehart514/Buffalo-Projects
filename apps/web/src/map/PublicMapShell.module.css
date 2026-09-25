@@ -191,6 +191,8 @@
   width: 100%;
 }
 .lensOptionRow {
+  display: grid;
+  gap: 8px;
   padding: 0 24px 16px;
   flex: none;
 }

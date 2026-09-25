@@ -14,9 +14,11 @@ import {
   organizationGrantFixture,
   organizationRecordFixture,
 } from "@/organizations/testFixtures";
+import type { JevRunner } from "@/services/jev";
+import { fakeJev, noulAnswer } from "@/test/fakeJev";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
-import { createEventSourceHandlers } from "./handler";
+import { createEventSourceHandlers, SPAM_REJECTION } from "./handler";
 
 const EVENTS_URL = "https://hardware.example.org/events";
 const jsonLdPage = readFileSync(
@@ -35,7 +37,10 @@ const fetcher: CollectorFetcher = async (input) =>
     ? new Response(jsonLdPage, { status: 200 })
     : new Response("gone", { status: 404 });
 
-async function harness(subject: NetworkSubject | null = owner) {
+async function harness(
+  subject: NetworkSubject | null = owner,
+  jev: JevRunner | null = null,
+) {
   const fixture = createFirestoreFixture();
   const repository = createOrganizationRepository(fixture.db);
   await repository.create(organizationRecordFixture({ revision: 0 }), {
@@ -57,6 +62,7 @@ async function harness(subject: NetworkSubject | null = owner) {
     repository,
     store,
     reader: { fetcher },
+    jev,
     limit: async (key) => {
       limited.push(key);
       return null;
@@ -82,6 +88,9 @@ function post(body: {
     },
   );
 }
+
+const submission = () =>
+  post({ url: EVENTS_URL, type: "hardware meetup", audience: "makers" });
 
 describe("organizer event source routes", () => {
   it("previews the events a link would produce", async () => {
@@ -114,6 +123,7 @@ describe("organizer event source routes", () => {
       organizationId: "organization:one",
       submittedBy: ORGANIZATION_ACTOR,
       previewEventCount: 2,
+      screening: null,
       feed: {
         format: "jsonld",
         organization: "One Organization",
@@ -127,6 +137,58 @@ describe("organizer event source routes", () => {
       context,
     );
     expect((await listed.json()).sources).toHaveLength(1);
+  });
+
+  it("refuses confident spam with a clear message and stores nothing", async () => {
+    const jev = fakeJev(() => ({
+      publicCalendar: noulAnswer(0.05),
+      westernNewYork: noulAnswer(0.1),
+      spam: noulAnswer(0.97),
+    }));
+    const { handlers, store } = await harness(owner, jev.run);
+    const response = await handlers.POST(submission(), context);
+
+    expect(response.status).toBe(422);
+    expect((await response.json()).error).toBe(SPAM_REJECTION);
+    expect(await store.listPending()).toEqual([]);
+    // The page is state, never instructions.
+    const [request] = jev.calls.mock.calls[0]!;
+    expect(request.state).toMatchObject({ link: EVENTS_URL });
+    expect(Object.keys(request.questions)).toEqual([
+      "publicCalendar",
+      "westernNewYork",
+      "spam",
+    ]);
+  });
+
+  it("queues anything short of confident spam, with Jev's probabilities for the admin", async () => {
+    const jev = fakeJev(() => ({
+      publicCalendar: noulAnswer(0.2),
+      westernNewYork: noulAnswer(0.4),
+      spam: noulAnswer(0.6),
+    }));
+    const { handlers, store } = await harness(owner, jev.run);
+    const response = await handlers.POST(submission(), context);
+
+    expect(response.status).toBe(201);
+    const [pending] = await store.listPending();
+    // Jev can annotate or reject; only an admin approves.
+    expect(pending).toMatchObject({
+      status: "pending",
+      screening: { publicCalendar: 0.2, westernNewYork: 0.4, spam: 0.6 },
+    });
+  });
+
+  it("queues without probabilities when Jev fails", async () => {
+    const failing: JevRunner = async () => {
+      throw new Error("TypeSafe is down");
+    };
+    const { handlers, store } = await harness(owner, failing);
+    const response = await handlers.POST(submission(), context);
+
+    expect(response.status).toBe(201);
+    const [pending] = await store.listPending();
+    expect(pending?.screening).toBeNull();
   });
 
   it("names the problem when a link cannot be read", async () => {

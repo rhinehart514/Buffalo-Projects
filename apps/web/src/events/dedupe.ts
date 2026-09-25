@@ -1,19 +1,20 @@
-import { z } from "zod";
-
 import { parseLocalEventTiming } from "./eventTiming";
 import type { EventFeed } from "./feeds";
 import { overlay } from "./merge";
 import type { EventSourceRecord } from "./schema";
 
 import { candidatePairs, tokenSet } from "@/services/candidatePairs";
+import type { ExtractionCache } from "@/services/groundedExtraction";
 import {
-  batchedVerdicts,
-  isQuoted,
-  normalizeForQuote,
-  type BatchStats,
-  type ExtractionCache,
-} from "@/services/groundedExtraction";
-import type { createStructuredResponse } from "@/services/openaiClient";
+  decide,
+  gate,
+  mapLimited,
+  noul,
+  NoulAnswerSchema,
+  type ConfidenceGate,
+  type JevRunner,
+  type JevStats,
+} from "@/services/jev";
 
 /** Words every Buffalo event shares; they say nothing about identity. */
 const EVENT_STOPWORDS = [
@@ -62,71 +63,37 @@ export function eventCandidatePairs(
   });
 }
 
-export const DuplicateVerdictSchema = z.object({
-  id: z.string(),
-  same: z.boolean(),
-  quoteA: z
-    .string()
-    .nullable()
-    .describe("Exact words from A's name or venue that identify the event"),
-  quoteB: z
-    .string()
-    .nullable()
-    .describe("Exact words from B's name or venue that identify the event"),
-});
-
-export type DuplicateVerdict = z.infer<typeof DuplicateVerdictSchema>;
-
-export const DUPLICATE_INSTRUCTIONS = `Each ITEM holds two event listings, A and B, taken from different sources for the same date.
-Decide whether they describe the same real-world gathering: the same session, at the same place and time. Two events in the same series, two different sessions at one venue, or two events that merely share a topic are not the same.
-Return exactly one verdict per ITEM, echoing its id.
-- same: true only when you are confident.
-- quoteA and quoteB: when same is true, exact, contiguous copies of words from A's name or venue and from B's name or venue that show they are one event. Null when same is false.`;
-
-function identityText(record: EventSourceRecord): string {
-  return `${record.name}\n${record.venue}`;
+/** The typed fields Jev compares; the date is not asked, blocking fixed it. */
+function identity(record: EventSourceRecord) {
+  return {
+    name: record.name,
+    when: record.dateOrCadence,
+    venue: record.venue || "(not stated)",
+    host: record.host,
+  };
 }
 
-function listing(record: EventSourceRecord): string {
-  return [
-    `name: ${record.name}`,
-    `when: ${record.dateOrCadence}`,
-    `venue: ${record.venue || "(not stated)"}`,
-    `host: ${record.host}`,
-  ].join("\n");
-}
+export const SAME_EVENT_QUESTION = noul(
+  "Do `a` and `b` describe the same real-world event: the same session, at the same place and time?",
+  {
+    true: "One gathering listed twice, possibly with different wording, a series prefix, or a differently written venue.",
+    false:
+      "Different sessions: different speakers, companies, or topics, or two events that only share a series, venue, or time.",
+  },
+);
 
-const MIN_QUOTE_LENGTH = 4;
+/**
+ * The reviewed threshold on Jev's same-event probability, calibrated on the
+ * 23 live candidate pairs in __fixtures__/duplicate-pairs.json. Only `accept`
+ * merges; the band between is listed in the report for a person.
+ */
+export const DUPLICATE_GATE: ConfidenceGate = { accept: 0.9, reject: 0.3 };
 
-export type VerifiedDuplicate =
-  | { status: "same"; quoteA: string; quoteB: string }
-  | { status: "different" }
-  | { status: "rejected"; reason: string };
-
-/** Merge only when the judge says same AND both quotes come from their own record. */
-export function verifyDuplicate(
-  verdict: DuplicateVerdict,
-  a: EventSourceRecord,
-  b: EventSourceRecord,
-): VerifiedDuplicate {
-  if (!verdict.same) {
-    return { status: "different" };
-  }
-  for (const [label, quote, record] of [
-    ["A", verdict.quoteA, a],
-    ["B", verdict.quoteB, b],
-  ] as const) {
-    if (!quote || normalizeForQuote(quote).length < MIN_QUOTE_LENGTH) {
-      return { status: "rejected", reason: `quote${label} is missing` };
-    }
-    if (!isQuoted(quote, identityText(record))) {
-      return {
-        status: "rejected",
-        reason: `quote${label} "${quote}" is not in ${record.id}'s name or venue`,
-      };
-    }
-  }
-  return { status: "same", quoteA: verdict.quoteA!, quoteB: verdict.quoteB! };
+export function sameEventRequest(a: EventSourceRecord, b: EventSourceRecord) {
+  return {
+    state: { a: identity(a), b: identity(b) },
+    questions: { same: SAME_EVENT_QUESTION },
+  };
 }
 
 /**
@@ -154,18 +121,24 @@ export interface DuplicateMerge {
   /** The winner's id, or the curated loser's id when a curated row lent it. */
   publishedAs: string;
   score: number;
-  keptQuote: string;
-  droppedQuote: string;
+  probability: number;
+}
+
+export interface UnsurePair {
+  left: string;
+  right: string;
+  score: number;
+  probability: number;
 }
 
 export interface DedupeReport {
   candidatePairs: number;
-  /** Pairs with no verdict because no model was available. */
+  /** Pairs with no decision because Jev was unavailable. */
   pending: number;
   judgedDifferent: number;
   merges: DuplicateMerge[];
-  rejected: string[];
-  stats: BatchStats;
+  /** Between the gate's thresholds: not merged, listed for a person. */
+  unsure: UnsurePair[];
 }
 
 export async function dedupeEvents(input: {
@@ -173,31 +146,25 @@ export async function dedupeEvents(input: {
   feeds: readonly EventFeed[];
   curatedIds: ReadonlySet<string>;
   today: string;
+  run: JevRunner | null;
   cache?: ExtractionCache;
-  create: typeof createStructuredResponse | null;
+  stats?: JevStats;
 }): Promise<{ records: EventSourceRecord[]; report: DedupeReport }> {
   const pairs = eventCandidatePairs(input.records, input.today);
-  const pairId = (index: number) => `pair-${index + 1}`;
-  const { verdicts, pending, stats } = await batchedVerdicts({
-    items: pairs.map((pair, index) => ({
-      id: pairId(index),
-      text: `A\n${listing(pair.left)}\n\nB\n${listing(pair.right)}`,
-    })),
-    verdict: DuplicateVerdictSchema,
-    schemaName: "event_duplicate_v1",
-    instructions: DUPLICATE_INSTRUCTIONS,
-    batchSize: 20,
-    cache: input.cache,
-    create: input.create,
-  });
+  const answers = await mapLimited(pairs, 6, (pair) =>
+    decide(sameEventRequest(pair.left, pair.right), {
+      run: input.run,
+      cache: input.cache,
+      stats: input.stats,
+    }),
+  );
 
   const report: DedupeReport = {
     candidatePairs: pairs.length,
-    pending: pending.length,
+    pending: 0,
     judgedDifferent: 0,
     merges: [],
-    rejected: [],
-    stats,
+    unsure: [],
   };
   const authority = eventAuthority(input.feeds);
   const byId = new Map(input.records.map((record) => [record.id, record]));
@@ -212,19 +179,25 @@ export async function dedupeEvents(input: {
   };
 
   pairs.forEach((pair, index) => {
-    const verdict = verdicts.get(pairId(index));
-    if (!verdict) {
+    const answer = answers[index];
+    if (!answer) {
+      report.pending += 1;
       return;
     }
-    const checked = verifyDuplicate(verdict, pair.left, pair.right);
-    if (checked.status === "different") {
+    const probability = NoulAnswerSchema.parse(answer.same).noul;
+    const score = Math.round(pair.score * 100) / 100;
+    const outcome = gate(probability, DUPLICATE_GATE);
+    if (outcome === "reject") {
       report.judgedDifferent += 1;
       return;
     }
-    if (checked.status === "rejected") {
-      report.rejected.push(
-        `${pair.left.id} / ${pair.right.id}: ${checked.reason}`,
-      );
+    if (outcome === "unsure") {
+      report.unsure.push({
+        left: pair.left.id,
+        right: pair.right.id,
+        score,
+        probability,
+      });
       return;
     }
     const leftRoot = byId.get(root(pair.left.id));
@@ -248,9 +221,8 @@ export async function dedupeEvents(input: {
       winner: { id: winner.id, feedId: winner.feedId },
       loser: { id: loser.id, feedId: loser.feedId },
       publishedAs: kept.id,
-      score: Math.round(pair.score * 100) / 100,
-      keptQuote: leftWins ? checked.quoteA : checked.quoteB,
-      droppedQuote: leftWins ? checked.quoteB : checked.quoteA,
+      score,
+      probability,
     });
   });
 

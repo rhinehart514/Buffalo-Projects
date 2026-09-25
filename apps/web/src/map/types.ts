@@ -91,7 +91,11 @@ export interface PublicMapFieldItem {
   mapPlacements?: readonly PublicMapPlacement[];
   /** Number of current domain records represented by this field identity. */
   recordCount: number;
-  /** Highest accepted builder fit among the openings; absent when none is known. */
+  /**
+   * Builder fit from 0 to 1, comparable across events and jobs: an event's
+   * Jev score (0 to 3) scaled down, or the highest accepted fit among a
+   * field's openings. Orders results; absent when unknown.
+   */
   builderFit?: number;
   /** Precompiled public facts used by accountless field filtering. */
   searchText: string;
@@ -122,6 +126,8 @@ export interface PublicMapItem {
   /** Buffalo-local host-published timing when the source provides a date. */
   eventTiming?: LocalEventTiming;
   freshnessLabel: string;
+  /** Builder fit from 0 to 1, the same scale as jobs; orders results. */
+  builderFit?: number;
   /** Reviewed Buffalo Projects relationship at the canonical Event Place. */
   space?: PublicMapSpaceReference;
   geometry: PublicMapGeometry | null;

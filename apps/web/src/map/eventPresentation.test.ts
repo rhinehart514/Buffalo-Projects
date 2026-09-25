@@ -100,4 +100,23 @@ describe("event time scopes and groups", () => {
       ),
     ).toEqual(["Happening now", "Starting soon", "Tomorrow"]);
   });
+
+  it("orders within a time group by builder fit on request, by start time by default", () => {
+    const early = {
+      ...event("early", "2026-08-25", 9 * 60, 10 * 60),
+      builderFit: 0.4,
+    };
+    const late = {
+      ...event("late", "2026-08-25", 18 * 60, 19 * 60),
+      builderFit: 2.9,
+    };
+    const unscored = event("unscored", "2026-08-25", 12 * 60, 13 * 60);
+    const titles = (order?: "soonest" | "builder-fit") =>
+      groupEventResults([late, unscored, early], now, order).flatMap((group) =>
+        group.items.map((item) => item.title),
+      );
+
+    expect(titles()).toEqual(["early", "unscored", "late"]);
+    expect(titles("builder-fit")).toEqual(["late", "early", "unscored"]);
+  });
 });

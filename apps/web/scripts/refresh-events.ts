@@ -4,10 +4,12 @@
  * reviewed feeds in src/events/feeds.ts, and the Firestore registry: sources
  * organizers submitted and an admin approved, plus admin-form events.
  *
- * Broad feeds are filtered for relevance, and cross-source duplicates are
- * merged, under quote-checked model verdicts. Without OPENAI_API_KEY only
- * cached verdicts are used and anything still undecided keeps its previous
- * state. The registry needs FIREBASE_SERVICE_ACCOUNT_BASE64; without it (or
+ * Jev (TYPESAFE_API_KEY) decides: which broad-calendar events are relevant,
+ * which cross-source pairs are one event, and how useful each event is to
+ * builders. Decisions are cached by content; without the key only cached
+ * decisions apply and a broad feed with undecided events keeps its previous
+ * records. OPENAI_API_KEY adds quote-checked page reading and relevance
+ * quotes. The registry needs FIREBASE_SERVICE_ACCOUNT_BASE64; without it (or
  * if the read fails) the run keeps every previously published registry record.
  *
  *   pnpm events:refresh            write the artifact and report
@@ -23,6 +25,7 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { scoreBuilderFit } from "../src/events/builderFit";
 import { parseCuratedEvents } from "../src/events/curated";
 import { dedupeEvents } from "../src/events/dedupe";
 import {
@@ -40,7 +43,11 @@ import {
   EventsArtifactSchema,
   type EventSourceRecord,
 } from "../src/events/schema";
-import { classifyFeedRelevance } from "../src/events/relevance";
+import {
+  classifiedFeedOutcome,
+  classifyFeedRelevance,
+  type AwaitingReview,
+} from "../src/events/relevance";
 import { readEventFeed } from "../src/events/sourceReader";
 import { createEventSourceStore } from "../src/events/sourceStore";
 import {
@@ -51,6 +58,13 @@ import {
   fileExtractionCache,
   type BatchStats,
 } from "../src/services/groundedExtraction";
+import {
+  addJevStats,
+  emptyJevStats,
+  jevRunner,
+  type JevRunner,
+  type JevStats,
+} from "../src/services/jev";
 import {
   createStructuredResponse,
   isOpenAiConfigured,
@@ -71,19 +85,40 @@ function atomicJsonWrite(path: string, value: unknown): void {
   renameSync(temporaryPath, path);
 }
 
-function emptyStats(): BatchStats {
-  return { calls: 0, cacheHits: 0, inputTokens: 0, outputTokens: 0 };
-}
-
-function addStats(total: BatchStats, add: BatchStats): void {
-  total.calls += add.calls;
-  total.cacheHits += add.cacheHits;
-  total.inputTokens += add.inputTokens;
-  total.outputTokens += add.outputTokens;
-}
-
-/** null without a key: verdicts then come from the cache only. */
+/** null without a key: page reading is skipped and quotes stay null. */
 const model = isOpenAiConfigured() ? createStructuredResponse : null;
+
+/** TypeSafe's list price for Jev, input and output alike. */
+const JEV_USD_PER_MILLION_TOKENS = 0.04;
+
+/** Live Jev call durations, for the report. */
+const jevLatenciesMs: number[] = [];
+const liveJev = jevRunner();
+/** null without TYPESAFE_API_KEY: decisions then come from the cache only. */
+const jev: JevRunner | null = liveJev
+  ? async (request) => {
+      const started = performance.now();
+      try {
+        return await liveJev(request);
+      } finally {
+        jevLatenciesMs.push(performance.now() - started);
+      }
+    }
+  : null;
+
+function percentile(values: readonly number[], share: number): number | null {
+  const sorted = [...values].sort((left, right) => left - right);
+  const value =
+    sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))];
+  return value === undefined ? null : Math.round(value);
+}
+
+function jevCost(stats: JevStats): number {
+  return (
+    ((stats.inputTokens + stats.outputTokens) * JEV_USD_PER_MILLION_TOKENS) /
+    1_000_000
+  );
+}
 
 interface RegistryRead {
   status: "read" | "skipped" | "failed";
@@ -136,10 +171,17 @@ async function readFeedCounted(
   return result;
 }
 
+interface Stats {
+  extraction: BatchStats;
+  quotes: BatchStats;
+  relevance: JevStats;
+}
+
 async function attemptFeed(
   feed: EventFeed,
   now: Date,
-  stats: { extraction: BatchStats; classification: BatchStats },
+  stats: Stats,
+  review: Map<string, AwaitingReview[]>,
 ): Promise<FeedAttempt> {
   const attemptedAt = now.toISOString();
   if (feed.format === "page" && !model) {
@@ -156,32 +198,20 @@ async function attemptFeed(
     }
     const classified = await classifyFeedRelevance({
       result: read,
+      feed,
+      run: jev,
       cache: extractionCache,
+      stats: stats.relevance,
       create: model,
     });
-    addStats(stats.classification, classified.stats);
-    if (classified.pending > 0 && !model) {
-      // Publishing only the cached verdicts would silently drop the rest, so
-      // the feed keeps its previous records until a key is available.
-      return {
-        feed,
-        attemptedAt,
-        outcome: {
-          ok: false,
-          skipped: true,
-          error: `OPENAI_API_KEY is not set; ${classified.pending} events await classification`,
-          seen: {
-            observed: read.records.length,
-            prefiltered: classified.result.prefilteredCount,
-            pending: classified.pending,
-          },
-        },
-      };
+    addJevStats(stats.quotes, classified.quoteStats);
+    if (classified.pending === 0) {
+      review.set(feed.id, classified.awaitingReview);
     }
     return {
       feed,
       attemptedAt,
-      outcome: { ok: true, result: classified.result },
+      outcome: classifiedFeedOutcome(read.records.length, classified),
     };
   } catch (error) {
     return {
@@ -218,9 +248,16 @@ async function main(): Promise<void> {
   const previous = EventsArtifactSchema.parse(
     JSON.parse(readFileSync(artifactPath, "utf8")),
   ).records;
-  const stats = { extraction: emptyStats(), classification: emptyStats() };
+  const stats: Stats = {
+    extraction: emptyJevStats(),
+    quotes: emptyJevStats(),
+    relevance: emptyJevStats(),
+  };
+  const dedupeStats = emptyJevStats();
+  const builderFitStats = emptyJevStats();
+  const awaitingReview = new Map<string, AwaitingReview[]>();
   const attempts = await Promise.all(
-    feeds.map((feed) => attemptFeed(feed, now, stats)),
+    feeds.map((feed) => attemptFeed(feed, now, stats, awaitingReview)),
   );
   const merged = mergeEventRecords({ curated, attempts, previous });
   const { runs } = merged;
@@ -233,14 +270,26 @@ async function main(): Promise<void> {
           csvIds,
           codeFeedIds: new Set(EVENT_FEEDS.map((feed) => feed.id)),
         });
-  const { records, report: dedupe } = await dedupeEvents({
+  const { records: deduped, report: dedupe } = await dedupeEvents({
     records: [...merged.records, ...retained],
     feeds,
     curatedIds: new Set(curated.map((record) => record.id)),
     today: localDate(now),
+    run: jev,
     cache: extractionCache,
-    create: model,
+    stats: dedupeStats,
   });
+  const { records, unscored } = await scoreBuilderFit({
+    records: deduped,
+    previous,
+    run: jev,
+    cache: extractionCache,
+    stats: builderFitStats,
+  });
+  const jevTotal = emptyJevStats();
+  for (const part of [stats.relevance, dedupeStats, builderFitStats]) {
+    addJevStats(jevTotal, part);
+  }
   for (const merge of dedupe.merges) {
     const run = runs.find(
       (candidate) => candidate.feedId === merge.loser.feedId,
@@ -269,7 +318,21 @@ async function main(): Promise<void> {
     feedRecordCount: records.filter((record) => record.feedId !== null).length,
     publishedRecordCount: records.length,
     extraction: stats.extraction,
-    classification: stats.classification,
+    relevanceQuotes: stats.quotes,
+    jev: {
+      configured: liveJev !== null,
+      relevance: stats.relevance,
+      dedupe: dedupeStats,
+      builderFit: builderFitStats,
+      total: jevTotal,
+      latencyMs: {
+        p50: percentile(jevLatenciesMs, 0.5),
+        p95: percentile(jevLatenciesMs, 0.95),
+      },
+      estimatedCostUsd: Number(jevCost(jevTotal).toFixed(4)),
+    },
+    awaitingReview: Object.fromEntries(awaitingReview),
+    builderFitUnscored: unscored,
     dedupe,
     feedRuns: runs,
   });
@@ -279,8 +342,8 @@ async function main(): Promise<void> {
 
   for (const run of runs) {
     const relevance =
-      run.prefiltered + run.notRelevant + run.awaitingClassification > 0
-        ? `, ${run.observed} seen, ${run.prefiltered} pre-filtered, ${run.notRelevant} not relevant, ${run.awaitingClassification} awaiting`
+      run.notRelevant + run.awaitingReview + run.awaitingClassification > 0
+        ? `, ${run.observed} seen, ${run.awaitingReview} awaiting review, ${run.notRelevant} rejected${run.awaitingClassification ? `, ${run.awaitingClassification} undecided` : ""}`
         : "";
     const detail = `${run.reason ?? `${run.rejected.length} rejected`}${relevance}`;
     console.log(
@@ -288,7 +351,10 @@ async function main(): Promise<void> {
     );
   }
   console.log(
-    `dedupe: ${dedupe.candidatePairs} candidate pairs, ${dedupe.merges.length} merged, ${dedupe.pending} awaiting a verdict`,
+    `dedupe: ${dedupe.candidatePairs} candidate pairs, ${dedupe.merges.length} merged, ${dedupe.unsure.length} unsure, ${dedupe.judgedDifferent} different, ${dedupe.pending} undecided`,
+  );
+  console.log(
+    `jev: ${jevTotal.calls} calls, ${jevTotal.cacheHits} cache hits, ${jevTotal.inputTokens + jevTotal.outputTokens} tokens, p50 ${percentile(jevLatenciesMs, 0.5) ?? "-"}ms p95 ${percentile(jevLatenciesMs, 0.95) ?? "-"}ms, ~$${jevCost(jevTotal).toFixed(4)}; ${unscored} records without a builder-fit score`,
   );
   console.log(
     `registry ${registry.status}: ${registry.approvedFeeds.length} approved sources, ${adminRecords.length} admin events${registry.reason ? ` (${registry.reason}; kept ${retained.length} previous records)` : ""}`,

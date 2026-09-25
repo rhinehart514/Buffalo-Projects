@@ -33,11 +33,19 @@ export const RELEVANCE_CATEGORY_LABELS: Record<
   careers: "Careers and skills",
 };
 
-export const EventRelevanceSchema = z.object({
+export const EventRelevanceSchema = z.strictObject({
   category: z.enum(RELEVANCE_CATEGORIES),
-  /** Text from the event's own listing, checked by code before publishing. */
-  quote: z.string().min(1),
+  /** Jev's probability that the event is relevant; it passed RELEVANCE_GATE. */
+  probability: z.number().min(0).max(1),
+  /**
+   * Text from the event's own listing, checked by code; null when no quote
+   * model ran or its quote was not in the listing.
+   */
+  quote: z.string().min(1).nullable(),
 });
+
+/** Jev's expected score on the builder-fit rubric: 0 not useful, 3 core. */
+export const BuilderFitSchema = z.number().min(0).max(3);
 
 export type EventRelevance = z.infer<typeof EventRelevanceSchema>;
 
@@ -47,7 +55,7 @@ export type EventRelevance = z.infer<typeof EventRelevanceSchema>;
  * shape. Titles and descriptions are the admin form's labels and help text.
  */
 export const EventSourceRecordSchema = z
-  .object({
+  .strictObject({
     id: z
       .string()
       .regex(/^[a-z0-9][a-z0-9-]*$/, {
@@ -114,6 +122,11 @@ export const EventSourceRecordSchema = z
       description:
         "Set only for events from broad calendars that passed classification.",
     }),
+    builderFit: BuilderFitSchema.optional().meta({
+      title: "Builder fit",
+      description:
+        "How useful the event is to Buffalo builders, 0 to 3, scored by Jev; used to rank, never shown as a fact.",
+    }),
   })
   .refine(
     (record) =>
@@ -131,7 +144,12 @@ export const EventsArtifactSchema = z.object({
 
 export type EventsArtifact = z.infer<typeof EventsArtifactSchema>;
 
-/** A source record after identity resolution: the shape Buffalo publishes. */
+/**
+ * A source record after identity resolution: the shape Buffalo publishes.
+ * Ingestion is strict (EventSourceRecordSchema rejects unknown keys), but the
+ * published contract stays open so adding a field never breaks a consumer's
+ * validator, and agent responses can add fields on top of it.
+ */
 export const PublishedEventSchema = EventSourceRecordSchema.safeExtend({
   checkedAt: z.iso
     .datetime()
@@ -145,11 +163,13 @@ export const PublishedEventSchema = EventSourceRecordSchema.safeExtend({
   place: PlaceIdentitySchema.nullable().describe(
     "Null when online or unknown.",
   ),
-}).meta({
-  title: "Buffalo Projects published event",
-  description:
-    "An independently organized Buffalo or Western New York event as Buffalo Projects publishes it. The credited organizer remains authoritative; missing facts stay empty instead of being guessed.",
-});
+})
+  .strip()
+  .meta({
+    title: "Buffalo Projects published event",
+    description:
+      "An independently organized Buffalo or Western New York event as Buffalo Projects publishes it. The credited organizer remains authoritative; missing facts stay empty instead of being guessed.",
+  });
 
 export type PublishedEvent = z.infer<typeof PublishedEventSchema>;
 

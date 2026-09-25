@@ -12,7 +12,7 @@ export interface FeedAttempt {
         error: string;
         skipped?: boolean;
         /** What a skipped "classify" feed saw before it stopped. */
-        seen?: { observed: number; prefiltered: number; pending: number };
+        seen?: { observed: number; pending: number };
       };
 }
 
@@ -26,11 +26,11 @@ export interface FeedRun {
   outOfScope: number;
   cancelled: number;
   past: number;
-  /** "classify" feeds: dropped by the keyword pre-filter. */
-  prefiltered: number;
-  /** "classify" feeds: judged not relevant by the model. */
+  /** "classify" feeds: rejected by the Jev relevance gate. */
   notRelevant: number;
-  /** "classify" feeds: candidates still waiting for a verdict. */
+  /** "classify" feeds: unsure under the gate, held for a person to review. */
+  awaitingReview: number;
+  /** "classify" feeds: events with no Jev decision (Jev unavailable). */
   awaitingClassification: number;
   rejected: string[];
   reason: string | null;
@@ -112,14 +112,14 @@ export function mergeEventRecords(input: {
         status: "healthy",
         observed:
           result.records.length +
-          result.prefilteredCount +
-          result.notRelevantCount,
+          result.notRelevantCount +
+          result.awaitingReviewCount,
         published: 0,
         outOfScope: result.outOfScopeCount,
         cancelled: result.cancelledCount,
         past: result.pastCount,
-        prefiltered: result.prefilteredCount,
         notRelevant: result.notRelevantCount,
+        awaitingReview: result.awaitingReviewCount,
         awaitingClassification: 0,
         rejected: result.rejected,
         reason: null,
@@ -141,8 +141,8 @@ export function mergeEventRecords(input: {
         outOfScope: 0,
         cancelled: 0,
         past: 0,
-        prefiltered: attempt.outcome.seen?.prefiltered ?? 0,
         notRelevant: 0,
+        awaitingReview: 0,
         awaitingClassification: attempt.outcome.seen?.pending ?? 0,
         rejected: [],
         reason: attempt.outcome.error,

@@ -61,8 +61,11 @@ export function selectNewThisWeek(
           ? [{ ...event, firstSeenAt }]
           : [];
       })
+      // Most useful to builders first (Jev's builder-fit score, unscored
+      // last), then soonest.
       .sort(
         (left, right) =>
+          (right.builderFit ?? -1) - (left.builderFit ?? -1) ||
           (left.upcomingDate ?? "").localeCompare(right.upcomingDate ?? "") ||
           left.name.localeCompare(right.name),
       ),

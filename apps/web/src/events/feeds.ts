@@ -18,7 +18,7 @@ export const EventFeedSchema = z.object({
   relevance: z
     .enum(["all", "classify"])
     .describe(
-      '"all" publishes every event (reviewed community calendars). "classify" is for broad calendars: a keyword pre-filter, then a quote-checked model verdict per event.',
+      '"all" publishes every event (reviewed community calendars). "classify" is for broad calendars: Jev decides per event, and only events past RELEVANCE_GATE publish.',
     ),
   maxEvents: z
     .number()

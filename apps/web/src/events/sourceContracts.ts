@@ -3,6 +3,20 @@ import { z } from "zod";
 import { EventFeedSchema } from "./feeds";
 import { EventSourceRecordSchema } from "./schema";
 
+const probability = z.number().min(0).max(1);
+
+/**
+ * Jev's screening of a submitted page, shown to the reviewing admin. These
+ * are probabilities, never a decision: only an admin approves a source.
+ */
+export const EventSourceScreeningSchema = z.strictObject({
+  publicCalendar: probability,
+  westernNewYork: probability,
+  spam: probability,
+});
+
+export type EventSourceScreening = z.infer<typeof EventSourceScreeningSchema>;
+
 /**
  * Organizer-submitted event sources. The feed itself is an EventFeed, the same
  * contract as the reviewed feeds in feeds.ts; the rest is review bookkeeping.
@@ -17,6 +31,8 @@ export const EventSourceSubmissionSchema = z.object({
   detectedVia: z.string().min(1),
   /** Upcoming events found at submission; null when only AI can count them. */
   previewEventCount: z.number().int().nonnegative().nullable(),
+  /** Null when Jev was unavailable at submission. */
+  screening: EventSourceScreeningSchema.nullable(),
   status: z.enum(["pending", "approved", "rejected"]),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),

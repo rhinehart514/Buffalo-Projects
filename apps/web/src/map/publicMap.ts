@@ -1043,6 +1043,10 @@ function buildEvent(
   if (spaceReference) {
     item.space = spaceReference;
   }
+  if (event.builderFit !== null) {
+    // Events carry Jev's 0-3 rubric score; map items share the 0-1 job scale.
+    item.builderFit = event.builderFit / 3;
+  }
   return item;
 }
 

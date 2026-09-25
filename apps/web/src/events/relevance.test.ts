@@ -2,17 +2,24 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import type { ExtractionCache } from "@/services/groundedExtraction";
+import { emptyJevStats } from "@/services/jev";
 import type { createStructuredResponse } from "@/services/openaiClient";
+import { choiceAnswer, fakeJev, noulAnswer, scoreAnswer } from "@/test/fakeJev";
 
 import { EVENT_FEEDS } from "./feeds";
 import { parseIcsFeed } from "./ics";
+import { mergeEventRecords } from "./merge";
 import {
+  classifiedFeedOutcome,
   classifyFeedRelevance,
-  prefilterListing,
-  type RelevanceVerdict,
+  RELEVANCE_CHOICES,
+  RELEVANCE_GATE,
+  relevanceDecision,
 } from "./relevance";
+import { RELEVANCE_CATEGORIES } from "./schema";
 
 const NOW = new Date("2026-09-25T12:00:00Z");
 const feed = EVENT_FEEDS.find((candidate) => candidate.id === "ub-calendar")!;
@@ -35,160 +42,272 @@ function memoryCache(): ExtractionCache {
   };
 }
 
-function verdict(
-  id: string,
-  relevant: boolean,
-  category: RelevanceVerdict["category"] = null,
-  reasonQuote: string | null = null,
-): RelevanceVerdict {
-  return { id, relevant, category, reasonQuote };
+type Choice = (typeof RELEVANCE_CHOICES)[number];
+
+/** Jev's answers by title; anything else reads as clearly not relevant. */
+const ANSWERS: Record<
+  string,
+  [relevant: number, category: Choice, fit: number]
+> = {
+  "AI Hackathon": [0.95, "technology", 2.8],
+  "SEAS DREAM Lab — Laser Cut Your Own Coaster!": [0.9, "making", 2.4],
+  "Innovate &  Caffeinate": [0.6, "startups", 2.1],
+  // Relevant, but Jev files it under none: held for review, not published.
+  "OpXpo | Meet-up: AI, Software, Digital Systems": [0.8, "none", 1.9],
+};
+
+function listingTitle(state: unknown): string {
+  const { listing } = z.object({ listing: z.string() }).parse(state);
+  return listing.split("\n")[0]!.trim();
 }
 
-/** A plausible model answer: mostly right, partly invented. */
-const answers: RelevanceVerdict[] = [
-  verdict(
-    "ai-hackathon-2026-10-03",
-    true,
-    "technology",
-    "AI for Good Challenge is a three-day hackathon",
-  ),
-  verdict(
-    "innovate-caffeinate-2026-10-06",
-    true,
-    "startups",
-    "A weekly gathering for innovators and makers",
-  ),
-  verdict(
-    "ub-alumni-webinar-buying-a-business-isn-t-just-for-the-wealt-2026-09-30",
-    true,
-    "small-business",
-    "Buying a Business Isn’t Just For the Wealthy",
-  ),
-  verdict(
-    "opxpo-summit-the-steam-job-internship-fair-pop-up-2026-09-28",
-    true,
-    "careers",
-    "Summit the STEAM Job + Internship Fair",
-  ),
-  verdict(
-    "foster-chemistry-colloquium-the-journey-of-leveraging-bioche-2026-09-25",
-    false,
-  ),
-  // Invented reason: the fitness class never mentions startups.
-  verdict("ignite-2026-09-26", true, "startups", "Ignite your startup with AI"),
-  // A real quote, but from a different event in the same batch.
-  verdict(
-    "seas-dream-lab-laser-cut-your-own-coaster-2026-09-28",
-    true,
-    "making",
-    "A weekly gathering for innovators and makers",
-  ),
-  // Relevant without saying why.
-  verdict(
-    "opxpo-meet-up-ai-software-digital-systems-2026-09-29",
-    true,
-    "technology",
-    null,
-  ),
-  // An event that is not in the batch at all.
-  verdict("founder-pitch-night-2026-10-01", true, "startups", "Pitch Night"),
-];
-
-function fakeModel() {
-  return vi.fn(async (options: { input: string }) => ({
-    output: {
-      verdicts: answers.filter((answer) =>
-        options.input.includes(`ITEM ${answer.id}\n`),
-      ),
-    },
-    usage: {
-      inputTokens: 100,
-      outputTokens: 10,
-      totalTokens: 110,
-      model: "gpt-5.6-luna" as const,
-    },
-  })) as unknown as typeof createStructuredResponse;
-}
-
-describe("relevance pre-filter", () => {
-  it("drops recreation and signal-free listings before any model call", () => {
-    const outcomes = parsed.records.map((record) =>
-      prefilterListing(record.name, parsed.listingText.get(record.id)!),
-    );
-
-    expect(outcomes.filter((outcome) => outcome === "noise")).toHaveLength(2);
-    expect(outcomes.filter((outcome) => outcome === "no-signal")).toHaveLength(
-      1,
-    );
-    expect(prefilterListing("REC: Swim", "business")).toBe("noise");
-    expect(prefilterListing("Spams and Scams -- CANCELLED", "technology")).toBe(
-      "noise",
-    );
+function relevanceJev() {
+  return fakeJev((request) => {
+    const [relevant, category, fit] = ANSWERS[listingTitle(request.state)] ?? [
+      0.05,
+      "none",
+      0.2,
+    ];
+    return {
+      category: choiceAnswer(RELEVANCE_CHOICES, category),
+      relevant: noulAnswer(relevant),
+      builderFit: scoreAnswer(fit),
+    };
   });
-});
+}
 
-describe("relevance classification", () => {
-  it("publishes only verdicts whose reason is quoted from the event's own listing", async () => {
-    const create = fakeModel();
-    const { result, pending, stats } = await classifyFeedRelevance({
+describe("relevance decisions", () => {
+  it("publishes accepted events, holds the unsure band, and drops rejects", async () => {
+    const jev = relevanceJev();
+    const stats = emptyJevStats();
+    const { result, pending, awaitingReview } = await classifyFeedRelevance({
       result: parsed,
+      feed,
+      run: jev.run,
       cache: memoryCache(),
-      create,
-      batchSize: 3,
+      stats,
+      create: null,
     });
 
     expect(pending).toBe(0);
-    expect(stats.calls).toBe(3);
-    expect(result.prefilteredCount).toBe(3);
-    expect(result.notRelevantCount).toBe(1);
     expect(result.records.map((record) => record.name)).toEqual([
       "AI Hackathon",
-      "Innovate &  Caffeinate",
-      "UB Alumni Webinar: Buying a Business Isn't Just For the Wealthy, It Is What Makes You Wealthy",
-      "OpXpo | Summit the STEAM Job + Internship Fair Pop-Up",
+      "SEAS DREAM Lab — Laser Cut Your Own Coaster!",
     ]);
-    expect(result.records[0]?.relevance).toEqual({
-      category: "technology",
-      quote: "AI for Good Challenge is a three-day hackathon",
+    expect(result.records[0]).toMatchObject({
+      builderFit: 2.8,
+      relevance: { category: "technology", probability: 0.95, quote: null },
     });
-    expect(result.rejected).toEqual([
-      'Ignite: reason quote "Ignite your startup with AI" is not in the listing',
-      'SEAS DREAM Lab — Laser Cut Your Own Coaster!: reason quote "A weekly gathering for innovators and makers" is not in the listing',
-      "OpXpo | Meet-up: AI, Software, Digital Systems: reason quote is missing or too short",
+    expect(awaitingReview).toEqual([
+      { name: "Innovate &  Caffeinate", probability: 0.6 },
+      {
+        name: "OpXpo | Meet-up: AI, Software, Digital Systems",
+        probability: 0.8,
+      },
+    ]);
+    expect(result.awaitingReviewCount).toBe(2);
+    expect(result.notRelevantCount).toBe(parsed.records.length - 4);
+    // Jev sees the calendar and the listing's own words, nothing else.
+    const [request] = vi.mocked(jev.calls).mock.calls[0]!;
+    expect(Object.keys(request.state as object)).toEqual([
+      "calendar",
+      "listing",
+    ]);
+    expect(stats.calls).toBe(parsed.records.length);
+  });
+
+  it("keeps a quote only when the listing contains it, and never lets it change the decision", async () => {
+    const create = vi.fn(async (options: { input: string }) => ({
+      output: {
+        verdicts: [
+          {
+            id: "ai-hackathon-2026-10-03",
+            quote: "AI for Good Challenge is a three-day hackathon",
+          },
+          // Invented: the listing never says this.
+          {
+            id: "seas-dream-lab-laser-cut-your-own-coaster-2026-09-28",
+            quote: "Build your startup's first prototype",
+          },
+        ].filter((verdict) => options.input.includes(`ITEM ${verdict.id}\n`)),
+      },
+      usage: {
+        inputTokens: 100,
+        outputTokens: 10,
+        totalTokens: 110,
+        model: "gpt-5.6-luna" as const,
+      },
+    })) as unknown as typeof createStructuredResponse;
+
+    const { result, quoteStats } = await classifyFeedRelevance({
+      result: parsed,
+      feed,
+      run: relevanceJev().run,
+      cache: memoryCache(),
+      create,
+    });
+
+    expect(quoteStats.calls).toBe(1);
+    expect(
+      result.records.map((record) => [record.name, record.relevance?.quote]),
+    ).toEqual([
+      ["AI Hackathon", "AI for Good Challenge is a three-day hackathon"],
+      ["SEAS DREAM Lab — Laser Cut Your Own Coaster!", null],
     ]);
   });
 
-  it("never sends an unchanged event to the model twice", async () => {
+  it("never asks Jev twice about an unchanged listing", async () => {
     const cache = memoryCache();
-    const create = fakeModel();
+    const jev = relevanceJev();
     const first = await classifyFeedRelevance({
       result: parsed,
+      feed,
+      run: jev.run,
       cache,
-      create,
-      batchSize: 3,
+      create: null,
     });
-    // A different batch size regroups the events; the per-event cache holds.
+    const stats = emptyJevStats();
     const second = await classifyFeedRelevance({
       result: parsed,
+      feed,
+      run: null,
       cache,
-      create,
-      batchSize: 8,
+      stats,
+      create: null,
     });
 
-    expect(create).toHaveBeenCalledTimes(3);
-    expect(second.stats).toMatchObject({ calls: 0, cacheHits: 8 });
+    expect(jev.calls).toHaveBeenCalledTimes(parsed.records.length);
+    expect(stats).toMatchObject({ calls: 0, cacheHits: parsed.records.length });
     expect(second.result.records).toEqual(first.result.records);
   });
 
-  it("reports pending events instead of guessing when no model is available", async () => {
-    const { result, pending, stats } = await classifyFeedRelevance({
+  it("reports every event as pending instead of guessing when Jev is unavailable", async () => {
+    const { result, pending } = await classifyFeedRelevance({
       result: parsed,
+      feed,
+      run: null,
       cache: memoryCache(),
       create: null,
     });
 
-    expect(pending).toBe(8);
-    expect(stats.calls).toBe(0);
+    expect(pending).toBe(parsed.records.length);
     expect(result.records).toEqual([]);
+  });
+
+  it("keeps the feed's previous records when Jev is unavailable", async () => {
+    const classified = await classifyFeedRelevance({
+      result: parsed,
+      feed,
+      run: null,
+      create: null,
+    });
+    const previous = { ...parsed.records[2]!, feedId: feed.id };
+    const { records, runs } = mergeEventRecords({
+      curated: [],
+      attempts: [
+        {
+          feed,
+          attemptedAt: NOW.toISOString(),
+          outcome: classifiedFeedOutcome(parsed.records.length, classified),
+        },
+      ],
+      previous: [previous],
+    });
+
+    expect(records).toEqual([previous]);
+    expect(runs[0]).toMatchObject({
+      status: "retained",
+      observed: parsed.records.length,
+      awaitingClassification: parsed.records.length,
+    });
+  });
+
+  it("rejects an answer outside the category enum", () => {
+    expect(() =>
+      relevanceDecision({
+        category: {
+          type: "choice",
+          choice: "wellness",
+          confidence: 1,
+          probabilities: {},
+        },
+        relevant: noulAnswer(0.99),
+        builderFit: scoreAnswer(3),
+      }),
+    ).toThrow();
+  });
+});
+
+const LabeledSchema = z.object({
+  events: z.array(
+    z.object({
+      name: z.string(),
+      stratum: z.string(),
+      label: z.object({
+        relevant: z.boolean(),
+        category: z.enum(RELEVANCE_CATEGORIES).nullable(),
+      }),
+      jev: z.unknown(),
+    }),
+  ),
+});
+
+const labeled = LabeledSchema.parse(
+  JSON.parse(
+    readFileSync(
+      resolve(process.cwd(), "src/events/__fixtures__/relevance-labels.json"),
+      "utf8",
+    ),
+  ),
+).events.map((event) => ({ ...event, decision: relevanceDecision(event.jev) }));
+
+describe("RELEVANCE_GATE on the hand-labeled live sample", () => {
+  const random = labeled.filter((event) => event.stratum.startsWith("random"));
+
+  it("was calibrated on at least 60 randomly drawn live events", () => {
+    expect(random.length).toBeGreaterThanOrEqual(60);
+  });
+
+  it("publishes with precision >= 0.9 and recall >= 0.75", () => {
+    const published = random.filter(
+      (event) => event.decision.outcome === "accept",
+    );
+    const truePositives = published.filter((event) => event.label.relevant);
+    const positives = random.filter((event) => event.label.relevant);
+
+    expect(truePositives.length / published.length).toBeGreaterThanOrEqual(0.9);
+    expect(truePositives.length / positives.length).toBeGreaterThanOrEqual(
+      0.75,
+    );
+  });
+
+  it("never drops a labeled builder event outright; misses go to review", () => {
+    const lost = labeled.filter(
+      (event) => event.label.relevant && event.decision.outcome === "reject",
+    );
+    expect(lost).toEqual([]);
+    expect(RELEVANCE_GATE.relevant.reject).toBeLessThan(
+      Math.min(
+        ...labeled
+          .filter((event) => event.label.relevant)
+          .map((event) => event.decision.probability),
+      ),
+    );
+  });
+
+  it("recovers builder events the old keyword pre-filter dropped", () => {
+    const recovered = labeled.filter(
+      (event) =>
+        event.stratum.startsWith("pre-filter dropped") &&
+        event.label.relevant &&
+        event.decision.outcome === "accept",
+    );
+    expect(recovered.map((event) => event.name).sort()).toEqual([
+      "Engaging Industry: NDAs and MCTAs",
+      "OpXpo | Ask Me Anything: BioTech",
+      "OpXpo | Demo @ the Dreamlab",
+      "OpXpo | Meet-up: Healthcare, Biotech + Advanced Materials",
+      "OpXpo | Meet-up: Infrastructure, Energy + Sustainability",
+    ]);
   });
 });

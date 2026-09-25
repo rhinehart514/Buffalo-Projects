@@ -199,3 +199,8 @@ After the backbone landed, twelve follow-on ideas were built in parallel: five g
 ## Entry 9: Jev triage, a shared host throttle, and the job contract
 
 See [entries/jev-ops.md](entries/jev-ops.md). Triage now asks Jev to choose a cause from a typed runbook and to score severity, with rules as the fallback. Four Workday tenants turned out to share one rate limit on wd5 (32 HTTP 429s before, 0 after a shared per-host throttle). Jobs got `/schemas/job.json` and MCP output schemas.
+
+## Entry 10: Jev decides, code publishes
+
+[entries/jev-events.md](entries/jev-events.md). Every event decision moves to Jev, TypeSafe's calibrated decision model: broad-calendar relevance, duplicate merging, builder-fit ranking, and spam screening for organizer submissions. Each one has a reviewed threshold object calibrated on committed, hand-labeled live data. The keyword pre-filter was removed after it was shown to drop 8 real builder events. First keyed run: 870 Jev calls, about 721K tokens, p50 169 ms, about $0.03, and 65 broad-calendar events published with 83 held for review.
+

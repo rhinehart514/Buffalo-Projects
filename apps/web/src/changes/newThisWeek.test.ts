@@ -77,4 +77,33 @@ describe("new this week", () => {
       ),
     ).toEqual([]);
   });
+
+  it("lists new events most useful to builders first, then by date", () => {
+    const [first, second, third] = upcoming;
+    if (!first || !second || !third) {
+      throw new Error("expected three upcoming events");
+    }
+    const scored = {
+      ...projection,
+      data: {
+        ...projection.data,
+        events: [
+          { ...first, builderFit: 0.5 },
+          { ...second, builderFit: null },
+          { ...third, builderFit: 2.8 },
+        ],
+      },
+    };
+    const seen = { firstSeenAt: "2026-09-24T12:00:00.000Z", removedAt: null };
+    const update = selectNewThisWeek(scored, {
+      ...ledger,
+      events: { [first.id]: seen, [second.id]: seen, [third.id]: seen },
+    });
+
+    expect(update.events.map((event) => event.id)).toEqual([
+      third.id,
+      first.id,
+      second.id,
+    ]);
+  });
 });

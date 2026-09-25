@@ -87,6 +87,8 @@ export interface PublishedEventRead {
   readonly imagePath: string | null;
   readonly imageAlt: string | null;
   readonly imageSourceUrl: string | null;
+  /** Jev's builder-fit score, 0 to 3; null when unscored. Ranks, never shown. */
+  readonly builderFit: number | null;
 }
 
 export interface PublishedBuffaloRead {
@@ -181,6 +183,7 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       imagePath: event.imagePath,
       imageAlt: event.imageAlt,
       imageSourceUrl: event.imageSourceUrl,
+      builderFit: event.builderFit ?? null,
     };
   });
   return { jobs, events };
