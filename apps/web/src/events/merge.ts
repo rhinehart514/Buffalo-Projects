@@ -48,7 +48,8 @@ export function eventUrlKey(value: string): string {
 /**
  * Feed records are the source of truth for name, date, venue, and status. A
  * curated row for the same event keeps its id (so public URLs stay stable) and
- * its reviewed host, family, type, audience, and image.
+ * its reviewed host, family, type, audience, and image. An empty feed venue
+ * means the feed is silent (Meetup omits LOCATION), so the curated venue stays.
  */
 export function overlay(
   feedRecord: EventSourceRecord,
@@ -56,6 +57,7 @@ export function overlay(
 ): EventSourceRecord {
   return {
     ...feedRecord,
+    venue: feedRecord.venue || curated.venue,
     id: curated.id,
     host: curated.host,
     eventFamily: curated.eventFamily,

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { FIRST_SEEN_LEDGER } from "@/changes/newThisWeek";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
 import { eventPath, INDEXABLE_EVENTS } from "@/events/publicIndex";
 import {
@@ -20,6 +21,7 @@ const STATIC_ROUTES = [
   "/",
   "/events",
   "/jobs",
+  "/new-this-week",
   "/organizations",
   "/spaces",
   "/open-cohort",
@@ -40,6 +42,7 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/", "2026-08-24"],
   ["/events", "2026-08-18"],
   ["/jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
+  ["/new-this-week", FIRST_SEEN_LEDGER.updatedAt],
   ["/organizations", "2026-09-03"],
   ["/spaces", "2026-09-02"],
   ["/open-cohort", "2026-09-05"],
@@ -67,7 +70,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${baseUrl}${path}`,
     lastModified: STATIC_LAST_MODIFIED.get(path),
     changeFrequency:
-      path === "/" || path === "/events" || path === "/jobs"
+      path === "/" ||
+      path === "/events" ||
+      path === "/jobs" ||
+      path === "/new-this-week"
         ? "daily"
         : "monthly",
     priority:

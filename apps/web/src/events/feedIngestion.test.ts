@@ -245,6 +245,32 @@ describe("merging feeds with the curated directory", () => {
     expect(runs[0]).toMatchObject({ status: "healthy", published: 2 });
   });
 
+  it("keeps the curated venue when the feed does not state one", () => {
+    const [first] = parsed.records;
+    if (!first) {
+      throw new Error("expected a parsed luma record");
+    }
+    const { records } = mergeEventRecords({
+      curated: [curated],
+      attempts: [
+        {
+          feed: luma,
+          attemptedAt: NOW.toISOString(),
+          outcome: {
+            ok: true,
+            result: { ...parsed, records: [{ ...first, venue: "" }] },
+          },
+        },
+      ],
+      previous: [],
+    });
+
+    expect(records[0]).toMatchObject({
+      id: "techbuffalo-wit-generations",
+      venue: "Seneca One",
+    });
+  });
+
   it("retains a failed feed's previous records", () => {
     const { records, runs } = mergeEventRecords({
       curated: [],
