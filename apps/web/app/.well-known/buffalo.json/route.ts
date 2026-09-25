@@ -47,6 +47,8 @@ const PUBLIC_FACTS = {
     browse_jobs: "https://buffaloprojects.com/jobs",
     browse_events: "https://buffaloprojects.com/events",
     public_mcp: "https://buffaloprojects.com/mcp",
+    jobs_mcp: "https://buffaloprojects.com/api/jobs/mcp",
+    events_mcp: "https://buffaloprojects.com/api/events/mcp",
     embed_client: "https://buffaloprojects.com/embed/client.js",
     read_about: "https://buffaloprojects.com/about",
   },

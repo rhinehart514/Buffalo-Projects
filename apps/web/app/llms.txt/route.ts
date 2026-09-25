@@ -50,6 +50,8 @@ Read-only embeds exist at /embed/organizations/{id}, /embed/spaces/{id}, and /em
 - 469 Franklin flagship Space and planning: https://buffaloprojects.com/spaces/469-franklin
 - Working room details and interest form: https://buffaloprojects.com/open-cohort
 - Public network MCP: https://buffaloprojects.com/mcp
+- Jobs MCP (search_jobs, get_job, list_job_sources): https://buffaloprojects.com/api/jobs/mcp
+- Events MCP (search_events, get_event, list_event_sources): https://buffaloprojects.com/api/events/mcp
 - Embed client loader: https://buffaloprojects.com/embed/client.js
 - Independently organized Buffalo and Western New York events: https://buffaloprojects.com/events
 - Buffalo and Western New York jobs: https://buffaloprojects.com/jobs

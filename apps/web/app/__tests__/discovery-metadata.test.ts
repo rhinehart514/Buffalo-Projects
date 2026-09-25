@@ -31,6 +31,7 @@ const machineManifest = (await getPublicFacts().json()) as {
     spaces: string;
   };
   current_actions: {
+    events_mcp: string;
     explore_spaces: string;
     space_469_planning: string;
     planned_flagship_space?: string;
@@ -243,6 +244,14 @@ describe("public discovery metadata", () => {
       "dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt",
     );
     expect(homepageSource).toContain('from "@/jobs/publishedSnapshot"');
+  });
+
+  it("points agents at the read-only Jobs and Events MCP servers", () => {
+    expect(machineManifest.current_actions.events_mcp).toBe(
+      "https://buffaloprojects.com/api/events/mcp",
+    );
+    expect(llmsText).toContain("https://buffaloprojects.com/api/events/mcp");
+    expect(llmsText).toContain("https://buffaloprojects.com/api/jobs/mcp");
   });
 
   it("points agents at every published record schema", () => {
