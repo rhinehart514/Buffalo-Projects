@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  EVENT_FEEDS,
+  EventFeedSchema,
+  eventFeedRegistry,
+  type EventFeed,
+} from "./feeds";
+import { retainedRegistryRecords } from "./merge";
+import type { EventSourceRecord } from "./schema";
+
+const approved: EventFeed = {
+  id: "source-abc123",
+  organization: "Test Organizer",
+  format: "jsonld",
+  url: "https://org.example.org/events",
+  allowedHosts: ["org.example.org"],
+  scope: "wny-or-online",
+  defaults: { eventFamily: "Test Organizer", type: "", audience: "" },
+};
+
+function record(id: string, feedId: string | null): EventSourceRecord {
+  return {
+    id,
+    name: id,
+    eventFamily: "family",
+    type: "",
+    status: "upcoming",
+    dateOrCadence: "2026-10-14",
+    host: "host",
+    venue: "",
+    audience: "",
+    sourceUrl: "https://org.example.org/events",
+    imagePath: null,
+    imageAlt: null,
+    imageSourceUrl: null,
+    startDate: "2026-10-14",
+    isRecurring: false,
+    feedId,
+  };
+}
+
+describe("event source registry", () => {
+  it("holds reviewed code feeds to the same schema as approved sources", () => {
+    for (const feed of EVENT_FEEDS) {
+      expect(EventFeedSchema.parse(feed)).toEqual(feed);
+    }
+  });
+
+  it("appends approved sources and refuses one that reuses a code feed id", () => {
+    const { feeds, rejected } = eventFeedRegistry([
+      approved,
+      { ...approved, id: "luma-43north" },
+    ]);
+
+    expect(feeds).toHaveLength(EVENT_FEEDS.length + 1);
+    expect(feeds.at(-1)).toBe(approved);
+    expect(feeds.find((feed) => feed.id === "luma-43north")?.url).toContain(
+      "api.lu.ma",
+    );
+    expect(rejected).toEqual([
+      "luma-43north: id is already used by another source",
+    ]);
+  });
+
+  it("keeps registry-made records when the registry cannot be read", () => {
+    const previous = [
+      record("csv-row", null),
+      record("admin-event", null),
+      record("luma-event", "luma-43north"),
+      record("approved-event", "source-abc123"),
+      record("republished", "source-abc123"),
+    ];
+
+    expect(
+      retainedRegistryRecords({
+        previous,
+        published: [record("republished", "source-abc123")],
+        csvIds: new Set(["csv-row"]),
+        codeFeedIds: new Set(EVENT_FEEDS.map((feed) => feed.id)),
+      }).map((item) => item.id),
+    ).toEqual(["admin-event", "approved-event"]);
+  });
+});

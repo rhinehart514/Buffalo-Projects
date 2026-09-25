@@ -1,7 +1,11 @@
 #!/usr/bin/env tsx
 /**
- * Rebuilds src/data/buffalo-events.json from the curated directory CSV plus
- * the reviewed calendar feeds in src/events/feeds.ts.
+ * Rebuilds src/data/buffalo-events.json from the curated directory CSV, the
+ * reviewed feeds in src/events/feeds.ts, and the Firestore registry: sources
+ * organizers submitted and an admin approved, plus admin-form events.
+ *
+ * The registry needs FIREBASE_SERVICE_ACCOUNT_BASE64. Without it (or if the
+ * read fails) the run keeps every previously published registry record.
  *
  *   pnpm events:refresh            write the artifact and report
  *   pnpm events:refresh --dry-run  write only the report
@@ -16,16 +20,29 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { EVENT_FEEDS, type EventFeed } from "../src/events/feeds";
 import { parseCuratedEvents } from "../src/events/curated";
-import { parseIcsFeed, type FeedParseResult } from "../src/events/ics";
-import { mergeEventRecords, type FeedAttempt } from "../src/events/merge";
-import { extractPageEvents } from "../src/events/pageEvents";
-import { EventsArtifactSchema } from "../src/events/schema";
-import { fetchTextWithStatus } from "../src/jobs/collectors/http";
+import {
+  EVENT_FEEDS,
+  eventFeedRegistry,
+  type EventFeed,
+} from "../src/events/feeds";
+import type { FeedParseResult } from "../src/events/ics";
+import {
+  mergeEventRecords,
+  retainedRegistryRecords,
+  type FeedAttempt,
+} from "../src/events/merge";
+import {
+  EventsArtifactSchema,
+  type EventSourceRecord,
+} from "../src/events/schema";
+import { canReadPages, readEventFeed } from "../src/events/sourceReader";
+import { createEventSourceStore } from "../src/events/sourceStore";
+import {
+  adminDb,
+  isFirebaseAdminConfigured,
+} from "../src/services/firebaseAdmin";
 import { fileExtractionCache } from "../src/services/groundedExtraction";
-import { isOpenAiConfigured } from "../src/services/openaiClient";
-import { htmlToMarkdown } from "../src/services/pageText";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const csvPath = join(appRoot, "..", "..", "gtm", "local-events-directory.csv");
@@ -34,8 +51,6 @@ const reportPath = join(appRoot, "artifacts", "events-refresh-report.json");
 const extractionCache = fileExtractionCache(
   join(appRoot, ".cache", "extractions"),
 );
-
-const USER_AGENT = "BuffaloProjectsEventsCollector/1.0";
 
 function atomicJsonWrite(path: string, value: unknown): void {
   mkdirSync(dirname(path), { recursive: true });
@@ -51,34 +66,53 @@ interface ExtractionStats {
   outputTokens: number;
 }
 
-async function readFeed(
+interface RegistryRead {
+  status: "read" | "skipped" | "failed";
+  reason: string | null;
+  approvedFeeds: EventFeed[];
+  eventRecords: EventSourceRecord[];
+}
+
+async function readRegistry(): Promise<RegistryRead> {
+  const empty = { approvedFeeds: [], eventRecords: [] };
+  if (!isFirebaseAdminConfigured()) {
+    return {
+      status: "skipped",
+      reason: "FIREBASE_SERVICE_ACCOUNT_BASE64 is not set",
+      ...empty,
+    };
+  }
+  try {
+    const store = createEventSourceStore(adminDb);
+    const [approvedFeeds, eventRecords] = await Promise.all([
+      store.listApprovedFeeds(),
+      store.listEventRecords(),
+    ]);
+    return { status: "read", reason: null, approvedFeeds, eventRecords };
+  } catch (error) {
+    return {
+      status: "failed",
+      reason: error instanceof Error ? error.message : String(error),
+      ...empty,
+    };
+  }
+}
+
+async function readFeedCounted(
   feed: EventFeed,
   now: Date,
   stats: ExtractionStats,
 ): Promise<FeedParseResult> {
-  const response = await fetchTextWithStatus(feed.url, {
-    allowedHosts: feed.allowedHosts,
-    allowedHostRelation: "exact",
-    userAgent: USER_AGENT,
-    headers: {
-      Accept: feed.format === "ics" ? "text/calendar, */*;q=0.1" : "text/html",
-    },
-    timeoutMs: 20_000,
-    maxResponseBytes: 4_000_000,
-  });
-  if (feed.format === "ics") {
-    return parseIcsFeed(response.text, feed, now);
-  }
-  const { result, cached, usage } = await extractPageEvents({
-    markdown: htmlToMarkdown(response.text, feed.url),
-    feed,
+  const { result, extraction } = await readEventFeed(feed, {
     now,
     cache: extractionCache,
   });
-  stats.calls += 1;
-  stats.cacheHits += cached ? 1 : 0;
-  stats.inputTokens += usage?.inputTokens ?? 0;
-  stats.outputTokens += usage?.outputTokens ?? 0;
+  if (extraction) {
+    stats.calls += 1;
+    stats.cacheHits += extraction.cached ? 1 : 0;
+    stats.inputTokens += extraction.usage?.inputTokens ?? 0;
+    stats.outputTokens += extraction.usage?.outputTokens ?? 0;
+  }
   return result;
 }
 
@@ -88,7 +122,7 @@ async function attemptFeed(
   stats: ExtractionStats,
 ): Promise<FeedAttempt> {
   const attemptedAt = now.toISOString();
-  if (feed.format === "page" && !isOpenAiConfigured()) {
+  if (feed.format === "page" && !canReadPages({})) {
     return {
       feed,
       attemptedAt,
@@ -99,7 +133,7 @@ async function attemptFeed(
     return {
       feed,
       attemptedAt,
-      outcome: { ok: true, result: await readFeed(feed, now, stats) },
+      outcome: { ok: true, result: await readFeedCounted(feed, now, stats) },
     };
   } catch (error) {
     return {
@@ -116,9 +150,23 @@ async function attemptFeed(
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
   const now = new Date();
-  const curated = parseCuratedEvents(readFileSync(csvPath, "utf8"), (path) =>
+  const csvRecords = parseCuratedEvents(readFileSync(csvPath, "utf8"), (path) =>
     existsSync(join(appRoot, "public", path.slice(1))),
   );
+  const csvIds = new Set(csvRecords.map((record) => record.id));
+  const registry = await readRegistry();
+  const registryRejected: string[] = [];
+  // Admin-form events are curated rows that live in Firestore instead of git.
+  const adminRecords = registry.eventRecords.filter((record) => {
+    if (csvIds.has(record.id)) {
+      registryRejected.push(`${record.id}: id is already a curated CSV row`);
+      return false;
+    }
+    return true;
+  });
+  const curated = [...csvRecords, ...adminRecords];
+  const { feeds, rejected } = eventFeedRegistry(registry.approvedFeeds);
+  registryRejected.push(...rejected);
   const previous = EventsArtifactSchema.parse(
     JSON.parse(readFileSync(artifactPath, "utf8")),
   ).records;
@@ -129,9 +177,20 @@ async function main(): Promise<void> {
     outputTokens: 0,
   };
   const attempts = await Promise.all(
-    EVENT_FEEDS.map((feed) => attemptFeed(feed, now, extraction)),
+    feeds.map((feed) => attemptFeed(feed, now, extraction)),
   );
-  const { records, runs } = mergeEventRecords({ curated, attempts, previous });
+  const merged = mergeEventRecords({ curated, attempts, previous });
+  const { runs } = merged;
+  const retained =
+    registry.status === "read"
+      ? []
+      : retainedRegistryRecords({
+          previous,
+          published: merged.records,
+          csvIds,
+          codeFeedIds: new Set(EVENT_FEEDS.map((feed) => feed.id)),
+        });
+  const records = [...merged.records, ...retained];
   const artifact = EventsArtifactSchema.parse({
     generatedAt: now.toISOString(),
     records,
@@ -140,7 +199,15 @@ async function main(): Promise<void> {
   atomicJsonWrite(reportPath, {
     generatedAt: artifact.generatedAt,
     mode: dryRun ? "dry-run" : "refresh",
-    curatedRecordCount: curated.length,
+    curatedRecordCount: csvRecords.length,
+    registry: {
+      status: registry.status,
+      reason: registry.reason,
+      approvedSourceCount: registry.approvedFeeds.length,
+      adminEventCount: adminRecords.length,
+      retainedRecordCount: retained.length,
+      rejected: registryRejected,
+    },
     feedRecordCount: records.filter((record) => record.feedId !== null).length,
     publishedRecordCount: records.length,
     extraction,
@@ -157,7 +224,10 @@ async function main(): Promise<void> {
     );
   }
   console.log(
-    `${records.length} records (${curated.length} curated) ${dryRun ? "[dry run]" : `-> ${artifactPath}`}`,
+    `registry ${registry.status}: ${registry.approvedFeeds.length} approved sources, ${adminRecords.length} admin events${registry.reason ? ` (${registry.reason}; kept ${retained.length} previous records)` : ""}`,
+  );
+  console.log(
+    `${records.length} records (${csvRecords.length} curated) ${dryRun ? "[dry run]" : `-> ${artifactPath}`}`,
   );
   if (
     runs.every((run) => run.status === "failed" || run.status === "skipped")

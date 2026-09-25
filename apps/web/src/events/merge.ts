@@ -165,3 +165,24 @@ export function mergeEventRecords(input: {
     runs,
   };
 }
+
+/**
+ * When the Firestore registry cannot be read, nothing it produced last run
+ * should be unpublished: keep previous records that came from neither the
+ * CSV nor a code feed and were not published again this run.
+ */
+export function retainedRegistryRecords(input: {
+  previous: readonly EventSourceRecord[];
+  published: readonly EventSourceRecord[];
+  csvIds: ReadonlySet<string>;
+  codeFeedIds: ReadonlySet<string>;
+}): EventSourceRecord[] {
+  const publishedIds = new Set(input.published.map((record) => record.id));
+  return input.previous.filter(
+    (record) =>
+      !publishedIds.has(record.id) &&
+      (record.feedId === null
+        ? !input.csvIds.has(record.id)
+        : !input.codeFeedIds.has(record.feedId)),
+  );
+}
