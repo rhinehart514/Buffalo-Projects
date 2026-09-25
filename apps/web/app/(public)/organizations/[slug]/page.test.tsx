@@ -11,6 +11,7 @@ vi.mock("@/organizations/capabilities", () => ({
 vi.mock("@/organizations/offerings", () => ({
   createOrganizationOfferings: () => ({ list: vi.fn().mockResolvedValue([]) }),
 }));
+import { OrganizationPublicView } from "./OrganizationPublicView";
 import OrganizationPage, { generateMetadata } from "./page";
 
 const projection = {
@@ -142,6 +143,38 @@ describe("OrganizationPage", () => {
     expect(
       screen.getByRole("link", { name: /Upcoming events/ }),
     ).toHaveAttribute("href", "#organization-events");
+  });
+
+  it("shows benchmarks only when there is enough evidence", () => {
+    const { rerender } = render(
+      <OrganizationPublicView
+        projection={projection}
+        benchmarks={{
+          pay: { listed: 2, total: 3, othersShare: 0.25 },
+          clashes: { shared: 1, total: 4, othersShare: 0.35 },
+        }}
+      />,
+    );
+    expect(
+      screen.getByRole("heading", { name: "How Test Organization compares" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "2 of 3 open roles state pay. Across other Buffalo employers, 25% do.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("67%")).toBeInTheDocument();
+    expect(screen.getByText("25%", { selector: "strong" })).toBeInTheDocument();
+
+    rerender(
+      <OrganizationPublicView
+        projection={projection}
+        benchmarks={{ pay: null, clashes: null }}
+      />,
+    );
+    expect(
+      screen.queryByRole("heading", { name: /compares/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("uses the stable Organization URL in metadata", async () => {

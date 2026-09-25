@@ -3,6 +3,7 @@ import Link from "next/link";
 import styles from "./OrganizationRecord.module.css";
 
 import { managedResourceHref } from "@/lib/managedResourceRoutes";
+import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import {
   offeringKindLabels,
@@ -91,6 +92,68 @@ function sourceSites(
     .sort((left, right) => left.host.localeCompare(right.host));
 }
 
+function percent(share: number): string {
+  return `${Math.round(share * 100)}%`;
+}
+
+function BenchmarkSection({
+  name,
+  benchmarks,
+}: {
+  readonly name: string;
+  readonly benchmarks: OrganizationBenchmarks;
+}) {
+  const { pay, clashes } = benchmarks;
+  if (!pay && !clashes) {
+    return null;
+  }
+  return (
+    <section
+      className={styles["section"]}
+      aria-labelledby="organization-benchmarks"
+    >
+      <div className={styles["sectionHeader"]}>
+        <h2 id="organization-benchmarks" className={styles["sectionHeading"]}>
+          How {name} compares
+        </h2>
+        <p className={styles["sectionIntro"]}>
+          Measured against every other organization on Buffalo Projects, from
+          current public listings.
+        </p>
+      </div>
+      <dl className={styles["benchmarkList"]}>
+        {pay ? (
+          <div className={styles["benchmark"]}>
+            <dt>Pay listed</dt>
+            <dd>
+              <strong>{percent(pay.listed / pay.total)}</strong>
+              <span>
+                {pay.listed.toLocaleString("en-US")} of{" "}
+                {countLabel(pay.total, "open role")} state pay. Across other
+                Buffalo employers, {percent(pay.othersShare)} do.
+              </span>
+            </dd>
+          </div>
+        ) : null}
+        {clashes ? (
+          <div className={styles["benchmark"]}>
+            <dt>Shared event nights</dt>
+            <dd>
+              <strong>{percent(clashes.shared / clashes.total)}</strong>
+              <span>
+                {clashes.shared.toLocaleString("en-US")} of{" "}
+                {countLabel(clashes.total, "upcoming in-person night")} overlap
+                another host’s event. Across other hosts,{" "}
+                {percent(clashes.othersShare)} do.
+              </span>
+            </dd>
+          </div>
+        ) : null}
+      </dl>
+    </section>
+  );
+}
+
 function listingSummary(projection: OrganizationPublicProjectionV1): string {
   const { organization, jobs, events } = projection;
   const listed = [
@@ -157,10 +220,12 @@ export function OrganizationPublicView({
   projection,
   spaces = [],
   offerings = [],
+  benchmarks = null,
 }: {
   readonly projection: OrganizationPublicProjectionV1;
   readonly spaces?: readonly OrganizationSpaceLink[];
   readonly offerings?: readonly PublicOrganizationOffering[];
+  readonly benchmarks?: OrganizationBenchmarks | null;
 }) {
   const { organization, jobs, events, sources } = projection;
   const description = organizationDescription(projection);
@@ -254,6 +319,13 @@ export function OrganizationPublicView({
             </div>
           </aside>
         </div>
+
+        {benchmarks ? (
+          <BenchmarkSection
+            name={organization.displayName}
+            benchmarks={benchmarks}
+          />
+        ) : null}
 
         {offerings.length > 0 && (
           <section
