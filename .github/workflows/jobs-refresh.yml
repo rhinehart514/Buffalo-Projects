@@ -167,24 +167,22 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Deploy refreshed snapshot to production
-        if: steps.publish.outputs.changed == 'true'
+        # Scheduled runs deploy only new data; a manual run always deploys main.
+        if: steps.publish.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         shell: bash
         run: |
-          vercel() { pnpm --filter @buffalo/web exec vercel "$@" --token "$VERCEL_TOKEN"; }
-          vercel pull --cwd ../.. --yes --environment=production
-          vercel build --cwd ../.. --prod
           # Vercel blocks production deploys whose git commit author is not a
-          # team member, and the snapshot commit is the bot's. Deploying the
-          # prebuilt output from outside the checkout sends no commit metadata,
-          # so the deploy belongs to the token owner while the data commit
-          # stays attributed to the bot.
+          # team member, and the snapshot commit is the bot's. Deploying a copy
+          # of the checkout without .git sends no commit metadata, so Vercel
+          # builds it as the token owner while the data commit stays the bot's.
           release="$(mktemp -d)"
-          cp -R .vercel "$release/"
-          vercel deploy --cwd "$release" --prebuilt --prod --yes
+          rsync -a --exclude .git --exclude node_modules --exclude .next \
+            --exclude .vercel --exclude coverage --exclude artifacts ./ "$release/"
+          pnpm --filter @buffalo/web exec vercel deploy --cwd "$release" --prod --yes --token "$VERCEL_TOKEN"
 
       - name: Send saved-search digests
         if: steps.publish.outputs.changed == 'true'
