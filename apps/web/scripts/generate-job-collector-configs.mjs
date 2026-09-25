@@ -48,6 +48,9 @@ const SUPPORTED_P0_ADAPTERS = new Set([
   "workday-cxs",
   "greenhouse-board-api",
   "lever-postings-api",
+  "successfactors-rss",
+  "peopleadmin-atom",
+  "wordpress-rest",
   "talentbrew-jsonld",
   "icims-jsonld",
   "paylocity-detail-jsonld",
@@ -61,7 +64,7 @@ const JSONLD_P0_ADAPTERS = new Set([
 ]);
 const ALLOWED_METHODS = new Set(["GET", "POST"]);
 const ALLOWED_HEADERS = new Set(["accept", "content-type"]);
-const MAX_PAGES = 25;
+const MAX_PAGES = 50;
 const MAX_JOBS = 1000;
 const DEFAULT_PAGE_SIZE = 20;
 const DEFAULT_JSONLD_FRESHNESS = "current";
@@ -452,6 +455,59 @@ const leverParts = (url, label) => {
   return { apiBaseUrl: `${parsed.origin}/v0/postings`, companySlug: match[1] };
 };
 
+const successFactorsParts = (listingUrl, detailTemplate, label) => {
+  const listing = new URL(listingUrl);
+  if (listing.pathname !== "/services/rss/job/") {
+    fail(`${label} listing is not a SuccessFactors RSS feed: ${listingUrl}`);
+  }
+  const site = detailTemplate.match(
+    /^(https:\/\/[^/{}]+(?:\/[^/{}]+)?)\/job\//,
+  );
+  if (!site || new URL(site[1]).origin !== listing.origin) {
+    fail(
+      `${label} detailEndpoint.urlTemplate must be {siteUrl}/job/... on the feed host`,
+    );
+  }
+  return {
+    siteUrl: site[1],
+    locale: listing.searchParams.get("locale") ?? "en_US",
+  };
+};
+
+const peopleAdminParts = (url, label) => {
+  const parsed = new URL(url);
+  if (parsed.pathname !== "/postings/search.atom") {
+    fail(`${label} is not a PeopleAdmin postings Atom feed: ${url}`);
+  }
+  return { siteUrl: parsed.origin };
+};
+
+const wordPressParts = (record, url, label) => {
+  const parsed = new URL(url);
+  const match = parsed.pathname.match(/^(\/wp-json\/wp\/v2)\/([a-z0-9_-]+)$/);
+  if (!match) fail(`${label} is not a WordPress REST collection: ${url}`);
+  const taxonomies = record.wordpressTaxonomies ?? {};
+  if (!isRecord(taxonomies))
+    fail(`${label} wordpressTaxonomies must be an object`);
+  const parts = {
+    apiBaseUrl: `${parsed.origin}${match[1]}`,
+    postType: match[2],
+  };
+  if (taxonomies.location !== undefined) {
+    parts.locationTaxonomy = requireString(
+      taxonomies.location,
+      `${label} wordpressTaxonomies.location`,
+    );
+  }
+  if (taxonomies.employmentType !== undefined) {
+    parts.employmentTaxonomy = requireString(
+      taxonomies.employmentType,
+      `${label} wordpressTaxonomies.employmentType`,
+    );
+  }
+  return parts;
+};
+
 const numberFromBody = (record, key, fallback) => {
   const body = record.listingEndpoint.body;
   const value = isRecord(body) ? body[key] : null;
@@ -562,10 +618,53 @@ const supportedConfig = (record, canonicalSource, mapping) => {
       adapter,
       ...base,
       ...parts,
+      maxJobs: MAX_JOBS,
+      // The list response already carries content=true descriptions.
+      includeDetails: false,
+      pagination,
+    };
+  }
+
+  if (adapter === "successfactors-rss") {
+    const detail = validateDetailEndpoint(
+      record.detailEndpoint,
+      `P0 ${record.sourceId} detailEndpoint`,
+    );
+    return {
+      adapter,
+      ...base,
+      ...successFactorsParts(
+        listing.url,
+        detail.urlTemplate,
+        `P0 ${record.sourceId}`,
+      ),
+      maxJobs: MAX_JOBS,
+      pagination,
+    };
+  }
+
+  if (adapter === "peopleadmin-atom") {
+    return {
+      adapter,
+      ...base,
+      ...peopleAdminParts(listing.url, `P0 ${record.sourceId} listingEndpoint`),
+      maxJobs: MAX_JOBS,
+      pagination,
+    };
+  }
+
+  if (adapter === "wordpress-rest") {
+    return {
+      adapter,
+      ...base,
+      ...wordPressParts(
+        record,
+        listing.url,
+        `P0 ${record.sourceId} listingEndpoint`,
+      ),
       pageSize: 100,
       maxPages: MAX_PAGES,
       maxJobs: MAX_JOBS,
-      includeDetails: true,
       pagination,
     };
   }
@@ -743,6 +842,9 @@ import type {
   GreenhouseCollectorConfig,
   JsonLdCollectorConfig,
   LeverCollectorConfig,
+  PeopleAdminAtomCollectorConfig,
+  SuccessFactorsRssCollectorConfig,
+  WordPressRestCollectorConfig,
   WorkdayCollectorConfig,
 } from "./collectors/types";
 
@@ -759,6 +861,21 @@ export type RuntimeCollectorConfig =
     })
   | (LeverCollectorConfig & {
       adapter: "lever-postings-api";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (SuccessFactorsRssCollectorConfig & {
+      adapter: "successfactors-rss";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (PeopleAdminAtomCollectorConfig & {
+      adapter: "peopleadmin-atom";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (WordPressRestCollectorConfig & {
+      adapter: "wordpress-rest";
       canonicalSourceId: string;
       pagination: { type: string; parameters: readonly string[] };
     })

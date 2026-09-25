@@ -16,9 +16,13 @@ import {
   AUTOMATED_COLLECTOR_CONFIGS,
   type RuntimeCollectorConfig,
 } from "../src/jobs/collectorConfigs";
-import { collectConsiderJobsResult } from "../src/jobs/collectors";
+import {
+  collectConsiderJobsResult,
+  considerScanCompleteness,
+} from "../src/jobs/collectors";
 import { collectConfiguredSource } from "../src/jobs/acquisition";
 import { isPostingActiveAtRead } from "../src/jobs/activeEvidence";
+import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
 import { normalizeJobPosting } from "../src/jobs/normalize";
 import type {
   JobSourceRun,
@@ -61,15 +65,19 @@ const SOURCE_TIMEOUT_MS = 45_000;
 const LOCAL_SOURCE_IDS = new Set([
   "buffalo-pumps-itt-recruiting-paylocity-com-recruiting-jobs-all-39024931-7f4c-4385-888c-69353e7de833-buffalo-pumps",
   "elderwood-www-elderwoodcareers-com-wny",
+  // Every posting lists Buffalo (14221) or Williamsville, often only in
+  // additionalLocations behind a "Hybrid Career"/"Remote Career" primary.
+  "independent-health-www-independenthealth-com-about-careers",
   "lactalis-usa-buffalo-plant-www-lactalisusa-com",
   "planned-parenthood-of-central-and-western-new-york-recruiting-paylocity-com-recruiting-jobs-list-3291-planned-parenthood-of-central-and-western-new-york",
   "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
   "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+  // PeopleAdmin Atom entries (Buffalo State, UB) carry no location; both
+  // portals only post for their Buffalo/Amherst campuses.
+  "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
   "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities",
+  "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
 ]);
-
-const WNY_LOCATION_PATTERN =
-  /\b(?:buffalo|amherst|cheektowaga|tonawanda|williamsville|west seneca|orchard park|hamburg|lackawanna|lancaster|depew|east aurora|clarence|lockport|niagara falls|north tonawanda|grand island|getzville|blasdell|kenmore|akron|alden|angola|springville|dunkirk|fredonia|olean|batavia|erie county|niagara county|western new york|wny)\b/i;
 
 interface CliOptions {
   sourceId: string | null;
@@ -244,7 +252,7 @@ function isWnyPosting(
   if (LOCAL_SOURCE_IDS.has(sourceIdFor(config))) {
     return true;
   }
-  return WNY_LOCATION_PATTERN.test(
+  return isWnyLocationText(
     [
       posting.location.original,
       posting.location.display,
@@ -283,6 +291,17 @@ function normalizedPublishedJobs(
     }));
 }
 
+/** Skip detail fetches for listings that are plainly outside WNY. */
+function scopedConfig(config: RuntimeCollectorConfig): RuntimeCollectorConfig {
+  if (
+    config.adapter !== "workday-cxs" ||
+    LOCAL_SOURCE_IDS.has(sourceIdFor(config))
+  ) {
+    return config;
+  }
+  return { ...config, listingInScope: mayBeWnyListing };
+}
+
 async function configuredPartition(
   config: RuntimeCollectorConfig,
   attemptedAt: string,
@@ -291,9 +310,9 @@ async function configuredPartition(
   const sourceId = sourceIdFor(config);
   const organization = organizationFor(config);
   try {
-    const result = await collectConfiguredSource(config);
+    const result = await collectConfiguredSource(scopedConfig(config));
     const jobs = normalizedPublishedJobs(result.jobs, attemptedAt, config);
-    const failureSummary = result.failures
+    const failureSummary = [...result.failures, ...result.detailFailures]
       .slice(0, 3)
       .map((failure) => failure.message)
       .join("; ");
@@ -351,12 +370,7 @@ async function fortyThreeNorthPartition(
       },
       { timeoutMs: SOURCE_TIMEOUT_MS, maxResponseBytes: 8_000_000 },
     );
-    const sourceTotal = result.evidence?.sourceTotal ?? null;
-    const acceptingCount = result.evidence?.acceptingCount ?? null;
-    const complete =
-      sourceTotal !== null &&
-      acceptingCount === sourceTotal &&
-      result.jobs.length === sourceTotal;
+    const { complete, reason } = considerScanCompleteness(result);
     const jobs: PublishedJob[] = result.jobs.map((raw) => ({
       ...normalizeJobPosting({ ...raw, freshness: "current" }),
       checkedAt: attemptedAt,
@@ -370,9 +384,7 @@ async function fortyThreeNorthPartition(
       status: complete ? "complete" : "partial",
       jobs,
       observed: result.jobs.length,
-      reason: complete
-        ? null
-        : `incomplete board scan: source=${sourceTotal}, accepting=${acceptingCount}, collected=${result.jobs.length}`,
+      reason,
     };
   } catch (error) {
     return {

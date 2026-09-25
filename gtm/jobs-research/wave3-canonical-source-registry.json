@@ -4,7 +4,7 @@
     "scope": "Canonical registry consolidated from all five wave1 datasets: education/nonprofit, healthcare, private services, public sector, and trades/manufacturing.",
     "verifiedAt": "2026-08-10",
     "rawSourceCount": 135,
-    "canonicalSourceCount": 117,
+    "canonicalSourceCount": 118,
     "duplicatesMerged": 18,
     "deduplicationMethod": "Grouped exact source URLs, then canonicalized four known non-material URL variants: Buffalo Public Schools sort query, Erie 1 BOCES RecruitFront root, Roswell Park careers landing page to its linked Workday feed, and UB careers landing page to UBJobs search. Distinct opportunity feeds remain separate and carry feedRelation/relatedFeedIds.",
     "sourceTierDefinitions": {
@@ -1206,7 +1206,7 @@
     {
       "id": "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
       "organization": "WGRZ-TV / TEGNA",
-      "sourceUrl": "https://job-boards.greenhouse.io/tegnainc/jobs/4761903007",
+      "sourceUrl": "https://job-boards.greenhouse.io/tegnainc",
       "sourceType": "direct-employer",
       "category": [
         "direct-employer",
@@ -1216,8 +1216,8 @@
       "geography": [
         "Buffalo, NY"
       ],
-      "platform": "Greenhouse",
-      "activeListingCount": null,
+      "platform": "Greenhouse (tegnainc board API)",
+      "activeListingCount": 6,
       "representativeOpenings": [
         {
           "title": "Executive Producer",
@@ -1231,11 +1231,14 @@
         "url": "https://www.tegna.com/wp-content/uploads/2021/08/cropped-T_favicon_512x512-32x32-1.png",
         "sourceUrl": "https://job-boards.greenhouse.io/tegnainc/jobs/4761903007"
       },
-      "verifiedAt": "2026-08-10",
-      "automationApproach": "Fetch the public Greenhouse job page and parse title/location/description; retain the Greenhouse job ID as the canonical key.",
+      "verifiedAt": "2026-09-25",
+      "automationApproach": "Read the public TEGNA Greenhouse board API (boards-api.greenhouse.io/v1/boards/tegnainc/jobs?content=true, one response with meta.total) and publish only WGRZ-TV Buffalo locations; retain the Greenhouse job ID as the canonical key.",
       "robotsTermsUncertainty": "The role has appeared in recent WGRZ recruiting notices but may close without a deadline. Check TEGNA/Greenhouse robots and do not infer pay.",
       "sourceTier": "canonical-employer",
-      "feedRelation": "Standalone canonical feed."
+      "feedRelation": "Standalone canonical feed.",
+      "mergedSourceUrls": [
+        "https://job-boards.greenhouse.io/tegnainc/jobs/4761903007"
+      ]
     },
     {
       "id": "the-buffalo-news-jobs-board-jobs-buffalonews-com",
@@ -3244,7 +3247,7 @@
         "Buffalo, NY and Western New York"
       ],
       "platform": "Workday (IHA_Careers) | Workday (ih.wd1.myworkdayjobs.com)",
-      "activeListingCount": 16,
+      "activeListingCount": 22,
       "representativeOpenings": [
         {
           "title": "Supervisor of Logistics and Fulfillment",
@@ -3279,7 +3282,7 @@
         "url": "https://www.independenthealth.com/content/dam/independenthealth/independent-health-logo.svg",
         "sourceUrl": "https://www.independenthealth.com/about/careers"
       },
-      "verifiedAt": "2026-08-10",
+      "verifiedAt": "2026-09-25",
       "automationApproach": "Workday CXS JSON API POST to /wday/cxs/ih/IHA_Careers/jobs with offset/limit/searchText, then resolve detail URLs. | Poll public Workday role pages linked from the employer careers page; parse location/work mode and any employer-provided pay fields.",
       "robotsTermsUncertainty": "The Workday response exposed total=16; pay and closing dates were not in the list response. Robots/terms were not independently adjudicated; honor ATS controls and rate limits. | The role showed Posted 30+ Days Ago and may close without a deadline. Check independenthealth.com and Workday robots/terms before indexing.",
       "sourceTier": "canonical-employer",
@@ -4451,6 +4454,39 @@
       "automationApproach": "Parse the county HTML table, refresh at the published 60-second interval, and follow official GovernmentJobs detail links.",
       "robotsTermsUncertainty": "The 25 visible rows include continuous recruitment, linked partner pages, and some rows with old fixed dates; the count is a table-row count, not a deduplicated guarantee of open public vacancies.",
       "sourceTier": "official-public",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "west-herr-automotive-group-westherrjobs-com",
+      "organization": "West Herr Automotive Group",
+      "sourceUrl": "https://westherrjobs.com/",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "major-local-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Buffalo, NY",
+        "Rochester, NY",
+        "Syracuse, NY"
+      ],
+      "platform": "WordPress REST (position post type)",
+      "activeListingCount": 42,
+      "representativeOpenings": [
+        {
+          "title": "Vehicle Accessories Outside Sales Professional",
+          "url": "https://westherrjobs.com/position/vehicle-accessories-outside-sales-professional/",
+          "pay": null,
+          "location": "Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "imageCandidate": null,
+      "verifiedAt": "2026-09-25",
+      "automationApproach": "Page the public WordPress REST collection /wp-json/wp/v2/position with _embed=wp:term; X-WP-Total/X-WP-TotalPages prove completeness; locations come from the embedded location taxonomy.",
+      "robotsTermsUncertainty": "Position bodies are empty in REST (rendered by the theme), so pay, schedule, and deadlines are not exposed; do not infer them.",
+      "sourceTier": "canonical-employer",
       "feedRelation": "Standalone canonical feed."
     }
   ]

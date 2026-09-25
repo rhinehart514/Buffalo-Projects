@@ -90,6 +90,9 @@ function workdayExternalId(
   return firstBullet ?? externalPath?.split("/").filter(Boolean).at(-1) ?? null;
 }
 
+/** "Buffalo, NY", "Buffalo, NY (14221)", "Toronto, ON": a city and a region. */
+const PLACE_PATTERN = /^[^,]+,\s*[A-Z]{2}\b/;
+
 function workdayLocation(
   value: unknown,
 ): string | ReturnType<typeof locationInput> {
@@ -114,7 +117,18 @@ function workdayRawPosting(
   const url = workdayPublicUrl(config, detailPath, detailUrl);
   const title =
     stringField(detail, "title", "jobTitle") ?? stringField(row, "title");
+  const primaryLocation = stringField(detail, "location");
+  // Some tenants use a work arrangement ("Hybrid Career") as the primary
+  // location and list the real place under additionalLocations.
+  const placeLocation = [
+    primaryLocation,
+    ...arrayValue(detail?.["additionalLocations"]).map(stringValue),
+  ].find(
+    (candidate): candidate is string =>
+      candidate !== null && PLACE_PATTERN.test(candidate),
+  );
   const detailLocation =
+    workdayLocation(placeLocation) ??
     workdayLocation(detail?.["location"]) ??
     workdayLocation(detail?.["locations"]) ??
     workdayLocation(row["locationsText"]) ??
@@ -124,6 +138,7 @@ function workdayRawPosting(
     stringField(row, "timeType", "jobType");
   const explicitWorkMode =
     workModeFromText(detail?.["remoteType"]) ??
+    workModeFromText(primaryLocation) ??
     workModeFromText(detailLocation);
   const externalId = workdayExternalId(row, detailPath);
   const image = safeImageReference(
@@ -192,7 +207,7 @@ export async function collectWorkdayJobsResult(
     "Workday CXS",
   );
   const pageSize = boundedInteger(config.pageSize, 20, 100);
-  const maxPages = boundedInteger(config.maxPages, DEFAULT_MAX_PAGES, 25);
+  const maxPages = boundedInteger(config.maxPages, DEFAULT_MAX_PAGES, 50);
   const maxJobs = boundedInteger(config.maxJobs, pageSize * maxPages, 1000);
   const includeDetails = config.includeDetails ?? true;
   const jobs: RawJobPosting[] = [];
@@ -202,6 +217,10 @@ export async function collectWorkdayJobsResult(
   let pagesFetched = 0;
   let httpStatus: number | null = null;
   let offset = 0;
+  // Some tenants report `total` only on the first page and 0 afterwards.
+  let sourceTotal: number | null = null;
+  let exhausted = false;
+  let outOfScopeCount = 0;
 
   for (let page = 0; page < maxPages && jobs.length < maxJobs; page += 1) {
     let payload: unknown;
@@ -242,7 +261,11 @@ export async function collectWorkdayJobsResult(
     const rows = arrayValue(response?.["jobPostings"])
       .map(recordValue)
       .filter((row): row is Record<string, unknown> => row !== null);
+    if (sourceTotal === null && typeof response?.["total"] === "number") {
+      sourceTotal = response["total"];
+    }
     if (rows.length === 0) {
+      exhausted = true;
       break;
     }
 
@@ -257,6 +280,13 @@ export async function collectWorkdayJobsResult(
         continue;
       }
       seenIds.add(dedupeKey);
+      if (
+        config.listingInScope &&
+        !config.listingInScope(stringField(row, "locationsText"))
+      ) {
+        outOfScopeCount += 1;
+        continue;
+      }
 
       let detail: Record<string, unknown> | null = null;
       if (includeDetails && rowPath) {
@@ -276,21 +306,35 @@ export async function collectWorkdayJobsResult(
       jobs.push(workdayRawPosting(config, source, row, detail));
     }
 
-    const total =
-      response && typeof response["total"] === "number"
-        ? response["total"]
-        : null;
     offset += pageSize;
-    if (rows.length < pageSize || (total !== null && offset >= total)) {
+    if (
+      rows.length < pageSize ||
+      (sourceTotal !== null && offset >= sourceTotal)
+    ) {
+      exhausted = true;
       break;
     }
   }
 
-  return collectorResult(
+  const truncated = failures.length === 0 && !exhausted;
+  if (truncated) {
+    failures.push({
+      kind: "listing",
+      code: "truncated",
+      message: `Workday listing stopped at ${jobs.length + outOfScopeCount} of ${sourceTotal ?? "unknown"} jobs (page or job bound)`,
+      httpStatus,
+      url: canonicalUrl(workdaySearchUrl(config)),
+      externalId: null,
+    });
+  }
+  const result = collectorResult(
     jobs,
     pagesFetched,
     httpStatus,
     detailFailures,
     failures,
+    truncated,
   );
+  result.evidence = { sourceTotal, outOfScopeCount };
+  return result;
 }

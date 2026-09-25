@@ -3,6 +3,9 @@ import {
   collectGreenhouseJobsResult,
   collectJsonLdJobsResult,
   collectLeverJobsResult,
+  collectPeopleAdminAtomJobsResult,
+  collectSuccessFactorsRssJobsResult,
+  collectWordPressRestJobsResult,
   collectWorkdayJobsResult,
   type CollectorFetchOptions,
   type CollectorResult,
@@ -25,6 +28,12 @@ export async function collectConfiguredSource(
       return await collectGreenhouseJobsResult(config, options);
     case "lever-postings-api":
       return await collectLeverJobsResult(config, options);
+    case "successfactors-rss":
+      return await collectSuccessFactorsRssJobsResult(config, options);
+    case "peopleadmin-atom":
+      return await collectPeopleAdminAtomJobsResult(config, options);
+    case "wordpress-rest":
+      return await collectWordPressRestJobsResult(config, options);
     case "jsonld":
       return await collectJsonLdJobsResult(config, options);
   }

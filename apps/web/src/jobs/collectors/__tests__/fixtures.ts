@@ -48,6 +48,7 @@ export const greenhousePage = {
       employment_type: "Internship",
     },
   ],
+  meta: { total: 2 },
 };
 
 export const leverPage = [

@@ -7,7 +7,10 @@ import {
   extractJsonLdJobPostingsWithEvidence,
 } from "../jsonld";
 import { collectLeverJobsResult } from "../lever";
-import { collectConsiderJobsResult } from "../consider";
+import {
+  collectConsiderJobsResult,
+  considerScanCompleteness,
+} from "../consider";
 import { collectWorkdayJobsResult } from "../workday";
 import {
   greenhousePage,
@@ -106,29 +109,29 @@ describe("public jobs collectors", () => {
     });
   });
 
-  it("collects Greenhouse board pages with numeric IDs and canonical hosted URLs", async () => {
+  it("collects a Greenhouse board in one request with numeric IDs and canonical hosted URLs", async () => {
     const calls: string[] = [];
     const fetcher: CollectorFetcher = async (url) => {
       calls.push(url);
-      return url.includes("page=2")
-        ? jsonResponse({ jobs: [] })
-        : jsonResponse(greenhousePage);
+      return jsonResponse(greenhousePage);
     };
 
-    const jobs = (
-      await collectGreenhouseJobsResult(
-        {
-          boardToken: "example",
-          sourceId: "example-greenhouse",
-          organization: "Example Media",
-          pageSize: 2,
-          maxPages: 2,
-        },
-        { fetcher },
-      )
-    ).jobs;
+    const result = await collectGreenhouseJobsResult(
+      {
+        boardToken: "example",
+        sourceId: "example-greenhouse",
+        organization: "Example Media",
+      },
+      { fetcher },
+    );
+    const jobs = result.jobs;
 
-    expect(calls).toHaveLength(2);
+    // The board API ignores `page` and returns every job with meta.total.
+    expect(calls).toEqual([
+      "https://boards-api.greenhouse.io/v1/boards/example/jobs?content=true",
+    ]);
+    expect(result.status).toBe("complete");
+    expect(result.evidence).toEqual({ sourceTotal: 2 });
     expect(jobs).toHaveLength(2);
     expect(jobs[0]).toMatchObject({
       externalId: "4761903007",
@@ -140,6 +143,19 @@ describe("public jobs collectors", () => {
       opportunityKind: "internship",
       location: "Remote - New York, NY",
     });
+  });
+
+  it("marks a Greenhouse board partial when rows fall short of meta.total", async () => {
+    const fetcher: CollectorFetcher = async () =>
+      jsonResponse({ ...greenhousePage, meta: { total: 3 } });
+
+    const result = await collectGreenhouseJobsResult(
+      { boardToken: "example", organization: "Example Media" },
+      { fetcher },
+    );
+
+    expect(result.status).toBe("partial");
+    expect(result.truncated).toBe(true);
   });
 
   it("collects Lever skip/limit pages without using applyUrl as the canonical URL", async () => {
@@ -355,7 +371,7 @@ describe("public jobs collectors", () => {
         maxPages: 1,
         includeDetails: true,
       },
-      { fetcher },
+      { fetcher, retryDelayMs: 0 },
     );
 
     expect(result.jobs).toHaveLength(1);
@@ -371,6 +387,103 @@ describe("public jobs collectors", () => {
       httpStatus: 503,
       externalId: "R-39258",
     });
+  });
+
+  it("uses the first real place when Workday's primary location is a work arrangement", async () => {
+    const fetcher: CollectorFetcher = async (_url, init) =>
+      init?.method === "POST"
+        ? jsonResponse({
+            total: 1,
+            jobPostings: [
+              {
+                title: "Claims Adjudicator",
+                externalPath: "/job/Hybrid-Career/Claims-Adjudicator_R0012587",
+                bulletFields: ["R0012587"],
+                locationsText: "3 Locations",
+              },
+            ],
+          })
+        : jsonResponse({
+            jobPostingInfo: {
+              title: "Claims Adjudicator",
+              jobReqId: "R0012587",
+              location: "Hybrid Career",
+              additionalLocations: [
+                "Buffalo, NY (14221)",
+                "Nova Healthcare Administrators, Inc.",
+              ],
+            },
+          });
+
+    const result = await collectWorkdayJobsResult(
+      {
+        host: "https://careers.example.test",
+        tenant: "example",
+        board: "External",
+        sourceId: "example-workday",
+        organization: "Example Employer",
+      },
+      { fetcher },
+    );
+
+    expect(result.jobs[0]).toMatchObject({
+      location: "Buffalo, NY (14221)",
+      workMode: "hybrid",
+    });
+  });
+
+  it("keeps the first Workday total when later pages report zero", async () => {
+    const row = (id: number) => ({
+      title: `Analyst ${id}`,
+      externalPath: `/job/Buffalo-NY/Analyst_R-${id}`,
+      bulletFields: [`R-${id}`],
+      locationsText: "Buffalo, NY",
+    });
+    const fetcher: CollectorFetcher = async (_url, init) => {
+      const { offset } = JSON.parse(String(init?.body)) as { offset: number };
+      return jsonResponse({
+        total: offset === 0 ? 3 : 0,
+        jobPostings: [row(offset), row(offset + 1)].filter(
+          (posting) => Number(posting.bulletFields[0]?.slice(2)) < 3,
+        ),
+      });
+    };
+    const config = {
+      host: "https://careers.example.test",
+      tenant: "example",
+      board: "External",
+      sourceId: "example-workday",
+      organization: "Example Employer",
+      pageSize: 2,
+      includeDetails: false,
+    };
+
+    const result = await collectWorkdayJobsResult(
+      { ...config, maxPages: 5 },
+      { fetcher },
+    );
+    expect(result.jobs).toHaveLength(3);
+    expect(result.status).toBe("complete");
+    expect(result.evidence).toEqual({ sourceTotal: 3, outOfScopeCount: 0 });
+
+    const bounded = await collectWorkdayJobsResult(
+      { ...config, maxPages: 1 },
+      { fetcher },
+    );
+    expect(bounded).toMatchObject({ status: "partial", truncated: true });
+    expect(bounded.failures[0]?.message).toContain("stopped at 2 of 3");
+
+    const scoped = await collectWorkdayJobsResult(
+      {
+        ...config,
+        maxPages: 5,
+        listingInScope: (text) => text !== "Buffalo, NY",
+      },
+      { fetcher },
+    );
+    expect(scoped.jobs).toHaveLength(0);
+    expect(scoped.status).toBe("complete");
+    expect(scoped.evidence).toEqual({ sourceTotal: 3, outOfScopeCount: 3 });
   });
 
   it("establishes the board session before collecting Consider jobs", async () => {
@@ -429,6 +542,83 @@ describe("public jobs collectors", () => {
       sourceTotal: 1,
       acceptingCount: 1,
     });
+  });
+
+  it("keeps a board complete when host policy excludes one listing", async () => {
+    const row = (jobId: string, applyUrl: string) => ({
+      applicationWindow: { status: "accepting" },
+      applyUrl,
+      companyName: "Example Portfolio Company",
+      jobId,
+      jobTypes: [{ label: "Full-time" }],
+      locations: ["Buffalo, New York, United States"],
+      timeStamp: "2026-08-20T12:00:00.000Z",
+      title: "Software Engineer",
+      url: applyUrl,
+    });
+    const fetcher: CollectorFetcher = async (url) => {
+      if (url === "https://jobs.43north.org/jobs") {
+        const response = htmlResponse(
+          '<script>window.serverInitialData = {"csrfToken":"csrf"};</script>',
+        );
+        return {
+          ...response,
+          headers: {
+            get: (name: string) =>
+              name.toLowerCase() === "set-cookie"
+                ? "session=value; Path=/"
+                : response.headers.get(name),
+          },
+        };
+      }
+      return jsonResponse({
+        total: 2,
+        jobs: [
+          row("job-1", "https://jobs.ashbyhq.com/example/job-1"),
+          row("job-2", "https://careers.unlisted.example/job-2"),
+        ],
+        meta: { size: 2 },
+      });
+    };
+
+    const result = await collectConsiderJobsResult({}, { fetcher });
+
+    expect(result.jobs).toHaveLength(1);
+    expect(result.evidence).toMatchObject({
+      sourceTotal: 2,
+      acceptingCount: 2,
+      policyRejectedCount: 1,
+    });
+    expect(considerScanCompleteness(result)).toEqual({
+      complete: true,
+      reason: null,
+    });
+  });
+
+  it("reports why a board scan is incomplete", () => {
+    const completeness = considerScanCompleteness({
+      jobs: [],
+      status: "partial",
+      partial: true,
+      truncated: true,
+      httpStatus: 200,
+      pagesFetched: 8,
+      detailFailures: [],
+      failures: [
+        {
+          kind: "listing",
+          code: "truncated",
+          message: "Consider pagination reached the 8-page safety bound",
+          httpStatus: 200,
+          url: null,
+          externalId: null,
+        },
+      ],
+      evidence: { sourceTotal: 3, acceptingCount: 3, policyRejectedCount: 0 },
+    });
+
+    expect(completeness.complete).toBe(false);
+    expect(completeness.reason).toContain("8-page safety bound");
   });
 
   it("fails a board collection when the JSON request returns HTML", async () => {
@@ -498,9 +688,33 @@ describe("public jobs collectors", () => {
       fetchTextWithStatus("https://careers.example.test/slow", {
         fetcher,
         timeoutMs: 5,
+        retries: 0,
         ...approvedFetchPolicy,
       }),
     ).rejects.toMatchObject<Partial<CollectorError>>({ code: "timeout" });
+  });
+
+  it("retries transient server errors but not client errors", async () => {
+    const statuses = [503, 200];
+    let calls = 0;
+    const fetcher: CollectorFetcher = async () => {
+      const status = statuses[calls] ?? 404;
+      calls += 1;
+      return { ...jsonResponse({ ok: true }), ok: status < 400, status };
+    };
+    const options = { fetcher, retryDelayMs: 0, ...approvedFetchPolicy };
+
+    const response = await fetchTextWithStatus(
+      "https://careers.example.test/jobs",
+      options,
+    );
+    expect(response.status).toBe(200);
+    expect(calls).toBe(2);
+
+    await expect(
+      fetchTextWithStatus("https://careers.example.test/gone", options),
+    ).rejects.toMatchObject<Partial<CollectorError>>({ status: 404 });
+    expect(calls).toBe(3);
   });
 
   it("rejects public hosts outside the approved policy before invoking fetch", async () => {

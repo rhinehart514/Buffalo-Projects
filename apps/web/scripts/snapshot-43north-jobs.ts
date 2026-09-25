@@ -4,7 +4,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { collectConsiderJobsResult } from "../src/jobs/collectors/consider";
+import {
+  collectConsiderJobsResult,
+  considerScanCompleteness,
+} from "../src/jobs/collectors/consider";
 import { normalizeJobPosting } from "../src/jobs/normalize";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -38,16 +41,9 @@ const result = await collectConsiderJobsResult(
   },
 );
 
-const sourceTotal = result.evidence?.sourceTotal ?? null;
-const acceptingCount = result.evidence?.acceptingCount ?? null;
-if (
-  sourceTotal === null ||
-  acceptingCount !== sourceTotal ||
-  result.jobs.length !== sourceTotal
-) {
-  throw new Error(
-    `43North snapshot incomplete: source=${sourceTotal}, accepting=${acceptingCount}, collected=${result.jobs.length}`,
-  );
+const completeness = considerScanCompleteness(result);
+if (!completeness.complete) {
+  throw new Error(`43North snapshot ${completeness.reason}`);
 }
 
 const jobs = result.jobs.map((raw) => ({

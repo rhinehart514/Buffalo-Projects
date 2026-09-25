@@ -6,6 +6,9 @@ import type {
   GreenhouseCollectorConfig,
   JsonLdCollectorConfig,
   LeverCollectorConfig,
+  PeopleAdminAtomCollectorConfig,
+  SuccessFactorsRssCollectorConfig,
+  WordPressRestCollectorConfig,
   WorkdayCollectorConfig,
 } from "./collectors/types";
 
@@ -22,6 +25,21 @@ export type RuntimeCollectorConfig =
     })
   | (LeverCollectorConfig & {
       adapter: "lever-postings-api";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (SuccessFactorsRssCollectorConfig & {
+      adapter: "successfactors-rss";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (PeopleAdminAtomCollectorConfig & {
+      adapter: "peopleadmin-atom";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (WordPressRestCollectorConfig & {
+      adapter: "wordpress-rest";
       canonicalSourceId: string;
       pagination: { type: string; parameters: readonly string[] };
     })
@@ -180,7 +198,43 @@ export const JOB_COLLECTOR_CONFIGS = [
     searchText: "Buffalo",
     appliedFacets: {},
     pageSize: 20,
-    maxPages: 25,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "workday-cxs",
+    canonicalSourceId:
+      "independent-health-www-independenthealth-com-about-careers",
+    sourceId: "independent-health-www-independenthealth-com-about-careers",
+    source: {
+      sourceId: "independent-health-www-independenthealth-com-about-careers",
+      organization: "Independent Health",
+      sourceUrl: "https://www.independenthealth.com/about/careers",
+      sourceTier: "canonical-employer",
+      sector: "finance_insurance",
+      geography: "Buffalo, New York State / multi-region",
+      platform: "Workday (IHA_Careers) | Workday (ih.wd1.myworkdayjobs.com)",
+      verifiedAt: "2026-09-25",
+    },
+    organization: "Independent Health",
+    sourceUrl: "https://www.independenthealth.com/about/careers",
+    sourceTier: "canonical-employer",
+    sector: "finance_insurance",
+    geography: "Buffalo, New York State / multi-region",
+    platform: "Workday (IHA_Careers) | Workday (ih.wd1.myworkdayjobs.com)",
+    opportunityKind: "job",
+    host: "https://ih.wd1.myworkdayjobs.com",
+    tenant: "ih",
+    board: "IHA_Careers",
+    searchText: "",
+    appliedFacets: {},
+    pageSize: 20,
+    maxPages: 50,
     maxJobs: 1000,
     includeDetails: true,
     pagination: {
@@ -218,7 +272,7 @@ export const JOB_COLLECTOR_CONFIGS = [
     searchText: "",
     appliedFacets: {},
     pageSize: 20,
-    maxPages: 25,
+    maxPages: 50,
     maxJobs: 1000,
     includeDetails: true,
     pagination: {
@@ -253,7 +307,7 @@ export const JOB_COLLECTOR_CONFIGS = [
     searchText: "",
     appliedFacets: {},
     pageSize: 20,
-    maxPages: 25,
+    maxPages: 50,
     maxJobs: 1000,
     includeDetails: true,
     pagination: {
@@ -316,7 +370,7 @@ export const JOB_COLLECTOR_CONFIGS = [
     searchText: "",
     appliedFacets: {},
     pageSize: 20,
-    maxPages: 25,
+    maxPages: 50,
     maxJobs: 1000,
     includeDetails: true,
     pagination: {
@@ -384,12 +438,41 @@ export const JOB_COLLECTOR_CONFIGS = [
     searchText: "Buffalo",
     appliedFacets: {},
     pageSize: 20,
-    maxPages: 25,
+    maxPages: 50,
     maxJobs: 1000,
     includeDetails: true,
     pagination: {
       type: "offset-limit",
       parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "successfactors-rss",
+    canonicalSourceId: "new-york-power-authority-nypa-www-nypa-gov-careers",
+    sourceId: "new-york-power-authority-nypa-www-nypa-gov-careers",
+    source: {
+      sourceId: "new-york-power-authority-nypa-www-nypa-gov-careers",
+      organization: "New York Power Authority (NYPA)",
+      sourceUrl: "https://www.nypa.gov/Careers",
+      sourceTier: "official-public",
+      sector: "energy_utilities",
+      geography: "Buffalo, Niagara County",
+      platform: "SAP SuccessFactors",
+      verifiedAt: "2026-08-10",
+    },
+    organization: "New York Power Authority (NYPA)",
+    sourceUrl: "https://www.nypa.gov/Careers",
+    sourceTier: "official-public",
+    sector: "energy_utilities",
+    geography: "Buffalo, Niagara County",
+    platform: "SAP SuccessFactors",
+    opportunityKind: "job",
+    siteUrl: "https://careers.nypa.gov",
+    locale: "en_US",
+    maxJobs: 1000,
+    pagination: {
+      type: "single-feed-rows",
+      parameters: ["rows", "locale"],
     },
   },
   {
@@ -422,7 +505,7 @@ export const JOB_COLLECTOR_CONFIGS = [
     searchText: "Buffalo",
     appliedFacets: {},
     pageSize: 20,
-    maxPages: 25,
+    maxPages: 50,
     maxJobs: 1000,
     includeDetails: true,
     pagination: {
@@ -464,6 +547,35 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
+    adapter: "successfactors-rss",
+    canonicalSourceId: "rich-products-careers-rich-com",
+    sourceId: "rich-products-careers-rich-com",
+    source: {
+      sourceId: "rich-products-careers-rich-com",
+      organization: "Rich Products",
+      sourceUrl: "https://careers.rich.com/",
+      sourceTier: "canonical-employer",
+      sector: "manufacturing",
+      geography: "Buffalo, New York State / multi-region",
+      platform: "SAP SuccessFactors",
+      verifiedAt: "2026-08-10",
+    },
+    organization: "Rich Products",
+    sourceUrl: "https://careers.rich.com/",
+    sourceTier: "canonical-employer",
+    sector: "manufacturing",
+    geography: "Buffalo, New York State / multi-region",
+    platform: "SAP SuccessFactors",
+    opportunityKind: "job",
+    siteUrl: "https://careers.rich.com",
+    locale: "en_US",
+    maxJobs: 1000,
+    pagination: {
+      type: "single-feed-rows",
+      parameters: ["rows", "locale"],
+    },
+  },
+  {
     adapter: "workday-cxs",
     canonicalSourceId:
       "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
@@ -495,7 +607,7 @@ export const JOB_COLLECTOR_CONFIGS = [
     searchText: "",
     appliedFacets: {},
     pageSize: 20,
-    maxPages: 25,
+    maxPages: 50,
     maxJobs: 1000,
     includeDetails: true,
     pagination: {
@@ -533,12 +645,45 @@ export const JOB_COLLECTOR_CONFIGS = [
     searchText: "Buffalo",
     appliedFacets: {},
     pageSize: 20,
-    maxPages: 25,
+    maxPages: 50,
     maxJobs: 1000,
     includeDetails: true,
     pagination: {
       type: "offset-limit",
       parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "peopleadmin-atom",
+    canonicalSourceId:
+      "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+    sourceId:
+      "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+    source: {
+      sourceId:
+        "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+      organization: "SUNY Buffalo State University",
+      sourceUrl: "https://jobs.buffalostate.edu/postings/search",
+      sourceTier: "official-public",
+      sector: "education",
+      geography: "Buffalo, Erie County, New York State / multi-region",
+      platform:
+        "Buffalo State applicant portal (custom public ATS) | Buffalo State applicant portal; implementation not exposed",
+      verifiedAt: "2026-08-10",
+    },
+    organization: "SUNY Buffalo State University",
+    sourceUrl: "https://jobs.buffalostate.edu/postings/search",
+    sourceTier: "official-public",
+    sector: "education",
+    geography: "Buffalo, Erie County, New York State / multi-region",
+    platform:
+      "Buffalo State applicant portal (custom public ATS) | Buffalo State applicant portal; implementation not exposed",
+    opportunityKind: "job",
+    siteUrl: "https://jobs.buffalostate.edu",
+    maxJobs: 1000,
+    pagination: {
+      type: "atom-next-link",
+      parameters: ["rel=next"],
     },
   },
   {
@@ -571,7 +716,7 @@ export const JOB_COLLECTOR_CONFIGS = [
     searchText: "",
     appliedFacets: {},
     pageSize: 20,
-    maxPages: 25,
+    maxPages: 50,
     maxJobs: 1000,
     includeDetails: true,
     pagination: {
@@ -606,12 +751,74 @@ export const JOB_COLLECTOR_CONFIGS = [
     searchText: "",
     appliedFacets: {},
     pageSize: 20,
-    maxPages: 25,
+    maxPages: 50,
     maxJobs: 1000,
     includeDetails: true,
     pagination: {
       type: "offset-limit",
       parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "successfactors-rss",
+    canonicalSourceId: "tops-friendly-markets-www-topsmarkets-com-hiring",
+    sourceId: "tops-friendly-markets-www-topsmarkets-com-hiring",
+    source: {
+      sourceId: "tops-friendly-markets-www-topsmarkets-com-hiring",
+      organization: "Tops Friendly Markets",
+      sourceUrl: "https://www.topsmarkets.com/hiring",
+      sourceTier: "canonical-employer",
+      sector: "retail_hospitality_food",
+      geography: "Buffalo, Erie County, New York State / multi-region",
+      platform:
+        "SAP SuccessFactors (careers.northeastgrocery.com/Tops) | Custom Tops careers page; ATS not exposed",
+      verifiedAt: "2026-08-10",
+    },
+    organization: "Tops Friendly Markets",
+    sourceUrl: "https://www.topsmarkets.com/hiring",
+    sourceTier: "canonical-employer",
+    sector: "retail_hospitality_food",
+    geography: "Buffalo, Erie County, New York State / multi-region",
+    platform:
+      "SAP SuccessFactors (careers.northeastgrocery.com/Tops) | Custom Tops careers page; ATS not exposed",
+    opportunityKind: "job",
+    siteUrl: "https://careers.northeastgrocery.com/Tops",
+    locale: "en_US",
+    maxJobs: 1000,
+    pagination: {
+      type: "single-feed-rows",
+      parameters: ["rows", "locale"],
+    },
+  },
+  {
+    adapter: "peopleadmin-atom",
+    canonicalSourceId:
+      "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+    sourceId: "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+    source: {
+      sourceId: "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      organization: "University at Buffalo",
+      sourceUrl: "https://www.ubjobs.buffalo.edu/postings/search",
+      sourceTier: "official-public",
+      sector: "education",
+      geography: "Buffalo, Erie County, New York State / multi-region",
+      platform:
+        "UB Jobs applicant portal (custom public ATS) | UB Jobs portal (official HTML job board) | UBJobs portal; ATS implementation not exposed",
+      verifiedAt: "2026-08-10",
+    },
+    organization: "University at Buffalo",
+    sourceUrl: "https://www.ubjobs.buffalo.edu/postings/search",
+    sourceTier: "official-public",
+    sector: "education",
+    geography: "Buffalo, Erie County, New York State / multi-region",
+    platform:
+      "UB Jobs applicant portal (custom public ATS) | UB Jobs portal (official HTML job board) | UBJobs portal; ATS implementation not exposed",
+    opportunityKind: "job",
+    siteUrl: "https://www.ubjobs.buffalo.edu",
+    maxJobs: 1000,
+    pagination: {
+      type: "atom-next-link",
+      parameters: ["rel=next"],
     },
   },
   {
@@ -640,6 +847,71 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "TalentBrew-page",
       parameters: ["page when present"],
+    },
+  },
+  {
+    adapter: "wordpress-rest",
+    canonicalSourceId: "west-herr-automotive-group-westherrjobs-com",
+    sourceId: "west-herr-automotive-group-westherrjobs-com",
+    source: {
+      sourceId: "west-herr-automotive-group-westherrjobs-com",
+      organization: "West Herr Automotive Group",
+      sourceUrl: "https://westherrjobs.com/",
+      sourceTier: "canonical-employer",
+      sector: "retail_hospitality_food",
+      geography: "Buffalo, Erie County, New York State / multi-region",
+      platform: "WordPress REST (position post type)",
+      verifiedAt: "2026-09-25",
+    },
+    organization: "West Herr Automotive Group",
+    sourceUrl: "https://westherrjobs.com/",
+    sourceTier: "canonical-employer",
+    sector: "retail_hospitality_food",
+    geography: "Buffalo, Erie County, New York State / multi-region",
+    platform: "WordPress REST (position post type)",
+    opportunityKind: "job",
+    apiBaseUrl: "https://westherrjobs.com/wp-json/wp/v2",
+    postType: "position",
+    locationTaxonomy: "location",
+    employmentTaxonomy: "position-type",
+    pageSize: 100,
+    maxPages: 50,
+    maxJobs: 1000,
+    pagination: {
+      type: "page",
+      parameters: ["per_page", "page"],
+    },
+  },
+  {
+    adapter: "greenhouse-board-api",
+    canonicalSourceId:
+      "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
+    sourceId: "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
+    source: {
+      sourceId:
+        "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
+      organization: "WGRZ-TV / TEGNA",
+      sourceUrl: "https://job-boards.greenhouse.io/tegnainc",
+      sourceTier: "canonical-employer",
+      sector: "media",
+      geography: "Buffalo",
+      platform: "Greenhouse (tegnainc board API)",
+      verifiedAt: "2026-09-25",
+    },
+    organization: "WGRZ-TV / TEGNA",
+    sourceUrl: "https://job-boards.greenhouse.io/tegnainc",
+    sourceTier: "canonical-employer",
+    sector: "media",
+    geography: "Buffalo",
+    platform: "Greenhouse (tegnainc board API)",
+    opportunityKind: "job",
+    apiBaseUrl: "https://boards-api.greenhouse.io/v1/boards",
+    boardToken: "tegnainc",
+    maxJobs: 1000,
+    includeDetails: false,
+    pagination: {
+      type: "single-response",
+      parameters: ["content"],
     },
   },
 ] satisfies readonly RuntimeCollectorConfig[];

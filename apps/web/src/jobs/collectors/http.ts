@@ -308,9 +308,44 @@ export interface CollectorTextResponse {
   headers: CollectorResponse["headers"];
 }
 
+function transient(error: unknown): boolean {
+  if (!(error instanceof CollectorError)) {
+    return false;
+  }
+  if (error.code === "timeout" || error.code === "fetch") {
+    return true;
+  }
+  return (
+    error.code === "http" &&
+    error.status !== null &&
+    (error.status >= 500 || error.status === 429)
+  );
+}
+
+/** Fetches once, then retries transient failures (5xx, 429, timeout, network). */
 export async function fetchTextWithStatus(
   url: string,
   options: CollectorRequestOptions = {},
+): Promise<CollectorTextResponse> {
+  const retries = options.retries ?? 1;
+  const retryDelayMs = options.retryDelayMs ?? 750;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await fetchTextOnce(url, options);
+    } catch (error) {
+      if (attempt >= retries || options.signal?.aborted || !transient(error)) {
+        throw error;
+      }
+      await new Promise((resolve) =>
+        setTimeout(resolve, retryDelayMs * 2 ** attempt),
+      );
+    }
+  }
+}
+
+async function fetchTextOnce(
+  url: string,
+  options: CollectorRequestOptions,
 ): Promise<CollectorTextResponse> {
   const hostPolicy = requiredHostPolicy(options);
   const safeRequestUrl = safeUrl(
