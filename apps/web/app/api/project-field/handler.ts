@@ -12,10 +12,8 @@ import {
   selectProjectFieldCandidates,
   type ProjectFieldCapabilityCatalog,
 } from "@/queries/projectFieldCandidates";
-import {
-  interpretAndCompileProjectField,
-  type ProjectFieldModelRunner,
-} from "@/services/projectFieldInterpreter";
+import type { JevRunner } from "@/services/jev";
+import { interpretAndCompileProjectField } from "@/services/projectFieldInterpreter";
 
 const MAX_BODY_BYTES = 4_096;
 const MAX_INTENT_LENGTH = 2_000;
@@ -42,9 +40,9 @@ interface ProjectFieldHandlerDependencies {
   ) => Promise<ProjectFieldRateLimitResult>;
   readonly getCapabilityCatalog: () => ProjectFieldCapabilityCatalog;
   readonly getBuffaloNowProjection: () => BuffaloNowProjection;
-  readonly identify: (request: Request) => string;
   readonly now: () => string;
-  readonly runner?: ProjectFieldModelRunner;
+  /** Jev makes every decision; null (no TYPESAFE_API_KEY) answers 503. */
+  readonly jev: JevRunner | null;
 }
 
 const PRIVATE_RESPONSE_HEADERS = {
@@ -125,9 +123,8 @@ export function createProjectFieldHandler({
   enforceRateLimit,
   getCapabilityCatalog,
   getBuffaloNowProjection,
-  identify,
   now,
-  runner,
+  jev,
 }: ProjectFieldHandlerDependencies) {
   return async function handleProjectField(
     request: Request,
@@ -190,8 +187,11 @@ export function createProjectFieldHandler({
         parsed.data.intent,
         MAX_CANDIDATES,
       );
+      if (candidates.length > 0 && !jev) {
+        throw new Error("TYPESAFE_API_KEY is not set");
+      }
       const compiled =
-        candidates.length === 0
+        candidates.length === 0 || !jev
           ? emptyProjectField(contextId, parsed.data.intent, generatedAt)
           : await interpretAndCompileProjectField(
               {
@@ -201,7 +201,7 @@ export function createProjectFieldHandler({
                 candidates,
                 changes: [],
               },
-              { runner, usageIdentifier: identify(request) },
+              jev,
             );
       const brief = compileProjectBrief({ compiled });
       const headers = new Headers(PRIVATE_RESPONSE_HEADERS);

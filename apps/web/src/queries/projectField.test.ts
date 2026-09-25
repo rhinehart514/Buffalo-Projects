@@ -87,15 +87,12 @@ const INPUT: CompileProjectFieldInput = {
       {
         candidateId: "jobs.opening:acme-inspection-engineer",
         fit: "direct",
-        whyItMatters: "Its inspection focus overlaps the project problem.",
         evidenceSourceIds: ["source.acme-site"],
-        uncertainties: ["No public evidence that ACME wants a pilot."],
       },
     ],
     meaningfulChanges: [
       {
         changeId: "change.acme-openings",
-        whyItMatters: "The openings suggest current engineering activity.",
         evidenceSourceIds: ["source.acme-site"],
       },
     ],
@@ -103,13 +100,10 @@ const INPUT: CompileProjectFieldInput = {
       {
         candidateId: "jobs.opening:acme-inspection-engineer",
         capabilityId: "jobs.find-opening",
-        title: "Inspect the source-owned opening",
-        rationale: "The inspection overlap makes the source worth reviewing.",
         impact: "high",
         effort: "low",
         timing: "now",
         evidenceSourceIds: ["source.acme-site"],
-        uncertainty: "ACME has not publicly requested pilots.",
       },
     ],
   },
@@ -180,23 +174,6 @@ describe("Project Field query projections", () => {
         },
       }),
     ).toThrow(InvalidProjectFieldInterpretationError);
-  });
-
-  it("fails closed on vacuous interpretation even behind a typed runner", () => {
-    expect(() =>
-      compileProjectField({
-        ...INPUT,
-        interpretation: {
-          ...INPUT.interpretation,
-          matches: [
-            {
-              ...INPUT.interpretation.matches[0]!,
-              whyItMatters: "   ",
-            },
-          ],
-        },
-      }),
-    ).toThrow(/requires whyItMatters/u);
   });
 
   it("does not rank a move for an object omitted from the Project Field", () => {

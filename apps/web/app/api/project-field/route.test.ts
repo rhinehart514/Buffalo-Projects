@@ -2,6 +2,8 @@ import { defineQueryProjection } from "@buffalo/projection-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ProjectFieldCapabilityCatalog } from "@/queries/projectFieldCandidates";
+import { FIT_CHOICES } from "@/services/projectFieldInterpreter";
+import { choiceAnswer, fakeJev, scoreAnswer } from "@/test/fakeJev";
 
 import { createProjectFieldHandler } from "./handler";
 import { createProjectFieldRateLimiter } from "./rateLimit";
@@ -58,18 +60,20 @@ const buffaloNow = defineQueryProjection({
 });
 
 const enforceRateLimit = vi.fn().mockResolvedValue({ allowed: true });
-const runner = {
-  run: vi.fn(),
-};
+/** Jev rates every candidate a direct, medium-impact match. */
+const jev = fakeJev(() => ({
+  fit: choiceAnswer(FIT_CHOICES, "direct"),
+  impact: scoreAnswer(1),
+  effort: scoreAnswer(0.2),
+}));
 
 const POST = createProjectFieldHandler({
   createContextId: () => "ctx-api-test",
   enforceRateLimit,
   getCapabilityCatalog: () => capabilityCatalog,
   getBuffaloNowProjection: () => buffaloNow,
-  identify: () => "ip:project-field-test",
   now: () => NOW,
-  runner,
+  jev: jev.run,
 });
 
 function request(
@@ -86,46 +90,6 @@ function request(
 describe("POST /api/project-field", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    runner.run.mockImplementation(async (serialized: string) => {
-      const input = JSON.parse(serialized) as {
-        candidates: Array<{
-          id: string;
-          evidence: Array<{ sourceId: string }>;
-          capabilities: Array<{ id: string }>;
-        }>;
-      };
-      const candidate = input.candidates[0];
-      if (!candidate) {
-        throw new Error("expected a candidate");
-      }
-      return {
-        matches: [
-          {
-            candidateId: candidate.id,
-            fit: "direct",
-            whyItMatters: "The opening describes current inspection work.",
-            evidenceSourceIds: [candidate.evidence[0]?.sourceId],
-            uncertainties: [
-              "An opening does not establish interest in a pilot.",
-            ],
-          },
-        ],
-        meaningfulChanges: [],
-        moves: [
-          {
-            candidateId: candidate.id,
-            capabilityId: candidate.capabilities[0]?.id,
-            title: "Inspect the opening",
-            rationale: "Review the current source-owned requirements.",
-            impact: "medium",
-            effort: "low",
-            timing: "now",
-            evidenceSourceIds: [candidate.evidence[0]?.sourceId],
-            uncertainty: "The opening is not an invitation to propose a pilot.",
-          },
-        ],
-      };
-    });
   });
 
   it("returns grounded ephemeral projections and a Project Brief", async () => {
@@ -171,25 +135,14 @@ describe("POST /api/project-field", () => {
       },
       markdown: expect.stringContaining("# Buffalo Project Brief"),
     });
-    expect(runner.run).toHaveBeenCalledOnce();
-    expect(runner.run.mock.calls[0]?.[1]).toBe("ip:project-field-test");
-    expect(JSON.parse(runner.run.mock.calls[0]?.[0] as string)).toMatchObject({
-      context: {
-        scope: { retention: "ephemeral" },
-        summary: "I am building inspection software for manufacturers.",
-      },
-      candidates: [
-        {
-          id: "jobs.opening:inspection-engineer",
-          recordType: "jobs.opening",
-          payload: {
-            kind: "job",
-            record: { id: "inspection-engineer" },
-          },
-          capabilities: [{ id: "jobs.find-opening" }],
-        },
-      ],
-      comparativeChanges: [],
+    expect(body.projections.projectField.data.matches).toMatchObject([
+      { candidate: { id: "jobs.opening:inspection-engineer" }, fit: "direct" },
+    ]);
+    // One Jev decision per admitted candidate; it sees the work and the record.
+    expect(jev.calls).toHaveBeenCalledOnce();
+    expect(jev.calls.mock.calls[0]?.[0].state).toMatchObject({
+      work: "I am building inspection software for manufacturers.",
+      record: { kind: "job opening", name: "Inspection engineer" },
     });
   });
 
@@ -208,7 +161,7 @@ describe("POST /api/project-field", () => {
       },
     });
     expect(oversizedIntent.status).toBe(400);
-    expect(runner.run).not.toHaveBeenCalled();
+    expect(jev.calls).not.toHaveBeenCalled();
   });
 
   it("rejects an oversized body before parsing or invoking the model", async () => {
@@ -224,7 +177,7 @@ describe("POST /api/project-field", () => {
       },
     });
     expect(enforceRateLimit).not.toHaveBeenCalled();
-    expect(runner.run).not.toHaveBeenCalled();
+    expect(jev.calls).not.toHaveBeenCalled();
   });
 
   it("enforces the body limit when content-length is absent", async () => {
@@ -234,7 +187,7 @@ describe("POST /api/project-field", () => {
 
     expect(response.status).toBe(413);
     expect(enforceRateLimit).toHaveBeenCalledOnce();
-    expect(runner.run).not.toHaveBeenCalled();
+    expect(jev.calls).not.toHaveBeenCalled();
   });
 
   it("passes through rate-limit status while preserving private response headers", async () => {
@@ -251,11 +204,11 @@ describe("POST /api/project-field", () => {
     expect(response.status).toBe(429);
     expect(response.headers.get("Retry-After")).toBe("60");
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(runner.run).not.toHaveBeenCalled();
+    expect(jev.calls).not.toHaveBeenCalled();
   });
 
   it("redacts model failures behind a stable structured error", async () => {
-    runner.run.mockRejectedValueOnce(
+    jev.calls.mockRejectedValueOnce(
       new Error("provider failed with secret-key-material"),
     );
 
@@ -285,10 +238,27 @@ describe("POST /api/project-field", () => {
     expect(body.projections.projectField.data.matches).toEqual([]);
     expect(body.projections.meaningfulChanges.data.changes).toEqual([]);
     expect(body.projections.strongestMoves.data.moves).toEqual([]);
-    expect(runner.run).not.toHaveBeenCalled();
+    expect(jev.calls).not.toHaveBeenCalled();
   });
 
-  it("sends at most 24 admitted candidates to the model", async () => {
+  it("answers 503 when Jev is not configured and a candidate qualifies", async () => {
+    const unconfigured = createProjectFieldHandler({
+      createContextId: () => "ctx-no-jev",
+      enforceRateLimit,
+      getCapabilityCatalog: () => capabilityCatalog,
+      getBuffaloNowProjection: () => buffaloNow,
+      now: () => NOW,
+      jev: null,
+    });
+
+    const response = await unconfigured(
+      request({ intent: "inspection software for manufacturers" }),
+    );
+
+    expect(response.status).toBe(503);
+  });
+
+  it("sends at most 24 admitted candidates to Jev", async () => {
     const jobs = Array.from({ length: 30 }, (_, index) => ({
       ...buffaloNow.data.jobs[0]!,
       id: `inspection-engineer-${index}`,
@@ -303,32 +273,21 @@ describe("POST /api/project-field", () => {
         jobs,
       },
     });
-    const boundedRunner = {
-      run: vi.fn().mockResolvedValue({
-        matches: [],
-        meaningfulChanges: [],
-        moves: [],
-      }),
-    };
     const boundedPost = createProjectFieldHandler({
       createContextId: () => "ctx-bounded-test",
       enforceRateLimit,
       getCapabilityCatalog: () => capabilityCatalog,
       getBuffaloNowProjection: () => projection,
-      identify: () => "ip:bounded-test",
       now: () => NOW,
-      runner: boundedRunner,
+      jev: jev.run,
     });
 
     const response = await boundedPost(
       request({ intent: "inspection software for manufacturers" }),
     );
-    const modelInput = JSON.parse(
-      boundedRunner.run.mock.calls[0]?.[0] as string,
-    ) as { candidates: Array<{ id: string }> };
 
     expect(response.status).toBe(200);
-    expect(modelInput.candidates).toHaveLength(24);
+    expect(jev.calls).toHaveBeenCalledTimes(24);
   });
 });
 
