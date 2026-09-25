@@ -191,3 +191,7 @@ After the backbone landed, twelve follow-on ideas were built in parallel: five g
 - `refresh-events.ts` was rewritten by both the relevance branch and the registry branch. The merge keeps one reader (`readEventFeed`, now with Squarespace), then relevance classification, then the Firestore registry, then dedupe.
 
 **Result.** The fully merged tree passes 2,453 tests across 354 files, typechecks under both configs, and lints clean. A live dry run: 9 community feeds healthy. The erie.gov page and the three broad feeds are skipped because there's no key; they have 271 events waiting for a relevance verdict. The Firestore registry is skipped because there are no credentials. Each skip keeps the source's previous records, so nothing is lost.
+
+## Entry 8: Jev classifies jobs
+
+[Jev decides, the quote checker still owns the facts](entries/jev-jobs.md). Typed Jev decisions for degree, work mode, seniority, and builder fit sit next to the quote-backed facts on the job contract, behind gates read off a calibration table from 41 hand-labeled postings. A full classification of 1,247 jobs took 62 seconds and 1.38M input tokens. A cached rerun took 48 calls. "No degree required" went from matching 0 jobs to 114.
