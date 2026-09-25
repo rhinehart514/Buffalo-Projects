@@ -26,6 +26,8 @@ const ACTIVE_SERVER_OWNED_PATHS = [
   "systemLogs/log-1",
   "builders/owner/savedSearches/search-1",
   "builders/owner/privateContext/alerts",
+  "searchDemand/signal-1",
+  "searchDemandReports/latest",
 ] as const;
 
 const RETIRED_PATHS = [

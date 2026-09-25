@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { recordSearchDemand } from "@/demand/record";
 import { describeIntent, type PublicSearchResponse } from "@/map/publicSearch";
 import { searchPublicMap, type PublicSearchJev } from "@/map/publicSearchJev";
 import type { PublicMapItem } from "@/map/types";
@@ -83,11 +84,19 @@ export function createPublicMapSearchHandler({
         { status: 400 },
       );
     }
+    const items = await getItems();
     const { intent, mode, matches } = await searchPublicMap(
       parsed.data,
-      await getItems(),
+      items,
       jev(request),
     );
+    recordSearchDemand(request, {
+      intent,
+      mode,
+      layers: parsed.data.layers,
+      matches,
+      items,
+    });
     const response: PublicSearchResponse = {
       query: intent.query,
       goal: intent.goal,

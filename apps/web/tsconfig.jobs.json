@@ -13,6 +13,7 @@
     "scripts/refresh-jobs.ts",
     "scripts/jobs-eval.ts",
     "scripts/data-changes.ts",
-    "scripts/alerts-digest.ts"
+    "scripts/alerts-digest.ts",
+    "scripts/search-demand.ts"
   ]
 }
