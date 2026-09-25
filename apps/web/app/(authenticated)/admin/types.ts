@@ -6,6 +6,7 @@ export type Tab =
   | "proposals"
   | "cohort"
   | "discovery"
+  | "events"
   | "logs";
 
 export interface BuilderItem {
