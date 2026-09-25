@@ -2,9 +2,9 @@
 /**
  * Rebuilds src/data/buffalo-events.json from the curated directory CSV plus
  * the reviewed calendar feeds in src/events/feeds.ts. Broad feeds are
- * filtered for relevance under quote-checked model verdicts; without
- * OPENAI_API_KEY only cached verdicts are used and a feed with undecided
- * events keeps its previous records.
+ * filtered for relevance, and cross-source duplicates are merged, under
+ * quote-checked model verdicts; without OPENAI_API_KEY only cached verdicts
+ * are used and anything still undecided keeps its previous state.
  *
  *   pnpm events:refresh            write the artifact and report
  *   pnpm events:refresh --dry-run  write only the report
@@ -20,8 +20,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { parseCuratedEvents } from "../src/events/curated";
+import { dedupeEvents } from "../src/events/dedupe";
 import { EVENT_FEEDS, type EventFeed } from "../src/events/feeds";
-import { parseIcsFeed, type FeedParseResult } from "../src/events/ics";
+import {
+  localDate,
+  parseIcsFeed,
+  type FeedParseResult,
+} from "../src/events/ics";
 import { mergeEventRecords, type FeedAttempt } from "../src/events/merge";
 import { extractPageEvents } from "../src/events/pageEvents";
 import { classifyFeedRelevance } from "../src/events/relevance";
@@ -175,7 +180,24 @@ async function main(): Promise<void> {
   const attempts = await Promise.all(
     EVENT_FEEDS.map((feed) => attemptFeed(feed, now, stats)),
   );
-  const { records, runs } = mergeEventRecords({ curated, attempts, previous });
+  const merged = mergeEventRecords({ curated, attempts, previous });
+  const { runs } = merged;
+  const { records, report: dedupe } = await dedupeEvents({
+    records: merged.records,
+    feeds: EVENT_FEEDS,
+    curatedIds: new Set(curated.map((record) => record.id)),
+    today: localDate(now),
+    cache: extractionCache,
+    create: model,
+  });
+  for (const merge of dedupe.merges) {
+    const run = runs.find(
+      (candidate) => candidate.feedId === merge.loser.feedId,
+    );
+    if (run) {
+      run.published -= 1;
+    }
+  }
   const artifact = EventsArtifactSchema.parse({
     generatedAt: now.toISOString(),
     records,
@@ -189,6 +211,7 @@ async function main(): Promise<void> {
     publishedRecordCount: records.length,
     extraction: stats.extraction,
     classification: stats.classification,
+    dedupe,
     feedRuns: runs,
   });
   if (!dryRun) {
@@ -205,6 +228,9 @@ async function main(): Promise<void> {
       `${run.status.padEnd(8)} ${String(run.published).padStart(3)} ${run.feedId} (${detail})`,
     );
   }
+  console.log(
+    `dedupe: ${dedupe.candidatePairs} candidate pairs, ${dedupe.merges.length} merged, ${dedupe.pending} awaiting a verdict`,
+  );
   console.log(
     `${records.length} records (${curated.length} curated) ${dryRun ? "[dry run]" : `-> ${artifactPath}`}`,
   );
