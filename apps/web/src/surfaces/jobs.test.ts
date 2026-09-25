@@ -37,11 +37,19 @@ describe("Jobs surface projection", () => {
       sourceTier: "canonical-employer",
       freshness: "current",
     });
-    const job: PublishedJob = publishedJob(
-      normalized,
-      "2026-08-31T12:00:00.000Z",
-      "checked-at-source",
-    );
+    const job: PublishedJob = {
+      ...publishedJob(
+        normalized,
+        "2026-08-31T12:00:00.000Z",
+        "checked-at-source",
+      ),
+      classified: {
+        degree: { value: "not_required", confidence: 0.97 },
+        workMode: { value: "hybrid", confidence: 0.99 },
+        seniority: { value: "unstated", confidence: 0.6 },
+        builderFit: null,
+      },
+    };
 
     const projection = projectJobOpening(job, {
       status: "granted",
@@ -83,11 +91,19 @@ describe("Jobs surface projection", () => {
       sourceTier: "canonical-employer",
       freshness: "current",
     });
-    const job: PublishedJob = publishedJob(
-      normalized,
-      "2026-08-31T12:00:00.000Z",
-      "checked-at-source",
-    );
+    const job: PublishedJob = {
+      ...publishedJob(
+        normalized,
+        "2026-08-31T12:00:00.000Z",
+        "checked-at-source",
+      ),
+      classified: {
+        degree: { value: "not_required", confidence: 0.97 },
+        workMode: { value: "hybrid", confidence: 0.99 },
+        seniority: { value: "unstated", confidence: 0.6 },
+        builderFit: null,
+      },
+    };
 
     const projection = projectJobOpening(job, {
       status: "granted",
@@ -99,7 +115,10 @@ describe("Jobs surface projection", () => {
       description: "Build precision parts for a source-owned manufacturer.",
       compensation: "$28 per hour",
       employmentType: "Full Time",
-      workMode: "Onsite",
+      // The hiring system's field wins over the classification.
+      workMode: "Onsite (from the posting)",
+      education: "No degree required (classified)",
+      seniority: "Not listed",
       sector: "Manufacturing",
       postedAt: "2026-08-20",
       deadline: "2026-09-20",

@@ -323,9 +323,43 @@ export const JobFactsSchema = z.strictObject({
 });
 export type JobFacts = z.infer<typeof JobFactsSchema>;
 
+// ━━━ Job classifications ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/**
+ * Labels Jev chooses between: each fact enum plus "unstated", which is also
+ * what a decision below its confidence gate publishes as.
+ */
+export const UNSTATED = "unstated" as const;
+export const DEGREE_CLASSES = [...DEGREE_REQUIREMENTS, UNSTATED] as const;
+export const WORK_MODE_CLASSES = [...FACT_WORK_MODES, UNSTATED] as const;
+export const SENIORITY_CLASSES = [...SENIORITY_LEVELS, UNSTATED] as const;
+
+/**
+ * A typed Jev decision. `confidence` is Jev's calibrated confidence in its
+ * own answer; `value` is that answer only when the confidence passed the gate
+ * in `decisionGates.ts`, and "unstated" (or null for scores) otherwise.
+ */
+function decision<T extends z.ZodType>(value: T) {
+  return z.strictObject({ value, confidence: z.number().min(0).max(1) });
+}
+
+/**
+ * Classifications Jev made from the posting. They are decisions, not facts:
+ * no quote backs them, and a quote-backed fact always wins over them. A null
+ * field was never asked (degree and work mode need a description).
+ */
+export const JobClassificationsSchema = z.strictObject({
+  degree: decision(z.enum(DEGREE_CLASSES)).nullable(),
+  workMode: decision(z.enum(WORK_MODE_CLASSES)).nullable(),
+  seniority: decision(z.enum(SENIORITY_CLASSES)).nullable(),
+  /** 0 (unrelated) to 1 (core work for people building projects, companies, or tech). */
+  builderFit: decision(z.number().min(0).max(1).nullable()).nullable(),
+});
+export type JobClassifications = z.infer<typeof JobClassificationsSchema>;
+
 // ━━━ Published snapshot ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export const JOBS_SNAPSHOT_SCHEMA_VERSION = 2 as const;
+export const JOBS_SNAPSHOT_SCHEMA_VERSION = 3 as const;
 
 export const JobEvidenceBasisSchema = z.enum([
   "source-reported",
@@ -338,6 +372,7 @@ export const PublishedJobSchema = JobPostingSchema.extend({
   checkedAt: z.string(),
   evidenceBasis: JobEvidenceBasisSchema,
   facts: JobFactsSchema,
+  classified: JobClassificationsSchema,
 });
 export type PublishedJob = z.infer<typeof PublishedJobSchema>;
 

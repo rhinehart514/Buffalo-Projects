@@ -113,6 +113,12 @@ export function projectPublicMapFieldItem(
   if (item.mapPlacements) {
     projected.mapPlacements = item.mapPlacements;
   }
+  const fits = (item.openings ?? []).flatMap((opening) =>
+    opening.builderFit === null ? [] : [opening.builderFit],
+  );
+  if (fits.length > 0) {
+    projected.builderFit = Math.max(...fits);
+  }
   return projected;
 }
 

@@ -666,6 +666,49 @@ describe("PublicMapShell", () => {
     expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
   });
 
+  it("orders job organizations by classified builder fit on request", async () => {
+    const user = userEvent.setup();
+    pathname = "/jobs";
+    window.history.replaceState(null, "", "/jobs");
+    const opening = (id: string, builderFit: number | null) => ({
+      id,
+      title: `Opening ${id}`,
+      description: null,
+      detailPath: `/jobs/${id}`,
+      sourceUrl: null,
+      locationLabel: "Buffalo area",
+      compensation: null,
+      deadline: null,
+      freshnessLabel: "Checked Aug 12",
+      sector: "technology",
+      workMode: "unknown",
+      employmentType: "full_time",
+      annualMinimumPay: null,
+      noDegreeRequired: false,
+      degreeBasis: null,
+      builderFit,
+      skills: [],
+    });
+    const jobs: PublicMapItem[] = [
+      { ...items[0]!, id: "job:plain", openings: [opening("clerk", 0)] },
+      { ...items[0]!, id: "job:unrated", openings: [opening("aide", null)] },
+      { ...items[0]!, id: "job:studio", openings: [opening("founding", 1)] },
+    ];
+    render(<PublicMapShell field={fieldProjection(jobs)} nowIso={nowIso} />);
+
+    const order = screen.getByRole("radiogroup", { name: "Order openings" });
+    expect(order).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("radio", { name: "Most relevant to builders" }),
+    );
+    const rows = [...document.querySelectorAll("[data-map-item-id]")].map(
+      (row) => row.getAttribute("data-map-item-id"),
+    );
+    const firstSeen = (id: string) => rows.indexOf(id);
+    expect(firstSeen("job:studio")).toBeLessThan(firstSeen("job:plain"));
+    expect(firstSeen("job:plain")).toBeLessThan(firstSeen("job:unrated"));
+  });
+
   it("keeps the retired Places lens out of the public filters", () => {
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     expect(

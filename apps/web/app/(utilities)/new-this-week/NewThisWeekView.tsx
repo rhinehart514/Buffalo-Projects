@@ -61,17 +61,24 @@ export function NewThisWeekView({
           {jobs.length === 0 ? (
             <p className={styles["empty"]}>No new jobs this week.</p>
           ) : (
-            <ol className={styles["list"]}>
-              {jobs.map((job) => (
-                <li key={job.id}>
-                  <span>
-                    {job.employer} · first seen {formatDay(job.firstSeenAt)}
-                  </span>
-                  <Link href={job.detailPath}>{job.title}</Link>
-                  <p>{[job.location, job.pay].filter(Boolean).join(" · ")}</p>
-                </li>
-              ))}
-            </ol>
+            <>
+              <p className={styles["note"]}>
+                Most relevant to builders first: roles for people building
+                projects, companies, or technology, as classified by a model.
+                Unrated roles come last.
+              </p>
+              <ol className={styles["list"]}>
+                {jobs.map((job) => (
+                  <li key={job.id}>
+                    <span>
+                      {job.employer} · first seen {formatDay(job.firstSeenAt)}
+                    </span>
+                    <Link href={job.detailPath}>{job.title}</Link>
+                    <p>{[job.location, job.pay].filter(Boolean).join(" · ")}</p>
+                  </li>
+                ))}
+              </ol>
+            </>
           )}
         </section>
       </div>

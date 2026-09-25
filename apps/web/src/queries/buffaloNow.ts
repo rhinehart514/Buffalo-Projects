@@ -39,7 +39,10 @@ export interface BuffaloNowJob {
   readonly employmentType?: string;
   readonly annualMinimumPay?: number | null;
   readonly noDegreeRequired?: boolean;
+  readonly degreeBasis?: "posting" | "classified" | null;
   readonly skills?: readonly string[];
+  /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
+  readonly builderFit?: number | null;
 }
 
 export interface BuffaloNowEvent {
@@ -222,7 +225,9 @@ export function getBuffaloNowProjection(
       employmentType: job.employmentType,
       annualMinimumPay: job.annualMinimumPay,
       noDegreeRequired: job.noDegreeRequired,
+      degreeBasis: job.degreeBasis,
       skills: job.skills,
+      builderFit: job.builderFit,
     });
     evidence.push({
       sourceId: job.sourceId,

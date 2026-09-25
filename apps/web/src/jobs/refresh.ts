@@ -9,6 +9,8 @@ import { normalizeSafeUrl } from "./urlSafety";
 
 import { validateSourceLedgerRuns } from "@/publicData/sourceLedger";
 
+export const FORTY_THREE_NORTH_SOURCE_ID = "43north-jobs-43north-org-jobs";
+
 export const MAX_RETAINED_SOURCE_AGE_MS = 14 * 24 * 60 * 60 * 1_000;
 
 export interface CollectedSourcePartition {
@@ -69,13 +71,16 @@ function evidenceWeight(job: PublishedJob): number {
   }
 }
 
+/**
+ * The employer's own hiring system is the authority for its postings: the
+ * 43North board republishes them without the description, and has carried
+ * annual salaries labeled as hourly pay.
+ */
 function preferredJob(left: PublishedJob, right: PublishedJob): PublishedJob {
-  const leftIsFortyThreeNorth =
-    left.sourceId === "43north-jobs-43north-org-jobs";
-  const rightIsFortyThreeNorth =
-    right.sourceId === "43north-jobs-43north-org-jobs";
-  if (leftIsFortyThreeNorth !== rightIsFortyThreeNorth) {
-    return leftIsFortyThreeNorth ? left : right;
+  const leftIsBoard = left.sourceId === FORTY_THREE_NORTH_SOURCE_ID;
+  const rightIsBoard = right.sourceId === FORTY_THREE_NORTH_SOURCE_ID;
+  if (leftIsBoard !== rightIsBoard) {
+    return leftIsBoard ? right : left;
   }
   const weightDifference = evidenceWeight(left) - evidenceWeight(right);
   if (weightDifference !== 0) {

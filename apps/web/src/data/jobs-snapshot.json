@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "generatedAt": "2026-09-23T15:28:16.115Z",
   "jobs": [
     {
@@ -83,6 +83,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -166,6 +172,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -264,6 +276,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -347,6 +365,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -449,6 +473,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -551,6 +581,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -653,6 +689,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -755,6 +797,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -838,6 +886,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -921,6 +975,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -1019,6 +1079,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -1117,6 +1183,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -1215,6 +1287,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -1313,6 +1391,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -1411,6 +1495,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -1513,6 +1603,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -1615,6 +1711,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -1717,6 +1819,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -1819,6 +1927,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -1921,6 +2035,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -2023,6 +2143,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -2125,6 +2251,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -2227,6 +2359,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -2325,6 +2463,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -2423,6 +2567,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -2521,6 +2671,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -2619,6 +2775,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -2702,6 +2864,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -2804,6 +2972,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -2906,6 +3080,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -3008,6 +3188,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -3106,6 +3292,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -3208,6 +3400,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -3306,6 +3504,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -3404,6 +3608,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -3502,6 +3712,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -3600,6 +3816,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -3702,6 +3924,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -3804,6 +4032,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -3906,6 +4140,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -4008,6 +4248,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -4110,6 +4356,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -4212,6 +4464,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -4314,6 +4572,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -4416,6 +4680,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -4514,6 +4784,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -4612,6 +4888,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -4710,6 +4992,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -4808,6 +5096,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -4906,6 +5200,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -5008,6 +5308,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -5091,6 +5397,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -5174,6 +5486,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -5253,6 +5571,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -5355,6 +5679,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -5434,6 +5764,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -5536,6 +5872,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -5634,6 +5976,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -5732,6 +6080,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -5830,6 +6184,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -5928,6 +6288,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -6011,6 +6377,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -6094,6 +6466,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -6196,6 +6574,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -6294,6 +6678,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -6392,6 +6782,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -6494,6 +6890,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -6592,6 +6994,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -6690,6 +7098,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -6792,6 +7206,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -6871,6 +7291,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -6973,6 +7399,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -7075,6 +7507,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -7177,6 +7615,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -7275,6 +7719,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -7373,6 +7823,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -7475,6 +7931,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -7577,6 +8039,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -7675,6 +8143,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -7777,6 +8251,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -7875,6 +8355,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -7977,6 +8463,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -8079,6 +8571,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -8162,6 +8660,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -8264,6 +8768,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -8366,6 +8876,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -8468,6 +8984,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -8570,6 +9092,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -8672,6 +9200,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -8774,6 +9308,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -8876,6 +9416,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -8974,6 +9520,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -9072,6 +9624,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -9170,6 +9728,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -9268,6 +9832,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -9351,6 +9921,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -9449,6 +10025,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -9551,6 +10133,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -9634,6 +10222,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -9717,6 +10311,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -9815,6 +10415,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -9913,6 +10519,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -9996,6 +10608,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -10094,6 +10712,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -10192,6 +10816,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -10294,6 +10924,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -10377,6 +11013,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -10460,6 +11102,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -10562,6 +11210,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -10664,6 +11318,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -10762,6 +11422,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -10860,6 +11526,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -10939,6 +11611,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -11037,6 +11715,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -11135,6 +11819,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -11233,6 +11923,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -11312,6 +12008,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -11410,6 +12112,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -11508,6 +12216,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -11591,6 +12305,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -11674,6 +12394,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -11757,6 +12483,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -11855,6 +12587,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -11957,6 +12695,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -12055,6 +12799,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -12134,6 +12884,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -12232,6 +12988,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -12334,6 +13096,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -12436,6 +13204,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -12538,6 +13312,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -12640,6 +13420,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -12723,6 +13509,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -12821,6 +13613,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -12923,6 +13721,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -13025,6 +13829,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -13108,6 +13918,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -13210,6 +14026,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -13312,6 +14134,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -13410,6 +14238,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -13512,6 +14346,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -13614,6 +14454,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -13716,6 +14562,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -13818,6 +14670,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -13901,6 +14759,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -13984,6 +14848,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -14086,6 +14956,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -14184,6 +15060,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -14267,6 +15149,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -14365,6 +15253,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -14467,6 +15361,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -14546,6 +15446,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -14648,6 +15554,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -14750,6 +15662,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -14852,6 +15770,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -14954,6 +15878,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -15056,6 +15986,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -15158,6 +16094,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -15237,6 +16179,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -15339,6 +16287,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -15422,6 +16376,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -15524,6 +16484,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -15622,6 +16588,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -15720,6 +16692,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -15822,6 +16800,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -15924,6 +16908,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -16026,6 +17016,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -16124,6 +17120,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -16222,6 +17224,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -16324,6 +17332,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -16426,6 +17440,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -16528,6 +17548,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -16611,6 +17637,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -16713,6 +17745,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -16796,6 +17834,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -16894,6 +17938,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -16992,6 +18042,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -17075,6 +18131,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -17173,6 +18235,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -17271,6 +18339,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -17369,6 +18443,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -17471,6 +18551,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -17573,6 +18659,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -17671,6 +18763,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -17769,6 +18867,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -17871,6 +18975,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -17969,6 +19079,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -18052,6 +19168,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -18135,6 +19257,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -18218,6 +19346,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -18320,6 +19454,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -18422,6 +19562,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -18524,6 +19670,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -18622,6 +19774,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -18705,6 +19863,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -18807,6 +19971,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -18909,6 +20079,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -19007,6 +20183,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -19109,6 +20291,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -19207,6 +20395,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -19286,6 +20480,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -19384,6 +20584,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -19486,6 +20692,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -19588,6 +20800,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -19690,6 +20908,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -19792,6 +21016,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -19894,6 +21124,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -19996,6 +21232,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -20098,6 +21340,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -20200,6 +21448,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -20302,6 +21556,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -20385,6 +21645,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -20487,6 +21753,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -20570,6 +21842,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -20668,6 +21946,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -20770,6 +22054,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -20853,6 +22143,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -20955,6 +22251,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -21053,6 +22355,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -21151,6 +22459,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -21234,6 +22548,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -21336,6 +22656,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -21438,6 +22764,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -21536,6 +22868,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -21638,6 +22976,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -21740,6 +23084,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -21842,6 +23192,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -21944,6 +23300,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -22046,6 +23408,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -22148,6 +23516,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -22250,6 +23624,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -22352,6 +23732,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -22454,6 +23840,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -22556,6 +23948,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -22654,6 +24052,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -22737,6 +24141,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -22839,6 +24249,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -22941,6 +24357,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -23043,6 +24465,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -23145,6 +24573,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -23228,6 +24662,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -23330,6 +24770,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -23432,6 +24878,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -23534,6 +24986,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -23636,6 +25094,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -23738,6 +25202,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -23840,6 +25310,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -23942,6 +25418,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -24044,6 +25526,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -24142,6 +25630,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -24225,6 +25719,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -24327,6 +25827,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -24429,6 +25935,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -24531,6 +26043,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -24633,6 +26151,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -24735,6 +26259,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -24837,6 +26367,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -24920,6 +26456,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -25003,6 +26545,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -25105,6 +26653,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -25203,6 +26757,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -25301,6 +26861,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -25399,6 +26965,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -25501,6 +27073,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -25603,6 +27181,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -25705,6 +27289,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -25807,6 +27397,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -25890,6 +27486,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -25992,6 +27594,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -26094,6 +27702,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -26196,6 +27810,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -26298,6 +27918,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -26400,6 +28026,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -26502,6 +28134,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -26604,6 +28242,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -26706,6 +28350,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -26808,6 +28458,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -26910,6 +28566,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -26993,6 +28655,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -27095,6 +28763,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -27193,6 +28867,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -27295,6 +28975,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -27378,6 +29064,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -27461,6 +29153,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -27563,6 +29261,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -27642,6 +29346,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -27721,6 +29431,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -27800,6 +29516,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -27879,6 +29601,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -27981,6 +29709,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -28064,6 +29798,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -28147,6 +29887,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -28245,6 +29991,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -28347,6 +30099,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -28430,6 +30188,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -28532,6 +30296,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -28634,6 +30404,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -28732,6 +30508,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -28815,6 +30597,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -28898,6 +30686,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -28981,6 +30775,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -29064,6 +30864,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -29147,6 +30953,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -29230,6 +31042,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -29313,6 +31131,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -29396,6 +31220,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -29479,6 +31309,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -29562,6 +31398,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -29641,6 +31483,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -29720,6 +31568,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -29799,6 +31653,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -29878,6 +31738,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -29957,6 +31823,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -30036,6 +31908,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -30115,6 +31993,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -30194,6 +32078,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -30273,6 +32163,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -30352,6 +32248,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -30431,6 +32333,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -30510,6 +32418,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -30593,6 +32507,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -30676,6 +32596,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -30759,6 +32685,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -30842,6 +32774,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -30925,6 +32863,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -31008,6 +32952,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -31091,6 +33041,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -31174,6 +33130,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -31257,6 +33219,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -31340,6 +33308,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -31423,6 +33397,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -31506,6 +33486,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -31589,6 +33575,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -31672,6 +33664,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -31755,6 +33753,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -31838,6 +33842,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -31921,6 +33931,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -32004,6 +34020,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -32087,6 +34109,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -32170,6 +34198,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -32253,6 +34287,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -32336,6 +34376,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -32419,6 +34465,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -32502,6 +34554,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -32585,6 +34643,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -32668,6 +34732,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -32751,6 +34821,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -32834,6 +34910,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -32917,6 +34999,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33000,6 +35088,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33083,6 +35177,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33166,6 +35266,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33249,6 +35355,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33332,6 +35444,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33415,6 +35533,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33498,6 +35622,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33581,6 +35711,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33664,6 +35800,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33747,6 +35889,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33830,6 +35978,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33913,6 +36067,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -33996,6 +36156,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -34079,6 +36245,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -34162,6 +36334,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -34245,6 +36423,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -34328,6 +36512,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -34411,6 +36601,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -34494,6 +36690,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -34577,6 +36779,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -34660,6 +36868,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -34743,6 +36957,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -34826,6 +37046,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -34909,6 +37135,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -34992,6 +37224,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -35075,6 +37313,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -35158,6 +37402,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -35241,6 +37491,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -35324,6 +37580,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -35407,6 +37669,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -35490,6 +37758,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -35573,6 +37847,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -35656,6 +37936,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -35739,6 +38025,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -35822,6 +38114,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -35905,6 +38203,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -35988,6 +38292,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -36071,6 +38381,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -36154,6 +38470,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -36237,6 +38559,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -36320,6 +38648,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -36403,6 +38737,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -36486,6 +38826,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -36569,6 +38915,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -36652,6 +39004,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -36735,6 +39093,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -36818,6 +39182,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -36901,6 +39271,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -36984,6 +39360,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -37067,6 +39449,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -37150,6 +39538,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -37233,6 +39627,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -37316,6 +39716,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -37399,6 +39805,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -37482,6 +39894,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -37565,6 +39983,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -37648,6 +40072,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -37731,6 +40161,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -37814,6 +40250,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -37897,6 +40339,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -37980,6 +40428,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -38063,6 +40517,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -38146,6 +40606,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -38229,6 +40695,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -38312,6 +40784,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -38395,6 +40873,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -38478,6 +40962,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -38561,6 +41051,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -38644,6 +41140,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -38727,6 +41229,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -38810,6 +41318,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -38893,6 +41407,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -38976,6 +41496,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -39059,6 +41585,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -39142,6 +41674,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -39225,6 +41763,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -39308,6 +41852,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -39391,6 +41941,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -39474,6 +42030,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -39557,6 +42119,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -39640,6 +42208,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -39723,6 +42297,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -39806,6 +42386,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -39889,6 +42475,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -39972,6 +42564,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -40055,6 +42653,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -40138,6 +42742,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -40221,6 +42831,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -40304,6 +42920,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -40387,6 +43009,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -40470,6 +43098,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -40553,6 +43187,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -40636,6 +43276,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -40719,6 +43365,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -40802,6 +43454,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -40885,6 +43543,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -40968,6 +43632,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -41051,6 +43721,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -41134,6 +43810,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -41217,6 +43899,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -41300,6 +43988,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -41383,6 +44077,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -41466,6 +44166,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -41549,6 +44255,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -41632,6 +44344,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -41715,6 +44433,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -41798,6 +44522,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -41881,6 +44611,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -41964,6 +44700,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -42047,6 +44789,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -42130,6 +44878,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -42213,6 +44967,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -42296,6 +45056,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -42379,6 +45145,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -42462,6 +45234,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -42545,6 +45323,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -42628,6 +45412,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -42711,6 +45501,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -42794,6 +45590,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -42877,6 +45679,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -42960,6 +45768,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -43043,6 +45857,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -43126,6 +45946,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -43209,6 +46035,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -43292,6 +46124,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -43375,6 +46213,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -43458,6 +46302,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -43541,6 +46391,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -43624,6 +46480,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -43707,6 +46569,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -43790,6 +46658,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -43873,6 +46747,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -43956,6 +46836,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -44039,6 +46925,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -44122,6 +47014,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -44205,6 +47103,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -44288,6 +47192,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -44371,6 +47281,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -44454,6 +47370,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -44537,6 +47459,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -44620,6 +47548,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -44703,6 +47637,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -44786,6 +47726,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -44869,6 +47815,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -44952,6 +47904,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -45035,6 +47993,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -45118,6 +48082,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -45201,6 +48171,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -45284,6 +48260,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -45367,6 +48349,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -45450,6 +48438,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -45533,6 +48527,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -45616,6 +48616,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -45699,6 +48705,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -45782,6 +48794,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -45865,6 +48883,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -45948,6 +48972,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -46031,6 +49061,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -46114,6 +49150,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -46197,6 +49239,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -46280,6 +49328,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -46363,6 +49417,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -46446,6 +49506,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -46529,6 +49595,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -46612,6 +49684,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -46695,6 +49773,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -46778,6 +49862,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -46861,6 +49951,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -46944,6 +50040,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47027,6 +50129,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47110,6 +50218,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47193,6 +50307,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47276,6 +50396,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47359,6 +50485,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47442,6 +50574,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47521,6 +50659,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47600,6 +50744,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47679,6 +50829,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47758,6 +50914,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47837,6 +50999,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47916,6 +51084,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -47995,6 +51169,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -48074,6 +51254,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -48153,6 +51339,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -48232,6 +51424,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -48311,6 +51509,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -48390,6 +51594,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -48469,6 +51679,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -48548,6 +51764,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -48627,6 +51849,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -48706,6 +51934,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -48785,6 +52019,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -48864,6 +52104,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -48943,6 +52189,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49022,6 +52274,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49101,6 +52359,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49180,6 +52444,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49259,6 +52529,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49338,6 +52614,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49417,6 +52699,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49496,6 +52784,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49575,6 +52869,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49654,6 +52954,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49733,6 +53039,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49812,6 +53124,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49891,6 +53209,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -49970,6 +53294,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50049,6 +53379,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50128,6 +53464,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50207,6 +53549,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50286,6 +53634,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50365,6 +53719,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50444,6 +53804,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50523,6 +53889,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50602,6 +53974,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50681,6 +54059,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50760,6 +54144,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50839,6 +54229,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50918,6 +54314,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -50997,6 +54399,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -51076,6 +54484,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -51155,6 +54569,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -51234,6 +54654,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -51313,6 +54739,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -51392,6 +54824,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -51471,6 +54909,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -51550,6 +54994,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -51629,6 +55079,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -51708,6 +55164,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -51787,6 +55249,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -51866,6 +55334,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -51945,6 +55419,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52024,6 +55504,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52103,6 +55589,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52182,6 +55674,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52261,6 +55759,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52340,6 +55844,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52419,6 +55929,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52498,6 +56014,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52577,6 +56099,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52656,6 +56184,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52735,6 +56269,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52814,6 +56354,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52893,6 +56439,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -52972,6 +56524,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53051,6 +56609,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53130,6 +56694,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53209,6 +56779,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53288,6 +56864,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53367,6 +56949,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53446,6 +57034,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53525,6 +57119,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53604,6 +57204,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53683,6 +57289,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53762,6 +57374,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53841,6 +57459,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53920,6 +57544,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -53999,6 +57629,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -54078,6 +57714,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -54157,6 +57799,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -54236,6 +57884,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -54315,6 +57969,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -54394,6 +58054,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -54473,6 +58139,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -54552,6 +58224,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -54631,6 +58309,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -54710,6 +58394,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -54789,6 +58479,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -54868,6 +58564,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -54947,6 +58649,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55026,6 +58734,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55105,6 +58819,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55184,6 +58904,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55263,6 +58989,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55342,6 +59074,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55421,6 +59159,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55500,6 +59244,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55579,6 +59329,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55658,6 +59414,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55737,6 +59499,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55816,6 +59584,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55895,6 +59669,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -55974,6 +59754,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -56053,6 +59839,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -56132,6 +59924,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -56211,6 +60009,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -56290,6 +60094,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -56369,6 +60179,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -56448,6 +60264,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -56527,6 +60349,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -56606,6 +60434,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -56685,6 +60519,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -56764,6 +60604,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -56843,6 +60689,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -56922,6 +60774,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57001,6 +60859,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57080,6 +60944,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57159,6 +61029,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57238,6 +61114,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57317,6 +61199,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57396,6 +61284,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57475,6 +61369,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57554,6 +61454,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57633,6 +61539,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57712,6 +61624,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57791,6 +61709,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57870,6 +61794,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -57949,6 +61879,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58028,6 +61964,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58107,6 +62049,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58186,6 +62134,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58265,6 +62219,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58344,6 +62304,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58423,6 +62389,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58502,6 +62474,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58581,6 +62559,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58660,6 +62644,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58739,6 +62729,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58818,6 +62814,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58897,6 +62899,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -58976,6 +62984,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -59055,6 +63069,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -59134,6 +63154,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -59213,6 +63239,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -59292,6 +63324,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -59371,6 +63409,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -59450,6 +63494,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -59529,6 +63579,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -59608,6 +63664,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -59687,6 +63749,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -59766,6 +63834,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -59845,6 +63919,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -59924,6 +64004,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60003,6 +64089,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60082,6 +64174,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60161,6 +64259,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60240,6 +64344,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60319,6 +64429,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60398,6 +64514,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60477,6 +64599,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60556,6 +64684,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60635,6 +64769,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60714,6 +64854,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60793,6 +64939,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60872,6 +65024,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -60951,6 +65109,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61030,6 +65194,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61109,6 +65279,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61188,6 +65364,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61267,6 +65449,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61346,6 +65534,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61425,6 +65619,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61504,6 +65704,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61587,6 +65793,12 @@
         },
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61666,6 +65878,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61745,6 +65963,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61824,6 +66048,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61903,6 +66133,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -61982,6 +66218,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -62061,6 +66303,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     },
     {
@@ -62140,6 +66388,12 @@
         "workMode": null,
         "seniority": null,
         "skills": []
+      },
+      "classified": {
+        "degree": null,
+        "workMode": null,
+        "seniority": null,
+        "builderFit": null
       }
     }
   ],

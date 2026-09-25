@@ -6,7 +6,9 @@ import {
   JOB_OPPORTUNITY_KINDS,
   JOB_SEARCH_DEFAULT_LIMIT,
   JOB_SEARCH_MAX_LIMIT,
+  JOB_SEARCH_SORTS,
   JOB_SECTORS,
+  JOB_SENIORITY_LEVELS,
   JOB_SOURCE_TIERS,
   JOB_WORK_MODES,
   getPublishedJobById,
@@ -59,7 +61,13 @@ export const searchJobsMcpInputSchema = z
       .boolean()
       .optional()
       .describe(
-        "Only openings whose posting says a degree is not needed, only preferred, or replaceable by experience, or asks for at most a high school diploma. Postings silent on education are excluded.",
+        "Only openings whose posting says a degree is not needed, only preferred, or replaceable by experience, or asks for at most a high school diploma, or that were classified that way with high confidence. Postings silent on education are excluded. Each result's attributes.degree.basis says which.",
+      ),
+    seniority: z
+      .enum(JOB_SENIORITY_LEVELS)
+      .optional()
+      .describe(
+        "Only openings at this level, as the posting states it or as classified with high confidence (attributes.seniority.basis says which).",
       ),
     skill: z
       .string()
@@ -70,6 +78,12 @@ export const searchJobsMcpInputSchema = z
         'A skill, tool, or license tag read from the posting, such as "python", "cdl", or "forklift".',
       ),
     newSince: validDate.optional(),
+    sort: z
+      .enum(JOB_SEARCH_SORTS)
+      .default("newest")
+      .describe(
+        '"newest" lists the most recently posted first. "builder-fit" lists openings most relevant to people building projects, companies, or technology first (a classification, attributes.builderFit from 0 to 1; unknown fit last).',
+      ),
     cursor: z.string().min(1).max(512).optional(),
     limit: z
       .number()
@@ -105,8 +119,10 @@ function toSearchQuery(input: SearchJobsMcpInput): JobSearchQuery {
     compensationPeriod: input.compensationPeriod ?? null,
     payDisclosed: input.payDisclosed ?? false,
     noDegreeRequired: input.noDegreeRequired ?? false,
+    seniority: input.seniority ?? null,
     skill: input.skill?.trim() || null,
     newSince: input.newSince ? new Date(input.newSince) : null,
+    sort: input.sort,
     cursor: input.cursor ?? null,
     limit: input.limit,
   };
@@ -143,6 +159,7 @@ function toAgentJob(
     employmentType: job.employmentType,
     compensation: toAgentCompensation(job.compensation),
     facts: job.facts,
+    attributes: job.attributes,
     postedAt: job.postedAt,
     deadline: job.deadline,
     checkedAt: job.checkedAt,
@@ -189,6 +206,7 @@ export function createJobsMcpServer(
         "Send only non-identifying search criteria. Never send a resume, candidate identity, contact information, case notes, disability information, or immigration status.",
         "Present checkedAt, source attribution, disclosed compensation provenance, and the canonical application URL with every recommendation.",
         "facts (pay, degree, experience, workMode, seniority, skills) are read from the posting; each carries the quote that states it. A null fact means the posting does not say, not no.",
+        'attributes (workMode, degree, seniority) give the value filters use, with basis "posting" (stated in the posting or its hiring system) or "classified" (a model classification with its confidence, not a quote). Say "classified" when you rely on one. attributes.builderFit (0-1) is a classification of relevance to builders.',
         "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",
       ].join("\n"),
     },

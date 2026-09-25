@@ -41,6 +41,30 @@ describe("new this week", () => {
     expect(update.events.map((event) => event.id)).toEqual([newEvent.id]);
   });
 
+  it("ranks new jobs by builder fit, unknown fit last", () => {
+    const [a, b, c] = projection.data.jobs;
+    if (!a || !b || !c) {
+      throw new Error("expected three published jobs");
+    }
+    const withFit = {
+      ...projection,
+      data: {
+        ...projection.data,
+        jobs: [
+          { ...a, builderFit: null },
+          { ...b, builderFit: 0.33 },
+          { ...c, builderFit: 1 },
+        ],
+      },
+    };
+    const seen = { firstSeenAt: "2026-09-24T12:00:00.000Z", removedAt: null };
+    const update = selectNewThisWeek(withFit, {
+      ...ledger,
+      jobs: { [a.id]: seen, [b.id]: seen, [c.id]: seen },
+    });
+    expect(update.jobs.map((job) => job.id)).toEqual([c.id, b.id, a.id]);
+  });
+
   it("keys the committed ledger by published job and event ids", () => {
     expect(
       projection.data.jobs.filter(

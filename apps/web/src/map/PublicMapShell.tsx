@@ -133,6 +133,21 @@ const EVENT_TIME_OPTIONS = EVENT_TIME_SCOPES.map(({ id, label }) => ({
   label,
 }));
 
+type JobOrder = "nearby" | "builders";
+
+const JOB_ORDER_OPTIONS: ReadonlyArray<{ value: JobOrder; label: string }> = [
+  { value: "nearby", label: "Nearby" },
+  { value: "builders", label: "Most relevant to builders" },
+];
+
+/** Highest classified builder fit first; organizations with none come last. */
+function byBuilderFit(
+  left: PublicMapFieldItem,
+  right: PublicMapFieldItem,
+): number {
+  return (right.builderFit ?? -1) - (left.builderFit ?? -1);
+}
+
 interface MixedResultGroup {
   id: "organizations" | "openings" | "events" | "places";
   label: string;
@@ -850,6 +865,7 @@ export function PublicMapShell({
   );
   const [eventTimeScope, setEventTimeScope] =
     useState<EventTimeScope>("upcoming");
+  const [jobOrder, setJobOrder] = useState<JobOrder>("nearby");
   const [now, setNow] = useState(() => new Date(nowIso));
   const [selectedId, setSelectedId] = useState<string | null>(
     initialView.selectedId,
@@ -1033,6 +1049,7 @@ export function PublicMapShell({
     return savedOnly ? matches.filter((item) => saved.has(item.id)) : matches;
   }, [deferredQuery, items, layers, saved, savedOnly]);
   const eventOnly = layers.length === 1 && layers[0] === "event";
+  const jobOnly = layers.length === 1 && layers[0] === "job";
   const visibleItems = useMemo(
     () =>
       eventOnly
@@ -1071,10 +1088,10 @@ export function PublicMapShell({
       resultItems.filter((item) => isInsideBounds(item, viewportBounds)),
     );
     const nearbyIds = new Set(nearby.map((item) => item.id));
-    const results = [
-      ...nearby,
-      ...resultItems.filter((item) => !nearbyIds.has(item.id)),
-    ];
+    const results =
+      jobOnly && jobOrder === "builders"
+        ? [...resultItems].sort(byBuilderFit)
+        : [...nearby, ...resultItems.filter((item) => !nearbyIds.has(item.id))];
     const focus = eventOnly
       ? (results
           .map((item) => ({
@@ -1113,7 +1130,7 @@ export function PublicMapShell({
         publicMapItemLayers(item).includes("place"),
       ).length,
     };
-  }, [eventOnly, now, resultItems, viewportBounds]);
+  }, [eventOnly, jobOnly, jobOrder, now, resultItems, viewportBounds]);
   const activeLens =
     layers.length === LAYERS.length
       ? "all"
@@ -1550,12 +1567,22 @@ export function PublicMapShell({
                 </nav>
               </div>
               {eventOnly ? (
-                <div className={styles["eventTimeRow"]}>
+                <div className={styles["lensOptionRow"]}>
                   <SegmentedControl
                     label="Event time"
                     options={EVENT_TIME_OPTIONS}
                     value={eventTimeScope}
                     onValueChange={setEventTimeScope}
+                  />
+                </div>
+              ) : null}
+              {jobOnly ? (
+                <div className={styles["lensOptionRow"]}>
+                  <SegmentedControl
+                    label="Order openings"
+                    options={JOB_ORDER_OPTIONS}
+                    value={jobOrder}
+                    onValueChange={setJobOrder}
                   />
                 </div>
               ) : null}

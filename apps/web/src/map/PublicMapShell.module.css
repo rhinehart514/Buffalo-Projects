@@ -190,7 +190,7 @@
 .lensBar nav > div {
   width: 100%;
 }
-.eventTimeRow {
+.lensOptionRow {
   padding: 0 24px 16px;
   flex: none;
 }
@@ -957,7 +957,7 @@
     display: none;
   }
   .lensBar,
-  .eventTimeRow {
+  .lensOptionRow {
     padding-bottom: 12px;
   }
   .mapStage {
@@ -1273,16 +1273,16 @@
 }
 
 @media (max-width: 840px) {
-  .eventTimeRow :global(.ui-segment-label) {
+  .lensOptionRow :global(.ui-segment-label) {
     padding-inline: 4px;
     font-size: 12px;
   }
   .lensBar :global(.ui-segment-grid),
-  .eventTimeRow :global(.ui-segment-grid) {
+  .lensOptionRow :global(.ui-segment-grid) {
     min-height: 44px;
   }
   .lensBar :global(.ui-segment-label),
-  .eventTimeRow :global(.ui-segment-label) {
+  .lensOptionRow :global(.ui-segment-label) {
     min-height: 44px;
   }
   .shell:has(.inspector[inert]) .workspacePanel {

@@ -43,6 +43,8 @@ const items: PublicMapItem[] = [
         employmentType: "full_time",
         annualMinimumPay: 55_000,
         noDegreeRequired: true,
+        degreeBasis: "posting",
+        builderFit: null,
         skills: ["figma"],
       },
       {
@@ -61,6 +63,8 @@ const items: PublicMapItem[] = [
         employmentType: "full_time",
         annualMinimumPay: 130_000,
         noDegreeRequired: false,
+        degreeBasis: null,
+        builderFit: null,
         skills: [],
       },
     ],
@@ -155,6 +159,8 @@ const acceptanceItems: PublicMapItem[] = [
         employmentType: "full_time",
         annualMinimumPay: 45_000,
         noDegreeRequired: false,
+        degreeBasis: null,
+        builderFit: null,
         skills: [],
       },
     ],
@@ -183,6 +189,8 @@ const acceptanceItems: PublicMapItem[] = [
         employmentType: "full_time",
         annualMinimumPay: 60_000,
         noDegreeRequired: false,
+        degreeBasis: null,
+        builderFit: null,
         skills: [],
       },
     ],
@@ -295,6 +303,24 @@ describe("public search", () => {
       matchingOpeningIds: ["designer"],
     });
     expect(matches[0]?.why).toContain("The posting says no degree is required");
+  });
+
+  it("says when a no-degree answer was classified rather than stated", () => {
+    const [organization] = items;
+    const classified: PublicMapItem = {
+      ...organization!,
+      openings: organization!.openings!.map((opening) =>
+        opening.id === "designer"
+          ? { ...opening, degreeBasis: "classified" as const }
+          : opening,
+      ),
+    };
+    const matches = rankPublicMapItems(
+      [classified],
+      buildLocalSearchIntent("jobs with no degree required"),
+      ["job"],
+    );
+    expect(matches[0]?.why).toContain("Classified as not requiring a degree");
   });
 
   it("matches skill tags read from the posting", () => {

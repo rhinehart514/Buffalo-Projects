@@ -1,10 +1,15 @@
 import {
   PAY_PERIODS,
+  UNSTATED,
   type Compensation,
+  type DEGREE_REQUIREMENTS,
+  type FACT_WORK_MODES,
+  type JobClassifications,
   type JobFacts,
   type JobPay,
   type JobPosting,
   type PublishedJob,
+  type SENIORITY_LEVELS,
   type WorkMode,
 } from "./schema";
 
@@ -18,6 +23,13 @@ export const NO_DESCRIPTION_FACTS: DescriptionFacts = {
   workMode: null,
   seniority: null,
   skills: [],
+};
+
+export const NO_CLASSIFICATIONS: JobClassifications = {
+  degree: null,
+  workMode: null,
+  seniority: null,
+  builderFit: null,
 };
 
 function isPayPeriod(value: string): value is JobPay["period"] {
@@ -107,13 +119,85 @@ export function publishedJob(
     checkedAt,
     evidenceBasis,
     facts: sourceFieldFacts(posting),
+    classified: NO_CLASSIFICATIONS,
   };
 }
 
 // ━━━ Reads used by search and filters ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+/**
+ * Where a value came from: "posting" is a quote-backed fact or a hiring-system
+ * field; "classified" is a Jev decision that passed its confidence gate.
+ */
+export type ValueBasis = "posting" | "classified";
+
+export interface AttributedValue<T extends string> {
+  value: T;
+  basis: ValueBasis;
+  /** Jev's confidence for a classified value; null for a posting fact. */
+  confidence: number | null;
+}
+
+function fromPosting<T extends string>(value: T): AttributedValue<T> {
+  return { value, basis: "posting", confidence: null };
+}
+
+function fromClassification<T extends string>(
+  decision: { value: T | typeof UNSTATED; confidence: number } | null,
+): AttributedValue<T> | null {
+  return decision === null || decision.value === UNSTATED
+    ? null
+    : {
+        value: decision.value,
+        basis: "classified",
+        confidence: decision.confidence,
+      };
+}
+
+export type StatedWorkMode = (typeof FACT_WORK_MODES)[number];
+export type DegreeNeed = (typeof DEGREE_REQUIREMENTS)[number];
+export type SeniorityLevel = (typeof SENIORITY_LEVELS)[number];
+
+/** A posting fact first, then an accepted classification. */
+export function jobWorkMode(
+  job: PublishedJob,
+): AttributedValue<StatedWorkMode> | null {
+  const fact = job.facts.workMode?.value;
+  return fact ? fromPosting(fact) : fromClassification(job.classified.workMode);
+}
+
+/**
+ * "not_required" also covers postings that ask for no more than a high school
+ * diploma, which is how the no-degree filter reads them.
+ */
+export function jobDegree(
+  job: PublishedJob,
+): AttributedValue<DegreeNeed> | null {
+  const fact = job.facts.degree?.value;
+  if (fact) {
+    return fromPosting(
+      fact.level === "high_school" ? "not_required" : fact.requirement,
+    );
+  }
+  return fromClassification(job.classified.degree);
+}
+
+export function jobSeniority(
+  job: PublishedJob,
+): AttributedValue<SeniorityLevel> | null {
+  const fact = job.facts.seniority?.value;
+  return fact
+    ? fromPosting(fact)
+    : fromClassification(job.classified.seniority);
+}
+
+/** Accepted builder fit from 0 to 1, or null when unknown. */
+export function builderFit(job: PublishedJob): number | null {
+  return job.classified.builderFit?.value ?? null;
+}
+
 export function factWorkMode(job: PublishedJob): WorkMode {
-  return job.facts.workMode?.value ?? job.workMode;
+  return jobWorkMode(job)?.value ?? job.workMode;
 }
 
 const ANNUAL_FACTOR: Record<JobPay["period"], number> = {
@@ -132,15 +216,12 @@ export function annualMinimumPay(job: PublishedJob): number | null {
 
 /**
  * True when the posting says a degree is not needed, only preferred, or
- * replaceable by experience, or asks for no more than a high school diploma.
- * Postings that say nothing about education do not match.
+ * replaceable by experience, or asks for no more than a high school diploma,
+ * or Jev classified it that way past its gate. Silent postings do not match.
  */
 export function noDegreeRequired(job: PublishedJob): boolean {
-  const degree = job.facts.degree?.value;
-  return (
-    degree !== undefined &&
-    (degree.requirement !== "required" || degree.level === "high_school")
-  );
+  const degree = jobDegree(job);
+  return degree !== null && degree.value !== "required";
 }
 
 export function skillTags(job: PublishedJob): string[] {
@@ -154,11 +235,15 @@ export interface JobFactFilters {
   payPeriod: string | null;
   payDisclosed: boolean;
   noDegreeRequired: boolean;
+  seniority: SeniorityLevel | null;
   /** A skill tag, matched case-insensitively. */
   skill: string | null;
 }
 
-/** The fact filters shared by the jobs API, search service, and MCP. */
+/**
+ * The filters shared by the jobs API, search service, and MCP. Each reads a
+ * posting fact first and an accepted Jev classification second.
+ */
 export function matchesFactFilters(
   job: PublishedJob,
   filters: JobFactFilters,
@@ -180,6 +265,12 @@ export function matchesFactFilters(
     return false;
   }
   if (filters.noDegreeRequired && !noDegreeRequired(job)) {
+    return false;
+  }
+  if (
+    filters.seniority !== null &&
+    jobSeniority(job)?.value !== filters.seniority
+  ) {
     return false;
   }
   if (

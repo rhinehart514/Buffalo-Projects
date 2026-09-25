@@ -6,6 +6,13 @@ import type {
 import { z } from "zod";
 
 import {
+  jobDegree,
+  jobSeniority,
+  jobWorkMode,
+  type AttributedValue,
+  type DegreeNeed,
+} from "@/jobs/facts";
+import {
   collectionSlug,
   formatCompensation,
   formatJobValue,
@@ -27,6 +34,8 @@ interface JobOpeningViewFields {
   readonly compensation: string;
   readonly employmentType: string;
   readonly workMode: string;
+  readonly education: string;
+  readonly seniority: string;
   readonly sector: string;
   readonly postedAt: string | null;
   readonly deadline: string | null;
@@ -53,7 +62,9 @@ const jobOpeningProjectionDataSchema = z.object({
   country: nullableString.catch(null),
   compensation: z.string().catch("Not listed"),
   employmentType: z.string().catch("Unknown"),
-  workMode: z.string().catch("Unknown"),
+  workMode: z.string().catch("Not listed"),
+  education: z.string().catch("Not listed"),
+  seniority: z.string().catch("Not listed"),
   sector: z.string().catch("Unknown"),
   postedAt: nullableString.catch(null),
   deadline: nullableString.catch(null),
@@ -77,6 +88,8 @@ const jobOpeningViewFieldsSchema = z.object({
   compensation: z.string(),
   employmentType: z.string(),
   workMode: z.string(),
+  education: z.string(),
+  seniority: z.string(),
   sector: z.string(),
   postedAt: nullableString,
   deadline: nullableString,
@@ -97,6 +110,23 @@ type JobOpeningViewInput = Parameters<
 
 export interface JobObjectViewModel extends JobOpeningViewFields {
   readonly kind: "job-object";
+}
+
+const DEGREE_LABELS: Record<DegreeNeed, string> = {
+  required: "Degree required",
+  preferred: "Degree preferred or replaceable by experience",
+  not_required: "No degree required",
+};
+
+/** Says whether the posting states the value or it was classified. */
+function attributeLabel<T extends string>(
+  attribute: AttributedValue<T> | null,
+  format: (value: T) => string,
+): string {
+  if (attribute === null) {
+    return "Not listed";
+  }
+  return `${format(attribute.value)} (${attribute.basis === "posting" ? "from the posting" : "classified"})`;
 }
 
 /** Adapt an already-published Job without weakening its source ownership. */
@@ -148,7 +178,12 @@ export function projectJobOpening(
       country: job.location.country,
       compensation: formatCompensation(job),
       employmentType: formatJobValue(job.employmentType),
-      workMode: formatJobValue(job.workMode),
+      workMode: attributeLabel(jobWorkMode(job), formatJobValue),
+      education: attributeLabel(
+        jobDegree(job),
+        (value) => DEGREE_LABELS[value],
+      ),
+      seniority: attributeLabel(jobSeniority(job), formatJobValue),
       sector: formatJobValue(job.sector),
       postedAt: job.postedAt,
       deadline: job.deadline,

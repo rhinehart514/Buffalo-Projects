@@ -147,6 +147,12 @@ export default async function JobDetailPage({ params }: Props) {
         : compiledJob.employmentType,
     ],
     ["Work mode", compiledJob.workMode],
+    ...(compiledJob.education === "Not listed"
+      ? []
+      : ([["Education", compiledJob.education]] as const)),
+    ...(compiledJob.seniority === "Not listed"
+      ? []
+      : ([["Level", compiledJob.seniority]] as const)),
     ["Sector", compiledJob.sector],
     ["Posted", formatDate(compiledJob.postedAt)],
     ["Deadline", formatDate(compiledJob.deadline)],
@@ -179,7 +185,7 @@ export default async function JobDetailPage({ params }: Props) {
       section={{
         id: "known-facts",
         title: "About this role",
-        lead: "Details from the published listing.",
+        lead: "Details from the published listing. Values marked classified were read by a model with high confidence, not quoted from the posting.",
         facts,
         notices: [
           ...(missingFacts.length > 0
