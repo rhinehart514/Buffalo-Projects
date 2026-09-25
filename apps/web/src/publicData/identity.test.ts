@@ -9,22 +9,22 @@ import {
 } from "./identity";
 
 describe("public data identities", () => {
-  it("keeps provisional identities isolated to the source that observed them", () => {
+  it("identifies organizations by name across sources and places per source", () => {
     expect(canonicalIdentityKey("M&T Bank")).toBe(
       canonicalIdentityKey("M and T Bank"),
     );
-    expect(
-      organizationIdentity("M&T Bank", { sourceId: "source:one" }).id,
-    ).toBe(organizationIdentity("M and T Bank", { sourceId: "source:one" }).id);
-    expect(
-      organizationIdentity("Acme", { sourceId: "source:one" }).id,
-    ).not.toBe(organizationIdentity("Acme", { sourceId: "source:two" }).id);
+    expect(organizationIdentity("M&T Bank").id).toBe(
+      organizationIdentity("M and T Bank").id,
+    );
+    expect(organizationIdentity("Acme").id).not.toBe(
+      organizationIdentity("Acme Works").id,
+    );
     expect(placeIdentity("Main Hall", { sourceId: "source:one" }).id).not.toBe(
       placeIdentity("Main Hall", { sourceId: "source:two" }).id,
     );
-    expect(
-      organizationIdentity("UBHacking", { sourceId: "source:one" }),
-    ).toEqual(organizationIdentity("UB Hacking", { sourceId: "source:two" }));
+    expect(organizationIdentity("UBHacking")).toEqual(
+      organizationIdentity("UB Hacking"),
+    );
   });
 
   it("keeps sources and places in distinct identity namespaces", () => {
@@ -92,14 +92,8 @@ describe("public data identities", () => {
       ],
     });
 
-    expect(
-      organizationIdentity(
-        "Tech Buffalo",
-        { sourceId: "source:old" },
-        registry,
-      ),
-    ).toEqual(
-      organizationIdentity("TechBuffalo", { sourceId: "source:new" }, registry),
+    expect(organizationIdentity("Tech Buffalo", registry)).toEqual(
+      organizationIdentity("TechBuffalo", registry),
     );
     expect(
       placeIdentity("469 Franklin St.", { sourceId: "source:old" }, registry),

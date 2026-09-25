@@ -1,4 +1,3 @@
-import jobOrganizationsSnapshot from "@/data/job-organizations-snapshot.json";
 import {
   parseLocalEventTiming,
   type LocalEventTiming,
@@ -87,29 +86,6 @@ export interface PublishedBuffaloRead {
   readonly events: readonly PublishedEventRead[];
 }
 
-interface ReviewedJobOrganization {
-  readonly id: string;
-  readonly name: string;
-  readonly aliases: readonly string[];
-  readonly sourceIds: readonly string[];
-}
-
-const REVIEWED_JOB_ORGANIZATIONS = (
-  jobOrganizationsSnapshot as { organizations: ReviewedJobOrganization[] }
-).organizations;
-
-function publishedOrganizationId(name: string, sourceId: string): string {
-  const normalizedName = name.trim().toLocaleLowerCase();
-  const reviewed = REVIEWED_JOB_ORGANIZATIONS.find(
-    (organization) =>
-      organization.sourceIds.includes(sourceId) &&
-      [organization.name, ...organization.aliases].some(
-        (candidate) => candidate.trim().toLocaleLowerCase() === normalizedName,
-      ),
-  );
-  return reviewed?.id ?? jobOrganizationId(name, sourceId);
-}
-
 /**
  * Read already-published domain records through the application boundary.
  * This adapter exposes domain truth to queries without compiling a surface.
@@ -124,7 +100,7 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       title: job.title ?? "Untitled opening",
       description: job.description,
       employer,
-      organizationId: publishedOrganizationId(employer, job.sourceId),
+      organizationId: jobOrganizationId(employer),
       location: publicLocationName(job),
       city,
       pay: compensation === "Not listed" ? null : compensation,

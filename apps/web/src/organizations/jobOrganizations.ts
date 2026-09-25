@@ -20,8 +20,8 @@ export interface JobOrganizationCatalog {
   organizations: readonly JobOrganizationRecord[];
 }
 
-export function jobOrganizationId(name: string, sourceId: string): string {
-  return organizationIdentity(name, { sourceId }).id;
+export function jobOrganizationId(name: string): string {
+  return organizationIdentity(name).id;
 }
 
 function employerName(job: PublishedJob): string | null {
@@ -45,12 +45,36 @@ export function buildJobOrganizationCatalog(
   jobs: readonly PublishedJob[],
   generatedAt: string,
 ): JobOrganizationCatalog {
-  const records = new Map(
-    (previous?.organizations ?? []).map((organization) => [
-      organization.id,
-      { ...organization, activeOpeningCount: 0 },
-    ]),
-  );
+  const records = new Map<string, JobOrganizationRecord>();
+  for (const organization of previous?.organizations ?? []) {
+    const id = jobOrganizationId(organization.name);
+    const known = records.get(id);
+    if (!known) {
+      records.set(id, { ...organization, id, activeOpeningCount: 0 });
+      continue;
+    }
+    records.set(id, {
+      ...known,
+      aliases: uniqueSorted(
+        [...known.aliases, ...organization.aliases, organization.name].filter(
+          (alias) => alias !== known.name,
+        ),
+      ),
+      firstSeenAt:
+        organization.firstSeenAt < known.firstSeenAt
+          ? organization.firstSeenAt
+          : known.firstSeenAt,
+      lastSeenAt:
+        organization.lastSeenAt > known.lastSeenAt
+          ? organization.lastSeenAt
+          : known.lastSeenAt,
+      sourceIds: uniqueSorted([...known.sourceIds, ...organization.sourceIds]),
+      observedLocations: uniqueSorted([
+        ...known.observedLocations,
+        ...organization.observedLocations,
+      ]).slice(0, 40),
+    });
+  }
   const activeById = new Map<string, PublishedJob[]>();
 
   for (const job of jobs) {
@@ -60,7 +84,7 @@ export function buildJobOrganizationCatalog(
         `Job ${job.id ?? job.externalId ?? "unknown"} does not identify a hiring organization`,
       );
     }
-    const id = jobOrganizationId(name, job.sourceId);
+    const id = jobOrganizationId(name);
     const active = activeById.get(id);
     if (active) {
       active.push(job);
