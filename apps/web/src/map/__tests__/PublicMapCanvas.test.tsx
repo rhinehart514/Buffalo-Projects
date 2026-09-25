@@ -325,6 +325,8 @@ const items: PublicMapItem[] = [
         workMode: "hybrid",
         employmentType: "full-time",
         annualMinimumPay: null,
+        noDegreeRequired: false,
+        skills: [],
       },
       {
         id: "opening:2",
@@ -341,6 +343,8 @@ const items: PublicMapItem[] = [
         workMode: "hybrid",
         employmentType: "full-time",
         annualMinimumPay: null,
+        noDegreeRequired: false,
+        skills: [],
       },
     ],
   },

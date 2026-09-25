@@ -38,6 +38,8 @@ const items: PublicMapItem[] = [
         workMode: "onsite",
         employmentType: "full_time",
         annualMinimumPay: 42_000,
+        noDegreeRequired: false,
+        skills: [],
       },
       {
         id: "senior-nurse",
@@ -54,6 +56,8 @@ const items: PublicMapItem[] = [
         workMode: "onsite",
         employmentType: "full_time",
         annualMinimumPay: null,
+        noDegreeRequired: false,
+        skills: [],
       },
     ],
   },

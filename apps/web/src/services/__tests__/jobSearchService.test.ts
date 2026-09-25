@@ -20,8 +20,9 @@ const NOW = new Date("2026-08-26T18:00:00.000Z");
 function fixturePosting(
   id: string,
   overrides: Parameters<typeof normalizeJobPosting>[0] = {},
+  facts: Partial<PublishedJob["facts"]> = {},
 ): PublishedJob {
-  return publishedJob(
+  const job = publishedJob(
     normalizeJobPosting({
       id,
       externalId: id,
@@ -49,6 +50,7 @@ function fixturePosting(
     "2026-08-26T17:00:00.000Z",
     "checked-at-source",
   );
+  return { ...job, facts: { ...job.facts, ...facts } };
 }
 
 const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
@@ -72,6 +74,18 @@ const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
         provenance: "disclosed",
       },
     }),
+    fixturePosting(
+      "no-degree",
+      {},
+      {
+        degree: {
+          value: { requirement: "not_required", level: null },
+          quote: "No degree required",
+          origin: "description",
+        },
+        skills: [{ value: "python", quote: "Python" }],
+      },
+    ),
     fixturePosting("new-since", {
       postedAt: "2026-08-22T12:00:00.000Z",
     }),
@@ -80,12 +94,12 @@ const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
     }),
   ],
   coverage: {
-    activePostingCount: 8,
-    sourceReportedPostingCount: 8,
-    checkedPostingCount: 8,
+    activePostingCount: 9,
+    sourceReportedPostingCount: 9,
+    checkedPostingCount: 9,
     retainedPostingCount: 0,
-    sourceCount: 8,
-    healthySourceCount: 8,
+    sourceCount: 9,
+    healthySourceCount: 9,
     retainedSourceCount: 0,
     failedSourceCount: 0,
   },
@@ -102,6 +116,9 @@ function query(overrides: Partial<JobSearchQuery> = {}): JobSearchQuery {
     sourceTier: null,
     minPay: null,
     compensationPeriod: null,
+    payDisclosed: false,
+    noDegreeRequired: false,
+    skill: null,
     newSince: null,
     cursor: null,
     limit: JOB_SEARCH_DEFAULT_LIMIT,
@@ -144,6 +161,10 @@ describe("published Jobs search", () => {
     ["source tier", { sourceTier: "official-public" }, 1],
     ["compensation period", { compensationPeriod: "year" }, 1],
     ["minimum disclosed pay", { minPay: 85_000 }, 0],
+    ["disclosed pay at the minimum", { minPay: 80_000 }, 1],
+    ["disclosed pay", { payDisclosed: true }, 1],
+    ["no degree required", { noDegreeRequired: true }, 1],
+    ["skill tag", { skill: "Python" }, 1],
     ["new since", { newSince: new Date("2026-08-21T00:00:00.000Z") }, 1],
   ] as const)(
     "filters by %s using the published corpus",

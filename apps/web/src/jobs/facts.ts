@@ -116,9 +116,18 @@ export function factWorkMode(job: PublishedJob): WorkMode {
   return job.facts.workMode?.value ?? job.workMode;
 }
 
-/** Disclosed minimum pay in the posting's own period, or null. */
-export function disclosedPay(job: PublishedJob): JobPay | null {
-  return job.facts.pay?.value ?? null;
+const ANNUAL_FACTOR: Record<JobPay["period"], number> = {
+  hour: 2080,
+  day: 260,
+  week: 52,
+  month: 12,
+  year: 1,
+};
+
+/** Disclosed minimum pay converted to a year (2080 hours), or null. */
+export function annualMinimumPay(job: PublishedJob): number | null {
+  const pay = job.facts.pay?.value;
+  return pay?.min == null ? null : pay.min * ANNUAL_FACTOR[pay.period];
 }
 
 /**
@@ -135,4 +144,48 @@ export function noDegreeRequired(job: PublishedJob): boolean {
 
 export function skillTags(job: PublishedJob): string[] {
   return job.facts.skills.map((skill) => skill.value);
+}
+
+export interface JobFactFilters {
+  workMode: WorkMode | null;
+  /** Minimum disclosed pay, in `payPeriod` when given. */
+  minPay: number | null;
+  payPeriod: string | null;
+  payDisclosed: boolean;
+  noDegreeRequired: boolean;
+  /** A skill tag, matched case-insensitively. */
+  skill: string | null;
+}
+
+/** The fact filters shared by the jobs API, search service, and MCP. */
+export function matchesFactFilters(
+  job: PublishedJob,
+  filters: JobFactFilters,
+): boolean {
+  const pay = job.facts.pay?.value ?? null;
+  if (filters.workMode !== null && factWorkMode(job) !== filters.workMode) {
+    return false;
+  }
+  if (filters.payDisclosed && pay === null) {
+    return false;
+  }
+  if (filters.payPeriod !== null && pay?.period !== filters.payPeriod) {
+    return false;
+  }
+  if (
+    filters.minPay !== null &&
+    (pay?.min == null || pay.min < filters.minPay)
+  ) {
+    return false;
+  }
+  if (filters.noDegreeRequired && !noDegreeRequired(job)) {
+    return false;
+  }
+  if (
+    filters.skill !== null &&
+    !skillTags(job).includes(filters.skill.trim().toLowerCase())
+  ) {
+    return false;
+  }
+  return true;
 }

@@ -42,6 +42,8 @@ const items: PublicMapItem[] = [
         workMode: "onsite",
         employmentType: "full_time",
         annualMinimumPay: 55_000,
+        noDegreeRequired: true,
+        skills: ["figma"],
       },
       {
         id: "engineer",
@@ -58,6 +60,8 @@ const items: PublicMapItem[] = [
         workMode: "remote",
         employmentType: "full_time",
         annualMinimumPay: 130_000,
+        noDegreeRequired: false,
+        skills: [],
       },
     ],
   },
@@ -150,6 +154,8 @@ const acceptanceItems: PublicMapItem[] = [
         workMode: "onsite",
         employmentType: "full_time",
         annualMinimumPay: 45_000,
+        noDegreeRequired: false,
+        skills: [],
       },
     ],
   },
@@ -176,6 +182,8 @@ const acceptanceItems: PublicMapItem[] = [
         workMode: "onsite",
         employmentType: "full_time",
         annualMinimumPay: 60_000,
+        noDegreeRequired: false,
+        skills: [],
       },
     ],
   },
@@ -272,6 +280,30 @@ describe("public search", () => {
       id: "organization:community-lab",
       matchingOpeningIds: ["engineer"],
     });
+  });
+
+  it("requires a no-degree statement from the posting when asked", () => {
+    const intent = buildLocalSearchIntent("jobs with no degree required");
+    expect(intent.noDegree).toBe(true);
+    expect(intent.criteria).toContainEqual(
+      expect.objectContaining({ id: "no-degree", strength: "required" }),
+    );
+
+    const matches = rankPublicMapItems(items, intent, ["job"]);
+    expect(matches[0]).toMatchObject({
+      id: "organization:community-lab",
+      matchingOpeningIds: ["designer"],
+    });
+    expect(matches[0]?.why).toContain("The posting says no degree is required");
+  });
+
+  it("matches skill tags read from the posting", () => {
+    const matches = rankPublicMapItems(
+      items,
+      buildLocalSearchIntent("figma jobs"),
+      ["job"],
+    );
+    expect(matches[0]?.matchingOpeningIds).toEqual(["designer"]);
   });
 
   it("finds a beginner-safe event without treating it as a job", () => {

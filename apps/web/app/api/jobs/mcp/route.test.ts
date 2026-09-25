@@ -163,6 +163,8 @@ describe("/api/jobs/mcp", () => {
             sector: "healthcare",
             minPay: 20,
             compensationPeriod: "hour",
+            noDegreeRequired: true,
+            skill: "CNA",
             limit: 10,
           },
         },
@@ -178,6 +180,9 @@ describe("/api/jobs/mcp", () => {
         sector: "healthcare",
         minPay: 20,
         compensationPeriod: "hour",
+        payDisclosed: false,
+        noDegreeRequired: true,
+        skill: "CNA",
         limit: 10,
       }),
     );

@@ -29,6 +29,7 @@ vi.mock("@/jobs/publishedSnapshot", () => ({
   },
 }));
 
+import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import type { RawJobPosting, RawJobSource } from "@/jobs/types";
 import { GET } from "./route";
@@ -50,7 +51,7 @@ function makePosting(
   overrides: Partial<RawJobPosting> & { source?: RawJobSource } = {},
 ) {
   const { source: sourceOverride, ...rest } = overrides;
-  return normalizeJobPosting({
+  const posting = normalizeJobPosting({
     source: {
       ...BASE_SOURCE,
       ...(sourceOverride ?? {}),
@@ -76,6 +77,7 @@ function makePosting(
     },
     ...rest,
   });
+  return publishedJob(posting, READ_AT, "checked-at-source");
 }
 
 function setSupply(postings: ReturnType<typeof makePosting>[]) {
@@ -331,10 +333,60 @@ describe("GET /api/jobs", () => {
       "?sector=not-a-sector",
       `?q=${"x".repeat(121)}`,
       "?cursor=not-a-cursor",
+      "?noDegreeRequired=maybe",
+      `?skill=${"x".repeat(41)}`,
     ]) {
       const response = await GET(request(query));
       expect(response.status, query).toBe(400);
     }
     expect(mockGetPublicJobs).not.toHaveBeenCalled();
+  });
+
+  it("filters by facts read from the posting", async () => {
+    const plain = makePosting({ externalId: "plain" });
+    const described = makePosting({
+      externalId: "described",
+      title: "Warehouse Associate",
+      url: "https://example.com/jobs/described",
+      applicationUrl: "https://example.com/jobs/described?apply=1",
+    });
+    setSupply([
+      plain,
+      {
+        ...described,
+        facts: {
+          ...described.facts,
+          pay: {
+            value: { min: 19, max: 21, period: "hour", currency: "USD" },
+            quote: "$19-$21 per hour",
+            origin: "description",
+          },
+          degree: {
+            value: { requirement: "not_required", level: "high_school" },
+            quote: "High school diploma or GED",
+            origin: "description",
+          },
+          skills: [{ value: "forklift", quote: "forklift certification" }],
+        },
+      },
+    ]);
+
+    for (const query of [
+      "?noDegreeRequired=true",
+      "?payDisclosed=1",
+      "?skill=Forklift",
+      "?minPay=19",
+    ]) {
+      const body = await json(await GET(request(query)));
+      expect(
+        body.jobs.map((job: { title: string }) => job.title),
+        query,
+      ).toEqual(["Warehouse Associate"]);
+    }
+    const body = await json(await GET(request("?skill=forklift")));
+    expect(body.jobs[0].facts).toMatchObject({
+      degree: { value: { requirement: "not_required" } },
+      skills: ["forklift"],
+    });
   });
 });

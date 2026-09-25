@@ -44,11 +44,31 @@ export const searchJobsMcpInputSchema = z
       .min(0)
       .max(1_000_000_000)
       .optional()
-      .describe("Minimum disclosed pay in the source's stated pay period."),
+      .describe(
+        "Minimum disclosed pay (the posting's lower bound) in its stated pay period.",
+      ),
     compensationPeriod: z
       .enum(JOB_COMPENSATION_PERIODS)
       .optional()
       .describe("Pair with minPay so hourly and annual amounts are not mixed."),
+    payDisclosed: z
+      .boolean()
+      .optional()
+      .describe("Only openings whose posting states its pay."),
+    noDegreeRequired: z
+      .boolean()
+      .optional()
+      .describe(
+        "Only openings whose posting says no degree is needed, accepts experience instead, or asks for at most a high school diploma.",
+      ),
+    skill: z
+      .string()
+      .min(1)
+      .max(40)
+      .optional()
+      .describe(
+        'A skill, tool, or license tag read from the posting, such as "python", "cdl", or "forklift".',
+      ),
     newSince: validDate.optional(),
     cursor: z.string().min(1).max(512).optional(),
     limit: z
@@ -83,6 +103,9 @@ function toSearchQuery(input: SearchJobsMcpInput): JobSearchQuery {
     sourceTier: input.sourceTier ?? null,
     minPay: input.minPay ?? null,
     compensationPeriod: input.compensationPeriod ?? null,
+    payDisclosed: input.payDisclosed ?? false,
+    noDegreeRequired: input.noDegreeRequired ?? false,
+    skill: input.skill?.trim() || null,
     newSince: input.newSince ? new Date(input.newSince) : null,
     cursor: input.cursor ?? null,
     limit: input.limit,
@@ -119,6 +142,7 @@ function toAgentJob(
     workMode: job.workMode,
     employmentType: job.employmentType,
     compensation: toAgentCompensation(job.compensation),
+    facts: job.facts,
     postedAt: job.postedAt,
     deadline: job.deadline,
     checkedAt: job.checkedAt,
@@ -164,6 +188,7 @@ export function createJobsMcpServer(
         "Use Buffalo Jobs to find current Western New York openings from public sources.",
         "Send only non-identifying search criteria. Never send a resume, candidate identity, contact information, case notes, disability information, or immigration status.",
         "Present checkedAt, source attribution, disclosed compensation provenance, and the canonical application URL with every recommendation.",
+        "facts (pay, degree, experience, workMode, seniority, skills) are read from the posting; each carries the quote that states it. A null fact means the posting does not say, not no.",
         "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",
       ].join("\n"),
     },

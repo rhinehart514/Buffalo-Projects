@@ -38,6 +38,8 @@ export interface BuffaloNowJob {
   readonly workMode?: string;
   readonly employmentType?: string;
   readonly annualMinimumPay?: number | null;
+  readonly noDegreeRequired?: boolean;
+  readonly skills?: readonly string[];
 }
 
 export interface BuffaloNowEvent {
@@ -219,6 +221,8 @@ export function getBuffaloNowProjection(
       workMode: job.workMode,
       employmentType: job.employmentType,
       annualMinimumPay: job.annualMinimumPay,
+      noDegreeRequired: job.noDegreeRequired,
+      skills: job.skills,
     });
     evidence.push({
       sourceId: job.sourceId,

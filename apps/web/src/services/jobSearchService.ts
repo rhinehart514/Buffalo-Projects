@@ -1,20 +1,25 @@
+import { matchesFactFilters } from "@/jobs/facts";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
+  type PublishedJob,
   type PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
-import type {
-  CompensationPeriod,
-  NormalizedJobPosting,
-  OpportunityKind,
-  Sector,
-  SourceTier,
-  WorkMode,
+import {
+  COMPENSATION_PERIODS,
+  OPPORTUNITY_KINDS,
+  SECTORS,
+  SOURCE_TIERS,
+  WORK_MODES,
+  type CompensationPeriod,
+  type OpportunityKind,
+  type Sector,
+  type SourceTier,
+  type WorkMode,
 } from "@/jobs/schema";
 import {
   postingCursorKey,
   cursorDate,
   encodeCursor,
-  disclosedPayFloor,
   isPublishableActive,
   toPublicJob,
   type CursorKey,
@@ -23,64 +28,11 @@ import {
 export const JOB_SEARCH_DEFAULT_LIMIT = 20;
 export const JOB_SEARCH_MAX_LIMIT = 50;
 
-export const JOB_OPPORTUNITY_KINDS = [
-  "job",
-  "internship",
-  "apprenticeship",
-  "civil_service_job",
-  "civil_service_exam",
-  "training",
-  "contract",
-  "temporary",
-  "unknown",
-] as const satisfies readonly OpportunityKind[];
-
-export const JOB_SECTORS = [
-  "education",
-  "healthcare",
-  "public_service",
-  "arts_culture",
-  "nonprofit_community",
-  "finance_insurance",
-  "professional_services",
-  "technology",
-  "manufacturing",
-  "construction_trades",
-  "energy_utilities",
-  "logistics_transportation",
-  "retail_hospitality_food",
-  "media",
-  "training_apprenticeship",
-  "multi_sector_board",
-  "unknown",
-] as const satisfies readonly Sector[];
-
-export const JOB_WORK_MODES = [
-  "onsite",
-  "hybrid",
-  "remote",
-  "unknown",
-] as const satisfies readonly WorkMode[];
-
-export const JOB_SOURCE_TIERS = [
-  "canonical-employer",
-  "official-public",
-  "official-program",
-  "staffing-agency",
-  "local-board",
-  "secondary",
-  "unknown",
-] as const satisfies readonly SourceTier[];
-
-export const JOB_COMPENSATION_PERIODS = [
-  "hour",
-  "day",
-  "week",
-  "month",
-  "year",
-  "semester",
-  "unknown",
-] as const satisfies readonly CompensationPeriod[];
+export const JOB_OPPORTUNITY_KINDS = OPPORTUNITY_KINDS;
+export const JOB_SECTORS = SECTORS;
+export const JOB_WORK_MODES = WORK_MODES;
+export const JOB_SOURCE_TIERS = SOURCE_TIERS;
+export const JOB_COMPENSATION_PERIODS = COMPENSATION_PERIODS;
 
 export interface JobSearchQuery {
   search: string | null;
@@ -91,6 +43,12 @@ export interface JobSearchQuery {
   sourceTier: SourceTier | null;
   minPay: number | null;
   compensationPeriod: CompensationPeriod | null;
+  /** Only postings that state their pay. */
+  payDisclosed: boolean;
+  /** Only postings that say no degree is needed (see noDegreeRequired). */
+  noDegreeRequired: boolean;
+  /** A skill tag read from the posting, such as "python" or "cdl". */
+  skill: string | null;
   newSince: Date | null;
   cursor: string | null;
   limit: number;
@@ -148,7 +106,7 @@ function decodeCursor(raw: string | null): CursorKey | null {
   }
 }
 
-function searchableText(posting: NormalizedJobPosting): string {
+function searchableText(posting: PublishedJob): string {
   return [
     posting.title,
     posting.employer,
@@ -163,7 +121,7 @@ function searchableText(posting: NormalizedJobPosting): string {
     .toLowerCase();
 }
 
-function locationText(posting: NormalizedJobPosting): string {
+function locationText(posting: PublishedJob): string {
   return [
     posting.location.city,
     posting.location.region,
@@ -174,10 +132,7 @@ function locationText(posting: NormalizedJobPosting): string {
     .toLowerCase();
 }
 
-function matchesQuery(
-  posting: NormalizedJobPosting,
-  query: JobSearchQuery,
-): boolean {
+function matchesQuery(posting: PublishedJob, query: JobSearchQuery): boolean {
   if (
     query.search &&
     !searchableText(posting).includes(query.search.toLowerCase())
@@ -199,23 +154,20 @@ function matchesQuery(
   if (query.sector !== null && posting.sector !== query.sector) {
     return false;
   }
-  if (query.workMode !== null && posting.workMode !== query.workMode) {
-    return false;
-  }
   if (query.sourceTier !== null && posting.sourceTier !== query.sourceTier) {
     return false;
   }
   if (
-    query.compensationPeriod !== null &&
-    posting.compensation?.period !== query.compensationPeriod
+    !matchesFactFilters(posting, {
+      workMode: query.workMode,
+      minPay: query.minPay,
+      payPeriod: query.compensationPeriod,
+      payDisclosed: query.payDisclosed,
+      noDegreeRequired: query.noDegreeRequired,
+      skill: query.skill,
+    })
   ) {
     return false;
-  }
-  if (query.minPay !== null) {
-    const floor = disclosedPayFloor(posting);
-    if (floor === null || floor < query.minPay) {
-      return false;
-    }
   }
   if (query.newSince !== null) {
     const postedAt = posting.postedAt ? new Date(posting.postedAt) : null;

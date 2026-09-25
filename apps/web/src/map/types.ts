@@ -39,6 +39,10 @@ export interface PublicMapOpening {
   workMode: string;
   employmentType: string;
   annualMinimumPay: number | null;
+  /** The posting says no degree is needed, or experience can substitute. */
+  noDegreeRequired: boolean;
+  /** Skill, tool, and license tags read from the posting. */
+  skills: readonly string[];
 }
 
 export interface PublicMapSource {
