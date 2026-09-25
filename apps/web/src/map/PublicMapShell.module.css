@@ -191,6 +191,8 @@
   width: 100%;
 }
 .eventTimeRow {
+  display: grid;
+  gap: 8px;
   padding: 0 24px 16px;
   flex: none;
 }

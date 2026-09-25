@@ -25,6 +25,7 @@ import {
   groupEventResults,
   matchesEventTimeScope,
   type EventTimePresentation,
+  type EventOrder,
   type EventTimeScope,
 } from "./eventPresentation";
 import { MapNavigation } from "./MapNavigation";
@@ -132,6 +133,14 @@ const EVENT_TIME_OPTIONS = EVENT_TIME_SCOPES.map(({ id, label }) => ({
   value: id,
   label,
 }));
+
+const EVENT_ORDER_OPTIONS: ReadonlyArray<{
+  value: EventOrder;
+  label: string;
+}> = [
+  { value: "soonest", label: "Soonest" },
+  { value: "builder-fit", label: "Most relevant to builders" },
+];
 
 interface MixedResultGroup {
   id: "organizations" | "openings" | "events" | "places";
@@ -850,6 +859,7 @@ export function PublicMapShell({
   );
   const [eventTimeScope, setEventTimeScope] =
     useState<EventTimeScope>("upcoming");
+  const [eventOrder, setEventOrder] = useState<EventOrder>("soonest");
   const [now, setNow] = useState(() => new Date(nowIso));
   const [selectedId, setSelectedId] = useState<string | null>(
     initialView.selectedId,
@@ -1102,7 +1112,9 @@ export function PublicMapShell({
 
     return {
       visibleResults: results,
-      eventResultGroups: eventOnly ? groupEventResults(results, now) : [],
+      eventResultGroups: eventOnly
+        ? groupEventResults(results, now, eventOrder)
+        : [],
       temporalFocus: focus,
       openingCount: resultItems.reduce(
         (total, item) => total + (item.kind === "job" ? item.recordCount : 0),
@@ -1113,7 +1125,7 @@ export function PublicMapShell({
         publicMapItemLayers(item).includes("place"),
       ).length,
     };
-  }, [eventOnly, now, resultItems, viewportBounds]);
+  }, [eventOnly, eventOrder, now, resultItems, viewportBounds]);
   const activeLens =
     layers.length === LAYERS.length
       ? "all"
@@ -1556,6 +1568,12 @@ export function PublicMapShell({
                     options={EVENT_TIME_OPTIONS}
                     value={eventTimeScope}
                     onValueChange={setEventTimeScope}
+                  />
+                  <SegmentedControl
+                    label="Event order"
+                    options={EVENT_ORDER_OPTIONS}
+                    value={eventOrder}
+                    onValueChange={setEventOrder}
                   />
                 </div>
               ) : null}

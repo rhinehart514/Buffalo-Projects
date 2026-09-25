@@ -107,6 +107,9 @@ export function projectPublicMapFieldItem(
   if (item.eventTiming) {
     projected.eventTiming = item.eventTiming;
   }
+  if (item.builderFit !== undefined) {
+    projected.builderFit = item.builderFit;
+  }
   if (item.space) {
     projected.space = item.space;
   }

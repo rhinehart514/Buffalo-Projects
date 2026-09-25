@@ -1041,6 +1041,9 @@ function buildEvent(
   if (spaceReference) {
     item.space = spaceReference;
   }
+  if (event.builderFit !== null) {
+    item.builderFit = event.builderFit;
+  }
   return item;
 }
 

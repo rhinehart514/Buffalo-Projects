@@ -81,6 +81,8 @@ export interface PublicMapFieldItem {
   date: string | null;
   eventTiming?: LocalEventTiming;
   eventDateLabel: string | null;
+  /** Jev's builder-fit score for an event, 0 to 3; orders, never shown. */
+  builderFit?: number;
   /** Reviewed Buffalo Projects relationship at the canonical Event Place. */
   space?: PublicMapSpaceReference;
   geometry: PublicMapGeometry | null;
@@ -115,6 +117,8 @@ export interface PublicMapItem {
   date: string | null;
   /** Buffalo-local host-published timing when the source provides a date. */
   eventTiming?: LocalEventTiming;
+  /** Jev's builder-fit score for an event, 0 to 3; orders, never shown. */
+  builderFit?: number;
   freshnessLabel: string;
   /** Reviewed Buffalo Projects relationship at the canonical Event Place. */
   space?: PublicMapSpaceReference;

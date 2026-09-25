@@ -30,7 +30,8 @@ export function NewThisWeekView({
             First seen between {formatDay(update.since)} and{" "}
             {formatDay(update.asOf)}. A listing counts as new on the day it
             first appears in a published refresh, not on the date its source
-            says it was posted.
+            says it was posted. Events are listed most useful to builders first,
+            then by date.
           </p>
         </header>
         <section aria-labelledby="new-events" className={styles["section"]}>

@@ -64,6 +64,8 @@ export interface BuffaloNowEvent {
   readonly imagePath: string | null;
   readonly imageAlt: string | null;
   readonly imageSourceUrl: string | null;
+  /** Jev's builder-fit score, 0 to 3; null when unscored. Ranks, never shown. */
+  readonly builderFit: number | null;
 }
 
 interface BuffaloNowImage {
@@ -253,6 +255,7 @@ export function getBuffaloNowProjection(
       imagePath: event.imagePath,
       imageAlt: event.imageAlt,
       imageSourceUrl: event.imageSourceUrl,
+      builderFit: event.builderFit,
     });
     evidence.push({
       sourceId: event.sourceId,
