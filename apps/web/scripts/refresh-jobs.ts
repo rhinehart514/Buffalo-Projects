@@ -21,6 +21,7 @@ import {
 import { collectConfiguredSource } from "../src/jobs/acquisition";
 import { isPostingActiveAtRead } from "../src/jobs/activeEvidence";
 import { publishedJob } from "../src/jobs/facts";
+import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
 import { normalizeJobPosting } from "../src/jobs/normalize";
 import {
@@ -45,6 +46,11 @@ import {
   buildJobOrganizationCatalog,
   type JobOrganizationCatalog,
 } from "../src/organizations/jobOrganizations";
+import { fileExtractionCache } from "../src/services/groundedExtraction";
+import {
+  createStructuredResponse,
+  isOpenAiConfigured,
+} from "../src/services/openaiClient";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(scriptDir, "..");
@@ -56,6 +62,9 @@ const organizationSnapshotPath = join(
   "job-organizations-snapshot.json",
 );
 const reportPath = join(appRoot, "artifacts", "jobs-refresh-report.json");
+const extractionCache = fileExtractionCache(
+  join(appRoot, ".cache", "extractions"),
+);
 const FORTY_THREE_NORTH_SOURCE_ID = "43north-jobs-43north-org-jobs";
 const MAX_CONCURRENCY = 4;
 const SOURCE_TIMEOUT_MS = 45_000;
@@ -95,6 +104,7 @@ interface RefreshReport {
   validationErrors: string[];
   published: boolean;
   sourceRuns: JobSourceRun[];
+  facts: JobFactsReport | null;
 }
 
 function parseArgs(argv: readonly string[]): CliOptions {
@@ -411,6 +421,7 @@ async function main(): Promise<void> {
       validationErrors,
       published: false,
       sourceRuns: existing.sourceRuns,
+      facts: null,
     };
     atomicJsonWrite(reportPath, report);
     if (validationErrors.length > 0) {
@@ -454,11 +465,15 @@ async function main(): Promise<void> {
     ];
     attemptedRuns.set(partition.sourceId, applied.run);
   }
-  jobs = dedupePublishedJobs(
+  const activeJobs = dedupePublishedJobs(
     pruneExpiredUnattemptedJobs(jobs, new Set(attemptedRuns.keys()), now),
-  )
-    .filter((job) => isPostingActiveAtRead(job, now))
-    .map((job) => ({ ...job, description: null }));
+  ).filter((job) => isPostingActiveAtRead(job, now));
+  // Descriptions are read for facts here and never published.
+  const withFacts = await refreshJobFacts(activeJobs, baseline.jobs, {
+    cache: extractionCache,
+    create: isOpenAiConfigured() ? createStructuredResponse : null,
+  });
+  jobs = withFacts.jobs.map((job) => ({ ...job, description: null }));
 
   const sourceRuns = assembleSourceRuns(
     jobs,
@@ -493,6 +508,7 @@ async function main(): Promise<void> {
     validationErrors,
     published: !options.dryRun && validationErrors.length === 0,
     sourceRuns,
+    facts: withFacts.report,
   };
   atomicJsonWrite(reportPath, report);
   if (validationErrors.length > 0) {
