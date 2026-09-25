@@ -1,5 +1,7 @@
 import type { PublishedEvent } from "./schema";
 
+import { matchesWords } from "@/lib/wordMatch";
+
 export interface EventSearchQuery {
   /** Every word must start a word in the event's name, family, type, host, venue, audience, or place. */
   text: string | null;
@@ -24,24 +26,6 @@ export interface EventSearchResult {
   matches: EventSearchMatch[];
   totalMatching: number;
   nextOffset: number | null;
-}
-
-function words(value: string): string[] {
-  return value
-    .toLocaleLowerCase("en-US")
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
-}
-
-/**
- * Every query word must start a word in the fields, so "ai" finds "AI Night"
- * but not "Trailblazers" or "retail".
- */
-function matchesWords(fields: readonly string[], query: string): boolean {
-  const haystack = fields.flatMap(words);
-  return words(query).every((word) =>
-    haystack.some((candidate) => candidate.startsWith(word)),
-  );
 }
 
 function textFields(event: PublishedEvent): string[] {

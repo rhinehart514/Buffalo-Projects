@@ -27,6 +27,7 @@ import {
   toPublicJob,
   type JobSort,
 } from "@/jobs/searchHelpers";
+import { matchesWords } from "@/lib/wordMatch";
 
 export const JOB_SEARCH_DEFAULT_LIMIT = 20;
 export const JOB_SEARCH_MAX_LIMIT = 50;
@@ -62,7 +63,7 @@ export interface JobSearchQuery {
   limit: number;
 }
 
-function searchableText(posting: PublishedJob): string {
+function searchableFields(posting: PublishedJob) {
   return [
     posting.title,
     posting.employer,
@@ -71,33 +72,24 @@ function searchableText(posting: PublishedJob): string {
     posting.location.city,
     posting.location.region,
     posting.location.country,
-  ]
-    .filter((value): value is string => Boolean(value))
-    .join(" ")
-    .toLowerCase();
+  ];
 }
 
-function locationText(posting: PublishedJob): string {
+function locationFields(posting: PublishedJob) {
   return [
     posting.location.city,
     posting.location.region,
     posting.location.country,
-  ]
-    .filter((value): value is string => Boolean(value))
-    .join(" ")
-    .toLowerCase();
+  ];
 }
 
 function matchesQuery(posting: PublishedJob, query: JobSearchQuery): boolean {
-  if (
-    query.search &&
-    !searchableText(posting).includes(query.search.toLowerCase())
-  ) {
+  if (query.search && !matchesWords(searchableFields(posting), query.search)) {
     return false;
   }
   if (
     query.location &&
-    !locationText(posting).includes(query.location.toLowerCase())
+    !matchesWords(locationFields(posting), query.location)
   ) {
     return false;
   }

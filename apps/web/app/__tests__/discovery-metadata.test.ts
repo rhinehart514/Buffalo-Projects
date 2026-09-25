@@ -257,9 +257,13 @@ describe("public discovery metadata", () => {
   it("points agents at every published record schema", () => {
     expect(machineManifest.machine_context.record_schemas).toEqual({
       event: "https://buffaloprojects.com/schemas/event.json",
+      job: "https://buffaloprojects.com/schemas/job.json",
     });
     expect(llmsText).toContain(
       "- event: https://buffaloprojects.com/schemas/event.json",
+    );
+    expect(llmsText).toContain(
+      "- job: https://buffaloprojects.com/schemas/job.json",
     );
   });
 });

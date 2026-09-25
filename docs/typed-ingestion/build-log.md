@@ -195,3 +195,7 @@ After the backbone landed, twelve follow-on ideas were built in parallel: five g
 ## Entry 8: Jev classifies jobs
 
 [Jev decides, the quote checker still owns the facts](entries/jev-jobs.md). Typed Jev decisions for degree, work mode, seniority, and builder fit sit next to the quote-backed facts on the job contract, behind gates read off a calibration table from 41 hand-labeled postings. A full classification of 1,247 jobs took 62 seconds and 1.38M input tokens. A cached rerun took 48 calls. "No degree required" went from matching 0 jobs to 114.
+
+## Entry 9: Jev triage, a shared host throttle, and the job contract
+
+See [entries/jev-ops.md](entries/jev-ops.md). Triage now asks Jev to choose a cause from a typed runbook and to score severity, with rules as the fallback. Four Workday tenants turned out to share one rate limit on wd5 (32 HTTP 429s before, 0 after a shared per-host throttle). Jobs got `/schemas/job.json` and MCP output schemas.

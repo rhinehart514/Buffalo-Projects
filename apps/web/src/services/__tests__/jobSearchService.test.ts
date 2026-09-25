@@ -181,6 +181,7 @@ describe("published Jobs search", () => {
 
   it.each([
     ["text", { search: "tapecon" }, 1],
+    ["text, matching word starts only", { search: "apecon" }, 0],
     ["location", { location: "buffalo" }, 1],
     ["sector", { sector: "healthcare" }, 1],
     ["work mode", { workMode: "hybrid" }, 1],

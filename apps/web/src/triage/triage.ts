@@ -1,210 +1,234 @@
-import { z } from "zod";
-
 import type { TriageCase } from "./reports";
-
 import {
-  extractFromSource,
-  isQuoted,
-  type ExtractionCache,
-} from "@/services/groundedExtraction";
-import type { createStructuredResponse } from "@/services/openaiClient";
+  evidenceFor,
+  FAILURE_CAUSES,
+  RUNBOOK,
+  ruleCause,
+  type FailureCause,
+} from "./runbook";
 
-export const TriageAnswerSchema = z.object({
-  likelyCause: z.string(),
-  evidenceQuotes: z
-    .array(z.string())
-    .describe("Exact text copied from FAILURE TEXT that supports the cause"),
-  suggestedFix: z.string(),
-});
+import type { ExtractionCache } from "@/services/groundedExtraction";
+import {
+  choiceAnswerSchema,
+  choiceFromEnum,
+  decide,
+  gate,
+  mapLimited,
+  score,
+  ScoreAnswerSchema,
+  type ConfidenceGate,
+  type JevRunner,
+  type JevStats,
+} from "@/services/jev";
 
-export type TriageAnswer = z.infer<typeof TriageAnswerSchema>;
-
-export interface TriageAnalysis extends TriageAnswer {
-  /** `model` only when every quote was found in the failure text. */
-  basis: "model" | "rules" | "none";
+export interface TriageAnalysis {
+  /**
+   * `jev` when Jev's cause cleared the confidence gate and the report has
+   * evidence for it; `rules` when a known pattern matched; `none` otherwise.
+   */
+  basis: "jev" | "rules" | "none";
+  cause: FailureCause;
+  likelyCause: string;
+  /** Copied from the report by code; never model output. */
+  evidenceQuotes: string[];
+  suggestedFix: string;
+  /** Jev's calibrated confidence in `cause`, when Jev chose it. */
+  confidence: number | null;
+  /** Jev's expected severity on the 0-3 rubric, when Jev answered. */
+  severity: number | null;
 }
 
 export interface TriageEntry {
   case: TriageCase;
   analysis: TriageAnalysis;
-  /** Why a model answer was discarded, when one was. */
-  rejectedModelAnswer: string | null;
+  /** Why Jev's cause was not used, when Jev was asked. */
+  jevFallback: string | null;
 }
 
-interface Rule {
-  pattern: RegExp;
-  likelyCause: string;
-  suggestedFix: string;
-}
+/** Below this confidence Jev is unsure and the rules answer instead. */
+export const CAUSE_GATE: ConfidenceGate = { accept: 0.6, reject: 0 };
 
-/**
- * Known failure shapes from the refresh history. Each quote is the matched
- * text itself, so rule answers are grounded the same way model answers are.
- */
-const RULES: readonly Rule[] = [
+const CAUSE_QUESTION = choiceFromEnum(
+  "Which cause best explains why this data source did not publish a complete read? Judge from the failure text; the facts give context.",
+  FAILURE_CAUSES,
   {
-    pattern: /OPENAI_API_KEY is not set/,
-    likelyCause: "The page source needs the model and the key was missing.",
-    suggestedFix:
-      "Set the OPENAI_API_KEY secret for the refresh workflow; previous records are kept meanwhile.",
+    "missing-credentials":
+      "A required API key or credential was not configured, so the step was skipped.",
+    "host-policy":
+      "A listing or redirect pointed at a host outside the approved host policy and was dropped on purpose.",
+    "pagination-mismatch":
+      "Listing pagination stopped before the source's own total, or collected counts disagree with the reported total.",
+    validation:
+      "The read succeeded but failed a publication check: a growth gate, a count drop, or a schema error.",
+    "rate-limited":
+      "The source throttled the collector: HTTP 429 or too many requests.",
+    "auth-or-bot-wall":
+      "The source requires a login or blocks automated clients: HTTP 401/403, a challenge page, or no session.",
+    "site-changed":
+      "The source's URL, markup, or API shape changed: HTTP 404/410, invalid JSON, or missing expected fields.",
+    "timeout-or-network":
+      "Requests timed out, the connection failed, or the server returned 5xx errors.",
+    "source-empty":
+      "The source returned no records or the board or feed was withdrawn.",
+    other: "None of the other causes fits the failure text.",
   },
-  {
-    pattern: /outside the approved host policy: \S+/,
-    likelyCause:
-      "A listing links to a host outside the source's approved hosts, so it was dropped on purpose.",
-    suggestedFix:
-      "Confirm the scan counts that rejection as policyRejected rather than missing. Allowlist the host only if it is the employer's own hiring system.",
-  },
-  {
-    pattern: /stopped at \d+ of (?:\d+|unknown) jobs[^;—]*/,
-    likelyCause:
-      "The listing loop ended before the total the source itself reported.",
-    suggestedFix:
-      "Check pagination: a total that changes between pages, a page parameter the API ignores, or a page/job bound that is too low.",
-  },
-  {
-    pattern: /incomplete board scan: [^—;]+/,
-    likelyCause:
-      "Collected plus policy-rejected listings do not add up to the board's reported total.",
-    suggestedFix:
-      "Compare the counts in the reason with the listing failures after it; one unexplained listing is enough to hold back the board.",
-  },
-  {
-    pattern: /timed out after \d+ms|HTTP (?:429|5\d\d)/,
-    likelyCause: "The source was slow or returned a transient server error.",
-    suggestedFix:
-      "Wait for the next scheduled run before changing code. If it repeats, check whether the collector is looping over pages the source ignores.",
-  },
-  {
-    pattern: /HTTP 4(?:0[0-9]|1[0-9])/,
-    likelyCause: "The source URL is missing or refuses the collector.",
-    suggestedFix:
-      "Open the source URL in a browser and check whether the careers page or feed moved.",
-  },
-  {
-    pattern: /collector returned partial/,
-    likelyCause: "The collector marked its read partial without recording why.",
-    suggestedFix:
-      "Surface the collector's detail and listing failures in the run reason so the next report explains itself.",
-  },
-  {
-    pattern: /source count increased beyond the publication gate/,
-    likelyCause: "The source grew past the 4x growth gate.",
-    suggestedFix:
-      "Review the observed count, then rerun the workflow with accept_growth if the growth is real.",
-  },
-];
+);
 
-export function ruleAnalysis(triageCase: TriageCase): TriageAnalysis {
-  const text = triageCase.failureText.join("\n");
-  for (const rule of RULES) {
-    const match = rule.pattern.exec(text);
-    if (match) {
-      return {
-        basis: "rules",
-        likelyCause: rule.likelyCause,
-        evidenceQuotes: [match[0].trim()],
-        suggestedFix: rule.suggestedFix,
-      };
-    }
-  }
+const SEVERITY_QUESTION = score(
+  "How urgently does a person need to act on this source?",
+  [
+    "No data at risk: the source is skipped or retained with its previous records and nothing public is wrong.",
+    "Minor: a few listings are stale or missing; fix in the normal course.",
+    "Significant: the source publishes a short or stale list, or new records are not reaching the site.",
+    "Critical: most of the source's records are missing or expiring, or the source has never been read.",
+  ],
+);
+
+const CauseAnswerSchema = choiceAnswerSchema(FAILURE_CAUSES);
+
+function runbookAnalysis(
+  basis: TriageAnalysis["basis"],
+  cause: FailureCause,
+  evidenceQuotes: string[],
+  jev: { confidence: number | null; severity: number | null } = {
+    confidence: null,
+    severity: null,
+  },
+): TriageAnalysis {
   return {
-    basis: "none",
-    likelyCause:
-      triageCase.failureText.length === 0
-        ? "The report records no failure text for this source."
-        : "No known failure pattern matched.",
-    evidenceQuotes: triageCase.failureText.slice(0, 1),
-    suggestedFix: "Read the full refresh report for this source.",
+    basis,
+    cause,
+    likelyCause: RUNBOOK[cause].summary,
+    evidenceQuotes,
+    suggestedFix: RUNBOOK[cause].step,
+    ...jev,
   };
 }
 
-const INSTRUCTIONS = `You triage one data source that failed or partially failed a scheduled refresh of Buffalo jobs and events.
-Return the most likely cause, one to three evidence quotes, and a concrete fix.
-Every evidence quote must be copied exactly from the FAILURE TEXT section. Do not quote the FACTS section. If the failure text does not support a cause, say that the report does not show one.
-Keep likelyCause and suggestedFix to one or two sentences each.`;
-
-function sourceText(triageCase: TriageCase): string {
-  return [
-    "FACTS:",
-    `pipeline: ${triageCase.pipeline}`,
-    `source: ${triageCase.sourceId} (${triageCase.organization})`,
-    `collector: ${triageCase.collector}`,
-    `status: ${triageCase.status}`,
-    `observed: ${triageCase.observed}, published: ${triageCase.published}${triageCase.previous === null ? "" : `, previous: ${triageCase.previous}`}`,
-    `last successful read: ${triageCase.lastSuccessfulAt ?? "unknown"}`,
-    "",
-    "FAILURE TEXT:",
-    ...triageCase.failureText,
-  ].join("\n");
+export function ruleAnalysis(
+  triageCase: TriageCase,
+  severity: number | null = null,
+): TriageAnalysis {
+  const matched = ruleCause(triageCase.failureText);
+  if (matched) {
+    return runbookAnalysis("rules", matched.cause, matched.evidence, {
+      confidence: null,
+      severity,
+    });
+  }
+  return {
+    ...runbookAnalysis("none", "other", triageCase.failureText.slice(0, 1), {
+      confidence: null,
+      severity,
+    }),
+    likelyCause:
+      triageCase.failureText.length === 0
+        ? "The report records no failure text for this source."
+        : RUNBOOK.other.summary,
+  };
 }
 
-/** Null when the answer is grounded; otherwise why it was rejected. */
-export function verifyTriageAnswer(
-  answer: TriageAnswer,
-  failureText: readonly string[],
-): string | null {
-  if (answer.evidenceQuotes.length === 0) {
-    return "model answer quoted no evidence";
-  }
-  const source = failureText.join("\n");
-  const invented = answer.evidenceQuotes.filter(
-    (quote) => !isQuoted(quote, source),
-  );
-  return invented.length === 0
-    ? null
-    : `model quoted text that is not in the report: ${invented.map((quote) => JSON.stringify(quote)).join(", ")}`;
+/** The case as Jev sees it: counts for context, the report's own text. */
+function jevState(triageCase: TriageCase) {
+  return {
+    pipeline: triageCase.pipeline,
+    source: `${triageCase.organization} (${triageCase.sourceId})`,
+    collector: triageCase.collector,
+    status: triageCase.status,
+    observed: triageCase.observed,
+    published: triageCase.published,
+    previous: triageCase.previous,
+    lastSuccessfulAt: triageCase.lastSuccessfulAt,
+    failureText: triageCase.failureText,
+  };
 }
 
 export interface TriageOptions {
-  /** False when no model is configured; every case uses the rules. */
-  useModel: boolean;
-  create?: typeof createStructuredResponse;
+  /** Null without TYPESAFE_API_KEY; cached decisions are still used. */
+  run: JevRunner | null;
   cache?: ExtractionCache;
+  stats?: JevStats;
 }
 
 export async function triageCase(
   triageCase: TriageCase,
   options: TriageOptions,
 ): Promise<TriageEntry> {
-  const rules = ruleAnalysis(triageCase);
-  if (!options.useModel || triageCase.failureText.length === 0) {
-    return { case: triageCase, analysis: rules, rejectedModelAnswer: null };
+  if (triageCase.failureText.length === 0) {
+    return {
+      case: triageCase,
+      analysis: ruleAnalysis(triageCase),
+      jevFallback: null,
+    };
   }
-  let rejectedModelAnswer: string;
+  let answers;
   try {
-    const { output } = await extractFromSource({
-      schema: TriageAnswerSchema,
-      schemaName: "source_triage",
-      instructions: INSTRUCTIONS,
-      source: sourceText(triageCase),
-      sourceUrl: `report:${triageCase.pipeline}/${triageCase.sourceId}`,
-      maxOutputTokens: 1_000,
-      cache: options.cache,
-      create: options.create,
-    });
-    const rejection = verifyTriageAnswer(output, triageCase.failureText);
-    if (rejection === null) {
-      return {
-        case: triageCase,
-        analysis: { basis: "model", ...output },
-        rejectedModelAnswer: null,
-      };
-    }
-    rejectedModelAnswer = rejection;
+    answers = await decide(
+      {
+        state: jevState(triageCase),
+        questions: { cause: CAUSE_QUESTION, severity: SEVERITY_QUESTION },
+      },
+      options,
+    );
   } catch (error) {
-    rejectedModelAnswer = `model call failed: ${error instanceof Error ? error.message : String(error)}`;
+    return {
+      case: triageCase,
+      analysis: ruleAnalysis(triageCase),
+      jevFallback: `Jev call failed: ${error instanceof Error ? error.message : String(error)}`,
+    };
   }
-  return { case: triageCase, analysis: rules, rejectedModelAnswer };
+  if (answers === null) {
+    return {
+      case: triageCase,
+      analysis: ruleAnalysis(triageCase),
+      jevFallback: null,
+    };
+  }
+  const cause = CauseAnswerSchema.safeParse(answers.cause);
+  const severity = ScoreAnswerSchema.safeParse(answers.severity);
+  const severityValue = severity.success ? severity.data.score : null;
+  if (!cause.success) {
+    return {
+      case: triageCase,
+      analysis: ruleAnalysis(triageCase, severityValue),
+      jevFallback: "Jev returned a cause outside the runbook",
+    };
+  }
+  const { choice, confidence } = cause.data;
+  const rules = ruleAnalysis(triageCase, severityValue);
+  const described = `${choice} at ${confidence.toFixed(2)}`;
+  if (gate(confidence, CAUSE_GATE) !== "accept") {
+    return {
+      case: triageCase,
+      analysis: rules,
+      jevFallback: `Jev unsure (${described})`,
+    };
+  }
+  const evidence = evidenceFor(choice, triageCase.failureText);
+  if (evidence.length === 0 && rules.basis === "rules") {
+    // Jev is confident, but the report shows a different known shape and
+    // nothing for Jev's cause. Report text outranks a decision about it.
+    return {
+      case: triageCase,
+      analysis: rules,
+      jevFallback: `Jev chose ${described}, but the report has no ${choice} evidence`,
+    };
+  }
+  return {
+    case: triageCase,
+    analysis: runbookAnalysis(
+      "jev",
+      choice,
+      evidence.length > 0 ? evidence : triageCase.failureText.slice(0, 1),
+      { confidence, severity: severityValue },
+    ),
+    jevFallback: null,
+  };
 }
 
-export async function triageCases(
+export function triageCases(
   cases: readonly TriageCase[],
   options: TriageOptions,
 ): Promise<TriageEntry[]> {
-  const entries: TriageEntry[] = [];
-  for (const entry of cases) {
-    entries.push(await triageCase(entry, options));
-  }
-  return entries;
+  return mapLimited(cases, 4, (entry) => triageCase(entry, options));
 }

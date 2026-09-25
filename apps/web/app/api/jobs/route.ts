@@ -27,6 +27,7 @@ import {
   type CursorKey,
   type JobSort,
 } from "@/jobs/searchHelpers";
+import { matchesWords } from "@/lib/wordMatch";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -240,7 +241,7 @@ function parseJobsQuery(searchParams: URLSearchParams): JobsQuery {
   };
 }
 
-function searchText(posting: PublishedJob): string {
+function searchFields(posting: PublishedJob) {
   return [
     posting.title,
     posting.employer,
@@ -248,17 +249,11 @@ function searchText(posting: PublishedJob): string {
     posting.location.city,
     posting.location.region,
     posting.location.country,
-  ]
-    .filter((value): value is string => Boolean(value))
-    .join(" ")
-    .toLowerCase();
+  ];
 }
 
 function matchesQuery(posting: PublishedJob, query: JobsQuery): boolean {
-  if (
-    query.search &&
-    !searchText(posting).includes(query.search.toLowerCase())
-  ) {
+  if (query.search && !matchesWords(searchFields(posting), query.search)) {
     return false;
   }
   if (

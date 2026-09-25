@@ -98,6 +98,7 @@ const LOCAL_SOURCE_IDS = new Set([
 ]);
 
 interface CliOptions {
+  /** One source id or organization, or a comma-separated set of them. */
   sourceId: string | null;
   dryRun: boolean;
   validateOnly: boolean;
@@ -115,10 +116,14 @@ interface RefreshReport {
   validationErrors: string[];
   published: boolean;
   sourceRuns: JobSourceRun[];
+  /** Sources that waited out HTTP 429s, with the waits and total wait. */
+  rateLimitWaits: Record<string, { waits: number; waitMs: number }>;
   facts: JobFactsReport | null;
   dedupe: JobDedupeReport | null;
   classifications: JobClassificationReport | null;
 }
+
+const rateLimitWaits: RefreshReport["rateLimitWaits"] = {};
 
 function parseArgs(argv: readonly string[]): CliOptions {
   let sourceId: string | null = null;
@@ -253,6 +258,12 @@ async function configuredPartition(
   const organization = organizationFor(config);
   try {
     const result = await collectConfiguredSource(scopedConfig(config));
+    if (result.evidence?.rateLimitWaits) {
+      rateLimitWaits[sourceId] = {
+        waits: result.evidence.rateLimitWaits,
+        waitMs: result.evidence.rateLimitWaitMs ?? 0,
+      };
+    }
     const jobs = normalizedPublishedJobs(result.jobs, attemptedAt, config);
     const failureSummary = [...result.failures, ...result.detailFailures]
       .slice(0, 3)
@@ -367,14 +378,25 @@ async function mapConcurrent<T, R>(
   return results;
 }
 
-function sourceSelection(options: CliOptions): RuntimeCollectorConfig[] {
+function requestedSources(options: CliOptions): string[] | null {
   if (!options.sourceId || options.sourceId === "all") {
+    return null;
+  }
+  return options.sourceId
+    .split(",")
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+function sourceSelection(options: CliOptions): RuntimeCollectorConfig[] {
+  const requested = requestedSources(options);
+  if (!requested) {
     return [...AUTOMATED_COLLECTOR_CONFIGS];
   }
   return AUTOMATED_COLLECTOR_CONFIGS.filter((config) =>
     [sourceIdFor(config), config.organization]
       .filter((value): value is string => Boolean(value))
-      .some((value) => value.toLowerCase() === options.sourceId?.toLowerCase()),
+      .some((value) => requested.includes(value.toLowerCase())),
   );
 }
 
@@ -434,6 +456,7 @@ async function main(): Promise<void> {
       validationErrors,
       published: false,
       sourceRuns: existing.sourceRuns,
+      rateLimitWaits: {},
       facts: null,
       dedupe: null,
       classifications: null,
@@ -448,13 +471,13 @@ async function main(): Promise<void> {
 
   const baseline = existing ?? emptySnapshot(now);
   const attemptedAt = now.toISOString();
+  const requested = requestedSources(options);
   const includeFortyThreeNorth =
-    !options.sourceId ||
-    options.sourceId === "all" ||
-    options.sourceId.toLowerCase() === "43north" ||
-    options.sourceId === FORTY_THREE_NORTH_SOURCE_ID;
+    !requested ||
+    requested.includes("43north") ||
+    requested.includes(FORTY_THREE_NORTH_SOURCE_ID);
   const configs = sourceSelection(options);
-  if (options.sourceId && !includeFortyThreeNorth && configs.length === 0) {
+  if (requested && !includeFortyThreeNorth && configs.length === 0) {
     throw new Error(`Unknown supported source: ${options.sourceId}`);
   }
 
@@ -536,6 +559,7 @@ async function main(): Promise<void> {
     validationErrors,
     published: !options.dryRun && validationErrors.length === 0,
     sourceRuns,
+    rateLimitWaits,
     facts: withFacts.report,
     dedupe: deduped.report,
     classifications: classified.report,

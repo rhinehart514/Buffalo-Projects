@@ -6,6 +6,7 @@ import {
   jobSeniority,
   jobWorkMode,
 } from "./facts";
+import type { PublicJob } from "./publicJobSchema";
 import type {
   CompensationPeriod,
   CompensationProvenance,
@@ -232,7 +233,10 @@ function publicFacts(facts: JobFacts) {
   };
 }
 
-export function toPublicJob(posting: PublishedJob, checkedAt: string) {
+export function toPublicJob(
+  posting: PublishedJob,
+  checkedAt: string,
+): PublicJob {
   const source = posting.source;
   const location = publicLocation(posting);
   return {
