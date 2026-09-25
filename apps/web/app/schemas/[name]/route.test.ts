@@ -4,6 +4,8 @@ import { z } from "zod";
 import { GET, generateStaticParams } from "./route";
 
 import { PUBLIC_EVENTS } from "@/events/publicIndex";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { isPublishableActive, toPublicJob } from "@/jobs/searchHelpers";
 
 async function getSchema(name: string) {
   return GET(new Request(`https://buffaloprojects.com/schemas/${name}`), {
@@ -13,7 +15,10 @@ async function getSchema(name: string) {
 
 describe("/schemas/[name]", () => {
   it("prerenders every registered schema", () => {
-    expect(generateStaticParams()).toEqual([{ name: "event.json" }]);
+    expect(generateStaticParams()).toEqual([
+      { name: "event.json" },
+      { name: "job.json" },
+    ]);
   });
 
   it("serves the published event contract as JSON Schema", async () => {
@@ -74,6 +79,37 @@ describe("/schemas/[name]", () => {
     expect(
       validator.safeParse({ ...PUBLIC_EVENTS[0], occurrenceDates: ["soon"] })
         .success,
+    ).toBe(false);
+  });
+
+  it("serves the job contract, accepting every live public job", async () => {
+    const schema = (await (await getSchema("job.json")).json()) as Record<
+      string,
+      unknown
+    > & { required: string[]; additionalProperties?: unknown };
+    expect(schema["$id"]).toBe("https://buffaloprojects.com/schemas/job.json");
+    expect(schema["title"]).toBe("Buffalo Projects published job");
+    expect(schema.required).toEqual(
+      expect.arrayContaining(["id", "title", "applicationUrl", "facts"]),
+    );
+    expect(schema.additionalProperties).toBeUndefined();
+
+    const validator = z.fromJSONSchema(schema);
+    const now = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
+    const jobs = PUBLISHED_JOBS_SNAPSHOT.jobs
+      .filter((job) => isPublishableActive(job, now))
+      .map((job) =>
+        toPublicJob(
+          job,
+          job.source.verifiedAt ?? PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+        ),
+      );
+    expect(jobs.length).toBeGreaterThan(100);
+    for (const job of jobs) {
+      expect(validator.safeParse(job).success).toBe(true);
+    }
+    expect(
+      validator.safeParse({ ...jobs[0], opportunityKind: "gig" }).success,
     ).toBe(false);
   });
 

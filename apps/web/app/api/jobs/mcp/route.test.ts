@@ -34,6 +34,23 @@ const SEARCH_RESULT = {
   jobs: [
     {
       id: "job-1",
+      externalId: "1",
+      sourceId: "example-health",
+      sourceTier: "canonical-employer",
+      url: "https://example.org/jobs/1",
+      sourceUrl: "https://example.org/careers",
+      facts: {
+        pay: {
+          value: { min: 21, max: 24, period: "hour", currency: "USD" },
+          quote: "$21-$24/hour",
+          origin: "description",
+        },
+        degree: null,
+        experience: null,
+        workMode: null,
+        seniority: null,
+        skills: ["cna"],
+      },
       title: "Patient Care Assistant",
       employer: "Example Health",
       location: {
@@ -64,9 +81,16 @@ const SEARCH_RESULT = {
       freshness: "current",
       applicationUrl: "https://example.org/jobs/1",
       source: {
+        id: "example-health",
+        sourceId: "example-health",
         organization: "Example Health",
         sourceUrl: "https://example.org/careers",
         sourceTier: "canonical-employer",
+        sector: "healthcare",
+        geography: "Amherst, NY, US",
+        platform: null,
+        sourceType: null,
+        careersUrl: null,
         verifiedAt: "2026-08-10",
       },
       image: null,
@@ -81,6 +105,15 @@ const SEARCH_RESULT = {
   },
   coverage: {
     checkedAt: "2026-08-10T12:00:00.000Z",
+    cacheReadStatus: "not-applicable",
+    cacheError: null,
+    cacheDocumentsRead: 0,
+    healthySourceCount: 20,
+    quarantinedSourceCount: 0,
+    failedSourceCount: 0,
+    staleSourceCount: 0,
+    seedPostingCount: 0,
+    cachedPostingCount: 0,
     activePostingCount: 770,
     matchingPostingCount: 1,
     returnedPostingCount: 1,
@@ -130,11 +163,26 @@ describe("/api/jobs/mcp", () => {
     expect(body.result.capabilities.tools).toBeDefined();
   });
 
-  it("lists the read-only jobs tools", async () => {
+  it("lists the read-only jobs tools with output schemas", async () => {
     const response = await POST(
       mcpRequest({ id: 2, method: "tools/list", params: {} }),
     );
     const body = await response.json();
+    const [search, get, sources] = body.result.tools as {
+      outputSchema: {
+        properties: Record<
+          string,
+          { items?: { properties: Record<string, unknown> } }
+        >;
+      };
+    }[];
+    expect(
+      Object.keys(search!.outputSchema.properties["jobs"]!.items!.properties),
+    ).toEqual(
+      expect.arrayContaining(["id", "facts", "compensation", "applicationUrl"]),
+    );
+    expect(get!.outputSchema.properties).toHaveProperty("job");
+    expect(sources!.outputSchema.properties).toHaveProperty("sources");
 
     expect(response.status).toBe(200);
     expect(

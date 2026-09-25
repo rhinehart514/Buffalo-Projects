@@ -2,6 +2,14 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import {
+  PublicCompensationSchema,
+  PublicJobSchema,
+  PublicJobSourceSchema,
+  type PublicJob,
+} from "@/jobs/publicJobSchema";
+import { JobsSnapshotCoverageSchema } from "@/jobs/schema";
+import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
+import {
   JOB_COMPENSATION_PERIODS,
   JOB_OPPORTUNITY_KINDS,
   JOB_SEARCH_DEFAULT_LIMIT,
@@ -86,6 +94,104 @@ const getJobMcpInputSchema = z
   .object({ id: z.string().min(1).max(512) })
   .strict();
 
+/**
+ * Pay for an agent: the source text always, numbers only when the posting
+ * disclosed them, so an uncertain parse is never presented as fact.
+ */
+const AgentCompensationSchema = PublicCompensationSchema.pick({
+  currency: true,
+  min: true,
+  max: true,
+  period: true,
+  provenance: true,
+}).extend({ display: PublicCompensationSchema.shape.original });
+
+/**
+ * The /schemas/job.json record narrowed to decision facts: no imagery or
+ * internal ids. Every field keeps its public-contract type.
+ */
+export const AgentJobSchema = PublicJobSchema.pick({
+  id: true,
+  title: true,
+  employer: true,
+  location: true,
+  opportunityKind: true,
+  sector: true,
+  workMode: true,
+  employmentType: true,
+  facts: true,
+  postedAt: true,
+  deadline: true,
+  checkedAt: true,
+  freshness: true,
+  applicationUrl: true,
+}).extend({
+  compensation: AgentCompensationSchema,
+  source: PublicJobSourceSchema.pick({
+    organization: true,
+    sourceUrl: true,
+    sourceTier: true,
+    verifiedAt: true,
+  }),
+});
+
+export type AgentJob = z.infer<typeof AgentJobSchema>;
+
+const jobsGuidanceSchema = z.object({
+  applicationAuthority: z.string(),
+  sourceAuthority: z.string(),
+  privacy: z.string(),
+});
+
+const count = z.number().int().min(0);
+
+export const searchJobsMcpOutputSchema = z.object({
+  jobs: z.array(AgentJobSchema),
+  pagination: z.object({
+    limit: z.number().int().min(1),
+    cursor: z.literal("provided").nullable(),
+    nextCursor: z.string().nullable(),
+    hasMore: z.boolean(),
+    totalMatching: count,
+  }),
+  coverage: z.object({
+    checkedAt: z.string(),
+    cacheReadStatus: z.literal("not-applicable"),
+    cacheError: z.null(),
+    cacheDocumentsRead: count,
+    healthySourceCount: count,
+    quarantinedSourceCount: count,
+    failedSourceCount: count,
+    staleSourceCount: count,
+    seedPostingCount: count,
+    cachedPostingCount: count,
+    activePostingCount: count,
+    matchingPostingCount: count,
+    returnedPostingCount: count,
+  }),
+  guidance: jobsGuidanceSchema,
+});
+
+export const getJobMcpOutputSchema = z.object({
+  job: AgentJobSchema.nullable(),
+  guidance: jobsGuidanceSchema,
+});
+
+export const listJobSourcesMcpOutputSchema = z.object({
+  checkedAt: z.string(),
+  coverage: JobsSnapshotCoverageSchema,
+  sources: z.array(
+    SourceLedgerRunSchema.pick({
+      sourceId: true,
+      organization: true,
+      status: true,
+      attemptedAt: true,
+      lastSuccessfulAt: true,
+      reason: true,
+    }).extend({ publishedPostingCount: SourceLedgerRunSchema.shape.published }),
+  ),
+});
+
 interface JobsMcpServerOptions {
   onSearchCompleted?: (result: {
     matchingCount: number;
@@ -113,10 +219,8 @@ function toSearchQuery(input: SearchJobsMcpInput): JobSearchQuery {
 }
 
 function toAgentCompensation(
-  compensation: Awaited<
-    ReturnType<typeof searchPublishedJobs>
-  >["jobs"][number]["compensation"],
-) {
+  compensation: PublicJob["compensation"],
+): AgentJob["compensation"] {
   const disclosed = compensation.provenance === "disclosed";
   return {
     display: compensation.original,
@@ -129,9 +233,7 @@ function toAgentCompensation(
 }
 
 /** Keep MCP context focused on decision facts rather than web-only imagery. */
-function toAgentJob(
-  job: Awaited<ReturnType<typeof searchPublishedJobs>>["jobs"][number],
-) {
+function toAgentJob(job: PublicJob): AgentJob {
   return {
     id: job.id,
     title: job.title,
@@ -157,7 +259,7 @@ function toAgentJob(
   };
 }
 
-function jobsGuidance() {
+function jobsGuidance(): z.infer<typeof jobsGuidanceSchema> {
   return {
     applicationAuthority:
       "The job seeker decides whether to apply. This tool never submits applications.",
@@ -189,6 +291,7 @@ export function createJobsMcpServer(
         "Send only non-identifying search criteria. Never send a resume, candidate identity, contact information, case notes, disability information, or immigration status.",
         "Present checkedAt, source attribution, disclosed compensation provenance, and the canonical application URL with every recommendation.",
         "facts (pay, degree, experience, workMode, seniority, skills) are read from the posting; each carries the quote that states it. A null fact means the posting does not say, not no.",
+        "Every job field has the type given by the JSON Schema at https://buffaloprojects.com/schemas/job.json; tools return the decision facts from it, without imagery.",
         "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",
       ].join("\n"),
     },
@@ -201,6 +304,7 @@ export function createJobsMcpServer(
       description:
         "Search the free Buffalo Projects index of active Western New York job, internship, apprenticeship, civil-service, training, contract, and temporary openings. Returns source-backed facts and canonical application links. Use non-identifying criteria only.",
       inputSchema: searchJobsMcpInputSchema,
+      outputSchema: searchJobsMcpOutputSchema,
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -233,6 +337,7 @@ export function createJobsMcpServer(
       description:
         "Load one active, source-backed opening by an ID returned from search_jobs.",
       inputSchema: getJobMcpInputSchema,
+      outputSchema: getJobMcpOutputSchema,
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -263,6 +368,7 @@ export function createJobsMcpServer(
       description:
         "List source health, check times, and published posting counts for the current Jobs snapshot.",
       inputSchema: z.object({}).strict(),
+      outputSchema: listJobSourcesMcpOutputSchema,
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,

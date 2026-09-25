@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { PublishedEventSchema } from "@/events/schema";
+import { PublicJobSchema } from "@/jobs/publicJobSchema";
 
 const SITE_URL = "https://buffaloprojects.com";
 
@@ -11,6 +12,7 @@ const SITE_URL = "https://buffaloprojects.com";
  */
 const PUBLIC_RECORD_SCHEMAS = {
   "event.json": PublishedEventSchema,
+  "job.json": PublicJobSchema,
 } as const satisfies Record<`${string}.json`, z.ZodType>;
 
 export type PublicSchemaName = keyof typeof PUBLIC_RECORD_SCHEMAS;

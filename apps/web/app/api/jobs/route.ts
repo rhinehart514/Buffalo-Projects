@@ -22,6 +22,7 @@ import {
   toPublicJob,
   type CursorKey,
 } from "@/jobs/searchHelpers";
+import { matchesWords } from "@/lib/wordMatch";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -274,7 +275,7 @@ function compareCursorKeys(left: CursorKey, right: CursorKey): number {
   return 0;
 }
 
-function searchText(posting: PublishedJob): string {
+function searchFields(posting: PublishedJob) {
   return [
     posting.title,
     posting.employer,
@@ -282,17 +283,11 @@ function searchText(posting: PublishedJob): string {
     posting.location.city,
     posting.location.region,
     posting.location.country,
-  ]
-    .filter((value): value is string => Boolean(value))
-    .join(" ")
-    .toLowerCase();
+  ];
 }
 
 function matchesQuery(posting: PublishedJob, query: JobsQuery): boolean {
-  if (
-    query.search &&
-    !searchText(posting).includes(query.search.toLowerCase())
-  ) {
+  if (query.search && !matchesWords(searchFields(posting), query.search)) {
     return false;
   }
   if (
