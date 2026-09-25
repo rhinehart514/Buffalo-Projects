@@ -191,3 +191,8 @@ After the backbone landed, twelve follow-on ideas were built in parallel: five g
 - `refresh-events.ts` was rewritten by both the relevance branch and the registry branch. The merge keeps one reader (`readEventFeed`, now with Squarespace), then relevance classification, then the Firestore registry, then dedupe.
 
 **Result.** The fully merged tree passes 2,453 tests across 354 files, typechecks under both configs, and lints clean. A live dry run: 9 community feeds healthy. The erie.gov page and the three broad feeds are skipped because there's no key; they have 271 events waiting for a relevance verdict. The Firestore registry is skipped because there are no credentials. Each skip keeps the source's previous records, so nothing is lost.
+
+## Entry 8: Jev decides, code publishes
+
+[entries/jev-events.md](entries/jev-events.md). Every event decision moves to Jev, TypeSafe's calibrated decision model: broad-calendar relevance, duplicate merging, builder-fit ranking, and spam screening for organizer submissions. Each one has a reviewed threshold object calibrated on committed, hand-labeled live data. The keyword pre-filter was removed after it was shown to drop 8 real builder events. First keyed run: 870 Jev calls, about 721K tokens, p50 169 ms, about $0.03, and 65 broad-calendar events published with 83 held for review.
+
