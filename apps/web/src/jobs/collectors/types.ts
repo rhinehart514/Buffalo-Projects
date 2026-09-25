@@ -1,6 +1,8 @@
 import type { Freshness, OpportunityKind, Sector, SourceTier } from "../schema";
 import type { RawJobPosting, RawJobSource } from "../types";
 
+import type { HostThrottle } from "./hostThrottle";
+
 export const DEFAULT_USER_AGENT = "BuffaloProjectsJobsCollector/1.0";
 export const DEFAULT_TIMEOUT_MS = 10_000;
 export const DEFAULT_MAX_RESPONSE_BYTES = 5 * 1024 * 1024;
@@ -73,6 +75,15 @@ export interface CollectorFetchOptions {
   /** Extra attempts after a transient failure; defaults to 1. */
   retries?: number;
   retryDelayMs?: number;
+  /** Per-host limits; defaults to the process-wide shared throttle. */
+  throttle?: HostThrottle;
+  /** Counts HTTP 429 back-offs taken on this source's behalf. */
+  rateLimit?: RateLimitWaits;
+}
+
+export interface RateLimitWaits {
+  waits: number;
+  waitMs: number;
 }
 
 export interface CollectorRequestOptions extends CollectorFetchOptions {
@@ -89,6 +100,9 @@ export interface CollectorEvidence {
   policyRejectedCount?: number;
   /** Listings skipped before detail fetch because they were out of scope. */
   outOfScopeCount?: number;
+  /** HTTP 429 back-offs taken while reading, and their total wait. */
+  rateLimitWaits?: number;
+  rateLimitWaitMs?: number;
   canonicalDetailVerifiedCount?: number;
   freshnessUnknownCount?: number;
   staleAcceptingCount?: number;
