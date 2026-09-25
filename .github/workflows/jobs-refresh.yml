@@ -59,16 +59,12 @@ jobs:
 
       - name: Refresh candidate jobs snapshot
         env:
-          # Job facts extraction is skipped (previous facts kept) without it.
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           # Jev makes the typed judgments (relevance, dedupe, classifications).
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
         run: pnpm --filter @buffalo/web jobs:refresh ${{ inputs.accept_growth && '--accept-growth' || '' }}
 
       - name: Refresh candidate events artifact
         env:
-          # Page sources are skipped (and keep their previous records) without it.
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           # Jev makes the typed judgments (relevance, dedupe, classifications).
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
           # Approved organizer sources and admin-form events live in Firestore;
@@ -93,7 +89,6 @@ jobs:
         # Triage reports on the refresh; it must never block publishing.
         continue-on-error: true
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           # Jev makes the typed judgments (relevance, dedupe, classifications).
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
         run: pnpm --filter @buffalo/web data:triage
