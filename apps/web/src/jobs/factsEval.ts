@@ -50,6 +50,9 @@ const FixtureSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
   sourceId: z.string(),
   title: z.string().min(1),
+  employer: z.string().min(1),
+  /** The source's organization, as the refresh passes it to Jev. */
+  listedBy: z.string().min(1),
   url: z.url(),
   capturedAt: z.iso.date(),
   description: z.string().min(1),
