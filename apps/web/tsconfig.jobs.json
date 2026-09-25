@@ -12,6 +12,7 @@
     "src/types/env.d.ts",
     "scripts/refresh-jobs.ts",
     "scripts/jobs-eval.ts",
-    "scripts/data-changes.ts"
+    "scripts/data-changes.ts",
+    "scripts/alerts-digest.ts"
   ]
 }

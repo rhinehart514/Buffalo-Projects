@@ -47,6 +47,7 @@ import { useMapIntroduction } from "./useMapIntroduction";
 import { useSavedMapItems } from "./useSavedMapItems";
 import { publicMapItemLayers, readPublicMapView } from "./view";
 
+import { SaveSearchButton } from "@/alerts/SaveSearchButton";
 import {
   Field,
   Frame,
@@ -1419,6 +1420,9 @@ export function PublicMapShell({
             />
             <RotatingSearchHint active={!query && !composerFocused} />
           </div>
+          {query.trim().length >= 2 ? (
+            <SaveSearchButton query={query} layers={layers} />
+          ) : null}
           {query ? (
             <Button
               type="button"

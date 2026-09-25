@@ -56,6 +56,7 @@
     "events:pull": "tsx scripts/refresh-events.ts --dry-run",
     "data:changes": "tsx scripts/data-changes.ts",
     "data:triage": "tsx scripts/data-triage.ts",
+    "alerts:digest": "tsx --conditions=react-server scripts/alerts-digest.ts",
     "network:migrate": "tsx scripts/migrate-network-foundations.ts",
     "firebase:legacy:delete": "tsx scripts/delete-legacy-accounts.ts",
     "coverage:check": "vitest run --coverage",

@@ -24,6 +24,8 @@ const ACTIVE_SERVER_OWNED_PATHS = [
   "eventRecords/pitch-night-2026-10-14",
   "project_invites/invite-1",
   "systemLogs/log-1",
+  "builders/owner/savedSearches/search-1",
+  "builders/owner/privateContext/alerts",
 ] as const;
 
 const RETIRED_PATHS = [

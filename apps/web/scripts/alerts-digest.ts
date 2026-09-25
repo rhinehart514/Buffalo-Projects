@@ -1,0 +1,237 @@
+#!/usr/bin/env tsx
+/**
+ * Emails saved-search digests and saved-event alerts after a refresh. Run it
+ * after `pnpm data:changes`, which advances the first-seen ledger and writes
+ * artifacts/data-changes.json.
+ *
+ *   pnpm alerts:digest            send; records how far each person was checked
+ *   pnpm alerts:digest --dry-run  render every email into artifacts/alerts-digest.json;
+ *                                 sends nothing and writes nothing to Firestore
+ *   pnpm alerts:digest --dry-run --subscribers=<file.json>
+ *                                 sample subscribers instead of Firestore
+ *
+ * Sending needs FIREBASE_SERVICE_ACCOUNT_BASE64, SMTP_USER, SMTP_PASS, and
+ * UNSUBSCRIBE_SECRET. TYPESAFE_API_KEY adds Jev's relevance judgment; without
+ * it, only the typed filters' precise matches are sent.
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { z } from "zod";
+
+import {
+  ALERT_LAYERS,
+  DIGEST_FREQUENCIES,
+  type SavedSearch,
+} from "../src/alerts/contracts";
+import { deliverDigests, smtpMailer } from "../src/alerts/deliver";
+import {
+  buildDigests,
+  jevRelevanceJudge,
+  jevReinterpreter,
+} from "../src/alerts/digest";
+import { firestoreAlertsStore, type Subscriber } from "../src/alerts/store";
+import { createUnsubscribeToken } from "../src/alerts/unsubscribeToken";
+import type { SavedEventAlert } from "../src/changes/alerts";
+import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";
+import { buildLocalSearchIntent } from "../src/map/publicSearch";
+import { getBuffaloNowProjection } from "../src/queries/buffaloNow";
+import {
+  emptyJevStats,
+  jevRunner,
+  rateLimited,
+  type JevRunner,
+} from "../src/services/jev";
+import { getSiteUrl } from "../src/utils/env";
+
+const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const LEDGER_PATH = join(appRoot, "src", "data", "first-seen.json");
+const CHANGES_PATH = join(appRoot, "artifacts", "data-changes.json");
+const OUTPUT_PATH = join(appRoot, "artifacts", "alerts-digest.json");
+
+const facts = z.object({
+  dateOrCadence: z.string(),
+  venue: z.string(),
+  status: z.string(),
+});
+const SavedEventAlertSchema = z.object({
+  kinds: z.array(z.enum(["moved", "venue-changed", "cancelled", "withdrawn"])),
+  savedItemId: z.custom<`event:${string}`>(
+    (value) => typeof value === "string" && value.startsWith("event:"),
+  ),
+  currentEventId: z.string().nullable(),
+  name: z.string(),
+  before: facts.nullable(),
+  after: facts.nullable(),
+  sourceUrl: z.string(),
+}) satisfies z.ZodType<SavedEventAlert>;
+
+/** A hand-written subscriber for dry runs: plain queries, read like a new save. */
+const SampleSubscribersSchema = z.array(
+  z.object({
+    uid: z.string(),
+    email: z.email(),
+    frequency: z.enum(DIGEST_FREQUENCIES).default("daily"),
+    savedEventAlerts: z.boolean().default(true),
+    checkedThrough: z.iso.datetime().nullable().default(null),
+    searches: z.array(
+      z.object({
+        query: z.string().min(2),
+        layers: z.array(z.enum(ALERT_LAYERS)).min(1),
+        createdAt: z.iso.datetime(),
+      }),
+    ),
+    savedEventIds: z.array(z.string()).default([]),
+  }),
+);
+
+function argument(name: string): string | null {
+  const prefix = `--${name}=`;
+  return (
+    process.argv
+      .find((value) => value.startsWith(prefix))
+      ?.slice(prefix.length) ?? null
+  );
+}
+
+function readSavedEventAlerts(): SavedEventAlert[] {
+  if (!existsSync(CHANGES_PATH)) {
+    console.warn(
+      "artifacts/data-changes.json not found; no saved-event alerts",
+    );
+    return [];
+  }
+  return z
+    .object({ savedEventAlerts: z.array(SavedEventAlertSchema) })
+    .parse(JSON.parse(readFileSync(CHANGES_PATH, "utf8"))).savedEventAlerts;
+}
+
+function readSamples(path: string): {
+  subscribers: Subscriber[];
+  addresses: Map<string, string>;
+} {
+  const samples = SampleSubscribersSchema.parse(
+    JSON.parse(readFileSync(path, "utf8")),
+  );
+  return {
+    subscribers: samples.map((sample) => ({
+      uid: sample.uid,
+      preferences: {
+        frequency: sample.frequency,
+        savedEventAlerts: sample.savedEventAlerts,
+        checkedThrough: sample.checkedThrough,
+        updatedAt: sample.searches[0]?.createdAt ?? new Date().toISOString(),
+      },
+      searches: sample.searches.map(
+        (search, index): SavedSearch => ({
+          id: `${sample.uid}-${index}`,
+          query: search.query,
+          intent: buildLocalSearchIntent(search.query),
+          mode: "local",
+          layers: search.layers,
+          createdAt: search.createdAt,
+        }),
+      ),
+      savedEventIds: sample.savedEventIds,
+    })),
+    addresses: new Map(samples.map((sample) => [sample.uid, sample.email])),
+  };
+}
+
+function counted(run: JevRunner, stats = emptyJevStats()) {
+  const wrapped: JevRunner = async (request) => {
+    const result = await run(request);
+    stats.calls += 1;
+    stats.inputTokens += result.usage.input_tokens;
+    stats.outputTokens += result.usage.output_tokens;
+    return result;
+  };
+  return { run: wrapped, stats };
+}
+
+async function main(): Promise<void> {
+  const dryRun = process.argv.includes("--dry-run");
+  const samplePath = argument("subscribers");
+  if (samplePath && !dryRun) {
+    throw new Error("--subscribers is for dry runs only");
+  }
+  const now = new Date().toISOString();
+  const ledger = FirstSeenLedgerSchema.parse(
+    JSON.parse(readFileSync(LEDGER_PATH, "utf8")),
+  );
+  const savedEventAlerts = readSavedEventAlerts();
+  const projection = getBuffaloNowProjection(now.slice(0, 10), now);
+
+  const { adminAuth, adminDb } = await import("../src/services/firebaseAdmin");
+  const store = firestoreAlertsStore(adminDb, adminAuth);
+  const sample = samplePath ? readSamples(samplePath) : null;
+  const subscribers =
+    sample?.subscribers ??
+    (await store.loadSubscribers(
+      savedEventAlerts.map((alert) => alert.savedItemId),
+    ));
+
+  const live = jevRunner();
+  const jev = live ? counted(rateLimited(live, 600)) : null;
+  const started = Date.now();
+  const { digests, reinterpreted } = await buildDigests({
+    subscribers,
+    projection,
+    ledger,
+    savedEventAlerts,
+    judge: jev ? jevRelevanceJudge(jev.run) : null,
+    interpret: jev ? jevReinterpreter(jev.run) : null,
+  });
+  if (!dryRun) {
+    for (const { uid, search } of reinterpreted) {
+      await store.updateSearchIntent(
+        uid,
+        search.id,
+        search.intent,
+        search.mode,
+      );
+    }
+  }
+
+  const site = getSiteUrl();
+  const addresses =
+    sample?.addresses ??
+    (await store.recipients(digests.map((digest) => digest.uid)));
+  const report = await deliverDigests({
+    digests,
+    store,
+    addresses,
+    site,
+    unsubscribeUrl: (uid) =>
+      `${site}/api/alerts/unsubscribe/${dryRun ? "dry-run" : createUnsubscribeToken(uid)}`,
+    mailer: dryRun ? null : await smtpMailer(),
+  });
+
+  mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
+  writeFileSync(
+    OUTPUT_PATH,
+    `${JSON.stringify(
+      {
+        generatedAt: now,
+        ledgerUpdatedAt: ledger.updatedAt,
+        subscribers: subscribers.length,
+        savedEventAlerts: savedEventAlerts.length,
+        reinterpreted: reinterpreted.length,
+        jev: jev?.stats ?? null,
+        elapsedMs: Date.now() - started,
+        ...report,
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  console.log(
+    `${dryRun ? "dry run: " : ""}${report.evaluated} evaluated, ${report.emails.length} emails${dryRun ? " rendered" : ` (${report.sent} sent, ${report.failed} failed)`}, ${report.empty} empty, ${report.noAddress} without a verified address -> ${OUTPUT_PATH}`,
+  );
+  if (report.failed) {
+    process.exitCode = 1;
+  }
+}
+
+await main();
