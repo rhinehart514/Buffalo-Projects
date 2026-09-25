@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { buildLocalSearchIntent } from "./publicSearch";
 import { findWhatMatters } from "./publicMcp";
 import type { PublicMapItem } from "./types";
 
@@ -63,6 +62,8 @@ const items: PublicMapItem[] = [
   },
 ];
 
+const localOnly = { run: null, spendBudget: async () => true };
+
 describe("findWhatMatters", () => {
   it("returns public source actions without private or invented fields", async () => {
     const result = await findWhatMatters(
@@ -72,10 +73,7 @@ describe("findWhatMatters", () => {
       },
       {
         getItems: () => items,
-        interpret: async (request) => ({
-          intent: buildLocalSearchIntent(request),
-          mode: "local",
-        }),
+        jev: localOnly,
         siteUrl: "https://buffalo.test",
       },
     );
@@ -102,10 +100,7 @@ describe("findWhatMatters", () => {
       { request: "marine biology jobs", kinds: ["job"] },
       {
         getItems: () => items,
-        interpret: async (request) => ({
-          intent: buildLocalSearchIntent(request),
-          mode: "local",
-        }),
+        jev: localOnly,
       },
     );
 

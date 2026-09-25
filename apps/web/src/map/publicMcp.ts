@@ -3,12 +3,12 @@ import "server-only";
 import { z } from "zod";
 
 import { getPublicMapItems } from "./data";
+import { describeIntent } from "./publicSearch";
 import {
-  describeIntent,
-  rankPublicMapItems,
-  type PublicSearchIntent,
-} from "./publicSearch";
-import { interpretPublicSearchQuery } from "./publicSearchAi";
+  publicSearchJev,
+  searchPublicMap,
+  type PublicSearchJev,
+} from "./publicSearchJev";
 import type { PublicMapItem, PublicMapLayer, PublicMapOpening } from "./types";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -73,6 +73,14 @@ const resultSchema = z.object({
   freshness: z.string(),
   why: z.array(z.string()),
   gaps: z.array(z.string()),
+  relevance: z
+    .number()
+    .min(0)
+    .max(1)
+    .nullable()
+    .describe(
+      "Jev's judgment of how well this result fits the request, 0 to 1; null when not judged.",
+    ),
   source: sourceSchema,
   detailsUrl: z.string().url().nullable(),
   openings: z.array(openingSchema),
@@ -81,7 +89,11 @@ const resultSchema = z.object({
 export const findWhatMattersOutputSchema = z.object({
   request: z.string(),
   interpretation: z.string(),
-  mode: z.enum(["ai", "local"]),
+  mode: z
+    .enum(["jev", "local"])
+    .describe(
+      "jev when TypeSafe's Jev interpreted the request and judged the results; local for the deterministic parser alone.",
+    ),
   criteria: z.array(
     z.object({
       label: z.string(),
@@ -102,10 +114,7 @@ export type FindWhatMattersOutput = z.infer<typeof findWhatMattersOutputSchema>;
 
 export interface FindWhatMattersDependencies {
   getItems?: () => readonly PublicMapItem[];
-  interpret?: (request: string) => Promise<{
-    intent: PublicSearchIntent;
-    mode: "ai" | "local";
-  }>;
+  jev?: PublicSearchJev;
   siteUrl?: string;
 }
 
@@ -148,17 +157,16 @@ export async function findWhatMatters(
 ): Promise<FindWhatMattersOutput> {
   const input = findWhatMattersInputSchema.parse(rawInput);
   const getItems = dependencies.getItems ?? getPublicMapItems;
-  const interpret =
-    dependencies.interpret ??
-    ((request: string) =>
-      interpretPublicSearchQuery(request, "public-mcp-find"));
   const siteUrl = dependencies.siteUrl ?? SITE_URL;
   const layers: PublicMapLayer[] = input.kinds ?? ["job", "event", "place"];
 
-  const { intent, mode } = await interpret(input.request);
   const items = getItems();
   const itemsById = new Map(items.map((item) => [item.id, item]));
-  const matches = rankPublicMapItems(items, intent, layers, input.limit);
+  const { intent, mode, matches } = await searchPublicMap(
+    { query: input.request, history: [], layers, limit: input.limit },
+    items,
+    dependencies.jev ?? publicSearchJev("public-mcp-find"),
+  );
   const results = matches.flatMap((match) => {
     const item = itemsById.get(match.id);
     if (!item) {
@@ -177,6 +185,7 @@ export async function findWhatMatters(
         freshness: item.freshnessLabel,
         why: match.why,
         gaps: match.gaps,
+        relevance: match.relevance?.score ?? null,
         source: {
           name: item.sourceName,
           url: absoluteUrl(item.sourceUrl, siteUrl),

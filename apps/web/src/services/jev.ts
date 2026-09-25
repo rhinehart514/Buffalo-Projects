@@ -15,6 +15,7 @@ import {
   TypeSafeClient,
   type EntryType,
   type Questions,
+  type RequestOptions,
   type SystemOneRequest,
   type SystemOneResult,
 } from "@typesafe-ai/sdk";
@@ -35,14 +36,17 @@ export function isJevConfigured(): boolean {
   return Boolean(process.env["TYPESAFE_API_KEY"]?.trim());
 }
 
-/** The production runner, or null without TYPESAFE_API_KEY. */
-export function jevRunner(): JevRunner | null {
+/**
+ * The production runner, or null without TYPESAFE_API_KEY. Interactive
+ * callers pass a tighter timeout and retry budget than the batch default.
+ */
+export function jevRunner(options?: RequestOptions): JevRunner | null {
   if (!isJevConfigured()) {
     return null;
   }
   client ??= new TypeSafeClient({ logLevel: "error" });
   const live = client;
-  return (request) => live.systemOne(request);
+  return (request) => live.systemOne(request, options);
 }
 
 /**

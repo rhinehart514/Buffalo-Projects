@@ -2,7 +2,7 @@ import { createPublicMapSearchHandler } from "./handler";
 
 import { getPublicMapItemsWithPublishedSessions } from "@/composition/publicMap";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
-import { interpretPublicSearchQuery } from "@/map/publicSearchAi";
+import { publicSearchJev } from "@/map/publicSearchJev";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +23,5 @@ export const POST = createPublicMapSearchHandler({
     return response ? { allowed: false, response } : generic;
   },
   getItems: getPublicMapItemsWithPublishedSessions,
-  interpretQuery: (query, history, request) =>
-    interpretPublicSearchQuery(query, ipIdentifier(request), history),
+  jev: (request) => publicSearchJev(ipIdentifier(request)),
 });

@@ -222,14 +222,10 @@ describe("public search", () => {
   });
 
   it("ranks a matching opening and exposes why plus unconfirmed constraints", () => {
-    const intent = normalizePublicSearchIntent("entry-level community design", {
-      summary: "Entry-level community design work in Buffalo",
-      roleTerms: ["community design", "designer"],
-      terms: ["community", "design"],
-      locations: ["Buffalo"],
-      entryLevel: true,
-      workModes: ["onsite"],
-    });
+    const intent = normalizePublicSearchIntent(
+      "entry-level community design in Buffalo",
+      { entryLevel: true, workModes: { accepted: ["onsite"], rejected: [] } },
+    );
     const matches = rankPublicMapItems(items, intent, ["job"]);
 
     expect(matches[0]).toMatchObject({
@@ -242,11 +238,8 @@ describe("public search", () => {
   it("ranks a follow-up from its resolved standalone meaning", () => {
     const intent = normalizePublicSearchIntent("what about remote ones?", {
       resolvedQuery: "entry-level software jobs that are remote",
-      summary: "Entry-level remote software work",
-      terms: ["software"],
-      roleTerms: ["software engineer"],
-      requestedLayers: ["job"],
-      workModes: ["remote"],
+      requestedLayers: { accepted: ["job"], rejected: [] },
+      workModes: { accepted: ["remote"], rejected: [] },
       entryLevel: true,
       goal: "find",
     });
@@ -261,16 +254,12 @@ describe("public search", () => {
     });
   });
 
-  it("does not require an AI role phrase to appear verbatim", () => {
+  it("ranks typed decisions over the parser's reading of the words", () => {
     const intent = normalizePublicSearchIntent(
       "remote entry-level software jobs",
       {
-        resolvedQuery: "remote entry-level software jobs",
-        summary: "Find remote entry-level software jobs.",
-        terms: ["software"],
-        roleTerms: ["software jobs"],
-        requestedLayers: ["job"],
-        workModes: ["remote"],
+        requestedLayers: { accepted: ["job"], rejected: [] },
+        workModes: { accepted: ["remote"], rejected: [] },
         entryLevel: true,
         goal: "find",
       },
@@ -309,11 +298,7 @@ describe("public search", () => {
   it("finds a beginner-safe event without treating it as a job", () => {
     const intent = normalizePublicSearchIntent(
       "somewhere beginners can learn to build",
-      {
-        summary: "A place for a beginner to learn and build",
-        terms: ["beginner", "learn", "build"],
-        beginnerFriendly: true,
-      },
+      { beginnerFriendly: true },
     );
     const matches = rankPublicMapItems(items, intent, ["event"]);
 
@@ -323,41 +308,45 @@ describe("public search", () => {
   });
 
   it("does not return a listing that contains an explicit exclusion", () => {
-    const intent = normalizePublicSearchIntent("design but not senior", {
-      roleTerms: ["design"],
-      terms: ["design"],
-      excludedTerms: ["senior"],
-    });
+    const intent = normalizePublicSearchIntent("design but not senior", {});
     const matches = rankPublicMapItems(items, intent, ["job"]);
 
     expect(matches[0]?.matchingOpeningIds).toEqual(["designer"]);
   });
 
-  it("drops unsupported and ungrounded model filters", () => {
-    const intent = normalizePublicSearchIntent("remote design work", {
-      sectors: ["technology", "invented_sector"],
-      workModes: ["remote", "teleporting"],
-      employmentTypes: ["full_time", "forever"],
-      locations: ["a".repeat(100)],
-    });
-
-    expect(intent.sectors).toEqual(["technology"]);
-    expect(intent.workModes).toEqual(["remote"]);
-    expect(intent.employmentTypes).toEqual(["full_time"]);
-    expect(intent.locations).toEqual([]);
-  });
-
-  it("keeps meaningful short concepts while rejecting model-provided noise", () => {
+  it("keeps words, places, pay, and exclusions with the parser", () => {
     const intent = normalizePublicSearchIntent(
-      "I want to build an AI tool with people",
+      "remote design work in Amherst paying $50,000 but not senior",
       {
-        terms: ["an", "I", "to", "AI", "build", "people"],
-        roleTerms: ["an", "AI", "maker"],
+        sectors: { accepted: ["technology"], rejected: [] },
+        workModes: { accepted: ["hybrid"], rejected: ["remote"] },
+        goal: "make",
       },
     );
 
-    expect(intent.terms).toEqual(["ai", "build", "people"]);
-    expect(intent.roleTerms).toEqual(["ai", "maker"]);
+    // A confident rejection removes the parser's reading; acceptance adds.
+    expect(intent.sectors).toEqual(["technology"]);
+    expect(intent.workModes).toEqual(["hybrid"]);
+    expect(intent.locations).toEqual(["amherst"]);
+    expect(intent.minimumAnnualPay).toBe(50_000);
+    expect(intent.excludedTerms).toEqual(["senior"]);
+    expect(intent.roleTerms).toContain("design");
+  });
+
+  it("leaves the parser's reading alone when a decision is unsure", () => {
+    const intent = normalizePublicSearchIntent("remote nursing jobs", {
+      workModes: { accepted: [], rejected: [] },
+      sectors: { accepted: [], rejected: ["technology"] },
+    });
+
+    expect(intent.workModes).toEqual(["remote"]);
+    expect(intent.sectors).toEqual(["healthcare"]);
+  });
+
+  it("keeps a job request a find, whatever the goal decision says", () => {
+    expect(
+      normalizePublicSearchIntent("design jobs", { goal: "make" }).goal,
+    ).toBe("find");
   });
 
   it("matches complete words and phrases instead of substrings", () => {
