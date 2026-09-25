@@ -131,14 +131,15 @@ export function annualMinimumPay(job: PublishedJob): number | null {
 }
 
 /**
- * True when the posting says no degree is needed, lets experience substitute
- * for one, or asks for no more than a high school diploma.
+ * True when the posting says a degree is not needed, only preferred, or
+ * replaceable by experience, or asks for no more than a high school diploma.
+ * Postings that say nothing about education do not match.
  */
 export function noDegreeRequired(job: PublishedJob): boolean {
   const degree = job.facts.degree?.value;
   return (
     degree !== undefined &&
-    (degree.requirement === "not_required" || degree.level === "high_school")
+    (degree.requirement !== "required" || degree.level === "high_school")
   );
 }
 

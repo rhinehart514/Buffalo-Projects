@@ -59,7 +59,7 @@ export const searchJobsMcpInputSchema = z
       .boolean()
       .optional()
       .describe(
-        "Only openings whose posting says no degree is needed, accepts experience instead, or asks for at most a high school diploma.",
+        "Only openings whose posting says a degree is not needed, only preferred, or replaceable by experience, or asks for at most a high school diploma. Postings silent on education are excluded.",
       ),
     skill: z
       .string()
