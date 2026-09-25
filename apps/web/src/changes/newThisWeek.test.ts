@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+
+import { FIRST_SEEN_LEDGER, selectNewThisWeek } from "./newThisWeek";
+
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+
+const projection = getBuffaloNowProjection(
+  "2026-09-25",
+  "2026-09-25T12:00:00.000Z",
+);
+
+describe("new this week", () => {
+  const [newJob, oldJob] = projection.data.jobs;
+  const upcoming = projection.data.events.filter((event) => event.upcomingDate);
+  const [newEvent, oldEvent] = upcoming;
+  if (!newJob || !oldJob || !newEvent || !oldEvent) {
+    throw new Error("expected published jobs and upcoming events");
+  }
+  const ledger = {
+    updatedAt: "2026-09-25T12:00:00.000Z",
+    jobs: {
+      [newJob.id]: { firstSeenAt: "2026-09-23T12:00:00.000Z", removedAt: null },
+      [oldJob.id]: { firstSeenAt: "2026-09-01T12:00:00.000Z", removedAt: null },
+    },
+    events: {
+      [newEvent.id]: {
+        firstSeenAt: "2026-09-25T12:00:00.000Z",
+        removedAt: null,
+      },
+      [oldEvent.id]: {
+        firstSeenAt: "2026-09-02T12:00:00.000Z",
+        removedAt: null,
+      },
+    },
+  };
+
+  it("selects records first seen in the seven days before the latest refresh", () => {
+    const update = selectNewThisWeek(projection, ledger);
+    expect(update.since).toBe("2026-09-18T12:00:00.000Z");
+    expect(update.jobs.map((job) => job.id)).toEqual([newJob.id]);
+    expect(update.events.map((event) => event.id)).toEqual([newEvent.id]);
+  });
+
+  it("keys the committed ledger by published job and event ids", () => {
+    expect(
+      projection.data.jobs.filter(
+        (job) => FIRST_SEEN_LEDGER.jobs[job.id]?.removedAt !== null,
+      ),
+    ).toEqual([]);
+    expect(
+      projection.data.events.filter(
+        (event) => FIRST_SEEN_LEDGER.events[event.id]?.removedAt !== null,
+      ),
+    ).toEqual([]);
+  });
+});
