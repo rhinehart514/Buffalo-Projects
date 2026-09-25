@@ -172,6 +172,29 @@ export async function decide<const Q extends Questions>(
   return result.answers;
 }
 
+/**
+ * Spaces calls evenly so a run never exceeds `perMinute` requests, however
+ * many are in flight. Jev's account limit is 1,200 requests a minute.
+ */
+export function rateLimited(
+  run: JevRunner,
+  perMinute: number,
+  sleep: (ms: number) => Promise<void> = (ms) =>
+    new Promise((resolve) => setTimeout(resolve, ms)),
+): JevRunner {
+  const interval = 60_000 / perMinute;
+  let nextSlot = 0;
+  return async (request) => {
+    const now = Date.now();
+    const slot = Math.max(now, nextSlot);
+    nextSlot = slot + interval;
+    if (slot > now) {
+      await sleep(slot - now);
+    }
+    return run(request);
+  };
+}
+
 /** Runs `worker` over `items` with at most `limit` in flight. */
 export async function mapLimited<T, R>(
   items: readonly T[],

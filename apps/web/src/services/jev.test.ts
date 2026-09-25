@@ -10,6 +10,7 @@ import {
   jevCacheKey,
   mapLimited,
   noul,
+  rateLimited,
   type JevRunner,
 } from "./jev";
 
@@ -105,6 +106,25 @@ describe("jev decisions", () => {
     expect(
       await decide({ state: "x", questions: { q: noul("?") } }, { run: null }),
     ).toBeNull();
+  });
+
+  it("spaces calls to stay under a per-minute limit", async () => {
+    const waits: number[] = [];
+    const run = vi.fn(async () => ({
+      model: "jev-test",
+      usage: { input_tokens: 0, output_tokens: 0 },
+      answers: {},
+    })) as unknown as JevRunner;
+    const limited = rateLimited(run, 1_200, async (ms) => {
+      waits.push(ms);
+    });
+    const request = { state: "x", questions: { q: noul("?") } };
+    await Promise.all([limited(request), limited(request), limited(request)]);
+    expect(run).toHaveBeenCalledTimes(3);
+    // 1,200 a minute is one every 50ms: the second waits ~50, the third ~100.
+    expect(waits).toHaveLength(2);
+    expect(waits[0]).toBeGreaterThan(40);
+    expect(waits[1]).toBeGreaterThan(90);
   });
 
   it("bounds concurrency", async () => {
