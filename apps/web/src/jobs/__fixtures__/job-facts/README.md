@@ -1,63 +1,70 @@
-# Job facts golden set
+# Job facts labeled set
 
-Fixtures for `src/jobs/factsEval.ts`, which scores JobFacts extraction
-(`src/jobs/factExtraction.ts`) field by field.
+Fixtures for `src/jobs/factsEval.ts`, which scores description facts read by
+propose-and-pick (`src/jobs/descriptionFacts.ts`): pay, minimum years of
+experience, application deadline, and skills with their requirement.
 
 ## postings/
 
-Ten real job descriptions from six hiring systems. They were read through the
-existing collectors on 2026-09-25: NYPA and Rich Products (SuccessFactors RSS),
-TEGNA (Greenhouse), Independent Health and Roswell Park (Workday), and the
-University at Buffalo (PeopleAdmin).
+52 real job descriptions from 15 sources, all read through the existing
+collectors on 2026-09-25:
 
-- `description` is the Markdown that `jobFactsSource` makes from the collected
-  HTML, trimmed by hand. The trims removed company boilerplate, EEO text,
-  benefits text, and emoji. Nothing else was reworded. Rich's "annual sales of
-  $5.9 billion" was kept on purpose as a pay trap. Non-breaking spaces are left
-  as captured.
-- `expected` holds the facts a careful reader would publish, checked by hand
-  against the text. A null field means the posting doesn't state it. `skills`
-  are lowercase tags written as in the posting.
+- Ten golden postings from the first job-facts set (NYPA, Rich Products,
+  TEGNA, Independent Health, Roswell Park, UB). Their descriptions were
+  trimmed by hand then; the trims removed boilerplate only. These ten also
+  carry `classes`, the degree, work mode, and seniority labels that
+  `classificationEval.ts` scores.
+- 37 postings from the live refresh, chosen because they have several money
+  spans, several "N years" phrases, many skill mentions, or a date: General
+  Mills, Independent Health, Integer, KeyBank, M&T, Moog, NYPA, Northrop
+  Grumman, Rich Products, Roswell Park, Seneca, SUNY Erie, Tops, UB, and
+  TEGNA. `description` is the full collected Markdown (`factsMarkdown`),
+  untrimmed, so every decoy is still there.
+- Five NYPA postings outside Western New York whose salary range depends on
+  location ("$160,000-$200,000 in Albany and $184,000-$230,000 in White
+  Plains"). `location` is what the collector reported.
 
-Judgment calls in `expected`:
+## Labels
 
-- A bachelor's degree "preferred — equivalent experience considered" counts as
-  `preferred`.
-- A high school diploma with no qualifier counts as `required` / `high_school`.
-- "#LI-hybrid" counts as a stated hybrid work mode.
-- "Broadcast Director" and "hybrid and multi-cloud environments" do not state a
-  seniority or a work mode.
+`expected` holds what a careful reader would publish. Labels were written
+from the text before any Jev answer was recorded.
+
+- `pay`: the pay offered for the posted job, with its period. A single
+  amount introduced as "starting" is a minimum (`max: null`); the scorer
+  treats a single amount and a range of one as equal. Bonuses, shift
+  differentials, company revenue, and first-year earnings "inclusive of
+  overtime" are not pay. A posting that lists different rates for two titles
+  (Roswell's Assistant/Associate Counsel, Clinical Center Associate II/Senior,
+  Tops' selector training rates) is labeled `null`: either rate alone misstates
+  the other title. Where ranges differ by location, the range for the
+  posting's location is the pay.
+- `experience`: the smallest number of years of work experience the posting
+  names as required or preferred on any path ("5 years with a BS, 3 with an
+  MS, or 0 with a PhD" is 0). Ages, degree lengths, probation periods,
+  clearance windows, and company history are not experience.
+- `deadline`: the last day to apply, only when the posting states it
+  ("Posting Closing Date", "Job Posting Expiration Date"). A bonus window,
+  an open-interview day, or a class start date is not a deadline.
+- `skills`: every term from `JOB_SKILL_VOCABULARY` the posting uses as a
+  skill, with `required` (listed under requirements or minimum/basic
+  qualifications), `preferred` (preferred, ideal, a plus), or `mentioned`
+  (duties only). A term used in another sense is not a skill: "SAP methods"
+  (statutory accounting), "CPT, OPT" (work authorization), "first aid
+  supplies".
+
+The golden set's skills were relabeled to vocabulary tags when the
+vocabulary was written, and the vocabulary includes the broadcast tools
+TEGNA names. Skill recall is therefore bounded by the vocabulary: a skill it
+does not list cannot be proposed, found, or scored.
 
 ## recordings/
 
-Model answers in the extraction cache format: one `<cacheKey>.json` per
-posting, where the key comes from `extractionCacheKey` (model, schema,
-instructions, URL, and text). Replay reads these, so CI needs no key and gives
-the same result every run.
-
-**The committed recordings are synthetic.** No OPENAI_API_KEY was available,
-so they were hand-written to look like plausible model output. They contain
-eleven deliberate mistakes:
-
-- Nine are the kind verification exists to catch. All nine are rejected: a wrong
-  amount, company revenue read as pay, a changed year count, a softened degree,
-  two invented quotes, a remote claim quoting unrelated text, an onsite claim
-  with no onsite wording, and an unnamed skill (SQL).
-- Two can't be caught by a quote check: "hybrid" quoted from "hybrid and
-  multi-cloud environments", and "executive" quoted from the title "Broadcast
-  Director". The eval test pins both as known limits.
-- One more synthetic claim, the skill "ci/cd", is a real tag in the text but
-  isn't in `expected`.
-
-To replace them with real recordings:
-
-```sh
-OPENAI_API_KEY=... pnpm jobs:eval --live   # re-records every posting, then scores
-pnpm jobs:eval                              # replay only
-```
-
-Changing the prompt, the schema, the model, or a description changes the cache
-key. Replay then fails with "No recording for <id>" until someone re-records
-with `--live`. After a live run, update the score floors in
-`src/jobs/__tests__/factsEval.test.ts` and the pinned rejections, which were
-written against the synthetic answers.
+Jev answers in the decision-cache format (`jevCacheKey`: model, state,
+questions), one file per field request. Replay needs no key. Changing a
+question, a candidate generator, a fixture, or the model changes the key, and
+replay fails with "No Jev recording" until someone runs
+`pnpm jobs:eval --live` with `TYPESAFE_API_KEY`. That also re-records the
+classification set; restore its recordings if its questions did not change.
+After a live run, check the floors in `src/jobs/__tests__/factsEval.test.ts`
+and re-tune `JOB_FACT_RULES` in `src/jobs/decisionGates.ts` from the printed
+tuned rules.

@@ -2,8 +2,8 @@
 
 Fixtures for `src/jobs/classificationEval.ts`, which scores Jev's degree,
 work mode, and seniority decisions (`src/jobs/classify.ts`). The eval also
-scores the ten golden postings in `../job-facts/postings`, mapping their
-expected facts onto classification labels.
+scores the ten golden postings in `../job-facts/postings` that carry
+`classes` labels.
 
 ## postings/
 

@@ -5,6 +5,7 @@ import {
   DEGREE_REQUIREMENTS,
   FACT_WORK_MODES,
   SENIORITY_LEVELS,
+  SKILL_REQUIREMENTS,
   EmploymentTypeSchema,
   FreshnessSchema,
   ImageProvenanceSchema,
@@ -38,16 +39,20 @@ export const PublicCompensationSchema = z
     "Pay as the source states it. Numbers are trustworthy only when provenance is disclosed.",
   );
 
-const { pay, degree, experience, workMode, seniority } = JobFactsSchema.shape;
+const { pay, experience, workMode, deadline } = JobFactsSchema.shape;
 
 export const PublicJobFactsSchema = z
   .object({
     pay,
-    degree,
     experience,
     workMode,
-    seniority,
-    skills: z.array(SkillTagSchema),
+    deadline,
+    skills: z.array(
+      z.object({
+        value: SkillTagSchema,
+        requirement: z.enum(SKILL_REQUIREMENTS),
+      }),
+    ),
   })
   .describe(
     "Facts read from the posting, each with the quote that states it. Null means the posting does not say, never no.",

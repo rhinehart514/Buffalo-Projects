@@ -4,7 +4,7 @@ import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
 
 /**
  * The one contract every job reader must satisfy. Collectors, the 43North
- * board, and grounded extraction all produce records of this shape; the
+ * board, and the description readers all produce records of this shape; the
  * published snapshot is parsed against it when it loads.
  */
 
@@ -231,13 +231,6 @@ export const DEGREE_REQUIREMENTS = [
   "preferred",
   "not_required",
 ] as const;
-export const DEGREE_LEVELS = [
-  "high_school",
-  "associate",
-  "bachelor",
-  "master",
-  "doctorate",
-] as const;
 export const FACT_WORK_MODES = ["onsite", "hybrid", "remote"] as const;
 export const SENIORITY_LEVELS = [
   "intern",
@@ -247,9 +240,15 @@ export const SENIORITY_LEVELS = [
   "lead",
   "executive",
 ] as const;
+/** How a posting asks for a skill: required, preferred, or only mentioned in the duties. */
+export const SKILL_REQUIREMENTS = [
+  "required",
+  "preferred",
+  "mentioned",
+] as const;
 
 /**
- * One checked claim. `quote` is the source text code matched it against; a
+ * One checked claim. `quote` is the exact posting text it was read from; a
  * source-field fact may have none when the hiring system gave only numbers.
  */
 function fact<T extends z.ZodType>(value: T) {
@@ -279,12 +278,6 @@ export const JobPaySchema = z
   );
 export type JobPay = z.infer<typeof JobPaySchema>;
 
-export const DegreeSchema = z.strictObject({
-  requirement: z.enum(DEGREE_REQUIREMENTS),
-  level: z.enum(DEGREE_LEVELS).nullable(),
-});
-export type Degree = z.infer<typeof DegreeSchema>;
-
 export const ExperienceSchema = z
   .strictObject({
     minYears: z.number().min(0).max(40),
@@ -295,31 +288,38 @@ export const ExperienceSchema = z
   );
 export type Experience = z.infer<typeof ExperienceSchema>;
 
-/** Lowercase tag as written in the posting, e.g. "python" or "forklift". */
+/** A tag from `JOB_SKILL_VOCABULARY`, e.g. "python" or "forklift". */
 export const SkillTagSchema = z
   .string()
   .min(1)
   .max(40)
   .regex(/^[a-z0-9][a-z0-9 +#./&-]*$/);
 
+export const JobSkillSchema = z.strictObject({
+  value: SkillTagSchema,
+  requirement: z.enum(SKILL_REQUIREMENTS),
+  quote: z.string().min(1),
+});
+export type JobSkill = z.infer<typeof JobSkillSchema>;
+
 /**
  * Filterable facts about one posting. A null field means the source does not
  * state it; it never means "no". Hiring-system fields win over the text.
+ * Description facts are picked by Jev from spans code proposes, and every
+ * value is parsed by code from its quote.
  */
 export const JobFactsSchema = z.strictObject({
-  /** sha256 of the description text the description facts were read from. */
+  /** sha256 of the description Markdown the description facts were read from. */
   descriptionHash: z
     .string()
     .regex(/^[a-f0-9]{64}$/)
     .nullable(),
   pay: fact(JobPaySchema).nullable(),
-  degree: fact(DegreeSchema).nullable(),
   experience: fact(ExperienceSchema).nullable(),
   workMode: fact(z.enum(FACT_WORK_MODES)).nullable(),
-  seniority: fact(z.enum(SENIORITY_LEVELS)).nullable(),
-  skills: z.array(
-    z.strictObject({ value: SkillTagSchema, quote: z.string().min(1) }),
-  ),
+  /** The last day to apply. */
+  deadline: fact(z.iso.date()).nullable(),
+  skills: z.array(JobSkillSchema),
 });
 export type JobFacts = z.infer<typeof JobFactsSchema>;
 
@@ -359,7 +359,7 @@ export type JobClassifications = z.infer<typeof JobClassificationsSchema>;
 
 // ━━━ Published snapshot ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export const JOBS_SNAPSHOT_SCHEMA_VERSION = 3 as const;
+export const JOBS_SNAPSHOT_SCHEMA_VERSION = 4 as const;
 
 export const JobEvidenceBasisSchema = z.enum([
   "source-reported",

@@ -69,7 +69,7 @@ export const searchJobsMcpInputSchema = z
       .boolean()
       .optional()
       .describe(
-        "Only openings whose posting says a degree is not needed, only preferred, or replaceable by experience, or asks for at most a high school diploma, or that were classified that way with high confidence. Postings silent on education are excluded. Each result's attributes.degree.basis says which.",
+        "Only openings classified with high confidence as saying a degree is not needed, only preferred, or replaceable by experience, or as asking for at most a high school diploma. Postings silent on education are excluded.",
       ),
     seniority: z
       .enum(JOB_SENIORITY_LEVELS)
@@ -308,7 +308,7 @@ export function createJobsMcpServer(
         "Use Buffalo Jobs to find current Western New York openings from public sources.",
         "Send only non-identifying search criteria. Never send a resume, candidate identity, contact information, case notes, disability information, or immigration status.",
         "Present checkedAt, source attribution, disclosed compensation provenance, and the canonical application URL with every recommendation.",
-        "facts (pay, degree, experience, workMode, seniority, skills) are read from the posting; each carries the quote that states it. A null fact means the posting does not say, not no.",
+        "facts (pay, experience, workMode, deadline, skills) are read from the posting; each carries the exact posting text it was read from. Each skill says whether the posting requires it, prefers it, or only mentions it. A null fact means the posting does not say, not no.",
         "Every job field has the type given by the JSON Schema at https://buffaloprojects.com/schemas/job.json; tools return the decision facts from it, without imagery.",
         'attributes (workMode, degree, seniority) give the value filters use, with basis "posting" (stated in the posting or its hiring system) or "classified" (a model classification with its confidence, not a quote). Say "classified" when you rely on one. attributes.builderFit (0-1) is a classification of relevance to builders.',
         "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",

@@ -45,11 +45,10 @@ const SEARCH_RESULT = {
           quote: "$21-$24/hour",
           origin: "description",
         },
-        degree: null,
         experience: null,
         workMode: null,
-        seniority: null,
-        skills: ["cna"],
+        deadline: null,
+        skills: [{ value: "cna", requirement: "required" }],
       },
       attributes: {
         workMode: null,

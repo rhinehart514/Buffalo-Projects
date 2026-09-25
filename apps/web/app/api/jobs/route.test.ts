@@ -363,22 +363,23 @@ describe("GET /api/jobs", () => {
             quote: "$19-$21 per hour",
             origin: "description",
           },
-          degree: {
-            value: { requirement: "not_required", level: "high_school" },
-            quote: "High school diploma or GED",
+          deadline: {
+            value: "2026-10-15",
+            quote: "Apply by October 15, 2026",
             origin: "description",
           },
-          skills: [{ value: "forklift", quote: "forklift certification" }],
+          skills: [
+            {
+              value: "forklift",
+              requirement: "required",
+              quote: "forklift certification required",
+            },
+          ],
         },
       },
     ]);
 
-    for (const query of [
-      "?noDegreeRequired=true",
-      "?payDisclosed=1",
-      "?skill=Forklift",
-      "?minPay=19",
-    ]) {
+    for (const query of ["?payDisclosed=1", "?skill=Forklift", "?minPay=19"]) {
       const body = await json(await GET(request(query)));
       expect(
         body.jobs.map((job: { title: string }) => job.title),
@@ -387,9 +388,10 @@ describe("GET /api/jobs", () => {
     }
     const body = await json(await GET(request("?skill=forklift")));
     expect(body.jobs[0].facts).toMatchObject({
-      degree: { value: { requirement: "not_required" } },
-      skills: ["forklift"],
+      deadline: { value: "2026-10-15", origin: "description" },
+      skills: [{ value: "forklift", requirement: "required" }],
     });
+    expect(body.jobs[0].deadline).toBe("2026-10-15");
   });
 
   it("filters on classifications, labels their basis, and sorts by builder fit", async () => {

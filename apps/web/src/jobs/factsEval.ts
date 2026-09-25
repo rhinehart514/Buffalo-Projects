@@ -1,30 +1,39 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 import { z } from "zod";
 
-import { extractJobFacts, type JobFactsExtraction } from "./factExtraction";
+import { JOB_FACT_RULES, type JobFactRules } from "./decisionGates";
+import {
+  payValue,
+  scoreJobFacts,
+  selectJobFacts,
+  type JobFactScores,
+} from "./descriptionFacts";
 import type { DescriptionFacts } from "./facts";
 import {
-  DegreeSchema,
+  DEGREE_CLASSES,
   ExperienceSchema,
-  FACT_WORK_MODES,
   JobPaySchema,
-  SENIORITY_LEVELS,
+  SENIORITY_CLASSES,
+  SKILL_REQUIREMENTS,
   SkillTagSchema,
+  WORK_MODE_CLASSES,
 } from "./schema";
 
 import {
   fileExtractionCache,
   type ExtractionCache,
 } from "@/services/groundedExtraction";
-import type { createStructuredResponse } from "@/services/openaiClient";
+import { emptyJevStats, type JevRunner, type JevStats } from "@/services/jev";
 
 /**
- * Golden-set evaluation for job facts. Each fixture is a real, trimmed job
- * description with hand-verified facts; recordings are model answers stored
- * in the extraction cache format, so replay is deterministic and a live run
- * simply rewrites them.
+ * Golden-set evaluation for description facts. Each fixture is a real job
+ * description with hand-labeled facts; recordings are Jev's answers in the
+ * decision-cache format, so replay is deterministic and `--live` rewrites
+ * them. Scores are per field, on the whole set and on a fixed held-out half,
+ * and the selection rules can be re-tuned on the other half without a call.
  */
 
 /** Relative to apps/web, where vitest and the package scripts run. */
@@ -38,13 +47,23 @@ export const JOB_FACTS_FIXTURE_DIR = join(
 
 const ExpectedFactsSchema = z.strictObject({
   pay: JobPaySchema.nullable(),
-  degree: DegreeSchema.nullable(),
   experience: ExperienceSchema.nullable(),
-  workMode: z.enum(FACT_WORK_MODES).nullable(),
-  seniority: z.enum(SENIORITY_LEVELS).nullable(),
-  skills: z.array(SkillTagSchema),
+  deadline: z.iso.date().nullable(),
+  skills: z.array(
+    z.strictObject({
+      value: SkillTagSchema,
+      requirement: z.enum(SKILL_REQUIREMENTS),
+    }),
+  ),
 });
 export type ExpectedFacts = z.infer<typeof ExpectedFactsSchema>;
+
+/** Degree, work mode, and seniority labels, for the classification eval. */
+export const ExpectedClassesSchema = z.strictObject({
+  degree: z.enum(DEGREE_CLASSES),
+  workMode: z.enum(WORK_MODE_CLASSES),
+  seniority: z.enum(SENIORITY_CLASSES),
+});
 
 const FixtureSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -54,9 +73,12 @@ const FixtureSchema = z.strictObject({
   /** The source's organization, as the refresh passes it to Jev. */
   listedBy: z.string().min(1),
   url: z.url(),
+  location: z.string().nullable(),
   capturedAt: z.iso.date(),
   description: z.string().min(1),
   expected: ExpectedFactsSchema,
+  /** Present on the postings also labeled for Jev classification. */
+  classes: ExpectedClassesSchema.optional(),
 });
 export type JobFactsFixture = z.infer<typeof FixtureSchema>;
 
@@ -74,20 +96,44 @@ export function loadJobFactsFixtures(
     );
 }
 
-// ━━━ Scoring ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+export type Split = "tune" | "holdout";
 
-type Predicted = {
-  [Field in keyof ExpectedFacts]: ExpectedFacts[Field];
-};
+function idHash(id: string): string {
+  return createHash("sha256").update(id).digest("hex");
+}
 
-const SCALAR_FIELDS = [
-  "pay",
-  "degree",
-  "experience",
-  "workMode",
-  "seniority",
-] as const;
-type ScoredField = (typeof SCALAR_FIELDS)[number] | "skills";
+/**
+ * A fixed half of the fixtures that tuning never sees. Deadlines are rare,
+ * so postings with and without one are split separately (alternating in id
+ * hash order) and both halves get some.
+ */
+export function assignSplits(
+  fixtures: readonly JobFactsFixture[],
+): Map<string, Split> {
+  const splits = new Map<string, Split>();
+  for (const hasDeadline of [true, false]) {
+    fixtures
+      .filter((fixture) => (fixture.expected.deadline !== null) === hasDeadline)
+      .map((fixture) => fixture.id)
+      .sort((a, b) => idHash(a).localeCompare(idHash(b)))
+      .forEach((id, index) => {
+        splits.set(id, index % 2 === 0 ? "tune" : "holdout");
+      });
+  }
+  return splits;
+}
+
+// ━━━ Scoring ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+export const FACT_FIELDS = ["pay", "experience", "deadline", "skills"] as const;
+export type FactField = (typeof FACT_FIELDS)[number];
+
+export interface Predicted {
+  pay: ExpectedFacts["pay"];
+  experience: ExpectedFacts["experience"];
+  deadline: string | null;
+  skills: ExpectedFacts["skills"];
+}
 
 export interface FieldScore {
   truePositives: number;
@@ -98,8 +144,9 @@ export interface FieldScore {
 }
 
 export interface EvalScore {
-  fields: Record<ScoredField, FieldScore>;
-  overall: FieldScore;
+  fields: Record<FactField, FieldScore>;
+  /** Of the skills found, how many carry the labeled requirement. */
+  skillRequirementAccuracy: number;
 }
 
 /** A single stated amount ("$29.56 per hour") equals a range of one. */
@@ -114,7 +161,12 @@ function comparablePay(pay: ExpectedFacts["pay"]) {
       };
 }
 
-function same(field: (typeof SCALAR_FIELDS)[number], a: unknown, b: unknown) {
+/** Whether two values of a scalar fact are the same fact. */
+export function sameFact(
+  field: Exclude<FactField, "skills">,
+  a: unknown,
+  b: unknown,
+): boolean {
   if (field === "pay") {
     return (
       JSON.stringify(comparablePay(a as ExpectedFacts["pay"])) ===
@@ -136,22 +188,23 @@ function finish(counts: Omit<FieldScore, "precision" | "recall">): FieldScore {
   };
 }
 
-/** Field-level precision and recall of predictions against the golden set. */
-export function scoreJobFacts(
+/** Field-level precision and recall of predictions against the labels. */
+export function scorePredictions(
   cases: readonly { expected: ExpectedFacts; predicted: Predicted }[],
 ): EvalScore {
   const counts = Object.fromEntries(
-    [...SCALAR_FIELDS, "skills"].map((field) => [
+    FACT_FIELDS.map((field) => [
       field,
       { truePositives: 0, falsePositives: 0, falseNegatives: 0 },
     ]),
-  ) as Record<ScoredField, Omit<FieldScore, "precision" | "recall">>;
+  ) as Record<FactField, Omit<FieldScore, "precision" | "recall">>;
+  let requirementRight = 0;
 
   for (const { expected, predicted } of cases) {
-    for (const field of SCALAR_FIELDS) {
+    for (const field of ["pay", "experience", "deadline"] as const) {
       const want = expected[field];
       const got = predicted[field];
-      if (got !== null && want !== null && same(field, got, want)) {
+      if (got !== null && want !== null && sameFact(field, got, want)) {
         counts[field].truePositives += 1;
         continue;
       }
@@ -162,93 +215,177 @@ export function scoreJobFacts(
         counts[field].falseNegatives += 1;
       }
     }
-    const want = new Set(expected.skills);
-    const got = new Set(predicted.skills);
-    for (const skill of got) {
-      if (want.has(skill)) {
-        counts.skills.truePositives += 1;
-      } else {
+    const want = new Map(
+      expected.skills.map((skill) => [skill.value, skill.requirement]),
+    );
+    const got = new Set(predicted.skills.map((skill) => skill.value));
+    for (const skill of predicted.skills) {
+      const requirement = want.get(skill.value);
+      if (requirement === undefined) {
         counts.skills.falsePositives += 1;
+      } else {
+        counts.skills.truePositives += 1;
+        requirementRight += requirement === skill.requirement ? 1 : 0;
       }
     }
-    for (const skill of want) {
+    for (const skill of want.keys()) {
       if (!got.has(skill)) {
         counts.skills.falseNegatives += 1;
       }
     }
   }
 
-  const all = Object.values(counts).reduce(
-    (total, field) => ({
-      truePositives: total.truePositives + field.truePositives,
-      falsePositives: total.falsePositives + field.falsePositives,
-      falseNegatives: total.falseNegatives + field.falseNegatives,
-    }),
-    { truePositives: 0, falsePositives: 0, falseNegatives: 0 },
-  );
   return {
     fields: Object.fromEntries(
       Object.entries(counts).map(([field, value]) => [field, finish(value)]),
-    ) as Record<ScoredField, FieldScore>,
-    overall: finish(all),
+    ) as Record<FactField, FieldScore>,
+    skillRequirementAccuracy: ratio(
+      requirementRight,
+      counts.skills.truePositives - requirementRight,
+    ),
   };
 }
 
-export function verifiedPrediction(facts: DescriptionFacts): Predicted {
+export function predictionOf(facts: DescriptionFacts): Predicted {
   return {
     pay: facts.pay?.value ?? null,
-    degree: facts.degree?.value ?? null,
     experience: facts.experience?.value ?? null,
-    workMode: facts.workMode?.value ?? null,
-    seniority: facts.seniority?.value ?? null,
-    skills: facts.skills.map((skill) => skill.value),
+    deadline: facts.deadline?.value ?? null,
+    skills: facts.skills.map(({ value, requirement }) => ({
+      value,
+      requirement,
+    })),
   };
 }
 
-/** What the model claimed, taken at its word: the baseline verification must beat. */
-export function unverifiedPrediction(output: JobFactsExtraction): Predicted {
-  return {
-    pay: output.pay.value ? { ...output.pay.value, currency: "USD" } : null,
-    degree: output.degree.value,
-    experience: output.experience.value,
-    workMode: output.workMode.value,
-    seniority: output.seniority.value,
-    skills: output.skills
-      .map((skill) => skill.value?.trim().toLowerCase().replace(/\s+/g, " "))
-      .filter((skill): skill is string => Boolean(skill)),
-  };
+// ━━━ Calibration ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+export interface CalibrationBucket {
+  label: string;
+  count: number;
+  positives: number;
+  /** Share of spans in the bucket that are the labeled value. */
+  rate: number | null;
 }
 
-// ━━━ Running ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const BUCKETS: readonly [number, number][] = [
+  [0, 0.05],
+  [0.05, 0.1],
+  [0.1, 0.2],
+  [0.2, 0.35],
+  [0.35, 0.5],
+  [0.5, 0.7],
+  [0.7, 0.9],
+  [0.9, 1.0001],
+];
+
+/** One span Jev scored, and whether it is (part of) the labeled answer. */
+export interface CalibrationPoint {
+  field: Exclude<FactField, "experience">;
+  probability: number;
+  positive: boolean;
+}
+
+/**
+ * Pay, deadline, and skill spans with their labels. Experience is left out:
+ * a posting's alternative paths ("3 years with a master's") are true
+ * experience spans that are not the published minimum, so "matches the
+ * label" would misstate Jev's calibration there.
+ */
+export function calibrationPoints(
+  scores: JobFactScores,
+  expected: ExpectedFacts,
+): CalibrationPoint[] {
+  const pay = scores.pay.map((scored) => {
+    const value = payValue(scored);
+    return {
+      field: "pay" as const,
+      probability: scored.probability,
+      positive:
+        value !== null &&
+        expected.pay !== null &&
+        sameFact("pay", value, expected.pay),
+    };
+  });
+  const deadline = scores.deadline.map((scored) => ({
+    field: "deadline" as const,
+    probability: scored.probability,
+    positive: scored.candidate.date === expected.deadline,
+  }));
+  const tags = new Set(expected.skills.map((skill) => skill.value));
+  const skills = scores.skills.map((scored) => ({
+    field: "skills" as const,
+    probability: scored.probability,
+    positive: tags.has(scored.candidate.tag),
+  }));
+  return [...pay, ...deadline, ...skills];
+}
+
+export function calibrationTable(
+  points: readonly CalibrationPoint[],
+): CalibrationBucket[] {
+  return BUCKETS.map(([min, max]) => {
+    const inside = points.filter(
+      (point) => point.probability >= min && point.probability < max,
+    );
+    const positives = inside.filter((point) => point.positive).length;
+    return {
+      label: `${min.toFixed(2)}-${Math.min(max, 1).toFixed(2)}`,
+      count: inside.length,
+      positives,
+      rate: inside.length === 0 ? null : positives / inside.length,
+    };
+  });
+}
+
+// ━━━ Running ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export interface FixtureResult {
   fixture: JobFactsFixture;
-  verified: Predicted;
-  unverified: Predicted;
-  rejected: string[];
+  split: Split;
+  scores: JobFactScores;
+  predicted: Predicted;
 }
 
 export interface JobFactsEvalResult {
   results: FixtureResult[];
-  verified: EvalScore;
-  unverified: EvalScore;
+  all: EvalScore;
+  tune: EvalScore;
+  holdout: EvalScore;
+  calibration: CalibrationBucket[];
+  /** The same table for each field alone. */
+  calibrationByField: Record<CalibrationPoint["field"], CalibrationBucket[]>;
+  stats: JevStats;
+}
+
+export function scoreWith(
+  results: readonly FixtureResult[],
+  rules: JobFactRules,
+): EvalScore {
+  return scorePredictions(
+    results.map((result) => ({
+      expected: result.fixture.expected,
+      predicted: predictionOf(selectJobFacts(result.scores, rules)),
+    })),
+  );
 }
 
 /**
- * Replay (no `create`) reads each fixture's recording and fails when one is
- * missing. Live mode calls the model for every fixture and rewrites the
- * recordings.
+ * Replay (no `run`) reads each fixture's recordings and fails when one is
+ * missing. Live mode asks Jev for every fixture and rewrites the recordings.
  */
 export async function runJobFactsEval(
   options: {
     directory?: string;
-    create?: typeof createStructuredResponse;
+    run?: JevRunner;
+    rules?: JobFactRules;
   } = {},
 ): Promise<JobFactsEvalResult> {
   const directory = options.directory ?? JOB_FACTS_FIXTURE_DIR;
+  const rules = options.rules ?? JOB_FACT_RULES;
   const recordingsDirectory = join(directory, "recordings");
   const recordings = fileExtractionCache(recordingsDirectory);
-  const live = options.create !== undefined;
+  const live = options.run !== undefined;
   if (live) {
     rmSync(recordingsDirectory, { recursive: true, force: true });
   }
@@ -258,39 +395,101 @@ export async function runJobFactsEval(
         write: (key, value) => recordings.write(key, value),
       }
     : recordings;
+  const stats = emptyJevStats();
 
+  const fixtures = loadJobFactsFixtures(directory);
+  const splits = assignSplits(fixtures);
   const results: FixtureResult[] = [];
-  for (const fixture of loadJobFactsFixtures(directory)) {
-    const result = await extractJobFacts({
-      title: fixture.title,
-      description: fixture.description,
-      url: fixture.url,
-      cache,
-      create:
-        options.create ??
-        (() => {
-          throw new Error(
-            `No recording for ${fixture.id}; the prompt, schema, or text changed. Run pnpm jobs:eval --live to re-record.`,
-          );
-        }),
-    });
+  for (const fixture of fixtures) {
+    const scores = await scoreJobFacts(
+      {
+        title: fixture.title,
+        location: fixture.location,
+        description: fixture.description,
+        reference: new Date(`${fixture.capturedAt}T12:00:00Z`),
+      },
+      { run: options.run ?? null, cache, stats },
+    );
+    if (scores === null) {
+      throw new Error(
+        `No Jev recording for ${fixture.id}; a question, span, or fixture changed. Run pnpm jobs:eval --live to re-record.`,
+      );
+    }
     results.push({
       fixture,
-      verified: verifiedPrediction(result.facts),
-      unverified: unverifiedPrediction(result.output),
-      rejected: result.rejected,
+      split: splits.get(fixture.id) ?? "holdout",
+      scores,
+      predicted: predictionOf(selectJobFacts(scores, rules)),
     });
   }
-  const score = (pick: (result: FixtureResult) => Predicted) =>
-    scoreJobFacts(
-      results.map((result) => ({
-        expected: result.fixture.expected,
-        predicted: pick(result),
-      })),
-    );
+  const points = results.flatMap((result) =>
+    calibrationPoints(result.scores, result.fixture.expected),
+  );
+  const bySplit = (split: Split) =>
+    results.filter((result) => result.split === split);
   return {
     results,
-    verified: score((result) => result.verified),
-    unverified: score((result) => result.unverified),
+    all: scoreWith(results, rules),
+    tune: scoreWith(bySplit("tune"), rules),
+    holdout: scoreWith(bySplit("holdout"), rules),
+    calibration: calibrationTable(points),
+    calibrationByField: {
+      pay: calibrationTable(points.filter((point) => point.field === "pay")),
+      deadline: calibrationTable(
+        points.filter((point) => point.field === "deadline"),
+      ),
+      skills: calibrationTable(
+        points.filter((point) => point.field === "skills"),
+      ),
+    },
+    stats,
   };
+}
+
+// ━━━ Tuning ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+const FLOORS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
+const MARGINS = [0, 0.05, 0.1, 0.15, 0.2, 0.3];
+
+/** Precision counts twice as much as recall: a wrong fact is worse than none. */
+function fHalf(score: FieldScore): number {
+  const { precision, recall } = score;
+  return precision + recall === 0
+    ? 0
+    : (1.25 * precision * recall) / (0.25 * precision + recall);
+}
+
+/**
+ * The rule per field with the best F0.5 on `results`. A small set ties over
+ * a range of rules; the strictest tied rule is kept, because live postings
+ * carry more decoys than the labeled ones. Only the tuning half should be
+ * passed in.
+ */
+export function tuneRules(results: readonly FixtureResult[]): JobFactRules {
+  const tuned = { ...JOB_FACT_RULES } as JobFactRules;
+  for (const field of FACT_FIELDS) {
+    const margins =
+      field === "experience" || field === "skills" ? [0] : MARGINS;
+    const scored = FLOORS.flatMap((floor) =>
+      margins.map((margin) => {
+        const rule = { floor, margin };
+        return {
+          rule,
+          value: fHalf(
+            scoreWith(results, { ...tuned, [field]: rule }).fields[field],
+          ),
+        };
+      }),
+    );
+    const best = Math.max(...scored.map((entry) => entry.value));
+    const ties = scored.filter((entry) => entry.value > best - 1e-9);
+    const floor = Math.max(...ties.map((entry) => entry.rule.floor));
+    const margin = Math.max(
+      ...ties
+        .filter((entry) => entry.rule.floor === floor)
+        .map((entry) => entry.rule.margin),
+    );
+    tuned[field] = { floor, margin };
+  }
+  return tuned;
 }

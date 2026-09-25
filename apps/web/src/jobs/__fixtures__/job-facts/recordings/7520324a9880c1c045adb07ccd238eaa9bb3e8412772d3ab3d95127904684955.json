@@ -1,0 +1,18 @@
+{
+  "c1": { "type": "noul", "noul": 0.87 },
+  "c1_prefer": { "type": "noul", "noul": 0.69 },
+  "c1_choice": {
+    "type": "choice",
+    "choice": "hour",
+    "confidence": 1,
+    "probabilities": { "month": 0, "hour": 1, "year": 0, "week": 0, "day": 0 }
+  },
+  "c2": { "type": "noul", "noul": 0.72 },
+  "c2_prefer": { "type": "noul", "noul": 0.7 },
+  "c2_choice": {
+    "type": "choice",
+    "choice": "year",
+    "confidence": 1,
+    "probabilities": { "month": 0, "hour": 0, "year": 1, "week": 0, "day": 0 }
+  }
+}
