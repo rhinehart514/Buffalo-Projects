@@ -49,9 +49,6 @@ jobs:
       - name: Install dependencies
         run: corepack enable && pnpm install --frozen-lockfile
 
-      - name: Refresh candidate jobs snapshot
-        run: pnpm --filter @buffalo/web jobs:refresh ${{ inputs.accept_growth && '--accept-growth' || '' }}
-
       - name: Restore LLM extraction cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
@@ -59,6 +56,12 @@ jobs:
           # A new key every run saves new entries; restore-keys reuses the latest.
           key: extractions-${{ github.run_id }}
           restore-keys: extractions-
+
+      - name: Refresh candidate jobs snapshot
+        env:
+          # Job facts extraction is skipped (previous facts kept) without it.
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: pnpm --filter @buffalo/web jobs:refresh ${{ inputs.accept_growth && '--accept-growth' || '' }}
 
       - name: Refresh candidate events artifact
         env:
@@ -71,6 +74,9 @@ jobs:
 
       - name: Run focused jobs, events, and changes tests
         run: pnpm --filter @buffalo/web exec vitest run job events changes
+
+      - name: Score job facts extraction against golden fixtures
+        run: pnpm --filter @buffalo/web jobs:eval
 
       - name: Typecheck web package
         run: pnpm --filter @buffalo/web typecheck && pnpm --filter @buffalo/web typecheck:jobs
