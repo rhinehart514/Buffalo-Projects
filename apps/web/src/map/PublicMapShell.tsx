@@ -29,6 +29,7 @@ import {
   type EventTimeScope,
 } from "./eventPresentation";
 import { MapNavigation } from "./MapNavigation";
+import { MapSearchResults } from "./MapSearchResults";
 import {
   filterPublicMapFieldItems,
   isPublicMapObjectInspectorProjection,
@@ -37,6 +38,7 @@ import {
 } from "./projections";
 import styles from "./PublicMapShell.module.css";
 import { RotatingSearchHint } from "./RotatingSearchHint";
+import type { PublicSearchResponse } from "./searchContract";
 import type {
   PublicMapBounds,
   PublicMapFieldItem,
@@ -44,6 +46,7 @@ import type {
   PublicMapLayer,
 } from "./types";
 import { useMapIntroduction } from "./useMapIntroduction";
+import { useMapSearch } from "./useMapSearch";
 import { useSavedMapItems } from "./useSavedMapItems";
 import { publicMapItemLayers, readPublicMapView } from "./view";
 
@@ -314,6 +317,29 @@ function eventScopeEmptyCopy(scope: EventTimeScope) {
         detail: "Try a broader phrase or clear the search.",
       };
   }
+}
+
+/** Counts what an answered search matched, not everything its markers hold. */
+function answeredCountLabel(results: PublicSearchResponse["results"]): string {
+  const openings = results.reduce(
+    (total, result) =>
+      total + (result.kind === "organization" ? result.matchingOpenings : 0),
+    0,
+  );
+  const organizations = results.filter(
+    (result) => result.kind === "organization",
+  ).length;
+  const listings = results.length - organizations;
+  return [
+    openings
+      ? `${openings.toLocaleString("en-US")} matching ${openings === 1 ? "opening" : "openings"} at ${organizations.toLocaleString("en-US")} ${organizations === 1 ? "organization" : "organizations"}`
+      : null,
+    listings
+      ? `${listings.toLocaleString("en-US")} ${listings === 1 ? "event" : "events"}`
+      : null,
+  ]
+    .filter((part): part is string => Boolean(part))
+    .join(" · ");
 }
 
 function canonicalMapPath(layers: readonly PublicMapLayer[]): string {
@@ -841,6 +867,7 @@ export function PublicMapShell({
   const [query, setQuery] = useState(initialView.query);
   const [composerFocused, setComposerFocused] = useState(false);
   const deferredQuery = useDeferredValue(query);
+  const search = useMapSearch();
   const savedRequested = searchParams.has("saved") && !cohortsRequested;
   const [savedOnly, setSavedOnly] = useState(savedRequested);
   useEffect(() => {
@@ -1046,18 +1073,35 @@ export function PublicMapShell({
     }
   }, [detailsOpen, inspectorProjection, selectedId]);
 
+  // An answer stays while the person edits the next question; an empty
+  // composer shows the map again without forgetting the conversation.
+  const answer =
+    search.state.status === "idle" || savedOnly || !query.trim()
+      ? null
+      : search.state;
+  const answeredIds = useMemo(
+    () =>
+      answer?.status === "ready"
+        ? new Set(answer.response.results.map((result) => result.id))
+        : null,
+    [answer],
+  );
   const matchedItems = useMemo(() => {
     const matches = filterPublicMapFieldItems(
       items.filter(
         (item) => item.kind !== "venue" || item.objectType === "organization",
       ),
       {
-        query: deferredQuery,
+        // An answered search places its own results on the map.
+        query: answeredIds ? "" : deferredQuery,
         layers,
       },
     );
+    if (answeredIds) {
+      return matches.filter((item) => answeredIds.has(item.id));
+    }
     return savedOnly ? matches.filter((item) => saved.has(item.id)) : matches;
-  }, [deferredQuery, items, layers, saved, savedOnly]);
+  }, [answeredIds, deferredQuery, items, layers, saved, savedOnly]);
   const eventOnly = layers.length === 1 && layers[0] === "event";
   const jobOnly = layers.length === 1 && layers[0] === "job";
   const visibleItems = useMemo(
@@ -1162,23 +1206,25 @@ export function PublicMapShell({
     [visibleResults],
   );
   const resultCountLabel =
-    layers.length === 1 && layers[0] === "job"
-      ? `${openingCount.toLocaleString("en-US")} openings · ${resultItems.length.toLocaleString("en-US")} ${resultItems.length === 1 ? "organization" : "organizations"}`
-      : layers.length === 1 && layers[0] === "event"
-        ? `${eventCount.toLocaleString("en-US")} events`
-        : layers.length === 1 && layers[0] === "place"
-          ? `${placeCount.toLocaleString("en-US")} verified ${placeCount === 1 ? "place" : "places"}`
-          : [
-              openingCount
-                ? `${openingCount.toLocaleString("en-US")} jobs`
-                : null,
-              eventCount
-                ? `${eventCount.toLocaleString("en-US")} events`
-                : null,
-              "2 cohorts",
-            ]
-              .filter((value): value is string => Boolean(value))
-              .join(" · ");
+    answer?.status === "ready"
+      ? answeredCountLabel(answer.response.results)
+      : layers.length === 1 && layers[0] === "job"
+        ? `${openingCount.toLocaleString("en-US")} openings · ${resultItems.length.toLocaleString("en-US")} ${resultItems.length === 1 ? "organization" : "organizations"}`
+        : layers.length === 1 && layers[0] === "event"
+          ? `${eventCount.toLocaleString("en-US")} events`
+          : layers.length === 1 && layers[0] === "place"
+            ? `${placeCount.toLocaleString("en-US")} verified ${placeCount === 1 ? "place" : "places"}`
+            : [
+                openingCount
+                  ? `${openingCount.toLocaleString("en-US")} jobs`
+                  : null,
+                eventCount
+                  ? `${eventCount.toLocaleString("en-US")} events`
+                  : null,
+                "2 cohorts",
+              ]
+                .filter((value): value is string => Boolean(value))
+                .join(" · ");
 
   const syncUrl = useCallback(
     (next: {
@@ -1228,6 +1274,22 @@ export function PublicMapShell({
     const nextQuery = value.slice(0, 240);
     setQuery(nextQuery);
     syncUrl({ query: nextQuery });
+  }
+
+  function clearSearch() {
+    updateQuery("");
+    search.clear();
+  }
+
+  function askMap() {
+    if (!query.trim()) {
+      return;
+    }
+    introduction.dismiss();
+    if (savedOnly) {
+      setMapPanel(null);
+    }
+    search.ask(query, layers);
   }
 
   useEffect(() => {
@@ -1399,7 +1461,10 @@ export function PublicMapShell({
         <form
           className={styles["globalComposer"]}
           role="search"
-          onSubmit={(event) => event.preventDefault()}
+          onSubmit={(event) => {
+            event.preventDefault();
+            askMap();
+          }}
         >
           <MagnifyingGlass aria-hidden />
           <div
@@ -1420,16 +1485,27 @@ export function PublicMapShell({
             <RotatingSearchHint active={!query && !composerFocused} />
           </div>
           {query ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => updateQuery("")}
-              aria-label="Clear map search"
-              title="Clear search"
-            >
-              <X aria-hidden />
-            </Button>
+            <>
+              <Button
+                type="submit"
+                variant="ghost"
+                size="icon"
+                aria-label="Ask the Buffalo map"
+                title="Ask (Enter)"
+              >
+                <ArrowRight aria-hidden />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={clearSearch}
+                aria-label="Clear map search"
+                title="Clear search"
+              >
+                <X aria-hidden />
+              </Button>
+            </>
           ) : (
             <kbd aria-hidden>⌘ K</kbd>
           )}
@@ -1641,7 +1717,16 @@ export function PublicMapShell({
                   </Button>
                 </div>
               </div>
-              {visibleResults.length ? (
+              {answer ? (
+                <div className={styles["resultsList"]}>
+                  <MapSearchResults
+                    state={answer}
+                    onSelect={selectItem}
+                    onClarify={search.clarify}
+                    onRetry={askMap}
+                  />
+                </div>
+              ) : visibleResults.length ? (
                 <div className={styles["resultsList"]}>
                   {eventOnly ? (
                     eventResultGroups.map((group) => (

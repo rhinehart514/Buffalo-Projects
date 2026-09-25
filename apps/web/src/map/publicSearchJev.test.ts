@@ -6,11 +6,13 @@ import { buildLocalSearchIntent, rankPublicMapItems } from "./publicSearch";
 import {
   interpretPublicSearchQuery,
   RERANK,
-  rerankPublicSearchMatches,
+  rerankPublicSearchHits,
   resolveFollowUp,
   searchPublicMap,
   type PublicSearchJev,
 } from "./publicSearchJev";
+import type { OrganizationResult } from "./searchContract";
+import { checkHits, searchCatalog } from "./searchResults";
 import type { PublicMapItem, PublicMapOpening } from "./types";
 
 import { fakeJevAnswers, type FakeJevAnswers } from "@/test/fakeJevAnswers";
@@ -35,7 +37,16 @@ function opening(
     workMode: "remote",
     employmentType: "full_time",
     annualMinimumPay: null,
-    noDegreeRequired: false,
+    attributes: {
+      workMode: {
+        value: overrides.workMode === "hybrid" ? "hybrid" : "remote",
+        basis: "posting",
+        confidence: null,
+      },
+      degree: null,
+      seniority: null,
+    },
+    builderFit: null,
     skills: [],
     ...overrides,
   };
@@ -86,15 +97,16 @@ const ResultQuestionSchema = z.object({
   instructions: z.object({ result: z.object({ title: z.string() }) }),
 });
 
-/** Rubric levels for the rerank call, keyed by result title. */
+/** Rubric levels for the rerank call, keyed by posting or listing title. */
 function judge(levels: Partial<Record<string, number>>) {
   return (request: SystemOneRequest<Questions>): FakeJevAnswers =>
     Object.fromEntries(
       Object.entries(request.questions).flatMap(([name, question]) => {
         const parsed = ResultQuestionSchema.safeParse(question);
-        const level = parsed.success
-          ? levels[parsed.data.instructions.result.title]
-          : undefined;
+        const level =
+          parsed.success && question.type === "score"
+            ? levels[parsed.data.instructions.result.title]
+            : undefined;
         return level === undefined ? [] : [[name, level]];
       }),
     );
@@ -239,6 +251,65 @@ describe("public search interpretation on Jev", () => {
   });
 });
 
+describe("interpretation doubts", () => {
+  it("reports unsure decisions that would change results", async () => {
+    const jev = jevWith(() => ({
+      layer_job: 0.5,
+      layer_event: 0.4,
+      workMode_hybrid: 0.55,
+      entryLevel: 0.5,
+    }));
+
+    const { unsure } = await interpretPublicSearchQuery(
+      "hybrid",
+      noHistory,
+      jev,
+    );
+
+    expect(unsure).toEqual(["resultType", "workMode", "entryLevel"]);
+  });
+
+  it("has no doubts when Jev is confident or the words settled it", async () => {
+    const jev = jevWith(() => ({
+      layer_job: 0.97,
+      // Just under the filter gate: a typed work style this sure is a yes.
+      workMode_remote: 0.79,
+      entryLevel: 0.5,
+    }));
+
+    const { unsure } = await interpretPublicSearchQuery(
+      "entry level remote software jobs",
+      noHistory,
+      jev,
+    );
+
+    // "entry level" was typed, so an unsure Jev leaves the words in charge.
+    expect(unsure).toEqual([]);
+  });
+
+  it("never asks about a work style the person did not mention", async () => {
+    // Live, Jev leans "on site" for any job request; that is not doubt.
+    const jev = jevWith(() => ({ layer_job: 0.96, workMode_onsite: 0.47 }));
+
+    const { unsure } = await interpretPublicSearchQuery(
+      "nursing jobs",
+      noHistory,
+      jev,
+    );
+
+    expect(unsure).toEqual([]);
+  });
+
+  it("never doubts without Jev", async () => {
+    const { unsure } = await interpretPublicSearchQuery("hybrid", noHistory, {
+      run: null,
+      spendBudget: async () => true,
+    });
+
+    expect(unsure).toEqual([]);
+  });
+});
+
 describe("resolveFollowUp", () => {
   it("walks back through a chain of follow-ups to the search they refine", () => {
     expect(
@@ -258,25 +329,38 @@ describe("resolveFollowUp", () => {
 
 describe("public search rerank on Jev", () => {
   const intent = buildLocalSearchIntent("software jobs");
-  const retrieved = rankPublicMapItems(items, intent, ["job"]);
+  const catalog = searchCatalog(items);
+  const retrieved = checkHits(
+    catalog,
+    rankPublicMapItems(items, intent, ["job"]),
+    intent,
+  );
 
-  it("blends Jev relevance with the deterministic score", async () => {
-    const run = fakeJevAnswers(judge({ Acme: 2, Beta: 4, Gamma: 3 }));
+  it("judges postings and blends Jev relevance with the deterministic score", async () => {
+    const run = fakeJevAnswers(
+      judge({
+        "Software developer": 2,
+        "Junior software developer": 4,
+        "Software support analyst": 3,
+      }),
+    );
 
-    const reranked = await rerankPublicSearchMatches(
-      items,
+    const reranked = await rerankPublicSearchHits(
+      catalog,
       retrieved,
       intent,
       run,
     );
 
-    expect(reranked.map((match) => match.id)).toEqual([
-      "organization:Beta",
-      "organization:Gamma",
-      "organization:Acme",
+    expect(reranked.map((hit) => hit.postingId)).toEqual([
+      "beta-dev",
+      "gamma-dev",
+      "acme-dev",
     ]);
     const beta = reranked[0]!;
-    const deterministic = retrieved.find((match) => match.id === beta.id)!;
+    const deterministic = retrieved.find(
+      (hit) => hit.postingId === beta.postingId,
+    )!;
     expect(beta.relevance).toEqual({ score: 1, confidence: 0.9 });
     expect(beta.score).toBe(
       Math.round(
@@ -285,42 +369,84 @@ describe("public search rerank on Jev", () => {
             (1 - RERANK.jevWeight) * (deterministic.score / 100)),
       ),
     );
-    // Level 2 of 4 is 0.5: a partial fit, flagged as a gap.
-    expect(reranked[2]!.gaps[0]).toBe("Judged a partial fit for the request");
   });
 
-  it("puts rejected results behind everything Jev did not judge", async () => {
+  it("puts rejected postings behind everything Jev did not judge", async () => {
     const many = Array.from({ length: RERANK.pool + 1 }, (_, index) =>
-      employer(`Dev ${index}`, [opening(`dev-${index}`, "Software developer")]),
+      employer(`Dev ${index}`, [
+        opening(`dev-${index}`, `Software developer ${index}`),
+      ]),
     );
     const levels = Object.fromEntries(
-      many.map((item, index) => [item.title, index === 0 ? 0 : 3]),
+      many.map((_, index) => [
+        `Software developer ${index}`,
+        index === 0 ? 0 : 3,
+      ]),
     );
-    const run = fakeJevAnswers(judge(levels));
+    const manyCatalog = searchCatalog(many);
 
-    const reranked = await rerankPublicSearchMatches(
-      many,
-      rankPublicMapItems(many, intent, ["job"]),
+    const reranked = await rerankPublicSearchHits(
+      manyCatalog,
+      checkHits(manyCatalog, rankPublicMapItems(many, intent, ["job"]), intent),
       intent,
-      run,
+      fakeJevAnswers(judge(levels)),
     );
 
     expect(reranked).toHaveLength(RERANK.pool + 1);
     expect(reranked.at(-2)).toMatchObject({
-      id: `organization:Dev ${RERANK.pool}`,
+      postingId: `dev-${RERANK.pool}`,
       relevance: null,
     });
     expect(reranked.at(-1)).toMatchObject({
-      id: "organization:Dev 0",
+      postingId: "dev-0",
       relevance: { score: 0 },
-      gaps: ["Judged unrelated to the request"],
     });
   });
 
-  it("sends each result's published facts and the interpretation as state", async () => {
+  it("judges at most a few postings from any one organization", async () => {
+    const big = employer(
+      "Hospital",
+      Array.from({ length: 10 }, (_, index) =>
+        opening(`nurse-${index}`, `Software nurse ${index}`),
+      ),
+    );
+    const mixed = [big, ...items];
+    const mixedCatalog = searchCatalog(mixed);
     const run = fakeJevAnswers();
 
-    await rerankPublicSearchMatches(items, retrieved, intent, run);
+    await rerankPublicSearchHits(
+      mixedCatalog,
+      checkHits(
+        mixedCatalog,
+        rankPublicMapItems(mixed, intent, ["job"]),
+        intent,
+      ),
+      intent,
+      run,
+    );
+
+    const asked = Object.values(vi.mocked(run).mock.calls[0]![0].questions);
+    const judgedTitles = asked.flatMap((question) => {
+      const parsed = ResultQuestionSchema.safeParse(question);
+      return parsed.success && question.type === "score"
+        ? [parsed.data.instructions.result.title]
+        : [];
+    });
+    expect(
+      judgedTitles.filter((title) => title.startsWith("Software nurse")),
+    ).toHaveLength(RERANK.perOrganization);
+    expect(judgedTitles).toEqual(
+      expect.arrayContaining([
+        "Software developer",
+        "Software support analyst",
+      ]),
+    );
+  });
+
+  it("sends each posting's published facts and the interpretation", async () => {
+    const run = fakeJevAnswers();
+
+    await rerankPublicSearchHits(catalog, retrieved, intent, run);
 
     const request = vi.mocked(run).mock.calls[0]![0];
     expect(request.state).toMatchObject({ request: "software jobs" });
@@ -328,9 +454,57 @@ describe("public search rerank on Jev", () => {
     expect(first.type).toBe("score");
     expect(first.instructions).toMatchObject({
       result: {
-        kind: "job",
-        openings: [expect.objectContaining({ workMode: expect.any(String) })],
+        kind: "job posting",
+        organization: expect.any(String),
+        workMode: expect.any(String),
       },
+    });
+  });
+
+  it("judges soft criteria nothing published settles, and topic fit", async () => {
+    const entry = buildLocalSearchIntent("entry level software jobs");
+    const hits = checkHits(
+      catalog,
+      rankPublicMapItems(items, entry, ["job"]),
+      entry,
+    );
+    const run = fakeJevAnswers((request) =>
+      Object.fromEntries(
+        Object.keys(request.questions).map((name) => [
+          name,
+          name.startsWith("result_")
+            ? 3
+            : name.startsWith("entry-level_")
+              ? 0.9
+              : name.startsWith("topic_")
+                ? 0.5
+                : 0,
+        ]),
+      ),
+    );
+
+    const reranked = await rerankPublicSearchHits(catalog, hits, entry, run);
+
+    const asked = Object.keys(vi.mocked(run).mock.calls[0]![0].questions);
+    // "Junior" states the level, so only the other two postings are asked.
+    expect(
+      asked.filter((name) => name.startsWith("entry-level_")),
+    ).toHaveLength(2);
+    const acme = reranked.find((hit) => hit.postingId === "acme-dev")!;
+    expect(acme.checks).toContainEqual({
+      criterion: "entry-level",
+      label: "Entry-level",
+      status: "met",
+      basis: "judged",
+    });
+    // An unsure topic judgment adds no chip.
+    expect(acme.checks.map((check) => check.criterion)).not.toContain("topic");
+    const beta = reranked.find((hit) => hit.postingId === "beta-dev")!;
+    expect(beta.checks).toContainEqual({
+      criterion: "entry-level",
+      label: "Entry-level",
+      status: "met",
+      basis: "posting",
     });
   });
 });
@@ -348,13 +522,14 @@ describe("broad recall", () => {
     }),
   );
   const intent = buildLocalSearchIntent("founder pitch nights");
+  const catalog = searchCatalog(events);
 
   it("keeps one-concept matches that precise recall drops", () => {
     const precise = rankPublicMapItems(events, intent, ["event"]);
-    const broad = rankPublicMapItems(events, intent, ["event"], 40, "broad");
+    const broad = rankPublicMapItems(events, intent, ["event"], "broad");
 
-    expect(precise.map((match) => match.id)).toEqual(["event:2"]);
-    expect(broad.map((match) => match.id)).toEqual(
+    expect(precise.map((hit) => hit.itemId)).toEqual(["event:2"]);
+    expect(broad.map((hit) => hit.itemId)).toEqual(
       expect.arrayContaining(["event:0", "event:1", "event:2"]),
     );
   });
@@ -368,58 +543,112 @@ describe("broad recall", () => {
       }),
     );
 
-    const reranked = await rerankPublicSearchMatches(
-      events,
-      rankPublicMapItems(events, intent, ["event"]),
+    const reranked = await rerankPublicSearchHits(
+      catalog,
+      checkHits(catalog, rankPublicMapItems(events, intent, ["event"]), intent),
       intent,
       run,
-      rankPublicMapItems(events, intent, ["event"], 40, "broad"),
+      checkHits(
+        catalog,
+        rankPublicMapItems(events, intent, ["event"], "broad"),
+        intent,
+      ),
     );
 
-    expect(reranked.map((match) => match.id)).toEqual(["event:2", "event:0"]);
-    expect(reranked[1]).toMatchObject({
-      why: expect.arrayContaining(["Judged a fit for the request"]),
-      gaps: ["Judged a partial fit for the request"],
-    });
+    expect(reranked.map((hit) => hit.itemId)).toEqual(["event:2", "event:0"]);
     const asked = vi.mocked(run).mock.calls[0]![0].questions;
-    expect(Object.keys(asked)).toHaveLength(3);
+    expect(
+      Object.keys(asked).filter((name) => name.startsWith("result_")),
+    ).toHaveLength(3);
   });
 });
 
 describe("searchPublicMap", () => {
-  it("interprets and judges with one budget unit, then applies the limit", async () => {
+  const hospital = employer("Hospital", [
+    opening("nurse-1", "Software nurse informaticist"),
+    opening("nurse-2", "Software nurse trainer"),
+    opening("chef", "Line cook"),
+  ]);
+  const catalogItems = [...items, hospital];
+
+  it("groups matching postings under their organization with one budget unit", async () => {
     const jev = jevWith((request) =>
       "goal" in request.questions
-        ? {}
-        : judge({ Gamma: 4, Acme: 2, Beta: 2 })(request),
+        ? { layer_job: 0.95 }
+        : judge({
+            "Software nurse trainer": 4,
+            "Software nurse informaticist": 3,
+            "Software developer": 2,
+            "Junior software developer": 2,
+            "Software support analyst": 2,
+          })(request),
     );
 
     const result = await searchPublicMap(
-      { query: "software jobs", history: [], layers: ["job"], limit: 1 },
-      items,
+      { query: "software jobs", history: [], layers: ["job"], limit: 2 },
+      catalogItems,
       jev,
     );
 
     expect(result.mode).toBe("jev");
     expect(jev.spendBudget).toHaveBeenCalledTimes(1);
     expect(jev.run).toHaveBeenCalledTimes(2);
-    expect(result.matches.map((match) => match.id)).toEqual([
-      "organization:Gamma",
+    expect(result.results).toHaveLength(2);
+    const first = result.results[0] as OrganizationResult;
+    expect(first).toMatchObject({
+      kind: "organization",
+      id: "organization:Hospital",
+      totalOpenings: 3,
+      matchingOpenings: 2,
+    });
+    expect(first.postings.map((posting) => posting.id)).toEqual([
+      "nurse-2",
+      "nurse-1",
     ]);
+    expect(first.relevance).toEqual({ score: 1, confidence: 0.9 });
+    expect(result.filters).toMatchObject({
+      resultTypes: ["job"],
+      words: ["software"],
+    });
+    expect(result.clarification).toBeNull();
   });
 
-  it("returns the deterministic order without Jev", async () => {
+  it("returns the deterministic order and code checks without Jev", async () => {
     const result = await searchPublicMap(
-      { query: "software jobs", history: [], layers: ["job"], limit: 10 },
+      {
+        query: "remote software jobs",
+        history: [],
+        layers: ["job"],
+        limit: 10,
+      },
       items,
       { run: null, spendBudget: async () => true },
     );
 
     expect(result.mode).toBe("local");
-    expect(result.matches).toEqual(retrievedFor("software jobs"));
-    expect(result.matches.every((match) => match.relevance === null)).toBe(
-      true,
+    expect(result.clarification).toBeNull();
+    const postings = result.results.flatMap((entry) =>
+      entry.kind === "organization" ? entry.postings : [],
     );
+    expect(postings.map((posting) => posting.id)).toEqual([
+      "acme-dev",
+      "gamma-dev",
+    ]);
+    expect(postings.every((posting) => posting.relevance === null)).toBe(true);
+    expect(postings[0]!.checks).toEqual([
+      {
+        criterion: "sector",
+        label: "Technology",
+        status: "met",
+        basis: "posting",
+      },
+      {
+        criterion: "work-mode",
+        label: "Remote",
+        status: "met",
+        basis: "posting",
+      },
+    ]);
   });
 
   it("keeps the deterministic order when the rerank call fails", async () => {
@@ -442,12 +671,66 @@ describe("searchPublicMap", () => {
     );
 
     expect(result.mode).toBe("jev");
-    expect(result.matches.every((match) => match.relevance === null)).toBe(
+    expect(result.results.every((entry) => entry.relevance === null)).toBe(
       true,
     );
   });
-});
 
-function retrievedFor(query: string) {
-  return rankPublicMapItems(items, buildLocalSearchIntent(query), ["job"]);
-}
+  const doubtful = () =>
+    jevWith((request) =>
+      "goal" in request.questions
+        ? { layer_job: 0.5, layer_event: 0.5, workMode_hybrid: 0.9 }
+        : {},
+    );
+
+  it("asks one fixed question when an unsure decision changes results", async () => {
+    const result = await searchPublicMap(
+      {
+        query: "hybrid",
+        history: [],
+        layers: ["job", "event", "place"],
+        limit: 10,
+      },
+      items,
+      doubtful(),
+    );
+
+    expect(result.clarification).toEqual({
+      id: "resultType",
+      question: "Jobs or events?",
+      options: [
+        { value: "job", label: "Jobs" },
+        { value: "event", label: "Events" },
+        { value: "any", label: "Both" },
+      ],
+    });
+  });
+
+  it("skips a question whose answer the visible layers already settle", async () => {
+    const result = await searchPublicMap(
+      { query: "hybrid", history: [], layers: ["job"], limit: 10 },
+      items,
+      doubtful(),
+    );
+
+    expect(result.clarification).toBeNull();
+  });
+
+  it("applies a clarified answer as an explicit filter and stops asking", async () => {
+    const result = await searchPublicMap(
+      {
+        query: "hybrid",
+        history: [],
+        layers: ["job", "event", "place"],
+        limit: 10,
+        clarified: { resultType: "job", workMode: "any" },
+      },
+      items,
+      doubtful(),
+    );
+
+    expect(result.clarification).toBeNull();
+    expect(result.filters.resultTypes).toEqual(["job"]);
+    expect(result.filters.workModes).toEqual([]);
+  });
+});

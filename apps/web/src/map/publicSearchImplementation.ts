@@ -1,47 +1,21 @@
 // Internal parsing and ranking implementation. Callers use publicSearch.ts.
-import type { PublicMapItem, PublicMapLayer } from "./types";
+import {
+  type ClarificationAnswers,
+  type PublicSearchConversationTurn,
+  type PublicSearchCriterion,
+  type PublicSearchFilters,
+  type PublicSearchStrength,
+  type SearchGoal,
+  type SearchSector,
+  type SearchWorkMode,
+  SEARCH_SECTORS,
+  SEARCH_WORK_MODES,
+  type SearchEmploymentType,
+} from "./searchContract";
+import type { PublicMapItem, PublicMapLayer, PublicMapOpening } from "./types";
 import { publicMapItemLayers } from "./view";
 
-import { EmploymentTypeSchema, SECTORS, WORK_MODES } from "@/jobs/schema";
-
-/** Values a search may require, taken from the job contract minus `unknown`. */
-export const SEARCH_SECTORS = SECTORS.filter(
-  (
-    value,
-  ): value is Exclude<
-    (typeof SECTORS)[number],
-    "unknown" | "multi_sector_board"
-  > => value !== "unknown" && value !== "multi_sector_board",
-);
-export type SearchSector = (typeof SEARCH_SECTORS)[number];
-export const SEARCH_WORK_MODES = WORK_MODES.filter(
-  (value): value is Exclude<(typeof WORK_MODES)[number], "unknown"> =>
-    value !== "unknown",
-);
-export type SearchWorkMode = (typeof SEARCH_WORK_MODES)[number];
-export const SEARCH_EMPLOYMENT_TYPES = EmploymentTypeSchema.options.filter(
-  (
-    value,
-  ): value is Exclude<
-    (typeof EmploymentTypeSchema.options)[number],
-    "unknown"
-  > => value !== "unknown",
-);
-export type SearchEmploymentType = (typeof SEARCH_EMPLOYMENT_TYPES)[number];
-export const SEARCH_GOALS = ["find", "make"] as const;
-export type SearchGoal = (typeof SEARCH_GOALS)[number];
-
-/** `jev` when TypeSafe's Jev interpreted the request, `local` for the parser alone. */
-export type PublicSearchMode = "jev" | "local";
-
-export type PublicSearchStrength = "required" | "preferred";
-
-export interface PublicSearchCriterion {
-  id: string;
-  label: string;
-  value: string;
-  strength: PublicSearchStrength;
-}
+export type { PublicSearchConversationTurn };
 
 export interface PublicSearchIntent {
   query: string;
@@ -65,38 +39,17 @@ export interface PublicSearchIntent {
   criteria: PublicSearchCriterion[];
 }
 
-/** Jev's judgment of how well one result fits the request. */
-export interface PublicSearchRelevance {
-  /** Expected rubric level scaled to 0..1 (1 = exactly what was asked). */
+/**
+ * One retrieved result: a posting (with the organization that publishes it)
+ * or an event or place. Organizations are grouped from their postings later.
+ */
+export interface RankedHit {
+  /** Map identity: the organization, event, or place. */
+  itemId: string;
+  /** The matching posting of an organization; null for events and places. */
+  postingId: string | null;
+  /** Deterministic score, 1..100. */
   score: number;
-  /** Jev's reported confidence in that level, 0..1. */
-  confidence: number;
-}
-
-export interface PublicSearchMatch {
-  id: string;
-  /** Final ranking score, 1..100. Blends Jev relevance in when judged. */
-  score: number;
-  why: string[];
-  gaps: string[];
-  matchingOpeningIds: string[];
-  /** Null when Jev did not judge this result. */
-  relevance: PublicSearchRelevance | null;
-}
-
-export interface PublicSearchResponse {
-  query: string;
-  goal: SearchGoal;
-  layers: PublicMapLayer[];
-  mode: PublicSearchMode;
-  interpretation: string;
-  criteria: PublicSearchCriterion[];
-  matches: PublicSearchMatch[];
-}
-
-export interface PublicSearchConversationTurn {
-  query: string;
-  interpretation: string;
 }
 
 const MAX_QUERY_LENGTH = 240;
@@ -134,6 +87,8 @@ const STOP_WORDS = new Set([
   "or",
   "please",
   "paid",
+  "pay",
+  "pays",
   "paying",
   "place",
   "places",
@@ -253,18 +208,6 @@ function uniqueStrings(values: readonly string[]): string[] {
   ].slice(0, MAX_LIST_VALUES);
 }
 
-function uniqueDisplayStrings(values: readonly string[]): string[] {
-  const seen = new Set<string>();
-  return values.filter((value) => {
-    const key = cleanText(value);
-    if (!key || seen.has(key)) {
-      return false;
-    }
-    seen.add(key);
-    return true;
-  });
-}
-
 function sanitizeSearchTerms(values: readonly string[]): string[] {
   return uniqueStrings(values).filter(
     (term) =>
@@ -353,7 +296,7 @@ function parseMinimumAnnualPay(query: string): number | null {
     : null;
 }
 
-function formatSearchValue(value: string): string {
+export function formatSearchValue(value: string): string {
   return value
     .split("_")
     .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
@@ -625,6 +568,62 @@ export function normalizePublicSearchIntent(
   return { ...base, criteria: buildCriteria(base) };
 }
 
+/**
+ * Applies a person's answers to clarifying questions as explicit filters.
+ * They override both the parser and Jev, since the person chose them.
+ */
+export function applyClarifications(
+  intent: PublicSearchIntent,
+  answers: ClarificationAnswers,
+): PublicSearchIntent {
+  const { resultType, workMode, entryLevel } = answers;
+  const base: Omit<PublicSearchIntent, "criteria"> = {
+    ...intent,
+    requestedLayers:
+      resultType === undefined
+        ? intent.requestedLayers
+        : resultType === "any"
+          ? []
+          : [resultType],
+    goal: resultType === "job" ? "find" : intent.goal,
+    workModes:
+      workMode === undefined
+        ? intent.workModes
+        : workMode === "any"
+          ? []
+          : [workMode],
+    entryLevel:
+      entryLevel === undefined ? intent.entryLevel : entryLevel === "yes",
+  };
+  return { ...base, criteria: buildCriteria(base) };
+}
+
+function isSearchSector(value: string): value is SearchSector {
+  return (SEARCH_SECTORS as readonly string[]).includes(value);
+}
+
+function isSearchWorkMode(value: string): value is SearchWorkMode {
+  return (SEARCH_WORK_MODES as readonly string[]).includes(value);
+}
+
+/** The interpreted intent as typed filters, for agents and the UI. */
+export function intentFilters(intent: PublicSearchIntent): PublicSearchFilters {
+  return {
+    goal: intent.goal,
+    resultTypes: intent.requestedLayers,
+    words: intent.roleTerms,
+    locations: intent.locations,
+    sectors: intent.sectors.filter(isSearchSector),
+    workModes: intent.workModes.filter(isSearchWorkMode),
+    employmentTypes: intent.employmentTypes,
+    minimumAnnualPay: intent.minimumAnnualPay,
+    noDegree: intent.noDegree,
+    entryLevel: intent.entryLevel,
+    beginnerFriendly: intent.beginnerFriendly,
+    excluded: intent.excludedTerms,
+  };
+}
+
 function itemText(item: PublicMapItem): string {
   return cleanText(
     [
@@ -638,9 +637,7 @@ function itemText(item: PublicMapItem): string {
   );
 }
 
-function openingText(
-  opening: NonNullable<PublicMapItem["openings"]>[number],
-): string {
+function openingText(opening: PublicMapOpening): string {
   return cleanText(
     [
       opening.title,
@@ -655,15 +652,40 @@ function openingText(
   );
 }
 
-function scoreOpening(
-  opening: NonNullable<PublicMapItem["openings"]>[number],
-  intent: PublicSearchIntent,
-) {
+const ENTRY_LEVELS: ReadonlySet<string> = new Set(["intern", "entry"]);
+const ENTRY_LANGUAGE =
+  /\b(entry level|entry-level|junior|assistant|associate|intern|trainee|apprentice|no experience)\b/;
+
+/**
+ * Whether a posting is entry-level by what it states: a seniority fact or
+ * classification first, then entry-level words in its text. Null when
+ * neither says.
+ */
+export function openingEntryLevel(
+  opening: PublicMapOpening,
+): { entry: boolean; basis: "posting" | "classified" } | null {
+  const seniority = opening.attributes.seniority;
+  if (seniority) {
+    return { entry: ENTRY_LEVELS.has(seniority.value), basis: seniority.basis };
+  }
+  return ENTRY_LANGUAGE.test(openingText(opening))
+    ? { entry: true, basis: "posting" }
+    : null;
+}
+
+/** True when the posting states, or was classified, that no degree is needed. */
+export function openingNeedsNoDegree(opening: PublicMapOpening): boolean {
+  const degree = opening.attributes.degree;
+  return degree !== null && degree.value !== "required";
+}
+
+/** A required filter the posting contradicts or does not confirm. */
+const MISMATCH = -100;
+
+function scoreOpening(opening: PublicMapOpening, intent: PublicSearchIntent) {
   const text = openingText(opening);
   const title = cleanText(opening.title);
   let score = 0;
-  const why: string[] = [];
-  const gaps: string[] = [];
   const roleMatches = includesAny(title, intent.roleTerms);
   const skillMatches = intent.roleTerms.filter((term) =>
     opening.skills.includes(cleanText(term)),
@@ -671,116 +693,60 @@ function scoreOpening(
   const broaderMatches = includesAny(text, intent.terms);
   if (roleMatches.length) {
     score += Math.min(36, roleMatches.length * 12);
-    why.push(`Role matches ${roleMatches.slice(0, 2).join(" and ")}`);
   } else if (skillMatches.length) {
     score += Math.min(36, skillMatches.length * 12);
-    why.push(`The posting asks for ${skillMatches.slice(0, 2).join(" and ")}`);
   } else if (broaderMatches.length) {
     score += Math.min(24, broaderMatches.length * 6);
-    why.push(`Listing mentions ${broaderMatches.slice(0, 2).join(" and ")}`);
   }
-  if (intent.locations.length) {
-    const matches = includesAny(
-      cleanText(opening.locationLabel),
-      intent.locations,
-    );
-    if (matches.length) {
-      score += 18;
-      why.push(`Location matches ${matches[0]}`);
-    } else {
-      gaps.push(`Location is listed as ${opening.locationLabel}`);
-    }
+  if (
+    intent.locations.length &&
+    includesAny(cleanText(opening.locationLabel), intent.locations).length
+  ) {
+    score += 18;
   }
   if (intent.sectors.length) {
     const publishedSector = cleanText(opening.sector).replace(/[- ]+/g, "_");
-    if (intent.sectors.includes(publishedSector)) {
-      score += 16;
-      why.push(`${formatSearchValue(opening.sector)} opening`);
-    } else {
-      score -= 100;
-      gaps.push(`Published field: ${formatSearchValue(opening.sector)}`);
-    }
+    score += intent.sectors.includes(publishedSector) ? 16 : MISMATCH;
   }
   if (intent.workModes.length) {
-    if (intent.workModes.includes(cleanText(opening.workMode))) {
-      score += 18;
-      why.push(`${formatSearchValue(opening.workMode)} work`);
-    } else if (opening.workMode === "unknown") {
-      score -= 100;
-      gaps.push("Work arrangement is not confirmed by the source");
-    } else {
-      score -= 100;
-      gaps.push(`Published work style: ${formatSearchValue(opening.workMode)}`);
-    }
+    score += intent.workModes.includes(cleanText(opening.workMode))
+      ? 18
+      : MISMATCH;
   }
   if (intent.employmentTypes.length) {
-    if (intent.employmentTypes.includes(cleanText(opening.employmentType))) {
-      score += 18;
-      why.push(formatSearchValue(opening.employmentType));
-    } else if (opening.employmentType === "unknown") {
-      score -= 100;
-      gaps.push("Schedule is not confirmed by the source");
-    } else {
-      score -= 100;
-      gaps.push(
-        `Published schedule: ${formatSearchValue(opening.employmentType)}`,
-      );
-    }
+    score += intent.employmentTypes.includes(cleanText(opening.employmentType))
+      ? 18
+      : MISMATCH;
   }
   if (intent.minimumAnnualPay !== null) {
-    if (
+    score +=
       opening.annualMinimumPay !== null &&
       opening.annualMinimumPay >= intent.minimumAnnualPay
-    ) {
-      score += 22;
-      why.push("Disclosed pay meets the requested minimum");
-    } else if (opening.annualMinimumPay === null) {
-      score -= 100;
-      gaps.push("Pay minimum is not confirmed by the source");
-    } else {
-      score -= 100;
-      gaps.push("Disclosed pay is below the requested minimum");
-    }
+        ? 22
+        : MISMATCH;
   }
   if (intent.noDegree) {
-    if (opening.noDegreeRequired) {
-      score += 24;
-      why.push(
-        opening.degreeBasis === "classified"
-          ? "Classified as not requiring a degree"
-          : "The posting says no degree is required",
-      );
-    } else {
-      score -= 100;
-      gaps.push("The posting does not say a degree is optional");
-    }
+    score += openingNeedsNoDegree(opening) ? 24 : MISMATCH;
   }
   if (intent.entryLevel) {
-    if (
-      /\b(entry level|entry-level|junior|assistant|associate|intern|trainee|apprentice|no experience)\b/.test(
-        text,
-      )
-    ) {
-      score += 18;
-      why.push("The source uses entry-level or learning language");
-    } else {
-      gaps.push("Entry requirements need checking at the source");
-    }
+    const level = openingEntryLevel(opening);
+    // A stated senior level is a strong signal against, but not a filter.
+    score += level === null ? 0 : level.entry ? 18 : -40;
   }
   if (intent.excludedTerms.some((term) => containsSearchTerm(text, term))) {
-    score -= 100;
+    score += MISMATCH;
   }
-  return { score, why, gaps };
+  return score;
 }
 
 function scoreItem(
   item: PublicMapItem,
   intent: PublicSearchIntent,
   directTerms: readonly string[],
-): PublicSearchMatch | null {
+): RankedHit[] {
   const text = itemText(item);
   if (intent.excludedTerms.some((term) => containsSearchTerm(text, term))) {
-    return null;
+    return [];
   }
 
   if (item.openings?.length) {
@@ -789,71 +755,55 @@ function scoreItem(
       intent.roleTerms,
     );
     if (intent.roleTerms.length && !roleEvidence.length) {
-      return null;
+      return [];
     }
-    const openingMatches = item.openings
-      .map((opening) => ({ opening, ...scoreOpening(opening, intent) }))
-      .filter((match) => match.score > 0)
-      .sort((left, right) => right.score - left.score);
-    const best = openingMatches[0];
-    if (!best) {
-      return null;
-    }
-    return {
-      id: item.id,
-      score: Math.max(1, Math.min(100, best.score)),
-      why: uniqueDisplayStrings(best.why).slice(0, 3),
-      gaps: uniqueDisplayStrings(best.gaps).slice(0, 2),
-      matchingOpeningIds: openingMatches
-        .slice(0, 8)
-        .map(({ opening }) => opening.id),
-      relevance: null,
-    };
+    return item.openings.flatMap((opening) => {
+      const score = scoreOpening(opening, intent);
+      return score > 0
+        ? [
+            {
+              itemId: item.id,
+              postingId: opening.id,
+              score: Math.min(100, score),
+            },
+          ]
+        : [];
+    });
   }
 
   if (directTerms.length >= 3 && includesAny(text, directTerms).length < 2) {
-    return null;
+    return [];
   }
 
-  const matches = includesAny(text, intent.terms);
-  let score = Math.min(60, matches.length * 10);
-  const why: string[] = [];
-  const gaps: string[] = [];
-  if (matches.length) {
-    why.push(`Matches ${matches.slice(0, 3).join(", ")}`);
-  }
-  if (intent.locations.length) {
-    const locationMatches = includesAny(
-      cleanText(item.locationLabel),
-      intent.locations,
-    );
-    if (locationMatches.length) {
-      score += 18;
-      why.push(`Location matches ${locationMatches[0]}`);
-    }
-  }
+  let score = Math.min(60, includesAny(text, intent.terms).length * 10);
   if (
-    intent.beginnerFriendly &&
-    /\b(beginner|beginners|all levels|student|students|learn|learning|open to all)\b/.test(
-      text,
-    )
+    intent.locations.length &&
+    includesAny(cleanText(item.locationLabel), intent.locations).length
   ) {
+    score += 18;
+  }
+  if (intent.beginnerFriendly && BEGINNER_LANGUAGE.test(text)) {
     score += 22;
-    why.push("The published audience welcomes learning or beginners");
-  } else if (intent.beginnerFriendly && item.kind === "event") {
-    gaps.push("Beginner access is not explicit in the published details");
   }
-  if (score <= 0) {
-    return null;
-  }
-  return {
-    id: item.id,
-    score: Math.min(100, score),
-    why: why.slice(0, 3),
-    gaps: gaps.slice(0, 2),
-    matchingOpeningIds: [],
-    relevance: null,
-  };
+  return score > 0
+    ? [{ itemId: item.id, postingId: null, score: Math.min(100, score) }]
+    : [];
+}
+
+const BEGINNER_LANGUAGE =
+  /\b(beginner|beginners|all levels|student|students|learn|learning|open to all)\b/;
+
+/** True when a listing's published text welcomes beginners or learners. */
+export function listingWelcomesBeginners(item: PublicMapItem): boolean {
+  return BEGINNER_LANGUAGE.test(itemText(item));
+}
+
+/** True when a published location label names one of the requested places. */
+export function locationMatches(
+  label: string,
+  locations: readonly string[],
+): boolean {
+  return includesAny(cleanText(label), locations).length > 0;
 }
 
 /**
@@ -864,13 +814,16 @@ function scoreItem(
  */
 export type PublicSearchRecall = "precise" | "broad";
 
+/**
+ * Every matching posting, event, and place, best first. Organizations are
+ * not results here: each of their matching postings is its own hit.
+ */
 export function rankPublicMapItems(
   items: readonly PublicMapItem[],
   intent: PublicSearchIntent,
   layers: readonly PublicMapLayer[],
-  limit = 100,
   recall: PublicSearchRecall = "precise",
-): PublicSearchMatch[] {
+): RankedHit[] {
   if (!intent.query) {
     return [];
   }
@@ -922,16 +875,11 @@ export function rankPublicMapItems(
     if (requestedLayerSet.size === 0) {
       return [];
     }
-    return candidates
-      .slice(0, Math.max(1, Math.min(limit, 200)))
-      .map((item) => ({
-        id: item.id,
-        score: 1,
-        why: ["Shown in the selected map layer"],
-        gaps: [],
-        matchingOpeningIds: [],
-        relevance: null,
-      }));
+    return candidates.map((item) => ({
+      itemId: item.id,
+      postingId: null,
+      score: 1,
+    }));
   }
   const locationTerms = new Set(
     intent.locations.flatMap((location) => cleanText(location).split(" ")),
@@ -950,23 +898,17 @@ export function rankPublicMapItems(
   const requestedConceptCount = new Set(directTerms).size;
   const minimumScore =
     recall === "broad" ? 1 : requestedConceptCount > 1 ? 20 : 10;
-  const ranked = candidates
-    .map((item, index) => ({
-      match: scoreItem(item, intent, recall === "broad" ? [] : directTerms),
-      index,
-    }))
-    .filter(
-      (entry): entry is { match: PublicSearchMatch; index: number } =>
-        entry.match !== null && entry.match.score >= minimumScore,
+  return candidates
+    .flatMap((item) =>
+      scoreItem(item, intent, recall === "broad" ? [] : directTerms),
     )
+    .map((hit, index) => ({ hit, index }))
+    .filter(({ hit }) => hit.score >= minimumScore)
     .sort(
       (left, right) =>
-        right.match.score - left.match.score || left.index - right.index,
+        right.hit.score - left.hit.score || left.index - right.index,
     )
-    .slice(0, Math.max(1, Math.min(limit, 200)))
-    .map(({ match }) => match);
-
-  return ranked;
+    .map(({ hit }) => hit);
 }
 
 export function describeIntent(intent: PublicSearchIntent): string {

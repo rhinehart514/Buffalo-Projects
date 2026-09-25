@@ -1,3 +1,6 @@
+import type { z } from "zod";
+
+import type { PublicJobAttributesSchema } from "@/jobs/publicJobSchema";
 import type { BuffaloNowEvent } from "@/queries/buffaloNow";
 
 type LocalEventTiming = BuffaloNowEvent["timing"];
@@ -22,6 +25,15 @@ export interface PublicMapImage {
   sourceUrl: string | null;
 }
 
+/**
+ * The job contract's filterable attributes: each value is stated in the
+ * posting ("posting") or a Jev classification past its gate ("classified").
+ */
+export type PublicMapOpeningAttributes = Omit<
+  z.infer<typeof PublicJobAttributesSchema>,
+  "builderFit"
+>;
+
 export interface PublicMapOpening {
   id: string;
   title: string;
@@ -39,10 +51,8 @@ export interface PublicMapOpening {
   workMode: string;
   employmentType: string;
   annualMinimumPay: number | null;
-  /** The posting says, or Jev classified, no degree is needed or experience can substitute. */
-  noDegreeRequired: boolean;
-  /** Whether the degree answer is stated in the posting or classified. */
-  degreeBasis: "posting" | "classified" | null;
+  /** Work mode, degree, and seniority with where each came from. */
+  attributes: PublicMapOpeningAttributes;
   /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
   builderFit: number | null;
   /** Skill, tool, and license tags read from the posting. */

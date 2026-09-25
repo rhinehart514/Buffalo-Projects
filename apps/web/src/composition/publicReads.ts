@@ -14,9 +14,9 @@ import {
   factWorkMode,
   jobDeadline,
   jobDegree,
-  noDegreeRequired,
+  jobSeniority,
+  jobWorkMode,
   skillTags,
-  type ValueBasis,
 } from "@/jobs/facts";
 import {
   applicationUrl,
@@ -28,6 +28,7 @@ import {
   publicCityName,
   publicLocationName,
 } from "@/jobs/publicIndex";
+import type { PublicMapOpeningAttributes } from "@/map/types";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 
 export interface PublishedOpeningRead {
@@ -56,10 +57,8 @@ export interface PublishedOpeningRead {
   readonly workMode?: string;
   readonly employmentType?: string;
   readonly annualMinimumPay?: number | null;
-  /** The posting says, or Jev classified, no degree is needed (see noDegreeRequired). */
-  readonly noDegreeRequired?: boolean;
-  /** Where the degree answer came from; null when neither says. */
-  readonly degreeBasis?: ValueBasis | null;
+  /** Work mode, degree, and seniority with where each came from. */
+  readonly attributes?: PublicMapOpeningAttributes;
   readonly skills?: readonly string[];
   /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
   readonly builderFit?: number | null;
@@ -130,8 +129,11 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       workMode: factWorkMode(job),
       employmentType: job.employmentType,
       annualMinimumPay: annualMinimumPay(job),
-      noDegreeRequired: noDegreeRequired(job),
-      degreeBasis: jobDegree(job)?.basis ?? null,
+      attributes: {
+        workMode: jobWorkMode(job),
+        degree: jobDegree(job),
+        seniority: jobSeniority(job),
+      },
       skills: skillTags(job),
       builderFit: builderFit(job),
     };
