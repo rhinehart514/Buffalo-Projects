@@ -145,7 +145,6 @@ settings-layouts.html
 state-and-strategy.html
 value-ladder.html
 .env*.local
-.codex-runtime/
 
 # Local Next.js preview build output
 /apps/web/tmp/

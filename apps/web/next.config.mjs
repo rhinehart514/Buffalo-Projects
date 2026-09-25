@@ -106,10 +106,6 @@ const nextConfig = {
   },
   // Note: Turbopack is the default in Next.js 16, but production builds use Webpack
   output: "standalone",
-  serverExternalPackages: ["@openai/codex-sdk"],
-  outputFileTracingIncludes: {
-    "/api/map/search": ["./.codex-runtime/codex.gz"],
-  },
   // Use cacheMaxMemorySize instead of deprecated isrMemoryCacheSize (removed in Next.js 14.1+)
   cacheMaxMemorySize: 0,
   images: {
