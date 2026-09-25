@@ -1,19 +1,21 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import type { createStructuredResponse } from "@/services/openaiClient";
+import { z } from "zod";
+
+import { fakeJev, noulAnswer } from "@/test/fakeJev";
 
 import {
+  DUPLICATE_GATE,
   dedupeEvents,
   eventAuthority,
   eventCandidatePairs,
-  verifyDuplicate,
-  type DuplicateVerdict,
+  sameEventRequest,
 } from "./dedupe";
 import { EVENT_FEEDS } from "./feeds";
-import type { EventSourceRecord } from "./schema";
+import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
 import { parseSquarespaceEvents } from "./squarespace";
 
 const TODAY = "2026-09-25";
@@ -93,81 +95,29 @@ const records = [
   ubHospital,
 ];
 
-/** What the judge says about each pair of names, and what it quotes. */
-const judgments: {
-  names: [string, string];
-  same: boolean;
-  quotes: Record<string, string>;
-}[] = [
-  {
-    names: [curatedClinic.name, wnylc.name],
-    same: true,
-    quotes: {
-      [curatedClinic.name]: "Small Business Legal Clinic",
-      [wnylc.name]: "Small Business Legal Clinic",
-    },
-  },
-  {
-    names: [curatedClinic.name, pageClinic.name],
-    same: true,
-    quotes: {
-      [curatedClinic.name]: "West Side Bazaar",
-      [pageClinic.name]: "West Side Bazaar",
-    },
-  },
-  {
-    names: [pageClinic.name, wnylc.name],
-    same: true,
-    quotes: { [pageClinic.name]: "at WEDI", [wnylc.name]: "WEDI" },
-  },
-  {
-    names: [curatedIbm.name, ubIbm.name],
-    same: true,
-    quotes: {
-      [curatedIbm.name]: "Ask Me Anything: IBM",
-      [ubIbm.name]: "Ask Me Anything: IBM",
-    },
-  },
-  // Wrong, and the quote gives it away: B never mentions IBM.
-  {
-    names: [curatedIbm.name, ubHospital.name],
-    same: true,
-    quotes: {
-      [curatedIbm.name]: "Ask Me Anything: IBM",
-      [ubHospital.name]: "Ask Me Anything: IBM",
-    },
-  },
+/** Jev's same-event probability for each pair of names. */
+const SAME: { names: [string, string]; probability: number }[] = [
+  { names: [curatedClinic.name, wnylc.name], probability: 0.97 },
+  { names: [curatedClinic.name, pageClinic.name], probability: 0.95 },
+  // In the band: listed for a person, not merged.
+  { names: [pageClinic.name, wnylc.name], probability: 0.7 },
+  { names: [curatedIbm.name, ubIbm.name], probability: 0.94 },
+  { names: [curatedIbm.name, ubHospital.name], probability: 0.03 },
 ];
 
-function fakeJudge() {
-  return vi.fn(async (options: { input: string }) => {
-    const verdicts: DuplicateVerdict[] = options.input
-      .split("\n\n---\n\n")
-      .map((chunk) => {
-        const id = /^ITEM (\S+)/.exec(chunk)![1]!;
-        const [nameA = "", nameB = ""] = [
-          ...chunk.matchAll(/^name: (.*)$/gm),
-        ].map((match) => match[1]!);
-        const judgment = judgments.find(
-          ({ names }) => names.includes(nameA) && names.includes(nameB),
-        );
-        return {
-          id,
-          same: judgment?.same ?? false,
-          quoteA: judgment?.quotes[nameA] ?? null,
-          quoteB: judgment?.quotes[nameB] ?? null,
-        };
-      });
-    return {
-      output: { verdicts },
-      usage: {
-        inputTokens: 50,
-        outputTokens: 10,
-        totalTokens: 60,
-        model: "gpt-5.6-luna" as const,
-      },
-    };
-  }) as unknown as typeof createStructuredResponse;
+const IdentitySchema = z.object({
+  a: z.object({ name: z.string() }),
+  b: z.object({ name: z.string() }),
+});
+
+function sameEventJev() {
+  return fakeJev((request) => {
+    const { a, b } = IdentitySchema.parse(request.state);
+    const match = SAME.find(
+      ({ names }) => names.includes(a.name) && names.includes(b.name),
+    );
+    return { same: noulAnswer(match?.probability ?? 0) };
+  });
 }
 
 describe("duplicate candidates", () => {
@@ -193,13 +143,13 @@ describe("duplicate candidates", () => {
 });
 
 describe("duplicate judge", () => {
-  it("merges only verified same-event verdicts and keeps the higher-authority record", async () => {
+  it("merges only at accept, keeps the higher-authority record, and lists unsure pairs", async () => {
     const { records: merged, report } = await dedupeEvents({
       records,
       feeds: EVENT_FEEDS,
       curatedIds: new Set([curatedClinic.id, curatedIbm.id]),
       today: TODAY,
-      create: fakeJudge(),
+      run: sameEventJev().run,
     });
 
     expect(merged.map((event) => event.id)).toEqual([
@@ -228,41 +178,117 @@ describe("duplicate judge", () => {
     ).toEqual([
       [ubIbm.id, curatedIbm.id, curatedIbm.id],
       [wnylc.id, curatedClinic.id, curatedClinic.id],
-      // The page record joins the cluster through the curated row's pair and
-      // loses to the feed record; the page/WNYLC pair then merges nothing new.
+      // The page record joins the cluster through the curated row's pair.
       [curatedClinic.id, pageClinic.id, curatedClinic.id],
     ]);
-    expect(report.rejected).toEqual([
-      `${curatedIbm.id} / ${ubHospital.id}: quoteB "Ask Me Anything: IBM" is not in ${ubHospital.id}'s name or venue`,
+    expect(report.unsure).toEqual([
+      {
+        left: pageClinic.id,
+        right: wnylc.id,
+        score: expect.any(Number),
+        probability: 0.7,
+      },
     ]);
+    expect(report.judgedDifferent).toBe(1);
   });
 
-  it("leaves every pair unmerged and pending when no model is available", async () => {
+  it("leaves every pair unmerged and pending when Jev is unavailable", async () => {
     const { records: kept, report } = await dedupeEvents({
       records,
       feeds: EVENT_FEEDS,
       curatedIds: new Set(),
       today: TODAY,
-      create: null,
+      run: null,
     });
 
     expect(kept).toEqual(records);
     expect(report).toMatchObject({ candidatePairs: 5, pending: 5, merges: [] });
   });
 
-  it("treats a 'different' verdict as final", () => {
-    expect(
-      verifyDuplicate(
-        { id: "pair-1", same: false, quoteA: null, quoteB: null },
-        curatedIbm,
-        ubIbm,
-      ),
-    ).toEqual({ status: "different" });
+  it("compares typed identity fields, never ids or sources", () => {
+    expect(sameEventRequest(curatedIbm, ubIbm).state).toEqual({
+      a: {
+        name: "Ask Me Anything: IBM",
+        when: "2026-09-29 4:30 PM to 6:00 PM",
+        venue: "Knox Hall Room 104, UB North Campus",
+        host: "Host",
+      },
+      b: {
+        name: "OpXpo | Ask Me Anything: IBM",
+        when: "2026-09-29 4:30 PM to 6:00 PM",
+        venue: "Knox Hall - Room 104",
+        host: "Host",
+      },
+    });
   });
 
   it("ranks structured feeds over page extraction over curated rows", () => {
     const rank = eventAuthority(EVENT_FEEDS);
     expect(rank(wnylc)).toBeGreaterThan(rank(pageClinic));
     expect(rank(pageClinic)).toBeGreaterThan(rank(curatedClinic));
+  });
+});
+
+const LivePairsSchema = z.object({
+  pairs: z.array(
+    z.object({
+      expectedSame: z.boolean(),
+      jevSame: z.number(),
+      left: EventSourceRecordSchema,
+      right: EventSourceRecordSchema,
+    }),
+  ),
+});
+
+const live = LivePairsSchema.parse(
+  JSON.parse(
+    readFileSync(
+      resolve(process.cwd(), "src/events/__fixtures__/duplicate-pairs.json"),
+      "utf8",
+    ),
+  ),
+).pairs;
+
+describe("DUPLICATE_GATE on the 23 live candidate pairs", () => {
+  it("merges no false pair and sends the rest of the doubt to a person", async () => {
+    const recorded = new Map(
+      live.map((pair) => [
+        JSON.stringify(sameEventRequest(pair.left, pair.right).state),
+        pair.jevSame,
+      ]),
+    );
+    const unique = new Map(
+      live
+        .flatMap((pair) => [pair.left, pair.right])
+        .map((record) => [record.id, record]),
+    );
+    const jev = fakeJev((request) => {
+      const probability = recorded.get(JSON.stringify(request.state));
+      if (probability === undefined) {
+        throw new Error("the generator proposed a pair outside the fixture");
+      }
+      return { same: noulAnswer(probability) };
+    });
+    const { report } = await dedupeEvents({
+      records: [...unique.values()],
+      feeds: EVENT_FEEDS,
+      curatedIds: new Set(),
+      today: TODAY,
+      run: jev.run,
+    });
+
+    expect(live).toHaveLength(23);
+    expect(live.filter((pair) => pair.expectedSame)).toHaveLength(22);
+    expect(report.candidatePairs).toBe(23);
+    expect(report.judgedDifferent).toBe(1);
+    expect(report.merges).toHaveLength(18);
+    expect(report.unsure).toHaveLength(4);
+    const falsePair = live.find((pair) => !pair.expectedSame)!;
+    expect(falsePair.jevSame).toBeLessThanOrEqual(DUPLICATE_GATE.reject);
+    for (const merge of report.merges) {
+      expect([merge.winner.id, merge.loser.id]).not.toEqual(
+        expect.arrayContaining([falsePair.left.id, falsePair.right.id]),
+      );
+    }
   });
 });

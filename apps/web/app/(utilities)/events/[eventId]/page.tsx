@@ -172,9 +172,9 @@ export default async function EventDetailPage({ params }: Props) {
     ["Audience", view.audience],
     ["Type", view.type],
     ["Status", view.status],
-    // Events from broad calendars carry the listing's own words that earned
-    // them a place here, checked against the listing before publishing.
-    ...(record.relevance
+    // Jev decides whether a broad-calendar event is listed; the reason is
+    // shown only when the listing's own words back it, checked by code.
+    ...(record.relevance?.quote
       ? ([
           [
             "Why it's listed",

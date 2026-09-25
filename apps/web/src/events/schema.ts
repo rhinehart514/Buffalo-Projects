@@ -35,9 +35,17 @@ export const RELEVANCE_CATEGORY_LABELS: Record<
 
 export const EventRelevanceSchema = z.object({
   category: z.enum(RELEVANCE_CATEGORIES),
-  /** Text from the event's own listing, checked by code before publishing. */
-  quote: z.string().min(1),
+  /** Jev's probability that the event is relevant; it passed RELEVANCE_GATE. */
+  probability: z.number().min(0).max(1),
+  /**
+   * Text from the event's own listing, checked by code; null when no quote
+   * model ran or its quote was not in the listing.
+   */
+  quote: z.string().min(1).nullable(),
 });
+
+/** Jev's expected score on the builder-fit rubric: 0 not useful, 3 core. */
+export const BuilderFitSchema = z.number().min(0).max(3);
 
 export type EventRelevance = z.infer<typeof EventRelevanceSchema>;
 
@@ -113,6 +121,11 @@ export const EventSourceRecordSchema = z
       title: "Relevance",
       description:
         "Set only for events from broad calendars that passed classification.",
+    }),
+    builderFit: BuilderFitSchema.optional().meta({
+      title: "Builder fit",
+      description:
+        "How useful the event is to Buffalo builders, 0 to 3, scored by Jev; used to rank, never shown as a fact.",
     }),
   })
   .refine(
