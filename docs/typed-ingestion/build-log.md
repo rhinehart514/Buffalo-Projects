@@ -171,3 +171,23 @@ A research pass on which hiring system each large WNY employer uses showed most 
 - West Herr's REST API has an empty description on 41 of 42 posts, because the site theme renders the body. The adapter extracts only what's there: title, date, and location tags.
 
 **Where AI is still needed for jobs:** National Fuel, Synacor, CUBRC, and (behind browser sessions) Kaleida and Catholic Health. Everything else was reachable with deterministic code.
+
+## Entry 7: twelve ideas, five branches, one contract
+
+After the backbone landed, twelve follow-on ideas were built in parallel: five git worktrees in this repo plus one in the tools repo, each on its own branch from the same commit. Each workstream wrote its own entry:
+
+- [Published contracts and the Events MCP](entries/contract-mcp.md): ideas 1 and 2
+- [Job facts, filters, and evals](entries/job-facts.md): ideas 5 and 11
+- [Event relevance, dedupe, and broad feeds](entries/event-ai.md): ideas 4 and 6
+- [Typed changes, new-this-week, and failure triage](entries/changes-triage.md): ideas 3 and 10
+- [Organizer self-serve sources and the schema-driven admin form](entries/organizer-sources.md): ideas 8 and 12
+- Opportunities verifier and quoted resume matches: ideas 7 and 9, in the tools repo at `docs/grounded-evidence.md`
+
+**What the merges showed.**
+- Three branches independently turned the event feed config from a TS interface into a zod schema, and two turned the source-ledger run into one. The idea spreads on its own once one type is a schema: everything next to it wants to be one too.
+- Every conflict was two schemas for the same thing, never two ideas about behavior. Resolving each one meant combining the fields into one schema. The worst file was `schema.ts`: one branch added `.describe()` text for the published JSON Schema, the other added `.meta({ title, description })` for the admin form. `meta` covers both uses, so the merged field feeds the public contract and the generated form from the same line.
+- A new field shows every place that reads the schema. When `relevance` (set by the classifier) joined `EventSourceRecordSchema`, the form generated from that schema offered it to admins as an editable field. It's now in an explicit `SYSTEM_FIELDS` list: fields in the contract that people can't set.
+- Two branches pulled the same date and slug helpers out of `ics.ts` under different names (`localDateTimeRange` vs `dateTimeRange`, `slug` vs `eventSlug`). One set of names was kept and the callers renamed.
+- `refresh-events.ts` was rewritten by both the relevance branch and the registry branch. The merge keeps one reader (`readEventFeed`, now with Squarespace), then relevance classification, then the Firestore registry, then dedupe.
+
+**Result.** The fully merged tree passes 2,453 tests across 354 files, typechecks under both configs, and lints clean. A live dry run: 9 community feeds healthy. The erie.gov page and the three broad feeds are skipped because there's no key; they have 271 events waiting for a relevance verdict. The Firestore registry is skipped because there are no credentials. Each skip keeps the source's previous records, so nothing is lost.

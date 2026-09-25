@@ -67,6 +67,9 @@ jobs:
         env:
           # Page sources are skipped (and keep their previous records) without it.
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # Approved organizer sources and admin-form events live in Firestore;
+          # without it the run keeps their previously published records.
+          FIREBASE_SERVICE_ACCOUNT_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BASE64 }}
         run: pnpm --filter @buffalo/web events:refresh
 
       - name: Record typed changes and first-seen dates
