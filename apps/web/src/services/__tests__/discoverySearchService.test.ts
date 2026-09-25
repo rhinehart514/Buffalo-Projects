@@ -32,12 +32,6 @@ vi.mock("@/services/vouchService", () => ({
   getVouchesForBuilder: vi.fn(),
 }));
 
-vi.mock("@/services/openaiClient", () => ({
-  MODELS: { FAST: "gpt-test" },
-  createMessage: vi.fn(),
-  extractJson: vi.fn((content: string) => JSON.parse(content)),
-}));
-
 vi.mock("@/utils/logger", () => ({
   logger: { warn: vi.fn() },
 }));
@@ -47,9 +41,26 @@ import { getBuilderByHandle } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/services/vouchService";
 import {
   getDiscoveryBuilderProfileByHandle,
+  parseDiscoveryQuery,
   parseDiscoveryQueryHeuristic,
   searchBuildersForDiscovery,
 } from "@/services/discoverySearchService";
+import { fakeJev } from "@/test/fakeJev";
+
+/** Answers keyed by a phrase that appears in the question, not its key. */
+function answerWhere(phrases: Record<string, number | string>) {
+  return fakeJev((request) =>
+    Object.fromEntries(
+      Object.entries(request.questions).flatMap(([key, question]) => {
+        const text = JSON.stringify(question.instructions);
+        const match = Object.entries(phrases).find(
+          ([phrase]) => key === phrase || text.includes(phrase),
+        );
+        return match ? [[key, match[1]]] : [];
+      }),
+    ),
+  );
+}
 
 function currentBuilder(id: string, overrides: Record<string, unknown> = {}) {
   return {
@@ -149,6 +160,64 @@ describe("discoverySearchService compatibility boundary", () => {
       hasLiveDemo: true,
       evidenceTypes: ["vouch", "revenue", "liveDemo"],
     });
+  });
+
+  it("lets Jev decide typed filters while code keeps numbers and places", async () => {
+    const run = answerWhere({
+      "with react skills": 0.92,
+      "with frontend skills": 0.9,
+      "projects launched": 0.95,
+      "real users": 0.9,
+      school: "ub",
+    });
+
+    const filters = await parseDiscoveryQuery(
+      "UB students building web interfaces graduating 2027 with at least 2 vouches, shipped with users",
+      run,
+    );
+
+    expect(filters).toMatchObject({
+      skills: ["frontend", "react"],
+      projectStage: ["launched"],
+      evidenceTypes: ["users"],
+      school: "University at Buffalo",
+      graduationYear: 2027,
+      minVouches: 2,
+    });
+    const request = vi.mocked(run).mock.calls[0]![0];
+    expect(request.state).toContain("UB students");
+  });
+
+  it("drops a parser keyword Jev confidently rejects", async () => {
+    const run = answerWhere({ "a live demo": 0.05, "with design skills": 0.9 });
+
+    const filters = await parseDiscoveryQuery(
+      "designers who have lived in Buffalo",
+      run,
+    );
+
+    // "lived" trips the keyword parser's live-demo rule; Jev rejects it.
+    expect(
+      parseDiscoveryQueryHeuristic("designers who have lived in Buffalo"),
+    ).toMatchObject({ hasLiveDemo: true });
+    expect(filters.hasLiveDemo).toBeUndefined();
+    expect(filters.evidenceTypes).toBeUndefined();
+    expect(filters.skills).toEqual(["design"]);
+    expect(filters.location).toBe("buffalo");
+  });
+
+  it("keeps the parser's reading without Jev or when Jev fails", async () => {
+    const query = "react builders graduating 2026";
+    const failing = fakeJev(() => {
+      throw new Error("down");
+    });
+
+    await expect(parseDiscoveryQuery(query, null)).resolves.toEqual(
+      parseDiscoveryQueryHeuristic(query),
+    );
+    await expect(parseDiscoveryQuery(query, failing)).resolves.toEqual(
+      parseDiscoveryQueryHeuristic(query),
+    );
   });
 
   it("queries current consent and projects only current public data", async () => {
