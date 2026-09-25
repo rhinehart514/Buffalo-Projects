@@ -6,6 +6,13 @@ import {
   type CompileProjectFieldInput,
 } from "./projectField";
 import { compileProjectBrief } from "./projectBrief";
+import {
+  CHANGE_COPY,
+  EFFORT_COPY,
+  FIT_COPY,
+  IMPACT_COPY,
+  TIMING_COPY,
+} from "./projectFieldCopy";
 
 const INPUT: CompileProjectFieldInput = {
   scope: {
@@ -87,15 +94,12 @@ const INPUT: CompileProjectFieldInput = {
       {
         candidateId: "jobs.opening:acme-inspection-engineer",
         fit: "direct",
-        whyItMatters: "Its inspection focus overlaps the project problem.",
         evidenceSourceIds: ["source.acme-site"],
-        uncertainties: ["No public evidence that ACME wants a pilot."],
       },
     ],
     meaningfulChanges: [
       {
         changeId: "change.acme-openings",
-        whyItMatters: "The openings suggest current engineering activity.",
         evidenceSourceIds: ["source.acme-site"],
       },
     ],
@@ -103,14 +107,10 @@ const INPUT: CompileProjectFieldInput = {
       {
         candidateId: "jobs.opening:acme-inspection-engineer",
         capabilityId: "jobs.find-opening",
-        title: "Inspect the source-owned opening",
-        rationale:
-          "The verified inspection overlap makes this worth preparing.",
         impact: "high",
         effort: "low",
         timing: "now",
         evidenceSourceIds: ["source.acme-site"],
-        uncertainty: "ACME has not publicly requested pilots.",
       },
     ],
   },
@@ -146,7 +146,8 @@ describe("Buffalo Project Brief delivery", () => {
         recommendations: [
           {
             status: "recommendation",
-            title: "Inspect the source-owned opening",
+            impact: "high",
+            capability: { kind: "inspect" },
           },
         ],
         selectedInspector: {
@@ -164,7 +165,7 @@ describe("Buffalo Project Brief delivery", () => {
     expect(JSON.parse(result.json)).toEqual(result.projectBrief);
   });
 
-  it("renders a portable Markdown brief with freshness, uncertainty, and authority boundaries", () => {
+  it("renders a portable Markdown brief from fixed copy for each decision, with freshness and authority boundaries", () => {
     const compiled = compileProjectField(INPUT);
     const selectedInspector = compileObjectInspector(
       compiled,
@@ -179,13 +180,17 @@ describe("Buffalo Project Brief delivery", () => {
     expect(markdown).toContain(
       "Source `source.acme-site` — observed 2026-08-31T14:00:00.000Z",
     );
-    expect(markdown).toContain(
-      "Uncertainty: No public evidence that ACME wants a pilot.",
-    );
+    expect(markdown).toContain(`Why it may matter: ${FIT_COPY.direct}`);
     expect(markdown).toContain("## Meaningful changes");
     expect(markdown).toContain("ACME added 14 engineering openings.");
+    expect(markdown).toContain(`Why it may matter: ${CHANGE_COPY}`);
     expect(markdown).toContain("## Recommended next moves");
-    expect(markdown).toContain("1. **Inspect the source-owned opening**");
+    expect(markdown).toContain(
+      "1. **Inspect the published record** — Inspection Engineer",
+    );
+    expect(markdown).toContain(
+      `${IMPACT_COPY.high} ${EFFORT_COPY.low} ${TIMING_COPY.now}`,
+    );
     expect(markdown).toContain(
       "This is a recommendation. No Action has been performed and no Result is claimed.",
     );
@@ -274,7 +279,7 @@ describe("Buffalo Project Brief delivery", () => {
             ...inspector.data,
             relevance: {
               ...inspector.data.relevance,
-              uncertainties: ["Invented private relationship."],
+              fit: "conditional",
             },
           },
         },

@@ -12,7 +12,7 @@ export const EventFeedSchema = z.object({
   format: z
     .enum(["ics", "squarespace", "jsonld", "page"])
     .describe(
-      '"ics", "squarespace", and "jsonld" (schema.org Event markup) are read by code. "page" has none of these, so an LLM reads the HTML under quote checks.',
+      '"ics", "squarespace", and "jsonld" (schema.org Event markup) are read by code. "page" has none of these, so code proposes quoted spans of the page and Jev picks among them.',
     ),
   url: z.url({ protocol: /^https$/ }),
   relevance: z

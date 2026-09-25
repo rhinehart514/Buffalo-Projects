@@ -1,4 +1,10 @@
-import { z } from "zod";
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PAGE EVENTS
+// Reads events from a page with no calendar feed or event markup. Code splits
+// the page into blocks and proposes candidate spans; Jev decides which blocks
+// are events and picks among the spans; code parses every value it publishes
+// from the picked span and computes monthly dates itself.
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import type { EventFeed } from "./feeds";
 import {
@@ -6,86 +12,23 @@ import {
   type EventEvidence,
   type FeedParseResult,
 } from "./ics";
+import { pageBlocks, type PageBlock } from "./pageBlocks";
+import {
+  blockCandidates,
+  WEEKDAYS,
+  type BlockCandidates,
+  type MonthlyRule,
+} from "./pageCandidates";
+import { blockPicks, blockRequest, type BlockPicks } from "./pagePick";
 import { EventSourceRecordSchema } from "./schema";
 
+import type { ExtractionCache } from "@/services/groundedExtraction";
 import {
-  extractFromSource,
-  grounded,
-  isQuoted,
-  type ExtractionCache,
-} from "@/services/groundedExtraction";
-import type {
-  createStructuredResponse,
-  TokenUsage,
-} from "@/services/openaiClient";
-
-const WEEKDAYS = [
-  "sunday",
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-] as const;
-const ORDINAL_WORDS = ["first", "second", "third", "fourth", "fifth"] as const;
-
-const time = z
-  .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
-  .describe("24-hour local time, HH:MM");
-
-/**
- * What the model may claim about a page. Dates are only ones the page states;
- * a recurring rule is captured as data so code, not the model, computes dates.
- */
-export const PageEventsSchema = z.object({
-  events: z.array(
-    z.object({
-      name: grounded(z.string()),
-      dates: z
-        .array(grounded(z.iso.date().describe("YYYY-MM-DD")))
-        .describe("Only dates the page states for this event"),
-      monthlyRule: grounded(
-        z.object({
-          ordinal: z
-            .union([
-              z.literal(1),
-              z.literal(2),
-              z.literal(3),
-              z.literal(4),
-              z.literal(5),
-              z.literal(-1),
-            ])
-            .describe("Week of the month; -1 means the last one"),
-          weekday: z.enum(WEEKDAYS),
-        }),
-      ).describe(
-        'A stated monthly pattern such as "third Wednesday of every month"',
-      ),
-      startTime: grounded(time),
-      endTime: grounded(time),
-      venue: grounded(z.string()),
-      url: grounded(
-        z
-          .string()
-          .describe("The event's own link exactly as written in SOURCE"),
-      ),
-    }),
-  ),
-});
-
-export type PageEvents = z.infer<typeof PageEventsSchema>;
-type PageEvent = PageEvents["events"][number];
-
-export const PAGE_EVENTS_INSTRUCTIONS = `You extract public events from one web page (SOURCE, Markdown).
-Rules:
-- Only report what SOURCE states. Use null for anything it does not state; never guess a year, time, or venue.
-- Every value needs a quote: an exact, contiguous copy of the SOURCE text that states it.
-- Put explicitly stated calendar dates in "dates". Give a date without a year the year that places it in or after CURRENT MONTH, and quote the text as written.
-- If SOURCE states a monthly pattern ("first Tuesday of the month", "third Wednesday of every month"), fill monthlyRule and leave "dates" empty unless dates are also stated.
-- Skip multi-week courses, fellowships, and programs that run on a range of dates; report only single sessions and monthly patterns.
-- For url, copy the event's own link from SOURCE; use null if the event has no link of its own.`;
+  decide,
+  mapLimited,
+  type JevRunner,
+  type JevStats,
+} from "@/services/jev";
 
 const dateFormat = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/New_York",
@@ -94,42 +37,18 @@ const dateFormat = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
+/** How far ahead a monthly rule is expanded into dated records. */
+const HORIZON_DAYS = 90;
+
 function hourLabel(value: string): string {
   const [hours = 0, minutes = 0] = value.split(":").map(Number);
   const hour12 = hours % 12 === 0 ? 12 : hours % 12;
   return `${hour12}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
 }
 
-/** A date quote must at least name the day of the month it claims. */
-function quoteNamesDay(date: string, quote: string): boolean {
-  const day = Number(date.slice(8, 10));
-  return new RegExp(`(^|\\D)0?${day}(st|nd|rd|th)?(\\D|$)`, "i").test(quote);
-}
-
-/** A time quote must name the hour it claims, in 12- or 24-hour form. */
-function quoteNamesHour(value: string, quote: string): boolean {
-  const hours = Number(value.slice(0, 2));
-  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
-  return new RegExp(`(^|\\D)(0?${hour12}|${hours})(\\D|$)`).test(quote);
-}
-
-function quoteNamesRule(
-  rule: { ordinal: number; weekday: string },
-  quote: string,
-): boolean {
-  const text = quote.toLowerCase();
-  const ordinal =
-    rule.ordinal === -1
-      ? /\blast\b/.test(text)
-      : new RegExp(
-          `\\b(${ORDINAL_WORDS[rule.ordinal - 1]}|${rule.ordinal}(st|nd|rd|th))\\b`,
-        ).test(text);
-  return ordinal && text.includes(rule.weekday);
-}
-
 /** Dates in the next `days` days that match "the Nth weekday of the month". */
 export function monthlyOccurrences(
-  rule: { ordinal: number; weekday: (typeof WEEKDAYS)[number] },
+  rule: MonthlyRule,
   from: string,
   days: number,
 ): string[] {
@@ -174,166 +93,168 @@ function slug(value: string): string {
     .replace(/-+$/g, "");
 }
 
-function resolvedUrl(value: string | null, feed: EventFeed): string {
-  if (value) {
-    try {
-      const url = new URL(value, feed.url);
-      if (
-        url.protocol === "https:" &&
-        feed.allowedHosts.includes(url.hostname)
-      ) {
-        return url.toString();
+function blockLabel(block: PageBlock, candidates: BlockCandidates): string {
+  return (
+    candidates.titles[0]?.value ??
+    block.heading ??
+    block.text.slice(0, 60).replace(/\s+/g, " ")
+  );
+}
+
+/** Records for one block Jev read as an event, from the picked spans only. */
+function blockRecords(
+  picks: BlockPicks,
+  label: string,
+  feed: EventFeed,
+  today: string,
+  result: FeedParseResult,
+  evidence: Record<string, EventEvidence>,
+): void {
+  if (!picks.title) {
+    result.rejected.push(`${label}: no clear event name on the page`);
+    return;
+  }
+  const dates = new Map<string, string>();
+  for (const date of picks.dates) {
+    dates.set(date.value, date.span);
+  }
+  if (picks.rule) {
+    for (const date of monthlyOccurrences(
+      picks.rule.value,
+      today,
+      HORIZON_DAYS,
+    )) {
+      if (!dates.has(date)) {
+        dates.set(date, picks.rule.span);
       }
-    } catch {
-      // Fall through to the page itself.
     }
   }
-  return feed.url;
+  if (dates.size === 0) {
+    result.rejected.push(`${label}: no clear date or monthly schedule`);
+    return;
+  }
+  const time = picks.time?.value ?? null;
+  const times = time
+    ? ` ${hourLabel(time.start)}${time.end ? ` to ${hourLabel(time.end)}` : ""}`
+    : "";
+  const fieldQuotes: EventEvidence = { name: picks.title.span };
+  if (picks.time) {
+    fieldQuotes.startTime = picks.time.span;
+    if (picks.time.value.end) {
+      fieldQuotes.endTime = picks.time.span;
+    }
+  }
+  if (picks.venue) {
+    fieldQuotes.venue = picks.venue.span;
+  }
+  if (picks.link) {
+    fieldQuotes.url = picks.link.span;
+  }
+  for (const [date, dateQuote] of [...dates].sort(([a], [b]) =>
+    a.localeCompare(b),
+  )) {
+    if (date < today) {
+      result.pastCount += 1;
+      continue;
+    }
+    const parsed = EventSourceRecordSchema.safeParse({
+      id: `${slug(picks.title.value)}-${date}`,
+      name: picks.title.value,
+      eventFamily: feed.defaults.eventFamily,
+      type: feed.defaults.type,
+      status: "upcoming",
+      dateOrCadence: `${date}${times}`,
+      host: feed.organization,
+      venue: picks.venue?.value ?? "",
+      audience: feed.defaults.audience,
+      sourceUrl: picks.link?.value ?? feed.url,
+      imagePath: null,
+      imageAlt: null,
+      imageSourceUrl: null,
+      startDate: date,
+      isRecurring: picks.rule !== null,
+      feedId: feed.id,
+    });
+    if (!parsed.success) {
+      result.rejected.push(`${label}: ${parsed.error.issues[0]?.message}`);
+    } else if (evidence[parsed.data.id]) {
+      result.rejected.push(`${label}: listed twice on ${date}`);
+    } else {
+      result.records.push(parsed.data);
+      evidence[parsed.data.id] = { ...fieldQuotes, date: dateQuote };
+    }
+  }
+}
+
+export interface PageEventsRead {
+  result: FeedParseResult;
+  /** Blocks Jev was asked about (or answered from the cache). */
+  blocks: number;
+  /** Blocks with no decision: no runner and nothing cached. */
+  pending: number;
 }
 
 /**
- * Turns one model answer into records, keeping only what the page supports.
- * Returns human-readable reasons for everything it drops.
+ * One cached Jev decision per block that has at least one date or monthly
+ * rule; a block with neither cannot become an event, so it costs nothing.
  */
-export function pageEventsToRecords(
-  output: PageEvents,
-  source: string,
-  feed: EventFeed,
-  now: Date,
-  horizonDays = 90,
-): FeedParseResult {
-  const today = dateFormat.format(now);
-  const result = emptyFeedResult();
-  const evidence: Record<string, EventEvidence> = {};
-  const quoted = (field: { value: unknown; quote: string | null }) =>
-    field.value !== null &&
-    field.quote !== null &&
-    isQuoted(field.quote, source);
-
-  for (const event of output.events) {
-    const label = event.name.value ?? "unnamed event";
-    if (!quoted(event.name)) {
-      result.rejected.push(`${label}: name is not quoted from the page`);
-      continue;
-    }
-    // Each accepted date keeps the quote that supports it.
-    const dates = new Map<string, string>();
-    for (const date of event.dates) {
-      if (quoted(date) && quoteNamesDay(date.value!, date.quote!)) {
-        dates.set(date.value!, date.quote!);
-      } else if (date.value !== null) {
-        result.rejected.push(
-          `${label}: date ${date.value} is not supported by its quote`,
-        );
-      }
-    }
-    let recurring = false;
-    const rule = event.monthlyRule;
-    if (rule.value !== null) {
-      if (quoted(rule) && quoteNamesRule(rule.value, rule.quote!)) {
-        recurring = true;
-        for (const date of monthlyOccurrences(rule.value, today, horizonDays)) {
-          if (!dates.has(date)) {
-            dates.set(date, rule.quote!);
-          }
-        }
-      } else {
-        result.rejected.push(
-          `${label}: monthly rule is not supported by its quote`,
-        );
-      }
-    }
-    const timeOk = (field: PageEvent["startTime"]) =>
-      quoted(field) && quoteNamesHour(field.value!, field.quote!);
-    const start = timeOk(event.startTime) ? event.startTime.value : null;
-    const end = start && timeOk(event.endTime) ? event.endTime.value : null;
-    const venue = quoted(event.venue) ? event.venue.value!.trim() : "";
-    const urlQuoted = quoted(event.url);
-    const sourceUrl = resolvedUrl(urlQuoted ? event.url.value : null, feed);
-    const fieldQuotes: EventEvidence = { name: event.name.quote! };
-    if (start) {
-      fieldQuotes.startTime = event.startTime.quote!;
-    }
-    if (end) {
-      fieldQuotes.endTime = event.endTime.quote!;
-    }
-    if (venue) {
-      fieldQuotes.venue = event.venue.quote!;
-    }
-    if (urlQuoted && sourceUrl !== feed.url) {
-      fieldQuotes.url = event.url.quote!;
-    }
-
-    for (const [date, dateQuote] of [...dates].sort(([a], [b]) =>
-      a.localeCompare(b),
-    )) {
-      if (date < today) {
-        result.pastCount += 1;
-        continue;
-      }
-      const times = start
-        ? ` ${hourLabel(start)}${end ? ` to ${hourLabel(end)}` : ""}`
-        : "";
-      const parsed = EventSourceRecordSchema.safeParse({
-        id: `${slug(event.name.value!)}-${date}`,
-        name: event.name.value!.trim(),
-        eventFamily: feed.defaults.eventFamily,
-        type: feed.defaults.type,
-        status: "upcoming",
-        dateOrCadence: `${date}${times}`,
-        host: feed.organization,
-        venue,
-        audience: feed.defaults.audience,
-        sourceUrl,
-        imagePath: null,
-        imageAlt: null,
-        imageSourceUrl: null,
-        startDate: date,
-        isRecurring: recurring,
-        feedId: feed.id,
-      });
-      if (parsed.success) {
-        result.records.push(parsed.data);
-        evidence[parsed.data.id] = { ...fieldQuotes, date: dateQuote };
-      } else {
-        result.rejected.push(`${label}: ${parsed.error.issues[0]?.message}`);
-      }
-    }
-    if (dates.size === 0) {
-      result.rejected.push(`${label}: no supported date or monthly rule`);
-    }
-  }
-  return { ...result, evidence };
-}
-
-export async function extractPageEvents(input: {
+export async function readPageEvents(input: {
   markdown: string;
   feed: EventFeed;
   now: Date;
+  run: JevRunner | null;
   cache?: ExtractionCache;
-  create?: typeof createStructuredResponse;
-}): Promise<{
-  result: FeedParseResult;
-  cached: boolean;
-  usage: TokenUsage | null;
-}> {
-  // Month precision is enough to resolve year-less dates (earlier days are
-  // dropped as past by code) and keeps the cache key stable for a month. It
-  // rides with SOURCE so the instruction prefix stays identical across pages.
-  const month = dateFormat.format(input.now).slice(0, 7);
-  const source = `CURRENT MONTH: ${month}\n\n${input.markdown}`;
-  const { output, cached, usage } = await extractFromSource({
-    schema: PageEventsSchema,
-    schemaName: "page_events_v1",
-    instructions: PAGE_EVENTS_INSTRUCTIONS,
-    source,
-    sourceUrl: input.feed.url,
-    cache: input.cache,
-    create: input.create,
+  stats?: JevStats;
+  concurrency?: number;
+}): Promise<PageEventsRead> {
+  const { feed, now } = input;
+  const today = dateFormat.format(now);
+  const asked = pageBlocks(input.markdown, now)
+    .map((block) => ({
+      block,
+      candidates: blockCandidates(block, {
+        reference: now,
+        pageUrl: feed.url,
+        allowedHosts: feed.allowedHosts,
+      }),
+    }))
+    .filter(
+      ({ candidates }) =>
+        candidates.dates.length > 0 || candidates.rules.length > 0,
+    );
+  const answers = await mapLimited(
+    asked,
+    input.concurrency ?? 6,
+    ({ block, candidates }) =>
+      decide(blockRequest(block, candidates, feed.organization), {
+        run: input.run,
+        cache: input.cache,
+        stats: input.stats,
+      }),
+  );
+
+  const result = emptyFeedResult();
+  const evidence: Record<string, EventEvidence> = {};
+  let pending = 0;
+  asked.forEach(({ block, candidates }, index) => {
+    const answer = answers[index];
+    const label = blockLabel(block, candidates);
+    if (answer === null || answer === undefined) {
+      pending += 1;
+      return;
+    }
+    const picks = blockPicks(answer, candidates);
+    if (!picks.isEvent) {
+      result.rejected.push(
+        `${label}: not a single event or monthly session (${picks.kind}, ${Math.round(picks.eventProbability * 100)}% event)`,
+      );
+      return;
+    }
+    blockRecords(picks, label, feed, today, result, evidence);
   });
   return {
-    result: pageEventsToRecords(output, input.markdown, input.feed, input.now),
-    cached,
-    usage,
+    result: { ...result, evidence },
+    blocks: asked.length,
+    pending,
   };
 }

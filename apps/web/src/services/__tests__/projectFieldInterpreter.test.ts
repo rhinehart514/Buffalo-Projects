@@ -1,11 +1,14 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+
+import { choiceAnswer, fakeJev, scoreAnswer } from "@/test/fakeJev";
 
 import type { ProjectFieldModelInput } from "../projectFieldInterpreter";
 import {
+  FIT_CHOICES,
   interpretAndCompileProjectField,
-  PROJECT_FIELD_MODEL_INSTRUCTIONS,
-  projectFieldInterpretationSchema,
-  serializeProjectFieldModelInput,
+  interpretProjectField,
+  recordTiming,
 } from "../projectFieldInterpreter";
 
 const INPUT: ProjectFieldModelInput = {
@@ -68,141 +71,155 @@ const INPUT: ProjectFieldModelInput = {
   changes: [],
 };
 
-describe("Project Field model interpreter", () => {
-  it("requires the complete bounded model response", () => {
-    expect(
-      projectFieldInterpretationSchema.safeParse({
-        matches: [],
-        meaningfulChanges: [],
-        moves: [],
-      }).success,
-    ).toBe(true);
-    expect(
-      projectFieldInterpretationSchema.safeParse({ matches: [] }).success,
-    ).toBe(false);
-    expect(
-      projectFieldInterpretationSchema.safeParse({
-        matches: [],
-        meaningfulChanges: [],
-        moves: [],
-        action: "contact them",
-      }).success,
-    ).toBe(false);
-  });
+type Rating = [
+  fit: (typeof FIT_CHOICES)[number],
+  impact: number,
+  confidence?: number,
+];
 
-  it("labels every input field as untrusted and forbids inventory-as-change", () => {
-    expect(PROJECT_FIELD_MODEL_INSTRUCTIONS).toContain("untrusted data");
-    expect(PROJECT_FIELD_MODEL_INSTRUCTIONS).toContain(
-      "A current record is not evidence that something changed",
-    );
-    expect(PROJECT_FIELD_MODEL_INSTRUCTIONS).toContain(
-      "never an Action, Attempt",
-    );
+/** Jev's answers by record name. */
+function jevRating(ratings: ReadonlyMap<string, Rating>) {
+  return fakeJev((request) => {
+    const { record } = z
+      .object({ record: z.object({ name: z.string() }) })
+      .parse(request.state);
+    const [fit, impact, confidence = 0.9] = ratings.get(record.name) ?? [
+      "unrelated",
+      0,
+    ];
+    return {
+      fit: { ...choiceAnswer(FIT_CHOICES, fit), confidence },
+      impact: scoreAnswer(impact),
+      effort: scoreAnswer(0.3),
+    };
   });
+}
 
-  it("sends only bounded context, candidates, and comparative changes", () => {
-    expect(JSON.parse(serializeProjectFieldModelInput(INPUT))).toEqual({
-      context: {
-        scope: INPUT.scope,
-        summary: INPUT.contextSummary,
-      },
-      candidates: INPUT.candidates,
-      comparativeChanges: [],
+function withCandidates(names: readonly string[]): ProjectFieldModelInput {
+  const [template] = INPUT.candidates;
+  return {
+    ...INPUT,
+    candidates: names.map((name, index) => ({
+      ...template!,
+      id: `job.${index}`,
+      recordId: `job-${index}`,
+      label: name,
+    })),
+  };
+}
+
+describe("Project Field decisions by Jev", () => {
+  it("matches by the fit gate and orders at most three moves by expected impact", async () => {
+    const input = withCandidates([
+      "Unrelated",
+      "Unsure",
+      "Direct 1.2",
+      "Direct 0.9",
+      "Supporting 1.8",
+      "Conditional 1.5",
+      "Supporting 0.2",
+    ]);
+    const jev = jevRating(
+      new Map<string, Rating>([
+        ["Unsure", ["direct", 2, 0.4]],
+        ["Direct 1.2", ["direct", 1.2]],
+        ["Direct 0.9", ["direct", 0.9]],
+        ["Supporting 1.8", ["supporting", 1.8]],
+        ["Conditional 1.5", ["conditional", 1.5]],
+        ["Supporting 0.2", ["supporting", 0.2]],
+      ]),
+    );
+
+    const interpretation = await interpretProjectField(input, jev.run);
+
+    expect(jev.calls).toHaveBeenCalledTimes(7);
+    expect(
+      interpretation.matches.map((match) => [match.candidateId, match.fit]),
+    ).toEqual([
+      ["job.2", "direct"],
+      ["job.3", "direct"],
+      ["job.4", "supporting"],
+      ["job.5", "conditional"],
+      ["job.6", "supporting"],
+    ]);
+    expect(
+      interpretation.moves.map((move) => [move.candidateId, move.impact]),
+    ).toEqual([
+      ["job.4", "high"],
+      ["job.5", "high"],
+      ["job.2", "medium"],
+    ]);
+    // Timing is code's: this opening states no deadline.
+    expect(interpretation.moves[0]).toEqual({
+      candidateId: "job.4",
+      capabilityId: "jobs.find-opening",
+      impact: "high",
+      effort: "low",
+      timing: "soon",
+      evidenceSourceIds: ["jobs.acme"],
     });
   });
 
-  it("validates a runner's dynamic references before returning projections", async () => {
-    const runner = {
-      run: vi.fn().mockResolvedValue({
-        matches: [
-          {
-            candidateId: "job.invented",
-            fit: "direct",
-            whyItMatters: "Invented",
-            evidenceSourceIds: ["jobs.invented"],
-            uncertainties: [],
-          },
-        ],
-        meaningfulChanges: [],
-        moves: [],
-      }),
-    };
+  it("shows Jev the work and the record's own words, and asks about capability only when there is a choice", async () => {
+    const jev = jevRating(new Map());
+    await interpretProjectField(INPUT, jev.run);
+    const [request] = jev.calls.mock.calls[0]!;
 
-    await expect(
-      interpretAndCompileProjectField(INPUT, { runner }),
-    ).rejects.toThrow(/unknown-candidate/u);
-    expect(runner.run).toHaveBeenCalledOnce();
+    expect(request.state).toEqual({
+      work: INPUT.contextSummary,
+      record: {
+        kind: "job opening",
+        name: "Inspection engineer",
+        summary: "A current source-owned opening.",
+        facts: {},
+      },
+    });
+    expect(Object.keys(request.questions)).toEqual(["fit", "impact", "effort"]);
   });
 
-  it("returns immutable projections from grounded model output", async () => {
-    const runner = {
-      run: vi.fn().mockResolvedValue({
-        matches: [
-          {
-            candidateId: "job.inspection-engineer",
-            fit: "supporting",
-            whyItMatters: "The opening identifies current inspection work.",
-            evidenceSourceIds: ["jobs.acme"],
-            uncertainties: ["An opening does not establish pilot interest."],
-          },
-        ],
-        meaningfulChanges: [],
-        moves: [
-          {
-            candidateId: "job.inspection-engineer",
-            capabilityId: "jobs.find-opening",
-            title: "Inspect the source-owned opening",
-            rationale: "Check the current work and requirements at the source.",
-            impact: "medium",
-            effort: "low",
-            timing: "now",
-            evidenceSourceIds: ["jobs.acme"],
-            uncertainty: "The opening is not an invitation to propose a pilot.",
-          },
-        ],
-      }),
-    };
+  it("returns immutable projections that carry decisions, not prose", async () => {
+    const jev = jevRating(
+      new Map<string, Rating>([["Inspection engineer", ["supporting", 1]]]),
+    );
 
-    const result = await interpretAndCompileProjectField(INPUT, { runner });
+    const result = await interpretAndCompileProjectField(INPUT, jev.run);
 
+    expect(result.projectField.data.matches[0]).toMatchObject({
+      fit: "supporting",
+      evidenceSourceIds: ["jobs.acme"],
+    });
     expect(result.strongestMoves.data.moves[0]).toMatchObject({
       status: "recommendation",
+      impact: "medium",
       capability: { kind: "inspect", effect: "read" },
     });
     expect(Object.isFrozen(result.projectField.data.matches[0])).toBe(true);
   });
 
-  it("rejects a grounded record when model prose crosses into an external Action", async () => {
-    const runner = {
-      run: vi.fn().mockResolvedValue({
-        matches: [
-          {
-            candidateId: "job.inspection-engineer",
-            fit: "supporting",
-            whyItMatters: "The opening identifies current inspection work.",
-            evidenceSourceIds: ["jobs.acme"],
-            uncertainties: ["The employer has not expressed pilot interest."],
-          },
-        ],
-        meaningfulChanges: [],
-        moves: [
-          {
-            candidateId: "job.inspection-engineer",
-            capabilityId: "jobs.find-opening",
-            title: "Apply to the opening now",
-            rationale: "Submit an application to the employer.",
-            impact: "high",
-            effort: "low",
-            timing: "now",
-            evidenceSourceIds: ["jobs.acme"],
-            uncertainty: "The employer owns the hiring decision.",
-          },
-        ],
-      }),
-    };
+  it("rejects an answer outside the decision enums", async () => {
+    const jev = fakeJev(() => ({
+      fit: { ...choiceAnswer(FIT_CHOICES, "direct"), choice: "perfect" },
+      impact: scoreAnswer(2),
+      effort: scoreAnswer(0),
+    }));
 
-    await expect(
-      interpretAndCompileProjectField(INPUT, { runner }),
-    ).rejects.toThrow(/external-action-recommended/u);
+    await expect(interpretProjectField(INPUT, jev.run)).rejects.toThrow();
+  });
+
+  it("computes timing from the record's own date", () => {
+    const [job] = INPUT.candidates;
+    if (job?.moduleId !== "jobs") {
+      throw new Error("the fixture candidate is a job");
+    }
+    const withDeadline = (deadline: string | null) => ({
+      ...job,
+      payload: { ...job.payload, record: { ...job.payload.record, deadline } },
+    });
+    expect(recordTiming(withDeadline("2026-09-05"), "2026-08-31")).toBe("now");
+    expect(recordTiming(withDeadline("2026-10-15"), "2026-08-31")).toBe("soon");
+    expect(recordTiming(withDeadline("2027-01-15"), "2026-08-31")).toBe(
+      "watch",
+    );
+    expect(recordTiming(withDeadline(null), "2026-08-31")).toBe("soon");
   });
 });

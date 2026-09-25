@@ -25,6 +25,9 @@ import type { ExtractionCache } from "./groundedExtraction";
 
 export { choice, noul, score };
 
+/** Answers to any request, keyed by question name. */
+export type JevAnswers = SystemOneResult<Questions>["answers"];
+
 /** The one call Jev makes; tests inject a fake with the same signature. */
 export type JevRunner = <const Q extends Questions>(
   request: SystemOneRequest<Q>,

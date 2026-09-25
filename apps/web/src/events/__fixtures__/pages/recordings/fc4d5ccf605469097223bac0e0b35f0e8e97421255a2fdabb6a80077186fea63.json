@@ -1,0 +1,32 @@
+{
+  "kind": {
+    "type": "choice",
+    "choice": "recurring",
+    "confidence": 1,
+    "probabilities": { "none": 0, "single": 0, "course": 0, "recurring": 1 }
+  },
+  "titles": {
+    "type": "choice",
+    "choice": "option_0",
+    "confidence": 0.8,
+    "probabilities": { "option_0": 0.87, "none": 0, "option_1": 0.13 }
+  },
+  "times": {
+    "type": "choice",
+    "choice": "option_0",
+    "confidence": 1,
+    "probabilities": { "option_0": 1, "none": 0 }
+  },
+  "rules": {
+    "type": "choice",
+    "choice": "option_0",
+    "confidence": 1,
+    "probabilities": { "option_0": 1, "none": 0 }
+  },
+  "venues": {
+    "type": "choice",
+    "choice": "option_0",
+    "confidence": 1,
+    "probabilities": { "option_0": 1, "none": 0 }
+  }
+}
