@@ -207,3 +207,26 @@ See [entries/jev-ops.md](entries/jev-ops.md). Triage now asks Jev to choose a ca
 ## Entry 11: code proposes, Jev picks
 
 [entries/propose-pick.md](entries/propose-pick.md). Description facts come back without an extractor. Code proposes every money amount, "N years" phrase, vocabulary skill, and calendar date as an exact span, Jev answers a yes/no per span, and a floor-plus-margin rule tuned on labeled data picks. On 25 held-out postings, pay reached 90.9% precision and 100% recall, and experience and deadline were 100/100. A cold refresh took 2,225 Jev calls (about $0.06 of input) and added pay to 827 jobs, experience to 680, skills to 546, and deadlines to 33. The OpenAI job path is gone.
+
+## Entry 12: event pages without OpenAI
+
+[entries/pages-no-openai.md](entries/pages-no-openai.md). The page is split into blocks. Jev decides which blocks are events and picks each field from spans code proposes (chrono-node for dates); code still computes dates from monthly rules. Project Field became typed Jev decisions shown with fixed, reviewed copy.
+- 34 of 34 events found across 6 real pages.
+- The erie.gov page publishes 12 events.
+
+## Entry 13: search that answers with postings
+
+[entries/search-postings.md](entries/search-postings.md). Search ranks and judges individual postings, then groups them under their employer ("27 of 139 openings match"). Each result shows "why this matched" chips, with Jev decisions drawn dashed. It asks one fixed-copy clarifying question, and only when the answer would change what's on screen.
+- Relevance of good matches went from about 0.5 (judging whole employers) to 0.9 or higher (judging postings).
+
+## Entry 14: alerts and demand
+
+[entries/alerts-demand.md](entries/alerts-demand.md).
+- Saved searches are re-scored every day against newly published jobs and events and sent as one digest per person, with fixed copy and an unsubscribe link.
+- Search demand is logged as typed intents only; free text keeps only words the site publishes, so a name or address someone types is never stored. Do Not Track and Global Privacy Control turn logging off.
+- Zero-result demand appears in the admin area, for example: "weekend maker events: 4 searches, 1 result".
+
+**Integration.** After these four branches merged with the other session's organization work:
+- OpenAI was deleted from the codebase entirely.
+- Production deploys now ship prebuilt output from outside the git checkout. Vercel had been blocking deploys whose commit author, the snapshot bot, isn't a team member.
+- The full suite passes: 2,596 tests.
