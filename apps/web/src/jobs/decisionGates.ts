@@ -1,4 +1,5 @@
 import type { ConfidenceGate } from "@/services/jev";
+import type { SelectionRule } from "@/services/propose";
 
 /**
  * Every confidence gate the jobs pipeline applies to a Jev decision, in one
@@ -26,3 +27,33 @@ export const JOB_DECISION_GATES = {
 } as const satisfies Record<string, ConfidenceGate>;
 
 export type JobDecisionGates = typeof JOB_DECISION_GATES;
+
+/**
+ * How Jev's picks among proposed spans become description facts (see
+ * `selectOne` / `selectEach` in `src/services/propose.ts`). Pay and deadline
+ * publish one span that reaches `floor` and leads every span with a different
+ * value by `margin`; experience and skills keep every span at or above
+ * `floor` (experience then publishes the smallest number of years).
+ *
+ * Tuned 2026-09-25 by `tuneRules` (best F0.5, strictest tied rule) on the
+ * tune half of 52 labeled postings; held-out numbers are in
+ * docs/typed-ingestion/entries/propose-pick.md. Re-run `pnpm jobs:eval`
+ * before moving a value.
+ */
+export const JOB_FACT_RULES = {
+  // Pay spans at 0.5-0.7 are the labeled pay 27% of the time; the margin
+  // only has to separate two plausible ranges, which the location
+  // preference usually settles first.
+  pay: { floor: 0.3, margin: 0.05 },
+  // No labeled experience span scored below the floor; decoys ("18 years of
+  // age", "within 10 years") score under 0.1.
+  experience: { floor: 0.5, margin: 0 },
+  // 161 of 162 skill mentions at or above 0.3 name a labeled skill.
+  skills: { floor: 0.3, margin: 0 },
+  // A bonus window ("apply between July 20 and November 30") scores 0.5-0.8.
+  deadline: { floor: 0.8, margin: 0.3 },
+} as const satisfies Record<string, SelectionRule>;
+
+export type JobFactRules = {
+  -readonly [K in keyof typeof JOB_FACT_RULES]: SelectionRule;
+};

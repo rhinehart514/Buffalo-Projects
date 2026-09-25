@@ -1,61 +1,119 @@
 #!/usr/bin/env tsx
 /**
- * Scores job-facts extraction and Jev job classifications against the
- * golden and labeled fixtures.
+ * Scores Jev's description facts (propose-and-pick) and job classifications
+ * against the golden and labeled fixtures.
  *
- *   pnpm jobs:eval          replay the committed recordings (no keys needed)
- *   pnpm jobs:eval --live   re-record with every model whose key is set
- *                           (OPENAI_API_KEY for facts, TYPESAFE_API_KEY for
- *                           Jev) and replay the other
+ *   pnpm jobs:eval          replay the committed recordings (no key needed)
+ *   pnpm jobs:eval --live   re-record every answer with TYPESAFE_API_KEY
  */
 import {
   EVAL_FIELDS,
   runClassificationEval,
 } from "../src/jobs/classificationEval";
-import { runJobFactsEval, type EvalScore } from "../src/jobs/factsEval";
-import { jevRunner, rateLimited } from "../src/services/jev";
+import { JOB_FACT_RULES } from "../src/jobs/decisionGates";
 import {
-  createStructuredResponse,
-  isOpenAiConfigured,
-} from "../src/services/openaiClient";
+  FACT_FIELDS,
+  runJobFactsEval,
+  sameFact,
+  scoreWith,
+  tuneRules,
+  type EvalScore,
+  type FieldScore,
+} from "../src/jobs/factsEval";
+import { jevRunner, rateLimited } from "../src/services/jev";
 
 const live = process.argv.includes("--live");
-const factsLive = live && isOpenAiConfigured();
 const jev = live ? jevRunner() : null;
-if (live && !factsLive && !jev) {
-  throw new Error("--live needs OPENAI_API_KEY or TYPESAFE_API_KEY");
+if (live && !jev) {
+  throw new Error("--live needs TYPESAFE_API_KEY");
 }
+const run = jev ? rateLimited(jev, 1_200) : undefined;
 
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`.padStart(7);
 
-const facts = await runJobFactsEval(
-  factsLive ? { create: createStructuredResponse } : {},
-);
-
-function row(label: string, score: EvalScore["overall"]): string {
-  return `${label.padEnd(12)} precision ${percent(score.precision)}  recall ${percent(score.recall)}  (tp ${score.truePositives}, fp ${score.falsePositives}, fn ${score.falseNegatives})`;
+function row(label: string, score: FieldScore): string {
+  return `${label.padEnd(11)} precision ${percent(score.precision)}  recall ${percent(score.recall)}  (tp ${score.truePositives}, fp ${score.falsePositives}, fn ${score.falseNegatives})`;
 }
 
+function table(title: string, score: EvalScore): void {
+  console.log(title);
+  for (const field of FACT_FIELDS) {
+    console.log(`  ${row(field, score.fields[field])}`);
+  }
+  console.log(
+    `  skill requirement right on ${percent(score.skillRequirementAccuracy)} of found skills`,
+  );
+}
+
+const facts = await runJobFactsEval(run ? { run } : {});
+const tuneSet = facts.results.filter((result) => result.split === "tune");
+const holdoutSet = facts.results.filter((result) => result.split === "holdout");
 console.log(
-  `facts (${factsLive ? "live" : "replay"}): ${facts.results.length} postings\n`,
+  `facts (${run ? "live" : "replay"}): ${facts.results.length} postings, ${tuneSet.length} tune / ${holdoutSet.length} held out`,
 );
-console.log("verified (what publishes)");
-for (const [field, score] of Object.entries(facts.verified.fields)) {
-  console.log(`  ${row(field, score)}`);
+if (run) {
+  console.log(
+    `  ${facts.stats.calls} calls, ${facts.stats.inputTokens} input and ${facts.stats.outputTokens} output tokens`,
+  );
 }
-console.log(`  ${row("overall", facts.verified.overall)}`);
-console.log(`\nunverified (the model taken at its word)`);
-console.log(`  ${row("overall", facts.unverified.overall)}`);
-console.log("\nrejected");
-for (const { fixture, rejected } of facts.results) {
-  for (const reason of rejected) {
-    console.log(`  ${fixture.id}: ${reason}`);
+console.log(`rules in use: ${JSON.stringify(JOB_FACT_RULES)}\n`);
+table("all postings", facts.all);
+table("\nheld out", facts.holdout);
+
+const tuned = tuneRules(tuneSet);
+console.log(`\nrules tuned on the tune half: ${JSON.stringify(tuned)}`);
+table("held out, tuned rules", scoreWith(holdoutSet, tuned));
+table("tune half, tuned rules", scoreWith(tuneSet, tuned));
+
+function calibration(title: string, buckets: typeof facts.calibration) {
+  console.log(`\n${title}`);
+  console.log("  probability   spans   labeled value   rate");
+  for (const bucket of buckets) {
+    console.log(
+      `  ${bucket.label}   ${String(bucket.count).padStart(5)}   ${String(bucket.positives).padStart(13)}   ${bucket.rate === null ? "      -" : percent(bucket.rate)}`,
+    );
+  }
+}
+calibration("calibration (pay, deadline, and skill spans)", facts.calibration);
+for (const [field, buckets] of Object.entries(facts.calibrationByField)) {
+  calibration(`calibration: ${field}`, buckets);
+}
+
+console.log("\nmisses (label -> published)");
+for (const { fixture, predicted } of facts.results) {
+  for (const field of ["pay", "experience", "deadline"] as const) {
+    const want = fixture.expected[field];
+    const got = predicted[field];
+    if (
+      (want !== null || got !== null) &&
+      (want === null || got === null || !sameFact(field, want, got))
+    ) {
+      console.log(
+        `  ${fixture.id} ${field}: ${JSON.stringify(want)} -> ${JSON.stringify(got)}`,
+      );
+    }
+  }
+  const want = new Map(
+    fixture.expected.skills.map((skill) => [skill.value, skill.requirement]),
+  );
+  const got = new Map(
+    predicted.skills.map((skill) => [skill.value, skill.requirement]),
+  );
+  for (const [tag, requirement] of got) {
+    if (want.get(tag) !== requirement) {
+      console.log(
+        `  ${fixture.id} skill ${tag}: ${want.get(tag) ?? "none"} -> ${requirement}`,
+      );
+    }
+  }
+  for (const [tag, requirement] of want) {
+    if (!got.has(tag)) {
+      console.log(`  ${fixture.id} skill ${tag}: ${requirement} -> none`);
+    }
   }
 }
 
-const classes = await runClassificationEval(
-  jev ? { run: rateLimited(jev, 1_200) } : {},
-);
+const classes = await runClassificationEval(run ? { run } : {});
 console.log(
   `\nJev classifications (${jev ? "live" : "replay"}): ${classes.results.length} postings (${classes.results.filter((r) => r.set === "golden").length} golden, ${classes.results.filter((r) => r.set === "labeled").length} labeled)`,
 );

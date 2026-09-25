@@ -57,10 +57,6 @@ import {
 } from "../src/organizations/jobOrganizations";
 import { fileExtractionCache } from "../src/services/groundedExtraction";
 import { jevRunner, rateLimited } from "../src/services/jev";
-import {
-  createStructuredResponse,
-  isOpenAiConfigured,
-} from "../src/services/openaiClient";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(scriptDir, "..");
@@ -516,8 +512,9 @@ async function main(): Promise<void> {
   });
   // Descriptions are read for facts and classifications here and never published.
   const withFacts = await refreshJobFacts(deduped.jobs, baseline.jobs, {
+    run,
     cache: extractionCache,
-    create: isOpenAiConfigured() ? createStructuredResponse : null,
+    now,
   });
   const classified = await refreshJobClassifications(
     withFacts.jobs,

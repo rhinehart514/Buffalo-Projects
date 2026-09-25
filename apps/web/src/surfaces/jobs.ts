@@ -6,11 +6,12 @@ import type {
 import { z } from "zod";
 
 import {
+  type AttributedValue,
+  type DegreeNeed,
+  jobDeadline,
   jobDegree,
   jobSeniority,
   jobWorkMode,
-  type AttributedValue,
-  type DegreeNeed,
 } from "@/jobs/facts";
 import {
   collectionSlug,
@@ -186,7 +187,7 @@ export function projectJobOpening(
       seniority: attributeLabel(jobSeniority(job), formatJobValue),
       sector: formatJobValue(job.sector),
       postedAt: job.postedAt,
-      deadline: job.deadline,
+      deadline: jobDeadline(job),
       checkedAt: job.checkedAt,
       sourceId: job.sourceId,
       detailPath: jobPath(job),

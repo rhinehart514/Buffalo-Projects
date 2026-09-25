@@ -1,0 +1,10 @@
+{
+  "c1": { "type": "noul", "noul": 0.9 },
+  "c1_prefer": { "type": "noul", "noul": 0.7 },
+  "c1_choice": {
+    "type": "choice",
+    "choice": "hour",
+    "confidence": 1,
+    "probabilities": { "hour": 1, "month": 0, "day": 0, "year": 0, "week": 0 }
+  }
+}

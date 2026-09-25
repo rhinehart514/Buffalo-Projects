@@ -87,15 +87,16 @@ const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
       },
     }),
     fixturePosting(
-      "no-degree",
+      "python",
       {},
       {
-        degree: {
-          value: { requirement: "not_required", level: null },
-          quote: "No degree required",
-          origin: "description",
-        },
-        skills: [{ value: "python", quote: "Python" }],
+        skills: [
+          {
+            value: "python",
+            requirement: "required",
+            quote: "Python required",
+          },
+        ],
       },
     ),
     fixturePosting("new-since", {
@@ -190,11 +191,7 @@ describe("published Jobs search", () => {
     ["minimum disclosed pay", { minPay: 85_000 }, 0],
     ["disclosed pay at the minimum", { minPay: 80_000 }, 1],
     ["disclosed pay", { payDisclosed: true }, 1],
-    [
-      "no degree required (stated or classified)",
-      { noDegreeRequired: true },
-      2,
-    ],
+    ["no degree required (classified)", { noDegreeRequired: true }, 1],
     ["classified seniority", { seniority: "entry" }, 1],
     ["skill tag", { skill: "Python" }, 1],
     ["new since", { newSince: new Date("2026-08-21T00:00:00.000Z") }, 1],
@@ -237,17 +234,13 @@ describe("published Jobs search", () => {
   });
 
   it("says whether each attribute is from the posting or classified", async () => {
-    const result = await searchPublishedJobs(
-      query({ noDegreeRequired: true }),
-      { now: NOW, snapshot: FIXTURE_SNAPSHOT },
-    );
+    const result = await searchPublishedJobs(query({ limit: 50 }), {
+      now: NOW,
+      snapshot: FIXTURE_SNAPSHOT,
+    });
     const byId = new Map(result.jobs.map((job) => [job.externalId, job]));
 
-    expect(byId.get("no-degree")?.attributes.degree).toEqual({
-      value: "not_required",
-      basis: "posting",
-      confidence: null,
-    });
+    expect(byId.get("python")?.attributes.degree).toBeNull();
     expect(byId.get("classified")?.attributes).toEqual({
       workMode: null,
       degree: { value: "not_required", basis: "classified", confidence: 0.96 },

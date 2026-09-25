@@ -14,16 +14,10 @@ import {
 } from "./schema";
 
 /** Facts read from the description text; hiring-system fields are layered on top. */
-export type DescriptionFacts = Omit<JobFacts, "descriptionHash">;
-
-export const NO_DESCRIPTION_FACTS: DescriptionFacts = {
-  pay: null,
-  degree: null,
-  experience: null,
-  workMode: null,
-  seniority: null,
-  skills: [],
-};
+export type DescriptionFacts = Pick<
+  JobFacts,
+  "pay" | "experience" | "deadline" | "skills"
+>;
 
 export const NO_CLASSIFICATIONS: JobClassifications = {
   degree: null,
@@ -58,6 +52,12 @@ function sourceFieldPay(compensation: Compensation | null): JobFacts["pay"] {
   };
 }
 
+/** A hiring-system deadline as a calendar date, when it is one. */
+function sourceFieldDeadline(deadline: string | null): JobFacts["deadline"] {
+  const date = /^\d{4}-\d{2}-\d{2}/.exec(deadline ?? "")?.[0];
+  return date ? { value: date, quote: deadline, origin: "source-field" } : null;
+}
+
 /**
  * Facts the hiring system states in its own fields. These never need a model:
  * a Workday or Consider pay range is structured data, not prose.
@@ -66,13 +66,12 @@ export function sourceFieldFacts(posting: JobPosting): JobFacts {
   return {
     descriptionHash: null,
     pay: sourceFieldPay(posting.compensation),
-    degree: null,
     experience: null,
     workMode:
       posting.workMode === "unknown"
         ? null
         : { value: posting.workMode, quote: null, origin: "source-field" },
-    seniority: null,
+    deadline: sourceFieldDeadline(posting.deadline),
     skills: [],
   };
 }
@@ -83,10 +82,8 @@ export function descriptionFactsOf(facts: JobFacts): DescriptionFacts {
     field?.origin === "description" ? field : null;
   return {
     pay: fromDescription(facts.pay),
-    degree: facts.degree,
     experience: facts.experience,
-    workMode: fromDescription(facts.workMode),
-    seniority: facts.seniority,
+    deadline: fromDescription(facts.deadline),
     skills: facts.skills,
   };
 }
@@ -101,10 +98,9 @@ export function combineFacts(
   return {
     descriptionHash,
     pay: fields.pay ?? description.pay,
-    degree: description.degree,
     experience: description.experience,
-    workMode: fields.workMode ?? description.workMode,
-    seniority: description.seniority,
+    workMode: fields.workMode,
+    deadline: fields.deadline ?? description.deadline,
     skills: description.skills,
   };
 }
@@ -126,8 +122,8 @@ export function publishedJob(
 // ━━━ Reads used by search and filters ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
- * Where a value came from: "posting" is a quote-backed fact or a hiring-system
- * field; "classified" is a Jev decision that passed its confidence gate.
+ * Where a value came from: "posting" is a hiring-system field; "classified"
+ * is a Jev decision that passed its confidence gate.
  */
 export type ValueBasis = "posting" | "classified";
 
@@ -167,28 +163,24 @@ export function jobWorkMode(
 }
 
 /**
- * "not_required" also covers postings that ask for no more than a high school
- * diploma, which is how the no-degree filter reads them.
+ * Jev's degree decision. "not_required" also covers postings that ask for no
+ * more than a high school diploma, which is how the no-degree filter reads them.
  */
 export function jobDegree(
   job: PublishedJob,
 ): AttributedValue<DegreeNeed> | null {
-  const fact = job.facts.degree?.value;
-  if (fact) {
-    return fromPosting(
-      fact.level === "high_school" ? "not_required" : fact.requirement,
-    );
-  }
   return fromClassification(job.classified.degree);
 }
 
 export function jobSeniority(
   job: PublishedJob,
 ): AttributedValue<SeniorityLevel> | null {
-  const fact = job.facts.seniority?.value;
-  return fact
-    ? fromPosting(fact)
-    : fromClassification(job.classified.seniority);
+  return fromClassification(job.classified.seniority);
+}
+
+/** The last day to apply, from the hiring system or the posting text. */
+export function jobDeadline(job: PublishedJob): string | null {
+  return job.facts.deadline?.value ?? null;
 }
 
 /** Accepted builder fit from 0 to 1, or null when unknown. */
@@ -215,9 +207,9 @@ export function annualMinimumPay(job: PublishedJob): number | null {
 }
 
 /**
- * True when the posting says a degree is not needed, only preferred, or
- * replaceable by experience, or asks for no more than a high school diploma,
- * or Jev classified it that way past its gate. Silent postings do not match.
+ * True when Jev classified the posting, past its gate, as saying a degree is
+ * not needed, only preferred, or replaceable by experience, or as asking for
+ * no more than a high school diploma. Silent postings do not match.
  */
 export function noDegreeRequired(job: PublishedJob): boolean {
   const degree = jobDegree(job);

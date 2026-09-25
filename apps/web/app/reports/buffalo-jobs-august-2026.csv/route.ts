@@ -1,3 +1,4 @@
+import { jobDeadline } from "@/jobs/facts";
 import {
   applicationUrl,
   employerName,
@@ -36,7 +37,7 @@ export function GET() {
       job.employmentType,
       formatCompensation(job),
       job.postedAt,
-      job.deadline,
+      jobDeadline(job),
       job.checkedAt,
       job.source.organization,
       job.source.sourceUrl,

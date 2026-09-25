@@ -1,0 +1,23 @@
+{
+  "c1": { "type": "noul", "noul": 0.92 },
+  "c1_choice": {
+    "type": "choice",
+    "choice": "preferred",
+    "confidence": 1,
+    "probabilities": { "required": 0, "mentioned": 0, "preferred": 1 }
+  },
+  "c2": { "type": "noul", "noul": 0.84 },
+  "c2_choice": {
+    "type": "choice",
+    "choice": "preferred",
+    "confidence": 1,
+    "probabilities": { "required": 0, "mentioned": 0, "preferred": 1 }
+  },
+  "c3": { "type": "noul", "noul": 0.71 },
+  "c3_choice": {
+    "type": "choice",
+    "choice": "preferred",
+    "confidence": 1,
+    "probabilities": { "required": 0, "mentioned": 0, "preferred": 1 }
+  }
+}

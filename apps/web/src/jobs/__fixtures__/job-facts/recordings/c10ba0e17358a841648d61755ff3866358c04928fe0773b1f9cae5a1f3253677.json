@@ -1,0 +1,16 @@
+{
+  "c1": { "type": "noul", "noul": 0.75 },
+  "c1_choice": {
+    "type": "choice",
+    "choice": "mentioned",
+    "confidence": 0.83,
+    "probabilities": { "preferred": 0.07, "required": 0.04, "mentioned": 0.89 }
+  },
+  "c2": { "type": "noul", "noul": 0.63 },
+  "c2_choice": {
+    "type": "choice",
+    "choice": "mentioned",
+    "confidence": 0.81,
+    "probabilities": { "required": 0.05, "preferred": 0.08, "mentioned": 0.87 }
+  }
+}
