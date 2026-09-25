@@ -10,7 +10,7 @@ import {
 } from "./feeds";
 import { emptyFeedResult, parseIcsFeed, type FeedParseResult } from "./ics";
 import { hasJsonLdEvents, parseJsonLdEvents } from "./jsonLd";
-import { extractPageEvents } from "./pageEvents";
+import { readPageEvents } from "./pageEvents";
 import type { EventSourcePreview } from "./sourceContracts";
 import { parseSquarespaceEvents } from "./squarespace";
 
@@ -18,11 +18,7 @@ import { fetchTextWithStatus } from "@/jobs/collectors/http";
 import type { CollectorFetcher } from "@/jobs/collectors/types";
 import { fetchPublic } from "@/lib/publicFetch";
 import type { ExtractionCache } from "@/services/groundedExtraction";
-import {
-  isOpenAiConfigured,
-  type createStructuredResponse,
-  type TokenUsage,
-} from "@/services/openaiClient";
+import type { JevRunner, JevStats } from "@/services/jev";
 import { htmlToMarkdown } from "@/services/pageText";
 
 /**
@@ -33,14 +29,16 @@ export interface EventReaderOptions {
   now: Date;
   /** Defaults to global fetch; server routes pass publicFetcher. */
   fetcher?: CollectorFetcher;
+  /** Jev reads "page" sources; null or absent means cached decisions only. */
+  run?: JevRunner | null;
   cache?: ExtractionCache;
-  /** Injected model call; tests pass a fake, production uses OpenAI. */
-  create?: typeof createStructuredResponse;
+  stats?: JevStats;
 }
 
 export interface FeedReadResult {
   result: FeedParseResult;
-  extraction: { cached: boolean; usage: TokenUsage | null } | null;
+  /** For "page" sources: blocks Jev decided on, and blocks still undecided. */
+  page: { blocks: number; pending: number } | null;
 }
 
 const USER_AGENT = "BuffaloProjectsEventsCollector/1.0";
@@ -59,11 +57,6 @@ export const publicFetcher: CollectorFetcher = async (input, init) => {
   }
   return response;
 };
-
-/** Page sources need a model; tests inject one, production needs a key. */
-export function canReadPages(options: Pick<EventReaderOptions, "create">) {
-  return options.create !== undefined || isOpenAiConfigured();
-}
 
 async function fetchText(
   url: string,
@@ -103,28 +96,29 @@ export async function readEventFeed(
       options,
     ));
   if (feed.format === "ics") {
-    return { result: parseIcsFeed(text, feed, options.now), extraction: null };
+    return { result: parseIcsFeed(text, feed, options.now), page: null };
   }
   if (feed.format === "squarespace") {
     return {
       result: parseSquarespaceEvents(text, feed, options.now),
-      extraction: null,
+      page: null,
     };
   }
   if (feed.format === "jsonld") {
     return {
       result: parseJsonLdEvents(text, feed, options.now),
-      extraction: null,
+      page: null,
     };
   }
-  const { result, cached, usage } = await extractPageEvents({
+  const { result, blocks, pending } = await readPageEvents({
     markdown: htmlToMarkdown(text, feed.url),
     feed,
     now: options.now,
+    run: options.run ?? null,
     cache: options.cache,
-    create: options.create,
+    stats: options.stats,
   });
-  return { result, extraction: { cached, usage } };
+  return { result, page: { blocks, pending } };
 }
 
 export interface DetectedSource {
@@ -204,7 +198,7 @@ export function calendarCandidates(html: string, pageUrl: URL): string[] {
 /**
  * Picks the most structured reader a URL supports: a calendar feed (the URL
  * itself, a platform feed, or one the page links), then schema.org Event
- * markup, then AI page reading as the fallback.
+ * markup, then Jev picking quoted text from the page as the fallback.
  */
 export async function detectEventSource(
   submittedUrl: string,
@@ -262,7 +256,7 @@ export async function detectEventSource(
     url: pageUrl.toString(),
     allowedHosts: [pageUrl.hostname],
     detectedVia:
-      "No calendar feed or event data found, so AI reads the page and every field must quote it.",
+      "No calendar feed or event data found, so AI picks each detail from text quoted on the page.",
     text,
   };
 }
@@ -308,7 +302,7 @@ export async function previewEventSource(
   feed: EventFeed,
   options: EventReaderOptions,
 ): Promise<EventSourcePreview> {
-  const aiUnavailable = feed.format === "page" && !canReadPages(options);
+  const aiUnavailable = feed.format === "page" && !options.run;
   const result: FeedParseResult = aiUnavailable
     ? emptyFeedResult()
     : (await readEventFeed(feed, options, detected.text)).result;

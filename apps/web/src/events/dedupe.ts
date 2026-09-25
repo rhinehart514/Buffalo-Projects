@@ -98,8 +98,8 @@ export function sameEventRequest(a: EventSourceRecord, b: EventSourceRecord) {
 
 /**
  * Which record survives a merge. A structured feed (ics, Squarespace) states
- * its facts directly; a page source's facts were read by a model under quote
- * checks; a curated row is hand-typed and can go stale. Ties go to the feed
+ * its facts directly; a page source's facts are spans of the page that Jev
+ * picked from code's candidates; a curated row is hand-typed and can go stale. Ties go to the feed
  * listed first in EVENT_FEEDS. A curated loser still lends its id, host,
  * family, type, audience, and image, exactly as a URL match does.
  */

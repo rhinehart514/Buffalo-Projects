@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import type { CollectorFetcher } from "@/jobs/collectors/types";
-import type { createStructuredResponse } from "@/services/openaiClient";
+import type { JevRunner } from "@/services/jev";
+import { agreeableJev } from "@/test/fakeJev";
 
-import type { PageEvents } from "./pageEvents";
 import {
   calendarCandidates,
   dataSourceId,
@@ -36,10 +36,10 @@ function fetcherFor(pages: Record<string, string>) {
 async function detectAndPreview(
   url: string,
   pages: Record<string, string>,
-  create?: typeof createStructuredResponse,
+  run?: JevRunner,
 ) {
   const { fetcher, requested } = fetcherFor(pages);
-  const options = { now: NOW, fetcher, create };
+  const options = { now: NOW, fetcher, run };
   const detected = await detectEventSource(url, options);
   const feed = feedForDetectedSource(detected, {
     id: dataSourceId("organization:one", url),
@@ -54,10 +54,6 @@ async function detectAndPreview(
     preview: await previewEventSource(detected, feed, options),
   };
 }
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
 
 describe("event source detection", () => {
   it("reads a link that is itself a calendar feed", async () => {
@@ -128,69 +124,42 @@ describe("event source detection", () => {
     expect(preview.events[0]?.record.host).toBe("Test Organizer");
   });
 
-  it("falls back to AI page reading and shows the quote behind each field", async () => {
+  it("falls back to Jev page reading and shows the quote behind each field", async () => {
     const feedUrl =
       "https://www3.erie.gov/businesshub/call-action-community-business-events";
-    const answer: PageEvents = {
-      events: [
-        {
-          name: {
-            value: "Business Law Advice at WEDI",
-            quote: "Business Law Advice at WEDI",
-          },
-          dates: [],
-          monthlyRule: {
-            value: { ordinal: 1, weekday: "tuesday" },
-            quote: "every first Tuesday of the month",
-          },
-          startTime: { value: "12:00", quote: "12pm-2pm" },
-          endTime: { value: "14:00", quote: "12pm-2pm" },
-          venue: { value: "West Side Bazaar", quote: "West Side Bazaar" },
-          url: { value: null, quote: null },
-        },
-      ],
-    };
-    let calls = 0;
-    // A fake model: the schema it was asked for parses the canned answer.
-    const create: typeof createStructuredResponse = async (request) => {
-      calls += 1;
-      return {
-        output: request.schema.parse(answer),
-        usage: {
-          inputTokens: 1,
-          outputTokens: 1,
-          totalTokens: 2,
-          model: "gpt-5.6-luna",
-        },
-      };
-    };
+    const jev = agreeableJev({ kind: "recurring" });
 
     const { detected, preview } = await detectAndPreview(
       feedUrl,
-      { [feedUrl]: fixture("erie-business-events.html") },
-      create,
+      { [feedUrl]: fixture("pages/erie-county.html") },
+      jev.run,
     );
 
     expect(detected.format).toBe("page");
-    expect(calls).toBe(1);
+    // One decision per block with a date or monthly rule.
+    expect(jev.calls).toHaveBeenCalledTimes(6);
     expect(preview.aiUnavailable).toBe(false);
-    expect(preview.events[0]).toEqual({
+    expect(
+      preview.events.find(
+        ({ record }) => record.id === "business-law-advice-at-wedi-2026-10-06",
+      ),
+    ).toEqual({
       record: expect.objectContaining({
         name: "Business Law Advice at WEDI",
         dateOrCadence: "2026-10-06 12:00 PM to 2:00 PM",
+        venue: "West Side Bazaar, 1432 Niagara Street, Buffalo, NY 14213",
       }),
       evidence: {
         name: "Business Law Advice at WEDI",
-        date: "every first Tuesday of the month",
+        date: "first Tuesday of the month",
         startTime: "12pm-2pm",
         endTime: "12pm-2pm",
-        venue: "West Side Bazaar",
+        venue: "West Side Bazaar  \n1432 Niagara Street  \nBuffalo, NY 14213",
       },
     });
   });
 
-  it("says plainly when a page needs AI and no key is configured", async () => {
-    vi.stubEnv("OPENAI_API_KEY", "");
+  it("says plainly when a page needs AI and Jev is not configured", async () => {
     const url = "https://org.example.org/events";
     const { preview } = await detectAndPreview(url, {
       [url]: "<main><p>Monthly meetups, details soon.</p></main>",

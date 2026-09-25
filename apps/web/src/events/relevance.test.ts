@@ -6,7 +6,6 @@ import { z } from "zod";
 
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import { emptyJevStats } from "@/services/jev";
-import type { createStructuredResponse } from "@/services/openaiClient";
 import { choiceAnswer, fakeJev, noulAnswer, scoreAnswer } from "@/test/fakeJev";
 
 import { EVENT_FEEDS } from "./feeds";
@@ -61,8 +60,25 @@ function listingTitle(state: unknown): string {
   return listing.split("\n")[0]!.trim();
 }
 
+/** The listing sentence Jev picks as the reason, by title; none otherwise. */
+const QUOTES = new Map([
+  ["AI Hackathon", "AI for Good Challenge is a three-day hackathon"],
+]);
+
 function relevanceJev() {
   return fakeJev((request) => {
+    if ("quote" in request.questions) {
+      const { criteria } = z
+        .object({ criteria: z.record(z.string(), z.string()) })
+        .parse(request.questions["quote"]);
+      const wanted = QUOTES.get(listingTitle(request.state));
+      const chosen =
+        Object.entries(criteria).find(
+          ([label, text]) =>
+            label !== "none" && wanted && text.includes(wanted),
+        )?.[0] ?? "none";
+      return { quote: choiceAnswer(Object.keys(criteria), chosen) };
+    }
     const [relevant, category, fit] = ANSWERS[listingTitle(request.state)] ?? [
       0.05,
       "none",
@@ -86,7 +102,6 @@ describe("relevance decisions", () => {
       run: jev.run,
       cache: memoryCache(),
       stats,
-      create: null,
     });
 
     expect(pending).toBe(0);
@@ -96,7 +111,11 @@ describe("relevance decisions", () => {
     ]);
     expect(result.records[0]).toMatchObject({
       builderFit: 2.8,
-      relevance: { category: "technology", probability: 0.95, quote: null },
+      relevance: {
+        category: "technology",
+        probability: 0.95,
+        quote: expect.stringContaining("AI for Good Challenge"),
+      },
     });
     expect(awaitingReview).toEqual([
       { name: "Innovate &  Caffeinate", probability: 0.6 },
@@ -116,44 +135,43 @@ describe("relevance decisions", () => {
     expect(stats.calls).toBe(parsed.records.length);
   });
 
-  it("keeps a quote only when the listing contains it, and never lets it change the decision", async () => {
-    const create = vi.fn(async (options: { input: string }) => ({
-      output: {
-        verdicts: [
-          {
-            id: "ai-hackathon-2026-10-03",
-            quote: "AI for Good Challenge is a three-day hackathon",
-          },
-          // Invented: the listing never says this.
-          {
-            id: "seas-dream-lab-laser-cut-your-own-coaster-2026-09-28",
-            quote: "Build your startup's first prototype",
-          },
-        ].filter((verdict) => options.input.includes(`ITEM ${verdict.id}\n`)),
-      },
-      usage: {
-        inputTokens: 100,
-        outputTokens: 10,
-        totalTokens: 110,
-        model: "gpt-5.6-luna" as const,
-      },
-    })) as unknown as typeof createStructuredResponse;
-
-    const { result, quoteStats } = await classifyFeedRelevance({
+  it("quotes a sentence Jev picks from the listing, and never lets it change the decision", async () => {
+    const quoteStats = emptyJevStats();
+    const jev = relevanceJev();
+    const { result } = await classifyFeedRelevance({
       result: parsed,
       feed,
-      run: relevanceJev().run,
+      run: jev.run,
       cache: memoryCache(),
-      create,
+      quoteStats,
     });
 
-    expect(quoteStats.calls).toBe(1);
+    // One pick per accepted event; the DREAM Lab pick is "none".
+    expect(quoteStats.calls).toBe(2);
     expect(
       result.records.map((record) => [record.name, record.relevance?.quote]),
     ).toEqual([
-      ["AI Hackathon", "AI for Good Challenge is a three-day hackathon"],
+      [
+        "AI Hackathon",
+        "The AI for Good Challenge is a three-day hackathon hosted by UB’s Startup and Innovation Collaboratory in partnership with TechBuffalo and other campus leaders, empowering students to develop AI-driven solutions to pressing societal issues.",
+      ],
       ["SEAS DREAM Lab — Laser Cut Your Own Coaster!", null],
     ]);
+    // The options are the listing's own sentences, so a quote is always real.
+    const quoteRequest = jev.calls.mock.calls
+      .map(([request]) => request)
+      .find((request) => "quote" in request.questions)!;
+    const { listing } = z
+      .object({ listing: z.string() })
+      .parse(quoteRequest.state);
+    const { criteria } = z
+      .object({ criteria: z.record(z.string(), z.string()) })
+      .parse(quoteRequest.questions["quote"]);
+    for (const [label, text] of Object.entries(criteria)) {
+      if (label !== "none") {
+        expect(listing).toContain(text);
+      }
+    }
   });
 
   it("never asks Jev twice about an unchanged listing", async () => {
@@ -164,7 +182,6 @@ describe("relevance decisions", () => {
       feed,
       run: jev.run,
       cache,
-      create: null,
     });
     const stats = emptyJevStats();
     const second = await classifyFeedRelevance({
@@ -173,10 +190,10 @@ describe("relevance decisions", () => {
       run: null,
       cache,
       stats,
-      create: null,
     });
 
-    expect(jev.calls).toHaveBeenCalledTimes(parsed.records.length);
+    // One decision per listing, plus a quote pick per accepted event.
+    expect(jev.calls).toHaveBeenCalledTimes(parsed.records.length + 2);
     expect(stats).toMatchObject({ calls: 0, cacheHits: parsed.records.length });
     expect(second.result.records).toEqual(first.result.records);
   });
@@ -187,7 +204,6 @@ describe("relevance decisions", () => {
       feed,
       run: null,
       cache: memoryCache(),
-      create: null,
     });
 
     expect(pending).toBe(parsed.records.length);
@@ -199,7 +215,6 @@ describe("relevance decisions", () => {
       result: parsed,
       feed,
       run: null,
-      create: null,
     });
     const previous = { ...parsed.records[2]!, feedId: feed.id };
     const { records, runs } = mergeEventRecords({

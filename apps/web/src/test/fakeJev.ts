@@ -47,3 +47,25 @@ export function choiceAnswer<const L extends string>(
     ),
   };
 }
+
+/**
+ * A Jev that says yes to every yes/no, picks `choices[key]` where given, and
+ * otherwise the first option of every choice.
+ */
+export function agreeableJev(choices: Record<string, string> = {}) {
+  return fakeJev((request) =>
+    Object.fromEntries(
+      Object.entries(request.questions).map(([key, question]) => [
+        key,
+        question.type === "noul"
+          ? noulAnswer(1)
+          : question.type === "choice"
+            ? choiceAnswer(
+                Object.keys(question.criteria),
+                choices[key] ?? Object.keys(question.criteria)[0]!,
+              )
+            : scoreAnswer(1),
+      ]),
+    ),
+  );
+}

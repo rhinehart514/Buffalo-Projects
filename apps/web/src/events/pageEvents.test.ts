@@ -1,130 +1,223 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
 
-import { describe, expect, it, vi } from "vitest";
+import { fileExtractionCache, isQuoted } from "@/services/groundedExtraction";
+import { emptyJevStats } from "@/services/jev";
+import { agreeableJev } from "@/test/fakeJev";
 
-import type { ExtractionCache, Grounded } from "@/services/groundedExtraction";
-import type { createStructuredResponse } from "@/services/openaiClient";
-import { htmlToMarkdown } from "@/services/pageText";
-
-import { EVENT_FEEDS } from "./feeds";
 import {
-  extractPageEvents,
-  monthlyOccurrences,
-  pageEventsToRecords,
-  type PageEvents,
-} from "./pageEvents";
+  fixtureMarkdown,
+  PAGE_FIXTURE_NOW,
+  PAGE_FIXTURES,
+  PAGE_RECORDINGS_DIR,
+  scorePageFixture,
+} from "./__fixtures__/pages/fixtures";
+import { pageBlocks } from "./pageBlocks";
+import { blockCandidates } from "./pageCandidates";
+import { monthlyOccurrences, readPageEvents } from "./pageEvents";
+import { pickSpan } from "./spanChoice";
 
-const feed = EVENT_FEEDS.find(
-  (candidate) => candidate.id === "page-erie-county-business-events",
-)!;
-const markdown = htmlToMarkdown(
-  readFileSync(
-    resolve(process.cwd(), "src/events/__fixtures__/erie-business-events.html"),
-    "utf8",
-  ),
-  feed.url,
-);
-const NOW = new Date("2026-09-25T12:00:00Z");
+const recordings = fileExtractionCache(PAGE_RECORDINGS_DIR);
+const erie = PAGE_FIXTURES.find((fixture) => fixture.id === "erie-county")!;
 
-const nothing = { value: null, quote: null };
-function g<T>(value: T, quote: string): Grounded<T> {
-  return { value, quote };
-}
-type Event = PageEvents["events"][number];
-function event(overrides: Partial<Event>): Event {
-  return {
-    name: nothing,
-    dates: [],
-    monthlyRule: nothing,
-    startTime: nothing,
-    endTime: nothing,
-    venue: nothing,
-    url: nothing,
-    ...overrides,
-  };
+function replay(fixture: (typeof PAGE_FIXTURES)[number]) {
+  return readPageEvents({
+    markdown: fixtureMarkdown(fixture),
+    feed: fixture.feed,
+    now: PAGE_FIXTURE_NOW,
+    run: null,
+    cache: recordings,
+  });
 }
 
-/** What a model plausibly returns: mostly right, partly invented. */
-const modelAnswer: PageEvents = {
-  events: [
-    event({
-      name: g("Business Law Advice at WEDI", "Business Law Advice at WEDI"),
-      monthlyRule: g(
-        { ordinal: 1, weekday: "tuesday" },
-        "every first Tuesday of the month",
-      ),
-      startTime: g("12:00", "12pm-2pm"),
-      endTime: g("14:00", "12pm-2pm"),
-      venue: g("West Side Bazaar", "West Side Bazaar"),
-    }),
-    event({
-      // The rule says Wednesday, but the model claims Thursday.
-      name: g(
-        "Business Law Advice at the Exchange at Beverly Gray",
-        "Business Law Advice at the Exchange at Beverly Gray",
-      ),
-      monthlyRule: g(
-        { ordinal: 3, weekday: "thursday" },
-        "Third Wednesday of every month",
-      ),
-    }),
-    event({
-      // Invented event: no such text on the page.
-      name: g("Founder Pitch Night", "Founder Pitch Night"),
-      dates: [g("2026-10-15", "October 15")],
-    }),
-    event({
-      // Real event, but the date quote does not name the claimed day.
-      name: g("Virtual Business Law Advice", "Virtual Business Law Advice"),
-      dates: [g("2026-10-07", "First Wednesday of every month")],
-      startTime: g("10:00", "Appointments from 10am-3pm"),
-      endTime: g("16:00", "Appointments from 10am-3pm"),
-    }),
-  ],
-};
+describe("page event reading on real pages (recorded Jev answers)", () => {
+  it.each(PAGE_FIXTURES.map((fixture) => [fixture.id, fixture] as const))(
+    "%s: every labeled event with its time and venue, and nothing else",
+    async (_id, fixture) => {
+      const read = await replay(fixture);
+      const score = scorePageFixture(fixture, read.result.records);
 
-describe("page event extraction", () => {
-  it("keeps quoted facts, computes rule dates in code, and drops the rest", () => {
-    const result = pageEventsToRecords(modelAnswer, markdown, feed, NOW);
+      expect(read.pending).toBe(0);
+      expect(score.missing).toEqual([]);
+      expect(score.wrong).toEqual([]);
+      expect(score.extra).toEqual([]);
+    },
+  );
 
-    expect(result.records.map((record) => record.dateOrCadence)).toEqual([
-      "2026-10-06 12:00 PM to 2:00 PM",
-      "2026-11-03 12:00 PM to 2:00 PM",
-      "2026-12-01 12:00 PM to 2:00 PM",
-    ]);
-    expect(result.records[0]).toMatchObject({
-      name: "Business Law Advice at WEDI",
-      venue: "West Side Bazaar",
+  it("quotes the page for every published field", async () => {
+    for (const fixture of PAGE_FIXTURES) {
+      const markdown = fixtureMarkdown(fixture);
+      const { result } = await replay(fixture);
+      for (const record of result.records) {
+        const evidence = result.evidence?.[record.id] ?? {};
+        expect(evidence.name).toBeDefined();
+        expect(evidence.date).toBeDefined();
+        for (const quote of Object.values(evidence)) {
+          expect(isQuoted(quote, markdown)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("reads Erie County's monthly clinics as rules and skips its multi-week courses", async () => {
+    const { result } = await replay(erie);
+    const wedi = result.records.find(
+      (record) => record.id === "business-law-advice-at-wedi-2026-10-06",
+    )!;
+
+    expect(wedi).toMatchObject({
+      dateOrCadence: "2026-10-06 12:00 PM to 2:00 PM",
+      venue: "West Side Bazaar, 1432 Niagara Street, Buffalo, NY 14213",
       isRecurring: true,
-      sourceUrl: feed.url,
-      feedId: feed.id,
+      sourceUrl: erie.feed.url,
+    });
+    expect(result.evidence?.[wedi.id]).toEqual({
+      name: "Business Law Advice at WEDI",
+      date: "first Tuesday of the month",
+      startTime: "12pm-2pm",
+      endTime: "12pm-2pm",
+      venue: "West Side Bazaar  \n1432 Niagara Street  \nBuffalo, NY 14213",
     });
     expect(result.rejected).toEqual([
-      "Business Law Advice at the Exchange at Beverly Gray: monthly rule is not supported by its quote",
-      "Business Law Advice at the Exchange at Beverly Gray: no supported date or monthly rule",
-      "Founder Pitch Night: name is not quoted from the page",
-      "Virtual Business Law Advice: date 2026-10-07 is not supported by its quote",
-      "Virtual Business Law Advice: no supported date or monthly rule",
+      "Cooperative Changemakers Fellowship: not a single event or monthly session (course, 0% event)",
+      "SCOPE: not a single event or monthly session (course, 0% event)",
     ]);
   });
 
-  it("drops a time whose quote names a different hour", () => {
-    const answer: PageEvents = {
-      events: [
-        event({
-          name: g("Business Law Advice at WEDI", "Business Law Advice at WEDI"),
-          monthlyRule: g(
-            { ordinal: 1, weekday: "tuesday" },
-            "every first Tuesday of the month",
-          ),
-          startTime: g("09:00", "12pm-2pm"),
-        }),
-      ],
-    };
+  it("asks nothing about blocks without a date or monthly rule, and leaves the rest pending without Jev", async () => {
+    const stats = emptyJevStats();
+    const read = await readPageEvents({
+      markdown: fixtureMarkdown(erie),
+      feed: erie.feed,
+      now: PAGE_FIXTURE_NOW,
+      run: null,
+      stats,
+    });
 
-    const [first] = pageEventsToRecords(answer, markdown, feed, NOW).records;
-    expect(first?.dateOrCadence).toBe("2026-10-06");
+    // 6 of the page's 12 blocks have a date or rule; the articles do not.
+    expect(read).toMatchObject({ blocks: 6, pending: 6 });
+    expect(read.result.records).toEqual([]);
+    expect(stats.calls).toBe(0);
+  });
+
+  it("publishes only spans code proposed, whatever Jev answers", async () => {
+    // Jev says every block is an event and picks the first option everywhere.
+    const jev = agreeableJev();
+    const markdown = fixtureMarkdown(erie);
+    const { result } = await readPageEvents({
+      markdown,
+      feed: erie.feed,
+      now: PAGE_FIXTURE_NOW,
+      run: jev.run,
+    });
+
+    expect(result.records.length).toBeGreaterThan(0);
+    for (const quote of Object.values(result.evidence ?? {}).flatMap(
+      Object.values,
+    )) {
+      expect(isQuoted(quote, markdown)).toBe(true);
+    }
+  });
+});
+
+describe("span picking", () => {
+  const answer = (probabilities: Record<string, number>) => ({
+    type: "choice",
+    probabilities,
+  });
+
+  it("takes the top span only when it clears the floor", () => {
+    expect(pickSpan(answer({ option_0: 0.1, option_1: 0.9, none: 0 }))).toBe(1);
+    expect(
+      pickSpan(answer({ option_0: 0.55, option_1: 0.05, none: 0.4 })),
+    ).toBeNull();
+    expect(pickSpan(answer({ option_0: 0.1, none: 0.9 }))).toBeNull();
+    expect(() => pickSpan({ type: "noul", noul: 1 })).toThrow();
+  });
+});
+
+describe("page blocks and candidates", () => {
+  const reference = PAGE_FIXTURE_NOW;
+
+  it("moves a card's date above the title into the title's block", () => {
+    const blocks = pageBlocks(
+      "Intro text.\n\nOctober 21, 2026\n\n### Making Your Financials Work\n\nA workshop.",
+      reference,
+    );
+    expect(blocks.map((block) => block.heading)).toEqual([
+      null,
+      "Making Your Financials Work",
+    ]);
+    expect(blocks[1]!.text).toContain("October 21, 2026");
+  });
+
+  it("treats a date styled as a heading as content, not a new block", () => {
+    const blocks = pageBlocks(
+      "# Fall Hike\n\n#### Saturday, October 3\n\n#### 10:00 a.m. - 12:30 p.m.\nKenneglenn Preserve, East Aurora, NY",
+      reference,
+    );
+    expect(blocks).toHaveLength(1);
+    const candidates = blockCandidates(blocks[0]!, {
+      reference,
+      pageUrl: "https://example.org/events",
+      allowedHosts: ["example.org"],
+    });
+    // Jev chooses the title; code only rules out the date and time lines.
+    expect(candidates.titles.map((title) => title.value)).toEqual([
+      "Fall Hike",
+      "Kenneglenn Preserve, East Aurora, NY",
+    ]);
+    expect(candidates.dates.map((date) => date.value)).toEqual(["2026-10-03"]);
+    expect(candidates.times.map((time) => time.value)).toEqual([
+      { start: "10:00", end: "12:30" },
+    ]);
+    expect(candidates.venues.map((venue) => venue.value)).toEqual([
+      "Kenneglenn Preserve, East Aurora, NY",
+    ]);
+  });
+
+  it("splits a list whose items each carry a date into one block per item", () => {
+    const blocks = pageBlocks(
+      "## Upcoming\n\n* Oct 8: Founder Coffee at 469 Franklin\n* Oct 15: Demo Night\n* Nov 2: Pitch Practice",
+      reference,
+    );
+    expect(blocks.map((block) => block.text)).toEqual([
+      "## Upcoming",
+      "* Oct 8: Founder Coffee at 469 Franklin",
+      "* Oct 15: Demo Night",
+      "* Nov 2: Pitch Practice",
+    ]);
+    const [, first] = blocks;
+    const candidates = blockCandidates(first!, {
+      reference,
+      pageUrl: "https://example.org/events",
+      allowedHosts: ["example.org"],
+    });
+    // A registered place is a venue candidate wherever the page names it.
+    expect(candidates.venues.map((venue) => venue.span)).toEqual([
+      "469 Franklin",
+    ]);
+  });
+
+  it("reads bare time pairs, monthly rules, and ignores dates inside links", () => {
+    const [block] = pageBlocks(
+      "### Clinic\n\nEvery third Wednesday of every month, 10:00 AM 12:00 PM. [Archive](https://example.org/2024/05/01/old)",
+      reference,
+    );
+    const candidates = blockCandidates(block!, {
+      reference,
+      pageUrl: "https://example.org/events",
+      allowedHosts: ["example.org"],
+    });
+    expect(candidates.rules).toEqual([
+      {
+        span: "third Wednesday of every month",
+        value: { ordinal: 3, weekday: "wednesday" },
+      },
+    ]);
+    expect(candidates.times).toEqual([
+      { span: "10:00 AM 12:00 PM", value: { start: "10:00", end: "12:00" } },
+    ]);
+    expect(candidates.dates).toEqual([]);
   });
 
   it("computes the Nth and last weekday of each month", () => {
@@ -138,44 +231,5 @@ describe("page event extraction", () => {
     expect(
       monthlyOccurrences({ ordinal: -1, weekday: "friday" }, "2026-09-01", 40),
     ).toEqual(["2026-09-25"]);
-  });
-
-  it("serves a repeat extraction from the cache without calling the model", async () => {
-    const store = new Map<string, unknown>();
-    const cache: ExtractionCache = {
-      read: async (key) => store.get(key),
-      write: async (key, value) => {
-        store.set(key, value);
-      },
-    };
-    const create = vi.fn(async () => ({
-      output: modelAnswer,
-      usage: {
-        inputTokens: 1,
-        outputTokens: 1,
-        totalTokens: 2,
-        model: "gpt-5.6-luna" as const,
-      },
-    })) as unknown as typeof createStructuredResponse;
-
-    const first = await extractPageEvents({
-      markdown,
-      feed,
-      now: NOW,
-      cache,
-      create,
-    });
-    const second = await extractPageEvents({
-      markdown,
-      feed,
-      now: NOW,
-      cache,
-      create,
-    });
-
-    expect(create).toHaveBeenCalledTimes(1);
-    expect(first.cached).toBe(false);
-    expect(second.cached).toBe(true);
-    expect(second.result.records).toEqual(first.result.records);
   });
 });
