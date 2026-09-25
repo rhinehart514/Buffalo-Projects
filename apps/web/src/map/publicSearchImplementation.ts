@@ -732,7 +732,11 @@ function scoreOpening(
   if (intent.noDegree) {
     if (opening.noDegreeRequired) {
       score += 24;
-      why.push("The posting says no degree is required");
+      why.push(
+        opening.degreeBasis === "classified"
+          ? "Classified as not requiring a degree"
+          : "The posting says no degree is required",
+      );
     } else {
       score -= 100;
       gaps.push("The posting does not say a degree is optional");

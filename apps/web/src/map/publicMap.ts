@@ -965,6 +965,8 @@ function buildJobOrganization(
       employmentType: job.employmentType ?? "unknown",
       annualMinimumPay: job.annualMinimumPay ?? null,
       noDegreeRequired: job.noDegreeRequired ?? false,
+      degreeBasis: job.degreeBasis ?? null,
+      builderFit: job.builderFit ?? null,
       skills: job.skills ?? [],
     })),
   };

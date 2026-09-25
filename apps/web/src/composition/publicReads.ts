@@ -11,9 +11,12 @@ import {
 } from "@/events/publicIndex";
 import {
   annualMinimumPay,
+  builderFit,
   factWorkMode,
+  jobDegree,
   noDegreeRequired,
   skillTags,
+  type ValueBasis,
 } from "@/jobs/facts";
 import {
   applicationUrl,
@@ -53,9 +56,13 @@ export interface PublishedOpeningRead {
   readonly workMode?: string;
   readonly employmentType?: string;
   readonly annualMinimumPay?: number | null;
-  /** The posting says no degree is needed (see noDegreeRequired). */
+  /** The posting says, or Jev classified, no degree is needed (see noDegreeRequired). */
   readonly noDegreeRequired?: boolean;
+  /** Where the degree answer came from; null when neither says. */
+  readonly degreeBasis?: ValueBasis | null;
   readonly skills?: readonly string[];
+  /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
+  readonly builderFit?: number | null;
 }
 
 export interface PublishedEventRead {
@@ -145,7 +152,9 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       employmentType: job.employmentType,
       annualMinimumPay: annualMinimumPay(job),
       noDegreeRequired: noDegreeRequired(job),
+      degreeBasis: jobDegree(job)?.basis ?? null,
       skills: skillTags(job),
+      builderFit: builderFit(job),
     };
   });
   const events = PUBLIC_EVENTS.map((event): PublishedEventRead => {

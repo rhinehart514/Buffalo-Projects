@@ -39,8 +39,12 @@ export interface PublicMapOpening {
   workMode: string;
   employmentType: string;
   annualMinimumPay: number | null;
-  /** The posting says no degree is needed, or experience can substitute. */
+  /** The posting says, or Jev classified, no degree is needed or experience can substitute. */
   noDegreeRequired: boolean;
+  /** Whether the degree answer is stated in the posting or classified. */
+  degreeBasis: "posting" | "classified" | null;
+  /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
+  builderFit: number | null;
   /** Skill, tool, and license tags read from the posting. */
   skills: readonly string[];
 }
@@ -87,6 +91,8 @@ export interface PublicMapFieldItem {
   mapPlacements?: readonly PublicMapPlacement[];
   /** Number of current domain records represented by this field identity. */
   recordCount: number;
+  /** Highest accepted builder fit among the openings; absent when none is known. */
+  builderFit?: number;
   /** Precompiled public facts used by accountless field filtering. */
   searchText: string;
 }

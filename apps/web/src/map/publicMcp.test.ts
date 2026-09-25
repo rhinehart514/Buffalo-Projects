@@ -39,6 +39,8 @@ const items: PublicMapItem[] = [
         employmentType: "full_time",
         annualMinimumPay: 42_000,
         noDegreeRequired: false,
+        degreeBasis: null,
+        builderFit: null,
         skills: [],
       },
       {
@@ -57,6 +59,8 @@ const items: PublicMapItem[] = [
         employmentType: "full_time",
         annualMinimumPay: null,
         noDegreeRequired: false,
+        degreeBasis: null,
+        builderFit: null,
         skills: [],
       },
     ],

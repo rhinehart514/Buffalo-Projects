@@ -26,7 +26,8 @@ export interface NewThisWeek {
 
 /**
  * Current jobs and upcoming events whose first committed snapshot falls in
- * the week before the latest refresh. "First seen" is the ledger's record of
+ * the week before the latest refresh. Jobs most relevant to builders (Jev's
+ * accepted builder fit) come first; unknown fit sorts last. "First seen" is the ledger's record of
  * the first snapshot containing the record, not the source's posting date.
  */
 export function selectNewThisWeek(
@@ -48,6 +49,7 @@ export function selectNewThisWeek(
       })
       .sort(
         (left, right) =>
+          (right.builderFit ?? -1) - (left.builderFit ?? -1) ||
           right.firstSeenAt.localeCompare(left.firstSeenAt) ||
           left.employer.localeCompare(right.employer) ||
           left.title.localeCompare(right.title),
