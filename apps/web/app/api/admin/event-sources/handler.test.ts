@@ -22,6 +22,7 @@ const pending: EventSourceSubmission = {
   submittedBy: "person:operator",
   detectedVia: "AI reads the page.",
   previewEventCount: null,
+  screening: null,
   status: "pending",
   createdAt: "2026-09-24T12:00:00.000Z",
   updatedAt: "2026-09-24T12:00:00.000Z",

@@ -30,6 +30,10 @@ const READER_LABEL: Record<EventSourceSubmission["feed"]["format"], string> = {
   page: "AI page reading (quote-checked)",
 };
 
+function percent(probability: number): string {
+  return `${Math.round(probability * 100)}%`;
+}
+
 const sourcesSchema = z.object({
   sources: z.array(EventSourceSubmissionSchema),
 });
@@ -123,6 +127,11 @@ function SourceRow({
         ) : null}
         <li className="text-foreground-tertiary">
           Allowed hosts: {source.feed.allowedHosts.join(", ")}
+        </li>
+        <li className="text-foreground-tertiary">
+          {source.screening === null
+            ? "Jev screening unavailable at submission"
+            : `Jev screening: public event listing ${percent(source.screening.publicCalendar)} · Western New York ${percent(source.screening.westernNewYork)} · spam ${percent(source.screening.spam)}`}
         </li>
       </ul>
       <Field.Root className="mt-5">

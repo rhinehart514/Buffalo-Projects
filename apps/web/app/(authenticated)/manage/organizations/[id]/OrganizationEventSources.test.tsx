@@ -66,6 +66,7 @@ const submitted: EventSourceSubmission = {
   submittedBy: "person:operator",
   detectedVia: preview.detectedVia,
   previewEventCount: null,
+  screening: null,
   status: "pending",
   createdAt: "2026-09-25T12:00:00.000Z",
   updatedAt: "2026-09-25T12:00:00.000Z",
