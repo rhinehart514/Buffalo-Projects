@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-09-25T20:01:02.982Z",
+  "updatedAt": "2026-09-25T20:27:32.514Z",
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -4737,6 +4737,10 @@
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-09-25T16:59:39.720Z"
     },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18720": {
+      "firstSeenAt": "2026-09-25T20:19:30.931Z",
+      "removedAt": null
+    },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18721": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": null
@@ -8539,7 +8543,7 @@
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64145": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-25T20:19:30.931Z"
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64150": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -8859,6 +8863,10 @@
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64517": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
+      "removedAt": null
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64525": {
+      "firstSeenAt": "2026-09-25T20:19:30.931Z",
       "removedAt": null
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:ats-path-63377": {
@@ -9533,7 +9541,7 @@
     },
     "ctsi-creative-scientist-workshop-reimagining-clinical-resear-2026-10-20": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
-      "removedAt": "2026-09-25T20:01:02.982Z"
+      "removedAt": null
     },
     "ctsi-creative-scientist-workshop-reimagining-clinical-resear-2026-10-27": {
       "firstSeenAt": "2026-09-25T20:01:02.982Z",
@@ -9657,7 +9665,15 @@
     },
     "job-fair-2027-01-22": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
-      "removedAt": "2026-09-25T20:01:02.982Z"
+      "removedAt": null
+    },
+    "job-fair-2027-04-23": {
+      "firstSeenAt": "2026-09-25T20:27:32.514Z",
+      "removedAt": null
+    },
+    "job-fair-2027-07-23": {
+      "firstSeenAt": "2026-09-25T20:27:32.514Z",
+      "removedAt": null
     },
     "launch-ny-investor-connect-2026-10-27": {
       "firstSeenAt": "2026-09-25T13:55:17.842Z",
