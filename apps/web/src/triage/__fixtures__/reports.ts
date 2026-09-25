@@ -93,3 +93,56 @@ export const EVENTS_REPORT: EventsRefreshReport = {
     },
   ],
 };
+
+const WORKDAY_429 = [
+  [
+    "keybank-www-key-com-about-careers-html",
+    "KeyBank",
+    152,
+    2,
+    "Collector request failed with HTTP 429; Collector request failed with HTTP 429",
+  ],
+  [
+    "m-and-t-bank-www-mtb-com-careers",
+    "M&T Bank",
+    272,
+    16,
+    "Collector request failed with HTTP 429; Collector request failed with HTTP 429",
+  ],
+  [
+    "moog-www-moog-com-content-sites-global-en-careers-html",
+    "Moog",
+    192,
+    188,
+    "Collector request failed with HTTP 429; Collector request failed with HTTP 429; Collector request failed with HTTP 429",
+  ],
+  [
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+    "Roswell Park Comprehensive Cancer Center",
+    141,
+    132,
+    "Collector request failed with HTTP 429; Collector request failed with HTTP 429; Collector request failed with HTTP 429",
+  ],
+] as const;
+
+/**
+ * The Sept 25 local refresh: four Workday sources on wd5 read at once, each
+ * doing sequential detail fetches, and every one was throttled.
+ */
+export const WORKDAY_429_REPORT: JobsRefreshReport = {
+  generatedAt: "2026-09-25T15:13:27.608Z",
+  validationErrors: [],
+  sourceRuns: WORKDAY_429.map(
+    ([sourceId, organization, observed, published, reason]) => ({
+      sourceId,
+      organization,
+      collector: "workday-cxs",
+      status: "retained" as const,
+      lastSuccessfulAt: "2026-09-23T15:28:16.115Z",
+      observed,
+      published,
+      previous: published,
+      reason,
+    }),
+  ),
+};

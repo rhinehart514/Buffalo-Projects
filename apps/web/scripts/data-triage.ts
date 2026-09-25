@@ -5,9 +5,10 @@
  *
  *   pnpm data:triage   -> artifacts/data-triage.md (issue body) and .json
  *
- * With OPENAI_API_KEY set, a model proposes each cause and fix; its answer is
- * kept only when every evidence quote is found in the report. Without a key,
- * or when an answer is rejected, known failure patterns are used instead.
+ * With TYPESAFE_API_KEY set, Jev chooses each cause from the typed runbook
+ * and scores severity; the runbook supplies the fix and code copies the
+ * evidence from the report. Without a key, or when Jev is unsure, known
+ * failure patterns choose the cause instead.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import type { ZodType } from "zod";
 
 import { fileExtractionCache } from "../src/services/groundedExtraction";
-import { isOpenAiConfigured } from "../src/services/openaiClient";
+import { emptyJevStats, isJevConfigured, jevRunner } from "../src/services/jev";
 import { renderTriageMarkdown } from "../src/triage/markdown";
 import {
   EventsRefreshReportSchema,
@@ -46,10 +47,12 @@ async function main(): Promise<void> {
   if (!jobs && !events) {
     throw new Error("No refresh reports found in artifacts/");
   }
-  const modelConfigured = isOpenAiConfigured();
+  const jevConfigured = isJevConfigured();
+  const stats = emptyJevStats();
   const entries = await triageCases(selectTriageCases(jobs, events), {
-    useModel: modelConfigured,
+    run: jevRunner(),
     cache: fileExtractionCache(join(appRoot, ".cache", "extractions")),
+    stats,
   });
   const generatedAt =
     [jobs?.generatedAt, events?.generatedAt]
@@ -65,7 +68,7 @@ async function main(): Promise<void> {
       generatedAt,
       entries,
       validationErrors,
-      modelConfigured,
+      jevConfigured,
     }),
     "utf8",
   );
@@ -76,11 +79,11 @@ async function main(): Promise<void> {
   );
   for (const entry of entries) {
     console.log(
-      `${entry.case.status.padEnd(8)} ${entry.analysis.basis.padEnd(5)} ${entry.case.pipeline}/${entry.case.sourceId}${entry.rejectedModelAnswer ? ` (rejected: ${entry.rejectedModelAnswer})` : ""}`,
+      `${entry.case.status.padEnd(8)} ${entry.analysis.basis.padEnd(5)} ${entry.analysis.cause.padEnd(19)} ${entry.analysis.severity?.toFixed(2) ?? "-"} ${entry.case.pipeline}/${entry.case.sourceId}${entry.jevFallback ? ` (${entry.jevFallback})` : ""}`,
     );
   }
   console.log(
-    `${entries.length} sources, ${validationErrors.length} validation errors -> artifacts/data-triage.md`,
+    `${entries.length} sources, ${validationErrors.length} validation errors -> artifacts/data-triage.md (Jev calls ${stats.calls}, cache hits ${stats.cacheHits}, tokens ${stats.inputTokens}/${stats.outputTokens})`,
   );
 }
 
