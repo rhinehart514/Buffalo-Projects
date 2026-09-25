@@ -28,6 +28,7 @@ import {
   choiceAnswerSchema,
   choiceFromEnum,
   gate,
+  isJevConfigured,
   jevRunner,
   noul,
   NoulAnswerSchema,
@@ -197,7 +198,16 @@ export interface PublicSearchJev {
 /** Production Jev access for one visitor's daily budget. */
 export function publicSearchJev(usageIdentifier: string): PublicSearchJev {
   return {
-    run: jevRunner(SEARCH_REQUEST_OPTIONS),
+    // The client is built on first use, inside the caller's error handling.
+    run: isJevConfigured()
+      ? (request) => {
+          const run = jevRunner(SEARCH_REQUEST_OPTIONS);
+          if (!run) {
+            throw new Error("TYPESAFE_API_KEY is not set");
+          }
+          return run(request);
+        }
+      : null,
     spendBudget: async () =>
       (await checkRateLimit("api.map-search-ai-day", usageIdentifier)).allowed,
   };
