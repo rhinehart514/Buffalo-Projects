@@ -1,0 +1,141 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Springshare//LibCal//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Library Programs
+X-WR-CALDESC:Virtual\, online programs and in-library programs.
+X-WR-TIMEZONE:America/New_York
+X-PUBLISHED-TTL:PT15M
+BEGIN:VEVENT
+DTSTART:20260825T140000Z
+DTEND:20260825T153000Z
+DTSTAMP:20260825T000000Z
+SUMMARY:Computer Coach
+DESCRIPTION:The Kenmore Branch Library is offering a Computer Coach on 
+ Tuesdays from 10-11:30am. Our wonderful volunteer will be available to help 
+ you with your smartphone or tablet\, email\, Microsoft Word\, using the 
+ Internet\, scanning and more! Make sure to use this great one-on-one 
+ service! No appointment needed. Service available based on volunteer 
+ availability. Call 873-2842 for more information.
+LOCATION:Kenmore Branch
+ORGANIZER;CN="Kenmore Branch Library":MAILTO:knm@buffalolib.org
+CATEGORIES:Computers & the Internet
+UID:LibCal-12898-16053459
+URL:https://buffalolib.libcal.com/event/16053459
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261020T180000Z
+DTEND:20261020T200000Z
+DTSTAMP:20261020T000000Z
+SUMMARY:Tech Training: Intro to AI
+DESCRIPTION:Learn how artificial intelligence is shaping the world and how 
+ it influences everyday life — from voice assistants to personalized 
+ recommendations. This class introduces key AI concepts in simple\, 
+ practical terms to help you feel confident using and understanding this 
+ evolving technology. Registration required: Register below or call 
+ 716-683-1120. Registration begins Tuesday\, September 22.
+LOCATION:Lancaster Public Library
+ORGANIZER;CN="Lancaster Public Library":MAILTO:lnc@buffalolib.org
+CATEGORIES:Computers & the Internet, TechKnow Lab
+UID:LibCal-12898-17527746
+URL:https://buffalolib.libcal.com/event/17527746
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260923T210000Z
+DTEND:20260923T233000Z
+DTSTAMP:20260923T000000Z
+SUMMARY:Bitcoin Education
+DESCRIPTION:Join Alfredo Alvarado to learn about Bitcoin!
+LOCATION:Auditorium\, Isaías González-Soto Branch Library
+ORGANIZER;CN="Isaias Gonzalez-Soto Branch Library (formerly Niagara Branch)":MAILTO:nia@buffalolib.org
+CATEGORIES:Money & Finances
+UID:LibCal-12898-17436285
+URL:https://buffalolib.libcal.com/event/17436285
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261016T150000Z
+DTEND:20261016T170000Z
+DTSTAMP:20261016T000000Z
+SUMMARY:New York State Department of Labor Job Fair
+DESCRIPTION:The NYS Department of Labor will be holding a job fair at the 
+ West Seneca Public Library from 11am to 1pm on Friday\, October 16th. 
+ Registration is not required! Please call 716-674-2928 or visit the library 
+ for more information.
+LOCATION:West Seneca Public Library
+ORGANIZER;CN="West Seneca Public Library":MAILTO:wse@buffalolib.org
+CATEGORIES:Job Fair
+UID:LibCal-12898-17580957
+URL:https://buffalolib.libcal.com/event/17580957
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260926T170000Z
+DTEND:20260926T180000Z
+DTSTAMP:20260926T000000Z
+SUMMARY:Business of Music Workshop
+DESCRIPTION:Have you written a song? Want to take the next step?\nLearn 
+ what it means to protect your music and musicians! Learn how to start your 
+ music business and why!\n\nPresented by members of Three 2 Go Music 
+ Alliance (an alliance of three music publishing and artist organizations: 
+ RWMVP\, Melissa Kate Productions\, and Van Taylor Productions).\nProvided 
+ by The Buffalo Music Hall of Fame with support from Erie County\, \n\nThis 
+ workshop is for those who:\n\n\n	Are starting out in the entertainment and 
+ music fields\n	Have written songs and don't know what to do next\n	Play in 
+ a band\n	Are established musicians who need a refresher on music business 
+ practices\n	Are curious about the music business\n	Produce or record 
+ artists\n\n\nThis workshop covers basic music business topics\, such 
+ as:\n\n\n	Copyright\n	Why you should protect your music\n	SR v. PA 
+ copyrights\n	Copyright v. publication\n	Music Modernization Act\n	Why set 
+ up a business? -  LLC\, S-Chapter\, Sole Proprietorship\, 501c3\n	Pitfalls 
+ to avoid in music business practice\n	Ethical sharing of music rights and 
+ royalties\n	Song ownership\n	Music marketing - the basics\n	What publishing 
+ a song means\n	\n	Time for Questions & Answers will be provided. \n
+LOCATION:Auditorium\, Isaías González-Soto Branch Library
+ORGANIZER;CN="Isaias Gonzalez-Soto Branch Library (formerly Niagara Branch)":MAILTO:nia@buffalolib.org
+CATEGORIES:Education, Performances & Concerts, Small Business, Workshop
+UID:LibCal-12898-17435256
+URL:https://buffalolib.libcal.com/event/17435256
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260829T160000Z
+DTEND:20260829T170000Z
+DTSTAMP:20260829T000000Z
+SUMMARY:3D Printer Certification Class
+DESCRIPTION:This one hour class is required for patrons to use the 3D 
+ printers in the Launch Pad Maker Space. Patrons will learn about the 3D 
+ Printers themselves and the software required to run them.
+LOCATION:West Room\, Central Library
+ORGANIZER;CN="Launch Pad":MAILTO:launchpad@buffalolib.org
+CATEGORIES:Launch Pad
+UID:LibCal-12898-16753333
+URL:https://buffalolib.libcal.com/event/16753333
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260924T203000Z
+DTEND:20260924T213000Z
+DTSTAMP:20260924T000000Z
+SUMMARY:Spams and Scams -- CANCELLED
+DESCRIPTION:
+LOCATION:Crane Branch
+ORGANIZER;CN="Crane Branch Library":MAILTO:cra@buffalolib.org
+CATEGORIES:TechKnow Lab
+UID:LibCal-12898-17244413
+URL:https://buffalolib.libcal.com/event/17244413
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261007T170000Z
+DTEND:20261007T203000Z
+DTSTAMP:20261007T000000Z
+SUMMARY:Energy Affordability Assistance
+DESCRIPTION:Representatives from: Erie County Dept. for the Aging-HEAP 
+ Outreach\, ECLIPSE (Erie County Low Income Program for Sustainable 
+ Energy)\, WNY Clean Energy Hub\, and National Fuel Gas will be available to 
+ inform about and assist in enrollment for various energy affordability 
+ programs.
+LOCATION:Central Library
+ORGANIZER;CN="Adult Services Dept. CEN":MAILTO:InformationServices@buffalolib.org
+CATEGORIES:Information Table, Money & Finances, Other, Public Program, Special Event
+UID:LibCal-12898-17658839
+URL:https://buffalolib.libcal.com/event/17658839
+END:VEVENT
+END:VCALENDAR

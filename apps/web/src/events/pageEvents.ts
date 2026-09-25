@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { EventFeed } from "./feeds";
-import type { FeedParseResult } from "./ics";
+import { emptyFeedResult, type FeedParseResult } from "./ics";
 import { EventSourceRecordSchema } from "./schema";
 
 import {
@@ -199,13 +199,7 @@ export function pageEventsToRecords(
   horizonDays = 90,
 ): FeedParseResult {
   const today = dateFormat.format(now);
-  const result: FeedParseResult = {
-    records: [],
-    outOfScopeCount: 0,
-    cancelledCount: 0,
-    pastCount: 0,
-    rejected: [],
-  };
+  const result = emptyFeedResult();
   const quoted = (field: { value: unknown; quote: string | null }) =>
     field.value !== null &&
     field.quote !== null &&

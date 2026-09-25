@@ -1,0 +1,214 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+METHOD:PUBLISH
+PRODID:-//ActiveDataExchange/NEXTGEN V1//EN
+BEGIN:VEVENT
+ORGANIZER:mailto:ub-recreation@buffalo.edu
+DTSTART:20260925T110000Z
+DTEND:20260925T123000Z
+DTSTAMP:20260925T143633Z
+LOCATION:Broadview Arena - Natatorium
+SUMMARY:REC: Swim
+DESCRIPTION:UB Recreation's REC: Swim offers leisure swimming without cl
+ asses or training. Membership required.\nView the full event details here: https://calendar.buffalo.edu/event/rec-swim-121/
+CATEGORIES:Health and Wellness, Entertainment and Recreation
+CONTACT:UB Recreation,ub-recreation@buffalo.edu,(716) 645-2286
+CLASS:PUBLIC
+UID:57113a77-6f18-45df-9a74-abdf1d4f3d4a
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:REC: Swim
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260925T040000Z
+DTEND:20260927T035959Z
+DTSTAMP:20260925T143633Z
+LOCATION:
+SUMMARY:9/25 University at Buffalo Men's Tennis at Farnsworth Invitational
+DESCRIPTION:9/25 University at Buffalo Men's Tennis at Farnsworth Invita
+ tional, Princeton, NJ\nView the full event details here: https://calendar.buffalo.edu/event/925-university-at-buffalo-mens-tennis-at-farnsworth-invitational/
+CATEGORIES:Home
+CONTACT:
+CLASS:PUBLIC
+UID:fb3300e0-9fc3-43f2-bcd1-ba3f13c6aaae
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:9/25 University at Buffalo Men's Tennis at Farnsworth Invitational
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261003T130000Z
+DTEND:20261003T210000Z
+DTSTAMP:20260925T143633Z
+LOCATION:Natural Sciences Complex - Room 225
+SUMMARY:AI Hackathon
+DESCRIPTION:The AI for Good Challenge is a three-day hackathon hosted by
+  UB’s Startup and Innovation Collaboratory in partnership w
+ ith TechBuffalo and other campus leaders, empowering studen
+ ts to develop AI-driven solutions to pressing societal issu
+ es.\nView the full event details here: https://calendar.buffalo.edu/event/ai-hackathon-3/
+CATEGORIES:Personal and Professional Development, Entrepreneurship and Commercialization
+CONTACT:Startup and Innovation Collaboratory,(716) 645-8111
+CLASS:PUBLIC
+UID:f9a9e74d-5765-4028-8acc-d4c841f071c3
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:AI Hackathon
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261006T203000Z
+DTEND:20261006T213000Z
+DTSTAMP:20260925T143633Z
+LOCATION:Student Union - Room 340
+SUMMARY:Innovate &  Caffeinate
+DESCRIPTION:A weekly gathering for innovators and makers at the Universi
+ ty at Buffalo. Networking is the best way to have your coff
+ ee!\nView the full event details here: https://calendar.buffalo.edu/event/innovate---caffeinate-1/
+CATEGORIES:Entrepreneurship and Commercialization
+CONTACT:Startup and Innovation Collaboratory,(716) 645-8111
+CLASS:PUBLIC
+UID:c054be84-4de8-4065-9208-f48be790752f
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Innovate &  Caffeinate
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+ORGANIZER:mailto:alumnilifelonglearning@buffalo.edu
+DTSTART:20260930T160000Z
+DTEND:20260930T170000Z
+DTSTAMP:20260925T143633Z
+LOCATION:
+SUMMARY:UB Alumni Webinar: Buying a Business Isn't Just For the Wealthy, It Is What Makes You Wealthy
+DESCRIPTION:See event website for more information and to register.\nView the full event details here: https://calendar.buffalo.edu/event/ub-alumni-webinar-buying-a-business-isnt-just-for-the-wealthy-it-is-what-makes-you-wealthy/
+CATEGORIES:
+CONTACT:alumnilifelonglearning@buffalo.edu
+CLASS:PUBLIC
+UID:3a1d5e10-bde5-4d4c-a647-68bd34c579e6
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:UB Alumni Webinar: Buying a Business Isn't Just For the Wealthy, It Is What Makes You Wealthy
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260928T160000Z
+DTEND:20260928T180000Z
+DTSTAMP:20260925T143633Z
+LOCATION:Capen Hall Next to International Admissions
+SUMMARY:OpXpo | Summit the STEAM Job + Internship Fair Pop-Up
+DESCRIPTION:Summit the STEAM Fair!\nView the full event details here: https://calendar.buffalo.edu/event/summit-the-steam-job--internship-fair-pop-up-2/
+CATEGORIES:Personal and Professional Development
+CONTACT:Career Design Center,(716) 645-2231
+CLASS:PUBLIC
+UID:22dc433c-d8a7-4660-b258-66737ec55c6d
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:OpXpo | Summit the STEAM Job + Internship Fair Pop-Up
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+ORGANIZER:mailto:raff@buffalo.edu
+DTSTART:20260925T180000Z
+DTEND:20260925T191500Z
+DTSTAMP:20260925T143633Z
+LOCATION:112 O'Brian Hall
+SUMMARY:Foster/Chemistry Colloquium: The Journey of Leveraging Biochemical Mechanism to Dissect Complex Methylome
+DESCRIPTION:\nView the full event details here: https://calendar.buffalo.edu/event/fosterchemistry-colloquium-the-journey-of-leveraging-biochemical-mechanism-to-dissect-complex-methylome/
+CATEGORIES:Arts and Sciences, Science and Technology
+CONTACT:Barbara Raff,raff@buffalo.edu,(716) 645-6805
+CLASS:PUBLIC
+UID:c74665e1-0995-4743-b694-693ee68a7944
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Foster/Chemistry Colloquium: The Journey of Leveraging Biochemical Mechanism to Dissect Complex Methylome
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+ORGANIZER:mailto:jenyrop@buffalo.edu
+DTSTART:20260927T160000Z
+DTEND:20260927T190000Z
+DTSTAMP:20260925T143633Z
+LOCATION:Broadview Arena - Yoga (Rm 144)
+SUMMARY:Quiet Reflection
+DESCRIPTION:Enjoy meditation, reflection, prayer and more in the REC Ref
+ lection Room, located at 144 Broadview Arena. Membership Re
+ quired.\nView the full event details here: https://calendar.buffalo.edu/event/quiet-reflection-295/
+CATEGORIES:Health and Wellness, Entertainment and Recreation
+CONTACT:Jessica Nyrop,jenyrop@buffalo.edu,(716) 645-2534
+CLASS:PUBLIC
+UID:a4ade5c9-74b8-4439-b28f-0537d36f2710
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Quiet Reflection
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+ORGANIZER:mailto:jenyrop@buffalo.edu
+DTSTART:20260926T160000Z
+DTEND:20260926T170000Z
+DTSTAMP:20260925T143633Z
+LOCATION:Broadview Arena - Dance Studio
+SUMMARY:Ignite
+DESCRIPTION:Ignite your strength with this full-body weightlifting class
+  designed to build muscle, increase strength, and improve o
+ verall fitness. For UB Students.\nView the full event details here: https://calendar.buffalo.edu/event/ignite-32/
+CATEGORIES:Health and Wellness, Entertainment and Recreation
+CONTACT:Jessica Nyrop,jenyrop@buffalo.edu,(716) 645-2534
+CLASS:PUBLIC
+UID:95bafba8-3154-483f-891e-2ca21067866a
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:Ignite
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+ORGANIZER:mailto:seas-exl@buffalo.edu
+DTSTART:20260928T190000Z
+DTEND:20260928T200000Z
+DTSTAMP:20260925T143633Z
+LOCATION:Bonner Hall - Room 118
+SUMMARY:SEAS DREAM Lab — Laser Cut Your Own Coaster!
+DESCRIPTION:Join us at the D.R.E.A.M. Lab for a hands-on workshop where 
+ you’ll learn how to bring your designs to life using the xT
+ ool P2S laser cutter. You will explore essential laser oper
+ ations such as vector cutting, line scoring, and surface en
+ graving guided by our staff.you wi\nView the full event details here: https://calendar.buffalo.edu/event/seas-dream-lab--laser-cut-your-own-coaster/
+CATEGORIES:Engineering and Applied Sciences, Personal and Professional Development, Science and Technology
+CONTACT:SEAS DREAM Lab,seas-exl@buffalo.edu,(716) 645-1285
+CLASS:PUBLIC
+UID:4b08a180-6d21-47ef-9d5c-bbea827d4493
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:SEAS DREAM Lab — Laser Cut Your Own Coaster!
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260929T210000Z
+DTEND:20260929T223000Z
+DTSTAMP:20260925T143633Z
+LOCATION:Davis Atrium
+SUMMARY:OpXpo | Meet-up: AI, Software, Digital Systems
+DESCRIPTION:Real talk leads to real opportunity.\nView the full event details here: https://calendar.buffalo.edu/event/opxpo--meet-up-ai-software-digital-systems/
+CATEGORIES:Personal and Professional Development, Entrepreneurship and Commercialization
+CONTACT:Career Design Center,(716) 645-2231
+CLASS:PUBLIC
+UID:11e7d04a-0b4d-4e7c-84d6-b9a03b3a3367
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:OpXpo | Meet-up: AI, Software, Digital Systems
+END:VALARM
+END:VEVENT
+END:VCALENDAR

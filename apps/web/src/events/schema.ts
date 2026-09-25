@@ -9,6 +9,34 @@ import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
 
 const isoDate = z.iso.date();
 
+/** Why a broad-calendar event belongs in a directory for Buffalo builders. */
+export const RELEVANCE_CATEGORIES = [
+  "startups",
+  "small-business",
+  "technology",
+  "making",
+  "careers",
+] as const;
+
+export const RELEVANCE_CATEGORY_LABELS: Record<
+  (typeof RELEVANCE_CATEGORIES)[number],
+  string
+> = {
+  startups: "Founders and startups",
+  "small-business": "Small business",
+  technology: "Technology",
+  making: "Making and fabrication",
+  careers: "Careers and skills",
+};
+
+export const EventRelevanceSchema = z.object({
+  category: z.enum(RELEVANCE_CATEGORIES),
+  /** Text from the event's own listing, checked by code before publishing. */
+  quote: z.string().min(1),
+});
+
+export type EventRelevance = z.infer<typeof EventRelevanceSchema>;
+
 /**
  * The one contract every event reader must satisfy: curated CSV rows, calendar
  * feeds, and AI extraction all produce records of this shape.
@@ -41,6 +69,9 @@ export const EventSourceRecordSchema = z
       .min(1)
       .nullable()
       .describe("Feed that produced the record; null for hand-curated rows."),
+    relevance: EventRelevanceSchema.optional().describe(
+      "Set only for events from broad calendars that passed classification.",
+    ),
   })
   .refine(
     (record) =>

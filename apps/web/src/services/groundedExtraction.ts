@@ -118,18 +118,18 @@ export interface ExtractionResult<T> {
 export function extractionCacheKey(
   request: ExtractionRequest<unknown>,
 ): string {
-  return createHash("sha256")
-    .update(
-      [
-        request.model ?? MODELS.FAST,
-        request.schemaName,
-        JSON.stringify(z.toJSONSchema(request.schema)),
-        request.instructions,
-        request.sourceUrl,
-        request.source,
-      ].join("\0"),
-    )
-    .digest("hex");
+  return contentHash([
+    request.model ?? MODELS.FAST,
+    request.schemaName,
+    JSON.stringify(z.toJSONSchema(request.schema)),
+    request.instructions,
+    request.sourceUrl,
+    request.source,
+  ]);
+}
+
+export function contentHash(parts: readonly string[]): string {
+  return createHash("sha256").update(parts.join("\0")).digest("hex");
 }
 
 export async function extractFromSource<T>(
@@ -154,4 +154,112 @@ export async function extractFromSource<T>(
   });
   await request.cache?.write(key, output);
   return { output, cached: false, usage };
+}
+
+export interface BatchItem {
+  id: string;
+  /** Everything the model sees about the item; the cache key hashes it. */
+  text: string;
+}
+
+export interface BatchStats {
+  calls: number;
+  cacheHits: number;
+  inputTokens: number;
+  outputTokens: number;
+}
+
+export interface BatchRequest<V extends { id: string }> {
+  items: readonly BatchItem[];
+  /** One verdict per item; the model must echo the item's id. */
+  verdict: ZodType<V>;
+  schemaName: string;
+  instructions: string;
+  batchSize: number;
+  cache?: ExtractionCache;
+  /** null means cache only: uncached items come back as pending. */
+  create: typeof createStructuredResponse | null;
+  model?: ModelId;
+}
+
+export interface BatchResult<V> {
+  verdicts: Map<string, V>;
+  /** Items with no verdict: no model available, or the model skipped them. */
+  pending: string[];
+  stats: BatchStats;
+}
+
+/**
+ * Asks for one verdict per item, many items per call. Verdicts are cached per
+ * item by content, so an unchanged item is never sent again no matter which
+ * batch it lands in. Callers still verify every verdict against the item.
+ */
+export async function batchedVerdicts<V extends { id: string }>(
+  request: BatchRequest<V>,
+): Promise<BatchResult<V>> {
+  const model = request.model ?? MODELS.FAST;
+  const jsonSchema = JSON.stringify(z.toJSONSchema(request.verdict));
+  const keyFor = (item: BatchItem) =>
+    contentHash([
+      model,
+      request.schemaName,
+      jsonSchema,
+      request.instructions,
+      item.text,
+    ]);
+  const verdicts = new Map<string, V>();
+  const stats: BatchStats = {
+    calls: 0,
+    cacheHits: 0,
+    inputTokens: 0,
+    outputTokens: 0,
+  };
+  const uncached: BatchItem[] = [];
+  for (const item of request.items) {
+    const cached = request.verdict.safeParse(
+      await request.cache?.read(keyFor(item)),
+    );
+    if (cached.success) {
+      verdicts.set(item.id, { ...cached.data, id: item.id });
+      stats.cacheHits += 1;
+    } else {
+      uncached.push(item);
+    }
+  }
+  if (request.create) {
+    const schema = z.object({ verdicts: z.array(request.verdict) });
+    for (let index = 0; index < uncached.length; index += request.batchSize) {
+      const batch = uncached.slice(index, index + request.batchSize);
+      const byId = new Map(batch.map((item) => [item.id, item]));
+      const { output, usage } = await request.create({
+        model,
+        schema,
+        schemaName: request.schemaName,
+        instructions: request.instructions,
+        input: batch
+          .map((item) => `ITEM ${item.id}\n${item.text}`)
+          .join("\n\n---\n\n"),
+        maxOutputTokens: 200 * batch.length + 500,
+      });
+      stats.calls += 1;
+      stats.inputTokens += usage.inputTokens;
+      stats.outputTokens += usage.outputTokens;
+      for (const verdict of output.verdicts) {
+        const item = byId.get(verdict.id);
+        // Unknown ids and repeats are ignored; the first answer counts.
+        if (!item || verdicts.has(item.id)) {
+          continue;
+        }
+        verdicts.set(item.id, verdict);
+        await request.cache?.write(keyFor(item), verdict);
+      }
+    }
+  }
+  return {
+    verdicts,
+    pending: request.items
+      .filter((item) => !verdicts.has(item.id))
+      .map((item) => item.id),
+    stats,
+  };
 }

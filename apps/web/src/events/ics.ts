@@ -12,8 +12,30 @@ export interface FeedParseResult {
   outOfScopeCount: number;
   cancelledCount: number;
   pastCount: number;
+  /** Dropped by the keyword pre-filter before any model call ("classify" feeds). */
+  prefilteredCount: number;
+  /** Classified as not relevant to Buffalo builders ("classify" feeds). */
+  notRelevantCount: number;
   /** Events the reader cannot represent yet, with the reason. */
   rejected: string[];
+  /**
+   * Record id to the listing's own words (title, categories, description).
+   * Relevance quotes are checked against this text; it is never published.
+   */
+  listingText: Map<string, string>;
+}
+
+export function emptyFeedResult(): FeedParseResult {
+  return {
+    records: [],
+    outOfScopeCount: 0,
+    cancelledCount: 0,
+    pastCount: 0,
+    prefilteredCount: 0,
+    notRelevantCount: 0,
+    rejected: [],
+    listingText: new Map(),
+  };
 }
 
 const dateFormat = new Intl.DateTimeFormat("en-CA", {
@@ -28,23 +50,26 @@ const timeFormat = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 
-function localDate(date: Date): string {
+export function localDate(date: Date): string {
   return dateFormat.format(date);
 }
 
 /** Matches the curated CSV phrasing: "2026-09-29 4:30 PM to 6:00 PM". */
+export function localDateTimeRange(start: Date, end: Date | null): string {
+  const range = end
+    ? `${timeFormat.format(start)} to ${timeFormat.format(end)}`
+    : timeFormat.format(start);
+  return `${localDate(start)} ${range}`;
+}
+
 function dateOrCadence(start: ICAL.Time, end: ICAL.Time | null): string {
   if (start.isDate) {
     return localDate(start.toJSDate());
   }
-  const startDate = start.toJSDate();
-  const range = end
-    ? `${timeFormat.format(startDate)} to ${timeFormat.format(end.toJSDate())}`
-    : timeFormat.format(startDate);
-  return `${localDate(startDate)} ${range}`;
+  return localDateTimeRange(start.toJSDate(), end?.toJSDate() ?? null);
 }
 
-function slug(value: string): string {
+export function slug(value: string): string {
   return value
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -82,6 +107,21 @@ function eventUrl(event: ICAL.Event, feed: EventFeed): string | null {
   );
 }
 
+/** Title, categories, and description, minus the calendar's link boilerplate. */
+function listingText(event: ICAL.Event): string {
+  const categories = event.component
+    .getAllProperties("categories")
+    .flatMap((property) => property.getValues().map(String))
+    .filter(Boolean);
+  const description = (event.description ?? "")
+    .replace(/View the full event details here:\s*\S+/gi, "")
+    .trim();
+  return [event.summary, categories.join(", "), description]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
 /** Meetup omits LOCATION entirely, so an empty location is unknown, not online. */
 function isOnline(location: string): boolean {
   return (
@@ -100,16 +140,16 @@ export function parseIcsFeed(
     ICAL.TimezoneService.register(zone);
   }
   const today = localDate(now);
-  const result: FeedParseResult = {
-    records: [],
-    outOfScopeCount: 0,
-    cancelledCount: 0,
-    pastCount: 0,
-    rejected: [],
-  };
+  const result = emptyFeedResult();
   const ids = new Set<string>();
+  const components = calendar.getAllSubcomponents("vevent");
+  if (feed.maxEvents !== undefined && components.length >= feed.maxEvents) {
+    throw new Error(
+      `feed returned ${components.length} events, its ${feed.maxEvents}-event cap; the list may be truncated`,
+    );
+  }
 
-  for (const component of calendar.getAllSubcomponents("vevent")) {
+  for (const component of components) {
     const event = new ICAL.Event(component);
     const label = event.summary || event.uid || "untitled event";
     if (
@@ -172,6 +212,7 @@ export function parseIcsFeed(
     });
     if (parsed.success) {
       result.records.push(parsed.data);
+      result.listingText.set(id, listingText(event));
     } else {
       result.rejected.push(`${label}: ${parsed.error.issues[0]?.message}`);
     }

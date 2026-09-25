@@ -7,7 +7,13 @@ export interface FeedAttempt {
   attemptedAt: string;
   outcome:
     | { ok: true; result: FeedParseResult }
-    | { ok: false; error: string; skipped?: boolean };
+    | {
+        ok: false;
+        error: string;
+        skipped?: boolean;
+        /** What a skipped "classify" feed saw before it stopped. */
+        seen?: { observed: number; prefiltered: number; pending: number };
+      };
 }
 
 export interface FeedRun {
@@ -20,6 +26,12 @@ export interface FeedRun {
   outOfScope: number;
   cancelled: number;
   past: number;
+  /** "classify" feeds: dropped by the keyword pre-filter. */
+  prefiltered: number;
+  /** "classify" feeds: judged not relevant by the model. */
+  notRelevant: number;
+  /** "classify" feeds: candidates still waiting for a verdict. */
+  awaitingClassification: number;
   rejected: string[];
   reason: string | null;
 }
@@ -38,7 +50,7 @@ export function eventUrlKey(value: string): string {
  * curated row for the same event keeps its id (so public URLs stay stable) and
  * its reviewed host, family, type, audience, and image.
  */
-function overlay(
+export function overlay(
   feedRecord: EventSourceRecord,
   curated: EventSourceRecord,
 ): EventSourceRecord {
@@ -96,11 +108,17 @@ export function mergeEventRecords(input: {
       runs.push({
         ...base,
         status: "healthy",
-        observed: result.records.length,
+        observed:
+          result.records.length +
+          result.prefilteredCount +
+          result.notRelevantCount,
         published: 0,
         outOfScope: result.outOfScopeCount,
         cancelled: result.cancelledCount,
         past: result.pastCount,
+        prefiltered: result.prefilteredCount,
+        notRelevant: result.notRelevantCount,
+        awaitingClassification: 0,
         rejected: result.rejected,
         reason: null,
       });
@@ -116,11 +134,14 @@ export function mergeEventRecords(input: {
             : attempt.outcome.skipped
               ? "skipped"
               : "failed",
-        observed: 0,
+        observed: attempt.outcome.seen?.observed ?? 0,
         published: 0,
         outOfScope: 0,
         cancelled: 0,
         past: 0,
+        prefiltered: attempt.outcome.seen?.prefiltered ?? 0,
+        notRelevant: 0,
+        awaitingClassification: attempt.outcome.seen?.pending ?? 0,
         rejected: [],
         reason: attempt.outcome.error,
       });

@@ -8,6 +8,7 @@ import {
   findComposedEvent,
   findComposedOrganization,
 } from "@/composition/runtime";
+import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPublicSpaceForEvent } from "@/spaces/eventLinkage";
 
@@ -171,6 +172,16 @@ export default async function EventDetailPage({ params }: Props) {
     ["Audience", view.audience],
     ["Type", view.type],
     ["Status", view.status],
+    // Events from broad calendars carry the listing's own words that earned
+    // them a place here, checked against the listing before publishing.
+    ...(record.relevance
+      ? ([
+          [
+            "Why it's listed",
+            `${RELEVANCE_CATEGORY_LABELS[record.relevance.category]}: “${record.relevance.quote}”`,
+          ],
+        ] as const)
+      : []),
   ] as const;
 
   return (
