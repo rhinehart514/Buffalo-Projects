@@ -1,0 +1,131 @@
+import { savedEventAlerts, type SavedEventAlert } from "./alerts";
+import { diffRecords } from "./diff";
+import {
+  diffEvents,
+  eventKey,
+  eventRekey,
+  type EventChangeSet,
+  type EventIdentity,
+} from "./events";
+import {
+  advanceLedger,
+  removedKeys,
+  type FirstSeenEntries,
+  type FirstSeenLedger,
+  type LedgerStep,
+} from "./firstSeen";
+import { diffJobs, jobKey, type JobChangeSet, type JobIdentity } from "./jobs";
+
+import type { EventSourceRecord } from "@/events/schema";
+import type { PublishedJob } from "@/jobs/publishedSnapshot";
+
+export interface Snapshot<T> {
+  generatedAt: string;
+  records: readonly T[];
+}
+
+export interface DataChanges {
+  jobs: JobChangeSet & { beforeGeneratedAt: string; afterGeneratedAt: string };
+  events: EventChangeSet & {
+    beforeGeneratedAt: string;
+    afterGeneratedAt: string;
+  };
+  savedEventAlerts: SavedEventAlert[];
+}
+
+function latest(...timestamps: string[]): string {
+  return timestamps.reduce((left, right) =>
+    Date.parse(right) > Date.parse(left) ? right : left,
+  );
+}
+
+/** The ledger only needs identities, so it can replay snapshots of any age. */
+export function ledgerStep<T>(
+  before: readonly T[],
+  after: readonly T[],
+  key: (record: T) => string,
+  rekey?: (record: T) => string | null,
+): LedgerStep {
+  const diff = diffRecords({ before, after, key, rekey, fields: {} });
+  return {
+    added: diff.added.map(key),
+    removed: diff.removed.map(key),
+    rekeyed: diff.changed.map((change) => ({
+      from: change.previousKey,
+      to: change.key,
+    })),
+  };
+}
+
+export function advanceJobs(
+  entries: FirstSeenEntries,
+  before: Snapshot<JobIdentity>,
+  after: Snapshot<JobIdentity>,
+): FirstSeenEntries {
+  return advanceLedger(
+    entries,
+    ledgerStep(before.records, after.records, jobKey),
+    after.generatedAt,
+  );
+}
+
+export function advanceEvents(
+  entries: FirstSeenEntries,
+  before: Snapshot<EventIdentity>,
+  after: Snapshot<EventIdentity>,
+): FirstSeenEntries {
+  return advanceLedger(
+    entries,
+    ledgerStep(before.records, after.records, eventKey, eventRekey),
+    after.generatedAt,
+  );
+}
+
+/**
+ * Typed changes between two committed states of both published artifacts,
+ * plus the first-seen ledger advanced to the newer state.
+ */
+export function computeDataChanges(input: {
+  jobs: { before: Snapshot<PublishedJob>; after: Snapshot<PublishedJob> };
+  events: {
+    before: Snapshot<EventSourceRecord>;
+    after: Snapshot<EventSourceRecord>;
+  };
+  ledger: FirstSeenLedger;
+}): { changes: DataChanges; ledger: FirstSeenLedger } {
+  const { jobs, events, ledger } = input;
+  const eventChanges = diffEvents(
+    events.before.records,
+    events.after.records,
+    events.after.generatedAt.slice(0, 10),
+  );
+  const changes: DataChanges = {
+    jobs: {
+      beforeGeneratedAt: jobs.before.generatedAt,
+      afterGeneratedAt: jobs.after.generatedAt,
+      ...diffJobs(
+        jobs.before.records,
+        jobs.after.records,
+        removedKeys(ledger.jobs),
+      ),
+    },
+    events: {
+      beforeGeneratedAt: events.before.generatedAt,
+      afterGeneratedAt: events.after.generatedAt,
+      ...eventChanges,
+    },
+    savedEventAlerts: savedEventAlerts(eventChanges),
+  };
+  return {
+    changes,
+    ledger: {
+      updatedAt: latest(
+        ledger.updatedAt,
+        jobs.after.generatedAt,
+        events.after.generatedAt,
+      ),
+      jobs: advanceJobs(ledger.jobs, jobs.before, jobs.after),
+      events: advanceEvents(ledger.events, events.before, events.after),
+    },
+  };
+}
