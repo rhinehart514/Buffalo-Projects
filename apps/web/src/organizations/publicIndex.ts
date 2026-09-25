@@ -10,7 +10,6 @@ import { getPublicJobs } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import {
   PUBLIC_IDENTITY_REGISTRY,
-  createPublicIdentityRegistry,
   organizationIdentity,
 } from "@/publicData/identity";
 
@@ -72,19 +71,10 @@ function jobOrganization(job: PublishedJob): {
   readonly observedAt: string;
 } | null {
   const name = job.employer?.trim();
-  const sourceId = job.sourceId.trim();
-  if (!name || !sourceId) {
+  if (!name) {
     return null;
   }
-  try {
-    return {
-      id: organizationIdentity(name, { sourceId }).id,
-      name,
-      observedAt: job.checkedAt,
-    };
-  } catch {
-    return null;
-  }
+  return { id: organizationIdentity(name).id, name, observedAt: job.checkedAt };
 }
 
 interface Candidate {
@@ -210,39 +200,16 @@ export function derivePublicOrganizations(
     .sort((left, right) => left.displayName.localeCompare(right.displayName));
 }
 
-/** Build one operation-scoped index, preserving canonical and legacy lookups. */
+/** Build one operation-scoped index keyed by organization ID and slug. */
 export function createDerivedPublicOrganizationLookup(
   options: DerivedOrganizationOptions = {},
 ): (idOrSlug: string) => OrganizationRecordV1 | null {
   const organizations = derivePublicOrganizations(options);
-  const byIdentifier = new Map<string, OrganizationRecordV1 | null>();
-  const byId = new Map(organizations.map((record) => [record.id, record]));
+  const byIdentifier = new Map<string, OrganizationRecordV1>();
   for (const organization of organizations) {
     for (const identifier of [organization.id, organization.slug]) {
       if (!byIdentifier.has(identifier)) {
         byIdentifier.set(identifier, organization);
-      }
-    }
-  }
-
-  // Canonical IDs/slugs take precedence over source-scoped legacy aliases.
-  const unreviewed = createPublicIdentityRegistry({});
-  const events = options.readers?.listEvents?.() ?? INDEXABLE_EVENTS;
-  for (const event of events) {
-    const legacy = organizationIdentity(
-      event.organization.name,
-      { sourceId: event.source.id },
-      unreviewed,
-    );
-    if (legacy.id === event.organization.id) {
-      continue;
-    }
-    for (const identifier of [
-      legacy.id,
-      provisionalOrganizationSlug(legacy.name, legacy.id, true),
-    ]) {
-      if (!byIdentifier.has(identifier)) {
-        byIdentifier.set(identifier, byId.get(event.organization.id) ?? null);
       }
     }
   }

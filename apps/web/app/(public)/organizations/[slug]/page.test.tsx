@@ -98,15 +98,50 @@ describe("OrganizationPage", () => {
       "href",
       "/events/open-studio",
     );
+    expect(screen.getByText("Thu, Sep 10 · Buffalo, NY")).toBeInTheDocument();
+    expect(screen.queryByText(/jobs-source/)).not.toBeInTheDocument();
+    expect(screen.getByText("Where this comes from")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "test.example.org ↗" }),
+    ).toHaveAttribute("href", "https://test.example.org/careers");
+    expect(
+      screen.getByRole("link", { name: /Request access/ }),
+    ).toHaveAttribute("href", "/organizations/test-organization/claim");
+  });
+
+  it("summarizes listings and hides empty sections when nothing is authored", async () => {
+    findPublicOrganization.mockResolvedValue({
+      found: true,
+      projection: {
+        ...projection,
+        organization: {
+          ...projection.organization,
+          canonicalWebsite: null,
+          authoredDescription: null,
+          authoredLinks: [],
+        },
+        jobs: [],
+      },
+    });
+    const element = await OrganizationPage({
+      params: Promise.resolve({ slug: "test-organization" }),
+    });
+    render(element);
+
     expect(
       screen.getByText(
-        /Event hosts keep control of registration, timing, capacity, and attendance/i,
+        "Test Organization has 1 upcoming event listed on Buffalo Projects.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText("Source and stewardship")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Request early access" }),
-    ).toHaveAttribute("href", "/organizations/test-organization/claim");
+      screen.queryByRole("heading", { name: "Open roles" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /Open roles/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Upcoming events/ }),
+    ).toHaveAttribute("href", "#organization-events");
   });
 
   it("uses the stable Organization URL in metadata", async () => {

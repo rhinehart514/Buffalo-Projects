@@ -35,9 +35,7 @@ export const SPACE_PLANNING_SOURCE: SpaceSourceEvidence = {
   ],
 };
 
-const FRANKLIN_OPERATOR = organizationIdentity("469 Franklin Makerspace", {
-  sourceId: SPACE_PLANNING_SOURCE.id,
-});
+const FRANKLIN_OPERATOR = organizationIdentity("469 Franklin Makerspace");
 
 const FRANKLIN_PLACE: SpacePlaceProjection & { readonly address: string } = {
   ...placeIdentity("469 Franklin Makerspace", {
@@ -98,9 +96,7 @@ const FRANKLIN_COMPATIBILITY: LegacySpaceCompatibility = {
     owns: ["property access", "building rules", "operator-owned equipment"],
   },
   buffaloProjects: {
-    organization: organizationIdentity("Buffalo Projects", {
-      sourceId: SPACE_PLANNING_SOURCE.id,
-    }),
+    organization: organizationIdentity("Buffalo Projects"),
     role: "prospective technology contributor",
     owns: [
       "Buffalo Projects technology",

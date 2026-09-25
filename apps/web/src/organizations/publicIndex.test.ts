@@ -5,17 +5,31 @@ import {
   EVENTS_SOURCE_GENERATED_AT,
 } from "@/data/buffalo-events";
 import { normalizeEventRecord } from "@/events/pipeline";
-import {
-  createPublicIdentityRegistry,
-  organizationIdentity,
-} from "@/publicData/identity";
 import { projectPublicOrganization } from "./projections";
 import {
   createDerivedPublicOrganizationLookup,
   derivePublicOrganizations,
-  findDerivedPublicOrganization,
-  provisionalOrganizationSlug,
 } from "./publicIndex";
+
+describe("unreviewed hosts across event pages", () => {
+  const host = "Buffalo Game Space";
+  const events = EVENT_SOURCE_RECORDS.filter(
+    (record) => record.host === host,
+  ).map((record) => normalizeEventRecord(record, EVENTS_SOURCE_GENERATED_AT));
+  const readers = { listJobs: () => [], listEvents: () => events };
+
+  it("lists one organization under the plain slug", () => {
+    expect(new Set(events.map((event) => event.source.id)).size).toBe(
+      events.length,
+    );
+    expect(events.length).toBeGreaterThan(1);
+    const organizations = derivePublicOrganizations({ readers });
+    expect(organizations.map((organization) => organization.slug)).toEqual([
+      "buffalo-game-space",
+    ]);
+    expect(organizations[0]!.identityState).toBe("provisional");
+  });
+});
 
 describe("library organization identity", () => {
   const events = EVENT_SOURCE_RECORDS.filter(
@@ -42,53 +56,21 @@ describe("library organization identity", () => {
     );
   });
 
-  it("resolves each previous source-scoped listing to the consolidated organization", () => {
-    const organization = derivePublicOrganizations({ readers })[0]!;
-    for (const event of events) {
-      const old = organizationIdentity(
-        event.organization.name,
-        { sourceId: event.source.id },
-        createPublicIdentityRegistry({}),
-      );
-      const oldSlug = provisionalOrganizationSlug(old.name, old.id, true);
-      expect(findDerivedPublicOrganization(oldSlug, { readers })?.id).toBe(
-        organization.id,
-      );
-    }
-  });
-
-  it("reuses a snapshot for canonical and legacy lookups without rereading sources", () => {
+  it("reuses one snapshot for ID and slug lookups without rereading sources", () => {
     const listJobs = vi.fn(() => []);
     const listEvents = vi.fn(() => events);
     const lookup = createDerivedPublicOrganizationLookup({
       readers: { listJobs, listEvents },
     });
-    const sourceReadCounts = [
-      listJobs.mock.calls.length,
-      listEvents.mock.calls.length,
-    ];
     const organization = derivePublicOrganizations({ readers })[0]!;
     for (let index = 0; index < 10; index += 1) {
       expect(lookup(organization.id)).toEqual(organization);
       expect(lookup(` ${organization.slug} `)).toEqual(organization);
       expect(lookup("unknown-organization")).toBeNull();
       expect(lookup(" ")).toBeNull();
-      for (const event of events) {
-        const old = organizationIdentity(
-          event.organization.name,
-          { sourceId: event.source.id },
-          createPublicIdentityRegistry({}),
-        );
-        expect(lookup(old.id)?.id).toBe(organization.id);
-        expect(
-          lookup(provisionalOrganizationSlug(old.name, old.id, true))?.id,
-        ).toBe(organization.id);
-      }
     }
-    expect([listJobs.mock.calls.length, listEvents.mock.calls.length]).toEqual(
-      sourceReadCounts,
-    );
     expect(listJobs).toHaveBeenCalledTimes(1);
+    expect(listEvents).toHaveBeenCalledTimes(1);
   });
 
   it("keeps lookups independent when source data changes between operations", () => {

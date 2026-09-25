@@ -95,7 +95,7 @@ export function normalizeEventRecord(
     occurrenceDates: dates,
     seriesId: eventSeriesId(record),
     source,
-    organization: organizationIdentity(host, { sourceId: source.id }, registry),
+    organization: organizationIdentity(host, registry),
     place: eventPlace(record.venue, source.id, registry),
   };
 }
