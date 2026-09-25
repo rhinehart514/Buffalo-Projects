@@ -1,9 +1,10 @@
-import type {
-  JobSourceRun,
-  JobsSnapshotCoverage,
-  PublishedJob,
-  PublishedJobsSnapshot,
-} from "./publishedSnapshot";
+import {
+  JOBS_SNAPSHOT_SCHEMA_VERSION,
+  type JobSourceRun,
+  type JobsSnapshotCoverage,
+  type PublishedJob,
+  type PublishedJobsSnapshot,
+} from "./schema";
 import { normalizeSafeUrl } from "./urlSafety";
 
 import { validateSourceLedgerRuns } from "@/publicData/sourceLedger";
@@ -339,7 +340,7 @@ export function validatePublishedSnapshot(
 ): string[] {
   const errors = validateSourceLedgerRuns(snapshot.sourceRuns);
   const schemaVersion: unknown = snapshot.schemaVersion;
-  if (schemaVersion !== 1) {
+  if (schemaVersion !== JOBS_SNAPSHOT_SCHEMA_VERSION) {
     errors.push(`unsupported schemaVersion ${String(schemaVersion)}`);
   }
   if (timestamp(snapshot.generatedAt) === null) {

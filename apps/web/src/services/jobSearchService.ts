@@ -2,6 +2,14 @@ import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
+import type {
+  CompensationPeriod,
+  NormalizedJobPosting,
+  OpportunityKind,
+  Sector,
+  SourceTier,
+  WorkMode,
+} from "@/jobs/schema";
 import {
   postingCursorKey,
   cursorDate,
@@ -11,14 +19,6 @@ import {
   toPublicJob,
   type CursorKey,
 } from "@/jobs/searchHelpers";
-import type {
-  CompensationPeriod,
-  NormalizedJobPosting,
-  OpportunityKind,
-  Sector,
-  SourceTier,
-  WorkMode,
-} from "@/jobs/types";
 
 export const JOB_SEARCH_DEFAULT_LIMIT = 20;
 export const JOB_SEARCH_MAX_LIMIT = 50;

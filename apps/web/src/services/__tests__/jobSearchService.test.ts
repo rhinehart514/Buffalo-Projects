@@ -1,4 +1,5 @@
 import { toPublicJob } from "@/jobs/searchHelpers";
+import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import { describe, expect, it } from "vitest";
 
@@ -20,8 +21,8 @@ function fixturePosting(
   id: string,
   overrides: Parameters<typeof normalizeJobPosting>[0] = {},
 ): PublishedJob {
-  return {
-    ...normalizeJobPosting({
+  return publishedJob(
+    normalizeJobPosting({
       id,
       externalId: id,
       title: `Fixture opening ${id}`,
@@ -45,13 +46,13 @@ function fixturePosting(
       },
       ...overrides,
     }),
-    checkedAt: "2026-08-26T17:00:00.000Z",
-    evidenceBasis: "checked-at-source",
-  };
+    "2026-08-26T17:00:00.000Z",
+    "checked-at-source",
+  );
 }
 
 const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   generatedAt: "2026-08-26T18:00:00.000Z",
   jobs: [
     fixturePosting("text", { title: "Tapecon operator" }),

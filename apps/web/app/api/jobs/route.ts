@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 
 import { getPublicJobs } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import type {
+  NormalizedJobPosting,
+  OpportunityKind,
+  Sector,
+  SourceTier,
+  WorkMode,
+} from "@/jobs/schema";
 import {
   postingCursorKey,
   cursorDate,
@@ -11,13 +18,6 @@ import {
   toPublicJob,
   type CursorKey,
 } from "@/jobs/searchHelpers";
-import type {
-  NormalizedJobPosting,
-  OpportunityKind,
-  Sector,
-  SourceTier,
-  WorkMode,
-} from "@/jobs/types";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

@@ -3,7 +3,7 @@ import type {
   CompensationPeriod,
   CompensationProvenance,
   NormalizedJobPosting,
-} from "./types";
+} from "./schema";
 
 export interface CursorKey {
   postedAt: string | null;

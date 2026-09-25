@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { publishedJob } from "../facts";
 import { normalizeJobPosting } from "../normalize";
 import type { PublishedJob, PublishedJobsSnapshot } from "../publishedSnapshot";
 import {
@@ -41,9 +42,7 @@ function job(
     freshness: "current",
   });
   return {
-    ...normalized,
-    checkedAt: NOW.toISOString(),
-    evidenceBasis: "checked-at-source",
+    ...publishedJob(normalized, NOW.toISOString(), "checked-at-source"),
     ...overrides,
   };
 }
@@ -169,7 +168,7 @@ describe("jobs snapshot publication", () => {
       },
     ];
     const snapshot: PublishedJobsSnapshot = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       generatedAt: NOW.toISOString(),
       jobs,
       coverage: {
@@ -210,7 +209,7 @@ describe("jobs snapshot publication", () => {
       },
     ];
     const snapshot: PublishedJobsSnapshot = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       generatedAt: NOW.toISOString(),
       jobs,
       coverage: buildCoverage(jobs, sourceRuns),

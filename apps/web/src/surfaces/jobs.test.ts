@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 
@@ -36,11 +37,11 @@ describe("Jobs surface projection", () => {
       sourceTier: "canonical-employer",
       freshness: "current",
     });
-    const job: PublishedJob = {
-      ...normalized,
-      checkedAt: "2026-08-31T12:00:00.000Z",
-      evidenceBasis: "checked-at-source",
-    };
+    const job: PublishedJob = publishedJob(
+      normalized,
+      "2026-08-31T12:00:00.000Z",
+      "checked-at-source",
+    );
 
     const projection = projectJobOpening(job, {
       status: "granted",
@@ -82,11 +83,11 @@ describe("Jobs surface projection", () => {
       sourceTier: "canonical-employer",
       freshness: "current",
     });
-    const job: PublishedJob = {
-      ...normalized,
-      checkedAt: "2026-08-31T12:00:00.000Z",
-      evidenceBasis: "checked-at-source",
-    };
+    const job: PublishedJob = publishedJob(
+      normalized,
+      "2026-08-31T12:00:00.000Z",
+      "checked-at-source",
+    );
 
     const projection = projectJobOpening(job, {
       status: "granted",

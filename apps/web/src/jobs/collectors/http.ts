@@ -2,14 +2,8 @@ import {
   normalizeImageProvenance as imageProvenance,
   normalizeImageReviewState as imageReviewState,
 } from "../imageMetadata";
-import type {
-  EmploymentType,
-  ImageReference,
-  RawJobPosting,
-  RawJobSource,
-  RawLocation,
-  WorkMode,
-} from "../types";
+import type { EmploymentType, ImageReference, WorkMode } from "../schema";
+import type { RawJobPosting, RawJobSource, RawLocation } from "../types";
 import { normalizeSafeUrl, type UrlSafetyOptions } from "../urlSafety";
 
 import { readResponseText as readBoundedResponseText } from "./responseBody";
