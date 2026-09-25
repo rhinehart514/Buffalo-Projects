@@ -1,4 +1,4 @@
-import { toPublicJob } from "@/jobs/searchHelpers";
+import { InvalidCursorError, toPublicJob } from "@/jobs/searchHelpers";
 import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import { describe, expect, it } from "vitest";
@@ -9,7 +9,6 @@ import type {
 } from "@/jobs/publishedSnapshot";
 
 import {
-  InvalidJobSearchCursorError,
   JOB_SEARCH_DEFAULT_LIMIT,
   searchPublishedJobs,
   type JobSearchQuery,
@@ -53,8 +52,21 @@ function fixturePosting(
   return { ...job, facts: { ...job.facts, ...facts } };
 }
 
+function classifiedPosting(
+  id: string,
+  classified: PublishedJob["classified"],
+): PublishedJob {
+  return {
+    ...fixturePosting(id, {
+      workMode: "unknown",
+      postedAt: "2026-08-10T12:00:00.000Z",
+    }),
+    classified,
+  };
+}
+
 const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   generatedAt: "2026-08-26T18:00:00.000Z",
   jobs: [
     fixturePosting("text", { title: "Tapecon operator" }),
@@ -92,6 +104,18 @@ const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
     fixturePosting("second-page", {
       postedAt: "2026-08-19T12:00:00.000Z",
     }),
+    classifiedPosting("classified", {
+      degree: { value: "not_required", confidence: 0.96 },
+      workMode: { value: "unstated", confidence: 0.7 },
+      seniority: { value: "entry", confidence: 0.94 },
+      builderFit: { value: 0.67, confidence: 0.8 },
+    }),
+    classifiedPosting("builder", {
+      degree: null,
+      workMode: null,
+      seniority: null,
+      builderFit: { value: 1, confidence: 0.95 },
+    }),
   ],
   coverage: {
     activePostingCount: 9,
@@ -118,8 +142,10 @@ function query(overrides: Partial<JobSearchQuery> = {}): JobSearchQuery {
     compensationPeriod: null,
     payDisclosed: false,
     noDegreeRequired: false,
+    seniority: null,
     skill: null,
     newSince: null,
+    sort: "newest",
     cursor: null,
     limit: JOB_SEARCH_DEFAULT_LIMIT,
     ...overrides,
@@ -163,7 +189,12 @@ describe("published Jobs search", () => {
     ["minimum disclosed pay", { minPay: 85_000 }, 0],
     ["disclosed pay at the minimum", { minPay: 80_000 }, 1],
     ["disclosed pay", { payDisclosed: true }, 1],
-    ["no degree required", { noDegreeRequired: true }, 1],
+    [
+      "no degree required (stated or classified)",
+      { noDegreeRequired: true },
+      2,
+    ],
+    ["classified seniority", { seniority: "entry" }, 1],
     ["skill tag", { skill: "Python" }, 1],
     ["new since", { newSince: new Date("2026-08-21T00:00:00.000Z") }, 1],
   ] as const)(
@@ -179,6 +210,51 @@ describe("published Jobs search", () => {
     },
   );
 
+  it("orders by accepted builder fit and pages through that order", async () => {
+    const first = await searchPublishedJobs(
+      query({ sort: "builder-fit", limit: 1 }),
+      { now: NOW, snapshot: FIXTURE_SNAPSHOT },
+    );
+    const second = await searchPublishedJobs(
+      query({
+        sort: "builder-fit",
+        limit: 1,
+        cursor: first.pagination.nextCursor,
+      }),
+      { now: NOW, snapshot: FIXTURE_SNAPSHOT },
+    );
+    const everything = await searchPublishedJobs(
+      query({ sort: "builder-fit", limit: 50 }),
+      { now: NOW, snapshot: FIXTURE_SNAPSHOT },
+    );
+
+    expect(first.jobs[0]?.externalId).toBe("builder");
+    expect(second.jobs[0]?.externalId).toBe("classified");
+    // Unknown fit keeps the newest-first order after every rated opening.
+    expect(everything.jobs[2]?.externalId).toBe("new-since");
+    expect(everything.jobs).toHaveLength(FIXTURE_SNAPSHOT.jobs.length);
+  });
+
+  it("says whether each attribute is from the posting or classified", async () => {
+    const result = await searchPublishedJobs(
+      query({ noDegreeRequired: true }),
+      { now: NOW, snapshot: FIXTURE_SNAPSHOT },
+    );
+    const byId = new Map(result.jobs.map((job) => [job.externalId, job]));
+
+    expect(byId.get("no-degree")?.attributes.degree).toEqual({
+      value: "not_required",
+      basis: "posting",
+      confidence: null,
+    });
+    expect(byId.get("classified")?.attributes).toEqual({
+      workMode: null,
+      degree: { value: "not_required", basis: "classified", confidence: 0.96 },
+      seniority: { value: "entry", basis: "classified", confidence: 0.94 },
+      builderFit: 0.67,
+    });
+  });
+
   it.each(["", "not-a-cursor", "eyJ0aWUiOjF9"])(
     "rejects an invalid cursor (%s)",
     async (cursor) => {
@@ -187,7 +263,7 @@ describe("published Jobs search", () => {
           now: NOW,
           snapshot: FIXTURE_SNAPSHOT,
         }),
-      ).rejects.toBeInstanceOf(InvalidJobSearchCursorError);
+      ).rejects.toBeInstanceOf(InvalidCursorError);
     },
   );
 

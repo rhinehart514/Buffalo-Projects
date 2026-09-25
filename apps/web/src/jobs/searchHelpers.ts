@@ -1,5 +1,11 @@
 import { isPostingActiveAtRead } from "./activeEvidence";
-import { factWorkMode } from "./facts";
+import {
+  builderFit,
+  factWorkMode,
+  jobDegree,
+  jobSeniority,
+  jobWorkMode,
+} from "./facts";
 import type {
   CompensationPeriod,
   CompensationProvenance,
@@ -8,10 +14,18 @@ import type {
   PublishedJob,
 } from "./schema";
 
+/** How search results are ordered; both page by cursor. */
+export const JOB_SORTS = ["newest", "builder-fit"] as const;
+export type JobSort = (typeof JOB_SORTS)[number];
+
 export interface CursorKey {
+  /** Accepted builder fit (0-1), or null when unknown. */
+  fit: number | null;
   postedAt: string | null;
   tie: string;
 }
+
+export class InvalidCursorError extends Error {}
 
 function isPublicUrl(value: string | null | undefined): value is string {
   return Boolean(value && /^https?:\/\//i.test(value));
@@ -32,9 +46,10 @@ function postingTie(posting: NormalizedJobPosting): string {
   );
 }
 
-export function postingCursorKey(posting: NormalizedJobPosting): CursorKey {
+export function postingCursorKey(posting: PublishedJob): CursorKey {
   const parsed = posting.postedAt ? new Date(posting.postedAt) : null;
   return {
+    fit: builderFit(posting),
     postedAt:
       parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : null,
     tie: postingTie(posting),
@@ -49,7 +64,82 @@ export function cursorDate(value: string | null): number | null {
   return Number.isNaN(timestamp) ? null : timestamp;
 }
 
-export function encodeCursor(posting: NormalizedJobPosting): string {
+/** Descending, with nulls last. */
+function compareDescending(left: number | null, right: number | null): number {
+  if (left === right) {
+    return 0;
+  }
+  if (left === null) {
+    return 1;
+  }
+  if (right === null) {
+    return -1;
+  }
+  return right - left;
+}
+
+/**
+ * Negative means the left posting appears first. "newest" orders by posting
+ * date; "builder-fit" orders by accepted builder fit, then posting date.
+ */
+export function compareCursorKeys(
+  left: CursorKey,
+  right: CursorKey,
+  sort: JobSort,
+): number {
+  if (sort === "builder-fit") {
+    const byFit = compareDescending(left.fit, right.fit);
+    if (byFit !== 0) {
+      return byFit;
+    }
+  }
+  const byDate = compareDescending(
+    cursorDate(left.postedAt),
+    cursorDate(right.postedAt),
+  );
+  if (byDate !== 0) {
+    return byDate;
+  }
+  return left.tie < right.tie ? -1 : left.tie > right.tie ? 1 : 0;
+}
+
+/** Parses an opaque cursor; throws InvalidCursorError when it is malformed. */
+export function decodeCursor(raw: string | null): CursorKey | null {
+  if (raw === null) {
+    return null;
+  }
+  if (raw.length === 0 || raw.length > 512) {
+    throw new InvalidCursorError("cursor is invalid");
+  }
+  try {
+    const value: unknown = JSON.parse(
+      Buffer.from(raw, "base64url").toString("utf8"),
+    );
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      throw new Error("cursor payload is not an object");
+    }
+    const record = value as Record<string, unknown>;
+    const fit = record["fit"];
+    const postedAt = record["postedAt"];
+    const tie = record["tie"];
+    if (
+      (fit !== null && (typeof fit !== "number" || !Number.isFinite(fit))) ||
+      (postedAt !== null && typeof postedAt !== "string") ||
+      typeof tie !== "string" ||
+      tie.length === 0 ||
+      tie.length > 512 ||
+      (typeof postedAt === "string" &&
+        Number.isNaN(new Date(postedAt).getTime()))
+    ) {
+      throw new Error("cursor payload has invalid fields");
+    }
+    return { fit, postedAt, tie };
+  } catch {
+    throw new InvalidCursorError("cursor is invalid");
+  }
+}
+
+export function encodeCursor(posting: PublishedJob): string {
   return Buffer.from(
     JSON.stringify(postingCursorKey(posting)),
     "utf8",
@@ -116,6 +206,20 @@ function publicLocation(posting: PublishedJob) {
   };
 }
 
+/**
+ * The filterable attributes with where each came from: "posting" (a
+ * quote-backed fact or hiring-system field) or "classified" (a Jev decision
+ * past its confidence gate). Null means neither says.
+ */
+function publicAttributes(posting: PublishedJob) {
+  return {
+    workMode: jobWorkMode(posting),
+    degree: jobDegree(posting),
+    seniority: jobSeniority(posting),
+    builderFit: builderFit(posting),
+  };
+}
+
 /** Fact values with the posting text that states each one. */
 function publicFacts(facts: JobFacts) {
   return {
@@ -152,6 +256,7 @@ export function toPublicJob(posting: PublishedJob, checkedAt: string) {
     location,
     compensation: publicCompensation(posting.compensation),
     facts: publicFacts(posting.facts),
+    attributes: publicAttributes(posting),
     image: publicImage(posting),
     source: {
       id: posting.sourceId,

@@ -1,4 +1,4 @@
-import { matchesFactFilters } from "@/jobs/facts";
+import { matchesFactFilters, type SeniorityLevel } from "@/jobs/facts";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,
@@ -8,6 +8,7 @@ import {
   COMPENSATION_PERIODS,
   OPPORTUNITY_KINDS,
   SECTORS,
+  SENIORITY_LEVELS,
   SOURCE_TIERS,
   WORK_MODES,
   type CompensationPeriod,
@@ -17,12 +18,14 @@ import {
   type WorkMode,
 } from "@/jobs/schema";
 import {
-  postingCursorKey,
-  cursorDate,
+  compareCursorKeys,
+  decodeCursor,
   encodeCursor,
   isPublishableActive,
+  JOB_SORTS,
+  postingCursorKey,
   toPublicJob,
-  type CursorKey,
+  type JobSort,
 } from "@/jobs/searchHelpers";
 
 export const JOB_SEARCH_DEFAULT_LIMIT = 20;
@@ -33,6 +36,8 @@ export const JOB_SECTORS = SECTORS;
 export const JOB_WORK_MODES = WORK_MODES;
 export const JOB_SOURCE_TIERS = SOURCE_TIERS;
 export const JOB_COMPENSATION_PERIODS = COMPENSATION_PERIODS;
+export const JOB_SENIORITY_LEVELS = SENIORITY_LEVELS;
+export const JOB_SEARCH_SORTS = JOB_SORTS;
 
 export interface JobSearchQuery {
   search: string | null;
@@ -45,65 +50,16 @@ export interface JobSearchQuery {
   compensationPeriod: CompensationPeriod | null;
   /** Only postings that state their pay. */
   payDisclosed: boolean;
-  /** Only postings that say no degree is needed (see noDegreeRequired). */
+  /** Only postings that say, or Jev classified, no degree is needed (see noDegreeRequired). */
   noDegreeRequired: boolean;
+  /** A seniority the posting states, or Jev classified past its gate. */
+  seniority: SeniorityLevel | null;
   /** A skill tag read from the posting, such as "python" or "cdl". */
   skill: string | null;
   newSince: Date | null;
+  sort: JobSort;
   cursor: string | null;
   limit: number;
-}
-
-export class InvalidJobSearchCursorError extends Error {}
-
-/** Negative means the left posting appears before the right posting. */
-function compareCursorKeys(left: CursorKey, right: CursorKey): number {
-  const leftDate = cursorDate(left.postedAt);
-  const rightDate = cursorDate(right.postedAt);
-  if (leftDate !== rightDate) {
-    if (leftDate === null) {
-      return 1;
-    }
-    if (rightDate === null) {
-      return -1;
-    }
-    return rightDate - leftDate;
-  }
-  return left.tie.localeCompare(right.tie);
-}
-
-function decodeCursor(raw: string | null): CursorKey | null {
-  if (raw === null) {
-    return null;
-  }
-  if (raw.length === 0 || raw.length > 512) {
-    throw new InvalidJobSearchCursorError("cursor is invalid");
-  }
-
-  try {
-    const value: unknown = JSON.parse(
-      Buffer.from(raw, "base64url").toString("utf8"),
-    );
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-      throw new Error("invalid cursor payload");
-    }
-    const record = value as Record<string, unknown>;
-    const postedAt = record["postedAt"];
-    const tie = record["tie"];
-    if (
-      (postedAt !== null && typeof postedAt !== "string") ||
-      typeof tie !== "string" ||
-      tie.length === 0 ||
-      tie.length > 512 ||
-      (typeof postedAt === "string" &&
-        Number.isNaN(new Date(postedAt).getTime()))
-    ) {
-      throw new Error("invalid cursor fields");
-    }
-    return { postedAt, tie };
-  } catch {
-    throw new InvalidJobSearchCursorError("cursor is invalid");
-  }
 }
 
 function searchableText(posting: PublishedJob): string {
@@ -164,6 +120,7 @@ function matchesQuery(posting: PublishedJob, query: JobSearchQuery): boolean {
       payPeriod: query.compensationPeriod,
       payDisclosed: query.payDisclosed,
       noDegreeRequired: query.noDegreeRequired,
+      seniority: query.seniority,
       skill: query.skill,
     })
   ) {
@@ -220,11 +177,16 @@ export async function searchPublishedJobs(
   const matchingPostings = activePostings
     .filter((posting) => matchesQuery(posting, query))
     .sort((left, right) =>
-      compareCursorKeys(postingCursorKey(left), postingCursorKey(right)),
+      compareCursorKeys(
+        postingCursorKey(left),
+        postingCursorKey(right),
+        query.sort,
+      ),
     );
   const afterCursor = cursor
     ? matchingPostings.filter(
-        (posting) => compareCursorKeys(postingCursorKey(posting), cursor) > 0,
+        (posting) =>
+          compareCursorKeys(postingCursorKey(posting), cursor, query.sort) > 0,
       )
     : matchingPostings;
   const page = afterCursor.slice(0, query.limit);
