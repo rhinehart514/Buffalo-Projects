@@ -2,6 +2,38 @@
 import type { PublicMapItem, PublicMapLayer } from "./types";
 import { publicMapItemLayers } from "./view";
 
+import { EmploymentTypeSchema, SECTORS, WORK_MODES } from "@/jobs/schema";
+
+/** Values a search may require, taken from the job contract minus `unknown`. */
+export const SEARCH_SECTORS = SECTORS.filter(
+  (
+    value,
+  ): value is Exclude<
+    (typeof SECTORS)[number],
+    "unknown" | "multi_sector_board"
+  > => value !== "unknown" && value !== "multi_sector_board",
+);
+export type SearchSector = (typeof SEARCH_SECTORS)[number];
+export const SEARCH_WORK_MODES = WORK_MODES.filter(
+  (value): value is Exclude<(typeof WORK_MODES)[number], "unknown"> =>
+    value !== "unknown",
+);
+export type SearchWorkMode = (typeof SEARCH_WORK_MODES)[number];
+export const SEARCH_EMPLOYMENT_TYPES = EmploymentTypeSchema.options.filter(
+  (
+    value,
+  ): value is Exclude<
+    (typeof EmploymentTypeSchema.options)[number],
+    "unknown"
+  > => value !== "unknown",
+);
+export type SearchEmploymentType = (typeof SEARCH_EMPLOYMENT_TYPES)[number];
+export const SEARCH_GOALS = ["find", "make"] as const;
+export type SearchGoal = (typeof SEARCH_GOALS)[number];
+
+/** `jev` when TypeSafe's Jev interpreted the request, `local` for the parser alone. */
+export type PublicSearchMode = "jev" | "local";
+
 export type PublicSearchStrength = "required" | "preferred";
 
 export interface PublicSearchCriterion {
@@ -15,7 +47,7 @@ export interface PublicSearchIntent {
   query: string;
   /** Standalone meaning used for matching when `query` is a follow-up turn. */
   semanticQuery: string;
-  goal: "find" | "make";
+  goal: SearchGoal;
   requestedLayers: PublicMapLayer[];
   summary: string;
   terms: string[];
@@ -33,19 +65,30 @@ export interface PublicSearchIntent {
   criteria: PublicSearchCriterion[];
 }
 
+/** Jev's judgment of how well one result fits the request. */
+export interface PublicSearchRelevance {
+  /** Expected rubric level scaled to 0..1 (1 = exactly what was asked). */
+  score: number;
+  /** Jev's reported confidence in that level, 0..1. */
+  confidence: number;
+}
+
 export interface PublicSearchMatch {
   id: string;
+  /** Final ranking score, 1..100. Blends Jev relevance in when judged. */
   score: number;
   why: string[];
   gaps: string[];
   matchingOpeningIds: string[];
+  /** Null when Jev did not judge this result. */
+  relevance: PublicSearchRelevance | null;
 }
 
 export interface PublicSearchResponse {
   query: string;
-  goal: "find" | "make";
+  goal: SearchGoal;
   layers: PublicMapLayer[];
-  mode: "ai" | "local";
+  mode: PublicSearchMode;
   interpretation: string;
   criteria: PublicSearchCriterion[];
   matches: PublicSearchMatch[];
@@ -101,6 +144,7 @@ const STOP_WORDS = new Set([
   "that",
   "the",
   "them",
+  "this",
   "those",
   "to",
   "want",
@@ -491,21 +535,55 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
   return { ...base, criteria: buildCriteria(base) };
 }
 
+/**
+ * The typed parts a decision model may settle. Every other part of the intent
+ * (terms, roles, places, pay, exclusions, degree) is read from the words by
+ * the local parser, so a model can never add a constraint the person did not
+ * type.
+ */
+/**
+ * A decision over one enum: values with strong evidence for and against.
+ * Values in neither list are unsure and leave the parser's reading alone.
+ */
+export interface PublicSearchDecision<T extends string> {
+  accepted: readonly T[];
+  rejected: readonly T[];
+}
+
+/**
+ * The typed parts a decision model may settle. Every other part of the intent
+ * (terms, roles, places, pay, exclusions, degree) is read from the words by
+ * the local parser, so a model can never add a constraint the person did not
+ * type.
+ */
 export interface RawPublicSearchIntent {
-  resolvedQuery?: string;
-  goal?: "find" | "make";
-  requestedLayers?: PublicMapLayer[];
+  /** Standalone meaning for a follow-up, assembled by code from earlier turns. */
+  resolvedQuery?: string | undefined;
   summary?: string;
-  terms?: string[];
-  roleTerms?: string[];
-  locations?: string[];
-  sectors?: string[];
-  workModes?: string[];
-  employmentTypes?: string[];
-  excludedTerms?: string[];
-  minimumAnnualPay?: number | null;
+  goal?: SearchGoal | undefined;
+  requestedLayers?: PublicSearchDecision<PublicMapLayer>;
+  sectors?: PublicSearchDecision<SearchSector>;
+  workModes?: PublicSearchDecision<SearchWorkMode>;
+  employmentTypes?: PublicSearchDecision<SearchEmploymentType>;
   entryLevel?: boolean;
   beginnerFriendly?: boolean;
+}
+
+/** The parser's values minus confident rejections, plus confident additions. */
+function decideList<T extends string>(
+  parsed: readonly string[],
+  decision: PublicSearchDecision<T> | undefined,
+): string[] {
+  if (!decision) {
+    return [...parsed];
+  }
+  const rejected = new Set<string>(decision.rejected);
+  return [
+    ...new Set([
+      ...parsed.filter((value) => !rejected.has(value)),
+      ...decision.accepted,
+    ]),
+  ];
 }
 
 export function normalizePublicSearchIntent(
@@ -514,100 +592,35 @@ export function normalizePublicSearchIntent(
 ): PublicSearchIntent {
   const fallback = buildLocalSearchIntent(query);
   const resolvedQuery = raw.resolvedQuery?.trim().slice(0, MAX_QUERY_LENGTH);
-  const semanticFallback = resolvedQuery
+  const semantic = resolvedQuery
     ? buildLocalSearchIntent(resolvedQuery)
     : fallback;
-  const normalizedQuery = cleanText(semanticFallback.query);
-  const asList = (value?: string[]): string[] => uniqueStrings(value ?? []);
-  const asEnumList = (value?: string[]): string[] =>
-    asList(value).map((entry) => entry.replace(/[- ]+/g, "_"));
-  // Numeric and exclusion constraints can erase truthful results. The local
-  // parser owns them unless the model value is visibly grounded in the query.
-  const minimumAnnualPay = semanticFallback.minimumAnnualPay;
-  const summary = raw.summary?.trim()
-    ? raw.summary.trim().slice(0, 180)
-    : fallback.summary;
-  const rolePhrases = sanitizeSearchTerms(raw.roleTerms ?? []);
-  const roles = sanitizeSearchTerms([
-    ...rolePhrases,
-    ...rolePhrases.flatMap((role) => role.split(" ")),
-  ]).filter((role) => !ROLE_NOISE.has(role));
-  const terms = sanitizeSearchTerms(raw.terms ?? []);
-  const locations = asList(raw.locations).filter((location) =>
-    containsSearchTerm(normalizedQuery, location),
-  );
-  const modelExcludedTerms = asList(raw.excludedTerms).filter((term) =>
-    containsSearchTerm(normalizedQuery, term),
-  );
-  const allowedSectors = new Set([
-    "healthcare",
-    "technology",
-    "education",
-    "public_service",
-    "arts_culture",
-    "nonprofit_community",
-    "finance_insurance",
-    "professional_services",
-    "manufacturing",
-    "construction_trades",
-    "energy_utilities",
-    "logistics_transportation",
-    "retail_hospitality_food",
-    "media",
-    "training_apprenticeship",
-  ]);
-  const allowedWorkModes = new Set(["remote", "hybrid", "onsite"]);
-  const allowedEmploymentTypes = new Set([
-    "full_time",
-    "part_time",
-    "temporary",
-    "seasonal",
-    "contract",
-    "internship",
-    "fellowship",
-    "per_diem",
-    "civil_service",
-    "apprenticeship",
-  ]);
-  const sectors = asEnumList(raw.sectors).filter((value) =>
-    allowedSectors.has(value),
-  );
-  const workModes = asEnumList(raw.workModes).filter((value) =>
-    allowedWorkModes.has(value),
-  );
-  const employmentTypes = asEnumList(raw.employmentTypes).filter((value) =>
-    allowedEmploymentTypes.has(value),
-  );
+  // Grounding: numeric, place, exclusion, degree, and word-level parts always
+  // come from the parser. Typed decisions adjust the parser's enum readings,
+  // and a request that names jobs is always a "find".
   const base = {
     query: fallback.query,
-    semanticQuery: semanticFallback.query,
-    goal: semanticFallback.requestedLayers.includes("job")
-      ? "find"
-      : (raw.goal ?? semanticFallback.goal),
-    // SAFETY: the filter immediately below admits only PublicMapLayer values.
-    requestedLayers: uniqueDisplayStrings(
-      [
-        ...semanticFallback.requestedLayers,
-        ...(raw.requestedLayers ?? []),
-      ].filter((layer) => ["job", "event", "place"].includes(layer)),
+    semanticQuery: semantic.query,
+    goal: semantic.requestedLayers.includes("job")
+      ? ("find" as const)
+      : (raw.goal ?? semantic.goal),
+    // SAFETY: both sources hold only PublicMapLayer values.
+    requestedLayers: decideList(
+      semantic.requestedLayers,
+      raw.requestedLayers,
     ) as PublicMapLayer[],
-    summary,
-    terms: terms.length ? terms : semanticFallback.terms,
-    roleTerms: roles.length ? roles : semanticFallback.roleTerms,
-    locations: locations.length ? locations : semanticFallback.locations,
-    sectors: sectors.length ? sectors : semanticFallback.sectors,
-    workModes: workModes.length ? workModes : semanticFallback.workModes,
-    employmentTypes: employmentTypes.length
-      ? employmentTypes
-      : semanticFallback.employmentTypes,
-    excludedTerms: uniqueStrings([
-      ...semanticFallback.excludedTerms,
-      ...modelExcludedTerms,
-    ]),
-    minimumAnnualPay,
-    entryLevel: raw.entryLevel ?? semanticFallback.entryLevel,
-    noDegree: semanticFallback.noDegree,
-    beginnerFriendly: raw.beginnerFriendly ?? semanticFallback.beginnerFriendly,
+    summary: raw.summary?.trim().slice(0, 180) ?? "",
+    terms: semantic.terms,
+    roleTerms: semantic.roleTerms,
+    locations: semantic.locations,
+    sectors: decideList(semantic.sectors, raw.sectors),
+    workModes: decideList(semantic.workModes, raw.workModes),
+    employmentTypes: decideList(semantic.employmentTypes, raw.employmentTypes),
+    excludedTerms: semantic.excludedTerms,
+    minimumAnnualPay: semantic.minimumAnnualPay,
+    entryLevel: raw.entryLevel ?? semantic.entryLevel,
+    noDegree: semantic.noDegree,
+    beginnerFriendly: raw.beginnerFriendly ?? semantic.beginnerFriendly,
   };
   return { ...base, criteria: buildCriteria(base) };
 }
@@ -794,6 +807,7 @@ function scoreItem(
       matchingOpeningIds: openingMatches
         .slice(0, 8)
         .map(({ opening }) => opening.id),
+      relevance: null,
     };
   }
 
@@ -838,14 +852,24 @@ function scoreItem(
     why: why.slice(0, 3),
     gaps: gaps.slice(0, 2),
     matchingOpeningIds: [],
+    relevance: null,
   };
 }
+
+/**
+ * `precise` (the default) asks a result to match most of what was typed.
+ * `broad` keeps anything that matches one concept, for a judge to sort out;
+ * hard filters (layers, work mode, schedule, pay, degree, exclusions) apply
+ * to both.
+ */
+export type PublicSearchRecall = "precise" | "broad";
 
 export function rankPublicMapItems(
   items: readonly PublicMapItem[],
   intent: PublicSearchIntent,
   layers: readonly PublicMapLayer[],
   limit = 100,
+  recall: PublicSearchRecall = "precise",
 ): PublicSearchMatch[] {
   if (!intent.query) {
     return [];
@@ -906,6 +930,7 @@ export function rankPublicMapItems(
         why: ["Shown in the selected map layer"],
         gaps: [],
         matchingOpeningIds: [],
+        relevance: null,
       }));
   }
   const locationTerms = new Set(
@@ -923,10 +948,11 @@ export function rankPublicMapItems(
   // Semantic expansions should improve recall, not quietly raise the bar a
   // result has to clear. Base strictness on what the person actually typed.
   const requestedConceptCount = new Set(directTerms).size;
-  const minimumScore = requestedConceptCount > 1 ? 20 : 10;
+  const minimumScore =
+    recall === "broad" ? 1 : requestedConceptCount > 1 ? 20 : 10;
   const ranked = candidates
     .map((item, index) => ({
-      match: scoreItem(item, intent, directTerms),
+      match: scoreItem(item, intent, recall === "broad" ? [] : directTerms),
       index,
     }))
     .filter(

@@ -1,13 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import {
-  describeIntent,
-  rankPublicMapItems,
-  type PublicSearchConversationTurn,
-  type PublicSearchIntent,
-  type PublicSearchResponse,
-} from "@/map/publicSearch";
+import { describeIntent, type PublicSearchResponse } from "@/map/publicSearch";
+import { searchPublicMap, type PublicSearchJev } from "@/map/publicSearchJev";
 import type { PublicMapItem } from "@/map/types";
 
 const publicMapLayerSchema = z.enum(["job", "event", "place"]);
@@ -52,20 +47,14 @@ interface SearchRateLimitResult {
 interface PublicMapSearchDependencies {
   enforceRateLimit: (request: Request) => Promise<SearchRateLimitResult>;
   getItems: () => readonly PublicMapItem[] | Promise<readonly PublicMapItem[]>;
-  interpretQuery: (
-    query: string,
-    history: readonly PublicSearchConversationTurn[],
-    request: Request,
-  ) => Promise<{
-    intent: PublicSearchIntent;
-    mode: "ai" | "local";
-  }>;
+  /** Jev access charged to the requesting visitor's daily budget. */
+  jev: (request: Request) => PublicSearchJev;
 }
 
 export function createPublicMapSearchHandler({
   enforceRateLimit,
   getItems,
-  interpretQuery,
+  jev,
 }: PublicMapSearchDependencies) {
   return async function handlePublicMapSearch(request: Request) {
     const contentLength = Number(request.headers.get("content-length") ?? 0);
@@ -94,17 +83,19 @@ export function createPublicMapSearchHandler({
         { status: 400 },
       );
     }
-    const { query, layers, limit, history } = parsed.data;
-
-    const { intent, mode } = await interpretQuery(query, history, request);
+    const { intent, mode, matches } = await searchPublicMap(
+      parsed.data,
+      await getItems(),
+      jev(request),
+    );
     const response: PublicSearchResponse = {
       query: intent.query,
       goal: intent.goal,
-      layers,
+      layers: parsed.data.layers,
       mode,
       interpretation: describeIntent(intent),
       criteria: intent.criteria,
-      matches: rankPublicMapItems(await getItems(), intent, layers, limit),
+      matches,
     };
     const headers = new Headers({
       "Cache-Control": "private, no-store",

@@ -15,6 +15,7 @@ import {
   TypeSafeClient,
   type EntryType,
   type Questions,
+  type RequestOptions,
   type SystemOneRequest,
   type SystemOneResult,
 } from "@typesafe-ai/sdk";
@@ -35,14 +36,17 @@ export function isJevConfigured(): boolean {
   return Boolean(process.env["TYPESAFE_API_KEY"]?.trim());
 }
 
-/** The production runner, or null without TYPESAFE_API_KEY. */
-export function jevRunner(): JevRunner | null {
+/**
+ * The production runner, or null without TYPESAFE_API_KEY. Interactive
+ * callers pass a tighter timeout and retry budget than the batch default.
+ */
+export function jevRunner(options?: RequestOptions): JevRunner | null {
   if (!isJevConfigured()) {
     return null;
   }
   client ??= new TypeSafeClient({ logLevel: "error" });
   const live = client;
-  return (request) => live.systemOne(request);
+  return (request) => live.systemOne(request, options);
 }
 
 /**
@@ -54,6 +58,8 @@ export function choiceFromEnum<const T extends readonly [string, ...string[]]>(
   labels: T,
   describe: { readonly [K in T[number]]: string },
 ) {
+  // SAFETY: `labels` is T, so each label is a T[number] key of `describe`,
+  // and the entries cover exactly those keys.
   const criteria = Object.fromEntries(
     labels.map((label) => [label, describe[label as T[number]]]),
   ) as { [K in T[number]]: string };
@@ -207,6 +213,7 @@ export async function mapLimited<T, R>(
     while (next < items.length) {
       const index = next;
       next += 1;
+      // SAFETY: index < items.length was checked by the loop condition.
       results[index] = await worker(items[index] as T);
     }
   }
