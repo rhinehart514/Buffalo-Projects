@@ -46,7 +46,7 @@ export interface EventSourceRouteDependencies {
   readonly authenticate: (request: Request) => Promise<NetworkSubject | null>;
   readonly repository: OrganizationRepository;
   readonly store: EventSourceStore;
-  /** Fetcher and model seams; production refuses private addresses. */
+  /** Fetcher and Jev seams; production refuses private addresses. */
   readonly reader: Omit<EventReaderOptions, "now">;
   /** Screens submissions; null (no key) sends everything to the admin as is. */
   readonly jev: JevRunner | null;
@@ -292,7 +292,7 @@ export function productionEventSourceHandlers() {
     authenticate: authenticateOrganizationSubject,
     repository: organizationRepository(),
     store: createEventSourceStore(adminDb),
-    reader: { fetcher: publicFetcher },
+    reader: { fetcher: publicFetcher, run: jevRunner() },
     jev: jevRunner(),
     // Previews can spend a model call, so they share the agent budget.
     limit: (key) => enforce("api.agent", key),

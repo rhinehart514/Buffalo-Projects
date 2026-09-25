@@ -203,7 +203,7 @@ describe("Organization management screen", () => {
     expect(
       screen.getByRole("link", { name: /Example Workshop/ }),
     ).toHaveAttribute("href", "/spaces/example-workshop");
-    expect(screen.getByText("Example source ↗")).toBeInTheDocument();
+    expect(screen.getByText("example.org ↗")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Organization information" }),
     ).toBeInTheDocument();

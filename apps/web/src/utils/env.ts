@@ -262,7 +262,7 @@ export function isProduction(): boolean {
 }
 
 /**
- * Determine if demo-only routes (design system, OpenAI playground, etc.) should be accessible.
+ * Determine if demo-only routes (design system labs, etc.) should be accessible.
  * Defaults to development mode unless an explicit NEXT_PUBLIC_ENABLE_DEMOS=true flag is present.
  */
 export function allowDemoContent(): boolean {

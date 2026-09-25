@@ -173,9 +173,13 @@ export const PUBLIC_IDENTITY_REGISTRY = createPublicIdentityRegistry({
   ],
 });
 
+/**
+ * Organizations are identified by their canonical name across every source,
+ * so one host's Meetup, Luma, and website listings land on one record. The
+ * registry maps reviewed aliases and renames onto a durable key.
+ */
 export function organizationIdentity(
   name: string,
-  evidence: PublicIdentityEvidence,
   registry: PublicIdentityRegistry = PUBLIC_IDENTITY_REGISTRY,
 ): OrganizationIdentity {
   const normalizedName = name.trim();
@@ -191,12 +195,8 @@ export function organizationIdentity(
       name: registered.name,
     };
   }
-  const sourceId = evidence.sourceId.trim();
-  if (!sourceId) {
-    throw new Error("Provisional organization identity requires a source id");
-  }
   return {
-    id: stableEntityId("organization", `${sourceId} ${normalizedName}`),
+    id: stableEntityId("organization", normalizedName),
     name: normalizedName,
   };
 }

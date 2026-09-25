@@ -1,3 +1,5 @@
+import { jobDeadline } from "./facts";
+
 import { isPostingActiveAtRead } from "@/jobs/activeEvidence";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
@@ -117,7 +119,7 @@ export function jobIndexQuality(job: PublishedJob): number {
     job.employmentType !== "unknown",
     job.workMode !== "unknown",
     Boolean(job.postedAt),
-    Boolean(job.deadline),
+    Boolean(jobDeadline(job)),
   ].filter(Boolean).length;
 }
 

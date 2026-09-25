@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createPublicMapSearchHandler } from "./handler";
+import { PublicSearchResponseSchema } from "@/map/searchContract";
 import { fakeJevAnswers } from "@/test/fakeJevAnswers";
 
 const enforceRateLimit = vi.fn().mockResolvedValue({ allowed: true });
 const run = fakeJevAnswers((request) =>
   "goal" in request.questions
     ? { goal: "make", beginnerFriendly: 0.95, layer_event: 0.95 }
-    : { result_0: 4 },
+    : { result_0: 4, topic_0: 0.9 },
 );
 const spendBudget = vi.fn(async () => true);
 const jev = vi.fn(() => ({ run, spendBudget }));
@@ -63,9 +64,26 @@ describe("POST /api/map/search", () => {
     expect(response.status).toBe(200);
     expect(body.mode).toBe("jev");
     expect(body.goal).toBe("make");
-    expect(body.matches[0].id).toBe("event:build-night");
-    expect(body.matches[0].why.length).toBeGreaterThan(0);
-    expect(body.matches[0].relevance).toEqual({ score: 1, confidence: 0.9 });
+    expect(PublicSearchResponseSchema.safeParse(body).success).toBe(true);
+    expect(body.results[0]).toMatchObject({
+      kind: "event",
+      id: "event:build-night",
+      relevance: { score: 1, confidence: 0.9 },
+      checks: [
+        {
+          criterion: "beginner",
+          label: "Beginner-friendly",
+          status: "met",
+          basis: "posting",
+        },
+        {
+          criterion: "topic",
+          label: "Topic fit",
+          status: "met",
+          basis: "judged",
+        },
+      ],
+    });
     expect(jev).toHaveBeenCalledWith(expect.any(Request));
     expect(spendBudget).toHaveBeenCalledTimes(1);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
@@ -99,6 +117,47 @@ describe("POST /api/map/search", () => {
         },
       ],
     });
+  });
+
+  it("applies a clarified answer and answers locally without a key", async () => {
+    const localHandler = createPublicMapSearchHandler({
+      enforceRateLimit,
+      getItems,
+      jev: () => ({ run: null, spendBudget }),
+    });
+
+    const response = await localHandler(
+      new Request("http://localhost/api/map/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: "build night",
+          clarified: { resultType: "event" },
+        }),
+      }),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.mode).toBe("local");
+    expect(body.filters.resultTypes).toEqual(["event"]);
+    expect(body.clarification).toBeNull();
+    expect(body.results[0].id).toBe("event:build-night");
+    expect(spendBudget).not.toHaveBeenCalled();
+  });
+
+  it("rejects an unknown clarification answer", async () => {
+    const response = await POST(
+      new Request("http://localhost/api/map/search", {
+        method: "POST",
+        body: JSON.stringify({
+          query: "jobs",
+          clarified: { workMode: "sometimes" },
+        }),
+      }),
+    );
+
+    expect(response.status).toBe(400);
   });
 
   it("rejects missing and oversized queries", async () => {

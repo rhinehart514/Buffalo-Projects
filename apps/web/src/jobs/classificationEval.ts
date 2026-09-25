@@ -9,13 +9,8 @@ import {
   parseClassificationAnswers,
   type ClassificationInput,
 } from "./classify";
-import { loadJobFactsFixtures, type ExpectedFacts } from "./factsEval";
-import {
-  DEGREE_CLASSES,
-  SENIORITY_CLASSES,
-  UNSTATED,
-  WORK_MODE_CLASSES,
-} from "./schema";
+import { ExpectedClassesSchema, loadJobFactsFixtures } from "./factsEval";
+import { UNSTATED } from "./schema";
 
 import {
   fileExtractionCache,
@@ -44,11 +39,6 @@ export const JOB_CLASSIFICATION_FIXTURE_DIR = join(
   "job-classifications",
 );
 
-const ExpectedClassesSchema = z.strictObject({
-  degree: z.enum(DEGREE_CLASSES),
-  workMode: z.enum(WORK_MODE_CLASSES),
-  seniority: z.enum(SENIORITY_CLASSES),
-});
 type ExpectedClasses = z.infer<typeof ExpectedClassesSchema>;
 
 const LabeledPostingSchema = z.strictObject({
@@ -70,36 +60,25 @@ export interface ClassificationCase {
   expected: ExpectedClasses;
 }
 
-/** The golden facts as classification labels; a null fact is "unstated". */
-export function classesFromFacts(expected: ExpectedFacts): ExpectedClasses {
-  const degree = expected.degree;
-  return {
-    degree:
-      degree === null
-        ? UNSTATED
-        : degree.level === "high_school"
-          ? "not_required"
-          : degree.requirement,
-    workMode: expected.workMode ?? UNSTATED,
-    seniority: expected.seniority ?? UNSTATED,
-  };
-}
-
 export function loadClassificationCases(
   directory = JOB_CLASSIFICATION_FIXTURE_DIR,
 ): ClassificationCase[] {
-  const golden = loadJobFactsFixtures().map(
-    (fixture): ClassificationCase => ({
-      id: fixture.id,
-      set: "golden",
-      input: {
-        title: fixture.title,
-        employer: fixture.employer,
-        listedBy: fixture.listedBy,
-        description: fixture.description,
-      },
-      expected: classesFromFacts(fixture.expected),
-    }),
+  const golden = loadJobFactsFixtures().flatMap((fixture) =>
+    fixture.classes
+      ? [
+          {
+            id: fixture.id,
+            set: "golden" as const,
+            input: {
+              title: fixture.title,
+              employer: fixture.employer,
+              listedBy: fixture.listedBy,
+              description: fixture.description,
+            },
+            expected: fixture.classes,
+          },
+        ]
+      : [],
   );
   const postings = join(directory, "postings");
   const labeled = readdirSync(postings)

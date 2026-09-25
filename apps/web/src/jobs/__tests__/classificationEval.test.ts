@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   calibration,
-  classesFromFacts,
   loadClassificationCases,
   runClassificationEval,
 } from "../classificationEval";
@@ -14,23 +13,6 @@ describe("Jev classification eval", () => {
     expect(
       cases.filter((c) => c.set === "labeled").length,
     ).toBeGreaterThanOrEqual(30);
-  });
-
-  it("maps golden facts onto classification labels", () => {
-    expect(
-      classesFromFacts({
-        pay: null,
-        degree: { requirement: "required", level: "high_school" },
-        experience: null,
-        workMode: null,
-        seniority: "senior",
-        skills: [],
-      }),
-    ).toEqual({
-      degree: "not_required",
-      workMode: "unstated",
-      seniority: "senior",
-    });
   });
 
   it("replays the recorded Jev answers above the reviewed floors", async () => {

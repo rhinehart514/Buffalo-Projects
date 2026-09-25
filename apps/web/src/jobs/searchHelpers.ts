@@ -2,6 +2,7 @@ import { isPostingActiveAtRead } from "./activeEvidence";
 import {
   builderFit,
   factWorkMode,
+  jobDeadline,
   jobDegree,
   jobSeniority,
   jobWorkMode,
@@ -225,11 +226,13 @@ function publicAttributes(posting: PublishedJob) {
 function publicFacts(facts: JobFacts) {
   return {
     pay: facts.pay,
-    degree: facts.degree,
     experience: facts.experience,
     workMode: facts.workMode,
-    seniority: facts.seniority,
-    skills: facts.skills.map((skill) => skill.value),
+    deadline: facts.deadline,
+    skills: facts.skills.map(({ value, requirement }) => ({
+      value,
+      requirement,
+    })),
   };
 }
 
@@ -253,7 +256,7 @@ export function toPublicJob(
     freshness: posting.freshness,
     checkedAt,
     postedAt: posting.postedAt,
-    deadline: posting.deadline,
+    deadline: jobDeadline(posting),
     url: isPublicUrl(posting.url) ? posting.url : null,
     sourceUrl: isPublicUrl(source.sourceUrl) ? source.sourceUrl : null,
     applicationUrl: posting.applicationUrl,

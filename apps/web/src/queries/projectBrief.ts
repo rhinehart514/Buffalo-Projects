@@ -12,6 +12,14 @@ import type {
   ProjectFieldProjectionData,
   StrongestMovesProjectionData,
 } from "./projectField";
+import {
+  CHANGE_COPY,
+  EFFORT_COPY,
+  FIT_COPY,
+  IMPACT_COPY,
+  MOVE_TITLE_COPY,
+  TIMING_COPY,
+} from "./projectFieldCopy";
 
 export interface ProjectBriefProjectionData {
   readonly contextSummary: string;
@@ -187,8 +195,7 @@ function renderMarkdown(projectBrief: ProjectBriefProjection): string {
         "",
         inline(path.candidate.summary),
         "",
-        `Why it may matter: ${inline(path.whyItMatters)}`,
-        `Fit: ${path.fit}`,
+        `Why it may matter: ${FIT_COPY[path.fit]}`,
       );
       if (path.candidate.detailPath) {
         lines.push(`Record: \`${code(path.candidate.detailPath)}\``);
@@ -196,11 +203,7 @@ function renderMarkdown(projectBrief: ProjectBriefProjection): string {
       for (const fact of path.candidate.facts) {
         lines.push(`- ${inline(fact.label)}: ${inline(fact.value)}`);
       }
-      lines.push(...sourceLines(path.evidenceSourceIds, evidence));
-      for (const uncertainty of path.uncertainties) {
-        lines.push(`Uncertainty: ${inline(uncertainty)}`);
-      }
-      lines.push("");
+      lines.push(...sourceLines(path.evidenceSourceIds, evidence), "");
     }
   }
 
@@ -214,7 +217,7 @@ function renderMarkdown(projectBrief: ProjectBriefProjection): string {
         "",
         inline(item.change.summary),
         "",
-        `Why it may matter: ${inline(item.whyItMatters)}`,
+        `Why it may matter: ${CHANGE_COPY}`,
         `Observed: ${item.change.observedAt}`,
         ...sourceLines(item.evidenceSourceIds, evidence),
         "",
@@ -228,18 +231,13 @@ function renderMarkdown(projectBrief: ProjectBriefProjection): string {
   } else {
     for (const recommendation of data.recommendations) {
       lines.push(
-        `${recommendation.rank}. **${inline(recommendation.title)}** — ${inline(recommendation.subject.label)}`,
+        `${recommendation.rank}. **${MOVE_TITLE_COPY[recommendation.capability.kind]}** — ${inline(recommendation.subject.label)}`,
         "",
-        inline(recommendation.rationale),
-        "",
-        `Impact: ${recommendation.impact} · Effort: ${recommendation.effort} · Timing: ${recommendation.timing}`,
+        `${IMPACT_COPY[recommendation.impact]} ${EFFORT_COPY[recommendation.effort]} ${TIMING_COPY[recommendation.timing]}`,
         `Available capability: ${inline(recommendation.capability.label)} (${recommendation.capability.effect})`,
         ...sourceLines(recommendation.evidenceSourceIds, evidence),
+        "",
       );
-      if (recommendation.uncertainty) {
-        lines.push(`Uncertainty: ${inline(recommendation.uncertainty)}`);
-      }
-      lines.push("");
     }
   }
 

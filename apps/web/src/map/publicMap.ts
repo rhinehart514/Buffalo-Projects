@@ -1,6 +1,7 @@
 import type {
   PublicMapGeometry,
   PublicMapItem,
+  PublicMapOpeningAttributes,
   PublicMapPlacement,
   PublicMapSpaceReference,
 } from "./types";
@@ -11,6 +12,12 @@ import type {
   BuffaloNowEvent as PublicMapEventInput,
   BuffaloNowJob as PublicMapJobInput,
 } from "@/queries/buffaloNow";
+
+const NO_ATTRIBUTES: PublicMapOpeningAttributes = {
+  workMode: null,
+  degree: null,
+  seniority: null,
+};
 
 export interface PublicMapBuildInput {
   jobs: readonly PublicMapJobInput[];
@@ -964,8 +971,7 @@ function buildJobOrganization(
       workMode: job.workMode ?? "unknown",
       employmentType: job.employmentType ?? "unknown",
       annualMinimumPay: job.annualMinimumPay ?? null,
-      noDegreeRequired: job.noDegreeRequired ?? false,
-      degreeBasis: job.degreeBasis ?? null,
+      attributes: job.attributes ?? NO_ATTRIBUTES,
       builderFit: job.builderFit ?? null,
       skills: job.skills ?? [],
     })),

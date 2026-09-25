@@ -1,117 +1,92 @@
-import { extractJobFacts } from "./factExtraction";
+import { MAX_JEV_IN_FLIGHT } from "./classify";
+import { scoreJobFacts, selectJobFacts } from "./descriptionFacts";
 import { combineFacts, descriptionFactsOf } from "./facts";
 import type { PublishedJob } from "./schema";
 
 import type { ExtractionCache } from "@/services/groundedExtraction";
-import type { createStructuredResponse } from "@/services/openaiClient";
+import {
+  emptyJevStats,
+  mapLimited,
+  type JevRunner,
+  type JevStats,
+} from "@/services/jev";
 
-export const MAX_FACT_MODEL_CALLS_PER_RUN = 150;
-const CONCURRENCY = 4;
-
-export interface JobFactsReport {
+export interface JobFactsReport extends JevStats {
   /** Jobs whose description was available to read this run. */
   withDescription: number;
-  modelCalls: number;
-  cacheHits: number;
-  /** No model (no key) or the per-run call budget was spent; previous facts kept. */
-  skipped: number;
-  skippedReason: string | null;
+  read: number;
+  /** No runner and no cached answer: the previous snapshot's facts were kept. */
+  kept: number;
   failed: number;
-  inputTokens: number;
-  outputTokens: number;
-  rejections: number;
-  /** The first rejection reasons, prefixed by job id. */
-  rejectionSamples: string[];
+  failureSamples: string[];
+  wallMs: number;
+  /** Jobs whose description facts gained each field this run, versus the previous snapshot. */
+  gained: Coverage;
   /** Published jobs carrying each fact after this run. */
-  coverage: {
-    pay: number;
-    degree: number;
-    experience: number;
-    workMode: number;
-    seniority: number;
-    skills: number;
-  };
+  coverage: Coverage;
 }
 
-class ModelUnavailableError extends Error {}
-
-/**
- * Wraps the model call so the cache is always consulted first, and so a run
- * without a key or past its budget stops calling the model without failing.
- */
-function budgetedCreate(
-  create: typeof createStructuredResponse | null,
-  maxCalls: number,
-  report: JobFactsReport,
-): typeof createStructuredResponse {
-  return (options) => {
-    if (create === null) {
-      throw new ModelUnavailableError("OPENAI_API_KEY is not set");
-    }
-    if (report.modelCalls >= maxCalls) {
-      throw new ModelUnavailableError(
-        `model call budget of ${maxCalls} per run is spent`,
-      );
-    }
-    report.modelCalls += 1;
-    return create(options);
-  };
+interface Coverage {
+  pay: number;
+  experience: number;
+  workMode: number;
+  deadline: number;
+  skills: number;
 }
 
-function coverage(jobs: readonly PublishedJob[]): JobFactsReport["coverage"] {
+function coverage(jobs: readonly PublishedJob[]): Coverage {
   const count = (has: (job: PublishedJob) => boolean) =>
     jobs.filter(has).length;
   return {
     pay: count((job) => job.facts.pay !== null),
-    degree: count((job) => job.facts.degree !== null),
     experience: count((job) => job.facts.experience !== null),
     workMode: count((job) => job.facts.workMode !== null),
-    seniority: count((job) => job.facts.seniority !== null),
+    deadline: count((job) => job.facts.deadline !== null),
     skills: count((job) => job.facts.skills.length > 0),
+  };
+}
+
+function gained(before: PublishedJob["facts"], after: PublishedJob["facts"]) {
+  return {
+    pay: before.pay === null && after.pay !== null,
+    experience: before.experience === null && after.experience !== null,
+    workMode: before.workMode === null && after.workMode !== null,
+    deadline: before.deadline === null && after.deadline !== null,
+    skills: before.skills.length === 0 && after.skills.length > 0,
   };
 }
 
 /**
  * Fills each job's facts from its hiring-system fields plus its description.
- * The extraction cache is keyed on the description text, so only new or
- * changed descriptions cost a model call. When the model is unavailable a job
- * keeps the description facts it had in the previous snapshot.
+ * Jev's answers are cached per request (field, spans, and question), so an
+ * unchanged description costs nothing. Without a runner and a cached answer,
+ * or when a call fails, a job keeps the description facts it had last run.
  */
 export async function refreshJobFacts(
   jobs: readonly PublishedJob[],
   previousJobs: readonly PublishedJob[],
-  options: {
-    cache?: ExtractionCache;
-    /** null when no model is configured; cache hits still apply. */
-    create: typeof createStructuredResponse | null;
-    maxCalls?: number;
-  },
+  options: { run: JevRunner | null; cache?: ExtractionCache; now: Date },
 ): Promise<{ jobs: PublishedJob[]; report: JobFactsReport }> {
+  const started = Date.now();
+  const stats = emptyJevStats();
   const report: JobFactsReport = {
+    ...stats,
     withDescription: 0,
-    modelCalls: 0,
-    cacheHits: 0,
-    skipped: 0,
-    skippedReason: null,
+    read: 0,
+    kept: 0,
     failed: 0,
-    inputTokens: 0,
-    outputTokens: 0,
-    rejections: 0,
-    rejectionSamples: [],
+    failureSamples: [],
+    wallMs: 0,
+    gained: coverage([]),
     coverage: coverage([]),
   };
-  const create = budgetedCreate(
-    options.create,
-    options.maxCalls ?? MAX_FACT_MODEL_CALLS_PER_RUN,
-    report,
-  );
   const previousById = new Map(
     previousJobs.map((job) => [job.id, job.facts] as const),
   );
 
-  async function factsFor(job: PublishedJob): Promise<PublishedJob> {
+  const results = await mapLimited(jobs, MAX_JEV_IN_FLIGHT, async (job) => {
     const previous = previousById.get(job.id) ?? job.facts;
-    const keepPrevious = () => ({
+    const keepPrevious = (): PublishedJob => ({
       ...job,
       facts: combineFacts(
         job,
@@ -124,54 +99,42 @@ export async function refreshJobFacts(
     }
     report.withDescription += 1;
     try {
-      const result = await extractJobFacts({
-        title: job.title,
-        description: job.description,
-        url: job.applicationUrl ?? job.url ?? job.sourceId,
-        cache: options.cache,
-        create,
-      });
-      report.cacheHits += result.cached ? 1 : 0;
-      report.inputTokens += result.usage?.inputTokens ?? 0;
-      report.outputTokens += result.usage?.outputTokens ?? 0;
-      report.rejections += result.rejected.length;
-      for (const reason of result.rejected) {
-        if (report.rejectionSamples.length < 50) {
-          report.rejectionSamples.push(`${job.id}: ${reason}`);
-        }
+      const scores = await scoreJobFacts(
+        {
+          title: job.title,
+          location: job.location.display,
+          description: job.description,
+          reference: options.now,
+        },
+        { run: options.run, cache: options.cache, stats },
+      );
+      if (scores === null) {
+        report.kept += 1;
+        return keepPrevious();
       }
-      return {
-        ...job,
-        facts: combineFacts(job, result.facts, result.descriptionHash),
-      };
+      report.read += 1;
+      const facts = combineFacts(
+        job,
+        selectJobFacts(scores),
+        scores.descriptionHash,
+      );
+      for (const [field, gain] of Object.entries(gained(previous, facts))) {
+        report.gained[field as keyof Coverage] += gain ? 1 : 0;
+      }
+      return { ...job, facts };
     } catch (error) {
-      if (error instanceof ModelUnavailableError) {
-        report.skipped += 1;
-        report.skippedReason = error.message;
-      } else {
-        report.failed += 1;
-        if (report.rejectionSamples.length < 50) {
-          report.rejectionSamples.push(
-            `${job.id}: extraction failed: ${error instanceof Error ? error.message : String(error)}`,
-          );
-        }
+      report.failed += 1;
+      if (report.failureSamples.length < 20) {
+        report.failureSamples.push(
+          `${job.id}: ${error instanceof Error ? error.message : String(error)}`,
+        );
       }
       return keepPrevious();
     }
-  }
+  });
 
-  const results = new Array<PublishedJob>(jobs.length);
-  let cursor = 0;
-  async function worker(): Promise<void> {
-    while (cursor < jobs.length) {
-      const index = cursor;
-      cursor += 1;
-      results[index] = await factsFor(jobs[index]!);
-    }
-  }
-  await Promise.all(
-    Array.from({ length: Math.min(CONCURRENCY, jobs.length) }, worker),
-  );
+  Object.assign(report, stats);
+  report.wallMs = Date.now() - started;
   report.coverage = coverage(results);
   return { jobs: results, report };
 }

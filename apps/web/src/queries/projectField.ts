@@ -12,10 +12,20 @@ export type ProjectFieldScope = Exclude<
   { readonly kind: "public" }
 >;
 
-export type ProjectFieldFit = "direct" | "supporting" | "conditional";
-export type MoveImpact = "high" | "medium" | "low";
-export type MoveEffort = "low" | "medium" | "high";
-export type MoveTiming = "now" | "soon" | "watch";
+/** Decision values, strongest first. Each has fixed copy in projectFieldCopy. */
+export const PROJECT_FIELD_FITS = [
+  "direct",
+  "supporting",
+  "conditional",
+] as const;
+export const MOVE_IMPACTS = ["high", "medium", "low"] as const;
+export const MOVE_EFFORTS = ["low", "medium", "high"] as const;
+export const MOVE_TIMINGS = ["now", "soon", "watch"] as const;
+
+export type ProjectFieldFit = (typeof PROJECT_FIELD_FITS)[number];
+export type MoveImpact = (typeof MOVE_IMPACTS)[number];
+export type MoveEffort = (typeof MOVE_EFFORTS)[number];
+export type MoveTiming = (typeof MOVE_TIMINGS)[number];
 
 export interface ProjectFieldFact {
   readonly id: string;
@@ -88,30 +98,28 @@ export interface ProjectFieldChangeCandidate {
   readonly evidenceSourceIds: readonly string[];
 }
 
+/**
+ * Typed decisions only; no generated text. Every value is an enum with fixed,
+ * reviewed copy (projectFieldCopy.ts) or an id that was supplied as input.
+ */
 export interface ProjectFieldInterpretation {
   readonly matches: readonly {
     readonly candidateId: string;
     readonly fit: ProjectFieldFit;
-    readonly whyItMatters: string;
     readonly evidenceSourceIds: readonly string[];
-    readonly uncertainties: readonly string[];
   }[];
   readonly meaningfulChanges: readonly {
     readonly changeId: string;
-    readonly whyItMatters: string;
     readonly evidenceSourceIds: readonly string[];
   }[];
   /** Ordered strongest first. The compiler never turns these into Actions. */
   readonly moves: readonly {
     readonly candidateId: string;
     readonly capabilityId: string;
-    readonly title: string;
-    readonly rationale: string;
     readonly impact: MoveImpact;
     readonly effort: MoveEffort;
     readonly timing: MoveTiming;
     readonly evidenceSourceIds: readonly string[];
-    readonly uncertainty: string | null;
   }[];
 }
 
@@ -127,9 +135,7 @@ export interface CompileProjectFieldInput {
 interface ProjectFieldMatch {
   readonly candidate: ProjectFieldCandidate;
   readonly fit: ProjectFieldFit;
-  readonly whyItMatters: string;
   readonly evidenceSourceIds: readonly string[];
-  readonly uncertainties: readonly string[];
 }
 
 export interface ProjectFieldProjectionData {
@@ -144,7 +150,6 @@ export interface MeaningfulChangesProjectionData {
       ProjectFieldCandidate,
       "id" | "moduleId" | "recordId" | "recordType" | "label" | "detailPath"
     >;
-    readonly whyItMatters: string;
     readonly evidenceSourceIds: readonly string[];
   }[];
 }
@@ -157,13 +162,10 @@ export interface StrongestMovesProjectionData {
       "id" | "moduleId" | "recordId" | "recordType" | "label" | "detailPath"
     >;
     readonly capability: ProjectFieldCapability;
-    readonly title: string;
-    readonly rationale: string;
     readonly impact: MoveImpact;
     readonly effort: MoveEffort;
     readonly timing: MoveTiming;
     readonly evidenceSourceIds: readonly string[];
-    readonly uncertainty: string | null;
     readonly status: "recommendation";
   }[];
 }
@@ -274,9 +276,9 @@ export interface CompiledProjectField {
 }
 
 /**
- * Turn a source-bounded model interpretation into immutable read projections.
- * Dynamic identifiers are checked here because a structured-output schema
- * cannot know which candidates, evidence, and capabilities were supplied.
+ * Turn typed Jev decisions into immutable read projections. Dynamic
+ * identifiers are checked here because an enum cannot know which candidates,
+ * evidence, and capabilities were supplied.
  */
 export function compileProjectField(
   input: CompileProjectFieldInput,
@@ -313,9 +315,6 @@ export function compileProjectField(
       continue;
     }
     matched.add(match.candidateId);
-    if (!match.whyItMatters.trim()) {
-      issues.push(`match ${match.candidateId} requires whyItMatters`);
-    }
     referencedEvidence(
       match.evidenceSourceIds,
       new Set(candidate.evidence.map((entry) => entry.sourceId)),
@@ -357,13 +356,9 @@ export function compileProjectField(
       `meaningful change ${change.id}`,
       issues,
     );
-    if (!interpretation.whyItMatters.trim()) {
-      issues.push(`meaningful change ${change.id} requires whyItMatters`);
-    }
     compiledChanges.push({
       change,
       subject: subject(candidate),
-      whyItMatters: interpretation.whyItMatters,
       evidenceSourceIds: interpretation.evidenceSourceIds,
     });
   }
@@ -394,9 +389,6 @@ export function compileProjectField(
       return;
     }
     moveKeys.add(moveKey);
-    if (!move.title.trim() || !move.rationale.trim()) {
-      issues.push(`move ${moveKey} requires a title and rationale`);
-    }
     referencedEvidence(
       move.evidenceSourceIds,
       new Set(candidate.evidence.map((entry) => entry.sourceId)),
@@ -407,13 +399,10 @@ export function compileProjectField(
       rank: index + 1,
       subject: subject(candidate),
       capability,
-      title: move.title,
-      rationale: move.rationale,
       impact: move.impact,
       effort: move.effort,
       timing: move.timing,
       evidenceSourceIds: move.evidenceSourceIds,
-      uncertainty: move.uncertainty,
       status: "recommendation",
     });
   });

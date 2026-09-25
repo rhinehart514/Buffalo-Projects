@@ -15,6 +15,7 @@ import {
   type EmailChangeRequest,
   type PasswordChangeRequest,
 } from "./sections/AccountSection";
+import { AlertsSection } from "./sections/AlertsSection";
 import { DangerSection } from "./sections/DangerSection";
 import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 
@@ -288,6 +289,7 @@ export default function SettingsPage() {
                   onChangePassword={handleChangePassword}
                 />
               )}
+              {active === "alerts" && <AlertsSection />}
               {active === "sources" && (
                 <SourcesSection
                   connectingGithub={connectingGithub}

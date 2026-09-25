@@ -86,7 +86,7 @@ describe("rule triage (Jev unavailable)", () => {
         "erie-county-business-hub",
         "rules",
         "missing-credentials",
-        ["OPENAI_API_KEY is not set"],
+        ["TYPESAFE_API_KEY is not set"],
       ],
       [
         "wgrz-tegna-boards-greenhouse-io-tegna",

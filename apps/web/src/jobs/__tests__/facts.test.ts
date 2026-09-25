@@ -1,26 +1,117 @@
+import type { Question, Questions } from "@typesafe-ai/sdk";
 import { describe, expect, it } from "vitest";
 
 import {
-  jobFactsSource,
-  verifyJobFacts,
-  type JobFactsExtraction,
-} from "../factExtraction";
-import { noDegreeRequired, publishedJob, sourceFieldFacts } from "../facts";
+  factsMarkdown,
+  scoreJobFacts,
+  selectJobFacts,
+  type JobFactsInput,
+} from "../descriptionFacts";
+import { jobDeadline, publishedJob, sourceFieldFacts } from "../facts";
 import { refreshJobFacts } from "../factsRefresh";
 import { normalizeJobPosting } from "../normalize";
 import type { PublishedJob } from "../schema";
 import type { RawJobPosting } from "../types";
 
 import type { ExtractionCache } from "@/services/groundedExtraction";
-import type { createStructuredResponse } from "@/services/openaiClient";
+import type { JevRunner } from "@/services/jev";
 
-const DESCRIPTION = `<p>Join our Buffalo plant team.</p>
+const DESCRIPTION = `<p>Rich's has annual sales of $5.9 billion and over 75 years of history.</p>
+<h2>Requirements</h2>
 <ul>
-<li>High school diploma or GED required; no college degree needed.</li>
-<li>2+ years of experience operating CNC machines.</li>
-<li>Experience with Mastercam and G-code a plus.</li>
+<li>2+ years of experience operating CNC machines, or 4 years in any manufacturing role.</li>
+<li>Must be 18 years of age.</li>
+<li>Experience with Excel required.</li>
 </ul>
-<p>This is an on-site role. Pay: $24.50 - $29.00 per hour.</p>`;
+<h2>Nice to have</h2>
+<ul><li>Blueprint reading a plus.</li></ul>
+<h2>Duties</h2>
+<ul><li>Program CNC machines and read blueprints daily.</li></ul>
+<p><strong>Posting Closing Date:</strong></p>
+<p>October 15, 2026</p>
+<p>Pay: $24.50 - $29.00 per hour. Sign-on bonus of $1,000.</p>`;
+
+/** What a careful reader would answer, keyed by the span Jev is shown. */
+const YES: Record<string, number> = {
+  "$24.50 - $29.00": 0.85,
+  "$1,000": 0.04,
+  "$5.9 billion": 0.02,
+  "2+ years": 0.9,
+  "4 years": 0.8,
+  "18 years": 0.03,
+  "75 years": 0.01,
+  Excel: 0.95,
+  CNC: 0.9,
+  "Blueprint reading": 0.9,
+  blueprints: 0.7,
+  "October 15, 2026": 0.93,
+};
+
+const REQUIREMENT: Record<string, string> = {
+  Excel: "required",
+  "Blueprint reading": "preferred",
+  blueprints: "mentioned",
+  CNC: "mentioned",
+};
+
+/** A Jev stand-in that answers from the tables above and counts calls. */
+function fakeJev() {
+  let calls = 0;
+  const run = ((request: { questions: Questions }) => {
+    calls += 1;
+    const answers = Object.fromEntries(
+      Object.entries(request.questions).map(
+        ([name, question]: [string, Question]) => {
+          const span =
+            /\("([^"]*)"\)/.exec(String(question.instructions))?.[1] ?? "";
+          if (question.type !== "choice") {
+            const yes = name.endsWith("_prefer") ? 0.5 : (YES[span] ?? 0.01);
+            return [name, { type: "noul", noul: yes }];
+          }
+          const labels = Object.keys(question.criteria);
+          const label = labels.includes("hour")
+            ? "hour"
+            : (REQUIREMENT[span] ?? "mentioned");
+          return [
+            name,
+            {
+              type: "choice",
+              choice: label,
+              confidence: 0.9,
+              probabilities: Object.fromEntries(
+                labels.map((each) => [each, each === label ? 0.9 : 0.02]),
+              ),
+            },
+          ];
+        },
+      ),
+    );
+    return Promise.resolve({
+      model: "jev-test",
+      answers,
+      usage: { input_tokens: 500, output_tokens: 50 },
+    });
+  }) as unknown as JevRunner;
+  return { run, calls: () => calls };
+}
+
+function memoryCache(): ExtractionCache {
+  const store = new Map<string, unknown>();
+  return {
+    read: (key) => Promise.resolve(store.get(key)),
+    write: (key, value) => {
+      store.set(key, value);
+      return Promise.resolve();
+    },
+  };
+}
+
+const INPUT: JobFactsInput = {
+  title: "CNC Machinist II",
+  location: "Buffalo, NY",
+  description: DESCRIPTION,
+  reference: new Date("2026-09-25T12:00:00Z"),
+};
 
 function job(overrides: RawJobPosting = {}): PublishedJob {
   return publishedJob(
@@ -39,157 +130,104 @@ function job(overrides: RawJobPosting = {}): PublishedJob {
   );
 }
 
-const none = { value: null, quote: null };
+describe("description facts", () => {
+  it("publishes values parsed from the spans Jev picked, quoted exactly", async () => {
+    const scores = await scoreJobFacts(INPUT, { run: fakeJev().run });
+    const facts = selectJobFacts(scores!);
+    const markdown = factsMarkdown(DESCRIPTION);
 
-function extraction(
-  overrides: Partial<JobFactsExtraction> = {},
-): JobFactsExtraction {
-  return {
-    pay: none,
-    degree: none,
-    experience: none,
-    workMode: none,
-    seniority: none,
-    skills: [],
-    ...overrides,
-  };
-}
-
-const ACCURATE = extraction({
-  pay: {
-    value: { min: 24.5, max: 29, period: "hour" },
-    quote: "Pay: $24.50 - $29.00 per hour.",
-  },
-  degree: {
-    value: { requirement: "not_required", level: "high_school" },
-    quote: "High school diploma or GED required; no college degree needed.",
-  },
-  experience: {
-    value: { minYears: 2, maxYears: null },
-    quote: "2+ years of experience operating CNC machines.",
-  },
-  workMode: { value: "onsite", quote: "This is an on-site role." },
-  seniority: { value: "mid", quote: "CNC Machinist II" },
-  skills: [
-    {
-      value: "Mastercam",
-      quote: "Experience with Mastercam and G-code a plus.",
-    },
-    { value: "G-code", quote: "Experience with Mastercam and G-code a plus." },
-  ],
-});
-
-describe("job facts", () => {
-  const source = jobFactsSource("CNC Machinist II", DESCRIPTION);
-
-  it("reads HTML descriptions as Markdown with the title first", () => {
-    expect(source.startsWith("TITLE: CNC Machinist II\n\n")).toBe(true);
-    expect(source).toContain("High school diploma or GED required");
-    expect(source).not.toContain("<li>");
-  });
-
-  it("keeps every claim whose quote says what it claims", () => {
-    const { facts, rejected } = verifyJobFacts(ACCURATE, source);
-
-    expect(rejected).toEqual([]);
     expect(facts.pay?.value).toEqual({
       min: 24.5,
       max: 29,
       period: "hour",
       currency: "USD",
     });
-    expect(facts.degree?.value).toEqual({
-      requirement: "not_required",
-      level: "high_school",
-    });
+    // Alternative paths are all accepted; the fact is the least required.
     expect(facts.experience?.value).toEqual({ minYears: 2, maxYears: null });
-    expect(facts.workMode?.value).toBe("onsite");
-    expect(facts.seniority?.value).toBe("mid");
-    expect(facts.skills.map((skill) => skill.value)).toEqual([
-      "mastercam",
-      "g-code",
-    ]);
-  });
-
-  it("rejects claims the quote does not support", () => {
-    const { facts, rejected } = verifyJobFacts(
-      extraction({
-        // Right quote, wrong number.
-        pay: {
-          value: { min: 25.5, max: 29, period: "hour" },
-          quote: "Pay: $24.50 - $29.00 per hour.",
-        },
-        // The quote says the opposite.
-        degree: {
-          value: { requirement: "required", level: "bachelor" },
-          quote:
-            "High school diploma or GED required; no college degree needed.",
-        },
-        // Invented text.
-        experience: {
-          value: { minYears: 5, maxYears: null },
-          quote: "5+ years of machining experience",
-        },
-        workMode: { value: "remote", quote: "This is an on-site role." },
-        seniority: { value: "senior", quote: "CNC Machinist II" },
-        skills: [
-          { value: "SolidWorks", quote: "Experience with Mastercam" },
-          { value: "Mastercam", quote: "Experience with Mastercam" },
-        ],
-      }),
-      source,
-    );
-
-    expect(facts).toEqual({
-      pay: null,
-      degree: null,
-      experience: null,
-      workMode: null,
-      seniority: null,
-      skills: [{ value: "mastercam", quote: "Experience with Mastercam" }],
-    });
-    expect(rejected).toEqual([
-      "pay: pay quote does not contain 25.5",
-      "degree: degree marked required but its quote softens it",
-      "experience: quote is not in the posting",
-      "workMode: work mode remote is not named in its quote",
-      "seniority: seniority senior is not named in its quote",
-      "skill SolidWorks: not named in its quote",
-    ]);
-  });
-
-  it("refuses a pay period the quote contradicts or leaves ambiguous", () => {
-    const text =
-      "TITLE: Analyst\n\nSalary range: $70,000 - $85,000. Or $900 each.";
-    const { rejected } = verifyJobFacts(
-      extraction({
-        pay: {
-          value: { min: 70_000, max: 85_000, period: "hour" },
-          quote: "Salary range: $70,000 - $85,000.",
-        },
-      }),
-      text,
-    );
-    expect(rejected).toEqual([
-      "pay: pay period hour contradicts its quote (year)",
-    ]);
+    expect(facts.deadline?.value).toBe("2026-10-15");
+    expect(facts.deadline?.quote).toContain("Posting Closing Date");
+    // One skill per tag, at the strongest requirement any mention states.
     expect(
-      verifyJobFacts(
-        extraction({
-          pay: {
-            value: { min: 900, max: null, period: "week" },
-            quote: "$900 each",
-          },
-        }),
-        text,
-      ).rejected,
-    ).toEqual(["pay: pay quote does not state a period and 900 is ambiguous"]);
+      facts.skills.map(({ value, requirement }) => [value, requirement]),
+    ).toEqual([
+      ["cnc", "mentioned"],
+      ["excel", "required"],
+      ["blueprint reading", "preferred"],
+    ]);
+    for (const quote of [
+      facts.pay?.quote,
+      facts.experience?.quote,
+      facts.deadline?.quote,
+      ...facts.skills.map((skill) => skill.quote),
+    ]) {
+      expect(markdown).toContain(quote);
+    }
   });
 
-  it("prefers hiring-system fields over the description", () => {
+  it("asks one request per field with candidates, and none without", async () => {
+    const jev = fakeJev();
+    await scoreJobFacts(INPUT, { run: jev.run });
+    expect(jev.calls()).toBe(4);
+
+    const quiet = fakeJev();
+    const scores = await scoreJobFacts(
+      { ...INPUT, description: "<p>Friendly team, great benefits.</p>" },
+      { run: quiet.run },
+    );
+    expect(quiet.calls()).toBe(0);
+    expect(selectJobFacts(scores!)).toEqual({
+      pay: null,
+      experience: null,
+      deadline: null,
+      skills: [],
+    });
+  });
+
+  it("drops a period that makes the amount implausible", async () => {
+    const scores = await scoreJobFacts(
+      { ...INPUT, description: "<p>Annual salary: $56,000 - $76,000</p>" },
+      {
+        run: (async (request: { questions: Questions }) => ({
+          model: "jev-test",
+          usage: { input_tokens: 1, output_tokens: 1 },
+          answers: Object.fromEntries(
+            Object.entries(request.questions).map(([name, question]) =>
+              question.type === "choice"
+                ? [
+                    name,
+                    {
+                      type: "choice",
+                      choice: "hour",
+                      confidence: 0.6,
+                      probabilities: {
+                        hour: 0.6,
+                        day: 0.02,
+                        week: 0.02,
+                        month: 0.02,
+                        year: 0.34,
+                      },
+                    },
+                  ]
+                : [name, { type: "noul", noul: 0.9 }],
+            ),
+          ),
+        })) as unknown as JevRunner,
+      },
+    );
+    expect(selectJobFacts(scores!).pay?.value.period).toBe("year");
+  });
+
+  it("returns null when Jev is unavailable and nothing is cached", async () => {
+    expect(await scoreJobFacts(INPUT, { run: null })).toBeNull();
+  });
+});
+
+describe("source-field facts", () => {
+  it("prefers hiring-system fields and reads a dated deadline", () => {
     const posting = job({
       compensation: { min: 30, max: 32, period: "hour", currency: "USD" },
       workMode: "hybrid",
+      deadline: "2026-10-31T23:59:00Z",
     });
     expect(sourceFieldFacts(posting)).toMatchObject({
       pay: {
@@ -197,98 +235,71 @@ describe("job facts", () => {
         origin: "source-field",
       },
       workMode: { value: "hybrid", origin: "source-field" },
+      deadline: { value: "2026-10-31", origin: "source-field" },
     });
+    expect(jobDeadline(posting)).toBe("2026-10-31");
+    expect(
+      sourceFieldFacts(job({ deadline: "Open until filled" })).deadline,
+    ).toBeNull();
   });
 });
 
 describe("refreshing job facts", () => {
-  function memoryCache(): ExtractionCache & { size: () => number } {
-    const entries = new Map<string, unknown>();
-    return {
-      read: (key) => Promise.resolve(entries.get(key)),
-      write: (key, value) => {
-        entries.set(key, value);
-        return Promise.resolve();
-      },
-      size: () => entries.size,
-    };
-  }
+  const now = new Date("2026-09-25T12:00:00Z");
 
-  const fakeModel = (() => {
-    let calls = 0;
-    const create = ((options: { input: string }) => {
-      calls += 1;
-      expect(options.input).toContain("CNC Machinist II");
-      return Promise.resolve({
-        output: ACCURATE,
-        usage: {
-          inputTokens: 900,
-          outputTokens: 200,
-          totalTokens: 1_100,
-          model: "gpt-5.6-luna" as const,
-        },
-      });
-    }) as unknown as typeof createStructuredResponse;
-    return { create, calls: () => calls };
-  })();
-
-  it("extracts once, then serves the unchanged description from cache", async () => {
+  it("reads once, then serves the unchanged description from cache", async () => {
     const cache = memoryCache();
+    const jev = fakeJev();
     const first = await refreshJobFacts([job()], [], {
+      run: jev.run,
       cache,
-      create: fakeModel.create,
+      now,
     });
     expect(first.report).toMatchObject({
       withDescription: 1,
-      modelCalls: 1,
+      read: 1,
+      calls: 4,
       cacheHits: 0,
-      inputTokens: 900,
-      rejections: 0,
+      inputTokens: 2_000,
+      gained: { pay: 1, experience: 1, deadline: 1, skills: 1 },
+      coverage: { pay: 1, experience: 1, deadline: 1, skills: 1 },
     });
-    expect(noDegreeRequired(first.jobs[0]!)).toBe(true);
     expect(first.jobs[0]!.facts.descriptionHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(jobDeadline(first.jobs[0]!)).toBe("2026-10-15");
 
     const second = await refreshJobFacts([job()], first.jobs, {
+      run: null,
       cache,
-      create: null,
+      now,
     });
-    expect(second.report).toMatchObject({ modelCalls: 0, cacheHits: 1 });
+    expect(second.report).toMatchObject({ calls: 0, cacheHits: 4, kept: 0 });
+    expect(second.report.gained.pay).toBe(0);
     expect(second.jobs[0]!.facts).toEqual(first.jobs[0]!.facts);
-    expect(fakeModel.calls()).toBe(1);
   });
 
-  it("keeps previous facts when no model is configured", async () => {
+  it("keeps previous facts when Jev is unavailable or fails", async () => {
     const previous = (
       await refreshJobFacts([job()], [], {
+        run: fakeJev().run,
         cache: memoryCache(),
-        create: fakeModel.create,
+        now,
       })
     ).jobs;
     const changed = job({ description: `${DESCRIPTION}<p>Updated.</p>` });
 
-    const result = await refreshJobFacts([changed], previous, {
-      cache: memoryCache(),
-      create: null,
+    const offline = await refreshJobFacts([changed], previous, {
+      run: null,
+      now,
     });
+    expect(offline.report).toMatchObject({ kept: 1, calls: 0 });
+    expect(offline.jobs[0]!.facts).toEqual(previous[0]!.facts);
 
-    expect(result.report).toMatchObject({
-      skipped: 1,
-      skippedReason: "OPENAI_API_KEY is not set",
-      modelCalls: 0,
+    const failing = await refreshJobFacts([changed], previous, {
+      run: (() => Promise.reject(new Error("503"))) as unknown as JevRunner,
+      now,
     });
-    expect(result.jobs[0]!.facts).toEqual(previous[0]!.facts);
-  });
-
-  it("stops calling the model at the per-run budget", async () => {
-    const jobs = ["a", "b", "c"].map((id) =>
-      job({ externalId: id, description: `${DESCRIPTION}<p>${id}</p>` }),
-    );
-    const result = await refreshJobFacts(jobs, [], {
-      cache: memoryCache(),
-      create: fakeModel.create,
-      maxCalls: 2,
-    });
-    expect(result.report).toMatchObject({ modelCalls: 2, skipped: 1 });
-    expect(result.report.skippedReason).toContain("budget of 2");
+    expect(failing.report.failed).toBe(1);
+    expect(failing.report.failureSamples[0]).toContain("503");
+    expect(failing.jobs[0]!.facts).toEqual(previous[0]!.facts);
   });
 });

@@ -4,13 +4,14 @@
  * reviewed feeds in src/events/feeds.ts, and the Firestore registry: sources
  * organizers submitted and an admin approved, plus admin-form events.
  *
- * Jev (TYPESAFE_API_KEY) decides: which broad-calendar events are relevant,
- * which cross-source pairs are one event, and how useful each event is to
- * builders. Decisions are cached by content; without the key only cached
- * decisions apply and a broad feed with undecided events keeps its previous
- * records. OPENAI_API_KEY adds quote-checked page reading and relevance
- * quotes. The registry needs FIREBASE_SERVICE_ACCOUNT_BASE64; without it (or
- * if the read fails) the run keeps every previously published registry record.
+ * Jev (TYPESAFE_API_KEY) decides: which parts of a plain page are events and
+ * which quoted spans are their details, which broad-calendar events are
+ * relevant (and which listing sentence says why), which cross-source pairs
+ * are one event, and how useful each event is to builders. Decisions are
+ * cached by content; without the key only cached decisions apply, and a page
+ * or broad feed with undecided items keeps its previous records. The
+ * registry needs FIREBASE_SERVICE_ACCOUNT_BASE64; without it (or if the read
+ * fails) the run keeps every previously published registry record.
  *
  *   pnpm events:refresh            write the artifact and report
  *   pnpm events:refresh --dry-run  write only the report
@@ -54,10 +55,7 @@ import {
   adminDb,
   isFirebaseAdminConfigured,
 } from "../src/services/firebaseAdmin";
-import {
-  fileExtractionCache,
-  type BatchStats,
-} from "../src/services/groundedExtraction";
+import { fileExtractionCache } from "../src/services/groundedExtraction";
 import {
   addJevStats,
   emptyJevStats,
@@ -65,10 +63,6 @@ import {
   type JevRunner,
   type JevStats,
 } from "../src/services/jev";
-import {
-  createStructuredResponse,
-  isOpenAiConfigured,
-} from "../src/services/openaiClient";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const csvPath = join(appRoot, "..", "..", "gtm", "local-events-directory.csv");
@@ -84,9 +78,6 @@ function atomicJsonWrite(path: string, value: unknown): void {
   writeFileSync(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
   renameSync(temporaryPath, path);
 }
-
-/** null without a key: page reading is skipped and quotes stay null. */
-const model = isOpenAiConfigured() ? createStructuredResponse : null;
 
 /** TypeSafe's list price for Jev, input and output alike. */
 const JEV_USD_PER_MILLION_TOKENS = 0.04;
@@ -152,29 +143,10 @@ async function readRegistry(): Promise<RegistryRead> {
   }
 }
 
-async function readFeedCounted(
-  feed: EventFeed,
-  now: Date,
-  stats: BatchStats,
-): Promise<FeedParseResult> {
-  const { result, extraction } = await readEventFeed(feed, {
-    now,
-    cache: extractionCache,
-    create: model ?? undefined,
-  });
-  if (extraction) {
-    stats.calls += 1;
-    stats.cacheHits += extraction.cached ? 1 : 0;
-    stats.inputTokens += extraction.usage?.inputTokens ?? 0;
-    stats.outputTokens += extraction.usage?.outputTokens ?? 0;
-  }
-  return result;
-}
-
 interface Stats {
-  extraction: BatchStats;
-  quotes: BatchStats;
+  pageEvents: JevStats;
   relevance: JevStats;
+  quotes: JevStats;
 }
 
 async function attemptFeed(
@@ -184,15 +156,25 @@ async function attemptFeed(
   review: Map<string, AwaitingReview[]>,
 ): Promise<FeedAttempt> {
   const attemptedAt = now.toISOString();
-  if (feed.format === "page" && !model) {
-    return {
-      feed,
-      attemptedAt,
-      outcome: { ok: false, skipped: true, error: "OPENAI_API_KEY is not set" },
-    };
-  }
   try {
-    const read = await readFeedCounted(feed, now, stats.extraction);
+    const { result: read, page } = await readEventFeed(feed, {
+      now,
+      run: jev,
+      cache: extractionCache,
+      stats: stats.pageEvents,
+    });
+    // Publishing the decided blocks alone would silently drop the rest.
+    if (page && page.pending > 0) {
+      return {
+        feed,
+        attemptedAt,
+        outcome: {
+          ok: false,
+          skipped: true,
+          error: `TYPESAFE_API_KEY is not set; ${page.pending} of ${page.blocks} page blocks await a decision`,
+        },
+      };
+    }
     if (feed.relevance === "all") {
       return { feed, attemptedAt, outcome: { ok: true, result: read } };
     }
@@ -202,9 +184,8 @@ async function attemptFeed(
       run: jev,
       cache: extractionCache,
       stats: stats.relevance,
-      create: model,
+      quoteStats: stats.quotes,
     });
-    addJevStats(stats.quotes, classified.quoteStats);
     if (classified.pending === 0) {
       review.set(feed.id, classified.awaitingReview);
     }
@@ -249,9 +230,9 @@ async function main(): Promise<void> {
     JSON.parse(readFileSync(artifactPath, "utf8")),
   ).records;
   const stats: Stats = {
-    extraction: emptyJevStats(),
-    quotes: emptyJevStats(),
+    pageEvents: emptyJevStats(),
     relevance: emptyJevStats(),
+    quotes: emptyJevStats(),
   };
   const dedupeStats = emptyJevStats();
   const builderFitStats = emptyJevStats();
@@ -287,7 +268,13 @@ async function main(): Promise<void> {
     stats: builderFitStats,
   });
   const jevTotal = emptyJevStats();
-  for (const part of [stats.relevance, dedupeStats, builderFitStats]) {
+  for (const part of [
+    stats.pageEvents,
+    stats.relevance,
+    stats.quotes,
+    dedupeStats,
+    builderFitStats,
+  ]) {
     addJevStats(jevTotal, part);
   }
   for (const merge of dedupe.merges) {
@@ -317,11 +304,11 @@ async function main(): Promise<void> {
     },
     feedRecordCount: records.filter((record) => record.feedId !== null).length,
     publishedRecordCount: records.length,
-    extraction: stats.extraction,
-    relevanceQuotes: stats.quotes,
     jev: {
       configured: liveJev !== null,
+      pageEvents: stats.pageEvents,
       relevance: stats.relevance,
+      relevanceQuotes: stats.quotes,
       dedupe: dedupeStats,
       builderFit: builderFitStats,
       total: jevTotal,

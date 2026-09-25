@@ -4,15 +4,14 @@ import { builderFitQuestion } from "./builderFit";
 import type { EventFeed } from "./feeds";
 import type { FeedParseResult } from "./ics";
 import type { FeedAttempt } from "./merge";
-import { RELEVANCE_CATEGORIES, type EventRelevance } from "./schema";
-
 import {
-  batchedVerdicts,
-  isQuoted,
-  normalizeForQuote,
-  type BatchStats,
-  type ExtractionCache,
-} from "@/services/groundedExtraction";
+  RELEVANCE_CATEGORIES,
+  RELEVANCE_CATEGORY_LABELS,
+  type EventRelevance,
+} from "./schema";
+import { pickSpan, spanChoice } from "./spanChoice";
+
+import type { ExtractionCache } from "@/services/groundedExtraction";
 import {
   choiceAnswerSchema,
   choiceFromEnum,
@@ -27,7 +26,6 @@ import {
   type JevRunner,
   type JevStats,
 } from "@/services/jev";
-import type { createStructuredResponse } from "@/services/openaiClient";
 
 /** The category question's options: every record category, or none of them. */
 export const RELEVANCE_CHOICES = [...RELEVANCE_CATEGORIES, "none"] as const;
@@ -109,32 +107,39 @@ export function relevanceRequest(calendar: string, listing: string) {
   return { state: { calendar, listing }, questions: RELEVANCE_QUESTIONS };
 }
 
-const QuoteVerdictSchema = z.object({
-  id: z.string(),
-  quote: z
-    .string()
-    .nullable()
-    .describe(
-      "Exact words copied from THIS item's text that show why it fits its category; null when none do",
-    ),
-});
-
-const QUOTE_INSTRUCTIONS = `Each ITEM is one event already judged relevant to Buffalo builders, with the category it was filed under. Return exactly one verdict per ITEM, echoing its id.
-- quote: an exact, contiguous copy of the words in THAT ITEM's own listing that show why it fits the category. Never quote another item. Null when no words do.`;
-
-/** A quote shorter than this proves nothing ("the", "AI"). */
+/** A sentence shorter than this proves nothing ("AI", "Free"). */
 const MIN_QUOTE_LENGTH = 8;
+const MAX_QUOTE_LENGTH = 300;
+const MAX_QUOTE_CANDIDATES = 12;
 
-/** Only a quote found in this event's own listing is kept. */
-export function verifiedQuote(
-  quote: string | null,
-  listingText: string,
-): string | null {
-  const trimmed = quote?.trim() ?? "";
-  return normalizeForQuote(trimmed).length >= MIN_QUOTE_LENGTH &&
-    isQuoted(trimmed, listingText)
-    ? trimmed
-    : null;
+/** The listing's lines and sentences: the only text a reason quote can be. */
+export function quoteCandidates(listing: string): string[] {
+  const spans = listing
+    .split(/\n+|(?<=[.!?])\s+/)
+    .map((span) => span.trim())
+    .filter(
+      (span) =>
+        span.length >= MIN_QUOTE_LENGTH && span.length <= MAX_QUOTE_LENGTH,
+    );
+  return [...new Set(spans)].slice(0, MAX_QUOTE_CANDIDATES);
+}
+
+/** Jev picks the sentence that best shows why an accepted event fits. */
+export function relevanceQuoteRequest(
+  category: EventRelevance["category"],
+  listing: string,
+  candidates: readonly string[],
+) {
+  return {
+    state: { listing },
+    questions: {
+      quote: spanChoice(
+        `Which option best shows that \`listing\` is a ${RELEVANCE_CATEGORY_LABELS[category].toLowerCase()} event?`,
+        candidates,
+        "None of these shows it.",
+      ),
+    },
+  };
 }
 
 export interface AwaitingReview {
@@ -147,14 +152,13 @@ export interface RelevanceOutcome {
   /** Events with no decision yet; without Jev the feed must not publish. */
   pending: number;
   awaitingReview: AwaitingReview[];
-  quoteStats: BatchStats;
 }
 
 /**
  * Filters a broad feed down to relevant events: one cached Jev decision per
- * event, gated by RELEVANCE_GATE. With an OpenAI model, accepted events also
- * get a reason quote that code checks against the listing; Jev's decision
- * stands either way.
+ * event, gated by RELEVANCE_GATE. Each accepted event also gets a reason
+ * quote: Jev picks one of the listing's own sentences, or none. Without Jev
+ * and a cached pick the quote is null; the decision stands either way.
  */
 export async function classifyFeedRelevance(input: {
   result: FeedParseResult;
@@ -162,7 +166,8 @@ export async function classifyFeedRelevance(input: {
   run: JevRunner | null;
   cache?: ExtractionCache;
   stats?: JevStats;
-  create: typeof createStructuredResponse | null;
+  /** Counts the reason-quote picks separately from the decisions. */
+  quoteStats?: JevStats;
   concurrency?: number;
 }): Promise<RelevanceOutcome> {
   const { result } = input;
@@ -209,32 +214,34 @@ export async function classifyFeedRelevance(input: {
     }
   });
 
-  const { verdicts, stats: quoteStats } = await batchedVerdicts({
-    items: accepted.map(({ record, decision }) => ({
-      id: record.id,
-      text: `category: ${decision.category}\n${textFor(record.id, record.name)}`,
-    })),
-    verdict: QuoteVerdictSchema,
-    schemaName: "event_relevance_quote_v1",
-    instructions: QUOTE_INSTRUCTIONS,
-    batchSize: 40,
-    cache: input.cache,
-    create: input.create,
-  });
+  const quotes = await mapLimited(
+    accepted,
+    input.concurrency ?? 6,
+    async ({ record, decision }) => {
+      const listing = textFor(record.id, record.name);
+      const candidates = quoteCandidates(listing);
+      if (candidates.length === 0) {
+        return null;
+      }
+      const answers = await decide(
+        relevanceQuoteRequest(decision.category, listing, candidates),
+        { run: input.run, cache: input.cache, stats: input.quoteStats },
+      );
+      const index = answers === null ? null : pickSpan(answers.quote);
+      return index === null ? null : (candidates[index] ?? null);
+    },
+  );
 
   return {
     result: {
       ...result,
-      records: accepted.map(({ record, decision }) => ({
+      records: accepted.map(({ record, decision }, index) => ({
         ...record,
         builderFit: decision.builderFit,
         relevance: {
           category: decision.category,
           probability: decision.probability,
-          quote: verifiedQuote(
-            verdicts.get(record.id)?.quote ?? null,
-            textFor(record.id, record.name),
-          ),
+          quote: quotes[index] ?? null,
         },
       })),
       notRelevantCount: notRelevant,
@@ -242,7 +249,6 @@ export async function classifyFeedRelevance(input: {
     },
     pending,
     awaitingReview,
-    quoteStats,
   };
 }
 

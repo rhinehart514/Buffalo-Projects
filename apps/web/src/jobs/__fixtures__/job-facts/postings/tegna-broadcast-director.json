@@ -5,6 +5,7 @@
   "employer": "WGRZ-TV / TEGNA",
   "listedBy": "WGRZ-TV / TEGNA",
   "url": "https://boards.greenhouse.io/tegnainc/jobs/5047050007?gh_jid=5047050007",
+  "location": null,
   "capturedAt": "2026-09-25",
   "description": "**KARE 11 Minneapolis–St. Paul, the TEGNA NBC affiliate serving Minnesota’s** largest television market, seeks a **Broadcast Director**. The primary responsibility of this position is directing daily newscasts, local programs, and live content across our over-the-air, digital, and streaming platforms using both production automation and manual switching. The Broadcast Director works closely with our news, production, and engineering teams to deliver fast-paced, visually compelling, and technically flawless newscasts and live events on all platforms.\n\nWe’re looking for a creative, detail-driven professional who brings forward-thinking production ideas, strong technical expertise, and a commitment to maintaining exceptional quality control in a live broadcast environment. The ideal candidate is fluent in all aspects of studio operations—including floor direction, camera and teleprompter operation, audio mixing, lighting, graphics, non-linear editing, and content management systems—and thrives in a collaborative, deadline-driven newsroom.\n\n**Responsibilities:**\n•    Direct live and recorded newscasts and special programming using both automated and manual production systems.\n•    Collaborate closely with news, production, and technical teams to deliver dynamic, accurate, and engaging broadcasts.\n•    Ensure the highest level of quality control across all live and pre-produced content, maintaining KARE11’s standard of visual excellence.\n•    Oversee and troubleshoot studio and control-room operations, including switchers, automation, graphics, audio, lighting, and playback systems.\n•    Operate and manage live streaming broadcasts using systems such as vMix to extend KARE11 content across digital platforms.\n•    Contribute to creative production elements, including camera blocking, lighting design, and show formatting, to elevate the viewer experience.\n•    Identify and resolve potential on-air issues quickly and effectively, especially during breaking news and live events.\n•    Assist in training and mentoring studio and control room staff to build operational excellence across shifts.\n•    Perform other duties within the production department as assigned.\n\n**Requirements:**\nA bachelor’s degree in communications, Broadcast Production, or a related field preferred — equivalent experience considered.\n•    3+ years of experience directing live newscasts or equivalent television production.\n•    Proven experience with production automation systems (e.g., Sony ELC, Ross OverDrive, or equivalent), video switchers, newsroom computer systems (ENPS), graphics platforms (Chyron or Ross XPression), and playout servers (BitCentral, etc.).\n•    Strong understanding of non-linear editing, content management systems, and studio production workflow.\n•    Ability to thrive under pressure, respond decisively to breaking news, and maintain composure in a fast-paced, deadline-driven environment.\n•    Excellent communication and collaboration skills, with the ability to work effectively across multiple departments.\n•    Flexible scheduling — must be available for weekends, early mornings, evenings, holidays, and breaking news coverage as needed.\n•    Ability to stand for extended periods and occasionally lift/push up to 25 lbs.\n\nPay Range\n\n$25—$30.77 USD",
   "expected": {
@@ -14,24 +15,45 @@
       "period": "hour",
       "currency": "USD"
     },
-    "degree": {
-      "requirement": "preferred",
-      "level": "bachelor"
-    },
     "experience": {
       "minYears": 3,
       "maxYears": null
     },
-    "workMode": null,
-    "seniority": null,
+    "deadline": null,
     "skills": [
-      "vmix",
-      "sony elc",
-      "ross overdrive",
-      "enps",
-      "chyron",
-      "ross xpression",
-      "bitcentral"
+      {
+        "value": "vmix",
+        "requirement": "mentioned"
+      },
+      {
+        "value": "sony elc",
+        "requirement": "required"
+      },
+      {
+        "value": "ross overdrive",
+        "requirement": "required"
+      },
+      {
+        "value": "enps",
+        "requirement": "required"
+      },
+      {
+        "value": "chyron",
+        "requirement": "required"
+      },
+      {
+        "value": "ross xpression",
+        "requirement": "required"
+      },
+      {
+        "value": "bitcentral",
+        "requirement": "required"
+      }
     ]
+  },
+  "classes": {
+    "degree": "preferred",
+    "workMode": "unstated",
+    "seniority": "unstated"
   }
 }

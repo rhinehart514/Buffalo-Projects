@@ -111,6 +111,7 @@ export {
 // without allowing feature code to bypass the shared icon boundary.
 export {
   ArrowSquareOutIcon as ArrowSquareOut,
+  BellSimpleIcon as BellSimple,
   BookmarkSimpleIcon as BookmarkSimple,
   BookmarkSimpleIcon as Bookmark,
   BriefcaseIcon as Briefcase,

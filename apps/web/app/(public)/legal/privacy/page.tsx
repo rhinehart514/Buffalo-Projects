@@ -14,7 +14,7 @@ const SECTIONS = [
   },
   {
     heading: "How we use it",
-    body: "We use cohort form answers only to plan sessions and send session updates. Map search text may be processed to interpret what you want to find or make. Existing account data continues to support the account features its owner chose to use.",
+    body: "We use cohort form answers only to plan sessions and send session updates. Map search text may be processed to interpret what you want to find or make. To learn what people look for and cannot find, we keep a typed reading of each Map search (its categories plus any of your words that already appear on the site; never the full text you typed, your IP address, or a cookie) for 30 days; a Global Privacy Control or Do Not Track signal turns this off. If you save a search or turn on alerts, we store the search and your alert choices with your account and email you new matches; every alert email has a one-click unsubscribe link. Existing account data continues to support the account features its owner chose to use.",
   },
   {
     heading: "What is public",
@@ -22,7 +22,7 @@ const SECTIONS = [
   },
   {
     heading: "Third parties",
-    body: "TypeSafe processes ordinary-language Map searches. OpenAI processes requests to the Project Field API. Google Gemini processes files a person explicitly uploads for extraction. GitHub supports an owner-authorized, one-time profile and repository metadata import. The configured SMTP provider delivers email, Vercel hosts the site, and Firebase provides authentication and data storage. We do not send these providers data for advertising.",
+    body: "TypeSafe processes ordinary-language Map searches and requests to the Project Field API. Google Gemini processes files a person explicitly uploads for extraction. GitHub supports an owner-authorized, one-time profile and repository metadata import. The configured SMTP provider delivers email, Vercel hosts the site, and Firebase provides authentication and data storage. We do not send these providers data for advertising.",
   },
   {
     heading: "Unsubscribing and deletion",

@@ -100,6 +100,16 @@
   ],
   "fieldOverrides": [
     {
+      "collectionGroup": "savedOpportunities",
+      "fieldPath": "id",
+      "indexes": [
+        { "order": "ASCENDING", "queryScope": "COLLECTION" },
+        { "order": "DESCENDING", "queryScope": "COLLECTION" },
+        { "arrayConfig": "CONTAINS", "queryScope": "COLLECTION" },
+        { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }
+      ]
+    },
+    {
       "collectionGroup": "grants",
       "fieldPath": "subjectId",
       "indexes": [

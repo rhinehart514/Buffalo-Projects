@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { diffRecords, type FieldChange } from "./diff";
 
+import { jobDeadline } from "@/jobs/facts";
 import type {
   PublishedJob,
   PublishedJobsSnapshot,
@@ -48,7 +49,7 @@ export const JOB_FIELDS = {
         }
       : null,
   freshness: (job: PublishedJob) => job.freshness,
-  deadline: (job: PublishedJob) => job.deadline,
+  deadline: (job: PublishedJob) => jobDeadline(job),
 };
 
 export type JobFieldChange = FieldChange<typeof JOB_FIELDS>;

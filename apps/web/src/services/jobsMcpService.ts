@@ -8,6 +8,13 @@ import {
   type PublicJob,
 } from "@/jobs/publicJobSchema";
 import { JobsSnapshotCoverageSchema } from "@/jobs/schema";
+import { describeIntent, type PublicSearchIntent } from "@/map/publicSearch";
+import {
+  interpretPublicSearchQuery,
+  publicSearchJev,
+  type PublicSearchJev,
+} from "@/map/publicSearchJev";
+import { PublicSearchModeSchema } from "@/map/searchContract";
 import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
 import {
   JOB_COMPENSATION_PERIODS,
@@ -37,9 +44,11 @@ export const searchJobsMcpInputSchema = z
   .object({
     query: z
       .string()
-      .max(120)
+      .max(240)
       .optional()
-      .describe("Words from a title, employer, source, or place."),
+      .describe(
+        'What the person is looking for, in plain language, such as "entry level remote software jobs" or "nursing jobs near Amherst that pay at least 60k". It is interpreted into the typed filters below, returned as `interpreted`; a filter given explicitly takes precedence.',
+      ),
     location: z
       .string()
       .max(100)
@@ -61,6 +70,14 @@ export const searchJobsMcpInputSchema = z
       .enum(JOB_COMPENSATION_PERIODS)
       .optional()
       .describe("Pair with minPay so hourly and annual amounts are not mixed."),
+    minAnnualPay: z
+      .number()
+      .min(0)
+      .max(10_000_000)
+      .optional()
+      .describe(
+        "Minimum disclosed pay converted to a year (hourly pay times 2,080), so hourly and annual postings compare.",
+      ),
     payDisclosed: z
       .boolean()
       .optional()
@@ -69,7 +86,7 @@ export const searchJobsMcpInputSchema = z
       .boolean()
       .optional()
       .describe(
-        "Only openings whose posting says a degree is not needed, only preferred, or replaceable by experience, or asks for at most a high school diploma, or that were classified that way with high confidence. Postings silent on education are excluded. Each result's attributes.degree.basis says which.",
+        "Only openings classified with high confidence as saying a degree is not needed, only preferred, or replaceable by experience, or as asking for at most a high school diploma. Postings silent on education are excluded.",
       ),
     seniority: z
       .enum(JOB_SENIORITY_LEVELS)
@@ -103,6 +120,36 @@ export const searchJobsMcpInputSchema = z
   .strict();
 
 export type SearchJobsMcpInput = z.infer<typeof searchJobsMcpInputSchema>;
+
+/** The filters a plain-language query was interpreted into, as input fields. */
+export const InterpretedJobFiltersSchema = searchJobsMcpInputSchema
+  .pick({
+    location: true,
+    sector: true,
+    workMode: true,
+    minAnnualPay: true,
+    noDegreeRequired: true,
+  })
+  .extend({
+    words: z
+      .string()
+      .optional()
+      .describe(
+        "Words from the query that a title, employer, or place must contain.",
+      ),
+  });
+export type InterpretedJobFilters = z.infer<typeof InterpretedJobFiltersSchema>;
+
+const interpretedQuerySchema = z
+  .object({
+    mode: PublicSearchModeSchema,
+    interpretation: z.string(),
+    filters: InterpretedJobFiltersSchema,
+  })
+  .nullable()
+  .describe(
+    "How `query` was understood: jev when TypeSafe's Jev interpreted it, local for the deterministic parser alone. Null without a query.",
+  );
 
 const getJobMcpInputSchema = z
   .object({ id: z.string().min(1).max(512) })
@@ -161,6 +208,7 @@ const jobsGuidanceSchema = z.object({
 const count = z.number().int().min(0);
 
 export const searchJobsMcpOutputSchema = z.object({
+  interpreted: interpretedQuerySchema,
   jobs: z.array(AgentJobSchema),
   pagination: z.object({
     limit: z.number().int().min(1),
@@ -208,24 +256,83 @@ export const listJobSourcesMcpOutputSchema = z.object({
 });
 
 interface JobsMcpServerOptions {
+  /** Jev access for interpreting plain-language queries. */
+  jev?: PublicSearchJev;
   onSearchCompleted?: (result: {
     matchingCount: number;
     returnedCount: number;
   }) => Promise<void> | void;
 }
 
-function toSearchQuery(input: SearchJobsMcpInput): JobSearchQuery {
+function only<T>(values: readonly T[]): T | undefined {
+  return values.length === 1 ? values[0] : undefined;
+}
+
+function isJobSector(value: string): value is (typeof JOB_SECTORS)[number] {
+  return (JOB_SECTORS as readonly string[]).includes(value);
+}
+
+function isJobWorkMode(
+  value: string,
+): value is (typeof JOB_WORK_MODES)[number] {
+  return (JOB_WORK_MODES as readonly string[]).includes(value);
+}
+
+/**
+ * The job filters an interpreted request maps onto. Only what a filter can
+ * express is kept, so `interpreted.filters` is exactly what was applied:
+ * one sector or work mode (several stay unfiltered) and words the person
+ * actually typed (never the parser's expansions). Entry-level is a
+ * preference in search, not a requirement, so it is left to an explicit
+ * `seniority`.
+ */
+export function interpretedJobFilters(
+  query: string,
+  intent: PublicSearchIntent,
+): InterpretedJobFilters {
+  const typed = new Set(query.toLocaleLowerCase("en-US").split(/[^a-z0-9+#]+/));
+  const words = intent.roleTerms.filter((term) => typed.has(term)).join(" ");
+  const sector = only(intent.sectors.filter(isJobSector));
+  const workMode = only(intent.workModes.filter(isJobWorkMode));
+  const filters: InterpretedJobFilters = {};
+  if (words) {
+    filters.words = words;
+  }
+  if (intent.locations[0]) {
+    filters.location = intent.locations[0];
+  }
+  if (sector) {
+    filters.sector = sector;
+  }
+  if (workMode) {
+    filters.workMode = workMode;
+  }
+  if (intent.minimumAnnualPay !== null) {
+    filters.minAnnualPay = intent.minimumAnnualPay;
+  }
+  if (intent.noDegree) {
+    filters.noDegreeRequired = true;
+  }
+  return filters;
+}
+
+function toSearchQuery(
+  input: SearchJobsMcpInput,
+  interpreted: InterpretedJobFilters,
+): JobSearchQuery {
   return {
-    search: input.query?.trim() || null,
-    location: input.location?.trim() || null,
+    search: interpreted.words ?? null,
+    location: input.location?.trim() || interpreted.location || null,
     opportunityKind: input.opportunityKind ?? null,
-    sector: input.sector ?? null,
-    workMode: input.workMode ?? null,
+    sector: input.sector ?? interpreted.sector ?? null,
+    workMode: input.workMode ?? interpreted.workMode ?? null,
     sourceTier: input.sourceTier ?? null,
     minPay: input.minPay ?? null,
     compensationPeriod: input.compensationPeriod ?? null,
+    minAnnualPay: input.minAnnualPay ?? interpreted.minAnnualPay ?? null,
     payDisclosed: input.payDisclosed ?? false,
-    noDegreeRequired: input.noDegreeRequired ?? false,
+    noDegreeRequired:
+      input.noDegreeRequired ?? interpreted.noDegreeRequired ?? false,
     seniority: input.seniority ?? null,
     skill: input.skill?.trim() || null,
     newSince: input.newSince ? new Date(input.newSince) : null,
@@ -288,9 +395,25 @@ function jobsGuidance(): z.infer<typeof jobsGuidanceSchema> {
   };
 }
 
-export async function searchJobsForMcp(input: SearchJobsMcpInput) {
-  const result = await searchPublishedJobs(toSearchQuery(input));
+export async function searchJobsForMcp(
+  input: SearchJobsMcpInput,
+  jev: PublicSearchJev = publicSearchJev("jobs-mcp-search"),
+) {
+  const query = input.query?.trim();
+  const interpreted = query
+    ? await interpretPublicSearchQuery(query, [], jev).then(
+        ({ intent, mode }) => ({
+          mode,
+          interpretation: describeIntent(intent),
+          filters: interpretedJobFilters(query, intent),
+        }),
+      )
+    : null;
+  const result = await searchPublishedJobs(
+    toSearchQuery(input, interpreted?.filters ?? {}),
+  );
   return {
+    interpreted,
     jobs: result.jobs.map(toAgentJob),
     pagination: result.pagination,
     coverage: result.coverage,
@@ -308,7 +431,7 @@ export function createJobsMcpServer(
         "Use Buffalo Jobs to find current Western New York openings from public sources.",
         "Send only non-identifying search criteria. Never send a resume, candidate identity, contact information, case notes, disability information, or immigration status.",
         "Present checkedAt, source attribution, disclosed compensation provenance, and the canonical application URL with every recommendation.",
-        "facts (pay, degree, experience, workMode, seniority, skills) are read from the posting; each carries the quote that states it. A null fact means the posting does not say, not no.",
+        "facts (pay, experience, workMode, deadline, skills) are read from the posting; each carries the exact posting text it was read from. Each skill says whether the posting requires it, prefers it, or only mentions it. A null fact means the posting does not say, not no.",
         "Every job field has the type given by the JSON Schema at https://buffaloprojects.com/schemas/job.json; tools return the decision facts from it, without imagery.",
         'attributes (workMode, degree, seniority) give the value filters use, with basis "posting" (stated in the posting or its hiring system) or "classified" (a model classification with its confidence, not a quote). Say "classified" when you rely on one. attributes.builderFit (0-1) is a classification of relevance to builders.',
         "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",
@@ -321,7 +444,7 @@ export function createJobsMcpServer(
     {
       title: "Search Buffalo and Western New York jobs",
       description:
-        "Search the free Buffalo Projects index of active Western New York job, internship, apprenticeship, civil-service, training, contract, and temporary openings. Returns source-backed facts and canonical application links. Use non-identifying criteria only.",
+        "Search the free Buffalo Projects index of active Western New York job, internship, apprenticeship, civil-service, training, contract, and temporary openings. Describe what the person wants in `query`, in plain language; the result's `interpreted` shows the filters it was understood as, so you can correct them with explicit filters. Returns source-backed facts and canonical application links. Use non-identifying criteria only.",
       inputSchema: searchJobsMcpInputSchema,
       outputSchema: searchJobsMcpOutputSchema,
       annotations: {
@@ -332,7 +455,7 @@ export function createJobsMcpServer(
       },
     },
     async (input) => {
-      const result = await searchJobsForMcp(input);
+      const result = await searchJobsForMcp(input, options.jev);
       await options.onSearchCompleted?.({
         matchingCount: result.pagination.totalMatching,
         returnedCount: result.jobs.length,

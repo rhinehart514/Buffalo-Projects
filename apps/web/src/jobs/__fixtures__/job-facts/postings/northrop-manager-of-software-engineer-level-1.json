@@ -1,0 +1,38 @@
+{
+  "id": "northrop-manager-of-software-engineer-level-1",
+  "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+  "title": "Manager of Software Engineer Level 1",
+  "employer": "Northrop Grumman (Amherst)",
+  "listedBy": "Northrop Grumman (Amherst)",
+  "url": "https://ngc.wd1.myworkdayjobs.com/Northrop_Grumman_External_Site/job/United-States-New-York-Buffalo/Manager-of-Software-Engineer-Level-1_R10245942",
+  "location": "United States-New York-Buffalo",
+  "capturedAt": "2026-09-25",
+  "description": "RELOCATION ASSISTANCE: Relocation assistance may be available\n\nCLEARANCE REQUIRED FOR START: No\n\nCLEARANCE TYPE: Secret\n\nTRAVEL: Yes, 10% of the Time\n\n## **Description**\n\nAt Northrop Grumman, our employees have incredible opportunities to work on revolutionary systems that impact people's lives around the world today, and for generations to come. Our pioneering and inventive spirit has enabled us to be at the forefront of many technological advancements in our nation's history - from the first flight across the Atlantic Ocean, to stealth bombers, to landing on the moon. We look for people who have bold new ideas, courage and a pioneering spirit to join forces to invent the future, and have fun along the way. Our culture thrives on intellectual curiosity, cognitive diversity and bringing your whole self to work — and we have an insatiable drive to do what others think is impossible. Our employees are not only part of history, they're making history.\n\nAs a leader, you always act with integrity, and the highest ethical standards characterize everything you do. You enable your team to achieve predictable and balanced results, while satisfying the needs of internal and external partners. You treat all people with respect, and you model personal growth and continuous development. You know how to build an inclusive environment that attracts, retains, and inspires a diverse and engaged team. You develop trusted and valued customer relationships and communicate effectively, so that people throughout the organization feel engaged and connected to their work. You deliver excellence, strive for continuous improvement and respond vigorously to change. You ensure that your team has the information and tools needed to perform at their best. You demonstrate our committed pursuit of applying innovation to meet the requirements of our customer. You craft and execute strategies that result in sustainable value creation that deliver measurable results.\n\nCandidate will be responsible for the functional management of approximately ~8-10 software engineering personnel assigned to a variety of programs.  Duties include conducting performance assessments, staffing, employee development, communication meetings, disciplinary actions, training & educational oversight/ approval and other routine personnel issues. Must have experience developing and providing technical leadership of software systems. The candidate will work closely with various stakeholders to ensure that the software lifecycle is accomplished with high quality and efficiency.\n\nAll candidates must have a current and continuing full-time program assignment(s); this position is allocated for ~5-15% of the successful candidate’s time, which fluctuates during the year due to business needs and the performance management cycle.\n\n**Basic Qualifications:**\n\n*   Bachelor’s Degree in Engineering, Computer Science, Computer Engineering, or other applicable STEM discipline and 5 years of relevant experience, or Master’s Degree with 3 years of experience, or PhD with 0 years of experience\n*   Proven leadership qualities and strong interpersonal skills\n*   Experience developing and providing technical leadership of software systems\n*   Demonstrate a detailed understanding of all aspects of software development\n*   Demonstrated mentoring skills, and excellent 2-way communication skills (upward and downward)\n*   Knowledge and understanding of standard software engineering processes\n*   Proven time management and organizational skills to prioritize across concurrent program and functional responsibilities\n*   Be willing to obtain/ maintain a DoD Secret Clearance once onboard with Northrop Grumman.\n    *   Candidate must have, and be able to maintain, at least ONE of the following active U.S. Government security clearances:\n    *   Dept of Defense Secret level with a background investigation date within 10 years OR Dept of Energy L clearance with a background investigation date within 10 years\n\n  \n**Preferred Qualifications:**\n\n*   Prior experience in engineering functional management is a plus.\n*   Experience with multiple iterations of the complete lifecycle as a practitioner preferred.\n*   Demonstrated coaching skills are a plus.\n*   Previous experience leading a team of 3-5+ employees with a record of on-time performance.\n*   Previous experience in developing proposal inputs (task descriptions and basis of estimate)\n*   Demonstrate exemplary professionalism and ability to maintain composure in stressful situations. \n*   Experience with AI auto code generation tools\n*   Hands-on experience with the Amherst System’s EW Simulators (including CEESIM product line).\n*   Experience with leading Agile software development\n*   Experience with JIRA for issue tracking\n*   Experience with GitHub for configuration management\n\nPrimary Level Salary Range: $121,000.00 - $181,400.00\n\nThe above salary range represents a general guideline; however, Northrop Grumman considers a number of factors when determining base salary offers such as the scope and responsibilities of the position and the candidate's experience, education, skills and current market conditions.\n\nDepending on the position, employees may be eligible for overtime, shift differential, and a discretionary bonus in addition to base pay. Annual bonuses are designed to reward individual contributions as well as allow employees to share in company results. Employees in Vice President or Director positions may be eligible for Long Term Incentives. In addition, Northrop Grumman provides a variety of benefits including health insurance coverage, life and disability insurance, savings plan, Company paid holidays and paid time off (PTO) for vacation and/or personal business.\n\nThe application period for the job is estimated to be 20 days from the job posting date. However, this timeline may be shortened or extended depending on business needs and the availability of qualified candidates.\n\nNorthrop Grumman is an Equal Opportunity Employer, making decisions without regard to race, color, religion, creed, sex, sexual orientation, gender identity, marital status, national origin, age, veteran status, disability, or any other protected class. For our complete EEO and pay transparency statement, please visit http://www.northropgrumman.com/EEO. U.S. Citizenship is required for all positions with a government clearance and certain other restricted positions.",
+  "expected": {
+    "pay": {
+      "min": 121000,
+      "max": 181400,
+      "period": "year",
+      "currency": "USD"
+    },
+    "experience": {
+      "minYears": 0,
+      "maxYears": null
+    },
+    "deadline": null,
+    "skills": [
+      {
+        "value": "agile",
+        "requirement": "preferred"
+      },
+      {
+        "value": "jira",
+        "requirement": "preferred"
+      },
+      {
+        "value": "github",
+        "requirement": "preferred"
+      }
+    ]
+  }
+}

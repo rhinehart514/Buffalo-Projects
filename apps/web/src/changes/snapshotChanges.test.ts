@@ -42,6 +42,7 @@ function job(overrides: Partial<PublishedJob>): PublishedJob {
     compensation: null,
     freshness: "current",
     deadline: null,
+    facts: { deadline: null },
     checkedAt: "2026-09-23T00:00:00.000Z",
     evidenceBasis: "checked-at-source",
   };

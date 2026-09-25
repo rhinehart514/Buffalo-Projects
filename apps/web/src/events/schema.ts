@@ -38,8 +38,8 @@ export const EventRelevanceSchema = z.strictObject({
   /** Jev's probability that the event is relevant; it passed RELEVANCE_GATE. */
   probability: z.number().min(0).max(1),
   /**
-   * Text from the event's own listing, checked by code; null when no quote
-   * model ran or its quote was not in the listing.
+   * A sentence of the event's own listing that Jev picked as the reason;
+   * null when Jev picked none or was unavailable.
    */
   quote: z.string().min(1).nullable(),
 });

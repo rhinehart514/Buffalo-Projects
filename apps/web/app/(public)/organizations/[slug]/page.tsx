@@ -9,7 +9,11 @@ import {
 
 import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
+import { INDEXABLE_EVENTS } from "@/events/publicIndex";
+import { buffaloToday } from "@/incubator/weeklyNight";
+import { getPublicJobs } from "@/jobs/publicIndex";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { organizationBenchmarks } from "@/organizations/benchmarks";
 import {
   findPublicOrganization,
   type FindOrganizationResult,
@@ -89,6 +93,11 @@ export default async function OrganizationPage({ params }: Props) {
       }
       throw error;
     });
+  const benchmarks = organizationBenchmarks(projection, {
+    jobs: getPublicJobs(),
+    events: INDEXABLE_EVENTS,
+    today: buffaloToday(),
+  });
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -143,6 +152,7 @@ export default async function OrganizationPage({ params }: Props) {
         projection={projection}
         spaces={spaces}
         offerings={offerings.map(publicOrganizationOffering)}
+        benchmarks={benchmarks}
       />
       <div className="mx-auto max-w-5xl px-6">
         <PublicCohortList organizationId={organization.id} />

@@ -1,0 +1,44 @@
+{
+  "c1": { "type": "noul", "noul": 0.95 },
+  "c1_choice": {
+    "type": "choice",
+    "choice": "mentioned",
+    "confidence": 1,
+    "probabilities": { "required": 0, "preferred": 0, "mentioned": 1 }
+  },
+  "c2": { "type": "noul", "noul": 0.89 },
+  "c2_choice": {
+    "type": "choice",
+    "choice": "mentioned",
+    "confidence": 1,
+    "probabilities": { "preferred": 0, "required": 0, "mentioned": 1 }
+  },
+  "c3": { "type": "noul", "noul": 0.95 },
+  "c3_choice": {
+    "type": "choice",
+    "choice": "required",
+    "confidence": 0.96,
+    "probabilities": { "preferred": 0, "required": 0.97, "mentioned": 0.03 }
+  },
+  "c4": { "type": "noul", "noul": 0.7 },
+  "c4_choice": {
+    "type": "choice",
+    "choice": "required",
+    "confidence": 0.91,
+    "probabilities": { "preferred": 0, "required": 0.94, "mentioned": 0.06 }
+  },
+  "c5": { "type": "noul", "noul": 0.76 },
+  "c5_choice": {
+    "type": "choice",
+    "choice": "required",
+    "confidence": 0.9,
+    "probabilities": { "preferred": 0, "required": 0.93, "mentioned": 0.07 }
+  },
+  "c6": { "type": "noul", "noul": 0.9 },
+  "c6_choice": {
+    "type": "choice",
+    "choice": "required",
+    "confidence": 0.88,
+    "probabilities": { "preferred": 0, "required": 0.92, "mentioned": 0.08 }
+  }
+}

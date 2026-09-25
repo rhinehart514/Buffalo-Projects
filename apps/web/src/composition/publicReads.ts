@@ -1,4 +1,3 @@
-import jobOrganizationsSnapshot from "@/data/job-organizations-snapshot.json";
 import {
   parseLocalEventTiming,
   type LocalEventTiming,
@@ -13,10 +12,11 @@ import {
   annualMinimumPay,
   builderFit,
   factWorkMode,
+  jobDeadline,
   jobDegree,
-  noDegreeRequired,
+  jobSeniority,
+  jobWorkMode,
   skillTags,
-  type ValueBasis,
 } from "@/jobs/facts";
 import {
   applicationUrl,
@@ -28,6 +28,7 @@ import {
   publicCityName,
   publicLocationName,
 } from "@/jobs/publicIndex";
+import type { PublicMapOpeningAttributes } from "@/map/types";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 
 export interface PublishedOpeningRead {
@@ -56,10 +57,8 @@ export interface PublishedOpeningRead {
   readonly workMode?: string;
   readonly employmentType?: string;
   readonly annualMinimumPay?: number | null;
-  /** The posting says, or Jev classified, no degree is needed (see noDegreeRequired). */
-  readonly noDegreeRequired?: boolean;
-  /** Where the degree answer came from; null when neither says. */
-  readonly degreeBasis?: ValueBasis | null;
+  /** Work mode, degree, and seniority with where each came from. */
+  readonly attributes?: PublicMapOpeningAttributes;
   readonly skills?: readonly string[];
   /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
   readonly builderFit?: number | null;
@@ -96,29 +95,6 @@ export interface PublishedBuffaloRead {
   readonly events: readonly PublishedEventRead[];
 }
 
-interface ReviewedJobOrganization {
-  readonly id: string;
-  readonly name: string;
-  readonly aliases: readonly string[];
-  readonly sourceIds: readonly string[];
-}
-
-const REVIEWED_JOB_ORGANIZATIONS = (
-  jobOrganizationsSnapshot as { organizations: ReviewedJobOrganization[] }
-).organizations;
-
-function publishedOrganizationId(name: string, sourceId: string): string {
-  const normalizedName = name.trim().toLocaleLowerCase();
-  const reviewed = REVIEWED_JOB_ORGANIZATIONS.find(
-    (organization) =>
-      organization.sourceIds.includes(sourceId) &&
-      [organization.name, ...organization.aliases].some(
-        (candidate) => candidate.trim().toLocaleLowerCase() === normalizedName,
-      ),
-  );
-  return reviewed?.id ?? jobOrganizationId(name, sourceId);
-}
-
 /**
  * Read already-published domain records through the application boundary.
  * This adapter exposes domain truth to queries without compiling a surface.
@@ -133,11 +109,11 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       title: job.title ?? "Untitled opening",
       description: job.description,
       employer,
-      organizationId: publishedOrganizationId(employer, job.sourceId),
+      organizationId: jobOrganizationId(employer),
       location: publicLocationName(job),
       city,
       pay: compensation === "Not listed" ? null : compensation,
-      deadline: job.deadline,
+      deadline: jobDeadline(job),
       applicationUrl: applicationUrl(job),
       sourceId: job.sourceId,
       sourceUrl: job.source.sourceUrl,
@@ -153,8 +129,11 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       workMode: factWorkMode(job),
       employmentType: job.employmentType,
       annualMinimumPay: annualMinimumPay(job),
-      noDegreeRequired: noDegreeRequired(job),
-      degreeBasis: jobDegree(job)?.basis ?? null,
+      attributes: {
+        workMode: jobWorkMode(job),
+        degree: jobDegree(job),
+        seniority: jobSeniority(job),
+      },
       skills: skillTags(job),
       builderFit: builderFit(job),
     };

@@ -17,7 +17,7 @@ import { placeIdentity } from "@/publicData/identity";
 
 function organizationIdentityFields(name: string) {
   return {
-    organizationId: jobOrganizationId(name, "source:test"),
+    organizationId: jobOrganizationId(name),
   };
 }
 

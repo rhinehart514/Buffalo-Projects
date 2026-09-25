@@ -50,7 +50,7 @@ function record(
 }
 
 // The same clinic, three ways: a hand-kept row, the host's own calendar
-// (above), and the county page an LLM read.
+// (above), and the county page Jev read.
 const curatedClinic = record({
   id: "wnylc-small-business-legal-clinic-2026-10-06",
   name: "Small Business Legal Clinic at West Side Bazaar",

@@ -49,15 +49,57 @@ describe("job organization catalog", () => {
     );
 
     expect(first.organizations[0]).toMatchObject({
-      id: jobOrganizationId("Example Works", "source-1"),
+      id: jobOrganizationId("Example Works"),
       activeOpeningCount: 2,
     });
     expect(second.organizations[0]).toMatchObject({
-      id: jobOrganizationId("Example Works", "source-1"),
+      id: jobOrganizationId("Example Works"),
       activeOpeningCount: 0,
       firstSeenAt: "2026-08-17T12:00:00.000Z",
       lastSeenAt: "2026-08-17T12:00:00.000Z",
     } satisfies Partial<JobOrganizationCatalog["organizations"][number]>);
+  });
+
+  it("folds previously separate records for one name into one organization", () => {
+    const record = {
+      name: "Example Works",
+      aliases: [],
+      activeOpeningCount: 0,
+      observedLocations: ["Buffalo, NY"],
+    };
+    const catalog = buildJobOrganizationCatalog(
+      {
+        schemaVersion: 1,
+        generatedAt: "2026-08-10T12:00:00.000Z",
+        organizations: [
+          {
+            ...record,
+            id: "organization:example-works-a",
+            firstSeenAt: "2026-08-02T12:00:00.000Z",
+            lastSeenAt: "2026-08-05T12:00:00.000Z",
+            sourceIds: ["source-a"],
+          },
+          {
+            ...record,
+            id: "organization:example-works-b",
+            firstSeenAt: "2026-08-01T12:00:00.000Z",
+            lastSeenAt: "2026-08-03T12:00:00.000Z",
+            sourceIds: ["source-b"],
+          },
+        ],
+      },
+      [],
+      "2026-08-17T12:00:00.000Z",
+    );
+
+    expect(catalog.organizations).toEqual([
+      expect.objectContaining({
+        id: jobOrganizationId("Example Works"),
+        firstSeenAt: "2026-08-01T12:00:00.000Z",
+        lastSeenAt: "2026-08-05T12:00:00.000Z",
+        sourceIds: ["source-a", "source-b"],
+      }),
+    ]);
   });
 
   it("never substitutes a job board for a missing hiring organization", () => {
@@ -93,7 +135,7 @@ describe("job organization catalog", () => {
 
     expect(catalog.organizations).toEqual([
       expect.objectContaining({
-        id: jobOrganizationId("Example Works", "source-1"),
+        id: jobOrganizationId("Example Works"),
         name: "Example Works",
       }),
     ]);

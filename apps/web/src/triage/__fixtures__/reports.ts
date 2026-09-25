@@ -80,7 +80,7 @@ export const EVENTS_REPORT: EventsRefreshReport = {
       observed: 0,
       published: 0,
       rejected: [],
-      reason: "OPENAI_API_KEY is not set",
+      reason: "TYPESAFE_API_KEY is not set",
     },
     {
       feedId: "luma-techbuffalo",

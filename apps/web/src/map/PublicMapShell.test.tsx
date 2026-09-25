@@ -12,6 +12,7 @@ import type { ReactElement } from "react";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { PublicSearchResponse } from "./searchContract";
 import type { PublicMapItem } from "./types";
 import {
   projectPublicMapFieldItem,
@@ -767,6 +768,156 @@ describe("PublicMapShell", () => {
     expect(
       screen.queryByRole("button", { name: "Choose map layers" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("asks the map, shows postings by employer with chips, and answers a clarification", async () => {
+    const user = userEvent.setup();
+    const answer = (clarified: boolean): PublicSearchResponse => ({
+      query: "civic work",
+      goal: "find",
+      layers: ["job", "event", "place"],
+      mode: "jev",
+      interpretation: "Searching civic",
+      criteria: [],
+      filters: {
+        goal: "find",
+        resultTypes: clarified ? ["job"] : [],
+        words: ["civic"],
+        locations: [],
+        sectors: [],
+        workModes: ["hybrid"],
+        employmentTypes: [],
+        minimumAnnualPay: null,
+        noDegree: true,
+        entryLevel: false,
+        beginnerFriendly: false,
+        excluded: [],
+      },
+      clarification: clarified
+        ? null
+        : {
+            id: "resultType",
+            question: "Jobs or events?",
+            options: [
+              { value: "job", label: "Jobs" },
+              { value: "event", label: "Events" },
+              { value: "any", label: "Both" },
+            ],
+          },
+      results: [
+        {
+          kind: "organization",
+          id: "job:1",
+          title: "City studio",
+          path: "/organizations/city-studio",
+          location: "Buffalo area",
+          score: 80,
+          relevance: { score: 0.75, confidence: 0.9 },
+          totalOpenings: 4,
+          matchingOpenings: 1,
+          postings: [
+            {
+              id: "posting-1",
+              title: "Civic designer",
+              detailPath: "/jobs/1",
+              sourceUrl: "https://example.com/job",
+              location: "Buffalo area",
+              pay: null,
+              score: 80,
+              relevance: { score: 0.75, confidence: 0.9 },
+              checks: [
+                {
+                  criterion: "no-degree",
+                  label: "No degree",
+                  status: "met",
+                  basis: "classified",
+                },
+                {
+                  criterion: "work-mode",
+                  label: "Hybrid",
+                  status: "met",
+                  basis: "posting",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    const bodies: unknown[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input) !== "/api/map/search") {
+          return new Response(null, { status: 404 });
+        }
+        const body = JSON.parse(String(init?.body)) as {
+          clarified: Record<string, string>;
+        };
+        bodies.push(body);
+        return Response.json(answer(Boolean(body.clarified["resultType"])));
+      }),
+    );
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search the Buffalo map" }),
+      "civic work{Enter}",
+    );
+
+    const results = await screen.findByRole("region", {
+      name: "Search results",
+    });
+    expect(within(results).getByText("1 of 4 openings match")).toBeVisible();
+    expect(
+      within(results).getByRole("link", { name: "Civic designer" }),
+    ).toHaveAttribute("href", "/jobs/1");
+    const chips = within(results).getByRole("list", {
+      name: "Why this matched",
+    });
+    expect(chips).toHaveTextContent("Meets: No degree (classified by Jev");
+    expect(chips).toHaveTextContent("Meets: Hybrid (stated in the posting)");
+    // The answered search places its organization on the map.
+    expect(
+      screen.getByRole("button", { name: "Map marker Civic designer" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Map marker Build night" }),
+    ).not.toBeInTheDocument();
+    expect(bodies[0]).toMatchObject({
+      query: "civic work",
+      history: [],
+      clarified: {},
+    });
+
+    await user.click(
+      within(screen.getByRole("group", { name: "Jobs or events?" })).getByRole(
+        "button",
+        { name: "Jobs" },
+      ),
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("group", { name: "Jobs or events?" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(bodies[1]).toMatchObject({
+      query: "civic work",
+      clarified: { resultType: "job" },
+    });
+
+    const search = screen.getByRole("searchbox", {
+      name: "Search the Buffalo map",
+    });
+    await user.clear(search);
+    await user.type(search, "what about remote ones?{Enter}");
+    await waitFor(() => expect(bodies).toHaveLength(3));
+    expect(bodies[2]).toMatchObject({
+      query: "what about remote ones?",
+      history: [{ query: "civic work", interpretation: "Searching civic" }],
+      clarified: {},
+    });
   });
 
   it("routes from the map into the rest of Buffalo Projects", async () => {

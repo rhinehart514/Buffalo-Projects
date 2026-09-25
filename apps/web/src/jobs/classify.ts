@@ -2,7 +2,7 @@ import type { SystemOneRequest } from "@typesafe-ai/sdk";
 import { z } from "zod";
 
 import { JOB_DECISION_GATES } from "./decisionGates";
-import { descriptionMarkdown } from "./factExtraction";
+import { descriptionMarkdown } from "./description";
 import {
   DEGREE_CLASSES,
   SENIORITY_CLASSES,

@@ -1,0 +1,150 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import {
+  SectionCard,
+  SettingsInlineAction,
+  SettingsRow,
+} from "../components/SettingsAtoms";
+
+import { alertsRequest } from "@/alerts/client";
+import type { AlertsView, DigestFrequency } from "@/alerts/contracts";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Switch } from "@/components/ui/Switch";
+
+const FREQUENCIES: ReadonlyArray<{ value: DigestFrequency; label: string }> = [
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+  { value: "off", label: "Off" },
+];
+
+const LAYER_LABELS = { job: "Jobs", event: "Events" } as const;
+
+export function AlertsSection() {
+  const [view, setView] = useState<AlertsView | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    alertsRequest().then(setView, (err: unknown) =>
+      setError(err instanceof Error ? err.message : "Alerts couldn’t load."),
+    );
+  }, []);
+
+  const change = useCallback(
+    async (mutation: Parameters<typeof alertsRequest>[0]) => {
+      setSaving(true);
+      try {
+        setView(await alertsRequest(mutation));
+      } catch (err) {
+        toast.error(
+          err instanceof Error ? err.message : "Could not save your alerts.",
+        );
+      } finally {
+        setSaving(false);
+      }
+    },
+    [],
+  );
+
+  return (
+    <SectionCard id="alerts" title="Alerts">
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : !view ? (
+        <p role="status" className="text-sm text-foreground-secondary">
+          Loading alerts…
+        </p>
+      ) : (
+        <>
+          <SettingsRow>
+            <p className="text-sm font-medium text-foreground">
+              New matches for saved searches
+            </p>
+            <p className="mb-3 text-sm text-foreground-secondary">
+              One email with new jobs and events that fit what you saved.
+            </p>
+            <SegmentedControl
+              label="Saved search email"
+              options={FREQUENCIES}
+              value={view.preferences.frequency}
+              onValueChange={(frequency) =>
+                void change({
+                  action: "preferences",
+                  frequency,
+                  savedEventAlerts: view.preferences.savedEventAlerts,
+                })
+              }
+            />
+          </SettingsRow>
+          <SettingsRow className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                Changes to events you saved
+              </p>
+              <p className="text-sm text-foreground-secondary">
+                Email when a saved event moves, changes venue, or is cancelled.
+              </p>
+            </div>
+            <Switch
+              label="Email me about changes to events I saved"
+              checked={view.preferences.savedEventAlerts}
+              disabled={saving}
+              onChange={(savedEventAlerts) =>
+                void change({
+                  action: "preferences",
+                  frequency: view.preferences.frequency,
+                  savedEventAlerts,
+                })
+              }
+            />
+          </SettingsRow>
+          <SettingsRow>
+            <p className="mb-2 text-sm font-medium text-foreground">
+              Saved searches
+            </p>
+            {view.searches.length ? (
+              <ul className="flex flex-col gap-3">
+                {view.searches.map((search) => (
+                  <li
+                    key={search.id}
+                    className="flex items-start justify-between gap-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm text-foreground">
+                        “{search.query}”
+                      </p>
+                      <p className="text-xs text-foreground-secondary">
+                        {search.layers
+                          .map((layer) => LAYER_LABELS[layer])
+                          .join(" and ")}
+                        {" · "}
+                        {search.interpretation}
+                      </p>
+                    </div>
+                    <SettingsInlineAction
+                      disabled={saving}
+                      onClick={() =>
+                        void change({ action: "remove-search", id: search.id })
+                      }
+                    >
+                      Remove
+                    </SettingsInlineAction>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-foreground-secondary">
+                Search the map, then choose “Get alerts” to save a search.
+              </p>
+            )}
+          </SettingsRow>
+        </>
+      )}
+    </SectionCard>
+  );
+}
