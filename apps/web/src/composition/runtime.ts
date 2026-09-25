@@ -22,7 +22,7 @@ import {
 import { COHORTS_MODULE_MANIFEST } from "@/cohorts/manifest";
 import { findPublishedEvent } from "@/events/capabilities";
 import { EVENTS_MODULE_MANIFEST } from "@/events/module";
-import type { PublishedEvent } from "@/events/pipeline";
+import type { PublishedEvent } from "@/events/schema";
 import { findPublishedOpening } from "@/jobs/capabilities";
 import { JOBS_MODULE_MANIFEST } from "@/jobs/module";
 import { jobSlug } from "@/jobs/publicIndex";

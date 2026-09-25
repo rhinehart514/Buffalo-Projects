@@ -1,8 +1,8 @@
 import {
   assertValidPublishedEventsSnapshot,
   buildPublishedEventsSnapshot,
-  type PublishedEvent,
 } from "./pipeline";
+import type { PublishedEvent } from "./schema";
 
 import {
   EVENTS_SOURCE_GENERATED_AT,

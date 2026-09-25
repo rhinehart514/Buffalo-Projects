@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+import {
+  OrganizationIdentitySchema,
+  PlaceIdentitySchema,
+  SourceIdentitySchema,
+} from "@/publicData/identity";
+import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
+
 const isoDate = z.iso.date();
 
 /**
@@ -13,20 +20,27 @@ export const EventSourceRecordSchema = z
     eventFamily: z.string().min(1),
     type: z.string(),
     status: z.string(),
-    /** Original source cadence text; never replace it with a derived date. */
-    dateOrCadence: z.string(),
+    dateOrCadence: z
+      .string()
+      .describe(
+        "The source's own date or cadence wording; never a derived date.",
+      ),
     host: z.string().min(1),
     venue: z.string(),
     audience: z.string(),
-    sourceUrl: z.url({ protocol: /^https$/ }),
+    sourceUrl: z
+      .url({ protocol: /^https$/ })
+      .describe("The organizer's page; the organizer remains authoritative."),
     imagePath: z.string().startsWith("/events/").nullable(),
     imageAlt: z.string().min(1).nullable(),
     imageSourceUrl: z.url({ protocol: /^https$/ }).nullable(),
-    /** Derived sort key only. */
-    startDate: isoDate.nullable(),
+    startDate: isoDate.nullable().describe("Derived sort key only."),
     isRecurring: z.boolean(),
-    /** Feed that produced the record; null for hand-curated rows. */
-    feedId: z.string().min(1).nullable(),
+    feedId: z
+      .string()
+      .min(1)
+      .nullable()
+      .describe("Feed that produced the record; null for hand-curated rows."),
   })
   .refine(
     (record) =>
@@ -43,3 +57,54 @@ export const EventsArtifactSchema = z.object({
 });
 
 export type EventsArtifact = z.infer<typeof EventsArtifactSchema>;
+
+/** A source record after identity resolution: the shape Buffalo publishes. */
+export const PublishedEventSchema = EventSourceRecordSchema.safeExtend({
+  checkedAt: z.iso
+    .datetime()
+    .describe("When Buffalo Projects last read the source."),
+  occurrenceDates: z
+    .array(isoDate)
+    .describe("Every date named in dateOrCadence, ascending."),
+  seriesId: z.string().min(1),
+  source: SourceIdentitySchema,
+  organization: OrganizationIdentitySchema,
+  place: PlaceIdentitySchema.nullable().describe(
+    "Null when online or unknown.",
+  ),
+}).meta({
+  title: "Buffalo Projects published event",
+  description:
+    "An independently organized Buffalo or Western New York event as Buffalo Projects publishes it. The credited organizer remains authoritative; missing facts stay empty instead of being guessed.",
+});
+
+export type PublishedEvent = z.infer<typeof PublishedEventSchema>;
+
+export const EventsSnapshotCoverageSchema = z.object({
+  inputRecordCount: z.number().int().min(0),
+  publishedEventCount: z.number().int().min(0),
+  quarantinedRecordCount: z.number().int().min(0),
+  inactiveRecordCount: z.number().int().min(0),
+  sourceCount: z.number().int().min(0),
+  healthySourceCount: z.number().int().min(0),
+  partialSourceCount: z.number().int().min(0),
+  failedSourceCount: z.number().int().min(0),
+  organizationCount: z.number().int().min(0),
+  placeCount: z.number().int().min(0),
+});
+
+export type EventsSnapshotCoverage = z.infer<
+  typeof EventsSnapshotCoverageSchema
+>;
+
+export const PublishedEventsSnapshotSchema = z.object({
+  schemaVersion: z.literal(1),
+  generatedAt: z.iso.datetime(),
+  events: z.array(PublishedEventSchema),
+  coverage: EventsSnapshotCoverageSchema,
+  sourceRuns: z.array(SourceLedgerRunSchema),
+});
+
+export type PublishedEventsSnapshot = z.infer<
+  typeof PublishedEventsSnapshotSchema
+>;

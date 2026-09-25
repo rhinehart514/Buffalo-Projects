@@ -1,23 +1,30 @@
+import { z } from "zod";
+
 /**
  * Reviewed calendar feeds. Each feed's events become EventSourceRecords with
  * the feed's defaults; curated CSV rows for the same event URL add detail on top.
  */
-export interface EventFeed {
-  id: string;
-  organization: string;
-  /** "page" sources have no feed; an LLM reads the HTML under quote checks. */
-  format: "ics" | "page";
-  url: string;
+export const EventFeedSchema = z.object({
+  id: z.string().min(1),
+  organization: z.string().min(1),
+  format: z
+    .enum(["ics", "page"])
+    .describe(
+      '"page" sources have no feed; an LLM reads the HTML under quote checks.',
+    ),
+  url: z.url({ protocol: /^https$/ }),
   /** Hosts the feed and its event URLs may use. */
-  allowedHosts: readonly string[];
+  allowedHosts: z.array(z.string()).readonly(),
   /** "wny-or-online" drops in-person events located outside Western New York. */
-  scope: "all" | "wny-or-online";
-  defaults: {
-    eventFamily: string;
-    type: string;
-    audience: string;
-  };
-}
+  scope: z.enum(["all", "wny-or-online"]),
+  defaults: z.object({
+    eventFamily: z.string(),
+    type: z.string(),
+    audience: z.string(),
+  }),
+});
+
+export type EventFeed = z.infer<typeof EventFeedSchema>;
 
 const LUMA_HOSTS = ["api.lu.ma", "luma.com", "lu.ma"] as const;
 const MEETUP_HOSTS = ["www.meetup.com", "meetup.com"] as const;

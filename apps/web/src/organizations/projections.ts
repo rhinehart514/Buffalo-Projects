@@ -10,8 +10,8 @@ import {
 } from "./contracts";
 import { isPublicOrganization, validateOrganizationPolicy } from "./policy";
 
-import type { PublishedEvent } from "@/events/pipeline";
 import { eventPath, INDEXABLE_EVENTS } from "@/events/publicIndex";
+import type { PublishedEvent } from "@/events/schema";
 import { getPublicJobs, jobPath, locationName } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { organizationIdentity } from "@/publicData/identity";
