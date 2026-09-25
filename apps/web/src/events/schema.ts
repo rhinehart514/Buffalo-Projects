@@ -33,7 +33,7 @@ export const RELEVANCE_CATEGORY_LABELS: Record<
   careers: "Careers and skills",
 };
 
-export const EventRelevanceSchema = z.object({
+export const EventRelevanceSchema = z.strictObject({
   category: z.enum(RELEVANCE_CATEGORIES),
   /** Jev's probability that the event is relevant; it passed RELEVANCE_GATE. */
   probability: z.number().min(0).max(1),
@@ -55,7 +55,7 @@ export type EventRelevance = z.infer<typeof EventRelevanceSchema>;
  * shape. Titles and descriptions are the admin form's labels and help text.
  */
 export const EventSourceRecordSchema = z
-  .object({
+  .strictObject({
     id: z
       .string()
       .regex(/^[a-z0-9][a-z0-9-]*$/, {
@@ -144,7 +144,12 @@ export const EventsArtifactSchema = z.object({
 
 export type EventsArtifact = z.infer<typeof EventsArtifactSchema>;
 
-/** A source record after identity resolution: the shape Buffalo publishes. */
+/**
+ * A source record after identity resolution: the shape Buffalo publishes.
+ * Ingestion is strict (EventSourceRecordSchema rejects unknown keys), but the
+ * published contract stays open so adding a field never breaks a consumer's
+ * validator, and agent responses can add fields on top of it.
+ */
 export const PublishedEventSchema = EventSourceRecordSchema.safeExtend({
   checkedAt: z.iso
     .datetime()
@@ -158,11 +163,13 @@ export const PublishedEventSchema = EventSourceRecordSchema.safeExtend({
   place: PlaceIdentitySchema.nullable().describe(
     "Null when online or unknown.",
   ),
-}).meta({
-  title: "Buffalo Projects published event",
-  description:
-    "An independently organized Buffalo or Western New York event as Buffalo Projects publishes it. The credited organizer remains authoritative; missing facts stay empty instead of being guessed.",
-});
+})
+  .strip()
+  .meta({
+    title: "Buffalo Projects published event",
+    description:
+      "An independently organized Buffalo or Western New York event as Buffalo Projects publishes it. The credited organizer remains authoritative; missing facts stay empty instead of being guessed.",
+  });
 
 export type PublishedEvent = z.infer<typeof PublishedEventSchema>;
 
