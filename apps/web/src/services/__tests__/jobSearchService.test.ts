@@ -140,6 +140,7 @@ function query(overrides: Partial<JobSearchQuery> = {}): JobSearchQuery {
     sourceTier: null,
     minPay: null,
     compensationPeriod: null,
+    minAnnualPay: null,
     payDisclosed: false,
     noDegreeRequired: false,
     seniority: null,
@@ -190,6 +191,8 @@ describe("published Jobs search", () => {
     ["minimum disclosed pay", { minPay: 85_000 }, 0],
     ["disclosed pay at the minimum", { minPay: 80_000 }, 1],
     ["disclosed pay", { payDisclosed: true }, 1],
+    ["annual pay floor", { minAnnualPay: 80_000 }, 1],
+    ["annual pay floor above every posting", { minAnnualPay: 80_001 }, 0],
     [
       "no degree required (stated or classified)",
       { noDegreeRequired: true },

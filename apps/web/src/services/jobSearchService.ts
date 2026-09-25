@@ -1,4 +1,8 @@
-import { matchesFactFilters, type SeniorityLevel } from "@/jobs/facts";
+import {
+  annualMinimumPay,
+  matchesFactFilters,
+  type SeniorityLevel,
+} from "@/jobs/facts";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,
@@ -49,6 +53,8 @@ export interface JobSearchQuery {
   sourceTier: SourceTier | null;
   minPay: number | null;
   compensationPeriod: CompensationPeriod | null;
+  /** Minimum disclosed pay converted to a year, so hourly and annual pay compare. */
+  minAnnualPay: number | null;
   /** Only postings that state their pay. */
   payDisclosed: boolean;
   /** Only postings that say, or Jev classified, no degree is needed (see noDegreeRequired). */
@@ -117,6 +123,12 @@ function matchesQuery(posting: PublishedJob, query: JobSearchQuery): boolean {
     })
   ) {
     return false;
+  }
+  if (query.minAnnualPay !== null) {
+    const annual = annualMinimumPay(posting);
+    if (annual === null || annual < query.minAnnualPay) {
+      return false;
+    }
   }
   if (query.newSince !== null) {
     const postedAt = posting.postedAt ? new Date(posting.postedAt) : null;
