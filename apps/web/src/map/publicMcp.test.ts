@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { buildLocalSearchIntent } from "./publicSearch";
 import { findWhatMatters } from "./publicMcp";
 import type { PublicMapItem } from "./types";
 
@@ -38,6 +37,10 @@ const items: PublicMapItem[] = [
         workMode: "onsite",
         employmentType: "full_time",
         annualMinimumPay: 42_000,
+        noDegreeRequired: false,
+        degreeBasis: null,
+        builderFit: null,
+        skills: [],
       },
       {
         id: "senior-nurse",
@@ -54,10 +57,16 @@ const items: PublicMapItem[] = [
         workMode: "onsite",
         employmentType: "full_time",
         annualMinimumPay: null,
+        noDegreeRequired: false,
+        degreeBasis: null,
+        builderFit: null,
+        skills: [],
       },
     ],
   },
 ];
+
+const localOnly = { run: null, spendBudget: async () => true };
 
 describe("findWhatMatters", () => {
   it("returns public source actions without private or invented fields", async () => {
@@ -68,10 +77,7 @@ describe("findWhatMatters", () => {
       },
       {
         getItems: () => items,
-        interpret: async (request) => ({
-          intent: buildLocalSearchIntent(request),
-          mode: "local",
-        }),
+        jev: localOnly,
         siteUrl: "https://buffalo.test",
       },
     );
@@ -98,10 +104,7 @@ describe("findWhatMatters", () => {
       { request: "marine biology jobs", kinds: ["job"] },
       {
         getItems: () => items,
-        interpret: async (request) => ({
-          intent: buildLocalSearchIntent(request),
-          mode: "local",
-        }),
+        jev: localOnly,
       },
     );
 

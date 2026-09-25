@@ -964,6 +964,10 @@ function buildJobOrganization(
       workMode: job.workMode ?? "unknown",
       employmentType: job.employmentType ?? "unknown",
       annualMinimumPay: job.annualMinimumPay ?? null,
+      noDegreeRequired: job.noDegreeRequired ?? false,
+      degreeBasis: job.degreeBasis ?? null,
+      builderFit: job.builderFit ?? null,
+      skills: job.skills ?? [],
     })),
   };
 }
@@ -1038,6 +1042,10 @@ function buildEvent(
   };
   if (spaceReference) {
     item.space = spaceReference;
+  }
+  if (event.builderFit !== null) {
+    // Events carry Jev's 0-3 rubric score; map items share the 0-1 job scale.
+    item.builderFit = event.builderFit / 3;
   }
   return item;
 }

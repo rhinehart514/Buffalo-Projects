@@ -7,6 +7,7 @@ import {
 } from "./jobOrganizations";
 
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
 
 function job(id: string, employer: string): PublishedJob {
@@ -27,11 +28,11 @@ function job(id: string, employer: string): PublishedJob {
     applicationUrl: `https://example.com/jobs/${id}`,
     freshness: "current",
   });
-  return {
-    ...normalized,
-    checkedAt: "2026-08-17T12:00:00.000Z",
-    evidenceBasis: "checked-at-source",
-  };
+  return publishedJob(
+    normalized,
+    "2026-08-17T12:00:00.000Z",
+    "checked-at-source",
+  );
 }
 
 describe("job organization catalog", () => {

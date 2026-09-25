@@ -5,7 +5,7 @@
     "verifiedAt": "2026-08-10",
     "taxonomyVersion": "2026-08-10-v2",
     "registrySource": "gtm/jobs-research/wave3-canonical-source-registry.json",
-    "canonicalSourceCount": 117,
+    "canonicalSourceCount": 118,
     "notes": [
       "A source may map to more than one sector only when its employer or pathway materially spans fields; counts are source-to-sector mappings, not unique sources.",
       "defaultOpportunityKinds describe what a source can expose by default, not the status or eligibility of an individual opening.",
@@ -2289,11 +2289,29 @@
       ],
       "automationReadiness": "automatic",
       "priority": "P0"
+    },
+    {
+      "sourceId": "west-herr-automotive-group-westherrjobs-com",
+      "organization": "West Herr Automotive Group",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
     }
   ],
   "coverage": {
-    "canonicalSourceCount": 117,
-    "mappedSourceCount": 117,
+    "canonicalSourceCount": 118,
+    "mappedSourceCount": 118,
     "mappingCoveragePercent": 100,
     "unmappedSourceIds": [],
     "uncertainItemCount": 57,
@@ -2721,7 +2739,7 @@
     ],
     "bySourceTier": {
       "official-public": 32,
-      "canonical-employer": 69,
+      "canonical-employer": 70,
       "official-program": 11,
       "local-board": 2,
       "staffing-agency": 3
@@ -2733,7 +2751,7 @@
       "healthcare": 17,
       "nonprofit-community": 8,
       "arts-culture": 8,
-      "retail-hospitality-food": 7,
+      "retail-hospitality-food": 8,
       "energy-utilities": 6,
       "finance-insurance": 6,
       "professional-services": 6,
@@ -2745,7 +2763,7 @@
       "public-service": 10
     },
     "byDefaultOpportunityKind": {
-      "job": 101,
+      "job": 102,
       "temporary": 4,
       "internship": 3,
       "apprenticeship": 10,
@@ -2755,9 +2773,9 @@
       "civil-service-exam": 3
     },
     "byGeographyScope": {
-      "Buffalo": 90,
-      "New York State / multi-region": 83,
-      "Erie County": 53,
+      "Buffalo": 91,
+      "New York State / multi-region": 84,
+      "Erie County": 54,
       "Remote / New York eligible": 7,
       "Niagara County": 14,
       "Chautauqua County": 2,
@@ -2766,12 +2784,12 @@
     },
     "byAutomationReadiness": {
       "assisted": 33,
-      "automatic": 68,
+      "automatic": 69,
       "manual": 16
     },
     "byPriority": {
       "P0": 55,
-      "P1": 55,
+      "P1": 56,
       "P2": 7
     },
     "multiSectorSourceCount": 18,

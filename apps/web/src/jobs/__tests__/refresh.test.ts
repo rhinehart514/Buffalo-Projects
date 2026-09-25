@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { publishedJob } from "../facts";
 import { normalizeJobPosting } from "../normalize";
 import type { PublishedJob, PublishedJobsSnapshot } from "../publishedSnapshot";
 import {
@@ -41,9 +42,7 @@ function job(
     freshness: "current",
   });
   return {
-    ...normalized,
-    checkedAt: NOW.toISOString(),
-    evidenceBasis: "checked-at-source",
+    ...publishedJob(normalized, NOW.toISOString(), "checked-at-source"),
     ...overrides,
   };
 }
@@ -128,7 +127,7 @@ describe("jobs snapshot publication", () => {
     ).toEqual([stale]);
   });
 
-  it("merges tracking variants and keeps the 43North board record", () => {
+  it("merges tracking variants and keeps the employer record over the 43North copy", () => {
     const direct = job("same", {
       applicationUrl: "https://example.com/jobs/same?source=employer",
     });
@@ -149,7 +148,7 @@ describe("jobs snapshot publication", () => {
     const result = dedupePublishedJobs([direct, board]);
 
     expect(result).toHaveLength(1);
-    expect(result[0]?.sourceId).toBe("43north-jobs-43north-org-jobs");
+    expect(result[0]?.sourceId).toBe(direct.sourceId);
   });
 
   it("rejects snapshots whose coverage is not derived from their jobs", () => {
@@ -169,7 +168,7 @@ describe("jobs snapshot publication", () => {
       },
     ];
     const snapshot: PublishedJobsSnapshot = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       generatedAt: NOW.toISOString(),
       jobs,
       coverage: {
@@ -210,7 +209,7 @@ describe("jobs snapshot publication", () => {
       },
     ];
     const snapshot: PublishedJobsSnapshot = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       generatedAt: NOW.toISOString(),
       jobs,
       coverage: buildCoverage(jobs, sourceRuns),

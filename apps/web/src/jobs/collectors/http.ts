@@ -2,16 +2,11 @@ import {
   normalizeImageProvenance as imageProvenance,
   normalizeImageReviewState as imageReviewState,
 } from "../imageMetadata";
-import type {
-  EmploymentType,
-  ImageReference,
-  RawJobPosting,
-  RawJobSource,
-  RawLocation,
-  WorkMode,
-} from "../types";
+import type { EmploymentType, ImageReference, WorkMode } from "../schema";
+import type { RawJobPosting, RawJobSource, RawLocation } from "../types";
 import { normalizeSafeUrl, type UrlSafetyOptions } from "../urlSafety";
 
+import { HostThrottle, retryAfterMs } from "./hostThrottle";
 import { readResponseText as readBoundedResponseText } from "./responseBody";
 import {
   DEFAULT_MAX_RESPONSE_BYTES,
@@ -31,17 +26,21 @@ export type CollectorErrorCode = CollectorFailureCode;
 export class CollectorError extends Error {
   readonly code: CollectorErrorCode;
   readonly status: number | null;
+  /** The server's Retry-After, in milliseconds, when it sent one. */
+  readonly retryAfterMs: number | null;
 
   constructor(
     message: string,
     code: CollectorErrorCode,
     status: number | null = null,
     cause?: unknown,
+    retryAfterMs: number | null = null,
   ) {
     super(message, { cause });
     this.name = "CollectorError";
     this.code = code;
     this.status = status;
+    this.retryAfterMs = retryAfterMs;
   }
 }
 
@@ -308,9 +307,94 @@ export interface CollectorTextResponse {
   headers: CollectorResponse["headers"];
 }
 
+function transient(error: unknown): boolean {
+  if (!(error instanceof CollectorError)) {
+    return false;
+  }
+  if (error.code === "timeout" || error.code === "fetch") {
+    return true;
+  }
+  return error.code === "http" && error.status !== null && error.status >= 500;
+}
+
+/** Shared by every source in the process, so one host sees one budget. */
+const sharedHostThrottle = new HostThrottle();
+
+/** First back-off after a 429 without Retry-After; doubles per repeat. */
+export const RATE_LIMIT_BACKOFF_MS = 5_000;
+/** A longer Retry-After fails the request instead of stalling the run. */
+export const MAX_RATE_LIMIT_WAIT_MS = 30_000;
+export const MAX_RATE_LIMIT_WAITS = 3;
+
+function hostnameOf(url: string): string | null {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fetches through the per-host throttle. A 429 pauses the host's whole
+ * throttle group for Retry-After (or a doubling back-off), then retries, at
+ * most three times; other transient failures (5xx, timeout, network) retry
+ * `retries` times.
+ */
 export async function fetchTextWithStatus(
   url: string,
   options: CollectorRequestOptions = {},
+): Promise<CollectorTextResponse> {
+  const retries = options.retries ?? 1;
+  const retryDelayMs = options.retryDelayMs ?? 750;
+  const throttle = options.throttle ?? sharedHostThrottle;
+  const hostname = hostnameOf(url);
+  let transientRetries = 0;
+  let rateLimitWaits = 0;
+  for (;;) {
+    try {
+      return hostname
+        ? await throttle.run(hostname, () => fetchTextOnce(url, options))
+        : await fetchTextOnce(url, options);
+    } catch (error) {
+      if (options.signal?.aborted) {
+        throw error;
+      }
+      if (
+        hostname &&
+        error instanceof CollectorError &&
+        error.code === "http" &&
+        error.status === 429
+      ) {
+        const wait =
+          error.retryAfterMs ?? RATE_LIMIT_BACKOFF_MS * 2 ** rateLimitWaits;
+        if (
+          rateLimitWaits >= MAX_RATE_LIMIT_WAITS ||
+          wait > MAX_RATE_LIMIT_WAIT_MS
+        ) {
+          throw error;
+        }
+        rateLimitWaits += 1;
+        throttle.pause(hostname, wait);
+        if (options.rateLimit) {
+          options.rateLimit.waits += 1;
+          options.rateLimit.waitMs += wait;
+        }
+        continue;
+      }
+      if (transientRetries >= retries || !transient(error)) {
+        throw error;
+      }
+      await new Promise((resolve) =>
+        setTimeout(resolve, retryDelayMs * 2 ** transientRetries),
+      );
+      transientRetries += 1;
+    }
+  }
+}
+
+async function fetchTextOnce(
+  url: string,
+  options: CollectorRequestOptions,
 ): Promise<CollectorTextResponse> {
   const hostPolicy = requiredHostPolicy(options);
   const safeRequestUrl = safeUrl(
@@ -423,6 +507,8 @@ export async function fetchTextWithStatus(
         `Collector request failed with HTTP ${response.status}`,
         "http",
         response.status,
+        undefined,
+        retryAfterMs(response.headers?.get("retry-after"), Date.now()),
       );
     }
     return {

@@ -1,23 +1,33 @@
 import { NextResponse } from "next/server";
 
+import { matchesFactFilters, type SeniorityLevel } from "@/jobs/facts";
 import { getPublicJobs } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import {
-  postingCursorKey,
-  cursorDate,
+  OPPORTUNITY_KINDS,
+  SECTORS,
+  SENIORITY_LEVELS,
+  SOURCE_TIERS,
+  WORK_MODES,
+  type OpportunityKind,
+  type PublishedJob,
+  type Sector,
+  type SourceTier,
+  type WorkMode,
+} from "@/jobs/schema";
+import {
+  compareCursorKeys,
+  decodeCursor,
   encodeCursor,
-  disclosedPayFloor,
+  InvalidCursorError,
   isPublishableActive,
+  JOB_SORTS,
+  postingCursorKey,
   toPublicJob,
   type CursorKey,
+  type JobSort,
 } from "@/jobs/searchHelpers";
-import type {
-  NormalizedJobPosting,
-  OpportunityKind,
-  Sector,
-  SourceTier,
-  WorkMode,
-} from "@/jobs/types";
+import { matchesWords } from "@/lib/wordMatch";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -25,58 +35,8 @@ export const revalidate = 0;
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
 const MAX_SEARCH_LENGTH = 120;
-const MAX_CURSOR_LENGTH = 512;
 const MAX_PAY = 1_000_000_000;
 const CACHE_CONTROL = "public, max-age=30, s-maxage=60, must-revalidate";
-
-const OPPORTUNITY_KINDS: readonly OpportunityKind[] = [
-  "job",
-  "internship",
-  "apprenticeship",
-  "civil_service_job",
-  "civil_service_exam",
-  "training",
-  "contract",
-  "temporary",
-  "unknown",
-];
-
-const SECTORS: readonly Sector[] = [
-  "education",
-  "healthcare",
-  "public_service",
-  "arts_culture",
-  "nonprofit_community",
-  "finance_insurance",
-  "professional_services",
-  "technology",
-  "manufacturing",
-  "construction_trades",
-  "energy_utilities",
-  "logistics_transportation",
-  "retail_hospitality_food",
-  "media",
-  "training_apprenticeship",
-  "multi_sector_board",
-  "unknown",
-];
-
-const WORK_MODES: readonly WorkMode[] = [
-  "onsite",
-  "hybrid",
-  "remote",
-  "unknown",
-];
-
-const SOURCE_TIERS: readonly SourceTier[] = [
-  "canonical-employer",
-  "official-public",
-  "official-program",
-  "staffing-agency",
-  "local-board",
-  "secondary",
-  "unknown",
-];
 
 interface JobsQuery {
   search: string | null;
@@ -85,7 +45,12 @@ interface JobsQuery {
   workMode: WorkMode | null;
   sourceTier: SourceTier | null;
   minPay: number | null;
+  payDisclosed: boolean;
+  noDegreeRequired: boolean;
+  seniority: SeniorityLevel | null;
+  skill: string | null;
   newSince: Date | null;
+  sort: JobSort;
   cursor: CursorKey | null;
   limit: number;
 }
@@ -163,6 +128,28 @@ function parseMinPay(raw: string | null): number | null {
   return value;
 }
 
+function parseFlag(raw: string | null, label: string): boolean {
+  if (raw === null) {
+    return false;
+  }
+  const value = raw.trim().toLowerCase();
+  if (value !== "true" && value !== "false" && value !== "1" && value !== "0") {
+    throw new InvalidJobsQueryError(`${label} must be true or false`);
+  }
+  return value === "true" || value === "1";
+}
+
+function parseSkill(raw: string | null): string | null {
+  if (raw === null) {
+    return null;
+  }
+  const value = raw.trim();
+  if (value.length > 40) {
+    throw new InvalidJobsQueryError("skill must be 40 characters or fewer");
+  }
+  return value || null;
+}
+
 function parseNewSince(raw: string | null): Date | null {
   if (raw === null) {
     return null;
@@ -175,39 +162,13 @@ function parseNewSince(raw: string | null): Date | null {
 }
 
 function parseCursor(raw: string | null): CursorKey | null {
-  if (raw === null) {
-    return null;
-  }
-  if (raw.length === 0 || raw.length > MAX_CURSOR_LENGTH) {
-    throw new InvalidJobsQueryError("cursor is invalid");
-  }
-
   try {
-    const decoded = Buffer.from(raw, "base64url").toString("utf8");
-    const value: unknown = JSON.parse(decoded);
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-      throw new Error("cursor payload is not an object");
+    return decodeCursor(raw);
+  } catch (error) {
+    if (error instanceof InvalidCursorError) {
+      throw new InvalidJobsQueryError(error.message);
     }
-    const record = value as Record<string, unknown>;
-    const postedAt = record["postedAt"];
-    const tie = record["tie"];
-    if (
-      (postedAt !== null && typeof postedAt !== "string") ||
-      typeof tie !== "string" ||
-      tie.length === 0 ||
-      tie.length > 512
-    ) {
-      throw new Error("cursor payload has invalid fields");
-    }
-    if (
-      typeof postedAt === "string" &&
-      Number.isNaN(new Date(postedAt).getTime())
-    ) {
-      throw new Error("cursor date is invalid");
-    }
-    return { postedAt, tie };
-  } catch {
-    throw new InvalidJobsQueryError("cursor is invalid");
+    throw error;
   }
 }
 
@@ -247,37 +208,40 @@ function parseJobsQuery(searchParams: URLSearchParams): JobsQuery {
         "minPay",
       ),
     ),
+    payDisclosed: parseFlag(
+      readAlias(
+        searchParams,
+        ["payDisclosed", "pay-disclosed"],
+        "payDisclosed",
+      ),
+      "payDisclosed",
+    ),
+    noDegreeRequired: parseFlag(
+      readAlias(
+        searchParams,
+        ["noDegreeRequired", "no-degree-required", "noDegree"],
+        "noDegreeRequired",
+      ),
+      "noDegreeRequired",
+    ),
+    seniority: parseEnum(
+      readAlias(searchParams, ["seniority"], "seniority"),
+      "seniority",
+      SENIORITY_LEVELS,
+    ),
+    skill: parseSkill(readAlias(searchParams, ["skill"], "skill")),
     newSince: parseNewSince(
       readAlias(searchParams, ["newSince", "new-since", "since"], "newSince"),
     ),
+    sort:
+      parseEnum(readAlias(searchParams, ["sort"], "sort"), "sort", JOB_SORTS) ??
+      "newest",
     cursor: parseCursor(readAlias(searchParams, ["cursor"], "cursor")),
     limit: parseLimit(readAlias(searchParams, ["limit"], "limit")),
   };
 }
 
-/** Negative means the left posting appears before the right posting. */
-function compareCursorKeys(left: CursorKey, right: CursorKey): number {
-  const leftDate = cursorDate(left.postedAt);
-  const rightDate = cursorDate(right.postedAt);
-  if (leftDate !== rightDate) {
-    if (leftDate === null) {
-      return 1;
-    }
-    if (rightDate === null) {
-      return -1;
-    }
-    return rightDate - leftDate;
-  }
-  if (left.tie < right.tie) {
-    return -1;
-  }
-  if (left.tie > right.tie) {
-    return 1;
-  }
-  return 0;
-}
-
-function searchText(posting: NormalizedJobPosting): string {
+function searchFields(posting: PublishedJob) {
   return [
     posting.title,
     posting.employer,
@@ -285,20 +249,11 @@ function searchText(posting: NormalizedJobPosting): string {
     posting.location.city,
     posting.location.region,
     posting.location.country,
-  ]
-    .filter((value): value is string => Boolean(value))
-    .join(" ")
-    .toLowerCase();
+  ];
 }
 
-function matchesQuery(
-  posting: NormalizedJobPosting,
-  query: JobsQuery,
-): boolean {
-  if (
-    query.search &&
-    !searchText(posting).includes(query.search.toLowerCase())
-  ) {
+function matchesQuery(posting: PublishedJob, query: JobsQuery): boolean {
+  if (query.search && !matchesWords(searchFields(posting), query.search)) {
     return false;
   }
   if (
@@ -310,17 +265,21 @@ function matchesQuery(
   if (query.sector !== null && posting.sector !== query.sector) {
     return false;
   }
-  if (query.workMode !== null && posting.workMode !== query.workMode) {
-    return false;
-  }
   if (query.sourceTier !== null && posting.sourceTier !== query.sourceTier) {
     return false;
   }
-  if (query.minPay !== null) {
-    const floor = disclosedPayFloor(posting);
-    if (floor === null || floor < query.minPay) {
-      return false;
-    }
+  if (
+    !matchesFactFilters(posting, {
+      workMode: query.workMode,
+      minPay: query.minPay,
+      payPeriod: null,
+      payDisclosed: query.payDisclosed,
+      noDegreeRequired: query.noDegreeRequired,
+      seniority: query.seniority,
+      skill: query.skill,
+    })
+  ) {
+    return false;
   }
   if (query.newSince !== null) {
     const postedAt = posting.postedAt ? new Date(posting.postedAt) : null;
@@ -399,12 +358,20 @@ export function GET(request: Request) {
     const matchingPostings = activePostings
       .filter((posting) => matchesQuery(posting, query))
       .sort((left, right) =>
-        compareCursorKeys(postingCursorKey(left), postingCursorKey(right)),
+        compareCursorKeys(
+          postingCursorKey(left),
+          postingCursorKey(right),
+          query.sort,
+        ),
       );
     const afterCursor = query.cursor
       ? matchingPostings.filter(
           (posting) =>
-            compareCursorKeys(postingCursorKey(posting), query.cursor!) > 0,
+            compareCursorKeys(
+              postingCursorKey(posting),
+              query.cursor!,
+              query.sort,
+            ) > 0,
         )
       : matchingPostings;
     const page = afterCursor.slice(0, query.limit);

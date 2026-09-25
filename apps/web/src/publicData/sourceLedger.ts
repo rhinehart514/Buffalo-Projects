@@ -1,23 +1,28 @@
-export type SourceLedgerRunStatus =
-  | "healthy"
-  | "partial"
-  | "retained"
-  | "failed"
-  | "not-run";
+import { z } from "zod";
+
+export const SourceLedgerRunStatusSchema = z.enum([
+  "healthy",
+  "partial",
+  "retained",
+  "failed",
+  "not-run",
+]);
+export type SourceLedgerRunStatus = z.infer<typeof SourceLedgerRunStatusSchema>;
 
 /** One bounded attempt to turn a source-owned inventory into public records. */
-export interface SourceLedgerRun {
-  sourceId: string;
-  organization: string;
-  collector: string;
-  status: SourceLedgerRunStatus;
-  attemptedAt: string | null;
-  lastSuccessfulAt: string | null;
-  observed: number;
-  published: number;
-  previous: number;
-  reason: string | null;
-}
+export const SourceLedgerRunSchema = z.strictObject({
+  sourceId: z.string().min(1),
+  organization: z.string().min(1),
+  collector: z.string().min(1),
+  status: SourceLedgerRunStatusSchema,
+  attemptedAt: z.string().nullable(),
+  lastSuccessfulAt: z.string().nullable(),
+  observed: z.number().int().min(0),
+  published: z.number().int().min(0),
+  previous: z.number().int().min(0),
+  reason: z.string().nullable(),
+});
+export type SourceLedgerRun = z.infer<typeof SourceLedgerRunSchema>;
 
 function validTimestamp(value: string | null): boolean {
   return value === null || !Number.isNaN(new Date(value).getTime());

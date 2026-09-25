@@ -144,7 +144,6 @@ const INPUTS = {
     path: join(repoRoot, "gtm", "jobs-research", "wave11-43north.json"),
   },
   seedJsonPath: join(repoRoot, "gtm", "jobs-seed.json"),
-  runtimeJsonPath: join(appRoot, "src", "data", "buffalo-jobs.json"),
 };
 
 const OPPORTUNITY_KINDS = [
@@ -1825,15 +1824,12 @@ const output = {
 };
 
 mkdirSync(dirname(INPUTS.seedJsonPath), { recursive: true });
-mkdirSync(dirname(INPUTS.runtimeJsonPath), { recursive: true });
 writeFileSync(INPUTS.seedJsonPath, JSON.stringify(output, null, 2) + "\n");
-writeFileSync(INPUTS.runtimeJsonPath, JSON.stringify(output) + "\n");
 
 console.log(
   JSON.stringify(
     {
       outputJson: INPUTS.seedJsonPath,
-      runtimeJson: INPUTS.runtimeJsonPath,
       candidateActiveValidationRecords: candidateRecords.length,
       outputJobCount: jobs.length,
       excluded,

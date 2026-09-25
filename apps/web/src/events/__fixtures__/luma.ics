@@ -1,0 +1,48 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Luma//TechBuffalo//EN
+X-WR-CALNAME:TechBuffalo
+BEGIN:VEVENT
+DTSTART:20231206T140000Z
+DTEND:20231206T153000Z
+UID:evt-EeSmcU7gwikDxAN@events.lu.ma
+SUMMARY:Women in Tech Networking Meetup
+DESCRIPTION:Get up-to-date information at: https://luma.com/witbuffalonov
+ \n\nAddress:\nSeneca One\nFloor 24, 43North\nBuffalo, New York
+LOCATION:Seneca One, 1 Seneca St, Buffalo, NY 14203, USA
+STATUS:TENTATIVE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260929T180000Z
+DTEND:20260929T200000Z
+UID:evt-vo8t@events.lu.ma
+SUMMARY:Women in Tech Meetup: Tech Across Generations
+DESCRIPTION:Get up-to-date information at: https://luma.com/techbu-vo8t
+LOCATION:Seneca One, 1 Seneca St, Buffalo, NY 14203, USA
+STATUS:TENTATIVE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261001T160000Z
+DTEND:20261001T170000Z
+UID:evt-roc@events.lu.ma
+SUMMARY:Rochester Founder Lunch
+DESCRIPTION:Get up-to-date information at: https://luma.com/roc-lunch
+LOCATION:Innovation Square, 150 State St, Rochester, NY 14614, USA
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261002T160000Z
+DTEND:20261002T170000Z
+UID:evt-online@events.lu.ma
+SUMMARY:Cleantech Office Hours
+DESCRIPTION:Get up-to-date information at: https://luma.com/cleantech-oh
+LOCATION:https://zoom.us/j/123
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261003T160000Z
+UID:evt-cancelled@events.lu.ma
+SUMMARY:Cancelled Demo Night
+DESCRIPTION:Get up-to-date information at: https://luma.com/cancelled
+LOCATION:Buffalo, NY
+STATUS:CANCELLED
+END:VEVENT
+END:VCALENDAR

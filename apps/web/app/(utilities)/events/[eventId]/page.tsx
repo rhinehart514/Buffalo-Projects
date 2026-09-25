@@ -8,6 +8,7 @@ import {
   findComposedEvent,
   findComposedOrganization,
 } from "@/composition/runtime";
+import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPublicSpaceForEvent } from "@/spaces/eventLinkage";
 
@@ -171,6 +172,16 @@ export default async function EventDetailPage({ params }: Props) {
     ["Audience", view.audience],
     ["Type", view.type],
     ["Status", view.status],
+    // Jev decides whether a broad-calendar event is listed; the reason is
+    // shown only when the listing's own words back it, checked by code.
+    ...(record.relevance?.quote
+      ? ([
+          [
+            "Why it's listed",
+            `${RELEVANCE_CATEGORY_LABELS[record.relevance.category]}: “${record.relevance.quote}”`,
+          ],
+        ] as const)
+      : []),
   ] as const;
 
   return (

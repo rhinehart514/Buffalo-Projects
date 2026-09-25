@@ -2,11 +2,21 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import {
+  PublicCompensationSchema,
+  PublicJobSchema,
+  PublicJobSourceSchema,
+  type PublicJob,
+} from "@/jobs/publicJobSchema";
+import { JobsSnapshotCoverageSchema } from "@/jobs/schema";
+import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
+import {
   JOB_COMPENSATION_PERIODS,
   JOB_OPPORTUNITY_KINDS,
   JOB_SEARCH_DEFAULT_LIMIT,
   JOB_SEARCH_MAX_LIMIT,
+  JOB_SEARCH_SORTS,
   JOB_SECTORS,
+  JOB_SENIORITY_LEVELS,
   JOB_SOURCE_TIERS,
   JOB_WORK_MODES,
   getPublishedJobById,
@@ -44,12 +54,44 @@ export const searchJobsMcpInputSchema = z
       .min(0)
       .max(1_000_000_000)
       .optional()
-      .describe("Minimum disclosed pay in the source's stated pay period."),
+      .describe(
+        "Minimum disclosed pay (the posting's lower bound) in its stated pay period.",
+      ),
     compensationPeriod: z
       .enum(JOB_COMPENSATION_PERIODS)
       .optional()
       .describe("Pair with minPay so hourly and annual amounts are not mixed."),
+    payDisclosed: z
+      .boolean()
+      .optional()
+      .describe("Only openings whose posting states its pay."),
+    noDegreeRequired: z
+      .boolean()
+      .optional()
+      .describe(
+        "Only openings whose posting says a degree is not needed, only preferred, or replaceable by experience, or asks for at most a high school diploma, or that were classified that way with high confidence. Postings silent on education are excluded. Each result's attributes.degree.basis says which.",
+      ),
+    seniority: z
+      .enum(JOB_SENIORITY_LEVELS)
+      .optional()
+      .describe(
+        "Only openings at this level, as the posting states it or as classified with high confidence (attributes.seniority.basis says which).",
+      ),
+    skill: z
+      .string()
+      .min(1)
+      .max(40)
+      .optional()
+      .describe(
+        'A skill, tool, or license tag read from the posting, such as "python", "cdl", or "forklift".',
+      ),
     newSince: validDate.optional(),
+    sort: z
+      .enum(JOB_SEARCH_SORTS)
+      .default("newest")
+      .describe(
+        '"newest" lists the most recently posted first. "builder-fit" lists openings most relevant to people building projects, companies, or technology first (a classification, attributes.builderFit from 0 to 1; unknown fit last).',
+      ),
     cursor: z.string().min(1).max(512).optional(),
     limit: z
       .number()
@@ -65,6 +107,105 @@ export type SearchJobsMcpInput = z.infer<typeof searchJobsMcpInputSchema>;
 const getJobMcpInputSchema = z
   .object({ id: z.string().min(1).max(512) })
   .strict();
+
+/**
+ * Pay for an agent: the source text always, numbers only when the posting
+ * disclosed them, so an uncertain parse is never presented as fact.
+ */
+const AgentCompensationSchema = PublicCompensationSchema.pick({
+  currency: true,
+  min: true,
+  max: true,
+  period: true,
+  provenance: true,
+}).extend({ display: PublicCompensationSchema.shape.original });
+
+/**
+ * The /schemas/job.json record narrowed to decision facts: no imagery or
+ * internal ids. Every field keeps its public-contract type.
+ */
+export const AgentJobSchema = PublicJobSchema.pick({
+  id: true,
+  title: true,
+  employer: true,
+  location: true,
+  opportunityKind: true,
+  sector: true,
+  workMode: true,
+  employmentType: true,
+  facts: true,
+  attributes: true,
+  postedAt: true,
+  deadline: true,
+  checkedAt: true,
+  freshness: true,
+  applicationUrl: true,
+}).extend({
+  compensation: AgentCompensationSchema,
+  source: PublicJobSourceSchema.pick({
+    organization: true,
+    sourceUrl: true,
+    sourceTier: true,
+    verifiedAt: true,
+  }),
+});
+
+export type AgentJob = z.infer<typeof AgentJobSchema>;
+
+const jobsGuidanceSchema = z.object({
+  applicationAuthority: z.string(),
+  sourceAuthority: z.string(),
+  privacy: z.string(),
+});
+
+const count = z.number().int().min(0);
+
+export const searchJobsMcpOutputSchema = z.object({
+  jobs: z.array(AgentJobSchema),
+  pagination: z.object({
+    limit: z.number().int().min(1),
+    cursor: z.literal("provided").nullable(),
+    nextCursor: z.string().nullable(),
+    hasMore: z.boolean(),
+    totalMatching: count,
+  }),
+  coverage: z.object({
+    checkedAt: z.string(),
+    cacheReadStatus: z.literal("not-applicable"),
+    cacheError: z.null(),
+    cacheDocumentsRead: count,
+    healthySourceCount: count,
+    quarantinedSourceCount: count,
+    failedSourceCount: count,
+    staleSourceCount: count,
+    seedPostingCount: count,
+    cachedPostingCount: count,
+    activePostingCount: count,
+    matchingPostingCount: count,
+    returnedPostingCount: count,
+  }),
+  guidance: jobsGuidanceSchema,
+});
+
+export const getJobMcpOutputSchema = z.object({
+  job: AgentJobSchema.nullable(),
+  guidance: jobsGuidanceSchema,
+});
+
+export const listJobSourcesMcpOutputSchema = z.object({
+  checkedAt: z.string(),
+  coverage: JobsSnapshotCoverageSchema,
+  sources: z.array(
+    SourceLedgerRunSchema.pick({
+      sourceId: true,
+      organization: true,
+      status: true,
+      attemptedAt: true,
+      lastSuccessfulAt: true,
+      reason: true,
+    }).extend({ publishedPostingCount: SourceLedgerRunSchema.shape.published }),
+  ),
+});
 
 interface JobsMcpServerOptions {
   onSearchCompleted?: (result: {
@@ -83,17 +224,20 @@ function toSearchQuery(input: SearchJobsMcpInput): JobSearchQuery {
     sourceTier: input.sourceTier ?? null,
     minPay: input.minPay ?? null,
     compensationPeriod: input.compensationPeriod ?? null,
+    payDisclosed: input.payDisclosed ?? false,
+    noDegreeRequired: input.noDegreeRequired ?? false,
+    seniority: input.seniority ?? null,
+    skill: input.skill?.trim() || null,
     newSince: input.newSince ? new Date(input.newSince) : null,
+    sort: input.sort,
     cursor: input.cursor ?? null,
     limit: input.limit,
   };
 }
 
 function toAgentCompensation(
-  compensation: Awaited<
-    ReturnType<typeof searchPublishedJobs>
-  >["jobs"][number]["compensation"],
-) {
+  compensation: PublicJob["compensation"],
+): AgentJob["compensation"] {
   const disclosed = compensation.provenance === "disclosed";
   return {
     display: compensation.original,
@@ -106,9 +250,7 @@ function toAgentCompensation(
 }
 
 /** Keep MCP context focused on decision facts rather than web-only imagery. */
-function toAgentJob(
-  job: Awaited<ReturnType<typeof searchPublishedJobs>>["jobs"][number],
-) {
+function toAgentJob(job: PublicJob): AgentJob {
   return {
     id: job.id,
     title: job.title,
@@ -119,6 +261,8 @@ function toAgentJob(
     workMode: job.workMode,
     employmentType: job.employmentType,
     compensation: toAgentCompensation(job.compensation),
+    facts: job.facts,
+    attributes: job.attributes,
     postedAt: job.postedAt,
     deadline: job.deadline,
     checkedAt: job.checkedAt,
@@ -133,7 +277,7 @@ function toAgentJob(
   };
 }
 
-function jobsGuidance() {
+function jobsGuidance(): z.infer<typeof jobsGuidanceSchema> {
   return {
     applicationAuthority:
       "The job seeker decides whether to apply. This tool never submits applications.",
@@ -164,6 +308,9 @@ export function createJobsMcpServer(
         "Use Buffalo Jobs to find current Western New York openings from public sources.",
         "Send only non-identifying search criteria. Never send a resume, candidate identity, contact information, case notes, disability information, or immigration status.",
         "Present checkedAt, source attribution, disclosed compensation provenance, and the canonical application URL with every recommendation.",
+        "facts (pay, degree, experience, workMode, seniority, skills) are read from the posting; each carries the quote that states it. A null fact means the posting does not say, not no.",
+        "Every job field has the type given by the JSON Schema at https://buffaloprojects.com/schemas/job.json; tools return the decision facts from it, without imagery.",
+        'attributes (workMode, degree, seniority) give the value filters use, with basis "posting" (stated in the posting or its hiring system) or "classified" (a model classification with its confidence, not a quote). Say "classified" when you rely on one. attributes.builderFit (0-1) is a classification of relevance to builders.',
         "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",
       ].join("\n"),
     },
@@ -176,6 +323,7 @@ export function createJobsMcpServer(
       description:
         "Search the free Buffalo Projects index of active Western New York job, internship, apprenticeship, civil-service, training, contract, and temporary openings. Returns source-backed facts and canonical application links. Use non-identifying criteria only.",
       inputSchema: searchJobsMcpInputSchema,
+      outputSchema: searchJobsMcpOutputSchema,
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -208,6 +356,7 @@ export function createJobsMcpServer(
       description:
         "Load one active, source-backed opening by an ID returned from search_jobs.",
       inputSchema: getJobMcpInputSchema,
+      outputSchema: getJobMcpOutputSchema,
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -238,6 +387,7 @@ export function createJobsMcpServer(
       description:
         "List source health, check times, and published posting counts for the current Jobs snapshot.",
       inputSchema: z.object({}).strict(),
+      outputSchema: listJobSourcesMcpOutputSchema,
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,

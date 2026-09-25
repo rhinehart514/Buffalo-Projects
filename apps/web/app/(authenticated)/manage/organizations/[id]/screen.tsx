@@ -11,6 +11,7 @@ import {
   type OrganizationEditorNotice,
 } from "./OrganizationEditor";
 import { OrganizationEmbedSettings } from "./OrganizationEmbedSettings";
+import { OrganizationEventSources } from "./OrganizationEventSources";
 import { OrganizationSourceConnections } from "./OrganizationSourceConnections";
 import { OrganizationWorkspace } from "./OrganizationWorkspace";
 
@@ -384,6 +385,7 @@ export function OrganizationManagementScreen({
         >
           <a href="#organization-information">Information</a>
           <a href="#organization-sources">Sources</a>
+          <a href="#organization-event-sources">Event sources</a>
           {managed.permissions.includes("publish") ? (
             <a href="#organization-embedding">Website embed</a>
           ) : null}
@@ -427,6 +429,12 @@ export function OrganizationManagementScreen({
                 initialSources={managed.sources ?? []}
                 canConnect={managed.permissions.includes("connect-source")}
                 onChanged={organizationChanged}
+              />
+            </div>
+            <div id="organization-event-sources" className="scroll-mt-28">
+              <OrganizationEventSources
+                organizationId={managed.organization.id}
+                canSubmit={managed.permissions.includes("connect-source")}
               />
             </div>
             {managed.permissions.includes("publish") ? (

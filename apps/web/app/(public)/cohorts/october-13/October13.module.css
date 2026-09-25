@@ -309,6 +309,39 @@
   line-height: 1.2;
 }
 
+/* Questions: every answer open, one rule between each. */
+.faq {
+  display: grid;
+  max-width: 38rem;
+  margin: 0;
+}
+
+.faq > div {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.faq > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.faq dt {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.faq dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
 /* Close */
 .close {
   padding-block: clamp(4rem, 8cqi, 6rem);
@@ -359,6 +392,10 @@
 
   .learn {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .faq {
+    margin-top: 1.5rem;
   }
 
   .actions > * {

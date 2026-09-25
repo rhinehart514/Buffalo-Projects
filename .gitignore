@@ -51,6 +51,9 @@ apps/web/.next.corrupt-*/
 # Build artifacts
 tsconfig.tsbuildinfo
 apps/web/artifacts/
+# LLM extraction cache; persisted by the refresh workflow's actions/cache
+apps/web/.cache/
+apps/web/.scratch/
 
 # Generated sitemap (produced by next-sitemap on build)
 apps/web/public/sitemap.xml
@@ -142,7 +145,6 @@ settings-layouts.html
 state-and-strategy.html
 value-ladder.html
 .env*.local
-.codex-runtime/
 
 # Local Next.js preview build output
 /apps/web/tmp/

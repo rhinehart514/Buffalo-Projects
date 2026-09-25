@@ -13,13 +13,15 @@ import type {
   JobSource,
   NormalizedLocation,
   OpportunityKind,
+  Sector,
+  SourceTier,
+  WorkMode,
+} from "./schema";
+import type {
   RawCompensationInput,
   RawJobPosting,
   RawJobSource,
   RawLocation,
-  Sector,
-  SourceTier,
-  WorkMode,
 } from "./types";
 
 const UNKNOWN_SOURCE_ID = "unknown";

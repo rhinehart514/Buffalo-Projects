@@ -1,3 +1,4 @@
+import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 
 /** Machine-readable public facts for agents and crawlers. */
@@ -46,6 +47,8 @@ const PUBLIC_FACTS = {
     browse_jobs: "https://buffaloprojects.com/jobs",
     browse_events: "https://buffaloprojects.com/events",
     public_mcp: "https://buffaloprojects.com/mcp",
+    jobs_mcp: "https://buffaloprojects.com/api/jobs/mcp",
+    events_mcp: "https://buffaloprojects.com/api/events/mcp",
     embed_client: "https://buffaloprojects.com/embed/client.js",
     read_about: "https://buffaloprojects.com/about",
   },
@@ -80,6 +83,7 @@ const PUBLIC_FACTS = {
     llms_txt: "https://buffaloprojects.com/llms.txt",
     about: "https://buffaloprojects.com/about",
     jobs_methodology: "https://buffaloprojects.com/methodology/jobs-and-events",
+    record_schemas: PUBLIC_SCHEMA_URLS,
   },
 };
 

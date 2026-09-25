@@ -20,7 +20,6 @@ import {
   workModeFromText,
 } from "./http";
 import {
-  DEFAULT_MAX_PAGES,
   type CollectorFailure,
   type CollectorFetchOptions,
   type CollectorResult,
@@ -41,11 +40,9 @@ function greenhouseJobsEndpoint(config: GreenhouseCollectorConfig): string {
   return boardRoot;
 }
 
-function greenhouseListUrl(
-  config: GreenhouseCollectorConfig,
-  page: number,
-): string {
-  return `${greenhouseJobsEndpoint(config)}?content=true&page=${page}`;
+/** The board API ignores paging and returns every job with `meta.total`. */
+function greenhouseListUrl(config: GreenhouseCollectorConfig): string {
+  return `${greenhouseJobsEndpoint(config)}?content=true`;
 }
 
 function greenhouseDetailUrl(
@@ -169,95 +166,94 @@ export async function collectGreenhouseJobsResult(
     sourceUrl,
     "Greenhouse Job Board API",
   );
-  const pageSize = boundedInteger(config.pageSize, 100, 100);
-  const maxPages = boundedInteger(config.maxPages, DEFAULT_MAX_PAGES, 25);
-  const maxJobs = boundedInteger(config.maxJobs, pageSize * maxPages, 1000);
+  const maxJobs = boundedInteger(config.maxJobs, 1000, 2000);
   const includeDetails = config.includeDetails ?? false;
   const jobs: RawJobPosting[] = [];
   const seenIds = new Set<string>();
   const detailFailures: CollectorFailure[] = [];
   const failures: CollectorFailure[] = [];
-  let pagesFetched = 0;
-  let httpStatus: number | null = null;
+  const listUrl = greenhouseListUrl(config);
+  let payload: unknown;
+  let httpStatus: number;
+  try {
+    const response = await fetchJsonWithStatus<unknown>(listUrl, {
+      ...options,
+      ...hostPolicyForUrl(listUrl),
+      headers: {
+        Accept: "application/json",
+        ...options.headers,
+      },
+    });
+    payload = response.data;
+    httpStatus = response.status;
+  } catch (error) {
+    failures.push(collectorFailure(error, "listing", canonicalUrl(listUrl)));
+    return collectorResult([], 0, null, [], failures);
+  }
+  const response = recordValue(payload);
+  const rows = arrayValue(response?.["jobs"])
+    .map(recordValue)
+    .filter((job): job is Record<string, unknown> => job !== null);
+  const total = recordValue(response?.["meta"])?.["total"];
+  const sourceTotal = Number.isInteger(total) ? Number(total) : null;
 
-  for (let page = 1; page <= maxPages && jobs.length < maxJobs; page += 1) {
-    let payload: unknown;
-    try {
-      const response = await fetchJsonWithStatus<unknown>(
-        greenhouseListUrl(config, page),
-        {
-          ...options,
-          ...hostPolicyForUrl(greenhouseListUrl(config, page)),
-          headers: {
-            Accept: "application/json",
-            ...options.headers,
-          },
-        },
-      );
-      payload = response.data;
-      httpStatus = response.status;
-      pagesFetched += 1;
-    } catch (error) {
-      failures.push(
-        collectorFailure(
+  for (const row of rows) {
+    if (jobs.length >= maxJobs) {
+      break;
+    }
+    const rowUrl = canonicalUrl(stringField(row, "absolute_url", "url"));
+    const id = greenhouseExternalId(row, rowUrl);
+    if (!id || seenIds.has(id)) {
+      continue;
+    }
+    seenIds.add(id);
+    let detail = row;
+    if (includeDetails) {
+      try {
+        const fetchedDetail = await fetchGreenhouseDetail(config, id, options);
+        detail = fetchedDetail ? { ...row, ...fetchedDetail } : row;
+      } catch (error) {
+        const failure = collectorFailure(
           error,
-          "listing",
-          canonicalUrl(greenhouseListUrl(config, page)),
-        ),
-      );
-      break;
-    }
-    const response = recordValue(payload);
-    const rows = arrayValue(response?.["jobs"])
-      .map(recordValue)
-      .filter((job): job is Record<string, unknown> => job !== null);
-    if (rows.length === 0) {
-      break;
-    }
-
-    for (const row of rows) {
-      if (jobs.length >= maxJobs) {
-        break;
+          "detail",
+          canonicalUrl(greenhouseDetailUrl(config, id)),
+          id,
+        );
+        detailFailures.push({ ...failure, kind: "detail" });
+        detail = row;
       }
-      const rowUrl = canonicalUrl(stringField(row, "absolute_url", "url"));
-      const id = greenhouseExternalId(row, rowUrl);
-      if (!id || seenIds.has(id)) {
-        continue;
-      }
-      seenIds.add(id);
-      let detail = row;
-      if (includeDetails) {
-        try {
-          const fetchedDetail = await fetchGreenhouseDetail(
-            config,
-            id,
-            options,
-          );
-          detail = fetchedDetail ? { ...row, ...fetchedDetail } : row;
-        } catch (error) {
-          const failure = collectorFailure(
-            error,
-            "detail",
-            canonicalUrl(greenhouseDetailUrl(config, id)),
-            id,
-          );
-          detailFailures.push({ ...failure, kind: "detail" });
-          detail = row;
-        }
-      }
-      jobs.push(greenhouseRawPosting(config, source, detail));
     }
-
-    if (rows.length < pageSize) {
-      break;
-    }
+    jobs.push(greenhouseRawPosting(config, source, detail));
   }
 
-  return collectorResult(
+  const truncated = sourceTotal === null ? false : jobs.length < sourceTotal;
+  if (sourceTotal === null) {
+    failures.push({
+      kind: "listing",
+      code: "invalid_response",
+      message: "Greenhouse board response omitted meta.total",
+      httpStatus,
+      url: canonicalUrl(listUrl),
+      externalId: null,
+    });
+  } else if (truncated) {
+    failures.push({
+      kind: "listing",
+      code: "truncated",
+      message: `Greenhouse board listing stopped at ${jobs.length} of ${sourceTotal} jobs`,
+      httpStatus,
+      url: canonicalUrl(listUrl),
+      externalId: null,
+    });
+  }
+  const result = collectorResult(
     jobs,
-    pagesFetched,
+    1,
     httpStatus,
     detailFailures,
     failures,
+    truncated,
   );
+  result.evidence = { sourceTotal };
+  return result;
 }

@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { buildPublishedEventsSnapshot } from "./pipeline";
 import {
+  EVENTS_SNAPSHOT,
   eventSeriesKey,
   eventUpcomingDate,
   findPublicEvent,
   PUBLIC_EVENTS,
 } from "./publicIndex";
+import { PublishedEventsSnapshotSchema } from "./schema";
 
 import {
   EVENTS_SOURCE_GENERATED_AT,
@@ -14,6 +16,12 @@ import {
 } from "@/data/buffalo-events";
 
 describe("public events index", () => {
+  it("satisfies the published events contract", () => {
+    expect(PublishedEventsSnapshotSchema.parse(EVENTS_SNAPSHOT)).toEqual(
+      EVENTS_SNAPSHOT,
+    );
+  });
+
   it("publishes only events with a verified upcoming occurrence", () => {
     const today = new Date().toISOString().slice(0, 10);
     const ids = PUBLIC_EVENTS.map((event) => event.id);

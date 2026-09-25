@@ -17,6 +17,11 @@ vi.mock("./OrganizationWorkspace", () => ({
   OrganizationWorkspace: ({ children }: { children: ReactNode }) => children,
 }));
 
+// Event sources load their own list; OrganizationEventSources.test covers it.
+vi.mock("./OrganizationEventSources", () => ({
+  OrganizationEventSources: () => null,
+}));
+
 const originalFetch = globalThis.fetch;
 
 const organization: OrganizationRecordV1 = {

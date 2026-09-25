@@ -3,6 +3,9 @@ import {
   collectGreenhouseJobsResult,
   collectJsonLdJobsResult,
   collectLeverJobsResult,
+  collectPeopleAdminAtomJobsResult,
+  collectSuccessFactorsRssJobsResult,
+  collectWordPressRestJobsResult,
   collectWorkdayJobsResult,
   type CollectorFetchOptions,
   type CollectorResult,
@@ -13,10 +16,27 @@ const DEFAULT_ACQUISITION_OPTIONS: CollectorFetchOptions = {
   maxResponseBytes: 8_000_000,
 };
 
-/** The module-owned dispatcher used by the refresh worker for approved sources. */
+/**
+ * The module-owned dispatcher used by the refresh worker for approved sources.
+ * Records the source's HTTP 429 back-offs in its evidence.
+ */
 export async function collectConfiguredSource(
   config: RuntimeCollectorConfig,
   options: CollectorFetchOptions = DEFAULT_ACQUISITION_OPTIONS,
+): Promise<CollectorResult> {
+  const rateLimit = { waits: 0, waitMs: 0 };
+  const result = await collectWithAdapter(config, { ...options, rateLimit });
+  result.evidence = {
+    ...result.evidence,
+    rateLimitWaits: rateLimit.waits,
+    rateLimitWaitMs: rateLimit.waitMs,
+  };
+  return result;
+}
+
+async function collectWithAdapter(
+  config: RuntimeCollectorConfig,
+  options: CollectorFetchOptions,
 ): Promise<CollectorResult> {
   switch (config.adapter) {
     case "workday-cxs":
@@ -25,6 +45,12 @@ export async function collectConfiguredSource(
       return await collectGreenhouseJobsResult(config, options);
     case "lever-postings-api":
       return await collectLeverJobsResult(config, options);
+    case "successfactors-rss":
+      return await collectSuccessFactorsRssJobsResult(config, options);
+    case "peopleadmin-atom":
+      return await collectPeopleAdminAtomJobsResult(config, options);
+    case "wordpress-rest":
+      return await collectWordPressRestJobsResult(config, options);
     case "jsonld":
       return await collectJsonLdJobsResult(config, options);
   }

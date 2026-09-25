@@ -107,11 +107,20 @@ export function projectPublicMapFieldItem(
   if (item.eventTiming) {
     projected.eventTiming = item.eventTiming;
   }
+  if (item.builderFit !== undefined) {
+    projected.builderFit = item.builderFit;
+  }
   if (item.space) {
     projected.space = item.space;
   }
   if (item.mapPlacements) {
     projected.mapPlacements = item.mapPlacements;
+  }
+  const fits = (item.openings ?? []).flatMap((opening) =>
+    opening.builderFit === null ? [] : [opening.builderFit],
+  );
+  if (fits.length > 0) {
+    projected.builderFit = Math.max(...fits);
   }
   return projected;
 }

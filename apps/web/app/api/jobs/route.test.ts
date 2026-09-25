@@ -29,6 +29,7 @@ vi.mock("@/jobs/publishedSnapshot", () => ({
   },
 }));
 
+import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import type { RawJobPosting, RawJobSource } from "@/jobs/types";
 import { GET } from "./route";
@@ -50,7 +51,7 @@ function makePosting(
   overrides: Partial<RawJobPosting> & { source?: RawJobSource } = {},
 ) {
   const { source: sourceOverride, ...rest } = overrides;
-  return normalizeJobPosting({
+  const posting = normalizeJobPosting({
     source: {
       ...BASE_SOURCE,
       ...(sourceOverride ?? {}),
@@ -76,6 +77,7 @@ function makePosting(
     },
     ...rest,
   });
+  return publishedJob(posting, READ_AT, "checked-at-source");
 }
 
 function setSupply(postings: ReturnType<typeof makePosting>[]) {
@@ -331,10 +333,120 @@ describe("GET /api/jobs", () => {
       "?sector=not-a-sector",
       `?q=${"x".repeat(121)}`,
       "?cursor=not-a-cursor",
+      "?noDegreeRequired=maybe",
+      `?skill=${"x".repeat(41)}`,
+      "?sort=relevance",
+      "?seniority=wizard",
     ]) {
       const response = await GET(request(query));
       expect(response.status, query).toBe(400);
     }
     expect(mockGetPublicJobs).not.toHaveBeenCalled();
+  });
+
+  it("filters by facts read from the posting", async () => {
+    const plain = makePosting({ externalId: "plain" });
+    const described = makePosting({
+      externalId: "described",
+      title: "Warehouse Associate",
+      url: "https://example.com/jobs/described",
+      applicationUrl: "https://example.com/jobs/described?apply=1",
+    });
+    setSupply([
+      plain,
+      {
+        ...described,
+        facts: {
+          ...described.facts,
+          pay: {
+            value: { min: 19, max: 21, period: "hour", currency: "USD" },
+            quote: "$19-$21 per hour",
+            origin: "description",
+          },
+          degree: {
+            value: { requirement: "not_required", level: "high_school" },
+            quote: "High school diploma or GED",
+            origin: "description",
+          },
+          skills: [{ value: "forklift", quote: "forklift certification" }],
+        },
+      },
+    ]);
+
+    for (const query of [
+      "?noDegreeRequired=true",
+      "?payDisclosed=1",
+      "?skill=Forklift",
+      "?minPay=19",
+    ]) {
+      const body = await json(await GET(request(query)));
+      expect(
+        body.jobs.map((job: { title: string }) => job.title),
+        query,
+      ).toEqual(["Warehouse Associate"]);
+    }
+    const body = await json(await GET(request("?skill=forklift")));
+    expect(body.jobs[0].facts).toMatchObject({
+      degree: { value: { requirement: "not_required" } },
+      skills: ["forklift"],
+    });
+  });
+
+  it("filters on classifications, labels their basis, and sorts by builder fit", async () => {
+    const plain = makePosting({ externalId: "plain", title: "Plant Clerk" });
+    const builder = makePosting({
+      externalId: "builder",
+      title: "Founding Engineer",
+      url: "https://example.com/jobs/builder",
+      applicationUrl: "https://example.com/jobs/builder?apply=1",
+      postedAt: "2026-08-01T12:00:00.000Z",
+    });
+    setSupply([
+      {
+        ...plain,
+        classified: {
+          degree: { value: "unstated", confidence: 0.6 },
+          workMode: null,
+          seniority: { value: "entry", confidence: 0.5 },
+          builderFit: { value: 0, confidence: 0.9 },
+        },
+      },
+      {
+        ...builder,
+        classified: {
+          degree: { value: "not_required", confidence: 0.93 },
+          workMode: null,
+          seniority: { value: "senior", confidence: 0.97 },
+          builderFit: { value: 1, confidence: 0.95 },
+        },
+      },
+    ]);
+
+    const newest = await json(await GET(request()));
+    expect(newest.jobs.map((job: { title: string }) => job.title)).toEqual([
+      "Plant Clerk",
+      "Founding Engineer",
+    ]);
+    const ranked = await json(await GET(request("?sort=builder-fit")));
+    expect(ranked.jobs.map((job: { title: string }) => job.title)).toEqual([
+      "Founding Engineer",
+      "Plant Clerk",
+    ]);
+
+    // The gated-out "entry" never satisfies a filter.
+    for (const query of ["?seniority=senior", "?noDegreeRequired=true"]) {
+      const body = await json(await GET(request(query)));
+      expect(
+        body.jobs.map((job: { title: string }) => job.title),
+        query,
+      ).toEqual(["Founding Engineer"]);
+    }
+    const body = await json(await GET(request("?seniority=senior")));
+    expect(body.jobs[0].attributes).toEqual({
+      workMode: { value: "onsite", basis: "posting", confidence: null },
+      degree: { value: "not_required", basis: "classified", confidence: 0.93 },
+      seniority: { value: "senior", basis: "classified", confidence: 0.97 },
+      builderFit: 1,
+    });
   });
 });

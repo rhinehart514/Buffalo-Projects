@@ -39,6 +39,14 @@ export interface PublicMapOpening {
   workMode: string;
   employmentType: string;
   annualMinimumPay: number | null;
+  /** The posting says, or Jev classified, no degree is needed or experience can substitute. */
+  noDegreeRequired: boolean;
+  /** Whether the degree answer is stated in the posting or classified. */
+  degreeBasis: "posting" | "classified" | null;
+  /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
+  builderFit: number | null;
+  /** Skill, tool, and license tags read from the posting. */
+  skills: readonly string[];
 }
 
 export interface PublicMapSource {
@@ -83,6 +91,12 @@ export interface PublicMapFieldItem {
   mapPlacements?: readonly PublicMapPlacement[];
   /** Number of current domain records represented by this field identity. */
   recordCount: number;
+  /**
+   * Builder fit from 0 to 1, comparable across events and jobs: an event's
+   * Jev score (0 to 3) scaled down, or the highest accepted fit among a
+   * field's openings. Orders results; absent when unknown.
+   */
+  builderFit?: number;
   /** Precompiled public facts used by accountless field filtering. */
   searchText: string;
 }
@@ -112,6 +126,8 @@ export interface PublicMapItem {
   /** Buffalo-local host-published timing when the source provides a date. */
   eventTiming?: LocalEventTiming;
   freshnessLabel: string;
+  /** Builder fit from 0 to 1, the same scale as jobs; orders results. */
+  builderFit?: number;
   /** Reviewed Buffalo Projects relationship at the canonical Event Place. */
   space?: PublicMapSpaceReference;
   geometry: PublicMapGeometry | null;

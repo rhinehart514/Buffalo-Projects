@@ -237,6 +237,8 @@ export async function listPublishedCohortSessions(): Promise<
             imagePath: null,
             imageAlt: null,
             imageSourceUrl: null,
+            // Jev scores source-published events; cohort sessions are not.
+            builderFit: null,
           };
         }),
       );

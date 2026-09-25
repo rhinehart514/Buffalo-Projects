@@ -49,6 +49,8 @@ function localMinuteValue(date: string, minutes: number): number {
 }
 
 export type EventTimeScope = "upcoming" | "now" | "today" | "week";
+/** Within each time group: soonest first, or most useful to builders first. */
+export type EventOrder = "soonest" | "builder-fit";
 export type EventTemporalState =
   | "happening"
   | "soon"
@@ -253,6 +255,7 @@ export function matchesEventTimeScope(
 export function groupEventResults<TItem extends PublicMapTemporalItem>(
   items: readonly TItem[],
   now: Date,
+  order: EventOrder = "soonest",
 ): EventResultGroup<TItem>[] {
   const grouped = new Map<
     EventTemporalState,
@@ -280,6 +283,9 @@ export function groupEventResults<TItem extends PublicMapTemporalItem>(
         items: [...members]
           .sort(
             (left, right) =>
+              (order === "builder-fit"
+                ? (right.item.builderFit ?? -1) - (left.item.builderFit ?? -1)
+                : 0) ||
               left.startValue - right.startValue ||
               left.item.title.localeCompare(right.item.title),
           )

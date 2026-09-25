@@ -1,13 +1,20 @@
-name: Refresh jobs snapshot
+name: Refresh jobs and events snapshots
 
 on:
   schedule:
     # 7:17 AM EDT / 6:17 AM EST. Cron schedules use UTC.
     - cron: "17 11 * * *"
   workflow_dispatch:
+    inputs:
+      accept_growth:
+        description: "Publish job sources that grew past the 4x gate (review the last report first)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  # data:triage files or updates one open "data-triage" issue.
+  issues: write
 
 concurrency:
   group: jobs-refresh-${{ github.event.repository.default_branch }}
@@ -42,41 +49,107 @@ jobs:
       - name: Install dependencies
         run: corepack enable && pnpm install --frozen-lockfile
 
-      - name: Refresh candidate jobs snapshot
-        run: pnpm --filter @buffalo/web jobs:refresh
+      - name: Restore LLM extraction cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: apps/web/.cache/extractions
+          # A new key every run saves new entries; restore-keys reuses the latest.
+          key: extractions-${{ github.run_id }}
+          restore-keys: extractions-
 
-      - name: Run focused jobs tests
-        run: pnpm --filter @buffalo/web exec vitest run job
+      - name: Refresh candidate jobs snapshot
+        env:
+          # Jev makes the typed judgments (relevance, dedupe, classifications).
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+        run: pnpm --filter @buffalo/web jobs:refresh ${{ inputs.accept_growth && '--accept-growth' || '' }}
+
+      - name: Refresh candidate events artifact
+        env:
+          # Jev makes the typed judgments (relevance, dedupe, classifications).
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+          # Approved organizer sources and admin-form events live in Firestore;
+          # without it the run keeps their previously published records.
+          FIREBASE_SERVICE_ACCOUNT_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BASE64 }}
+        run: pnpm --filter @buffalo/web events:refresh
+
+      - name: Record typed changes and first-seen dates
+        run: pnpm --filter @buffalo/web data:changes
+
+      - name: Run focused jobs, events, and changes tests
+        run: pnpm --filter @buffalo/web exec vitest run job events changes
+
+      - name: Score job facts extraction against golden fixtures
+        run: pnpm --filter @buffalo/web jobs:eval
 
       - name: Typecheck web package
         run: pnpm --filter @buffalo/web typecheck && pnpm --filter @buffalo/web typecheck:jobs
+
+      - name: Triage sources that need attention
+        if: always()
+        # Triage reports on the refresh; it must never block publishing.
+        continue-on-error: true
+        env:
+          # Jev makes the typed judgments (relevance, dedupe, classifications).
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+        run: pnpm --filter @buffalo/web data:triage
+
+      - name: File or update the triage issue
+        if: always()
+        # Triage reports on the refresh; it must never block publishing.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          report=apps/web/artifacts/data-triage.json
+          test -f "$report" || exit 0
+          if [[ "$(jq '.attentionCount' "$report")" -eq 0 ]]; then
+            echo "No sources need attention."
+            exit 0
+          fi
+          issue="$(gh issue list --label data-triage --state open --json number --jq '.[0].number')"
+          if [[ -n "$issue" ]]; then
+            gh issue edit "$issue" --body-file apps/web/artifacts/data-triage.md
+          else
+            gh label create data-triage --color D93F0B --description "Data sources that need attention" 2>/dev/null || true
+            gh issue create --title "Data sources need attention" --label data-triage --body-file apps/web/artifacts/data-triage.md
+          fi
 
       - name: Upload refresh report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: jobs-refresh-report-${{ github.run_id }}
-          path: apps/web/artifacts/jobs-refresh-report.json
+          name: refresh-reports-${{ github.run_id }}
+          path: |
+            apps/web/artifacts/jobs-refresh-report.json
+            apps/web/artifacts/events-refresh-report.json
+            apps/web/artifacts/data-changes.json
+            apps/web/artifacts/data-triage.md
+            apps/web/artifacts/data-triage.json
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Commit validated snapshot
+      - name: Commit validated snapshots
         id: publish
         shell: bash
         run: |
-          test -f apps/web/src/data/jobs-snapshot.json
-          git add -- apps/web/src/data/jobs-snapshot.json
+          published=(
+            apps/web/src/data/jobs-snapshot.json
+            apps/web/src/data/buffalo-events.json
+            apps/web/src/data/first-seen.json
+          )
+          git add -- "${published[@]}"
 
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "The validated snapshot is unchanged."
+            echo "The validated snapshots are unchanged."
             exit 0
           fi
 
-          staged_paths="$(git diff --cached --name-only)"
-          if [[ "$staged_paths" != "apps/web/src/data/jobs-snapshot.json" ]]; then
+          unexpected="$(git diff --cached --name-only | grep -vxF -e "${published[0]}" -e "${published[1]}" -e "${published[2]}" || true)"
+          if [[ -n "$unexpected" ]]; then
             echo "Refusing to commit unexpected generated paths:"
-            echo "$staged_paths"
+            echo "$unexpected"
             exit 1
           fi
 
@@ -85,7 +158,7 @@ jobs:
           # The workflow already ran the focused tests and both typechecks above.
           # Skip local lefthook commit/push hooks here so publishing does not run
           # the repository-wide test suite a second time.
-          git commit --no-verify -m "chore(jobs): refresh snapshot"
+          git commit --no-verify -m "chore(data): refresh jobs and events snapshots"
           git push --no-verify origin "HEAD:${DEFAULT_BRANCH}"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 

@@ -598,6 +598,7 @@ export async function collectConsiderJobsResult(
   let httpStatus: number | null = null;
   let sourceTotal: number | null = null;
   let acceptingCount = 0;
+  let policyRejectedCount = 0;
   let staleAcceptingCount = 0;
   let canonicalDetailVerifiedCount = 0;
   let nextMeta: { size: number; sequence?: string } = { size: pageSize };
@@ -623,6 +624,7 @@ export async function collectConsiderJobsResult(
     result.evidence = {
       sourceTotal,
       acceptingCount,
+      policyRejectedCount,
       canonicalDetailVerifiedCount,
       freshnessUnknownCount: 0,
       staleAcceptingCount,
@@ -717,6 +719,12 @@ export async function collectConsiderJobsResult(
       try {
         posting = considerRawPosting(config, source, row, allowedHosts);
       } catch (error) {
+        if (
+          error instanceof CollectorError &&
+          error.code === "unapproved_host"
+        ) {
+          policyRejectedCount += 1;
+        }
         failures.push(
           collectorFailure(error, "detail", CONSIDER_JOBS_ENDPOINT, externalId),
         );
@@ -773,7 +781,8 @@ export async function collectConsiderJobsResult(
     hasMore = true;
   }
 
-  if (hasMore && !truncated) {
+  const listingFailed = failures.some((failure) => failure.kind === "listing");
+  if (hasMore && !truncated && !listingFailed) {
     truncated = true;
     failures.push({
       kind: "listing",
@@ -791,6 +800,7 @@ export async function collectConsiderJobsResult(
   const evidence: CollectorEvidence = {
     sourceTotal,
     acceptingCount,
+    policyRejectedCount,
     canonicalDetailVerifiedCount,
     freshnessUnknownCount,
     staleAcceptingCount,
@@ -821,4 +831,48 @@ export async function collectConsiderJobsResult(
     freshnessUnknownCount,
   );
   return result;
+}
+
+export interface ConsiderScanCompleteness {
+  complete: boolean;
+  reason: string | null;
+}
+
+/**
+ * A board scan is complete when every listing the board reported was either
+ * collected or deliberately excluded by host policy. One excluded listing must
+ * not demote the whole board to a partial scan.
+ */
+export function considerScanCompleteness(
+  result: CollectorResult,
+): ConsiderScanCompleteness {
+  const sourceTotal = result.evidence?.sourceTotal ?? null;
+  const acceptingCount = result.evidence?.acceptingCount ?? null;
+  const policyRejectedCount = result.evidence?.policyRejectedCount ?? 0;
+  const collected = result.jobs.length;
+  const listingFailed = result.failures.some(
+    (failure) => failure.kind === "listing",
+  );
+  const complete =
+    sourceTotal !== null &&
+    !result.truncated &&
+    !listingFailed &&
+    acceptingCount === sourceTotal &&
+    collected + policyRejectedCount === sourceTotal;
+  if (complete) {
+    return { complete, reason: null };
+  }
+  const failures = result.failures
+    .slice(0, 3)
+    .map((failure) => failure.message)
+    .join("; ");
+  return {
+    complete,
+    reason: [
+      `incomplete board scan: source=${sourceTotal}, accepting=${acceptingCount}, collected=${collected}, policyRejected=${policyRejectedCount}`,
+      failures,
+    ]
+      .filter(Boolean)
+      .join(" — "),
+  };
 }

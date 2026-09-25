@@ -1,0 +1,50 @@
+{
+  "degree": {
+    "type": "choice",
+    "choice": "not_required",
+    "confidence": 0.99,
+    "probabilities": {
+      "unstated": 0.01,
+      "required": 0,
+      "preferred": 0,
+      "not_required": 0.99
+    }
+  },
+  "workMode": {
+    "type": "choice",
+    "choice": "unstated",
+    "confidence": 0.68,
+    "probabilities": {
+      "onsite": 0.24,
+      "unstated": 0.76,
+      "remote": 0,
+      "hybrid": 0
+    }
+  },
+  "seniority": {
+    "type": "choice",
+    "choice": "entry",
+    "confidence": 0.72,
+    "probabilities": {
+      "entry": 0.76,
+      "senior": 0,
+      "unstated": 0.24,
+      "executive": 0,
+      "intern": 0,
+      "mid": 0,
+      "lead": 0
+    }
+  },
+  "builderFit": {
+    "type": "score",
+    "score": 0.32,
+    "confidence": 0.68,
+    "legend": {
+      "0": "Unrelated to building products, companies, or technology",
+      "1": "Supports a business, but the work itself is not building anything new",
+      "2": "Useful to builders: technical, product, design, or growth work at an established organization",
+      "3": "Core builder work: engineering, product, design, research, or an early role at a startup"
+    },
+    "probabilities": { "0": 0.68, "1": 0.32, "2": 0, "3": 0 }
+  }
+}

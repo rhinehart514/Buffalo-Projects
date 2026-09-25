@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildWeeklyNightCalendar } from "../calendar.ics/route";
 import October13Page, { metadata } from "../page";
+import { FAQ } from "../faq";
 import { ESSAY } from "../why/essay";
 
 import {
@@ -20,7 +21,9 @@ describe("October13Page", () => {
       screen.getByRole("heading", { level: 1, name: /Every Tuesday/ }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/6–9 pm at 469 Franklin. Free/),
+      screen.getByText(
+        /Free, every Tuesday, 6–9 pm at 469 Franklin\. Come talk, meet people, build something\. 12 weeks, ending with a demo night\./,
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getAllByRole("link", { name: "Join the cohort" })[0],
@@ -34,6 +37,30 @@ describe("October13Page", () => {
       "https://buffaloprojects.com/cohorts/october-13",
     );
     vi.useRealTimers();
+  });
+
+  it("answers what people ask before their first Tuesday", () => {
+    render(<October13Page />);
+    const faq = screen.getByRole("region", { name: "What to expect" });
+    expect(
+      within(faq)
+        .getAllByRole("term")
+        .map((term) => term.textContent),
+    ).toEqual([
+      "What is this?",
+      "What happens on a Tuesday?",
+      "Do I have to be working on something?",
+      "What should I bring?",
+      "What happens at the end?",
+    ]);
+    expect(within(faq).getByText(/^Yourself\./)).toBeInTheDocument();
+    const jsonLd = document.querySelector('script[type="application/ld+json"]');
+    expect(JSON.parse(jsonLd?.textContent ?? "{}")).toMatchObject({
+      "@type": "FAQPage",
+      mainEntity: FAQ.map(({ question }) =>
+        expect.objectContaining({ name: question }),
+      ),
+    });
   });
 
   it("features the next night and schedules every Tuesday", () => {

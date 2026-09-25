@@ -1,0 +1,33 @@
+{
+  "id": "nypa-security-guard",
+  "sourceId": "new-york-power-authority-nypa-www-nypa-gov-careers",
+  "title": "Security Guard",
+  "employer": "New York Power Authority (NYPA)",
+  "listedBy": "New York Power Authority (NYPA)",
+  "url": "https://careers.nypa.gov/job/Gilboa-Security-Guard-IN/1431546900/",
+  "capturedAt": "2026-09-25",
+  "description": "## **Summary**\n\nUnder general supervision, as a shift or scheduled worker, enforce all rules, regulations and instructions as required to provide absolute protective security.\n\n## **Responsibilities**\n\n*   Would require duties such as control all points of vehicle and personnel access to prevent unauthorized entry through personal interaction or through video monitors or remote gate operation.\n*   Responsible for the badging of visitors, contractors and vendors and providing Security escorts.\n*   Conduct searches of personnel and access vehicles to detect the presence of unauthorized materials which could be used for industrial sabotage.\n*   The person would be responsible for conducting regular foot and mobile patrols in to ensure the security of the facility.\n*   The person would be responsible for the detection of trespassers.\n*   Foster a strong working relationship with local law enforcement.\n*   Responsible for checking company property removed from premises and collecting property removal passes.\n*   Responsible for the inspection of all fire extinguishers, Self Contained Breathing Apparatus, Automatic Electronic Defibrillators, eye wash stations and replenishment of first aid supplies throughout the facility.  Guards will obtain certification in “First Aid in the Workplace” and must be a certified climber.\n*   Provide crowd control for special events sponsored by NYPA.\n*   Perform the PBX function by directing incoming calls, operating the paging system and act as dispatcher for two-way radio system.\n*   Attend training to become an active participant in the Emergency Response Team and respond to all emergencies on site.\n*   Conduct inspections of security intrusion alarm systems and any and all associated security duties as required.\n\n## **Knowledge, Skills and Abilities**\n\n*   Person must possess excellent interpersonal skills as well as strong verbal and written communication skills to appropriately deal with the public on a daily basis.\n*   Must be familiar with computer software and be able to write clear concise reports.\n*   Candidate must be in general good health as determined by a physician on an annual basis.\n\n## **Education, Experience and Certifications**\n\n*   High School graduate with two years experience in related field and possess a valid New York State Driver license.\n*   Candidate must be trustworthy person who can meet all the standards of the New York State Guard Act and be able to obtain and maintain Security Guard License with the State of New York Licensing Department.\n*   Candidate must successfully complete a pre-employment examination and pre-employment background check to include polygraph, criminal history check, and physical exam with drug screen.\n\n## **Physical Requirements**\n\nN/A\n\nHourly rates for union-represented employees are collectively bargained by the New York Power Authority and IBEW. The negotiated pay rate for this position is $29.56 per hour.",
+  "expected": {
+    "pay": {
+      "min": 29.56,
+      "max": 29.56,
+      "period": "hour",
+      "currency": "USD"
+    },
+    "degree": {
+      "requirement": "required",
+      "level": "high_school"
+    },
+    "experience": {
+      "minYears": 2,
+      "maxYears": null
+    },
+    "workMode": null,
+    "seniority": null,
+    "skills": [
+      "new york state driver license",
+      "security guard license",
+      "first aid in the workplace"
+    ]
+  }
+}

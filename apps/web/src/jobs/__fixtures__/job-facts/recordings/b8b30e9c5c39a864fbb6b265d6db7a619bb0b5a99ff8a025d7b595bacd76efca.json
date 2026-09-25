@@ -1,0 +1,20 @@
+{
+  "pay": {
+    "value": { "min": 19.38, "max": null, "period": "hour" },
+    "quote": "Starting hourly rate: $19.38"
+  },
+  "degree": {
+    "value": { "requirement": "required", "level": "high_school" },
+    "quote": "High School Diploma or High School Equivalency Diploma and the equivalent of one (1) year of full-time direct patient experience"
+  },
+  "experience": {
+    "value": { "minYears": 1, "maxYears": null },
+    "quote": "High School Diploma or High School Equivalency Diploma and the equivalent of one (1) year of full-time direct patient experience"
+  },
+  "workMode": {
+    "value": "remote",
+    "quote": "Safely transport patients throughout the organization"
+  },
+  "seniority": { "value": null, "quote": null },
+  "skills": []
+}

@@ -1,11 +1,7 @@
-import type {
-  Freshness,
-  OpportunityKind,
-  RawJobPosting,
-  RawJobSource,
-  Sector,
-  SourceTier,
-} from "../types";
+import type { Freshness, OpportunityKind, Sector, SourceTier } from "../schema";
+import type { RawJobPosting, RawJobSource } from "../types";
+
+import type { HostThrottle } from "./hostThrottle";
 
 export const DEFAULT_USER_AGENT = "BuffaloProjectsJobsCollector/1.0";
 export const DEFAULT_TIMEOUT_MS = 10_000;
@@ -76,6 +72,18 @@ export interface CollectorFetchOptions {
   /** Internal adapters derive this from immutable source/ATS configuration. */
   allowedHosts?: readonly string[];
   allowedHostRelation?: "exact" | "subdomain";
+  /** Extra attempts after a transient failure; defaults to 1. */
+  retries?: number;
+  retryDelayMs?: number;
+  /** Per-host limits; defaults to the process-wide shared throttle. */
+  throttle?: HostThrottle;
+  /** Counts HTTP 429 back-offs taken on this source's behalf. */
+  rateLimit?: RateLimitWaits;
+}
+
+export interface RateLimitWaits {
+  waits: number;
+  waitMs: number;
 }
 
 export interface CollectorRequestOptions extends CollectorFetchOptions {
@@ -88,6 +96,13 @@ export interface CollectorRequestOptions extends CollectorFetchOptions {
 export interface CollectorEvidence {
   sourceTotal?: number | null;
   acceptingCount?: number;
+  /** Listings the source reported but the host policy deliberately excluded. */
+  policyRejectedCount?: number;
+  /** Listings skipped before detail fetch because they were out of scope. */
+  outOfScopeCount?: number;
+  /** HTTP 429 back-offs taken while reading, and their total wait. */
+  rateLimitWaits?: number;
+  rateLimitWaitMs?: number;
   canonicalDetailVerifiedCount?: number;
   freshnessUnknownCount?: number;
   staleAcceptingCount?: number;
@@ -132,14 +147,15 @@ export interface WorkdayCollectorConfig extends CollectorSourceOptions {
   maxPages?: number;
   maxJobs?: number;
   includeDetails?: boolean;
+  /** Listing rows whose `locationsText` fails this check are skipped. */
+  listingInScope?: (locationsText: string | null) => boolean;
   opportunityKind?: OpportunityKind;
 }
 
 export interface GreenhouseCollectorConfig extends CollectorSourceOptions {
   boardToken: string;
   apiBaseUrl?: string;
-  pageSize?: number;
-  maxPages?: number;
+  /** The board API returns every job in one response; this bounds the read. */
   maxJobs?: number;
   includeDetails?: boolean;
   opportunityKind?: OpportunityKind;
@@ -152,6 +168,42 @@ export interface LeverCollectorConfig extends CollectorSourceOptions {
   maxPages?: number;
   maxJobs?: number;
   includeDetails?: boolean;
+  opportunityKind?: OpportunityKind;
+}
+
+export interface SuccessFactorsRssCollectorConfig extends CollectorSourceOptions {
+  /**
+   * Career-site root, including a brand path when the site hosts several
+   * brands (e.g. `https://careers.northeastgrocery.com/Tops`). The RSS feed
+   * lives at the origin and covers every brand; the brand path scopes items.
+   */
+  siteUrl: string;
+  locale?: string;
+  /** Requested as the feed's `rows` parameter; the feed has no offset paging. */
+  maxJobs?: number;
+  opportunityKind?: OpportunityKind;
+}
+
+export interface PeopleAdminAtomCollectorConfig extends CollectorSourceOptions {
+  /** Applicant-portal origin, e.g. `https://www.ubjobs.buffalo.edu`. */
+  siteUrl: string;
+  /** Bounds Atom `rel="next"` pages; current portals return one page. */
+  maxPages?: number;
+  maxJobs?: number;
+  opportunityKind?: OpportunityKind;
+}
+
+export interface WordPressRestCollectorConfig extends CollectorSourceOptions {
+  /** REST root, e.g. `https://westherrjobs.com/wp-json/wp/v2`. */
+  apiBaseUrl: string;
+  postType: string;
+  /** Taxonomy whose embedded term names are the posting's locations. */
+  locationTaxonomy?: string;
+  /** Taxonomy whose embedded term names describe the employment type. */
+  employmentTaxonomy?: string;
+  pageSize?: number;
+  maxPages?: number;
+  maxJobs?: number;
   opportunityKind?: OpportunityKind;
 }
 

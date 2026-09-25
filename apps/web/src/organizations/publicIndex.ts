@@ -4,8 +4,8 @@ import {
 } from "./contracts";
 import type { OrganizationProjectionReaders } from "./projections";
 
-import type { PublishedEvent } from "@/events/pipeline";
 import { INDEXABLE_EVENTS } from "@/events/publicIndex";
+import type { PublishedEvent } from "@/events/schema";
 import { getPublicJobs } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import {

@@ -20,6 +20,8 @@ const ACTIVE_SERVER_OWNED_PATHS = [
   "vouches/vouch-1",
   "vouchTokens/token-1",
   "eventClaims/claim-1",
+  "eventSources/source-abc123",
+  "eventRecords/pitch-night-2026-10-14",
   "project_invites/invite-1",
   "systemLogs/log-1",
 ] as const;

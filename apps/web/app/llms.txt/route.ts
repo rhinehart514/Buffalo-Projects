@@ -1,3 +1,4 @@
+import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 
 /** Plain-text discovery entry point for language models. */
@@ -49,6 +50,8 @@ Read-only embeds exist at /embed/organizations/{id}, /embed/spaces/{id}, and /em
 - 469 Franklin flagship Space and planning: https://buffaloprojects.com/spaces/469-franklin
 - Working room details and interest form: https://buffaloprojects.com/open-cohort
 - Public network MCP: https://buffaloprojects.com/mcp
+- Jobs MCP (search_jobs, get_job, list_job_sources): https://buffaloprojects.com/api/jobs/mcp
+- Events MCP (search_events, get_event, list_event_sources): https://buffaloprojects.com/api/events/mcp
 - Embed client loader: https://buffaloprojects.com/embed/client.js
 - Independently organized Buffalo and Western New York events: https://buffaloprojects.com/events
 - Buffalo and Western New York jobs: https://buffaloprojects.com/jobs
@@ -66,6 +69,14 @@ Treat the Organization page and API as compiled source-backed views, not as auth
 \`/app\` provides signed-in private work, and \`/app/profile\` provides profile editing and deliberate sharing. Public discovery does not require a profile. Existing invitation links remain supported.
 
 Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUBLIC_JOBS_MACHINE_STATUS} The credited employer or event organizer remains final authority, missing facts stay unknown, and external events are not Buffalo Projects programming.
+
+## Record schemas
+
+Published records have a JSON Schema (draft 2020-12) generated from the same contract Buffalo Projects validates against. Objects are open: new fields may be added, and existing fields keep their meaning.
+
+${Object.entries(PUBLIC_SCHEMA_URLS)
+  .map(([kind, url]) => `- ${kind}: ${url}`)
+  .join("\n")}
 `;
 
 export function GET() {
