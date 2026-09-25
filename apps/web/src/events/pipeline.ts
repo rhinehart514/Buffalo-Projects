@@ -162,6 +162,7 @@ export function buildPublishedEventsSnapshot(
     string,
     {
       source: SourceIdentity;
+      collector: string;
       observed: number;
       quarantined: number;
       events: PublishedEvent[];
@@ -179,6 +180,9 @@ export function buildPublishedEventsSnapshot(
     if (source && !sourceGroups.has(source.id)) {
       sourceGroups.set(source.id, {
         source,
+        collector: record.feedId
+          ? `feed:${record.feedId}`
+          : "curated-event-records",
         observed: 0,
         quarantined: 0,
         events: [],
@@ -231,7 +235,7 @@ export function buildPublishedEventsSnapshot(
       return {
         sourceId: group.source.id,
         organization: group.source.ownerName,
-        collector: "curated-event-records",
+        collector: group.collector,
         status,
         attemptedAt: options.generatedAt,
         lastSuccessfulAt:

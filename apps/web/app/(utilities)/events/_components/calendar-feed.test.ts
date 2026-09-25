@@ -20,7 +20,12 @@ describe("buildCalendarFeed", () => {
   );
 
   it("publishes every verified dated event and excludes undated rooms", () => {
-    expect(feed.match(/BEGIN:VEVENT/g)).toHaveLength(118);
+    // The artifact refreshes daily, so derive the expectation from it.
+    const dated = events.filter(
+      (event) => event.startDate !== null && event.startDate >= "2026-08-10",
+    );
+    expect(dated.length).toBeGreaterThan(0);
+    expect(feed.match(/BEGIN:VEVENT/g)).toHaveLength(dated.length);
     expect(feed).toContain("X-WR-CALNAME:Events in Buffalo");
     expect(feed).toContain("SUMMARY:9D Jam IIII (Virtual)");
     expect(feed).not.toContain("SUMMARY:TechBuffalo WNY Tech Communities");
@@ -36,7 +41,11 @@ describe("buildCalendarFeed", () => {
   });
 
   it("uses the authoritative event snapshot timestamp", () => {
-    expect(feed).toContain("DTSTAMP:20260902T193010Z");
+    const stamp = EVENTS_SOURCE_GENERATED_AT.replace(/[-:]/g, "").replace(
+      /\.\d+/,
+      "",
+    );
+    expect(feed).toContain(`DTSTAMP:${stamp}`);
     expect(feed).not.toContain("DTSTAMP:20260810T120000Z");
   });
 

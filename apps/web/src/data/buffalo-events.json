@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-02T19:30:10.747Z",
+  "generatedAt": "2026-09-25T13:55:17.842Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -16,7 +16,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2025-11-08",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-hacking-fall-2024",
@@ -33,7 +34,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2024-11-07",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-hacking-fall-2023",
@@ -50,7 +52,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2023-11-04",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ubhacking-2019",
@@ -67,7 +70,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2019-11-02",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-ai-hackathon-2024",
@@ -84,7 +88,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2024-09-27",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-cse-demo-day",
@@ -101,7 +106,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "ub-elr-demo-day",
@@ -118,7 +124,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "buffalo-startup-week-2026",
@@ -135,7 +142,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-15",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "panasci-finals-2026",
@@ -152,7 +160,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-16",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wny48-2026",
@@ -169,7 +178,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-17",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "43north-compass-2026",
@@ -186,7 +196,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-15",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "43north-finals-2026",
@@ -203,7 +214,8 @@
       "imageAlt": "Founders and judges on stage beneath the 43North Finals wordmark",
       "imageSourceUrl": "https://43north.org/app/uploads/2023/12/2023-FINALS_MEDIA-PHOTOS-5-1024x683.jpg",
       "startDate": "2026-10-05",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "43north-webinars-2026",
@@ -220,7 +232,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-06-03",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-startup-week-fall-2026",
@@ -237,7 +250,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-forge",
@@ -254,7 +268,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "makeopensource",
@@ -271,7 +286,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "ub-acm",
@@ -288,7 +304,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ubnetdef",
@@ -305,7 +322,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "ubnetdef-lockdown-2026",
@@ -322,7 +340,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-11",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "buffalo-open-coffee-club",
@@ -339,7 +358,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "techbuffalo-wny-communities",
@@ -356,7 +376,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "women-in-tech-wny-2026",
@@ -373,7 +394,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-03-26",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "buffalo-dsc",
@@ -390,7 +412,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "bsides-buffalo-2026",
@@ -407,7 +430,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-06-06",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "infotech-wny-betas-2026",
@@ -424,7 +448,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-10-28",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "infotech-arista-2026",
@@ -441,7 +466,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-06-24",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "buffalo-game-space",
@@ -458,7 +484,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "wny-incubator-network",
@@ -475,7 +502,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wnyva-forums-2026",
@@ -492,7 +520,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-05-13",
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "buffalo-angels",
@@ -509,7 +538,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "launchny-founders-investors-2026",
@@ -526,7 +556,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-21",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "startup-wednesday-buffalo-2026",
@@ -543,7 +574,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "startup-wednesday-series-b-coverage",
@@ -560,7 +592,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-05-06",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-cultivator",
@@ -577,7 +610,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "incubator-cbls",
@@ -594,7 +628,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnmc-innovation-community",
@@ -611,7 +646,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnmc-campus-connect-2026",
@@ -628,7 +664,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-05-28",
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "bnmc-startup-grind-archive",
@@ -645,7 +682,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "the-exchange-beverly-gray",
@@ -662,7 +700,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "startup-spark-exchange-2026",
@@ -679,7 +718,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-22",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "series-buffalo-startup-draft-2026",
@@ -696,7 +736,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-23",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "pitch-your-buffalo",
@@ -713,7 +754,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "founder-institute-buffalo-vip-pitch-2026",
@@ -730,7 +772,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-21",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "uvc-buffalo-office-hours-2026",
@@ -747,7 +790,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-03-25",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "serendipity-labs-seneca-one",
@@ -764,7 +808,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "serendipity-cereal-social-2026",
@@ -781,7 +826,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-06-18",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "canisius-wbc",
@@ -798,7 +844,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "canisius-wbc-ignite-awards",
@@ -815,7 +862,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bootsector",
@@ -832,7 +880,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "startup-week-ecosystem-capital-2026",
@@ -849,7 +898,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-21",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "startup-week-founder-day-2026",
@@ -866,7 +916,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-22",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "right-to-invest-live-2026",
@@ -883,7 +934,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-21",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "hate-your-deck-2026",
@@ -900,7 +952,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-04-22",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "buffalo-startup-founder-101",
@@ -917,7 +970,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "nys-innovation-summit-2026",
@@ -934,7 +988,8 @@
       "imageAlt": "A conference attendee reaching toward a robot dog at the New York State Innovation Summit",
       "imageSourceUrl": "https://nysinnovationsummit.com/wp-content/uploads/2025/04/robotcollab-nobg.png",
       "startDate": "2026-10-27",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "founders-first-capital-activation-2026",
@@ -951,7 +1006,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-07-30",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "z80-labs",
@@ -968,7 +1024,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-innovation-sprints",
@@ -985,7 +1042,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-bulls-launch",
@@ -1002,7 +1060,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-get-seeded",
@@ -1019,7 +1078,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "ub-startup-bootcamp",
@@ -1036,7 +1096,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "wny-student-2-biz",
@@ -1053,7 +1114,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "nybpc-finger-lakes-2026",
@@ -1070,7 +1132,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-03-31",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "cel-center",
@@ -1087,7 +1150,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "cel-business-connection-exchange-2026",
@@ -1104,7 +1168,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-05-12",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnp-small-business-bootcamp-2026",
@@ -1121,7 +1186,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-05-04",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnp-economic-development-summit-2026",
@@ -1138,7 +1204,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-10-14",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "sbdc-fair-ai-resiliency-2026",
@@ -1155,7 +1222,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-05-26",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "score-starting-managing-business-2026",
@@ -1172,7 +1240,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-06-20",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "buffalo-inno-fire-awards-2026",
@@ -1189,7 +1258,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "43north-founder-workshop-2025",
@@ -1206,7 +1276,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2025-10-16",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "golisano-institute-buffalo",
@@ -1223,7 +1294,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "buffaio-meetup-2025",
@@ -1240,7 +1312,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2025-08-20",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "buffalo-devops",
@@ -1257,7 +1330,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "buffalo-rust-meetup",
@@ -1274,7 +1348,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "buffalo-women-in-agile",
@@ -1291,7 +1366,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "buffalo-wordpress-meetup",
@@ -1308,7 +1384,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "infosec-716",
@@ -1325,7 +1402,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "hubspot-user-group-buffalo",
@@ -1342,7 +1420,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wny-agtech-meetup",
@@ -1359,7 +1438,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "wit-wny-meetup",
@@ -1376,7 +1456,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": true
+      "isRecurring": true,
+      "feedId": null
     },
     {
       "id": "women-in-tech-network-buffalo",
@@ -1393,7 +1474,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "techbuffalo-upcoming-events",
@@ -1410,7 +1492,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "forge-startup-fair",
@@ -1427,7 +1510,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": null,
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "buffalo-state-new-era-designathon-2026",
@@ -1444,7 +1528,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-03-06",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-resilient-campus-competition-2026",
@@ -1461,7 +1546,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-01-28",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "pitch10-2026",
@@ -1478,7 +1564,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-10-22",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "techbuffalo-wit-ai-guardrails-20260812",
@@ -1495,7 +1582,8 @@
       "imageAlt": "Women in Tech Western New York event flyer showing attendees at Seneca One",
       "imageSourceUrl": "https://images.lumacdn.com/uploads/lt/3c8304fb-b8a5-477e-b065-ec61abc4b78a.png",
       "startDate": "2026-08-12",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "43north-kav-factory-tour-20260805",
@@ -1512,7 +1600,8 @@
       "imageAlt": "KAV bike helmets and Factory Tour event artwork",
       "imageSourceUrl": "https://images.lumacdn.com/uploads/3w/24a3b431-907d-4bba-b372-e37440363fd3.jpg",
       "startDate": "2026-08-05",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "43north-beyond-application-impact-20260813",
@@ -1529,7 +1618,8 @@
       "imageAlt": "43North Beyond the Application event artwork with a collage of Buffalo startup events",
       "imageSourceUrl": "https://images.lumacdn.com/uploads/e8/57795807-8f94-4b40-8e61-ecd3ae8bfc25.png",
       "startDate": "2026-08-13",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "43north-ai-internal-tools-20260820",
@@ -1546,7 +1636,8 @@
       "imageAlt": "Build Something Real workshop artwork showing a presentation inside Seneca One",
       "imageSourceUrl": "https://images.lumacdn.com/uploads/n2/94c6faeb-6daa-4eac-b1a0-0b8c8b674279.png",
       "startDate": "2026-08-20",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "43north-fireside-scott-dancy-20260826",
@@ -1563,7 +1654,8 @@
       "imageAlt": "43North fireside chat artwork featuring Azuna founder Scott Dancy",
       "imageSourceUrl": "https://images.lumacdn.com/uploads/uo/74480d10-4ec4-4ba9-8842-4e8f6e0fa09f.png",
       "startDate": "2026-08-26",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "43north-go-where-celebrated-20260827",
@@ -1580,7 +1672,8 @@
       "imageAlt": "Go Where You're Celebrated artwork showing Buffalo founders greeting one another",
       "imageSourceUrl": "https://images.lumacdn.com/uploads/y5/39fb7989-26ae-451d-833f-42411c4c7d48.png",
       "startDate": "2026-08-27",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "launchny-cleantech-partnerships-20260812",
@@ -1597,7 +1690,8 @@
       "imageAlt": "Launch NY cleantech partnerships webinar artwork featuring five speakers",
       "imageSourceUrl": "https://images.lumacdn.com/uploads/zm/360a14df-f011-4350-b455-30360fdf4bcc.png",
       "startDate": "2026-08-12",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "launchny-apex-overview-20260827",
@@ -1614,7 +1708,8 @@
       "imageAlt": "Launch NY APEX Accelerator presentation artwork featuring program director Anna Vulaj Fitzsimmons",
       "imageSourceUrl": "https://images.lumacdn.com/uploads/99/eaca578d-0df7-4185-b334-3206b176bd53.png",
       "startDate": "2026-08-27",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "buffalo-code-coffee-20260809",
@@ -1631,7 +1726,8 @@
       "imageAlt": "Buffalo Code and Coffee event photo showing attendees at Knox Hall",
       "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/535402167/676x676.jpg",
       "startDate": "2026-08-09",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "infosec-716-august-2026",
@@ -1648,7 +1744,8 @@
       "imageAlt": "The Bill and Ted characters used as artwork for the August Infosec 716 meetup",
       "imageSourceUrl": "https://secure.meetupstatic.com/photos/event/5/c/a/4/600_535463716.jpeg",
       "startDate": "2026-08-19",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "infosec-716-september-2026",
@@ -1665,7 +1762,8 @@
       "imageAlt": "A white lock surrounded by lightning bolts and stars on a navy background",
       "imageSourceUrl": "https://secure.meetupstatic.com/photos/event/b/1/0/600_535262832.jpeg",
       "startDate": "2026-09-16",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "infosec-716-october-2026",
@@ -1682,24 +1780,8 @@
       "imageAlt": "A white lock surrounded by lightning bolts and stars on a navy background",
       "imageSourceUrl": "https://secure.meetupstatic.com/photos/event/b/1/0/600_535262832.jpeg",
       "startDate": "2026-10-21",
-      "isRecurring": false
-    },
-    {
-      "id": "infosec-716-november-2026",
-      "name": "Infosec 716 November Pre-Holiday Meetup",
-      "eventFamily": "Infosec 716",
-      "type": "security community meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-11-18 6:00 PM to 9:00 PM",
-      "host": "Infosec 716",
-      "venue": "Bit Haven at Tri-Main, 2495 Main Street Suite 351 Buffalo",
-      "audience": "information security practitioners students and leaders",
-      "sourceUrl": "https://www.meetup.com/infosec-716/events/315741578/",
-      "imagePath": "/events/infosec-716-november-2026.jpg",
-      "imageAlt": "A robot Santa writing a list in the event artwork for the pre-holiday meetup",
-      "imageSourceUrl": "https://secure.meetupstatic.com/photos/event/b/3/0/0/600_530565824.jpeg",
-      "startDate": "2026-11-18",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bgs-virtual-hangout-20260813",
@@ -1716,7 +1798,8 @@
       "imageAlt": "Buffalo Game Space logo artwork",
       "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/503021366/676x676.jpg",
       "startDate": "2026-08-13",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bgs-project-night-20260820",
@@ -1733,7 +1816,8 @@
       "imageAlt": "Buffalo Game Space project night artwork showing local game developers",
       "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/474131282/676x676.jpg",
       "startDate": "2026-08-20",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bgs-in-person-meeting-20260827",
@@ -1750,7 +1834,8 @@
       "imageAlt": "Buffalo Game Space in-person game meeting artwork",
       "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/525366467/676x676.jpg",
       "startDate": "2026-08-27",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bgs-project-night-20260827",
@@ -1767,7 +1852,8 @@
       "imageAlt": "Buffalo Game Space project night artwork showing local game developers",
       "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/474131282/676x676.jpg",
       "startDate": "2026-08-27",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bgs-9d-jam-20260821",
@@ -1784,7 +1870,8 @@
       "imageAlt": "Buffalo Game Space logo artwork",
       "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/503021366/676x676.jpg",
       "startDate": "2026-08-21",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bgs-virtual-hangout-20260910",
@@ -1801,7 +1888,8 @@
       "imageAlt": "Buffalo Game Space logo artwork",
       "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/503021366/676x676.jpg",
       "startDate": "2026-09-10",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bgs-in-person-meeting-20260924",
@@ -1818,109 +1906,8 @@
       "imageAlt": "Buffalo Game Space in-person game meeting artwork",
       "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/525366467/676x676.jpg",
       "startDate": "2026-09-24",
-      "isRecurring": false
-    },
-    {
-      "id": "bgs-virtual-hangout-20261008",
-      "name": "Virtual game developer hangout",
-      "eventFamily": "Buffalo Game Space",
-      "type": "game developer meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-08 7:00 PM to 9:00 PM",
-      "host": "Buffalo Game Space",
-      "venue": "Online",
-      "audience": "game developers artists musicians designers and coders",
-      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417169/",
-      "imagePath": "/events/bgs-virtual-hangout-20260813.jpg",
-      "imageAlt": "Buffalo Game Space logo artwork",
-      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/503021366/676x676.jpg",
-      "startDate": "2026-10-08",
-      "isRecurring": false
-    },
-    {
-      "id": "bgs-in-person-meeting-20261022",
-      "name": "BGS Game Development (In-Person) Meeting",
-      "eventFamily": "Buffalo Game Space",
-      "type": "game developer meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-22 7:00 PM to 9:00 PM",
-      "host": "Buffalo Game Space",
-      "venue": "Tri-Main, 2495 Main Street Suite 454 Buffalo",
-      "audience": "game developers artists musicians designers and coders",
-      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417095/",
-      "imagePath": "/events/bgs-in-person-20260827.jpg",
-      "imageAlt": "Buffalo Game Space in-person game meeting artwork",
-      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/525366467/676x676.jpg",
-      "startDate": "2026-10-22",
-      "isRecurring": false
-    },
-    {
-      "id": "bgs-virtual-hangout-20261105",
-      "name": "Virtual game developer hangout",
-      "eventFamily": "Buffalo Game Space",
-      "type": "game developer meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-11-05 7:00 PM to 9:00 PM",
-      "host": "Buffalo Game Space",
-      "venue": "Online",
-      "audience": "game developers artists musicians designers and coders",
-      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417187/",
-      "imagePath": "/events/bgs-virtual-hangout-20260813.jpg",
-      "imageAlt": "Buffalo Game Space logo artwork",
-      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/503021366/676x676.jpg",
-      "startDate": "2026-11-05",
-      "isRecurring": false
-    },
-    {
-      "id": "bgs-in-person-meeting-20261119",
-      "name": "BGS Game Development (In-Person) Meeting",
-      "eventFamily": "Buffalo Game Space",
-      "type": "game developer meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-11-19 7:00 PM to 9:00 PM",
-      "host": "Buffalo Game Space",
-      "venue": "Tri-Main, 2495 Main Street Suite 454 Buffalo",
-      "audience": "game developers artists musicians designers and coders",
-      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417097/",
-      "imagePath": "/events/bgs-in-person-20260827.jpg",
-      "imageAlt": "Buffalo Game Space in-person game meeting artwork",
-      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/525366467/676x676.jpg",
-      "startDate": "2026-11-19",
-      "isRecurring": false
-    },
-    {
-      "id": "bgs-virtual-hangout-20261203",
-      "name": "Virtual game developer hangout",
-      "eventFamily": "Buffalo Game Space",
-      "type": "game developer meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-12-03 7:00 PM to 9:00 PM",
-      "host": "Buffalo Game Space",
-      "venue": "Online",
-      "audience": "game developers artists musicians designers and coders",
-      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417200/",
-      "imagePath": "/events/bgs-virtual-hangout-20260813.jpg",
-      "imageAlt": "Buffalo Game Space logo artwork",
-      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/503021366/676x676.jpg",
-      "startDate": "2026-12-03",
-      "isRecurring": false
-    },
-    {
-      "id": "bgs-in-person-meeting-20261217",
-      "name": "BGS Game Development (In-Person) Meeting",
-      "eventFamily": "Buffalo Game Space",
-      "type": "game developer meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-12-17 7:00 PM to 9:00 PM",
-      "host": "Buffalo Game Space",
-      "venue": "Tri-Main, 2495 Main Street Suite 454 Buffalo",
-      "audience": "game developers artists musicians designers and coders",
-      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417144/",
-      "imagePath": "/events/bgs-in-person-20260827.jpg",
-      "imageAlt": "Buffalo Game Space in-person game meeting artwork",
-      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/525366467/676x676.jpg",
-      "startDate": "2026-12-17",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "techbuffalo-businessready-design-challenge-20260818",
@@ -1937,7 +1924,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-08-18",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "amatryx-game-design-workshop-20260819",
@@ -1954,7 +1942,8 @@
       "imageAlt": "Game Design Summer Workshop flyer with students creating a video game",
       "imageSourceUrl": "https://ubwp.buffalo.edu/amatryx/wp-content/uploads/sites/199/2026/07/Flyer.jpg",
       "startDate": "2026-08-19",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wnyva-forum-20260916",
@@ -1971,7 +1960,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-09-16",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wnyva-forum-20261104",
@@ -1988,7 +1978,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-11-04",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnmc-campus-coffee-20260806",
@@ -2005,7 +1996,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-08-06",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnmc-sustainable-transportation-happy-hour-20260820",
@@ -2022,7 +2014,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-08-20",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnmc-campus-connect-cornhole-20260827",
@@ -2039,7 +2032,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-08-27",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnmc-campus-connect-mini-tech-fest-20260924",
@@ -2056,7 +2050,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-09-24",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnmc-food-as-medicine-symposium-20261015",
@@ -2073,7 +2068,8 @@
       "imageAlt": "Fresh food arranged in a heart beside a stethoscope",
       "imageSourceUrl": "https://bnmc.org/wp-content/uploads/2023/03/food-as-medicine.jpeg",
       "startDate": "2026-10-15",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "serendipity-ypx-20260820",
@@ -2090,7 +2086,8 @@
       "imageAlt": "Young Professionals Exchange event logo",
       "imageSourceUrl": "https://serendipitylabs.com/wp-content/uploads/serendipity-labs-1784658805747.png",
       "startDate": "2026-08-20",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnp-accelerate-ai-manufacturing-20260812",
@@ -2105,9 +2102,10 @@
       "sourceUrl": "https://members.thepartnership.org/event-calendar/Details/accelerate-ai-vertical-series-1767347?sourceTypeId=Hub",
       "imagePath": "/events/bnp-accelerate-ai-2026.png",
       "imageAlt": "Accelerate AI event series logo",
-      "imageSourceUrl": "https://res.cloudinary.com/micronetonline/image/upload/f_auto/c_crop",
+      "imageSourceUrl": "https://res.cloudinary.com/micronetonline/image/upload/f_auto/c_crop,h_415,w_1200,x_0,y_0/q_auto/f_auto/q_auto/v1781709214/tenants/0881475c-84df-4f2c-ae2f-69bd7ed78fda/128eea4348a84743ab5c7c8c5252a5df/Logo-1.png",
       "startDate": "2026-08-12",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnp-accelerate-ai-real-estate-20260826",
@@ -2122,9 +2120,10 @@
       "sourceUrl": "https://members.thepartnership.org/event-calendar/Details/accelerate-ai-vertical-series-1767347?sourceTypeId=Hub",
       "imagePath": "/events/bnp-accelerate-ai-2026.png",
       "imageAlt": "Accelerate AI event series logo",
-      "imageSourceUrl": "https://res.cloudinary.com/micronetonline/image/upload/f_auto/c_crop",
+      "imageSourceUrl": "https://res.cloudinary.com/micronetonline/image/upload/f_auto/c_crop,h_415,w_1200,x_0,y_0/q_auto/f_auto/q_auto/v1781709214/tenants/0881475c-84df-4f2c-ae2f-69bd7ed78fda/128eea4348a84743ab5c7c8c5252a5df/Logo-1.png",
       "startDate": "2026-08-26",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ny-smart-i-corridor-info-session-20260819",
@@ -2139,9 +2138,10 @@
       "sourceUrl": "https://members.thepartnership.org/event-calendar/Details/ny-smart-i-corridor-information-session-for-genesee-and-wyoming-counties-1859057",
       "imagePath": "/events/ny-smart-i-corridor-20260819.png",
       "imageAlt": "NY SMART I-Corridor technology hub logo",
-      "imageSourceUrl": "https://res.cloudinary.com/micronetonline/image/upload/f_auto/c_crop",
+      "imageSourceUrl": "https://res.cloudinary.com/micronetonline/image/upload/f_auto/c_crop,h_557,w_1080,x_0,y_0/q_auto/f_auto/q_auto/v1784215523/tenants/0881475c-84df-4f2c-ae2f-69bd7ed78fda/ccc2b702f258415bbd4fd133315ad4b3/Tech-Hubs-Logo.png",
       "startDate": "2026-08-19",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnp-industry-leaders-energy-20260916",
@@ -2156,9 +2156,10 @@
       "sourceUrl": "https://members.thepartnership.org/event-calendar/Details/2026-industry-leaders-forum-energy-telecommunications-1582355?sourceTypeId=Hub",
       "imagePath": "/events/bnp-industry-leaders-forum-2026.png",
       "imageAlt": "Buffalo Niagara Partnership Industry Leaders Forum logo",
-      "imageSourceUrl": "https://res.cloudinary.com/micronetonline/image/upload/f_auto/c_crop",
+      "imageSourceUrl": "https://res.cloudinary.com/micronetonline/image/upload/f_auto/c_crop,h_235,w_1600,x_0,y_0/q_auto/f_auto/q_auto/v1768404406/tenants/0881475c-84df-4f2c-ae2f-69bd7ed78fda/f3660e84378d4c97af23bea800f8bfdd/01-BNP-Industry-Leaders-Forum-Logo-Color.png",
       "startDate": "2026-09-16",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnp-industry-leaders-finance-20260930",
@@ -2173,9 +2174,10 @@
       "sourceUrl": "https://members.thepartnership.org/event-calendar/details/industry-leaders-forum-finance-insurance-1592242",
       "imagePath": "/events/bnp-industry-leaders-forum-2026.png",
       "imageAlt": "Buffalo Niagara Partnership Industry Leaders Forum logo",
-      "imageSourceUrl": "https://res.cloudinary.com/micronetonline/image/upload/f_auto/c_crop",
+      "imageSourceUrl": "https://res.cloudinary.com/micronetonline/image/upload/f_auto/c_crop,h_235,w_1600,x_0,y_0/q_auto/f_auto/q_auto/v1768404406/tenants/0881475c-84df-4f2c-ae2f-69bd7ed78fda/f3660e84378d4c97af23bea800f8bfdd/01-BNP-Industry-Leaders-Forum-Logo-Color.png",
       "startDate": "2026-09-30",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bnp-linkup-blue-gold-20260922",
@@ -2190,9 +2192,10 @@
       "sourceUrl": "https://members.thepartnership.org/event-calendar/Details/2026-linkup-blue-gold-1619095?sourceTypeId=Website",
       "imagePath": "/events/bnp-linkup-20261001.png",
       "imageAlt": "Buffalo Niagara Partnership LinkUp networking logo",
-      "imageSourceUrl": "https://res.cloudinary.com/micronetonline/image/upload/f_auto/c_crop",
+      "imageSourceUrl": "https://res.cloudinary.com/micronetonline/image/upload/f_auto/c_crop,h_542,w_2100,x_0,y_0/q_auto/f_auto/q_auto/v1775567231/tenants/0881475c-84df-4f2c-ae2f-69bd7ed78fda/1919b15aad9e4115877b5c568f50661b/LinkUp-Logo-color.png",
       "startDate": "2026-09-22",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20260811",
@@ -2209,7 +2212,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-08-11",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20260818",
@@ -2226,7 +2230,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-08-18",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20260825",
@@ -2243,7 +2248,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-08-25",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20260901",
@@ -2260,7 +2266,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-09-01",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20260908",
@@ -2277,7 +2284,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-09-08",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20260915",
@@ -2294,7 +2302,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-09-15",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20260922",
@@ -2311,7 +2320,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-09-22",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20260929",
@@ -2328,7 +2338,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-09-29",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20261006",
@@ -2345,7 +2356,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-10-06",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20261013",
@@ -2362,7 +2374,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-10-13",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20261020",
@@ -2379,7 +2392,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-10-20",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20261027",
@@ -2396,7 +2410,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-10-27",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20261103",
@@ -2413,7 +2428,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-11-03",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20261110",
@@ -2430,7 +2446,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-11-10",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20261117",
@@ -2447,7 +2464,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-11-17",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20261124",
@@ -2464,7 +2482,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-11-24",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20261201",
@@ -2481,7 +2500,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-12-01",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20261208",
@@ -2498,7 +2518,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-12-08",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bocc-20261215",
@@ -2515,7 +2536,8 @@
       "imageAlt": "Buffalo Open Coffee Club logo with a bison and coffee-bean background",
       "imageSourceUrl": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1177485769%2F132088290700%2F1%2Foriginal.20260213-175850",
       "startDate": "2026-12-15",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20260808",
@@ -2532,7 +2554,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-08-08",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20260815",
@@ -2549,7 +2572,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-08-15",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20260822",
@@ -2566,7 +2590,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-08-22",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20260829",
@@ -2583,7 +2608,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-08-29",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20260905",
@@ -2600,7 +2626,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-09-05",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20260912",
@@ -2617,7 +2644,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-09-12",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20260919",
@@ -2634,7 +2662,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-09-19",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20260926",
@@ -2651,7 +2680,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-09-26",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20261003",
@@ -2668,7 +2698,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-10-03",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20261010",
@@ -2685,7 +2716,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-10-10",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20261017",
@@ -2702,7 +2734,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-10-17",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20261107",
@@ -2719,7 +2752,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-11-07",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20261121",
@@ -2736,7 +2770,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-11-21",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20261128",
@@ -2753,7 +2788,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-11-28",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20261205",
@@ -2770,7 +2806,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-12-05",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20261212",
@@ -2787,7 +2824,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-12-12",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "bpl-3d-printer-20261219",
@@ -2804,7 +2842,8 @@
       "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
       "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
       "startDate": "2026-12-19",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wnylc-small-business-clinic-20260819",
@@ -2821,7 +2860,8 @@
       "imageAlt": "Small Business Legal Clinic wordmark from the Western New York Law Center",
       "imageSourceUrl": "https://static1.squarespace.com/static/67d5f19f42cdf803b5ff462b/67e965a562afe83abe9dfdcb/697cd0c2c30f923f44a7deb2/1782403775882/SBLC+Logo.png?format=1500w",
       "startDate": "2026-08-19",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wnylc-small-business-clinic-20260916",
@@ -2838,7 +2878,8 @@
       "imageAlt": "Small Business Legal Clinic wordmark from the Western New York Law Center",
       "imageSourceUrl": "https://static1.squarespace.com/static/67d5f19f42cdf803b5ff462b/67e965a562afe83abe9dfdcb/697cd113b72a2b17037eabd9/1782403775882/SBLC+Logo.png?format=1500w",
       "startDate": "2026-09-16",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wnylc-small-business-clinic-20261021",
@@ -2855,7 +2896,8 @@
       "imageAlt": "Small Business Legal Clinic wordmark from the Western New York Law Center",
       "imageSourceUrl": "https://static1.squarespace.com/static/67d5f19f42cdf803b5ff462b/67e965a562afe83abe9dfdcb/697cd1516d36b74b45e3e39f/1782403775882/SBLC+Logo.png?format=1500w",
       "startDate": "2026-10-21",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wnylc-small-business-clinic-20261118",
@@ -2872,7 +2914,8 @@
       "imageAlt": "Small Business Legal Clinic wordmark from the Western New York Law Center",
       "imageSourceUrl": "https://static1.squarespace.com/static/67d5f19f42cdf803b5ff462b/67e965a562afe83abe9dfdcb/697cd1938827d24123d5ba25/1782403775882/SBLC+Logo.png?format=1500w",
       "startDate": "2026-11-18",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wnylc-small-business-clinic-20261216",
@@ -2889,7 +2932,8 @@
       "imageAlt": "Small Business Legal Clinic wordmark from the Western New York Law Center",
       "imageSourceUrl": "https://static1.squarespace.com/static/67d5f19f42cdf803b5ff462b/67e965a562afe83abe9dfdcb/697cd1c8275d587d0ee7427e/1782403775882/SBLC+Logo.png?format=1500w",
       "startDate": "2026-12-16",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wnylc-wedi-clinic-20260901",
@@ -2906,7 +2950,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-09-01",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wnylc-wedi-clinic-20261006",
@@ -2923,7 +2968,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-10-06",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wnylc-wedi-clinic-20261103",
@@ -2940,7 +2986,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-11-03",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "wnylc-wedi-clinic-20261201",
@@ -2957,7 +3004,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-12-01",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "score-marketing-plan-20260812",
@@ -2974,7 +3022,8 @@
       "imageAlt": "SCORE marketing-plan workshop artwork",
       "imageSourceUrl": "https://media.score.org/wp-content/uploads/2026/07/21182032/SBE-3-Marketing-Part-1-Developing-Your-Marketing-Plan-068vt00001dkwg0iag.png?v=1784658028",
       "startDate": "2026-08-12",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "score-commercial-leasing-20260812",
@@ -2991,7 +3040,8 @@
       "imageAlt": "Small-business commercial street used for the SCORE leasing workshop",
       "imageSourceUrl": "https://media.score.org/wp-content/uploads/2026/06/22124523/iStock_000042464176_Full_1credit-068vt00001xj9zziaj-scaled.jpg?v=1782132321",
       "startDate": "2026-08-12",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "score-marketing-part2-20260813",
@@ -3008,7 +3058,8 @@
       "imageAlt": "SCORE Promoting Your Business workshop artwork",
       "imageSourceUrl": "https://media.score.org/wp-content/uploads/2026/07/21182541/SBE-4-Marketing-Part-2-Promoting-Your-Business-068vt00001dlf2qiac.png?v=1784658336",
       "startDate": "2026-08-13",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "score-website-content-20260818",
@@ -3025,7 +3076,8 @@
       "imageAlt": "A person creating digital content on a laptop for the SCORE website strategy workshop",
       "imageSourceUrl": "https://media.score.org/wp-content/uploads/2026/07/21132551/GettyImages-1368088444-068vt00001dh8s4iak-1024x683.jpg",
       "startDate": "2026-08-18",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "score-value-proposition-20260825",
@@ -3042,7 +3094,8 @@
       "imageAlt": "A customer satisfaction interface used for the SCORE value-proposition workshop",
       "imageSourceUrl": "https://media.score.org/wp-content/uploads/2026/07/21131540/GettyImages-1471444483-068vt00001dh1gwiak-1024x576.jpg",
       "startDate": "2026-08-25",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "score-bookkeeping-nonprofits-20260826",
@@ -3059,7 +3112,8 @@
       "imageAlt": "A nonprofit operator reviewing financial papers with a calculator",
       "imageSourceUrl": "https://media.score.org/wp-content/uploads/2026/07/21133040/GettyImages-1573637043-068vt00001dgba8iag-1536x1024.jpg?v=1784640634",
       "startDate": "2026-08-26",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "score-quick-business-plan-20260910",
@@ -3076,7 +3130,8 @@
       "imageAlt": "SCORE Creating a Quick Business Plan workshop artwork",
       "imageSourceUrl": "https://media.score.org/wp-content/uploads/2026/07/20164050/SBE-1-Creating-a-Quick-Business-Plan-068vt00001d5dtciay.png?v=1784565646",
       "startDate": "2026-09-10",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "score-new-entity-20260911",
@@ -3093,7 +3148,8 @@
       "imageAlt": "SCORE Setting Up a New Business Entity workshop artwork",
       "imageSourceUrl": "https://media.score.org/wp-content/uploads/2026/07/20164104/SBE-2-Setting-Up-a-New-Business-Entity-068vt00001d4xiliai.png?v=1784565660",
       "startDate": "2026-09-11",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "score-marketing-plan-20260916",
@@ -3110,7 +3166,8 @@
       "imageAlt": "SCORE marketing-plan workshop artwork",
       "imageSourceUrl": "https://media.score.org/wp-content/uploads/2026/07/20164118/SBE-3-Marketing-Part-1-Developing-Your-Marketing-Plan-068vt00001d4rdpiae.png?v=1784565674",
       "startDate": "2026-09-16",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "score-marketing-part2-20260917",
@@ -3127,7 +3184,8 @@
       "imageAlt": "SCORE Promoting Your Business workshop artwork",
       "imageSourceUrl": "https://media.score.org/wp-content/uploads/2026/07/20164132/SBE-4-Marketing-Part-2-Promoting-Your-Business-068vt00001d5szqia2.png?v=1784565688",
       "startDate": "2026-09-17",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "score-financial-projections-20260924",
@@ -3144,7 +3202,8 @@
       "imageAlt": "SCORE financial-projections workshop artwork",
       "imageSourceUrl": "https://media.score.org/wp-content/uploads/2026/07/20164148/SBE-5-Developing-Financial-Projections-for-Your-New-Small-Business-068vt00001d6svhiam.png?v=1784565703",
       "startDate": "2026-09-24",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "sba-lender-ready-20260825",
@@ -3161,7 +3220,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-08-25",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "sba-boots-to-business-reboot-20260826",
@@ -3178,7 +3238,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-08-26",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-now-hiring-20260821",
@@ -3195,7 +3256,8 @@
       "imageAlt": "University at Buffalo career staff helping students at a hiring pop-up",
       "imageSourceUrl": "https://calendarmedia.blob.core.windows.net/assets/842ea250-7a28-4c19-8019-d8274d933bc7.jpg",
       "startDate": "2026-08-21",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-now-hiring-20260823",
@@ -3212,7 +3274,8 @@
       "imageAlt": "University at Buffalo career staff helping students at a hiring pop-up",
       "imageSourceUrl": "https://calendarmedia.blob.core.windows.net/assets/842ea250-7a28-4c19-8019-d8274d933bc7.jpg",
       "startDate": "2026-08-23",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-now-hiring-20260908",
@@ -3229,7 +3292,8 @@
       "imageAlt": "University at Buffalo career staff helping students at a hiring pop-up",
       "imageSourceUrl": "https://calendarmedia.blob.core.windows.net/assets/842ea250-7a28-4c19-8019-d8274d933bc7.jpg",
       "startDate": "2026-09-08",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-ccr-orientation-20260820",
@@ -3246,7 +3310,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-08-20",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-experiential-learning-open-house-20260826",
@@ -3263,7 +3328,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-08-26",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-biostatistics-ai-webinar-20260909",
@@ -3280,7 +3346,8 @@
       "imageAlt": "Data and statistics imagery for a UB biostatistics careers webinar",
       "imageSourceUrl": "https://calendarmedia.blob.core.windows.net/assets/2bdaa0fe-305b-4663-a127-8633343595e9.jpg",
       "startDate": "2026-09-09",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-healthcare-systems-20260929",
@@ -3297,7 +3364,8 @@
       "imageAlt": "University at Buffalo nursing students in a healthcare simulation",
       "imageSourceUrl": "https://calendarmedia.blob.core.windows.net/assets/cbeb55cb-99b0-45a0-a05f-9d4117d3fe8e.jpg",
       "startDate": "2026-09-29",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-ask-ibm-20260929",
@@ -3314,7 +3382,8 @@
       "imageAlt": "IBM logo artwork for the University at Buffalo Ask Me Anything event",
       "imageSourceUrl": "https://calendarmedia.blob.core.windows.net/assets/b24fe893-393e-4cd2-8b4b-1785a266bc79.jpg",
       "startDate": "2026-09-29",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "niagara-food-industry-summit-20260929",
@@ -3331,7 +3400,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-09-29",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-buying-business-webinar-20260930",
@@ -3348,7 +3418,8 @@
       "imageAlt": "Two people signing a business agreement for a UB acquisition webinar",
       "imageSourceUrl": "https://calendarmedia.blob.core.windows.net/assets/d93d0a5f-3ee9-4a4f-95d4-dd107f85ece2.jpg",
       "startDate": "2026-09-30",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-research-to-resume-20261106",
@@ -3365,7 +3436,8 @@
       "imageAlt": "Digital marketing imagery used for the UB Research to Resume workshop",
       "imageSourceUrl": "https://calendarmedia.blob.core.windows.net/assets/af57a148-2c07-49ce-b22a-feb8d3c6ec74.jpg",
       "startDate": "2026-11-06",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-cel-webinar-20261209",
@@ -3382,7 +3454,8 @@
       "imageAlt": "University at Buffalo leadership webinar artwork",
       "imageSourceUrl": "https://calendarmedia.blob.core.windows.net/assets/e10c2d6e-9a56-49d1-817f-02cceb18f1d4.png",
       "startDate": "2026-12-09",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-neuroscience-research-day-20261030",
@@ -3399,7 +3472,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-10-30",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-ctsi-pilot-colloquium-20261210",
@@ -3416,7 +3490,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-12-10",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-ccr-ondemand-20260813",
@@ -3433,7 +3508,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-08-13",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-ai-unleashed-20260902",
@@ -3450,7 +3526,8 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-09-02",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
     },
     {
       "id": "ub-rethinking-persuasion-20261002",
@@ -3467,7 +3544,494 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-10-02",
-      "isRecurring": false
+      "isRecurring": false,
+      "feedId": null
+    },
+    {
+      "id": "women-in-tech-meetup-tech-across-generations-2026-09-29",
+      "name": "Women in Tech Meetup: Tech Across Generations",
+      "eventFamily": "TechBuffalo",
+      "type": "tech community event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-09-29 2:00 PM to 4:00 PM",
+      "host": "TechBuffalo",
+      "venue": "Seneca One, 1 Seneca St, Buffalo, NY 14203, USA",
+      "audience": "WNY technology professionals and builders",
+      "sourceUrl": "https://luma.com/techbu-vo8t",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-09-29",
+      "isRecurring": false,
+      "feedId": "luma-techbuffalo"
+    },
+    {
+      "id": "fly-in-a-vc-zeal-capital-2026-09-29",
+      "name": "Fly In A VC - Zeal Capital",
+      "eventFamily": "43North events",
+      "type": "startup ecosystem event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-09-29 11:30 AM to 1:30 PM",
+      "host": "43North",
+      "venue": "43North, Seneca One 1, W Seneca St, Buffalo, NY 14203, USA",
+      "audience": "founders, startup operators, and builders",
+      "sourceUrl": "https://luma.com/43north-dl6m",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-09-29",
+      "isRecurring": false,
+      "feedId": "luma-43north"
+    },
+    {
+      "id": "fiavc-happy-hour-2026-09-29",
+      "name": "FIAVC Happy Hour",
+      "eventFamily": "43North events",
+      "type": "startup ecosystem event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-09-29 5:00 PM to 6:00 PM",
+      "host": "43North",
+      "venue": "Other Half Brewing - Buffalo Taproom, 1 Seneca St, Buffalo, NY 14203, USA",
+      "audience": "founders, startup operators, and builders",
+      "sourceUrl": "https://luma.com/tbwuhyrd",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-09-29",
+      "isRecurring": false,
+      "feedId": "luma-43north"
+    },
+    {
+      "id": "43north-semi-finals-2026-10-07",
+      "name": "43North Semi-Finals",
+      "eventFamily": "43North events",
+      "type": "startup ecosystem event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-07 9:00 AM to 4:00 PM",
+      "host": "43North",
+      "venue": "Golisano Institute for Business & Entrepreneurship, 125 Washington St, Buffalo, NY 14203, USA",
+      "audience": "founders, startup operators, and builders",
+      "sourceUrl": "https://luma.com/43north-tinl",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-07",
+      "isRecurring": false,
+      "feedId": "luma-43north"
+    },
+    {
+      "id": "43n-finals-pre-party-2026-10-08",
+      "name": "43N Finals Pre-Party",
+      "eventFamily": "43North events",
+      "type": "startup ecosystem event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-08 3:30 PM to 5:30 PM",
+      "host": "43North",
+      "venue": "Prova, 40 Fountain Plz #180, Buffalo, NY 14202, USA",
+      "audience": "founders, startup operators, and builders",
+      "sourceUrl": "https://luma.com/43north-mvl1",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-08",
+      "isRecurring": false,
+      "feedId": "luma-43north"
+    },
+    {
+      "id": "making-your-financials-work-for-you-2026-10-21",
+      "name": "Making Your Financials Work for You",
+      "eventFamily": "Launch NY",
+      "type": "startup support workshop",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-21 12:00 PM to 1:00 PM",
+      "host": "Launch NY",
+      "venue": "Online",
+      "audience": "Upstate New York founders and startups",
+      "sourceUrl": "https://luma.com/iw25mova",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-21",
+      "isRecurring": false,
+      "feedId": "luma-launch-ny"
+    },
+    {
+      "id": "launch-ny-investor-connect-2026-10-27",
+      "name": "Launch NY Investor Connect",
+      "eventFamily": "Launch NY",
+      "type": "startup support workshop",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-27 12:00 AM to 12:00 AM",
+      "host": "Launch NY",
+      "venue": "Online",
+      "audience": "Upstate New York founders and startups",
+      "sourceUrl": "https://luma.com/zuy5rvn5",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-27",
+      "isRecurring": false,
+      "feedId": "luma-launch-ny"
+    },
+    {
+      "id": "founders-investors-celebration-reception-2026-10-27",
+      "name": "Founders & Investors Celebration Reception",
+      "eventFamily": "Launch NY",
+      "type": "startup support workshop",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-27 5:30 PM to 7:30 PM",
+      "host": "Launch NY",
+      "venue": "Buffalo Convention Center, 153 Franklin St Young Men's Christian Association Central Building, Buffalo, NY 14202, USA",
+      "audience": "Upstate New York founders and startups",
+      "sourceUrl": "https://luma.com/1syz84zf",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-27",
+      "isRecurring": false,
+      "feedId": "luma-launch-ny"
+    },
+    {
+      "id": "bgs-virtual-hangout-20261008",
+      "name": "Virtual game developer hangout",
+      "eventFamily": "Buffalo Game Space",
+      "type": "game developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-08 7:00 PM to 9:00 PM",
+      "host": "Buffalo Game Space",
+      "venue": "",
+      "audience": "game developers artists musicians designers and coders",
+      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417169/",
+      "imagePath": "/events/bgs-virtual-hangout-20260813.jpg",
+      "imageAlt": "Buffalo Game Space logo artwork",
+      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/503021366/676x676.jpg",
+      "startDate": "2026-10-08",
+      "isRecurring": false,
+      "feedId": "meetup-buffalogamespace"
+    },
+    {
+      "id": "bgs-in-person-meeting-20261022",
+      "name": "BGS Game Development (In-Person) Meeting",
+      "eventFamily": "Buffalo Game Space",
+      "type": "game developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-22 7:00 PM to 9:00 PM",
+      "host": "Buffalo Game Space",
+      "venue": "",
+      "audience": "game developers artists musicians designers and coders",
+      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417095/",
+      "imagePath": "/events/bgs-in-person-20260827.jpg",
+      "imageAlt": "Buffalo Game Space in-person game meeting artwork",
+      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/525366467/676x676.jpg",
+      "startDate": "2026-10-22",
+      "isRecurring": false,
+      "feedId": "meetup-buffalogamespace"
+    },
+    {
+      "id": "villa-maria-college-presents-bgsjamxxii-2026-10-23",
+      "name": "Villa Maria College presents BGSJamXXII",
+      "eventFamily": "Buffalo Game Space",
+      "type": "game developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-23 7:00 PM to 7:00 PM",
+      "host": "Buffalo Game Space",
+      "venue": "",
+      "audience": "game developers, artists, and players",
+      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/316622976/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-23",
+      "isRecurring": false,
+      "feedId": "meetup-buffalogamespace"
+    },
+    {
+      "id": "bgs-virtual-hangout-20261105",
+      "name": "Virtual game developer hangout",
+      "eventFamily": "Buffalo Game Space",
+      "type": "game developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-05 7:00 PM to 9:00 PM",
+      "host": "Buffalo Game Space",
+      "venue": "",
+      "audience": "game developers artists musicians designers and coders",
+      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417187/",
+      "imagePath": "/events/bgs-virtual-hangout-20260813.jpg",
+      "imageAlt": "Buffalo Game Space logo artwork",
+      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/503021366/676x676.jpg",
+      "startDate": "2026-11-05",
+      "isRecurring": false,
+      "feedId": "meetup-buffalogamespace"
+    },
+    {
+      "id": "bgs-in-person-meeting-20261119",
+      "name": "BGS Game Development (In-Person) Meeting",
+      "eventFamily": "Buffalo Game Space",
+      "type": "game developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-19 7:00 PM to 9:00 PM",
+      "host": "Buffalo Game Space",
+      "venue": "",
+      "audience": "game developers artists musicians designers and coders",
+      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417097/",
+      "imagePath": "/events/bgs-in-person-20260827.jpg",
+      "imageAlt": "Buffalo Game Space in-person game meeting artwork",
+      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/525366467/676x676.jpg",
+      "startDate": "2026-11-19",
+      "isRecurring": false,
+      "feedId": "meetup-buffalogamespace"
+    },
+    {
+      "id": "bgs-virtual-hangout-20261203",
+      "name": "Virtual game developer hangout",
+      "eventFamily": "Buffalo Game Space",
+      "type": "game developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-12-03 7:00 PM to 9:00 PM",
+      "host": "Buffalo Game Space",
+      "venue": "",
+      "audience": "game developers artists musicians designers and coders",
+      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417200/",
+      "imagePath": "/events/bgs-virtual-hangout-20260813.jpg",
+      "imageAlt": "Buffalo Game Space logo artwork",
+      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/503021366/676x676.jpg",
+      "startDate": "2026-12-03",
+      "isRecurring": false,
+      "feedId": "meetup-buffalogamespace"
+    },
+    {
+      "id": "bgs-in-person-meeting-20261217",
+      "name": "BGS Game Development (In-Person) Meeting",
+      "eventFamily": "Buffalo Game Space",
+      "type": "game developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-12-17 7:00 PM to 9:00 PM",
+      "host": "Buffalo Game Space",
+      "venue": "",
+      "audience": "game developers artists musicians designers and coders",
+      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417144/",
+      "imagePath": "/events/bgs-in-person-20260827.jpg",
+      "imageAlt": "Buffalo Game Space in-person game meeting artwork",
+      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/525366467/676x676.jpg",
+      "startDate": "2026-12-17",
+      "isRecurring": false,
+      "feedId": "meetup-buffalogamespace"
+    },
+    {
+      "id": "infosec-716-october-virtual-meetup-2026-10-14",
+      "name": "Infosec 716 October Virtual Meetup",
+      "eventFamily": "Infosec 716",
+      "type": "security community meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-14 6:00 PM to 8:00 PM",
+      "host": "Infosec 716",
+      "venue": "",
+      "audience": "security practitioners and students",
+      "sourceUrl": "https://www.meetup.com/infosec-716/events/316582394/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-14",
+      "isRecurring": false,
+      "feedId": "meetup-infosec-716"
+    },
+    {
+      "id": "infosec-716-november-2026",
+      "name": "Infosec 716 November Pre-Holiday Meetup",
+      "eventFamily": "Infosec 716",
+      "type": "security community meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-18 6:00 PM to 9:00 PM",
+      "host": "Infosec 716",
+      "venue": "",
+      "audience": "information security practitioners students and leaders",
+      "sourceUrl": "https://www.meetup.com/infosec-716/events/315741578/",
+      "imagePath": "/events/infosec-716-november-2026.jpg",
+      "imageAlt": "A robot Santa writing a list in the event artwork for the pre-holiday meetup",
+      "imageSourceUrl": "https://secure.meetupstatic.com/photos/event/b/3/0/0/600_530565824.jpeg",
+      "startDate": "2026-11-18",
+      "isRecurring": false,
+      "feedId": "meetup-infosec-716"
+    },
+    {
+      "id": "code-coffee-davis-hall-ub-north-2026-10-04",
+      "name": "Code & Coffee @ Davis Hall - UB North",
+      "eventFamily": "Buffalo Code and Coffee",
+      "type": "developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-04 12:00 PM to 3:00 PM",
+      "host": "Buffalo Code and Coffee",
+      "venue": "",
+      "audience": "software developers of all levels",
+      "sourceUrl": "https://www.meetup.com/buffalo-code-coffee/events/316186788/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-04",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-code-coffee"
+    },
+    {
+      "id": "how-to-build-a-strong-pipeline-of-entrepreneurs-for-your-inn-2026-09-28",
+      "name": "How to Build a Strong Pipeline of Entrepreneurs for your Innovation Hub",
+      "eventFamily": "Founder Institute / Meetup",
+      "type": "founder education meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-09-28 12:00 PM to 2:00 PM",
+      "host": "Founder Institute / Startup Founder 101",
+      "venue": "",
+      "audience": "aspiring and early-stage founders",
+      "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316115425/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-09-28",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-startup-founder-101"
+    },
+    {
+      "id": "venture-trailblazers-featuring-charles-hudson-2026-10-01",
+      "name": "Venture Trailblazers featuring Charles Hudson",
+      "eventFamily": "Founder Institute / Meetup",
+      "type": "founder education meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-01 11:00 AM to 1:00 PM",
+      "host": "Founder Institute / Startup Founder 101",
+      "venue": "",
+      "audience": "aspiring and early-stage founders",
+      "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316583793/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-01",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-startup-founder-101"
+    },
+    {
+      "id": "fi-alumni-panel-meet-founders-of-high-growth-startups-q-a-ne-2026-10-06",
+      "name": "FI Alumni Panel: Meet Founders of High-Growth Startups (Q&A + Networking)",
+      "eventFamily": "Founder Institute / Meetup",
+      "type": "founder education meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-06 12:00 PM to 2:00 PM",
+      "host": "Founder Institute / Startup Founder 101",
+      "venue": "",
+      "audience": "aspiring and early-stage founders",
+      "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316682955/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-06",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-startup-founder-101"
+    },
+    {
+      "id": "from-dreamer-to-doer-build-the-founder-mindset-2026-10-13",
+      "name": "From Dreamer to Doer: Build the Founder Mindset",
+      "eventFamily": "Founder Institute / Meetup",
+      "type": "founder education meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-13 12:00 PM to 2:00 PM",
+      "host": "Founder Institute / Startup Founder 101",
+      "venue": "",
+      "audience": "aspiring and early-stage founders",
+      "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316598578/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-13",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-startup-founder-101"
+    },
+    {
+      "id": "monthly-in-person-meetup-dash-s-on-hertel-2026-10-01",
+      "name": "Monthly in person meetup - Dash's on Hertel",
+      "eventFamily": "Buffalo WordPress Meetup",
+      "type": "web developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-01 6:00 PM to 8:00 PM",
+      "host": "Buffalo WordPress Meetup",
+      "venue": "",
+      "audience": "WordPress developers and site builders",
+      "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/316519534/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-01",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-wordpress"
+    },
+    {
+      "id": "monthly-in-person-meetup-dash-s-on-hertel-2026-11-05",
+      "name": "Monthly in person meetup - Dash's on Hertel",
+      "eventFamily": "Buffalo WordPress Meetup",
+      "type": "web developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-05 6:00 PM to 8:00 PM",
+      "host": "Buffalo WordPress Meetup",
+      "venue": "",
+      "audience": "WordPress developers and site builders",
+      "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/fhnqztyjcpbhb/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-11-05",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-wordpress"
+    },
+    {
+      "id": "monthly-in-person-meetup-dash-s-on-hertel-2026-12-03",
+      "name": "Monthly in person meetup - Dash's on Hertel",
+      "eventFamily": "Buffalo WordPress Meetup",
+      "type": "web developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-12-03 6:00 PM to 8:00 PM",
+      "host": "Buffalo WordPress Meetup",
+      "venue": "",
+      "audience": "WordPress developers and site builders",
+      "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/fhnqztyjcqbfb/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-12-03",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-wordpress"
+    },
+    {
+      "id": "monthly-in-person-meetup-dash-s-on-hertel-2027-01-07",
+      "name": "Monthly in person meetup - Dash's on Hertel",
+      "eventFamily": "Buffalo WordPress Meetup",
+      "type": "web developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2027-01-07 6:00 PM to 8:00 PM",
+      "host": "Buffalo WordPress Meetup",
+      "venue": "",
+      "audience": "WordPress developers and site builders",
+      "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/fhnqztykccbkb/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2027-01-07",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-wordpress"
+    },
+    {
+      "id": "monthly-in-person-meetup-dash-s-on-hertel-2027-02-04",
+      "name": "Monthly in person meetup - Dash's on Hertel",
+      "eventFamily": "Buffalo WordPress Meetup",
+      "type": "web developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2027-02-04 6:00 PM to 8:00 PM",
+      "host": "Buffalo WordPress Meetup",
+      "venue": "",
+      "audience": "WordPress developers and site builders",
+      "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/fhnqztykcdbgb/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2027-02-04",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-wordpress"
     }
   ]
 }

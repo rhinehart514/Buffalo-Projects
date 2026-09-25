@@ -1,10 +1,15 @@
-name: Refresh jobs snapshot
+name: Refresh jobs and events snapshots
 
 on:
   schedule:
     # 7:17 AM EDT / 6:17 AM EST. Cron schedules use UTC.
     - cron: "17 11 * * *"
   workflow_dispatch:
+    inputs:
+      accept_growth:
+        description: "Publish job sources that grew past the 4x gate (review the last report first)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -43,10 +48,24 @@ jobs:
         run: corepack enable && pnpm install --frozen-lockfile
 
       - name: Refresh candidate jobs snapshot
-        run: pnpm --filter @buffalo/web jobs:refresh
+        run: pnpm --filter @buffalo/web jobs:refresh ${{ inputs.accept_growth && '--accept-growth' || '' }}
 
-      - name: Run focused jobs tests
-        run: pnpm --filter @buffalo/web exec vitest run job
+      - name: Restore LLM extraction cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: apps/web/.cache/extractions
+          # A new key every run saves new entries; restore-keys reuses the latest.
+          key: extractions-${{ github.run_id }}
+          restore-keys: extractions-
+
+      - name: Refresh candidate events artifact
+        env:
+          # Page sources are skipped (and keep their previous records) without it.
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: pnpm --filter @buffalo/web events:refresh
+
+      - name: Run focused jobs and events tests
+        run: pnpm --filter @buffalo/web exec vitest run job events
 
       - name: Typecheck web package
         run: pnpm --filter @buffalo/web typecheck && pnpm --filter @buffalo/web typecheck:jobs
@@ -55,28 +74,30 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: jobs-refresh-report-${{ github.run_id }}
-          path: apps/web/artifacts/jobs-refresh-report.json
+          name: refresh-reports-${{ github.run_id }}
+          path: |
+            apps/web/artifacts/jobs-refresh-report.json
+            apps/web/artifacts/events-refresh-report.json
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Commit validated snapshot
+      - name: Commit validated snapshots
         id: publish
         shell: bash
         run: |
-          test -f apps/web/src/data/jobs-snapshot.json
-          git add -- apps/web/src/data/jobs-snapshot.json
+          published=(apps/web/src/data/jobs-snapshot.json apps/web/src/data/buffalo-events.json)
+          git add -- "${published[@]}"
 
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "The validated snapshot is unchanged."
+            echo "The validated snapshots are unchanged."
             exit 0
           fi
 
-          staged_paths="$(git diff --cached --name-only)"
-          if [[ "$staged_paths" != "apps/web/src/data/jobs-snapshot.json" ]]; then
+          unexpected="$(git diff --cached --name-only | grep -vxF -e "${published[0]}" -e "${published[1]}" || true)"
+          if [[ -n "$unexpected" ]]; then
             echo "Refusing to commit unexpected generated paths:"
-            echo "$staged_paths"
+            echo "$unexpected"
             exit 1
           fi
 
@@ -85,7 +106,7 @@ jobs:
           # The workflow already ran the focused tests and both typechecks above.
           # Skip local lefthook commit/push hooks here so publishing does not run
           # the repository-wide test suite a second time.
-          git commit --no-verify -m "chore(jobs): refresh snapshot"
+          git commit --no-verify -m "chore(data): refresh jobs and events snapshots"
           git push --no-verify origin "HEAD:${DEFAULT_BRANCH}"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 

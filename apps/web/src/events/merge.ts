@@ -1,0 +1,167 @@
+import type { EventFeed } from "./feeds";
+import type { FeedParseResult } from "./ics";
+import type { EventSourceRecord } from "./schema";
+
+export interface FeedAttempt {
+  feed: EventFeed;
+  attemptedAt: string;
+  outcome:
+    | { ok: true; result: FeedParseResult }
+    | { ok: false; error: string; skipped?: boolean };
+}
+
+export interface FeedRun {
+  feedId: string;
+  organization: string;
+  status: "healthy" | "retained" | "skipped" | "failed";
+  attemptedAt: string;
+  observed: number;
+  published: number;
+  outOfScope: number;
+  cancelled: number;
+  past: number;
+  rejected: string[];
+  reason: string | null;
+}
+
+/** Collapses host aliases and tracking noise so one event has one URL key. */
+export function eventUrlKey(value: string): string {
+  const url = new URL(value);
+  const host = url.hostname
+    .replace(/^www\./, "")
+    .replace(/^lu\.ma$/, "luma.com");
+  return `${host}${url.pathname.replace(/\/+$/, "")}`.toLowerCase();
+}
+
+/**
+ * Feed records are the source of truth for name, date, venue, and status. A
+ * curated row for the same event keeps its id (so public URLs stay stable) and
+ * its reviewed host, family, type, audience, and image.
+ */
+function overlay(
+  feedRecord: EventSourceRecord,
+  curated: EventSourceRecord,
+): EventSourceRecord {
+  return {
+    ...feedRecord,
+    id: curated.id,
+    host: curated.host,
+    eventFamily: curated.eventFamily,
+    type: curated.type,
+    audience: curated.audience,
+    imagePath: curated.imagePath,
+    imageAlt: curated.imageAlt,
+    imageSourceUrl: curated.imageSourceUrl,
+  };
+}
+
+export function mergeEventRecords(input: {
+  curated: readonly EventSourceRecord[];
+  attempts: readonly FeedAttempt[];
+  previous: readonly EventSourceRecord[];
+}): { records: EventSourceRecord[]; runs: FeedRun[] } {
+  // Page sources link every event to the page itself, so an event is its URL
+  // plus its date; a URL on its own identifies an event only when no other
+  // curated row shares it.
+  const urlCounts = new Map<string, number>();
+  for (const record of input.curated) {
+    const key = eventUrlKey(record.sourceUrl);
+    urlCounts.set(key, (urlCounts.get(key) ?? 0) + 1);
+  }
+  const curatedByKey = new Map<string, EventSourceRecord>();
+  for (const record of input.curated) {
+    const url = eventUrlKey(record.sourceUrl);
+    curatedByKey.set(`${url}|${record.startDate}`, record);
+    if (urlCounts.get(url) === 1) {
+      curatedByKey.set(url, record);
+    }
+  }
+  const claimedCurated = new Set<string>();
+  const seenEvents = new Set<string>();
+  const ids = new Set(input.curated.map((record) => record.id));
+  const feedRecords: EventSourceRecord[] = [];
+  const runs: FeedRun[] = [];
+
+  for (const attempt of input.attempts) {
+    const { feed } = attempt;
+    const base = {
+      feedId: feed.id,
+      organization: feed.organization,
+      attemptedAt: attempt.attemptedAt,
+    };
+    let records: readonly EventSourceRecord[];
+    if (attempt.outcome.ok) {
+      const { result } = attempt.outcome;
+      records = result.records;
+      runs.push({
+        ...base,
+        status: "healthy",
+        observed: result.records.length,
+        published: 0,
+        outOfScope: result.outOfScopeCount,
+        cancelled: result.cancelledCount,
+        past: result.pastCount,
+        rejected: result.rejected,
+        reason: null,
+      });
+    } else {
+      // A failed feed keeps its previous records; dated events age out on
+      // their own once their occurrence date passes.
+      records = input.previous.filter((record) => record.feedId === feed.id);
+      runs.push({
+        ...base,
+        status:
+          records.length > 0
+            ? "retained"
+            : attempt.outcome.skipped
+              ? "skipped"
+              : "failed",
+        observed: 0,
+        published: 0,
+        outOfScope: 0,
+        cancelled: 0,
+        past: 0,
+        rejected: [],
+        reason: attempt.outcome.error,
+      });
+    }
+
+    const run = runs[runs.length - 1]!;
+    for (const record of records) {
+      const url = eventUrlKey(record.sourceUrl);
+      const eventKey = `${url}|${record.startDate}|${record.name.toLowerCase()}`;
+      if (seenEvents.has(eventKey)) {
+        continue;
+      }
+      seenEvents.add(eventKey);
+      const curated = [
+        curatedByKey.get(`${url}|${record.startDate}`),
+        curatedByKey.get(url),
+      ].find(
+        (candidate): candidate is EventSourceRecord =>
+          candidate !== undefined && !claimedCurated.has(candidate.id),
+      );
+      let merged: EventSourceRecord;
+      if (curated) {
+        claimedCurated.add(curated.id);
+        merged = overlay(record, curated);
+      } else {
+        merged = record;
+        for (let suffix = 2; ids.has(merged.id); suffix += 1) {
+          merged = { ...record, id: `${record.id}-${suffix}` };
+        }
+      }
+      ids.add(merged.id);
+      feedRecords.push(merged);
+      run.published += 1;
+    }
+  }
+
+  return {
+    records: [
+      ...input.curated.filter((record) => !claimedCurated.has(record.id)),
+      ...feedRecords,
+    ],
+    runs,
+  };
+}
