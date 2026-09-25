@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-09-25T17:06:39.573Z",
+  "updatedAt": "2026-09-25T20:01:02.982Z",
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -235,7 +235,7 @@
     },
     "43north-jobs-43north-org-jobs:1432156500": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-25T19:53:03.995Z"
     },
     "43north-jobs-43north-org-jobs:14b73740-91b9-40e3-a48e-97da40a4fa47": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -635,7 +635,7 @@
     },
     "43north-jobs-43north-org-jobs:38851": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-09-25T19:53:03.995Z"
     },
     "43north-jobs-43north-org-jobs:38956": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -2571,7 +2571,7 @@
     },
     "independent-health-www-independenthealth-com-about-careers:r0012449": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-25T19:53:03.995Z"
     },
     "independent-health-www-independenthealth-com-about-careers:r0012467": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -2724,6 +2724,10 @@
     "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36214": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36223": {
+      "firstSeenAt": "2026-09-25T19:53:03.995Z",
+      "removedAt": null
     },
     "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36265": {
       "firstSeenAt": "2026-08-24T15:19:43.879Z",
@@ -3079,6 +3083,18 @@
     },
     "keybank-www-key-com-about-careers-html:r-42297": {
       "firstSeenAt": "2026-09-22T15:32:39.817Z",
+      "removedAt": null
+    },
+    "keybank-www-key-com-about-careers-html:r-42344": {
+      "firstSeenAt": "2026-09-25T19:53:03.995Z",
+      "removedAt": null
+    },
+    "keybank-www-key-com-about-careers-html:r-42359": {
+      "firstSeenAt": "2026-09-25T19:53:03.995Z",
+      "removedAt": null
+    },
+    "keybank-www-key-com-about-careers-html:r-42371": {
+      "firstSeenAt": "2026-09-25T19:53:03.995Z",
       "removedAt": null
     },
     "keybank-www-key-com-about-careers-html:r-42373": {
@@ -4211,6 +4227,14 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r90539": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
+      "removedAt": null
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90541": {
+      "firstSeenAt": "2026-09-25T19:53:03.995Z",
+      "removedAt": null
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90575": {
+      "firstSeenAt": "2026-09-25T19:53:03.995Z",
       "removedAt": null
     },
     "m-and-t-bank-www-mtb-com-careers:r90582": {
@@ -5541,6 +5565,10 @@
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
       "removedAt": null
     },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20268": {
+      "firstSeenAt": "2026-09-25T19:53:03.995Z",
+      "removedAt": null
+    },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20272": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
       "removedAt": null
@@ -5559,6 +5587,10 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20338": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
+      "removedAt": null
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20349": {
+      "firstSeenAt": "2026-09-25T19:53:03.995Z",
       "removedAt": null
     },
     "national-fuel-www-nationalfuel-com-corporate-careers:url-sha256-1e53a1bde554405b988e90e5ee6165cfca95ce56adf687e72c5d82c26ca1b3cc": {
@@ -6099,7 +6131,7 @@
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-20946": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
-      "removedAt": null
+      "removedAt": "2026-09-25T19:53:03.995Z"
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-20951": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -9115,6 +9147,10 @@
       "firstSeenAt": "2026-09-02T19:30:10.747Z",
       "removedAt": null
     },
+    "behind-the-scenes-buffalo-film-tv-2026-10-16": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
+      "removedAt": null
+    },
     "bgs-9d-jam-20260821": {
       "firstSeenAt": "2026-09-02T19:30:10.747Z",
       "removedAt": null
@@ -9439,6 +9475,30 @@
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
       "removedAt": null
     },
+    "business-law-advice-at-the-exchange-at-beverly-gray-2026-10-21": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
+      "removedAt": null
+    },
+    "business-law-advice-at-the-exchange-at-beverly-gray-2026-11-18": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
+      "removedAt": null
+    },
+    "business-law-advice-at-the-exchange-at-beverly-gray-2026-12-16": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
+      "removedAt": null
+    },
+    "business-law-advice-at-the-women-business-center-at-canisius-2026-10-14": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
+      "removedAt": null
+    },
+    "business-law-advice-at-the-women-business-center-at-canisius-2026-11-11": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
+      "removedAt": null
+    },
+    "business-law-advice-at-the-women-business-center-at-canisius-2026-12-09": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
+      "removedAt": null
+    },
     "business-of-music-workshop-2026-09-26": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
       "removedAt": null
@@ -9473,6 +9533,10 @@
     },
     "ctsi-creative-scientist-workshop-reimagining-clinical-resear-2026-10-20": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
+      "removedAt": "2026-09-25T20:01:02.982Z"
+    },
+    "ctsi-creative-scientist-workshop-reimagining-clinical-resear-2026-10-27": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
       "removedAt": null
     },
     "department-of-exercise-and-nutrition-sciences-seminar-2026-09-25": {
@@ -9593,7 +9657,7 @@
     },
     "job-fair-2027-01-22": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
-      "removedAt": null
+      "removedAt": "2026-09-25T20:01:02.982Z"
     },
     "launch-ny-investor-connect-2026-10-27": {
       "firstSeenAt": "2026-09-25T13:55:17.842Z",
@@ -9615,6 +9679,10 @@
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
       "removedAt": null
     },
+    "linkedin-hacks-skillshop-virtual-2026-10-16": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
+      "removedAt": null
+    },
     "mae-seminar-series-nature-inspired-surface-engineering-from-2026-10-22": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
       "removedAt": null
@@ -9625,6 +9693,10 @@
     },
     "making-your-financials-work-for-you-2026-10-21": {
       "firstSeenAt": "2026-09-25T13:55:17.842Z",
+      "removedAt": null
+    },
+    "manufacturing-logistics-industry-day-2026-10-28": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
       "removedAt": null
     },
     "monthly-in-person-meetup-dash-s-on-hertel-2026-10-01": {
@@ -9685,6 +9757,10 @@
     },
     "opxpo-meet-up-infrastructure-energy-sustainability-2026-10-02": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
+      "removedAt": null
+    },
+    "opxpo-skill-studio-linkedin-alphasights-2026-09-29": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
       "removedAt": null
     },
     "opxpo-steam-job-internship-fair-2026-10-01": {
@@ -10017,6 +10093,18 @@
     },
     "villa-maria-college-presents-bgsjamxxii-2026-10-23": {
       "firstSeenAt": "2026-09-25T13:55:17.842Z",
+      "removedAt": null
+    },
+    "virtual-business-law-advice-2026-10-07": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
+      "removedAt": null
+    },
+    "virtual-business-law-advice-2026-11-04": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
+      "removedAt": null
+    },
+    "virtual-business-law-advice-2026-12-02": {
+      "firstSeenAt": "2026-09-25T20:01:02.982Z",
       "removedAt": null
     },
     "wise-and-cstep-stages-in-research-career-paths-for-women-in-2026-10-07": {

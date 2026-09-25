@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-25T17:06:39.573Z",
+  "generatedAt": "2026-09-25T20:01:02.982Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -18,7 +18,7 @@
       "startDate": "2025-11-08",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.99
+      "builderFit": 3
     },
     {
       "id": "ub-hacking-fall-2024",
@@ -113,7 +113,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
-      "builderFit": 2.53
+      "builderFit": 2.56
     },
     {
       "id": "ub-elr-demo-day",
@@ -132,7 +132,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
-      "builderFit": 2.29
+      "builderFit": 2.35
     },
     {
       "id": "buffalo-startup-week-2026",
@@ -208,7 +208,7 @@
       "startDate": "2026-04-15",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.77
+      "builderFit": 2.7
     },
     {
       "id": "43north-finals-2026",
@@ -303,7 +303,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
-      "builderFit": 2.06
+      "builderFit": 2.1
     },
     {
       "id": "ub-acm",
@@ -341,7 +341,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
-      "builderFit": 1.7
+      "builderFit": 1.69
     },
     {
       "id": "ubnetdef-lockdown-2026",
@@ -379,7 +379,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
-      "builderFit": 2.98
+      "builderFit": 2.97
     },
     {
       "id": "techbuffalo-wny-communities",
@@ -398,7 +398,7 @@
       "startDate": null,
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.41
+      "builderFit": 2.38
     },
     {
       "id": "women-in-tech-wny-2026",
@@ -417,7 +417,7 @@
       "startDate": "2026-03-26",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.2
+      "builderFit": 2.26
     },
     {
       "id": "buffalo-dsc",
@@ -493,7 +493,7 @@
       "startDate": "2026-06-24",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 1.98
+      "builderFit": 1.97
     },
     {
       "id": "buffalo-game-space",
@@ -569,7 +569,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
-      "builderFit": 2.98
+      "builderFit": 2.99
     },
     {
       "id": "launchny-founders-investors-2026",
@@ -588,7 +588,7 @@
       "startDate": "2026-04-21",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 3
+      "builderFit": 2.99
     },
     {
       "id": "startup-wednesday-buffalo-2026",
@@ -702,7 +702,7 @@
       "startDate": "2026-05-28",
       "isRecurring": true,
       "feedId": null,
-      "builderFit": 2.3
+      "builderFit": 2.31
     },
     {
       "id": "bnmc-startup-grind-archive",
@@ -892,7 +892,7 @@
       "startDate": null,
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.74
+      "builderFit": 2.76
     },
     {
       "id": "canisius-wbc-ignite-awards",
@@ -911,7 +911,7 @@
       "startDate": null,
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.47
+      "builderFit": 2.52
     },
     {
       "id": "bootsector",
@@ -1177,7 +1177,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
-      "builderFit": 2.82
+      "builderFit": 2.81
     },
     {
       "id": "nybpc-finger-lakes-2026",
@@ -1234,7 +1234,7 @@
       "startDate": "2026-05-12",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.82
+      "builderFit": 2.84
     },
     {
       "id": "bnp-small-business-bootcamp-2026",
@@ -1253,7 +1253,7 @@
       "startDate": "2026-05-04",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.98
+      "builderFit": 2.99
     },
     {
       "id": "bnp-economic-development-summit-2026",
@@ -1291,7 +1291,7 @@
       "startDate": "2026-05-26",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.94
+      "builderFit": 2.93
     },
     {
       "id": "score-starting-managing-business-2026",
@@ -1329,7 +1329,7 @@
       "startDate": null,
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.9
+      "builderFit": 2.91
     },
     {
       "id": "43north-founder-workshop-2025",
@@ -1367,7 +1367,7 @@
       "startDate": null,
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.98
+      "builderFit": 2.97
     },
     {
       "id": "buffaio-meetup-2025",
@@ -1386,7 +1386,7 @@
       "startDate": "2025-08-20",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.39
+      "builderFit": 2.41
     },
     {
       "id": "buffalo-devops",
@@ -1462,7 +1462,7 @@
       "startDate": null,
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.08
+      "builderFit": 2.07
     },
     {
       "id": "infosec-716",
@@ -1500,7 +1500,7 @@
       "startDate": null,
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.09
+      "builderFit": 2.12
     },
     {
       "id": "wny-agtech-meetup",
@@ -1519,7 +1519,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
-      "builderFit": 2.81
+      "builderFit": 2.83
     },
     {
       "id": "wit-wny-meetup",
@@ -1538,7 +1538,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
-      "builderFit": 2.08
+      "builderFit": 2.1
     },
     {
       "id": "women-in-tech-network-buffalo",
@@ -1614,7 +1614,7 @@
       "startDate": "2026-03-06",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 0.93
+      "builderFit": 0.87
     },
     {
       "id": "ub-resilient-campus-competition-2026",
@@ -1633,7 +1633,7 @@
       "startDate": "2026-01-28",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 1.11
+      "builderFit": 1.09
     },
     {
       "id": "pitch10-2026",
@@ -1652,7 +1652,7 @@
       "startDate": "2026-10-22",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.15
+      "builderFit": 2.24
     },
     {
       "id": "techbuffalo-wit-ai-guardrails-20260812",
@@ -1671,7 +1671,7 @@
       "startDate": "2026-08-12",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.04
+      "builderFit": 2.05
     },
     {
       "id": "43north-kav-factory-tour-20260805",
@@ -1690,7 +1690,7 @@
       "startDate": "2026-08-05",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.57
+      "builderFit": 2.5
     },
     {
       "id": "43north-beyond-application-impact-20260813",
@@ -1785,7 +1785,7 @@
       "startDate": "2026-08-12",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.98
+      "builderFit": 2.99
     },
     {
       "id": "launchny-apex-overview-20260827",
@@ -1804,7 +1804,7 @@
       "startDate": "2026-08-27",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.75
+      "builderFit": 2.77
     },
     {
       "id": "buffalo-code-coffee-20260809",
@@ -1823,7 +1823,7 @@
       "startDate": "2026-08-09",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.06
+      "builderFit": 2.08
     },
     {
       "id": "infosec-716-august-2026",
@@ -1899,7 +1899,7 @@
       "startDate": "2026-08-13",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.18
+      "builderFit": 2.19
     },
     {
       "id": "bgs-project-night-20260820",
@@ -1918,7 +1918,7 @@
       "startDate": "2026-08-20",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.52
+      "builderFit": 2.57
     },
     {
       "id": "bgs-in-person-meeting-20260827",
@@ -1956,7 +1956,7 @@
       "startDate": "2026-08-27",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.6
+      "builderFit": 2.49
     },
     {
       "id": "bgs-9d-jam-20260821",
@@ -1975,7 +1975,7 @@
       "startDate": "2026-08-21",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.44
+      "builderFit": 2.43
     },
     {
       "id": "bgs-virtual-hangout-20260910",
@@ -1994,7 +1994,7 @@
       "startDate": "2026-09-10",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.17
+      "builderFit": 2.16
     },
     {
       "id": "bgs-in-person-meeting-20260924",
@@ -2013,7 +2013,7 @@
       "startDate": "2026-09-24",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.29
+      "builderFit": 2.34
     },
     {
       "id": "techbuffalo-businessready-design-challenge-20260818",
@@ -2051,7 +2051,7 @@
       "startDate": "2026-08-19",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 1.35
+      "builderFit": 1.38
     },
     {
       "id": "wnyva-forum-20260916",
@@ -2108,7 +2108,7 @@
       "startDate": "2026-08-06",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.26
+      "builderFit": 2.32
     },
     {
       "id": "bnmc-sustainable-transportation-happy-hour-20260820",
@@ -2127,7 +2127,7 @@
       "startDate": "2026-08-20",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.8
+      "builderFit": 2.81
     },
     {
       "id": "bnmc-campus-connect-cornhole-20260827",
@@ -2146,7 +2146,7 @@
       "startDate": "2026-08-27",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.19
+      "builderFit": 2.1
     },
     {
       "id": "bnmc-campus-connect-mini-tech-fest-20260924",
@@ -2165,7 +2165,7 @@
       "startDate": "2026-09-24",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.77
+      "builderFit": 2.76
     },
     {
       "id": "bnmc-food-as-medicine-symposium-20261015",
@@ -2184,7 +2184,7 @@
       "startDate": "2026-10-15",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 1.21
+      "builderFit": 1.17
     },
     {
       "id": "serendipity-ypx-20260820",
@@ -2203,7 +2203,7 @@
       "startDate": "2026-08-20",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.82
+      "builderFit": 2.74
     },
     {
       "id": "bnp-accelerate-ai-manufacturing-20260812",
@@ -2222,7 +2222,7 @@
       "startDate": "2026-08-12",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.73
+      "builderFit": 2.72
     },
     {
       "id": "bnp-accelerate-ai-real-estate-20260826",
@@ -2241,7 +2241,7 @@
       "startDate": "2026-08-26",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.6
+      "builderFit": 2.56
     },
     {
       "id": "ny-smart-i-corridor-info-session-20260819",
@@ -2260,7 +2260,7 @@
       "startDate": "2026-08-19",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.87
+      "builderFit": 2.9
     },
     {
       "id": "bnp-industry-leaders-energy-20260916",
@@ -2279,7 +2279,7 @@
       "startDate": "2026-09-16",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.02
+      "builderFit": 2.01
     },
     {
       "id": "bnp-industry-leaders-finance-20260930",
@@ -2298,7 +2298,7 @@
       "startDate": "2026-09-30",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 1.74
+      "builderFit": 1.71
     },
     {
       "id": "bnp-linkup-blue-gold-20260922",
@@ -2317,7 +2317,7 @@
       "startDate": "2026-09-22",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.64
+      "builderFit": 2.69
     },
     {
       "id": "bocc-20260811",
@@ -2374,7 +2374,7 @@
       "startDate": "2026-08-25",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.99
+      "builderFit": 3
     },
     {
       "id": "bocc-20260901",
@@ -2393,7 +2393,7 @@
       "startDate": "2026-09-01",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 3
+      "builderFit": 2.99
     },
     {
       "id": "bocc-20260908",
@@ -2697,7 +2697,7 @@
       "startDate": "2026-08-08",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.7
+      "builderFit": 2.68
     },
     {
       "id": "bpl-3d-printer-20260815",
@@ -2735,7 +2735,7 @@
       "startDate": "2026-08-22",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.66
+      "builderFit": 2.67
     },
     {
       "id": "bpl-3d-printer-20260829",
@@ -2754,7 +2754,7 @@
       "startDate": "2026-08-29",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.65
+      "builderFit": 2.66
     },
     {
       "id": "bpl-3d-printer-20260905",
@@ -2773,7 +2773,7 @@
       "startDate": "2026-09-05",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.67
+      "builderFit": 2.62
     },
     {
       "id": "bpl-3d-printer-20260912",
@@ -2792,7 +2792,7 @@
       "startDate": "2026-09-12",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.7
+      "builderFit": 2.64
     },
     {
       "id": "bpl-3d-printer-20260919",
@@ -2811,7 +2811,7 @@
       "startDate": "2026-09-19",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.7
+      "builderFit": 2.66
     },
     {
       "id": "wnylc-small-business-clinic-20260819",
@@ -2830,7 +2830,7 @@
       "startDate": "2026-08-19",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.96
+      "builderFit": 2.94
     },
     {
       "id": "wnylc-small-business-clinic-20260916",
@@ -2871,63 +2871,6 @@
       "builderFit": 2.94
     },
     {
-      "id": "wnylc-wedi-clinic-20261006",
-      "name": "Small Business Legal Clinic at West Side Bazaar",
-      "eventFamily": "Small Business Legal Clinic",
-      "type": "small business legal clinic",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-06 12:00 PM to 2:00 PM",
-      "host": "Western New York Law Center and WEDI",
-      "venue": "West Side Bazaar, 1432 Niagara Street Buffalo",
-      "audience": "small business owners entrepreneurs and market vendors",
-      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-06",
-      "isRecurring": false,
-      "feedId": null,
-      "builderFit": 2.94
-    },
-    {
-      "id": "wnylc-wedi-clinic-20261103",
-      "name": "Small Business Legal Clinic at West Side Bazaar",
-      "eventFamily": "Small Business Legal Clinic",
-      "type": "small business legal clinic",
-      "status": "upcoming",
-      "dateOrCadence": "2026-11-03 12:00 PM to 2:00 PM",
-      "host": "Western New York Law Center and WEDI",
-      "venue": "West Side Bazaar, 1432 Niagara Street Buffalo",
-      "audience": "small business owners entrepreneurs and market vendors",
-      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-11-03",
-      "isRecurring": false,
-      "feedId": null,
-      "builderFit": 2.94
-    },
-    {
-      "id": "wnylc-wedi-clinic-20261201",
-      "name": "Small Business Legal Clinic at West Side Bazaar",
-      "eventFamily": "Small Business Legal Clinic",
-      "type": "small business legal clinic",
-      "status": "upcoming",
-      "dateOrCadence": "2026-12-01 12:00 PM to 2:00 PM",
-      "host": "Western New York Law Center and WEDI",
-      "venue": "West Side Bazaar, 1432 Niagara Street Buffalo",
-      "audience": "small business owners entrepreneurs and market vendors",
-      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-12-01",
-      "isRecurring": false,
-      "feedId": null,
-      "builderFit": 2.93
-    },
-    {
       "id": "score-marketing-plan-20260812",
       "name": "Marketing Part 1: Developing Your Marketing Plan",
       "eventFamily": "SCORE Western NY",
@@ -2944,7 +2887,7 @@
       "startDate": "2026-08-12",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.94
+      "builderFit": 2.95
     },
     {
       "id": "score-commercial-leasing-20260812",
@@ -2963,7 +2906,7 @@
       "startDate": "2026-08-12",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.86
+      "builderFit": 2.87
     },
     {
       "id": "score-marketing-part2-20260813",
@@ -3039,7 +2982,7 @@
       "startDate": "2026-08-26",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 1.91
+      "builderFit": 1.83
     },
     {
       "id": "score-quick-business-plan-20260910",
@@ -3096,7 +3039,7 @@
       "startDate": "2026-09-16",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.94
+      "builderFit": 2.95
     },
     {
       "id": "score-marketing-part2-20260917",
@@ -3172,7 +3115,7 @@
       "startDate": "2026-08-26",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.92
+      "builderFit": 2.91
     },
     {
       "id": "ub-now-hiring-20260821",
@@ -3210,7 +3153,7 @@
       "startDate": "2026-08-23",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 1.87
+      "builderFit": 1.88
     },
     {
       "id": "ub-now-hiring-20260908",
@@ -3248,7 +3191,7 @@
       "startDate": "2026-08-20",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 1.26
+      "builderFit": 1.23
     },
     {
       "id": "ub-experiential-learning-open-house-20260826",
@@ -3267,7 +3210,7 @@
       "startDate": "2026-08-26",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 0.74
+      "builderFit": 0.72
     },
     {
       "id": "ub-biostatistics-ai-webinar-20260909",
@@ -3286,7 +3229,7 @@
       "startDate": "2026-09-09",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 1.83
+      "builderFit": 1.82
     },
     {
       "id": "niagara-food-industry-summit-20260929",
@@ -3305,7 +3248,7 @@
       "startDate": "2026-09-29",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 1.62
+      "builderFit": 1.53
     },
     {
       "id": "ub-cel-webinar-20261209",
@@ -3324,7 +3267,7 @@
       "startDate": "2026-12-09",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.98
+      "builderFit": 2.99
     },
     {
       "id": "ub-neuroscience-research-day-20261030",
@@ -3343,7 +3286,7 @@
       "startDate": "2026-10-30",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 0.28
+      "builderFit": 0.3
     },
     {
       "id": "ub-ctsi-pilot-colloquium-20261210",
@@ -3381,7 +3324,7 @@
       "startDate": "2026-08-13",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 1.35
+      "builderFit": 1.37
     },
     {
       "id": "ub-ai-unleashed-20260902",
@@ -3438,7 +3381,7 @@
       "startDate": "2026-09-29",
       "isRecurring": false,
       "feedId": "luma-techbuffalo",
-      "builderFit": 2.14
+      "builderFit": 2.12
     },
     {
       "id": "fly-in-a-vc-zeal-capital-2026-09-29",
@@ -3514,7 +3457,7 @@
       "startDate": "2026-10-08",
       "isRecurring": false,
       "feedId": "luma-43north",
-      "builderFit": 2.99
+      "builderFit": 3
     },
     {
       "id": "making-your-financials-work-for-you-2026-10-21",
@@ -3590,7 +3533,7 @@
       "startDate": "2026-10-08",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "builderFit": 2.17
+      "builderFit": 2.16
     },
     {
       "id": "bgs-in-person-meeting-20261022",
@@ -3609,7 +3552,7 @@
       "startDate": "2026-10-22",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "builderFit": 2.29
+      "builderFit": 2.34
     },
     {
       "id": "villa-maria-college-presents-bgsjamxxii-2026-10-23",
@@ -3647,7 +3590,7 @@
       "startDate": "2026-11-05",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "builderFit": 2.17
+      "builderFit": 2.16
     },
     {
       "id": "bgs-in-person-meeting-20261119",
@@ -3666,7 +3609,7 @@
       "startDate": "2026-11-19",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "builderFit": 2.29
+      "builderFit": 2.34
     },
     {
       "id": "bgs-virtual-hangout-20261203",
@@ -3685,7 +3628,7 @@
       "startDate": "2026-12-03",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "builderFit": 2.17
+      "builderFit": 2.16
     },
     {
       "id": "bgs-in-person-meeting-20261217",
@@ -3704,7 +3647,7 @@
       "startDate": "2026-12-17",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "builderFit": 2.29
+      "builderFit": 2.34
     },
     {
       "id": "infosec-716-october-virtual-meetup-2026-10-14",
@@ -3761,7 +3704,7 @@
       "startDate": "2026-10-04",
       "isRecurring": false,
       "feedId": "meetup-buffalo-code-coffee",
-      "builderFit": 2.12
+      "builderFit": 2.11
     },
     {
       "id": "how-to-build-a-strong-pipeline-of-entrepreneurs-for-your-inn-2026-09-28",
@@ -3799,7 +3742,7 @@
       "startDate": "2026-10-01",
       "isRecurring": false,
       "feedId": "meetup-buffalo-startup-founder-101",
-      "builderFit": 3
+      "builderFit": 2.99
     },
     {
       "id": "fi-alumni-panel-meet-founders-of-high-growth-startups-q-a-ne-2026-10-06",
@@ -3875,7 +3818,7 @@
       "startDate": "2026-11-05",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "builderFit": 2.1
+      "builderFit": 2.11
     },
     {
       "id": "monthly-in-person-meetup-dash-s-on-hertel-2026-12-03",
@@ -3894,7 +3837,7 @@
       "startDate": "2026-12-03",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "builderFit": 2.11
+      "builderFit": 2.1
     },
     {
       "id": "monthly-in-person-meetup-dash-s-on-hertel-2027-01-07",
@@ -3913,7 +3856,7 @@
       "startDate": "2027-01-07",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "builderFit": 2.12
+      "builderFit": 2.11
     },
     {
       "id": "monthly-in-person-meetup-dash-s-on-hertel-2027-02-04",
@@ -3932,7 +3875,235 @@
       "startDate": "2027-02-04",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "builderFit": 2.13
+      "builderFit": 2.11
+    },
+    {
+      "id": "business-law-advice-at-the-exchange-at-beverly-gray-2026-10-21",
+      "name": "Business Law Advice at the Exchange at Beverly Gray",
+      "eventFamily": "Erie County community business events",
+      "type": "small business support session",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-21 3:00 PM to 6:00 PM",
+      "host": "Erie County Business Hub",
+      "venue": "334 East Utica Street, Buffalo, NY 14208",
+      "audience": "small business owners and entrepreneurs",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-21",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.95
+    },
+    {
+      "id": "business-law-advice-at-the-exchange-at-beverly-gray-2026-11-18",
+      "name": "Business Law Advice at the Exchange at Beverly Gray",
+      "eventFamily": "Erie County community business events",
+      "type": "small business support session",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-18 3:00 PM to 6:00 PM",
+      "host": "Erie County Business Hub",
+      "venue": "334 East Utica Street, Buffalo, NY 14208",
+      "audience": "small business owners and entrepreneurs",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-11-18",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.93
+    },
+    {
+      "id": "business-law-advice-at-the-exchange-at-beverly-gray-2026-12-16",
+      "name": "Business Law Advice at the Exchange at Beverly Gray",
+      "eventFamily": "Erie County community business events",
+      "type": "small business support session",
+      "status": "upcoming",
+      "dateOrCadence": "2026-12-16 3:00 PM to 6:00 PM",
+      "host": "Erie County Business Hub",
+      "venue": "334 East Utica Street, Buffalo, NY 14208",
+      "audience": "small business owners and entrepreneurs",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-12-16",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.93
+    },
+    {
+      "id": "business-law-advice-at-the-women-business-center-at-canisius-2026-10-14",
+      "name": "Business Law Advice at the Women Business Center at Canisius University",
+      "eventFamily": "Erie County community business events",
+      "type": "small business support session",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-14 10:00 AM to 12:00 PM",
+      "host": "Erie County Business Hub",
+      "venue": "Science Hall @ Canisius College, 1901 Main Steet, Buffalo, NY 14208",
+      "audience": "small business owners and entrepreneurs",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-14",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.91
+    },
+    {
+      "id": "business-law-advice-at-the-women-business-center-at-canisius-2026-11-11",
+      "name": "Business Law Advice at the Women Business Center at Canisius University",
+      "eventFamily": "Erie County community business events",
+      "type": "small business support session",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-11 10:00 AM to 12:00 PM",
+      "host": "Erie County Business Hub",
+      "venue": "Science Hall @ Canisius College, 1901 Main Steet, Buffalo, NY 14208",
+      "audience": "small business owners and entrepreneurs",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-11-11",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.93
+    },
+    {
+      "id": "business-law-advice-at-the-women-business-center-at-canisius-2026-12-09",
+      "name": "Business Law Advice at the Women Business Center at Canisius University",
+      "eventFamily": "Erie County community business events",
+      "type": "small business support session",
+      "status": "upcoming",
+      "dateOrCadence": "2026-12-09 10:00 AM to 12:00 PM",
+      "host": "Erie County Business Hub",
+      "venue": "Science Hall @ Canisius College, 1901 Main Steet, Buffalo, NY 14208",
+      "audience": "small business owners and entrepreneurs",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-12-09",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.92
+    },
+    {
+      "id": "wnylc-wedi-clinic-20261006",
+      "name": "Business Law Advice at WEDI",
+      "eventFamily": "Small Business Legal Clinic",
+      "type": "small business legal clinic",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-06 12:00 PM to 2:00 PM",
+      "host": "Western New York Law Center and WEDI",
+      "venue": "West Side Bazaar, 1432 Niagara Street, Buffalo, NY 14213",
+      "audience": "small business owners entrepreneurs and market vendors",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-06",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.93
+    },
+    {
+      "id": "wnylc-wedi-clinic-20261103",
+      "name": "Business Law Advice at WEDI",
+      "eventFamily": "Small Business Legal Clinic",
+      "type": "small business legal clinic",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-03 12:00 PM to 2:00 PM",
+      "host": "Western New York Law Center and WEDI",
+      "venue": "West Side Bazaar, 1432 Niagara Street, Buffalo, NY 14213",
+      "audience": "small business owners entrepreneurs and market vendors",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-11-03",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.92
+    },
+    {
+      "id": "wnylc-wedi-clinic-20261201",
+      "name": "Business Law Advice at WEDI",
+      "eventFamily": "Small Business Legal Clinic",
+      "type": "small business legal clinic",
+      "status": "upcoming",
+      "dateOrCadence": "2026-12-01 12:00 PM to 2:00 PM",
+      "host": "Western New York Law Center and WEDI",
+      "venue": "West Side Bazaar, 1432 Niagara Street, Buffalo, NY 14213",
+      "audience": "small business owners entrepreneurs and market vendors",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-12-01",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.91
+    },
+    {
+      "id": "virtual-business-law-advice-2026-10-07",
+      "name": "Virtual Business Law Advice",
+      "eventFamily": "Erie County community business events",
+      "type": "small business support session",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-07 10:00 AM to 3:00 PM",
+      "host": "Erie County Business Hub",
+      "venue": "Virtual Clinic",
+      "audience": "small business owners and entrepreneurs",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-07",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.95
+    },
+    {
+      "id": "virtual-business-law-advice-2026-11-04",
+      "name": "Virtual Business Law Advice",
+      "eventFamily": "Erie County community business events",
+      "type": "small business support session",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-04 10:00 AM to 3:00 PM",
+      "host": "Erie County Business Hub",
+      "venue": "Virtual Clinic",
+      "audience": "small business owners and entrepreneurs",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-11-04",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.97
+    },
+    {
+      "id": "virtual-business-law-advice-2026-12-02",
+      "name": "Virtual Business Law Advice",
+      "eventFamily": "Erie County community business events",
+      "type": "small business support session",
+      "status": "upcoming",
+      "dateOrCadence": "2026-12-02 10:00 AM to 3:00 PM",
+      "host": "Erie County Business Hub",
+      "venue": "Virtual Clinic",
+      "audience": "small business owners and entrepreneurs",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-12-02",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.97
     },
     {
       "id": "2026-ai-and-data-science-symposium-at-ub-physical-ai-2026-09-25",
@@ -3954,9 +4125,9 @@
       "relevance": {
         "category": "technology",
         "probability": 0.82,
-        "quote": null
+        "quote": "2026 AI and Data Science Symposium at UB:  Physical AI"
       },
-      "builderFit": 1.97
+      "builderFit": 1.98
     },
     {
       "id": "department-of-exercise-and-nutrition-sciences-seminar-2026-09-25",
@@ -3977,10 +4148,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "small-business",
-        "probability": 0.95,
-        "quote": null
+        "probability": 0.94,
+        "quote": "This professional development panel discussion will focus on business and entrepreneurship within the health and wellness industry with expert guidance on starting and growing a successful business."
       },
-      "builderFit": 2.12
+      "builderFit": 2.04
     },
     {
       "id": "seas-dream-lab-beyond-the-blocks-controlling-a-desktop-robot-2026-09-28",
@@ -4001,8 +4172,8 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "making",
-        "probability": 0.91,
-        "quote": null
+        "probability": 0.89,
+        "quote": "Take the next step beyond block coding and control the Hiwonder xArm desktop robotic arm using real code."
       },
       "builderFit": 2.09
     },
@@ -4026,9 +4197,9 @@
       "relevance": {
         "category": "careers",
         "probability": 0.93,
-        "quote": null
+        "quote": "OpXpo | Summit the STEAM Job + Internship Fair Pop-Up"
       },
-      "builderFit": 1.99
+      "builderFit": 2.01
     },
     {
       "id": "summit-the-steam-job-internship-fair-pop-up-2026-09-28",
@@ -4050,9 +4221,9 @@
       "relevance": {
         "category": "careers",
         "probability": 0.94,
-        "quote": null
+        "quote": "Summit the STEAM Job + Internship Fair Pop-Up"
       },
-      "builderFit": 2.1
+      "builderFit": 2.16
     },
     {
       "id": "seas-dream-lab-laser-safety-training-with-environment-health-2026-09-28",
@@ -4073,10 +4244,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "technology",
-        "probability": 0.82,
-        "quote": null
+        "probability": 0.83,
+        "quote": "Engineering and Applied Sciences,  Personal and Professional Development,  Science and Technology"
       },
-      "builderFit": 1.54
+      "builderFit": 1.56
     },
     {
       "id": "seas-dream-lab-laser-cut-your-own-coaster-2026-09-28",
@@ -4097,7 +4268,7 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "making",
-        "probability": 0.93,
+        "probability": 0.92,
         "quote": null
       },
       "builderFit": 2.31
@@ -4122,9 +4293,9 @@
       "relevance": {
         "category": "startups",
         "probability": 0.95,
-        "quote": null
+        "quote": "Personal and Professional Development,  Entrepreneurship and Commercialization"
       },
-      "builderFit": 2.89
+      "builderFit": 2.9
     },
     {
       "id": "opxpo-demo-the-dreamlab-2026-09-29",
@@ -4145,10 +4316,34 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "careers",
-        "probability": 0.76,
+        "probability": 0.78,
         "quote": null
       },
       "builderFit": 2.03
+    },
+    {
+      "id": "opxpo-skill-studio-linkedin-alphasights-2026-09-29",
+      "name": "OpXpo | Skill Studio: LinkedIn + AlphaSights",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-09-29 2:30 PM to 4:30 PM",
+      "host": "University at Buffalo",
+      "venue": "Student Union (SU),Cement Pad (next to Clemens Hall)",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/opxpo--skill-studio-linkedin--alphasights/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-09-29",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "careers",
+        "probability": 0.77,
+        "quote": "Personal and Professional Development"
+      },
+      "builderFit": 1.99
     },
     {
       "id": "ub-healthcare-systems-20260929",
@@ -4169,10 +4364,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "careers",
-        "probability": 0.75,
-        "quote": null
+        "probability": 0.77,
+        "quote": "Calling all students eager to explore careers in healthcare, technology, and engineering!"
       },
-      "builderFit": 1.65
+      "builderFit": 1.72
     },
     {
       "id": "ub-ask-ibm-20260929",
@@ -4194,7 +4389,7 @@
       "relevance": {
         "category": "careers",
         "probability": 0.95,
-        "quote": null
+        "quote": "Connect with IBM recruiters and consultants to learn about career opportunities, ask questions and discover what it's like to work at IBM."
       },
       "builderFit": 2.01
     },
@@ -4217,10 +4412,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "technology",
-        "probability": 0.94,
-        "quote": null
+        "probability": 0.95,
+        "quote": "OpXpo | Meet-up: AI, Software, Digital Systems"
       },
-      "builderFit": 2.78
+      "builderFit": 2.77
     },
     {
       "id": "opxpo-ask-me-anything-biotech-2026-09-30",
@@ -4242,9 +4437,9 @@
       "relevance": {
         "category": "careers",
         "probability": 0.82,
-        "quote": null
+        "quote": "Personal and Professional Development"
       },
-      "builderFit": 1.89
+      "builderFit": 1.95
     },
     {
       "id": "ub-buying-business-webinar-20260930",
@@ -4266,9 +4461,9 @@
       "relevance": {
         "category": "small-business",
         "probability": 0.86,
-        "quote": null
+        "quote": "UB Alumni Webinar: Buying a Business Isn't Just For the Wealthy, It Is What Makes You Wealthy"
       },
-      "builderFit": 2.58
+      "builderFit": 2.6
     },
     {
       "id": "ai-unleashed-smarter-research-with-consensus-2026-09-30",
@@ -4289,10 +4484,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "technology",
-        "probability": 0.83,
+        "probability": 0.84,
         "quote": null
       },
-      "builderFit": 1.86
+      "builderFit": 1.84
     },
     {
       "id": "cstep-professional-networking-for-jobs-internships-with-ed-b-2026-09-30",
@@ -4314,9 +4509,9 @@
       "relevance": {
         "category": "careers",
         "probability": 0.77,
-        "quote": null
+        "quote": "CSTEP Professional Networking for Jobs & Internships with Ed Brodka"
       },
-      "builderFit": 1.95
+      "builderFit": 1.94
     },
     {
       "id": "discover-the-seas-dream-lab-2026-09-30",
@@ -4338,9 +4533,9 @@
       "relevance": {
         "category": "making",
         "probability": 0.89,
-        "quote": null
+        "quote": "Great for students who want to learn more about what the lab has to offer, how to get involved, and how to earn our SEAS Maker Exploration or SEAS Maker Foundations digital badges."
       },
-      "builderFit": 2.16
+      "builderFit": 2.14
     },
     {
       "id": "opxpo-meet-up-healthcare-biotech-advanced-materials-2026-09-30",
@@ -4361,10 +4556,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "careers",
-        "probability": 0.87,
-        "quote": null
+        "probability": 0.88,
+        "quote": "Personal and Professional Development"
       },
-      "builderFit": 2.31
+      "builderFit": 2.27
     },
     {
       "id": "opxpo-steam-job-internship-fair-2026-10-01",
@@ -4385,10 +4580,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "careers",
-        "probability": 0.95,
-        "quote": null
+        "probability": 0.96,
+        "quote": "OpXpo | STEAM Job + Internship Fair"
       },
-      "builderFit": 1.97
+      "builderFit": 1.96
     },
     {
       "id": "using-ai-to-optimize-your-linkedin-and-tell-your-story-2026-10-01",
@@ -4433,8 +4628,8 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "making",
-        "probability": 0.91,
-        "quote": null
+        "probability": 0.89,
+        "quote": "Take the next step beyond block coding and control the Hiwonder xArm desktop robotic arm using real code."
       },
       "builderFit": 2.09
     },
@@ -4457,10 +4652,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "careers",
-        "probability": 0.81,
-        "quote": null
+        "probability": 0.82,
+        "quote": "Personal and Professional Development"
       },
-      "builderFit": 2.22
+      "builderFit": 2.24
     },
     {
       "id": "ai-hackathon-2026-10-03",
@@ -4482,7 +4677,7 @@
       "relevance": {
         "category": "technology",
         "probability": 0.94,
-        "quote": null
+        "quote": "AI Hackathon"
       },
       "builderFit": 3
     },
@@ -4506,9 +4701,9 @@
       "relevance": {
         "category": "startups",
         "probability": 0.95,
-        "quote": null
+        "quote": "Entrepreneurship and Commercialization"
       },
-      "builderFit": 2.97
+      "builderFit": 2.98
     },
     {
       "id": "wise-and-cstep-stages-in-research-career-paths-for-women-in-2026-10-07",
@@ -4529,10 +4724,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "careers",
-        "probability": 0.86,
-        "quote": null
+        "probability": 0.87,
+        "quote": "Learn about different stages in research career paths from a master's student, PhD student, post-doc, and faculty from both CAS and SEAS."
       },
-      "builderFit": 1.31
+      "builderFit": 1.27
     },
     {
       "id": "collide-connect-celebrate-2026-10-08",
@@ -4554,7 +4749,7 @@
       "relevance": {
         "category": "startups",
         "probability": 0.93,
-        "quote": null
+        "quote": "Connect with Buffalo’s startup community, experience innovation in action, and join us for a special night at the final-ever 43North Finals!"
       },
       "builderFit": 2.99
     },
@@ -4580,7 +4775,7 @@
         "probability": 0.91,
         "quote": null
       },
-      "builderFit": 2.11
+      "builderFit": 2.1
     },
     {
       "id": "ai-unleashed-create-an-interactive-tutor-with-gemini-noteboo-2026-10-14",
@@ -4601,10 +4796,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "technology",
-        "probability": 0.88,
-        "quote": null
+        "probability": 0.89,
+        "quote": "AI Unleashed: Create an Interactive Tutor with Gemini Notebook"
       },
-      "builderFit": 1.99
+      "builderFit": 1.98
     },
     {
       "id": "linkedin-hacks-skillshop-2026-10-14",
@@ -4625,7 +4820,7 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "careers",
-        "probability": 0.76,
+        "probability": 0.77,
         "quote": null
       },
       "builderFit": 1.97
@@ -4650,9 +4845,57 @@
       "relevance": {
         "category": "careers",
         "probability": 0.88,
+        "quote": "WiSE and IIS — How to Get an Internship Panel"
+      },
+      "builderFit": 1.71
+    },
+    {
+      "id": "linkedin-hacks-skillshop-virtual-2026-10-16",
+      "name": "LinkedIn Hacks Skillshop (Virtual)",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-16 4:00 PM to 5:00 PM",
+      "host": "University at Buffalo",
+      "venue": "Online",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/linkedin-hacks-skillshop-virtual-1/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-16",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "careers",
+        "probability": 0.79,
         "quote": null
       },
-      "builderFit": 1.69
+      "builderFit": 1.97
+    },
+    {
+      "id": "behind-the-scenes-buffalo-film-tv-2026-10-16",
+      "name": "Behind the Scenes: Buffalo Film + TV",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-16 5:00 PM to 7:00 PM",
+      "host": "University at Buffalo",
+      "venue": "Student Union - Landmark Room 210",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/behind-the-scenes-buffalo-film--tv/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-16",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "careers",
+        "probability": 0.84,
+        "quote": "Personal and Professional Development"
+      },
+      "builderFit": 1.29
     },
     {
       "id": "wise-and-shine-finding-and-preparing-for-conferences-2026-10-20",
@@ -4673,34 +4916,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "careers",
-        "probability": 0.87,
-        "quote": null
+        "probability": 0.88,
+        "quote": "Come learn how to find conferences, how to manage your time at a conference, and presentation best practices."
       },
-      "builderFit": 1.8
-    },
-    {
-      "id": "ctsi-creative-scientist-workshop-reimagining-clinical-resear-2026-10-20",
-      "name": "CTSI Creative Scientist Workshop: Reimagining Clinical Research in an AI-enabled World (Day 1)",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-20 1:00 PM to 4:00 PM",
-      "host": "University at Buffalo",
-      "venue": "Online",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/site/jsmbs/event/ctsi-creative-scientist-workshop-reimagining-clinical-research-in-an-ai-enabled-world-day-1/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-20",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "technology",
-        "probability": 0.77,
-        "quote": null
-      },
-      "builderFit": 1.56
+      "builderFit": 1.81
     },
     {
       "id": "wise-workshop-how-to-get-research-experience-2026-10-21",
@@ -4721,10 +4940,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "careers",
-        "probability": 0.78,
+        "probability": 0.79,
         "quote": null
       },
-      "builderFit": 1.22
+      "builderFit": 1.21
     },
     {
       "id": "mae-seminar-series-nature-inspired-surface-engineering-from-2026-10-22",
@@ -4746,9 +4965,33 @@
       "relevance": {
         "category": "technology",
         "probability": 0.77,
+        "quote": "Engineering and Applied Sciences,  Science and Technology,  Academic"
+      },
+      "builderFit": 1.55
+    },
+    {
+      "id": "ctsi-creative-scientist-workshop-reimagining-clinical-resear-2026-10-27",
+      "name": "CTSI Creative Scientist Workshop: Reimagining Clinical Research in an AI-enabled World (Day 2)",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-27 1:00 PM to 4:00 PM",
+      "host": "University at Buffalo",
+      "venue": "Online",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/site/jsmbs/event/ctsi-creative-scientist-workshop-reimagining-clinical-research-in-an-ai-enabled-world-day-2/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-27",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "technology",
+        "probability": 0.76,
         "quote": null
       },
-      "builderFit": 1.54
+      "builderFit": 1.51
     },
     {
       "id": "scientific-communication-workshop-3-communicating-scientific-2026-10-27",
@@ -4769,10 +5012,34 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "technology",
-        "probability": 0.76,
-        "quote": null
+        "probability": 0.77,
+        "quote": "Scientific Communication Workshop 3: Communicating Scientific Findings with AI"
       },
-      "builderFit": 1.61
+      "builderFit": 1.63
+    },
+    {
+      "id": "manufacturing-logistics-industry-day-2026-10-28",
+      "name": "Manufacturing & Logistics Industry Day",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-28 11:00 AM to 2:00 PM",
+      "host": "University at Buffalo",
+      "venue": "Student Union - Social Hall Room 215",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/manufacturing--logistics-industry-day/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-28",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "careers",
+        "probability": 0.95,
+        "quote": "Explore careers in manufacturing by connecting with employers from companies across Western New York!"
+      },
+      "builderFit": 1.93
     },
     {
       "id": "stem-research-opportunity-fair-2026-10-29",
@@ -4793,10 +5060,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "careers",
-        "probability": 0.91,
-        "quote": null
+        "probability": 0.9,
+        "quote": "Engineering and Applied Sciences,  Personal and Professional Development,  Science and Technology"
       },
-      "builderFit": 1.58
+      "builderFit": 1.55
     },
     {
       "id": "first-gen-forward-2026-11-03",
@@ -4817,10 +5084,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "careers",
-        "probability": 0.79,
-        "quote": null
+        "probability": 0.78,
+        "quote": "Personal and Professional Development,  Entrepreneurship and Commercialization"
       },
-      "builderFit": 1.94
+      "builderFit": 1.91
     },
     {
       "id": "innovate-caffeinate-2026-11-03",
@@ -4842,9 +5109,9 @@
       "relevance": {
         "category": "startups",
         "probability": 0.95,
-        "quote": null
+        "quote": "Entrepreneurship and Commercialization"
       },
-      "builderFit": 2.97
+      "builderFit": 2.98
     },
     {
       "id": "ub-research-to-resume-20261106",
@@ -4865,10 +5132,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "careers",
-        "probability": 0.82,
+        "probability": 0.84,
         "quote": null
       },
-      "builderFit": 1.86
+      "builderFit": 1.85
     },
     {
       "id": "ai-unleashed-create-stunning-presentations-in-minutes-2026-11-11",
@@ -4889,10 +5156,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "technology",
-        "probability": 0.81,
+        "probability": 0.77,
         "quote": null
       },
-      "builderFit": 1.68
+      "builderFit": 1.67
     },
     {
       "id": "wise-and-shine-with-national-fuel-2026-11-12",
@@ -4914,9 +5181,9 @@
       "relevance": {
         "category": "careers",
         "probability": 0.88,
-        "quote": null
+        "quote": "Engineering and Applied Sciences,  Personal and Professional Development,  Science and Technology"
       },
-      "builderFit": 1.86
+      "builderFit": 1.89
     },
     {
       "id": "engaging-industry-ndas-and-mctas-2026-11-18",
@@ -4936,11 +5203,11 @@
       "isRecurring": false,
       "feedId": "ub-calendar",
       "relevance": {
-        "category": "careers",
-        "probability": 0.88,
+        "category": "startups",
+        "probability": 0.87,
         "quote": null
       },
-      "builderFit": 2.69
+      "builderFit": 2.72
     },
     {
       "id": "bulls-launch-2026-11-19",
@@ -4985,10 +5252,10 @@
       "feedId": "libcal-buffalo-erie-library",
       "relevance": {
         "category": "making",
-        "probability": 0.91,
+        "probability": 0.9,
         "quote": null
       },
-      "builderFit": 2.91
+      "builderFit": 2.92
     },
     {
       "id": "business-of-music-workshop-2026-09-26",
@@ -5010,9 +5277,9 @@
       "relevance": {
         "category": "small-business",
         "probability": 0.97,
-        "quote": null
+        "quote": "Education,  Performances & Concerts,  Small Business,  Workshop"
       },
-      "builderFit": 0.73
+      "builderFit": 0.75
     },
     {
       "id": "bpl-3d-printer-20261003",
@@ -5033,10 +5300,10 @@
       "feedId": "libcal-buffalo-erie-library",
       "relevance": {
         "category": "making",
-        "probability": 0.91,
+        "probability": 0.9,
         "quote": null
       },
-      "builderFit": 2.91
+      "builderFit": 2.92
     },
     {
       "id": "introduction-to-cricut-2026-10-10",
@@ -5057,8 +5324,8 @@
       "feedId": "libcal-buffalo-erie-library",
       "relevance": {
         "category": "making",
-        "probability": 0.86,
-        "quote": null
+        "probability": 0.87,
+        "quote": "Computers & the Internet,  Craft/Maker Event,  Workshop"
       },
       "builderFit": 2.04
     },
@@ -5081,10 +5348,10 @@
       "feedId": "libcal-buffalo-erie-library",
       "relevance": {
         "category": "making",
-        "probability": 0.91,
+        "probability": 0.9,
         "quote": null
       },
-      "builderFit": 2.91
+      "builderFit": 2.92
     },
     {
       "id": "bpl-3d-printer-20261017",
@@ -5105,10 +5372,10 @@
       "feedId": "libcal-buffalo-erie-library",
       "relevance": {
         "category": "making",
-        "probability": 0.91,
+        "probability": 0.9,
         "quote": null
       },
-      "builderFit": 2.91
+      "builderFit": 2.92
     },
     {
       "id": "bpl-3d-printer-20261107",
@@ -5129,10 +5396,10 @@
       "feedId": "libcal-buffalo-erie-library",
       "relevance": {
         "category": "making",
-        "probability": 0.91,
+        "probability": 0.9,
         "quote": null
       },
-      "builderFit": 2.91
+      "builderFit": 2.92
     },
     {
       "id": "job-fair-2026-11-13",
@@ -5153,10 +5420,10 @@
       "feedId": "libcal-buffalo-erie-library",
       "relevance": {
         "category": "careers",
-        "probability": 0.77,
+        "probability": 0.76,
         "quote": null
       },
-      "builderFit": 1.77
+      "builderFit": 1.78
     },
     {
       "id": "bpl-3d-printer-20261121",
@@ -5177,10 +5444,10 @@
       "feedId": "libcal-buffalo-erie-library",
       "relevance": {
         "category": "making",
-        "probability": 0.91,
+        "probability": 0.9,
         "quote": null
       },
-      "builderFit": 2.91
+      "builderFit": 2.92
     },
     {
       "id": "bpl-3d-printer-20261128",
@@ -5201,10 +5468,10 @@
       "feedId": "libcal-buffalo-erie-library",
       "relevance": {
         "category": "making",
-        "probability": 0.91,
+        "probability": 0.9,
         "quote": null
       },
-      "builderFit": 2.91
+      "builderFit": 2.92
     },
     {
       "id": "bpl-3d-printer-20261205",
@@ -5225,10 +5492,10 @@
       "feedId": "libcal-buffalo-erie-library",
       "relevance": {
         "category": "making",
-        "probability": 0.91,
+        "probability": 0.9,
         "quote": null
       },
-      "builderFit": 2.91
+      "builderFit": 2.92
     },
     {
       "id": "bpl-3d-printer-20261212",
@@ -5249,10 +5516,10 @@
       "feedId": "libcal-buffalo-erie-library",
       "relevance": {
         "category": "making",
-        "probability": 0.91,
+        "probability": 0.9,
         "quote": null
       },
-      "builderFit": 2.91
+      "builderFit": 2.92
     },
     {
       "id": "bpl-3d-printer-20261219",
@@ -5273,34 +5540,10 @@
       "feedId": "libcal-buffalo-erie-library",
       "relevance": {
         "category": "making",
-        "probability": 0.91,
+        "probability": 0.9,
         "quote": null
       },
-      "builderFit": 2.91
-    },
-    {
-      "id": "job-fair-2027-01-22",
-      "name": "Job Fair",
-      "eventFamily": "Buffalo & Erie County Public Library programs",
-      "type": "library program",
-      "status": "upcoming",
-      "dateOrCadence": "2027-01-22 10:00 AM to 1:00 PM",
-      "host": "Buffalo & Erie County Public Library",
-      "venue": "Central Library",
-      "audience": "Erie County residents",
-      "sourceUrl": "https://buffalolib.libcal.com/event/16968816",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2027-01-22",
-      "isRecurring": false,
-      "feedId": "libcal-buffalo-erie-library",
-      "relevance": {
-        "category": "careers",
-        "probability": 0.75,
-        "quote": null
-      },
-      "builderFit": 1.9
+      "builderFit": 2.92
     },
     {
       "id": "small-business-legal-clinic-2026-10-06",
@@ -5322,7 +5565,7 @@
       "relevance": {
         "category": "small-business",
         "probability": 0.93,
-        "quote": null
+        "quote": "Small Business Legal Clinic"
       },
       "builderFit": 2.94
     },
@@ -5346,9 +5589,9 @@
       "relevance": {
         "category": "small-business",
         "probability": 0.93,
-        "quote": null
+        "quote": "Small Business Legal Clinic"
       },
-      "builderFit": 2.95
+      "builderFit": 2.92
     },
     {
       "id": "small-business-legal-clinic-2026-11-03",
@@ -5369,10 +5612,10 @@
       "feedId": "squarespace-wnylc",
       "relevance": {
         "category": "small-business",
-        "probability": 0.93,
-        "quote": null
+        "probability": 0.94,
+        "quote": "Small Business Legal Clinic"
       },
-      "builderFit": 2.94
+      "builderFit": 2.93
     },
     {
       "id": "wnylc-small-business-clinic-20261118",
@@ -5394,7 +5637,7 @@
       "relevance": {
         "category": "small-business",
         "probability": 0.93,
-        "quote": null
+        "quote": "Small Business Legal Clinic"
       },
       "builderFit": 2.94
     },
@@ -5418,7 +5661,7 @@
       "relevance": {
         "category": "small-business",
         "probability": 0.93,
-        "quote": null
+        "quote": "Small Business Legal Clinic"
       },
       "builderFit": 2.94
     },
@@ -5442,9 +5685,9 @@
       "relevance": {
         "category": "small-business",
         "probability": 0.93,
-        "quote": null
+        "quote": "Small Business Legal Clinic"
       },
-      "builderFit": 2.93
+      "builderFit": 2.95
     }
   ]
 }
