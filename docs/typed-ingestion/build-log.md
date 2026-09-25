@@ -204,3 +204,6 @@ See [entries/jev-ops.md](entries/jev-ops.md). Triage now asks Jev to choose a ca
 
 [entries/jev-events.md](entries/jev-events.md). Every event decision moves to Jev, TypeSafe's calibrated decision model: broad-calendar relevance, duplicate merging, builder-fit ranking, and spam screening for organizer submissions. Each one has a reviewed threshold object calibrated on committed, hand-labeled live data. The keyword pre-filter was removed after it was shown to drop 8 real builder events. First keyed run: 870 Jev calls, about 721K tokens, p50 169 ms, about $0.03, and 65 broad-calendar events published with 83 held for review.
 
+## Entry 11: code proposes, Jev picks
+
+[entries/propose-pick.md](entries/propose-pick.md). Description facts come back without an extractor. Code proposes every money amount, "N years" phrase, vocabulary skill, and calendar date as an exact span, Jev answers a yes/no per span, and a floor-plus-margin rule tuned on labeled data picks. On 25 held-out postings, pay reached 90.9% precision and 100% recall, and experience and deadline were 100/100. A cold refresh took 2,225 Jev calls (about $0.06 of input) and added pay to 827 jobs, experience to 680, skills to 546, and deadlines to 33. The OpenAI job path is gone.
