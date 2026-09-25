@@ -19,7 +19,9 @@ vi.mock("@/lib/pinnedHttpFetch", () => ({
 const originalFetch = global.fetch;
 
 // ── Import under test ────────────────────────────────────────────────
-import { fetchPublic, parseArtifact } from "../artifactParserService";
+import { fetchPublic } from "@/lib/publicFetch";
+
+import { parseArtifact } from "../artifactParserService";
 
 // ── Tests ────────────────────────────────────────────────────────────
 describe("artifactParserService", () => {
