@@ -30,7 +30,16 @@ function record(
 const EVENTS = buildPublishedEventsSnapshot(
   [
     record({ id: "b-jam", name: "Game Jam", dateOrCadence: "2026-10-08" }),
-    record({ id: "a-night", name: "Art Night", dateOrCadence: "2026-10-08" }),
+    record({
+      id: "a-night",
+      name: "AI Art Night",
+      dateOrCadence: "2026-10-08",
+    }),
+    record({
+      id: "trail",
+      name: "Trailblazers Retail Breakfast",
+      dateOrCadence: "2026-10-09",
+    }),
     record({
       id: "monthly",
       name: "Monthly Playtest",
@@ -63,6 +72,7 @@ describe("searchEvents", () => {
     ).toEqual([
       ["a-night", "2026-10-08"],
       ["b-jam", "2026-10-08"],
+      ["trail", "2026-10-09"],
       ["monthly", "2026-11-05"],
     ]);
   });
@@ -76,20 +86,25 @@ describe("searchEvents", () => {
     expect(result.matches.map((match) => match.event.id)).toEqual(["monthly"]);
   });
 
-  it("ignores case and extra whitespace in text filters", () => {
-    expect(
-      searchEvents(EVENTS, query({ text: "  GAME   jam " })).matches.map(
+  it("matches query words at word starts, ignoring case and punctuation", () => {
+    const ids = (text: string) =>
+      searchEvents(EVENTS, query({ text })).matches.map(
         (match) => match.event.id,
-      ),
-    ).toEqual(["b-jam"]);
+      );
+
+    expect(ids("AI")).toEqual(["a-night"]);
+    expect(ids("  game   JAM ")).toEqual(["b-jam"]);
+    expect(ids("play")).toEqual(["monthly"]);
+    expect(ids("trail breakfast")).toEqual(["trail"]);
+    expect(ids("blazers")).toEqual([]);
   });
 
   it("reports the next page offset only when more matches remain", () => {
     const first = searchEvents(EVENTS, query({ limit: 2 }));
     const last = searchEvents(EVENTS, query({ offset: 2, limit: 2 }));
 
-    expect(first).toMatchObject({ totalMatching: 3, nextOffset: 2 });
-    expect(last).toMatchObject({ totalMatching: 3, nextOffset: null });
-    expect(last.matches).toHaveLength(1);
+    expect(first).toMatchObject({ totalMatching: 4, nextOffset: 2 });
+    expect(last).toMatchObject({ totalMatching: 4, nextOffset: null });
+    expect(last.matches).toHaveLength(2);
   });
 });

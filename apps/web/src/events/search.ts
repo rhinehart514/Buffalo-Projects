@@ -1,7 +1,7 @@
 import type { PublishedEvent } from "./schema";
 
 export interface EventSearchQuery {
-  /** Every word must appear in the event's name, family, type, host, venue, audience, or place. */
+  /** Every word must start a word in the event's name, family, type, host, venue, audience, or place. */
   text: string | null;
   /** Inclusive ISO date window over occurrence dates. */
   from: string;
@@ -26,31 +26,44 @@ export interface EventSearchResult {
   nextOffset: number | null;
 }
 
-function normalize(value: string): string {
-  return value.toLocaleLowerCase("en-US").replace(/\s+/g, " ").trim();
+function words(value: string): string[] {
+  return value
+    .toLocaleLowerCase("en-US")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
 }
 
-function includesText(fields: readonly string[], needle: string): boolean {
-  const value = normalize(needle);
-  return fields.some((field) => normalize(field).includes(value));
-}
-
-function matchesText(event: PublishedEvent, text: string): boolean {
-  const haystack = normalize(
-    [
-      event.name,
-      event.eventFamily,
-      event.type,
-      event.host,
-      event.venue,
-      event.audience,
-      event.organization.name,
-      event.place?.label ?? "",
-    ].join(" "),
+/**
+ * Every query word must start a word in the fields, so "ai" finds "AI Night"
+ * but not "Trailblazers" or "retail".
+ */
+function matchesWords(fields: readonly string[], query: string): boolean {
+  const haystack = fields.flatMap(words);
+  return words(query).every((word) =>
+    haystack.some((candidate) => candidate.startsWith(word)),
   );
-  return normalize(text)
-    .split(" ")
-    .every((word) => haystack.includes(word));
+}
+
+function textFields(event: PublishedEvent): string[] {
+  return [
+    event.name,
+    event.eventFamily,
+    event.type,
+    event.host,
+    event.venue,
+    event.audience,
+    event.organization.name,
+    event.place?.label ?? "",
+  ];
+}
+
+function hostFields(event: PublishedEvent): string[] {
+  return [
+    event.host,
+    event.organization.name,
+    event.source.ownerName,
+    event.eventFamily,
+  ];
 }
 
 /** Filters published events to a date window, soonest occurrence first. */
@@ -65,18 +78,9 @@ export function searchEvents(
     );
     if (
       nextDate === undefined ||
-      (query.text && !matchesText(event, query.text)) ||
-      (query.host &&
-        !includesText(
-          [
-            event.host,
-            event.organization.name,
-            event.source.ownerName,
-            event.eventFamily,
-          ],
-          query.host,
-        )) ||
-      (query.type && !includesText([event.type], query.type))
+      (query.text && !matchesWords(textFields(event), query.text)) ||
+      (query.host && !matchesWords(hostFields(event), query.host)) ||
+      (query.type && !matchesWords([event.type], query.type))
     ) {
       continue;
     }
