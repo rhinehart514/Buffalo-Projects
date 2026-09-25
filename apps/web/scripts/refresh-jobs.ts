@@ -10,8 +10,6 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { FORTY_THREE_NORTH_JOBS } from "../src/data/43north-jobs";
-import { BUFFALO_JOBS } from "../src/data/buffalo-jobs";
 import {
   AUTOMATED_COLLECTOR_CONFIGS,
   type RuntimeCollectorConfig,
@@ -22,13 +20,10 @@ import {
 } from "../src/jobs/collectors";
 import { collectConfiguredSource } from "../src/jobs/acquisition";
 import { isPostingActiveAtRead } from "../src/jobs/activeEvidence";
+import { publishedJob } from "../src/jobs/facts";
+import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
 import { normalizeJobPosting } from "../src/jobs/normalize";
-import type {
-  JobSourceRun,
-  PublishedJob,
-  PublishedJobsSnapshot,
-} from "../src/jobs/publishedSnapshot";
 import {
   applyCollectedPartition,
   assembleSourceRuns,
@@ -38,15 +33,24 @@ import {
   validatePublishedSnapshot,
   type CollectedSourcePartition,
 } from "../src/jobs/refresh";
-import type {
-  NormalizedJobPosting,
-  RawJobPosting,
-  RawJobSource,
-} from "../src/jobs/types";
+import {
+  JOBS_SNAPSHOT_SCHEMA_VERSION,
+  PublishedJobsSnapshotSchema,
+  type JobSourceRun,
+  type NormalizedJobPosting,
+  type PublishedJob,
+  type PublishedJobsSnapshot,
+} from "../src/jobs/schema";
+import type { RawJobPosting, RawJobSource } from "../src/jobs/types";
 import {
   buildJobOrganizationCatalog,
   type JobOrganizationCatalog,
 } from "../src/organizations/jobOrganizations";
+import { fileExtractionCache } from "../src/services/groundedExtraction";
+import {
+  createStructuredResponse,
+  isOpenAiConfigured,
+} from "../src/services/openaiClient";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(scriptDir, "..");
@@ -58,6 +62,9 @@ const organizationSnapshotPath = join(
   "job-organizations-snapshot.json",
 );
 const reportPath = join(appRoot, "artifacts", "jobs-refresh-report.json");
+const extractionCache = fileExtractionCache(
+  join(appRoot, ".cache", "extractions"),
+);
 const FORTY_THREE_NORTH_SOURCE_ID = "43north-jobs-43north-org-jobs";
 const MAX_CONCURRENCY = 4;
 const SOURCE_TIMEOUT_MS = 45_000;
@@ -83,13 +90,12 @@ interface CliOptions {
   sourceId: string | null;
   dryRun: boolean;
   validateOnly: boolean;
-  bootstrapOnly: boolean;
   acceptGrowth: boolean;
 }
 
 interface RefreshReport {
   generatedAt: string;
-  mode: "bootstrap" | "refresh" | "dry-run" | "validate";
+  mode: "refresh" | "dry-run" | "validate";
   requestedSource: string | null;
   previousPostingCount: number;
   publishedPostingCount: number;
@@ -98,6 +104,7 @@ interface RefreshReport {
   validationErrors: string[];
   published: boolean;
   sourceRuns: JobSourceRun[];
+  facts: JobFactsReport | null;
 }
 
 function parseArgs(argv: readonly string[]): CliOptions {
@@ -115,7 +122,6 @@ function parseArgs(argv: readonly string[]): CliOptions {
     sourceId,
     dryRun: argv.includes("--dry-run"),
     validateOnly: argv.includes("--validate-only"),
-    bootstrapOnly: argv.includes("--bootstrap-only"),
     acceptGrowth: argv.includes("--accept-growth"),
   };
 }
@@ -124,9 +130,9 @@ function readSnapshot(): PublishedJobsSnapshot | null {
   if (!existsSync(snapshotPath)) {
     return null;
   }
-  return JSON.parse(
-    readFileSync(snapshotPath, "utf8"),
-  ) as PublishedJobsSnapshot;
+  return PublishedJobsSnapshotSchema.parse(
+    JSON.parse(readFileSync(snapshotPath, "utf8")),
+  );
 }
 
 function atomicJsonWrite(path: string, value: unknown): void {
@@ -153,79 +159,6 @@ function writeOrganizationCatalog(
     organizationSnapshotPath,
     buildJobOrganizationCatalog(readOrganizationCatalog(), jobs, generatedAt),
   );
-}
-
-function checkedAtOf(value: unknown, fallback: string): string {
-  if (
-    typeof value === "object" &&
-    value !== null &&
-    "checkedAt" in value &&
-    typeof value.checkedAt === "string"
-  ) {
-    return value.checkedAt;
-  }
-  return fallback;
-}
-
-function bootstrapSnapshot(now: Date): PublishedJobsSnapshot {
-  const generatedAt = now.toISOString();
-  const startupJobs: PublishedJob[] = FORTY_THREE_NORTH_JOBS.map((job) => ({
-    ...job,
-    checkedAt: checkedAtOf(job, generatedAt),
-    evidenceBasis: "source-reported",
-  }));
-  const reviewedJobs: PublishedJob[] = BUFFALO_JOBS.filter(
-    (job) => job.activeAtSource === true,
-  ).map((job) => {
-    const normalized = normalizeJobPosting({
-      ...job,
-      source: job.source,
-      sourceId: job.sourceId,
-      externalId: job.externalId,
-      sector: job.sector,
-      sourceTier: job.sourceTier,
-      freshness: "current",
-    });
-    return {
-      ...normalized,
-      checkedAt: job.checkedAt,
-      evidenceBasis: "checked-at-source" as const,
-    };
-  });
-  const jobs = dedupePublishedJobs([...startupJobs, ...reviewedJobs])
-    .filter((job) => isPostingActiveAtRead(job, now))
-    .map((job) => ({ ...job, description: null }));
-  const sourceIds = [...new Set(jobs.map((job) => job.sourceId))].sort();
-  const sourceRuns: JobSourceRun[] = sourceIds.map((sourceId) => {
-    const sourceJobs = jobs.filter((job) => job.sourceId === sourceId);
-    const first = sourceJobs[0];
-    const lastSuccessfulAt =
-      sourceJobs
-        .map((job) => job.checkedAt)
-        .sort()
-        .at(-1) ?? generatedAt;
-    return {
-      sourceId,
-      organization:
-        first?.source.organization ?? first?.employer ?? "Unknown source",
-      collector:
-        sourceId === FORTY_THREE_NORTH_SOURCE_ID ? "consider" : "reviewed-seed",
-      status: "healthy",
-      attemptedAt: lastSuccessfulAt,
-      lastSuccessfulAt,
-      observed: sourceJobs.length,
-      published: sourceJobs.length,
-      previous: 0,
-      reason: null,
-    };
-  });
-  return {
-    schemaVersion: 1,
-    generatedAt,
-    jobs,
-    coverage: buildCoverage(jobs, sourceRuns),
-    sourceRuns,
-  };
 }
 
 function sourceIdFor(config: RuntimeCollectorConfig): string {
@@ -284,11 +217,7 @@ function normalizedPublishedJobs(
     )
     .filter((job) => isPostingActiveAtRead(job, now))
     .filter((job) => isWnyPosting(job, config))
-    .map((job) => ({
-      ...job,
-      checkedAt,
-      evidenceBasis: "checked-at-source" as const,
-    }));
+    .map((job) => publishedJob(job, checkedAt, "checked-at-source"));
 }
 
 /** Skip detail fetches for listings that are plainly outside WNY. */
@@ -371,11 +300,13 @@ async function fortyThreeNorthPartition(
       { timeoutMs: SOURCE_TIMEOUT_MS, maxResponseBytes: 8_000_000 },
     );
     const { complete, reason } = considerScanCompleteness(result);
-    const jobs: PublishedJob[] = result.jobs.map((raw) => ({
-      ...normalizeJobPosting({ ...raw, freshness: "current" }),
-      checkedAt: attemptedAt,
-      evidenceBasis: "source-reported",
-    }));
+    const jobs: PublishedJob[] = result.jobs.map((raw) =>
+      publishedJob(
+        normalizeJobPosting({ ...raw, freshness: "current" }),
+        attemptedAt,
+        "source-reported",
+      ),
+    );
     return {
       sourceId: FORTY_THREE_NORTH_SOURCE_ID,
       organization: "43North",
@@ -449,27 +380,48 @@ function difference(left: Set<string>, right: Set<string>): number {
   return [...left].filter((value) => !right.has(value)).length;
 }
 
+function emptySnapshot(now: Date): PublishedJobsSnapshot {
+  return {
+    schemaVersion: JOBS_SNAPSHOT_SCHEMA_VERSION,
+    generatedAt: now.toISOString(),
+    jobs: [],
+    coverage: buildCoverage([], []),
+    sourceRuns: [],
+  };
+}
+
+function snapshotErrors(snapshot: PublishedJobsSnapshot): string[] {
+  const parsed = PublishedJobsSnapshotSchema.safeParse(snapshot);
+  const schemaErrors = parsed.success
+    ? []
+    : parsed.error.issues
+        .slice(0, 5)
+        .map((issue) => `schema: ${issue.path.join(".")}: ${issue.message}`);
+  return [...schemaErrors, ...validatePublishedSnapshot(snapshot)];
+}
+
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   const now = new Date();
   const existing = readSnapshot();
-  const baseline = options.bootstrapOnly
-    ? bootstrapSnapshot(now)
-    : (existing ?? bootstrapSnapshot(now));
 
   if (options.validateOnly) {
-    const validationErrors = validatePublishedSnapshot(baseline);
+    if (!existing) {
+      throw new Error(`No published snapshot at ${snapshotPath}`);
+    }
+    const validationErrors = snapshotErrors(existing);
     const report: RefreshReport = {
       generatedAt: now.toISOString(),
       mode: "validate",
       requestedSource: options.sourceId,
-      previousPostingCount: baseline.jobs.length,
-      publishedPostingCount: baseline.jobs.length,
+      previousPostingCount: existing.jobs.length,
+      publishedPostingCount: existing.jobs.length,
       added: 0,
       removed: 0,
       validationErrors,
       published: false,
-      sourceRuns: baseline.sourceRuns,
+      sourceRuns: existing.sourceRuns,
+      facts: null,
     };
     atomicJsonWrite(reportPath, report);
     if (validationErrors.length > 0) {
@@ -479,32 +431,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  if (options.bootstrapOnly || !existing) {
-    const validationErrors = validatePublishedSnapshot(baseline);
-    if (validationErrors.length > 0) {
-      throw new Error(validationErrors.join("; "));
-    }
-    const report: RefreshReport = {
-      generatedAt: now.toISOString(),
-      mode: "bootstrap",
-      requestedSource: options.sourceId,
-      previousPostingCount: existing?.jobs.length ?? 0,
-      publishedPostingCount: baseline.jobs.length,
-      added: baseline.jobs.length,
-      removed: 0,
-      validationErrors,
-      published: !options.dryRun,
-      sourceRuns: baseline.sourceRuns,
-    };
-    if (!options.dryRun) {
-      atomicJsonWrite(snapshotPath, baseline);
-      writeOrganizationCatalog(baseline.jobs, baseline.generatedAt);
-    }
-    atomicJsonWrite(reportPath, report);
-    console.log(JSON.stringify(report, null, 2));
-    return;
-  }
-
+  const baseline = existing ?? emptySnapshot(now);
   const attemptedAt = now.toISOString();
   const includeFortyThreeNorth =
     !options.sourceId ||
@@ -538,11 +465,15 @@ async function main(): Promise<void> {
     ];
     attemptedRuns.set(partition.sourceId, applied.run);
   }
-  jobs = dedupePublishedJobs(
+  const activeJobs = dedupePublishedJobs(
     pruneExpiredUnattemptedJobs(jobs, new Set(attemptedRuns.keys()), now),
-  )
-    .filter((job) => isPostingActiveAtRead(job, now))
-    .map((job) => ({ ...job, description: null }));
+  ).filter((job) => isPostingActiveAtRead(job, now));
+  // Descriptions are read for facts here and never published.
+  const withFacts = await refreshJobFacts(activeJobs, baseline.jobs, {
+    cache: extractionCache,
+    create: isOpenAiConfigured() ? createStructuredResponse : null,
+  });
+  jobs = withFacts.jobs.map((job) => ({ ...job, description: null }));
 
   const sourceRuns = assembleSourceRuns(
     jobs,
@@ -550,13 +481,13 @@ async function main(): Promise<void> {
     attemptedRuns,
   );
   const candidate: PublishedJobsSnapshot = {
-    schemaVersion: 1,
+    schemaVersion: JOBS_SNAPSHOT_SCHEMA_VERSION,
     generatedAt: attemptedAt,
     jobs,
     coverage: buildCoverage(jobs, sourceRuns),
     sourceRuns,
   };
-  const validationErrors = validatePublishedSnapshot(candidate);
+  const validationErrors = snapshotErrors(candidate);
   if (
     baseline.jobs.length > 0 &&
     candidate.jobs.length < Math.floor(baseline.jobs.length * 0.7)
@@ -577,6 +508,7 @@ async function main(): Promise<void> {
     validationErrors,
     published: !options.dryRun && validationErrors.length === 0,
     sourceRuns,
+    facts: withFacts.report,
   };
   atomicJsonWrite(reportPath, report);
   if (validationErrors.length > 0) {

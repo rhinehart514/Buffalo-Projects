@@ -1,0 +1,24 @@
+{
+  "id": "nypa-journeyperson-pipefitter",
+  "sourceId": "new-york-power-authority-nypa-www-nypa-gov-careers",
+  "title": "Journeyperson Mechanic (Pipefitter specialty)",
+  "url": "https://careers.nypa.gov/job/Lewiston-Journeyperson-Mechanic-%28Pipefitter-specialty%29-NY-14092/1433266700/",
+  "capturedAt": "2026-09-25",
+  "description": "## **Summary**\n\nThis posting is for a journeyperson mechanic with the pipefitter specialty.  Only candidates who have completed a formal apprenticeship in this discipline may be considered.\n\n## **Responsibilities**\n\nUnder general supervision, performs all types of mechanical, civil and structural construction, maintenance and repair work on project features including reservoir, concrete dams, powerhouse, appurtenant structures and buildings, with marine equipment and all fixed or movable machinery and other equipment. The work will require one or more skills such as mechanic, machinist, welder, ironworker, blacksmith, millwright, carpenter, crane operator, rigger, plumber, pipefitter, sheet metal worker, mason, painter and auto mechanic.\n\nMeasure, cut and thread pipe to specifications and drawings, using tools such as saws, cutting torches, and pipe cutters, and threading machines and benders.  Use pipe grooving machines\n\nAssemble and secure pipes, tubes, fittings, and related equipment, according to specifications and drawings, by brazing, cementing, soldering, threading and/or other mechanical means such as compression or Victaulic fittings\n\nAttach pipes to walls, structures and fixtures, such as radiators or tanks, using brackets, clamps, and tools\n\nInspect, examine, and test installed systems and pipe lines, using pressure gauge, hydrostatic testing, observation, or other methods.\n\nModify, clean, and maintain pipe systems, units, fittings, and related machines and equipment, following specifications  and drawings and using hand and power tools.\n\nOperate motorized pumps to remove water from flooded manholes or facility floors.\n\n## **Knowledge, Skills and Abilities**\n\nMust be proficient in blueprint reading and interpretation in order to fabricate parts or components, assemble or disassemble components, sub-assemblies or complete machine assemblies\n\nMust be proficient in equipment setting techniques using precisions levels and other precision alignment tools and equipment\n\nMust be proficient in rigging machine parts, selection of rigging devices and equipment, use of hand signals, operating bridge cranes\n\nMust possess knowledge of basic work place safety practices, such as personal protective equipment and lock out/tag out procedures\n\nMust be proficient in the installation, replacement and repair of plumbing fixtures, devices, trim, etc.\n\n## **Education, Experience and Certifications**\n\nFour (4) years experience at the journeyperson level as a pipefitter or equivalent.\n\nMust have completed a fomral apprenticeship advancing to the level of journeyperson.\n\n## **Physical Requirements**\n\nMust be able to perform all tasks associated with the duties of a power house mechanic\nHourly rates for union-represented employees are collectively bargained by the New York Power Authority and IBEW. The negotiated pay rate for this position is $51.01 per hour.",
+  "expected": {
+    "pay": {
+      "min": 51.01,
+      "max": 51.01,
+      "period": "hour",
+      "currency": "USD"
+    },
+    "degree": null,
+    "experience": {
+      "minYears": 4,
+      "maxYears": null
+    },
+    "workMode": null,
+    "seniority": null,
+    "skills": ["blueprint reading", "rigging"]
+  }
+}

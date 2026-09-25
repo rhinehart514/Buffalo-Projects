@@ -76,17 +76,10 @@ const jsonPath = join(
   "jobs-research",
   "wave12-43north-snapshot.json",
 );
-const runtimeJsonPath = join(appRoot, "src", "data", "43north-jobs.json");
 mkdirSync(dirname(jsonPath), { recursive: true });
-mkdirSync(dirname(runtimeJsonPath), { recursive: true });
 writeFileSync(
   jsonPath,
   `${JSON.stringify({ metadata, jobs }, null, 2)}\n`,
-  "utf8",
-);
-writeFileSync(
-  runtimeJsonPath,
-  `${JSON.stringify({ metadata, jobs })}\n`,
   "utf8",
 );
 

@@ -1,4 +1,4 @@
-import type { ImageProvenance, ImageReviewState } from "./types";
+import type { ImageProvenance, ImageReviewState } from "./schema";
 
 export function normalizeImageProvenance(value: unknown): ImageProvenance {
   switch (value) {

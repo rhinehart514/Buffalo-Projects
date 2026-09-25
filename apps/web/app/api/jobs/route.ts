@@ -1,23 +1,27 @@
 import { NextResponse } from "next/server";
 
+import { matchesFactFilters } from "@/jobs/facts";
 import { getPublicJobs } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import {
+  OPPORTUNITY_KINDS,
+  SECTORS,
+  SOURCE_TIERS,
+  WORK_MODES,
+  type OpportunityKind,
+  type PublishedJob,
+  type Sector,
+  type SourceTier,
+  type WorkMode,
+} from "@/jobs/schema";
 import {
   postingCursorKey,
   cursorDate,
   encodeCursor,
-  disclosedPayFloor,
   isPublishableActive,
   toPublicJob,
   type CursorKey,
 } from "@/jobs/searchHelpers";
-import type {
-  NormalizedJobPosting,
-  OpportunityKind,
-  Sector,
-  SourceTier,
-  WorkMode,
-} from "@/jobs/types";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -29,55 +33,6 @@ const MAX_CURSOR_LENGTH = 512;
 const MAX_PAY = 1_000_000_000;
 const CACHE_CONTROL = "public, max-age=30, s-maxage=60, must-revalidate";
 
-const OPPORTUNITY_KINDS: readonly OpportunityKind[] = [
-  "job",
-  "internship",
-  "apprenticeship",
-  "civil_service_job",
-  "civil_service_exam",
-  "training",
-  "contract",
-  "temporary",
-  "unknown",
-];
-
-const SECTORS: readonly Sector[] = [
-  "education",
-  "healthcare",
-  "public_service",
-  "arts_culture",
-  "nonprofit_community",
-  "finance_insurance",
-  "professional_services",
-  "technology",
-  "manufacturing",
-  "construction_trades",
-  "energy_utilities",
-  "logistics_transportation",
-  "retail_hospitality_food",
-  "media",
-  "training_apprenticeship",
-  "multi_sector_board",
-  "unknown",
-];
-
-const WORK_MODES: readonly WorkMode[] = [
-  "onsite",
-  "hybrid",
-  "remote",
-  "unknown",
-];
-
-const SOURCE_TIERS: readonly SourceTier[] = [
-  "canonical-employer",
-  "official-public",
-  "official-program",
-  "staffing-agency",
-  "local-board",
-  "secondary",
-  "unknown",
-];
-
 interface JobsQuery {
   search: string | null;
   opportunityKind: OpportunityKind | null;
@@ -85,6 +40,9 @@ interface JobsQuery {
   workMode: WorkMode | null;
   sourceTier: SourceTier | null;
   minPay: number | null;
+  payDisclosed: boolean;
+  noDegreeRequired: boolean;
+  skill: string | null;
   newSince: Date | null;
   cursor: CursorKey | null;
   limit: number;
@@ -161,6 +119,28 @@ function parseMinPay(raw: string | null): number | null {
     );
   }
   return value;
+}
+
+function parseFlag(raw: string | null, label: string): boolean {
+  if (raw === null) {
+    return false;
+  }
+  const value = raw.trim().toLowerCase();
+  if (value !== "true" && value !== "false" && value !== "1" && value !== "0") {
+    throw new InvalidJobsQueryError(`${label} must be true or false`);
+  }
+  return value === "true" || value === "1";
+}
+
+function parseSkill(raw: string | null): string | null {
+  if (raw === null) {
+    return null;
+  }
+  const value = raw.trim();
+  if (value.length > 40) {
+    throw new InvalidJobsQueryError("skill must be 40 characters or fewer");
+  }
+  return value || null;
 }
 
 function parseNewSince(raw: string | null): Date | null {
@@ -247,6 +227,23 @@ function parseJobsQuery(searchParams: URLSearchParams): JobsQuery {
         "minPay",
       ),
     ),
+    payDisclosed: parseFlag(
+      readAlias(
+        searchParams,
+        ["payDisclosed", "pay-disclosed"],
+        "payDisclosed",
+      ),
+      "payDisclosed",
+    ),
+    noDegreeRequired: parseFlag(
+      readAlias(
+        searchParams,
+        ["noDegreeRequired", "no-degree-required", "noDegree"],
+        "noDegreeRequired",
+      ),
+      "noDegreeRequired",
+    ),
+    skill: parseSkill(readAlias(searchParams, ["skill"], "skill")),
     newSince: parseNewSince(
       readAlias(searchParams, ["newSince", "new-since", "since"], "newSince"),
     ),
@@ -277,7 +274,7 @@ function compareCursorKeys(left: CursorKey, right: CursorKey): number {
   return 0;
 }
 
-function searchText(posting: NormalizedJobPosting): string {
+function searchText(posting: PublishedJob): string {
   return [
     posting.title,
     posting.employer,
@@ -291,10 +288,7 @@ function searchText(posting: NormalizedJobPosting): string {
     .toLowerCase();
 }
 
-function matchesQuery(
-  posting: NormalizedJobPosting,
-  query: JobsQuery,
-): boolean {
+function matchesQuery(posting: PublishedJob, query: JobsQuery): boolean {
   if (
     query.search &&
     !searchText(posting).includes(query.search.toLowerCase())
@@ -310,17 +304,20 @@ function matchesQuery(
   if (query.sector !== null && posting.sector !== query.sector) {
     return false;
   }
-  if (query.workMode !== null && posting.workMode !== query.workMode) {
-    return false;
-  }
   if (query.sourceTier !== null && posting.sourceTier !== query.sourceTier) {
     return false;
   }
-  if (query.minPay !== null) {
-    const floor = disclosedPayFloor(posting);
-    if (floor === null || floor < query.minPay) {
-      return false;
-    }
+  if (
+    !matchesFactFilters(posting, {
+      workMode: query.workMode,
+      minPay: query.minPay,
+      payPeriod: null,
+      payDisclosed: query.payDisclosed,
+      noDegreeRequired: query.noDegreeRequired,
+      skill: query.skill,
+    })
+  ) {
+    return false;
   }
   if (query.newSince !== null) {
     const postedAt = posting.postedAt ? new Date(posting.postedAt) : null;

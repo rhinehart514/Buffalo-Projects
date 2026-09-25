@@ -5,6 +5,7 @@ import {
   validateBuffaloModuleManifest,
 } from "@buffalo/module-contracts";
 
+import { publishedJob } from "./facts";
 import { normalizeJobPosting } from "./normalize";
 import type { PublishedJob } from "./publishedSnapshot";
 import { applyCollectedPartition } from "./refresh";
@@ -40,9 +41,7 @@ function opening(
   });
 
   return {
-    ...normalized,
-    checkedAt: NOW.toISOString(),
-    evidenceBasis: "checked-at-source",
+    ...publishedJob(normalized, NOW.toISOString(), "checked-at-source"),
     ...overrides,
   };
 }

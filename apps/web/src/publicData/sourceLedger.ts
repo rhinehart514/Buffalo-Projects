@@ -1,19 +1,20 @@
 import { z } from "zod";
 
-export const SOURCE_LEDGER_RUN_STATUSES = [
+export const SourceLedgerRunStatusSchema = z.enum([
   "healthy",
   "partial",
   "retained",
   "failed",
   "not-run",
-] as const;
+]);
+export type SourceLedgerRunStatus = z.infer<typeof SourceLedgerRunStatusSchema>;
 
 /** One bounded attempt to turn a source-owned inventory into public records. */
-export const SourceLedgerRunSchema = z.object({
+export const SourceLedgerRunSchema = z.strictObject({
   sourceId: z.string().min(1),
   organization: z.string().min(1),
   collector: z.string().min(1),
-  status: z.enum(SOURCE_LEDGER_RUN_STATUSES),
+  status: SourceLedgerRunStatusSchema,
   attemptedAt: z.string().nullable(),
   lastSuccessfulAt: z.string().nullable(),
   observed: z.number().int().min(0),
@@ -21,8 +22,6 @@ export const SourceLedgerRunSchema = z.object({
   previous: z.number().int().min(0),
   reason: z.string().nullable(),
 });
-
-export type SourceLedgerRunStatus = (typeof SOURCE_LEDGER_RUN_STATUSES)[number];
 export type SourceLedgerRun = z.infer<typeof SourceLedgerRunSchema>;
 
 function validTimestamp(value: string | null): boolean {

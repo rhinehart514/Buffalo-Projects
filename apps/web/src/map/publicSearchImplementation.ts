@@ -27,6 +27,8 @@ export interface PublicSearchIntent {
   excludedTerms: string[];
   minimumAnnualPay: number | null;
   entryLevel: boolean;
+  /** The person asked for roles that need no degree. Read from their words only. */
+  noDegree: boolean;
   beginnerFriendly: boolean;
   criteria: PublicSearchCriterion[];
 }
@@ -374,6 +376,9 @@ function buildCriteria(
   if (intent.entryLevel) {
     add("entry-level", "Experience", "Entry-level or open to learners");
   }
+  if (intent.noDegree) {
+    add("no-degree", "Education", "No degree required", "required");
+  }
   if (intent.beginnerFriendly) {
     add("beginner", "Experience", "Beginners welcome");
   }
@@ -433,6 +438,10 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
     /\b(entry level|entry-level|junior|no experience|no degree|starting out)\b/.test(
       normalized,
     );
+  const noDegree =
+    /\b(no degree|no college degree|without a degree|degree not required|(do not|don't|dont) have a degree)\b/.test(
+      normalized,
+    );
   const beginnerFriendly =
     /\b(beginner|new to|learn|learning|starting out)\b/.test(normalized);
   const locationMatch =
@@ -448,6 +457,7 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
     ...sectors.flatMap((value) => value.split("_")),
     ...excludedTerms.flatMap((value) => value.split(/[ -]/)),
     ...(location?.split(" ") ?? []),
+    ...(noDegree ? ["no", "degree", "required", "without", "college"] : []),
   ]);
   const base = {
     query,
@@ -475,6 +485,7 @@ export function buildLocalSearchIntent(rawQuery: string): PublicSearchIntent {
     excludedTerms,
     minimumAnnualPay: parseMinimumAnnualPay(query),
     entryLevel,
+    noDegree,
     beginnerFriendly,
   };
   return { ...base, criteria: buildCriteria(base) };
@@ -595,6 +606,7 @@ export function normalizePublicSearchIntent(
     ]),
     minimumAnnualPay,
     entryLevel: raw.entryLevel ?? semanticFallback.entryLevel,
+    noDegree: semanticFallback.noDegree,
     beginnerFriendly: raw.beginnerFriendly ?? semanticFallback.beginnerFriendly,
   };
   return { ...base, criteria: buildCriteria(base) };
@@ -625,6 +637,7 @@ function openingText(
       opening.sector,
       opening.workMode,
       opening.employmentType,
+      ...opening.skills,
     ].join(" "),
   );
 }
@@ -639,10 +652,16 @@ function scoreOpening(
   const why: string[] = [];
   const gaps: string[] = [];
   const roleMatches = includesAny(title, intent.roleTerms);
+  const skillMatches = intent.roleTerms.filter((term) =>
+    opening.skills.includes(cleanText(term)),
+  );
   const broaderMatches = includesAny(text, intent.terms);
   if (roleMatches.length) {
     score += Math.min(36, roleMatches.length * 12);
     why.push(`Role matches ${roleMatches.slice(0, 2).join(" and ")}`);
+  } else if (skillMatches.length) {
+    score += Math.min(36, skillMatches.length * 12);
+    why.push(`The posting asks for ${skillMatches.slice(0, 2).join(" and ")}`);
   } else if (broaderMatches.length) {
     score += Math.min(24, broaderMatches.length * 6);
     why.push(`Listing mentions ${broaderMatches.slice(0, 2).join(" and ")}`);
@@ -708,6 +727,15 @@ function scoreOpening(
     } else {
       score -= 100;
       gaps.push("Disclosed pay is below the requested minimum");
+    }
+  }
+  if (intent.noDegree) {
+    if (opening.noDegreeRequired) {
+      score += 24;
+      why.push("The posting says no degree is required");
+    } else {
+      score -= 100;
+      gaps.push("The posting does not say a degree is optional");
     }
   }
   if (intent.entryLevel) {
@@ -824,7 +852,8 @@ export function rankPublicMapItems(
     intent.workModes.length ||
     intent.employmentTypes.length ||
     intent.minimumAnnualPay !== null ||
-    intent.entryLevel,
+    intent.entryLevel ||
+    intent.noDegree,
   );
   const hasSelectedRequestedLayer = intent.requestedLayers.some((layer) =>
     layerSet.has(layer),
@@ -858,6 +887,7 @@ export function rankPublicMapItems(
     intent.excludedTerms.length ||
     intent.minimumAnnualPay !== null ||
     intent.entryLevel ||
+    intent.noDegree ||
     intent.beginnerFriendly,
   );
   if (!hasContentConstraints) {

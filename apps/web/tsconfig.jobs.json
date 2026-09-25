@@ -7,5 +7,11 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["scripts/refresh-jobs.ts", "scripts/data-changes.ts"]
+  "include": [
+    "next-env.d.ts",
+    "src/types/env.d.ts",
+    "scripts/refresh-jobs.ts",
+    "scripts/jobs-eval.ts",
+    "scripts/data-changes.ts"
+  ]
 }

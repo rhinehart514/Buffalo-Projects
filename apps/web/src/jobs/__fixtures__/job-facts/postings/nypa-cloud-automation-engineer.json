@@ -1,0 +1,34 @@
+{
+  "id": "nypa-cloud-automation-engineer",
+  "sourceId": "new-york-power-authority-nypa-www-nypa-gov-careers",
+  "title": "Senior Cloud Orchestration Automation Engineer",
+  "url": "https://careers.nypa.gov/job/White-Plains-Senior-Cloud-Orchestration-Automation-Engineer-NY-10601/1409681200/",
+  "capturedAt": "2026-09-25",
+  "description": "## **Summary**\n\nAs NYPA’s technical and digital landscape continues to evolve to ensure we meet the increasing demand for clean energy across New York State, the **Senior Cloud Orchestration Automation Engineer** will play a pivotal role in advancing automation throughout our infrastructure. This position is essential to the successful modernization and efficiency of our IT operations.\n\nThe Senior Cloud Orchestration Automation Engineer is a key member of the Cloud and Core Services Architecture & Automation team. This role focuses on designing, implementing, and maintaining secure, scalable, and fully automated cloud infrastructure across hybrid and multi‑cloud environments.\n\n**Core Responsibilities**\n\n*   Lead automation initiatives across the IT organization to increase efficiency and reduce manual processes.\n*   Work closely with Infrastructure, Networking, Application Development, and other IT teams to design and implement automated workflows, using strong communication and relationship‑building skills.\n*   Support the AI Center of Excellence (AI CoE) by streamlining the delivery of AI use cases and enabling scalable, repeatable solution patterns.\n\n**The ideal candidate has deep experience with:**\n\n*   Infrastructure‑as‑code (IaC), workflow orchestration, and cloud‑native automation\n*   Tools such as Terraform, Ansible, ARM templates, GitHub/GitHub Actions\n*   Advanced scripting in Python and other programming languages\n*   DevSecOps principles, including secure‑by‑design practices, policy‑as‑code, CI/CD pipelines with integrated security, and secrets/certificate management\n*   The candidate will be responsible for building resilient, compliant, and highly repeatable automation frameworks aligned with enterprise cybersecurity and digital architecture standards.\n\n**Key Activities**\n\n*   Partner with teams across Infrastructure, Application Development, and Networking to automate processes and develop joint automation initiatives.\n*   Automate provisioning, scaling, configuration, and operational tasks across hybrid environments.\n*   Develop infrastructure‑as‑code using Terraform, Ansible, and related tools; maintain strong Python scripting capabilities.\n*   Manage automation scripts, workflows, and versioning using GitHub.\n*   Collaborate with the AI CoE to support new use cases by provisioning cloud infrastructure, establishing governance, and assisting with proof‑of‑concept efforts.\n*   Build automated provisioning and deployment workflows that enable rapid, scalable solution delivery across multiple use cases.\n\n## **Responsibilities**\n\n*   Conduct thorough analysis of client/user requirements, design, develop and test the software to meet defined specifications including the ability to uncover, comprehend, and document complex business requirements, challenges, and processes.\n*   Lead efforts to uncover, comprehend, and document complex business requirements, challenges, and processes.\n*   Assist with developing and finalizing RFIs, RFPs and questionnaires in conjunction with IT partners and business stakeholders.\n*   Develop designs, layouts, and documentation to identify project requirements and how specific aspects will be integrated cohesively.\n*   Ensure project teams uncover, comprehend, and document complex business requirements, challenges, and processes.\n*   Responsible for the technical relationship with IT and Business leads, including managing product and solution briefings, proof-of-concept work, coordination of additional technical resources, and obtaining business requirements and translates these into a Solution Design.\n*   Remain abreast of industry news, technology products, platforms, and partners to ensure you and your team provide and maintain a deep industry and ecosystem expertise.\n\n## **Knowledge, Skills and Abilities**\n\n*   Demonstrated ability to lead a project team's effort to engineer and deliver EA deliverables with minimal supervision.\n*   Exceptional verbal and written communication skills with the ability to effectively communicate with a diverse group of customers, partners, and colleagues.\n*   Demonstrated ability to quickly learn, understand, and work with new emerging technologies, methodologies, and solutions.\n*   Experience of identifying and selecting software solutions to business needs including Commercial of the Shelf (COTS), SaaS and PaaS applications.\n*   Knowledgeable in advanced concepts of cloud computing, datacenter consolidation, IT infrastructure services, cyber security, data management services, etc.\n*   Knowledge of advanced network administration and security principles and practices related to architecture.\n*   Advanced knowledge of most industry-standard solution engineering, application architecture and systems integration approaches and concepts.\n\n## **Education, Experience and Certifications**\n\n*   Bachelor’s degree in an IT related field preferred.\n*   Minimum 6 years or more experience of providing solution engineering, application architecture and systems integration services for technology projects preferred.\n*   Experience in analyzing business and application requirements and present architectural solutions.\n*   Knowledge of EA and SA principles and frameworks.\n*   Professional experience in architecting/operating solutions built on public cloud platforms with Architecture certification preferred.\n\n## **Physical Requirements**\n\nOvernight travel to the various NYPA locations within New York State.\n\nThe New York Power Authority is committed to providing fair, competitive, and market-informed compensation. The estimated salary range for this position is: $145,000 - $181,000. The salary offered will be determined based on the successful candidates’ relevant experience, knowledge, skills, and abilities.",
+  "expected": {
+    "pay": {
+      "min": 145000,
+      "max": 181000,
+      "period": "year",
+      "currency": "USD"
+    },
+    "degree": {
+      "requirement": "preferred",
+      "level": "bachelor"
+    },
+    "experience": {
+      "minYears": 6,
+      "maxYears": null
+    },
+    "workMode": null,
+    "seniority": "senior",
+    "skills": [
+      "terraform",
+      "ansible",
+      "arm templates",
+      "github",
+      "github actions",
+      "python"
+    ]
+  }
+}

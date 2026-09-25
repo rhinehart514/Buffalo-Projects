@@ -1,0 +1,45 @@
+{
+  "pay": {
+    "value": { "min": 145000, "max": 181000, "period": "year" },
+    "quote": "The estimated salary range for this position is: $145,000 - $181,000."
+  },
+  "degree": {
+    "value": { "requirement": "preferred", "level": "bachelor" },
+    "quote": "Bachelor’s degree in an IT related field preferred."
+  },
+  "experience": {
+    "value": { "minYears": 6, "maxYears": null },
+    "quote": "Minimum 6 years or more experience of providing solution engineering"
+  },
+  "workMode": {
+    "value": "hybrid",
+    "quote": "secure, scalable, and fully automated cloud infrastructure across hybrid"
+  },
+  "seniority": {
+    "value": "senior",
+    "quote": "Senior Cloud Orchestration Automation Engineer"
+  },
+  "skills": [
+    {
+      "value": "Terraform",
+      "quote": "Tools such as Terraform, Ansible, ARM templates, GitHub/GitHub Actions"
+    },
+    {
+      "value": "Ansible",
+      "quote": "Tools such as Terraform, Ansible, ARM templates, GitHub/GitHub Actions"
+    },
+    {
+      "value": "ARM templates",
+      "quote": "Tools such as Terraform, Ansible, ARM templates, GitHub/GitHub Actions"
+    },
+    {
+      "value": "GitHub Actions",
+      "quote": "Tools such as Terraform, Ansible, ARM templates, GitHub/GitHub Actions"
+    },
+    {
+      "value": "Python",
+      "quote": "Advanced scripting in Python and other programming languages"
+    },
+    { "value": "CI/CD", "quote": "CI/CD pipelines with integrated security" }
+  ]
+}

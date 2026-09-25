@@ -1,0 +1,25 @@
+{
+  "pay": {
+    "value": { "min": 21.5, "max": 25.5, "period": "hour" },
+    "quote": "Hiring Compensation Range: $21.50 - $22.50 hourly"
+  },
+  "degree": {
+    "value": { "requirement": "required", "level": "high_school" },
+    "quote": "High School diploma or GED required."
+  },
+  "experience": {
+    "value": { "minYears": 1, "maxYears": null },
+    "quote": "One (1) year of experience working in a high volume pharmacy, or equivalent setting, required"
+  },
+  "workMode": {
+    "value": "hybrid",
+    "quote": "This is a hybrid position with onsite attendance required at our Williamsville location."
+  },
+  "seniority": { "value": null, "quote": null },
+  "skills": [
+    {
+      "value": "CPhT",
+      "quote": "National Pharmacy Technician Certification (CPhT) preferred."
+    }
+  ]
+}

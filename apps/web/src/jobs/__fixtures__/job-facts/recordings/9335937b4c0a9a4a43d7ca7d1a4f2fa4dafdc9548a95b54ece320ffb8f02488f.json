@@ -1,0 +1,14 @@
+{
+  "pay": { "value": null, "quote": null },
+  "degree": {
+    "value": { "requirement": "required", "level": "high_school" },
+    "quote": "High school diploma required"
+  },
+  "experience": { "value": null, "quote": null },
+  "workMode": {
+    "value": "onsite",
+    "quote": "are expected to report to campus so that these services will continue without disruption"
+  },
+  "seniority": { "value": null, "quote": null },
+  "skills": []
+}

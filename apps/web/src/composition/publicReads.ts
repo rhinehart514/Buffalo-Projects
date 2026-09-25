@@ -10,6 +10,12 @@ import {
   eventUpcomingDate,
 } from "@/events/publicIndex";
 import {
+  annualMinimumPay,
+  factWorkMode,
+  noDegreeRequired,
+  skillTags,
+} from "@/jobs/facts";
+import {
   applicationUrl,
   collectionSlug,
   employerName,
@@ -47,6 +53,9 @@ export interface PublishedOpeningRead {
   readonly workMode?: string;
   readonly employmentType?: string;
   readonly annualMinimumPay?: number | null;
+  /** The posting says no degree is needed (see noDegreeRequired). */
+  readonly noDegreeRequired?: boolean;
+  readonly skills?: readonly string[];
 }
 
 export interface PublishedEventRead {
@@ -132,9 +141,11 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       openingKind: job.opportunityKind,
       opportunityKind: job.opportunityKind,
       sector: job.sector,
-      workMode: job.workMode,
+      workMode: factWorkMode(job),
       employmentType: job.employmentType,
-      annualMinimumPay: job.compensation?.annualMin ?? null,
+      annualMinimumPay: annualMinimumPay(job),
+      noDegreeRequired: noDegreeRequired(job),
+      skills: skillTags(job),
     };
   });
   const events = PUBLIC_EVENTS.map((event): PublishedEventRead => {

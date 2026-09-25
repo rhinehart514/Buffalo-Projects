@@ -1,9 +1,12 @@
 import { isPostingActiveAtRead } from "./activeEvidence";
+import { factWorkMode } from "./facts";
 import type {
   CompensationPeriod,
   CompensationProvenance,
+  JobFacts,
   NormalizedJobPosting,
-} from "./types";
+  PublishedJob,
+} from "./schema";
 
 export interface CursorKey {
   postedAt: string | null;
@@ -53,18 +56,6 @@ export function encodeCursor(posting: NormalizedJobPosting): string {
   ).toString("base64url");
 }
 
-export function disclosedPayFloor(
-  posting: NormalizedJobPosting,
-): number | null {
-  const compensation = posting.compensation;
-  if (compensation?.provenance !== "disclosed") {
-    return null;
-  }
-  return compensation.min != null && Number.isFinite(compensation.min)
-    ? compensation.min
-    : null;
-}
-
 export function isPublishableActive(
   posting: NormalizedJobPosting,
   now: Date,
@@ -111,7 +102,7 @@ function publicImage(posting: NormalizedJobPosting) {
   };
 }
 
-function publicLocation(posting: NormalizedJobPosting) {
+function publicLocation(posting: PublishedJob) {
   const { city, region, country } = posting.location;
   return {
     display:
@@ -121,11 +112,23 @@ function publicLocation(posting: NormalizedJobPosting) {
     city: city ?? null,
     region: region ?? null,
     country: country ?? null,
-    workMode: posting.workMode,
+    workMode: factWorkMode(posting),
   };
 }
 
-export function toPublicJob(posting: NormalizedJobPosting, checkedAt: string) {
+/** Fact values with the posting text that states each one. */
+function publicFacts(facts: JobFacts) {
+  return {
+    pay: facts.pay,
+    degree: facts.degree,
+    experience: facts.experience,
+    workMode: facts.workMode,
+    seniority: facts.seniority,
+    skills: facts.skills.map((skill) => skill.value),
+  };
+}
+
+export function toPublicJob(posting: PublishedJob, checkedAt: string) {
   const source = posting.source;
   const location = publicLocation(posting);
   return {
@@ -136,7 +139,7 @@ export function toPublicJob(posting: NormalizedJobPosting, checkedAt: string) {
     employer: posting.employer,
     opportunityKind: posting.opportunityKind,
     sector: posting.sector,
-    workMode: posting.workMode,
+    workMode: factWorkMode(posting),
     employmentType: posting.employmentType,
     sourceTier: posting.sourceTier,
     freshness: posting.freshness,
@@ -148,6 +151,7 @@ export function toPublicJob(posting: NormalizedJobPosting, checkedAt: string) {
     applicationUrl: posting.applicationUrl,
     location,
     compensation: publicCompensation(posting.compensation),
+    facts: publicFacts(posting.facts),
     image: publicImage(posting),
     source: {
       id: posting.sourceId,
