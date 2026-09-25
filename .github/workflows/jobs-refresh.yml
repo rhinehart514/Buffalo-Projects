@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  # data:triage files or updates one open "data-triage" issue.
+  issues: write
 
 concurrency:
   group: jobs-refresh-${{ github.event.repository.default_branch }}
@@ -64,11 +66,44 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: pnpm --filter @buffalo/web events:refresh
 
-      - name: Run focused jobs and events tests
-        run: pnpm --filter @buffalo/web exec vitest run job events
+      - name: Record typed changes and first-seen dates
+        run: pnpm --filter @buffalo/web data:changes
+
+      - name: Run focused jobs, events, and changes tests
+        run: pnpm --filter @buffalo/web exec vitest run job events changes
 
       - name: Typecheck web package
         run: pnpm --filter @buffalo/web typecheck && pnpm --filter @buffalo/web typecheck:jobs
+
+      - name: Triage sources that need attention
+        if: always()
+        # Triage reports on the refresh; it must never block publishing.
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: pnpm --filter @buffalo/web data:triage
+
+      - name: File or update the triage issue
+        if: always()
+        # Triage reports on the refresh; it must never block publishing.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          report=apps/web/artifacts/data-triage.json
+          test -f "$report" || exit 0
+          if [[ "$(jq '.attentionCount' "$report")" -eq 0 ]]; then
+            echo "No sources need attention."
+            exit 0
+          fi
+          issue="$(gh issue list --label data-triage --state open --json number --jq '.[0].number')"
+          if [[ -n "$issue" ]]; then
+            gh issue edit "$issue" --body-file apps/web/artifacts/data-triage.md
+          else
+            gh label create data-triage --color D93F0B --description "Data sources that need attention" 2>/dev/null || true
+            gh issue create --title "Data sources need attention" --label data-triage --body-file apps/web/artifacts/data-triage.md
+          fi
 
       - name: Upload refresh report
         if: always()
@@ -78,6 +113,9 @@ jobs:
           path: |
             apps/web/artifacts/jobs-refresh-report.json
             apps/web/artifacts/events-refresh-report.json
+            apps/web/artifacts/data-changes.json
+            apps/web/artifacts/data-triage.md
+            apps/web/artifacts/data-triage.json
           if-no-files-found: warn
           retention-days: 30
 
@@ -85,7 +123,11 @@ jobs:
         id: publish
         shell: bash
         run: |
-          published=(apps/web/src/data/jobs-snapshot.json apps/web/src/data/buffalo-events.json)
+          published=(
+            apps/web/src/data/jobs-snapshot.json
+            apps/web/src/data/buffalo-events.json
+            apps/web/src/data/first-seen.json
+          )
           git add -- "${published[@]}"
 
           if git diff --cached --quiet; then
@@ -94,7 +136,7 @@ jobs:
             exit 0
           fi
 
-          unexpected="$(git diff --cached --name-only | grep -vxF -e "${published[0]}" -e "${published[1]}" || true)"
+          unexpected="$(git diff --cached --name-only | grep -vxF -e "${published[0]}" -e "${published[1]}" -e "${published[2]}" || true)"
           if [[ -n "$unexpected" ]]; then
             echo "Refusing to commit unexpected generated paths:"
             echo "$unexpected"
