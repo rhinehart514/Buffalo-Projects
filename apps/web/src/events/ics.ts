@@ -14,7 +14,16 @@ export interface FeedParseResult {
   pastCount: number;
   /** Events the reader cannot represent yet, with the reason. */
   rejected: string[];
+  /**
+   * For AI-read records only: record id to the page text behind each field,
+   * so a person can check the model's reading before approving a source.
+   */
+  evidence?: Record<string, EventEvidence>;
 }
+
+export type EventEvidence = Partial<
+  Record<"name" | "date" | "startTime" | "endTime" | "venue" | "url", string>
+>;
 
 const dateFormat = new Intl.DateTimeFormat("en-CA", {
   timeZone: EVENT_TIME_ZONE,
@@ -28,7 +37,7 @@ const timeFormat = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 
-function localDate(date: Date): string {
+export function localDate(date: Date): string {
   return dateFormat.format(date);
 }
 
@@ -37,14 +46,18 @@ function dateOrCadence(start: ICAL.Time, end: ICAL.Time | null): string {
   if (start.isDate) {
     return localDate(start.toJSDate());
   }
-  const startDate = start.toJSDate();
-  const range = end
-    ? `${timeFormat.format(startDate)} to ${timeFormat.format(end.toJSDate())}`
-    : timeFormat.format(startDate);
-  return `${localDate(startDate)} ${range}`;
+  return dateTimeRange(start.toJSDate(), end?.toJSDate() ?? null);
 }
 
-function slug(value: string): string {
+/** "2026-09-29 4:30 PM to 6:00 PM" in Buffalo time. */
+export function dateTimeRange(start: Date, end: Date | null): string {
+  const range = end
+    ? `${timeFormat.format(start)} to ${timeFormat.format(end)}`
+    : timeFormat.format(start);
+  return `${localDate(start)} ${range}`;
+}
+
+export function eventSlug(value: string): string {
   return value
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -55,7 +68,7 @@ function slug(value: string): string {
     .replace(/-+$/g, "");
 }
 
-function hostAllowed(url: string, feed: EventFeed): boolean {
+export function hostAllowed(url: string, feed: EventFeed): boolean {
   try {
     const parsed = new URL(url);
     return (
@@ -83,7 +96,7 @@ function eventUrl(event: ICAL.Event, feed: EventFeed): string | null {
 }
 
 /** Meetup omits LOCATION entirely, so an empty location is unknown, not online. */
-function isOnline(location: string): boolean {
+export function isOnline(location: string): boolean {
   return (
     /^https?:\/\//i.test(location) ||
     /\b(?:online|virtual|zoom)\b/i.test(location)
@@ -146,9 +159,9 @@ export function parseIcsFeed(
       continue;
     }
 
-    const baseId = `${slug(event.summary) || feed.id}-${startDate}`;
+    const baseId = `${eventSlug(event.summary) || feed.id}-${startDate}`;
     const id = ids.has(baseId)
-      ? `${baseId}-${slug(event.uid).slice(-8)}`
+      ? `${baseId}-${eventSlug(event.uid).slice(-8)}`
       : baseId;
     ids.add(id);
 
