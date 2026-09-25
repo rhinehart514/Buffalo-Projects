@@ -20,20 +20,27 @@ export const EventSourceRecordSchema = z
     eventFamily: z.string().min(1),
     type: z.string(),
     status: z.string(),
-    /** Original source cadence text; never replace it with a derived date. */
-    dateOrCadence: z.string(),
+    dateOrCadence: z
+      .string()
+      .describe(
+        "The source's own date or cadence wording; never a derived date.",
+      ),
     host: z.string().min(1),
     venue: z.string(),
     audience: z.string(),
-    sourceUrl: z.url({ protocol: /^https$/ }),
+    sourceUrl: z
+      .url({ protocol: /^https$/ })
+      .describe("The organizer's page; the organizer remains authoritative."),
     imagePath: z.string().startsWith("/events/").nullable(),
     imageAlt: z.string().min(1).nullable(),
     imageSourceUrl: z.url({ protocol: /^https$/ }).nullable(),
-    /** Derived sort key only. */
-    startDate: isoDate.nullable(),
+    startDate: isoDate.nullable().describe("Derived sort key only."),
     isRecurring: z.boolean(),
-    /** Feed that produced the record; null for hand-curated rows. */
-    feedId: z.string().min(1).nullable(),
+    feedId: z
+      .string()
+      .min(1)
+      .nullable()
+      .describe("Feed that produced the record; null for hand-curated rows."),
   })
   .refine(
     (record) =>
@@ -53,14 +60,22 @@ export type EventsArtifact = z.infer<typeof EventsArtifactSchema>;
 
 /** A source record after identity resolution: the shape Buffalo publishes. */
 export const PublishedEventSchema = EventSourceRecordSchema.safeExtend({
-  /** When Buffalo Projects last read the source. */
-  checkedAt: z.iso.datetime(),
-  /** Every dated occurrence named in dateOrCadence, ascending. */
-  occurrenceDates: z.array(isoDate),
+  checkedAt: z.iso
+    .datetime()
+    .describe("When Buffalo Projects last read the source."),
+  occurrenceDates: z
+    .array(isoDate)
+    .describe("Every date named in dateOrCadence, ascending."),
   seriesId: z.string().min(1),
   source: SourceIdentitySchema,
   organization: OrganizationIdentitySchema,
-  place: PlaceIdentitySchema.nullable(),
+  place: PlaceIdentitySchema.nullable().describe(
+    "Null when online or unknown.",
+  ),
+}).meta({
+  title: "Buffalo Projects published event",
+  description:
+    "An independently organized Buffalo or Western New York event as Buffalo Projects publishes it. The credited organizer remains authoritative; missing facts stay empty instead of being guessed.",
 });
 
 export type PublishedEvent = z.infer<typeof PublishedEventSchema>;

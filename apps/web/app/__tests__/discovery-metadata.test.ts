@@ -36,6 +36,7 @@ const machineManifest = (await getPublicFacts().json()) as {
     planned_flagship_space?: string;
   };
   trust_boundaries: string[];
+  machine_context: { record_schemas: Record<string, string> };
 };
 
 describe("public discovery metadata", () => {
@@ -242,5 +243,14 @@ describe("public discovery metadata", () => {
       "dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt",
     );
     expect(homepageSource).toContain('from "@/jobs/publishedSnapshot"');
+  });
+
+  it("points agents at every published record schema", () => {
+    expect(machineManifest.machine_context.record_schemas).toEqual({
+      event: "https://buffaloprojects.com/schemas/event.json",
+    });
+    expect(llmsText).toContain(
+      "- event: https://buffaloprojects.com/schemas/event.json",
+    );
   });
 });
