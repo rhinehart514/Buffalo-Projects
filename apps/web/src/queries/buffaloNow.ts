@@ -7,6 +7,7 @@ import {
 import { readPublishedBuffalo } from "@/composition/publicReads";
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { LocalEventTiming } from "@/events/eventTiming";
+import type { PublicMapOpeningAttributes } from "@/map/types";
 import { createDerivedPublicOrganizationLookup } from "@/organizations/publicIndex";
 
 export interface BuffaloNowJob {
@@ -38,8 +39,7 @@ export interface BuffaloNowJob {
   readonly workMode?: string;
   readonly employmentType?: string;
   readonly annualMinimumPay?: number | null;
-  readonly noDegreeRequired?: boolean;
-  readonly degreeBasis?: "posting" | "classified" | null;
+  readonly attributes?: PublicMapOpeningAttributes;
   readonly skills?: readonly string[];
   /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
   readonly builderFit?: number | null;
@@ -226,8 +226,7 @@ export function getBuffaloNowProjection(
       workMode: job.workMode,
       employmentType: job.employmentType,
       annualMinimumPay: job.annualMinimumPay,
-      noDegreeRequired: job.noDegreeRequired,
-      degreeBasis: job.degreeBasis,
+      attributes: job.attributes,
       skills: job.skills,
       builderFit: job.builderFit,
     });

@@ -6,7 +6,19 @@ import {
   normalizePublicSearchIntent,
   rankPublicMapItems,
 } from "./publicSearch";
-import type { PublicMapItem } from "./types";
+import { listingChecks, postingChecks } from "./searchChecks";
+import type { PublicMapItem, PublicMapOpening } from "./types";
+
+function openingOf(
+  item: PublicMapItem | undefined,
+  id: string,
+): PublicMapOpening {
+  const opening = item?.openings?.find((candidate) => candidate.id === id);
+  if (!opening) {
+    throw new Error(`No opening ${id}`);
+  }
+  return opening;
+}
 
 const items: PublicMapItem[] = [
   {
@@ -42,8 +54,11 @@ const items: PublicMapItem[] = [
         workMode: "onsite",
         employmentType: "full_time",
         annualMinimumPay: 55_000,
-        noDegreeRequired: true,
-        degreeBasis: "posting",
+        attributes: {
+          workMode: { value: "onsite", basis: "posting", confidence: null },
+          degree: { value: "not_required", basis: "posting", confidence: null },
+          seniority: null,
+        },
         builderFit: null,
         skills: ["figma"],
       },
@@ -62,8 +77,11 @@ const items: PublicMapItem[] = [
         workMode: "remote",
         employmentType: "full_time",
         annualMinimumPay: 130_000,
-        noDegreeRequired: false,
-        degreeBasis: null,
+        attributes: {
+          workMode: { value: "remote", basis: "posting", confidence: null },
+          degree: null,
+          seniority: null,
+        },
         builderFit: null,
         skills: [],
       },
@@ -158,8 +176,11 @@ const acceptanceItems: PublicMapItem[] = [
         workMode: "onsite",
         employmentType: "full_time",
         annualMinimumPay: 45_000,
-        noDegreeRequired: false,
-        degreeBasis: null,
+        attributes: {
+          workMode: { value: "onsite", basis: "posting", confidence: null },
+          degree: null,
+          seniority: null,
+        },
         builderFit: null,
         skills: [],
       },
@@ -188,8 +209,11 @@ const acceptanceItems: PublicMapItem[] = [
         workMode: "onsite",
         employmentType: "full_time",
         annualMinimumPay: 60_000,
-        noDegreeRequired: false,
-        degreeBasis: null,
+        attributes: {
+          workMode: { value: "onsite", basis: "posting", confidence: null },
+          degree: null,
+          seniority: null,
+        },
         builderFit: null,
         skills: [],
       },
@@ -229,7 +253,7 @@ describe("public search", () => {
     );
   });
 
-  it("ranks a matching opening and exposes why plus unconfirmed constraints", () => {
+  it("ranks a matching posting and checks each criterion it meets", () => {
     const intent = normalizePublicSearchIntent(
       "entry-level community design in Buffalo",
       { entryLevel: true, workModes: { accepted: ["onsite"], rejected: [] } },
@@ -237,10 +261,36 @@ describe("public search", () => {
     const matches = rankPublicMapItems(items, intent, ["job"]);
 
     expect(matches[0]).toMatchObject({
-      id: "organization:community-lab",
-      matchingOpeningIds: ["designer"],
+      itemId: "organization:community-lab",
+      postingId: "designer",
     });
-    expect(matches[0]?.why.join(" ")).toMatch(/Role matches|entry-level/i);
+    expect(postingChecks(openingOf(items[0], "designer"), intent)).toEqual([
+      {
+        criterion: "sector",
+        label: "Nonprofit Community",
+        status: "met",
+        basis: "posting",
+      },
+      {
+        criterion: "work-mode",
+        label: "On site",
+        status: "met",
+        basis: "posting",
+      },
+      // "Junior" in the title is the posting's own entry-level language.
+      {
+        criterion: "entry-level",
+        label: "Entry-level",
+        status: "met",
+        basis: "posting",
+      },
+      {
+        criterion: "location",
+        label: "Near Buffalo",
+        status: "met",
+        basis: "posting",
+      },
+    ]);
   });
 
   it("ranks a follow-up from its resolved standalone meaning", () => {
@@ -257,8 +307,8 @@ describe("public search", () => {
       "entry-level software jobs that are remote",
     );
     expect(rankPublicMapItems(items, intent, ["job"])[0]).toMatchObject({
-      id: "organization:community-lab",
-      matchingOpeningIds: ["engineer"],
+      itemId: "organization:community-lab",
+      postingId: "engineer",
     });
   });
 
@@ -274,8 +324,8 @@ describe("public search", () => {
     );
 
     expect(rankPublicMapItems(items, intent, ["job"])[0]).toMatchObject({
-      id: "organization:community-lab",
-      matchingOpeningIds: ["engineer"],
+      itemId: "organization:community-lab",
+      postingId: "engineer",
     });
   });
 
@@ -288,10 +338,17 @@ describe("public search", () => {
 
     const matches = rankPublicMapItems(items, intent, ["job"]);
     expect(matches[0]).toMatchObject({
-      id: "organization:community-lab",
-      matchingOpeningIds: ["designer"],
+      itemId: "organization:community-lab",
+      postingId: "designer",
     });
-    expect(matches[0]?.why).toContain("The posting says no degree is required");
+    expect(
+      postingChecks(openingOf(items[0], "designer"), intent),
+    ).toContainEqual({
+      criterion: "no-degree",
+      label: "No degree",
+      status: "met",
+      basis: "posting",
+    });
   });
 
   it("says when a no-degree answer was classified rather than stated", () => {
@@ -300,16 +357,96 @@ describe("public search", () => {
       ...organization!,
       openings: organization!.openings!.map((opening) =>
         opening.id === "designer"
-          ? { ...opening, degreeBasis: "classified" as const }
+          ? {
+              ...opening,
+              attributes: {
+                ...opening.attributes,
+                degree: {
+                  value: "preferred" as const,
+                  basis: "classified" as const,
+                  confidence: 0.91,
+                },
+              },
+            }
           : opening,
       ),
     };
-    const matches = rankPublicMapItems(
-      [classified],
-      buildLocalSearchIntent("jobs with no degree required"),
-      ["job"],
+    const intent = buildLocalSearchIntent("jobs with no degree required");
+    const matches = rankPublicMapItems([classified], intent, ["job"]);
+    expect(matches.map((match) => match.postingId)).toEqual(["designer"]);
+    expect(
+      postingChecks(openingOf(classified, "designer"), intent),
+    ).toContainEqual({
+      criterion: "no-degree",
+      label: "No degree",
+      status: "met",
+      basis: "classified",
+    });
+    // A posting silent on education is unknown, never a match.
+    expect(
+      postingChecks(openingOf(classified, "engineer"), intent),
+    ).toContainEqual({
+      criterion: "no-degree",
+      label: "Degree not stated",
+      status: "unknown",
+      basis: null,
+    });
+  });
+
+  it("ranks a stated senior level below entry-level when entry-level was asked", () => {
+    const [organization] = items;
+    const senior: PublicMapItem = {
+      ...organization!,
+      openings: organization!.openings!.map((opening) =>
+        opening.id === "engineer"
+          ? {
+              ...opening,
+              attributes: {
+                ...opening.attributes,
+                seniority: {
+                  value: "senior" as const,
+                  basis: "classified" as const,
+                  confidence: 0.97,
+                },
+              },
+            }
+          : opening,
+      ),
+    };
+    const intent = buildLocalSearchIntent("entry level remote software jobs");
+
+    expect(rankPublicMapItems([senior], intent, ["job"])).toEqual([]);
+    expect(postingChecks(openingOf(senior, "engineer"), intent)).toContainEqual(
+      {
+        criterion: "entry-level",
+        label: "Entry-level",
+        status: "unmet",
+        basis: "classified",
+      },
     );
-    expect(matches[0]?.why).toContain("Classified as not requiring a degree");
+  });
+
+  it("says a pay floor is unknown when the posting states no pay", () => {
+    const intent = buildLocalSearchIntent("jobs that pay at least 60k");
+    const silent = {
+      ...openingOf(items[0], "designer"),
+      annualMinimumPay: null,
+    };
+
+    expect(postingChecks(silent, intent)).toContainEqual({
+      criterion: "pay",
+      label: "Pay not stated",
+      status: "unknown",
+      basis: null,
+    });
+    expect(
+      postingChecks(openingOf(items[0], "engineer"), intent),
+    ).toContainEqual({
+      criterion: "pay",
+      label: "Pay $60,000+",
+      status: "met",
+      basis: "posting",
+    });
   });
 
   it("matches skill tags read from the posting", () => {
@@ -318,7 +455,7 @@ describe("public search", () => {
       buildLocalSearchIntent("figma jobs"),
       ["job"],
     );
-    expect(matches[0]?.matchingOpeningIds).toEqual(["designer"]);
+    expect(matches[0]?.postingId).toBe("designer");
   });
 
   it("finds a beginner-safe event without treating it as a job", () => {
@@ -329,15 +466,22 @@ describe("public search", () => {
     const matches = rankPublicMapItems(items, intent, ["event"]);
 
     expect(matches).toHaveLength(1);
-    expect(matches[0]?.id).toBe("event:build-night");
-    expect(matches[0]?.why.join(" ")).toMatch(/beginner|learning/i);
+    expect(matches[0]?.itemId).toBe("event:build-night");
+    expect(listingChecks(items[1]!, intent)).toEqual([
+      {
+        criterion: "beginner",
+        label: "Beginner-friendly",
+        status: "met",
+        basis: "posting",
+      },
+    ]);
   });
 
   it("does not return a listing that contains an explicit exclusion", () => {
     const intent = normalizePublicSearchIntent("design but not senior", {});
     const matches = rankPublicMapItems(items, intent, ["job"]);
 
-    expect(matches[0]?.matchingOpeningIds).toEqual(["designer"]);
+    expect(matches[0]?.postingId).toBe("designer");
   });
 
   it("keeps words, places, pay, and exclusions with the parser", () => {
@@ -426,7 +570,7 @@ describe("public search", () => {
       "job",
       "event",
       "place",
-    ]).map((match) => match.id);
+    ]).map((match) => match.itemId);
 
     expect(ids).toContain("event:build-night");
     expect(ids).not.toContain("event:3d-printer-class");
@@ -441,7 +585,7 @@ describe("public search", () => {
     });
     const matches = rankPublicMapItems(items, intent, ["job"]);
 
-    expect(matches[0]?.matchingOpeningIds).toEqual(["engineer"]);
+    expect(matches[0]?.postingId).toBe("engineer");
   });
 
   it("understands a comma-formatted salary as a required pay floor", () => {
@@ -462,9 +606,7 @@ describe("public search", () => {
 
     expect(intent.excludedTerms).toContain("remote");
     expect(intent.workModes).not.toContain("remote");
-    expect(matches.flatMap((match) => match.matchingOpeningIds)).not.toContain(
-      "engineer",
-    );
+    expect(matches.map((match) => match.postingId)).not.toContain("engineer");
   });
 
   it("does not return a known contradictory schedule", () => {
@@ -472,9 +614,7 @@ describe("public search", () => {
     const matches = rankPublicMapItems(items, intent, ["job"]);
 
     expect(intent.sectors).not.toContain("arts_culture");
-    expect(matches.flatMap((match) => match.matchingOpeningIds)).not.toContain(
-      "designer",
-    );
+    expect(matches.map((match) => match.postingId)).not.toContain("designer");
   });
 
   it("treats a generic layer noun as browsing that visible layer", () => {
@@ -485,11 +625,11 @@ describe("public search", () => {
       "event",
     ]);
 
-    expect(matches.map((match) => match.id)).toEqual([
+    expect(matches.map((match) => match.itemId)).toEqual([
       "organization:community-lab",
     ]);
-    expect(matches[0]?.matchingOpeningIds).toEqual([]);
-    expect(mixedLayerMatches.map((match) => match.id)).toEqual([
+    expect(matches[0]?.postingId).toBeNull();
+    expect(mixedLayerMatches.map((match) => match.itemId)).toEqual([
       "organization:community-lab",
     ]);
   });
@@ -516,7 +656,7 @@ describe("public search", () => {
     expect(mixed.requestedLayers).toEqual(["job", "event"]);
     expect(
       rankPublicMapItems(acceptanceItems, mixed, ["job", "event", "place"]).map(
-        (match) => match.id,
+        (match) => match.itemId,
       ),
     ).toEqual(
       expect.arrayContaining([
@@ -542,8 +682,8 @@ describe("public search", () => {
       ["job"],
     );
 
-    expect(aiEvents.map((match) => match.id)).toContain("event:ai-webinar");
-    expect(constructionInAmherst.map((match) => match.id)).not.toContain(
+    expect(aiEvents.map((match) => match.itemId)).toContain("event:ai-webinar");
+    expect(constructionInAmherst.map((match) => match.itemId)).not.toContain(
       "organization:amherst-health",
     );
   });
@@ -631,7 +771,7 @@ describe("public search", () => {
         "job",
         "event",
         "place",
-      ]).map((match) => match.id);
+      ]).map((match) => match.itemId);
 
       for (const id of include) {
         expect(ids, `expected ${id} for ${query}`).toContain(id);

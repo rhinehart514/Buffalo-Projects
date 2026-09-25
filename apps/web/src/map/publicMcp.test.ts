@@ -37,8 +37,11 @@ const items: PublicMapItem[] = [
         workMode: "onsite",
         employmentType: "full_time",
         annualMinimumPay: 42_000,
-        noDegreeRequired: false,
-        degreeBasis: null,
+        attributes: {
+          workMode: { value: "onsite", basis: "posting", confidence: null },
+          degree: null,
+          seniority: null,
+        },
         builderFit: null,
         skills: [],
       },
@@ -57,8 +60,11 @@ const items: PublicMapItem[] = [
         workMode: "onsite",
         employmentType: "full_time",
         annualMinimumPay: null,
-        noDegreeRequired: false,
-        degreeBasis: null,
+        attributes: {
+          workMode: { value: "onsite", basis: "posting", confidence: null },
+          degree: null,
+          seniority: { value: "senior", basis: "classified", confidence: 0.96 },
+        },
         builderFit: null,
         skills: [],
       },
@@ -83,17 +89,45 @@ describe("findWhatMatters", () => {
     );
 
     expect(result.results).toHaveLength(1);
+    expect(result.mode).toBe("local");
+    expect(result.filters).toMatchObject({
+      resultTypes: ["job"],
+      sectors: ["healthcare"],
+      entryLevel: true,
+      locations: ["amherst"],
+    });
     expect(result.results[0]).toMatchObject({
-      kind: "job",
+      kind: "organization",
       title: "Example Health",
-      freshness: "Checked Aug 25",
-      detailsUrl: "https://buffalo.test/jobs/employer/example-health",
+      path: "https://buffalo.test/jobs/employer/example-health",
+      totalOpenings: 2,
+      matchingOpenings: 1,
     });
-    expect(result.results[0]?.openings[0]).toMatchObject({
+    const [posting] =
+      result.results[0]?.kind === "organization"
+        ? result.results[0].postings
+        : [];
+    expect(posting).toMatchObject({
       id: "health-assistant",
-      actionUrl: "https://jobs.example.com/health-assistant",
-      detailsUrl: "https://buffalo.test/jobs/health-assistant",
+      sourceUrl: "https://jobs.example.com/health-assistant",
+      detailPath: "https://buffalo.test/jobs/health-assistant",
     });
+    expect(posting?.checks).toEqual(
+      expect.arrayContaining([
+        {
+          criterion: "entry-level",
+          label: "Entry-level",
+          status: "met",
+          basis: "posting",
+        },
+        {
+          criterion: "location",
+          label: "Near Amherst",
+          status: "met",
+          basis: "posting",
+        },
+      ]),
+    );
     expect(JSON.stringify(result)).not.toMatch(
       /uid|token|apiKey|privateProject|absolutePath/i,
     );
@@ -109,6 +143,6 @@ describe("findWhatMatters", () => {
     );
 
     expect(result.results).toEqual([]);
-    expect(result.boundaries.freshness).toContain("Do not present");
+    expect(result.boundaries.freshness).toContain("do not present");
   });
 });

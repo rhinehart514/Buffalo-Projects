@@ -1,11 +1,13 @@
 import "server-only";
 
-import type { Questions } from "@typesafe-ai/sdk";
+import type { JsonValue, Question, Questions } from "@typesafe-ai/sdk";
 import { z } from "zod";
 
 import {
+  applyClarifications,
   buildLocalSearchIntent,
   describeIntent,
+  intentFilters,
   normalizePublicSearchIntent,
   rankPublicMapItems,
   SEARCH_EMPLOYMENT_TYPES,
@@ -15,12 +17,28 @@ import {
   type PublicSearchConversationTurn,
   type PublicSearchDecision,
   type PublicSearchIntent,
-  type PublicSearchMatch,
   type PublicSearchMode,
   type SearchEmploymentType,
   type SearchSector,
   type SearchWorkMode,
 } from "./publicSearch";
+import { JUDGEABLE_CRITERIA, type JudgeableCriterion } from "./searchChecks";
+import {
+  clarification,
+  type ClarificationAnswers,
+  type ClarificationId,
+  type CriterionCheck,
+  type PublicSearchRequest,
+  type PublicSearchResponse,
+} from "./searchContract";
+import {
+  checkHits,
+  groupSearchResults,
+  hitKey,
+  searchCatalog,
+  type PublicSearchHit,
+  type SearchCatalog,
+} from "./searchResults";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
 import { checkRateLimit } from "@/lib/rateLimit";
@@ -62,6 +80,13 @@ export const INTERPRETATION_GATES = {
   entryLevel: { accept: 0.7, reject: 0.3 },
   beginnerFriendly: { accept: 0.7, reject: 0.3 },
   goal: { accept: 0.7, reject: 0.3 },
+  /**
+   * A work style the person typed prompts a question only near a coin flip.
+   * Live, "remote" alone scored 0.53, while "entry level remote software
+   * jobs" scored 0.79 to 0.80 across runs, straddling the 0.8 filter gate:
+   * that is a yes, not doubt.
+   */
+  clarifyWorkMode: { accept: 0.7, reject: 0.3 },
 } as const satisfies Record<string, ConfidenceGate>;
 
 /**
@@ -75,16 +100,25 @@ export const INTERPRETATION_GATES = {
  */
 export const RERANK = {
   pool: 40,
+  /**
+   * Postings judged per organization, so one large employer with a hundred
+   * equally matching openings cannot fill the whole judged pool.
+   */
+  perOrganization: 3,
   jevWeight: 0.6,
   /** On relevance 0..1: 0.25 is rubric level 1, 0.5 level 2, 0.75 level 3. */
   relevance: { accept: 0.6, reject: 0.25 },
   /** A broad-recall candidate must at least partly fit (rubric level 2). */
   widenedMinimum: 0.5,
+  /** Soft criteria (entry-level, beginner-friendly, topic) judged per result. */
+  softCriterion: { accept: 0.7, reject: 0.3 },
 } as const satisfies {
   pool: number;
+  perOrganization: number;
   jevWeight: number;
   relevance: ConfidenceGate;
   widenedMinimum: number;
+  softCriterion: ConfidenceGate;
 };
 
 /** An interactive search cannot wait out the batch client's 10s x 3 attempts. */
@@ -240,6 +274,11 @@ export function resolveFollowUp(
 export interface InterpretedPublicSearch {
   intent: PublicSearchIntent;
   mode: PublicSearchMode;
+  /**
+   * Decisions Jev was unsure about that would change results. Empty in local
+   * mode: without Jev there is no calibrated doubt to act on.
+   */
+  unsure: ClarificationId[];
 }
 
 /** Every interpretation answer is a yes/no except the goal choice. */
@@ -256,29 +295,75 @@ function yes(answers: InterpretationAnswers, key: string): number {
   return answer.noul;
 }
 
-function decision<T extends string>(
+interface GatedValue<T extends string> {
+  value: T;
+  probability: number;
+  outcome: GateOutcome;
+}
+
+function outcomes<T extends string>(
   answers: InterpretationAnswers,
   prefix: string,
   values: readonly T[],
   thresholds: ConfidenceGate,
+): GatedValue<T>[] {
+  return values.map((value) => {
+    const probability = yes(answers, `${prefix}_${value}`);
+    return { value, probability, outcome: gate(probability, thresholds) };
+  });
+}
+
+function decision<T extends string>(
+  gated: readonly GatedValue<T>[],
 ): PublicSearchDecision<T> {
-  const outcomes = values.map((value) => ({
-    value,
-    outcome: gate(yes(answers, `${prefix}_${value}`), thresholds),
-  }));
   const pick = (outcome: GateOutcome) =>
-    outcomes
+    gated
       .filter((entry) => entry.outcome === outcome)
       .map(({ value }) => value);
   return { accepted: pick("accept"), rejected: pick("reject") };
 }
 
-function gatedBoolean(
-  probability: number,
-  thresholds: ConfidenceGate,
-): boolean | undefined {
-  const outcome = gate(probability, thresholds);
+function gatedBoolean(outcome: GateOutcome): boolean | undefined {
   return outcome === "unsure" ? undefined : outcome === "accept";
+}
+
+/**
+ * Which unsure decisions deserve a question: the kind of result when nothing
+ * settled it, a work style the words named but Jev finds a coin flip ("remote"
+ * alone), and entry-level when the words did not already ask for it. A work
+ * style nobody mentioned is never asked about: live, Jev leans "on site"
+ * (0.27 to 0.47) for any job request, the same physical-work habit the job
+ * classifier showed, and that is not doubt about what the person wants.
+ */
+function unsureDecisions(
+  intent: PublicSearchIntent,
+  layers: readonly GatedValue<PublicMapLayer>[],
+  workModes: readonly GatedValue<SearchWorkMode>[],
+  entryLevel: GateOutcome,
+): ClarificationId[] {
+  const unsure = (entry: { outcome: GateOutcome }) =>
+    entry.outcome === "unsure";
+  const ids: ClarificationId[] = [];
+  if (
+    !intent.requestedLayers.length &&
+    layers.some((entry) => entry.value !== "place" && unsure(entry))
+  ) {
+    ids.push("resultType");
+  }
+  if (
+    workModes.some(
+      (entry) =>
+        intent.workModes.includes(entry.value) &&
+        gate(entry.probability, INTERPRETATION_GATES.clarifyWorkMode) ===
+          "unsure",
+    )
+  ) {
+    ids.push("workMode");
+  }
+  if (entryLevel === "unsure" && !intent.entryLevel) {
+    ids.push("entryLevel");
+  }
+  return ids;
 }
 
 export async function interpretPublicSearchQuery(
@@ -300,13 +385,14 @@ export async function interpretPublicSearchQuery(
         summary: `Refining the earlier search: “${resolvedQuery}”`,
       })
     : buildLocalSearchIntent(query);
+  const localOnly = { intent: local, mode: "local" as const, unsure: [] };
   if (!jev.run || !local.query) {
-    return { intent: local, mode: "local" };
+    return localOnly;
   }
 
   try {
     if (!(await jev.spendBudget())) {
-      return { intent: local, mode: "local" };
+      return localOnly;
     }
     const result = await jev.run({
       state: { request: query.trim(), earlierTurns: recentTurns },
@@ -314,51 +400,63 @@ export async function interpretPublicSearchQuery(
     });
     const answers = InterpretationAnswersSchema.parse(result.answers);
     const makes = gatedBoolean(
-      answers.goal.probabilities.make ?? 0,
-      INTERPRETATION_GATES.goal,
+      gate(answers.goal.probabilities.make ?? 0, INTERPRETATION_GATES.goal),
+    );
+    const layers = outcomes(
+      answers,
+      "layer",
+      ["job", "event", "place"] as const,
+      INTERPRETATION_GATES.layer,
+    );
+    const workModes = outcomes(
+      answers,
+      "workMode",
+      SEARCH_WORK_MODES,
+      INTERPRETATION_GATES.workMode,
+    );
+    const entryLevel = gate(
+      yes(answers, "entryLevel"),
+      INTERPRETATION_GATES.entryLevel,
     );
     const intent = normalizePublicSearchIntent(query, {
       resolvedQuery: resolvedQuery ?? undefined,
       goal: makes === undefined ? undefined : makes ? "make" : "find",
-      requestedLayers: decision(
-        answers,
-        "layer",
-        ["job", "event", "place"] as const,
-        INTERPRETATION_GATES.layer,
-      ),
+      requestedLayers: decision(layers),
       sectors: decision(
-        answers,
-        "sector",
-        SEARCH_SECTORS,
-        INTERPRETATION_GATES.sector,
+        outcomes(
+          answers,
+          "sector",
+          SEARCH_SECTORS,
+          INTERPRETATION_GATES.sector,
+        ),
       ),
-      workModes: decision(
-        answers,
-        "workMode",
-        SEARCH_WORK_MODES,
-        INTERPRETATION_GATES.workMode,
-      ),
+      workModes: decision(workModes),
       employmentTypes: decision(
-        answers,
-        "employment",
-        SEARCH_EMPLOYMENT_TYPES,
-        INTERPRETATION_GATES.employmentType,
+        outcomes(
+          answers,
+          "employment",
+          SEARCH_EMPLOYMENT_TYPES,
+          INTERPRETATION_GATES.employmentType,
+        ),
       ),
-      entryLevel: gatedBoolean(
-        yes(answers, "entryLevel"),
-        INTERPRETATION_GATES.entryLevel,
-      ),
+      entryLevel: gatedBoolean(entryLevel),
       beginnerFriendly: gatedBoolean(
-        yes(answers, "beginnerFriendly"),
-        INTERPRETATION_GATES.beginnerFriendly,
+        gate(
+          yes(answers, "beginnerFriendly"),
+          INTERPRETATION_GATES.beginnerFriendly,
+        ),
       ),
     });
-    return { intent, mode: "jev" };
+    return {
+      intent,
+      mode: "jev",
+      unsure: unsureDecisions(intent, layers, workModes, entryLevel),
+    };
   } catch (error) {
     logger.warn("Jev search interpretation failed; using the local parser", {
       error: error instanceof Error ? error.message : "Unknown error",
     });
-    return { intent: local, mode: "local" };
+    return localOnly;
   }
 }
 
@@ -375,28 +473,36 @@ function clip(value: string | null | undefined, length: number): string | null {
   return value ? value.slice(0, length) : null;
 }
 
-function listing(item: PublicMapItem, match: PublicSearchMatch) {
-  const matching = new Set(match.matchingOpeningIds);
+/** What Jev reads about one result: published fields only. */
+function listing(
+  catalog: SearchCatalog,
+  hit: PublicSearchHit,
+): Record<string, JsonValue> {
+  const item = catalog.item(hit.itemId);
+  const opening = catalog.opening(hit);
+  if (opening && item) {
+    return {
+      kind: "job posting",
+      title: opening.title,
+      organization: item.title,
+      description: clip(opening.description, 300),
+      location: opening.locationLabel,
+      workMode: opening.workMode,
+      schedule: opening.employmentType,
+      sector: opening.sector,
+      pay: opening.compensation,
+      seniority: opening.attributes.seniority?.value ?? null,
+      skills: opening.skills.slice(0, 8),
+    };
+  }
   return {
-    kind: item.kind,
-    title: item.title,
-    organization: item.organization,
-    summary: clip(item.summary, 300),
-    location: item.locationLabel,
-    date: item.date,
-    facts: item.facts.slice(0, 6),
-    openings: (item.openings ?? [])
-      .filter((opening) => matching.has(opening.id))
-      .slice(0, 3)
-      .map((opening) => ({
-        title: opening.title,
-        description: clip(opening.description, 200),
-        location: opening.locationLabel,
-        workMode: opening.workMode,
-        schedule: opening.employmentType,
-        sector: opening.sector,
-        pay: opening.compensation,
-      })),
+    kind: item?.kind ?? "listing",
+    title: item?.title ?? "",
+    organization: item?.organization ?? "",
+    summary: clip(item?.summary, 300),
+    location: item?.locationLabel ?? "",
+    date: item?.date ?? null,
+    facts: item?.facts.slice(0, 6) ?? [],
   };
 }
 
@@ -408,35 +514,101 @@ function blendedScore(deterministic: number, relevance: number): number {
 }
 
 /**
- * Judges up to `RERANK.pool` results against the interpreted request in one
- * Jev call: the precise matches first, then `widened` candidates from broad
- * recall. Precise matches are reordered by the blended score; ones Jev
- * rejects move behind every unjudged match, and partial fits carry an honest
- * gap. A widened candidate appears only when Jev judges it at least a
- * partial fit.
+ * The judged pool: precise hits first, then broad recall, at most
+ * `RERANK.perOrganization` postings from any one organization.
  */
-export async function rerankPublicSearchMatches(
-  items: readonly PublicMapItem[],
-  matches: readonly PublicSearchMatch[],
+function judgedPool(
+  precise: readonly PublicSearchHit[],
+  widened: readonly PublicSearchHit[],
+) {
+  const preciseKeys = new Set(precise.map(hitKey));
+  const perItem = new Map<string, number>();
+  const pool: { hit: PublicSearchHit; precise: boolean }[] = [];
+  const candidates = [
+    ...precise.map((hit) => ({ hit, precise: true })),
+    ...widened
+      .filter((hit) => !preciseKeys.has(hitKey(hit)))
+      .map((hit) => ({ hit, precise: false })),
+  ];
+  for (const candidate of candidates) {
+    if (pool.length >= RERANK.pool) {
+      break;
+    }
+    const taken = perItem.get(candidate.hit.itemId) ?? 0;
+    if (candidate.hit.postingId !== null && taken >= RERANK.perOrganization) {
+      continue;
+    }
+    perItem.set(candidate.hit.itemId, taken + 1);
+    pool.push(candidate);
+  }
+  return pool;
+}
+
+function softQuestions(
+  hit: PublicSearchHit,
+  intent: PublicSearchIntent,
+): JudgeableCriterion[] {
+  const unknown = hit.checks
+    .filter(
+      (check): check is CriterionCheck & { criterion: JudgeableCriterion } =>
+        check.status === "unknown" && check.criterion in JUDGEABLE_CRITERIA,
+    )
+    .map((check) => check.criterion);
+  return intent.roleTerms.length ? [...unknown, "topic"] : unknown;
+}
+
+/** Settles an unknown soft check, or adds the topic check, from Jev's answer. */
+function judgedChecks(
+  checks: readonly CriterionCheck[],
+  judged: ReadonlyMap<JudgeableCriterion, number>,
+): CriterionCheck[] {
+  const settled = (criterion: JudgeableCriterion, probability: number) => {
+    const outcome = gate(probability, RERANK.softCriterion);
+    return outcome === "unsure"
+      ? null
+      : {
+          criterion,
+          label: JUDGEABLE_CRITERIA[criterion].label,
+          status: outcome === "accept" ? ("met" as const) : ("unmet" as const),
+          basis: "judged" as const,
+        };
+  };
+  const updated = checks.map((check) => {
+    const probability = judged.get(check.criterion as JudgeableCriterion);
+    return check.status === "unknown" && probability !== undefined
+      ? (settled(check.criterion as JudgeableCriterion, probability) ?? check)
+      : check;
+  });
+  const topic = judged.get("topic");
+  const topicCheck = topic === undefined ? null : settled("topic", topic);
+  return topicCheck ? [...updated, topicCheck] : updated;
+}
+
+const NoulOrScoreAnswers = z.record(
+  z.string(),
+  z.union([ScoreAnswerSchema, NoulAnswerSchema]),
+);
+
+/**
+ * Judges up to `RERANK.pool` postings, events, and places against the
+ * interpreted request in one Jev call: a relevance score for each, plus a
+ * yes/no for each soft criterion nothing published settles. Precise hits are
+ * reordered by the blended score; ones Jev rejects move behind every unjudged
+ * hit. A broad-recall hit appears only when Jev judges it at least a partial
+ * fit.
+ */
+export async function rerankPublicSearchHits(
+  catalog: SearchCatalog,
+  hits: readonly PublicSearchHit[],
   intent: PublicSearchIntent,
   run: JevRunner,
-  widened: readonly PublicSearchMatch[] = [],
-): Promise<PublicSearchMatch[]> {
-  const byId = new Map(items.map((item) => [item.id, item]));
-  const preciseIds = new Set(matches.map((match) => match.id));
-  const pool = [
-    ...matches,
-    ...widened.filter((match) => !preciseIds.has(match.id)),
-  ]
-    .slice(0, RERANK.pool)
-    .flatMap((match) => {
-      const item = byId.get(match.id);
-      return item ? [{ match, item, precise: preciseIds.has(match.id) }] : [];
-    });
+  widened: readonly PublicSearchHit[] = [],
+): Promise<PublicSearchHit[]> {
+  const pool = judgedPool(hits, widened);
   if (!pool.length) {
-    return [...matches];
+    return [...hits];
   }
-  const judgedIds = new Set(pool.map(({ match }) => match.id));
+  const asked = pool.map(({ hit }) => softQuestions(hit, intent));
   const result = await run({
     state: {
       request: intent.semanticQuery,
@@ -447,108 +619,138 @@ export async function rerankPublicSearchMatches(
       ),
     },
     questions: Object.fromEntries(
-      pool.map(({ match, item }, index) => [
-        `result_${index}`,
-        score(
-          {
-            question:
-              "How well does this published result fit the person's request?",
-            result: listing(item, match),
-          },
-          RELEVANCE_RUBRIC,
-        ),
-      ]),
+      pool.flatMap(({ hit }, index): [string, Question][] => {
+        const result = listing(catalog, hit);
+        return [
+          [
+            `result_${index}`,
+            score(
+              {
+                question:
+                  "How well does this published result fit the person's request?",
+                result,
+              },
+              RELEVANCE_RUBRIC,
+            ),
+          ],
+          ...(asked[index] ?? []).map((criterion): [string, Question] => [
+            `${criterion}_${index}`,
+            noul({ question: JUDGEABLE_CRITERIA[criterion].question, result }),
+          ]),
+        ];
+      }),
     ),
   });
-  const answers = z.record(z.string(), ScoreAnswerSchema).parse(result.answers);
-  const judged = pool.map(({ match, precise }, index) => {
+  const answers = NoulOrScoreAnswers.parse(result.answers);
+  const judgedKeys = new Set(pool.map(({ hit }) => hitKey(hit)));
+  const judged = pool.map(({ hit, precise }, index) => {
     const answer = answers[`result_${index}`];
-    if (!answer) {
+    if (answer?.type !== "score") {
       throw new Error(`Jev returned no score for result_${index}`);
+    }
+    const soft = new Map<JudgeableCriterion, number>();
+    for (const criterion of asked[index] ?? []) {
+      const reply = answers[`${criterion}_${index}`];
+      if (reply?.type !== "noul") {
+        throw new Error(`Jev returned no yes/no for ${criterion}_${index}`);
+      }
+      soft.set(criterion, reply.noul);
     }
     const relevance = {
       score: Math.max(0, Math.min(1, answer.score / TOP_LEVEL)),
       confidence: answer.confidence,
     };
-    const outcome = gate(relevance.score, RERANK.relevance);
-    const note =
-      outcome === "reject"
-        ? ["Judged unrelated to the request"]
-        : outcome === "unsure"
-          ? ["Judged a partial fit for the request"]
-          : [];
     return {
-      outcome,
+      outcome: gate(relevance.score, RERANK.relevance),
       precise,
       index,
-      match: {
-        ...match,
-        score: blendedScore(match.score, relevance.score),
-        why: precise
-          ? match.why
-          : ["Judged a fit for the request", ...match.why].slice(0, 3),
-        gaps: [...note, ...match.gaps].slice(0, 3),
+      hit: {
+        ...hit,
+        score: blendedScore(hit.score, relevance.score),
         relevance,
+        checks: judgedChecks(hit.checks, soft),
       },
     };
   });
   const ordered = judged
-    .filter(({ outcome, precise, match }) =>
+    .filter(({ outcome, precise, hit }) =>
       precise
         ? outcome !== "reject"
-        : match.relevance.score >= RERANK.widenedMinimum,
+        : hit.relevance.score >= RERANK.widenedMinimum,
     )
     .sort(
       (left, right) =>
-        right.match.score - left.match.score || left.index - right.index,
+        right.hit.score - left.hit.score || left.index - right.index,
     );
   const rejected = judged.filter(
     ({ outcome, precise }) => precise && outcome === "reject",
   );
   return [
-    ...ordered.map((entry) => entry.match),
-    ...matches.filter((match) => !judgedIds.has(match.id)),
-    ...rejected.map((entry) => entry.match),
+    ...ordered.map((entry) => entry.hit),
+    ...hits.filter((hit) => !judgedKeys.has(hitKey(hit))),
+    ...rejected.map((entry) => entry.hit),
   ];
 }
 
-export interface PublicMapSearch {
-  query: string;
-  history: readonly PublicSearchConversationTurn[];
-  layers: readonly PublicMapLayer[];
-  limit: number;
+export type PublicMapSearch = Pick<
+  PublicSearchRequest,
+  "query" | "history" | "layers" | "limit"
+> & { clarified?: ClarificationAnswers };
+
+/**
+ * A question is worth asking only when its answer filters what the person
+ * can see: jobs versus events needs both layers on, and work style or
+ * entry-level needs jobs to be in play.
+ */
+function isMaterial(
+  id: ClarificationId,
+  intent: PublicSearchIntent,
+  layers: readonly PublicMapLayer[],
+): boolean {
+  if (id === "resultType") {
+    return layers.includes("job") && layers.includes("event");
+  }
+  return (
+    layers.includes("job") &&
+    intent.goal === "find" &&
+    (!intent.requestedLayers.length || intent.requestedLayers.includes("job"))
+  );
 }
 
-export interface PublicMapSearchResult extends InterpretedPublicSearch {
-  matches: PublicSearchMatch[];
-}
-
-/** Interpret, retrieve, and (when Jev interpreted) judge one search. */
+/** Interpret, retrieve postings, (when Jev interpreted) judge, and group. */
 export async function searchPublicMap(
   search: PublicMapSearch,
   items: readonly PublicMapItem[],
   jev: PublicSearchJev,
-): Promise<PublicMapSearchResult> {
-  const { intent, mode } = await interpretPublicSearchQuery(
+): Promise<PublicSearchResponse> {
+  const clarified = search.clarified ?? {};
+  const interpreted = await interpretPublicSearchQuery(
     search.query,
     search.history,
     jev,
   );
-  const retrieved = rankPublicMapItems(
-    items,
+  const intent = applyClarifications(interpreted.intent, clarified);
+  const catalog = searchCatalog(items);
+  let hits = checkHits(
+    catalog,
+    rankPublicMapItems(items, intent, search.layers),
     intent,
-    search.layers,
-    Math.max(search.limit, RERANK.pool),
   );
-  let matches = retrieved;
-  if (mode === "jev" && jev.run) {
+  if (interpreted.mode === "jev" && jev.run) {
     try {
-      matches = await rerankPublicSearchMatches(
-        items,
-        retrieved,
+      hits = await rerankPublicSearchHits(
+        catalog,
+        hits,
         intent,
         jev.run,
-        rankPublicMapItems(items, intent, search.layers, RERANK.pool, "broad"),
+        checkHits(
+          catalog,
+          rankPublicMapItems(items, intent, search.layers, "broad").slice(
+            0,
+            RERANK.pool * RERANK.perOrganization,
+          ),
+          intent,
+        ),
       );
     } catch (error) {
       logger.warn("Jev rerank failed; keeping the deterministic order", {
@@ -556,5 +758,19 @@ export async function searchPublicMap(
       });
     }
   }
-  return { intent, mode, matches: matches.slice(0, search.limit) };
+  const question = interpreted.unsure.find(
+    (id) =>
+      clarified[id] === undefined && isMaterial(id, intent, search.layers),
+  );
+  return {
+    query: intent.query,
+    goal: intent.goal,
+    layers: search.layers,
+    mode: interpreted.mode,
+    interpretation: describeIntent(intent),
+    criteria: intent.criteria,
+    filters: intentFilters(intent),
+    clarification: question ? clarification(question) : null,
+    results: groupSearchResults(catalog, hits, search.limit),
+  };
 }
