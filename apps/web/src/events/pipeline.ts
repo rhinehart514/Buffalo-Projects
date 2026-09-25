@@ -1,11 +1,15 @@
-import type { EventSourceRecord } from "@/data/buffalo-events";
+import type {
+  EventSourceRecord,
+  PublishedEvent,
+  PublishedEventsSnapshot,
+} from "./schema";
+
 import {
   canonicalIdentityKey,
   organizationIdentity,
   placeIdentity,
   PUBLIC_IDENTITY_REGISTRY,
   sourceIdentity,
-  type OrganizationIdentity,
   type PlaceIdentity,
   type PublicIdentityRegistry,
   type SourceIdentity,
@@ -14,36 +18,6 @@ import {
   validateSourceLedgerRuns,
   type SourceLedgerRun,
 } from "@/publicData/sourceLedger";
-
-export interface PublishedEvent extends EventSourceRecord {
-  checkedAt: string;
-  occurrenceDates: readonly string[];
-  seriesId: string;
-  source: SourceIdentity;
-  organization: OrganizationIdentity;
-  place: PlaceIdentity | null;
-}
-
-export interface EventsSnapshotCoverage {
-  inputRecordCount: number;
-  publishedEventCount: number;
-  quarantinedRecordCount: number;
-  inactiveRecordCount: number;
-  sourceCount: number;
-  healthySourceCount: number;
-  partialSourceCount: number;
-  failedSourceCount: number;
-  organizationCount: number;
-  placeCount: number;
-}
-
-export interface PublishedEventsSnapshot {
-  schemaVersion: 1;
-  generatedAt: string;
-  events: PublishedEvent[];
-  coverage: EventsSnapshotCoverage;
-  sourceRuns: SourceLedgerRun[];
-}
 
 function required(value: string, label: string): string {
   const normalized = value.trim();

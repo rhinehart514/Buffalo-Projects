@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+import {
+  OrganizationIdentitySchema,
+  PlaceIdentitySchema,
+  SourceIdentitySchema,
+} from "@/publicData/identity";
+import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
+
 const isoDate = z.iso.date();
 
 /**
@@ -43,3 +50,46 @@ export const EventsArtifactSchema = z.object({
 });
 
 export type EventsArtifact = z.infer<typeof EventsArtifactSchema>;
+
+/** A source record after identity resolution: the shape Buffalo publishes. */
+export const PublishedEventSchema = EventSourceRecordSchema.safeExtend({
+  /** When Buffalo Projects last read the source. */
+  checkedAt: z.iso.datetime(),
+  /** Every dated occurrence named in dateOrCadence, ascending. */
+  occurrenceDates: z.array(isoDate),
+  seriesId: z.string().min(1),
+  source: SourceIdentitySchema,
+  organization: OrganizationIdentitySchema,
+  place: PlaceIdentitySchema.nullable(),
+});
+
+export type PublishedEvent = z.infer<typeof PublishedEventSchema>;
+
+export const EventsSnapshotCoverageSchema = z.object({
+  inputRecordCount: z.number().int().min(0),
+  publishedEventCount: z.number().int().min(0),
+  quarantinedRecordCount: z.number().int().min(0),
+  inactiveRecordCount: z.number().int().min(0),
+  sourceCount: z.number().int().min(0),
+  healthySourceCount: z.number().int().min(0),
+  partialSourceCount: z.number().int().min(0),
+  failedSourceCount: z.number().int().min(0),
+  organizationCount: z.number().int().min(0),
+  placeCount: z.number().int().min(0),
+});
+
+export type EventsSnapshotCoverage = z.infer<
+  typeof EventsSnapshotCoverageSchema
+>;
+
+export const PublishedEventsSnapshotSchema = z.object({
+  schemaVersion: z.literal(1),
+  generatedAt: z.iso.datetime(),
+  events: z.array(PublishedEventSchema),
+  coverage: EventsSnapshotCoverageSchema,
+  sourceRuns: z.array(SourceLedgerRunSchema),
+});
+
+export type PublishedEventsSnapshot = z.infer<
+  typeof PublishedEventsSnapshotSchema
+>;

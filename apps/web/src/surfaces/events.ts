@@ -4,7 +4,7 @@ import type {
   SurfaceProjectionInput,
 } from "@buffalo/surface-runtime";
 
-import type { PublishedEvent } from "@/events/pipeline";
+import type { PublishedEvent } from "@/events/schema";
 
 interface EventViewFields {
   readonly name: string;

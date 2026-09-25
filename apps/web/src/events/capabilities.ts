@@ -1,5 +1,5 @@
-import type { PublishedEvent } from "./pipeline";
 import { findPublicEvent } from "./publicIndex";
+import type { PublishedEvent } from "./schema";
 
 export interface FindPublishedEventInput {
   readonly id: string;

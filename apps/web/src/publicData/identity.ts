@@ -1,20 +1,26 @@
+import { z } from "zod";
+
 export type PublicEntityKind = "organization" | "place" | "source";
 
-export interface OrganizationIdentity {
-  id: string;
-  name: string;
-}
+export const OrganizationIdentitySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+});
 
-export interface PlaceIdentity {
-  id: string;
-  label: string;
-}
+export const PlaceIdentitySchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+});
 
-export interface SourceIdentity {
-  id: string;
-  ownerName: string;
-  canonicalUrl: string;
-}
+export const SourceIdentitySchema = z.object({
+  id: z.string().min(1),
+  ownerName: z.string().min(1),
+  canonicalUrl: z.string().min(1),
+});
+
+export type OrganizationIdentity = z.infer<typeof OrganizationIdentitySchema>;
+export type PlaceIdentity = z.infer<typeof PlaceIdentitySchema>;
+export type SourceIdentity = z.infer<typeof SourceIdentitySchema>;
 
 /** Evidence boundary used to keep an unreviewed identity local to its source. */
 export interface PublicIdentityEvidence {
