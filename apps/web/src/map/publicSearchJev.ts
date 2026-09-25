@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Questions } from "@typesafe-ai/sdk";
+import { z } from "zod";
 
 import {
   buildLocalSearchIntent,
@@ -231,12 +232,22 @@ export interface InterpretedPublicSearch {
   mode: PublicSearchMode;
 }
 
-function yes(answers: Record<string, unknown>, key: string): number {
-  return NoulAnswerSchema.parse(answers[key]).noul;
+/** Every interpretation answer is a yes/no except the goal choice. */
+const InterpretationAnswersSchema = z
+  .object({ goal: choiceAnswerSchema(SEARCH_GOALS) })
+  .catchall(NoulAnswerSchema);
+type InterpretationAnswers = z.infer<typeof InterpretationAnswersSchema>;
+
+function yes(answers: InterpretationAnswers, key: string): number {
+  const answer = answers[key];
+  if (answer?.type !== "noul") {
+    throw new Error(`Jev returned no yes/no answer for ${key}`);
+  }
+  return answer.noul;
 }
 
 function decision<T extends string>(
-  answers: Record<string, unknown>,
+  answers: InterpretationAnswers,
   prefix: string,
   values: readonly T[],
   thresholds: ConfidenceGate,
@@ -287,18 +298,18 @@ export async function interpretPublicSearchQuery(
     if (!(await jev.spendBudget())) {
       return { intent: local, mode: "local" };
     }
-    const { answers } = await jev.run({
+    const result = await jev.run({
       state: { request: query.trim(), earlierTurns: recentTurns },
       questions: interpretationQuestions(),
     });
-    const goal = choiceAnswerSchema(SEARCH_GOALS).parse(answers["goal"]);
+    const answers = InterpretationAnswersSchema.parse(result.answers);
     const makes = gatedBoolean(
-      goal.probabilities.make ?? 0,
+      answers.goal.probabilities.make ?? 0,
       INTERPRETATION_GATES.goal,
     );
     const intent = normalizePublicSearchIntent(query, {
-      ...(resolvedQuery ? { resolvedQuery } : {}),
-      ...(makes === undefined ? {} : { goal: makes ? "make" : "find" }),
+      resolvedQuery: resolvedQuery ?? undefined,
+      goal: makes === undefined ? undefined : makes ? "make" : "find",
       requestedLayers: decision(
         answers,
         "layer",
@@ -416,7 +427,7 @@ export async function rerankPublicSearchMatches(
     return [...matches];
   }
   const judgedIds = new Set(pool.map(({ match }) => match.id));
-  const { answers } = await run({
+  const result = await run({
     state: {
       request: intent.semanticQuery,
       interpretation: describeIntent(intent),
@@ -439,8 +450,12 @@ export async function rerankPublicSearchMatches(
       ]),
     ),
   });
+  const answers = z.record(z.string(), ScoreAnswerSchema).parse(result.answers);
   const judged = pool.map(({ match, precise }, index) => {
-    const answer = ScoreAnswerSchema.parse(answers[`result_${index}`]);
+    const answer = answers[`result_${index}`];
+    if (!answer) {
+      throw new Error(`Jev returned no score for result_${index}`);
+    }
     const relevance = {
       score: Math.max(0, Math.min(1, answer.score / TOP_LEVEL)),
       confidence: answer.confidence,

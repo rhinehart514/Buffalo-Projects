@@ -558,9 +558,9 @@ export interface PublicSearchDecision<T extends string> {
  */
 export interface RawPublicSearchIntent {
   /** Standalone meaning for a follow-up, assembled by code from earlier turns. */
-  resolvedQuery?: string;
+  resolvedQuery?: string | undefined;
   summary?: string;
-  goal?: SearchGoal;
+  goal?: SearchGoal | undefined;
   requestedLayers?: PublicSearchDecision<PublicMapLayer>;
   sectors?: PublicSearchDecision<SearchSector>;
   workModes?: PublicSearchDecision<SearchWorkMode>;

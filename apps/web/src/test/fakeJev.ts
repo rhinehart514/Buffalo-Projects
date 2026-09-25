@@ -13,15 +13,15 @@ import type { JevRunner } from "@/services/jev";
  * noul, a label for a choice, a rubric level for a score. Unlisted questions
  * get a confident "no", the first label, or level 0.
  */
-export type FakeJevAnswers = Record<string, number | string>;
+export type FakeJevAnswers = Partial<Record<string, number | string>>;
 
 function answer(question: Question, given: number | string | undefined) {
   switch (question.type) {
     case "noul":
-      return { type: "noul", noul: typeof given === "number" ? given : 0.02 };
+      return { type: "noul", noul: Number(given ?? 0.02) };
     case "choice": {
       const labels = Object.keys(question.criteria);
-      const chosen = typeof given === "string" ? given : labels[0]!;
+      const chosen = String(given ?? labels[0]);
       return {
         type: "choice",
         choice: chosen,
@@ -35,7 +35,7 @@ function answer(question: Question, given: number | string | undefined) {
       };
     }
     case "score": {
-      const level = typeof given === "number" ? given : 0;
+      const level = Number(given ?? 0);
       return {
         type: "score",
         score: level,
@@ -61,9 +61,9 @@ export function fakeJev(
     request: SystemOneRequest<Questions>,
   ) => FakeJevAnswers = () => ({}),
 ) {
-  return vi.fn(async (request: SystemOneRequest<Questions>) => {
+  return vi.fn<JevRunner>(async (request) => {
     const given = answers(request);
-    return {
+    const result = {
       model: "jev-fake",
       usage: { input_tokens: 100, output_tokens: 10 },
       answers: Object.fromEntries(
@@ -72,6 +72,9 @@ export function fakeJev(
           answer(question, given[name]),
         ]),
       ),
-    } as unknown as SystemOneResult<Questions>;
-  }) as unknown as JevRunner & ReturnType<typeof vi.fn>;
+    };
+    // SAFETY: `answer` builds each response from its question's own type and
+    // criteria, which is the shape SystemOneResult derives per question.
+    return result as SystemOneResult<typeof request.questions>;
+  });
 }

@@ -1,5 +1,6 @@
 import type { Questions, SystemOneRequest } from "@typesafe-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import { buildLocalSearchIntent, rankPublicMapItems } from "./publicSearch";
 import {
@@ -81,16 +82,20 @@ function jevWith(
   return { run, spendBudget } satisfies PublicSearchJev;
 }
 
+const ResultQuestionSchema = z.object({
+  instructions: z.object({ result: z.object({ title: z.string() }) }),
+});
+
 /** Rubric levels for the rerank call, keyed by result title. */
-function judge(levels: Record<string, number>) {
+function judge(levels: Partial<Record<string, number>>) {
   return (request: SystemOneRequest<Questions>): FakeJevAnswers =>
     Object.fromEntries(
       Object.entries(request.questions).flatMap(([name, question]) => {
-        const instructions = question.instructions as {
-          result?: { title: string };
-        } | null;
-        const title = instructions?.result?.title;
-        return title && title in levels ? [[name, levels[title]!]] : [];
+        const parsed = ResultQuestionSchema.safeParse(question);
+        const level = parsed.success
+          ? levels[parsed.data.instructions.result.title]
+          : undefined;
+        return level === undefined ? [] : [[name, level]];
       }),
     );
 }
@@ -217,12 +222,9 @@ describe("public search interpretation on Jev", () => {
   });
 
   it("falls back to the parser when Jev fails or answers off-contract", async () => {
-    const failing = {
-      run: vi.fn(async () => {
-        throw new Error("timeout");
-      }) as unknown as PublicSearchJev["run"],
-      spendBudget: async () => true,
-    };
+    const failing = jevWith(() => {
+      throw new Error("timeout");
+    });
     const malformed = jevWith(() => ({ goal: "browse" }));
 
     for (const jev of [failing, malformed]) {
