@@ -20,6 +20,14 @@ import {
 } from "../src/jobs/collectors";
 import { collectConfiguredSource } from "../src/jobs/acquisition";
 import { isPostingActiveAtRead } from "../src/jobs/activeEvidence";
+import {
+  refreshJobClassifications,
+  type JobClassificationReport,
+} from "../src/jobs/classify";
+import {
+  dedupeCrossSourceJobs,
+  type JobDedupeReport,
+} from "../src/jobs/crossSourceDedupe";
 import { publishedJob } from "../src/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
@@ -29,6 +37,7 @@ import {
   assembleSourceRuns,
   buildCoverage,
   dedupePublishedJobs,
+  FORTY_THREE_NORTH_SOURCE_ID,
   pruneExpiredUnattemptedJobs,
   validatePublishedSnapshot,
   type CollectedSourcePartition,
@@ -47,6 +56,7 @@ import {
   type JobOrganizationCatalog,
 } from "../src/organizations/jobOrganizations";
 import { fileExtractionCache } from "../src/services/groundedExtraction";
+import { jevRunner, rateLimited } from "../src/services/jev";
 import {
   createStructuredResponse,
   isOpenAiConfigured,
@@ -65,7 +75,8 @@ const reportPath = join(appRoot, "artifacts", "jobs-refresh-report.json");
 const extractionCache = fileExtractionCache(
   join(appRoot, ".cache", "extractions"),
 );
-const FORTY_THREE_NORTH_SOURCE_ID = "43north-jobs-43north-org-jobs";
+/** Jev's account limit. */
+const JEV_REQUESTS_PER_MINUTE = 1_200;
 const MAX_CONCURRENCY = 4;
 const SOURCE_TIMEOUT_MS = 45_000;
 
@@ -105,6 +116,8 @@ interface RefreshReport {
   published: boolean;
   sourceRuns: JobSourceRun[];
   facts: JobFactsReport | null;
+  dedupe: JobDedupeReport | null;
+  classifications: JobClassificationReport | null;
 }
 
 function parseArgs(argv: readonly string[]): CliOptions {
@@ -422,6 +435,8 @@ async function main(): Promise<void> {
       published: false,
       sourceRuns: existing.sourceRuns,
       facts: null,
+      dedupe: null,
+      classifications: null,
     };
     atomicJsonWrite(reportPath, report);
     if (validationErrors.length > 0) {
@@ -468,12 +483,25 @@ async function main(): Promise<void> {
   const activeJobs = dedupePublishedJobs(
     pruneExpiredUnattemptedJobs(jobs, new Set(attemptedRuns.keys()), now),
   ).filter((job) => isPostingActiveAtRead(job, now));
-  // Descriptions are read for facts here and never published.
-  const withFacts = await refreshJobFacts(activeJobs, baseline.jobs, {
+  // Without TYPESAFE_API_KEY only cached decisions apply; everything else
+  // keeps what the previous snapshot had.
+  const jev = jevRunner();
+  const run = jev ? rateLimited(jev, JEV_REQUESTS_PER_MINUTE) : null;
+  const deduped = await dedupeCrossSourceJobs(activeJobs, {
+    run,
+    cache: extractionCache,
+  });
+  // Descriptions are read for facts and classifications here and never published.
+  const withFacts = await refreshJobFacts(deduped.jobs, baseline.jobs, {
     cache: extractionCache,
     create: isOpenAiConfigured() ? createStructuredResponse : null,
   });
-  jobs = withFacts.jobs.map((job) => ({ ...job, description: null }));
+  const classified = await refreshJobClassifications(
+    withFacts.jobs,
+    baseline.jobs,
+    { run, cache: extractionCache },
+  );
+  jobs = classified.jobs.map((job) => ({ ...job, description: null }));
 
   const sourceRuns = assembleSourceRuns(
     jobs,
@@ -509,6 +537,8 @@ async function main(): Promise<void> {
     published: !options.dryRun && validationErrors.length === 0,
     sourceRuns,
     facts: withFacts.report,
+    dedupe: deduped.report,
+    classifications: classified.report,
   };
   atomicJsonWrite(reportPath, report);
   if (validationErrors.length > 0) {
