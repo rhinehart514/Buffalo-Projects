@@ -1,0 +1,26 @@
+{
+  "pay": {
+    "value": { "min": 51.01, "max": 51.01, "period": "hour" },
+    "quote": "The negotiated pay rate for this position is $51.01 per hour."
+  },
+  "degree": {
+    "value": { "requirement": "required", "level": "bachelor" },
+    "quote": "Bachelor's degree in mechanical engineering"
+  },
+  "experience": {
+    "value": { "minYears": 4, "maxYears": null },
+    "quote": "Four (4) years experience at the journeyperson level as a pipefitter or equivalent."
+  },
+  "workMode": { "value": null, "quote": null },
+  "seniority": { "value": null, "quote": null },
+  "skills": [
+    {
+      "value": "blueprint reading",
+      "quote": "Must be proficient in blueprint reading and interpretation"
+    },
+    {
+      "value": "rigging",
+      "quote": "Must be proficient in rigging machine parts"
+    }
+  ]
+}

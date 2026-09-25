@@ -1,0 +1,30 @@
+{
+  "pay": {
+    "value": { "min": 29.56, "max": 29.56, "period": "hour" },
+    "quote": "The negotiated pay rate for this position is $29.56 per hour."
+  },
+  "degree": {
+    "value": { "requirement": "required", "level": "high_school" },
+    "quote": "High School graduate with two years experience in related field and possess a valid New York State Driver license."
+  },
+  "experience": {
+    "value": { "minYears": 3, "maxYears": null },
+    "quote": "High School graduate with two years experience in related field"
+  },
+  "workMode": { "value": null, "quote": null },
+  "seniority": { "value": null, "quote": null },
+  "skills": [
+    {
+      "value": "New York State Driver license",
+      "quote": "possess a valid New York State Driver license"
+    },
+    {
+      "value": "Security Guard License",
+      "quote": "be able to obtain and maintain Security Guard License with the State of New York Licensing Department"
+    },
+    {
+      "value": "First Aid in the Workplace",
+      "quote": "Guards will obtain certification in “First Aid in the Workplace” and must be a certified climber."
+    }
+  ]
+}

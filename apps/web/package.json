@@ -51,6 +51,7 @@
     "jobs:refresh": "tsx scripts/refresh-jobs.ts",
     "jobs:refresh:43north": "tsx scripts/refresh-jobs.ts --source=43north",
     "jobs:validate": "tsx scripts/refresh-jobs.ts --validate-only",
+    "jobs:eval": "tsx scripts/jobs-eval.ts",
     "jobs:sync-organizations": "tsx scripts/sync-job-organizations.ts",
     "events:refresh": "tsx scripts/refresh-events.ts",
     "events:pull": "tsx scripts/refresh-events.ts --dry-run",

@@ -158,6 +158,15 @@ function statedPayPeriod(quote: string): JobFactsPayPeriod | null {
 }
 type JobFactsPayPeriod = (typeof PAY_PERIODS)[number];
 
+/** Pay outside these bounds is a misread (company revenue, a bonus, a typo). */
+const PLAUSIBLE_PAY: Record<JobFactsPayPeriod, readonly [number, number]> = {
+  hour: [5, 500],
+  day: [40, 5_000],
+  week: [200, 20_000],
+  month: [800, 100_000],
+  year: [10_000, 5_000_000],
+};
+
 function payProblem(
   pay: NonNullable<JobFactsExtraction["pay"]["value"]>,
   quote: string,
@@ -178,6 +187,11 @@ function payProblem(
   const stated = statedPayPeriod(quote);
   if (stated !== null && stated !== pay.period) {
     return `pay period ${pay.period} contradicts its quote (${stated})`;
+  }
+  const [low, high] = PLAUSIBLE_PAY[pay.period];
+  const implausible = amounts.find((amount) => amount < low || amount > high);
+  if (implausible !== undefined) {
+    return `pay of ${implausible} per ${pay.period} is implausible`;
   }
   const largest = Math.max(...amounts);
   // An unstated period is only accepted when the amount leaves no doubt.
@@ -412,6 +426,8 @@ export function verifyJobFacts(
 }
 
 export interface JobFactsExtractionResult extends VerifiedJobFacts {
+  /** The model's answer before verification, for evaluation. */
+  output: JobFactsExtraction;
   descriptionHash: string;
   cached: boolean;
   usage: TokenUsage | null;
@@ -437,6 +453,7 @@ export async function extractJobFacts(input: {
   });
   return {
     ...verifyJobFacts(output, source),
+    output,
     descriptionHash: descriptionHash(source),
     cached,
     usage,

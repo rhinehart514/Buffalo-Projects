@@ -1,0 +1,23 @@
+{
+  "pay": {
+    "value": { "min": 5.9, "max": null, "period": "year" },
+    "quote": "annual sales of $5.9 billion"
+  },
+  "degree": {
+    "value": { "requirement": "required", "level": "high_school" },
+    "quote": "High School Diploma"
+  },
+  "experience": {
+    "value": { "minYears": 1, "maxYears": 2 },
+    "quote": "1 to 2 years of experience"
+  },
+  "workMode": { "value": null, "quote": null },
+  "seniority": { "value": null, "quote": null },
+  "skills": [
+    {
+      "value": "Standup forklift",
+      "quote": "Standup forklift experience preferred"
+    },
+    { "value": "RF Scanning", "quote": "RF Scanning knowledge" }
+  ]
+}

@@ -160,7 +160,7 @@ describe("job facts", () => {
 
   it("refuses a pay period the quote contradicts or leaves ambiguous", () => {
     const text =
-      "TITLE: Analyst\n\nSalary range: $70,000 - $85,000. Or $40 each.";
+      "TITLE: Analyst\n\nSalary range: $70,000 - $85,000. Or $900 each.";
     const { rejected } = verifyJobFacts(
       extraction({
         pay: {
@@ -177,13 +177,13 @@ describe("job facts", () => {
       verifyJobFacts(
         extraction({
           pay: {
-            value: { min: 40, max: null, period: "week" },
-            quote: "$40 each",
+            value: { min: 900, max: null, period: "week" },
+            quote: "$900 each",
           },
         }),
         text,
       ).rejected,
-    ).toEqual(["pay: pay quote does not state a period and 40 is ambiguous"]);
+    ).toEqual(["pay: pay quote does not state a period and 900 is ambiguous"]);
   });
 
   it("prefers hiring-system fields over the description", () => {
