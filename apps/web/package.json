@@ -57,6 +57,8 @@
     "events:page-eval": "tsx scripts/page-events-eval.ts",
     "data:changes": "tsx scripts/data-changes.ts",
     "data:triage": "tsx scripts/data-triage.ts",
+    "data:demand": "tsx --conditions=react-server scripts/search-demand.ts",
+    "alerts:digest": "tsx --conditions=react-server scripts/alerts-digest.ts",
     "network:migrate": "tsx scripts/migrate-network-foundations.ts",
     "firebase:legacy:delete": "tsx scripts/delete-legacy-accounts.ts",
     "coverage:check": "vitest run --coverage",

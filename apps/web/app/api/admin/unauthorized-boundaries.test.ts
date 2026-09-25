@@ -9,6 +9,7 @@ import { GET as listEventSources } from "./event-sources/route";
 import { DELETE as deleteEvent } from "./events/[eventId]/route";
 import { GET as listEvents, POST as saveEvent } from "./events/route";
 import { GET as listLogs } from "./logs/route";
+import { GET as readSearchDemand } from "./search-demand/route";
 import { GET as verifyAdmin } from "./verify/route";
 import { GET as listVouches } from "./vouches/route";
 import { PATCH as updateVouch } from "./vouches/[id]/route";
@@ -48,6 +49,7 @@ describe("Admin authentication boundary", () => {
     );
     await expectUnauthorized(listInterests(request("GET")));
     await expectUnauthorized(listLogs(request("GET")));
+    await expectUnauthorized(readSearchDemand(request("GET")));
     await expectUnauthorized(listEventSources(request("GET")));
     await expectUnauthorized(
       reviewEventSource(request("POST"), {

@@ -37,14 +37,14 @@ describe("NewThisWeekView", () => {
     expect(
       screen.getByRole("heading", { name: "1 new job" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: job.title })).toHaveAttribute(
-      "href",
-      job.detailPath,
-    );
-    expect(screen.getByRole("link", { name: event.name })).toHaveAttribute(
-      "href",
-      event.detailPath,
-    );
+    // Accessible names collapse whitespace; published titles sometimes don't.
+    const accessible = (text: string) => text.replace(/\s+/gu, " ").trim();
+    expect(
+      screen.getByRole("link", { name: accessible(job.title) }),
+    ).toHaveAttribute("href", job.detailPath);
+    expect(
+      screen.getByRole("link", { name: accessible(event.name) }),
+    ).toHaveAttribute("href", event.detailPath);
   });
 
   it("says so when nothing is new", () => {

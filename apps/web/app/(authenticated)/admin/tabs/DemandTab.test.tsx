@@ -1,0 +1,78 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
+
+import { DemandTab } from "./DemandTab";
+
+import type { DemandReport } from "@/demand/aggregate";
+
+vi.mock("@/lib/getIdToken", () => ({ getIdToken: async () => "token" }));
+
+const report: DemandReport = {
+  generatedAt: "2026-09-25T18:00:00.000Z",
+  since: "2026-08-29",
+  until: "2026-09-25",
+  searches: 20,
+  shapes: 3,
+  classifier: "jev",
+  intents: [
+    {
+      intent: "events_making",
+      label: "Maker and fabrication events",
+      searches: 14,
+      visitors: 9,
+      zeroResult: 10,
+      lowResult: 14,
+      medianResults: 0,
+    },
+  ],
+  gaps: [
+    {
+      intent: "events_making",
+      label: "Maker and fabrication events",
+      summary: "events, “maker weekend”",
+      shape: {
+        goal: "find",
+        requestedLayers: ["event"],
+        sectors: [],
+        workModes: [],
+        employmentTypes: [],
+        entryLevel: false,
+        noDegree: false,
+        beginnerFriendly: false,
+        payFloor: null,
+        terms: ["maker", "weekend"],
+        locations: [],
+      },
+      searches: 14,
+      visitors: 9,
+      medianResults: 0,
+      maxResults: 1,
+    },
+  ],
+};
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ ok: true, data: report })),
+  );
+});
+
+it("shows unmet demand with counts from the latest report", async () => {
+  render(<DemandTab />);
+  expect(await screen.findByText("events, “maker weekend”")).toBeVisible();
+  expect(
+    screen.getByText(/14 searches by 9 visitors, 1 result at most/u),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("cell", { name: "Maker and fabrication events" }),
+  ).toBeVisible();
+});
+
+it("explains an empty state before the first run", async () => {
+  vi.mocked(fetch).mockResolvedValueOnce(
+    Response.json({ ok: true, data: null }),
+  );
+  render(<DemandTab />);
+  expect(await screen.findByText(/No demand report yet/u)).toBeVisible();
+});

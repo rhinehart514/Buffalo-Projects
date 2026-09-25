@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { recordSearchDemand } from "@/demand/record";
 import { searchPublicMap, type PublicSearchJev } from "@/map/publicSearchJev";
 import { PublicSearchRequestSchema } from "@/map/searchContract";
 import type { PublicMapItem } from "@/map/types";
@@ -53,11 +54,9 @@ export function createPublicMapSearchHandler({
         { status: 400 },
       );
     }
-    const response = await searchPublicMap(
-      parsed.data,
-      await getItems(),
-      jev(request),
-    );
+    const items = await getItems();
+    const response = await searchPublicMap(parsed.data, items, jev(request));
+    recordSearchDemand(request, { response, items });
     const headers = new Headers({
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
