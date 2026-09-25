@@ -23,6 +23,11 @@ export interface FeedParseResult {
    * Relevance quotes are checked against this text; it is never published.
    */
   listingText: Map<string, string>;
+  /**
+   * For AI-read records only: record id to the page text behind each field,
+   * so a person can check the model's reading before approving a source.
+   */
+  evidence?: Record<string, EventEvidence>;
 }
 
 export function emptyFeedResult(): FeedParseResult {
@@ -37,6 +42,10 @@ export function emptyFeedResult(): FeedParseResult {
     listingText: new Map(),
   };
 }
+
+export type EventEvidence = Partial<
+  Record<"name" | "date" | "startTime" | "endTime" | "venue" | "url", string>
+>;
 
 const dateFormat = new Intl.DateTimeFormat("en-CA", {
   timeZone: EVENT_TIME_ZONE,
@@ -80,7 +89,7 @@ export function slug(value: string): string {
     .replace(/-+$/g, "");
 }
 
-function hostAllowed(url: string, feed: EventFeed): boolean {
+export function hostAllowed(url: string, feed: EventFeed): boolean {
   try {
     const parsed = new URL(url);
     return (
@@ -123,7 +132,7 @@ function listingText(event: ICAL.Event): string {
 }
 
 /** Meetup omits LOCATION entirely, so an empty location is unknown, not online. */
-function isOnline(location: string): boolean {
+export function isOnline(location: string): boolean {
   return (
     /^https?:\/\//i.test(location) ||
     /\b(?:online|virtual|zoom)\b/i.test(location)

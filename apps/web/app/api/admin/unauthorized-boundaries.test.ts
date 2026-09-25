@@ -4,6 +4,10 @@ import { GET as listBuilders } from "./builders/route";
 import { DELETE as deleteBuilder } from "./builders/[uid]/route";
 import { POST as setBuilderSuspension } from "./builders/[uid]/suspend/route";
 import { GET as listInterests } from "./cohort/interests/route";
+import { POST as reviewEventSource } from "./event-sources/[sourceId]/route";
+import { GET as listEventSources } from "./event-sources/route";
+import { DELETE as deleteEvent } from "./events/[eventId]/route";
+import { GET as listEvents, POST as saveEvent } from "./events/route";
 import { GET as listLogs } from "./logs/route";
 import { GET as verifyAdmin } from "./verify/route";
 import { GET as listVouches } from "./vouches/route";
@@ -44,6 +48,19 @@ describe("Admin authentication boundary", () => {
     );
     await expectUnauthorized(listInterests(request("GET")));
     await expectUnauthorized(listLogs(request("GET")));
+    await expectUnauthorized(listEventSources(request("GET")));
+    await expectUnauthorized(
+      reviewEventSource(request("POST"), {
+        params: Promise.resolve({ sourceId: "source-1" }),
+      }),
+    );
+    await expectUnauthorized(listEvents(request("GET")));
+    await expectUnauthorized(saveEvent(request("POST")));
+    await expectUnauthorized(
+      deleteEvent(request("DELETE"), {
+        params: Promise.resolve({ eventId: "event-1" }),
+      }),
+    );
     const statusResponse = await verifyAdmin(request("GET"));
     expect(statusResponse.status).toBe(200);
     await expect(statusResponse.json()).resolves.toEqual({ isAdmin: false });

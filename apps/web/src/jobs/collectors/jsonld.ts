@@ -57,7 +57,8 @@ function isJobPosting(value: JsonRecord): boolean {
   );
 }
 
-function parseJsonScriptPayloads(html: string): unknown[] {
+/** Every parseable application/ld+json block on a page. */
+export function parseJsonScriptPayloads(html: string): unknown[] {
   const payloads: unknown[] = [];
   const scriptPattern = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
   let match: RegExpExecArray | null;

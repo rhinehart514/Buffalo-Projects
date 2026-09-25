@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 import type { EventFeed } from "./feeds";
-import { emptyFeedResult, type FeedParseResult } from "./ics";
+import {
+  emptyFeedResult,
+  type EventEvidence,
+  type FeedParseResult,
+} from "./ics";
 import { EventSourceRecordSchema } from "./schema";
 
 import {
@@ -200,6 +204,7 @@ export function pageEventsToRecords(
 ): FeedParseResult {
   const today = dateFormat.format(now);
   const result = emptyFeedResult();
+  const evidence: Record<string, EventEvidence> = {};
   const quoted = (field: { value: unknown; quote: string | null }) =>
     field.value !== null &&
     field.quote !== null &&
@@ -211,10 +216,11 @@ export function pageEventsToRecords(
       result.rejected.push(`${label}: name is not quoted from the page`);
       continue;
     }
-    const dates = new Set<string>();
+    // Each accepted date keeps the quote that supports it.
+    const dates = new Map<string, string>();
     for (const date of event.dates) {
       if (quoted(date) && quoteNamesDay(date.value!, date.quote!)) {
-        dates.add(date.value!);
+        dates.set(date.value!, date.quote!);
       } else if (date.value !== null) {
         result.rejected.push(
           `${label}: date ${date.value} is not supported by its quote`,
@@ -227,7 +233,9 @@ export function pageEventsToRecords(
       if (quoted(rule) && quoteNamesRule(rule.value, rule.quote!)) {
         recurring = true;
         for (const date of monthlyOccurrences(rule.value, today, horizonDays)) {
-          dates.add(date);
+          if (!dates.has(date)) {
+            dates.set(date, rule.quote!);
+          }
         }
       } else {
         result.rejected.push(
@@ -240,12 +248,25 @@ export function pageEventsToRecords(
     const start = timeOk(event.startTime) ? event.startTime.value : null;
     const end = start && timeOk(event.endTime) ? event.endTime.value : null;
     const venue = quoted(event.venue) ? event.venue.value!.trim() : "";
-    const sourceUrl = resolvedUrl(
-      quoted(event.url) ? event.url.value : null,
-      feed,
-    );
+    const urlQuoted = quoted(event.url);
+    const sourceUrl = resolvedUrl(urlQuoted ? event.url.value : null, feed);
+    const fieldQuotes: EventEvidence = { name: event.name.quote! };
+    if (start) {
+      fieldQuotes.startTime = event.startTime.quote!;
+    }
+    if (end) {
+      fieldQuotes.endTime = event.endTime.quote!;
+    }
+    if (venue) {
+      fieldQuotes.venue = event.venue.quote!;
+    }
+    if (urlQuoted && sourceUrl !== feed.url) {
+      fieldQuotes.url = event.url.quote!;
+    }
 
-    for (const date of [...dates].sort()) {
+    for (const [date, dateQuote] of [...dates].sort(([a], [b]) =>
+      a.localeCompare(b),
+    )) {
       if (date < today) {
         result.pastCount += 1;
         continue;
@@ -273,6 +294,7 @@ export function pageEventsToRecords(
       });
       if (parsed.success) {
         result.records.push(parsed.data);
+        evidence[parsed.data.id] = { ...fieldQuotes, date: dateQuote };
       } else {
         result.rejected.push(`${label}: ${parsed.error.issues[0]?.message}`);
       }
@@ -281,7 +303,7 @@ export function pageEventsToRecords(
       result.rejected.push(`${label}: no supported date or monthly rule`);
     }
   }
-  return result;
+  return { ...result, evidence };
 }
 
 export async function extractPageEvents(input: {

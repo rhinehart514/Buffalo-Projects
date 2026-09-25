@@ -35,6 +35,14 @@ if (!isFirebaseEmulatorEnabled) {
   process.env["FIREBASE_STORAGE_EMULATOR_HOST"] ??= "localhost:9199";
 }
 
+/** Whether the Admin SDK has credentials (or an emulator) to connect with. */
+export function isFirebaseAdminConfigured(): boolean {
+  return (
+    isFirebaseEmulatorEnabled ||
+    Boolean(process.env["FIREBASE_SERVICE_ACCOUNT_BASE64"])
+  );
+}
+
 type AdminServices = {
   auth: Auth;
   db: Firestore;

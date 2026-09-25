@@ -1,16 +1,18 @@
 import { z } from "zod";
 
 /**
- * Reviewed calendar feeds. Each feed's events become EventSourceRecords with
- * the feed's defaults; curated CSV rows for the same event URL add detail on top.
+ * One contract for an event source, whether it is a reviewed feed in this file
+ * or an organizer-submitted source an admin approved (stored in Firestore).
+ * Each source's events become EventSourceRecords with the source's defaults;
+ * curated rows for the same event add detail on top.
  */
 export const EventFeedSchema = z.object({
-  id: z.string().min(1),
+  id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
   organization: z.string().min(1),
   format: z
-    .enum(["ics", "squarespace", "page"])
+    .enum(["ics", "squarespace", "jsonld", "page"])
     .describe(
-      '"ics" and "squarespace" are read by code. "page" sources have no feed; an LLM reads the HTML under quote checks.',
+      '"ics", "squarespace", and "jsonld" (schema.org Event markup) are read by code. "page" has none of these, so an LLM reads the HTML under quote checks.',
     ),
   url: z.url({ protocol: /^https$/ }),
   relevance: z
@@ -27,11 +29,11 @@ export const EventFeedSchema = z.object({
       "The feed's own hard cap; reaching it means the list may be truncated.",
     ),
   /** Hosts the feed and its event URLs may use. */
-  allowedHosts: z.array(z.string()).readonly(),
+  allowedHosts: z.array(z.string().min(1)).min(1).readonly(),
   /** "wny-or-online" drops in-person events located outside Western New York. */
   scope: z.enum(["all", "wny-or-online"]),
   defaults: z.object({
-    eventFamily: z.string(),
+    eventFamily: z.string().min(1),
     type: z.string(),
     audience: z.string(),
   }),
@@ -39,8 +41,8 @@ export const EventFeedSchema = z.object({
 
 export type EventFeed = z.infer<typeof EventFeedSchema>;
 
-const LUMA_HOSTS = ["api.lu.ma", "luma.com", "lu.ma"] as const;
-const MEETUP_HOSTS = ["www.meetup.com", "meetup.com"] as const;
+export const LUMA_HOSTS = ["api.lu.ma", "luma.com", "lu.ma"] as const;
+export const MEETUP_HOSTS = ["www.meetup.com", "meetup.com"] as const;
 
 function lumaCalendar(
   id: string,
@@ -193,3 +195,26 @@ export const EVENT_FEEDS: readonly EventFeed[] = [
     },
   },
 ];
+
+/**
+ * Reviewed code feeds plus admin-approved data sources. A data source may not
+ * reuse a code feed's id; code wins so a Firestore edit cannot replace a
+ * reviewed feed.
+ */
+export function eventFeedRegistry(approved: readonly EventFeed[]): {
+  feeds: EventFeed[];
+  rejected: string[];
+} {
+  const ids = new Set(EVENT_FEEDS.map((feed) => feed.id));
+  const feeds = [...EVENT_FEEDS];
+  const rejected: string[] = [];
+  for (const feed of approved) {
+    if (ids.has(feed.id)) {
+      rejected.push(`${feed.id}: id is already used by another source`);
+      continue;
+    }
+    ids.add(feed.id);
+    feeds.push(feed);
+  }
+  return { feeds, rejected };
+}
