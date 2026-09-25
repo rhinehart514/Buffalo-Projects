@@ -8,6 +8,7 @@ import { EVENT_FEEDS, type EventFeed } from "./feeds";
 import { parseIcsFeed } from "./ics";
 import { eventUrlKey, mergeEventRecords } from "./merge";
 import type { EventSourceRecord } from "./schema";
+import { parseSquarespaceEvents } from "./squarespace";
 
 function fixture(name: string): string {
   return readFileSync(
@@ -74,6 +75,102 @@ describe("calendar feed ingestion", () => {
           "https://www.meetup.com/buffalo-code-coffee/events/316186788/",
       }),
     ]);
+  });
+});
+
+describe("broad calendar readers", () => {
+  it("keeps a UB listing's title, categories, and description for classification", () => {
+    const result = parseIcsFeed(
+      fixture("ub-calendar.ics"),
+      feed("ub-calendar"),
+      NOW,
+    );
+
+    expect(result.records).toHaveLength(11);
+    const hackathon = result.records.find(
+      (record) => record.name === "AI Hackathon",
+    )!;
+    expect(hackathon).toMatchObject({
+      dateOrCadence: "2026-10-03 9:00 AM to 5:00 PM",
+      venue: "Natural Sciences Complex - Room 225",
+      sourceUrl: "https://calendar.buffalo.edu/event/ai-hackathon-3/",
+      feedId: "ub-calendar",
+    });
+    const text = result.listingText.get(hackathon.id)!;
+    expect(text).toContain("Entrepreneurship and Commercialization");
+    expect(text).toContain("Startup and Innovation Collaboratory");
+    // The calendar's link boilerplate is not the listing's own words.
+    expect(text).not.toContain("View the full event details");
+  });
+
+  it("reads LibCal's category-filtered feed and drops past events", () => {
+    const result = parseIcsFeed(
+      fixture("libcal.ics"),
+      feed("libcal-buffalo-erie-library"),
+      NOW,
+    );
+
+    expect(result.pastCount).toBe(4);
+    expect(result.records.map((record) => record.sourceUrl)).toContain(
+      "https://buffalolib.libcal.com/event/17527746",
+    );
+  });
+
+  it("fails a feed that reaches its own event cap instead of publishing a cut list", () => {
+    expect(() =>
+      parseIcsFeed(
+        fixture("libcal.ics"),
+        { ...feed("libcal-buffalo-erie-library"), maxEvents: 8 },
+        NOW,
+      ),
+    ).toThrow(/8-event cap/);
+  });
+
+  it("reads a Squarespace event list with exact times from its export links", () => {
+    const result = parseSquarespaceEvents(
+      fixture("wnylc-events.html"),
+      feed("squarespace-wnylc"),
+      NOW,
+    );
+
+    expect(result.rejected).toEqual([]);
+    expect(result.records.map((record) => record.name)).toEqual([
+      "CLARO",
+      "Gerard Place Outreach",
+      "Small Business Legal Clinic",
+    ]);
+    expect(result.records[2]).toMatchObject({
+      id: "small-business-legal-clinic-2026-10-06",
+      dateOrCadence: "2026-10-06 12:00 PM to 2:00 PM",
+      venue: "WEDI",
+      host: "Western New York Law Center",
+      sourceUrl: expect.stringMatching(
+        /^https:\/\/www\.wnylc\.com\/news-events\//,
+      ),
+    });
+  });
+
+  it("rejects a Squarespace listing whose shape does not match the contract", () => {
+    const html = fixture("wnylc-events.html").replace(
+      /dates=20261006T160000Z\/20261006T180000Z/,
+      "dates=soon",
+    );
+    const result = parseSquarespaceEvents(html, feed("squarespace-wnylc"), NOW);
+
+    expect(result.records).toHaveLength(2);
+    expect(result.rejected).toEqual([
+      "Small Business Legal Clinic: unreadable export dates",
+    ]);
+  });
+
+  it("fails loudly when the page no longer has a Squarespace event list", () => {
+    expect(() =>
+      parseSquarespaceEvents(
+        "<html><body>Maintenance</body></html>",
+        feed("squarespace-wnylc"),
+        NOW,
+      ),
+    ).toThrow(/no Squarespace event list/);
   });
 });
 

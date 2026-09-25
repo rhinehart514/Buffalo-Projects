@@ -1,7 +1,10 @@
 #!/usr/bin/env tsx
 /**
  * Rebuilds src/data/buffalo-events.json from the curated directory CSV plus
- * the reviewed calendar feeds in src/events/feeds.ts.
+ * the reviewed calendar feeds in src/events/feeds.ts. Broad feeds are
+ * filtered for relevance under quote-checked model verdicts; without
+ * OPENAI_API_KEY only cached verdicts are used and a feed with undecided
+ * events keeps its previous records.
  *
  *   pnpm events:refresh            write the artifact and report
  *   pnpm events:refresh --dry-run  write only the report
@@ -16,15 +19,23 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { EVENT_FEEDS, type EventFeed } from "../src/events/feeds";
 import { parseCuratedEvents } from "../src/events/curated";
+import { EVENT_FEEDS, type EventFeed } from "../src/events/feeds";
 import { parseIcsFeed, type FeedParseResult } from "../src/events/ics";
 import { mergeEventRecords, type FeedAttempt } from "../src/events/merge";
 import { extractPageEvents } from "../src/events/pageEvents";
+import { classifyFeedRelevance } from "../src/events/relevance";
 import { EventsArtifactSchema } from "../src/events/schema";
+import { parseSquarespaceEvents } from "../src/events/squarespace";
 import { fetchTextWithStatus } from "../src/jobs/collectors/http";
-import { fileExtractionCache } from "../src/services/groundedExtraction";
-import { isOpenAiConfigured } from "../src/services/openaiClient";
+import {
+  fileExtractionCache,
+  type BatchStats,
+} from "../src/services/groundedExtraction";
+import {
+  createStructuredResponse,
+  isOpenAiConfigured,
+} from "../src/services/openaiClient";
 import { htmlToMarkdown } from "../src/services/pageText";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -44,17 +55,24 @@ function atomicJsonWrite(path: string, value: unknown): void {
   renameSync(temporaryPath, path);
 }
 
-interface ExtractionStats {
-  calls: number;
-  cacheHits: number;
-  inputTokens: number;
-  outputTokens: number;
+function emptyStats(): BatchStats {
+  return { calls: 0, cacheHits: 0, inputTokens: 0, outputTokens: 0 };
 }
+
+function addStats(total: BatchStats, add: BatchStats): void {
+  total.calls += add.calls;
+  total.cacheHits += add.cacheHits;
+  total.inputTokens += add.inputTokens;
+  total.outputTokens += add.outputTokens;
+}
+
+/** null without a key: verdicts then come from the cache only. */
+const model = isOpenAiConfigured() ? createStructuredResponse : null;
 
 async function readFeed(
   feed: EventFeed,
   now: Date,
-  stats: ExtractionStats,
+  stats: BatchStats,
 ): Promise<FeedParseResult> {
   const response = await fetchTextWithStatus(feed.url, {
     allowedHosts: feed.allowedHosts,
@@ -63,11 +81,14 @@ async function readFeed(
     headers: {
       Accept: feed.format === "ics" ? "text/calendar, */*;q=0.1" : "text/html",
     },
-    timeoutMs: 20_000,
+    timeoutMs: 30_000,
     maxResponseBytes: 4_000_000,
   });
   if (feed.format === "ics") {
     return parseIcsFeed(response.text, feed, now);
+  }
+  if (feed.format === "squarespace") {
+    return parseSquarespaceEvents(response.text, feed, now);
   }
   const { result, cached, usage } = await extractPageEvents({
     markdown: htmlToMarkdown(response.text, feed.url),
@@ -85,10 +106,10 @@ async function readFeed(
 async function attemptFeed(
   feed: EventFeed,
   now: Date,
-  stats: ExtractionStats,
+  stats: { extraction: BatchStats; classification: BatchStats },
 ): Promise<FeedAttempt> {
   const attemptedAt = now.toISOString();
-  if (feed.format === "page" && !isOpenAiConfigured()) {
+  if (feed.format === "page" && !model) {
     return {
       feed,
       attemptedAt,
@@ -96,10 +117,38 @@ async function attemptFeed(
     };
   }
   try {
+    const read = await readFeed(feed, now, stats.extraction);
+    if (feed.relevance === "all") {
+      return { feed, attemptedAt, outcome: { ok: true, result: read } };
+    }
+    const classified = await classifyFeedRelevance({
+      result: read,
+      cache: extractionCache,
+      create: model,
+    });
+    addStats(stats.classification, classified.stats);
+    if (classified.pending > 0 && !model) {
+      // Publishing only the cached verdicts would silently drop the rest, so
+      // the feed keeps its previous records until a key is available.
+      return {
+        feed,
+        attemptedAt,
+        outcome: {
+          ok: false,
+          skipped: true,
+          error: `OPENAI_API_KEY is not set; ${classified.pending} events await classification`,
+          seen: {
+            observed: read.records.length,
+            prefiltered: classified.result.prefilteredCount,
+            pending: classified.pending,
+          },
+        },
+      };
+    }
     return {
       feed,
       attemptedAt,
-      outcome: { ok: true, result: await readFeed(feed, now, stats) },
+      outcome: { ok: true, result: classified.result },
     };
   } catch (error) {
     return {
@@ -122,14 +171,9 @@ async function main(): Promise<void> {
   const previous = EventsArtifactSchema.parse(
     JSON.parse(readFileSync(artifactPath, "utf8")),
   ).records;
-  const extraction: ExtractionStats = {
-    calls: 0,
-    cacheHits: 0,
-    inputTokens: 0,
-    outputTokens: 0,
-  };
+  const stats = { extraction: emptyStats(), classification: emptyStats() };
   const attempts = await Promise.all(
-    EVENT_FEEDS.map((feed) => attemptFeed(feed, now, extraction)),
+    EVENT_FEEDS.map((feed) => attemptFeed(feed, now, stats)),
   );
   const { records, runs } = mergeEventRecords({ curated, attempts, previous });
   const artifact = EventsArtifactSchema.parse({
@@ -143,7 +187,8 @@ async function main(): Promise<void> {
     curatedRecordCount: curated.length,
     feedRecordCount: records.filter((record) => record.feedId !== null).length,
     publishedRecordCount: records.length,
-    extraction,
+    extraction: stats.extraction,
+    classification: stats.classification,
     feedRuns: runs,
   });
   if (!dryRun) {
@@ -151,7 +196,11 @@ async function main(): Promise<void> {
   }
 
   for (const run of runs) {
-    const detail = run.reason ?? `${run.rejected.length} rejected`;
+    const relevance =
+      run.prefiltered + run.notRelevant + run.awaitingClassification > 0
+        ? `, ${run.observed} seen, ${run.prefiltered} pre-filtered, ${run.notRelevant} not relevant, ${run.awaitingClassification} awaiting`
+        : "";
+    const detail = `${run.reason ?? `${run.rejected.length} rejected`}${relevance}`;
     console.log(
       `${run.status.padEnd(8)} ${String(run.published).padStart(3)} ${run.feedId} (${detail})`,
     );
