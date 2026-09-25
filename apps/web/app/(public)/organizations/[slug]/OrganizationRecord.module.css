@@ -484,3 +484,49 @@
   min-height: 48px;
   text-decoration-color: currentColor;
 }
+
+.benchmarkList {
+  display: grid;
+  margin: 0;
+}
+
+.benchmark {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.4fr) minmax(0, 1.6fr);
+  gap: 1.5rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--record-line);
+}
+
+.benchmark dt {
+  color: var(--record-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.benchmark dd {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.benchmark strong {
+  font-size: 1.75rem;
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.benchmark span {
+  color: var(--record-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+@container (max-width: 40rem) {
+  .benchmark {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}

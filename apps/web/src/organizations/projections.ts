@@ -98,10 +98,15 @@ export function resolveOrganizationIdentityId(
   return applyResolution(normalized, resolutions);
 }
 
+/** The stable reference an Organization projection uses for one opening. */
+export function jobRecordId(job: PublishedJob): string {
+  return job.id ?? job.externalId ?? job.applicationUrl ?? job.url ?? "";
+}
+
 function publicJobReference(job: PublishedJob): OrganizationJobReferenceV1 {
   return {
     recordType: "jobs.opening",
-    recordId: job.id ?? job.externalId ?? job.applicationUrl ?? job.url ?? "",
+    recordId: jobRecordId(job),
     title: job.title?.trim() || "Opening",
     href: jobPath(job),
     locationLabel: locationName(job),
