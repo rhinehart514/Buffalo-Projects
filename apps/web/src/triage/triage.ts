@@ -88,7 +88,7 @@ const RULES: readonly Rule[] = [
       "Surface the collector's detail and listing failures in the run reason so the next report explains itself.",
   },
   {
-    pattern: /beyond the publication gate/,
+    pattern: /source count increased beyond the publication gate/,
     likelyCause: "The source grew past the 4x growth gate.",
     suggestedFix:
       "Review the observed count, then rerun the workflow with accept_growth if the growth is real.",
