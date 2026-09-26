@@ -11,11 +11,10 @@ import "@/styles/globals.css";
 import "@/styles/buffalo-foundation.css";
 import "@/styles/component-foundation.css";
 import { franklin } from "@/fonts/franklin";
-import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { BUFFALO_BRAND } from "@/tokens";
 
 const SITE_DESCRIPTION =
-  "Buffalo Projects helps people build more in Buffalo and Western New York. Browse free source-backed Jobs and Events, or register interest in a planned working room.";
+  "Explore Buffalo and Western New York jobs, events, and cohorts for founders and project builders. Find local opportunities and people to build with.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
@@ -24,15 +23,6 @@ export const metadata: Metadata = {
     template: "%s | Buffalo Projects",
   },
   description: SITE_DESCRIPTION,
-  keywords: [
-    "Buffalo jobs",
-    "Buffalo events",
-    "Western New York jobs",
-    "Western New York events",
-    "working room in Buffalo",
-    OPEN_COHORT_INTEREST.place,
-    "Buffalo Projects Open Cohort",
-  ],
   authors: [{ name: "Buffalo Projects" }],
   creator: "Buffalo Projects",
   publisher: "Buffalo Projects",

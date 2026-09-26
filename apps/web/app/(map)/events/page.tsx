@@ -8,9 +8,9 @@ import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 export const revalidate = 3600;
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE = "Events in Buffalo";
+const TITLE = "Buffalo Events, Networking & Workshops | Buffalo Projects";
 const DESCRIPTION =
-  "Explore source-attributed meetups, talks, workshops, and other events happening around Buffalo and Western New York.";
+  "Find upcoming Buffalo and Western New York events, including startup meetups, networking, talks, and workshops. Check dates and register with the organizer.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -37,6 +37,8 @@ function itemListJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
+    "@id": `${SITE_URL}/events#list`,
+    url: `${SITE_URL}/events`,
     name: TITLE,
     description: DESCRIPTION,
     numberOfItems: eventsProjection.data.events.length,

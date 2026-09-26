@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
   PUBLIC_FOOTER_LINKS,
   PUBLIC_UTILITY_LINKS,
 } from "@/components/public/publicNavigation";
+import { adminDb } from "@/services/firebaseAdmin";
+import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 
 import { GET as getPublicFacts } from "../.well-known/buffalo.json/route";
@@ -40,6 +42,10 @@ const machineManifest = (await getPublicFacts().json()) as {
   machine_context: { record_schemas: Record<string, string> };
 };
 
+afterEach(() => {
+  Reflect.deleteProperty(adminDb, "collection");
+});
+
 describe("public discovery metadata", () => {
   it("indexes current public discovery without noindex routes", async () => {
     const entries = await sitemap();
@@ -55,7 +61,7 @@ describe("public discovery metadata", () => {
     ).toBe(false);
     expect(
       entries.find((entry) => entry.url.endsWith("/open-cohort"))?.lastModified,
-    ).toBe("2026-09-05");
+    ).toBe("2026-09-26");
     expect(
       entries.some((entry) => entry.url.endsWith("/jobs/hiring-beta")),
     ).toBe(false);
@@ -103,6 +109,75 @@ describe("public discovery metadata", () => {
     expect(
       entries.some((entry) => inheritedRoute.test(new URL(entry.url).pathname)),
     ).toBe(false);
+  });
+
+  it("discovers only published cohort URLs and avoids duplicate static pages", async () => {
+    const fixture = createFirestoreFixture();
+    const records = [
+      {
+        id: "founders",
+        slug: "founders",
+        visibility: "public-summary",
+        lifecycle: "active",
+      },
+      {
+        id: "private",
+        slug: "private",
+        visibility: "private",
+        lifecycle: "active",
+      },
+      {
+        id: "closed",
+        slug: "closed",
+        visibility: "public-summary",
+        lifecycle: "closed",
+      },
+      {
+        id: "unpublished",
+        slug: null,
+        visibility: "public-summary",
+        lifecycle: "active",
+      },
+      {
+        id: "flagship",
+        slug: "october-13",
+        visibility: "public-summary",
+        lifecycle: "active",
+      },
+    ];
+    for (const record of records) {
+      fixture.seed(`cohortsV2/${record.id}`, {
+        schemaVersion: 1,
+        ...record,
+        name: `${record.id} cohort`,
+        convenerOrganizationId: null,
+        purpose: "Build together",
+        cadence: null,
+        nextMeeting: null,
+        acceptedSpaceIds: [],
+        createdAt: "2026-09-25T12:00:00.000Z",
+        updatedAt: "2026-09-25T12:00:00.000Z",
+        revision: 1,
+      });
+    }
+    Object.defineProperty(adminDb, "collection", {
+      configurable: true,
+      value: fixture.db.collection.bind(fixture.db),
+    });
+    const entries = await sitemap();
+    const cohortPaths = entries
+      .map(({ url }) => new URL(url).pathname)
+      .filter((path) => path.startsWith("/cohorts/"));
+    expect(cohortPaths.sort()).toEqual([
+      "/cohorts/founders",
+      "/cohorts/october-13",
+      "/cohorts/october-13/why",
+    ]);
+    const dynamicEntry = entries.find(({ url }) =>
+      url.endsWith("/cohorts/founders"),
+    );
+    // A generated projection timestamp is not a content modification date.
+    expect(dynamicEntry?.lastModified).toBeUndefined();
   });
 
   it("uses the public homepage and current discovery shortcuts", () => {

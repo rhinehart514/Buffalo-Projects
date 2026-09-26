@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Employer jobs not found" };
   }
   const collection = projection.data.collection;
-  const title = `Jobs at ${collection.label} in Buffalo and WNY`;
-  const description = `Browse ${projection.data.jobs.length} current ${collection.label} opening${projection.data.jobs.length === 1 ? "" : "s"}, with source credit and last-checked facts.`;
+  const title = `${collection.label} Jobs & Careers | Buffalo Projects`;
+  const description = `Browse ${projection.data.jobs.length} current ${collection.label} opening${projection.data.jobs.length === 1 ? "" : "s"}. Review role locations and requirements, then apply through the original job listing.`;
   return jobCollectionMetadata(projection, title, description);
 }
 

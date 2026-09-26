@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Location jobs not found" };
   }
   const collection = projection.data.collection;
-  const title = `Jobs in ${collection.label}`;
-  const description = `Browse ${projection.data.jobs.length} current opening${projection.data.jobs.length === 1 ? "" : "s"} in ${collection.label}, with source credit and last-checked facts.`;
+  const title = `Jobs in ${collection.label} | Buffalo Projects`;
+  const description = `Browse ${projection.data.jobs.length} current opening${projection.data.jobs.length === 1 ? "" : "s"} in ${collection.label}. Compare local employers and roles, then apply through the original job listing.`;
   return jobCollectionMetadata(projection, title, description);
 }
 

@@ -9,10 +9,9 @@ import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE =
-  "Startup and business leader cohorts in Buffalo | Buffalo Projects";
+const TITLE = "Buffalo Startup & Business Cohorts | Buffalo Projects";
 const DESCRIPTION =
-  "Planned in-person cohorts at 469 Franklin for startup people and business leaders. Cohorts start October 13, 2026 and meet Tuesdays, 6–9 pm. Participation will be confirmed separately.";
+  "Register interest in Buffalo cohorts for startup founders and business leaders at 469 Franklin. Tuesdays from October 13, 2026; participation confirmed separately.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

@@ -8,9 +8,9 @@ import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 export const revalidate = 3600;
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE = "Jobs across Buffalo and Western New York";
+const TITLE = "Buffalo NY Jobs & Western New York Careers | Buffalo Projects";
 const DESCRIPTION =
-  "Search a source-attributed map of Buffalo and Western New York openings and apply directly with the organization that posted each role.";
+  "Find jobs in Buffalo, NY and Western New York. Explore openings by employer, location, and field, then apply directly through the original job listing.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -33,6 +33,8 @@ const jobsProjection = getBuffaloNowProjection();
 const ITEM_LIST_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "ItemList",
+  "@id": `${SITE_URL}/jobs#list`,
+  url: `${SITE_URL}/jobs`,
   name: TITLE,
   description: DESCRIPTION,
   numberOfItems: jobsProjection.data.jobs.length,

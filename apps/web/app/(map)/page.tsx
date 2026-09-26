@@ -7,9 +7,9 @@ import { PublicMapPage } from "@/map/PublicMapPage";
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
-const TITLE = "Buffalo Projects | Make things happen in Buffalo";
+const TITLE = "Buffalo Projects | Startup Community, Jobs & Events";
 const DESCRIPTION =
-  "Explore source-attributed jobs and events across Buffalo and Western New York, including the places connected to them. No account required.";
+  "Find Buffalo and Western New York jobs, startup events, and cohorts for founders and project builders. Explore local opportunities free, without an account.";
 
 const jsonLd = {
   "@context": "https://schema.org",
