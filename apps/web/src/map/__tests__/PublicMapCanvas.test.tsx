@@ -784,4 +784,45 @@ describe("PublicMapCanvas", () => {
       expect(remove).toHaveBeenCalled();
     }
   });
+
+  it("releases the probe context and falls back if WebGL is lost after ready", () => {
+    const loseContext = vi.fn();
+    // SAFETY: the probe uses only getExtension to release this test context.
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      getExtension: () => ({ loseContext }),
+    } as WebGL2RenderingContext);
+    const unavailable = vi.fn();
+    const { container } = renderCanvas({ onUnavailable: unavailable });
+    const map = maplibreMock.Map.instances[0]!;
+    act(() => map.emit("style.load"));
+    expect(loseContext).toHaveBeenCalledOnce();
+    const event = new Event("webglcontextlost", {
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      container.querySelector("div")?.dispatchEvent(event);
+    });
+    expect(event.defaultPrevented).toBe(true);
+    expect(unavailable).toHaveBeenCalledOnce();
+  });
+
+  it("does not throw an unhandled rejection when a cluster disappears", async () => {
+    renderCanvas();
+    const map = maplibreMock.Map.instances[0]!;
+    act(() => map.emit("style.load"));
+    const source = map.getSource("buffalo-address-opportunities")!;
+    map.easeTo.mockClear();
+    source.getClusterExpansionZoom.mockRejectedValueOnce(
+      new Error("cluster was replaced"),
+    );
+    act(() => {
+      map.emit("click:clusters", {
+        lngLat: { lng: -78.87, lat: 42.88 },
+        features: [{ properties: { cluster_id: 11 } }],
+      });
+    });
+    await Promise.resolve();
+    expect(map.easeTo).not.toHaveBeenCalled();
+  });
 });

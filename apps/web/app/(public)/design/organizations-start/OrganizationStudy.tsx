@@ -304,6 +304,7 @@ export function OrganizationStudy({
               items={mapItems}
               temporalFocus={null}
               selectedId={selectedId}
+              detailsOpen={false}
               hoveredId={null}
               onSelect={selectOrganization}
               onOpenDetails={() => {

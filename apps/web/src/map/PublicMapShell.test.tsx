@@ -10,6 +10,7 @@ import userEvent from "@testing-library/user-event";
 import type * as NextDynamic from "next/dynamic";
 import type { ReactElement } from "react";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { useAuthStore } from "@/stores/authStore";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PublicSearchResponse } from "./searchContract";
@@ -184,6 +185,7 @@ describe("PublicMapShell", () => {
     vi.setSystemTime(new Date("2026-08-20T15:45:00.000Z"));
     try {
       pathname = "/events";
+      window.history.replaceState(null, "", "/events");
       const happeningEvent: PublicMapItem = {
         ...items[1]!,
         eventTiming: {
@@ -288,7 +290,7 @@ describe("PublicMapShell", () => {
   });
 
   beforeEach(() => {
-    vi.unstubAllGlobals();
+    useAuthStore.setState({ user: null, initialized: true });
     inspectorFixtures.clear();
     vi.stubGlobal(
       "fetch",
@@ -412,6 +414,7 @@ describe("PublicMapShell", () => {
 
   it("shows exact and relative event time and gives one soon marker temporal focus", () => {
     pathname = "/events";
+    window.history.replaceState(null, "", "/events");
     const soonEvent: PublicMapItem = {
       ...items[1]!,
       id: "event:soon",
@@ -623,6 +626,7 @@ describe("PublicMapShell", () => {
 
   it("explains an empty Saved event view without inventing a search", async () => {
     pathname = "/events";
+    window.history.replaceState(null, "", "/events");
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
     await user.click(screen.getByRole("button", { name: "Saved, 0 items" }));
@@ -708,6 +712,48 @@ describe("PublicMapShell", () => {
     const firstSeen = (id: string) => rows.indexOf(id);
     expect(firstSeen("job:studio")).toBeLessThan(firstSeen("job:plain"));
     expect(firstSeen("job:plain")).toBeLessThan(firstSeen("job:unrated"));
+  });
+
+  it("follows Back navigation from the URL and leaves Escape in search alone", async () => {
+    const user = userEvent.setup();
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    await user.click(screen.getByRole("radio", { name: "Jobs" }));
+    expect(screen.getByRole("radio", { name: "Jobs" })).toBeChecked();
+
+    act(() => {
+      window.history.replaceState(null, "", "/events?q=Build&item=event%3A1");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(screen.getByRole("radio", { name: "Events" })).toBeChecked();
+    const search = screen.getByRole("searchbox", {
+      name: "Search the Buffalo map",
+    });
+    expect(search).toHaveValue("Build");
+    search.focus();
+    fireEvent.keyDown(search, { key: "Escape" });
+    expect(window.location.search).toContain("item=event%3A1");
+
+    act(() => {
+      window.history.replaceState(null, "", "/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
+    expect(search).toHaveValue("");
+  });
+
+  it("keeps a selected event inspectable when the time filter hides it", async () => {
+    const user = userEvent.setup();
+    pathname = "/events";
+    window.history.replaceState(null, "", "/events");
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    await user.click(
+      screen.getByRole("button", { name: "Map marker Build night" }),
+    );
+    await user.click(screen.getByRole("radio", { name: "Now" }));
+    expect(window.location.search).toContain("item=event%3A1");
+    expect(
+      screen.getByRole("complementary", { name: "Build night details" }),
+    ).toBeInTheDocument();
   });
 
   it("keeps the retired Places lens out of the public filters", () => {

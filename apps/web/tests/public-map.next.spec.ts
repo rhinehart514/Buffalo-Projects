@@ -56,7 +56,7 @@ test("the root map renders its geographic canvas without an account", async ({
     page.getByRole("button", { name: "Ask the Buffalo map" }),
   ).toHaveCount(0);
   await expect(
-    page.getByText(/^\d+ jobs · \d+ events · \d+ cohorts$/).first(),
+    page.getByText(/^[\d,]+ jobs · [\d,]+ events · [\d,]+ cohorts$/).first(),
   ).toBeVisible();
   const mapCanvas = page.locator(".maplibregl-canvas");
   await expect(mapCanvas).toBeVisible();
@@ -94,7 +94,7 @@ test("the root map keeps its results usable when WebGL is unavailable", async ({
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("The map could not load.")).toBeVisible();
   await expect(
-    page.getByText(/^\d+ jobs · \d+ events · \d+ cohorts$/).first(),
+    page.getByText(/^[\d,]+ jobs · [\d,]+ events · [\d,]+ cohorts$/).first(),
   ).toBeVisible();
   await expect(
     page
@@ -274,7 +274,7 @@ test("an organization marker opens the stable organization at that place", async
     .poll(() => new URL(page.url()).searchParams.get("item"))
     .toBe(organizationId);
   await expect(page.locator("[data-bp-map-inspector]")).toBeVisible();
-  await expect(page.locator(".bp-selected-popup")).toBeVisible();
+  await expect(page.locator(".bp-selected-popup")).toHaveCount(0);
 });
 
 test("retired Places URLs keep current discovery available", async ({
