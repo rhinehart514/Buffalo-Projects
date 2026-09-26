@@ -793,6 +793,28 @@ describe("PublicMapCanvas", () => {
     }
   });
 
+  it("keeps a ready map available when a tile or optional source reports an error", () => {
+    const unavailable = vi.fn();
+    const { props } = renderCanvas({ onUnavailable: unavailable });
+    const map = maplibreMock.Map.instances[0];
+    if (!map) {
+      throw new Error("MapLibre was not initialized");
+    }
+
+    act(() => map.emit("style.load"));
+    expect(props.onReady).toHaveBeenCalledOnce();
+    const marker = screen.getByRole("button", {
+      name: "Civic designer on map",
+    });
+
+    map.styleLoaded = false;
+    act(() => map.emit("error", { error: new Error("tile unavailable") }));
+
+    expect(unavailable).not.toHaveBeenCalled();
+    expect(marker).toBeInTheDocument();
+    expect(map.remove).not.toHaveBeenCalled();
+  });
+
   it("releases the probe context and falls back if WebGL is lost after ready", () => {
     const loseContext = vi.fn();
     // SAFETY: the probe uses only getExtension to release this test context.

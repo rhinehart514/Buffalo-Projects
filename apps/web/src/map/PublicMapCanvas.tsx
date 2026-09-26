@@ -810,7 +810,7 @@ export function PublicMapCanvas({
       }
     });
     map.on("error", (event) => {
-      if (event.error) {
+      if (event.error && !ready && !map.isStyleLoaded()) {
         reportUnavailable();
       }
     });
