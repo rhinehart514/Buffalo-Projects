@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
-async function openFirstCurrentEvent(page: Page): Promise<{
+async function openFirstCurrentEvent(
+  page: Page,
+  { withMedia = false }: { withMedia?: boolean } = {},
+): Promise<{
   eventId: string;
   title: string;
   inspector: Locator;
@@ -11,7 +14,14 @@ async function openFirstCurrentEvent(page: Page): Promise<{
     page.locator('[data-bp-map-shell][data-hydrated="true"]'),
   ).toBeVisible();
 
-  const result = page.locator('[data-map-item-id^="event:"]').first();
+  // Only some events carry a flyer; media checks need one whose row shows it.
+  const result = page
+    .locator(
+      withMedia
+        ? ':is([data-map-item-id^="event:"]:has(img), li:has(img) [data-map-item-id^="event:"])'
+        : '[data-map-item-id^="event:"]',
+    )
+    .first();
   await expect(result).toBeVisible();
   const eventId = await result.getAttribute("data-map-item-id");
   const title = (await result.locator("strong").first().innerText()).trim();
@@ -191,7 +201,9 @@ test("current event inspector media stays paint-contained over a full map", asyn
   page,
 }) => {
   await page.setViewportSize({ width: 1105, height: 679 });
-  const { title, inspector } = await openFirstCurrentEvent(page);
+  const { inspector } = await openFirstCurrentEvent(page, {
+    withMedia: true,
+  });
   const media = inspector.locator("[data-bp-inspector-media]");
   const mapStage = page.locator("[data-bp-map-stage]");
   const mapTools = page.getByRole("button", {
