@@ -10,7 +10,7 @@ import {
   PAGE_FIXTURES,
   PAGE_RECORDINGS_DIR,
   scorePageFixture,
-} from "./__fixtures__/pages/fixtures";
+} from "../../tests/fixtures/events/pages/fixtures";
 import { pageBlocks } from "./pageBlocks";
 import { blockCandidates } from "./pageCandidates";
 import { monthlyOccurrences, readPageEvents } from "./pageEvents";

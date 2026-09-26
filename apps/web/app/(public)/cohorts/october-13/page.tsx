@@ -9,7 +9,6 @@ import { October13Motion } from "./October13Motion";
 import { ESSAY } from "./why/essay";
 
 import { ButtonLink } from "@/components/ui/Button";
-import { franklin } from "@/fonts/franklin";
 import { flapDate, monthDay, nightTime, nextNight } from "@/incubator/night";
 import { WEEKLY_COHORT_NIGHT, buffaloToday, upcomingTuesdays } from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
@@ -109,7 +108,7 @@ export default function October13Page() {
   return (
     <article
       id="october-13"
-      className={`${styles["page"]} ${franklin.variable}`}
+      className={styles["page"]}
     >
       <October13Motion rootId="october-13" />
       <script
