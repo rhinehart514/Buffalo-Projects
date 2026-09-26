@@ -30,7 +30,7 @@
     "ui:info": "shadcn info",
     "ui:inspect": "node scripts/shadcn-safe.mjs inspect",
     "ui:diff": "node scripts/shadcn-safe.mjs diff",
-    "lint": "eslint --max-warnings=0 app src",
+    "lint": "node --max-old-space-size=6144 ./node_modules/eslint/bin/eslint.js --max-warnings=0 app src",
     "lint:fix": "eslint --fix app src",
     "lint:colors": "node scripts/audit-ui-drift.mjs",
     "lint:watch": "eslint --watch --ext .ts,.tsx,.js,.jsx,.cjs,.mjs app src",
