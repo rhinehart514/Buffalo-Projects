@@ -3,11 +3,8 @@ import {
   type ProjectMarkdownSyncRepository,
   type ProjectRemoteSnapshot,
 } from "@buffalo/core/sync";
-export {
-  createHttpProjectReadRepository,
-  type HttpProjectReadRepositoryOptions,
-} from "@buffalo/project-client";
-
+import { isString } from "@buffalo/schema";
+import { boundedFetch } from "./http.js";
 export interface HttpProjectSyncRepositoryOptions {
   baseUrl: string;
   projectId: string;
@@ -15,8 +12,6 @@ export interface HttpProjectSyncRepositoryOptions {
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
 }
-
-const DEFAULT_HTTP_TIMEOUT_MS = 15_000;
 
 interface HostedProjectWire {
   markdown?: unknown;
@@ -27,10 +22,6 @@ interface HostedProjectWire {
 
 interface HostedSyncHeaders extends Record<string, string> {
   "content-type": string;
-}
-
-function isString(value: unknown): value is string {
-  return typeof value === "string";
 }
 
 function trimSlashes(value: string): string {
@@ -62,8 +53,6 @@ function snapshotFromJson(data: HostedProjectWire): ProjectRemoteSnapshot {
 export function createHttpProjectSyncRepository(
   options: HttpProjectSyncRepositoryOptions,
 ): ProjectMarkdownSyncRepository {
-  const fetcher = options.fetchImpl ?? fetch;
-  const timeoutMs = options.timeoutMs ?? DEFAULT_HTTP_TIMEOUT_MS;
   const endpoint = projectSyncEndpoint(
     options.baseUrl,
     trimSlashes(options.projectId),
@@ -75,11 +64,11 @@ export function createHttpProjectSyncRepository(
 
   return {
     async read() {
-      const response = await fetcher(endpoint, {
-        method: "GET",
-        headers,
-        signal: AbortSignal.timeout(timeoutMs),
-      });
+      const response = await boundedFetch(
+        endpoint,
+        { method: "GET", headers },
+        { fetchImpl: options.fetchImpl, timeoutMs: options.timeoutMs },
+      );
 
       if (response.status === 404) {
         return null;
@@ -94,16 +83,19 @@ export function createHttpProjectSyncRepository(
     },
 
     async write(markdown, writeOptions = {}) {
-      const response = await fetcher(endpoint, {
-        method: "PUT",
-        headers,
-        body: JSON.stringify({
-          markdown,
-          force: writeOptions.force === true,
-          lastPulledHash: writeOptions.lastPulledHash ?? null,
-        }),
-        signal: AbortSignal.timeout(timeoutMs),
-      });
+      const response = await boundedFetch(
+        endpoint,
+        {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({
+            markdown,
+            force: writeOptions.force === true,
+            lastPulledHash: writeOptions.lastPulledHash ?? null,
+          }),
+        },
+        { fetchImpl: options.fetchImpl, timeoutMs: options.timeoutMs },
+      );
 
       if (!response.ok) {
         const body = await response.text().catch(() => "");

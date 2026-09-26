@@ -35,12 +35,14 @@ export interface GitCommit {
 export interface GitData {
   isRepo: boolean;
   remoteUrl?: string;
+  repositoryPrefix?: string;
   commits: GitCommit[];
 }
 
 export async function readGit(
   root: string,
   sinceDays: number,
+  paths: string[] = [],
 ): Promise<GitData> {
   const env = gitEnvForCwd();
   let isRepo = false;
@@ -55,6 +57,17 @@ export async function readGit(
   }
 
   let remoteUrl: string | undefined;
+  let repositoryPrefix: string | undefined;
+  try {
+    const { stdout } = await execFileAsync(
+      "git",
+      ["rev-parse", "--show-prefix"],
+      { cwd: root, env },
+    );
+    repositoryPrefix = stdout.trim() || undefined;
+  } catch {
+    // The repository may have disappeared during a scan.
+  }
   try {
     const { stdout } = await execFileAsync(
       "git",
@@ -71,14 +84,17 @@ export async function readGit(
 
   const commits: GitCommit[] = [];
   try {
+    const args = [
+      "log",
+      `--since=${sinceDays} days ago`,
+      "--name-only",
+      "--relative",
+      "--pretty=format:\u0001%cI\u001f%s",
+    ];
+    if (paths.length > 0) args.push("--", ...paths);
     const { stdout } = await execFileAsync(
       "git",
-      [
-        "log",
-        `--since=${sinceDays} days ago`,
-        "--name-only",
-        "--pretty=format:\u0001%cI\u001f%s",
-      ],
+      args,
       { cwd: root, env, maxBuffer: 20 * 1024 * 1024 },
     );
     let current: GitCommit | null = null;
@@ -98,7 +114,7 @@ export async function readGit(
     // Shallow clones / empty history are fine.
   }
 
-  return { isRepo, remoteUrl, commits };
+  return { isRepo, remoteUrl, repositoryPrefix, commits };
 }
 
 export function recencyFor(
@@ -118,7 +134,10 @@ export function recencyFor(
       continue;
     }
     count += 1;
-    if (!last || commit.date > last) {
+    if (
+      !last ||
+      (new Date(commit.date).getTime() || 0) > (new Date(last).getTime() || 0)
+    ) {
       last = commit.date;
     }
   }

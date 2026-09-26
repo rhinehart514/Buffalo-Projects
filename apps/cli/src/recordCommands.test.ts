@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { parseOptions } from "./cliOptions";
-import { logSessionCommand } from "./recordCommands";
+import { hooksCommand, logSessionCommand } from "./recordCommands";
 
 interface LoggedRequest {
   operationId: string;
@@ -43,14 +43,12 @@ describe.sequential("logSessionCommand marker ownership", () => {
   }
 
   function requestBodies(fetchMock: ReturnType<typeof vi.fn>) {
-    return fetchMock.mock.calls.map(
-      ([, init]) => {
-        const body: LoggedRequest = JSON.parse(
-          String((init as RequestInit | undefined)?.body),
-        );
-        return body;
-      },
-    );
+    return fetchMock.mock.calls.map(([, init]) => {
+      const body: LoggedRequest = JSON.parse(
+        String((init as RequestInit | undefined)?.body),
+      );
+      return body;
+    });
   }
 
   beforeEach(async () => {
@@ -65,7 +63,10 @@ describe.sequential("logSessionCommand marker ownership", () => {
     await mkdir(join(root, ".buffalo"), { recursive: true });
     await writeFile(
       join(root, ".buffalo", "session.json"),
-      JSON.stringify({ lastSha: baseSha }),
+      JSON.stringify({
+        lastSha: baseSha,
+        branch: git("branch", "--show-current"),
+      }),
     );
     commitShas = [
       await commit("oldest commit"),
@@ -147,5 +148,71 @@ describe.sequential("logSessionCommand marker ownership", () => {
       { operationId: `commit:${commitShas[2]}`, title: "newest commit" },
     ]);
     await expect(markerSha()).resolves.toBe(commitShas[2]);
+  });
+
+  it.each(["switch", "rebase", "missing"])(
+    "logs only HEAD after a %s invalidates the marker",
+    async (change) => {
+      if (change === "switch") {
+        git("switch", "-c", "other-branch");
+      } else {
+        await writeFile(
+          join(root, ".buffalo", "session.json"),
+          JSON.stringify({
+            lastSha: change === "missing" ? "0".repeat(40) : commitShas[2],
+            branch: git("branch", "--show-current"),
+          }),
+        );
+        if (change === "rebase") git("reset", "--hard", baseSha);
+      }
+      const head = await commit("new head");
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValue(new Response(null, { status: 201 }));
+      globalThis.fetch = fetchMock as typeof fetch;
+
+      await expect(logSessionCommand(parseOptions(["--quiet"]))).resolves.toBe(
+        0,
+      );
+
+      expect(requestBodies(fetchMock)).toEqual([
+        expect.objectContaining({
+          operationId: `commit:${head}`,
+          title: "new head",
+        }),
+      ]);
+      await expect(markerSha()).resolves.toBe(head);
+    },
+  );
+});
+
+describe.sequential("hooks settings safety", () => {
+  const originalCwd = process.cwd();
+  let root = "";
+
+  beforeEach(async () => {
+    root = await mkdtemp(join(tmpdir(), "buffalo-cli-hooks-"));
+    process.chdir(root);
+  });
+
+  afterEach(async () => {
+    process.chdir(originalCwd);
+    await rm(root, { recursive: true, force: true });
+    vi.restoreAllMocks();
+  });
+
+  it("preserves malformed Claude settings and refuses to overwrite them", async () => {
+    const settingsPath = join(root, ".claude", "settings.json");
+    await mkdir(join(root, ".claude"), { recursive: true });
+    const original = '{"permissions": {"allow": ["Bash"]},';
+    await writeFile(settingsPath, original, "utf8");
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(hooksCommand("install", parseOptions([]))).resolves.toBe(1);
+
+    await expect(readFile(settingsPath, "utf8")).resolves.toBe(original);
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("no changes were made"),
+    );
   });
 });

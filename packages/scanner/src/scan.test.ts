@@ -249,6 +249,32 @@ describe("project discovery and conversion", () => {
     expect(result.skipped).toEqual([]);
   });
 
+  it("keeps app roots in one repository distinct and scopes their git history", async () => {
+    const root = makeRoot();
+    git(root, ["init", "--quiet"]);
+    git(root, ["config", "user.name", "Scanner Test"]);
+    git(root, ["config", "user.email", "scanner@example.com"]);
+    git(root, ["remote", "add", "origin", "https://github.com/acme/mono.git"]);
+    for (const [path, name] of [["apps/web", "web"], ["apps/admin", "admin"]]) {
+      writeJson(join(root, path, "package.json"), { name });
+      writeText(join(root, path, "index.ts"), "export const app = true;\n");
+    }
+    git(root, ["add", "."]);
+    git(root, ["commit", "--quiet", "-m", "Add web and admin apps"]);
+    const result = await scanProjects({ cwd: join(root, "apps"), now: new Date() });
+
+    expect(result.candidates.map((candidate) => candidate.key)).toEqual(
+      expect.arrayContaining([
+        "repo:https://github.com/acme/mono:apps/admin:.",
+        "repo:https://github.com/acme/mono:apps/web:.",
+      ]),
+    );
+    expect(result.candidates).toHaveLength(2);
+    expect(result.candidates.every((candidate) => candidate.recency.commitCount === 1)).toBe(
+      true,
+    );
+  });
+
   it("groups loose role-named folders and preserves never-list, dedupe, and cap decisions", async () => {
     const root = makeRoot();
     for (const [name, repository] of [
@@ -280,7 +306,7 @@ describe("project discovery and conversion", () => {
     const separate = await scanCodebase({
       cwd: separateRoot,
       now: new Date("2026-08-25"),
-      ignoreKeys: [`path:beta`],
+      ignoreKeys: [`path:${separateRoot}:.:beta`],
       existingTitles: ["Alpha"],
       existingRepoUrls: ["git@github.com:acme/gamma.git"],
       maxCandidates: 2,

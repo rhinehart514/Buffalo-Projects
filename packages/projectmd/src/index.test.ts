@@ -6,6 +6,7 @@ import {
   createProjectMarkdownTemplate,
   examplesForTemplate,
   findProjectExample,
+  localDateString,
   projectFromMarkdown,
   projectMdFileName,
   projectMarkdownLineHint,
@@ -13,6 +14,10 @@ import {
 } from "./index";
 
 describe("project markdown contract", () => {
+  it("formats local calendar dates without locale-dependent output", () => {
+    expect(localDateString(new Date(2026, 0, 7))).toBe("2026-01-07");
+  });
+
   it("creates a template that parses into a private local project", () => {
     const markdown = createProjectMarkdownTemplate({
       templateType: "engineering",
