@@ -12,6 +12,8 @@ export interface PinnedHttpRequestInit extends RequestInit {
   resolvedAddress: ResolvedPublicAddress;
 }
 
+const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
+
 function responseHeaders(headers: http.IncomingHttpHeaders): Headers {
   const projected = new Headers();
   for (const [name, value] of Object.entries(headers)) {
@@ -56,6 +58,10 @@ export function fetchPinnedHttp(
   }
 
   const originalHostname = url.hostname.replace(/^\[/, "").replace(/\]$/, "");
+  const timeoutSignal = AbortSignal.timeout(DEFAULT_REQUEST_TIMEOUT_MS);
+  const signal = init.signal
+    ? AbortSignal.any([init.signal, timeoutSignal])
+    : timeoutSignal;
   const options: https.RequestOptions = {
     protocol: url.protocol,
     hostname: init.resolvedAddress.address,
@@ -65,7 +71,7 @@ export function fetchPinnedHttp(
     path: `${url.pathname}${url.search}`,
     headers: Object.fromEntries(headers.entries()),
     agent: false,
-    ...(init.signal ? { signal: init.signal } : {}),
+    signal,
     ...(url.protocol === "https:" && isIP(originalHostname) === 0
       ? { servername: originalHostname }
       : {}),

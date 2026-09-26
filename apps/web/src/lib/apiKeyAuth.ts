@@ -23,7 +23,7 @@ interface StoredBuilderAuthState {
 
 function isApiKeyActive(expiresAt: string | null | undefined): boolean {
   if (expiresAt === undefined || expiresAt === null) {
-    return true;
+    return false;
   }
   const expiryMs = Date.parse(expiresAt);
   return Number.isFinite(expiryMs) && expiryMs > Date.now();

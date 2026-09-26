@@ -20,8 +20,8 @@ export async function GET(request: Request) {
   const admin = await verifyAdmin(request);
   if (!admin) {
     return NextResponse.json(
-      { ok: false, error: "Unauthorized" },
-      { status: 403 },
+      {  error: "Unauthorized" },
+      { status: request.headers.has("Authorization") ? 403 : 401 },
     );
   }
 
@@ -70,7 +70,7 @@ export async function GET(request: Request) {
   } catch (err) {
     logger.error("Error listing vouches:", err);
     return NextResponse.json(
-      { ok: false, error: "Failed to list vouches" },
+      {  error: "Failed to list vouches" },
       { status: 500 },
     );
   }

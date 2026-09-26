@@ -142,7 +142,6 @@ import {
   getInviteByToken,
   acceptInvite as acceptPersistedInvite,
   declineInvite as declinePersistedInvite,
-  listPendingInvitesForUser,
   removeCoOwner,
   resolvePendingInviteView,
 } from "../projectInviteService";
@@ -181,7 +180,6 @@ function makePendingInvite(overrides: Record<string, any> = {}) {
     title: "Shared Project",
     description: "A private invitation.",
     privacy: "private",
-    inviteeEmail: "test@example.com",
     inviteToken: "test-token",
     role: "developer",
     status: "pending",
@@ -1015,65 +1013,5 @@ describe("declineInvite", () => {
       { success: true },
       { success: false, error: "Invite already accepted" },
     ]);
-  });
-});
-
-// =====================================================================
-// listPendingInvitesForUser
-// =====================================================================
-describe("listPendingInvitesForUser", () => {
-  it("returns empty array when no pending invites", async () => {
-    setSnap({ docs: [], empty: true });
-
-    const result = await listPendingInvitesForUser("test@example.com");
-
-    expect(result).toEqual([]);
-    expect(whereSpy).toHaveBeenCalledWith(
-      "inviteeEmail",
-      "==",
-      "test@example.com",
-    );
-    expect(whereSpy).toHaveBeenCalledWith("status", "==", "pending");
-  });
-
-  it("normalizes email to lowercase", async () => {
-    setSnap({ docs: [], empty: true });
-
-    await listPendingInvitesForUser("  TEST@EXAMPLE.COM  ");
-
-    expect(whereSpy).toHaveBeenCalledWith(
-      "inviteeEmail",
-      "==",
-      "test@example.com",
-    );
-  });
-
-  it("filters out expired invites", async () => {
-    const oldDate = new Date();
-    oldDate.setDate(oldDate.getDate() - 15);
-
-    setSnap({
-      docs: [
-        makeDocSnap(
-          "inv-expired",
-          makePendingInvite({ createdAt: { toDate: () => oldDate } }),
-        ),
-        makeDocSnap("inv-valid", makePendingInvite()),
-      ],
-      empty: false,
-    });
-    setDocSnap({
-      exists: true,
-      id: "inv-expired",
-      data: () => makePendingInvite({ createdAt: { toDate: () => oldDate } }),
-    });
-
-    const result = await listPendingInvitesForUser("test@example.com");
-
-    expect(result).toHaveLength(1);
-    expect(result[0].id).toBe("inv-valid");
-    expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
-      status: "expired",
-    });
   });
 });

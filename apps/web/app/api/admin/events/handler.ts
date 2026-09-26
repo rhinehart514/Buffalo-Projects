@@ -38,8 +38,8 @@ function productionDependencies(): AdminEventDependencies {
   };
 }
 
-const unauthorized = () => json({ ok: false, error: "Unauthorized" }, 403);
-const failed = () => json({ ok: false, error: "Event operation failed" }, 500);
+const unauthorized = (request: Request) => json({  error: "Unauthorized" }, request.headers.has("Authorization") ? 403 : 401);
+const failed = () => json({  error: "Event operation failed" }, 500);
 
 /**
  * One-off events written through the admin form. They are validated with the
@@ -52,7 +52,7 @@ export function createAdminEventHandlers(
   return {
     async list(request: Request): Promise<Response> {
       if (!(await dependencies.authenticate(request))) {
-        return unauthorized();
+        return unauthorized(request);
       }
       try {
         return json({
@@ -66,19 +66,19 @@ export function createAdminEventHandlers(
     async save(request: Request): Promise<Response> {
       const admin = await dependencies.authenticate(request);
       if (!admin) {
-        return unauthorized();
+        return unauthorized(request);
       }
       let body: unknown;
       try {
         body = await request.json();
       } catch {
-        return json({ ok: false, error: "Request body must be JSON" }, 400);
+        return json({  error: "Request body must be JSON" }, 400);
       }
       const parsed = AdminEventRecordSchema.safeParse(body);
       if (!parsed.success) {
         return json(
           {
-            ok: false,
+
             error: "Event is invalid",
             fieldErrors: recordFormErrors(parsed.error),
           },
@@ -94,7 +94,7 @@ export function createAdminEventHandlers(
         ) {
           return json(
             {
-              ok: false,
+
               error: "Event is invalid",
               fieldErrors: {
                 id: "Another published event already uses this id",
@@ -115,14 +115,14 @@ export function createAdminEventHandlers(
     },
     async remove(request: Request, eventId: string): Promise<Response> {
       if (!(await dependencies.authenticate(request))) {
-        return unauthorized();
+        return unauthorized(request);
       }
       const id = z
         .string()
         .regex(/^[a-z0-9][a-z0-9-]*$/)
         .safeParse(decodeURIComponent(eventId));
       if (!id.success) {
-        return json({ ok: false, error: "Event id is invalid" }, 400);
+        return json({  error: "Event id is invalid" }, 400);
       }
       try {
         await dependencies.store.deleteEventRecord(id.data);

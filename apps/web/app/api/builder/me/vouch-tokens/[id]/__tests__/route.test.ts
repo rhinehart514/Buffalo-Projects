@@ -1,13 +1,13 @@
 // oxlint-disable anti-slop/no-module-mocking -- isolate owner auth and canonical lifecycle service mapping.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { revokeVouchToken, verifyApiKey, verifyAuth } = vi.hoisted(() => ({
+const { revokeVouchToken, verifyApiKey, verifyBuilderSubject } = vi.hoisted(() => ({
   revokeVouchToken: vi.fn(),
   verifyApiKey: vi.fn(),
-  verifyAuth: vi.fn(),
+  verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
 vi.mock("@/services/vouchService", () => ({ revokeVouchToken }));
 
@@ -28,13 +28,13 @@ function context(id = "token-1") {
 describe("DELETE /api/builder/me/vouch-tokens/[id]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    verifyAuth.mockResolvedValue(decoded);
+    verifyBuilderSubject.mockResolvedValue(decoded);
     verifyApiKey.mockResolvedValue(null);
     revokeVouchToken.mockResolvedValue({ ok: true });
   });
 
   it("requires session or API-key ownership before cancellation", async () => {
-    verifyAuth.mockResolvedValue(null);
+    verifyBuilderSubject.mockResolvedValue(null);
     verifyApiKey.mockResolvedValue(null);
 
     const response = await DELETE(request(), context());
@@ -44,7 +44,7 @@ describe("DELETE /api/builder/me/vouch-tokens/[id]", () => {
   });
 
   it("allows the same API-key authority used to issue a request", async () => {
-    verifyAuth.mockResolvedValue(null);
+    verifyBuilderSubject.mockResolvedValue(null);
     verifyApiKey.mockResolvedValue(decoded);
 
     const response = await DELETE(request(), context());

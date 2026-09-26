@@ -1,6 +1,11 @@
 import { randomBytes } from "crypto";
 
-import { FieldValue } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  Timestamp,
+  type DocumentData,
+} from "firebase-admin/firestore";
+import { z } from "zod";
 
 import { hashDiscoveryApiKey } from "@/services/discoveryOrgService";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -27,52 +32,48 @@ export interface CreateDiscoveryOrgInput {
   queryLimit: number;
 }
 
-interface DateLike {
-  toDate(): Date;
-}
-
-function isDateLike(value: unknown): value is DateLike {
-  return (
-    Boolean(value) &&
-    typeof value === "object" &&
-    typeof (value as { toDate?: unknown }).toDate === "function"
-  );
-}
-
-function dateString(value: unknown): string | null {
+function dateString(value: Date | Timestamp | null): string | null {
   if (value instanceof Date) {
     return value.toISOString();
   }
-  if (isDateLike(value)) {
-    return value.toDate().toISOString();
-  }
-  return null;
+  return value?.toDate().toISOString() ?? null;
 }
+
+const adminRecordSchema = z.object({
+  name: z.string().optional(),
+  type: z
+    .enum(["recruiter", "accelerator", "investor", "grant", "mentor", "other"])
+    .catch("other"),
+  domain: z.string().nullable().catch(null),
+  verified: z.boolean().catch(false),
+  mcpEnabled: z.boolean().catch(false),
+  queryCount: z.number().catch(0),
+  queryLimit: z.number().catch(100),
+  queryWindowDays: z.number().catch(30),
+  queryWindowStartedAt: z
+    .union([z.date(), z.instanceof(Timestamp)])
+    .nullable()
+    .catch(null),
+  apiKeyPrefix: z.string().nullable().catch(null),
+});
 
 function toAdminRecord(
   id: string,
-  data: Record<string, unknown>,
+  data: DocumentData,
 ): DiscoveryOrgAdminRecord {
+  const record = adminRecordSchema.parse(data);
   return {
     id,
-    name: typeof data["name"] === "string" ? data["name"] : id,
-    type:
-      typeof data["type"] === "string"
-        ? (data["type"] as DiscoveryOrgAdminRecord["type"])
-        : "other",
-    domain: typeof data["domain"] === "string" ? data["domain"] : null,
-    verified: data["verified"] === true,
-    mcpEnabled: data["mcpEnabled"] === true,
-    queryCount: typeof data["queryCount"] === "number" ? data["queryCount"] : 0,
-    queryLimit:
-      typeof data["queryLimit"] === "number" ? data["queryLimit"] : 100,
-    queryWindowDays:
-      typeof data["queryWindowDays"] === "number"
-        ? data["queryWindowDays"]
-        : 30,
-    queryWindowStartedAt: dateString(data["queryWindowStartedAt"]),
-    apiKeyPrefix:
-      typeof data["apiKeyPrefix"] === "string" ? data["apiKeyPrefix"] : null,
+    name: record.name ?? id,
+    type: record.type,
+    domain: record.domain,
+    verified: record.verified,
+    mcpEnabled: record.mcpEnabled,
+    queryCount: record.queryCount,
+    queryLimit: record.queryLimit,
+    queryWindowDays: record.queryWindowDays,
+    queryWindowStartedAt: dateString(record.queryWindowStartedAt),
+    apiKeyPrefix: record.apiKeyPrefix,
   };
 }
 
@@ -141,18 +142,29 @@ export async function updateDiscoveryOrg(
     return null;
   }
   const now = new Date();
-  await ref.update({
-    ...(patch.verified === undefined ? {} : { verified: patch.verified }),
-    ...(patch.mcpEnabled === undefined ? {} : { mcpEnabled: patch.mcpEnabled }),
-    ...(patch.queryLimit === undefined ? {} : { queryLimit: patch.queryLimit }),
-    ...(patch.resetQuota ? { queryCount: 0, queryWindowStartedAt: now } : {}),
-    updatedAt: FieldValue.serverTimestamp(),
-  });
-  const next = {
+  const updates: DocumentData = { updatedAt: FieldValue.serverTimestamp() };
+  if (patch.verified !== undefined) {
+    updates["verified"] = patch.verified;
+  }
+  if (patch.mcpEnabled !== undefined) {
+    updates["mcpEnabled"] = patch.mcpEnabled;
+  }
+  if (patch.queryLimit !== undefined) {
+    updates["queryLimit"] = patch.queryLimit;
+  }
+  if (patch.resetQuota) {
+    updates["queryCount"] = 0;
+    updates["queryWindowStartedAt"] = now;
+  }
+  await ref.update(updates);
+  const next: DocumentData = {
     ...snapshot.data(),
     ...patch,
-    ...(patch.resetQuota ? { queryCount: 0, queryWindowStartedAt: now } : {}),
   };
+  if (patch.resetQuota) {
+    next["queryCount"] = 0;
+    next["queryWindowStartedAt"] = now;
+  }
   return toAdminRecord(orgId, next);
 }
 

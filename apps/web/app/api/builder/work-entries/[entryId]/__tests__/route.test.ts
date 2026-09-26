@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type * as WorkEntryService from "@/services/workEntryService";
 
-vi.mock("@/lib/auth", () => ({ verifyAuth: vi.fn() }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject: vi.fn() }));
 vi.mock("@/services/workEntryService", async (importOriginal) => ({
   ...(await importOriginal<typeof WorkEntryService>()),
   deleteWorkEntry: vi.fn(),
@@ -10,8 +10,8 @@ vi.mock("@/services/workEntryService", async (importOriginal) => ({
 }));
 
 import { PATCH } from "../route";
-import { verifyAuth } from "@/lib/auth";
-import { updateWorkEntry } from "@/services/workEntryService";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { updateWorkEntry, WorkEntryAccessError } from "@/services/workEntryService";
 
 const context = { params: Promise.resolve({ entryId: "entry-1" }) };
 
@@ -26,7 +26,7 @@ function request(body: unknown) {
 describe("PATCH /api/builder/work-entries/[entryId]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyAuth).mockResolvedValue({ uid: "builder-1" } as never);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: "builder-1" } as never);
     vi.mocked(updateWorkEntry).mockResolvedValue(undefined);
   });
 
@@ -41,6 +41,18 @@ describe("PATCH /api/builder/work-entries/[entryId]", () => {
 
     expect(response.status).toBe(400);
     expect(updateWorkEntry).not.toHaveBeenCalled();
+  });
+
+  it("returns 404 when the entry does not exist", async () => {
+    vi.mocked(updateWorkEntry).mockRejectedValue({ code: 5 });
+    const response = await PATCH(request({ title: "Updated" }), context);
+    expect(response.status).toBe(404);
+  });
+
+  it("maps denied project authority without exposing a server error", async () => {
+    vi.mocked(updateWorkEntry).mockRejectedValue(new WorkEntryAccessError("Project unavailable", 404));
+    const response = await PATCH(request({ projectId: "other-project" }), context);
+    expect(response.status).toBe(404);
   });
 
   it("normalizes the empty-string unlink command before writing", async () => {

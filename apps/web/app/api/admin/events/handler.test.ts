@@ -100,9 +100,9 @@ describe("admin event form API", () => {
 
   it("is admin-only", async () => {
     const { handlers } = harness(null);
-    expect((await handlers.save(post(formBody()))).status).toBe(403);
+    expect((await handlers.save(post(formBody()))).status).toBe(401);
     expect((await handlers.list(new Request("https://x.test"))).status).toBe(
-      403,
+      401,
     );
   });
 });

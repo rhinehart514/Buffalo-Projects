@@ -280,25 +280,6 @@ async function handleMcpRequest(
     return;
   }
 
-  if (req.method === "DELETE") {
-    const sessionId = sessionIdFromRequest(req);
-    const session = sessionId ? sessions.get(sessionId) : undefined;
-    if (!session) {
-      jsonRpcError(res, 400, -32000, "Unknown or missing MCP session id.");
-      return;
-    }
-    if (!credentialsMatch(session.token, token)) {
-      unauthorized(res);
-      return;
-    }
-    session.lastAccessAt = Date.now();
-    await withHostedRequestContext(
-      { token: session.token, baseUrl: session.baseUrl },
-      () => session.transport.handleRequest(req, res),
-    );
-    return;
-  }
-
   if (req.method !== "POST") {
     jsonRpcError(res, 405, -32000, "Method not allowed.");
     return;

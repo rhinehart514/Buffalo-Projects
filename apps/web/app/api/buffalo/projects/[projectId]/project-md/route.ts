@@ -7,9 +7,10 @@ import {
   type ProjectMilestone,
 } from "@buffalo/schema";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { ProjectWriteConflictError } from "@/projects/errors";
 import {
   getProject,
@@ -29,7 +30,7 @@ function sha256(value: string): string {
 
 async function verifyProjectSyncRequest(request: Request) {
   return (
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request))
   );
 }
@@ -146,23 +147,25 @@ export async function PUT(request: Request, context: RouteContext) {
     }
     const existing = resolved.project;
 
-    const body = (await request.json()) as {
-      markdown?: unknown;
-      force?: unknown;
-      lastPulledHash?: unknown;
-    };
-
-    if (typeof body.markdown !== "string" || !body.markdown.trim()) {
+    const parsedBody = z
+      .object({
+        markdown: z.string().trim().min(1),
+        force: z.boolean().optional(),
+        lastPulledHash: z.string().nullable().optional(),
+      })
+      .strict()
+      .safeParse(await request.json().catch(() => null));
+    if (!parsedBody.success) {
       return NextResponse.json(
-        { error: "markdown is required" },
+        { error: "Invalid project.md request" },
         { status: 400 },
       );
     }
+    const body = parsedBody.data;
 
     const currentMarkdown = projectToMarkdown(projectSchema.parse(existing));
     const currentHash = sha256(currentMarkdown);
-    const lastPulledHash =
-      typeof body.lastPulledHash === "string" ? body.lastPulledHash : null;
+    const lastPulledHash = body.lastPulledHash ?? null;
 
     if (
       lastPulledHash &&

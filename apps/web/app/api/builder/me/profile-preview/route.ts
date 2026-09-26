@@ -4,7 +4,7 @@ import {
   resolveOwnerBuilderPreviewRecord,
   type PublicBuilderRecordProjection,
 } from "@/composition/publicBuilderReads";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { getBuilder } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
@@ -21,7 +21,7 @@ function privateJson(body: OwnerPreviewResponse, status = 200) {
 }
 
 export async function GET(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);
   }

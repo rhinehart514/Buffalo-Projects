@@ -1,14 +1,14 @@
 // oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates owner/API-key authentication and RSS provider persistence while exercising handler authorization and mapping.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { verifyAuth, verifyApiKey, listFeeds, removeFeed } = vi.hoisted(() => ({
-  verifyAuth: vi.fn(),
+const { verifyBuilderSubject, verifyApiKey, listFeeds, removeFeed } = vi.hoisted(() => ({
+  verifyBuilderSubject: vi.fn(),
   verifyApiKey: vi.fn(),
   listFeeds: vi.fn(),
   removeFeed: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
 vi.mock("@/services/rssService", () => ({ listFeeds, removeFeed }));
 
@@ -17,7 +17,7 @@ import { DELETE, GET } from "../route";
 describe("RSS saved-feed compatibility route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    verifyAuth.mockResolvedValue({ uid: "builder-1" });
+    verifyBuilderSubject.mockResolvedValue({ uid: "builder-1" });
     verifyApiKey.mockResolvedValue(null);
     removeFeed.mockResolvedValue(undefined);
   });
@@ -73,7 +73,7 @@ describe("RSS saved-feed compatibility route", () => {
   });
 
   it("requires authentication", async () => {
-    verifyAuth.mockResolvedValue(null);
+    verifyBuilderSubject.mockResolvedValue(null);
 
     const response = await GET(
       new Request("https://buffaloprojects.com/api/builder/sources/rss"),

@@ -27,7 +27,7 @@ describe("GET /api/admin/cohort/interests", () => {
 
     const response = await GET(new Request("http://localhost"));
 
-    expect(response.status).toBe(403);
+    expect(response.status).toBe(401);
     expect(listCohortInterests).not.toHaveBeenCalled();
   });
 
