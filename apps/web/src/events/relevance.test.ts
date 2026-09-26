@@ -1,3 +1,4 @@
+import type { Questions, SystemOneRequest } from "@typesafe-ai/sdk";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -47,18 +48,18 @@ function memoryCache(): ExtractionCache {
 type Choice = (typeof RELEVANCE_CHOICES)[number];
 
 /** Jev's answers by title; anything else reads as clearly not relevant. */
-const ANSWERS: Record<
+const ANSWERS = new Map<
   string,
   [relevant: number, category: Choice, fit: number]
-> = {
-  "AI Hackathon": [0.95, "technology", 2.8],
-  "SEAS DREAM Lab — Laser Cut Your Own Coaster!": [0.9, "making", 2.4],
-  "Innovate &  Caffeinate": [0.6, "startups", 2.1],
+>([
+  ["AI Hackathon", [0.95, "technology", 2.8]],
+  ["SEAS DREAM Lab — Laser Cut Your Own Coaster!", [0.9, "making", 2.4]],
+  ["Innovate &  Caffeinate", [0.6, "startups", 2.1]],
   // Relevant, but Jev files it under none: held for review, not published.
-  "OpXpo | Meet-up: AI, Software, Digital Systems": [0.8, "none", 1.9],
-};
+  ["OpXpo | Meet-up: AI, Software, Digital Systems", [0.8, "none", 1.9]],
+]);
 
-function listingTitle(state: unknown): string {
+function listingTitle(state: SystemOneRequest<Questions>["state"]): string {
   const { listing } = z.object({ listing: z.string() }).parse(state);
   return listing.split("\n")[0]!.trim();
 }
@@ -82,11 +83,9 @@ function relevanceJev() {
         )?.[0] ?? "none";
       return { quote: choiceAnswer(Object.keys(criteria), chosen) };
     }
-    const [relevant, category, fit] = ANSWERS[listingTitle(request.state)] ?? [
-      0.05,
-      "none",
-      0.2,
-    ];
+    const [relevant, category, fit] = ANSWERS.get(
+      listingTitle(request.state),
+    ) ?? [0.05, "none", 0.2];
     return {
       category: choiceAnswer(RELEVANCE_CHOICES, category),
       relevant: noulAnswer(relevant),
@@ -131,10 +130,9 @@ describe("relevance decisions", () => {
     expect(result.notRelevantCount).toBe(parsed.records.length - 4);
     // Jev sees the calendar and the listing's own words, nothing else.
     const [request] = vi.mocked(jev.calls).mock.calls[0]!;
-    expect(Object.keys(request.state as object)).toEqual([
-      "calendar",
-      "listing",
-    ]);
+    expect(
+      Object.keys(z.record(z.string(), z.json()).parse(request.state)),
+    ).toEqual(["calendar", "listing"]);
     expect(stats.calls).toBe(parsed.records.length);
   });
 

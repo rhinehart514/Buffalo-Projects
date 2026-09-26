@@ -23,6 +23,7 @@ import {
   ScoreAnswerSchema,
   type ConfidenceGate,
   type GateOutcome,
+  type JevAnswers,
   type JevRunner,
   type JevStats,
 } from "@/services/jev";
@@ -84,7 +85,7 @@ export interface RelevanceDecision {
 
 /** Code decides from Jev's probabilities; answers are parsed, not trusted. */
 export function relevanceDecision(
-  answers: unknown,
+  answers: JevAnswers | null,
   thresholds: ConfidenceGate = RELEVANCE_GATE.relevant,
 ): RelevanceDecision {
   const parsed = RelevanceAnswersSchema.parse(answers);

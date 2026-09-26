@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { DEMAND_REPORT_PATH, DemandReportSchema } from "@/demand/aggregate";
+import { DEMAND_REPORT_PATH } from "@/demand/aggregate";
+import { DemandReportSchema } from "@/demand/contracts";
 import { verifyAdmin } from "@/lib/adminAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
