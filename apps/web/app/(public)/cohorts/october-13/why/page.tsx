@@ -11,7 +11,6 @@ import { ESSAY, MOMENTS, NUMERALS, isBeat, readingMinutes } from "./essay";
 import styles from "./Essay.module.css";
 
 import { ButtonLink } from "@/components/ui/Button";
-import { franklin } from "@/fonts/franklin";
 import {
   WEEKLY_COHORT_NIGHT,
   WEEKLY_MEETING_TIME,
@@ -56,7 +55,7 @@ export default function EssayPage() {
   return (
     <article
       id="essay"
-      className={`${o13["page"]} ${styles["essay"]} ${franklin.variable}`}
+      className={`${o13["page"]} ${styles["essay"]}`}
     >
       <October13Motion rootId="essay" lerp={0.07} />
       <div className={styles["progress"]} aria-hidden="true" />
