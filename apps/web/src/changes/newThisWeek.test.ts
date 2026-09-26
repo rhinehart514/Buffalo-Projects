@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { FIRST_SEEN_LEDGER, selectNewThisWeek } from "./newThisWeek";
 
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
+// Project as of the committed snapshot: jobs checked after "now" are hidden,
+// and the snapshot is refreshed daily.
 const projection = getBuffaloNowProjection(
-  "2026-09-25",
-  "2026-09-25T12:00:00.000Z",
+  PUBLISHED_JOBS_SNAPSHOT.generatedAt.slice(0, 10),
+  PUBLISHED_JOBS_SNAPSHOT.generatedAt,
 );
 
 describe("new this week", () => {
