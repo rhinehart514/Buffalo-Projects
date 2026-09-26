@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { listPublishedCohortSessions } from "@/composition/publicCohortSessions";
+import { listPublishedCohortSessions } from "@/cohorts/sessions";
 
 export const dynamic = "force-dynamic";
 export async function GET() {

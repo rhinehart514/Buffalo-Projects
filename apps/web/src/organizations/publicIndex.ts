@@ -4,7 +4,7 @@ import {
 } from "./contracts";
 import type { OrganizationProjectionReaders } from "./projections";
 
-import { getIndexableEvents } from "@/events/publicIndex";
+import { INDEXABLE_EVENTS } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { getPublicJobs } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
@@ -132,7 +132,7 @@ export function derivePublicOrganizations(
 ): readonly OrganizationRecordV1[] {
   const readers: OrganizationProjectionReaders = {
     listJobs: () => getPublicJobs(),
-    listEvents: () => getIndexableEvents(),
+    listEvents: () => INDEXABLE_EVENTS,
     ...options.readers,
   };
   const candidates = new Map<string, Candidate>();
