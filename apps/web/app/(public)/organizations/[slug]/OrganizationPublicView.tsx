@@ -9,6 +9,7 @@ import {
   offeringKindLabels,
   type PublicOrganizationOffering,
 } from "@/organizations/offeringContracts";
+import { todayIso } from "@/time/buffaloDate";
 
 export interface OrganizationSpaceLink {
   readonly displayName: string;
@@ -417,7 +418,11 @@ export function OrganizationPublicView({
                       {event.name}
                     </Link>
                     <p className={styles["relationMeta"]}>
-                      {eventDateLabel(event.occurrenceDates[0])}
+                      {eventDateLabel(
+                        event.occurrenceDates.find(
+                          (date) => date >= todayIso(),
+                        ) ?? event.occurrenceDates[0],
+                      )}
                       {venue ? ` · ${venue}` : ""}
                     </p>
                   </li>
