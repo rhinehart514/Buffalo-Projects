@@ -118,7 +118,7 @@ describe("private Cohort room", () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = String(input);
       if (url.endsWith("/api/manage/cohorts/cohort-1")) {
-        return json({ ok: false, error: "Cohort is unavailable" }, 404);
+        return json({  error: "Cohort is unavailable" }, 404);
       }
       return json({ ok: true, data: [] });
     });
@@ -136,7 +136,7 @@ describe("private Cohort room", () => {
       const url = String(input);
       if (init?.method === "PATCH") {
         return json(
-          { ok: false, error: "changed", code: "revision-conflict" },
+          {  error: "changed", code: "revision-conflict" },
           409,
         );
       }

@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 
 import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   findPublicOrganization,
@@ -15,7 +16,6 @@ import {
   type OrganizationClaimRequestStore,
 } from "@/organizations/claimRequests";
 
-const CACHE_CONTROL = "private, no-store";
 
 interface ClaimRouteDependencies {
   readonly authenticate: (request: Request) => Promise<NetworkSubject | null>;
@@ -28,17 +28,8 @@ interface ClaimRouteDependencies {
 }
 
 type ClaimErrorResponse = {
-  ok: false;
   error: string;
   detail?: string;
-};
-
-type ClaimSubmissionResponse = {
-  ok: true;
-  status: "pending";
-  requestId: string;
-  created: boolean;
-  message: string;
 };
 
 type ClaimStatusResponse = {
@@ -52,18 +43,6 @@ type ClaimStatusResponse = {
     | "unavailable";
   requestId?: string;
 };
-
-type ClaimResponseBody =
-  | ClaimErrorResponse
-  | ClaimSubmissionResponse
-  | ClaimStatusResponse;
-
-function privateJson(body: ClaimResponseBody, status = 200): NextResponse {
-  return NextResponse.json(body, {
-    status,
-    headers: { "Cache-Control": CACHE_CONTROL },
-  });
-}
 
 function normalizedIdentifier(value: string): string | null {
   try {
@@ -90,7 +69,7 @@ async function readClaimCommand(
 
 function invalidCommand(detail?: string): NextResponse {
   const body: ClaimErrorResponse = {
-    ok: false,
+
     error: "Organization claim request is invalid",
   };
   if (detail) {
@@ -106,13 +85,13 @@ function claimError(error: Error): NextResponse {
     }
     if (error.code === "already_exists") {
       return privateJson(
-        { ok: false, error: "A prior claim request has already been reviewed" },
+        {  error: "A prior claim request has already been reviewed" },
         409,
       );
     }
   }
   return privateJson(
-    { ok: false, error: "Claim request could not be saved" },
+    {  error: "Claim request could not be saved" },
     503,
   );
 }
@@ -146,12 +125,12 @@ export function createOrganizationClaimHandler(
   ): Promise<Response> {
     const subject = await resolved.authenticate(request);
     if (!subject) {
-      return privateJson({ ok: false, error: "Authentication required" }, 401);
+      return privateJson({  error: "Authentication required" }, 401);
     }
     if (!subject.email || !subject.emailVerified) {
       return privateJson(
         {
-          ok: false,
+
           error: "A verified email is required to request stewardship",
         },
         403,
@@ -165,14 +144,14 @@ export function createOrganizationClaimHandler(
     if (!rateLimit.allowed) {
       return (
         rateLimit.response ??
-        privateJson({ ok: false, error: "Too many claim requests" }, 429)
+        privateJson({  error: "Too many claim requests" }, 429)
       );
     }
 
     const identifier = normalizedIdentifier(idOrSlug);
     if (!identifier) {
       return privateJson(
-        { ok: false, error: "Invalid Organization identity" },
+        {  error: "Invalid Organization identity" },
         400,
       );
     }
@@ -189,33 +168,30 @@ export function createOrganizationClaimHandler(
       result = await resolved.findOrganization({ idOrSlug: identifier });
     } catch {
       return privateJson(
-        { ok: false, error: "Organization is unavailable" },
+        {  error: "Organization is unavailable" },
         404,
       );
     }
     if (!result.found || !result.projection) {
       return privateJson(
-        { ok: false, error: "Organization is unavailable" },
+        {  error: "Organization is unavailable" },
         404,
       );
     }
 
     const { organization } = result.projection;
-    if (organization.stewardship !== "unclaimed") {
+    if (organization.stewardship !== "unclaimed" && organization.stewardship !== "pending") {
       return privateJson(
         {
-          ok: false,
-          error:
-            organization.stewardship === "pending"
-              ? "Stewardship is already under review"
-              : "Organization stewardship is not available",
+
+          error: "Organization stewardship is not available",
         },
         409,
       );
     }
     if (organization.revision !== command.expectedRevision) {
       return privateJson(
-        { ok: false, error: "Organization changed; reload before retrying" },
+        {  error: "Organization changed; reload before retrying" },
         409,
       );
     }
@@ -244,7 +220,7 @@ export function createOrganizationClaimHandler(
           requestId: created.request.id,
           created: created.created,
           message:
-            "Your request is pending review. Public stewardship now shows pending. No Organization access was granted.",
+            "Your request is pending review. No Organization access was granted.",
         },
         created.created ? 201 : 200,
       );
@@ -252,7 +228,7 @@ export function createOrganizationClaimHandler(
       return error instanceof Error
         ? claimError(error)
         : privateJson(
-            { ok: false, error: "Claim request could not be saved" },
+            {  error: "Claim request could not be saved" },
             503,
           );
     }
@@ -271,7 +247,7 @@ export function createOrganizationClaimStatusHandler(
   ): Promise<Response> {
     const subject = await resolved.authenticate(request);
     if (!subject) {
-      return privateJson({ ok: false, error: "Authentication required" }, 401);
+      return privateJson({  error: "Authentication required" }, 401);
     }
     const rateLimit = await resolved.rateLimit(
       request,
@@ -280,13 +256,13 @@ export function createOrganizationClaimStatusHandler(
     if (!rateLimit.allowed) {
       return (
         rateLimit.response ??
-        privateJson({ ok: false, error: "Too many claim requests" }, 429)
+        privateJson({  error: "Too many claim requests" }, 429)
       );
     }
     const identifier = normalizedIdentifier(idOrSlug);
     if (!identifier) {
       return privateJson(
-        { ok: false, error: "Invalid Organization identity" },
+        {  error: "Invalid Organization identity" },
         400,
       );
     }
@@ -296,13 +272,13 @@ export function createOrganizationClaimStatusHandler(
       result = await resolved.findOrganization({ idOrSlug: identifier });
     } catch {
       return privateJson(
-        { ok: false, error: "Organization is unavailable" },
+        {  error: "Organization is unavailable" },
         404,
       );
     }
     if (!result.found || !result.projection) {
       return privateJson(
-        { ok: false, error: "Organization is unavailable" },
+        {  error: "Organization is unavailable" },
         404,
       );
     }
@@ -326,7 +302,7 @@ export function createOrganizationClaimStatusHandler(
       return privateJson(body);
     } catch {
       return privateJson(
-        { ok: false, error: "Claim status could not be read" },
+        {  error: "Claim status could not be read" },
         503,
       );
     }

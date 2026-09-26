@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { SurfaceProviders } from "../../surface-providers";
 
 export const metadata: Metadata = {
-  title: "Vouch link | Buffalo Projects",
+  title: "Vouch link",
   robots: { index: false, follow: false },
 };
 

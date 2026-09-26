@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   draftProject,
   suggestEvidence,
@@ -6,10 +7,9 @@ import {
 } from "@buffalo/core/projects";
 import { hostedRequestError } from "@buffalo/core/hosted";
 import { scanCodebase } from "@buffalo/scanner";
-import { appendMilestoneMarkdown } from "@buffalo/projectmd";
+import { appendMilestoneMarkdown, localDateString } from "@buffalo/projectmd";
 import { z } from "zod";
 
-import { localDateString } from "./format.js";
 import {
   authStatus,
   hostedFetch,
@@ -37,17 +37,16 @@ import {
   workSummaryInputSchema,
 } from "./schemas.js";
 import {
-  buildEvidenceGraph,
-  buildResumeBrief,
   findMachineProjects,
   projectWritePreview,
   readRemoteIgnoreKeys,
-  refreshProjectSuggestions,
 } from "./discovery.js";
+import { buildResumeBrief } from "./discoveryBrief.js";
+import { buildEvidenceGraph } from "./discoveryEvidence.js";
+import { refreshProjectSuggestions } from "./discoveryRefresh.js";
 import {
   fetchVelocityBuilder,
   stableWorkOperationId,
-  sourceBucket,
   summarizeVelocity,
   type VelocityWorkEntry,
 } from "./work.js";
@@ -59,6 +58,36 @@ interface LogWorkResponse {
 
 interface WorkEntriesResponse {
   entries: VelocityWorkEntry[];
+  nextCursor?: string | null;
+}
+
+const workEntriesResponseSchema = z.object({
+  entries: z.array(z.record(z.string(), z.unknown())),
+  nextCursor: z.string().nullable().optional(),
+});
+
+async function readWorkPage(input: {
+  limit: number;
+  projectId?: string;
+  source?: string;
+  cursor?: string;
+}): Promise<WorkEntriesResponse> {
+  const params = new URLSearchParams({ own: "1", limit: String(input.limit) });
+  if (input.projectId) params.set("projectId", input.projectId);
+  if (input.source) params.set("source", input.source);
+  if (input.cursor) params.set("cursor", input.cursor);
+  const response = await hostedFetch(
+    `/api/builder/work-entries?${params.toString()}`,
+  );
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw hostedRequestError(
+      response,
+      "read your work entries",
+      detail || undefined,
+    );
+  }
+  return workEntriesResponseSchema.parse(await response.json());
 }
 
 interface VouchTokenResponse {
@@ -153,58 +182,43 @@ export const buffaloTools = {
       };
     },
   },
-  /**
-   * @deprecated Use buffalo.log_work. `log` is the canonical persist verb
-   * (the CLI ships `buffalo log`). This thin alias delegates to log_work for
-   * one release so existing agents/configs calling save_work don't break.
-   */
-  "buffalo.save_work": {
-    description:
-      "Deprecated compatibility alias of buffalo.log_work. Logs one approved WorkEntry to the Builder's Buffalo record. Requires a server-configured Buffalo account connection.",
-    handler: async (input: z.infer<typeof saveWorkInputSchema>) =>
-      buffaloTools["buffalo.log_work"].handler(input),
-  },
   "buffalo.list_work": {
     description:
       "Read the Builder's recent private WorkEntries. Call this at the start of a session to build on their reported history instead of starting cold. A WorkEntry records activity; it does not prove an external Result.",
     handler: async (input: z.infer<typeof listWorkInputSchema>) => {
-      const params = new URLSearchParams();
-      params.set("limit", String(input.limit ?? 50));
-      if (input.projectId) {
-        params.set("projectId", input.projectId);
-      }
-      const response = await hostedFetch(
-        `/api/builder/work-entries?${params.toString()}`,
-      );
-      if (!response.ok) {
-        const detail = await response.text().catch(() => "");
-        throw hostedRequestError(
-          response,
-          "read your work entries",
-          detail || undefined,
-        );
-      }
-      const data: WorkEntriesResponse = await response.json();
-      const entries = input.source
-        ? data.entries.filter(
-            (entry) => sourceBucket(String(entry["source"])) === input.source,
-          )
-        : data.entries;
-      return { entries, count: entries.length };
+      const page = await readWorkPage({ ...input, limit: input.limit ?? 50 });
+      return {
+        entries: page.entries,
+        count: page.entries.length,
+        nextCursor: page.nextCursor ?? null,
+      };
     },
   },
   "buffalo.get_work_summary": {
     description:
       "Summarize recent work by source, active day, and latest entries from the authenticated builder's work log. In hosts that support MCP Apps, the result also renders as an inline Buffalo Projects profile card.",
     handler: async (input: z.infer<typeof workSummaryInputSchema>) => {
-      const [listed, builder] = await Promise.all([
-        buffaloTools["buffalo.list_work"].handler({
-          ...input,
-          limit: 100,
-        }),
+      const [entries, builder] = await Promise.all([
+        (async () => {
+          const entries: VelocityWorkEntry[] = [];
+          let cursor: string | null | undefined;
+          while (cursor !== null) {
+            const page = await readWorkPage({
+              projectId: input.projectId,
+              limit: 100,
+              cursor: cursor ?? undefined,
+            });
+            entries.push(...page.entries);
+            cursor =
+              page.nextCursor && page.nextCursor !== cursor
+                ? page.nextCursor
+                : null;
+          }
+          return entries;
+        })(),
         fetchVelocityBuilder(),
       ]);
-      const summary = summarizeVelocity(listed.entries, input.days ?? 30);
+      const summary = summarizeVelocity(entries, input.days ?? 30);
       return builder ? { ...summary, builder } : summary;
     },
   },
@@ -350,39 +364,54 @@ export const buffaloTools = {
       const { baseUrl } = hostedReadConfig();
       const host = baseUrl.replace(/\/+$/g, "");
       const created: { title: string; projectId: string; url: string }[] = [];
-      for (const project of input.projects) {
-        const response = await hostedFetch("/api/builder/projects", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({
+      const failed: { title: string; error: string }[] = [];
+      for (const [index, project] of input.projects.entries()) {
+        const operationId = `mcp:${createHash("sha256")
+          .update(JSON.stringify([index, project]))
+          .digest("hex")}`;
+        try {
+          const response = await hostedFetch("/api/builder/projects", {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              "Idempotency-Key": operationId,
+            },
+            body: JSON.stringify({
+              title: project.title,
+              description: project.description,
+              privacy: "link",
+              primarySkills: project.primarySkills,
+              githubRepoUrl: project.githubRepoUrl,
+              evidenceBindings: project.evidenceUrls
+                ? { customUrls: project.evidenceUrls }
+                : undefined,
+            }),
+          });
+          if (!response.ok) {
+            const detail = await response.text().catch(() => "");
+            throw hostedRequestError(
+              response,
+              `create "${project.title}"`,
+              detail || undefined,
+            );
+          }
+          const data: CreatedProjectResponse = await response.json();
+          created.push({
             title: project.title,
-            description: project.description,
-            privacy: "link",
-            primarySkills: project.primarySkills,
-            githubRepoUrl: project.githubRepoUrl,
-            evidenceBindings: project.evidenceUrls
-              ? { customUrls: project.evidenceUrls }
-              : undefined,
-          }),
-        });
-        if (!response.ok) {
-          const detail = await response.text().catch(() => "");
-          throw hostedRequestError(
-            response,
-            `create "${project.title}"`,
-            detail || undefined,
-          );
+            projectId: data.project.id,
+            url: `${host}/app/${data.project.id}`,
+          });
+        } catch (error) {
+          failed.push({
+            title: project.title,
+            error:
+              error instanceof Error
+                ? error.message
+                : "Could not create project.",
+          });
         }
-        const data: CreatedProjectResponse = await response.json();
-        created.push({
-          title: project.title,
-          projectId: data.project.id,
-          url: `${host}/app/${data.project.id}`,
-        });
       }
-      return { created };
+      return { created, failed };
     },
   },
   "buffalo.update_project": {

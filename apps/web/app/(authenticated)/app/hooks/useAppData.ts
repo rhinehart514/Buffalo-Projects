@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { clientRequest, ClientRequestError } from "@/lib/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder, Project, WorkEntry } from "@/types/domain";
 
@@ -25,87 +26,138 @@ export function useAppData(projectId?: string) {
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null,
   );
+  const activeRequest = useRef<AbortController | null>(null);
+  const requestVersion = useRef(0);
 
-  const fetchData = useCallback(async () => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
+  const fetchData = useCallback(
+    async (silent = false) => {
+      activeRequest.current?.abort();
+      const controller = new AbortController();
+      activeRequest.current = controller;
+      const version = ++requestVersion.current;
+      const isCurrent = () =>
+        version === requestVersion.current && !controller.signal.aborted;
+      let timedOut = false;
+      const timeout = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, 20000);
 
-    try {
-      const { getAuth } = await import("firebase/auth");
-      const firebaseAuth = getAuth();
-      const currentUser = firebaseAuth.currentUser;
-      if (!currentUser) {
-        setViewState("not-signed-in");
-        return;
-      }
-
-      const idToken = await currentUser.getIdToken();
-      const headers = { Authorization: `Bearer ${idToken}` };
-      const signal = controller.signal;
-
-      const workEntriesUrl = projectId
-        ? `/api/builder/work-entries?projectId=${encodeURIComponent(projectId)}&limit=100`
-        : "/api/builder/work-entries?limit=50";
-      const [builderRes, projectsRes, workEntriesRes] = await Promise.all([
-        fetch("/api/builder", { headers, signal }),
-        fetch("/api/builder/projects", { headers, signal }).catch(() => null),
-        fetch(workEntriesUrl, {
-          headers,
-          signal,
-        }).catch(() => null),
-      ]);
-
-      if (!builderRes.ok) {
-        if (builderRes.status >= 500) {
-          setViewState("error");
-        } else {
-          setViewState("not-builder");
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const firebaseAuth = getAuth();
+        const currentUser = firebaseAuth.currentUser;
+        if (!currentUser) {
+          if (isCurrent() && !silent) {
+            setViewState("not-signed-in");
+          }
+          return;
         }
-        return;
-      }
 
-      const builderData = (await builderRes.json()) as {
-        builder: Builder | null;
-      };
+        const idToken = await currentUser.getIdToken();
+        const signal = controller.signal;
 
-      if (!builderData.builder) {
-        setViewState("not-builder");
-        return;
-      }
+        const workEntriesUrl = projectId
+          ? `/api/builder/work-entries?projectId=${encodeURIComponent(projectId)}&limit=100`
+          : "/api/builder/work-entries?limit=50";
+        const [builderResult, projectsResult, workEntriesResult] =
+          await Promise.allSettled([
+            clientRequest<{ builder: Builder | null }>("/api/builder", {
+              token: idToken,
+              signal,
+            }),
+            clientRequest<{ projects: Project[] }>("/api/builder/projects", {
+              token: idToken,
+              signal,
+            }),
+            clientRequest<{ entries: WorkEntry[] }>(workEntriesUrl, {
+              token: idToken,
+              signal,
+            }),
+          ]);
+        if (!isCurrent()) {
+          return;
+        }
 
-      setBuilder(builderData.builder);
-      if (builderData.builder.handle) {
-        useAuthStore.getState().setBuilderHandle(builderData.builder.handle);
-      }
-      useAuthStore
-        .getState()
-        .setBuilderMode(builderData.builder.mode ?? "solo");
+        if (builderResult.status === "rejected") {
+          if (
+            !(builderResult.reason instanceof ClientRequestError) ||
+            builderResult.reason.status >= 500
+          ) {
+            if (!silent) {
+              setViewState("error");
+            }
+          } else {
+            if (!silent) {
+              setViewState("not-builder");
+            }
+          }
+          return;
+        }
 
-      setProjectsError(!projectsRes?.ok);
-      if (projectsRes?.ok) {
-        const projectsData = (await projectsRes.json()) as {
-          projects: Project[];
-        };
-        setProjects(projectsData.projects ?? []);
-      }
+        const builderData = builderResult.value;
+        if (!isCurrent()) {
+          return;
+        }
 
-      if (workEntriesRes?.ok) {
-        const workEntriesData = (await workEntriesRes.json()) as {
-          entries: WorkEntry[];
-        };
-        setWorkEntries(workEntriesData.entries ?? []);
-      }
+        if (!builderData.builder) {
+          if (!silent) {
+            setViewState("not-builder");
+          }
+          return;
+        }
 
-      setViewState("ready");
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
-        toast.error("The workspace took too long to load. Please try again.");
+        const nextProjects =
+          projectsResult.status === "fulfilled"
+            ? (projectsResult.value.projects ?? [])
+            : null;
+        const nextEntries =
+          workEntriesResult.status === "fulfilled"
+            ? (workEntriesResult.value.entries ?? [])
+            : null;
+
+        if (!isCurrent()) {
+          return;
+        }
+        setBuilder(builderData.builder);
+        if (builderData.builder.handle) {
+          useAuthStore.getState().setBuilderHandle(builderData.builder.handle);
+        }
+        useAuthStore
+          .getState()
+          .setBuilderMode(builderData.builder.mode ?? "solo");
+        setProjectsError(projectsResult.status === "rejected");
+        if (nextProjects) {
+          setProjects(nextProjects);
+        }
+        if (nextEntries) {
+          setWorkEntries(nextEntries);
+        }
+        if (isCurrent()) {
+          setViewState("ready");
+        }
+      } catch (err) {
+        if (
+          version !== requestVersion.current ||
+          (controller.signal.aborted && !timedOut)
+        ) {
+          return;
+        }
+        if (timedOut) {
+          toast.error("The workspace took too long to load. Please try again.");
+        }
+        if (!silent) {
+          setViewState("error");
+        }
+      } finally {
+        clearTimeout(timeout);
+        if (activeRequest.current === controller) {
+          activeRequest.current = null;
+        }
       }
-      setViewState("error");
-    } finally {
-      clearTimeout(timeout);
-    }
-  }, [projectId]);
+    },
+    [projectId],
+  );
 
   useEffect(() => {
     if (authLoading) {
@@ -115,7 +167,12 @@ export function useAppData(projectId?: string) {
       setViewState("not-signed-in");
       return;
     }
+    setViewState("loading");
     void fetchData();
+    return () => {
+      activeRequest.current?.abort();
+      requestVersion.current += 1;
+    };
   }, [user, authLoading, fetchData]);
 
   // Periodic 60-second silent refresh
@@ -125,7 +182,7 @@ export function useAppData(projectId?: string) {
     }
 
     refreshIntervalRef.current = setInterval(() => {
-      void fetchData();
+      void fetchData(true);
     }, 60000);
 
     return () => {

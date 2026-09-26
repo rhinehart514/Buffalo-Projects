@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 
 import type { BuilderPrivacy } from "@/domain/builderPrivacy";
 import {
@@ -8,7 +8,7 @@ import {
   normalizeBuilderWebUrl,
 } from "@/domain/builderUrlSafety";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import {
   BuilderIdentityError,
   changeBuilderHandle,
@@ -197,6 +197,35 @@ interface ParsedArtifactPayload {
   };
 }
 
+const builderCreateBodySchema = z.object({
+  name: z.string().optional(),
+  handle: z.string().optional(),
+  projectTitle: z.string().optional(),
+  projectDescription: z.string().optional(),
+  artifact: z.object({
+    type: z.string().optional(),
+    title: z.string().optional(),
+    description: z.string().optional(),
+    imageUrl: z.string().optional(),
+    sourceUrl: z.string().optional(),
+    rawInput: z.string().optional(),
+    metadata: z.object({ topics: z.array(z.string()).optional() }).optional(),
+  }).optional(),
+  track: z.string().optional(),
+  mode: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+  seekingTypes: z.array(z.string()).optional(),
+  school: z.string().optional(),
+  major: z.string().optional(),
+  gradYear: z.number().optional(),
+  targetRoles: z.array(z.string()).optional(),
+  aiTools: z.array(z.string()).optional(),
+  availability: z.string().optional(),
+  ownershipIntent: z.string().optional(),
+  avatarUrl: z.string().optional(),
+  skipDefaultProject: z.boolean().optional(),
+});
+
 async function createFirstWorkEntryFromArtifact(args: {
   builderId: string;
   projectId?: string;
@@ -217,7 +246,7 @@ async function createFirstWorkEntryFromArtifact(args: {
 }
 
 export async function GET(request: Request) {
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  const decoded = (await verifyBuilderSubject(request)) ?? (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -225,32 +254,6 @@ export async function GET(request: Request) {
   try {
     const builder = await getBuilder(decoded.uid);
     if (!builder) {
-      // Check for accepted application to pre-fill onboarding
-      const url = new URL(request.url);
-      if (url.searchParams.get("check_application") === "1") {
-        const { adminDb } = await import("@/services/firebaseAdmin");
-        const appSnap = await adminDb
-          .collection("applications")
-          .where("email", "==", decoded.email)
-          .where("status", "==", "accepted")
-          .limit(1)
-          .get();
-        if (!appSnap.empty) {
-          const appData = appSnap.docs[0]!.data() as {
-            name?: string;
-            track?: string;
-            whatToBuild?: string;
-          };
-          return NextResponse.json({
-            builder: null,
-            application: {
-              name: appData.name ?? "",
-              track: appData.track ?? "builder",
-              whatToBuild: appData.whatToBuild ?? "",
-            },
-          });
-        }
-      }
       return NextResponse.json({ builder: null });
     }
     return NextResponse.json({
@@ -266,36 +269,18 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyBuilderSubject(request);
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const parsed = builderCreateBodySchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid builder data" }, { status: 400 });
+  }
+
   try {
-    const body = (await request.json()) as {
-      name?: string;
-      handle?: string;
-      projectTitle?: string;
-      projectDescription?: string;
-      artifact?: ParsedArtifactPayload;
-      track?: string;
-      mode?: string;
-      tags?: string[];
-      seekingTypes?: string[];
-      school?: string;
-      major?: string;
-      gradYear?: number;
-      targetRoles?: string[];
-      aiTools?: string[];
-      availability?: string;
-      ownershipIntent?: string;
-      avatarUrl?: string;
-      // Account-first onboarding: create the builder + reserve the handle now,
-      // and defer real work items to the authenticated work step (which loops
-      // /api/builder/projects). Without this the POST always mints a placeholder
-      // "My Project" default that the multi-import step would have to clean up.
-      skipDefaultProject?: boolean;
-    };
+    const body = parsed.data;
 
     // The retired contributed-work flow never established owner acceptance.
     // Fail closed so an old client cannot silently turn source-owned work into
@@ -552,12 +537,22 @@ const ALLOWED_STRING_FIELDS = [
 ] as const;
 
 export async function PUT(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
+    const parsed = z
+      .record(z.string(), z.unknown())
+      .safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid builder data" },
+        { status: 400 },
+      );
+    }
+    const body = parsed.data;
     const existing = await getBuilder(decoded.uid);
     if (!existing) {
       return NextResponse.json(
@@ -566,7 +561,6 @@ export async function PUT(request: Request) {
       );
     }
 
-    const body = (await request.json()) as Record<string, unknown>;
     const updates: BuilderPatch = {};
     let requestedHandle: string | undefined;
     let requestedPrivacy: BuilderPrivacy | undefined;

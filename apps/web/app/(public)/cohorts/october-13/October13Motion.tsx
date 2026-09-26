@@ -37,7 +37,7 @@ export function October13Motion({
       ? null
       : new Lenis({
           autoRaf: true,
-          ...(lerp ? { lerp } : {}),
+          lerp: lerp || undefined,
           // Glide to in-page links (e.g. "Learn more"), clearing the fixed nav.
           anchors: { offset: -72 },
         });

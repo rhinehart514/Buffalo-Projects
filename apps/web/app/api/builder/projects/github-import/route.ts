@@ -1,7 +1,8 @@
+import { projectCreateInputSchema } from "@buffalo/schema";
 import { NextResponse } from "next/server";
-import { ZodError } from "zod";
+import { z } from "zod";
 
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { getBuilder } from "@/services/domainService";
 import { getProjects, createProject } from "@/services/projectService";
 
@@ -10,7 +11,7 @@ import { getProjects, createProject } from "@/services/projectService";
  * Returns GitHub repos available for import (topRepos minus already-imported).
  */
 export async function GET(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -55,27 +56,53 @@ export async function GET(request: Request) {
  * Body: { repos: Array<{ name, url, description?, language? }> }
  */
 export async function POST(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = (await request.json()) as {
-    repos?: Array<{
-      name: string;
-      url: string;
-      description?: string | null;
-      language?: string | null;
-    }>;
-  };
-
-  if (!body.repos?.length) {
-    return NextResponse.json({ error: "No repos selected" }, { status: 400 });
-  }
-
-  if (body.repos.length > 10) {
+  const parsed = z
+    .object({
+      repos: z
+        .array(
+          z.object({
+            name: z.string(),
+            url: z.string().url(),
+            description: z.string().nullable().optional(),
+            language: z.string().nullable().optional(),
+          }),
+        )
+        .min(1)
+        .max(10),
+    })
+    .strict()
+    .safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
     return NextResponse.json(
-      { error: "Maximum 10 repos per import" },
+      { error: "Select between 1 and 10 valid repositories" },
+      { status: 400 },
+    );
+  }
+  const inputs = z
+    .array(
+      projectCreateInputSchema.pick({
+        title: true,
+        description: true,
+        githubRepoUrl: true,
+        privacy: true,
+      }),
+    )
+    .safeParse(
+      parsed.data.repos.map((repo) => ({
+        title: repo.name,
+        description: repo.description ?? "",
+        githubRepoUrl: repo.url,
+        privacy: "private",
+      })),
+    );
+  if (!inputs.success) {
+    return NextResponse.json(
+      { error: "Invalid GitHub repository data" },
       { status: 400 },
     );
   }
@@ -89,29 +116,14 @@ export async function POST(request: Request) {
   );
 
   const created = [];
-  for (const repo of body.repos) {
-    if (importedUrls.has(repo.url.replace(/\/$/, "").toLowerCase())) {
-      continue; // already imported
+  for (const input of inputs.data) {
+    const url = input.githubRepoUrl!;
+    const key = url.replace(/\/$/, "").toLowerCase();
+    if (importedUrls.has(key)) {
+      continue;
     }
-
-    try {
-      created.push(
-        await createProject(decoded.uid, {
-          title: repo.name,
-          description: repo.description ?? "",
-          githubRepoUrl: repo.url,
-          privacy: "private",
-        }),
-      );
-    } catch (error) {
-      if (error instanceof ZodError) {
-        return NextResponse.json(
-          { error: "Invalid GitHub repository data" },
-          { status: 400 },
-        );
-      }
-      throw error;
-    }
+    created.push(await createProject(decoded.uid, input));
+    importedUrls.add(key);
   }
 
   return NextResponse.json(

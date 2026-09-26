@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 
 import styles from "./SplitFlap.module.css";
 
-import { franklin } from "@/fonts/franklin";
 import { cn } from "@/lib/utils";
 
 /**
@@ -33,7 +32,7 @@ export function SplitFlap({
     <span
       aria-hidden
       data-tone={tone}
-      className={cn(styles["flaps"], franklin.variable, className)}
+      className={cn(styles["flaps"], className)}
       style={{ "--delay": `${delay}ms` } as CSSProperties}
     >
       {text.split(" ").map((word, index) => (

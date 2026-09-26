@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createAlertsHandlers } from "../handler";
 
 import {
+  AlertsViewSchema,
   MAX_SAVED_SEARCHES,
+  type AlertsMutation,
   type AlertPreferences,
   type SavedSearch,
 } from "@/alerts/contracts";
@@ -48,11 +50,15 @@ function memoryStore() {
   return { store, searches, preferences };
 }
 
-const request = (body?: unknown) =>
-  new Request("http://localhost/api/alerts", {
-    method: body === undefined ? "GET" : "PUT",
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
+const request = (
+  body?: AlertsMutation | { action: "preferences"; frequency: "hourly" },
+) => {
+  const init: RequestInit = { method: body === undefined ? "GET" : "PUT" };
+  if (body !== undefined) {
+    init.body = JSON.stringify(body);
+  }
+  return new Request("http://localhost/api/alerts", init);
+};
 
 describe("/api/alerts", () => {
   let memory: ReturnType<typeof memoryStore>;
@@ -104,10 +110,7 @@ describe("/api/alerts", () => {
     );
     expect(response.status).toBe(200);
     expect(interpret).toHaveBeenCalledWith("healthcare jobs", "owner");
-    const body = (await response.json()) as {
-      searches: Array<{ query: string; layers: string[] }>;
-      preferences: unknown;
-    };
+    const body = AlertsViewSchema.parse(await response.json());
     // The query names jobs, so the alert watches jobs only.
     expect(body.searches).toEqual([
       expect.objectContaining({ query: "healthcare jobs", layers: ["job"] }),

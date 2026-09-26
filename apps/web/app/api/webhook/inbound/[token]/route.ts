@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { noStoreJson } from "@/lib/noStoreJson";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import {
   builderIdForWebhookToken,
@@ -58,13 +58,6 @@ async function readJsonBodyWithinLimit(
   }
 }
 
-function noStoreJson<T>(body: T, status?: number): NextResponse {
-  const headers = { "Cache-Control": "no-store" };
-  if (status === undefined) {
-    return NextResponse.json(body, { headers });
-  }
-  return NextResponse.json(body, { status, headers });
-}
 
 interface Params {
   params: Promise<{ token: string }>;

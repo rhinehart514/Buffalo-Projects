@@ -199,6 +199,20 @@ describe("management Space route", () => {
     expect(body.grants).toBeUndefined();
   });
 
+  it("revokes an organization-issued Space grant when its steward leaves", async () => {
+    organizationRepository.listGrants.mockResolvedValue([]);
+    const response = await PATCH(
+      new Request("https://buffaloprojects.com/api/manage/spaces/space:studio", {
+        method: "PATCH",
+        headers: { Authorization: "Bearer token", "Content-Type": "application/json" },
+        body: JSON.stringify({ expectedRevision: 2, reason: "attempt after removal", displayName: "Changed" }),
+      }),
+      context(),
+    );
+    expect(response.status).toBe(404);
+    expect(updateSpaceMock).not.toHaveBeenCalled();
+  });
+
   it("returns the private projection but rejects edits for a service role", async () => {
     repository.listGrants.mockResolvedValue([
       { ...grant, id: "grant:studio-reader", role: "service" },

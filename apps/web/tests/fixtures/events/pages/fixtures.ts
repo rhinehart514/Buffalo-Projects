@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { EVENT_FEEDS, EventFeedSchema, type EventFeed } from "../../feeds";
-import type { EventSourceRecord } from "../../schema";
+import { EVENT_FEEDS, EventFeedSchema, type EventFeed } from "@/events/feeds";
+import type { EventSourceRecord } from "@/events/schema";
 
 import { htmlToMarkdown } from "@/services/pageText";
 
@@ -14,9 +14,9 @@ import { htmlToMarkdown } from "@/services/pageText";
  */
 export const PAGE_FIXTURE_DIR = join(
   process.cwd(),
-  "src",
+  "tests",
+  "fixtures",
   "events",
-  "__fixtures__",
   "pages",
 );
 

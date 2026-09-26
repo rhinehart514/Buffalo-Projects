@@ -21,8 +21,8 @@ describe("buildCalendarFeed", () => {
 
   it("publishes every verified dated event and excludes undated rooms", () => {
     // The artifact refreshes daily, so derive the expectation from it.
-    const dated = events.filter(
-      (event) => event.startDate !== null && event.startDate >= "2026-08-10",
+    const dated = events.flatMap((event) =>
+      event.occurrenceDates.filter((date) => date >= "2026-08-10"),
     );
     expect(dated.length).toBeGreaterThan(0);
     expect(feed.match(/BEGIN:VEVENT/g)).toHaveLength(dated.length);
@@ -52,6 +52,19 @@ describe("buildCalendarFeed", () => {
   it("uses an exclusive end date for all-day multi-day events", () => {
     expect(feed).toContain("DTSTART;VALUE=DATE:20261005");
     expect(feed).toContain("DTEND;VALUE=DATE:20261010");
+  });
+
+  it("emits a separate VEVENT for each upcoming date in a series", () => {
+    const series = events.find((event) => event.id === "wnyva-forums-2026");
+    expect(series).toBeDefined();
+    const septemberFeed = buildCalendarFeed(
+      [series!],
+      "2026-09-25",
+      EVENTS_SOURCE_GENERATED_AT,
+    );
+    expect(septemberFeed.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+    expect(septemberFeed).toContain("DTSTART;VALUE=DATE:20261104");
+    expect(septemberFeed).not.toContain("DTSTART;VALUE=DATE:20260513");
   });
 
   it("folds every content line to the iCalendar byte limit", () => {

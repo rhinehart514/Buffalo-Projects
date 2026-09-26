@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { FrontierLab } from "./FrontierLab";
 
 export const metadata: Metadata = {
-  title: "Product system interface study — Buffalo Projects",
+  title: "Product system interface study",
   description:
     "An interactive evolution of the Buffalo Projects identity across Project, intelligence, operating, and Map surfaces.",
   robots: { index: false, follow: false },

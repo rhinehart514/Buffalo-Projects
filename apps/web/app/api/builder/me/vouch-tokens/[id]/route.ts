@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { revokeVouchToken } from "@/services/vouchService";
 
 interface Params {
@@ -19,7 +19,7 @@ function privateJson(body: RevokeResponse, status = 200) {
 
 export async function DELETE(request: Request, { params }: Params) {
   const decoded =
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request));
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);

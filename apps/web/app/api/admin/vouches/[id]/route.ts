@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyAdmin } from "@/lib/adminAuth";
 import { setVouchVisibility } from "@/services/vouchService";
@@ -16,42 +17,48 @@ export async function PATCH(
   const admin = await verifyAdmin(request);
   if (!admin) {
     return NextResponse.json(
-      { ok: false, error: "Unauthorized" },
-      { status: 403 },
+      {  error: "Unauthorized" },
+      { status: request.headers.has("Authorization") ? 403 : 401 },
     );
   }
 
   const { id } = await params;
 
+  let rawBody: unknown;
   try {
-    const body = (await request.json()) as { visible?: boolean };
-    if (typeof body.visible !== "boolean") {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({  error: "Invalid JSON body" }, { status: 400 });
+  }
+  const parsed = z.object({ visible: z.boolean() }).strict().safeParse(rawBody);
+  if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: "Body must include { visible: boolean }" },
+        {  error: "Body must include { visible: boolean }" },
         { status: 400 },
       );
-    }
+  }
 
+  try {
     const updated = await setVouchVisibility({
       id,
-      visible: body.visible,
+      visible: parsed.data.visible,
       moderatorId: admin.uid,
     });
     if (!updated) {
       return NextResponse.json(
-        { ok: false, error: "Vouch not found" },
+        {  error: "Vouch not found" },
         { status: 404 },
       );
     }
 
     return NextResponse.json({
       ok: true,
-      data: { id, visible: body.visible },
+      data: { id, visible: parsed.data.visible },
     });
   } catch (err) {
     logger.error("Error updating vouch visibility:", err);
     return NextResponse.json(
-      { ok: false, error: "Failed to update vouch" },
+      {  error: "Failed to update vouch" },
       { status: 500 },
     );
   }

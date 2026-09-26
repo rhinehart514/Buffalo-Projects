@@ -1,65 +1,111 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
-const { builderSpy, projectsSpy, verifySpy } = vi.hoisted(() => ({
-  builderSpy: vi.fn(),
-  projectsSpy: vi.fn(),
-  verifySpy: vi.fn(),
-}));
+vi.hoisted(() => {
+  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+});
 
-vi.mock("@/middleware/rateLimit", () => ({
-  enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
-}));
-vi.mock("@/lib/auth", () => ({ verifyAuth: verifySpy }));
-vi.mock("@/services/domainService", () => ({ getBuilder: builderSpy }));
-vi.mock("@/projects/repository", () => ({ getBuilderProjects: projectsSpy }));
-vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
+afterAll(() => vi.unstubAllEnvs());
 
+import {
+  handleOpportunities,
+  type OpportunitiesDependencies,
+  type ProjectForMatching,
+} from "../handler";
 import { GET } from "../route";
 
-import { getPublicJobs } from "@/jobs/publicIndex";
+import { opportunitiesResponseSchema } from "@/jobs/projectMatchContract";
+import {
+  PUBLISHED_JOBS_SNAPSHOT,
+  type PublishedJob,
+} from "@/jobs/publishedSnapshot";
+
+const base = PUBLISHED_JOBS_SNAPSHOT.jobs[0]!;
+const jobs: PublishedJob[] = [
+  { ...base, id: "a", title: "Community Events Host", sector: "arts_culture" },
+  { ...base, id: "b", title: "Line Cook", sector: "retail_hospitality_food" },
+];
+const doorList: ProjectForMatching = {
+  id: "door-list",
+  title: "Door List",
+  description: "Sign-in at the door for community events",
+};
+
+function dependencies(
+  overrides: Partial<OpportunitiesDependencies> = {},
+): OpportunitiesDependencies & { reads: string[]; errors: number } {
+  const reads: string[] = [];
+  const state = {
+    reads,
+    errors: 0,
+    enforceRateLimit: async () => ({ allowed: true }),
+    authenticate: async () => ({ uid: "builder-1" }),
+    readIntroduction: async (uid: string) => {
+      reads.push(`introduction:${uid}`);
+      return { oneLiner: "", tags: [] };
+    },
+    readProjects: async (uid: string) => {
+      reads.push(`projects:${uid}`);
+      return [doorList];
+    },
+    readJobs: () => jobs,
+    reportError: () => {
+      state.errors += 1;
+    },
+    ...overrides,
+  };
+  return state;
+}
 
 const request = () => new Request("http://localhost/api/builder/opportunities");
 
 describe("GET /api/builder/opportunities", () => {
-  beforeEach(() => {
-    builderSpy.mockReset();
-    projectsSpy.mockReset();
-    verifySpy.mockReset();
-  });
-
-  it("requires a signed-in builder", async () => {
-    verifySpy.mockResolvedValue(null);
+  it("protects the deployed route before reading private work", async () => {
     const response = await GET(request());
     expect(response.status).toBe(401);
-    expect(projectsSpy).not.toHaveBeenCalled();
-  });
-
-  it("reads only the caller's own work and is never cached", async () => {
-    const [job] = getPublicJobs();
-    verifySpy.mockResolvedValue({ uid: "builder-1" });
-    builderSpy.mockResolvedValue({ oneLiner: "", tags: [] });
-    projectsSpy.mockResolvedValue([
-      { id: "p1", title: job?.title ?? "", description: job?.title ?? "" },
-    ]);
-
-    const response = await GET(request());
-    const body = (await response.json()) as {
-      matches: { projectId: string }[];
-      openings: number;
-    };
-
-    expect(builderSpy).toHaveBeenCalledWith("builder-1");
-    expect(projectsSpy).toHaveBeenCalledWith("builder-1");
-    expect(body.openings).toBe(getPublicJobs().length);
-    expect(body.matches.every((match) => match.projectId === "p1")).toBe(true);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
 
+  it("requires a signed-in builder", async () => {
+    const deps = dependencies({ authenticate: async () => null });
+    const response = await handleOpportunities(request(), deps);
+    expect(response.status).toBe(401);
+    expect(deps.reads).toEqual([]);
+  });
+
+  it("reads only the caller's own work and is never cached", async () => {
+    const deps = dependencies();
+    const response = await handleOpportunities(request(), deps);
+    const body = opportunitiesResponseSchema.parse(await response.json());
+
+    expect(deps.reads.sort()).toEqual([
+      "introduction:builder-1",
+      "projects:builder-1",
+    ]);
+    expect(body.openings).toBe(2);
+    expect(body.matches.map((match) => match.jobTitle)).toEqual([
+      "Community Events Host",
+    ]);
+    expect(body.matches[0]?.projectId).toBe("door-list");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("returns the rate limit response untouched", async () => {
+    const limited = new Response(null, { status: 429 });
+    const deps = dependencies({
+      enforceRateLimit: async () => ({ allowed: false, response: limited }),
+    });
+    expect(await handleOpportunities(request(), deps)).toBe(limited);
+  });
+
   it("fails closed with a server error", async () => {
-    verifySpy.mockResolvedValue({ uid: "builder-1" });
-    builderSpy.mockRejectedValue(new Error("down"));
-    projectsSpy.mockResolvedValue([]);
-    const response = await GET(request());
+    const deps = dependencies({
+      readIntroduction: async () => {
+        throw new Error("down");
+      },
+    });
+    const response = await handleOpportunities(request(), deps);
     expect(response.status).toBe(500);
+    expect(deps.errors).toBe(1);
   });
 });

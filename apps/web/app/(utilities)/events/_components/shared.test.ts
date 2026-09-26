@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { cadenceBucket, todayIso } from "./shared";
+import { cadenceBucket } from "./shared";
+import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 import type { EventSourceRecord } from "@/data/buffalo-events";
 
@@ -92,5 +93,13 @@ describe("cadenceBucket", () => {
 describe("todayIso", () => {
   it("uses Buffalo's calendar day instead of the visitor's local timezone", () => {
     expect(todayIso(new Date("2026-08-06T02:00:00Z"))).toBe("2026-08-05");
+    expect(todayIso(new Date("2026-01-06T04:30:00Z"))).toBe("2026-01-05");
+  });
+});
+
+describe("formatBuffaloDate", () => {
+  it("keeps date-only and zone-less local dates on their written day", () => {
+    expect(formatBuffaloDate("2026-10-15")).toBe("October 15, 2026");
+    expect(formatBuffaloDate("2026-10-15T01:00:00")).toBe("October 15, 2026");
   });
 });

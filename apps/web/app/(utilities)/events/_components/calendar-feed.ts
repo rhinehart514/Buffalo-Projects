@@ -1,10 +1,14 @@
 import type { EventSourceRecord } from "@/data/buffalo-events";
-import type { LocalEventTiming } from "@/events/eventTiming";
+import {
+  eventOccurrenceDates,
+  parseLocalEventTiming,
+  type LocalEventTiming,
+} from "@/events/eventTiming";
 
 type CalendarRecord = Pick<
   EventSourceRecord,
   "id" | "name" | "dateOrCadence" | "host" | "venue" | "sourceUrl" | "startDate"
-> & { timing?: LocalEventTiming | null };
+> & { timing?: LocalEventTiming | null; occurrenceDates?: string[] };
 
 const CALENDAR_TIME_ZONE = "America/New_York";
 
@@ -62,120 +66,31 @@ function localDateTime(isoDate: string, hour: number, minute: number): string {
   ).padStart(2, "0")}00`;
 }
 
-function timeParts(hourText: string, minuteText: string, meridiem: string) {
-  const hour =
-    (Number(hourText) % 12) + (meridiem.toUpperCase() === "PM" ? 12 : 0);
-  return { hour, minute: Number(minuteText || "0") };
-}
-
-function calendarDates(room: CalendarRecord): string[] {
-  return [...room.dateOrCadence.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)].map(
-    ([date]) => date,
-  );
-}
-
-function calendarTiming(room: CalendarRecord): string[] | null {
-  const [startDate, endDateFromText] = calendarDates(room);
-  if (!startDate) {
-    return null;
-  }
-
-  const datedTimeRangeMatch = room.dateOrCadence.match(
-    /\b(\d{4}-\d{2}-\d{2})\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\s+to\s+(\d{4}-\d{2}-\d{2})\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b/i,
-  );
-  if (datedTimeRangeMatch) {
-    const [
-      ,
-      datedStart = startDate,
-      startHour = "0",
-      startMinute = "0",
-      startMeridiem = "AM",
-      datedEnd = endDateFromText ?? startDate,
-      endHour = "0",
-      endMinute = "0",
-      endMeridiem = "AM",
-    ] = datedTimeRangeMatch;
-    const start = timeParts(startHour, startMinute, startMeridiem);
-    const end = timeParts(endHour, endMinute, endMeridiem);
-
-    return [
-      `DTSTART;TZID=${CALENDAR_TIME_ZONE}:${localDateTime(
-        datedStart,
-        start.hour,
-        start.minute,
-      )}`,
-      `DTEND;TZID=${CALENDAR_TIME_ZONE}:${localDateTime(
-        datedEnd,
-        end.hour,
-        end.minute,
-      )}`,
-    ];
-  }
-
-  const timeMatch = room.dateOrCadence.match(
-    /\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)(?:\s+to\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM))?/i,
-  );
-  if (!timeMatch) {
-    const endDate = addDays(endDateFromText ?? startDate, 1);
-    return [
-      `DTSTART;VALUE=DATE:${compactDate(startDate)}`,
-      `DTEND;VALUE=DATE:${compactDate(endDate)}`,
-    ];
-  }
-
-  const [, startHour = "0", startMinute = "0", startMeridiem = "AM"] =
-    timeMatch;
-  const start = timeParts(startHour, startMinute, startMeridiem);
-  const end = timeMatch[4]
-    ? timeParts(timeMatch[4], timeMatch[5] ?? "0", timeMatch[6] ?? "AM")
-    : null;
-  let endDate = endDateFromText ?? startDate;
-  let endHour = end?.hour ?? start.hour + 1;
-  const endMinute = end?.minute ?? start.minute;
-
-  if (endHour >= 24) {
-    endDate = addDays(endDate, 1);
-    endHour %= 24;
-  } else if (
-    endDate === startDate &&
-    (endHour < start.hour ||
-      (endHour === start.hour && endMinute <= start.minute))
-  ) {
-    endDate = addDays(endDate, 1);
-  }
-
-  return [
-    `DTSTART;TZID=${CALENDAR_TIME_ZONE}:${localDateTime(
-      startDate,
-      start.hour,
-      start.minute,
-    )}`,
-    `DTEND;TZID=${CALENDAR_TIME_ZONE}:${localDateTime(
-      endDate,
-      endHour,
-      endMinute,
-    )}`,
-  ];
-}
-
-function eventLines(room: CalendarRecord, stamp: string): string[] {
-  const authored = room.timing;
+function eventLines(
+  room: CalendarRecord,
+  date: string,
+  stamp: string,
+): string[] {
   const timing =
-    authored && authored.startMinutes !== null && authored.endMinutes !== null
+    room.timing?.startDate === date
+      ? room.timing
+      : parseLocalEventTiming(room.dateOrCadence, date);
+  if (!timing) {return [];}
+  const dates =
+    timing.startMinutes === null || timing.endMinutes === null
       ? [
-          `DTSTART;TZID=${CALENDAR_TIME_ZONE}:${localDateTime(authored.startDate, Math.floor(authored.startMinutes / 60), authored.startMinutes % 60)}`,
-          `DTEND;TZID=${CALENDAR_TIME_ZONE}:${localDateTime(authored.endDate, Math.floor(authored.endMinutes / 60), authored.endMinutes % 60)}`,
+          `DTSTART;VALUE=DATE:${compactDate(timing.startDate)}`,
+          `DTEND;VALUE=DATE:${compactDate(addDays(timing.endDate, 1))}`,
         ]
-      : calendarTiming(room);
-  if (!timing) {
-    return [];
-  }
-
+      : [
+          `DTSTART;TZID=${CALENDAR_TIME_ZONE}:${localDateTime(timing.startDate, Math.floor(timing.startMinutes / 60), timing.startMinutes % 60)}`,
+          `DTEND;TZID=${CALENDAR_TIME_ZONE}:${localDateTime(timing.endDate, Math.floor(timing.endMinutes / 60), timing.endMinutes % 60)}`,
+        ];
   return [
     "BEGIN:VEVENT",
-    `UID:${room.id}@buffaloprojects.com`,
+    `UID:${room.id}-${date}@buffaloprojects.com`,
     `DTSTAMP:${stamp}`,
-    ...timing,
+    ...dates,
     `SUMMARY:${escapeText(room.name)}`,
     `DESCRIPTION:${escapeText(`Hosted by ${room.host}\nSource: ${room.sourceUrl}`)}`,
     `LOCATION:${escapeText(room.venue)}`,
@@ -192,12 +107,17 @@ export function buildCalendarFeed(
 ): string {
   const stamp = feedTimestamp(generatedAt);
   const upcoming = rooms
-    .filter((room): room is CalendarRecord & { startDate: string } =>
-      Boolean(room.startDate && room.startDate >= today),
+    .flatMap((room) =>
+      (room.occurrenceDates ?? eventOccurrenceDates(room.dateOrCadence))
+        .filter((date) => {
+          const timing = parseLocalEventTiming(room.dateOrCadence, date);
+          return date >= today || Boolean(timing && timing.endDate >= today);
+        })
+        .map((date) => ({ room, date })),
     )
     .sort(
       (a, b) =>
-        a.startDate.localeCompare(b.startDate) || a.name.localeCompare(b.name),
+        a.date.localeCompare(b.date) || a.room.name.localeCompare(b.room.name),
     );
 
   const lines = [
@@ -226,7 +146,7 @@ export function buildCalendarFeed(
     "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
     "END:STANDARD",
     "END:VTIMEZONE",
-    ...upcoming.flatMap((room) => eventLines(room, stamp)),
+    ...upcoming.flatMap(({ room, date }) => eventLines(room, date, stamp)),
     "END:VCALENDAR",
   ];
 

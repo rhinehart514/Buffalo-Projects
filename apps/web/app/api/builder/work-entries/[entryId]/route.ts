@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import {
+  WorkEntryAccessError,
   deleteWorkEntry,
   updateWorkEntry,
   workEntryUpdateRequestSchema,
@@ -16,7 +17,7 @@ async function handle(
   request: Request,
   { params }: { params: Promise<{ entryId: string }> },
 ) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -42,6 +43,18 @@ async function handle(
     await updateWorkEntry(decoded.uid, entryId, updates);
     return NextResponse.json({ ok: true });
   } catch (error) {
+    if (error instanceof WorkEntryAccessError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status },
+      );
+    }
+    if (z.object({ code: z.literal(5) }).safeParse(error).success) {
+      return NextResponse.json(
+        { error: "Work entry not found" },
+        { status: 404 },
+      );
+    }
     if (error instanceof ZodError) {
       return NextResponse.json(
         { error: "Work entry update is invalid" },
@@ -59,12 +72,28 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ entryId: string }> },
 ) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { entryId } = await params;
-  await deleteWorkEntry(decoded.uid, entryId);
+  try {
+    await deleteWorkEntry(decoded.uid, entryId);
+  } catch (error) {
+    if (error instanceof WorkEntryAccessError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status },
+      );
+    }
+    if (error instanceof ZodError) {
+      return NextResponse.json(
+        { error: "Invalid work entry identifier" },
+        { status: 400 },
+      );
+    }
+    throw error;
+  }
   return new NextResponse(null, { status: 204 });
 }

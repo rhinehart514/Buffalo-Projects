@@ -23,8 +23,8 @@ import {
 import {
   DEMAND_RETENTION_DAYS,
   SEARCH_DEMAND_COLLECTION,
-  SearchDemandSignalSchema,
 } from "../src/demand/signal";
+import { SearchDemandSignalSchema } from "../src/demand/contracts";
 import { adminDb } from "../src/services/firebaseAdmin";
 import { fileExtractionCache } from "../src/services/groundedExtraction";
 import { emptyJevStats, jevRunner, rateLimited } from "../src/services/jev";

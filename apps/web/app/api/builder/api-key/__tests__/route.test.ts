@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/auth", () => ({
-  verifyAuth: vi.fn(),
+vi.mock("@/lib/networkAuth", () => ({
+  verifyBuilderSubject: vi.fn(),
 }));
 
 const { mockDoc, mockGet, mockUpdate } = vi.hoisted(() => {
@@ -30,7 +30,7 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { POST } from "../route";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
 
@@ -46,7 +46,7 @@ function request() {
 describe("POST /api/builder/api-key", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     mockGet.mockResolvedValue({ exists: true });
     mockUpdate.mockResolvedValue(undefined);
   });
@@ -81,7 +81,7 @@ describe("POST /api/builder/api-key", () => {
   });
 
   it("rejects unauthenticated requests", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
 
     const response = await POST(request());
 

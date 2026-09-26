@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
-import { getBuilder, patchBuilder } from "@/services/domainService";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { getBuilder, mergeBuilderScanIgnoreKeys } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 /**
@@ -13,14 +14,13 @@ import { logger } from "@/utils/logger";
 
 const MAX_KEYS = 500;
 
-function sanitizeKeys(input: unknown): string[] {
-  if (!Array.isArray(input)) {
-    return [];
-  }
+const bodySchema = z.object({ keys: z.array(z.string().nullable()).optional() }).passthrough();
+
+function sanitizeKeys(input: readonly (string | null)[]): string[] {
   return [
     ...new Set(
       input
-        .filter((k): k is string => typeof k === "string")
+        .filter((key): key is string => key !== null)
         .map((k) => k.trim())
         .filter(Boolean),
     ),
@@ -29,7 +29,7 @@ function sanitizeKeys(input: unknown): string[] {
 
 export async function GET(request: Request) {
   const decoded =
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -49,23 +49,25 @@ export async function GET(request: Request) {
 
 export async function PUT(request: Request) {
   const decoded =
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  let body: unknown;
   try {
-    const body = (await request.json()) as { keys?: unknown };
-    const incoming = sanitizeKeys(body.keys);
-
-    const builder = await getBuilder(decoded.uid);
-    const merged = sanitizeKeys([
-      ...(builder?.scanIgnoreKeys ?? []),
-      ...incoming,
-    ]);
-
-    await patchBuilder(decoded.uid, { scanIgnoreKeys: merged });
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+  }
+  const parsed = bodySchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+  }
+  try {
+    const incoming = sanitizeKeys(parsed.data.keys ?? []);
+    const merged = await mergeBuilderScanIgnoreKeys(decoded.uid, incoming);
     return NextResponse.json({ keys: merged });
   } catch (err) {
     logger.error("Error updating scan-ignore list:", err);

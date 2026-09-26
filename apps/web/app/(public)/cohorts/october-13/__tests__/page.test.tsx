@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { buildWeeklyNightCalendar } from "../calendar.ics/route";
+import { buildWeeklyNightCalendar } from "@/incubator/weeklyNightCalendar";
 import October13Page, { metadata } from "../page";
 import { FAQ } from "../faq";
 import { ESSAY } from "../why/essay";
@@ -97,6 +97,15 @@ describe("October13Page", () => {
       "Jan 26 | 6–9 pm | Open",
       "Feb 2 | 6–9 pm | Open",
     ]);
+    vi.useRealTimers();
+  });
+
+  it("moves to next week after Tuesday doors close", () => {
+    vi.setSystemTime(new Date("2026-11-03T21:00:00-05:00"));
+    render(<October13Page />);
+    const table = screen.getByRole("table", { name: "Upcoming Tuesdays" });
+    expect(within(table).queryByText("Nov 3")).not.toBeInTheDocument();
+    expect(within(table).getByText("Nov 10")).toBeInTheDocument();
     vi.useRealTimers();
   });
 

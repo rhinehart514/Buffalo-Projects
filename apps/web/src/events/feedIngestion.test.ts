@@ -30,6 +30,55 @@ const CSV_HEADER =
   "id,event_name,event_family,type,ecosystem_group,directory_role,status,date_or_cadence,host,venue_or_channel,audience,evidence_count,directory_value,priority,source_url,next_harvest,image_path,image_alt,image_source_url";
 
 describe("calendar feed ingestion", () => {
+  it("keeps a floating all-day ICS event on its published date under UTC", () => {
+    const text = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "BEGIN:VEVENT",
+      "UID:all-day-1",
+      "SUMMARY:Maker Day",
+      "DTSTART;VALUE=DATE:20261001",
+      "DTEND;VALUE=DATE:20261002",
+      "LOCATION:Buffalo, NY",
+      "URL:https://buffalolib.libcal.com/event/123",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const result = parseIcsFeed(
+      text,
+      feed("libcal-buffalo-erie-library"),
+      new Date("2026-10-01T12:00:00Z"),
+    );
+    expect(result.records[0]).toMatchObject({
+      startDate: "2026-10-01",
+      dateOrCadence: "2026-10-01",
+    });
+  });
+
+  it("keeps a floating ICS time in Buffalo wall time under UTC", () => {
+    const text = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "BEGIN:VEVENT",
+      "UID:floating-1",
+      "SUMMARY:Maker Night",
+      "DTSTART:20261001T180000",
+      "DTEND:20261001T200000",
+      "LOCATION:Buffalo, NY",
+      "URL:https://buffalolib.libcal.com/event/124",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const result = parseIcsFeed(
+      text,
+      feed("libcal-buffalo-erie-library"),
+      new Date("2026-10-01T12:00:00Z"),
+    );
+    expect(result.records[0]).toMatchObject({
+      startDate: "2026-10-01",
+      dateOrCadence: "2026-10-01 6:00 PM to 8:00 PM",
+    });
+  });
   it("turns a Luma feed into upcoming WNY or online records", () => {
     const result = parseIcsFeed(
       fixture("luma.ics"),

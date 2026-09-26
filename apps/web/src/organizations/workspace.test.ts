@@ -311,6 +311,13 @@ describe("organization offerings", () => {
     await expect(offerings.follow(id, draft.id)).rejects.toMatchObject({
       status: 410,
     });
+    const corrected = await offerings.mutate(id, owner, {
+      action: "save", id: draft.id, expectedRevision: 5,
+      fields: { ...fields, title: "Corrected after close" },
+    });
+    expect(corrected.state).toBe("closed");
+    expect(await offerings.list(id)).toEqual([]);
+    await expect(offerings.follow(id, draft.id)).rejects.toMatchObject({ status: 410 });
   });
   it("rejects unrelated users, viewers, expired publication and stale edits", async () => {
     const { offerings, fixture } = setup();

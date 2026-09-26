@@ -20,7 +20,7 @@ import { isPublicCohortSummary } from "./policy";
 export const COHORT_PUBLIC_PROJECTION_VERSION = "1.0.0" as const;
 export const COHORT_PRIVATE_PROJECTION_VERSION = "2.1.0" as const;
 
-const publicSummarySchema = z
+export const publicSummarySchema = z
   .object({
     schemaVersion: z.literal(1),
     projectionVersion: z.literal(COHORT_PUBLIC_PROJECTION_VERSION),
@@ -173,17 +173,17 @@ export function projectPrivateCohort(
     kind: "cohort-private",
     generatedAt: options.generatedAt ?? new Date().toISOString(),
     cohort,
-    participants: participants.map((participant) => ({
-      ...projectParticipantForCohort(participant),
-      isSelf: participant.subjectId === options.viewerSubjectId,
-      ...(options.invitationAddresses?.get(participant.subjectId)
-        ? {
-            invitationAddress: options.invitationAddresses.get(
-              participant.subjectId,
-            ),
-          }
-        : {}),
-    })),
+    participants: participants.map((participant) => {
+      const projected = {
+        ...projectParticipantForCohort(participant),
+        isSelf: participant.subjectId === options.viewerSubjectId,
+      };
+      const address = options.invitationAddresses?.get(participant.subjectId);
+      if (address) {
+        return { ...projected, invitationAddress: address };
+      }
+      return projected;
+    }),
     meetings: meetings.map(projectPrivateMeeting),
   };
   return freezeDeep(projection);

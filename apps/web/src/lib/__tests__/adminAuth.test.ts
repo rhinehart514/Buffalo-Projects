@@ -24,14 +24,29 @@ function request() {
 describe("verifyAdmin", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("ADMIN_EMAILS", "admin@example.com");
   });
 
   it("accepts an auth-provider admin custom claim", async () => {
     const decoded = { uid: "admin-1", email: "admin@example.com", admin: true };
     verifyIdTokenMock.mockResolvedValue(decoded);
 
-    await expect(verifyAdmin(request())).resolves.toBe(decoded);
+    await expect(verifyAdmin(request())).resolves.toMatchObject({ uid: decoded.uid, isAdmin: true });
     expect(verifyIdTokenMock).toHaveBeenCalledWith("token", true);
+  });
+
+  it("requires verified ownership for an allowlisted email", async () => {
+    const unverified = {
+      uid: "builder-1",
+      email: "admin@example.com",
+      email_verified: false,
+    };
+    verifyIdTokenMock.mockResolvedValueOnce(unverified);
+    await expect(verifyAdmin(request())).resolves.toBeNull();
+
+    const verified = { ...unverified, email_verified: true };
+    verifyIdTokenMock.mockResolvedValueOnce(verified);
+    await expect(verifyAdmin(request())).resolves.toMatchObject({ uid: verified.uid, emailVerified: true });
   });
 
   it("rejects an ordinary authenticated user", async () => {

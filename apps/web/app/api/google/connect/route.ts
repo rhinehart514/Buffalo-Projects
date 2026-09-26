@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import {
   clearCalendarCredentials,
   getCalendarCredentials,
@@ -12,7 +12,7 @@ import {
  * because no production poller consumes the credential.
  */
 export async function GET(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -38,7 +38,7 @@ export async function GET(request: Request) {
  * Disconnect Google Calendar: clears the stored refresh token + metadata.
  */
 export async function DELETE(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

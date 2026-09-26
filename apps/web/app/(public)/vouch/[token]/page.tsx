@@ -20,6 +20,7 @@ type Status =
   | "submitting"
   | "done"
   | "expired"
+  | "unavailable"
   | "already_submitted";
 
 const RELATIONSHIPS = [
@@ -50,6 +51,7 @@ export default function VouchPage() {
   const outcomeCounterId = useId();
 
   const [status, setStatus] = useState<Status>("loading");
+  const [retry, setRetry] = useState(0);
   const [builderName, setBuilderName] = useState("");
   const [builderAvatarUrl, setBuilderAvatarUrl] = useState<string | null>(null);
   const [projectName, setProjectName] = useState<string | null>(null);
@@ -95,7 +97,7 @@ export default function VouchPage() {
             setStatus("already_submitted");
             return;
           }
-          setStatus("expired");
+          setStatus(data.reason === "expired" ? "expired" : "unavailable");
           return;
         }
 
@@ -107,7 +109,7 @@ export default function VouchPage() {
         setStatus("ready");
       } catch (err) {
         if ((err as Error).name !== "AbortError" || timedOut) {
-          setStatus("expired");
+          setStatus("unavailable");
         }
       } finally {
         window.clearTimeout(timeoutId);
@@ -118,7 +120,7 @@ export default function VouchPage() {
       window.clearTimeout(timeoutId);
       controller.abort();
     };
-  }, [token]);
+  }, [token, retry]);
 
   // Three things make a vouch: who you are, how you know them, what you saw.
   // Role and outcome strengthen it but never block a favor-doer's submit.
@@ -212,6 +214,17 @@ export default function VouchPage() {
       >
         Vouch links are single-use. If you&rsquo;re trying to vouch for someone,
         ask them to send you a fresh link.
+      </MessageState>
+    );
+  }
+
+  if (status === "unavailable") {
+    return (
+      <MessageState
+        title="We couldn’t load this vouch."
+        action={<Button variant="secondary" onClick={() => { setStatus("loading"); setRetry((value) => value + 1); }}>Try again</Button>}
+      >
+        Something went wrong while checking the link. Please try again.
       </MessageState>
     );
   }

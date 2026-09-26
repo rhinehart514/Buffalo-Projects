@@ -118,6 +118,30 @@ describe("Organization claim request store", () => {
     expect(first.request.claimantEmailVerified).toBe(true);
   });
 
+  it("queues a second claimant while the first claim is pending", async () => {
+    const { db, documents } = fakeFirestore();
+    const store = createOrganizationClaimRequestStore(db);
+    const organization = organizationRecordFixture({
+      id: "organization:test", slug: "test-organization", stewardship: "unclaimed", revision: 0,
+    });
+    const base = {
+      organizationId: "organization:test", organizationSlug: "test-organization",
+      organizationRevision: 0, organization, claimantSubjectId: "person-1",
+      claimantEmail: "first@example.org", reason: "I maintain the official site",
+      evidenceUrls: [], now: "2026-09-02T12:30:00.000Z",
+    };
+    await store.createPending(base);
+    const pending = documents.get("organizationsV2/organization:test")!.data;
+    const second = await store.createPending({
+      ...base, organizationRevision: 1,
+      organization: pending as typeof organization,
+      claimantSubjectId: "person-2", claimantEmail: "second@example.org",
+    });
+    expect(second.created).toBe(true);
+    expect(second.request.claimantSubjectId).toBe("person-2");
+    expect(documents.get("organizationsV2/organization:test")?.data["revision"]).toBe(1);
+  });
+
   it("does not allow a reviewed request to be silently replaced", async () => {
     const { db, documents } = fakeFirestore();
     const store = createOrganizationClaimRequestStore(db);

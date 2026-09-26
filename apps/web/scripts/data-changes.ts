@@ -11,15 +11,11 @@
  * replaying every committed version of both files up to the base.
  */
 import { execFileSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { z } from "zod";
+import { atomicJsonWrite } from "./atomic-write";
 
 import { EventIdentityArtifactSchema } from "../src/changes/events";
 import {
@@ -53,26 +49,24 @@ function git(...args: string[]): string {
   });
 }
 
-function committedJson(ref: string, path: string): unknown {
-  return JSON.parse(git("show", `${ref}:./${path}`));
+const JsonValueSchema = z.json();
+type JsonValue = z.infer<typeof JsonValueSchema>;
+
+function committedJson(ref: string, path: string): JsonValue {
+  return JsonValueSchema.parse(JSON.parse(git("show", `${ref}:./${path}`)));
 }
 
-function workingJson(path: string): unknown {
-  return JSON.parse(readFileSync(join(appRoot, path), "utf8"));
-}
-
-function atomicJsonWrite(path: string, value: unknown): void {
-  mkdirSync(dirname(path), { recursive: true });
-  const temporaryPath = `${path}.tmp`;
-  writeFileSync(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
-  renameSync(temporaryPath, path);
+function workingJson(path: string): JsonValue {
+  return JsonValueSchema.parse(
+    JSON.parse(readFileSync(join(appRoot, path), "utf8")),
+  );
 }
 
 /** Folds every committed version of one file, oldest first, into entries. */
 function replay<T>(
   base: string,
   path: string,
-  parse: (json: unknown) => Snapshot<T>,
+  parse: (json: JsonValue) => Snapshot<T>,
   advance: (
     entries: FirstSeenEntries,
     before: Snapshot<T>,

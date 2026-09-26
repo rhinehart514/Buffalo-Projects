@@ -49,6 +49,7 @@ import type {
 } from "./types";
 import { useMapIntroduction } from "./useMapIntroduction";
 import { useMapSearch } from "./useMapSearch";
+import { usePublicMapUrl } from "./usePublicMapUrl";
 import { useRecentSearches } from "./useRecentSearches";
 import { useSavedMapItems } from "./useSavedMapItems";
 import { publicMapItemLayers, readPublicMapView } from "./view";
@@ -913,19 +914,16 @@ export function PublicMapShell({
   const items = field.data.items;
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [hydrated, setHydrated] = useState(false);
-  const cohortsRequested = searchParams.has("cohorts");
-  const [cohortsOpen, setCohortsVisible] = useState(cohortsRequested);
-  useEffect(() => {
-    setCohortsVisible(cohortsRequested);
-  }, [cohortsRequested]);
-  const initialView = useMemo(
-    () =>
-      readPublicMapView(pathname, new URLSearchParams(searchParams.toString())),
-    [pathname, searchParams],
+  const mapUrl = usePublicMapUrl(
+    pathname,
+    new URLSearchParams(searchParams.toString()),
   );
-  const [layers, setLayers] = useState<PublicMapLayer[]>(initialView.layers);
-  const [query, setQuery] = useState(initialView.query);
+  const { view, params, write: writeMapUrl } = mapUrl;
+  const [hydrated, setHydrated] = useState(false);
+  const cohortsOpen = params.has("cohorts");
+  const layers = view.layers;
+  const query = view.query;
+  const selectedId = view.selectedId;
   const [composerFocused, setComposerFocused] = useState(false);
   const recentSearches = useRecentSearches();
   // -1: nothing chosen yet, so Enter asks exactly what was typed.
@@ -933,11 +931,7 @@ export function PublicMapShell({
   const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
   const deferredQuery = useDeferredValue(query);
   const search = useMapSearch();
-  const savedRequested = searchParams.has("saved") && !cohortsRequested;
-  const [savedOnly, setSavedOnly] = useState(savedRequested);
-  useEffect(() => {
-    setSavedOnly(savedRequested);
-  }, [savedRequested]);
+  const savedOnly = params.has("saved") && !cohortsOpen;
 
   function setMapPanel(panel: "cohorts" | "saved" | null) {
     const url = new URL(window.location.href);
@@ -946,15 +940,13 @@ export function PublicMapShell({
     if (panel) {
       url.searchParams.set(panel, "1");
     }
-    setCohortsVisible(panel === "cohorts");
-    setSavedOnly(panel === "saved");
     setDetailsOpen(false);
     const destination = `${url.pathname}${url.search}${url.hash}`;
     if (
       destination !==
       `${window.location.pathname}${window.location.search}${window.location.hash}`
     ) {
-      window.history.pushState(null, "", destination);
+      writeMapUrl(url, "push");
     }
   }
 
@@ -971,12 +963,10 @@ export function PublicMapShell({
   const [jobOrder, setJobOrder] = useState<JobOrder>("nearby");
   const [eventOrder, setEventOrder] = useState<EventOrder>("soonest");
   const [now, setNow] = useState(() => new Date(nowIso));
-  const [selectedId, setSelectedId] = useState<string | null>(
-    initialView.selectedId,
-  );
-  const [detailsOpen, setDetailsOpen] = useState(
-    Boolean(initialView.selectedId),
-  );
+  const [detailsOpen, setDetailsOpen] = useState(Boolean(selectedId));
+  useEffect(() => {
+    setDetailsOpen(Boolean(selectedId));
+  }, [selectedId]);
   const [inspectorProjection, setInspectorProjection] =
     useState<PublicMapObjectInspectorProjection | null>(null);
   const [inspectorState, setInspectorState] = useState<
@@ -1005,7 +995,7 @@ export function PublicMapShell({
     account: accountSaves,
   } = useSavedMapItems();
   const introduction = useMapIntroduction(
-    pathname === "/" && searchParams.size === 0,
+    mapUrl.pathname === "/" && params.size === 0,
   );
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const saveExplainedRef = useRef(false);
@@ -1081,14 +1071,6 @@ export function PublicMapShell({
   useEffect(() => {
     setRandomOrder(new Map(shuffledIds(items).map((id, index) => [id, index])));
   }, [items]);
-
-  useEffect(() => {
-    if (selectedId === initialView.selectedId) {
-      return;
-    }
-    setSelectedId(initialView.selectedId);
-    setDetailsOpen(Boolean(initialView.selectedId));
-  }, [initialView.selectedId, selectedId]);
 
   useEffect(() => {
     if (!selectedId || !detailsOpen) {
@@ -1200,7 +1182,8 @@ export function PublicMapShell({
         : matchedItems,
     [eventOnly, eventTimeScope, matchedItems, now],
   );
-  const selected = visibleItems.find((item) => item.id === selectedId) ?? null;
+  // A URL selection remains inspectable when a time or text filter hides it.
+  const selected = items.find((item) => item.id === selectedId) ?? null;
   const selectedGroup = useMemo(() => {
     if (!selected) {
       return [];
@@ -1331,7 +1314,7 @@ export function PublicMapShell({
         next.selectedId === undefined ? selectedId : next.selectedId;
       const nextPath = canonicalMapPath(nextLayers);
       if (nextQuery.trim()) {
-        params.set("q", nextQuery.trim().slice(0, 240));
+        params.set("q", nextQuery.slice(0, 240));
       } else {
         params.delete("q");
       }
@@ -1349,13 +1332,12 @@ export function PublicMapShell({
       } else {
         params.delete("item");
       }
-      window.history.replaceState(
-        null,
-        "",
-        `${nextPath}${params.size ? `?${params}` : ""}`,
-      );
+      const destination = new URL(window.location.href);
+      destination.pathname = nextPath;
+      destination.search = params.toString();
+      writeMapUrl(destination, "replace");
     },
-    [layers, query, selectedId],
+    [layers, query, selectedId, writeMapUrl],
   );
 
   function updateQuery(value: string) {
@@ -1363,7 +1345,6 @@ export function PublicMapShell({
     setSuggestionsDismissed(false);
     setSuggestionIndex(value.trim() ? 0 : -1);
     const nextQuery = value.slice(0, 240);
-    setQuery(nextQuery);
     syncUrl({ query: nextQuery });
   }
 
@@ -1398,15 +1379,6 @@ export function PublicMapShell({
     updateQuery(suggestion.query);
     askFor(suggestion.query);
   }
-
-  useEffect(() => {
-    if (selectedId && !visibleItems.some((item) => item.id === selectedId)) {
-      setDetailsOpen(false);
-      setSelectedId(null);
-      syncUrl({ selectedId: null });
-    }
-  }, [layers, selectedId, syncUrl, visibleItems]);
-
   const openDetails = useCallback(() => {
     if (!selectedId) {
       return;
@@ -1430,7 +1402,6 @@ export function PublicMapShell({
     if (document.activeElement instanceof HTMLElement) {
       selectionOriginRef.current = document.activeElement;
     }
-    setSelectedId(id);
     setDetailsOpen(true);
     syncUrl({ selectedId: id });
     window.setTimeout(
@@ -1460,7 +1431,6 @@ export function PublicMapShell({
 
   const clearSelection = useCallback(() => {
     setDetailsOpen(false);
-    setSelectedId(null);
     syncUrl({ selectedId: null });
   }, [syncUrl]);
 
@@ -1469,9 +1439,15 @@ export function PublicMapShell({
       return;
     }
     const dismissOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      const target = event.target;
+      if (
+        event.key === "Escape" &&
+        target instanceof HTMLElement &&
+        target.closest(
+          "[data-bp-map-stage], [data-bp-map-inspector], [data-map-item-id]",
+        )
+      ) {
         event.preventDefault();
-        event.stopImmediatePropagation();
         if (detailsOpen) {
           closeInspector();
         } else {
@@ -1492,7 +1468,6 @@ export function PublicMapShell({
       selectedGroup.length;
     const nextItem = selectedGroup[nextPosition];
     if (nextItem) {
-      setSelectedId(nextItem.id);
       setDetailsOpen(true);
       syncUrl({ selectedId: nextItem.id });
       window.setTimeout(
@@ -1505,14 +1480,12 @@ export function PublicMapShell({
   function showLayer(layer: PublicMapLayer) {
     introduction.dismiss();
     const next = [layer];
-    setLayers(next);
     syncUrl({ layers: next });
   }
 
   function showAllLayers() {
     introduction.dismiss();
     const next = LAYERS.map(({ id }) => id);
-    setLayers(next);
     syncUrl({ layers: next });
   }
 
@@ -1971,7 +1944,9 @@ export function PublicMapShell({
                       item.kind !== "venue" ||
                       item.objectType === "organization",
                   )
-                : visibleItems
+                : selected && !visibleItems.includes(selected)
+                  ? [...visibleItems, selected]
+                  : visibleItems
             }
             temporalFocus={
               temporalFocus?.presentation?.markerLabel &&
@@ -1986,6 +1961,7 @@ export function PublicMapShell({
                 : null
             }
             selectedId={introduction.open ? null : selectedId}
+            detailsOpen={detailsOpen}
             hoveredId={hoveredId}
             onSelect={selectItem}
             onOpenDetails={openDetails}

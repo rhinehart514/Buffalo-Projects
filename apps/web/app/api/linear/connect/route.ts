@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import {
   OAUTH_STATE_COOKIE,
   OAUTH_STATE_MAX_AGE_MS,
@@ -22,7 +22,7 @@ import {
  * (to auto-register the webhook on connect).
  */
 export async function GET(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -99,7 +99,7 @@ export async function GET(request: Request) {
  * clears the stored token + metadata.
  */
 export async function DELETE(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

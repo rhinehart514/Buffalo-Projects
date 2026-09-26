@@ -26,8 +26,8 @@ export async function GET(request: Request) {
   const admin = await verifyAdmin(request);
   if (!admin) {
     return NextResponse.json(
-      { ok: false, error: "Unauthorized" },
-      { status: 403 },
+      {  error: "Unauthorized" },
+      { status: request.headers.has("Authorization") ? 403 : 401 },
     );
   }
 
@@ -38,7 +38,7 @@ export async function GET(request: Request) {
 
     if (category && !VALID_CATEGORIES.has(category)) {
       return NextResponse.json(
-        { ok: false, error: "Invalid category" },
+        {  error: "Invalid category" },
         { status: 400 },
       );
     }
@@ -69,7 +69,7 @@ export async function GET(request: Request) {
       });
       return NextResponse.json(
         {
-          ok: false,
+
           error: "Logs temporarily unavailable",
           retryable: true,
         },
@@ -123,7 +123,7 @@ export async function GET(request: Request) {
   } catch (err) {
     logger.error("Error querying system logs:", err);
     return NextResponse.json(
-      { ok: false, error: "Failed to query logs" },
+      {  error: "Failed to query logs" },
       { status: 500 },
     );
   }

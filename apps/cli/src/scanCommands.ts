@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as clack from "@clack/prompts";
+import { isString } from "@buffalo/schema";
 import {
   candidateToProjectInput,
   scanProjects,
   type ScanCandidate,
 } from "@buffalo/scanner";
 import type { CliOptions } from "./cliOptions.js";
-import { createHttpProjectReadRepository } from "./hostedRepositories.js";
+import { createHttpProjectReadRepository } from "@buffalo/project-client";
 import {
   displayUrl,
   hostedActionError,
@@ -38,10 +39,6 @@ interface ProjectEnrichment {
   description?: string;
   primarySkills?: string[];
   currentAsk?: string;
-}
-
-function isString(value: unknown): value is string {
-  return typeof value === "string";
 }
 
 // ── buffalo scan ────────────────────────────────────────────────────────

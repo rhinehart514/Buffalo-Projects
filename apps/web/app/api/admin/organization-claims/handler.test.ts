@@ -61,7 +61,7 @@ describe("Organization claim admin handlers", () => {
 
     const response = await list(new Request("https://example.test"));
 
-    expect(response.status).toBe(403);
+    expect(response.status).toBe(401);
     expect(claims.listPending).not.toHaveBeenCalled();
   });
 

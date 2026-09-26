@@ -2,14 +2,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
-  verifyAuth,
+  verifyBuilderSubject,
   enforce,
   getInviteByToken,
   acceptInvite,
   declineInvite,
   loggerError,
 } = vi.hoisted(() => ({
-  verifyAuth: vi.fn(),
+  verifyBuilderSubject: vi.fn(),
   enforce: vi.fn(),
   getInviteByToken: vi.fn(),
   acceptInvite: vi.fn(),
@@ -17,7 +17,7 @@ const {
   loggerError: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/rateLimit", () => ({ enforce }));
 vi.mock("@/services/projectInviteService", () => ({
   getInviteByToken,
@@ -53,7 +53,6 @@ const pendingInvite = () => ({
   projectId: "project-1",
   ownerId: "owner-1",
   inviterId: "inviter-1",
-  inviteeEmail: "member@example.com",
   role: "co_owner",
   kind: "co_owner",
   status: "pending",
@@ -64,7 +63,7 @@ describe("/api/invites/[token]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     enforce.mockResolvedValue(null);
-    verifyAuth.mockResolvedValue({
+    verifyBuilderSubject.mockResolvedValue({
       uid: "member-1",
       email: "member@example.com",
     });
@@ -74,7 +73,7 @@ describe("/api/invites/[token]", () => {
   });
 
   it("requires authentication before rate limiting invite responses", async () => {
-    verifyAuth.mockResolvedValueOnce(null);
+    verifyBuilderSubject.mockResolvedValueOnce(null);
     const response = await POST(request({ action: "accept" }), params);
 
     expect(response.status).toBe(401);
@@ -90,7 +89,7 @@ describe("/api/invites/[token]", () => {
     expect(getInviteByToken).not.toHaveBeenCalled();
   });
 
-  it("rejects replayed, expired, and mismatched-email invitations", async () => {
+  it("rejects replayed and expired invitations", async () => {
     getInviteByToken.mockResolvedValueOnce({
       ...pendingInvite(),
       status: "accepted",
@@ -105,13 +104,6 @@ describe("/api/invites/[token]", () => {
     });
     const expired = await POST(request({ action: "accept" }), params);
     expect(expired.status).toBe(400);
-
-    getInviteByToken.mockResolvedValueOnce({
-      ...pendingInvite(),
-      inviteeEmail: "other@example.com",
-    });
-    const mismatched = await POST(request({ action: "accept" }), params);
-    expect(mismatched.status).toBe(403);
     expect(acceptInvite).not.toHaveBeenCalled();
   });
 

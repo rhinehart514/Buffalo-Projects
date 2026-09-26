@@ -307,7 +307,7 @@ export interface CollectorTextResponse {
   headers: CollectorResponse["headers"];
 }
 
-function transient(error: unknown): boolean {
+function transient<E>(error: E): boolean {
   if (!(error instanceof CollectorError)) {
     return false;
   }

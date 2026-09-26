@@ -66,8 +66,8 @@ test.describe("Buffalo Projects experience architecture", () => {
     await page.getByRole("button", { name: "What’s new" }).click();
     await expect(introduction).toBeVisible();
     await expect(
-      introduction.getByRole("link", { name: "Explore cohorts" }),
-    ).toHaveAttribute("href", "/?cohorts");
+      introduction.getByRole("button", { name: "Sign up for cohorts" }),
+    ).toBeVisible();
     await introduction.getByRole("button", { name: "Next" }).click();
     await expect(
       introduction.getByRole("heading", {
@@ -86,7 +86,7 @@ test.describe("Buffalo Projects experience architecture", () => {
     ).toBeVisible();
     await introduction.getByRole("button", { name: "Show Cohorts" }).click();
     await expect(
-      introduction.getByRole("link", { name: "Explore cohorts" }),
+      introduction.getByRole("button", { name: "Sign up for cohorts" }),
     ).toBeVisible();
     await introduction
       .getByRole("button", { name: "Dismiss introduction" })

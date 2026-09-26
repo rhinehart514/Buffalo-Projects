@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/newThisWeek";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
-import { eventPath, INDEXABLE_EVENTS } from "@/events/publicIndex";
+import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import {
   INDEXABLE_CITY_COLLECTIONS,
   INDEXABLE_EMPLOYER_COLLECTIONS,
@@ -117,7 +117,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.65,
     }),
   );
-  const events: MetadataRoute.Sitemap = INDEXABLE_EVENTS.map((event) => ({
+  const events: MetadataRoute.Sitemap = getIndexableEvents().map((event) => ({
     url: `${baseUrl}${eventPath(event)}`,
     changeFrequency: event.isRecurring ? "weekly" : "monthly",
     priority: event.startDate ? 0.65 : 0.55,

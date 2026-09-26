@@ -1,38 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as DiscoveryMcpService from "@/services/discoveryMcpService";
+import { createDiscoveryMcpServer } from "@/services/discoveryMcpService";
 
-vi.mock("@/services/discoveryOrgService", () => ({
-  verifyDiscoveryOrgRequest: vi.fn(),
-  reserveDiscoveryOrgQuery: vi.fn().mockResolvedValue({ ok: true }),
-}));
+import { GET } from "../route";
+import { createDiscoveryMcpPostHandler } from "../handler";
 
-vi.mock("@/middleware/rateLimit", () => ({
-  enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
-}));
-
-const mockCallDiscoveryMcpTool = vi.hoisted(() => vi.fn());
-
-vi.mock("@/services/discoveryMcpService", async (importOriginal) => {
-  const actual = await importOriginal<typeof DiscoveryMcpService>();
-  return {
-    ...actual,
-    callDiscoveryMcpTool: mockCallDiscoveryMcpTool,
-    createDiscoveryMcpServer: (
-      identity: Parameters<typeof actual.createDiscoveryMcpServer>[0],
-    ) =>
-      actual.createDiscoveryMcpServer(identity, {
-        callTool: mockCallDiscoveryMcpTool,
-      }),
-  };
+const callDiscoveryMcpTool = vi.fn();
+const reserveDiscoveryOrgQuery = vi.fn();
+const verifyDiscoveryOrgRequest = vi.fn();
+const POST = createDiscoveryMcpPostHandler({
+  limit: async () => ({ allowed: true }),
+  verify: verifyDiscoveryOrgRequest,
+  reserve: reserveDiscoveryOrgQuery,
+  createServer: (identity) => createDiscoveryMcpServer(identity, { callTool: callDiscoveryMcpTool }),
 });
-
-import { GET, POST } from "../route";
-import { callDiscoveryMcpTool } from "@/services/discoveryMcpService";
-import {
-  reserveDiscoveryOrgQuery,
-  verifyDiscoveryOrgRequest,
-} from "@/services/discoveryOrgService";
 
 const identity = {
   orgId: "org-1",
@@ -51,7 +32,7 @@ const identity = {
   },
 };
 
-function makeRequest(body: Record<string, unknown>): Request {
+function makeRequest<T>(body: T): Request {
   return new Request("http://localhost/api/mcp", {
     method: "POST",
     headers: {
@@ -66,12 +47,12 @@ function makeRequest(body: Record<string, unknown>): Request {
 describe("/api/mcp", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyDiscoveryOrgRequest).mockResolvedValue(identity);
-    vi.mocked(reserveDiscoveryOrgQuery).mockResolvedValue({ ok: true });
+    verifyDiscoveryOrgRequest.mockResolvedValue(identity);
+    reserveDiscoveryOrgQuery.mockResolvedValue({ ok: true });
   });
 
   it("advertises the standard Streamable HTTP transport", async () => {
-    const res = GET();
+    const res = GET(new Request("http://localhost/api/mcp"));
     const data = await res.json();
 
     expect(data).toMatchObject({
@@ -79,6 +60,16 @@ describe("/api/mcp", () => {
       transport: "MCP Streamable HTTP",
       canonicalWrites: false,
     });
+  });
+
+  it("rejects JSON-RPC batches before dispatching unmetered calls", async () => {
+    const response = await POST(makeRequest([
+      { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_builders", arguments: {} } },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "search_builders", arguments: {} } },
+    ]));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { code: -32600 } });
+    expect(callDiscoveryMcpTool).not.toHaveBeenCalled();
   });
 
   it("negotiates the current MCP protocol and SDK capabilities", async () => {
@@ -160,7 +151,7 @@ describe("/api/mcp", () => {
   });
 
   it("calls discovery MCP tools through JSON-RPC", async () => {
-    vi.mocked(callDiscoveryMcpTool).mockResolvedValue({
+    callDiscoveryMcpTool.mockResolvedValue({
       total: 1,
       builders: [{ handle: "maya" }],
     });
@@ -189,7 +180,7 @@ describe("/api/mcp", () => {
   });
 
   it("rejects a tool call once the org's query quota is exhausted", async () => {
-    vi.mocked(reserveDiscoveryOrgQuery).mockResolvedValue({
+    reserveDiscoveryOrgQuery.mockResolvedValue({
       ok: false,
       reason: "quota-exceeded",
     });
@@ -211,7 +202,7 @@ describe("/api/mcp", () => {
   });
 
   it("rejects unauthenticated requests", async () => {
-    vi.mocked(verifyDiscoveryOrgRequest).mockResolvedValue(null);
+    verifyDiscoveryOrgRequest.mockResolvedValue(null);
 
     const res = await POST(
       makeRequest({ jsonrpc: "2.0", id: 3, method: "tools/list" }),
@@ -223,7 +214,7 @@ describe("/api/mcp", () => {
   });
 
   it("describes the endpoint over GET", async () => {
-    const res = await GET();
+    const res = await GET(new Request("http://localhost/api/mcp"));
     const data = await res.json();
 
     expect(res.status).toBe(200);
@@ -231,7 +222,7 @@ describe("/api/mcp", () => {
   });
 
   it("does not expose internal tool errors", async () => {
-    vi.mocked(callDiscoveryMcpTool).mockRejectedValue(
+    callDiscoveryMcpTool.mockRejectedValue(
       new Error("Firestore index and private collection details"),
     );
 

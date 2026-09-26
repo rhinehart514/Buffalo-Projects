@@ -7,16 +7,19 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { getBuilderProjects } from "@/projects/repository";
-import { createProject } from "@/services/projectService";
+import {
+  createProject,
+  createProjectIdempotent,
+} from "@/services/projectService";
 import { logger } from "@/utils/logger";
 import { createSlug, withRandomSuffix } from "@/utils/slugGenerator";
 
 export async function GET(request: Request) {
   const decoded =
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -42,7 +45,7 @@ export async function POST(request: Request) {
   // CLI/MCP acting on the builder's behalf (e.g. `buffalo scan`). Either may
   // create projects for their own account.
   const decoded =
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -65,12 +68,22 @@ export async function POST(request: Request) {
       );
     }
     const body = parsedBody.data;
+    const operationId = request.headers.get("Idempotency-Key");
+    if (
+      operationId &&
+      (operationId.length > 200 || !/^mcp:[a-f0-9]{64}$/.test(operationId))
+    ) {
+      return NextResponse.json(
+        { error: "Invalid idempotency key" },
+        { status: 400 },
+      );
+    }
 
     const customUrls = sanitizeEvidenceUrls(
       body.evidenceBindings?.customUrls,
       10,
     );
-    const project = await createProject(decoded.uid, {
+    const projectInput = {
       title: body.title,
       description: body.description,
       slug: withRandomSuffix(createSlug(body.slug || body.title)),
@@ -88,7 +101,10 @@ export async function POST(request: Request) {
       evidenceBindings: customUrls.length > 0 ? { customUrls } : {},
       ...(body.curation ? { curation: body.curation } : {}),
       ...(body.order !== undefined ? { order: body.order } : {}),
-    });
+    };
+    const project = operationId
+      ? await createProjectIdempotent(decoded.uid, projectInput, operationId)
+      : await createProject(decoded.uid, projectInput);
 
     return NextResponse.json(
       {

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/auth", () => ({
-  verifyAuth: vi.fn(),
+vi.mock("@/lib/networkAuth", () => ({
+  verifyBuilderSubject: vi.fn(),
 }));
 
 vi.mock("@/lib/apiKeyAuth", () => ({
@@ -35,7 +35,7 @@ vi.mock("@/utils/slugGenerator", () => ({
 import { ProjectLifecycleConflictError } from "@/projects/errors";
 import { DELETE, GET, PATCH } from "../route";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import {
   getProject,
   deleteProject,
@@ -94,7 +94,7 @@ function makePatchRequest(body: Record<string, unknown>) {
 describe("PATCH /api/builder/projects/[projectId]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     mockResolvedOwner();
     // The post-update re-read returns the updated project.
     vi.mocked(getProject).mockResolvedValue(
@@ -258,7 +258,7 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
 describe("GET /api/builder/projects/[projectId]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(verifyApiKey).mockResolvedValue(null);
     mockResolvedOwner();
   });
@@ -281,7 +281,7 @@ describe("GET /api/builder/projects/[projectId]", () => {
   });
 
   it("allows API keys to read a project", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(mockUser);
 
     const res = await GET(
@@ -324,7 +324,7 @@ describe("GET /api/builder/projects/[projectId]", () => {
   });
 
   it("returns 401 without auth or API key", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(null);
 
     const res = await GET(
@@ -339,7 +339,7 @@ describe("GET /api/builder/projects/[projectId]", () => {
 describe("DELETE /api/builder/projects/[projectId]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     mockResolvedOwner();
     vi.mocked(deleteProject).mockResolvedValue(undefined);
   });

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getPublicMapObjectInspectorWithPublishedSpaces } from "@/composition/publicMap";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { nextStepMutationSchema } from "@/next-steps/contracts";
 import { resolveReadableProject } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -11,7 +11,7 @@ const json = (data: unknown, status = 200) =>
   NextResponse.json(data, { status, headers });
 
 export async function GET(request: Request) {
-  const viewer = await verifyAuth(request, { requireBuilder: true });
+  const viewer = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!viewer) {
     return json({ error: "Unauthorized" }, 401);
   }
@@ -33,7 +33,7 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const viewer = await verifyAuth(request, { requireBuilder: true });
+  const viewer = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!viewer) {
     return json({ error: "Unauthorized" }, 401);
   }

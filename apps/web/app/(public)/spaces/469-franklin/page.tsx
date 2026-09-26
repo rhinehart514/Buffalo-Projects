@@ -13,6 +13,10 @@ import {
 } from "@/composition/publicSpaces";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { LEGACY_469_SPACE_RECORD } from "@/spaces/publicIndex";
+import { todayIso } from "@/time/buffaloDate";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const SITE_URL = "https://buffaloprojects.com";
 const OPERATOR_SITE = OPEN_COHORT_INTEREST.operatorSite;
@@ -44,9 +48,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 function fallbackEvents(placeId: string) {
-  return readPublishedBuffalo(
-    new Date().toISOString().slice(0, 10),
-  ).events.filter((event) => event.placeId === placeId);
+  return readPublishedBuffalo(todayIso()).events.filter(
+    (event) => event.placeId === placeId,
+  );
 }
 
 function draftPage() {

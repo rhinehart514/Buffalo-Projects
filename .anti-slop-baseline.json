@@ -1991,7 +1991,7 @@
       },
       {
         "file": "apps/web/app/api/artifacts/parse/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2039,7 +2039,7 @@
       },
       {
         "file": "apps/web/app/api/buffalo/projects/[projectId]/project-md/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2057,7 +2057,7 @@
       },
       {
         "file": "apps/web/app/api/builder/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2093,7 +2093,7 @@
       },
       {
         "file": "apps/web/app/api/builder/api-key/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2111,7 +2111,7 @@
       },
       {
         "file": "apps/web/app/api/builder/me/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2147,7 +2147,7 @@
       },
       {
         "file": "apps/web/app/api/builder/next-steps/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({ verifyAuth: mocks.verifyAuth }));",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({ verifyBuilderSubject: mocks.verifyBuilderSubject }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2171,7 +2171,7 @@
       },
       {
         "file": "apps/web/app/api/builder/projects/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2201,7 +2201,7 @@
       },
       {
         "file": "apps/web/app/api/builder/projects/[projectId]/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2225,7 +2225,7 @@
       },
       {
         "file": "apps/web/app/api/builder/projects/github-import/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2249,7 +2249,7 @@
       },
       {
         "file": "apps/web/app/api/builder/work-entries/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({ verifyAuth: vi.fn() }));",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({ verifyBuilderSubject: vi.fn() }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2273,7 +2273,7 @@
       },
       {
         "file": "apps/web/app/api/builder/work-entries/[entryId]/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({ verifyAuth: vi.fn() }));",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({ verifyBuilderSubject: vi.fn() }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2399,13 +2399,13 @@
       },
       {
         "file": "apps/web/app/api/github/connect/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({ verifyAuth }));",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({ verifyBuilderSubject }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
         "file": "apps/web/app/api/google/connect/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({ verifyAuth }));",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({ verifyBuilderSubject }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2465,7 +2465,7 @@
       },
       {
         "file": "apps/web/app/api/linear/connect/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/auth\", () => ({",
+        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -7511,19 +7511,19 @@
       },
       {
         "file": "apps/web/app/api/buffalo/projects/[projectId]/project-md/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyAuth).mockResolvedValue({ uid: \"co-owner\" } as any);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: \"co-owner\" } as any);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
         "file": "apps/web/app/api/buffalo/projects/[projectId]/project-md/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyAuth).mockResolvedValue({ uid: \"collaborator\" } as any);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: \"collaborator\" } as any);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
         "file": "apps/web/app/api/buffalo/projects/[projectId]/project-md/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
@@ -7601,7 +7601,7 @@
       },
       {
         "file": "apps/web/app/api/builder/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 30
       },
@@ -7613,7 +7613,7 @@
       },
       {
         "file": "apps/web/app/api/builder/api-key/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
@@ -7637,7 +7637,7 @@
       },
       {
         "file": "apps/web/app/api/builder/me/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyAuth).mockResolvedValue(decoded as never);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue(decoded as never);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 2
       },
@@ -7721,7 +7721,7 @@
       },
       {
         "file": "apps/web/app/api/builder/projects/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 4
       },
@@ -7781,7 +7781,7 @@
       },
       {
         "file": "apps/web/app/api/builder/projects/[projectId]/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 3
       },
@@ -7817,7 +7817,7 @@
       },
       {
         "file": "apps/web/app/api/builder/projects/github-import/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
@@ -7889,13 +7889,13 @@
       },
       {
         "file": "apps/web/app/api/builder/work-entries/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyAuth).mockResolvedValue(builder as never);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue(builder as never);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 2
       },
       {
         "file": "apps/web/app/api/builder/work-entries/[entryId]/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyAuth).mockResolvedValue({ uid: \"builder-1\" } as never);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: \"builder-1\" } as never);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
@@ -8069,7 +8069,7 @@
       },
       {
         "file": "apps/web/app/api/linear/connect/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyAuth).mockResolvedValue({ uid: \"builder-1\" } as never);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: \"builder-1\" } as never);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
@@ -9027,7 +9027,9 @@
     {
       "file": "apps/web/app/(authenticated)/app/components/ProjectWorkspace.test.tsx",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "The authored surface receives route navigation through Next's client hook.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- The authored surface receives route navigation through Next's client hook.",
       "count": 1
@@ -9035,7 +9037,9 @@
     {
       "file": "apps/web/app/(authenticated)/app/components/ProjectWorkspace.test.tsx",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "This focused surface test supplies an already-authorized application read without exercising HTTP.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- This focused surface test supplies an already-authorized application read without exercising HTTP.",
       "count": 1
@@ -9043,7 +9047,9 @@
     {
       "file": "apps/web/app/(authenticated)/manage/spaces/[spaceId]/screen.test.tsx",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "The response helper serializes both valid and malformed test fixtures.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The response helper serializes both valid and malformed test fixtures.",
       "count": 1
@@ -9051,7 +9057,9 @@
     {
       "file": "apps/web/app/(public)/b/[handle]/__tests__/OwnerPrivateGate.test.tsx",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: logger output is not the product outcome under test.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: logger output is not the product outcome under test.",
       "count": 1
@@ -9059,7 +9067,9 @@
     {
       "file": "apps/web/app/(public)/b/[handle]/__tests__/OwnerPrivateGate.test.tsx",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: OwnerPrivateGate has no router injection seam in this client boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: OwnerPrivateGate has no router injection seam in this client boundary.",
       "count": 1
@@ -9067,7 +9077,9 @@
     {
       "file": "apps/web/app/(public)/b/[handle]/__tests__/OwnerPrivateGate.test.tsx",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: toast output is the user-visible error and success boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: toast output is the user-visible error and success boundary.",
       "count": 1
@@ -9075,7 +9087,9 @@
     {
       "file": "apps/web/app/(public)/b/[handle]/__tests__/page.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "The page test isolates the canonical persistence boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- The page test isolates the canonical persistence boundary.",
       "count": 1
@@ -9083,7 +9097,9 @@
     {
       "file": "apps/web/app/(public)/b/[handle]/__tests__/page.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "The page test isolates the canonical Vouch boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- The page test isolates the canonical Vouch boundary.",
       "count": 1
@@ -9091,7 +9107,9 @@
     {
       "file": "apps/web/app/(public)/b/[handle]/[project]/__tests__/page.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "The route test isolates the canonical persistence boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical persistence boundary.",
       "count": 1
@@ -9099,7 +9117,9 @@
     {
       "file": "apps/web/app/(public)/b/[handle]/[project]/__tests__/page.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "The route test isolates the canonical Vouch boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.",
       "count": 1
@@ -9107,7 +9127,9 @@
     {
       "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "The route test isolates the canonical persistence boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical persistence boundary.",
       "count": 1
@@ -9115,7 +9137,9 @@
     {
       "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "The route test isolates the canonical Vouch boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.",
       "count": 1
@@ -9123,7 +9147,9 @@
     {
       "file": "apps/web/app/api/account/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates authentication, persistence, and account-lifecycle boundaries; those owners are tested separately.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates authentication, persistence, and account-lifecycle boundaries; those owners are tested separately.",
       "count": 1
@@ -9131,7 +9157,9 @@
     {
       "file": "apps/web/app/api/account/handler.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Response serialization is the final JSON boundary for validated route data.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.",
       "count": 1
@@ -9139,7 +9167,9 @@
     {
       "file": "apps/web/app/api/auth/change-email/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "auth route tests isolate Firebase and rate-limit boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- auth route tests isolate Firebase and rate-limit boundaries.",
       "count": 1
@@ -9147,7 +9177,9 @@
     {
       "file": "apps/web/app/api/auth/change-password/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "auth route tests isolate Firebase and rate-limit boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- auth route tests isolate Firebase and rate-limit boundaries.",
       "count": 1
@@ -9155,7 +9187,9 @@
     {
       "file": "apps/web/app/api/auth/join/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates Firebase Admin, rate limiting, identity, and logging boundaries while exercising the join transaction contract.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates Firebase Admin, rate limiting, identity, and logging boundaries while exercising the join transaction contract.",
       "count": 1
@@ -9163,7 +9197,9 @@
     {
       "file": "apps/web/app/api/builder/me/invites/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates owner authentication, rate limiting, invitation persistence, and logging boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates owner authentication, rate limiting, invitation persistence, and logging boundaries.",
       "count": 1
@@ -9171,7 +9207,9 @@
     {
       "file": "apps/web/app/api/builder/me/privacy/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "isolate auth, profile ownership, and persistence boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate auth, profile ownership, and persistence boundaries.",
       "count": 1
@@ -9179,7 +9217,9 @@
     {
       "file": "apps/web/app/api/builder/me/scan-ignore/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates owner/API-key authentication and canonical Builder persistence boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates owner/API-key authentication and canonical Builder persistence boundaries.",
       "count": 1
@@ -9187,7 +9227,9 @@
     {
       "file": "apps/web/app/api/builder/me/vouch-tokens/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "isolate auth, project ownership, and token persistence boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate auth, project ownership, and token persistence boundaries.",
       "count": 1
@@ -9195,7 +9237,9 @@
     {
       "file": "apps/web/app/api/builder/me/vouch-tokens/[id]/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "isolate owner auth and canonical lifecycle service mapping.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate owner auth and canonical lifecycle service mapping.",
       "count": 1
@@ -9203,7 +9247,9 @@
     {
       "file": "apps/web/app/api/builder/me/vouches/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "isolate owner auth and projection boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate owner auth and projection boundaries.",
       "count": 1
@@ -9211,7 +9257,9 @@
     {
       "file": "apps/web/app/api/builder/projects/[projectId]/co-owners/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "ownership tests isolate auth, project, and invitation boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- ownership tests isolate auth, project, and invitation boundaries.",
       "count": 1
@@ -9219,7 +9267,9 @@
     {
       "file": "apps/web/app/api/builder/projects/[projectId]/ownership/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "ownership tests isolate auth and project persistence boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- ownership tests isolate auth and project persistence boundaries.",
       "count": 1
@@ -9227,7 +9277,9 @@
     {
       "file": "apps/web/app/api/builder/sources/rss/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates owner/API-key authentication and RSS provider persistence while exercising handler authorization and mapping.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates owner/API-key authentication and RSS provider persistence while exercising handler authorization and mapping.",
       "count": 1
@@ -9235,7 +9287,9 @@
     {
       "file": "apps/web/app/api/builders/[handle]/vouches/__tests__/route.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "The route test isolates the canonical persistence boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical persistence boundary.",
       "count": 1
@@ -9243,7 +9297,9 @@
     {
       "file": "apps/web/app/api/builders/[handle]/vouches/__tests__/route.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "The route test isolates the canonical Vouch boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.",
       "count": 1
@@ -9251,7 +9307,9 @@
     {
       "file": "apps/web/app/api/builders/public/__tests__/route.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "The route test isolates the canonical persistence boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical persistence boundary.",
       "count": 1
@@ -9259,7 +9317,9 @@
     {
       "file": "apps/web/app/api/builders/public/__tests__/route.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "The route test isolates the canonical Vouch boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.",
       "count": 1
@@ -9267,7 +9327,9 @@
     {
       "file": "apps/web/app/api/cohorts/[cohortId]/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates Cohort repository and capability-owner boundaries while exercising the public handler projection.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates Cohort repository and capability-owner boundaries while exercising the public handler projection.",
       "count": 1
@@ -9275,7 +9337,9 @@
     {
       "file": "apps/web/app/api/cohorts/[cohortId]/invitations/[invitationId]/accept/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates network authentication and Cohort repository/capability boundaries while exercising invitation acceptance mapping.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates network authentication and Cohort repository/capability boundaries while exercising invitation acceptance mapping.",
       "count": 1
@@ -9283,7 +9347,9 @@
     {
       "file": "apps/web/app/api/github/callback/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "OAuth callback tests isolate provider and persistence boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- OAuth callback tests isolate provider and persistence boundaries.",
       "count": 1
@@ -9291,7 +9357,9 @@
     {
       "file": "apps/web/app/api/invites/[token]/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "invite tests isolate auth, rate-limit, and persistence boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- invite tests isolate auth, rate-limit, and persistence boundaries.",
       "count": 1
@@ -9299,7 +9367,9 @@
     {
       "file": "apps/web/app/api/linear/webhook/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "webhook tests isolate owner lookup, signature, and write boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- webhook tests isolate owner lookup, signature, and write boundaries.",
       "count": 1
@@ -9307,7 +9377,9 @@
     {
       "file": "apps/web/app/api/manage/cohorts/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates management authentication and Cohort repository/capability boundaries while exercising handler authorization and mapping.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates management authentication and Cohort repository/capability boundaries while exercising handler authorization and mapping.",
       "count": 1
@@ -9315,7 +9387,9 @@
     {
       "file": "apps/web/app/api/manage/cohorts/_shared.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Response serialization is the final JSON boundary for validated route data.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.",
       "count": 1
@@ -9323,7 +9397,9 @@
     {
       "file": "apps/web/app/api/manage/cohorts/_shared.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Route failures are normalized into a safe response at this boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Route failures are normalized into a safe response at this boundary.",
       "count": 1
@@ -9331,7 +9407,9 @@
     {
       "file": "apps/web/app/api/manage/cohorts/_shared.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This guard narrows untrusted request data before field access.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted request data before field access.",
       "count": 1
@@ -9339,7 +9417,9 @@
     {
       "file": "apps/web/app/api/manage/cohorts/[cohortId]/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates management authentication and Cohort repository/capability boundaries while exercising the resource handler.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates management authentication and Cohort repository/capability boundaries while exercising the resource handler.",
       "count": 1
@@ -9347,7 +9427,9 @@
     {
       "file": "apps/web/app/api/manage/cohorts/[cohortId]/participants/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates management authentication and Cohort persistence while exercising participant mutation authorization.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates management authentication and Cohort persistence while exercising participant mutation authorization.",
       "count": 1
@@ -9355,7 +9437,9 @@
     {
       "file": "apps/web/app/api/manage/organizations/_shared.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Response serialization is the final JSON boundary for validated route data.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.",
       "count": 1
@@ -9363,7 +9447,9 @@
     {
       "file": "apps/web/app/api/manage/organizations/_shared.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Route failures are normalized into a safe response at this boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Route failures are normalized into a safe response at this boundary.",
       "count": 1
@@ -9371,7 +9457,9 @@
     {
       "file": "apps/web/app/api/manage/organizations/[id]/route.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "The request helper serializes both valid and malformed test fixtures.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The request helper serializes both valid and malformed test fixtures.",
       "count": 1
@@ -9379,7 +9467,9 @@
     {
       "file": "apps/web/app/api/manage/resources/route.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Response serialization is the final JSON boundary for validated route data.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.",
       "count": 1
@@ -9387,7 +9477,9 @@
     {
       "file": "apps/web/app/api/manage/spaces/_lib.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Response serialization is the final JSON boundary for validated route data.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.",
       "count": 1
@@ -9395,7 +9487,9 @@
     {
       "file": "apps/web/app/api/manage/spaces/_lib.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Route failures are normalized into a safe response at this boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Route failures are normalized into a safe response at this boundary.",
       "count": 1
@@ -9403,7 +9497,9 @@
     {
       "file": "apps/web/app/api/manage/spaces/[spaceId]/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates management authentication and Space repository/capability boundaries while exercising resource authorization and mapping.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates management authentication and Space repository/capability boundaries while exercising resource authorization and mapping.",
       "count": 1
@@ -9411,7 +9507,9 @@
     {
       "file": "apps/web/app/api/manage/spaces/[spaceId]/requests/[requestId]/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates management authentication and Space repository/capability boundaries while exercising request-state mutation mapping.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates management authentication and Space repository/capability boundaries while exercising request-state mutation mapping.",
       "count": 1
@@ -9419,7 +9517,9 @@
     {
       "file": "apps/web/app/api/organizations/[idOrSlug]/handler.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "The injected capability validates raw route input before resolution.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The injected capability validates raw route input before resolution.",
       "count": 1
@@ -9427,7 +9527,9 @@
     {
       "file": "apps/web/app/api/spaces/[idOrSlug]/requests/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: This route contract test isolates network authentication and Space repository/capability boundaries while exercising the public request handler.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates network authentication and Space repository/capability boundaries while exercising the public request handler.",
       "count": 1
@@ -9435,7 +9537,9 @@
     {
       "file": "apps/web/app/api/webhook/inbound/[token]/__tests__/route.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "inbound tests isolate token and work-entry boundaries.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- inbound tests isolate token and work-entry boundaries.",
       "count": 1
@@ -9443,7 +9547,9 @@
     {
       "file": "apps/web/src/cohorts/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This guard rejects non-JSON values before public serialization.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard rejects non-JSON values before public serialization.",
       "count": 1
@@ -9451,7 +9557,9 @@
     {
       "file": "apps/web/src/cohorts/projections.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This guard validates an untrusted projection before public use.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard validates an untrusted projection before public use.",
       "count": 1
@@ -9459,7 +9567,9 @@
     {
       "file": "apps/web/src/cohorts/repository.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Parser contracts accept untrusted repository data by design.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Parser contracts accept untrusted repository data by design.",
       "count": 1
@@ -9467,7 +9577,9 @@
     {
       "file": "apps/web/src/cohorts/repository.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "The supplied parser validates repository data before returning it.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The supplied parser validates repository data before returning it.",
       "count": 1
@@ -9486,7 +9598,9 @@
     {
       "file": "apps/web/src/cohorts/repository.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-returns"],
+      "rules": [
+        "anti-slop/no-unknown-returns"
+      ],
       "reason": "Firestore timestamp adapters return an untrusted value that is checked below.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-returns -- Firestore timestamp adapters return an untrusted value that is checked below.",
       "count": 1
@@ -9494,7 +9608,9 @@
     {
       "file": "apps/web/src/embeds/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This parser validates an adapter projection before rendering.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates an adapter projection before rendering.",
       "count": 1
@@ -9502,7 +9618,9 @@
     {
       "file": "apps/web/src/embeds/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This parser validates cross-window message data before use.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates cross-window message data before use.",
       "count": 1
@@ -9510,7 +9628,9 @@
     {
       "file": "apps/web/src/embeds/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This parser validates repository data before rendering.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates repository data before rendering.",
       "count": 1
@@ -9518,7 +9638,9 @@
     {
       "file": "apps/web/src/embeds/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-returns"],
+      "rules": [
+        "anti-slop/no-unknown-returns"
+      ],
       "reason": "Adapter projections remain untrusted until the embed schema parses them.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-returns -- Adapter projections remain untrusted until the embed schema parses them.",
       "count": 1
@@ -9526,7 +9648,9 @@
     {
       "file": "apps/web/src/embeds/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-returns"],
+      "rules": [
+        "anti-slop/no-unknown-returns"
+      ],
       "reason": "Repository data remains untrusted until the embed schema parses it.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-returns -- Repository data remains untrusted until the embed schema parses it.",
       "count": 1
@@ -9534,7 +9658,9 @@
     {
       "file": "apps/web/src/embeds/embeds.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "The test dependency intentionally exercises malformed projection data.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The test dependency intentionally exercises malformed projection data.",
       "count": 1
@@ -9542,7 +9668,9 @@
     {
       "file": "apps/web/src/embeds/embeds.test.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "The test dependency intentionally exercises malformed repository data.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The test dependency intentionally exercises malformed repository data.",
       "count": 1
@@ -9550,7 +9678,9 @@
     {
       "file": "apps/web/src/jobs/normalize.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Collector employer names remain untrusted until canonicalized here.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector employer names remain untrusted until canonicalized here.",
       "count": 1
@@ -9558,7 +9688,9 @@
     {
       "file": "apps/web/src/jobs/normalize.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Collector employer names remain untrusted until this fingerprint normalizes them.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector employer names remain untrusted until this fingerprint normalizes them.",
       "count": 1
@@ -9566,7 +9698,9 @@
     {
       "file": "apps/web/src/jobs/normalize.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Collector identifiers remain untrusted until normalized here.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector identifiers remain untrusted until normalized here.",
       "count": 1
@@ -9574,7 +9708,9 @@
     {
       "file": "apps/web/src/jobs/normalize.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Collector text remains untrusted until canonicalized here.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector text remains untrusted until canonicalized here.",
       "count": 1
@@ -9582,7 +9718,9 @@
     {
       "file": "apps/web/src/jobs/normalize.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Collector titles remain untrusted until canonicalized here.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector titles remain untrusted until canonicalized here.",
       "count": 1
@@ -9590,7 +9728,9 @@
     {
       "file": "apps/web/src/jobs/normalize.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Collector titles remain untrusted until this fingerprint normalizes them.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector titles remain untrusted until this fingerprint normalizes them.",
       "count": 1
@@ -9598,7 +9738,9 @@
     {
       "file": "apps/web/src/jobs/normalize.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Collector values remain untrusted until this normalizer returns a string.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector values remain untrusted until this normalizer returns a string.",
       "count": 1
@@ -9606,7 +9748,9 @@
     {
       "file": "apps/web/src/jobs/normalize.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This guard narrows untrusted collector input before field access.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted collector input before field access.",
       "count": 1
@@ -9614,7 +9758,9 @@
     {
       "file": "apps/web/src/map/__tests__/PublicMapCanvas.test.tsx",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "SAFETY: MapLibre is a browser/provider boundary; this mock exposes only the component's exercised interface.",
       "context": "oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: MapLibre is a browser/provider boundary; this mock exposes only the component's exercised interface.",
       "count": 1
@@ -9622,7 +9768,9 @@
     {
       "file": "apps/web/src/networkMcp/auth.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Upstream-verified claims are still parsed into this resource server's contract here.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Upstream-verified claims are still parsed into this resource server's contract here.",
       "count": 1
@@ -9630,7 +9778,9 @@
     {
       "file": "apps/web/src/networkMcp/commands.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Canonicalization validates arbitrary command data before hashing.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Canonicalization validates arbitrary command data before hashing.",
       "count": 1
@@ -9638,7 +9788,9 @@
     {
       "file": "apps/web/src/networkMcp/commands.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Hashing delegates arbitrary command data to the canonical JSON validator.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Hashing delegates arbitrary command data to the canonical JSON validator.",
       "count": 1
@@ -9646,7 +9798,9 @@
     {
       "file": "apps/web/src/networkMcp/commands.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Model-visible output is parsed before returning through an adapter.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Model-visible output is parsed before returning through an adapter.",
       "count": 2
@@ -9654,7 +9808,9 @@
     {
       "file": "apps/web/src/networkMcp/portable.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Signed feed data remains untrusted until schema and signature verification complete.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Signed feed data remains untrusted until schema and signature verification complete.",
       "count": 1
@@ -9662,7 +9818,9 @@
     {
       "file": "apps/web/src/networkMcp/portable.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This guard rejects sensitive fields before portable data crosses installations.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard rejects sensitive fields before portable data crosses installations.",
       "count": 1
@@ -9670,7 +9828,9 @@
     {
       "file": "apps/web/src/networkMcp/portable.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This importer parses portable data before it crosses installations.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This importer parses portable data before it crosses installations.",
       "count": 1
@@ -9678,7 +9838,9 @@
     {
       "file": "apps/web/src/networkMcp/portable.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This recursive guard inspects untrusted portable data for forbidden fields.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This recursive guard inspects untrusted portable data for forbidden fields.",
       "count": 1
@@ -9686,7 +9848,9 @@
     {
       "file": "apps/web/src/organizations/capabilities.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Repository failures cross an external error boundary and are normalized here.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Repository failures cross an external error boundary and are normalized here.",
       "count": 1
@@ -9694,7 +9858,9 @@
     {
       "file": "apps/web/src/organizations/capabilities.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "The capability parses authored fields at its module boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability parses authored fields at its module boundary.",
       "count": 2
@@ -9702,7 +9868,9 @@
     {
       "file": "apps/web/src/organizations/capabilities.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "The capability parses grant data at its module boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability parses grant data at its module boundary.",
       "count": 2
@@ -9710,7 +9878,9 @@
     {
       "file": "apps/web/src/organizations/capabilities.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "The capability parses identity-resolution data at its module boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability parses identity-resolution data at its module boundary.",
       "count": 2
@@ -9718,7 +9888,9 @@
     {
       "file": "apps/web/src/organizations/capabilities.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "The capability parses source data at its module boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability parses source data at its module boundary.",
       "count": 2
@@ -9726,7 +9898,9 @@
     {
       "file": "apps/web/src/organizations/capabilities.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "The capability validates adapter input before resolving an Organization.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- The capability validates adapter input before resolving an Organization.",
       "count": 2
@@ -9734,7 +9908,9 @@
     {
       "file": "apps/web/src/organizations/capabilities.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This adapter validates the identifier before repository access.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This adapter validates the identifier before repository access.",
       "count": 1
@@ -9742,7 +9918,9 @@
     {
       "file": "apps/web/src/organizations/capabilities.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This manifest adapter delegates raw fields to the parsing capability boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This manifest adapter delegates raw fields to the parsing capability boundary.",
       "count": 1
@@ -9750,7 +9928,9 @@
     {
       "file": "apps/web/src/organizations/capabilities.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This public capability validates adapter input before resolving an Organization.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This public capability validates adapter input before resolving an Organization.",
       "count": 1
@@ -9758,7 +9938,9 @@
     {
       "file": "apps/web/src/organizations/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This parser validates untrusted contract input before it receives a domain type.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.",
       "count": 7
@@ -9766,7 +9948,9 @@
     {
       "file": "apps/web/src/organizations/repository.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Each persisted evidence entry is checked before projection.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Each persisted evidence entry is checked before projection.",
       "count": 1
@@ -9774,7 +9958,9 @@
     {
       "file": "apps/web/src/organizations/repository.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This normalizer validates a raw persisted timestamp before parsing the aggregate.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This normalizer validates a raw persisted timestamp before parsing the aggregate.",
       "count": 1
@@ -9782,7 +9968,9 @@
     {
       "file": "apps/web/src/services/__tests__/codexSubscriptionClient.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "isolate the Firestore and Codex boundaries without credentials or a binary.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate the Firestore and Codex boundaries without credentials or a binary.",
       "count": 1
@@ -9790,7 +9978,9 @@
     {
       "file": "apps/web/src/services/__tests__/firebase.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "isolate Firebase Analytics side-effect initialization.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate Firebase Analytics side-effect initialization.",
       "count": 1
@@ -9798,7 +9988,9 @@
     {
       "file": "apps/web/src/services/__tests__/firebaseAdmin.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "isolate credential-free Admin startup.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate credential-free Admin startup.",
       "count": 1
@@ -9806,7 +9998,9 @@
     {
       "file": "apps/web/src/services/__tests__/linearService.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "isolate credential persistence from Firestore and token crypto.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate credential persistence from Firestore and token crypto.",
       "count": 1
@@ -9814,7 +10008,9 @@
     {
       "file": "apps/web/src/services/__tests__/systemLogger.test.ts",
       "directive": "oxlint-disable",
-      "rules": ["anti-slop/no-module-mocking"],
+      "rules": [
+        "anti-slop/no-module-mocking"
+      ],
       "reason": "isolate best-effort Firestore logging and local failure reporting.",
       "context": "oxlint-disable anti-slop/no-module-mocking -- isolate best-effort Firestore logging and local failure reporting.",
       "count": 1
@@ -9822,7 +10018,9 @@
     {
       "file": "apps/web/src/services/networkIdentityDeletion.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This guard narrows raw persisted data before deletion decisions.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows raw persisted data before deletion decisions.",
       "count": 1
@@ -9830,7 +10028,9 @@
     {
       "file": "apps/web/src/services/networkIdentityDeletion.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This normalizer validates a raw persisted grant timestamp.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This normalizer validates a raw persisted grant timestamp.",
       "count": 1
@@ -9838,7 +10038,9 @@
     {
       "file": "apps/web/src/services/networkIdentityDeletion.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This normalizer validates a raw persisted revision value.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This normalizer validates a raw persisted revision value.",
       "count": 1
@@ -9846,7 +10048,9 @@
     {
       "file": "apps/web/src/services/networkIdentityDeletion.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This normalizer validates a raw persisted timestamp.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This normalizer validates a raw persisted timestamp.",
       "count": 1
@@ -9854,7 +10058,9 @@
     {
       "file": "apps/web/src/spaces/capabilities.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Repository failures are normalized at the capability boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Repository failures are normalized at the capability boundary.",
       "count": 1
@@ -9862,7 +10068,9 @@
     {
       "file": "apps/web/src/spaces/capabilities.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This public capability validates adapter input before resolving a Space.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This public capability validates adapter input before resolving a Space.",
       "count": 1
@@ -9870,7 +10078,9 @@
     {
       "file": "apps/web/src/spaces/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This guard narrows untrusted contract input before field access.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input before field access.",
       "count": 1
@@ -9878,7 +10088,9 @@
     {
       "file": "apps/web/src/spaces/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This guard narrows untrusted contract input to a validated slug.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input to a validated slug.",
       "count": 1
@@ -9886,7 +10098,9 @@
     {
       "file": "apps/web/src/spaces/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This guard narrows untrusted contract input to a validated string.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input to a validated string.",
       "count": 1
@@ -9894,7 +10108,9 @@
     {
       "file": "apps/web/src/spaces/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This guard narrows untrusted contract input to a validated timestamp.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input to a validated timestamp.",
       "count": 1
@@ -9902,7 +10118,9 @@
     {
       "file": "apps/web/src/spaces/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This guard narrows untrusted contract input to a validated URL.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted contract input to a validated URL.",
       "count": 1
@@ -9910,7 +10128,9 @@
     {
       "file": "apps/web/src/spaces/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This guard narrows untrusted input to a validated Space record.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted input to a validated Space record.",
       "count": 1
@@ -9918,7 +10138,9 @@
     {
       "file": "apps/web/src/spaces/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This parser validates untrusted contract input before it receives a domain type.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates untrusted contract input before it receives a domain type.",
       "count": 3
@@ -9926,7 +10148,9 @@
     {
       "file": "apps/web/src/spaces/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This validator is the public boundary for untrusted Space grants.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator is the public boundary for untrusted Space grants.",
       "count": 1
@@ -9934,7 +10158,9 @@
     {
       "file": "apps/web/src/spaces/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This validator is the public boundary for untrusted Space records.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator is the public boundary for untrusted Space records.",
       "count": 1
@@ -9942,7 +10168,9 @@
     {
       "file": "apps/web/src/spaces/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This validator is the public boundary for untrusted Space-use requests.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator is the public boundary for untrusted Space-use requests.",
       "count": 1
@@ -9950,7 +10178,9 @@
     {
       "file": "apps/web/src/spaces/contracts.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This validator owns the untrusted nested contract boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This validator owns the untrusted nested contract boundary.",
       "count": 5
@@ -9969,7 +10199,9 @@
     {
       "file": "packages/projection-contracts/src/index.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Projection data must reject non-JSON input before it receives a domain type.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Projection data must reject non-JSON input before it receives a domain type.",
       "count": 1
@@ -9977,7 +10209,9 @@
     {
       "file": "packages/projection-contracts/src/index.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "Runtime validation begins at the untrusted JSON boundary.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- Runtime validation begins at the untrusted JSON boundary.",
       "count": 1
@@ -9985,7 +10219,9 @@
     {
       "file": "packages/projection-contracts/src/index.ts",
       "directive": "oxlint-disable-next-line",
-      "rules": ["anti-slop/no-unknown-parameters"],
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
       "reason": "This is the public parser for untrusted adapter input.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This is the public parser for untrusted adapter input.",
       "count": 1

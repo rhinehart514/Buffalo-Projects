@@ -27,6 +27,15 @@ const feed: EventFeed = {
 const NOW = new Date("2026-09-25T12:00:00Z");
 
 describe("schema.org Event reader", () => {
+  it("treats zone-less JSON-LD times as Buffalo wall time", () => {
+    const floating =
+      '<script type="application/ld+json">{"@type":"Event","name":"Maker Night","startDate":"2026-10-01T18:00","endDate":"2026-10-01T20:00","location":"Buffalo, NY"}</script>';
+    const result = parseJsonLdEvents(floating, feed, NOW);
+    expect(result.records[0]).toMatchObject({
+      startDate: "2026-10-01",
+      dateOrCadence: "2026-10-01 6:00 PM to 8:00 PM",
+    });
+  });
   it("reads events from @graph and counts what it does not publish", () => {
     const result = parseJsonLdEvents(html, feed, NOW);
 

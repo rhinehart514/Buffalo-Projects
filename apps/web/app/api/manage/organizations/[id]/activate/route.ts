@@ -6,13 +6,13 @@ import {
   mapOrganizationError,
   organizationActor,
   organizationRepository,
-  privateJson,
   readJsonObject,
   organizationUpdateCommandSchema,
   unavailableResponse,
   unauthorizedResponse,
 } from "../../_shared";
 
+import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
 import { parseOrganizationRecord } from "@/organizations/contracts";
 import { canPublishOrganization } from "@/organizations/policy";
 import { buildOrganizationPublicProjection } from "@/organizations/projections";
@@ -59,13 +59,13 @@ export async function POST(
     }
     if (managed.record.lifecycle !== "inactive") {
       return privateJson(
-        { ok: false, error: "Organization is not an inactive draft" },
+        { error: "Organization is not an inactive draft" },
         409,
       );
     }
     if (managed.record.revision !== command.expectedRevision) {
       return privateJson(
-        { ok: false, error: "Organization changed; reload before retrying" },
+        { error: "Organization changed; reload before retrying" },
         409,
       );
     }
@@ -84,15 +84,11 @@ export async function POST(
     if (
       !canPublishOrganization(organizationActor(subject), candidate, grants)
     ) {
-      return privateJson(
-        { ok: false, error: "Organization is not publishable" },
-        422,
-      );
+      return privateJson({ error: "Organization is not publishable" }, 422);
     }
-    const changedFields = [
-      "lifecycle",
-      ...Object.keys(updates),
-    ].filter((field, index, fields) => fields.indexOf(field) === index);
+    const changedFields = ["lifecycle", ...Object.keys(updates)].filter(
+      (field, index, fields) => fields.indexOf(field) === index,
+    );
     const saveOptions = {
       actorId: subject.uid,
       expectedRevision: command.expectedRevision,

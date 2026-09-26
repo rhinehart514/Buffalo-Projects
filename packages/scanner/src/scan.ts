@@ -666,12 +666,18 @@ async function buildCandidate(opts: {
   kind: ScanGroupingKind;
   allFiles: string[];
   git: GitData;
+  sinceDays: number;
   now: Date;
   /** Repo product name, used to qualify role-named surfaces ("Acme Web"). */
   rootDisplayName?: string;
 }): Promise<ScanCandidate | null> {
-  const { root, dirAbs, kind, allFiles, git, now } = opts;
+  const { root, dirAbs, kind, allFiles, git, sinceDays, now } = opts;
   const relDir = relative(root, dirAbs) || ".";
+  const needsScopedHistory =
+    relDir !== "." || Boolean(git.repositoryPrefix);
+  const candidateGit = needsScopedHistory
+    ? await readGit(root, sinceDays, [relDir])
+    : git;
   const prefix = relDir === "." ? "" : `${relDir}/`;
   const myFiles = allFiles.filter((f) => prefix === "" || f.startsWith(prefix));
   if (myFiles.length === 0 && kind !== "repo-root") {
@@ -734,8 +740,8 @@ async function buildCandidate(opts: {
   );
   const scripts = scriptSignals(pkg);
 
-  const recency = recencyFor(git, relDir);
-  const recentWork = recentWorkFor(git, relDir);
+  const recency = recencyFor(candidateGit, relDir);
+  const recentWork = recentWorkFor(candidateGit, relDir);
   const hasManifest = MANIFESTS.some((m) =>
     myFiles.some((f) => f === `${prefix}${m}` || (prefix === "" && f === m)),
   );
@@ -763,12 +769,17 @@ async function buildCandidate(opts: {
     hasEvidence: evidenceUrls.length > 0 || Boolean(githubRepoUrl),
   });
 
+  const repositoryKey = normalizeGitHubUrl(git.remoteUrl) ?? root;
+  const repositoryRelativeRoot = git.repositoryPrefix
+    ? git.repositoryPrefix.replace(/\/$/, "")
+    : ".";
+  const rootKey = `${repositoryKey}:${repositoryRelativeRoot}`;
   const key =
     kind === "workspace-package" && pkgName
-      ? `pkg:${pkgName}`
+      ? `pkg:${rootKey}:${relDir}:${pkgName}`
       : kind === "repo-root"
-        ? `repo:${normalizeGitHubUrl(git.remoteUrl) ?? basename(root)}`
-        : `path:${relDir}`;
+        ? `repo:${rootKey}:${relDir}`
+        : `path:${rootKey}:${relDir}`;
 
   return {
     key,
@@ -1082,11 +1093,21 @@ async function maybeCollapse(opts: {
   rootDisplayName: string;
   allFiles: string[];
   git: GitData;
+  sinceDays: number;
   now: Date;
   skipped: ScanSkip[];
 }): Promise<ScanCandidate[]> {
-  const { root, childDirs, children, rootLabel, allFiles, git, now, skipped } =
-    opts;
+  const {
+    root,
+    childDirs,
+    children,
+    rootLabel,
+    allFiles,
+    git,
+    sinceDays,
+    now,
+    skipped,
+  } = opts;
   if (
     !shouldCollapse({
       root,
@@ -1103,6 +1124,7 @@ async function maybeCollapse(opts: {
     kind: "repo-root",
     allFiles,
     git,
+    sinceDays,
     now,
     rootDisplayName: opts.rootDisplayName,
   });
@@ -1269,6 +1291,7 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
             kind: "workspace-package",
             allFiles,
             git,
+            sinceDays,
             now,
             rootDisplayName,
           }),
@@ -1284,6 +1307,7 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
       rootDisplayName,
       allFiles,
       git,
+      sinceDays,
       now,
       skipped,
     });
@@ -1308,6 +1332,7 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
           kind: manifest ? "top-level-dir" : "language-cluster",
           allFiles,
           git,
+          sinceDays,
           now,
           rootDisplayName,
         });
@@ -1328,6 +1353,7 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
             rootDisplayName,
             allFiles,
             git,
+            sinceDays,
             now,
             skipped,
           })
@@ -1342,6 +1368,7 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
           kind: "repo-root",
           allFiles,
           git,
+          sinceDays,
           now,
           rootDisplayName,
         }),

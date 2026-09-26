@@ -81,9 +81,7 @@ export function AvatarUpload({
     setProgress(0);
 
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-      const timestamp = Date.now();
-      const storagePath = `profile_images/${userId}/${timestamp}.${ext}`;
+      const storagePath = `profile_images/${userId}/avatar`;
       const storageRef = ref(storage, storagePath);
 
       const uploadTask = uploadBytesResumable(storageRef, file, {

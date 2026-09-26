@@ -175,6 +175,9 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   // the page on a misleading "not found".
   const retryRef = useRef(0);
   useEffect(() => {
+    if (viewState === "ready") {retryRef.current = 0;}
+  }, [viewState]);
+  useEffect(() => {
     if (viewState !== "error" || retryRef.current >= 4) {
       return undefined;
     }

@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
 
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { privateNoStoreJson as noStoreJson } from "@/lib/noStoreJson";
 import { removeCoOwner } from "@/services/projectInviteService";
 import { resolveEditableProject } from "@/services/projectService";
 import { logger } from "@/utils/logger";
@@ -9,15 +9,6 @@ interface RouteContext {
   params: Promise<{ projectId: string }>;
 }
 
-function noStoreJson<T>(body: T, status?: number) {
-  const init: ResponseInit = {
-    headers: { "Cache-Control": "private, no-store" },
-  };
-  if (status !== undefined) {
-    init.status = status;
-  }
-  return NextResponse.json(body, init);
-}
 
 /**
  * DELETE /api/builder/projects/[projectId]/co-owners?uid=X
@@ -29,7 +20,7 @@ function noStoreJson<T>(body: T, status?: number) {
  * Adding co-owners is done via co_owner invites, not here.
  */
 export async function DELETE(request: Request, context: RouteContext) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return noStoreJson({ error: "Unauthorized" }, 401);
   }

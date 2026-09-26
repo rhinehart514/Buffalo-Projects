@@ -13,6 +13,8 @@ const {
   type ExistingInterestData = {
     planningTokenHash?: string;
     status?: string;
+    email?: string;
+    communicationConsentRequested?: boolean;
   };
   let existingData: ExistingInterestData | undefined;
   type FakeRef = { id: string };
@@ -109,18 +111,19 @@ vi.mock("firebase-admin/firestore", () => ({
   },
 }));
 
+const { getUserByEmailSpy } = vi.hoisted(() => ({ getUserByEmailSpy: vi.fn() }));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminDb: {
     collection: collectionSpy,
     runTransaction: runTransactionSpy,
   },
+  adminAuth: { getUserByEmail: getUserByEmailSpy },
 }));
 
 import {
   cohortInterestId,
   confirmCohortInterest,
   listCohortInterests,
-  resubscribeCohortInterest,
   saveCohortInterestPlanning,
   submitCohortInterest,
   unsubscribeCohortInterest,
@@ -130,6 +133,7 @@ import { Timestamp } from "firebase-admin/firestore";
 describe("incubator interest", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    getUserByEmailSpy.mockResolvedValue({ uid: "existing" });
     setExisting(false);
     vi.stubEnv(
       "COHORT_INTEREST_ID_SECRET",
@@ -166,7 +170,7 @@ describe("incubator interest", () => {
     expect(first).not.toContain("@");
   });
 
-  it("activates explicitly consented interest immediately", async () => {
+  it("keeps a submitted address pending until mailbox confirmation", async () => {
     const result = await submitCohortInterest({
       email: " Builder@Example.com ",
       communicationConsent: true,
@@ -179,8 +183,8 @@ describe("incubator interest", () => {
       email: "builder@example.com",
       isNew: true,
       resubscribed: false,
-      verificationRequired: false,
-      shouldSendVerification: false,
+      verificationRequired: true,
+      shouldSendVerification: true,
     });
     expect(collectionSpy).toHaveBeenCalledWith("cohortInterest");
     expect(setSpy).toHaveBeenCalledWith(
@@ -190,11 +194,11 @@ describe("incubator interest", () => {
         exploration: "Building an agent debugger",
         accessNeeds: "Step-free arrival instructions",
         source: "open_cohorts_landing",
-        status: "active",
-        communicationConsentRequested: "DELETE_FIELD",
-        communicationConsentRequestedAt: "DELETE_FIELD",
-        communicationConsent: true,
-        communicationConsentAt: "SERVER_TIMESTAMP",
+        status: "pending",
+        communicationConsentRequested: true,
+        communicationConsentRequestedAt: "SERVER_TIMESTAMP",
+        communicationConsent: "DELETE_FIELD",
+        communicationConsentAt: "DELETE_FIELD",
         planningTokenHash: expect.any(String),
         createdAt: "SERVER_TIMESTAMP",
         updatedAt: "SERVER_TIMESTAMP",
@@ -217,13 +221,13 @@ describe("incubator interest", () => {
       ok: true,
       isNew: false,
       resubscribed: false,
-      verificationRequired: false,
-      shouldSendVerification: false,
+      verificationRequired: true,
+      shouldSendVerification: true,
     });
     expect(setSpy.mock.calls[0]?.[1]).not.toHaveProperty("createdAt");
   });
 
-  it("recognizes explicit re-consent after unsubscribe", async () => {
+  it("preserves the unsubscribe suppression record on public submit", async () => {
     setExisting(true, "unsubscribed");
 
     const result = await submitCohortInterest({
@@ -234,10 +238,11 @@ describe("incubator interest", () => {
     expect(result).toMatchObject({
       ok: true,
       isNew: false,
-      resubscribed: true,
+      resubscribed: false,
       verificationRequired: false,
       shouldSendVerification: false,
     });
+    expect(setSpy).not.toHaveBeenCalled();
   });
 
   it("does not let an unverified duplicate overwrite active interest", async () => {
@@ -258,7 +263,7 @@ describe("incubator interest", () => {
   });
 
   it("activates a pending record only after mailbox confirmation", async () => {
-    setExisting(true, "pending");
+    setExisting(true, "pending", { email: "builder@example.com", communicationConsentRequested: true });
 
     await expect(confirmCohortInterest("ci_opaque")).resolves.toBe(true);
     expect(updateSpy).toHaveBeenCalledWith(expect.anything(), {
@@ -269,6 +274,7 @@ describe("incubator interest", () => {
       communicationConsentRequestedAt: "DELETE_FIELD",
       updatedAt: "SERVER_TIMESTAMP",
     });
+    expect(getUserByEmailSpy).toHaveBeenCalledWith("builder@example.com");
   });
 
   it("saves planning after confirmation only with the one-time receipt", async () => {
@@ -372,29 +378,6 @@ describe("incubator interest", () => {
 
     await expect(unsubscribeCohortInterest("ci_missing")).resolves.toBe(false);
     expect(updateSpy).not.toHaveBeenCalled();
-  });
-
-  it("activates an explicit resubscription immediately", async () => {
-    setExisting(true, "unsubscribed");
-
-    const result = await resubscribeCohortInterest(
-      {
-        email: "builder@example.com",
-        communicationConsent: true,
-      },
-      "events_calendar",
-    );
-
-    expect(result).toMatchObject({
-      ok: true,
-      resubscribed: true,
-      verificationRequired: false,
-      shouldSendVerification: false,
-    });
-    expect(setSpy.mock.calls[0]?.[1]).toMatchObject({
-      source: "events_calendar",
-      status: "active",
-    });
   });
 
   it("lists active interest with normalized dates and a continuation cursor", async () => {

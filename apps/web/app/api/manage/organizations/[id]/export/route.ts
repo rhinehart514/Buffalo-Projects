@@ -6,11 +6,12 @@ import {
   organizationActionCommandSchema,
   organizationActor,
   organizationRepository,
-  privateJson,
   readJsonObject,
   unavailableResponse,
   unauthorizedResponse,
 } from "../../_shared";
+
+import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -53,7 +54,7 @@ export async function POST(
     }
     if (managed.record.revision !== command.expectedRevision) {
       return privateJson(
-        { ok: false, error: "Organization changed; reload before retrying" },
+        { error: "Organization changed; reload before retrying" },
         409,
       );
     }
@@ -63,7 +64,7 @@ export async function POST(
     ).exportOrganization(managed.record.id, organizationActor(subject));
     if (exported.organization.revision !== command.expectedRevision) {
       return privateJson(
-        { ok: false, error: "Organization changed; reload before retrying" },
+        { error: "Organization changed; reload before retrying" },
         409,
       );
     }

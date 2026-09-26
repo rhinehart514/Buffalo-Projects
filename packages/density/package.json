@@ -3,16 +3,16 @@
   "version": "0.1.0",
   "private": false,
   "type": "module",
-  "main": "./dist/density/src/index.js",
-  "types": "./dist/density/src/index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/density/src/index.d.ts",
-      "default": "./dist/density/src/index.js"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node ../../scripts/clean-package-dist.mjs dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --config ../../vitest.packages.config.ts packages/density/src"
   },

@@ -54,7 +54,6 @@ export interface ProjectInvite {
   /** Storage-home Builder whose Project this invite can grant access to. */
   ownerId: string;
   inviterId: string;
-  inviteeEmail?: string;
   inviteToken?: string;
   role: ProjectRole;
   /** Tier granted on accept. Undefined === "collaborator" (back-compat). */

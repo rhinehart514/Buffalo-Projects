@@ -2,8 +2,8 @@ import { projectSchema, projectUpdateInputSchema } from "@buffalo/schema";
 import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { ProjectLifecycleConflictError } from "@/projects/errors";
 import {
   getProject,
@@ -21,7 +21,7 @@ interface RouteContext {
 
 export async function GET(request: Request, context: RouteContext) {
   const decoded =
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -74,7 +74,7 @@ const ALLOWED_FIELDS = [
 export async function PUT(request: Request, context: RouteContext) {
   // Owner-scoped update: session (web) or API key (CLI/MCP enrichment).
   const decoded =
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -262,7 +262,7 @@ export async function PUT(request: Request, context: RouteContext) {
 export { PUT as PATCH };
 
 export async function DELETE(request: Request, context: RouteContext) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

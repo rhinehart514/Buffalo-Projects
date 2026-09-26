@@ -2,14 +2,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
-  verifyAuth,
+  verifyBuilderSubject,
   verifyApiKey,
   resolveEditableProject,
   getProject,
   setOwnerProjectSettings,
   loggerError,
 } = vi.hoisted(() => ({
-  verifyAuth: vi.fn(),
+  verifyBuilderSubject: vi.fn(),
   verifyApiKey: vi.fn(),
   resolveEditableProject: vi.fn(),
   getProject: vi.fn(),
@@ -17,7 +17,7 @@ const {
   loggerError: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
 vi.mock("@/services/projectService", () => ({
   resolveEditableProject,
@@ -68,7 +68,7 @@ function project(overrides: Record<string, unknown> = {}) {
 describe("PATCH /api/builder/projects/[projectId]/ownership", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    verifyAuth.mockResolvedValue({ uid: "co-1", email: "co@example.com" });
+    verifyBuilderSubject.mockResolvedValue({ uid: "co-1", email: "co@example.com" });
     verifyApiKey.mockResolvedValue(null);
     resolveEditableProject.mockResolvedValue({
       storageOwnerId: "owner-1",
@@ -80,7 +80,7 @@ describe("PATCH /api/builder/projects/[projectId]/ownership", () => {
   });
 
   it("rejects callers without a user or API-key identity", async () => {
-    verifyAuth.mockResolvedValueOnce(null);
+    verifyBuilderSubject.mockResolvedValueOnce(null);
     verifyApiKey.mockResolvedValueOnce(null);
     const response = await PATCH(request({ hidden: true }), params);
 
@@ -90,7 +90,7 @@ describe("PATCH /api/builder/projects/[projectId]/ownership", () => {
   });
 
   it("accepts an API-key identity and writes only that owner's settings", async () => {
-    verifyAuth.mockResolvedValueOnce(null);
+    verifyBuilderSubject.mockResolvedValueOnce(null);
     verifyApiKey.mockResolvedValueOnce({ uid: "co-1" });
     const response = await PATCH(
       request({ contribution: "Design", hidden: true }),
@@ -125,7 +125,7 @@ describe("PATCH /api/builder/projects/[projectId]/ownership", () => {
   });
 
   it("returns an owner a projected Project for an empty update", async () => {
-    verifyAuth.mockResolvedValueOnce({
+    verifyBuilderSubject.mockResolvedValueOnce({
       uid: "owner-1",
       email: "owner@example.com",
     });

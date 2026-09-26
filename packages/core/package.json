@@ -3,28 +3,28 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "./dist/core/src/index.js",
-  "types": "./dist/core/src/index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     "./hosted": {
-      "types": "./dist/core/src/hosted.d.ts",
-      "default": "./dist/core/src/hosted.js"
+      "types": "./dist/hosted.d.ts",
+      "default": "./dist/hosted.js"
     },
     "./projects": {
-      "types": "./dist/core/src/projects.d.ts",
-      "default": "./dist/core/src/projects.js"
+      "types": "./dist/projects.d.ts",
+      "default": "./dist/projects.js"
     },
     "./sync": {
-      "types": "./dist/core/src/sync.d.ts",
-      "default": "./dist/core/src/sync.js"
+      "types": "./dist/sync.d.ts",
+      "default": "./dist/sync.js"
     },
     ".": {
-      "types": "./dist/core/src/index.d.ts",
-      "default": "./dist/core/src/index.js"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node ../../scripts/clean-package-dist.mjs dist && tsc -p tsconfig.build.json && node ../../scripts/rewrite-relative-esm-imports.mjs dist",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --config ../../vitest.packages.config.ts packages/core/src"
   },

@@ -32,6 +32,27 @@ export function useSaveSearch(
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const returnPath = `${pathname}${params.size ? `?${params.toString()}` : ""}`;
+  return useSaveSearchState(query, layers, {
+    signedIn,
+    returnPath,
+    navigate: (path) => router.push(path),
+    request: alertsRequest,
+  });
+}
+
+interface SaveSearchDependencies {
+  signedIn: boolean;
+  returnPath: string;
+  navigate: (path: string) => void;
+  request: typeof alertsRequest;
+}
+
+function useSaveSearchState(
+  query: string,
+  layers: readonly PublicMapLayer[],
+  { signedIn, returnPath, navigate, request }: SaveSearchDependencies,
+) {
   const [state, setState] = useState<{ query: string; value: SaveState }>({
     query: "",
     value: "idle",
@@ -40,8 +61,7 @@ export function useSaveSearch(
 
   async function save() {
     if (!signedIn) {
-      const back = `${pathname}${params.size ? `?${params.toString()}` : ""}`;
-      router.push(`/signin?redirect=${encodeURIComponent(back)}`);
+      navigate(`/signin?redirect=${encodeURIComponent(returnPath)}`);
       return;
     }
     const selected = layers.filter((layer): layer is AlertLayer =>
@@ -49,7 +69,7 @@ export function useSaveSearch(
     );
     setState({ query, value: "saving" });
     try {
-      await alertsRequest({
+      await request({
         action: "save-search",
         query: query.trim(),
         layers: selected.length ? selected : [...ALERT_LAYERS],
@@ -63,15 +83,23 @@ export function useSaveSearch(
   return { state: current, label: LABELS[current], save };
 }
 
-/** The search box's bell: saves its words as an alert. */
-export function SaveSearchButton({
+export function SaveSearchButtonContent({
   query,
   layers,
+  ...dependencies
 }: {
   query: string;
   layers: readonly PublicMapLayer[];
-}) {
-  const { state, label, save } = useSaveSearch(query, layers);
+} & SaveSearchDependencies) {
+  const controls = useSaveSearchState(query, layers, dependencies);
+  return <SaveSearchControl {...controls} />;
+}
+
+function SaveSearchControl({
+  state,
+  label,
+  save,
+}: ReturnType<typeof useSaveSearchState>) {
   return (
     <>
       <Button
@@ -93,4 +121,16 @@ export function SaveSearchButton({
       </span>
     </>
   );
+}
+
+/** The search box's bell: saves its words as an alert. */
+export function SaveSearchButton({
+  query,
+  layers,
+}: {
+  query: string;
+  layers: readonly PublicMapLayer[];
+}) {
+  const controls = useSaveSearch(query, layers);
+  return <SaveSearchControl {...controls} />;
 }

@@ -1,12 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  buildEvidenceGraph,
-  buildResumeBrief,
-  findMachineProjects,
-} from "./discovery.js";
+import { findMachineProjects } from "./discovery.js";
+import { buildResumeBrief } from "./discoveryBrief.js";
+import { buildEvidenceGraph } from "./discoveryEvidence.js";
 
 type MachineProjectInventory = Awaited<ReturnType<typeof findMachineProjects>>;
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("local discovery roots", () => {
+  it("never treats an empty configured root as the server working directory", async () => {
+    vi.stubEnv("BUFFALO_SCAN_ROOTS", "approved,,other");
+    await expect(findMachineProjects({})).rejects.toThrow(
+      "non-empty scan roots",
+    );
+  });
+});
 
 const inventory = {
   scannedAt: "2026-01-01T00:00:00.000Z",

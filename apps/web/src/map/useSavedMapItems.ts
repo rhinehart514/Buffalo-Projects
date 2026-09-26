@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 
 import { nextStepsRequest } from "@/next-steps/client";
@@ -25,6 +25,10 @@ export function useSavedMapItems() {
   const account = useNextSteps();
   const pending = useRef(new Set<string>());
   const [saved, setSaved] = useState<Set<string>>(() => new Set());
+  const accountSaved = useMemo(
+    () => new Set(account.data.items.map((item) => item.id)),
+    [account.data.items],
+  );
 
   useEffect(() => {
     try {
@@ -85,7 +89,7 @@ export function useSavedMapItems() {
   );
 
   return {
-    saved: uid ? new Set(account.data.items.map((item) => item.id)) : saved,
+    saved: uid ? accountSaved : saved,
     toggle,
     account: !!uid,
   };

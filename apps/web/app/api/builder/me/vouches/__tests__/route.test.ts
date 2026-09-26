@@ -3,19 +3,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   countCompletedVouchesForBuilder,
-  verifyAuth,
+  verifyBuilderSubject,
   verifyApiKey,
   listVouchesForBuilder,
   loggerError,
 } = vi.hoisted(() => ({
   countCompletedVouchesForBuilder: vi.fn(),
-  verifyAuth: vi.fn(),
+  verifyBuilderSubject: vi.fn(),
   verifyApiKey: vi.fn(),
   listVouchesForBuilder: vi.fn(),
   loggerError: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
 vi.mock("@/services/vouchService", () => ({
   countCompletedVouchesForBuilder,
@@ -28,7 +28,7 @@ import { GET } from "../route";
 describe("GET /api/builder/me/vouches", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    verifyAuth.mockResolvedValue({ uid: "builder-1" });
+    verifyBuilderSubject.mockResolvedValue({ uid: "builder-1" });
     verifyApiKey.mockResolvedValue(null);
     countCompletedVouchesForBuilder.mockResolvedValue(1);
     listVouchesForBuilder.mockResolvedValue([
@@ -80,7 +80,7 @@ describe("GET /api/builder/me/vouches", () => {
   });
 
   it("requires Builder authentication for both list and count views", async () => {
-    verifyAuth.mockResolvedValue(null);
+    verifyBuilderSubject.mockResolvedValue(null);
     verifyApiKey.mockResolvedValue(null);
 
     const response = await GET(

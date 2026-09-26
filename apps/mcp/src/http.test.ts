@@ -1,8 +1,14 @@
-import { createServer, request as httpRequest, type Server } from "node:http";
+import {
+  createServer,
+  request as httpRequest,
+  type IncomingMessage,
+  type Server,
+} from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createBuffaloHttpRequestListener } from "./http";
+import { originAllowed, type HttpSecurityConfig } from "./httpSecurity";
 
 const servers: Server[] = [];
 type ListenerOptions = NonNullable<
@@ -174,6 +180,75 @@ async function sendMessageWithHost(
 }
 
 describe("standalone MCP HTTP boundary", () => {
+  it("rejects requests without Origin on a network-facing binding", () => {
+    const config: HttpSecurityConfig = {
+      host: "0.0.0.0",
+      allowedOrigins: new Set(["https://app.example.com"]),
+      allowedHosts: new Set(["mcp.example.com"]),
+      maxBodyBytes: 1_048_576,
+      maxSessions: 100,
+      sessionTtlMs: 60_000,
+    };
+    // SAFETY: originAllowed reads only the headers field from this test request.
+    const request = { headers: {} } as IncomingMessage;
+    expect(originAllowed(request, config)).toBe(false);
+  });
+
+  it("does not expose local filesystem tools to HTTP builders", async () => {
+    const server = createServer(createTestListener());
+    const origin = await listen(server);
+    const session = await initializeSession(origin, "bp_remote");
+    const response = await sendSessionMessage(
+      origin,
+      session.sessionId,
+      "bp_remote",
+    );
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    for (const name of [
+      "buffalo.scan_repo",
+      "buffalo.find_projects",
+      "buffalo.refresh_projects",
+      "buffalo.build_resume_brief",
+      "buffalo.build_evidence_graph",
+    ]) {
+      expect(body).not.toContain(name);
+    }
+    expect(body).toContain("buffalo.list_work");
+  });
+
+  it("does not parse an untrusted Host header as the URL base", async () => {
+    const server = createServer(createTestListener());
+    const origin = new URL(await listen(server));
+    const response = await new Promise<{ status: number; body: string }>(
+      (resolve, reject) => {
+        const request = httpRequest(
+          {
+            hostname: origin.hostname,
+            port: Number(origin.port),
+            path: "/health",
+            headers: { host: "[" },
+          },
+          (incoming) => {
+            const chunks: Buffer[] = [];
+            incoming.on("data", (chunk: Buffer) => chunks.push(chunk));
+            incoming.on("end", () =>
+              resolve({
+                status: incoming.statusCode ?? 0,
+                body: Buffer.concat(chunks).toString("utf8"),
+              }),
+            );
+          },
+        );
+        request.on("error", reject);
+        request.end();
+      },
+    );
+
+    expect(response.status).toBe(200);
+    expect(JSON.parse(response.body)).toMatchObject({ ok: true });
+  });
+
   it("logs an internal failure without exposing its message to the client", async () => {
     const internalFailure = new Error(
       "private upstream response, collection name, and bearer detail",
@@ -263,36 +338,13 @@ describe("standalone MCP HTTP boundary", () => {
     expect(closed.status).toBe(200);
   });
 
-  it("keeps BUFFALO_TOKEN as the documented single-tenant fallback", async () => {
+  it("requires a bearer header even when BUFFALO_TOKEN is configured", async () => {
     vi.stubEnv("BUFFALO_TOKEN", "bp_single_tenant");
     const server = createServer(createTestListener());
     const origin = await listen(server);
 
-    const initialized = await initializeSession(origin, undefined);
-    expect(initialized.response.status).toBe(200);
-
-    const fallbackRequest = await sendSessionMessage(
-      origin,
-      initialized.sessionId,
-      undefined,
-    );
-    expect(fallbackRequest.status).toBe(200);
-
-    const mismatched = await sendSessionMessage(
-      origin,
-      initialized.sessionId,
-      "bp_other_builder",
-    );
-    expect(mismatched.status).toBe(401);
-
-    const closed = await fetch(`${origin}/mcp`, {
-      method: "DELETE",
-      headers: {
-        accept: "application/json, text/event-stream",
-        "mcp-session-id": initialized.sessionId,
-      },
-    });
-    expect(closed.status).toBe(200);
+    const denied = await sendInitializeRequest(origin, undefined);
+    expect(denied.status).toBe(401);
   });
 
   it("verifies credentials before allocating sessions", async () => {
@@ -394,7 +446,7 @@ describe("standalone MCP HTTP boundary", () => {
     });
   });
 
-  it("evicts the oldest session when the configured session cap is reached", async () => {
+  it("caps sessions per credential without evicting another builder", async () => {
     vi.stubEnv("MCP_MAX_SESSIONS", "1");
     const server = createServer(createTestListener());
     const origin = await listen(server);
@@ -402,12 +454,12 @@ describe("standalone MCP HTTP boundary", () => {
     const first = await initializeSession(origin, "bp_first");
     const second = await initializeSession(origin, "bp_second");
 
-    const evicted = await sendSessionMessage(
+    const retainedFirst = await sendSessionMessage(
       origin,
       first.sessionId,
       "bp_first",
     );
-    expect(evicted.status).toBe(400);
+    expect(retainedFirst.status).toBe(200);
 
     const retained = await sendSessionMessage(
       origin,
@@ -415,6 +467,20 @@ describe("standalone MCP HTTP boundary", () => {
       "bp_second",
     );
     expect(retained.status).toBe(200);
+
+    const third = await initializeSession(origin, "bp_first");
+    const evicted = await sendSessionMessage(
+      origin,
+      first.sessionId,
+      "bp_first",
+    );
+    expect(evicted.status).toBe(400);
+    expect(
+      (await sendSessionMessage(origin, third.sessionId, "bp_first")).status,
+    ).toBe(200);
+    expect(
+      (await sendSessionMessage(origin, second.sessionId, "bp_second")).status,
+    ).toBe(200);
 
     const closed = await fetch(`${origin}/mcp`, {
       method: "DELETE",

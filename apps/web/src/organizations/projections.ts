@@ -10,11 +10,12 @@ import {
 } from "./contracts";
 import { isPublicOrganization, validateOrganizationPolicy } from "./policy";
 
-import { eventPath, INDEXABLE_EVENTS } from "@/events/publicIndex";
+import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { getPublicJobs, jobPath, locationName } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { organizationIdentity } from "@/publicData/identity";
+import { todayIso } from "@/time/buffaloDate";
 
 export interface OrganizationProjectionReaders {
   /** Existing published Jobs read; this module never owns or writes Jobs. */
@@ -45,7 +46,7 @@ export type OrganizationProjectionResult =
 
 const DEFAULT_READERS: OrganizationProjectionReaders = {
   listJobs: () => getPublicJobs(),
-  listEvents: () => INDEXABLE_EVENTS,
+  listEvents: () => getIndexableEvents(),
 };
 
 function sourceIdForJob(job: PublishedJob): string {
@@ -208,8 +209,15 @@ function organizationProjection(
     )
     .map(publicEventReference)
     .sort((left, right) => {
-      const leftDate = left.occurrenceDates[0] ?? "";
-      const rightDate = right.occurrenceDates[0] ?? "";
+      const today = todayIso();
+      const leftDate =
+        left.occurrenceDates.find((date) => date >= today) ??
+        left.occurrenceDates[0] ??
+        "";
+      const rightDate =
+        right.occurrenceDates.find((date) => date >= today) ??
+        right.occurrenceDates[0] ??
+        "";
       return (
         leftDate.localeCompare(rightDate) || left.name.localeCompare(right.name)
       );

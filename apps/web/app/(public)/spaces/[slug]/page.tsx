@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const space = await loadSpace(slug);
   if (!space) {
     return {
-      title: "Space not found | Buffalo Projects",
+      title: "Space not found",
       robots: { index: false, follow: false },
     };
   }

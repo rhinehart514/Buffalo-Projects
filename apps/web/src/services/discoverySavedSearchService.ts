@@ -1,38 +1,43 @@
+import { Timestamp, type DocumentData } from "firebase-admin/firestore";
+import { z } from "zod";
+
+import {
+  savedSearchFiltersSchema,
+  type SavedSearchFilters,
+} from "@/services/discoverySearchContract";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export interface DiscoverySavedSearch {
   id: string;
   name: string;
-  filters: Record<string, unknown>;
+  filters: SavedSearchFilters;
   createdAt: string | null;
   updatedAt: string | null;
 }
 
-interface DateLike {
-  toDate(): Date;
-}
-
-function isDateLike(value: unknown): value is DateLike {
-  return (
-    Boolean(value) &&
-    typeof value === "object" &&
-    typeof (value as { toDate?: unknown }).toDate === "function"
-  );
-}
-
-function dateString(value: unknown): string | null {
+function dateString(value: Date | Timestamp | null): string | null {
   if (value instanceof Date) {
     return value.toISOString();
   }
-  if (isDateLike(value)) {
-    return value.toDate().toISOString();
-  }
-  return null;
+  return value?.toDate().toISOString() ?? null;
 }
+
+const savedSearchRecordSchema = z.object({
+  name: z.string().optional(),
+  filters: savedSearchFiltersSchema.catch({}),
+  createdAt: z
+    .union([z.date(), z.instanceof(Timestamp)])
+    .nullable()
+    .catch(null),
+  updatedAt: z
+    .union([z.date(), z.instanceof(Timestamp)])
+    .nullable()
+    .catch(null),
+});
 
 export async function saveDiscoverySearch(
   orgId: string,
-  input: { name: string; filters: Record<string, unknown> },
+  input: { name: string; filters: SavedSearchFilters },
 ) {
   const ref = adminDb
     .collection("orgs")
@@ -58,16 +63,14 @@ export async function listDiscoverySavedSearches(orgId: string) {
     .get();
   return snapshot.docs
     .map((doc) => {
-      const data = doc.data();
+      const data: DocumentData = doc.data();
+      const record = savedSearchRecordSchema.parse(data);
       return {
         id: doc.id,
-        name: typeof data["name"] === "string" ? data["name"] : doc.id,
-        filters:
-          data["filters"] && typeof data["filters"] === "object"
-            ? (data["filters"] as Record<string, unknown>)
-            : {},
-        createdAt: dateString(data["createdAt"]),
-        updatedAt: dateString(data["updatedAt"]),
+        name: record.name ?? doc.id,
+        filters: record.filters,
+        createdAt: dateString(record.createdAt),
+        updatedAt: dateString(record.updatedAt),
       } satisfies DiscoverySavedSearch;
     })
     .sort((left, right) => left.name.localeCompare(right.name));

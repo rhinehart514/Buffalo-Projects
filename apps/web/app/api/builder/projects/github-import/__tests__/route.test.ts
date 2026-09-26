@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/auth", () => ({
-  verifyAuth: vi.fn(),
+vi.mock("@/lib/networkAuth", () => ({
+  verifyBuilderSubject: vi.fn(),
 }));
 
 vi.mock("@/services/domainService", () => ({
@@ -14,7 +14,7 @@ vi.mock("@/services/projectService", () => ({
 }));
 
 import { POST } from "../route";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { createProject, getProjects } from "@/services/projectService";
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
@@ -33,7 +33,7 @@ function makePostRequest(body: Record<string, unknown>) {
 describe("POST /api/builder/projects/github-import", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getProjects).mockResolvedValue([]);
     vi.mocked(createProject).mockResolvedValue({
       id: "project-1",
@@ -70,6 +70,37 @@ describe("POST /api/builder/projects/github-import", () => {
         privacy: "private",
       }),
     );
+  });
+
+  it("validates every repository before importing any", async () => {
+    const response = await POST(
+      makePostRequest({
+        repos: [
+          { name: "valid", url: "https://github.com/acme/valid" },
+          { name: "", url: "https://github.com/acme/invalid" },
+        ],
+      }),
+    );
+    expect(response.status).toBe(400);
+    expect(createProject).not.toHaveBeenCalled();
+  });
+
+  it("returns 400 for malformed JSON", async () => {
+    const response = await POST(
+      new Request("http://localhost/api/builder/projects/github-import", {
+        method: "POST",
+        body: "{",
+      }),
+    );
+    expect(response.status).toBe(400);
+    expect(createProject).not.toHaveBeenCalled();
+  });
+
+  it("deduplicates repeated repositories in one request", async () => {
+    const repo = { name: "valid", url: "https://github.com/acme/valid" };
+    const response = await POST(makePostRequest({ repos: [repo, repo] }));
+    expect(response.status).toBe(201);
+    expect(createProject).toHaveBeenCalledTimes(1);
   });
 
   it("skips repos that are already imported", async () => {

@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "../..",
+    "paths": {
+      "@buffalo/core/hosted": ["packages/core/dist/hosted.d.ts"],
+      "@buffalo/core/sync": ["packages/core/dist/sync.d.ts"],
+      "@buffalo/schema": ["packages/schema/dist/index.d.ts"]
+    },
+    "declaration": true,
+    "declarationMap": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "noEmit": false
+  },
+  "exclude": ["dist", "node_modules", "src/**/*.test.ts"]
+}
