@@ -1,16 +1,16 @@
 import { render, screen } from "@testing-library/react";
-import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PublicShellNav } from "./PublicShellNav";
 
 import { useAuthStore } from "@/stores/authStore";
+import { NextRouterFrame } from "@/test/NextRouterFrame";
 
 function renderAt(pathname: string) {
-  return render(
-    <PathnameContext.Provider value={pathname}>
+  render(
+    <NextRouterFrame pathname={pathname}>
       <PublicShellNav />
-    </PathnameContext.Provider>,
+    </NextRouterFrame>,
   );
 }
 
@@ -30,6 +30,19 @@ describe("PublicShellNav next night", () => {
       screen.getByRole("button", { name: /^Tonight: Tuesday, October 13/u }),
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Your account" })).toBeVisible();
+  });
+
+  it("keeps the bar to Explore Buffalo, the night, and You", () => {
+    vi.setSystemTime(new Date("2026-10-06T09:00:00-04:00"));
+    renderAt("/about");
+    const chip = screen.getByRole("button", {
+      name: /^Next night: Tuesday, October 13/u,
+    });
+    expect(chip).not.toHaveTextContent("Next night");
+    expect(
+      screen.queryByRole("button", { name: "Our first space" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Explore Buffalo" })).toBeVisible();
   });
 
   it("steps aside on the cohort page, which is the board itself", () => {

@@ -1,0 +1,116 @@
+import { publicCityName } from "./publicIndex";
+import type { EmploymentType, PublishedJob } from "./schema";
+
+/** Google's JobPosting employmentType values; unlisted types are omitted. */
+const EMPLOYMENT_TYPES: Partial<Record<EmploymentType, string>> = {
+  full_time: "FULL_TIME",
+  part_time: "PART_TIME",
+  temporary: "TEMPORARY",
+  seasonal: "TEMPORARY",
+  contract: "CONTRACTOR",
+  internship: "INTERN",
+  fellowship: "OTHER",
+  per_diem: "PER_DIEM",
+  civil_service: "OTHER",
+};
+
+const PAY_UNITS = {
+  hour: "HOUR",
+  day: "DAY",
+  week: "WEEK",
+  month: "MONTH",
+  year: "YEAR",
+} as const;
+
+export interface JobPostingOrganization {
+  readonly "@id": string;
+  readonly name: string;
+  readonly url: string;
+}
+
+/** Google reads ISO 8601 dates only. */
+function isoDate(value: string | null): string | undefined {
+  return value && /^\d{4}-\d{2}-\d{2}/u.test(value) ? value : undefined;
+}
+
+function place(job: PublishedJob) {
+  return {
+    "@type": "Place",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: publicCityName(job) ?? undefined,
+      // Only Western New York postings are published, so a posting without
+      // a region is still in New York.
+      addressRegion: job.location.region ?? "NY",
+      addressCountry: job.location.country ?? "US",
+    },
+  };
+}
+
+function baseSalary(job: PublishedJob) {
+  const pay = job.facts.pay?.value;
+  if (!pay) {
+    return undefined;
+  }
+  const range = pay.min !== null && pay.max !== null && pay.min !== pay.max;
+  return {
+    "@type": "MonetaryAmount",
+    currency: pay.currency,
+    value: {
+      "@type": "QuantitativeValue",
+      value: range ? undefined : (pay.min ?? pay.max),
+      minValue: range ? pay.min : undefined,
+      maxValue: range ? pay.max : undefined,
+      unitText: PAY_UNITS[pay.period],
+    },
+  };
+}
+
+/**
+ * Google for Jobs reads this. It needs the posting's full text, so a job the
+ * source sent no description for gets none.
+ */
+export function jobPostingStructuredData(
+  job: PublishedJob,
+  pageUrl: string,
+  descriptionHtml: string | null,
+  organization: JobPostingOrganization | null,
+) {
+  const datePosted = isoDate(job.postedAt);
+  if (!descriptionHtml || !job.title || !datePosted) {
+    return null;
+  }
+  const employer = job.employer ?? job.source.organization;
+  const workMode = job.facts.workMode?.value ?? job.workMode;
+  const remote = workMode === "remote";
+  return {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: job.title,
+    description: descriptionHtml,
+    datePosted,
+    validThrough: isoDate(job.deadline),
+    employmentType: EMPLOYMENT_TYPES[job.employmentType],
+    hiringOrganization: organization
+      ? { "@type": "Organization", ...organization }
+      : { "@type": "Organization", name: employer ?? undefined },
+    identifier: job.externalId
+      ? {
+          "@type": "PropertyValue",
+          name: employer ?? undefined,
+          value: job.externalId,
+        }
+      : undefined,
+    // A remote posting with no named city is anywhere; one with a city is
+    // tied to that place as well.
+    jobLocation: remote && !publicCityName(job) ? undefined : place(job),
+    jobLocationType: remote ? "TELECOMMUTE" : undefined,
+    applicantLocationRequirements: remote
+      ? { "@type": "Country", name: job.location.country ?? "US" }
+      : undefined,
+    baseSalary: baseSalary(job),
+    // Applications continue on the employer's own listing.
+    directApply: false,
+    url: pageUrl,
+  };
+}

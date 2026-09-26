@@ -141,25 +141,27 @@ function relatedGroups(
   allJobs: readonly BuffaloNowJob[],
 ): readonly JobCollectionRelatedGroup[] {
   const ids = new Set(jobs.map((job) => job.id));
-  const employers = relatedLinks("employer", ids, allJobs);
-  const locations = relatedLinks("location", ids, allJobs);
-  const sectors = relatedLinks("sector", ids, allJobs);
-  const groups =
+  const groups: [string, JobCollectionKind][] =
     kind === "employer"
       ? [
-          { title: "Places represented", links: locations },
-          { title: "Fields represented", links: sectors },
+          ["Places represented", "location"],
+          ["Fields represented", "sector"],
         ]
       : kind === "location"
         ? [
-            { title: "Employers hiring here", links: employers },
-            { title: "Fields represented", links: sectors },
+            ["Employers hiring here", "employer"],
+            ["Fields represented", "sector"],
           ]
         : [
-            { title: "Employers hiring", links: employers },
-            { title: "Places represented", links: locations },
+            ["Employers hiring", "employer"],
+            ["Places represented", "location"],
           ];
-  return groups.filter((group) => group.links.length > 0);
+  return groups
+    .map(([title, relatedKind]) => ({
+      title,
+      links: relatedLinks(relatedKind, ids, allJobs),
+    }))
+    .filter((group) => group.links.length > 0);
 }
 
 export function getJobCollectionProjection(

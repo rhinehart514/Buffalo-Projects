@@ -1,8 +1,9 @@
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 
+// The space lives inside the next-night chip; the bar stays brand, Explore
+// Buffalo, the night, and You.
 export const PUBLIC_UTILITY_LINKS = [
-  { href: "/", label: "Explore" },
-  { href: "/places/469-franklin/model/index.html", label: "Our first space" },
+  { href: "/", label: "Explore Buffalo" },
 ] as const;
 
 /** Jobs and Events are views of discovery, including their detail routes. */

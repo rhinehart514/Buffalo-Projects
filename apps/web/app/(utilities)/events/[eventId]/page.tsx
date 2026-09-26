@@ -10,6 +10,10 @@ import {
 } from "@/composition/runtime";
 import { eventDateRange } from "@/events/eventTiming";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
+import {
+  organizationEntityId,
+  organizationPageUrl,
+} from "@/organizations/search";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPublicSpaceForEvent } from "@/spaces/eventLinkage";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
@@ -114,6 +118,7 @@ export default async function EventDetailPage({ params }: Props) {
     record.organization.id,
   ).catch(() => null);
   const sourceContinuationUrl = view.continuationUrl ?? view.sourceUrl;
+  const host = hostOrganization?.projection.organization;
   const pageUrl = `${SITE_URL}${view.detailPath}`;
   const today = todayIso();
   const upcomingDate =
@@ -152,11 +157,19 @@ export default async function EventDetailPage({ params }: Props) {
                 "@type": "Place",
                 name: view.venue,
               },
-              organizer: {
-                "@type": "Organization",
-                name: view.host,
-                url: sourceContinuationUrl,
-              },
+              organizer: host
+                ? {
+                    "@type": "Organization",
+                    "@id": organizationEntityId(host.slug),
+                    name: host.displayName,
+                    url:
+                      host.canonicalWebsite ?? organizationPageUrl(host.slug),
+                  }
+                : {
+                    "@type": "Organization",
+                    name: view.host,
+                    url: sourceContinuationUrl,
+                  },
               url: sourceContinuationUrl,
               image: view.imagePath
                 ? [`${SITE_URL}${view.imagePath}`]
