@@ -21,16 +21,13 @@ const LABELS: Record<SaveState, string> = {
 };
 
 /**
- * Saves the search box's words as an alert. Signed-out visitors go to sign
- * in and come back to the same search.
+ * Saves a search's words as an alert. Signed-out visitors go to sign in and
+ * come back to the same search.
  */
-export function SaveSearchButton({
-  query,
-  layers,
-}: {
-  query: string;
-  layers: readonly PublicMapLayer[];
-}) {
+export function useSaveSearch(
+  query: string,
+  layers: readonly PublicMapLayer[],
+) {
   const signedIn = useAuthStore((state) => Boolean(state.user));
   const router = useRouter();
   const pathname = usePathname();
@@ -63,6 +60,18 @@ export function SaveSearchButton({
     }
   }
 
+  return { state: current, label: LABELS[current], save };
+}
+
+/** The search box's bell: saves its words as an alert. */
+export function SaveSearchButton({
+  query,
+  layers,
+}: {
+  query: string;
+  layers: readonly PublicMapLayer[];
+}) {
+  const { state, label, save } = useSaveSearch(query, layers);
   return (
     <>
       <Button
@@ -70,17 +79,17 @@ export function SaveSearchButton({
         variant="ghost"
         size="icon"
         onClick={() => void save()}
-        disabled={current === "saving" || current === "saved"}
-        aria-label={LABELS[current]}
-        title={LABELS[current]}
+        disabled={state === "saving" || state === "saved"}
+        aria-label={label}
+        title={label}
       >
         <BellSimple
           aria-hidden
-          weight={current === "saved" ? "fill" : "regular"}
+          weight={state === "saved" ? "fill" : "regular"}
         />
       </Button>
       <span role="status" className="sr-only">
-        {current === "idle" ? "" : LABELS[current]}
+        {state === "idle" ? "" : label}
       </span>
     </>
   );

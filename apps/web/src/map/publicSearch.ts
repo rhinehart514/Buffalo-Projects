@@ -12,6 +12,7 @@ export {
   openingEntryLevel,
   openingNeedsNoDegree,
   rankPublicMapItems,
+  removeCriteria,
   type PublicSearchDecision,
   type PublicSearchIntent,
   type PublicSearchRecall,

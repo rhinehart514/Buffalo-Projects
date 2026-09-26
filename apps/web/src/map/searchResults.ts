@@ -5,6 +5,7 @@
 // map marker stays the result's identity.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+import { eventTimePresentation } from "./eventPresentation";
 import type { PublicSearchIntent, RankedHit } from "./publicSearch";
 import { listingChecks, postingChecks } from "./searchChecks";
 import type {
@@ -12,6 +13,7 @@ import type {
   OrganizationResult,
   PublicSearchRelevance,
   PublicSearchResult,
+  SearchImage,
   SearchPosting,
 } from "./searchContract";
 import type { PublicMapItem, PublicMapOpening } from "./types";
@@ -90,6 +92,10 @@ function wholeScore(score: number): number {
   return Math.max(1, Math.min(100, Math.round(score)));
 }
 
+function image(value: PublicMapItem["image"]): SearchImage | null {
+  return value ? { src: value.src, alt: value.alt } : null;
+}
+
 function posting(
   opening: PublicMapOpening,
   hit: PublicSearchHit,
@@ -110,12 +116,13 @@ function posting(
 /**
  * Groups hits in their ranked order: an organization appears where its best
  * posting ranks and lists its best postings; events and places stand alone.
- * `limit` bounds results, not postings.
+ * `limit` bounds results, not postings. `now` dates events ("Today", "Tomorrow").
  */
 export function groupSearchResults(
   catalog: SearchCatalog,
   hits: readonly PublicSearchHit[],
   limit: number,
+  now: Date,
 ): PublicSearchResult[] {
   const results: PublicSearchResult[] = [];
   const organizations = new Map<string, OrganizationResult>();
@@ -137,6 +144,7 @@ export function groupSearchResults(
           title: item.title,
           path: item.organizationPath ?? item.detailPath,
           location: item.locationLabel,
+          logo: image(item.markerImage),
           score: wholeScore(hit.score),
           relevance: null,
           totalOpenings: item.openings?.length ?? 0,
@@ -165,6 +173,10 @@ export function groupSearchResults(
       organization: item.organization,
       location: item.locationLabel,
       date: item.date,
+      when: item.eventTiming
+        ? (eventTimePresentation(item, now)?.exactLabel ?? null)
+        : null,
+      image: image(item.image ?? item.markerImage),
       detailPath: item.detailPath,
       score: wholeScore(hit.score),
       relevance: hit.relevance,
