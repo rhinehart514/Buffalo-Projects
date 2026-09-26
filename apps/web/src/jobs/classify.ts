@@ -118,11 +118,10 @@ export function classificationRequest(
     title: input.title.trim(),
     employer: input.employer,
     listedBy: input.listedBy,
-    ...(description ? { description } : {}),
   };
   return description
     ? {
-        state,
+        state: { ...state, description },
         questions: {
           degree: DEGREE_QUESTION,
           workMode: WORK_MODE_QUESTION,
@@ -188,8 +187,8 @@ function gatedChoice<T extends string>(
 }
 
 /** Jev's answers, checked against the question enums. */
-export function parseClassificationAnswers(
-  answers: unknown,
+export function parseClassificationAnswers<T>(
+  answers: T,
 ): ClassificationAnswers {
   return AnswersSchema.parse(answers);
 }

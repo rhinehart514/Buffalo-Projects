@@ -478,10 +478,7 @@ function clip(value: string | null | undefined, length: number): string | null {
 }
 
 /** What Jev reads about one result: published fields only. */
-function listing(
-  catalog: SearchCatalog,
-  hit: PublicSearchHit,
-): Record<string, JsonValue> {
+function listing(catalog: SearchCatalog, hit: PublicSearchHit): JsonValue {
   const item = catalog.item(hit.itemId);
   const opening = catalog.opening(hit);
   if (opening && item) {

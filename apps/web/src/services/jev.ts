@@ -177,7 +177,7 @@ export async function decide<const Q extends Questions>(
     options.stats.inputTokens += result.usage.input_tokens;
     options.stats.outputTokens += result.usage.output_tokens;
   }
-  await options.cache?.write(key, result.answers);
+  await options.cache?.write(key, z.json().parse(result.answers));
   return result.answers;
 }
 

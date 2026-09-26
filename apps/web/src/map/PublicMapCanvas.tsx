@@ -8,15 +8,29 @@ import {
   buildPublicMapFeatureCollections,
   publicMapMarkerImageId,
 } from "./mapGeometry";
+import {
+  buildMapAreaGroups,
+  keepMarkerInsideMapFrame,
+  mapGeometryLocationKey,
+  randomMemberId,
+  updateAreaMarkerContent,
+  type MapAreaGroup,
+} from "./mapMarkers";
+import {
+  addBuffaloGeography,
+  addMapDataLayers,
+  ANCHORS_SOURCE,
+  AREAS_SOURCE,
+  OPPORTUNITIES_SOURCE,
+  tuneBasemap,
+} from "./mapPaint";
 import styles from "./PublicMapCanvas.module.css";
 import type {
   PublicMapBounds,
-  PublicMapGeometry,
   PublicMapFieldItem,
   PublicMapTemporalFocus,
 } from "./types";
-
-import { PUBLIC_EDITORIAL } from "@/tokens";
+import { itemGeometries, useMapCanvasSelection } from "./useMapCanvasSelection";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -24,15 +38,6 @@ maplibregl.setWorkerUrl("/vendor/maplibre/maplibre-gl-worker.mjs");
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 const MAP_READY_TIMEOUT_MS = 10_000;
-const OPPORTUNITIES_SOURCE = "buffalo-address-opportunities";
-const ANCHORS_SOURCE = "buffalo-place-anchors";
-const AREAS_SOURCE = "buffalo-approximate-areas";
-const BUFFALO_NEIGHBORHOODS_SOURCE = "buffalo-planning-neighborhoods";
-const BUFFALO_NEIGHBORHOODS_URL = "/api/map/neighborhoods";
-const MAP_INK = PUBLIC_EDITORIAL.ink;
-const MAP_BLUE = PUBLIC_EDITORIAL.accent;
-const MAP_PALE = PUBLIC_EDITORIAL.canvas;
-const MAP_EVENT = PUBLIC_EDITORIAL.map.event;
 const BUFFALO_CAMERA = {
   center: [-78.8736, 42.9145] as [number, number],
   zoom: 12.45,
@@ -40,435 +45,11 @@ const BUFFALO_CAMERA = {
   bearing: -12,
 };
 
-function keepMarkerInsideMapFrame(
-  map: MapLibreMap,
-  element: HTMLButtonElement,
-  coordinates: readonly [number, number],
-): void {
-  const point = map.project([...coordinates] as [number, number]);
-  const container = map.getContainer();
-  const halfWidth = Math.max(element.offsetWidth / 2, 24);
-  const halfHeight = Math.max(element.offsetHeight / 2, 24);
-  const edgeGap = 8;
-  const contained =
-    point.x >= halfWidth + edgeGap &&
-    point.x <= container.clientWidth - halfWidth - edgeGap &&
-    point.y >= halfHeight + edgeGap &&
-    point.y <= container.clientHeight - halfHeight - edgeGap;
-
-  element.dataset["edgeHidden"] = String(!contained);
-  element.tabIndex = contained ? 0 : -1;
-}
-
-function tuneBasemap(map: MapLibreMap): void {
-  for (const layer of map.getStyle().layers ?? []) {
-    const id = layer.id.toLocaleLowerCase();
-    if (layer.type === "background") {
-      map.setPaintProperty(
-        layer.id,
-        "background-color",
-        PUBLIC_EDITORIAL.map.land,
-      );
-      continue;
-    }
-    if (layer.type === "fill") {
-      if (/water/.test(id)) {
-        map.setPaintProperty(
-          layer.id,
-          "fill-color",
-          PUBLIC_EDITORIAL.map.water,
-        );
-        map.setPaintProperty(layer.id, "fill-opacity", 0.96);
-      } else if (/park|landcover|landuse|grass|wood/.test(id)) {
-        map.setPaintProperty(layer.id, "fill-color", PUBLIC_EDITORIAL.map.park);
-        map.setPaintProperty(layer.id, "fill-opacity", 0.76);
-      } else if (/building/.test(id)) {
-        map.setPaintProperty(
-          layer.id,
-          "fill-color",
-          PUBLIC_EDITORIAL.map.building,
-        );
-        map.setPaintProperty(layer.id, "fill-opacity", 0.64);
-      }
-      continue;
-    }
-    if (layer.type === "line") {
-      if (/water/.test(id)) {
-        map.setPaintProperty(
-          layer.id,
-          "line-color",
-          PUBLIC_EDITORIAL.map.water,
-        );
-      } else if (/road|street|highway|tunnel|bridge/.test(id)) {
-        map.setPaintProperty(layer.id, "line-color", PUBLIC_EDITORIAL.map.road);
-        map.setPaintProperty(layer.id, "line-opacity", 0.8);
-      } else if (/boundary/.test(id)) {
-        map.setPaintProperty(
-          layer.id,
-          "line-color",
-          PUBLIC_EDITORIAL.map.boundary,
-        );
-        map.setPaintProperty(layer.id, "line-opacity", 0.5);
-      }
-      continue;
-    }
-    if (layer.type === "symbol") {
-      if (/highway-shield|road_shield/.test(id)) {
-        map.setLayoutProperty(layer.id, "visibility", "none");
-        continue;
-      }
-      map.setPaintProperty(layer.id, "text-color", PUBLIC_EDITORIAL.map.label);
-      map.setPaintProperty(
-        layer.id,
-        "text-halo-color",
-        PUBLIC_EDITORIAL.map.halo,
-      );
-      map.setPaintProperty(layer.id, "text-halo-width", 1);
-    }
-  }
-}
-
-function addBuffaloGeography(map: MapLibreMap): void {
-  map.addSource(BUFFALO_NEIGHBORHOODS_SOURCE, {
-    type: "geojson",
-    data: BUFFALO_NEIGHBORHOODS_URL,
-  });
-  map.addLayer({
-    id: "buffalo-neighborhood-fields",
-    type: "fill",
-    source: BUFFALO_NEIGHBORHOODS_SOURCE,
-    minzoom: 10.5,
-    paint: {
-      "fill-color": PUBLIC_EDITORIAL.map.park,
-      "fill-opacity": [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        10.5,
-        0.08,
-        14,
-        0.16,
-      ],
-    },
-  });
-  map.addLayer({
-    id: "buffalo-neighborhood-edges",
-    type: "line",
-    source: BUFFALO_NEIGHBORHOODS_SOURCE,
-    minzoom: 10.5,
-    paint: {
-      "line-color": PUBLIC_EDITORIAL.map.boundary,
-      "line-opacity": [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        10.5,
-        0.3,
-        14,
-        0.58,
-      ],
-      "line-width": ["interpolate", ["linear"], ["zoom"], 10.5, 0.7, 14, 1.2],
-    },
-  });
-  map.addLayer({
-    id: "buffalo-neighborhood-labels",
-    type: "symbol",
-    source: BUFFALO_NEIGHBORHOODS_SOURCE,
-    minzoom: 11.2,
-    layout: {
-      "text-field": ["get", "nbhdname"],
-      "text-font": ["Noto Sans Regular"],
-      "text-size": ["interpolate", ["linear"], ["zoom"], 11.2, 9, 14, 11],
-      "text-letter-spacing": 0.12,
-      "text-padding": 8,
-    },
-    paint: {
-      "text-color": PUBLIC_EDITORIAL.map.label,
-      "text-halo-color": PUBLIC_EDITORIAL.map.halo,
-      "text-halo-width": 1.5,
-      "text-opacity": [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        11.2,
-        0.72,
-        14,
-        0.92,
-      ],
-    },
-  });
-}
-
-function createSelectionPopup(
-  map: MapLibreMap,
-  item: PublicMapFieldItem,
-  geometry: PublicMapGeometry,
-  onOpenDetails: () => void,
-  onClearSelection: () => void,
-): maplibregl.Popup | null {
-  const content = document.createElement("div");
-  const heading = document.createElement("div");
-  const artwork = document.createElement("span");
-  const copy = document.createElement("span");
-  const title = document.createElement("strong");
-  const organization = document.createElement("small");
-  const location = document.createElement("span");
-  const action = document.createElement("button");
-  const close = document.createElement("button");
-  content.className = "bp-selection-card";
-  heading.className = "bp-selection-card-heading";
-  artwork.className = "bp-selection-card-artwork";
-  copy.className = "bp-selection-card-copy";
-  title.textContent = item.title;
-  organization.textContent = item.organization;
-  location.textContent = geometry.label;
-  action.type = "button";
-  action.className = "bp-selection-card-action";
-  action.textContent =
-    item.kind === "venue"
-      ? "View place"
-      : item.kind === "job"
-        ? "View jobs"
-        : item.kind === "event"
-          ? "View event"
-          : "View working room";
-  action.addEventListener("click", (event) => {
-    event.stopPropagation();
-    onOpenDetails();
-  });
-  close.type = "button";
-  close.className = "bp-selection-card-close";
-  close.setAttribute("aria-label", "Clear map selection");
-  close.textContent = "×";
-  close.addEventListener("click", (event) => {
-    event.stopPropagation();
-    onClearSelection();
-  });
-  if (item.markerImage) {
-    const image = document.createElement("img");
-    image.src = item.markerImage.src;
-    image.alt = "";
-    artwork.append(image);
-  } else {
-    artwork.textContent = item.title
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase();
-  }
-  copy.append(title, organization);
-  heading.append(artwork, copy, close);
-  content.append(heading, location, action);
-  return new maplibregl.Popup({
-    closeButton: false,
-    closeOnClick: false,
-    offset: 22,
-    className: "bp-selected-popup",
-  })
-    .setLngLat([...geometry.coordinates] as [number, number])
-    .setDOMContent(content)
-    .addTo(map);
-}
-
-function focusMapItem(
-  map: MapLibreMap,
-  geometry: PublicMapGeometry,
-  occludedLeft: number,
-): void {
-  const isNarrow = window.matchMedia("(max-width: 639px)").matches;
-  map.easeTo({
-    center: [...geometry.coordinates] as [number, number],
-    zoom: Math.max(
-      map.getZoom(),
-      geometry.precision === "address" ? 13.25 : 11.2,
-    ),
-    duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? 0
-      : 560,
-    padding: isNarrow
-      ? { top: 48, right: 24, bottom: 96, left: 24 + occludedLeft }
-      : { top: 72, right: 48, bottom: 72, left: 48 + occludedLeft },
-  });
-}
-
-function mapGeometryLocationKey(geometry: PublicMapGeometry): string {
-  return [
-    geometry.precision,
-    geometry.coordinates[0].toFixed(5),
-    geometry.coordinates[1].toFixed(5),
-    geometry.precision === "area" ? geometry.label : "",
-  ].join(":");
-}
-
-function itemGeometries(
-  item: PublicMapFieldItem | undefined,
-): PublicMapGeometry[] {
-  if (!item) {
-    return [];
-  }
-  if (item.mapPlacements?.length) {
-    return item.mapPlacements.map((placement) => placement.geometry);
-  }
-  return item.geometry ? [item.geometry] : [];
-}
-
-interface MapAreaGroup {
-  key: string;
-  geometry: PublicMapGeometry;
-  members: Array<{ item: PublicMapFieldItem; count: number }>;
-  jobCount: number;
-  eventCount: number;
-}
-
-/**
- * Approximate geography stays one truthful map object, but that object should
- * still reveal the organizations and events it contains instead of becoming
- * an anonymous count bubble.
- */
-function buildMapAreaGroups(
-  items: readonly PublicMapFieldItem[],
-): MapAreaGroup[] {
-  const groups = new Map<string, MapAreaGroup>();
-
-  for (const item of items) {
-    const placements = item.mapPlacements?.length
-      ? item.mapPlacements
-      : item.geometry
-        ? [
-            {
-              geometry: item.geometry,
-              count: item.recordCount,
-            },
-          ]
-        : [];
-
-    for (const placement of placements) {
-      if (placement.geometry.precision !== "area") {
-        continue;
-      }
-      const key = mapGeometryLocationKey(placement.geometry);
-      const existing = groups.get(key);
-      const member = { item, count: placement.count };
-      if (existing) {
-        existing.members.push(member);
-        if (item.kind === "job") {
-          existing.jobCount += placement.count;
-        } else if (item.kind === "event") {
-          existing.eventCount += 1;
-        }
-        continue;
-      }
-      groups.set(key, {
-        key,
-        geometry: placement.geometry,
-        members: [member],
-        jobCount: item.kind === "job" ? placement.count : 0,
-        eventCount: item.kind === "event" ? 1 : 0,
-      });
-    }
-  }
-
-  return [...groups.values()];
-}
-
-function markerInitials(item: PublicMapFieldItem): string {
-  const name = item.kind === "job" ? item.title : item.organization;
-  return (
-    name
-      .replace(/^Hosted by\s+/i, "")
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((word) => word[0]?.toLocaleUpperCase() ?? "")
-      .join("") || "•"
-  );
-}
-
-function randomMemberId(group: MapAreaGroup): string | null {
-  if (!group.members.length) {
-    return null;
-  }
-  const random = new Uint32Array(1);
-  window.crypto.getRandomValues(random);
-  return (
-    group.members[(random[0] ?? 0) % group.members.length]?.item.id ?? null
-  );
-}
-
-function updateAreaMarkerContent(
-  element: HTMLButtonElement,
-  group: MapAreaGroup,
-  groupIndex: number,
-): void {
-  const identities = document.createElement("span");
-  const copy = document.createElement("span");
-  const primary = document.createElement("strong");
-  const secondary = document.createElement("small");
-  const jobOrganizations = group.members.filter(
-    ({ item }) => item.kind === "job",
-  ).length;
-  const summary = [
-    group.jobCount
-      ? `${group.jobCount.toLocaleString("en-US")} ${group.jobCount === 1 ? "job" : "jobs"}`
-      : null,
-    group.eventCount
-      ? `${group.eventCount.toLocaleString("en-US")} ${group.eventCount === 1 ? "event" : "events"}`
-      : null,
-  ]
-    .filter((value): value is string => Boolean(value))
-    .join(" · ");
-  const identitySummary = [
-    jobOrganizations
-      ? `${jobOrganizations.toLocaleString("en-US")} ${jobOrganizations === 1 ? "organization" : "organizations"}`
-      : null,
-    group.eventCount
-      ? `${group.eventCount.toLocaleString("en-US")} event series`
-      : null,
-  ]
-    .filter((value): value is string => Boolean(value))
-    .join(" · ");
-  const visualMembers = [...group.members]
-    .sort(
-      (left, right) =>
-        Number(Boolean(right.item.markerImage)) -
-          Number(Boolean(left.item.markerImage)) ||
-        left.item.title.localeCompare(right.item.title),
-    )
-    .slice(0, 3);
-
-  element.dataset["large"] = String(group.members.length > 8);
-  element.style.setProperty("--area-index", String(Math.min(groupIndex, 6)));
-  element.setAttribute(
-    "aria-label",
-    `${group.geometry.label}: ${summary}. ${identitySummary}. Approximate area.`,
-  );
-  identities.className = styles["areaIdentities"] ?? "";
-  identities.setAttribute("aria-hidden", "true");
-  for (const { item } of visualMembers) {
-    const identity = document.createElement("span");
-    if (item.markerImage) {
-      const image = document.createElement("img");
-      image.src = item.markerImage.src;
-      image.alt = "";
-      image.decoding = "async";
-      identity.append(image);
-    } else {
-      identity.textContent = markerInitials(item);
-    }
-    identities.append(identity);
-  }
-  copy.className = styles["areaCopy"] ?? "";
-  primary.textContent = summary;
-  secondary.textContent = identitySummary || group.geometry.label;
-  copy.append(primary, secondary);
-  element.replaceChildren(identities, copy);
-}
-
 export function PublicMapCanvas({
   items,
   temporalFocus,
   selectedId,
+  detailsOpen,
   hoveredId,
   onSelect,
   onOpenDetails,
@@ -482,6 +63,7 @@ export function PublicMapCanvas({
   items: readonly PublicMapFieldItem[];
   temporalFocus: PublicMapTemporalFocus | null;
   selectedId: string | null;
+  detailsOpen: boolean;
   hoveredId: string | null;
   onSelect: (id: string) => void;
   onOpenDetails: () => void;
@@ -495,11 +77,6 @@ export function PublicMapCanvas({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const selectedPopupRef = useRef<maplibregl.Popup | null>(null);
-  const selectedPlacementRef = useRef<{
-    itemId: string;
-    geometry: PublicMapGeometry;
-  } | null>(null);
   const logoMarkersRef = useRef(
     new Map<
       string,
@@ -526,12 +103,22 @@ export function PublicMapCanvas({
   const [styleReady, setStyleReady] = useState(false);
   const itemsRef = useRef(items);
   const selectedIdRef = useRef(selectedId);
+  const occludedLeftRef = useRef(occludedLeft);
+  const { placementRef: selectedPlacementRef, clearPopup } =
+    useMapCanvasSelection({
+      mapRef,
+      items,
+      itemsRef,
+      selectedId,
+      detailsOpen,
+      styleReady,
+      occludedLeftRef,
+      onOpenDetails,
+      onClearSelection,
+    });
   const selectRef = useRef(onSelect);
-  const openDetailsRef = useRef(onOpenDetails);
-  const clearSelectionRef = useRef(onClearSelection);
   const hoverRef = useRef(onHover);
   const viewportRef = useRef(onViewportChange);
-  const occludedLeftRef = useRef(occludedLeft);
   const featureCollections = useMemo(
     () => buildPublicMapFeatureCollections(items, selectedId, hoveredId),
     [hoveredId, items, selectedId],
@@ -547,14 +134,6 @@ export function PublicMapCanvas({
   useEffect(() => {
     selectRef.current = onSelect;
   }, [onSelect]);
-
-  useEffect(() => {
-    openDetailsRef.current = onOpenDetails;
-  }, [onOpenDetails]);
-
-  useEffect(() => {
-    clearSelectionRef.current = onClearSelection;
-  }, [onClearSelection]);
 
   useEffect(() => {
     hoverRef.current = onHover;
@@ -757,7 +336,7 @@ export function PublicMapCanvas({
         logoMarkerElementsRef.current.delete(key);
       }
     }
-  }, [items, logoFeatureCollections, styleReady]);
+  }, [items, logoFeatureCollections, selectedPlacementRef, styleReady]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -910,7 +489,7 @@ export function PublicMapCanvas({
       map.off("moveend", syncZoomTreatment);
       map.off("resize", syncZoomTreatment);
     };
-  }, [areaGroups, styleReady]);
+  }, [areaGroups, selectedPlacementRef, styleReady]);
 
   useEffect(
     () => () => {
@@ -974,41 +553,17 @@ export function PublicMapCanvas({
   }, [areaGroups, hoveredId, items, selectedId]);
 
   useEffect(() => {
-    const map = mapRef.current;
-    const selected = items.find((item) => item.id === selectedId);
-    if (selectedPlacementRef.current?.itemId !== selectedId) {
-      selectedPlacementRef.current = null;
-    }
-    const selectedGeometry =
-      selectedPlacementRef.current?.geometry ?? itemGeometries(selected)[0];
-    selectedPopupRef.current?.remove();
-    selectedPopupRef.current = null;
-    if (!map || !selected || !selectedGeometry) {
-      return;
-    }
-    focusMapItem(map, selectedGeometry, occludedLeftRef.current);
-    selectedPopupRef.current = createSelectionPopup(
-      map,
-      selected,
-      selectedGeometry,
-      onOpenDetails,
-      onClearSelection,
-    );
-    return () => {
-      selectedPopupRef.current?.remove();
-      selectedPopupRef.current = null;
-    };
-  }, [items, onClearSelection, onOpenDetails, selectedId]);
-
-  useEffect(() => {
     if (!containerRef.current || mapRef.current) {
       return;
     }
+    const container = containerRef.current;
     const capabilityProbe = document.createElement("canvas");
-    if (!capabilityProbe.getContext("webgl2")) {
+    const probeContext = capabilityProbe.getContext("webgl2");
+    if (!probeContext) {
       onUnavailable();
       return;
     }
+    probeContext.getExtension?.("WEBGL_lose_context")?.loseContext();
     let map: MapLibreMap;
     try {
       const isNarrow = window.matchMedia("(max-width: 840px)").matches;
@@ -1061,16 +616,22 @@ export function PublicMapCanvas({
     let ready = false;
     let unavailableReported = false;
     const reportUnavailable = () => {
-      if (ready || unavailableReported) {
+      if (unavailableReported) {
         return;
       }
       unavailableReported = true;
       onUnavailable();
     };
-    const readinessTimeout = window.setTimeout(
-      reportUnavailable,
-      MAP_READY_TIMEOUT_MS,
-    );
+    const readinessTimeout = window.setTimeout(() => {
+      if (!ready) {
+        reportUnavailable();
+      }
+    }, MAP_READY_TIMEOUT_MS);
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      reportUnavailable();
+    };
+    container.addEventListener("webglcontextlost", handleContextLost, true);
     map.addControl(
       new maplibregl.ScaleControl({ maxWidth: 88, unit: "imperial" }),
       "bottom-left",
@@ -1110,280 +671,7 @@ export function PublicMapCanvas({
           type: "geojson",
           data: dataRef.current.areas,
         });
-        map.addLayer({
-          id: "approximate-areas",
-          type: "circle",
-          source: AREAS_SOURCE,
-          maxzoom: 14,
-          paint: {
-            "circle-color": PUBLIC_EDITORIAL.map.water,
-            "circle-opacity": [
-              "interpolate",
-              ["linear"],
-              ["zoom"],
-              8,
-              0.42,
-              11,
-              0.28,
-              14,
-              0.12,
-            ],
-            "circle-radius": [
-              "interpolate",
-              ["linear"],
-              ["get", "count"],
-              1,
-              10,
-              25,
-              15,
-              500,
-              24,
-            ],
-            "circle-stroke-color": [
-              "match",
-              ["get", "kind"],
-              "event",
-              MAP_EVENT,
-              MAP_BLUE,
-            ],
-            "circle-stroke-opacity": [
-              "case",
-              ["get", "selected"],
-              1,
-              ["interpolate", ["linear"], ["zoom"], 8, 0.62, 14, 0.34],
-            ],
-            "circle-stroke-width": ["case", ["get", "selected"], 3, 1.25],
-          },
-        });
-        map.addLayer({
-          id: "approximate-area-count",
-          type: "symbol",
-          source: AREAS_SOURCE,
-          maxzoom: 14,
-          layout: {
-            "text-field": ["to-string", ["get", "count"]],
-            "text-size": ["interpolate", ["linear"], ["zoom"], 8, 11, 14, 9],
-            "text-font": ["Noto Sans Regular"],
-            "text-allow-overlap": false,
-            visibility: "none",
-          },
-          paint: {
-            "text-color": MAP_BLUE,
-            "text-halo-color": MAP_PALE,
-            "text-halo-width": 1.5,
-          },
-        });
-        map.addLayer({
-          id: "clusters",
-          type: "circle",
-          source: OPPORTUNITIES_SOURCE,
-          filter: ["has", "point_count"],
-          paint: {
-            "circle-color": MAP_BLUE,
-            "circle-opacity": 0.14,
-            "circle-radius": [
-              "step",
-              ["get", "point_count"],
-              17,
-              10,
-              21,
-              40,
-              26,
-            ],
-            "circle-stroke-color": MAP_BLUE,
-            "circle-stroke-width": 1.5,
-          },
-        });
-        map.addLayer({
-          id: "cluster-count",
-          type: "symbol",
-          source: OPPORTUNITIES_SOURCE,
-          filter: ["has", "point_count"],
-          layout: {
-            "text-field": ["get", "point_count_abbreviated"],
-            "text-size": 12,
-            "text-font": ["Noto Sans Regular"],
-          },
-          paint: { "text-color": MAP_INK },
-        });
-        map.addLayer({
-          id: "selected-address-ring",
-          type: "circle",
-          source: OPPORTUNITIES_SOURCE,
-          filter: [
-            "all",
-            ["!", ["has", "point_count"]],
-            ["==", ["get", "selected"], true],
-          ],
-          paint: {
-            "circle-color": [
-              "match",
-              ["get", "kind"],
-              "event",
-              MAP_EVENT,
-              MAP_BLUE,
-            ],
-            "circle-opacity": 0.12,
-            "circle-radius": 18,
-            "circle-stroke-color": [
-              "match",
-              ["get", "kind"],
-              "event",
-              MAP_EVENT,
-              MAP_BLUE,
-            ],
-            "circle-stroke-width": 2,
-          },
-        });
-        map.addLayer({
-          id: "address-opportunities",
-          type: "circle",
-          source: OPPORTUNITIES_SOURCE,
-          filter: ["!", ["has", "point_count"]],
-          paint: {
-            "circle-color": [
-              "case",
-              ["!=", ["get", "markerImage"], ""],
-              "transparent",
-              MAP_PALE,
-            ],
-            "circle-radius": [
-              "case",
-              ["boolean", ["feature-state", "hover"], false],
-              17,
-              ["get", "hovered"],
-              16,
-              ["get", "selected"],
-              15,
-              ["!=", ["get", "markerImage"], ""],
-              14,
-              12,
-            ],
-            "circle-stroke-color": [
-              "match",
-              ["get", "kind"],
-              "event",
-              MAP_INK,
-              MAP_BLUE,
-            ],
-            "circle-stroke-width": [
-              "case",
-              ["!=", ["get", "markerImage"], ""],
-              0,
-              ["get", "selected"],
-              3,
-              1.5,
-            ],
-          },
-        });
-        map.addLayer({
-          id: "address-opportunity-initials",
-          type: "symbol",
-          source: OPPORTUNITIES_SOURCE,
-          filter: [
-            "all",
-            ["!", ["has", "point_count"]],
-            ["==", ["get", "markerImage"], ""],
-          ],
-          layout: {
-            "text-field": ["get", "initials"],
-            "text-size": 8.5,
-            "text-font": ["Noto Sans Regular"],
-            "text-allow-overlap": true,
-            "text-padding": 5,
-          },
-          paint: {
-            "text-color": MAP_INK,
-          },
-        });
-        map.addLayer({
-          id: "address-opportunity-count-badge",
-          type: "circle",
-          source: OPPORTUNITIES_SOURCE,
-          filter: [
-            "all",
-            ["!", ["has", "point_count"]],
-            [">", ["get", "count"], 1],
-            ["==", ["get", "markerImage"], ""],
-          ],
-          paint: {
-            "circle-color": MAP_PALE,
-            "circle-radius": 7.5,
-            "circle-stroke-color": MAP_BLUE,
-            "circle-stroke-width": 1,
-            "circle-translate": [13, -12],
-          },
-        });
-        map.addLayer({
-          id: "address-opportunity-count",
-          type: "symbol",
-          source: OPPORTUNITIES_SOURCE,
-          filter: [
-            "all",
-            ["!", ["has", "point_count"]],
-            [">", ["get", "count"], 1],
-            ["==", ["get", "markerImage"], ""],
-          ],
-          layout: {
-            "text-field": ["to-string", ["get", "count"]],
-            "text-size": 9,
-            "text-font": ["Noto Sans Regular"],
-            "text-offset": [1.45, -1.28],
-            "text-allow-overlap": false,
-          },
-          paint: {
-            "text-color": MAP_BLUE,
-            "text-halo-color": MAP_PALE,
-            "text-halo-width": 2,
-          },
-        });
-        map.addLayer({
-          id: "place-anchor-ring",
-          type: "circle",
-          source: ANCHORS_SOURCE,
-          paint: {
-            "circle-color": MAP_BLUE,
-            "circle-opacity": ["case", ["get", "selected"], 0.18, 0.08],
-            "circle-radius": ["case", ["get", "selected"], 20, 15],
-          },
-        });
-        map.addLayer({
-          id: "place-anchors",
-          type: "circle",
-          source: ANCHORS_SOURCE,
-          paint: {
-            "circle-color": MAP_PALE,
-            "circle-radius": [
-              "case",
-              ["boolean", ["feature-state", "hover"], false],
-              17,
-              ["get", "hovered"],
-              17,
-              ["get", "selected"],
-              16,
-              15,
-            ],
-            "circle-stroke-color": MAP_BLUE,
-            "circle-stroke-width": 3,
-          },
-        });
-        for (const [suffix, translate] of [
-          ["northwest", [-4, -4]],
-          ["northeast", [4, -4]],
-          ["southwest", [-4, 4]],
-          ["southeast", [4, 4]],
-        ] as const) {
-          map.addLayer({
-            id: `place-anchor-mark-${suffix}`,
-            type: "circle",
-            source: ANCHORS_SOURCE,
-            paint: {
-              "circle-color": MAP_BLUE,
-              "circle-radius": 2.3,
-              "circle-translate": [...translate],
-            },
-          });
-        }
+        addMapDataLayers(map);
         map.on("click", "clusters", (event: MapLayerMouseEvent) => {
           const cluster = event.features?.[0];
           const clusterId = cluster?.properties?.["cluster_id"] as
@@ -1396,16 +684,21 @@ export function PublicMapCanvas({
           if (!(source instanceof maplibregl.GeoJSONSource)) {
             return;
           }
-          void source.getClusterExpansionZoom(clusterId).then((zoom) => {
-            map.easeTo({
-              center: event.lngLat,
-              zoom,
-              duration: window.matchMedia("(prefers-reduced-motion: reduce)")
-                .matches
-                ? 0
-                : 420,
+          void source
+            .getClusterExpansionZoom(clusterId)
+            .then((zoom) => {
+              map.easeTo({
+                center: event.lngLat,
+                zoom,
+                duration: window.matchMedia("(prefers-reduced-motion: reduce)")
+                  .matches
+                  ? 0
+                  : 420,
+              });
+            })
+            .catch(() => {
+              // The cluster can disappear while GeoJSON is being replaced.
             });
-          });
         });
         for (const layer of ["address-opportunities", "place-anchors"]) {
           map.on("click", layer, (event) => {
@@ -1492,19 +785,8 @@ export function PublicMapCanvas({
         const initiallySelected = itemsRef.current.find(
           (item) => item.id === selectedIdRef.current,
         );
-        if (initiallySelected) {
-          const initialGeometry = itemGeometries(initiallySelected)[0];
-          if (initialGeometry) {
-            focusMapItem(map, initialGeometry, occludedLeftRef.current);
-            selectedPopupRef.current = createSelectionPopup(
-              map,
-              initiallySelected,
-              initialGeometry,
-              () => openDetailsRef.current(),
-              () => clearSelectionRef.current(),
-            );
-          }
-        } else if (
+        if (
+          !initiallySelected &&
           !window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ) {
           map.easeTo({
@@ -1528,21 +810,25 @@ export function PublicMapCanvas({
       }
     });
     map.on("error", (event) => {
-      if (!map.isStyleLoaded() && event.error) {
+      if (event.error) {
         reportUnavailable();
       }
     });
 
     return () => {
       window.clearTimeout(readinessTimeout);
-      selectedPopupRef.current?.remove();
-      selectedPopupRef.current = null;
+      clearPopup();
+      container.removeEventListener(
+        "webglcontextlost",
+        handleContextLost,
+        true,
+      );
       map.off("moveend", publishViewport);
       resizeObserver?.disconnect();
       map.remove();
       mapRef.current = null;
     };
-  }, [onReady, onUnavailable]);
+  }, [clearPopup, onReady, onUnavailable]);
 
   return <div ref={containerRef} style={{ height: "100%", width: "100%" }} />;
 }
