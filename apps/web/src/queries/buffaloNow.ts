@@ -7,8 +7,8 @@ import {
 import { readPublishedBuffalo } from "@/composition/publicReads";
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { LocalEventTiming } from "@/events/eventTiming";
-import type { PublicMapOpeningAttributes } from "@/map/types";
 import { createDerivedPublicOrganizationLookup } from "@/organizations/publicIndex";
+import type { PublicOpeningAttributes } from "@/queries/publicJobProjectionContract";
 import { todayIso } from "@/time/buffaloDate";
 
 export interface BuffaloNowJob {
@@ -40,7 +40,7 @@ export interface BuffaloNowJob {
   readonly workMode?: string;
   readonly employmentType?: string;
   readonly annualMinimumPay?: number | null;
-  readonly attributes?: PublicMapOpeningAttributes;
+  readonly attributes?: PublicOpeningAttributes;
   readonly skills?: readonly string[];
   /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
   readonly builderFit?: number | null;

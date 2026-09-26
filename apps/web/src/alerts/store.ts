@@ -1,5 +1,5 @@
 import type { Auth } from "firebase-admin/auth";
-import type { Firestore } from "firebase-admin/firestore";
+import type { DocumentData, Firestore } from "firebase-admin/firestore";
 
 import {
   AlertPreferencesSchema,
@@ -60,9 +60,9 @@ function chunks<T>(values: readonly T[], size: number): T[][] {
   return result;
 }
 
-function parseSearch(id: string, data: unknown): SavedSearch | null {
+function parseSearch(id: string, data: DocumentData): SavedSearch | null {
   const parsed = SavedSearchSchema.safeParse({
-    ...(data as Record<string, unknown>),
+    ...data,
     id,
   });
   if (!parsed.success) {

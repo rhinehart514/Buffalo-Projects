@@ -75,6 +75,7 @@ export const mockUser = {
   displayName: "Test User",
   photoURL: null,
   emailVerified: true,
+  getIdToken: vi.fn(async () => "test-token"),
 };
 
 export const mockAuth: any = {

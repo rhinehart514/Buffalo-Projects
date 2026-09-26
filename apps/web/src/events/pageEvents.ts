@@ -12,13 +12,14 @@ import {
   type EventEvidence,
   type FeedParseResult,
 } from "./ics";
-import { pageBlocks, type PageBlock } from "./pageBlocks";
+import { pageBlocks } from "./pageBlocks";
 import {
   blockCandidates,
   WEEKDAYS,
   type BlockCandidates,
   type MonthlyRule,
 } from "./pageCandidates";
+import type { PageBlock } from "./pageEventContracts";
 import { blockPicks, blockRequest, type BlockPicks } from "./pagePick";
 import { EventSourceRecordSchema } from "./schema";
 

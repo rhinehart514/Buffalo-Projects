@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * Scores the page event reader against the hand-labeled real pages in
- * src/events/__fixtures__/pages.
+ * tests/fixtures/events/pages.
  *
  *   pnpm events:page-eval          replay the committed Jev recordings
  *   pnpm events:page-eval --live   re-ask Jev (TYPESAFE_API_KEY) and re-record
@@ -14,7 +14,7 @@ import {
   PAGE_FIXTURES,
   PAGE_RECORDINGS_DIR,
   scorePageFixture,
-} from "../src/events/__fixtures__/pages/fixtures";
+} from "../tests/fixtures/events/pages/fixtures";
 import { readPageEvents } from "../src/events/pageEvents";
 import { fileExtractionCache } from "../src/services/groundedExtraction";
 import { emptyJevStats, jevRunner } from "../src/services/jev";

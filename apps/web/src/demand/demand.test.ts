@@ -2,20 +2,19 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   aggregateDemand,
-  classifyShapes,
-  DemandReportSchema,
-  describeShape,
+  classifySignatures,
+  describeDemandSignature,
 } from "./aggregate";
+import { DemandReportSchema } from "./contracts";
 import {
   countRecords,
-  demandShape,
+  demandSignature,
   demandSignal,
   mayRecordDemand,
   publicVocabulary,
-  SearchDemandSignalSchema,
-  shapeKey,
-  type SearchDemandSignal,
+  demandSignatureKey,
 } from "./signal";
+import { SearchDemandSignalSchema, type SearchDemandSignal } from "./contracts";
 import { DEMAND_INTENTS } from "./taxonomy";
 
 import { buildLocalSearchIntent, intentFilters } from "@/map/publicSearch";
@@ -77,7 +76,7 @@ describe("demandSignal", () => {
     expect(signal("maker events near buffalo").locations).toEqual(["buffalo"]);
   });
 
-  it("buckets visitors per day and shape without linking searches", () => {
+  it("buckets visitors per day and signature without linking searches", () => {
     const bucket = (query: string, day: string, connection: string) =>
       demandSignal({
         filters: intentFilters(buildLocalSearchIntent(query)),
@@ -93,16 +92,38 @@ describe("demandSignal", () => {
     expect(bucket("maker events", "2026-09-25", "ip:a")).toBe(first);
     expect(bucket("maker events", "2026-09-26", "ip:a")).not.toBe(first);
     expect(bucket("printer class", "2026-09-25", "ip:a")).not.toBe(first);
-    expect(demandShape(signal("maker events"))).not.toHaveProperty(
+    expect(demandSignature(signal("maker events"))).not.toHaveProperty(
       "visitorBucket",
     );
   });
 
   it("counts matching openings, not employers", () => {
     const results = [
-      { kind: "event", id: "event:printer" },
-      { kind: "organization", id: "organization:roswell", matchingOpenings: 2 },
-    ] as unknown as PublicSearchResult[];
+      {
+        kind: "event",
+        id: "event:printer",
+        title: "Printer certification",
+        organization: "Buffalo Maker Space",
+        location: "Buffalo",
+        date: null,
+        detailPath: null,
+        score: 1,
+        relevance: null,
+        checks: [],
+      },
+      {
+        kind: "organization",
+        id: "organization:roswell",
+        title: "Roswell Park",
+        path: null,
+        location: "Buffalo",
+        score: 1,
+        relevance: null,
+        totalOpenings: 4,
+        matchingOpenings: 2,
+        postings: [],
+      },
+    ] satisfies PublicSearchResult[];
     expect(countRecords(results)).toBe(3);
   });
 
@@ -116,13 +137,15 @@ describe("demandSignal", () => {
   });
 });
 
-describe("classifyShapes", () => {
-  const shape = demandShape(signal("maker events"));
-  const shapes = new Map([[shapeKey(shape), shape]]);
+describe("classifySignatures", () => {
+  const signature = demandSignature(signal("maker events"));
+  const signatures = new Map([[demandSignatureKey(signature), signature]]);
 
-  it("asks Jev one choice over the fixed taxonomy per shape", async () => {
+  it("asks Jev one choice over the fixed taxonomy per signature", async () => {
     const run = fakeJevAnswers(() => ({ intent: "events_making" }));
-    const { intents, classified } = await classifyShapes(shapes, { run });
+    const { intents, classified } = await classifySignatures(signatures, {
+      run,
+    });
     expect([...intents.values()]).toEqual(["events_making"]);
     expect(classified).toBe(true);
     const question = run.mock.calls[0]?.[0].questions["intent"];
@@ -134,17 +157,17 @@ describe("classifyShapes", () => {
 
   it("says unclear without Jev or when it fails", async () => {
     expect([
-      ...(await classifyShapes(shapes, { run: null })).intents.values(),
+      ...(await classifySignatures(signatures, { run: null })).intents.values(),
     ]).toEqual(["unclear"]);
     const failing = vi.fn(() => Promise.reject(new Error("down")));
-    const result = await classifyShapes(shapes, { run: failing });
+    const result = await classifySignatures(signatures, { run: failing });
     expect([...result.intents.values()]).toEqual(["unclear"]);
     expect(result.classified).toBe(false);
   });
 });
 
 describe("aggregateDemand", () => {
-  it("counts intents and names shapes several visitors could not get answered", async () => {
+  it("counts intents and names signatures several visitors could not get answered", async () => {
     const run = fakeJevAnswers((request) => ({
       intent: JSON.stringify(request.state).includes("maker")
         ? "events_making"
@@ -178,7 +201,7 @@ describe("aggregateDemand", () => {
     expect(report.gaps).toEqual([
       expect.objectContaining({
         intent: "events_making",
-        summary: describeShape(demandShape(signals[0]!)),
+        summary: describeDemandSignature(demandSignature(signals[0]!)),
         searches: 3,
         visitors: 2,
         maxResults: 1,
@@ -187,7 +210,7 @@ describe("aggregateDemand", () => {
     expect(run).toHaveBeenCalledTimes(2);
   });
 
-  it("does not report a shape only one visitor searched", async () => {
+  it("does not report a signature only one visitor searched", async () => {
     const report = await aggregateDemand({
       signals: [signal("printer class", { visitorBucket: "aaaa" })],
       since: "2026-08-29",

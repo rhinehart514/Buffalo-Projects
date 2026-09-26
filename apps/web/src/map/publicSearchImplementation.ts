@@ -1,10 +1,12 @@
 // Internal parsing and ranking implementation. Callers use publicSearch.ts.
 import {
   type ClarificationAnswers,
+  type CriterionId,
   type PublicSearchConversationTurn,
   type PublicSearchCriterion,
   type PublicSearchFilters,
   type PublicSearchStrength,
+  type RemovableCriterion,
   type SearchGoal,
   type SearchSector,
   type SearchWorkMode,
@@ -308,7 +310,7 @@ function buildCriteria(
 ): PublicSearchCriterion[] {
   const criteria: PublicSearchCriterion[] = [];
   const add = (
-    id: string,
+    id: CriterionId,
     label: string,
     value: string,
     strength: PublicSearchStrength = "preferred",
@@ -564,6 +566,32 @@ export function normalizePublicSearchIntent(
     entryLevel: raw.entryLevel ?? semantic.entryLevel,
     noDegree: semantic.noDegree,
     beginnerFriendly: raw.beginnerFriendly ?? semantic.beginnerFriendly,
+  };
+  return { ...base, criteria: buildCriteria(base) };
+}
+
+/** Drops the criteria a person removed, so the search runs without them. */
+export function removeCriteria(
+  intent: PublicSearchIntent,
+  removed: readonly RemovableCriterion[],
+): PublicSearchIntent {
+  if (!removed.length) {
+    return intent;
+  }
+  const without = new Set(removed);
+  const base: Omit<PublicSearchIntent, "criteria"> = {
+    ...intent,
+    goal: without.has("goal") ? "find" : intent.goal,
+    requestedLayers: without.has("type") ? [] : intent.requestedLayers,
+    locations: without.has("location") ? [] : intent.locations,
+    workModes: without.has("work-mode") ? [] : intent.workModes,
+    employmentTypes: without.has("employment") ? [] : intent.employmentTypes,
+    sectors: without.has("sector") ? [] : intent.sectors,
+    minimumAnnualPay: without.has("pay") ? null : intent.minimumAnnualPay,
+    entryLevel: without.has("entry-level") ? false : intent.entryLevel,
+    noDegree: without.has("no-degree") ? false : intent.noDegree,
+    beginnerFriendly: without.has("beginner") ? false : intent.beginnerFriendly,
+    excludedTerms: without.has("exclude") ? [] : intent.excludedTerms,
   };
   return { ...base, criteria: buildCriteria(base) };
 }

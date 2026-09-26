@@ -28,8 +28,8 @@ import {
   publicCityName,
   publicLocationName,
 } from "@/jobs/publicIndex";
-import type { PublicMapOpeningAttributes } from "@/map/types";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
+import type { PublicOpeningAttributes } from "@/queries/publicJobProjectionContract";
 
 export interface PublishedOpeningRead {
   readonly id: string;
@@ -58,7 +58,7 @@ export interface PublishedOpeningRead {
   readonly employmentType?: string;
   readonly annualMinimumPay?: number | null;
   /** Work mode, degree, and seniority with where each came from. */
-  readonly attributes?: PublicMapOpeningAttributes;
+  readonly attributes?: PublicOpeningAttributes;
   readonly skills?: readonly string[];
   /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
   readonly builderFit?: number | null;
