@@ -32,6 +32,8 @@ export function ConfirmButton({
         {label}
       </Button>
       {open ? (
+        // Escape from either button inside the group cancels; the buttons are the controls.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <span
           id={id}
           role="group"
