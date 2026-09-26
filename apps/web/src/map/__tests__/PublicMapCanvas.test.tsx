@@ -49,6 +49,13 @@ const maplibreMock = vi.hoisted(() => {
     readonly layers: unknown[] = [];
     readonly controls: unknown[] = [];
     readonly easeTo = vi.fn();
+    padding = { top: 0, right: 0, bottom: 0, left: 0 };
+    readonly setPadding = vi.fn((padding: typeof this.padding) => {
+      this.padding = padding;
+    });
+    getPadding() {
+      return this.padding;
+    }
     readonly setPaintProperty = vi.fn();
     readonly setLayoutProperty = vi.fn();
     readonly setFeatureState = vi.fn();
@@ -428,6 +435,7 @@ function renderCanvas(
     onReady: vi.fn(),
     onUnavailable: vi.fn(),
     onViewportChange: vi.fn<(bounds: PublicMapBounds) => void>(),
+    occludedLeft: 0,
     ...overrides,
   };
   return { ...render(<PublicMapCanvas {...props} />), props };

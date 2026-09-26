@@ -3,22 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import type { AlertsView } from "./contracts";
-import { SaveSearchButton } from "./SaveSearchButton";
+import { SaveSearchButtonContent } from "./SaveSearchButton";
 
-const state = vi.hoisted(() => ({
-  user: { uid: "owner" } as { uid: string } | null,
-  push: vi.fn(),
-  request: vi.fn(),
-}));
-vi.mock("@/stores/authStore", () => ({
-  useAuthStore: (selector: (s: typeof state) => unknown) => selector(state),
-}));
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: state.push }),
-  usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams("q=maker"),
-}));
-vi.mock("./client", () => ({ alertsRequest: state.request }));
+const navigate = vi.fn();
+const request = vi.fn();
 
 const view: AlertsView = {
   searches: [
@@ -35,18 +23,24 @@ const view: AlertsView = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  state.user = { uid: "owner" };
-  state.request.mockResolvedValue(view);
+  request.mockResolvedValue(view);
 });
 
 it("saves the search box's words for the jobs and events layers in view", async () => {
   render(
-    <SaveSearchButton query=" maker events " layers={["event", "place"]} />,
+    <SaveSearchButtonContent
+      query=" maker events "
+      layers={["event", "place"]}
+      signedIn
+      returnPath="/?q=maker"
+      navigate={navigate}
+      request={request}
+    />,
   );
   await userEvent.click(
     screen.getByRole("button", { name: "Get email alerts for this search" }),
   );
-  expect(state.request).toHaveBeenCalledWith({
+  expect(request).toHaveBeenCalledWith({
     action: "save-search",
     query: "maker events",
     layers: ["event"],
@@ -57,9 +51,17 @@ it("saves the search box's words for the jobs and events layers in view", async 
 });
 
 it("sends signed-out visitors to sign in and back to the same search", async () => {
-  state.user = null;
-  render(<SaveSearchButton query="maker events" layers={["event"]} />);
+  render(
+    <SaveSearchButtonContent
+      query="maker events"
+      layers={["event"]}
+      signedIn={false}
+      returnPath="/?q=maker"
+      navigate={navigate}
+      request={request}
+    />,
+  );
   await userEvent.click(screen.getByRole("button"));
-  expect(state.push).toHaveBeenCalledWith("/signin?redirect=%2F%3Fq%3Dmaker");
-  expect(state.request).not.toHaveBeenCalled();
+  expect(navigate).toHaveBeenCalledWith("/signin?redirect=%2F%3Fq%3Dmaker");
+  expect(request).not.toHaveBeenCalled();
 });

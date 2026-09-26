@@ -770,7 +770,7 @@ describe("PublicMapShell", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("asks the map, shows postings by employer with chips, and answers a clarification", async () => {
+  it("asks the map, groups postings, removes a filter, and answers a clarification", async () => {
     const user = userEvent.setup();
     const answer = (clarified: boolean): PublicSearchResponse => ({
       query: "civic work",
@@ -778,7 +778,15 @@ describe("PublicMapShell", () => {
       layers: ["job", "event", "place"],
       mode: "jev",
       interpretation: "Searching civic",
-      criteria: [],
+      criteria: [
+        { id: "role", label: "Search", value: "civic", strength: "preferred" },
+        {
+          id: "work-mode",
+          label: "Work style",
+          value: "Hybrid",
+          strength: "required",
+        },
+      ],
       filters: {
         goal: "find",
         resultTypes: clarified ? ["job"] : [],
@@ -811,6 +819,7 @@ describe("PublicMapShell", () => {
           title: "City studio",
           path: "/organizations/city-studio",
           location: "Buffalo area",
+          logo: null,
           score: 80,
           relevance: { score: 0.75, confidence: 0.9 },
           totalOpenings: 4,
@@ -843,6 +852,7 @@ describe("PublicMapShell", () => {
           ],
         },
       ],
+      relaxations: [],
     });
     const bodies: unknown[] = [];
     vi.stubGlobal(
@@ -868,15 +878,18 @@ describe("PublicMapShell", () => {
     const results = await screen.findByRole("region", {
       name: "Search results",
     });
-    expect(within(results).getByText("1 of 4 openings match")).toBeVisible();
+    const jobs = within(results).getByRole("region", { name: "Jobs" });
+    expect(within(jobs).getByText("City studio")).toBeVisible();
     expect(
-      within(results).getByRole("link", { name: "Civic designer" }),
+      within(jobs).getByRole("link", { name: "Civic designer" }),
     ).toHaveAttribute("href", "/jobs/1");
-    const chips = within(results).getByRole("list", {
-      name: "Why this matched",
-    });
-    expect(chips).toHaveTextContent("Meets: No degree (classified by Jev");
-    expect(chips).toHaveTextContent("Meets: Hybrid (stated in the posting)");
+    expect(within(results).getByText("1 result")).toBeVisible();
+    // Only removable filters show; the query itself is not a chip.
+    const filters = within(results).getByRole("list", { name: "Filters" });
+    expect(filters).toHaveTextContent("Hybrid");
+    expect(filters).not.toHaveTextContent("civic");
+    // Nothing narrates the ranking or names the model.
+    expect(results).not.toHaveTextContent(/Jev|% fit|Searching civic/);
     // The answered search places its organization on the map.
     expect(
       screen.getByRole("button", { name: "Map marker Civic designer" }),
@@ -907,17 +920,118 @@ describe("PublicMapShell", () => {
       clarified: { resultType: "job" },
     });
 
+    await user.click(screen.getByRole("button", { name: "Remove Hybrid" }));
+    await waitFor(() => expect(bodies).toHaveLength(3));
+    expect(bodies[2]).toMatchObject({
+      query: "civic work",
+      clarified: { resultType: "job" },
+      removed: ["work-mode"],
+    });
+    await screen.findByRole("region", { name: "Search results" });
+
     const search = screen.getByRole("searchbox", {
       name: "Search the Buffalo map",
     });
     await user.clear(search);
     await user.type(search, "what about remote ones?{Enter}");
-    await waitFor(() => expect(bodies).toHaveLength(3));
-    expect(bodies[2]).toMatchObject({
+    await waitFor(() => expect(bodies).toHaveLength(4));
+    expect(bodies[3]).toMatchObject({
       query: "what about remote ones?",
       history: [{ query: "civic work", interpretation: "Searching civic" }],
       clarified: {},
+      removed: [],
     });
+  });
+
+  it("suggests places while typing and opens one from the keyboard", async () => {
+    const user = userEvent.setup();
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search the Buffalo map" }),
+      "buil",
+    );
+    const list = screen.getByRole("listbox", { name: "Search suggestions" });
+    expect(
+      within(list).getByRole("option", { name: /buil/i, selected: true }),
+    ).toBeVisible();
+    expect(
+      within(list).getByRole("option", { name: /Build night/ }),
+    ).toBeVisible();
+
+    await user.keyboard("{ArrowDown}{Enter}");
+
+    expect(
+      await screen.findByLabelText("Build night details"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("listbox", { name: "Search suggestions" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("offers each filter's way back when nothing matches", async () => {
+    const user = userEvent.setup();
+    const empty: PublicSearchResponse = {
+      query: "remote civic work",
+      goal: "find",
+      layers: ["job", "event", "place"],
+      mode: "local",
+      interpretation: "",
+      criteria: [
+        {
+          id: "work-mode",
+          label: "Work style",
+          value: "Remote",
+          strength: "required",
+        },
+      ],
+      filters: {
+        goal: "find",
+        resultTypes: [],
+        words: ["civic"],
+        locations: [],
+        sectors: [],
+        workModes: ["remote"],
+        employmentTypes: [],
+        minimumAnnualPay: null,
+        noDegree: false,
+        entryLevel: false,
+        beginnerFriendly: false,
+        excluded: [],
+      },
+      clarification: null,
+      results: [],
+      relaxations: [{ id: "work-mode", label: "Remote", count: 3 }],
+    };
+    const bodies: { removed: string[] }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+        bodies.push(JSON.parse(String(init?.body)) as { removed: string[] });
+        return Response.json(empty);
+      }),
+    );
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search the Buffalo map" }),
+      "remote civic work{Enter}",
+    );
+
+    const results = await screen.findByRole("region", {
+      name: "Search results",
+    });
+    expect(
+      within(results).getByRole("heading", { name: "No results" }),
+    ).toBeVisible();
+    expect(within(results).getByText("Save this search")).toBeVisible();
+    await user.click(
+      within(results).getByRole("button", {
+        name: /Without Remote\s*3 results/,
+      }),
+    );
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[1]).toMatchObject({ removed: ["work-mode"] });
   });
 
   it("routes from the map into the rest of Buffalo Projects", async () => {

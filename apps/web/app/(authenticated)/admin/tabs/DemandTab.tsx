@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { z } from "zod";
 
 import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
 import { Button } from "@/components/ui/Button";
-import type { DemandReport } from "@/demand/aggregate";
+import { DemandReportSchema, type DemandReport } from "@/demand/contracts";
 import { getIdToken } from "@/lib/getIdToken";
 import { logger } from "@/utils/logger";
 
@@ -38,7 +39,9 @@ export function DemandTab() {
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
-      const json = (await res.json()) as { data: DemandReport | null };
+      const json = z
+        .object({ data: DemandReportSchema.nullable() })
+        .parse(await res.json());
       setReport(json.data);
     } catch (err) {
       logger.error("Failed to load admin/search-demand:", err);
@@ -135,7 +138,7 @@ export function DemandTab() {
         </ul>
       ) : (
         <p className="mb-8 text-sm text-foreground-secondary">
-          No search shape went unanswered for more than one visitor.
+          No search profile went unanswered for more than one visitor.
         </p>
       )}
 

@@ -322,6 +322,7 @@ export function OrganizationStudy({
               onReady={onMapReady}
               onUnavailable={onMapUnavailable}
               onViewportChange={ignoreMapEvent}
+              occludedLeft={0}
             />
             <div className={styles["mapCaption"]}>
               <span className={styles["mapDot"]} />

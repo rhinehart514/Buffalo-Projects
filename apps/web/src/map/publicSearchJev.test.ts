@@ -733,4 +733,52 @@ describe("searchPublicMap", () => {
     expect(result.filters.resultTypes).toEqual(["job"]);
     expect(result.filters.workModes).toEqual([]);
   });
+
+  it("counts what each filter hides when nothing matches", async () => {
+    const result = await searchPublicMap(
+      {
+        query: "software jobs paying $500,000",
+        history: [],
+        layers: ["job"],
+        limit: 10,
+      },
+      items,
+      jevWith(() => ({}), false),
+    );
+
+    expect(result.results).toEqual([]);
+    expect(result.relaxations).toContainEqual({
+      id: "pay",
+      label: "$500,000+ disclosed",
+      count: 3,
+    });
+  });
+
+  it("runs without the filters a person removed", async () => {
+    const search = {
+      query: "hybrid",
+      history: [],
+      layers: ["job", "event", "place"] as const,
+      limit: 10,
+      clarified: { resultType: "job" as const },
+    };
+    const kept = await searchPublicMap(
+      { ...search, layers: [...search.layers] },
+      items,
+      doubtful(),
+    );
+    expect(kept.filters.workModes).toEqual(["hybrid"]);
+
+    const result = await searchPublicMap(
+      { ...search, layers: [...search.layers], removed: ["work-mode"] },
+      items,
+      doubtful(),
+    );
+
+    expect(result.filters.workModes).toEqual([]);
+    expect(result.filters.resultTypes).toEqual(["job"]);
+    expect(result.criteria.map((criterion) => criterion.id)).not.toContain(
+      "work-mode",
+    );
+  });
 });

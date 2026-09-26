@@ -1,12 +1,15 @@
 import { createHash } from "node:crypto";
 
-import { z } from "zod";
-
+import {
+  MAX_TERMS,
+  MAX_LOCATIONS,
+  type DemandSignature,
+  type SearchDemandSignal,
+} from "./contracts";
 import { TAXONOMY_WORDS } from "./taxonomy";
 
 import {
   SEARCH_EMPLOYMENT_TYPES,
-  SEARCH_GOALS,
   SEARCH_SECTORS,
   SEARCH_WORK_MODES,
   type PublicSearchFilters,
@@ -22,74 +25,41 @@ import type { PublicMapItem, PublicMapLayer } from "@/map/types";
 // account. Free-text parts (terms, places) keep only words the site itself
 // publishes or the taxonomy names, so a name or an address typed into search
 // cannot land in the log. The visitor bucket is 16 bits of a hash of the day,
-// the connection, and the search's typed shape: it counts repeat searches
+// the connection, and the search's typed signature: it counts repeat searches
 // without linking one person's different searches or days.
 // Firestore: searchDemand/{autoId}, server-owned, deleted after 30 days.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const SEARCH_DEMAND_COLLECTION = "searchDemand";
 export const DEMAND_RETENTION_DAYS = 30;
-const MAX_TERMS = 8;
-const MAX_LOCATIONS = 2;
 const PAY_STEP = 10_000;
 
-const layer = z.enum(["job", "event", "place"]);
-
-export const SearchDemandSignalSchema = z.object({
-  day: z.iso.date(),
-  mode: z.enum(["jev", "local"]),
-  /** Layers the search covered. */
-  layers: z.array(layer),
-  goal: z.enum(SEARCH_GOALS),
-  requestedLayers: z.array(layer),
-  sectors: z.array(z.enum(SEARCH_SECTORS)),
-  workModes: z.array(z.enum(SEARCH_WORK_MODES)),
-  employmentTypes: z.array(z.enum(SEARCH_EMPLOYMENT_TYPES)),
-  entryLevel: z.boolean(),
-  noDegree: z.boolean(),
-  beginnerFriendly: z.boolean(),
-  /** Minimum annual pay, rounded down to $10k. */
-  payFloor: z.number().int().nullable(),
-  terms: z.array(z.string()).max(MAX_TERMS),
-  locations: z.array(z.string()).max(MAX_LOCATIONS),
-  /** Records returned: openings, events, and places (see `countRecords`). */
-  resultCount: z.number().int().min(0),
-  visitorBucket: z.string().regex(/^[0-9a-f]{4}$/u),
-});
-export type SearchDemandSignal = z.infer<typeof SearchDemandSignalSchema>;
-
-/** The typed shape of a search: what two searches share when they ask the same. */
-export type DemandShape = Omit<
-  SearchDemandSignal,
-  "day" | "mode" | "layers" | "resultCount" | "visitorBucket"
->;
-
-export function demandShape(signal: SearchDemandSignal): DemandShape {
+export function demandSignature(signal: SearchDemandSignal): DemandSignature {
   const {
     day: _day,
     mode: _mode,
     layers: _layers,
     resultCount: _resultCount,
     visitorBucket: _visitorBucket,
-    ...shape
+    ...signature
   } = signal;
-  return shape;
+  return signature;
 }
 
-/** Stable key for a shape: sorted lists, fixed key order. */
-export function shapeKey(shape: DemandShape): string {
+/** Stable key for a signature: sorted lists, fixed key order. */
+export function demandSignatureKey(signature: DemandSignature): string {
   return JSON.stringify([
-    shape.goal,
-    [...shape.requestedLayers].sort(),
-    [...shape.sectors].sort(),
-    [...shape.workModes].sort(),
-    [...shape.employmentTypes].sort(),
-    shape.entryLevel,
-    shape.noDegree,
-    shape.beginnerFriendly,
-    shape.payFloor,
-    [...shape.terms].sort(),
-    [...shape.locations].sort(),
+    signature.goal,
+    [...signature.requestedLayers].sort(),
+    [...signature.sectors].sort(),
+    [...signature.workModes].sort(),
+    [...signature.employmentTypes].sort(),
+    signature.entryLevel,
+    signature.noDegree,
+    signature.beginnerFriendly,
+    signature.payFloor,
+    [...signature.terms].sort(),
+    [...signature.locations].sort(),
   ]);
 }
 
@@ -168,7 +138,7 @@ export function demandSignal(input: {
   layers: readonly PublicMapLayer[];
   resultCount: number;
   vocabulary: ReadonlySet<string>;
-  /** Hashed with the day and shape, then truncated; never stored. */
+  /** Hashed with the day and signature, then truncated; never stored. */
   connection: string;
   day: string;
 }): SearchDemandSignal {
@@ -185,7 +155,7 @@ export function demandSignal(input: {
     )
     .map((parts) => parts.join(" "))
     .slice(0, MAX_LOCATIONS);
-  const shape: DemandShape = {
+  const signature: DemandSignature = {
     goal: filters.goal,
     requestedLayers: [...filters.resultTypes],
     sectors: known(filters.sectors, SEARCH_SECTORS),
@@ -202,14 +172,14 @@ export function demandSignal(input: {
     locations,
   };
   const visitorBucket = createHash("sha256")
-    .update(`${input.day}|${input.connection}|${shapeKey(shape)}`)
+    .update(`${input.day}|${input.connection}|${demandSignatureKey(signature)}`)
     .digest("hex")
     .slice(0, 4);
   return {
     day: input.day,
     mode: input.mode,
     layers: [...input.layers],
-    ...shape,
+    ...signature,
     resultCount: input.resultCount,
     visitorBucket,
   };

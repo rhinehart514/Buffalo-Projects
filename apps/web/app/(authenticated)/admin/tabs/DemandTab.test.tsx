@@ -1,11 +1,14 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { DemandTab } from "./DemandTab";
 
-import type { DemandReport } from "@/demand/aggregate";
+import type { DemandReport } from "@/demand/contracts";
 
-vi.mock("@/lib/getIdToken", () => ({ getIdToken: async () => "token" }));
+import {
+  mockAuthSignedIn,
+  mockAuthSignedOut,
+} from "@/test/setup/firebase-mocks";
 
 const report: DemandReport = {
   generatedAt: "2026-09-25T18:00:00.000Z",
@@ -51,7 +54,10 @@ const report: DemandReport = {
   ],
 };
 
+afterEach(() => mockAuthSignedOut());
+
 beforeEach(() => {
+  mockAuthSignedIn();
   vi.stubGlobal(
     "fetch",
     vi.fn(async () => Response.json({ ok: true, data: report })),
