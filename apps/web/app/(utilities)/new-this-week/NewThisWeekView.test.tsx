@@ -4,13 +4,14 @@ import { describe, expect, it } from "vitest";
 import { NewThisWeekView } from "./NewThisWeekView";
 
 import { selectNewThisWeek } from "@/changes/newThisWeek";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 describe("NewThisWeekView", () => {
   it("renders both lists with links to the existing detail pages", () => {
     const projection = getBuffaloNowProjection(
-      "2026-09-25",
-      "2026-09-25T12:00:00.000Z",
+      PUBLISHED_JOBS_SNAPSHOT.generatedAt.slice(0, 10),
+      PUBLISHED_JOBS_SNAPSHOT.generatedAt,
     );
     const job = projection.data.jobs[0];
     const event = projection.data.events.find((item) => item.upcomingDate);
