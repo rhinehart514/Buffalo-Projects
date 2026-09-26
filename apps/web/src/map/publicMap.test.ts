@@ -1,4 +1,5 @@
 import {
+  filterPublicMapItemOpenings,
   filterPublicMapFieldItems,
   projectPublicMapFieldItem,
 } from "./projections";
@@ -687,8 +688,8 @@ describe("public map boundary", () => {
     ).toMatchObject({
       geometry: null,
       mapPlacements: [
-        { geometry: { label: "Roswell Park Main Campus" }, count: 1 },
         { geometry: { label: "203 Park Club Lane" }, count: 1 },
+        { geometry: { label: "Roswell Park Main Campus" }, count: 1 },
       ],
     });
   });
@@ -906,6 +907,162 @@ describe("public map boundary", () => {
 });
 
 describe("public map query", () => {
+  it("counts and previews employer openings at role granularity", () => {
+    const organization: PublicMapItem = {
+      id: "organization:moog",
+      kind: "job",
+      objectType: "organization",
+      layers: ["job", "place"],
+      title: "Moog",
+      organization: "3 open roles",
+      summary: "Current source-verified openings.",
+      locationLabel: "East Aurora, NY",
+      facts: ["East Aurora, NY", "3 open roles"],
+      sourceName: "Moog",
+      sourceUrl: "https://example.com/moog",
+      detailPath: "/jobs/employer/moog",
+      organizationPath: "/organizations/moog",
+      image: null,
+      markerImage: null,
+      date: null,
+      freshnessLabel: "Checked today",
+      geometry: null,
+      openings: [
+        {
+          id: "software-engineering",
+          title: "Senior software engineering",
+          description: null,
+          detailPath: "/jobs/software-engineering",
+          sourceUrl: "https://example.com/moog/software-engineering",
+          locationLabel: "East Aurora, NY",
+          compensation: "$100,000 per year",
+          deadline: null,
+          freshnessLabel: "Checked today",
+          sector: "technology",
+          workMode: "onsite",
+          employmentType: "full_time",
+          annualMinimumPay: 100_000,
+        },
+        {
+          id: "software-quality",
+          title: "Software quality analyst",
+          description: null,
+          detailPath: "/jobs/software-quality",
+          sourceUrl: "https://example.com/moog/software-quality",
+          locationLabel: "East Aurora, NY",
+          compensation: null,
+          deadline: null,
+          freshnessLabel: "Checked today",
+          sector: "technology",
+          workMode: "onsite",
+          employmentType: "full_time",
+          annualMinimumPay: null,
+        },
+        {
+          id: "product-analyst",
+          title: "Senior product analyst",
+          description: null,
+          detailPath: "/jobs/product-analyst",
+          sourceUrl: "https://example.com/moog/product-analyst",
+          locationLabel: "East Aurora, NY",
+          compensation: null,
+          deadline: null,
+          freshnessLabel: "Checked today",
+          sector: "business",
+          workMode: "onsite",
+          employmentType: "full_time",
+          annualMinimumPay: null,
+        },
+      ],
+    };
+    const projected = projectPublicMapFieldItem(organization);
+
+    expect(
+      filterPublicMapFieldItems([projected], {
+        query: "Moog",
+        layers: ["job"],
+      }),
+    ).toEqual([expect.objectContaining({ recordCount: 3 })]);
+    expect(
+      filterPublicMapFieldItems([projected], {
+        query: "moo",
+        layers: ["job"],
+      }),
+    ).toEqual([expect.objectContaining({ recordCount: 3 })]);
+    expect(
+      filterPublicMapFieldItems([projected], {
+        query: "software",
+        layers: ["job"],
+      }),
+    ).toEqual([expect.objectContaining({ recordCount: 2 })]);
+    expect(
+      filterPublicMapFieldItems([projected], {
+        query: "Moog software",
+        layers: ["job"],
+      }),
+    ).toEqual([expect.objectContaining({ recordCount: 2 })]);
+    expect(
+      filterPublicMapFieldItems([projected], {
+        query: "software engineer",
+        layers: ["job"],
+      }),
+    ).toEqual([expect.objectContaining({ recordCount: 1 })]);
+    expect(
+      filterPublicMapFieldItems([projected], {
+        query: "software product",
+        layers: ["job"],
+      }),
+    ).toEqual([]);
+
+    expect(
+      filterPublicMapItemOpenings(organization, "Moog").map(
+        (opening) => opening.id,
+      ),
+    ).toEqual(["software-engineering", "software-quality", "product-analyst"]);
+    expect(
+      filterPublicMapItemOpenings(organization, "Moog software").map(
+        (opening) => opening.id,
+      ),
+    ).toEqual(["software-engineering", "software-quality"]);
+    expect(
+      filterPublicMapItemOpenings(organization, "software product"),
+    ).toEqual([]);
+
+    const namedEmployer = {
+      ...organization,
+      id: "organization:founders-software",
+      title: "Founders Software",
+    };
+    const namedEmployerProjection = projectPublicMapFieldItem(namedEmployer);
+    expect(
+      filterPublicMapFieldItems([namedEmployerProjection], {
+        query: "software",
+        layers: ["job"],
+      }),
+    ).toEqual([expect.objectContaining({ recordCount: 2 })]);
+    expect(
+      filterPublicMapFieldItems([namedEmployerProjection], {
+        query: "Founders Software",
+        layers: ["job"],
+      }),
+    ).toEqual([expect.objectContaining({ recordCount: 3 })]);
+    expect(
+      filterPublicMapFieldItems([namedEmployerProjection], {
+        query: "Founders",
+        layers: ["job"],
+      }),
+    ).toEqual([expect.objectContaining({ recordCount: 3 })]);
+    expect(filterPublicMapItemOpenings(namedEmployer, "Founders")).toHaveLength(
+      3,
+    );
+    expect(filterPublicMapItemOpenings(namedEmployer, "software")).toHaveLength(
+      2,
+    );
+    expect(
+      filterPublicMapItemOpenings(namedEmployer, "Founders product"),
+    ).toHaveLength(1);
+  });
+
   it("filters by layer and ordinary-language text while preserving stable order", () => {
     expect(
       filterPublicMapFieldItems(items.map(projectPublicMapFieldItem), {
@@ -913,6 +1070,72 @@ describe("public map query", () => {
         layers: ["event"],
       }).map((item) => item.id),
     ).toEqual(["event:1"]);
+  });
+
+  it("keeps filtered role counts aligned with each organization geography", () => {
+    const shared = {
+      employer: "Regional employer",
+      ...organizationIdentityFields("Regional employer"),
+      sourceUrl: "https://example.com/jobs",
+      sourceName: "Regional employer",
+      checkedAt: "2026-08-17T12:00:00Z",
+      employerPath: "/jobs/employer/regional-employer",
+      pay: null,
+      deadline: null,
+      image: null,
+    } as const;
+    const records = buildPublicMapItems({
+      jobs: [
+        {
+          ...shared,
+          id: "software-role",
+          title: "Software engineer",
+          location: "Buffalo, NY",
+          applicationUrl: "https://example.com/jobs/software",
+          detailPath: "/jobs/software",
+        },
+        {
+          ...shared,
+          id: "product-role",
+          title: "Product analyst",
+          location: "Niagara Falls, NY",
+          applicationUrl: "https://example.com/jobs/product",
+          detailPath: "/jobs/product",
+        },
+      ],
+      events: [],
+    });
+    const organization = records.find(
+      (record) => record.title === "Regional employer",
+    );
+    if (!organization) {
+      throw new Error("Expected organization aggregate");
+    }
+    const projected = projectPublicMapFieldItem(organization);
+    const filtered = filterPublicMapFieldItems([projected], {
+      query: "software",
+      layers: ["job"],
+    });
+    expect(filtered).toHaveLength(1);
+    expect(filtered[0]).toMatchObject({
+      recordCount: 1,
+      mapPlacements: [
+        {
+          geometry: { label: "Buffalo area" },
+          count: 1,
+          openingIndexes: [1],
+        },
+      ],
+    });
+
+    const features = buildPublicMapFeatureCollections(filtered, null).areas
+      .features;
+    expect(features).toHaveLength(1);
+    expect(features[0]?.properties).toMatchObject({
+      count: 1,
+      jobCount: 1,
+      locationLabel: "Buffalo area",
+    });
   });
 
   it("reads stable URL state for root, jobs, and events", () => {

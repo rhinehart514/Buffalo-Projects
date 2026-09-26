@@ -15,6 +15,7 @@ import {
   employerName,
   formatCompensation,
   getPublicJobs,
+  getPublicJobsEvidenceStatus,
   jobPath,
   publicCityName,
   publicLocationName,
@@ -76,6 +77,10 @@ export interface PublishedEventRead {
 export interface PublishedBuffaloRead {
   readonly jobs: readonly PublishedOpeningRead[];
   readonly events: readonly PublishedEventRead[];
+  readonly jobsEvidence: {
+    readonly status: "current" | "partial" | "expired" | "empty";
+    readonly checkedAt: string | null;
+  };
 }
 
 interface ReviewedJobOrganization {
@@ -163,5 +168,10 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       imageSourceUrl: event.imageSourceUrl,
     };
   });
-  return { jobs, events };
+  const evidence = getPublicJobsEvidenceStatus(today);
+  return {
+    jobs,
+    events,
+    jobsEvidence: { status: evidence.status, checkedAt: evidence.checkedAt },
+  };
 }

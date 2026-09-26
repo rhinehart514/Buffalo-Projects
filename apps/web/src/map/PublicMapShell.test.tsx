@@ -163,6 +163,48 @@ function render(ui: ReactElement) {
 }
 
 describe("PublicMapShell", () => {
+  it("explains expired evidence instead of blaming an empty job search", () => {
+    pathname = "/jobs";
+    render(
+      <PublicMapShell
+        field={fieldProjection([])}
+        nowIso={nowIso}
+        jobsEvidence={{
+          status: "expired",
+          checkedAt: "2026-08-26T17:17:15.756Z",
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByText("Job source checks are out of date."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Last checked August 26, 2026\./),
+    ).toHaveTextContent("paused these listings");
+    expect(
+      screen.queryByText("No openings match this search."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("does not describe genuinely empty job evidence as expired", () => {
+    pathname = "/jobs";
+    render(
+      <PublicMapShell
+        field={fieldProjection([])}
+        nowIso={nowIso}
+        jobsEvidence={{ status: "empty", checkedAt: nowIso }}
+      />,
+    );
+
+    expect(
+      screen.queryByText("Job source checks are out of date."),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText("No openings match this search."),
+    ).toBeInTheDocument();
+  });
+
   it("provides a focusable results target and announces map loading", () => {
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 
@@ -667,7 +709,9 @@ describe("PublicMapShell", () => {
   });
 
   it("keeps the retired Places lens out of the public filters", () => {
+    window.history.replaceState(null, "", "/?layers=place");
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
     expect(
       screen.queryByRole("radio", { name: "Places" }),
     ).not.toBeInTheDocument();
@@ -725,6 +769,105 @@ describe("PublicMapShell", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Choose map layers" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps an employer query in the URL and previews only matching roles", async () => {
+    const user = userEvent.setup();
+    const organization: PublicMapItem = {
+      ...items[0]!,
+      id: "organization:moog",
+      objectType: "organization",
+      layers: ["job", "place"],
+      title: "Moog",
+      organization: "3 open roles",
+      detailPath: "/jobs/employer/moog",
+      organizationPath: "/organizations/moog",
+      openings: [
+        {
+          id: "software-engineering",
+          title: "Senior software engineering",
+          description: null,
+          detailPath: "/jobs/software-engineering",
+          sourceUrl: "https://example.com/moog/software-engineering",
+          locationLabel: "East Aurora, NY",
+          compensation: null,
+          deadline: null,
+          freshnessLabel: "Checked today",
+          sector: "technology",
+          workMode: "onsite",
+          employmentType: "full_time",
+          annualMinimumPay: null,
+        },
+        {
+          id: "software-quality",
+          title: "Software quality analyst",
+          description: null,
+          detailPath: "/jobs/software-quality",
+          sourceUrl: "https://example.com/moog/software-quality",
+          locationLabel: "East Aurora, NY",
+          compensation: null,
+          deadline: null,
+          freshnessLabel: "Checked today",
+          sector: "technology",
+          workMode: "onsite",
+          employmentType: "full_time",
+          annualMinimumPay: null,
+        },
+        {
+          id: "product-analyst",
+          title: "Senior product analyst",
+          description: null,
+          detailPath: "/jobs/product-analyst",
+          sourceUrl: "https://example.com/moog/product-analyst",
+          locationLabel: "East Aurora, NY",
+          compensation: null,
+          deadline: null,
+          freshnessLabel: "Checked today",
+          sector: "business",
+          workMode: "onsite",
+          employmentType: "full_time",
+          annualMinimumPay: null,
+        },
+      ],
+    };
+    window.history.replaceState(null, "", "/?q=Moog%20software");
+    render(
+      <PublicMapShell
+        field={fieldProjection([organization])}
+        nowIso={nowIso}
+      />,
+    );
+
+    expect(screen.getByRole("searchbox")).toHaveValue("Moog software");
+    expect(screen.getByText("2 open roles")).toBeInTheDocument();
+    const row = document.querySelector<HTMLButtonElement>(
+      '[data-map-item-id="organization:moog"]',
+    );
+    expect(row).not.toBeNull();
+    if (!row) {
+      throw new Error("Organization result row was not rendered");
+    }
+
+    await user.click(row);
+
+    expect(new URL(window.location.href).searchParams.get("q")).toBe(
+      "Moog software",
+    );
+    expect(new URL(window.location.href).searchParams.get("item")).toBe(
+      "organization:moog",
+    );
+    expect(
+      await screen.findByRole("complementary", { name: "Moog details" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Matching openings" }),
+    ).toHaveTextContent("Senior software engineering");
+    expect(
+      screen.getByRole("region", { name: "Matching openings" }),
+    ).toHaveTextContent("Software quality analyst");
+    expect(
+      screen.queryByText("Senior product analyst"),
     ).not.toBeInTheDocument();
   });
 

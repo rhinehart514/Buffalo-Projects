@@ -1,3 +1,4 @@
+import { MAX_JOB_EVIDENCE_AGE_MS } from "./activeEvidence";
 import type {
   JobSourceRun,
   JobsSnapshotCoverage,
@@ -7,8 +8,6 @@ import type {
 import { normalizeSafeUrl } from "./urlSafety";
 
 import { validateSourceLedgerRuns } from "@/publicData/sourceLedger";
-
-export const MAX_RETAINED_SOURCE_AGE_MS = 14 * 24 * 60 * 60 * 1_000;
 
 export interface CollectedSourcePartition {
   sourceId: string;
@@ -154,7 +153,7 @@ export function retainablePreviousJobs(
   const checkedAt = lastCheckedAt(jobs);
   if (
     checkedAt === null ||
-    now.getTime() - checkedAt > MAX_RETAINED_SOURCE_AGE_MS
+    now.getTime() - checkedAt > MAX_JOB_EVIDENCE_AGE_MS
   ) {
     return [];
   }
@@ -175,8 +174,7 @@ export function pruneExpiredUnattemptedJobs(
     }
     const checkedAt = timestamp(job.checkedAt);
     return (
-      checkedAt !== null &&
-      now.getTime() - checkedAt <= MAX_RETAINED_SOURCE_AGE_MS
+      checkedAt !== null && now.getTime() - checkedAt <= MAX_JOB_EVIDENCE_AGE_MS
     );
   });
 }

@@ -1,4 +1,9 @@
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
+import { getPublicJobsEvidenceStatus } from "@/jobs/publicIndex";
+import {
+  PUBLISHED_JOBS_SNAPSHOT,
+  type PublishedJobsSnapshot,
+} from "@/jobs/publishedSnapshot";
 import {
   postingCursorKey,
   cursorDate,
@@ -227,19 +232,32 @@ function matchesQuery(
 }
 
 function publicCoverage(
+  snapshot: PublishedJobsSnapshot,
+  now: Date,
   activeCount: number,
   matchingCount: number,
   returnedCount: number,
 ) {
+  const evidence = getPublicJobsEvidenceStatus(now, snapshot);
+  const healthySourceCount = snapshot.sourceRuns.filter(
+    (run) =>
+      run.status === "healthy" &&
+      isJobEvidenceCurrent(run.lastSuccessfulAt, now),
+  ).length;
+  const staleSourceCount = snapshot.sourceRuns.filter(
+    (run) =>
+      run.lastSuccessfulAt !== null &&
+      !isJobEvidenceCurrent(run.lastSuccessfulAt, now),
+  ).length;
   return {
-    checkedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    checkedAt: evidence.checkedAt,
     cacheReadStatus: "not-applicable" as const,
     cacheError: null,
     cacheDocumentsRead: 0,
-    healthySourceCount: PUBLISHED_JOBS_SNAPSHOT.coverage.healthySourceCount,
+    healthySourceCount,
     quarantinedSourceCount: 0,
-    failedSourceCount: PUBLISHED_JOBS_SNAPSHOT.coverage.failedSourceCount,
-    staleSourceCount: 0,
+    failedSourceCount: snapshot.coverage.failedSourceCount,
+    staleSourceCount,
     seedPostingCount: 0,
     cachedPostingCount: 0,
     activePostingCount: activeCount,
@@ -253,11 +271,12 @@ function publicCoverage(
 // eslint-disable-next-line @typescript-eslint/require-await
 export async function searchPublishedJobs(
   query: JobSearchQuery,
-  options: { now?: Date } = {},
+  options: { now?: Date; snapshot?: PublishedJobsSnapshot } = {},
 ) {
   const now = options.now ?? new Date();
+  const snapshot = options.snapshot ?? PUBLISHED_JOBS_SNAPSHOT;
   const cursor = decodeCursor(query.cursor);
-  const activePostings = PUBLISHED_JOBS_SNAPSHOT.jobs.filter((posting) =>
+  const activePostings = snapshot.jobs.filter((posting) =>
     isPublishableActive(posting, now),
   );
   const matchingPostings = activePostings
@@ -273,12 +292,9 @@ export async function searchPublishedJobs(
   const page = afterCursor.slice(0, query.limit);
   const hasMore = afterCursor.length > page.length;
   const last = page.at(-1);
-  const checkedAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt;
 
   return {
-    jobs: page.map((posting) =>
-      toPublicJob(posting, posting.source.verifiedAt ?? checkedAt),
-    ),
+    jobs: page.map((posting) => toPublicJob(posting, posting.checkedAt)),
     pagination: {
       limit: query.limit,
       cursor: cursor ? "provided" : null,
@@ -287,6 +303,8 @@ export async function searchPublishedJobs(
       totalMatching: matchingPostings.length,
     },
     coverage: publicCoverage(
+      snapshot,
+      now,
       activePostings.length,
       matchingPostings.length,
       page.length,

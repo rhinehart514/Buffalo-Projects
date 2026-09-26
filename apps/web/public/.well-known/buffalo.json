@@ -12,7 +12,7 @@
     "public_mcp": "The accountless /mcp endpoint provides rate-limited, read-only access to source-backed Organizations, operator-approved Spaces, and public Cohort summaries. It does not expose private or management data.",
     "authenticated_network_mcp": "The separate /network-mcp management endpoint has strict resource and audience contracts. No OAuth provider is configured, so it fails closed and is not currently available.",
     "embeds": "Read-only Organization, Space, and Cohort embeds are implemented. Each requires a server-owned configuration with exact HTTPS origins. No public embed is provisioned by default.",
-    "jobs": "Free, source-attributed Buffalo and Western New York Jobs on the public Map. The jobs snapshot was generated August 26, 2026 from 11 healthy source runs.",
+    "jobs": "Free, source-attributed Buffalo and Western New York Jobs on the public Map. Read current job coverage and source-check status at https://buffaloprojects.com/api/jobs?limit=1.",
     "events": "Free, independently attributed Buffalo and Western New York Events on the public Map. Confirm current details with the named organizer.",
     "outcomes": "No attendance, usefulness, return, placement, adoption, or community outcome is claimed."
   },

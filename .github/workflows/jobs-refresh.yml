@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
 
 concurrency:
@@ -65,7 +66,10 @@ jobs:
         shell: bash
         run: |
           test -f apps/web/src/data/jobs-snapshot.json
-          git add -- apps/web/src/data/jobs-snapshot.json
+          test -f apps/web/src/data/job-organizations-snapshot.json
+          git add -- \
+            apps/web/src/data/jobs-snapshot.json \
+            apps/web/src/data/job-organizations-snapshot.json
 
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -73,15 +77,34 @@ jobs:
             exit 0
           fi
 
-          staged_paths="$(git diff --cached --name-only)"
-          if [[ "$staged_paths" != "apps/web/src/data/jobs-snapshot.json" ]]; then
-            echo "Refusing to commit unexpected generated paths:"
-            echo "$staged_paths"
-            exit 1
-          fi
+          while IFS= read -r staged_path; do
+            case "$staged_path" in
+              apps/web/src/data/jobs-snapshot.json | apps/web/src/data/job-organizations-snapshot.json) ;;
+              *)
+                echo "Refusing to commit unexpected generated path: $staged_path"
+                exit 1
+                ;;
+            esac
+          done < <(git diff --cached --name-only)
 
           git config user.name "buffalo-projects-jobs-bot"
           git config user.email "actions@users.noreply.github.com"
           git commit -m "chore(jobs): refresh snapshot"
           git push origin "HEAD:${DEFAULT_BRANCH}"
+          published_sha="$(git rev-parse HEAD)"
           echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$published_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch CI for the published snapshot commit
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHED_SHA: ${{ steps.publish.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PUBLISHED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          gh api --method POST \
+            "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/dispatches" \
+            -f "ref=$DEFAULT_BRANCH" \
+            -f "inputs[release_sha]=$PUBLISHED_SHA"

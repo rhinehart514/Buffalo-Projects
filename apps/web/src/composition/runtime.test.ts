@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { PUBLIC_EVENTS } from "@/events/publicIndex";
-import { jobSlug, PUBLIC_JOBS } from "@/jobs/publicIndex";
+import { getPublicJobs, jobSlug } from "@/jobs/publicIndex";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { buildOrganizationPublicProjection } from "@/organizations/projections";
 import { getPublicOrganizations } from "@/organizations/publicIndex";
 
@@ -59,13 +60,21 @@ describe("Buffalo module composition root", () => {
   });
 
   it("resolves and compiles the canonical Job Object through one path", () => {
-    const expected = PUBLIC_JOBS[0];
+    const readAt = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
+    const expected = getPublicJobs(readAt)[0];
     expect(expected).toBeDefined();
     if (!expected) {
       throw new Error("Expected a published opening fixture");
     }
 
-    const composed = findComposedJob(jobSlug(expected));
+    vi.useFakeTimers();
+    let composed: ReturnType<typeof findComposedJob>;
+    try {
+      vi.setSystemTime(readAt);
+      composed = findComposedJob(jobSlug(expected));
+    } finally {
+      vi.useRealTimers();
+    }
     expect(composed?.record).toBe(expected);
     expect(composed).toMatchObject({
       surface: {

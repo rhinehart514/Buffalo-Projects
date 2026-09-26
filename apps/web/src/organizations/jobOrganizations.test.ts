@@ -35,6 +35,93 @@ function job(id: string, employer: string): PublishedJob {
 }
 
 describe("job organization catalog", () => {
+  it("preserves an established legacy identity for the same source and alias", () => {
+    const first = buildJobOrganizationCatalog(
+      null,
+      [job("1", "Example Works")],
+      "2026-08-17T12:00:00.000Z",
+    );
+    const previous: JobOrganizationCatalog = {
+      ...first,
+      organizations: [
+        {
+          ...first.organizations[0]!,
+          id: "organization:legacy-example-works",
+          aliases: ["Example Works Inc"],
+        },
+      ],
+    };
+    const refreshed = buildJobOrganizationCatalog(
+      previous,
+      [job("2", "Example Works Inc")],
+      "2026-09-10T12:00:00.000Z",
+    );
+
+    expect(refreshed.organizations).toHaveLength(1);
+    expect(refreshed.organizations[0]).toMatchObject({
+      id: "organization:legacy-example-works",
+      name: "Example Works",
+      activeOpeningCount: 1,
+      firstSeenAt: "2026-08-17T12:00:00.000Z",
+      lastSeenAt: "2026-09-10T12:00:00.000Z",
+    });
+  });
+
+  it("does not reuse a same-name identity from another source", () => {
+    const previous = buildJobOrganizationCatalog(
+      null,
+      [job("1", "Example Works")],
+      "2026-08-17T12:00:00.000Z",
+    );
+    const refreshed = buildJobOrganizationCatalog(
+      previous,
+      [{ ...job("2", "Example Works"), sourceId: "source-2" }],
+      "2026-09-10T12:00:00.000Z",
+    );
+
+    expect(refreshed.organizations).toHaveLength(2);
+    expect(refreshed.organizations).toContainEqual(
+      expect.objectContaining({
+        id: jobOrganizationId("Example Works", "source-2"),
+        activeOpeningCount: 1,
+      }),
+    );
+  });
+
+  it("does not choose arbitrarily between conflicting prior source identities", () => {
+    const first = buildJobOrganizationCatalog(
+      null,
+      [job("1", "Example Works")],
+      "2026-08-17T12:00:00.000Z",
+    );
+    const previous: JobOrganizationCatalog = {
+      ...first,
+      organizations: [
+        { ...first.organizations[0]!, id: "organization:legacy-one" },
+        { ...first.organizations[0]!, id: "organization:legacy-two" },
+      ],
+    };
+    const refreshed = buildJobOrganizationCatalog(
+      previous,
+      [job("2", "Example Works")],
+      "2026-09-10T12:00:00.000Z",
+    );
+
+    expect(refreshed.organizations).toContainEqual(
+      expect.objectContaining({
+        id: jobOrganizationId("Example Works", "source-1"),
+        activeOpeningCount: 1,
+      }),
+    );
+    expect(
+      refreshed.organizations
+        .filter((organization) =>
+          organization.id.startsWith("organization:legacy-"),
+        )
+        .every((organization) => organization.activeOpeningCount === 0),
+    ).toBe(true);
+  });
+
   it("keeps stable organizations after their active openings change", () => {
     const first = buildJobOrganizationCatalog(
       null,

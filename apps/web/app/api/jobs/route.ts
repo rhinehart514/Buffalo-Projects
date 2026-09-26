@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { getPublicJobs } from "@/jobs/publicIndex";
+import { getPublicJobs, getPublicJobsEvidenceStatus } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import {
   postingCursorKey,
@@ -335,13 +335,15 @@ function matchesQuery(
 }
 
 function publicCoverage(
+  now: Date,
   activeCount: number,
   matchingCount: number,
   returnedCount: number,
 ) {
   const coverage = PUBLISHED_JOBS_SNAPSHOT.coverage;
+  const evidence = getPublicJobsEvidenceStatus(now);
   return {
-    checkedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    checkedAt: evidence.checkedAt,
     dataSource: "published-snapshot" as const,
     snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
     sourceCount: coverage.sourceCount,
@@ -356,10 +358,13 @@ function publicCoverage(
     cacheReadStatus: "not-applicable" as const,
     cacheError: null,
     cacheDocumentsRead: 0,
-    healthySourceCount: coverage.healthySourceCount,
+    healthySourceCount: evidence.healthySourceCount,
     quarantinedSourceCount: 0,
     failedSourceCount: coverage.failedSourceCount,
-    staleSourceCount: 0,
+    staleSourceCount: evidence.staleSourceCount,
+    evidenceStatus: evidence.status,
+    currentPostingCount: evidence.currentPostingCount,
+    expiredPostingCount: evidence.expiredPostingCount,
     seedPostingCount: 0,
     cachedPostingCount: 0,
     activePostingCount: activeCount,
@@ -410,11 +415,8 @@ export function GET(request: Request) {
     const page = afterCursor.slice(0, query.limit);
     const hasMore = afterCursor.length > page.length;
     const last = page.at(-1);
-    const checkedAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt;
     const response = NextResponse.json({
-      jobs: page.map((posting) =>
-        toPublicJob(posting, posting.source.verifiedAt ?? checkedAt),
-      ),
+      jobs: page.map((posting) => toPublicJob(posting, posting.checkedAt)),
       pagination: {
         limit: query.limit,
         cursor: query.cursor ? "provided" : null,
@@ -423,6 +425,7 @@ export function GET(request: Request) {
         totalMatching: matchingPostings.length,
       },
       coverage: publicCoverage(
+        now,
         activePostings.length,
         matchingPostings.length,
         page.length,

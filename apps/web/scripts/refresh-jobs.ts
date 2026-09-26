@@ -88,7 +88,8 @@ interface RefreshReport {
   added: number;
   removed: number;
   validationErrors: string[];
-  published: boolean;
+  /** True when this process wrote the candidate snapshot; CI publishes later. */
+  snapshotWritten: boolean;
   sourceRuns: JobSourceRun[];
 }
 
@@ -456,7 +457,7 @@ async function main(): Promise<void> {
       added: 0,
       removed: 0,
       validationErrors,
-      published: false,
+      snapshotWritten: false,
       sourceRuns: baseline.sourceRuns,
     };
     atomicJsonWrite(reportPath, report);
@@ -481,7 +482,7 @@ async function main(): Promise<void> {
       added: baseline.jobs.length,
       removed: 0,
       validationErrors,
-      published: !options.dryRun,
+      snapshotWritten: !options.dryRun,
       sourceRuns: baseline.sourceRuns,
     };
     if (!options.dryRun) {
@@ -563,7 +564,7 @@ async function main(): Promise<void> {
     added: difference(candidateIds, previousIds),
     removed: difference(previousIds, candidateIds),
     validationErrors,
-    published: !options.dryRun && validationErrors.length === 0,
+    snapshotWritten: false,
     sourceRuns,
   };
   atomicJsonWrite(reportPath, report);
@@ -573,6 +574,8 @@ async function main(): Promise<void> {
   if (!options.dryRun) {
     atomicJsonWrite(snapshotPath, candidate);
     writeOrganizationCatalog(candidate.jobs, candidate.generatedAt);
+    report.snapshotWritten = true;
+    atomicJsonWrite(reportPath, report);
   }
   console.log(JSON.stringify(report, null, 2));
 }

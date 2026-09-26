@@ -7,11 +7,17 @@ import { sourceImageFor } from "../source-image";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import { findComposedJob } from "@/composition/runtime";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
+import {
+  employerName,
+  findKnownJob,
+  getKnownJobSlugs,
+} from "@/jobs/publicIndex";
 
 const SITE_URL = "https://buffaloprojects.com";
 
 export const dynamicParams = false;
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ jobId: string }>;
@@ -39,15 +45,20 @@ function descriptionFor(
 }
 
 export function generateStaticParams() {
-  return getBuffaloNowProjection().data.jobs.map((job) => ({
-    jobId: job.detailPath.split("/").at(-1) ?? job.id,
-  }));
+  return getKnownJobSlugs().map((jobId) => ({ jobId }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { jobId } = await params;
   const composed = findComposedJob(jobId);
   if (!composed) {
+    const known = findKnownJob(jobId);
+    if (known && !isJobEvidenceCurrent(known.checkedAt)) {
+      return {
+        title: `${known.title ?? "Job listing"} — source check pending`,
+        robots: { index: false, follow: true },
+      };
+    }
     return {
       title: "Opening not found",
       robots: { index: false, follow: false },
@@ -78,6 +89,45 @@ export default async function JobDetailPage({ params }: Props) {
   const { jobId } = await params;
   const composed = findComposedJob(jobId);
   if (!composed) {
+    const known = findKnownJob(jobId);
+    if (known && !isJobEvidenceCurrent(known.checkedAt)) {
+      return (
+        <PublicDetail
+          structuredData={[]}
+          backHref="/jobs"
+          kind="job"
+          backLabel="All jobs"
+          eyebrow="Listing paused"
+          title={known.title ?? "Job listing"}
+          subtitle={employerName(known)}
+          summary={`This listing needs a new source check. The last source check was ${formatDate(known.checkedAt)}. We paused it because that evidence is out of date.`}
+          media={{ monogram: "BP" }}
+          section={{
+            id: "listing-status",
+            title: "Source check pending",
+            lead: "We cannot currently confirm that this opening is still available.",
+            facts: [["Last checked", formatDate(known.checkedAt)]],
+            notices: [
+              <span key="status">
+                The source may still list this role. Buffalo Projects will show
+                it again after a current source check.
+              </span>,
+            ],
+          }}
+          aside={
+            <aside className={`${styles["card"]} ${styles["aside"]}`}>
+              <h2 className={styles["asideTitle"]}>Keep looking</h2>
+              <p className={styles["trust"]}>
+                Browse listings with current source checks.
+              </p>
+              <Link href="/jobs" className={styles["primary"]}>
+                View current jobs
+              </Link>
+            </aside>
+          }
+        />
+      );
+    }
     notFound();
   }
   const { view: compiledJob } = composed;

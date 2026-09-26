@@ -8,6 +8,7 @@ import {
   PUBLIC_UTILITY_LINKS,
 } from "@/components/public/publicNavigation";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
+import { INDEXABLE_JOBS } from "@/jobs/publicIndex";
 
 import { GET as getAgentsGuide } from "../agents.md/route";
 import manifest from "../manifest";
@@ -74,16 +75,21 @@ describe("public discovery metadata", () => {
         entry.url.endsWith("/methodology/jobs-and-events"),
       ),
     ).toBe(true);
-    expect(entries.some((entry) => /\/jobs\/[a-z0-9-]+$/.test(entry.url))).toBe(
-      true,
+    const jobDetailEntries = entries.filter((entry) =>
+      /\/jobs\/[a-z0-9-]+$/.test(entry.url),
     );
-    expect(
-      entries.some(
-        (entry) =>
-          /\/jobs\/(employer|location|sector)\/[a-z0-9-]+$/.test(entry.url) &&
-          entry.lastModified !== undefined,
-      ),
-    ).toBe(true);
+    const jobCollectionEntries = entries.filter(
+      (entry) =>
+        /\/jobs\/(employer|location|sector)\/[a-z0-9-]+$/.test(entry.url) &&
+        entry.lastModified !== undefined,
+    );
+    if (INDEXABLE_JOBS.length > 0) {
+      expect(jobDetailEntries.length).toBeGreaterThan(0);
+      expect(jobCollectionEntries.length).toBeGreaterThan(0);
+    } else {
+      expect(jobDetailEntries).toEqual([]);
+      expect(jobCollectionEntries).toEqual([]);
+    }
     expect(
       entries.some((entry) => /\/events\/[a-z0-9-]+$/.test(entry.url)),
     ).toBe(true);
@@ -235,11 +241,14 @@ describe("public discovery metadata", () => {
     ).toBeUndefined();
   });
 
-  it("keeps public machine freshness tied to the published jobs snapshot", async () => {
+  it("keeps dynamic machine freshness current and gives static guides a live-status pointer", async () => {
     const agentsText = await getAgentsGuide().text();
     expect(agentsText).toContain(PUBLIC_JOBS_MACHINE_STATUS);
-    expect(llmsText.replace(/\s+/g, " ")).toContain(PUBLIC_JOBS_MACHINE_STATUS);
-    expect(machineManifest.current_status.jobs).toContain(
+    const liveJobsStatus = "https://buffaloprojects.com/api/jobs?limit=1";
+    expect(llmsText).toContain(liveJobsStatus);
+    expect(machineManifest.current_status.jobs).toContain(liveJobsStatus);
+    expect(llmsText).not.toContain(PUBLIC_JOBS_MACHINE_STATUS);
+    expect(machineManifest.current_status.jobs).not.toContain(
       PUBLIC_JOBS_MACHINE_STATUS,
     );
     expect(homepageSource).toContain(

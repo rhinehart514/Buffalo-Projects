@@ -29,6 +29,7 @@ import {
 } from "./eventPresentation";
 import { MapNavigation } from "./MapNavigation";
 import {
+  filterPublicMapItemOpenings,
   filterPublicMapFieldItems,
   isPublicMapObjectInspectorProjection,
   type PublicMapFieldProjection,
@@ -137,6 +138,42 @@ interface MixedResultGroup {
   id: "organizations" | "openings" | "events" | "places";
   label: string;
   items: PublicMapFieldItem[];
+}
+
+interface GuestImportOutcome {
+  imported: number;
+  alreadySaved: number;
+  unavailable: number;
+  failed: number;
+}
+
+function countLabel(count: number, singular: string): string {
+  return `${count.toLocaleString("en-US")} ${count === 1 ? singular : `${singular}s`}`;
+}
+
+function guestImportOutcomeCopy(outcome: GuestImportOutcome): string {
+  const copy: string[] = [];
+  if (outcome.imported > 0) {
+    copy.push(
+      `${countLabel(outcome.imported, "saved item")} added to your account`,
+    );
+  }
+  if (outcome.alreadySaved > 0) {
+    copy.push(
+      `${countLabel(outcome.alreadySaved, "saved item")} already in your account`,
+    );
+  }
+  if (outcome.unavailable > 0) {
+    copy.push(
+      `${countLabel(outcome.unavailable, "saved item")} kept in this browser because current details are unavailable`,
+    );
+  }
+  if (outcome.failed > 0) {
+    copy.push(
+      `${countLabel(outcome.failed, "saved item")} could not be added. Try again`,
+    );
+  }
+  return copy.length ? `${copy.join(". ")}.` : "No saved items were added.";
 }
 
 function groupMixedResults(
@@ -482,6 +519,7 @@ function ResultRow({
 
 function Inspector({
   item,
+  query,
   groupPosition,
   groupCount,
   onPrevious,
@@ -493,6 +531,7 @@ function Inspector({
   inspectorRef,
 }: {
   item: PublicMapItem;
+  query: string;
   groupPosition: number;
   groupCount: number;
   onPrevious: () => void;
@@ -505,6 +544,10 @@ function Inspector({
 }) {
   const reduce = useReducedMotion();
   const present = useIsPresent();
+  const openings = filterPublicMapItemOpenings(item, query);
+  const hasOpeningFilter = Boolean(
+    item.openings?.length && openings.length !== item.openings.length,
+  );
   const geometries = itemMapGeometries(item);
   const placementCount = geometries.length;
   const primaryGeometry = geometries[0] ?? null;
@@ -691,14 +734,18 @@ function Inspector({
         {item.kind === "job" && item.openings ? (
           <section
             className={styles["openingPreview"]}
-            aria-label="Current openings"
+            aria-label={
+              hasOpeningFilter ? "Matching openings" : "Current openings"
+            }
           >
             <div className={styles["openingPreviewHeading"]}>
-              <strong>Current openings</strong>
-              <span>{item.openings.length.toLocaleString("en-US")}</span>
+              <strong>
+                {hasOpeningFilter ? "Matching openings" : "Current openings"}
+              </strong>
+              <span>{openings.length.toLocaleString("en-US")}</span>
             </div>
             <ul>
-              {item.openings.map((opening) => (
+              {openings.map((opening) => (
                 <li key={opening.id}>
                   <Link href={opening.detailPath}>
                     <span>
@@ -710,7 +757,8 @@ function Inspector({
                 </li>
               ))}
             </ul>
-            {item.detailPath && item.openings.length > 4 ? (
+            {item.detailPath &&
+            (item.openings.length > 4 || hasOpeningFilter) ? (
               <Link
                 href={item.detailPath}
                 className={styles["allOpeningsLink"]}
@@ -792,10 +840,15 @@ function Inspector({
 
 export function PublicMapShell({
   field,
+  jobsEvidence,
   nowIso = new Date().toISOString(),
   liveClock = false,
 }: {
   field: PublicMapFieldProjection;
+  jobsEvidence?: {
+    status: "current" | "partial" | "expired" | "empty";
+    checkedAt: string | null;
+  };
   nowIso?: string;
   liveClock?: boolean;
 }) {
@@ -808,11 +861,16 @@ export function PublicMapShell({
   useEffect(() => {
     setCohortsVisible(cohortsRequested);
   }, [cohortsRequested]);
-  const initialView = useMemo(
-    () =>
-      readPublicMapView(pathname, new URLSearchParams(searchParams.toString())),
-    [pathname, searchParams],
-  );
+  const initialView = useMemo(() => {
+    const view = readPublicMapView(
+      pathname,
+      new URLSearchParams(searchParams.toString()),
+    );
+    // Places no longer has a public lens; old links open current discovery.
+    return view.layers.length === 1 && view.layers[0] === "place"
+      ? { ...view, layers: LAYERS.map(({ id }) => id) }
+      : view;
+  }, [pathname, searchParams]);
   const [layers, setLayers] = useState<PublicMapLayer[]>(initialView.layers);
   const [query, setQuery] = useState(initialView.query);
   const [composerFocused, setComposerFocused] = useState(false);
@@ -883,11 +941,15 @@ export function PublicMapShell({
     saved,
     toggle: toggleSaved,
     account: accountSaves,
+    guestImport,
   } = useSavedMapItems();
   const introduction = useMapIntroduction(
     pathname === "/" && searchParams.size === 0,
   );
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [guestImportMessage, setGuestImportMessage] = useState<string | null>(
+    null,
+  );
   const saveExplainedRef = useRef(false);
   async function saveItem(id: string) {
     if (accountSaves && saved.has(id)) {
@@ -917,6 +979,39 @@ export function PublicMapShell({
     const timer = window.setTimeout(() => setSaveNotice(null), 6500);
     return () => window.clearTimeout(timer);
   }, [saveNotice]);
+  useEffect(() => {
+    if (!guestImportMessage) {
+      return;
+    }
+    const timer = window.setTimeout(() => setGuestImportMessage(null), 6500);
+    return () => window.clearTimeout(timer);
+  }, [guestImportMessage]);
+
+  async function importGuestSaves() {
+    if (!guestImport) {
+      return;
+    }
+    setSaveNotice(null);
+    setGuestImportMessage(null);
+    const outcome = await guestImport.importAll();
+    setGuestImportMessage(guestImportOutcomeCopy(outcome));
+  }
+
+  function keepGuestSavesOnDevice() {
+    guestImport?.keepOnDevice();
+    setGuestImportMessage(null);
+  }
+
+  function forgetUnavailableGuestSaves() {
+    if (!guestImport || guestImport.unavailableCount === 0) {
+      return;
+    }
+    const count = guestImport.unavailableCount;
+    guestImport.forgetUnavailable();
+    setGuestImportMessage(
+      `${countLabel(count, "saved item")} removed from this browser.`,
+    );
+  }
   const handleMapReady = useCallback(() => setMapState("ready"), []);
   const handleMapUnavailable = useCallback(
     () => setMapState("unavailable"),
@@ -1033,6 +1128,22 @@ export function PublicMapShell({
     return savedOnly ? matches.filter((item) => saved.has(item.id)) : matches;
   }, [deferredQuery, items, layers, saved, savedOnly]);
   const eventOnly = layers.length === 1 && layers[0] === "event";
+  const jobEvidenceExpired =
+    layers.length === 1 &&
+    layers[0] === "job" &&
+    jobsEvidence?.status === "expired";
+  const jobCheckedAt = jobsEvidence?.checkedAt
+    ? new Date(jobsEvidence.checkedAt)
+    : null;
+  const lastJobCheck =
+    jobCheckedAt && !Number.isNaN(jobCheckedAt.getTime())
+      ? new Intl.DateTimeFormat("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "UTC",
+        }).format(jobCheckedAt)
+      : null;
   const visibleItems = useMemo(
     () =>
       eventOnly
@@ -1126,18 +1237,14 @@ export function PublicMapShell({
   );
   const resultCountLabel =
     layers.length === 1 && layers[0] === "job"
-      ? `${openingCount.toLocaleString("en-US")} openings · ${resultItems.length.toLocaleString("en-US")} ${resultItems.length === 1 ? "organization" : "organizations"}`
+      ? `${countLabel(openingCount, "opening")} · ${countLabel(resultItems.length, "organization")}`
       : layers.length === 1 && layers[0] === "event"
-        ? `${eventCount.toLocaleString("en-US")} events`
+        ? countLabel(eventCount, "event")
         : layers.length === 1 && layers[0] === "place"
           ? `${placeCount.toLocaleString("en-US")} verified ${placeCount === 1 ? "place" : "places"}`
           : [
-              openingCount
-                ? `${openingCount.toLocaleString("en-US")} jobs`
-                : null,
-              eventCount
-                ? `${eventCount.toLocaleString("en-US")} events`
-                : null,
+              openingCount ? countLabel(openingCount, "job") : null,
+              eventCount ? countLabel(eventCount, "event") : null,
               "2 cohorts",
             ]
               .filter((value): value is string => Boolean(value))
@@ -1425,6 +1532,97 @@ export function PublicMapShell({
                 ) : null}
               </Button>
 
+              {guestImport && !saveNotice ? (
+                <div
+                  className={[
+                    styles["saveNotice"],
+                    styles["saveImportNotice"],
+                  ].join(" ")}
+                  role="region"
+                  aria-label="Browser saved items"
+                  data-import-status={guestImport.status}
+                >
+                  <strong>
+                    {guestImport.count.toLocaleString("en-US")} saved on this
+                    browser
+                  </strong>
+                  <p>
+                    Add them to your account so they are available wherever you
+                    sign in.
+                  </p>
+                  {guestImportMessage ? (
+                    <p role="status" aria-live="polite">
+                      {guestImportMessage}
+                    </p>
+                  ) : guestImport.status === "importing" ? (
+                    <p role="status" aria-live="polite">
+                      Adding saved items to your account…
+                    </p>
+                  ) : null}
+                  <div className={styles["saveImportActions"]}>
+                    {guestImport.unavailableCount < guestImport.count ||
+                    guestImport.status === "error" ? (
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        status={
+                          guestImport.status === "importing"
+                            ? "pending"
+                            : undefined
+                        }
+                        disabled={guestImport.status === "importing"}
+                        onClick={() => void importGuestSaves()}
+                      >
+                        {guestImport.status === "error"
+                          ? "Try again"
+                          : "Add to my account"}
+                      </Button>
+                    ) : null}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={guestImport.status === "importing"}
+                      onClick={keepGuestSavesOnDevice}
+                    >
+                      Not now
+                    </Button>
+                  </div>
+                  {guestImport.unavailableCount > 0 ? (
+                    <div className={styles["saveImportUnavailable"]}>
+                      <p>
+                        {countLabel(guestImport.unavailableCount, "saved item")}{" "}
+                        cannot be added from the current map.{" "}
+                        {guestImport.unavailableCount === 1
+                          ? "It remains saved in this browser."
+                          : "They remain saved in this browser."}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={forgetUnavailableGuestSaves}
+                      >
+                        Remove from browser
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+              {!guestImport && guestImportMessage && !saveNotice ? (
+                <div
+                  className={[
+                    styles["saveNotice"],
+                    styles["saveImportResult"],
+                  ].join(" ")}
+                  role="status"
+                  aria-live="polite"
+                  aria-label="Save import result"
+                >
+                  {guestImportMessage}
+                </div>
+              ) : null}
               {saveNotice ? (
                 <div
                   className={styles["saveNotice"]}
@@ -1636,18 +1834,22 @@ export function PublicMapShell({
                   <strong>
                     {savedOnly
                       ? savedEmptyCopy(layers)
-                      : eventOnly
-                        ? eventScopeEmptyCopy(eventTimeScope).title
-                        : emptyCopy(layers)}
+                      : jobEvidenceExpired
+                        ? "Job source checks are out of date."
+                        : eventOnly
+                          ? eventScopeEmptyCopy(eventTimeScope).title
+                          : emptyCopy(layers)}
                   </strong>
                   <p>
                     {savedOnly
                       ? "Turn off Saved to return to every published result."
-                      : eventOnly
-                        ? eventScopeEmptyCopy(eventTimeScope).detail
-                        : query
-                          ? "Try a shorter phrase or clear the search."
-                          : "Turn on another layer."}
+                      : jobEvidenceExpired
+                        ? `We’ve paused these listings until the sources are checked again.${lastJobCheck ? ` Last checked ${lastJobCheck}.` : ""}`
+                        : eventOnly
+                          ? eventScopeEmptyCopy(eventTimeScope).detail
+                          : query
+                            ? "Try a shorter phrase or clear the search."
+                            : "Turn on another layer."}
                   </p>
                 </div>
               )}
@@ -1735,6 +1937,7 @@ export function PublicMapShell({
           <Inspector
             key={selected.id}
             item={inspectorProjection.data.item}
+            query={deferredQuery}
             groupPosition={Math.max(selectedGroupPosition, 0)}
             groupCount={selectedGroup.length}
             onPrevious={() => moveWithinSelectedGroup(-1)}

@@ -841,7 +841,7 @@ function organizationPlacements(
   jobs: readonly PublicMapJobInput[],
 ): PublicMapPlacement[] {
   const placements = new Map<string, PublicMapPlacement>();
-  for (const job of jobs) {
+  for (const [openingIndex, job] of jobs.entries()) {
     if (/\bremote\b|\bonline\b/i.test(job.location ?? "")) {
       continue;
     }
@@ -855,6 +855,7 @@ function organizationPlacements(
       placements.set(key, {
         geometry,
         count: (existing?.count ?? 0) + 1,
+        openingIndexes: [...(existing?.openingIndexes ?? []), openingIndex],
       });
     }
   }
@@ -887,7 +888,7 @@ function buildJobOrganization(
   );
   const primary = ordered[0]!;
   const location = primary.location ?? "Location not published";
-  const mapPlacements = organizationPlacements(jobs);
+  const mapPlacements = organizationPlacements(ordered);
   const hasVerifiedPlace = mapPlacements.some(
     (placement) => placement.geometry.precision === "address",
   );

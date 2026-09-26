@@ -41,6 +41,12 @@ export interface PublicMapOpening {
   annualMinimumPay: number | null;
 }
 
+/** Public-safe search evidence for one opening on an aggregate hiring item. */
+export interface PublicMapOpeningSearch {
+  id: string;
+  text: string;
+}
+
 export interface PublicMapSource {
   id: string;
   name: string;
@@ -51,6 +57,8 @@ export interface PublicMapPlacement {
   geometry: PublicMapGeometry;
   /** Number of current source-owned records that name this geography. */
   count: number;
+  /** Opening positions represented at this geography, in the organization order. */
+  openingIndexes?: readonly number[];
 }
 
 export interface PublicMapSpaceReference {
@@ -85,6 +93,8 @@ export interface PublicMapFieldItem {
   recordCount: number;
   /** Precompiled public facts used by accountless field filtering. */
   searchText: string;
+  /** Compact per-opening evidence used to count role matches without full records. */
+  openingSearch?: readonly PublicMapOpeningSearch[];
 }
 
 export interface PublicMapItem {

@@ -1,4 +1,4 @@
-import { isPostingActiveAtRead } from "./activeEvidence";
+import { isJobEvidenceCurrent, isPostingActiveAtRead } from "./activeEvidence";
 import type {
   CompensationPeriod,
   CompensationProvenance,
@@ -66,7 +66,7 @@ export function disclosedPayFloor(
 }
 
 export function isPublishableActive(
-  posting: NormalizedJobPosting,
+  posting: NormalizedJobPosting & { checkedAt?: unknown },
   now: Date,
 ): boolean {
   return Boolean(
@@ -74,7 +74,8 @@ export function isPublishableActive(
     posting.sourceId.trim() &&
     posting.applicationUrl?.trim() &&
     isPublicUrl(posting.applicationUrl) &&
-    isPostingActiveAtRead(posting, now),
+    isPostingActiveAtRead(posting, now) &&
+    isJobEvidenceCurrent(posting.checkedAt, now),
   );
 }
 

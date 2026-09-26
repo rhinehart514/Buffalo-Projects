@@ -52,6 +52,24 @@ export function buildJobOrganizationCatalog(
     ]),
   );
   const activeById = new Map<string, PublishedJob[]>();
+  // The durable catalog may predate the current source-scoped ID format.
+  // Preserve a uniquely established name/source identity; never join names
+  // across sources or choose between conflicting prior identities.
+  const previousIdentities = new Map<string, string | null>();
+  const identityKey = (name: string, sourceId: string) =>
+    JSON.stringify([sourceId, name.trim().toLocaleLowerCase()]);
+  for (const record of previous?.organizations ?? []) {
+    for (const sourceId of record.sourceIds) {
+      for (const name of [record.name, ...record.aliases]) {
+        const key = identityKey(name, sourceId);
+        const existing = previousIdentities.get(key);
+        previousIdentities.set(
+          key,
+          existing === undefined || existing === record.id ? record.id : null,
+        );
+      }
+    }
+  }
 
   for (const job of jobs) {
     const name = employerName(job);
@@ -60,7 +78,9 @@ export function buildJobOrganizationCatalog(
         `Job ${job.id ?? job.externalId ?? "unknown"} does not identify a hiring organization`,
       );
     }
-    const id = jobOrganizationId(name, job.sourceId);
+    const id =
+      previousIdentities.get(identityKey(name, job.sourceId)) ??
+      jobOrganizationId(name, job.sourceId);
     const active = activeById.get(id);
     if (active) {
       active.push(job);

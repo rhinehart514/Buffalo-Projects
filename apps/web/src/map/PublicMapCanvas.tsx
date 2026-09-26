@@ -535,6 +535,27 @@ export function PublicMapCanvas({
   const areaGroups = useMemo(() => buildMapAreaGroups(items), [items]);
   const areaGroupsByKeyRef = useRef(new Map<string, MapAreaGroup>());
   const dataRef = useRef(featureCollections);
+  const selectedItem = items.find((item) => item.id === selectedId);
+  const selectedGeometry =
+    selectedPlacementRef.current?.itemId === selectedId
+      ? selectedPlacementRef.current.geometry
+      : itemGeometries(selectedItem)[0];
+  const selectedFocusKey =
+    selectedItem && selectedGeometry
+      ? `${selectedItem.id}|${mapGeometryLocationKey(selectedGeometry)}`
+      : null;
+  const selectedPopupKey =
+    selectedItem && selectedFocusKey
+      ? [
+          selectedFocusKey,
+          selectedItem.kind,
+          selectedItem.title,
+          selectedItem.organization,
+          selectedItem.markerImage?.src ?? "",
+          selectedGeometry?.label ?? "",
+          selectedItem.recordCount,
+        ].join("|")
+      : null;
 
   useEffect(() => {
     selectRef.current = onSelect;
@@ -944,30 +965,44 @@ export function PublicMapCanvas({
 
   useEffect(() => {
     const map = mapRef.current;
-    const selected = items.find((item) => item.id === selectedId);
-    if (selectedPlacementRef.current?.itemId !== selectedId) {
+    if (selectedPlacementRef.current?.itemId !== selectedIdRef.current) {
       selectedPlacementRef.current = null;
     }
-    const selectedGeometry =
+    const selected = itemsRef.current.find(
+      (item) => item.id === selectedIdRef.current,
+    );
+    const geometry =
       selectedPlacementRef.current?.geometry ?? itemGeometries(selected)[0];
-    selectedPopupRef.current?.remove();
-    selectedPopupRef.current = null;
-    if (!map || !selected || !selectedGeometry) {
+    if (!map || !selected || !geometry || !map.isStyleLoaded()) {
       return;
     }
-    focusMapItem(map, selectedGeometry);
+    focusMapItem(map, geometry);
+  }, [selectedFocusKey]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    selectedPopupRef.current?.remove();
+    selectedPopupRef.current = null;
+    const selected = itemsRef.current.find(
+      (item) => item.id === selectedIdRef.current,
+    );
+    const geometry =
+      selectedPlacementRef.current?.geometry ?? itemGeometries(selected)[0];
+    if (!map || !selected || !geometry || !selectedPopupKey) {
+      return;
+    }
     selectedPopupRef.current = createSelectionPopup(
       map,
       selected,
-      selectedGeometry,
-      onOpenDetails,
-      onClearSelection,
+      geometry,
+      () => openDetailsRef.current(),
+      () => clearSelectionRef.current(),
     );
     return () => {
       selectedPopupRef.current?.remove();
       selectedPopupRef.current = null;
     };
-  }, [items, onClearSelection, onOpenDetails, selectedId]);
+  }, [selectedPopupKey]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) {

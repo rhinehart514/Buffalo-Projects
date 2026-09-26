@@ -721,6 +721,43 @@ describe("PublicMapCanvas", () => {
     ).not.toHaveAttribute("data-temporal-state");
   });
 
+  it("updates a selected popup without refocusing for equivalent items or callbacks", () => {
+    const { props, rerender } = renderCanvas({ selectedId: "venue:1" });
+    const map = maplibreMock.Map.instances[0]!;
+    act(() => map.emit("style.load"));
+    map.easeTo.mockClear();
+
+    rerender(
+      <PublicMapCanvas
+        {...props}
+        items={items.map((item) => ({ ...item }))}
+        onOpenDetails={vi.fn()}
+        onClearSelection={vi.fn()}
+      />,
+    );
+    expect(map.easeTo).not.toHaveBeenCalled();
+
+    const onOpenDetails = vi.fn();
+    rerender(
+      <PublicMapCanvas
+        {...props}
+        items={items.map((item) =>
+          item.id === "venue:1" ? { ...item, title: "Updated place" } : item,
+        )}
+        onOpenDetails={onOpenDetails}
+      />,
+    );
+    expect(
+      document.querySelector(".bp-selection-card strong"),
+    ).toHaveTextContent("Updated place");
+    fireEvent.click(screen.getByRole("button", { name: "View place" }));
+    expect(onOpenDetails).toHaveBeenCalledOnce();
+    expect(map.easeTo).not.toHaveBeenCalled();
+
+    rerender(<PublicMapCanvas {...props} selectedId="job:1" />);
+    expect(map.easeTo).toHaveBeenCalledOnce();
+  });
+
   it("preserves map availability when neighborhood geography fails and hides edge markers", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     maplibreMock.Map.throwNeighborhood = true;

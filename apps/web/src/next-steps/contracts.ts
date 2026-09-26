@@ -18,6 +18,17 @@ export const savedContextSchema = z.object({
 export const nextStepMutationSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("intention"), ...intentionSchema.shape }),
   z.object({ action: z.literal("save"), id: mapIdentity }),
+  z.object({
+    action: z.literal("import-saves"),
+    ids: z
+      .array(mapIdentity)
+      .min(1)
+      .max(100)
+      .refine(
+        (ids) => new Set(ids).size === ids.length,
+        "Save IDs must be unique",
+      ),
+  }),
   z.object({ action: z.literal("remove"), id: mapIdentity }),
   z.object({
     action: z.literal("context"),
@@ -25,6 +36,11 @@ export const nextStepMutationSchema = z.discriminatedUnion("action", [
     ...savedContextSchema.shape,
   }),
 ]);
+export interface SavedOpportunityImportResult {
+  imported: string[];
+  alreadySaved: string[];
+  unavailable: string[];
+}
 export type Intention = z.infer<typeof intentionSchema>;
 export interface SavedOpportunity {
   id: string;

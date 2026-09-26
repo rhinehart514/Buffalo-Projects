@@ -61,6 +61,7 @@ export function getPublicMapFieldProjection(
         places: items.filter((item) => item.layers?.includes("place")).length,
       },
       items,
+      jobsEvidence: buffaloNow.data.jobsEvidence,
     },
   });
 }

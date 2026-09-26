@@ -21,6 +21,8 @@ export interface ParsedActiveDeadline {
   day: number;
 }
 
+export const MAX_JOB_EVIDENCE_AGE_MS = 14 * 24 * 60 * 60 * 1_000;
+
 const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const ISO_DATETIME_PATTERN =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2})$/;
@@ -211,4 +213,31 @@ export function isPostingActiveAtRead(
   return parsed.dateOnly
     ? dateKey(parsed.timestamp) >= dateKey(readAt.getTime())
     : parsed.timestamp > readAt.getTime();
+}
+
+/**
+ * A published observation remains usable only for the same bounded window used
+ * when a failed refresh retains its previous source inventory.
+ */
+export function isJobEvidenceCurrent(
+  checkedAt: unknown,
+  now: Date | string = new Date(),
+): boolean {
+  if (typeof checkedAt !== "string") {
+    return false;
+  }
+  const checkedTimestamp = new Date(checkedAt).getTime();
+  const dateOnlyNow = typeof now === "string" ? parseActiveDeadline(now) : null;
+  const readTimestamp =
+    dateOnlyNow?.dateOnly === true
+      ? dateOnlyNow.timestamp
+      : (now instanceof Date ? now : new Date(now)).getTime();
+  if (
+    Number.isNaN(checkedTimestamp) ||
+    Number.isNaN(readTimestamp) ||
+    checkedTimestamp > readTimestamp
+  ) {
+    return false;
+  }
+  return readTimestamp - checkedTimestamp <= MAX_JOB_EVIDENCE_AGE_MS;
 }

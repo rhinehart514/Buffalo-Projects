@@ -6,7 +6,13 @@ export interface PublicMapPageProps {
 }
 
 export function PublicMapPage({ field }: PublicMapPageProps) {
+  const nowIso = new Date().toISOString();
   return (
-    <PublicMapShell field={field} nowIso={new Date().toISOString()} liveClock />
+    <PublicMapShell
+      field={field}
+      nowIso={nowIso}
+      jobsEvidence={field.data.jobsEvidence}
+      liveClock
+    />
   );
 }

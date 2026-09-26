@@ -13,6 +13,8 @@ interface Props {
   params: Promise<{ employer: string }>;
 }
 
+export const revalidate = 3600;
+
 export function generateStaticParams() {
   return listJobCollectionSlugs("employer", getBuffaloNowProjection()).map(
     (employer) => ({ employer }),
