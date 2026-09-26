@@ -9,6 +9,11 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { z } from "zod";
+
+const cachedJsonSchema = z.json();
+export type CachedJsonValue = z.infer<typeof cachedJsonSchema>;
+
 /** Folds typography, Markdown markup, whitespace, and case. */
 export function normalizeForQuote(text: string): string {
   return text
@@ -28,7 +33,7 @@ export function isQuoted(quote: string, source: string): boolean {
 }
 
 export interface ExtractionCache {
-  read(key: string): Promise<unknown>;
+  read(key: string): Promise<CachedJsonValue | undefined>;
   write(key: string, value: unknown): Promise<void>;
 }
 
@@ -38,7 +43,7 @@ export function fileExtractionCache(directory: string): ExtractionCache {
   return {
     async read(key) {
       try {
-        return JSON.parse(await readFile(path(key), "utf8")) as unknown;
+        return cachedJsonSchema.parse(JSON.parse(await readFile(path(key), "utf8")));
       } catch {
         return undefined;
       }

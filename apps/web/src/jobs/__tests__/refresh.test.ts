@@ -10,6 +10,7 @@ import {
   dedupePublishedJobs,
   pruneExpiredUnattemptedJobs,
   validatePublishedSnapshot,
+  canonicalListingKey,
 } from "../refresh";
 
 const NOW = new Date("2026-08-10T12:00:00.000Z");
@@ -48,6 +49,16 @@ function job(
 }
 
 describe("jobs snapshot publication", () => {
+  it("keeps posting ids in URLs while removing tracking parameters", () => {
+    expect(
+      canonicalListingKey(
+        "https://example.com/careers?job=123&utm_source=mail",
+      ),
+    ).toBe("example.com/careers?job=123");
+    expect(canonicalListingKey("https://example.com/careers?job=456")).not.toBe(
+      canonicalListingKey("https://example.com/careers?job=123"),
+    );
+  });
   it("replaces a source after a complete, publishable scan", () => {
     const result = applyCollectedPartition(
       [job("old")],

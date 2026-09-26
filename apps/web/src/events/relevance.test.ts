@@ -4,7 +4,10 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import type { ExtractionCache } from "@/services/groundedExtraction";
+import type {
+  CachedJsonValue,
+  ExtractionCache,
+} from "@/services/groundedExtraction";
 import { emptyJevStats } from "@/services/jev";
 import { choiceAnswer, fakeJev, noulAnswer, scoreAnswer } from "@/test/fakeJev";
 
@@ -32,11 +35,11 @@ const parsed = parseIcsFeed(
 );
 
 function memoryCache(): ExtractionCache {
-  const store = new Map<string, unknown>();
+  const store = new Map<string, CachedJsonValue>();
   return {
     read: async (key) => store.get(key),
     write: async (key, value) => {
-      store.set(key, value);
+      store.set(key, z.json().parse(value));
     },
   };
 }

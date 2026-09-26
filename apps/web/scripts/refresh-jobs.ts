@@ -1,12 +1,6 @@
 #!/usr/bin/env tsx
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,7 +13,10 @@ import {
   considerScanCompleteness,
 } from "../src/jobs/collectors";
 import { collectConfiguredSource } from "../src/jobs/acquisition";
-import { isPostingActiveAtRead } from "../src/jobs/activeEvidence";
+import {
+  hasUnparsedDeadline,
+  isPostingActiveAtRead,
+} from "../src/jobs/activeEvidence";
 import {
   refreshJobClassifications,
   type JobClassificationReport,
@@ -51,12 +48,11 @@ import {
   type PublishedJobsSnapshot,
 } from "../src/jobs/schema";
 import type { RawJobPosting, RawJobSource } from "../src/jobs/types";
-import {
-  buildJobOrganizationCatalog,
-  type JobOrganizationCatalog,
-} from "../src/organizations/jobOrganizations";
 import { fileExtractionCache } from "../src/services/groundedExtraction";
 import { jevRunner, rateLimited } from "../src/services/jev";
+
+import { atomicJsonWrite } from "./atomic-write";
+import { writeJobOrganizationCatalog } from "./job-organization-catalog";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(scriptDir, "..");
@@ -117,6 +113,7 @@ interface RefreshReport {
   facts: JobFactsReport | null;
   dedupe: JobDedupeReport | null;
   classifications: JobClassificationReport | null;
+  unparsedDeadlineCount: number;
 }
 
 const rateLimitWaits: RefreshReport["rateLimitWaits"] = {};
@@ -146,32 +143,6 @@ function readSnapshot(): PublishedJobsSnapshot | null {
   }
   return PublishedJobsSnapshotSchema.parse(
     JSON.parse(readFileSync(snapshotPath, "utf8")),
-  );
-}
-
-function atomicJsonWrite(path: string, value: unknown): void {
-  mkdirSync(dirname(path), { recursive: true });
-  const temporaryPath = `${path}.tmp`;
-  writeFileSync(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
-  renameSync(temporaryPath, path);
-}
-
-function readOrganizationCatalog(): JobOrganizationCatalog | null {
-  if (!existsSync(organizationSnapshotPath)) {
-    return null;
-  }
-  return JSON.parse(
-    readFileSync(organizationSnapshotPath, "utf8"),
-  ) as JobOrganizationCatalog;
-}
-
-function writeOrganizationCatalog(
-  jobs: readonly PublishedJob[],
-  generatedAt: string,
-): void {
-  atomicJsonWrite(
-    organizationSnapshotPath,
-    buildJobOrganizationCatalog(readOrganizationCatalog(), jobs, generatedAt),
   );
 }
 
@@ -280,6 +251,9 @@ async function configuredPartition(
           ? "JSON-LD configuration proves a detail page, not a complete source inventory"
           : failureSummary || null,
       allowLargeIncrease: acceptGrowth,
+      unparsedDeadlineCount: result.jobs.filter((job) =>
+        hasUnparsedDeadline(job.deadline),
+      ).length,
     };
   } catch (error) {
     return {
@@ -297,6 +271,7 @@ async function configuredPartition(
 
 async function fortyThreeNorthPartition(
   attemptedAt: string,
+  acceptGrowth: boolean,
 ): Promise<CollectedSourcePartition> {
   try {
     const source = {
@@ -336,6 +311,10 @@ async function fortyThreeNorthPartition(
       jobs,
       observed: result.jobs.length,
       reason,
+      allowLargeIncrease: acceptGrowth,
+      unparsedDeadlineCount: result.jobs.filter((job) =>
+        hasUnparsedDeadline(job.deadline),
+      ).length,
     };
   } catch (error) {
     return {
@@ -456,6 +435,7 @@ async function main(): Promise<void> {
       facts: null,
       dedupe: null,
       classifications: null,
+      unparsedDeadlineCount: 0,
     };
     atomicJsonWrite(reportPath, report);
     if (validationErrors.length > 0) {
@@ -484,7 +464,7 @@ async function main(): Promise<void> {
   );
   const partitions = [
     ...(includeFortyThreeNorth
-      ? [await fortyThreeNorthPartition(attemptedAt)]
+      ? [await fortyThreeNorthPartition(attemptedAt, options.acceptGrowth)]
       : []),
     ...configuredPartitions,
   ];
@@ -536,9 +516,14 @@ async function main(): Promise<void> {
     sourceRuns,
   };
   const validationErrors = snapshotErrors(candidate);
+  const comparableBaseline = pruneExpiredUnattemptedJobs(
+    baseline.jobs,
+    new Set(attemptedRuns.keys()),
+    now,
+  ).filter((job) => isPostingActiveAtRead(job, now));
   if (
-    baseline.jobs.length > 0 &&
-    candidate.jobs.length < Math.floor(baseline.jobs.length * 0.7)
+    comparableBaseline.length > 0 &&
+    candidate.jobs.length < Math.floor(comparableBaseline.length * 0.7)
   ) {
     validationErrors.push("aggregate posting count fell by more than 30%");
   }
@@ -560,6 +545,10 @@ async function main(): Promise<void> {
     facts: withFacts.report,
     dedupe: deduped.report,
     classifications: classified.report,
+    unparsedDeadlineCount: partitions.reduce(
+      (sum, partition) => sum + (partition.unparsedDeadlineCount ?? 0),
+      0,
+    ),
   };
   atomicJsonWrite(reportPath, report);
   if (validationErrors.length > 0) {
@@ -567,7 +556,11 @@ async function main(): Promise<void> {
   }
   if (!options.dryRun) {
     atomicJsonWrite(snapshotPath, candidate);
-    writeOrganizationCatalog(candidate.jobs, candidate.generatedAt);
+    writeJobOrganizationCatalog(
+      organizationSnapshotPath,
+      candidate.jobs,
+      candidate.generatedAt,
+    );
   }
   console.log(JSON.stringify(report, null, 2));
 }

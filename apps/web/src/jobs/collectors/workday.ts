@@ -261,8 +261,13 @@ export async function collectWorkdayJobsResult(
     const rows = arrayValue(response?.["jobPostings"])
       .map(recordValue)
       .filter((row): row is Record<string, unknown> => row !== null);
-    if (sourceTotal === null && typeof response?.["total"] === "number") {
-      sourceTotal = response["total"];
+    const reportedTotal = response?.["total"];
+    if (
+      sourceTotal === null &&
+      Number.isInteger(reportedTotal) &&
+      Number(reportedTotal) >= 0
+    ) {
+      sourceTotal = Number(reportedTotal);
     }
     if (rows.length === 0) {
       exhausted = true;

@@ -1,7 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
 
 /** Named projections of the fields whose changes matter to a reader. */
-export type FieldProjections<T> = Record<string, (record: T) => unknown>;
+export type FieldProjections<T> = Record<
+  string,
+  (record: T) => string | number | boolean | object | null
+>;
 
 export type FieldChange<P extends FieldProjections<never>> = {
   [F in keyof P & string]: {
