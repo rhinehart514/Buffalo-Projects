@@ -16,8 +16,8 @@ const headers = { "Cache-Control": "private, no-store" };
 export async function GET(request: Request) {
   if (!(await verifyAdmin(request))) {
     return NextResponse.json(
-      { ok: false, error: "Unauthorized" },
-      { status: 403, headers },
+      { error: "Unauthorized" },
+      { status: 401, headers },
     );
   }
   try {
