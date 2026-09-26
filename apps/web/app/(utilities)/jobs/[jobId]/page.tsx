@@ -13,14 +13,14 @@ import {
 import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
 import {
-  isIndexableJobPage,
-  jobDescriptionHtml,
-} from "@/jobs/publishedDescriptions";
-import {
   employerName,
   findKnownJob,
   getKnownJobSlugs,
 } from "@/jobs/publicIndex";
+import {
+  isIndexableJobPage,
+  jobDescriptionHtml,
+} from "@/jobs/publishedDescriptions";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 import {
   organizationEntityId,
