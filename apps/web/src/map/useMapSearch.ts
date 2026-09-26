@@ -5,6 +5,7 @@ import {
   type ClarificationAnswers,
   type PublicSearchConversationTurn,
   type PublicSearchResponse,
+  type RemovableCriterion,
 } from "./searchContract";
 import type { PublicMapLayer } from "./types";
 
@@ -16,19 +17,25 @@ interface MapSearchRequest {
   layers: PublicMapLayer[];
   history: PublicSearchConversationTurn[];
   clarified: ClarificationAnswers;
+  removed: RemovableCriterion[];
 }
 
 export type MapSearchState =
   | { status: "idle" }
-  | { status: "loading"; query: string }
+  /** `previous` is the answer on screen when this search started. */
+  | {
+      status: "loading";
+      query: string;
+      previous: PublicSearchResponse | null;
+    }
   | { status: "ready"; query: string; response: PublicSearchResponse }
   | { status: "error"; query: string };
 
 /**
  * Asks /api/map/search and keeps the conversation: each new query carries
  * the earlier turns, so "what about ones with no degree?" refines the last
- * search. Answering a clarifying question re-runs the same turn with the
- * choice applied as an explicit filter.
+ * search. Answering a clarifying question or removing a filter re-runs the
+ * same turn with that choice applied.
  */
 export function useMapSearch() {
   const [state, setState] = useState<MapSearchState>({ status: "idle" });
@@ -41,7 +48,16 @@ export function useMapSearch() {
     const controller = new AbortController();
     controllerRef.current = controller;
     lastRef.current = request;
-    setState({ status: "loading", query: request.query });
+    setState((current) => ({
+      status: "loading",
+      query: request.query,
+      previous:
+        current.status === "ready"
+          ? current.response
+          : current.status === "loading"
+            ? current.previous
+            : null,
+    }));
     try {
       const response = await fetch("/api/map/search", {
         method: "POST",
@@ -76,7 +92,8 @@ export function useMapSearch() {
         return;
       }
       const previous = lastRef.current;
-      if (previous && state.status === "ready" && previous.query !== text) {
+      const same = previous?.query === text ? previous : null;
+      if (previous && state.status === "ready" && !same) {
         turnsRef.current = [
           ...previous.history,
           {
@@ -88,8 +105,9 @@ export function useMapSearch() {
       void run({
         query: text,
         layers,
-        history: previous?.query === text ? previous.history : turnsRef.current,
-        clarified: previous?.query === text ? previous.clarified : {},
+        history: same ? same.history : turnsRef.current,
+        clarified: same ? same.clarified : {},
+        removed: same ? same.removed : [],
       });
     },
     [run, state],
@@ -112,6 +130,17 @@ export function useMapSearch() {
     [run],
   );
 
+  const remove = useCallback(
+    (id: RemovableCriterion) => {
+      const previous = lastRef.current;
+      if (!previous) {
+        return;
+      }
+      void run({ ...previous, removed: [...previous.removed, id] });
+    },
+    [run],
+  );
+
   const clear = useCallback(() => {
     controllerRef.current?.abort();
     turnsRef.current = [];
@@ -119,5 +148,5 @@ export function useMapSearch() {
     setState({ status: "idle" });
   }, []);
 
-  return { state, ask, clarify, clear };
+  return { state, ask, clarify, remove, clear };
 }

@@ -271,7 +271,11 @@ function createSelectionPopup(
     .addTo(map);
 }
 
-function focusMapItem(map: MapLibreMap, geometry: PublicMapGeometry): void {
+function focusMapItem(
+  map: MapLibreMap,
+  geometry: PublicMapGeometry,
+  occludedLeft: number,
+): void {
   const isNarrow = window.matchMedia("(max-width: 639px)").matches;
   map.easeTo({
     center: [...geometry.coordinates] as [number, number],
@@ -283,8 +287,8 @@ function focusMapItem(map: MapLibreMap, geometry: PublicMapGeometry): void {
       ? 0
       : 560,
     padding: isNarrow
-      ? { top: 48, right: 24, bottom: 96, left: 24 }
-      : { top: 72, right: 48, bottom: 72, left: 48 },
+      ? { top: 48, right: 24, bottom: 96, left: 24 + occludedLeft }
+      : { top: 72, right: 48, bottom: 72, left: 48 + occludedLeft },
   });
 }
 
@@ -473,6 +477,7 @@ export function PublicMapCanvas({
   onReady,
   onUnavailable,
   onViewportChange,
+  occludedLeft,
 }: {
   items: readonly PublicMapFieldItem[];
   temporalFocus: PublicMapTemporalFocus | null;
@@ -485,6 +490,8 @@ export function PublicMapCanvas({
   onReady: () => void;
   onUnavailable: () => void;
   onViewportChange: (bounds: PublicMapBounds) => void;
+  /** Width of the panel floating over the map's left edge, in pixels. */
+  occludedLeft: number;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -524,6 +531,7 @@ export function PublicMapCanvas({
   const clearSelectionRef = useRef(onClearSelection);
   const hoverRef = useRef(onHover);
   const viewportRef = useRef(onViewportChange);
+  const occludedLeftRef = useRef(occludedLeft);
   const featureCollections = useMemo(
     () => buildPublicMapFeatureCollections(items, selectedId, hoveredId),
     [hoveredId, items, selectedId],
@@ -563,6 +571,29 @@ export function PublicMapCanvas({
   useEffect(() => {
     selectedIdRef.current = selectedId;
   }, [selectedId]);
+
+  // The camera centers on what stays visible beside a floating panel.
+  useEffect(() => {
+    occludedLeftRef.current = occludedLeft;
+    const map = mapRef.current;
+    if (!map) {
+      return;
+    }
+    const padding = map.getPadding();
+    if (padding.left === occludedLeft) {
+      return;
+    }
+    if (!styleReady) {
+      map.setPadding({ ...padding, left: occludedLeft });
+      return;
+    }
+    map.easeTo({
+      padding: { ...padding, left: occludedLeft },
+      duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? 0
+        : 300,
+    });
+  }, [occludedLeft, styleReady]);
 
   useEffect(() => {
     dataRef.current = featureCollections;
@@ -955,7 +986,7 @@ export function PublicMapCanvas({
     if (!map || !selected || !selectedGeometry) {
       return;
     }
-    focusMapItem(map, selectedGeometry);
+    focusMapItem(map, selectedGeometry, occludedLeftRef.current);
     selectedPopupRef.current = createSelectionPopup(
       map,
       selected,
@@ -1016,6 +1047,12 @@ export function PublicMapCanvas({
       return;
     }
     mapRef.current = map;
+    map.setPadding({
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: occludedLeftRef.current,
+    });
     // The discovery list can change width without a window resize.
     const resizeObserver = !globalThis.ResizeObserver
       ? null
@@ -1458,7 +1495,7 @@ export function PublicMapCanvas({
         if (initiallySelected) {
           const initialGeometry = itemGeometries(initiallySelected)[0];
           if (initialGeometry) {
-            focusMapItem(map, initialGeometry);
+            focusMapItem(map, initialGeometry, occludedLeftRef.current);
             selectedPopupRef.current = createSelectionPopup(
               map,
               initiallySelected,
