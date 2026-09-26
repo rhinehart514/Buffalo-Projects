@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false },
+  "include": [
+    "src/types/env.d.ts",
+    "next-env.d.ts",
+    "src/intelligence/**/*.ts",
+    "src/intelligence/**/*.tsx",
+    "tests/intelligence/**/*.ts",
+    "scripts/intelligence-eval.ts"
+  ],
+  "exclude": ["node_modules"]
+}

@@ -112,7 +112,7 @@ export const listEventSourcesMcpOutputSchema = z.object({
   ),
 });
 
-interface EventsMcpServerOptions {
+export interface EventsMcpServerOptions {
   snapshot?: PublishedEventsSnapshot;
   today?: () => string;
 }
@@ -160,9 +160,6 @@ const READ_ONLY = {
 export function createEventsMcpServer(
   options: EventsMcpServerOptions = {},
 ): McpServer {
-  const snapshot = options.snapshot ?? getEventsSnapshot();
-  const today = options.today ?? utcToday;
-
   const server = new McpServer(
     { name: "buffalo-events", version: "0.1.0" },
     {
@@ -174,6 +171,17 @@ export function createEventsMcpServer(
       ].join("\n"),
     },
   );
+  registerEventsMcpTools(server, options);
+  return server;
+}
+
+/** Register the same read tools on either the public or Events-only server. */
+export function registerEventsMcpTools(
+  server: McpServer,
+  options: EventsMcpServerOptions = {},
+): void {
+  const snapshot = options.snapshot ?? getEventsSnapshot();
+  const today = options.today ?? utcToday;
 
   server.registerTool(
     "search_events",
@@ -276,5 +284,4 @@ export function createEventsMcpServer(
       ),
   );
 
-  return server;
 }

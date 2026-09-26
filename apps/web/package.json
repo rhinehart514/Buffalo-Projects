@@ -98,7 +98,9 @@
     "cosmos": "cosmos",
     "cosmos:export": "cosmos-export",
     "ladle": "ladle serve",
-    "ladle:build": "ladle build"
+    "ladle:build": "ladle build",
+    "typecheck:intelligence-tests": "tsc --noEmit -p tsconfig.intelligence-tests.json",
+    "eval:intelligence": "tsx scripts/intelligence-eval.ts"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [
