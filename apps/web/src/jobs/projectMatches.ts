@@ -1,3 +1,4 @@
+import type { JobMatch } from "./projectMatchContract";
 import {
   employerName,
   formatJobValue,
@@ -12,18 +13,6 @@ export interface MatchSource {
   projectId: string | null;
   title: string;
   text: readonly (string | null | undefined)[];
-}
-
-export interface JobMatch {
-  projectId: string | null;
-  projectTitle: string;
-  jobTitle: string;
-  employer: string;
-  location: string;
-  kind: string;
-  path: string;
-  /** The shared words, so the card can say why it is here. */
-  because: string[];
 }
 
 // Words too common in project notes or job titles to mean a real overlap.

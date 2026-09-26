@@ -51,16 +51,6 @@ async function scan(page: Page, path: string) {
   // sample an intentionally transient, partially transparent frame.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForLoadState("load");
-  // Public routes intentionally render in the light reading register. Wait
-  // for their semantic settled state rather than a theme class or a timer.
-  await page.waitForFunction(
-    () =>
-      getComputedStyle(document.querySelector(".bp-system") ?? document.body)
-        .getPropertyValue("--bp-text")
-        .trim().length > 0,
-    undefined,
-    { timeout: 15_000 },
-  );
   await waitForSettledSurface(page, path);
 
   await injectAxe(page);
@@ -90,15 +80,63 @@ function assertClean(path: string, report: Awaited<ReturnType<typeof scan>>) {
 }
 
 // ─── Public surfaces — no auth needed ──────────────────────────────────
-const publicSurfaces: Array<{ path: string; name: string }> = [
-  { path: "/", name: "landing" },
-  { path: "/join", name: "join (wow)" },
-  { path: "/signin", name: "signin" },
+const publicSurfaces = [
+  "/",
+  "/about",
+  "/cohorts/interest",
+  "/developers",
+  "/early-access",
+  "/events",
+  "/field",
+  "/guides/ai-events-buffalo",
+  "/guides/buffalo-jobs",
+  "/guides/learn-ai-buffalo",
+  "/guides/wny-ai-resources",
+  "/jobs",
+  "/jobs/employer/bechamo",
+  "/jobs/sector/manufacturing",
+  "/join",
+  "/legal/privacy",
+  "/legal/terms",
+  "/methodology/jobs-and-events",
+  "/new-this-week",
+  "/organizations",
+  "/organizations/add",
+  "/reports/buffalo-jobs-august-2026",
+  "/signin",
+  "/signup",
+  "/spaces",
+  "/spaces/469-franklin",
+  "/spaces/register",
+  "/this-route-does-not-exist",
 ];
 
-for (const { path, name } of publicSurfaces) {
-  test(`a11y: ${name} (${path})`, async ({ page }) => {
+for (const path of publicSurfaces) {
+  test(`a11y: ${path}`, async ({ page }) => {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     assertClean(path, await scan(page, path));
+  });
+}
+
+// Detail pages come from the published snapshots, so pick one of each from
+// the sitemap instead of pinning records that the daily refresh can remove.
+const detailPatterns = [
+  {
+    name: "job detail",
+    pattern: /^\/jobs\/(?!employer\/|sector\/|location\/)[^/]+$/,
+  },
+  { name: "event detail", pattern: /^\/events\/[^/]+$/ },
+  { name: "organization profile", pattern: /^\/organizations\/(?!add$)[^/]+$/ },
+];
+
+for (const { name, pattern } of detailPatterns) {
+  test(`a11y: ${name}`, async ({ page, request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    const path = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
+      .map(([, loc]) => new URL(loc!).pathname)
+      .find((candidate) => pattern.test(candidate));
+    expect(path, `sitemap lists a ${name}`).toBeDefined();
+    await page.goto(path!, { waitUntil: "domcontentloaded" });
+    assertClean(path!, await scan(page, path!));
   });
 }

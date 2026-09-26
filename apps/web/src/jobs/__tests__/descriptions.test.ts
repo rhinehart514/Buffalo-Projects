@@ -1,0 +1,140 @@
+import { describe, expect, it } from "vitest";
+
+import { descriptionMarkdown, publishedDescriptions } from "../descriptions";
+import { publishedJob } from "../facts";
+import { jobPostingStructuredData } from "../jobPostingStructuredData";
+import { normalizeJobPosting } from "../normalize";
+import { descriptionHtml } from "../publishedDescriptions";
+import type { PublishedJob } from "../schema";
+import type { RawJobPosting } from "../types";
+
+const PAGE_URL = "https://buffaloprojects.com/jobs/cnc-machinist";
+
+function job(overrides: RawJobPosting = {}): PublishedJob {
+  return publishedJob(
+    normalizeJobPosting({
+      sourceId: "test-source",
+      externalId: "cnc-1",
+      title: "CNC Machinist II",
+      employer: "Test Employer",
+      applicationUrl: "https://example.com/jobs/cnc-1",
+      location: "Buffalo, NY",
+      postedAt: "2026-09-20",
+      freshness: "current",
+      ...overrides,
+    }),
+    "2026-09-25T12:00:00.000Z",
+    "checked-at-source",
+  );
+}
+
+describe("job descriptions", () => {
+  it("reads plain text, HTML, and escaped HTML as Markdown", () => {
+    expect(descriptionMarkdown("  Run the line.  ")).toBe("Run the line.");
+    expect(descriptionMarkdown("<p>Run the <b>line</b>.</p>")).toBe(
+      "Run the **line**.",
+    );
+    expect(
+      descriptionMarkdown(
+        "&lt;ul&gt;&lt;li&gt;Lift 50 lb&lt;/li&gt;&lt;/ul&gt;",
+      ),
+    ).toBe("*   Lift 50 lb");
+  });
+
+  it("keeps earlier text only for jobs still published without new text", () => {
+    const previous = [
+      { id: "kept", text: "Earlier text." },
+      { id: "replaced", text: "Old text." },
+      { id: "gone", text: "Closed role." },
+    ];
+    expect(
+      publishedDescriptions(
+        [
+          { id: "kept", description: null },
+          { id: "replaced", description: "New text." },
+          { id: null, description: "No id." },
+          { id: "empty", description: "   " },
+        ],
+        previous,
+      ),
+    ).toEqual([
+      { id: "kept", text: "Earlier text." },
+      { id: "replaced", text: "New text." },
+    ]);
+  });
+
+  it("renders Markdown without source markup and below the page's headings", () => {
+    const html = descriptionHtml(
+      "# About us\n\n<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\n- Weekends",
+    );
+    expect(html).toContain("<h4>About us</h4>");
+    expect(html).toContain("<li>Weekends</li>");
+    expect(html).not.toMatch(/<script|<img|onerror/u);
+  });
+});
+
+describe("JobPosting structured data", () => {
+  it("is withheld when the source sent no description", () => {
+    expect(jobPostingStructuredData(job(), PAGE_URL, null, null)).toBeNull();
+  });
+
+  it("is withheld when the posting date is not a calendar date", () => {
+    expect(
+      jobPostingStructuredData(
+        job({ postedAt: "Posted 30+ Days Ago" }),
+        PAGE_URL,
+        "<p>Run the line.</p>",
+        null,
+      ),
+    ).toBeNull();
+  });
+
+  it("describes an on-site role with its place, pay, and employer", () => {
+    const structured = jobPostingStructuredData(
+      job({
+        employmentType: "full_time",
+        compensation: "$24.50 - $29.00 per hour",
+      }),
+      PAGE_URL,
+      "<p>Run the line.</p>",
+      {
+        "@id": "https://buffaloprojects.com/organizations/test#organization",
+        name: "Test Employer",
+        url: "https://buffaloprojects.com/organizations/test",
+      },
+    );
+    expect(structured).toMatchObject({
+      "@type": "JobPosting",
+      description: "<p>Run the line.</p>",
+      datePosted: expect.stringContaining("2026-09-20"),
+      hiringOrganization: {
+        "@id": "https://buffaloprojects.com/organizations/test#organization",
+      },
+      identifier: { "@type": "PropertyValue", value: "cnc-1" },
+      jobLocation: {
+        address: {
+          addressLocality: "Buffalo",
+          addressRegion: "NY",
+          addressCountry: expect.stringMatching(/^(US|USA)$/u),
+        },
+      },
+      directApply: false,
+    });
+    expect(structured?.jobLocationType).toBeUndefined();
+  });
+
+  it("marks a remote role as telecommute open to US applicants", () => {
+    const structured = jobPostingStructuredData(
+      job({ location: "Remote", employmentType: "internship" }),
+      PAGE_URL,
+      "<p>Work from anywhere.</p>",
+      null,
+    );
+    expect(structured).toMatchObject({
+      employmentType: "INTERN",
+      jobLocationType: "TELECOMMUTE",
+      applicantLocationRequirements: { "@type": "Country" },
+    });
+    expect(structured?.jobLocation).toBeUndefined();
+  });
+});

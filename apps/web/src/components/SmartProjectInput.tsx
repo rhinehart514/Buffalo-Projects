@@ -481,6 +481,8 @@ export function SmartProjectInput({
   };
 
   return (
+    // Dropping a file is a shortcut; the "Add file" buttons are the keyboard path.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       className={cn(styles["experience"], className)}
       data-stage={stage}

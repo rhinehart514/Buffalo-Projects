@@ -1,83 +1,62 @@
+import { projectSchema } from "@buffalo/schema";
 import { render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 
-import { Profile } from "./Profile";
+import { ProfileView, type ProfileData, type ProfileState } from "./Profile";
 
-import { forgetCohortMembership } from "@/components/public/cohort/useCohortMembership";
-import { useAuthStore } from "@/stores/authStore";
-import { mockAuthSignedIn, mockUser } from "@/test/setup/firebase-mocks";
+const project = projectSchema.parse({
+  id: "p1",
+  builderId: "owner",
+  title: "Shop floor",
+  description: "Turning a garage into a shared woodshop.",
+  currentAsk: "Someone who has wired a small shop",
+  createdAt: "2026-09-01T00:00:00Z",
+  lastActiveAt: "2026-09-20T00:00:00Z",
+});
 
-const builder = {
-  uid: "owner",
-  name: "Mara Ellis",
-  handle: "mara",
-  oneLiner: "Making a woodshop anyone can use.",
-  privacy: "private",
-  tags: [],
-};
-const projects = [
-  {
-    id: "p1",
-    title: "Shop floor",
-    description: "Turning a garage into a shared woodshop.",
-    currentAsk: "Someone who has wired a small shop",
-    privacy: "private",
+const data: ProfileData = {
+  builder: {
+    name: "Mara Ellis",
+    handle: "mara",
+    oneLiner: "Making a woodshop anyone can use.",
   },
-];
-const opportunities = {
-  matches: [
-    {
-      projectId: "p1",
-      projectTitle: "Shop floor",
-      jobTitle: "Shop Electrician",
-      employer: "Westside Works",
-      location: "Buffalo, NY",
-      kind: "Job",
-      path: "/jobs/westside-works-shop-electrician-abc",
-      because: ["shop", "electrician"],
-    },
-  ],
-  openings: 562,
+  projects: [project],
+  opportunities: {
+    matches: [
+      {
+        projectId: "p1",
+        projectTitle: "Shop floor",
+        jobTitle: "Shop Electrician",
+        employer: "Westside Works",
+        location: "Buffalo, NY",
+        kind: "Job",
+        path: "/jobs/westside-works-shop-electrician-abc",
+        because: ["shop", "electrician"],
+      },
+    ],
+    openings: 562,
+  },
 };
-let room = { joined: true, members: 4 };
-let shownProjects = projects;
-let shownOpportunities = opportunities;
 
-beforeEach(() => {
-  room = { joined: true, members: 4 };
-  shownProjects = projects;
-  shownOpportunities = opportunities;
-  forgetCohortMembership();
-  mockAuthSignedIn();
-  useAuthStore.setState({ user: mockUser });
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (input: RequestInfo | URL) => {
-      const path = String(input);
-      return Response.json(
-        path === "/api/builder"
-          ? { builder }
-          : path === "/api/builder/projects"
-            ? { projects: shownProjects }
-            : path === "/api/cohort-interest/me"
-              ? room
-              : shownOpportunities,
-      );
-    }),
+function show(state: ProfileState, members = 4) {
+  render(
+    <ProfileView
+      state={state}
+      room={{ joined: true, members }}
+      ticket={<div>Ticket</div>}
+      onEdit={() => undefined}
+      onRetry={() => undefined}
+    />,
   );
-});
+}
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
-it("shows who you are, your projects, and what Buffalo has for them", async () => {
-  render(<Profile />);
+it("shows who you are, your projects, and what Buffalo has for them", () => {
+  show({ status: "ready", data });
   expect(
-    await screen.findByRole("heading", { level: 1, name: "Mara Ellis" }),
+    screen.getByRole("heading", { level: 1, name: "Mara Ellis" }),
   ).toBeVisible();
   expect(
-    await screen.findByText("You and 3 others so far.", { exact: false }),
+    screen.getByText("You and 3 others so far.", { exact: false }),
   ).toBeInTheDocument();
   expect(
     screen.getByRole("link", { name: /^Private\s*Shop floor/u }),
@@ -91,23 +70,31 @@ it("shows who you are, your projects, and what Buffalo has for them", async () =
   expect(screen.getByText("562")).toBeInTheDocument();
 });
 
-it("stands on its own when you are the first one in the room", async () => {
-  room = { joined: true, members: 1 };
-  render(<Profile />);
+it("stands on its own when you are the first one in the room", () => {
+  show({ status: "ready", data }, 1);
   expect(
-    await screen.findByText("You’re the first on the list. Bring someone."),
+    screen.getByText("You’re the first on the list. Bring someone."),
   ).toBeInTheDocument();
 });
 
-it("says so plainly when nothing fits yet", async () => {
-  shownProjects = [];
-  shownOpportunities = { matches: [], openings: 562 };
-  render(<Profile />);
+it("says so plainly when nothing fits yet", () => {
+  show({
+    status: "ready",
+    data: {
+      ...data,
+      projects: [],
+      opportunities: { matches: [], openings: 562 },
+    },
+  });
   expect(
-    await screen.findByText("Nothing fits closely yet.", { exact: false }),
+    screen.getByText("Nothing fits closely yet.", { exact: false }),
   ).toBeInTheDocument();
   expect(screen.getByText("Your first project")).toBeInTheDocument();
-  expect(
-    await screen.findByText("You and 3 others so far.", { exact: false }),
-  ).toBeInTheDocument();
+});
+
+it("offers a retry when the profile cannot load", () => {
+  show({ status: "failed" });
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Your profile couldn’t load.",
+  );
 });

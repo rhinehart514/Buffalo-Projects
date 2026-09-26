@@ -24,8 +24,9 @@ export const workdayDetail = {
     timeType: "Full time",
     jobDescription: "Analyze product outcomes for a Buffalo team.",
     salary: "$70,000 - $82,000 annual",
-    postedOn: "2026-08-08",
-    closingDate: "2026-08-31",
+    postedOn: "Posted 2 Days Ago",
+    startDate: "2026-08-08",
+    endDate: "2026-08-31",
   },
 };
 

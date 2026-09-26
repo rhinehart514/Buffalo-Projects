@@ -6,13 +6,26 @@ import { sourceImageFor } from "../source-image";
 
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
-import { findComposedJob } from "@/composition/runtime";
+import {
+  findComposedJob,
+  findComposedOrganization,
+} from "@/composition/runtime";
 import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
+import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
+import {
+  isIndexableJobPage,
+  jobDescriptionHtml,
+} from "@/jobs/publishedDescriptions";
 import {
   employerName,
   findKnownJob,
   getKnownJobSlugs,
 } from "@/jobs/publicIndex";
+import { jobOrganizationId } from "@/organizations/jobOrganizations";
+import {
+  organizationEntityId,
+  organizationPageUrl,
+} from "@/organizations/search";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -62,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    robots: { index: view.indexable, follow: true },
+    robots: { index: isIndexableJobPage(composed.record), follow: true },
     openGraph: {
       title,
       description,
@@ -133,6 +146,11 @@ export default async function JobDetailPage({ params }: Props) {
   const { view: compiledJob } = composed;
 
   const employer = compiledJob.employer;
+  const organization = (
+    await findComposedOrganization(jobOrganizationId(employer)).catch(
+      () => null,
+    )
+  )?.projection.organization;
   const applyAt = compiledJob.continuationUrl;
   const pageUrl = `${SITE_URL}${compiledJob.detailPath}`;
   const breadcrumbSchema = {
@@ -153,38 +171,21 @@ export default async function JobDetailPage({ params }: Props) {
       },
     ],
   };
-  const jobPostingSchema =
-    compiledJob.description && compiledJob.description.trim().length >= 80
+  const descriptionHtml = jobDescriptionHtml(composed.record.id);
+  const jobPostingSchema = jobPostingStructuredData(
+    composed.record,
+    pageUrl,
+    descriptionHtml,
+    organization
       ? {
-          "@context": "https://schema.org",
-          "@type": "JobPosting",
-          title: compiledJob.title,
-          description: compiledJob.description,
-          datePosted: compiledJob.postedAt ?? undefined,
-          validThrough: compiledJob.deadline ?? undefined,
-          employmentType:
-            compiledJob.employmentType === "Unknown"
-              ? undefined
-              : compiledJob.employmentType.toUpperCase().replaceAll(" ", "_"),
-          hiringOrganization: {
-            "@type": "Organization",
-            name: employer,
-          },
-          jobLocation:
-            compiledJob.city || compiledJob.region
-              ? {
-                  "@type": "Place",
-                  address: {
-                    "@type": "PostalAddress",
-                    addressLocality: compiledJob.city ?? undefined,
-                    addressRegion: compiledJob.region ?? undefined,
-                    addressCountry: compiledJob.country ?? "US",
-                  },
-                }
-              : undefined,
-          url: pageUrl,
+          "@id": organizationEntityId(organization.slug),
+          name: organization.displayName,
+          url:
+            organization.canonicalWebsite ??
+            organizationPageUrl(organization.slug),
         }
-      : null;
+      : null,
+  );
 
   const facts = [
     ["Employer", employer],
@@ -237,6 +238,12 @@ export default async function JobDetailPage({ params }: Props) {
         title: "About this role",
         lead: "Details from the published listing. Values marked classified were read by a model with high confidence, not quoted from the posting.",
         facts,
+        details: descriptionHtml ? (
+          <div className={styles["description"]}>
+            <h3 className={styles["descriptionTitle"]}>Full description</h3>
+            <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+          </div>
+        ) : null,
         notices: [
           ...(missingFacts.length > 0
             ? [
@@ -266,6 +273,14 @@ export default async function JobDetailPage({ params }: Props) {
             </a>
           ) : null}
           <nav className={styles["links"]} aria-label="Related jobs">
+            {organization ? (
+              <Link
+                href={`/organizations/${encodeURIComponent(organization.slug)}`}
+                className="focus-blue"
+              >
+                About {organization.displayName}
+              </Link>
+            ) : null}
             <Link href={compiledJob.employerPath} className="focus-blue">
               Jobs at {employer}
             </Link>

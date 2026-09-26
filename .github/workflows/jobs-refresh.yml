@@ -146,7 +146,7 @@ jobs:
         run: |
           published=(
             apps/web/src/data/jobs-snapshot.json
-            apps/web/src/data/job-organizations-snapshot.json
+            apps/web/src/data/job-descriptions.json
             apps/web/src/data/buffalo-events.json
             apps/web/src/data/first-seen.json
           )

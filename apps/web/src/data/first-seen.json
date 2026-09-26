@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-09-25T20:27:32.514Z",
+  "updatedAt": "2026-09-26T18:40:42.414Z",
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -109,6 +109,10 @@
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": null
     },
+    "43north-jobs-43north-org-jobs:11cc2709-f30b-4231-b5ba-1e5283179c7d": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
+      "removedAt": null
+    },
     "43north-jobs-43north-org-jobs:1296ccf7-586b-4348-9616-e37403c9dabd": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
       "removedAt": "2026-09-25T16:59:39.720Z"
@@ -131,7 +135,7 @@
     },
     "43north-jobs-43north-org-jobs:13a2916e-d358-4a81-9d68-e06a409490ea": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-26T18:35:45.942Z"
     },
     "43north-jobs-43north-org-jobs:1402986600": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -395,7 +399,7 @@
     },
     "43north-jobs-43north-org-jobs:2e821d1e-2210-4e7f-9e6c-6c3e6efa437d": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-26T18:35:45.942Z"
     },
     "43north-jobs-43north-org-jobs:314f7018-05c0-4545-a812-de7c1af268b2": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
@@ -667,7 +671,7 @@
     },
     "43north-jobs-43north-org-jobs:39228": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-09-26T18:35:45.942Z"
     },
     "43north-jobs-43north-org-jobs:39315": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -703,6 +707,14 @@
     },
     "43north-jobs-43north-org-jobs:39813": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
+      "removedAt": null
+    },
+    "43north-jobs-43north-org-jobs:39844": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
+      "removedAt": null
+    },
+    "43north-jobs-43north-org-jobs:39848": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
       "removedAt": null
     },
     "43north-jobs-43north-org-jobs:3a5a8bfd-2c58-489a-9217-9fe8bd752a4f": {
@@ -767,6 +779,14 @@
     },
     "43north-jobs-43north-org-jobs:4467": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
+      "removedAt": null
+    },
+    "43north-jobs-43north-org-jobs:4468": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
+      "removedAt": null
+    },
+    "43north-jobs-43north-org-jobs:4469": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
       "removedAt": null
     },
     "43north-jobs-43north-org-jobs:4471": {
@@ -985,12 +1005,24 @@
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-09-25T16:59:39.720Z"
     },
+    "43north-jobs-43north-org-jobs:603950": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
+      "removedAt": null
+    },
     "43north-jobs-43north-org-jobs:6050374002": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": null
     },
     "43north-jobs-43north-org-jobs:6056440002": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
+      "removedAt": null
+    },
+    "43north-jobs-43north-org-jobs:609997": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
+      "removedAt": null
+    },
+    "43north-jobs-43north-org-jobs:618478": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
       "removedAt": null
     },
     "43north-jobs-43north-org-jobs:64ae7b58-4940-4537-962e-853c14b117e3": {
@@ -1825,6 +1857,10 @@
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": null
     },
+    "43north-jobs-43north-org-jobs:9950": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
+      "removedAt": null
+    },
     "43north-jobs-43north-org-jobs:9a2a44b9-f060-49be-a46e-cd38ea44f3ed": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
       "removedAt": null
@@ -1835,7 +1871,7 @@
     },
     "43north-jobs-43north-org-jobs:9e883b8f-22b0-458f-9fc5-bcfb4d1b3bf5": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-26T18:35:45.942Z"
     },
     "43north-jobs-43north-org-jobs:a03ed827-faf7-4b67-b602-823d2b437585": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
@@ -2057,6 +2093,10 @@
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
       "removedAt": null
     },
+    "43north-jobs-43north-org-jobs:c7f82a84-06ac-4580-a972-780d21cf6e1f": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
+      "removedAt": null
+    },
     "43north-jobs-43north-org-jobs:c8100374-878a-45a4-b400-d44b6e6e7b99": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-26T17:17:15.756Z"
@@ -2156,6 +2196,10 @@
     "43north-jobs-43north-org-jobs:e10a2254-8a95-4cf8-8b27-0b59b87e5509": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-26T17:17:15.756Z"
+    },
+    "43north-jobs-43north-org-jobs:e10eb439-3a12-479f-9fb7-673bebfc72ae": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
+      "removedAt": null
     },
     "43north-jobs-43north-org-jobs:e18ca513-0db8-4372-b289-a0030c2a541e": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -2645,6 +2689,14 @@
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
       "removedAt": null
     },
+    "independent-health-www-independenthealth-com-about-careers:r0012588": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
+      "removedAt": null
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012589": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
+      "removedAt": null
+    },
     "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r33217": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
       "removedAt": null
@@ -3043,7 +3095,7 @@
     },
     "keybank-www-key-com-about-careers-html:r-41942": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-26T18:35:45.942Z"
     },
     "keybank-www-key-com-about-careers-html:r-41974": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -5371,7 +5423,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19857": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-09-26T18:35:45.942Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19861": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -5567,7 +5619,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20264": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-26T18:35:45.942Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20268": {
       "firstSeenAt": "2026-09-25T19:53:03.995Z",
@@ -5903,6 +5955,10 @@
     },
     "rich-products-careers-rich-com:1431236500": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
+      "removedAt": null
+    },
+    "rich-products-careers-rich-com:1434157500": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
       "removedAt": null
     },
     "rich-products-careers-rich-com:ats-requisition-1405252500": {
@@ -6491,7 +6547,7 @@
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21252": {
       "firstSeenAt": "2026-08-24T15:19:43.879Z",
-      "removedAt": null
+      "removedAt": "2026-09-26T18:35:45.942Z"
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21255": {
       "firstSeenAt": "2026-08-24T15:19:43.879Z",
@@ -6755,6 +6811,10 @@
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21457": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
+      "removedAt": null
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21459": {
+      "firstSeenAt": "2026-09-26T18:35:45.942Z",
       "removedAt": null
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21460": {
@@ -8819,7 +8879,7 @@
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64487": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-26T18:35:45.942Z"
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64494": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -9089,7 +9149,7 @@
   "events": {
     "2026-ai-and-data-science-symposium-at-ub-physical-ai-2026-09-25": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
-      "removedAt": null
+      "removedAt": "2026-09-26T18:40:42.414Z"
     },
     "43n-finals-pre-party-2026-10-08": {
       "firstSeenAt": "2026-09-25T13:55:17.842Z",
@@ -9549,7 +9609,7 @@
     },
     "department-of-exercise-and-nutrition-sciences-seminar-2026-09-25": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
-      "removedAt": null
+      "removedAt": "2026-09-26T18:40:42.414Z"
     },
     "discover-the-seas-dream-lab-2026-09-30": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
